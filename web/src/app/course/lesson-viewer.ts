@@ -17,6 +17,7 @@ import { TopicIndexService, type IndexedTopic } from '../topic-index.service';
 import { BookModeService } from './book-mode.service';
 import { TopicTitle } from '../topic-title';
 import { escapeHtml, highlightCodeLine } from './code-highlight';
+import { clipSentence, normalizeExerciseAnswer, pageFromParam, type BookPageKind } from './lesson-text';
 
 let mermaidInitialized = false;
 
@@ -125,7 +126,7 @@ function slugify(text: string, seen: Set<string>): string {
 // escapeHtml y el resaltado de sintaxis viven en ./code-highlight (extraído
 // para poder cubrirlo con tests). Se reimporta aquí para no cambiar el resto.
 
-type BookPageKind = 'front' | 'topic' | 'back';
+// BookPageKind se importa desde ./lesson-text (fuente de verdad única).
 
 /** Datos de una página-tema que ya existen en el Markdown: nada se inventa. */
 interface BookTopicDetail {
@@ -1302,7 +1303,7 @@ export class LessonViewerComponent implements OnDestroy {
   }
 
   private normalizeExerciseAnswer(value: string): string {
-    return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase().replace(/["'`]/g, '').replace(/\s+/g, ' ').trim();
+    return normalizeExerciseAnswer(value);
   }
 
   private addSectionGuides(container: HTMLElement): void {
@@ -1475,12 +1476,7 @@ export class LessonViewerComponent implements OnDestroy {
   }
 
   private pageFromParam(param: string | null): { kind: BookPageKind; topicIndex: number } | null {
-    if (!param) return null;
-    const topic = param.match(/^tema-(\d+)$/);
-    if (topic) return { kind: 'topic', topicIndex: Math.max(0, Number(topic[1]) - 1) };
-    if (param === 'cierre') return { kind: 'back', topicIndex: 0 };
-    if (param === 'portada') return { kind: 'front', topicIndex: 0 };
-    return null;
+    return pageFromParam(param);
   }
 
   private pageForUrl(container: HTMLElement): { kind: BookPageKind; topicIndex: number } {
@@ -1748,18 +1744,7 @@ export class LessonViewerComponent implements OnDestroy {
   }
 
   private clipSentence(text: string, limit: number): string {
-    const clean = text.replace(/\s+/g, ' ').trim();
-    if (clean.length <= limit) return clean;
-    const cut = clean.slice(0, limit);
-    // Preferir el final de una oración antes del límite: un resumen del cierre
-    // no debe quedar cortado a mitad de palabra.
-    const sentenceEnd = Math.max(
-      cut.lastIndexOf('. '),
-      cut.lastIndexOf('; '),
-      cut.lastIndexOf(': '),
-    );
-    if (sentenceEnd > limit * 0.45) return cut.slice(0, sentenceEnd + 1).trim();
-    return `${cut.slice(0, Math.max(0, cut.lastIndexOf(' '))).trim()}…`;
+    return clipSentence(text, limit);
   }
 
   /** Da ancla a la sección de práctica del capítulo cuando el autor la escribió. */
