@@ -397,10 +397,10 @@
 .lesson-layout.book-reading .lesson-markdown ::ng-deep .step-body { padding-left:46px; }
 
 .lesson-layout.book-reading .lesson-markdown ::ng-deep .code-example { margin:24px 0 30px; overflow:hidden; border:1px solid #263247; border-radius:14px; background:var(--code-bg); box-shadow:$shm; }
-.lesson-layout.book-reading .lesson-markdown ::ng-deep .code-example-bar { min-height:42px; padding:8px 12px; color:#a9b4c5; background:#182235; }
-.lesson-layout.book-reading .lesson-markdown ::ng-deep .code-example-number { color:#edf2f9; }
-.lesson-layout.book-reading .lesson-markdown ::ng-deep .code-example-label { color:#a9b4c5; }
-.lesson-layout.book-reading .lesson-markdown ::ng-deep .code-example-bar button { min-height:30px; padding:0 9px; border-radius:7px; color:#cbd5e1; text-decoration:none; }
+.lesson-layout.book-reading .lesson-markdown ::ng-deep .code-example-bar { min-height:42px; padding:8px 12px; color:$mu; background:color-mix(in srgb,var(--code-text) 6%,var(--code-bg)); }
+.lesson-layout.book-reading .lesson-markdown ::ng-deep .code-example-number { color:var(--code-text); }
+.lesson-layout.book-reading .lesson-markdown ::ng-deep .code-example-label { color:$mu; }
+.lesson-layout.book-reading .lesson-markdown ::ng-deep .code-example-bar button { min-height:30px; padding:0 9px; border-radius:7px; color:var(--code-text); text-decoration:none; }
 .lesson-layout.book-reading .lesson-markdown ::ng-deep .code-example-bar button:hover { color:#fff; background:rgba(255,255,255,.08); }
 .lesson-layout.book-reading .lesson-markdown ::ng-deep .code-example pre { padding:18px 20px; border:0; border-top:1px solid #263247; border-radius:0; background:var(--code-bg); font-size:13px; line-height:1.72; }
 

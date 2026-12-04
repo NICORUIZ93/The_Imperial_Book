@@ -125,6 +125,52 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 }
 
+// Resaltado de sintaxis ligero, sin dependencias. Tokeniza una línea YA
+// escapada en comentarios, cadenas, números, palabras clave y funciones, y las
+// envuelve en <span class="tok-*">, cuyos colores define el tema en el SCSS.
+// No es un parser completo: busca legibilidad, no exactitud de compilador.
+const CODE_KEYWORDS = new Set([
+  // comunes a varios lenguajes (JS/TS, Java, Kotlin, Swift, Dart, Python, Go, Rust…)
+  'const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'break',
+  'continue', 'class', 'interface', 'enum', 'struct', 'extends', 'implements', 'import', 'export', 'from', 'as',
+  'new', 'this', 'super', 'static', 'public', 'private', 'protected', 'final', 'abstract', 'void', 'int', 'long',
+  'double', 'float', 'boolean', 'bool', 'char', 'string', 'String', 'true', 'false', 'null', 'nil', 'none', 'None',
+  'True', 'False', 'async', 'await', 'yield', 'try', 'catch', 'finally', 'throw', 'throws', 'package', 'fun', 'val',
+  'def', 'lambda', 'elif', 'in', 'is', 'not', 'and', 'or', 'func', 'type', 'struct', 'defer', 'go', 'map', 'range',
+  'let', 'mut', 'impl', 'trait', 'pub', 'use', 'fn', 'match', 'self', 'override', 'open', 'data', 'when', 'suspend',
+  'typealias', 'guard', 'where', 'extension', 'protocol', 'default', 'with', 'print', 'println',
+]);
+
+function highlightCodeLine(line: string): string {
+  // Marcador temporal sin dígitos (para que el paso de "números" no lo toque)
+  // y con delimitadores que no aparecen en el código escapado.
+  const placeholders: string[] = [];
+  const stash = (html: string): string => {
+    placeholders.push(html);
+    // Índice codificado en letras: 0→'a', 1→'b', … evita colisión con \d.
+    const token = String(placeholders.length - 1).replace(/\d/g, d => String.fromCharCode(97 + Number(d)));
+    return `\u0000${token}\u0000`;
+  };
+  let out = escapeHtml(line);
+
+  // 1) Comentarios de línea (// … o # …), capturados enteros.
+  out = out.replace(/(\/\/[^\n]*|#[^\n]*)/g, m => stash(`<span class="tok-comment">${m}</span>`));
+  // 2) Cadenas: "...", '...', `...`. Las comillas ya vienen escapadas (&quot; / &#39;).
+  out = out.replace(/(&quot;[^]*?&quot;|&#39;[^]*?&#39;|`[^`]*`)/g, m => stash(`<span class="tok-string">${m}</span>`));
+  // 3) Números.
+  out = out.replace(/\b(\d[\d_.]*)\b/g, m => stash(`<span class="tok-number">${m}</span>`));
+  // 4) Palabras clave (antes que funciones: 'if (' es palabra clave, no función).
+  out = out.replace(/\b([A-Za-z_]\w*)\b/g, m => CODE_KEYWORDS.has(m) ? stash(`<span class="tok-keyword">${m}</span>`) : m);
+  // 5) Llamadas a función: identificador restante seguido de '('.
+  out = out.replace(/\b([A-Za-z_]\w*)(\s*\()/g, (_m, name, paren) => `${stash(`<span class="tok-fn">${name}</span>`)}${paren}`);
+
+  // Restaurar los marcadores (índice en letras → número).
+  return out.replace(/\u0000([a-j]+)\u0000/g, (_m, token: string) => {
+    const index = Number([...token].map(c => c.charCodeAt(0) - 97).join(''));
+    return placeholders[index];
+  });
+}
+
 type BookPageKind = 'front' | 'topic' | 'back';
 
 /** Datos de una página-tema que ya existen en el Markdown: nada se inventa. */
@@ -899,9 +945,11 @@ export class LessonViewerComponent implements OnDestroy {
       wrapper.innerHTML = `<div class="code-example-bar"><span class="code-example-label">${escapeHtml(label)}</span>${showLanguage ? `<span class="code-example-language">${escapeHtml(languageLabel)}</span>` : ''}<button type="button" data-wrap-code aria-pressed="${wrapped}" aria-label="Ajustar líneas de ${escapeHtml(label)}">${wrapped ? 'Sin ajuste' : 'Ajustar'}</button><button type="button" data-copy-code="${index}" aria-label="Copiar ${escapeHtml(label)}">Copiar</button></div>`;
       pre.parentNode?.insertBefore(wrapper, pre);
       wrapper.appendChild(pre);
+      // Guardar el código original ANTES de decorar: decorateCodeLines añade
+      // números de línea por tema, y queremos copiar solo el código.
+      pre.dataset['rawCode'] = code?.textContent ?? '';
       this.decorateCodeLines(pre);
       pre.setAttribute('tabindex', '0');
-      pre.dataset['rawCode'] = code?.textContent ?? '';
       pre.setAttribute('aria-label', `${isTerminal ? 'Comandos' : 'Código'} en ${languageLabel}: ${label}`);
     });
 
@@ -937,8 +985,14 @@ export class LessonViewerComponent implements OnDestroy {
     if (!code || code.dataset['lineDecorated'] === 'true') return;
     const raw = code.textContent ?? '';
     code.dataset['lineDecorated'] = 'true';
+    // El resaltado por palabras clave solo aplica a lenguajes de programación.
+    // En terminal, JSON, YAML, texto plano, etc. colorear "keywords" confunde,
+    // así que ahí solo escapamos.
+    const language = (pre.parentElement?.dataset['language'] ?? '').toLowerCase();
+    const highlight = !/^(bash|sh|shell|console|powershell|zsh|text|txt|plaintext|json|yaml|yml|código|codigo|diff|log|mermaid|anatomy)$/.test(language);
+    const render = (line: string): string => (highlight ? highlightCodeLine(line) : escapeHtml(line)) || ' ';
     code.innerHTML = raw.split('\n').map((line, index) =>
-      `<span class="code-line"><span class="code-line-number" aria-hidden="true">${index + 1}</span><span class="code-line-text">${escapeHtml(line) || ' '}</span></span>`
+      `<span class="code-line"><span class="code-line-number" aria-hidden="true">${index + 1}</span><span class="code-line-text">${render(line)}</span></span>`
     ).join('');
   }
 

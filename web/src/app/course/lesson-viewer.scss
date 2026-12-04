@@ -113,7 +113,8 @@
 .lesson-error button { min-height:40px; padding:0 12px; border:1px solid $ink; border-radius:0; color:$ink; background:$wh; font-weight:700; }
 .lesson-markdown { color:$ink; font:400 17px/1.75 var(--font-reading); }
 .lesson-markdown ::ng-deep :where(p, ul, ol, pre, blockquote, table):first-child { margin-top:0; }
-.lesson-markdown ::ng-deep h2 { margin:52px 0 16px; padding:0; border:0; color:$ink; font:700 24px/1.3 var(--font-sans); letter-spacing:.01em; text-transform:uppercase; scroll-margin-top:90px; }
+.lesson-markdown ::ng-deep h2 { position:relative; margin:52px 0 18px; padding:0 0 12px 16px; border:0; border-bottom:1px solid $bd; color:$ink; font:700 25px/1.3 var(--font-sans); letter-spacing:-.01em; text-transform:none; scroll-margin-top:90px; }
+.lesson-markdown ::ng-deep h2::before { content:''; position:absolute; left:0; top:4px; bottom:16px; width:3px; border-radius:2px; background:var(--accent); }
 .lesson-markdown ::ng-deep h3 { margin:38px 0 16px; color:$ink; font:700 20px/1.38 var(--font-sans); letter-spacing:-.01em; scroll-margin-top:90px; }
 .lesson-markdown ::ng-deep h3.topic-heading { position:relative; display:block; margin:0 0 24px; padding:0 110px 16px 0; border:0; border-bottom:1px solid $bd; background:none; border-radius:0; overflow:visible; }
 .lesson-markdown ::ng-deep h3.topic-heading .topic-toggle { position:absolute; right:0; top:4px; }
@@ -247,15 +248,37 @@
 // Código: caja gris de filete punteado con pie de listado, como el manual.
 .lesson-markdown ::ng-deep code { font-family:var(--font-mono); font-size:.9em; }
 .lesson-markdown ::ng-deep :not(pre) > code { padding:0; border:0; border-radius:0; background:none; color:$ink; font-weight:600; }
-.lesson-markdown ::ng-deep .code-example { margin:22px 0 26px; overflow:visible; border:0; border-radius:0; background:none; box-shadow:none; }
-.lesson-markdown ::ng-deep .code-example-bar { min-height:0; display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:12px; align-items:baseline; padding:0 2px 7px; border:0; color:$mu; background:none; font:400 11.5px/1.3 var(--font-sans); letter-spacing:0; text-transform:none; }
-.lesson-markdown ::ng-deep .code-example-number { color:$ink; font:700 11.5px/1.3 var(--font-sans); letter-spacing:0; white-space:nowrap; }
-.lesson-markdown ::ng-deep .code-example-label { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:$i3; font-family:var(--font-sans); font-weight:400; font-size:11.5px; }
-.lesson-markdown ::ng-deep .code-example-language { display:none; }
-.lesson-markdown ::ng-deep .code-example-bar button { min-height:22px; padding:0; border:0; border-radius:0; color:$mu; background:none; font:400 11px/1.2 var(--font-sans); text-decoration:underline; text-decoration-color:$bd2; text-underline-offset:2px; }
-.lesson-markdown ::ng-deep .code-example-bar button:hover { color:var(--accent); background:none; }
+// Bloques de código como ventana de editor: marco redondeado, cabecera de
+// panel (número + archivo a la izquierda, lenguaje y copiar a la derecha) y
+// cuerpo con fondo de editor. Un filete de acento a la izquierda lo ancla.
+.lesson-markdown ::ng-deep .code-example {
+  margin:24px 0 28px; overflow:hidden;
+  border:1px solid $bd2; border-left:2px solid var(--accent); border-radius:12px;
+  background:var(--code-bg); box-shadow:var(--shadow-sm);
+}
+.lesson-markdown ::ng-deep .code-example-bar {
+  min-height:0; display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:12px; align-items:center;
+  padding:9px 14px; border:0;
+  border-bottom:1px solid color-mix(in srgb,var(--code-text) 10%,transparent);
+  color:$mu; background:color-mix(in srgb,var(--code-text) 5%,var(--code-bg));
+  font:400 11.5px/1.3 var(--font-sans); letter-spacing:0; text-transform:none;
+}
+.lesson-markdown ::ng-deep .code-example-number { color:var(--accent); font:600 11px/1.3 var(--font-mono); letter-spacing:0; white-space:nowrap; }
+.lesson-markdown ::ng-deep .code-example-label { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--code-text); font:500 11.5px var(--font-mono); opacity:.85; }
+.lesson-markdown ::ng-deep .code-example-language { display:inline-block; padding:2px 8px; border-radius:999px; color:$mu; background:color-mix(in srgb,var(--code-text) 9%,transparent); font:600 9.5px/1.4 var(--font-mono); letter-spacing:.06em; text-transform:uppercase; }
+.lesson-markdown ::ng-deep .code-example-bar button { min-height:24px; padding:3px 9px; border:1px solid color-mix(in srgb,var(--code-text) 14%,transparent); border-radius:7px; color:$mu; background:transparent; font:500 10.5px/1.2 var(--font-sans); text-decoration:none; transition:color var(--transition),border-color var(--transition); }
+.lesson-markdown ::ng-deep .code-example-bar button:hover { color:var(--accent); border-color:color-mix(in srgb,var(--accent) 45%,transparent); background:transparent; }
 .lesson-markdown ::ng-deep .code-example > pre,
-.lesson-markdown ::ng-deep .code-example pre { margin:0; padding:16px 18px; overflow:auto; border:1px dotted $bd2; border-radius:0; color:var(--code-text); background:var(--code-bg); font:400 13.4px/1.66 var(--font-mono); tab-size:2; }
+.lesson-markdown ::ng-deep .code-example pre { margin:0; padding:16px 18px; overflow:auto; border:0; border-radius:0; color:var(--code-text); background:var(--code-bg); font:400 13.4px/1.7 var(--font-mono); tab-size:2; }
+
+// Resaltado de sintaxis: paleta de editor sobre el fondo de código oscuro.
+// Los mismos colores sirven en claro y oscuro porque el fondo de código es
+// siempre oscuro (--code-bg) en ambos temas.
+.lesson-markdown ::ng-deep .tok-keyword { color:#c792ea; }
+.lesson-markdown ::ng-deep .tok-string  { color:#7ee787; }
+.lesson-markdown ::ng-deep .tok-number  { color:#f0a868; }
+.lesson-markdown ::ng-deep .tok-fn      { color:#82aaff; }
+.lesson-markdown ::ng-deep .tok-comment { color:#6b7a8d; font-style:italic; }
 .lesson-markdown ::ng-deep .code-line { display:grid; grid-template-columns:minmax(0,1fr); min-width:max-content; }
 .lesson-markdown ::ng-deep .code-line-number { display:none; }
 .lesson-markdown ::ng-deep .code-line-text { min-width:0; }
@@ -524,21 +547,20 @@
 .lesson-markdown ::ng-deep .term-card-extra p { margin:0; }
 .lesson-markdown ::ng-deep .term-card-extra b { color:$ink; }
 
-// Recuadros: fondo suave por tipo y rótulo en versalitas.
-.lesson-markdown ::ng-deep blockquote.callout { margin:18px 0; padding:14px 18px; font-style:normal; }
+// Recuadros: panel con filete de color a la izquierda y rótulo semántico.
+// Todo deriva de los tokens, así que claro y oscuro quedan coherentes solos.
+.lesson-markdown ::ng-deep blockquote.callout {
+  margin:20px 0; padding:14px 18px; font-style:normal;
+  border:1px solid var(--border); border-left:3px solid var(--border-strong);
+  border-radius:10px; background:var(--bg-subtle);
+}
 .lesson-markdown ::ng-deep blockquote.callout p { margin:0 0 8px; }
 .lesson-markdown ::ng-deep blockquote.callout p:last-child { margin-bottom:0; }
-.lesson-markdown ::ng-deep .callout-label { margin-bottom:6px; font:800 12px/1.3 var(--font-sans); letter-spacing:.06em; text-transform:uppercase; }
-.lesson-markdown ::ng-deep .callout-error { background:#fff4ec; } .lesson-markdown ::ng-deep .callout-error .callout-label { color:#9a3412; }
-.lesson-markdown ::ng-deep .callout-good { background:#edf8f1; } .lesson-markdown ::ng-deep .callout-good .callout-label { color:#146c3b; }
-.lesson-markdown ::ng-deep .callout-prevent { background:#eef4ff; } .lesson-markdown ::ng-deep .callout-prevent .callout-label { color:#1d4ed8; }
-.lesson-markdown ::ng-deep .callout-performance, .lesson-markdown ::ng-deep .callout-engineering { background:$bg2; } .lesson-markdown ::ng-deep .callout-performance .callout-label, .lesson-markdown ::ng-deep .callout-engineering .callout-label { color:$ink; }
-:host-context([data-theme='dark']) .lesson-markdown ::ng-deep .callout-error { background:rgba(234,88,12,.12); }
-:host-context([data-theme='dark']) .lesson-markdown ::ng-deep .callout-error .callout-label { color:#fdba74; }
-:host-context([data-theme='dark']) .lesson-markdown ::ng-deep .callout-good { background:rgba(22,163,74,.12); }
-:host-context([data-theme='dark']) .lesson-markdown ::ng-deep .callout-good .callout-label { color:#86efac; }
-:host-context([data-theme='dark']) .lesson-markdown ::ng-deep .callout-prevent { background:rgba(59,130,246,.12); }
-:host-context([data-theme='dark']) .lesson-markdown ::ng-deep .callout-prevent .callout-label { color:#93c5fd; }
+.lesson-markdown ::ng-deep .callout-label { display:inline-flex; align-items:center; margin-bottom:8px; font:700 11px/1.3 var(--font-sans); letter-spacing:.08em; text-transform:uppercase; }
+.lesson-markdown ::ng-deep .callout-error { border-left-color:var(--error); background:var(--error-soft); } .lesson-markdown ::ng-deep .callout-error .callout-label { color:var(--error); }
+.lesson-markdown ::ng-deep .callout-good { border-left-color:var(--success); background:var(--success-soft); } .lesson-markdown ::ng-deep .callout-good .callout-label { color:var(--success); }
+.lesson-markdown ::ng-deep .callout-prevent { border-left-color:var(--accent-2); background:color-mix(in srgb,var(--accent-2) 10%,transparent); } .lesson-markdown ::ng-deep .callout-prevent .callout-label { color:var(--accent-2); }
+.lesson-markdown ::ng-deep .callout-performance, .lesson-markdown ::ng-deep .callout-engineering { border-left-color:var(--accent); background:var(--accent-soft); } .lesson-markdown ::ng-deep .callout-performance .callout-label, .lesson-markdown ::ng-deep .callout-engineering .callout-label { color:var(--accent); }
 
 // Bloques de apertura y cierre del tema.
 .lesson-markdown ::ng-deep h4.block-objectives, .lesson-markdown ::ng-deep h4.block-work { padding-top:16px; border-top:2px solid $ink; font:700 15px/1.3 var(--font-sans); letter-spacing:.04em; text-transform:uppercase; }
