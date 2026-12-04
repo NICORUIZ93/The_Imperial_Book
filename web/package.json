@@ -14,7 +14,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "e2e": "playwright test",
-    "review:browser": "node scripts/capture-browser-review.mjs"
+    "review:browser": "node scripts/visual-review.mjs"
   },
   "dependencies": {
     "@angular/common": "^21.2.0",
