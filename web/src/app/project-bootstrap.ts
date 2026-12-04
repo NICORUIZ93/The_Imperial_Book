@@ -9,6 +9,15 @@ export interface ProjectBootstrap {
 }
 
 const BOOTSTRAPS: Record<string, ProjectBootstrap> = {
+  'calculo': {
+    workspace: 'academia-labs/calculo',
+    prerequisites: ['Python 3', 'Git', 'Visual Studio Code'],
+    createCommands: ['mkdir -p academia-labs/calculo/{ejercicios,evidence}', 'cd academia-labs/calculo', 'git init', 'python3 -m venv .venv', 'source .venv/bin/activate  # Windows: .venv\\Scripts\\Activate.ps1', 'python3 -m pip install sympy matplotlib'],
+    structure: ['README.md', 'ejercicios/', 'ejercicios/verificar.py', 'evidence/'],
+    runCommand: 'python3 ejercicios/verificar.py',
+    expected: 'El script imprime cada resultado calculado a mano junto al que da SymPy, y ambos coinciden.',
+    recovery: ['Si pip no encuentra el paquete, activa primero el entorno .venv.', 'Si un limite no coincide, revisa si hay una forma indeterminada 0/0 que debas simplificar.'],
+  },
   'control-1': {
     workspace: 'academia-labs/control-1',
     prerequisites: ['Python 3', 'Git', 'Visual Studio Code'],

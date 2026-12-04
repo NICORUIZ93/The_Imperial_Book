@@ -67,4 +67,5 @@ export const TRACK_MARKS: Record<string, string> = {
   'observabilidad': '◔',
   'cloud': '☁',
   'control-1': 'Σ',
+  'calculo': '∫',
 };

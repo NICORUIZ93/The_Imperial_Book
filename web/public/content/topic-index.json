@@ -857,6 +857,32 @@
       }
     ]
   },
+  "calculo": {
+    "0": [
+      {
+        "title": "El mapa del curso",
+        "fragment": "tema-1-el-mapa-del-curso"
+      },
+      {
+        "title": "El método de estudio",
+        "fragment": "tema-2-el-metodo-de-estudio"
+      }
+    ],
+    "1": [
+      {
+        "title": "La idea de \"acercarse\"",
+        "fragment": "tema-1-la-idea-de-acercarse"
+      },
+      {
+        "title": "El caso 0/0 (el que confunde a todos)",
+        "fragment": "tema-2-el-caso-0-0-el-que-confunde-a-todos"
+      },
+      {
+        "title": "Cuándo NO existe, y continuidad",
+        "fragment": "tema-3-cuando-no-existe-y-continuidad"
+      }
+    ]
+  },
   "cicd": {
     "0": [
       {

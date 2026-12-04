@@ -22,7 +22,7 @@ CONTENT = PUBLIC / "content"
 INDEX = CONTENT / "topic-index.json"
 TRACKS_WITHOUT_LOGO = {
     "git", "linux", "sql", "arquitectura", "seguridad", "typescript", "kotlin", "docker", "kubernetes",
-    "cicd", "iac", "observabilidad", "mensajeria", "microservicios",
+    "cicd", "iac", "observabilidad", "mensajeria", "microservicios", "calculo",
 }  # usan marca tipográfica en el catálogo (TRACKS_WITHOUT_LOGO en course-data.ts)
 MAX_IMAGE_BYTES = 300 * 1024
 MIN_ALT_CHARS = 10
