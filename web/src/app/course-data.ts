@@ -11,6 +11,7 @@ import { IOS_MODULES } from './tracks/ios.track';
 import { FLUTTER_MODULES } from './tracks/flutter.track';
 import { FOUNDATIONS_MODULES } from './tracks/foundations.track';
 import { CONTROL_1_MODULES } from './tracks/control-1.track';
+import { CALCULO_MODULES } from './tracks/calculo.track';
 import { GIT_MODULES } from './tracks/git.track';
 import { LINUX_MODULES } from './tracks/linux.track';
 import { SQL_MODULES } from './tracks/sql.track';
@@ -886,10 +887,11 @@ export const TRACKS: Track[] = [
   { id: 'mensajeria', name: 'Mensajería y eventos', shortName: 'Mensajería', tagline: 'Eventos de dominio, colas, Kafka, outbox, idempotencia y sagas.', color: '#be185d', icon: 'messages', modules: MENSAJERIA_MODULES },
   { id: 'microservicios', name: 'Microservicios con Spring y Node', shortName: 'Microservicios', tagline: 'Una arquitectura, dos implementaciones: elige la ruta Spring Boot o la ruta Node.js.', color: '#4d7c0f', icon: 'server', modules: MICROSERVICIOS_MODULES },
   { id: 'control-1', name: 'Control 1 — Sistemas de control desde cero', shortName: 'Control 1', tagline: 'Laplace, funciones de transferencia, respuesta temporal, estabilidad, PID y diseño, con cada fórmula demostrada.', color: '#1d4ed8', icon: 'activity', modules: CONTROL_1_MODULES },
+  { id: 'calculo', name: 'Cálculo — de cero a experto', shortName: 'Cálculo', tagline: 'Límites, derivadas, integrales y multivariable, con cada idea verificada en Python.', color: '#2563eb', icon: 'activity', modules: CALCULO_MODULES },
 ];
 
 export const findTrack = (trackId: string): Track | undefined => TRACKS.find(t => t.id === trackId);
 
 /** Cursos sin logotipo propio en public/brands: el catálogo muestra su marca tipográfica. */
-export const TRACKS_WITHOUT_LOGO = new Set<string>(['git', 'linux', 'sql', 'arquitectura', 'seguridad', 'typescript', 'kotlin', 'docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'mensajeria', 'microservicios']);
+export const TRACKS_WITHOUT_LOGO = new Set<string>(['git', 'linux', 'sql', 'arquitectura', 'seguridad', 'typescript', 'kotlin', 'docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'mensajeria', 'microservicios', 'calculo']);
 export const trackLogo = (trackId: string): string | null => TRACKS_WITHOUT_LOGO.has(trackId) ? null : `brands/${trackId}.svg`;

@@ -39,7 +39,7 @@ export const ACADEMY_STAGES: AcademyStage[] = [
   {
     id: 'engineering', number: '06', title: 'Ingeniería especializada',
     description: 'Itinerarios independientes con sus propios prerrequisitos matemáticos y técnicos.',
-    trackIds: ['control-1'],
+    trackIds: ['control-1', 'calculo'],
   },
 ];
 
@@ -71,6 +71,7 @@ export const TRACK_PREREQUISITES: Record<string, string[]> = {
   observabilidad: ['docker'],
   cloud: ['docker'],
   'control-1': [],
+  calculo: [],
 };
 
 /** Rutas: recorridos que encadenan cursos en orden. No tienen contenido propio. */

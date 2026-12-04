@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1733,
+  "currentTopics": 1738,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1733,
+  "provisionalTopics": 1738,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -295,6 +295,34 @@
      "kind": "current",
      "title": null,
      "topicCount": 5
+    }
+   ]
+  },
+  {
+   "id": "calculo",
+   "asset": "content/curriculum-stacks/calculo.json",
+   "hasCurrentTrack": true,
+   "currentTopicCount": 5,
+   "exactBookEvidenceTopicCount": 0,
+   "bookCandidateCount": 0,
+   "courseCandidateCount": 0,
+   "topicCount": 5,
+   "moduleCount": 2,
+   "bookCount": 0,
+   "courseCount": 0,
+   "booksRequiringOcr": 0,
+   "modules": [
+    {
+     "id": "0",
+     "kind": "current",
+     "title": null,
+     "topicCount": 2
+    },
+    {
+     "id": "1",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
     }
    ]
   },

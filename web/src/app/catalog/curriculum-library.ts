@@ -40,6 +40,7 @@ const STACK_NAMES: Record<string, string> = {
   microservicios: 'Microservicios',
   cloud: 'Cloud',
   'control-1': 'Control 1',
+  'calculo': 'Cálculo',
 };
 
 function normalize(value: string): string {

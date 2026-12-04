@@ -1,10 +1,11 @@
-// ── Tokens compartidos por toda la app (catálogo, lector de libro, cloud clásico) ──
+// ── Tokens compartidos por toda la app (catálogo, lector, cloud clásico) ──
 // Apuntan a las variables CSS definidas en src/styles.scss ([data-theme]),
 // así que heredan modo claro/oscuro automáticamente sin tocar cada componente.
-$p:   var(--accent);        // primary (antes teal #0f766e, ahora azul #2563eb/#3b82f6)
-$ph:  var(--accent-hover);  // primary hover
-$pl:  var(--accent-soft);   // primary light bg
-$pm:  var(--border-strong); // primary mid (border)
+// La identidad es "code-first": oscuro por defecto, acento menta de terminal.
+$p:   var(--accent);        // acento principal (menta de terminal)
+$ph:  var(--accent-hover);  // acento hover
+$pl:  var(--accent-soft);   // acento como fondo suave
+$pm:  var(--border-strong); // borde de acento
 $g:   var(--success);       // green (success)
 $gl:  var(--success-soft);  // green light
 $gm:  var(--success);       // green mid
@@ -23,9 +24,20 @@ $bg2: var(--bg-subtle);     // subtle bg
 $wh:  var(--bg-elevated);
 $sw:  269px;   // sidebar width + 1px rule
 $th:  62px;    // topbar height
-$rr:  8px;     // radius card
-$rs:  6px;     // radius small
-$rl:  12px;    // radius large
+// Radios: escala única (small / card / large / pill).
+$rs:  8px;     // radius small (controles)
+$rr:  12px;    // radius card
+$rl:  16px;    // radius large (contenedores)
+$rpill: 999px; // pill
+// Espaciado: escala de 4px usada por los componentes del rediseño.
+$s1: 4px;
+$s2: 8px;
+$s3: 12px;
+$s4: 16px;
+$s5: 24px;
+$s6: 32px;
+$s7: 48px;
+$s8: 64px;
 $sh:  var(--shadow-sm);
 $shm: var(--shadow-md);
 $shl: var(--shadow-lg);
@@ -37,5 +49,5 @@ $grad: var(--grad);         // acento plano (sin degradados)
 $glow: var(--glow);         // halo de acento para hover/activos
 $mono: var(--font-mono);    // fuente monoespaciada (código y detalles técnicos)
 $sans: var(--font-sans);    // fuente de cuerpo/UI
-$serif: var(--font-serif);  // fuente de titulares (Fira Sans Condensed)
+$serif: var(--font-serif);  // fuente de lectura editorial (Source Serif 4)
 $display: var(--font-display);

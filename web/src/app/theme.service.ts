@@ -27,9 +27,10 @@ export class ThemeService {
     } catch {
       // localStorage no disponible: se ignora
     }
-    // Edición libro: la página blanca es la identidad por defecto; el modo
-    // oscuro ("lectura nocturna") queda a un clic y se recuerda.
-    return 'light';
+    // Identidad "code-first": el modo oscuro es el predeterminado, como un
+    // editor de código. El modo claro ("lectura diurna") queda a un clic y se
+    // recuerda la preferencia.
+    return 'dark';
   }
 
   private apply(theme: Theme): void {

@@ -6,8 +6,10 @@ export const routes: Routes = [
     loadComponent: () => import('./catalog/course-catalog').then(m => m.CourseCatalogComponent),
   },
   {
+    // Ruta canónica del catálogo es '/'. '/catalogo' se conserva como alias.
     path: 'catalogo',
-    loadComponent: () => import('./catalog/course-catalog').then(m => m.CourseCatalogComponent),
+    redirectTo: '',
+    pathMatch: 'full',
   },
   // Rutas históricas del laboratorio: se conservan aunque el resto de URLs desconocidas den 404.
   {

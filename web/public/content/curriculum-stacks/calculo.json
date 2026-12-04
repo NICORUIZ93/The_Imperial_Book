@@ -1,0 +1,80 @@
+{
+ "schemaVersion": 1,
+ "stackId": "calculo",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "El mapa del curso",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-el-mapa-del-curso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El método de estudio",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-el-metodo-de-estudio"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "La idea de \"acercarse\"",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-la-idea-de-acercarse"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El caso 0/0 (el que confunde a todos)",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-el-caso-0-0-el-que-confunde-a-todos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cuándo NO existe, y continuidad",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-cuando-no-existe-y-continuidad"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": 0
+}

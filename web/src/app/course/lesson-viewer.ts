@@ -16,6 +16,8 @@ import { glossaryFor } from '../technical-glossary';
 import { TopicIndexService, type IndexedTopic } from '../topic-index.service';
 import { BookModeService } from './book-mode.service';
 import { TopicTitle } from '../topic-title';
+import { escapeHtml, highlightCodeLine } from './code-highlight';
+import { clipSentence, normalizeExerciseAnswer, pageFromParam, type BookPageKind } from './lesson-text';
 
 let mermaidInitialized = false;
 
@@ -121,11 +123,10 @@ function slugify(text: string, seen: Set<string>): string {
   return slug;
 }
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
-}
+// escapeHtml y el resaltado de sintaxis viven en ./code-highlight (extraído
+// para poder cubrirlo con tests). Se reimporta aquí para no cambiar el resto.
 
-type BookPageKind = 'front' | 'topic' | 'back';
+// BookPageKind se importa desde ./lesson-text (fuente de verdad única).
 
 /** Datos de una página-tema que ya existen en el Markdown: nada se inventa. */
 interface BookTopicDetail {
@@ -486,7 +487,7 @@ export class LessonViewerComponent implements OnDestroy {
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
-          fontFamily: '"Fira Sans", "Helvetica Neue", Arial, sans-serif',
+          fontFamily: 'Inter, "Helvetica Neue", Arial, sans-serif',
           flowchart: { htmlLabels: true, curve: 'basis', padding: 10, nodeSpacing: 28, rankSpacing: 34 },
           sequence: { diagramMarginX: 24, diagramMarginY: 18, actorMargin: 48 },
           theme: 'base',
@@ -899,9 +900,11 @@ export class LessonViewerComponent implements OnDestroy {
       wrapper.innerHTML = `<div class="code-example-bar"><span class="code-example-label">${escapeHtml(label)}</span>${showLanguage ? `<span class="code-example-language">${escapeHtml(languageLabel)}</span>` : ''}<button type="button" data-wrap-code aria-pressed="${wrapped}" aria-label="Ajustar líneas de ${escapeHtml(label)}">${wrapped ? 'Sin ajuste' : 'Ajustar'}</button><button type="button" data-copy-code="${index}" aria-label="Copiar ${escapeHtml(label)}">Copiar</button></div>`;
       pre.parentNode?.insertBefore(wrapper, pre);
       wrapper.appendChild(pre);
+      // Guardar el código original ANTES de decorar: decorateCodeLines añade
+      // números de línea por tema, y queremos copiar solo el código.
+      pre.dataset['rawCode'] = code?.textContent ?? '';
       this.decorateCodeLines(pre);
       pre.setAttribute('tabindex', '0');
-      pre.dataset['rawCode'] = code?.textContent ?? '';
       pre.setAttribute('aria-label', `${isTerminal ? 'Comandos' : 'Código'} en ${languageLabel}: ${label}`);
     });
 
@@ -937,8 +940,14 @@ export class LessonViewerComponent implements OnDestroy {
     if (!code || code.dataset['lineDecorated'] === 'true') return;
     const raw = code.textContent ?? '';
     code.dataset['lineDecorated'] = 'true';
+    // El resaltado por palabras clave solo aplica a lenguajes de programación.
+    // En terminal, JSON, YAML, texto plano, etc. colorear "keywords" confunde,
+    // así que ahí solo escapamos.
+    const language = (pre.parentElement?.dataset['language'] ?? '').toLowerCase();
+    const highlight = !/^(bash|sh|shell|console|powershell|zsh|text|txt|plaintext|json|yaml|yml|código|codigo|diff|log|mermaid|anatomy)$/.test(language);
+    const render = (line: string): string => (highlight ? highlightCodeLine(line) : escapeHtml(line)) || ' ';
     code.innerHTML = raw.split('\n').map((line, index) =>
-      `<span class="code-line"><span class="code-line-number" aria-hidden="true">${index + 1}</span><span class="code-line-text">${escapeHtml(line) || ' '}</span></span>`
+      `<span class="code-line"><span class="code-line-number" aria-hidden="true">${index + 1}</span><span class="code-line-text">${render(line)}</span></span>`
     ).join('');
   }
 
@@ -1294,7 +1303,7 @@ export class LessonViewerComponent implements OnDestroy {
   }
 
   private normalizeExerciseAnswer(value: string): string {
-    return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase().replace(/["'`]/g, '').replace(/\s+/g, ' ').trim();
+    return normalizeExerciseAnswer(value);
   }
 
   private addSectionGuides(container: HTMLElement): void {
@@ -1467,12 +1476,7 @@ export class LessonViewerComponent implements OnDestroy {
   }
 
   private pageFromParam(param: string | null): { kind: BookPageKind; topicIndex: number } | null {
-    if (!param) return null;
-    const topic = param.match(/^tema-(\d+)$/);
-    if (topic) return { kind: 'topic', topicIndex: Math.max(0, Number(topic[1]) - 1) };
-    if (param === 'cierre') return { kind: 'back', topicIndex: 0 };
-    if (param === 'portada') return { kind: 'front', topicIndex: 0 };
-    return null;
+    return pageFromParam(param);
   }
 
   private pageForUrl(container: HTMLElement): { kind: BookPageKind; topicIndex: number } {
@@ -1740,18 +1744,7 @@ export class LessonViewerComponent implements OnDestroy {
   }
 
   private clipSentence(text: string, limit: number): string {
-    const clean = text.replace(/\s+/g, ' ').trim();
-    if (clean.length <= limit) return clean;
-    const cut = clean.slice(0, limit);
-    // Preferir el final de una oración antes del límite: un resumen del cierre
-    // no debe quedar cortado a mitad de palabra.
-    const sentenceEnd = Math.max(
-      cut.lastIndexOf('. '),
-      cut.lastIndexOf('; '),
-      cut.lastIndexOf(': '),
-    );
-    if (sentenceEnd > limit * 0.45) return cut.slice(0, sentenceEnd + 1).trim();
-    return `${cut.slice(0, Math.max(0, cut.lastIndexOf(' '))).trim()}…`;
+    return clipSentence(text, limit);
   }
 
   /** Da ancla a la sección de práctica del capítulo cuando el autor la escribió. */
