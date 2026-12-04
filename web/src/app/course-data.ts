@@ -49,8 +49,10 @@ const m = createModule;
 // ELB/CloudFront/Route53/ACM, ElastiCache, CodeBuild/CodeDeploy,
 // Config/AppConfig/Backup, Firehose/Pipes, AppSync/SES, Neptune/OpenSearch,
 // FinOps (Cost Explorer/Pricing/BCM/Tagging/STS) y Transfer Family. Módulo 31:
-// proyecto integrador multi-nube (antes módulo 21, renumerado al final del
-// track para conservar su rol de capstone).
+// proyecto integrador multi-nube (capstone). Módulos 32-35: arquitectura cloud
+// resiliente (redes, landing zones, recuperación), itinerario "Cloud Master"
+// (plataforma, seguridad, datos y FinOps en dos partes) y el cierre DevOps +
+// Cloud. El track tiene 36 módulos (0-35).
 export const COURSE_MODULES: CourseModule[] = [
   m(0,
     'Introducción y preparación',

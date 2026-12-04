@@ -500,7 +500,7 @@
   margin: 18px 0 24px;
   border: 1px solid $bd;
   border-radius: 10px;
-  background: var(--surface-soft, rgba(0,0,0,.02));
+  background: $bg2;
   overflow: hidden;
 }
 .lesson-markdown ::ng-deep .editorial-layer > summary {
@@ -515,8 +515,8 @@
   border-bottom-color: $bd;
 }
 .lesson-markdown ::ng-deep .editorial-layer > summary::-webkit-details-marker { display: none; }
-.lesson-markdown ::ng-deep .editorial-layer-reading { background: var(--surface, #fff); }
-.lesson-markdown ::ng-deep .editorial-layer-build { background: var(--surface-soft, #f7f9fc); }
+.lesson-markdown ::ng-deep .editorial-layer-reading { background: $wh; }
+.lesson-markdown ::ng-deep .editorial-layer-build { background: $bg2; }
 .lesson-markdown ::ng-deep .editorial-layer > :not(summary) { padding-left: 16px; padding-right: 16px; }
 .lesson-markdown ::ng-deep .editorial-layer > :last-child { padding-bottom: 16px; }
 .lesson-markdown ::ng-deep .editorial-marker {
@@ -528,7 +528,7 @@
 }
 .lesson-markdown ::ng-deep .editorial-layer table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font: 400 14px/1.55 var(--font-sans); }
 .lesson-markdown ::ng-deep .editorial-layer th, .lesson-markdown ::ng-deep .editorial-layer td { border: 1px solid $bd; padding: 8px 10px; vertical-align: top; }
-.lesson-markdown ::ng-deep .editorial-layer th { background: var(--surface-soft, #f3f6fb); font-weight: 700; }
+.lesson-markdown ::ng-deep .editorial-layer th { background: $bg2; font-weight: 700; }
 
 // Figuras animadas (animdiagram): SVG en bucle, ancho completo hasta 720px.
 .lesson-markdown ::ng-deep img.animated-figure { display:block; width:100%; max-width:720px; height:auto; margin:18px auto 6px; border-radius:12px; }

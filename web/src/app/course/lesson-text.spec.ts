@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeExerciseAnswer, clipSentence, pageFromParam } from './lesson-text';
+import { normalizeExerciseAnswer, clipSentence, pageFromParam, scrollBehaviorFor, cleanTopicTitle } from './lesson-text';
 
 describe('normalizeExerciseAnswer', () => {
   it('quita acentos, comillas y baja a minúsculas', () => {
@@ -37,5 +37,25 @@ describe('pageFromParam', () => {
   it('devuelve null para nulo o desconocido', () => {
     expect(pageFromParam(null)).toBeNull();
     expect(pageFromParam('otra-cosa')).toBeNull();
+  });
+});
+
+describe('scrollBehaviorFor', () => {
+  it('auto con movimiento reducido, smooth sin él', () => {
+    expect(scrollBehaviorFor(true)).toBe('auto');
+    expect(scrollBehaviorFor(false)).toBe('smooth');
+  });
+});
+
+describe('cleanTopicTitle', () => {
+  it('quita el prefijo "Tema N:"', () => {
+    expect(cleanTopicTitle('Tema 3: Punteros')).toBe('Punteros');
+    expect(cleanTopicTitle('Tema: Introducción')).toBe('Introducción');
+  });
+  it('deja intacto un título sin prefijo', () => {
+    expect(cleanTopicTitle('Colecciones')).toBe('Colecciones');
+  });
+  it('devuelve "Tema" si queda vacío', () => {
+    expect(cleanTopicTitle('   ')).toBe('Tema');
   });
 });
