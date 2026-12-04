@@ -532,7 +532,7 @@ export class LessonViewerComponent implements OnDestroy {
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
-          fontFamily: '"Fira Sans", "Helvetica Neue", Arial, sans-serif',
+          fontFamily: 'Inter, "Helvetica Neue", Arial, sans-serif',
           flowchart: { htmlLabels: true, curve: 'basis', padding: 10, nodeSpacing: 28, rankSpacing: 34 },
           sequence: { diagramMarginX: 24, diagramMarginY: 18, actorMargin: 48 },
           theme: 'base',
