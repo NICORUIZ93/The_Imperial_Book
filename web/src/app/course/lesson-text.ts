@@ -41,3 +41,14 @@ export function pageFromParam(param: string | null): { kind: BookPageKind; topic
   if (param === 'portada') return { kind: 'front', topicIndex: 0 };
   return null;
 }
+
+/** ScrollBehavior según la preferencia de movimiento reducido del usuario.
+ *  Recibe el resultado de matchMedia para poder testearse sin DOM. */
+export function scrollBehaviorFor(prefersReducedMotion: boolean): ScrollBehavior {
+  return prefersReducedMotion ? 'auto' : 'smooth';
+}
+
+/** Limpia el título de un tema quitando el prefijo "Tema N:" si lo hubiera. */
+export function cleanTopicTitle(text: string): string {
+  return text.replace(/^Tema(?:\s+\d+)?\s*:\s*/i, '').trim() || 'Tema';
+}

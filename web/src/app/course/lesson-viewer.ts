@@ -17,7 +17,7 @@ import { TopicIndexService, type IndexedTopic } from '../topic-index.service';
 import { BookModeService } from './book-mode.service';
 import { TopicTitle } from '../topic-title';
 import { escapeHtml, highlightCodeLine } from './code-highlight';
-import { clipSentence, normalizeExerciseAnswer, pageFromParam, type BookPageKind } from './lesson-text';
+import { clipSentence, normalizeExerciseAnswer, pageFromParam, scrollBehaviorFor, cleanTopicTitle, type BookPageKind } from './lesson-text';
 
 let mermaidInitialized = false;
 
@@ -1796,7 +1796,7 @@ export class LessonViewerComponent implements OnDestroy {
   private topicTitle(heading: HTMLElement): string {
     const copy = heading.cloneNode(true) as HTMLElement;
     copy.querySelectorAll('button, .section-number').forEach(el => el.remove());
-    return copy.textContent?.replace(/^Tema(?:\s+\d+)?\s*:\s*/i, '').trim() || 'Tema';
+    return cleanTopicTitle(copy.textContent ?? '');
   }
 
   private annotateTechnicalTerms(container: HTMLElement): void {
@@ -1979,7 +1979,8 @@ export class LessonViewerComponent implements OnDestroy {
   }
 
   private scrollBehavior(): ScrollBehavior {
-    return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return scrollBehaviorFor(reduced);
   }
 
 
