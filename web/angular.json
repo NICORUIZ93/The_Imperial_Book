@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "academia-cloud-local": {
+    "the-imperial-book": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -90,10 +90,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "academia-cloud-local:build:production"
+              "buildTarget": "the-imperial-book:build:production"
             },
             "development": {
-              "buildTarget": "academia-cloud-local:build:development"
+              "buildTarget": "the-imperial-book:build:development"
             }
           },
           "defaultConfiguration": "development"
