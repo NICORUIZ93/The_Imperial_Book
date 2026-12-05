@@ -32,6 +32,8 @@ flowchart LR
   UseCase --> Result[Resultado de dominio]
 ```
 
+Toda carga útil entrante llega a la frontera HTTP tipada como `unknown` y pasa por `parseCreateEnvio`, respaldado por `CreateEnvioInput` en `zod` con `.strict()`. Si falta un campo, cambia un tipo o sobra una propiedad, el parser corta el flujo con `400` y errores seguros; si valida, entrega un DTO confiable al caso de uso. Este retorna una unión discriminada (`CrearEnvioResultado`) que `toHttp` traduce exhaustivamente con `assertNever`, evitando `TypeError` y respuestas `500` por entradas inesperadas.
+
 #### Glosario del tema
 
 - **Frontera de validación:** Punto de entrada (HTTP, cola, archivo) donde datos externos `unknown` se validan con un esquema de runtime antes de pasar a la lógica de negocio.
@@ -161,6 +163,10 @@ flowchart LR
   Response --> Compare[Comparar comportamiento]
   Compare -->|cambio incompatible| Fail[Prueba falla antes de liberar]
 ```
+
+1. Las expectativas concretas de un cliente (como `app-movil`) se codifican en requests ejecutables de `node --test` que llaman por HTTP a `startTestServer()`, levantado en un puerto efímero (`listen(0)`).
+2. El servidor real (`createApp`) procesa `POST /envios` y emite códigos de estado (`201`, `400`, `409`), cabeceras `Content-Type` (`application/json` o `application/problem+json`) y cuerpo JSON observables.
+3. Las aserciones contrastan la respuesta real contra el contrato y fallan antes de liberar si alguien renombra un campo o rompe Problem Details, detectando cambios que los mocks ocultan.
 
 #### Glosario del tema
 
@@ -382,6 +388,8 @@ flowchart LR
   Schema --> Gate[Gate de release]
   Diff --> Gate
 ```
+
+El contrato versionado `openapi.yaml` (OpenAPI 3.1) pasa primero por `redocly lint` para validar su estructura, mientras los esquemas (`Delivery` y `Problem` con `additionalProperties: false`) se compilan con `Ajv2020` para verificar requests y responses reales del servidor local (`GET /deliveries/{id}`). Combinado con la comprobación de compatibilidad frente al baseline del consumidor, `npm run check` actúa como **gate de release** que impide la deriva de contrato (*contract drift*) entre la especificación y la API real.
 
 #### Glosario del tema
 
@@ -612,6 +620,10 @@ flowchart TD
   Effect --> Commit[Commit antes de responder]
 ```
 
+1. Al llegar un `POST` con `Idempotency-Key` estable, el servidor reserva la clave compuesta `(actor_id, operation, key)` en `idempotency_keys` dentro de una única transacción de PostgreSQL.
+2. Si la clave es nueva, inserta el registro en `envios` y el evento en `outbox`, almacena `response_status`/`response_body` y hace `COMMIT` antes de responder.
+3. Ante reintentos, compara `request_hash`: si coincide, devuelve la respuesta guardada sin duplicar efectos; si difiere, responde `409 Conflict`, impidiendo envíos o cobros repetidos tras un timeout de red.
+
 #### Glosario del tema
 
 - **Clave de idempotencia (`Idempotency-Key`):** Identificador estable generado por el cliente por intención de operación, acotado por `(actor_id, operation, key)` para aislar actores y endpoints.
@@ -739,6 +751,8 @@ flowchart LR
   Source[Fuente autoritativa] --> Reconcile[Reconciliar proyección]
   Reconcile --> Repair[Reparar evento ausente]
 ```
+
+En la ruta de entrada, `verificar` calcula el HMAC-SHA256 sobre los bytes crudos (`rawBody`) con prefijo `v1.<timestamp>.`, compara la firma en tiempo constante mediante `timingSafeEqual`, valida una ventana de ±300 s y deduplica por `deliveryId` para aplicar cada evento una sola vez o rechazar falsificaciones y replays. Como red de seguridad, `reconciliar` contrasta periódicamente la fuente autoritativa contra `procesados` y repara solo los eventos ausentes, recuperando webhooks perdidos en caídas sin reprocesar pagos.
 
 #### Glosario del tema
 

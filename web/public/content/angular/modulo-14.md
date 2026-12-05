@@ -36,6 +36,10 @@ flowchart LR
   B["input con aria-describedby='error-id'"] --> Y[axe: sin violaciones]
 ```
 
+1. **Campo desconectado del mensaje de error:** Cuando un `<input>` inválido carece de `aria-describedby`, el árbol de accesibilidad (*AOM*) no vincula el mensaje visual con el control, por lo que los lectores de pantalla omiten la causa del error y `axe-core` reporta una violación real.
+2. **Enlace semántico condicional en Angular:** Al vincular `[attr.aria-describedby]="mostrarError() ? 'error-id' : null"` apuntando al `id` del mensaje de error, Angular solo inserta el atributo cuando el error está realmente en el DOM.
+3. **Verificación automatizada:** Con la relación semántica presente, el lector anuncia el error al enfocar el campo y la auditoría con `vitest-axe` / `axe-core` pasa sin violaciones.
+
 </details>
 
 <details>
@@ -214,6 +218,10 @@ flowchart LR
   N2[cantidad = 1] --> R2["Intl.PluralRules('es').select(1)"]
   R2 --> C2["'one' -> '1 tarea'"]
 ```
+
+1. **Clasificación delegada a `Intl.PluralRules`:** En lugar de escribir `cantidad === 1 ? 'tarea' : 'tareas'`, llamas a `new Intl.PluralRules('es').select(cantidad)` para que el motor ICU/CLDR del navegador determine la categoría gramatical del número.
+2. **Mapeo por categoría plural del *locale*:** Para `0`, el español devuelve `'other'` (produciendo `'0 tareas'`); para `1`, devuelve `'one'` (produciendo `'1 tarea'`).
+3. **Escalabilidad real a otros idiomas:** Al basar la lógica en categorías CLDR (`zero`, `one`, `two`, `few`, `many`, `other`) y no en condicionales rígidos, la misma función se adapta a idiomas con múltiples formas plurales simplemente cambiando el *locale* y su mapa de plantillas.
 
 </details>
 
@@ -427,6 +435,10 @@ flowchart LR
     X --> G2["Grabar otra vez y comparar"]
 ```
 
+1. **Medición antes de tocar código:** Graba la interacción lenta en el Profiler de Angular DevTools y selecciona la barra de ciclo de detección de cambios más alta.
+2. **Identificación del cuello de botella en el *flame graph*:** El bloque más ancho señala el componente responsable y revela la hipótesis concreta: un método llamado directamente desde la plantilla (como `puntaje(envio)`) se recalcula para todas las filas en cada ciclo.
+3. **Refactorización a `computed()` y verificación:** Reemplazar el método en plantilla por un `computed()` memoriza el resultado mientras los signals de entrada no cambien; volver a grabar en el Profiler te confirma con cifras reales cuánto cayó el tiempo de ejecución.
+
 </details>
 
 <details>
@@ -528,6 +540,10 @@ flowchart LR
     N --> T{"¿innerHTML con TrustedHTML?"}
     T -->|no| B
 ```
+
+1. **Emisión de un `nonce` único por respuesta:** El servidor genera bytes aleatorios (`randomBytes`) en cada solicitud HTTP, los incluye en la cabecera `Content-Security-Policy` y los inyecta en `index.html` y en `ngCspNonce` para Angular.
+2. **Filtrado de scripts en el navegador:** Cuando el navegador encuentra un `<script>`, comprueba si porta exactamente el `nonce` de esa respuesta; cualquier script inyectado por XSS carece del token y queda bloqueado y reportado antes de ejecutarse.
+3. **Defensa en DOM con Trusted Types:** Con `require-trusted-types-for 'script'`, cualquier escritura peligrosa en sumideros como `innerHTML` exige un objeto `TrustedHTML` producido por una política autorizada (como la de Angular), bloqueando cadenas crudas no sanitizadas.
 
 </details>
 

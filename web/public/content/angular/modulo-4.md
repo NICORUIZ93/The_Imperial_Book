@@ -520,6 +520,10 @@ sequenceDiagram
 
 #### CÓMO FUNCIONA
 
+1. **Precarga antes de instanciar la vista:** Cuando el usuario navega a `/envios/ENV-42`, el `Router` detiene la activación y ejecuta primero la función `envioResolver` (`ResolveFn`) con los parámetros de la ruta.
+2. **Decisión de continuidad o desvío:** El resolver consulta `EnviosService`; si el envío existe devuelve el objeto `Envio`, y si el backend indica que no existe devuelve un `RedirectCommand` que cancela la navegación sin montar la pantalla rota.
+3. **Activación directa con datos garantizados:** Solo cuando el resolver entrega el `Envio`, el `Router` instancia `DetalleEnvio` y (con `withComponentInputBinding()`) inyecta el resultado directo en su `input.required<Envio>()`, eliminando parpadeos de pantalla vacía.
+
 </details>
 
 <details>

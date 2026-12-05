@@ -52,6 +52,10 @@ graph TD
     style G fill:#e8f5e9
 ```
 
+1. **Ruta padre persistente con `<Outlet />`:** La ruta `/envios` monta `LayoutEnvios`, que renderiza la barra de filtro de zona y reserva un hueco `<Outlet />` donde React Router inyectará la ruta hija activa.
+2. **Intercambio exclusivo del contenido hijo:** Las rutas hijas (`index: true` con `ListaEnvios` y `path: ':id'` con `DetalleEnvio`) se montan dentro de ese `<Outlet />` según la URL actual.
+3. **Preservación de estado al navegar:** Al pasar de `/envios` a `/envios/1`, `LayoutEnvios` nunca se desmonta ni recrea, por lo que la barra de filtro conserva su texto y estado intactos mientras solo cambia el interior del `<Outlet />`.
+
 </details>
 
 <details>
@@ -279,6 +283,10 @@ graph LR
     style D fill:#e8f5e9
     style E fill:#ffebee
 ```
+
+1. **Intercepción en la capa de rutas:** Cuando un usuario navega a `/admin`, React Router evalúa primero el envoltorio `RutaProtegida` en lugar de renderizar directamente `<Admin />`.
+2. **Evaluación del rol en sesión:** `RutaProtegida` consulta el rol actual; si corresponde a supervisor devuelve `children` (`<Admin />`), y si no, devuelve `<Navigate to="/" replace />` para redirigir sin dejar la URL prohibida en el historial.
+3. **Recordatorio de seguridad real:** Este flujo mejora la experiencia de navegación en el cliente, pero nunca sustituye la validación de autorización en los endpoints del backend porque el código del navegador es inspeccionable.
 
 </details>
 

@@ -580,6 +580,10 @@ flowchart LR
     U --> P["posiciones, video, DNS"]
 ```
 
+1. **Resolución de nombre a IP:** Antes de enviar un solo paquete, `dns.lookup` traduce un nombre legible como `localhost` a una dirección IP concreta (`127.0.0.1`) consultando al resolver del sistema operativo.
+2. **Transporte fiable con TCP (`net`):** Sobre esa IP, TCP establece una conexión previa, numera paquetes, garantiza entrega ordenada y retransmite pérdidas; por eso sostiene protocolos que no toleran corrupción como HTTP, WebSocket y bases de datos.
+3. **Transporte ligero con UDP (`dgram`):** En contraste, UDP dispara datagramas sueltos sin apretón de manos ni reintentos; es ideal para telemetría de posiciones GPS, video en vivo o consultas DNS donde un paquete viejo ya no sirve.
+
 #### Glosario del tema
 
 - **TCP (`node:net`)**
@@ -694,6 +698,10 @@ sequenceDiagram
     S-->>C: stream 1: 200
     S-->>C: stream 3: 200
 ```
+
+1. **Negociación TLS y ALPN en un solo saludo:** El cliente inicia el *handshake* TLS anunciando en la extensión ALPN que soporta `h2` y `http/1.1`; el servidor Node responde con su certificado digital y confirma `h2` sin añadir viajes extra de red.
+2. **Multiplexación de streams en paralelo:** Sobre esa única conexión TCP cifrada, el cliente envía simultáneamente `GET /rutas` en el stream 1 y `GET /paradas` en el stream 3, evitando el bloqueo en cabecera (*head-of-line*) a nivel HTTP.
+3. **Respuestas independientes:** El servidor Node devuelve cada `200` etiquetado con su identificador de stream tan pronto está listo, mejorando la latencia cuando una página o app solicita varios recursos a la vez.
 
 #### Glosario del tema
 

@@ -29,6 +29,10 @@ flowchart LR
   Vmstat -->|"st alto"| Cloud["Vecino ruidoso / CPU credits agotados"]
 ```
 
+1. Ante un **load average** elevado, ejecutar `vmstat 1` separa dos cuellos muy distintos comparando `r` (procesos listos para CPU) frente a `b` (procesos bloqueados en I/O ininterrumpible).
+2. Si `r > nproc` con `%us` alto, la saturación es de cómputo y `pidstat -u -w 1` señala al proceso culpable; si `b > 0` y sube `%wa`, el atasco está en disco o NFS y toca medir latencia con `iostat -xz`.
+3. Un `%st` (*steal*) alto delata contención en el hipervisor cloud o créditos de CPU agotados, evitando escalar o reiniciar a ciegas el recurso equivocado.
+
 #### Glosario del tema
 - **`iowait` (`wa`):** porcentaje de tiempo en que la CPU estuvo ociosa mientras existía al menos una operación pendiente de disco.
 - **`steal` (`st`):** porcentaje de tiempo que tu VM quería usar CPU pero el hipervisor se la asignó a otra instancia física.
@@ -84,6 +88,8 @@ flowchart LR
   Check -->|"Sí"| Reclaim["Libera Page Cache sin parar"]
   Check -->|"No ni swap"| OOM["OOM Killer termina proceso con mayor oom_score"]
 ```
+
+El kernel aprovecha la RAM ociosa como **Page Cache** para acelerar lecturas de disco, de modo que `free` puede verse mínimo mientras la columna `available` de `free -h` sigue saludable. Cuando una app solicita memoria, Linux verifica si queda `available` suficiente: si alcanza, libera Page Cache al instante sin detener procesos; solo cuando se agotan memoria recuperable y swap actúa el **OOM Killer** (rastreable en `dmesg -T`) terminando el proceso con mayor `oom_score`. Acotar `MemoryHigh` y `MemoryMax` en `systemd` evita que un leak de un worker mate a la base de datos.
 
 #### Glosario del tema
 - **Page Cache:** copias de bloques recientes de archivos en RAM mantenidas por el kernel para acelerar lecturas y devueltas automáticamente ante presión de memoria.
@@ -147,6 +153,10 @@ flowchart LR
   Fail --> Iostat["iostat -xz 1 (await y %util)"]
   Fail --> Lsof["lsof -p &lt;PID&gt; | wc -l vs /proc/&lt;PID&gt;/limits"]
 ```
+
+1. Frente a un error o lentitud reportada, el diagnóstico se abre en tres frentes paralelos comenzando por `journalctl -u servicio -p err..crit --since '15 min ago'` (o `-b -1` tras un reinicio) para aislar fallos sin ruido de otras unidades.
+2. En disco, `iostat -xz 1` revela si la latencia media (`await`) o la saturación (`%util`) explican el cuello de botella.
+3. En simultáneo, comparar `lsof -p <PID> | wc -l` (o `/proc/<PID>/fd`) contra `Max open files` en `/proc/<PID>/limits` detecta fugas de sockets antes de que el proceso colapse por `Too many open files`.
 
 #### Glosario del tema
 - **`await`:** tiempo medio total en milisegundos (cola + servicio) que tarda una petición I/O de disco en completarse.

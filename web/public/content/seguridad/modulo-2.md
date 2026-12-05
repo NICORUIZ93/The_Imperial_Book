@@ -29,6 +29,10 @@ sequenceDiagram
   AuthServer-->>App: id_token + access_token + refresh_token
 ```
 
+1. Antes de redirigir al usuario hacia `/authorize`, la app genera un `code_verifier` secreto, envía solo su huella `code_challenge` (`SHA-256` / `S256`) y añade un `state` aleatorio contra *Login CSRF*.
+2. Tras autenticar al usuario, el `AuthServer` redirige de vuelta con un código efímero (`?code=XYZ`) y el mismo `state`, nunca con el `access_token` expuesto en la URL.
+3. La app canjea ese código en `POST /token` revelando el `code_verifier` original; el servidor recalcula el hash y solo entrega `id_token`, `access_token` y `refresh_token` si coincide, neutralizando códigos interceptados.
+
 #### Glosario del tema
 - **PKCE (Proof Key for Code Exchange):** extensión obligatoria en OAuth 2.1 que protege el intercambio del código de autorización frente a interceptación mediante un par `code_verifier` / `code_challenge`.
 - **`state` / `nonce`:** parámetros aleatorios de alta entropía que previenen ataques CSRF en el callback OAuth y ataques de repetición sobre el `id_token`.
@@ -139,6 +143,10 @@ flowchart LR
   CheckAlg -->|"Sí"| JWKS["2. Buscar clave por kid en JWKS cacheado"]
   JWKS --> Sig["3. Verificar firma + iss + aud + exp"]
 ```
+
+1. Cuando llega un `Bearer JWT` (`header.payload.sig`), el servidor impone primero su lista blanca de algoritmos (`RS256` o `EdDSA`) e ignora cualquier cabecera maliciosa como `alg=none` o un salto a `HS256` (*key confusion*).
+2. A continuación extrae el `kid` para recuperar la llave pública correspondiente desde el documento **JWKS** cacheado (`/.well-known/jwks.json`), soportando rotación sin cortes.
+3. Por último valida la firma criptográfica y exige que `iss`, `aud` y `exp` coincidan con el emisor, tu servicio exacto y la hora actual, impidiendo reutilizar tokens caducados o emitidos para otra API.
 
 #### Glosario del tema
 - **JWKS (JSON Web Key Set):** documento JSON público en `/.well-known/jwks.json` que expone las claves públicas actuales del proveedor de identidad identificadas por `kid`.

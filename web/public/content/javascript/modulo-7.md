@@ -32,6 +32,10 @@ flowchart LR
     CJS["CommonJS: require dinámico"] --> RUNTIME["resolución al ejecutar"]
 ```
 
+1. **Grafo estático en ESM (`import`/`export`):** Al ser declarativos y evaluarse antes de ejecutar el código, las herramientas de build construyen el grafo completo de dependencias de forma estática y aplican *tree-shaking* eliminando exports no utilizados.
+2. **Resolución dinámica en CommonJS (`require`):** Como `require()` es una función síncrona que puede llamarse dentro de `if` o con rutas construidas en ejecución, el grafo solo se conoce al correr el programa y dificulta la poda automática.
+3. **Implicación práctica:** Usar ESM en proyectos nuevos estandariza el código entre Node.js y navegadores modernos y habilita optimizaciones de empaquetado más agresivas.
+
 #### REGLA PRÁCTICA
 Para código nuevo, usa ESM (`import`/`export`): al ser estático, una herramienta de build puede analizar el grafo de dependencias antes de ejecutar nada y eliminar lo que no se usa (tree-shaking). Solo recurre a `require` dinámico de CommonJS cuando necesites decidir en tiempo de ejecución qué módulo cargar, algo que ESM no permite de forma estática.
 
@@ -126,6 +130,10 @@ flowchart LR
     SOURCE --> SPLIT["import dinámico"] --> LAZY["chunk bajo demanda"]
 ```
 
+1. **Poda de código muerto (*tree-shaking*):** El bundler analiza los `import`/`export` estáticos desde los módulos fuente y descarta las funciones puras no referenciadas antes de construir el `chunk inicial`.
+2. **División de carga (*code-splitting*):** Cada `import()` dinámico actúa como punto de corte explícito donde el bundler separa un `chunk bajo demanda` independiente del bundle principal.
+3. **Impacto en velocidad de arranque:** El navegador descarga únicamente el código mínimo para mostrar la pantalla inicial y pide los chunks secundarios solo cuando el usuario realmente abre esas vistas.
+
 </details>
 
 <details>
@@ -215,6 +223,10 @@ flowchart LR
     DEV["npm run dev"] --> NATIVE["ESM nativo + transformaciones esbuild"]
     BUILD["npm run build"] --> ROLLUP["Rollup"] --> DIST["dist: chunks, hash y minificación"]
 ```
+
+1. **Desarrollo instantáneo (`npm run dev`):** Vite no empaqueta toda la app al arrancar; sirve los archivos como ESM nativo directamente al navegador bajo demanda y usa `esbuild` (en Go) para transpilar archivos individuales y pre-empaquetar `node_modules` en milisegundos.
+2. **Empaquetado optimizado para producción (`npm run build`):** Al compilar para producción, Vite delega en `Rollup` para analizar todo el grafo, aplicar *tree-shaking*, dividir chunks, minificar y añadir *hashes* de caché en `dist/`.
+3. **Por qué conviene probar siempre el build:** Como `dev` y `build` usan mecanismos distintos, verificar con `vite preview` detecta rutas rotas o imports inválidos antes de desplegar.
 
 </details>
 
@@ -308,6 +320,10 @@ flowchart LR
     EXPORTS["exports: API pública"] --> CONSUMER["consumidores permitidos"]
     SCRIPTS["scripts: tareas repetibles"] --> TEAM["equipo y CI"]
 ```
+
+1. **Formato de módulos con `"type"`:** Declarar `"type": "module"` indica a Node.js que interprete todos los archivos `.js` del paquete como ES Modules en vez de CommonJS.
+2. **Frontera pública estricta con `"exports"`:** El campo `exports` define los únicos puntos de entrada permitidos; cualquier consumidor que intente importar un archivo interno no listado recibe `ERR_PACKAGE_PATH_NOT_EXPORTED`, protegiendo tus refactors internos.
+3. **Automatización reproducible con `"scripts"`:** Centralizar `dev`, `build` y `test` en `scripts` garantiza que todo el equipo y los runners de CI ejecuten exactamente los mismos comandos.
 
 </details>
 
@@ -475,6 +491,10 @@ flowchart TD
     NEED -->|"transformar sintaxis"| TRANSFORM["Babel / SWC / esbuild"]
 ```
 
+1. **Orquestación moderna para aplicaciones (`Vite`):** Si inicias una aplicación web nueva, Vite combina servidor de desarrollo rápido sobre ESM nativo con builds de producción listos sin configuración manual extensa.
+2. **Empaquetado especializado (`Rollup` vs `Webpack`):** Para publicar una biblioteca limpia con múltiples formatos y *tree-shaking* preciso destaca `Rollup`, mientras `Webpack` sigue siendo la opción cuando mantienes un proyecto legado con plugins y loaders muy personalizados.
+3. **Capa de transformación de sintaxis:** Herramientas como `Babel`, `SWC` y `esbuild` se encargan específicamente de transpilar TypeScript, JSX o sintaxis moderna a JavaScript compatible con tu objetivo.
+
 </details>
 
 <details>
@@ -567,6 +587,10 @@ flowchart LR
     B -. "ciclo: lee a.mjs solo dentro de funciones" .-> A
     C --> J["config.json"]
 ```
+
+1. **Bloqueo ordenado con *top-level `await`*:** Cuando `main.mjs` importa `config.mjs` y este usa `await readFile(...)` en el nivel superior, V8 pausa la evaluación de `main.mjs` hasta que `config.json` se haya leído y parseado.
+2. **Enlaces vivos en ciclos (`a.mjs` ↔ `b.mjs`):** En ESM las importaciones son *live bindings*; si `b.mjs` lee un `export const` de `a.mjs` en el nivel superior antes de que `a.mjs` termine su inicialización, falla en la TDZ.
+3. **Resolución segura de ciclos:** Diferir la lectura de los símbolos importados dentro de funciones en `b.mjs` garantiza que, al invocarse, ambos módulos ya finalizaron su inicialización y los enlaces vivos contienen sus valores reales.
 
 </details>
 
@@ -661,6 +685,10 @@ flowchart LR
     I -->|hash coincide| OK["instala"]
     I -->|hash distinto| NO["rechaza: EINTEGRITY"]
 ```
+
+1. **Registro de huella criptográfica:** Cuando se publica `rutas-util 1.0.0` en el registro npm, la primera instalación graba en `package-lock.json` su resumen criptográfico exacto (`integrity: sha512-...`).
+2. **Verificación determinista en `npm ci`:** En cada build de CI, `npm ci` descarga el `.tgz` del registro, recalcula su hash SHA-512 y lo compara byte a byte contra el valor congelado en `package-lock.json`.
+3. **Bloqueo ante alteración (`EINTEGRITY`):** Si el hash coincide, instala el paquete; si un solo byte fue alterado en el registro o en tránsito, `npm ci` rechaza la instalación con `EINTEGRITY` deteniendo el ataque a la cadena de suministro.
 
 </details>
 

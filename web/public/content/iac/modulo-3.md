@@ -27,6 +27,8 @@ flowchart LR
   New --> Plan["Plan: 0 added, 0 changed, 0 destroyed"]
 ```
 
+Renombrar un recurso o trasladarlo a un submódulo altera su dirección lógica en `terraform.tfstate`, pasando por ejemplo de `local_file.a` a `module.cfg.local_file.a`. Sin aviso, Terraform interpretaría que el objeto viejo murió y planificaría destruirlo con sus datos para crear otro vacío. Declarar `moved { from = ... to = ... }` en HCL reasigna la ruta en el estado dejando intacta la infraestructura real, reporta `0 added, 0 changed, 0 destroyed` y viaja en Git hacia todos los entornos.
+
 #### Glosario del tema
 - **Bloque `moved`:** instrucción declarativa versionable que instruye a Terraform a reasignar la ruta en el estado sin recrear la infraestructura física.
 - **Bloque `import`:** sintaxis HCL (Terraform 1.5+ / OpenTofu) para vincular un recurso externo existente con un bloque HCL como parte de un `plan`/`apply` revisado en PR.
@@ -87,6 +89,10 @@ flowchart LR
   Mock --> Assert["assert { condition = ... }"]
   Mock --> Neg["expect_failures = [var.entorno]"]
 ```
+
+1. Ejecutar `terraform test` carga la suite `tests/modulo.tftest.hcl` y levanta un `mock_provider` junto a bloques `run` con `command = plan`, evaluando el módulo en segundos sin crear recursos pagos ni requerir credenciales cloud.
+2. Los casos positivos usan `assert { condition = ... }` para verificar outputs, nombres o políticas obligatorias (como retención mínima en `prod`).
+3. Los casos negativos con `expect_failures = [var.entorno]` garantizan que las reglas `validation` realmente rechacen entradas rotas, evitando que un refactor futuro borre validaciones en silencio.
 
 #### Glosario del tema
 - **`.tftest.hcl`:** formato oficial de pruebas de Terraform/OpenTofu compuesto por bloques `run` con aserciones y `expect_failures`.

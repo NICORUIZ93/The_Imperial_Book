@@ -27,6 +27,8 @@ flowchart LR
   ForEach["for_each = toset(['alta','media','baja']) -> quitas 'alta'"] --> Safe["'media' y 'baja' conservan clave -> 0 cambios en ellas"]
 ```
 
+Usar `count` sobre `["alta", "media", "baja"]` vincula cada recurso a una posición numérica (`[0]`, `[1]`, `[2]`). Si quitas `"alta"`, `"media"` pasa de `[1]` a `[0]` y `"baja"` de `[2]` a `[1]`, obligando a Terraform a destruir o recrear colas activas intactas. Al cambiar a `for_each = toset(...)` o a un mapa, cada instancia conserva su clave nominal (`each.key`) y eliminar `"alta"` planifica exactamente `0 to change, 1 to destroy` sin tocar las demás.
+
 #### Glosario del tema
 - **`for_each`:** meta-argumento de Terraform que instancia recursos indexados por clave de mapa o elemento único de conjunto (`toset`), preservando identidades al añadir o eliminar elementos.
 
@@ -88,6 +90,8 @@ flowchart LR
   Var -->|"Válido"| Mod["Submódulo ./modules/cola"]
   Mod --> Out["output arn / url"]
 ```
+
+Definir bloques `validation { condition = ... }` dentro de `variables.tf` evalúa los parámetros durante `terraform validate` y `terraform plan` antes de llamar a ninguna API. Si alguien pasa `entorno = "invalido"` o una retención fuera de rango, el flujo se detiene en segundos devolviendo `error_message`. Solo con entradas válidas y `precondition` cumplidas se instancia el submódulo `./modules/cola` y se exportan sus `output` (`arn` o `url`), evitando fallos tardíos a mitad de un `apply`.
 
 #### Glosario del tema
 - **Bloque `validation`:** regla declarativa dentro de `variable` evaluada durante `terraform validate` y `plan` para impedir valores inválidos antes de provisionar nada.

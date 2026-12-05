@@ -172,6 +172,10 @@ sequenceDiagram
     V->>S: unsubscribe() al destruirse
 ```
 
+1. **Suscripción de la vista al store:** Al montarse, la vista registra su función `render` con `store.subscribe(render)` para enterarse de futuros cambios sin acoplar el store a detalles del DOM.
+2. **Actualización unidireccional e inmutable:** Cuando ocurre una acción, se invoca `store.setState(cambio)`; el store genera una nueva instantánea congelada (`Object.freeze`) sin mutar la anterior y notifica a todos los suscriptores con el nuevo estado.
+3. **Desuscripción al desmontar:** Al destruirse la vista, invoca `unsubscribe()` para retirar su callback del store, evitando fugas de memoria y renders sobre nodos DOM eliminados.
+
 </details>
 
 <details>
@@ -398,6 +402,10 @@ Al finalizar este tema podrás:
 flowchart LR
     ROUTER["URL y router"] --> VIEW["vista activa"] --> ACTION["acción del usuario"] --> API["caso de uso / API"] --> STORE["store inmutable"] --> VIEW
 ```
+
+1. **Enrutamiento y ciclo de vida de la vista:** El `router` interpreta la URL, ejecuta `destroy()` sobre la vista anterior (limpiando listeners, suscripciones y `AbortController`) y monta la nueva vista activa en el contenedor.
+2. **Flujo de acción hacia el backend y el store:** Una interacción del usuario dispara un caso de uso o llamada a la API; con la respuesta, se actualiza el store inmutable en un solo punto.
+3. **Cierre reactivo del ciclo:** El store notifica a la vista activa, que vuelve a renderizar el estado actualizado cerrando un bucle unidireccional predecible sin dependencias de frameworks.
 
 </details>
 

@@ -26,6 +26,10 @@ flowchart LR
   Final --> Run["USER node + CMD node dist/server.js"]
 ```
 
+1. **Etapa de compilación aislada (`build`):** La primera etapa instala todas las dependencias (`npm ci`), ejecuta `tsc` y genera únicamente el JavaScript compilado en `/app/dist`, dejando allí compiladores, `@types` y herramientas de desarrollo.
+2. **Etapa de producción mínima:** La segunda etapa parte de una imagen base limpia, instala solo dependencias de ejecución (`npm ci --omit=dev`) y copia `/app/dist` desde la etapa anterior mediante `COPY --from=build`.
+3. **Ejecución endurecida:** La imagen final pesa mucho menos, tiene menor superficie de vulnerabilidades y arranca bajo el usuario sin privilegios `USER node` ejecutando `node dist/server.js`.
+
 #### Glosario del tema
 
 - **Build multi-stage (`FROM ... AS ...`)**
@@ -158,6 +162,10 @@ flowchart TD
   Ready -->|no| Unready["GET /ready devuelve 503"]
   Ready -->|sí| Serving["GET /ready devuelve 200"]
 ```
+
+1. **Validación al arranque (fail-fast):** Antes de abrir el puerto, el proceso valida sus variables de entorno; si falta una configuración crítica, aborta inmediatamente para que el despliegue falle de forma visible en lugar de servir tráfico roto.
+2. **Liveness (`GET /live`):** Una vez iniciado, `/live` confirma simplemente que el Event Loop del proceso está vivo y respondiendo; si falla, el orquestador reinicia el contenedor.
+3. **Readiness (`GET /ready`):** En paralelo, `/ready` verifica las dependencias externas indispensables (base de datos, colas); devuelve `503` mientras no estén listas para retirar la instancia del balanceador sin reiniciarla, y pasa a `200` en cuanto puede recibir tráfico real.
 
 #### Glosario del tema
 
@@ -302,6 +310,10 @@ flowchart LR
   Switch --> Term["Enviar SIGTERM a v1 (server.close)"]
   Term --> Done[v1 drena y sale sin cortes]
 ```
+
+1. **Arranque paralelo sin corte:** Mientras la instancia `v1` sigue atendiendo clientes, el orquestador o PM2 levanta la nueva instancia `v2` en segundo plano sin tocar todavía el tráfico activo.
+2. **Verificación previa al cambio:** El tráfico solo se conmuta hacia `v2` cuando esta señala que está lista (evento `ready` o `200` en `/ready`), evitando enviar peticiones a un proceso que aún está iniciando o que falló al arrancar.
+3. **Drenaje limpio de `v1`:** Tras redirigir las nuevas conexiones a `v2`, se envía `SIGTERM` a `v1` para que `server.close()` termine de responder las peticiones en vuelo y se apague sin provocar errores `502`.
 
 #### Glosario del tema
 
@@ -463,6 +475,10 @@ flowchart LR
   Nginx -->|X-Request-ID + X-Forwarded-For| A[backend-a:3000]
   Nginx -->|X-Request-ID + X-Forwarded-For| B[backend-b:3000]
 ```
+
+1. **Punto de entrada único en el borde:** Los clientes HTTP se conectan únicamente a Nginx en el puerto `8080`, ocultando la topología interna y descargando tareas como TLS, compresión o límites de conexión del proceso Node.
+2. **Reparto de carga entre réplicas:** Nginx distribuye las peticiones entre `backend-a:3000` y `backend-b:3000` (el *upstream*), permitiendo escalar horizontalmente y aislar la caída de un worker.
+3. **Conservación de trazabilidad e IP real:** En cada reenvío inyecta `X-Request-ID` y `X-Forwarded-For` para que Node no vea siempre la IP interna del proxy y mantenga correlacionados los logs desde el borde hasta el backend.
 
 #### Glosario del tema
 

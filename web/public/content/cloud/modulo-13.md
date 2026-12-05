@@ -79,6 +79,10 @@ flowchart TD
     C --> E["EC2 mode → tú gestionas las instancias EC2 subyacentes (más control)"]
 ```
 
+1. **Plano de la tarea (`Task Definition`):** Declara qué imagen de contenedor ejecutar, qué puertos expone, sus variables de entorno y cuánta CPU y memoria reserva antes de enviarla al `ECS Cluster`.
+2. **Modo Fargate (serverless para contenedores):** AWS aprovisiona y parchea la infraestructura subyacente por ti; solo pagas por la CPU y RAM consumidas por cada tarea activa.
+3. **Modo EC2 (control del host):** Las tareas corren sobre tus propias instancias EC2 registradas en el clúster, dando control sobre hardware especializado o costos con instancias reservadas a cambio de gestionar el sistema operativo y su escalado.
+
 #### Glosario del tema
 - **Task Definition:** Especificación JSON versionada e inmutable que define uno o más contenedores, su imagen, límites de CPU/memoria, variables de entorno, puertos y rol IAM de ejecución.
 - **ECS Cluster:** Espacio lógico de ejecución que agrupa tareas y servicios; puede respaldarse con capacidad serverless (AWS Fargate) o con un pool de instancias EC2 gestionadas por el usuario.
@@ -132,6 +136,10 @@ flowchart LR
     B["ECS"] --> B1["contenedores, orquestación propietaria de AWS, más simple"]
     C["EKS"] --> C1["contenedores, Kubernetes estándar, portable multi-nube"]
 ```
+
+1. **Lambda para eventos breves y elásticos:** Ejecuta funciones sin gestionar servidores ni contenedores persistentes, escalando automáticamente a cero cuando no hay peticiones.
+2. **ECS para contenedores simples en AWS:** Ideal para servicios de larga duración, WebSockets o cargas constantes cuando quieres orquestación nativa integrada con IAM y ALB sin la curva operativa de Kubernetes.
+3. **EKS para portabilidad Kubernetes:** Usa el plano de control estándar de Kubernetes, conveniente si tu equipo ya opera el ecosistema CNCF o necesita portar manifiestos entre AWS, Azure y GCP.
 
 #### REGLA PRÁCTICA
 Si la carga es corta, orientada a eventos y puede escalar a cero, usa Lambda; si necesita correr continuamente o supera el límite de duración/recursos de Lambda, usa un contenedor en ECS (más simple) o EKS (si ya necesitas Kubernetes estándar y portabilidad multi-nube).
@@ -190,6 +198,10 @@ flowchart LR
     V -->|sí| D["ECS usa @sha256:..."]
     V -->|no| X["rechazado"]
 ```
+
+1. **Construcción, escaneo e inmutabilidad en ECR:** El pipeline de CI compila la imagen y la sube a ECR con `scanOnPush` (detectando CVEs conocidas) y etiquetas inmutables (impidiendo que alguien sobrescriba silenciosamente una versión ya publicada).
+2. **Firma criptográfica del artefacto:** Tras pasar el escaneo, el artefacto se firma con KMS o AWS Signer vinculando la aprobación al digest criptográfico exacto.
+3. **Verificación obligatoria al desplegar:** Antes de arrancar, la puerta de despliegue valida la firma: si es auténtica, ECS despliega fijando `@sha256:...`; si falta o fue manipulada, el despliegue se rechaza automáticamente.
 
 #### Glosario del tema
 - **Inmutabilidad de etiquetas (`IMMUTABLE`):** Política del repositorio ECR que bloquea cualquier `docker push` que intente reutilizar un tag existente, evitando sustituciones silenciosas.

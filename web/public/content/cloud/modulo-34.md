@@ -543,6 +543,10 @@ flowchart LR
     B -->|"pronóstico > 80 %"| A["alerta al equipo"]
 ```
 
+1. **Atribución automática desde el nacimiento:** Configurar `default_tags` (`servicio`, `entorno`, `equipo`) en el proveedor de Terraform inyecta esas etiquetas en cada recurso creado sin depender de que cada desarrollador las escriba a mano.
+2. **Visibilidad financiera en Cost Explorer:** Al activar esas etiquetas como *Cost Allocation Tags*, Cost Explorer desglosa el gasto real por equipo o entorno en vez de mostrar una sola factura opaca.
+3. **Alerta preventiva por pronóstico:** Un `Budget` filtrado por entorno vigila la tendencia de gasto y avisa al equipo en cuanto el pronóstico mensual supera el `80 %`, dando margen para corregir desvíos antes del cierre de mes.
+
 </details>
 
 <details>

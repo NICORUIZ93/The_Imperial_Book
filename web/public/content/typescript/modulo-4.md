@@ -97,6 +97,10 @@ flowchart LR
   TypeTest --> CI
 ```
 
+1. Un mismo módulo con tipos genéricos (`helpers.ts` o `result.ts`) entra simultáneamente en dos carriles independientes de verificación dentro de CI.
+2. `vitest run` comprueba el comportamiento en ejecución sobre JavaScript, mientras `vitest typecheck` evalúa archivos `*.test-d.ts` con `expectTypeOf` y `toEqualTypeOf` para verificar igualdad exacta de firmas e inferencias (como `Result<number, never>`).
+3. El merge solo queda habilitado si ambos carriles pasan en verde, evitando publicar refactors que rompan silenciosamente los tipos de consumidores externos.
+
 #### Glosario del tema
 - **Test de tipos:** aserción en tiempo de compilación que comprueba igualdad exacta, asignabilidad o parámetros esperados de un tipo o función genérica.
 - **Varianza en tipos:** regla que determina si aceptar un subtipo o supertipo sigue siendo seguro según sea parámetro (contravariante) o retorno (covariante).
@@ -159,6 +163,8 @@ flowchart LR
   Src["src/*.ts"] -->|"tsup / tsc"| Dist["dist/index.js + dist/index.d.ts"]
   Dist --> Exports["package.json exports: types -> import"]
 ```
+
+Los archivos fuente `src/*.ts` se compilan con `tsc` o `tsup` emitiendo juntos el código ESM (`dist/index.js`) y sus definiciones (`dist/index.d.ts`, más `declarationMap` para navegar al `.ts` original). Luego, el campo `"exports"` de `package.json` con `"type": "module"` encapsula los puntos de entrada públicos declarando `"types"` antes que `"import"`. Este orden asegura que `NodeNext` y los bundlers resuelvan correctamente los `.d.ts` y previene errores `Cannot find module` o importaciones de rutas internas.
 
 #### Glosario del tema
 - **Package `"exports"`:** campo de `package.json` que encapsula los puntos de entrada públicos y bloquea importaciones accidentales de rutas internas.

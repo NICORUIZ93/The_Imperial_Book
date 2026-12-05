@@ -100,6 +100,10 @@ flowchart LR
   Deb -->|"EventRouter transform"| Kafka["Tópico dominio.pedidos"]
 ```
 
+1. La aplicación ejecuta en **PostgreSQL** una sola transacción con `INSERT` en `pedidos` e `INSERT` en `outbox`, y el motor registra secuencialmente ese commit en su **Write-Ahead Log (WAL)**.
+2. **Debezium** (en Kafka Connect) consume el flujo del WAL vía replicación lógica sin lanzar `SELECT` repetitivos cada pocos milisegundos, eliminando la contención de CPU y locks del *polling*.
+3. La transformación `EventRouter` convierte cada fila capturada en un evento de dominio limpio y lo publica en el tópico `dominio.pedidos` con latencia sub-segundo (acotando retención con `max_slot_wal_keep_size`).
+
 #### Glosario del tema
 - **CDC (Change Data Capture):** patrón que captura cambios confirmados en base de datos leyendo su log de transacciones (WAL/binlog) para propagarlos como eventos.
 - **EventRouter SMT:** transformación estándar de Debezium que convierte cada fila insertada en `outbox` en un evento limpio enrutado al tópico de dominio correspondiente.
@@ -156,6 +160,8 @@ flowchart LR
   Kafka -->|"extract headers"| C1["Consumer Inventario (trace_id=abc)"]
   C1 -->|"OpenTelemetry Collector"| Trace["Árbol unificado de latencia"]
 ```
+
+Desde el borde `POST /ordenes` (`trace_id=abc`), la API inyecta la cabecera W3C `traceparent` (`version-traceId-parentSpanId-flags`) en los headers del mensaje publicado a **Kafka** antes de devolver `202 Accepted`. Al leerlo de forma asíncrona, `Consumer Inventario` extrae `traceparent` para continuar bajo el mismo `trace_id=abc` (o enlazando múltiples mensajes con *Span Links* en lotes) y reporta sus spans al **OpenTelemetry Collector**. El resultado es un único árbol de latencia de extremo a extremo que revela qué consumidor asíncrono provocó el retraso oculto tras la respuesta HTTP.
 
 #### Glosario del tema
 - **`traceparent`:** cabecera estándar W3C Trace Context que transporta `version-traceId-parentSpanId-flags` a través de HTTP o mensajería.

@@ -52,6 +52,10 @@ graph TD
     style G fill:#e8f5e9
 ```
 
+1. **Costo oculto de adivinar sin datos:** Aplicar `React.memo` y `useCallback` a ciegas por toda la app complica el código y añade sobrecarga de comparación sin atacar necesariamente el verdadero cuello de botella.
+2. **Diagnóstico con React Profiler:** Grabar la interacción lenta en el Profiler te muestra exactamente qué componentes se re-renderizaron, cuánto tardó cada uno y por qué ocurrió (estado propio, prop modificada o re-render heredado del padre).
+3. **Optimización quirúrgica y verificable:** Con el culpable identificado optimizas únicamente ese subárbol y vuelves a grabar para confirmar con tiempos reales que la mejora existe mientras el resto del código permanece simple.
+
 </details>
 
 <details>
@@ -300,6 +304,10 @@ graph LR
     style F fill:#ff9800
 ```
 
+1. **Separación de prioridades gracias a Fiber:** La arquitectura Fiber de React divide el renderizado en unidades de trabajo interrumpibles, permitiendo distinguir actualizaciones urgentes de actualizaciones diferibles.
+2. **Respuesta inmediata en el `<input>`:** Cada tecla actualiza el estado del campo con prioridad alta, manteniendo la escritura instantánea sin congelar el navegador.
+3. **Trabajo pesado interrumpible con `useTransition`:** El filtrado de 10 000 elementos se envuelve en `startTransition` (prioridad baja) para ejecutarse en segundo plano; si llega una nueva tecla antes de terminar, Fiber interrumpe el filtrado obsoleto y prioriza la pulsación del usuario.
+
 </details>
 
 <details>
@@ -497,6 +505,10 @@ flowchart TB
     D -->|rechazada| E["ErrorBoundary: mensaje"]
 ```
 
+1. **Promesa estable creada fuera del render hijo:** El componente padre crea o recibe la promesa una sola vez (evitando recrearla en cada render) y la pasa a `DetalleEnvio`, envuelto por `<Suspense>` y `<ErrorBoundary>`.
+2. **Suspensión automática mientras está pendiente:** Al ejecutar `use(promesa)`, si la promesa aún no se resolvió, React suspende `DetalleEnvio` y delega la vista al `fallback` de `<Suspense>`.
+3. **Resolución o desvío a error:** Cuando la promesa se resuelve, React reanuda `DetalleEnvio` y muestra el envío; si se rechaza, el error se propaga al `<ErrorBoundary>` más cercano (y además `use(Context)` puede llamarse dentro de condicionales `if`, a diferencia de los hooks clásicos).
+
 </details>
 
 <details>
@@ -592,6 +604,10 @@ flowchart LR
     L -->|no| S["Compiler lo salta + aviso del linter"]
     M --> D["React DevTools: insignia Memo ✨"]
 ```
+
+1. **Análisis estático de las Reglas de React:** En tiempo de compilación (conectado en Vite vía `@rolldown/plugin-babel` y `reactCompilerPreset`), React Compiler inspecciona cada componente buscando renders puros e inmutabilidad de props y estado.
+2. **Memoización automática cuando el código es puro:** Si el componente cumple las reglas, el compilador inyecta memoización granular para valores y JSX sin que tengas que escribir `useMemo` ni `useCallback` a mano, mostrando la insignia `Memo ✨` en React DevTools.
+3. **Omisión segura ante violaciones:** Si detecta una mutación ilegal (como `.sort()` directo sobre una prop), el linter avisa y el compilador omite optimizar ese componente para no introducir bugs por caché obsoleta.
 
 </details>
 

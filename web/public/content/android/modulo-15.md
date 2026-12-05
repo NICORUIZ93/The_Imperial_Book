@@ -308,6 +308,10 @@ flowchart LR
     U -. no toma el push como estado final .-> F
 ```
 
+1. **Recepción del aviso mínimo:** Cuando llega un push de FCM, `MessagingService.onMessageReceived` extrae únicamente el identificador (`envio_id`) en lugar de confiar en un payload que pudo llegar tarde, duplicado o fuera de orden.
+2. **Delegación a trabajo persistente:** El servicio encola un trabajo único e idempotente en `WorkManager` para que el sistema garantice su ejecución con red disponible y reintentos, sin bloquear ni expirar el breve presupuesto de tiempo de `onMessageReceived`.
+3. **Actualización desde la fuente real:** El worker consulta la API autenticada, persiste el estado oficial en Room y la UI reacciona automáticamente observando el `Flow` de Room, nunca tomando el mensaje push como verdad final.
+
 #### Glosario del tema
 
 - **Token de registro FCM (`onNewToken`)**
@@ -507,6 +511,10 @@ sequenceDiagram
     A->>S: assertion completa
     S-->>A: sesión si origen, firma y challenge son válidos
 ```
+
+1. **Solicitud de reto único al servidor:** La app pide iniciar sesión y el backend genera un `challenge` criptográfico aleatorio de un solo uso junto con las opciones WebAuthn (`rpId`, credenciales permitidas), evitando ataques de repetición.
+2. **Firma local con Credential Manager:** La app pasa esas opciones a `CredentialManager.getCredential`; el dispositivo verifica al usuario (biometría o PIN) y firma el reto y el origen con la clave privada de la passkey sin que dicha clave salga nunca del equipo.
+3. **Verificación en el backend:** La app envía la *assertion* firmada al servidor, que valida el origen, la firma con la clave pública almacenada y la vigencia del `challenge` antes de emitir una sesión válida.
 
 #### Glosario del tema
 

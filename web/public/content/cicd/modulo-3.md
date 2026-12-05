@@ -29,6 +29,10 @@ flowchart LR
     N --> R["Resultado: CLI + código de salida"]
 ```
 
+1. `npx newman run collection.json -e environment.json` combina las peticiones y aserciones `pm.test` de la colección con variables de entorno como `{{baseUrl}}`.
+2. Newman envía las solicitudes HTTP reales (por ejemplo `GET /health`) contra el servidor en ejecución (`server.js`) y comprueba el código `200` y el JSON de respuesta.
+3. El CLI imprime el resumen y termina con código `0` si todo pasa o distinto de cero ante un fallo o variable sin resolver, bloqueando despliegues rotos en CI sin depender de pruebas manuales.
+
 #### Glosario del tema
 - **Collection v2.1**: Esquema JSON estándar en el que Postman serializa carpetas, peticiones HTTP, variables y scripts de prueba.
 - **Environment (`environment.json`)**: Archivo de variables dependientes del entorno (como `baseUrl`) para ejecutar la misma colección en local, staging o QA.
@@ -280,6 +284,10 @@ flowchart LR
     L -->|sintaxis valida| OK["Jenkinsfile listo para un job"]
     L -->|error de sintaxis| ERR["Mensaje de linea y columna exactas"]
 ```
+
+1. Levantar `jenkins/jenkins:lts-jdk21` con `runSetupWizard=false` arranca un núcleo sin plugins, incapaz aún de interpretar pipelines declarativos.
+2. Con la cookie de sesión y el token `Jenkins-Crumb` obtenidos de `/crumbIssuer/api/json`, un `POST` a `/pluginManager/installNecessaryPlugins` instala `workflow-aggregator` y habilita el motor tras reiniciar.
+3. Enviar el `Jenkinsfile` vía `curl -F` a `/pipeline-model-converter/validate` comprueba la gramática al instante y reporta línea y columna exactas ante errores, evitando esperar minutos de build para fallar por sintaxis.
 
 #### Glosario del tema
 - **Jenkinsfile**: Archivo de texto versionado en el repositorio que define las etapas (`stages`) y pasos (`steps`) de un pipeline de Jenkins.

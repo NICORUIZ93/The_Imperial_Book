@@ -27,6 +27,8 @@ flowchart LR
   Reflog -->|"git branch rescate SHA"| C3
 ```
 
+Aunque `git reset --hard` retroceda tu rama y haga desaparecer `C3` de `git log`, Git conserva los objetos huérfanos en `.git/objects` durante más de 30 días por defecto. Cada movimiento previo de `HEAD` queda anotado en la bitácora local `git reflog` (como `HEAD@{1}`), donde recuperas el SHA exacto de `C3`. Ejecutar `git branch rescate <SHA>` reancla ese commit sin tocar `main`, rescatando cualquier trabajo que ya hubiera pasado por `git commit` en tu máquina.
+
 #### Glosario del tema
 - **Reflog:** registro local cronológico de movimientos de `HEAD` y de las referencias de ramas en tu repositorio local.
 - **`git revert`:** crea un commit nuevo que aplica el cambio inverso de otro commit sin borrar historia existente.
@@ -85,6 +87,10 @@ flowchart TD
   Mid -->|"exit 0 (pasa)"| Upper["Descarta mitad izquierda, busca hacia HEAD"]
   Mid -->|"exit != 0 (falla)"| Lower["Descarta mitad derecha, busca hacia bueno"]
 ```
+
+1. Arrancar con `git bisect start HEAD v1.0` delimita el intervalo entre un commit sano y el fallo actual, saltando directo al commit central para ejecutar el script de `git bisect run`.
+2. Si el comando devuelve `exit 0`, Git descarta toda la mitad izquierda y busca hacia `HEAD`; si devuelve un código distinto de `0` (salvo `125`), descarta la mitad derecha y retrocede hacia el commit bueno.
+3. En `O(log n)` pasos (máximo 10 pruebas para 1 024 commits) señala el culpable exacto, tras lo cual `git bisect reset` te devuelve a tu rama evitando quedar en `detached HEAD`.
 
 #### Glosario del tema
 - **`git bisect run <cmd>`:** ejecuta un script en cada commit candidato; código de salida `0` marca el commit como bueno y cualquier otro código distinto de `0` (excepto `125`) lo marca como malo.

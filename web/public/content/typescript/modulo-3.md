@@ -99,6 +99,8 @@ flowchart LR
   Queue --> Worker2
 ```
 
+Limitar la cola a `N` workers simultáneos mediante `mapWithConcurrency` impide agotar el pool de conexiones como ocurriría con `Promise.all` sin cota. En paralelo, un mismo `AbortSignal` (creado con `AbortController` o `AbortSignal.timeout(3000)`) se propaga a cada `worker` y `fetch`, verificando `signal.throwIfAborted()` antes de despachar el siguiente elemento. Cuando vence el plazo o se cancela la operación, todos los requests en vuelo abortan sus sockets de inmediato sin dejar fugas de memoria ni CPU.
+
 #### Glosario del tema
 - **`AbortSignal`:** token estándar observable que notifica a APIs como `fetch`, `fs/promises` o timers cuando una operación debe cancelarse.
 - **Pool de concurrencia:** mecanismo que limita cuántas promesas corren simultáneamente sobre una lista grande de tareas.
@@ -166,6 +168,8 @@ flowchart LR
   PgRepo["PostgresRepo implements RepoPort"] -.->|"implementa"| Port
   MemRepo["InMemoryRepo implements RepoPort"] -.->|"test rápido"| Port
 ```
+
+El caso de uso (como `RegistrarUsuario`) depende únicamente de un puerto abstracto (`RepoPort` o `NotificadorPort`) importado con `import type` bajo `verbatimModuleSyntax`. Tanto el adaptador de producción (`PostgresRepo`) como el doble de pruebas (`InMemoryRepo`) implementan esa interfaz desde fuera hacia el puerto, invirtiendo la dirección de las dependencias. Así ejecutas pruebas unitarias rápidas en memoria sin levantar bases de datos reales y evitas arrastrar librerías de servidor en bundles de cliente.
 
 #### Glosario del tema
 - **`verbatimModuleSyntax`:** opción de `tsconfig.json` que exige `import type` cuando un símbolo se usa exclusivamente como anotación de tipo.

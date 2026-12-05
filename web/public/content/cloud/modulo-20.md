@@ -34,6 +34,10 @@ stateDiagram-v2
  terminated --> [*]: consultable 1h, luego se elimina
 ```
 
+1. **Arranque y detención reversibles:** `RunInstances` crea e inicia un contenedor Docker real pasando de `pending` a `running`; `StopInstances` lo detiene (`docker stop`) llevándolo a `stopping → stopped`, pero conserva su configuración y disco para poder reanudarlo con `StartInstances` (`docker start`).
+2. **Terminación definitiva:** `TerminateInstances` ejecuta `docker rm -f` y transiciona de `running` a `shutting_down → terminated`, destruyendo definitivamente la instancia y su estado efímero.
+3. **Ventana de consulta posterior:** Aunque ya no consume cómputo, la instancia `terminated` permanece consultable en el historial durante una hora antes de desaparecer, replicando el ciclo de vida oficial de AWS EC2.
+
 #### Glosario del tema
 
 - **Instancia EC2:** Unidad de cómputo virtual bajo demanda que en Floci se materializa como un contenedor Docker real gestionado por la API de EC2.
@@ -443,6 +447,10 @@ flowchart LR
     PUB --> PRIV[Subred privada: App + Base de datos]
     PRIV -.sin ruta directa a internet.-> I
 ```
+
+1. **Frontera pública controlada:** El tráfico de Internet entra a la VPC únicamente a través del `Internet Gateway` y llega a la subred pública donde vive el balanceador de carga, que expone solo los puertos estrictamente necesarios.
+2. **Aislamiento de la capa de datos y aplicación:** El balanceador reenvía las peticiones hacia la subred privada donde corren la aplicación y la base de datos, protegidas por *security groups* que solo aceptan conexiones desde el balanceador.
+3. **Sin ruta directa desde Internet:** La subred privada carece de ruta entrante directa hacia Internet, eliminando la exposición pública directa de puertos de base de datos o servidores internos.
 
 #### Glosario del tema
 

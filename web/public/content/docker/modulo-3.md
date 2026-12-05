@@ -27,6 +27,10 @@ flowchart LR
   Proxy -->|"DNS interno: db:5432"| DB["PostgreSQL (solo red_datos, internal: true)"]
 ```
 
+1. El tráfico externo entra desde el host o internet únicamente hacia el puerto publicado (`80:8080`) del servicio **API / Proxy**, que actúa como frontera al estar conectado tanto a `red_publica` como a `red_datos`.
+2. Desde allí, el proxy consulta a **PostgreSQL** usando el DNS embebido (`db:5432`) a través de `red_datos`, donde la base de datos vive aislada.
+3. Como `red_datos` declara `internal: true` (sin puerta de enlace exterior) y PostgreSQL omite `ports:`, la base nunca queda expuesta en `0.0.0.0:5432` ni tiene salida no autorizada a internet.
+
 #### Glosario del tema
 - **User-defined bridge:** red virtual creada explícitamente (`docker network create` o Compose) que habilita resolución DNS automática por nombre de servicio o alias.
 - **Red `internal: true`:** red Docker sin puerta de enlace exterior, garantizando que bases de datos o colas internas no tengan tráfico entrante ni saliente hacia internet.
@@ -95,6 +99,8 @@ flowchart LR
   Run --> Lim["--memory=256m --cpus=1 --pids-limit=100"]
 ```
 
+Un comando `docker run` endurecido aplica cuatro defensas simultáneas sobre el mismo kernel compartido del host. `--user 10001:10001` elimina la identidad `root`, mientras `--cap-drop=ALL` junto a `no-new-privileges` revocan capacidades del kernel e impiden escalaciones mediante binarios `setuid`. En paralelo, `--read-only` con `--tmpfs /tmp` inmoviliza el rootfs contra alteraciones en `/usr/local/bin` o `/etc`, y `--memory=256m --cpus=1 --pids-limit=100` imponen límites por *cgroups* que neutralizan fugas de RAM y bombas fork.
+
 #### Glosario del tema
 - **Linux Capabilities:** subdivisión granular de privilegios de `root` (ej. `NET_BIND_SERVICE` para abrir puertos < 1024) que conviene eliminar con `ALL` salvo necesidad demostrada.
 - **`no-new-privileges`:** bandera de seguridad que impide a procesos hijos ganar privilegios adicionales mediante binarios `setuid` o capacidades de archivo.
@@ -150,6 +156,10 @@ flowchart LR
   Cache["BuildKit cache /root/.npm"] -->|"--mount=type=cache"| Build
   Build --> Img["Capa final: sin secreto en historia ni caché extra"]
 ```
+
+1. Durante `RUN npm ci`, **BuildKit** inyecta el archivo `.npmrc` del host únicamente en memoria temporal mediante `--mount=type=secret,id=npmrc` y enlaza la caché persistente `/root/.npm` con `--mount=type=cache`.
+2. Al concluir la instalación, ambos montajes se desmontan automáticamente antes de confirmar la nueva capa de la imagen.
+3. La capa resultante instala dependencias mucho más rápido sin engordar con cachés redundantes y evita el fallo clásico de filtrar credenciales privadas en `docker history --no-trunc` incluso tras ejecutar `rm`.
 
 #### Glosario del tema
 - **BuildKit secret mount:** montaje efímero (`--mount=type=secret`) disponible únicamente durante la ejecución de un paso `RUN`, sin persistirse en las capas resultantes ni en `docker history`.

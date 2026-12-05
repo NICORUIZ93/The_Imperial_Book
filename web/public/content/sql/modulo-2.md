@@ -27,6 +27,8 @@ flowchart TD
   Idx -->|"WHERE creado_en >= hoy (sin estado)"| Miss["No puede usar orden inicial -> Seq Scan o salto caro"]
 ```
 
+Un índice **B-Tree** compuesto sobre `(estado, creado_en)` ordena las entradas primero por `estado` y, solo dentro de cada estado, por `creado_en`. Cuando una consulta filtra por el prefijo izquierdo (`WHERE estado = 'PENDIENTE'`), PostgreSQL navega el árbol directo a las hojas exactas sin recorrer la tabla. Si filtras únicamente por `creado_en >= hoy` omitiendo `estado`, las fechas quedan repartidas entre todos los estados y el motor cae en un `Seq Scan` costoso; cuando solo te interesan filas activas, un **índice parcial** (`WHERE estado = 'PENDIENTE'`) reduce aún más el tamaño en RAM.
+
 #### Glosario del tema
 - **Selectividad:** proporción de filas distintas respecto al total; columnas con pocos valores repetidos (`boolean`, `estado`) suelen rendir mejor en índices parciales o como segunda columna tras un filtro selectivo.
 - **Índice parcial:** índice B-Tree que solo indexa un subconjunto útil de filas mediante `WHERE` (por ejemplo, `WHERE estado = 'PENDIENTE'`), reduciendo tamaño en RAM hasta un 90 %.
@@ -88,6 +90,10 @@ flowchart LR
   Q --> Rows["Estimado vs Actual (si difiere 10x -> ANALYZE)"]
   Q --> Buf["Buffers: shared hit (RAM) + read (disco)"]
 ```
+
+1. Ejecutar `EXPLAIN (ANALYZE, BUFFERS)` corre realmente la consulta y descompone el diagnóstico en tres señales complementarias que los simples milisegundos ocultan.
+2. Primero inspeccionas el operador de acceso (`Seq Scan` frente a `Index Only Scan`) y comparas `estimated rows` contra `actual rows`: una brecha de `10x` delata estadísticas viejas que se corrigen ejecutando `ANALYZE`.
+3. Luego revisas `Buffers` (`shared hit` en RAM vs `shared read` en disco) para medir cuántas páginas de `8 KB` movió la consulta, evitando optimizaciones engañosas por caché caliente.
 
 #### Glosario del tema
 - **`Seq Scan`:** lectura secuencial de toda la tabla; puede ser más rápida que un índice en tablas minúsculas o cuando se lee gran parte de la tabla, pero letal en tablas grandes filtrando pocas filas.

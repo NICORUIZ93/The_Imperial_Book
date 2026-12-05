@@ -543,6 +543,10 @@ sequenceDiagram
   A-->>B: 204 o 403
 ```
 
+1. **Creación de sesión y secreto anti-CSRF:** Tras `POST /sessions`, la API regenera el identificador de sesión en el almacén (evitando *session fixation*) y genera un `csrfToken` vinculado a ella; devuelve el ID de sesión en una cookie `HttpOnly` y el token CSRF en el JSON.
+2. **Doble prueba en peticiones protegidas:** Cuando el navegador ejecuta un `POST` que modifica estado, envía la cookie automáticamente, pero solo el frontend legítimo del mismo origen pudo leer y adjuntar el encabezado `X-CSRF-Token`.
+3. **Validación en servidor:** La API consulta el almacén para comprobar que la sesión existe y que el token del encabezado coincide con el asociado a esa sesión; si ambos cuadran responde `204`, y si un sitio malicioso intentó forzar la petición sin el encabezado responde `403`.
+
 #### Glosario del tema
 
 - **Cookie `HttpOnly`, `Secure` y `SameSite`**
@@ -762,6 +766,10 @@ sequenceDiagram
   A->>A: Middleware valida el JWT
   A-->>C: 200 [ usuarios sin hashes ]
 ```
+
+1. **Autenticación y emisión de JWT:** El cliente envía `email` y `password` a `POST /api/auth/login`; la API compara la contraseña contra el hash almacenado (nunca en texto plano) y, si coincide, firma un JWT y responde `200 { token }`.
+2. **Frontera cerrada por defecto:** Si alguien solicita `GET /api/usuarios` sin credencial, el middleware de autenticación corta el flujo de inmediato con `401 No autorizado` antes de tocar la base de datos.
+3. **Acceso autorizado y proyección segura:** Al incluir `Authorization: Bearer <token>`, el middleware verifica firma y expiración del JWT, permite llegar al controlador y devuelve los usuarios filtrando explícitamente los campos de hash para no exponer secretos.
 
 #### Glosario del tema
 

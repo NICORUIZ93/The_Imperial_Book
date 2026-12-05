@@ -53,6 +53,10 @@ graph TD
     style H fill:#4caf50
 ```
 
+1. **Desgaste del *prop drilling*:** Sin Context, pasar `operador` desde `App` hasta `NombreOperador` obliga a declararlo y reenviarlo por `PanelEnvios` y `BarraSuperior`, acoplando componentes intermedios que no usan ese dato.
+2. **Difusión desde un `Provider`:** Al crear el canal con `createContext` y envolver el subárbol con `<Provider value={...}>`, el valor queda disponible para toda la rama descendente.
+3. **Consumo directo con `useContext`:** Tanto `BarraSuperior` como `NombreOperador` leen `operador` directamente mediante `useContext`, suscribiéndose automáticamente a sus cambios sin ensuciar las props de los componentes intermedios.
+
 </details>
 
 <details>
@@ -246,6 +250,10 @@ graph TD
     style A fill:#e3f2fd
     style D fill:#e8f5e9
 ```
+
+1. **Estado encapsulado en el contenedor padre:** `Pestanias` mantiene `useState(0)` (`activa`) y publica `{ activa, setActiva }` a través de `PestaniasContext.Provider`, ocultando esa fontanería a quien consume el componente.
+2. **Comunicación implícita con subcomponentes:** Cada `<Pestanias.Panel indice={...}>` lee el Context privado para saber si su índice coincide con `activa` y decidir si renderiza su contenido o dispara `setActiva`.
+3. **Composición declarativa sin props rígidas:** Quien usa `<Pestanias>` no gestiona el estado ni arma arrays de configuración; simplemente compone los paneles en JSX con libertad total de estructura.
 
 </details>
 

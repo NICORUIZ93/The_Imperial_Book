@@ -29,6 +29,10 @@ flowchart LR
     end
 ```
 
+1. **Esquema rígido en SQL:** En una base relacional todas las filas comparten exactamente las mismas columnas definidas de antemano; agregar `prioridad` requiere una migración `ALTER TABLE` que afecta a toda la tabla.
+2. **Esquema flexible por item en DynamoDB:** Cada item solo debe cumplir la clave primaria obligatoria (`id`), permitiendo que el item `2` incluya `prioridad: alta` sin modificar el item `1` ni detener el servicio.
+3. **Causa y efecto en arquitectura:** Esta flexibilidad acelera la evolución de modelos de datos y facilita el particionamiento horizontal, siempre que diseñes las claves según tus consultas reales desde el principio.
+
 #### Glosario del tema
 - **Esquema flexible (*Schemaless*):** Propiedad por la cual solo los atributos de la clave primaria deben declararse al crear la tabla; los demás atributos pueden variar entre ítems.
 - **Modo `PAY_PER_REQUEST`:** Modalidad *on-demand* de DynamoDB donde pagas por cada lectura/escritura consumida sin aprovisionar capacidad fija previa.
@@ -94,6 +98,10 @@ flowchart TD
     T --> I2["Item 2: id t-002, Pagar factura, hecho, prioridad alta"]
 ```
 
+1. **Tabla definida por su clave primaria:** Al crear la tabla `Tareas` solo declaras el nombre y tipo de la clave primaria (`id`); DynamoDB usa ese atributo para ubicar y distribuir cada registro en sus particiones.
+2. **Items con atributos variables:** `Item 1` (`t-001`) guarda tres atributos básicos y `Item 2` (`t-002`) añade `prioridad: alta` en la misma tabla sin exigir valores nulos en el resto de items.
+3. **Acceso directo por clave:** Gracias a que cada `id` es único, `get-item` localiza cualquier tarea en tiempo constante independientemente de cuántos millones de tareas haya almacenadas.
+
 #### Glosario del tema
 - **Ítem:** Registro individual dentro de una tabla DynamoDB, equivalente conceptual a una fila o documento JSON, limitado a 400 KB incluyendo nombres y valores.
 - **`KeySchema`:** Definición de los atributos obligatorios de clave (`HASH` y opcionalmente `RANGE`) que debe incluir todo ítem al insertarse o consultarse por clave exacta.
@@ -155,6 +163,10 @@ flowchart TD
     A5 --> A5a["ciudad: S = &quot;Bogotá&quot;"]
     A5 --> A5b["cp: S = &quot;110111&quot;"]
 ```
+
+1. **Escalares con descriptor de tipo explícito:** A nivel de API/CLI de DynamoDB cada valor lleva su etiqueta de tipo: `S` para cadenas (`"t-001"`), `N` para números enviados como texto de precisión exacta (`"3"`) y `BOOL` para booleanos (`false`).
+2. **Colecciones anidadas (`L` y `M`):** El atributo `etiquetas` usa una lista ordenada `L` con elementos tipados (`"urgente"`, `"casa"`), mientras `direccion` usa un mapa `M` para agrupar subatributos con nombre (`ciudad`, `cp`) dentro del mismo item.
+3. **Por qué importa el tipado:** Mantener tipos coherentes evita fallos silenciosos al comparar rangos u ordenar, y permite actualizar un campo anidado (`direccion.ciudad`) sin reescribir el item entero.
 
 #### Glosario del tema
 - **Descriptor de tipo (`S`, `N`, `BOOL`):** Etiqueta explícita del protocolo de DynamoDB que indica cómo almacenar, validar y ordenar cada valor escalar.
@@ -275,6 +287,10 @@ flowchart LR
     end
 ```
 
+1. **Clave simple (solo `HASH`):** En `Usuarios`, el `id` (`u-001`, `u-002`) identifica de forma única cada item; no pueden existir dos usuarios con el mismo `HASH` y el acceso es uno a uno.
+2. **Clave compuesta (`HASH` + `RANGE`):** En `Pedidos`, la partición la determina `usuario_id` y el orden dentro de ella lo define `fecha_pedido`, de modo que `u-001` puede tener varios pedidos distintos mientras la pareja `(usuario_id, fecha_pedido)` sea única.
+3. **Causa y efecto al consultar:** Con clave compuesta puedes recuperar todos los pedidos de `u-001` en un rango de fechas en una sola `Query` ordenada y eficiente, sin escanear pedidos de otros usuarios.
+
 #### REGLA PRÁCTICA
 Usa clave simple (solo HASH) cuando cada entidad es un único ítem identificado por un valor único, como Usuarios; usa clave compuesta (HASH + RANGE) cuando un mismo HASH agrupa varios ítems relacionados que necesitas ordenar o filtrar, como los pedidos de un mismo usuario por fecha.
 
@@ -323,6 +339,10 @@ flowchart LR
     Primary -->|"eventual consistency"| GSI["GSI EstadoIndex<br/>HASH: estado<br/>RANGE: sequence"]
     Primary -->|"strong consistency"| LSI["LSI opcional<br/>Misma HASH<br/>RANGE distinto<br/>Límite 10GB"]
 ```
+
+1. **Tabla base orientada al patrón principal:** La tabla almacena los eventos agrupados por `shipmentId` (`HASH`) y ordenados por `sequence` (`RANGE`), ideal para reconstruir la historia de un envío concreto.
+2. **GSI (`EstadoIndex`) para consultas por otro eje:** Crea una estructura independiente con `estado` como nueva `HASH`; DynamoDB replica los cambios de forma asíncrona (*eventual consistency*), permitiéndote listar todos los envíos en cierto estado sin hacer `Scan`.
+3. **LSI para orden alternativo en la misma partición:** Mantiene el mismo `shipmentId` (`HASH`) pero cambia la `RANGE`, admite lecturas fuertemente consistentes y debe declararse al crear la tabla respetando el límite de 10 GB por colección de partición.
 
 #### Glosario del tema
 - **GSI (*Global Secondary Index*):** Índice que puede agregarse después de crear la tabla, con Partition Key y Sort Key propias, replicado de forma asíncrona desde la tabla base.
@@ -381,6 +401,10 @@ flowchart LR
     Q["Query usuario_id = u-001; lee solo items de esa particion"]
     S["Scan estado pendiente; examina todos los items de la tabla"]
 ```
+
+1. **`Query` dirigida a una partición:** Al especificar `usuario_id = u-001`, DynamoDB salta directamente a la partición física correspondiente y lee solo los items de ese usuario, manteniendo latencia y costo proporcionales únicamente a los resultados devueltos.
+2. **`Scan` sobre toda la tabla:** Al buscar `estado = pendiente` sin índice, DynamoDB lee cada página de la tabla entera y descarta lo que no coincide solo después de haber consumido capacidad de lectura.
+3. **Regla operativa:** En tablas grandes un `Scan` dispara latencia y factura; cuando necesites filtrar por un atributo que no es clave primaria, crea un GSI y reemplázalo por una `Query`.
 
 #### REGLA PRÁCTICA
 Si conoces la clave de partición que buscas, usa Query: lee solo esa partición. Si necesitas filtrar por un atributo que no es la clave, un Scan examina toda la tabla antes de filtrar — suele ser la señal de que falta un índice secundario adecuado.

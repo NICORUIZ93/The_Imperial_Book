@@ -27,6 +27,10 @@ flowchart LR
     STACK["Call stack: 1, 4"] --> MICRO["Microtasks: 3"] --> MACRO["Macrotask: 2"] --> LOOP["Siguiente ciclo"]
 ```
 
+1. **Vaciamiento síncrono del *Call Stack*:** Primero se ejecuta todo el código síncrono de principio a fin (imprimiendo `1` y `4`), registrando las promesas en la cola de microtareas y los timers en la cola de macrotareas.
+2. **Drenaje completo de *Microtasks*:** En cuanto el *Call Stack* queda vacío, el *Event Loop* ejecuta **todas** las microtareas pendientes (`Promise.then`, `queueMicrotask` — imprimiendo `3`), incluso antes de ceder el paso a un repintado o a un timer.
+3. **Una *Macrotask* por vuelta:** Solo cuando la cola de microtareas está vacía, toma una *macrotask* (`setTimeout` — imprimiendo `2`) y repite el ciclo.
+
 #### Glosario del tema
 
 - **Event Loop:** Bucle coordinador del runtime que despacha tareas pendientes hacia el *Call Stack* cuando este queda vacío.
@@ -129,6 +133,10 @@ stateDiagram-v2
 
 #### CÓMO FUNCIONA
 
+1. **Nacimiento inmediato en `pending`:** Al construir `new Promise((resolve, reject) => ...)`, su función ejecutora corre síncronamente y la promesa nace en estado `pending` como compromiso de un resultado futuro.
+2. **Transición única e irreversible (`settled`):** Invocar `resolve(valor)` la pasa definitivamente a `fulfilled`, mientras `reject(error)` (o un `throw` dentro del ejecutor o de `Promise.try`) la pasa a `rejected`; cualquier llamada posterior a `resolve`/`reject` se ignora.
+3. **Reacción siempre asíncrona:** Cada `.then()` o `.catch()` devuelve una nueva promesa encadenable y programa sus callbacks en la cola de microtareas, incluso si la promesa ya estaba asentada.
+
 #### Glosario del tema
 
 - **Settled (asentada):** Estado definitivo de una promesa cuando deja de estar `pending` (ya sea `fulfilled` o `rejected`) y su resultado no puede volver a cambiar.
@@ -213,6 +221,10 @@ flowchart TD
     ASK -->|"primera exitosa"| ANY["Promise.any"]
 ```
 
+1. **Todo o nada (`Promise.all`) frente a reporte completo (`Promise.allSettled`):** Usa `Promise.all` cuando necesitas todos los resultados y un solo fallo debe abortar (*fail-fast*); usa `Promise.allSettled` (por ejemplo en un dashboard de varios paneles) para recoger el estado `fulfilled` o `rejected` de cada operación sin perder las exitosas.
+2. **Primera en terminar (`Promise.race`):** Resuelve o rechaza con la primera promesa que se asiente, útil para imponer *timeouts* compitiendo una petición contra un temporizador.
+3. **Primera exitosa (`Promise.any`):** Ignora rechazos individuales hasta obtener el primer éxito (ideal para espejos o cachés redundantes) y solo falla con `AggregateError` si todas rechazan.
+
 #### Glosario del tema
 
 - **Fail-fast (`Promise.all`):** Estrategia que rechaza la promesa combinada en el instante en que cualquiera de las promesas de entrada es rechazada.
@@ -286,6 +298,10 @@ flowchart LR
     HOT -->|"no"| STAY["sigue en bytecode"]
     TURBO -->|"deoptimización"| IGNITION
 ```
+
+1. **Arranque rápido (Parser → AST → Ignition):** V8 parsea el código fuente en un Árbol de Sintaxis Abstracta (AST) y el intérprete `Ignition` lo compila a *bytecode* compacto para comenzar a ejecutar de inmediato mientras recopila tipos observados.
+2. **Optimización en caliente con `TurboFan`:** Si una función se ejecuta muchas veces (*hot*), V8 la promueve al compilador JIT `TurboFan`, que genera código máquina muy rápido asumiendo que las formas de objetos (*Hidden Classes*) y tipos se mantendrán estables.
+3. **Deoptimización ante cambios de forma:** Si de pronto esa función recibe tipos o estructuras de objeto distintas a las perfiladas, TurboFan descarta el código optimizado y vuelve al *bytecode* de `Ignition`, perdiendo el beneficio de velocidad.
 
 #### Glosario del tema
 
@@ -361,6 +377,10 @@ flowchart TD
     HEAP["heap"] --> MARK["Mark: marcar alcanzables"] --> SWEEP["Sweep: liberar no marcados"]
     LIVE --> MARK
 ```
+
+1. **Partida desde las raíces (*GC roots*):** El recolector de basura de V8 identifica las referencias raíz activas: el objeto global, los marcos vigentes en el *Call Stack* y los entornos de *closure* aún vivos.
+2. **Fase *Mark* (alcanzabilidad en el Heap):** Recorre el grafo de punteros desde esas raíces marcando cada objeto alcanzable dentro del *Heap*.
+3. **Fase *Sweep* (liberación):** Todo objeto no marcado se considera inaccesible y su memoria se recupera; si una caché global `Map` sin límite mantiene punteros a objetos viejos, siguen marcados como alcanzables y provocan un *memory leak*.
 
 #### Glosario del tema
 

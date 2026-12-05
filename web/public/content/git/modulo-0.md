@@ -43,6 +43,8 @@ flowchart LR
     end
 ```
 
+Frente a **trunk-based development**, donde cada cambio pequeño converge a diario sobre un único `main` protegido por CI y **feature flags**, **GitFlow** mantiene `main` y `develop` junto a ramas largas `feature/x` y ramas temporales `release/1.2`. El modelo de tronco mantiene mínima la divergencia y elimina el *merge hell* en equipos que despliegan varias veces al día. En cambio, GitFlow ofrece una rama dedicada para congelar, estabilizar y parchear lanzamientos con revisiones de tienda o soporte LTS.
+
 #### REGLA PRÁCTICA
 Si el equipo despliega varias veces al día con CI/CD y puede ocultar trabajo incompleto detrás de un feature flag, trunk-based es la opción natural; si el producto se libera en versiones programadas (apps móviles con revisión de tienda, software con soporte LTS), GitFlow da una rama `release/` estable donde congelar y parchear sin bloquear `develop`.
 
@@ -106,6 +108,8 @@ flowchart LR
     end
 ```
 
+Sobre una rama local llena de commits intermedios (`WIP`, `fix`, `fix2`), `git rebase -i` abre la secuencia interactiva para marcar los commits secundarios como `squash` o `fixup` y combinarlos sobre el primero. Como en Git todo commit es inmutable, la operación crea un único objeto nuevo (`Añade validación`) con el árbol fusionado y un **hash SHA-1** distinto. Así publicas un PR limpio y fácil de revisar, siempre sin reescribir commits que otros compañeros ya descargaron.
+
 #### REGLA PRÁCTICA
 `git rebase -i` solo es seguro en commits que nadie más haya descargado todavía (tu rama local de feature antes del push, o justo después si nadie más la tocó); en cuanto la rama es compartida, usa merge o tendrás que forzar el push y reescribir el historial que otros ya tienen.
 
@@ -165,6 +169,8 @@ Al finalizar este tema podrás:
 flowchart LR
     G["good: v1.0"] --> M["punto medio"] --> B["bad: HEAD (bug presente)"]
 ```
+
+Indicando un commit sano (`good`, como `v1.0`) y otro con la regresión (`bad`, normalmente `HEAD`) mediante `git bisect start HEAD v1.0`, Git salta justo al **punto medio** del historial. En cada paso evalúas el fallo a mano o automáticamente con `git bisect run ./test-bug.sh`, donde `exit 0` marca `good`, distinto de `0` marca `bad` y `125` omite commits que no compilan. Al descartar la mitad del rango por iteración, aíslas el commit culpable en `log₂(N)` pruebas en lugar de revisar cientos de PRs.
 
 </details>
 
@@ -234,6 +240,8 @@ flowchart TD
     CC -->|"no"| CX["PR bloqueada"]
 ```
 
+Cada intento de `git commit` ejecuta primero `.git/hooks/pre-commit`, que revisa `git diff --cached` y cancela el commit si sale con código distinto de `0` al detectar una palabra clave como `SECRETO`. Sin embargo, ese freno local es opcional porque `.git/hooks/` no se comparte al clonar y cualquiera puede saltarlo con `--no-verify`. Por eso la **CI obligatoria** en ramas protegidas —junto a commits firmados con `git commit -S`— es quien realmente impide fusionar secretos o identidades suplantadas en `main`.
+
 </details>
 
 <details>
@@ -299,6 +307,8 @@ flowchart LR
     end
 ```
 
+Organizar `/paquete-a`, `/paquete-b` y `tooling-compartido` en un **monorepo** permite cambiar una función común y todos sus consumidores dentro de un solo commit atómico validado en la misma corrida de pruebas. En un **polyrepo**, en cambio, `repo-a` y `repo-b` conservan pipelines de CI, permisos y calendarios de release completamente aislados. Eliges monorepo para eliminar desincronizaciones de versiones internas (añadiendo filtros por ruta en CI) y polyrepo cuando prima la independencia organizacional.
+
 #### REGLA PRÁCTICA
 Si varios paquetes cambian juntos con frecuencia y necesitas que un mismo commit los actualice de forma atómica (como `paquete-a`/`paquete-b` compartiendo `tooling-compartido`), un monorepo evita el infierno de versiones cruzadas; si cada equipo necesita su propio pipeline de CI, su propio ritmo de release y fronteras de acceso claras, un polyrepo protege esos límites de ownership mejor que cualquier convención dentro de un único repo.
 
@@ -363,6 +373,8 @@ flowchart LR
     end
 ```
 
+Para deshacer un fallo, `git reset --hard <anterior>` retrocede el puntero de la rama y reescribe el árbol local descartando los commits posteriores, algo seguro en privado pero destructivo si se fuerza sobre `main`. En contraste, `git revert <a-deshacer>` aplica el parche inverso creando un **nuevo commit hacia adelante** (`revierte`) que anula el error sin romper el historial compartido del equipo. Como complemento, `git cherry-pick` copia un commit puntual entre ramas y `git stash` aparta cambios sin commitear.
+
 #### REGLA PRÁCTICA
 La pregunta que decide es "¿la rama ya es compartida?": en tu propia rama local usa `reset` para reescribir libremente; en una rama que otros ya descargaron (como `main`), usa `revert`, que agrega un commit nuevo que deshace el anterior sin borrar historia que alguien más tiene. `cherry-pick` trae UN commit puntual de otra rama sin fusionar todo lo demás; `stash` guarda cambios sin terminar para volver a ellos después, sin crear un commit.
 
@@ -423,6 +435,10 @@ flowchart TD
     R --> E3["i7j8k9l HEAD@{2}: checkout: moving from main"]
     E2 --> F["git reset --hard e4f5g6h"]
 ```
+
+1. Después de un `git reset --hard HEAD~3` accidental, el commit desaparece de `git log`, pero su objeto sigue vivo en `.git/objects` hasta que `git gc` lo expire.
+2. Consultar `git reflog` muestra la bitácora local de movimientos de `HEAD` (`HEAD@{0}`, `HEAD@{1}`, `HEAD@{2}`), dejando a la vista el hash `e4f5g6h` de `Añade validación`.
+3. Aplicar `git reset --hard e4f5g6h` reconecta la rama con ese commit huérfano y rescata todo cambio que ya hubiese sido confirmado con `git commit` en esa máquina.
 
 </details>
 

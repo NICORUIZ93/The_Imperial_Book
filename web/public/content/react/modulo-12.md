@@ -61,6 +61,10 @@ graph TD
     style H fill:#4caf50
 ```
 
+1. **Cohesión por dominio en `features/`:** Cada módulo vertical (`features/envios/`, `features/auth/`) reúne sus propios componentes, hooks especializados y tipos, de modo que al evolucionar una funcionalidad modificas archivos vecinos en vez de saltar por carpetas globales.
+2. **Separación estricta entre estado de UI y estado de servidor:** `stores/` (por ejemplo Zustand) guarda exclusivamente estado efímero de interfaz (`detallesVisibles`, `tema`), sin copiar entidades remotas.
+3. **Caché de red dedicada en `queries/`:** TanStack Query gestiona los datos que provienen del backend (caché, revalidación y reintentos), evitando desincronizaciones entre la API y el store global.
+
 </details>
 
 <details>
@@ -251,6 +255,10 @@ graph TD
     style E fill:#e8f5e9
     style H fill:#ffebee
 ```
+
+1. **Frontera única con `useEnvios`:** Cuando tres componentes distintos invocan el hook encapsulado `useEnvios()`, todos comparten exactamente la misma `queryKey: ['envios']`, `staleTime` y validación de esquema (como Zod), apuntando a una sola entrada de caché en TanStack Query.
+2. **Deduplicación e invalidación coherente:** Como todos leen la misma clave, TanStack Query realiza una única petición de red y, al invalidar `['envios']` tras una mutación, los tres componentes se actualizan al unísono.
+3. **Riesgo del `useQuery` disperso:** Llamar a `useQuery` directamente en cada pantalla permite errores tipográficos como `queryKey: ['envio']`, creando una caché duplicada que dispara peticiones redundantes y queda desactualizada al invalidar `['envios']`.
 
 </details>
 

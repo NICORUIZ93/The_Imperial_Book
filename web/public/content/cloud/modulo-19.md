@@ -91,6 +91,10 @@ flowchart LR
     B["Transcribe: audio hablado"] --> B1["texto escrito, buscable y procesable"]
 ```
 
+1. **Textract para documentos visuales:** Recibe imágenes o PDFs escaneados y, más allá de un OCR plano, devuelve el texto junto con la estructura lógica de pares clave-valor, formularios y celdas de tablas.
+2. **Transcribe para voz y audio:** Convierte grabaciones de llamadas o notas de voz en texto escrito con marcas de tiempo e identificación de hablantes, volviéndolo buscable y procesable por reglas o analítica.
+3. **Valor en flujos automatizados:** Ambos servicios gestionados transforman evidencias no estructuradas (facturas escaneadas o reportes de audio de campo) en JSON estructurado listo para validar o indexar sin entrenar modelos propios.
+
 #### Glosario del tema
 
 - **Amazon Textract:** Servicio gestionado de OCR inteligente que extrae no solo texto plano, sino relaciones estructurales como pares clave-valor (`FORMS`) y filas/columnas (`TABLES`) de imágenes y PDFs.
@@ -153,6 +157,10 @@ flowchart LR
     A["Stub Bedrock (cloud local)"] --> A1["verifica: estructura de request/response, manejo de errores de API"]
     B["Bedrock real (AWS)"] --> B1["verifica: calidad del contenido generado, comportamiento ante prompts reales"]
 ```
+
+1. **Pruebas rápidas con Stub Bedrock en cloud local:** El stub en Floci no ejecuta un modelo de lenguaje real, pero valida el contrato de integración: formato del request, serialización del response, timeouts y manejo de errores HTTP sin gastar tokens ni depender de internet.
+2. **Evaluación cualitativa en Bedrock real (AWS):** Una vez estable el cableado técnico, las pruebas contra AWS verifican lo que un stub no puede simular: calidad semántica del texto generado, tono, adherencia a instrucciones y comportamiento ante prompts ambiguos.
+3. **Separación eficiente de pruebas:** Combinar ambos niveles mantiene el CI rápido y gratuito mientras reserva las llamadas pagas a la nube real para validar el comportamiento del modelo.
 
 #### REGLA PRÁCTICA
 Usa el stub local para todo lo que sea estructura de la llamada (request/response, manejo de errores) porque es rápido y repetible; reserva el servicio real de AWS para verificar la calidad del contenido generado, que el stub no puede reproducir.
@@ -217,6 +225,10 @@ flowchart LR
     P -->|no| X
     P -->|sí| A["APROBADO + registro"]
 ```
+
+1. **Tres puertas secuenciales antes de publicar:** Cada nueva versión del modelo pasa por tres controles automáticos obligatorios: ficha de modelo completa (*model card*), cumplimiento del umbral de precisión/equidad en cada subgrupo evaluado y ausencia de datos personales (PII) en los prompts.
+2. **Bloqueo ante cualquier incumplimiento:** Si cualquiera de las tres verificaciones falla, la tubería marca el lanzamiento como `BLOQUEADO`, impidiendo publicar modelos sesgados, indocumentados o con fugas de privacidad.
+3. **Aprobación auditable:** Solo cuando las tres compuertas responden que sí se emite `APROBADO` junto con un registro trazable de qué versión cumplió cada criterio y cuándo.
 
 #### Glosario del tema
 

@@ -48,6 +48,10 @@ flowchart LR
     G -->|"rotación: destruye y recrea todo el ciclo"| A
 ```
 
+1. **Arranque hasta primer plano (`onCreate` → `onStart` → `onResume`):** Al abrir la pantalla, `ComponentActivity` construye la instancia en `onCreate` (infla la UI y restaura `savedInstanceState`), la vuelve visible en `onStart` y le entrega el foco interactivo en `onResume`.
+2. **Salida y liberación (`onPause` → `onStop` → `onDestroy`):** Cuando otra ventana cubre la pantalla o el usuario navega fuera, Android pausa la interacción en `onPause`, oculta la vista en `onStop` (momento ideal para soltar cámara, sensores o listeners costosos) y destruye la instancia en `onDestroy`.
+3. **Efecto de la rotación:** Ante un cambio de configuración, el sistema ejecuta `onPause` → `onStop` → `onDestroy` sobre la instancia saliente y vuelve a entrar por `onCreate` en una instancia nueva; como consecuencia, cualquier propiedad mutable declarada dentro de `MainActivity` vuelve a su valor inicial si no se movió a un `ViewModel`.
+
 </details>
 
 <details>

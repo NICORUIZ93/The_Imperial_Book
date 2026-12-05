@@ -45,6 +45,10 @@ flowchart LR
     end
 ```
 
+1. **Arquitectura híbrida clásica (Capacitor/Ionic):** Angular renderiza HTML y CSS dentro de un `WebView` del navegador embebido y necesita cruzar un puente serializado hacia plugins nativos para acceder a capacidades del sistema, sumando sobrecarga de memoria y layout web.
+2. **Renderizado directo con Angular Native:** En lugar de usar un `WebView`, Angular reemplaza el adaptador de DOM por el renderer `Fabric`, que traduce los componentes `@Component` y signals de Angular directamente a vistas nativas (`UIKit` en iOS y Android Views).
+3. **Consecuencia práctica:** Conservas la sintaxis, DI y reactividad de Angular mientras el sistema operativo dibuja controles nativos reales en pantalla, eliminando la capa intermedia del navegador.
+
 </details>
 
 <details>
@@ -138,6 +142,10 @@ flowchart TD
     B --> C[Build time: resuelve variante de plataforma]
     C --> D[Estilos nativos embebidos, sin cascada CSS en runtime]
 ```
+
+1. **Declaración con clases Tailwind y prefijos de plataforma:** En tu componente escribes clases utilitarias junto a variantes explícitas como `ios:` y `android:` sobre primitivas nativas (`View`, `Text`).
+2. **Resolución en tiempo de compilación:** El compilador de Angular Native evalúa el target del build y descarta las variantes de la otra plataforma antes de empaquetar la aplicación.
+3. **Estilos nativos embebidos sin cascada CSS:** El resultado son diccionarios de estilos nativos aplicados directamente a cada vista, sin motor CSS en runtime ni herencia automática de propiedades como `color` desde un `<view>` padre hacia sus `<text>` hijos.
 
 </details>
 
@@ -233,6 +241,10 @@ flowchart TD
     B -- "inject LocationService" --> C[Módulo de Expo: ubicación nativa]
     C --> D[Coordenadas reales del dispositivo]
 ```
+
+1. **Navegación nativa en pila (`stack`):** Desde la lista raíz `/entregas`, el router nativo empuja (`push`) la pantalla `/entregas/:guia` sobre la pila de navegación del dispositivo con transiciones propias de la plataforma.
+2. **Inyección de capacidades nativas con `inject()`:** La pantalla de detalle no importa módulos de Expo directamente; pide `LocationService` al inyector de Angular.
+3. **Desacoplamiento entre hardware y tests:** En el dispositivo, `LocationService` invoca al módulo de Expo para obtener las coordenadas reales del GPS, pero en tests unitarios puedes sustituirlo mediante el inyector de Angular sin necesitar un simulador físico.
 
 </details>
 
@@ -353,6 +365,10 @@ flowchart TD
     G -->|No| H[No adoptar todavía en producción]
     G -->|Sí| I[Piloto interno, no cliente final]
 ```
+
+1. **Primera puerta — limitaciones y cobertura Expo:** Antes de escribir código de negocio, revisas la página de limitaciones conocidas y confirmas si Angular Native soporta todos los módulos de Expo que tu app necesita; si falta alguno, debes esperar o asumir el costo de construirlo.
+2. **Segunda puerta — viabilidad de pruebas en CI:** Verificas si puedes ejecutar tests unitarios sin simulador en tu pipeline; si cada prueba exige simuladores macOS, el costo y la lentitud de CI suben drásticamente.
+3. **Tercera puerta — tolerancia al riesgo `0.x`:** Al tratarse de una tecnología *alpha* con posibles *breaking changes*, solo tiene sentido aprobar un piloto interno si el equipo tolera rupturas; para una app de clientes finales, la decisión responsable es esperar.
 
 </details>
 

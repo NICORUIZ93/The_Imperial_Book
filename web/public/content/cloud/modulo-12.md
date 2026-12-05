@@ -30,6 +30,10 @@ flowchart LR
     B["DynamoDB (NoSQL)"] --> B1["patrón de acceso conocido y simple, escala horizontal ilimitada"]
 ```
 
+1. **RDS (SQL) para integridad relacional:** Elige una base relacional gestionada cuando tus datos tienen relaciones complejas, necesitas `JOIN` frecuentes, consultas exploratorias *ad hoc* o transacciones ACID que modifican varias tablas de forma atómica (como facturación).
+2. **DynamoDB (NoSQL) para escala predecible:** Elige NoSQL cuando conoces de antemano tus patrones de acceso por clave y necesitas latencia constante de un dígito de milisegundo con escalado horizontal prácticamente ilimitado.
+3. **Criterio arquitectónico:** No es una guerra de tecnologías sino de patrones de acceso; muchos sistemas reales combinan DynamoDB para eventos de alto tráfico y RDS para contabilidad.
+
 #### Glosario del tema
 
 - **Amazon RDS:** Servicio gestionado de bases de datos relacionales (como PostgreSQL o MySQL) que automatiza aprovisionamiento, parches, respaldos y recuperación.
@@ -94,6 +98,10 @@ flowchart LR
     S -->|"restore-db-instance-from-db-snapshot"| R["rutaflow-facturacion-restaurada\n(instancia NUEVA, independiente)"]
     I -.->|"nunca se toca durante el restore"| I
 ```
+
+1. **Captura puntual con `create-db-snapshot`:** RDS toma una instantánea consistente (`snap-facturacion-001`) del almacenamiento de `rutaflow-facturacion` en un momento dado y la guarda de forma duradera.
+2. **Restauración no destructiva:** Al ejecutar `restore-db-instance-from-db-snapshot`, RDS no sobrescribe la base en producción; crea una instancia completamente nueva e independiente (`rutaflow-facturacion-restaurada`).
+3. **Seguridad operativa:** Porque la instancia original nunca se toca durante el restore, puedes verificar datos, auditar incidentes o probar migraciones sobre la copia antes de decidir si conmutas la aplicación al nuevo endpoint.
 
 #### Glosario del tema
 
@@ -161,6 +169,10 @@ flowchart LR
     V1["V1__agregar_estado_pago.sql"] --> D1["aplicado en dev, staging, producción, en ese orden rastreado"]
     D1 --> V2["V2__agregar_fecha_pago.sql"] --> D2["aplicado consistentemente después de V1 en cada entorno"]
 ```
+
+1. **Cambios de esquema versionados en orden:** Cada alteración SQL vive en un archivo inmutable numerado (`V1__agregar_estado_pago.sql`, luego `V2__agregar_fecha_pago.sql`) y la herramienta de migraciones registra en una tabla de control cuáles ya se aplicaron.
+2. **Ejecución idéntica en todos los entornos:** `V1` se ejecuta exactamente igual en `dev`, `staging` y `producción`, y `V2` siempre corre después de `V1`, eliminando columnas faltantes por cambios hechos a mano en consola.
+3. **Causa y efecto en despliegues:** Automatizar las migraciones garantiza que el código desplegado y el esquema de la base de datos evolucionen sincronizados y sean reproducibles desde cero.
 
 #### Glosario del tema
 

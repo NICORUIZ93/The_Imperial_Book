@@ -36,6 +36,10 @@ flowchart LR
     U --> P["unattended-upgrades"]
 ```
 
+1. En el VPS Ubuntu 24.04 se crea el usuario `deploy` con `sudo`, se migra la clave `ed25519` y un drop-in en `/etc/ssh/sshd_config.d/99-endurecer.conf` desactiva `root` y contraseñas (verificable con `sshd -T`).
+2. Luego `ufw` aplica `default deny incoming` dejando abiertos solo `22/tcp`, `80/tcp` y `443/tcp` para no bloquearte fuera del host.
+3. Como capas adicionales, `fail2ban` vigila el journal de `systemd` para banear IPs por fuerza bruta y `unattended-upgrades` instala parches de seguridad automáticos, cerrando los vectores de intrusión más comunes tras crear el servidor.
+
 </details>
 
 <details>
@@ -181,6 +185,10 @@ sequenceDiagram
     N->>N: certbot.timer renueva antes de los 30 días restantes
 ```
 
+1. Primero se comprueba con `dig +short A` que `app.tudominio.com` apunta a la IP del VPS para que **Let's Encrypt** ubique el servidor correcto.
+2. Al ejecutar `certbot --nginx --redirect`, la autoridad lanza un desafío **HTTP-01** contra el puerto `80` (`/.well-known/acme-challenge/`), `nginx` responde con el token temporal y recibe un certificado TLS de `90` días con redirección `301` y cabecera HSTS.
+3. `certbot.timer` en `systemd` renueva antes de los últimos `30` días (comprobable con `certbot renew --dry-run`), evitando expiraciones silenciosas o fallos por cerrar el puerto `80`.
+
 </details>
 
 <details>
@@ -297,6 +305,8 @@ flowchart LR
     N --> H["/health"]
     R2["releases/20261031-0900"] -.->|rollback| C
 ```
+
+Publicar cada versión en un directorio inmutable bajo `/srv/rutaflow/releases/<timestamp>` separa la copia de archivos del cambio en vivo, que ocurre al reemplazar el enlace simbólico `current` de forma atómica con `ln -sfn` y `mv -Tf`. Tras reiniciar `rutaflow.service` (que corre en `WorkingDirectory=/srv/rutaflow/current` sobre `127.0.0.1:3000` detrás de `nginx :443`), el script prueba `curl --fail` contra `/health`; si falla, repunta `current` al release previo y reinicia en segundos, evitando mezclar código viejo y nuevo o quedarse sin rollback.
 
 </details>
 
@@ -494,6 +504,10 @@ flowchart LR
     D --> E["node server.js en :3001"]
     E --> F["curl /health"]
 ```
+
+1. `restic backup` lee `/srv/rutaflow/releases` junto con las configs de `nginx` y `systemd`, deduplica los bloques y los cifra con `RESTIC_PASSWORD_FILE` antes de guardar el snapshot en el repositorio.
+2. `restic check` valida la integridad criptográfica de packs y blobs, mientras `restic restore latest --target /tmp/simulacro` extrae la copia en una ruta limpia.
+3. Arrancar `node server.js` en `:3001` y comprobar `curl /health` demuestra que la recuperación realmente funciona y mide tus **RPO/RTO**, evitando descubrir backups corruptos o symlinks rotos en pleno incidente.
 
 </details>
 

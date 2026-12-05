@@ -32,6 +32,8 @@ sequenceDiagram
   B->>DB: UPDATE inv SET stock = 0 (sobreescribe sin ver el cambio de A!)
 ```
 
+Bajo **MVCC** en el nivel por defecto `READ COMMITTED`, las sesiones A y B ejecutan `SELECT stock FROM inv` casi al mismo tiempo y ambas reciben la instantánea `stock = 1` sin bloquearse entre sí. Cada aplicación resta `1` en memoria y envía `UPDATE inv SET stock = 0`: la escritura de B sobrescribe la de A sin enterarse del descuento previo, produciendo un **lost update** que vende dos veces la última unidad. Sustituir esa lectura-escritura separada por un `UPDATE ... SET stock = stock - 1 WHERE stock >= 1` atómico o un `SELECT ... FOR UPDATE` elimina la carrera.
+
 #### Glosario del tema
 - **MVCC (*Multi-Version Concurrency Control*):** mecanismo que mantiene múltiples versiones de una fila para que las transacciones lean una instantánea consistente sin bloquear escrituras concurrentes.
 - **Lost update:** pérdida de una actualización concurrente cuando dos transacciones leen el mismo valor base y una sobrescribe el resultado de la otra.
@@ -90,6 +92,8 @@ flowchart LR
   W1["Worker 1"] -->|"SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1"| T1["Toma Tarea #1 (bloqueada)"]
   W2["Worker 2 (simultáneo)"] -->|"Salta #1 sin esperar"| T2["Toma Tarea #2 al instante"]
 ```
+
+Mientras `Worker 1` ejecuta `SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1` sobre la tabla de cola, adquiere un bloqueo exclusivo de fila sobre la `Tarea #1` para procesarla sin duplicados. Si `Worker 2` llega al mismo instante, la cláusula `SKIP LOCKED` le instruye ignorar cualquier fila ya bloqueada por otra transacción y reclamar de inmediato la `Tarea #2`. Así logras paralelismo real entre réplicas en lugar de formar una fila secuencial de espera por locks, y ordenando siempre por `id` evitas los *deadlocks* (`40P01`) al reclamar lotes.
 
 #### Glosario del tema
 - **`SKIP LOCKED`:** modificador de bloqueo de fila que omite filas bloqueadas por otras transacciones activas en vez de esperar.

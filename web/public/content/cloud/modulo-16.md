@@ -23,6 +23,10 @@ flowchart LR
     K["Kinesis/Kafka: registro persiste durante el retention period"] --> K1["múltiples consumidores leen independientemente, cada uno con su propio offset"]
 ```
 
+1. **Modelo de cola (SQS):** Cada mensaje se entrega a un único consumidor y desaparece de la cola al borrarse, porque está diseñado para repartir trabajo puntual entre workers.
+2. **Modelo de stream (Kinesis/Kafka):** Los registros permanecen inmutables en un log ordenado durante todo el *retention period*, sin borrarse cuando alguien los lee.
+3. **Lectura múltiple por offset:** Gracias a esa persistencia, varios sistemas independientes (analítica, auditoría, alertas) pueden leer el mismo flujo a su propio ritmo o rebobinar su *offset* para reprocesar eventos pasados.
+
 #### REGLA PRÁCTICA
 Si solo un consumidor debe procesar cada mensaje y luego puede descartarse, usa una cola (SQS). Si varios consumidores independientes necesitan leer el mismo evento (cada uno a su propio ritmo), usa un stream (Kinesis/Kafka).
 
@@ -87,6 +91,10 @@ flowchart TD
     T --> GB
 ```
 
+1. **Paralelismo dentro de un Consumer Group:** El topic se divide en 3 particiones; dentro del `Consumer Group A`, `Consumidor 1` procesa la partición `0` y `Consumidor 2` procesa las particiones `1` y `2`, repartiendo la carga sin procesar dos veces el mismo mensaje dentro del grupo.
+2. **Independencia entre grupos distintos:** `Consumer Group B` se suscribe al mismo topic y lee las mismas 3 particiones manteniendo su propio puntero (*offset*), sin avanzar ni retrasar lo que ve el `Group A`.
+3. **Regla de escalado:** Dentro de un mismo grupo no sirve agregar más consumidores que particiones (sobrarían inactivos), pero puedes sumar tantos *consumer groups* independientes como casos de uso necesiten los mismos eventos.
+
 #### Glosario del tema
 - **Consumer Group:** Conjunto de instancias consumidoras que comparten un `group.id` para repartirse las particiones de un topic y hacer seguimiento independiente de su progreso (offsets).
 - **Consumer Lag:** Diferencia entre el último offset producido en una partición (`LOG-END-OFFSET`) y el último offset confirmado por un consumer group (`CURRENT-OFFSET`).
@@ -139,6 +147,10 @@ flowchart LR
     A["Kinesis Data Streams"] --> A1["control fino, procesamiento personalizado en tiempo real"]
     B["Kinesis Data Firehose"] --> B1["entrega automatizada gestionada hacia S3/warehouse, sin código de consumidor propio"]
 ```
+
+1. **Kinesis Data Streams (control en tiempo real):** Exige definir capacidad o modo bajo demanda y escribir tu propio consumidor (Lambda, Flink o aplicación), a cambio de latencia de milisegundos, múltiples lectores simultáneos y lógica de negocio personalizada.
+2. **Kinesis Data Firehose (entrega gestionada sin código):** Recibe los eventos, los agrupa por tamaño o ventana de tiempo, opcionalmente los comprime o convierte a Parquet y los deposita automáticamente en S3 o un data warehouse sin mantener servidores ni consumers.
+3. **Criterio de elección:** Usa Streams cuando necesitas reaccionar en tiempo real con código propio, y Firehose cuando tu objetivo principal es ingestar datos masivos de forma confiable hacia analítica.
 
 #### REGLA PRÁCTICA
 Si solo necesitas entregar los datos a un destino fijo (S3, un warehouse) sin procesarlos tú mismo, usa Firehose y evita escribir un consumidor. Si necesitas lógica de procesamiento personalizada en tiempo real sobre cada registro, usa Kinesis Data Streams.

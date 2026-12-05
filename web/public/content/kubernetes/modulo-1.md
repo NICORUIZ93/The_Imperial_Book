@@ -29,6 +29,8 @@ flowchart TD
     C -->|se instala con| H["helm install mi-api ./mi-chart --set replicaCount=5"]
 ```
 
+A partir de la carpeta `mi-chart/`, Helm lee los metadatos de `Chart.yaml`, carga `values.yaml` y fusiona las sobrescrituras del entorno (`-f` o `--set replicaCount=5`) al ejecutar `helm install` o `helm upgrade`. Luego renderiza las expresiones `{{ .Values.replicaCount }}` de `templates/deployment.yaml` (inspeccionables antes con `helm template`) y registra un **release** versionado en el clúster. Así reutilizas una sola receta parametrizada entre dev, staging y prod sin duplicar YAML ni sufrir *configuration drift*.
+
 #### Glosario del tema
 
 - **Chart:** Paquete de archivos (`Chart.yaml`, `values.yaml`, `templates/`) que describe un conjunto relacionado de recursos de Kubernetes parametrizables.
@@ -127,6 +129,10 @@ flowchart TD
     IC -->|"host: admin.miapp.com"| S2["Service &quot;mi-admin&quot;"]
     IC -->|"path: /docs"| S3["Service &quot;documentacion&quot;"]
 ```
+
+1. Todo el tráfico HTTP/HTTPS desde Internet entra por un solo punto de entrada externo: el **Ingress Controller** (NGINX, Traefik o Envoy), centralizando además la terminación TLS.
+2. El proxy compara la cabecera `Host` (`api.miapp.com`, `admin.miapp.com`) y la ruta URL (`path: /docs` según `pathType`) contra las reglas del objeto `networking.k8s.io/v1` `Ingress`.
+3. Cada petición se reenvía al `Service` interno exacto (`mi-api`, `mi-admin` o `documentacion`), evitando aprovisionar y pagar un `LoadBalancer` y certificado separado por cada microservicio.
 
 #### Glosario del tema
 
@@ -284,6 +290,8 @@ flowchart LR
     S["startupProbe (gracia inicial)"] --> SR["liveness/readiness no se evalúan aún"]
 ```
 
+El `kubelet` evalúa tres sondas con efectos distintos sobre el contenedor: mientras `startupProbe` cubre un arranque lento, mantiene inactivas las otras dos para evitar reinicios prematuros (`CrashLoopBackOff`). Después, si `readinessProbe` falla (por ejemplo `/ready` devuelve `503`), Kubernetes saca al Pod de los `Endpoints` del `Service` **sin reiniciarlo**; solo si `livenessProbe` falla repetidamente supera `failureThreshold` y reinicia el contenedor. Separarlas evita tormentas de reinicios ante fallos temporales de dependencias.
+
 #### Glosario del tema
 
 - **`readinessProbe`:** Sonda periódica que determina si un contenedor está listo para aceptar tráfico; si falla, el Pod se retira temporalmente de los `Endpoints` del Service.
@@ -390,6 +398,10 @@ flowchart TD
     SA --> P["Pod que usa esta cuenta"]
 ```
 
+1. El `Role` `lector-pods` declara permisos mínimos acotados a un namespace: únicamente los verbos `get` y `list` sobre el recurso `pods` del grupo core (`""`).
+2. El `RoleBinding` vincula ese `Role` con la identidad `ServiceAccount` `mi-app-sa`, mientras RBAC mantiene denegado por defecto cualquier otro verbo o namespace.
+3. El Pod que ejecuta con `mi-app-sa` hereda exactamente ese alcance reducido (comprobable con `kubectl auth can-i --as=...`), evitando conceder `cluster-admin` ni exponer los `Secrets` del clúster ante una intrusión.
+
 #### Glosario del tema
 
 - **ServiceAccount:** Identidad dentro de un namespace asignada a los procesos que corren en un Pod para autenticarse contra el `kube-apiserver`.
@@ -479,6 +491,8 @@ flowchart LR
     end
     A2 <-->|mTLS cifrado| B2
 ```
+
+Cada aplicación (`app A` y `app B`) comparte Pod y *network namespace* (`localhost`) con su propio **proxy sidecar** Envoy. Cuando `app A` envía HTTP simple a `localhost`, su sidecar intercepta la conexión, establece **mTLS** cifrado y autenticado con certificados X.509 distribuidos por el *control plane* (`istiod`), y entrega la petición al sidecar del Pod B, que la reenvía localmente a `app B`. Así consigues cifrado mutuo, rotación automática de certificados y telemetría uniforme entre servicios poliglota sin tocar el código de negocio.
 
 #### Glosario del tema
 
@@ -634,6 +648,8 @@ flowchart LR
     X["pod de pruebas"] -. "bloqueado" .-> D
     N["namespace produccion<br/>enforce: restricted"] --> R["rechaza pods con privilegios"]
 ```
+
+Endurecer el namespace `produccion` combina dos controles complementarios: primero, las `NetworkPolicy` aplicadas por un CNI compatible (Calico o `kube-network-policies`) bloquean el ingreso por defecto y abren el puerto `5432` solo desde `app=api` hacia `app=postgres`, rechazando tráfico de un `pod de pruebas`. Segundo, la etiqueta `pod-security.kubernetes.io/enforce: restricted` activa **Pod Security Admission** en el `kube-apiserver`, impidiendo crear Pods con `privileged=true` o sin `runAsNonRoot` antes de que arranquen.
 
 #### Glosario del tema
 

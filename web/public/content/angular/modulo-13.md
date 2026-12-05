@@ -143,6 +143,10 @@ flowchart LR
   F["formulario reactivo"] -->|store.metodoPublico| S
 ```
 
+1. **Protección y carga perezosa en el enrutador:** Al entrar a la sección de tareas, el guard funcional `CanActivateFn` (`auth.guard.ts`) valida el acceso antes de activar `tareas.routes.ts` y descargar el componente mediante `loadComponent`.
+2. **Fuente única compartida (`TareasStore`):** Al declararse con `@Injectable({ providedIn: 'root' })`, tanto `tarea-lista.ts` como `tarea-detalle.ts` reciben exactamente la misma instancia singleton del store y leen sus señales en modo solo lectura (`asReadonly()`).
+3. **Mutaciones encapsuladas desde el formulario:** Cuando el formulario reactivo envía cambios, no altera el estado directamente: invoca un método público del store, actualizando los signals una sola vez para que ambas vistas reflejen el cambio al instante.
+
 </details>
 
 <details>

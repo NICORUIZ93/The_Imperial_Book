@@ -29,6 +29,8 @@ flowchart LR
   Repo -->|"0 filas"| Den["404 / 403 consistente (cero fuga)"]
 ```
 
+Una petición `GET /facturas/:id` del usuario B supera la autenticación del **JWT** y el permiso grueso **RBAC** (`CLIENTE`), pero esos dos filtros todavía no prueban que la factura le pertenezca. La barrera real contra **BOLA/IDOR** vive en el repositorio, que inyecta el contexto autenticado directo en la consulta: `WHERE id = :id AND tenant_id = :tenantB`. Si el identificador corresponde a otro inquilino, la base devuelve `0` filas y la API responde un `404` uniforme, bloqueando tanto la lectura indebida como la enumeración de IDs ajenos.
+
 #### Glosario del tema
 - **BOLA / IDOR:** vulnerabilidad crítica en la que una API confía en un identificador proporcionado por el usuario (`id`, `uuid`, nombre de archivo) sin verificar que el sujeto autenticado tenga permisos sobre ese objeto específico.
 - **ABAC (Attribute-Based Access Control):** modelo de autorización que decide en función de atributos del sujeto, recurso y entorno (por ejemplo `recurso.tenantId === usuario.tenantId && recurso.estado !== 'CERRADO'`).
@@ -93,6 +95,10 @@ flowchart LR
   DNS -->|"IP pública válida"| Fetch["Fetch sin redirects + timeout 3s"]
 ```
 
+1. Cada URL suministrada por un usuario pasa primero por un parseo estricto que exige esquema `https://` y rechaza credenciales incrustadas (`userinfo`) usadas para confundir validadores de host.
+2. En seguida se resuelve el DNS a su dirección IP real y se descartan rangos privados RFC1918 (`10/8`, `172.16/12`, `192.168/16`), loopback (`::1`) y el bloque link-local `169.254/16` donde viven los metadatos cloud.
+3. Solo si la IP es pública se ejecuta el `fetch` con **redirecciones deshabilitadas** y `timeout` de `3s`, impidiendo que un `302` malicioso o *DNS rebinding* desvíe el servidor hacia la red interna (**SSRF**).
+
 #### Glosario del tema
 - **SSRF (Server-Side Request Forgery):** fallo que permite a un atacante forzar al servidor a realizar peticiones HTTP hacia red interna o servicios de metadatos cloud.
 - **Mass Assignment:** vulnerabilidad por enlazar directamente propiedades JSON enviadas por el cliente sobre modelos internos (pudiendo sobrescribir `role: "admin"` o `balance: 99999`).
@@ -148,6 +154,8 @@ flowchart LR
   Lim -->|"Quedan tokens"| API["Procesar y responder con HSTS + CSP nonce"]
   Lim -->|"0 tokens"| R429["HTTP 429 + Retry-After"]
 ```
+
+Cada petición entrante descuenta una ficha de un **Token Bucket** identificado por IP confiable y usuario, permitiendo ráfagas breves mientras acota la tasa sostenida. Si el cubo llega a `0` tokens, el borde corta el paso con `HTTP 429` y la cabecera `Retry-After`, frenando ataques de *credential stuffing* antes de saturar el hashing de contraseñas. Cuando sí hay saldo, la API procesa la solicitud y devuelve cabeceras defensivas (`Strict-Transport-Security` y `Content-Security-Policy` con `nonce`) que bloquean degradaciones de protocolo y scripts **XSS** inyectados en el navegador.
 
 #### Glosario del tema
 - **Token Bucket:** algoritmo de limitación de tasa que permite ráfagas cortas hasta un máximo de capacidad mientras recarga tokens a tasa constante.

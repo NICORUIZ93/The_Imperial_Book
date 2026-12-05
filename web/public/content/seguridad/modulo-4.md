@@ -27,6 +27,10 @@ flowchart LR
   App -->|"AES-256-GCM(dato, AAD=tenantId)"| Cipher["Registro DB: {ciphertext, encryptedDEK, iv, tag, kekVersion}"]
 ```
 
+1. Para cifrar un dato sensible sin exponer la llave maestra, el servicio solicita al **KMS** (donde la `KEK` v2 nunca sale del HSM) un par recién generado: una `DEK` plana efímera y su copia cifrada `EncryptedDEK`.
+2. En memoria RAM, el servicio cifra el registro con `AES-256-GCM`, un `iv` único y el `tenantId` como **AAD** (*Additional Authenticated Data*) para ligar criptográficamente el bloque a su inquilino.
+3. En base de datos persiste `{ciphertext, encryptedDEK, iv, tag, kekVersion}` y borra la `DEK` de RAM; así puede rotar la `KEK` sin re-cifrar millones de filas históricas y detecta cualquier trasplante entre tenants.
+
 #### Glosario del tema
 - **Envelope Encryption:** patrón en el que una clave rápida local (DEK) cifra los datos reales y una clave maestra remota (KEK en KMS/HSM) cifra únicamente esa DEK.
 - **AAD (Additional Authenticated Data):** metadatos en claro (como `tenant_id` o `record_id`) autenticados junto con el texto cifrado en AES-GCM para evitar trasplantar un bloque cifrado de una fila a otra.
@@ -95,6 +99,8 @@ sequenceDiagram
   Note over SvcA,SvcB: Ambos validan contra la CA interna antes de enviar HTTP
 ```
 
+Durante el handshake TLS, `SvcA` envía `ClientHello` y `SvcB` responde con su certificado de servidor junto a un `CertificateRequest` que obliga a la autenticación mutua (**mTLS**). `SvcA` presenta entonces su certificado X.509 de vida corta (con su identidad **SPIFFE ID**) y demuestra posesión de la llave privada en el paso de verificación. Ambos extremos validan la cadena contra la **CA interna** antes de intercambiar un solo byte HTTP, impidiendo que un contenedor comprometido ejecute **movimiento lateral** por confiar en la VPC o en API keys estáticas.
+
 #### Glosario del tema
 - **mTLS (Mutual TLS):** extensión del protocolo TLS en la cual tanto el servidor como el cliente presentan y validan certificados firmados por una Autoridad Certificadora confiable.
 - **Movimiento lateral:** técnica posterior a una intrusión inicial mediante la cual un atacante salta hacia otros servidores o bases internas aprovechando redes planas y secretos compartidos.
@@ -154,6 +160,8 @@ flowchart LR
   Evid --> Erad["4. Erradicar causa y reconstruir desde cero"]
   Erad --> Post["5. Postmortem sin culpas + regla automática"]
 ```
+
+Frente a una anomalía confirmada en producción, el primer impulso de borrar el pod destruye la escena del ataque y deja abierta la puerta de entrada. Por eso el ciclo prioriza **contener sin destruir** (revocar tokens y aislar reglas de red) y **preservar evidencia** exportando *Audit Logs* inmutables y snapshots forenses antes de tocar la instancia. Solo con el vector identificado se erradica la causa raíz reconstruyendo desde una imagen limpia, y se cierra con un *postmortem* sin culpas que convierte el hallazgo en una regla automática para bloquear recurrencias.
 
 #### Glosario del tema
 - **Contención:** acciones inmediatas para detener la propagación del incidente (revocar llaves, aislar security groups, bloquear cuentas) sin destruir evidencia forense.

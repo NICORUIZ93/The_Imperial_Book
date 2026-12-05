@@ -86,6 +86,10 @@ flowchart LR
   Floci --> Search["OpenSearch"]
 ```
 
+1. **Frontera única compatible con AWS:** `AWS CLI` o cualquier SDK firma sus peticiones con `SigV4` usando el protocolo oficial y las envía a `Floci :4566` sin cambiar el código de tu aplicación.
+2. **Plano de control y motores reales delegados:** Floci gestiona el estado del plano de control (metadatos de recursos, IAM, colas) y orquesta los motores subyacentes reales según el servicio invocado: contenedores para `Runtime Lambda`, `PostgreSQL / MySQL`, `Redis / Valkey`, `Redpanda / Kafka` y `OpenSearch`.
+3. **Por qué importa este modelo mental:** Entender qué vive en el plano de control de Floci y qué corre en motores dedicados te permite diagnosticar puertos, volúmenes y logs en segundos cuando algo falla.
+
 #### Glosario del tema
 - **Plano de control:** Conjunto de operaciones de administración que crean, describen o eliminan infraestructura (por ejemplo `sqs:CreateQueue`).
 - **Plano de datos:** Operaciones de lectura y escritura sobre los recursos ya creados en tiempo de ejecución (como `sqs:SendMessage` y `ReceiveMessage`).
@@ -259,6 +263,10 @@ sequenceDiagram
   Persona->>Repo: Revisa diff, seguridad y resultado
 ```
 
+1. **Delegación con contrato verificable:** El estudiante entrega al agente de programación un objetivo claro, límites explícitos y criterios de aceptación comprobables, no una orden ambigua.
+2. **Bucle de verificación real contra Floci:** El agente edita el código, ejecuta CLI/SDK o IaC contra `Floci local` con credenciales `test`, recibe errores reales del protocolo si algo está mal y guarda la evidencia al correr las pruebas.
+3. **Supervisión humana obligatoria:** El estudiante cierra el ciclo revisando el `diff`, la seguridad (permisos, secretos) y los resultados reales, manteniendo siempre la responsabilidad técnica del cambio.
+
 #### Glosario del tema
 - **Sandbox local:** Entorno aislado y desechable donde código o agentes pueden crear, modificar y destruir recursos cloud emulados sin riesgo financiero ni operativo.
 - **Aserción de entorno:** Comprobación programática ejecutada al inicio de un script (`test "$AWS_ENDPOINT_URL" = ...`) que aborta la ejecución si el destino no es el emulador esperado.
@@ -430,6 +438,10 @@ flowchart LR
   Worker --> Verify["Hash, metadatos y estado"]
 ```
 
+1. **Subida de evidencia a almacenamiento de objetos:** La aplicación móvil del repartidor deposita `evidencia.json` en `Blob Storage` (Azure) o `Cloud Storage` (GCP), desacoplando el almacenamiento del archivo del resto del flujo.
+2. **Notificación por mensajería ligera:** En lugar de enviar el archivo entero por la cola, se publica un evento liviano con la `URI` y el `id del envío` hacia `Service Bus` o `Pub/Sub`.
+3. **Procesamiento y verificación asíncrona:** El procesador consume el evento, recupera la evidencia desde la URI y valida su hash, metadatos y transición de estado, demostrando el mismo patrón cloud con servicios equivalentes en Azure y GCP.
+
 #### Glosario del tema
 - **Google Cloud Storage (GCS):** Servicio de almacenamiento de objetos de GCP donde los recursos globales se direccionan mediante URIs `gs://<bucket>/<ruta>`.
 - **`CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE`:** Variable de entorno de `gcloud` que sobrescribe la URL de API de Cloud Storage para apuntar a un servidor local.
@@ -497,6 +509,10 @@ flowchart LR
   UI["floci-ui (proyecto aparte)"] --> F
   F --> E["Mismo estado real: buckets, tablas, secretos, colas"]
 ```
+
+1. **Mismo servidor, dos interfaces de acceso:** Tanto tus comandos de `AWS CLI / SDK / Terraform` como la aplicación visual `floci-ui` (ejecutada como proyecto aparte) apuntan al mismo servidor `Floci` en el puerto `4566`.
+2. **Fuente única de verdad:** No existe sincronización ni estado duplicado: cualquier bucket, tabla DynamoDB, secreto o cola SQS que creas por CLI aparece inmediatamente al refrescar `floci-ui`, y viceversa.
+3. **Utilidad didáctica y de depuración:** Puedes automatizar la creación con Terraform o scripts mientras inspeccionas visualmente mensajes, items y metadatos sin memorizar decenas de flags de consulta.
 
 #### Glosario del tema
 - **`floci-ui`:** Panel web independiente del núcleo de Floci que ofrece exploración visual y edición interactiva sobre los recursos emulados en ejecución.

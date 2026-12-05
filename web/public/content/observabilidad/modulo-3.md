@@ -29,6 +29,10 @@ flowchart LR
   Coll --> Tempo["Grafana Tempo / Jaeger"]
 ```
 
+1. Mediante el header W3C `traceparent`, el Servicio A propaga el contexto de traza en cada llamada HTTP hacia el Servicio B para que los spans creados con `startActiveSpan` compartan `trace_id` y jerarquía padre-hijo.
+2. Ambos servicios exportan sus spans de forma neutra vía **OTLP gRPC** (`:4317`) al **OpenTelemetry Collector**, desacoplando la aplicación de SDKs propietarios.
+3. El Collector procesa las señales en su pipeline `receivers -> processors -> exporters` y las envía a Grafana Tempo o Jaeger, permitiendo cambiar de backend sin reescribir código.
+
 #### Glosario del tema
 - **Span:** unidad básica de trabajo dentro de una traza; posee `trace_id`, `span_id`, `parent_span_id`, marca temporal de inicio/fin, eventos y atributos clave-valor.
 - **OTel Collector:** proxy/pipeline independiente compuesto por *receivers*, *processors* (batch, redact, sampling) y *exporters*.
@@ -96,6 +100,8 @@ flowchart LR
   Tail -->|"Latencia > 1000ms"| KeepSlow["Exportar 100 %"]
   Tail -->|"OK rápido"| Sample5["Exportar 5 %"]
 ```
+
+Todos los spans de una misma petición convergen en el mismo Collector (enrutados por `traceID` con `loadbalancingexporter`) y entran al procesador `tail_sampling`, que retiene la traza durante `decision_wait: 10s` antes de decidir. Con el árbol completo disponible, las políticas exportan el **100 %** de trazas con `status_code: ERROR` o `latency` mayor a `1000ms`, y muestrean solo el **5 %** probabilístico del tráfico sano. Así acotas costos sin perder errores raros ni picos `p99` que *Head Sampling* descartaría al inicio.
 
 #### Glosario del tema
 - **Head Sampling:** decisión aleatoria de conservar o descartar una traza tomada al inicio de la petición raíz y propagada en `traceparent`.
@@ -175,6 +181,10 @@ flowchart LR
   Alert["Métrica Histograma p99 (Prometheus)"] -->|"Exemplar: trace_id=9f2a..."| Trace["Traza completa (Tempo)"]
   Trace -->|"Filtro automático trace_id"| Logs["Logs JSON exactos de esa petición (Loki)"]
 ```
+
+1. Un pico en el histograma `p99` de Prometheus señala **qué y cuándo** se degradó el servicio, adjuntando un **Exemplar** ligero con el `trace_id` (`9f2a...`) de una petición concreta sin indexarlo como label.
+2. Al hacer clic en ese exemplar saltas a Grafana Tempo para abrir la traza completa y ver **dónde y por qué** tardó cada salto de red.
+3. Con ese mismo `trace_id`, Loki filtra automáticamente los logs JSON generados por `logEstructurado`, ahorrando buscar entre miles de líneas y evitando explosión de cardinalidad.
 
 #### Glosario del tema
 - **Exemplar:** metadato ligero adjunto a una muestra de métrica (como un histograma de latencia) que almacena el `trace_id` concreto de una petición representativa.

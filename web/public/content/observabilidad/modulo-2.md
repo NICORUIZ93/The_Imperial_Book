@@ -34,6 +34,8 @@ flowchart LR
     P -->|"agotado"| EST["estabilizar, congelar cambios riesgosos"]
 ```
 
+Medir la confiabilidad exige traducir un viaje crítico del usuario (`/envios`) en un **SLI** calculado en PromQL como proporción de eventos buenos (`code=~"2.."`) sobre válidos. Al fijar un **SLO** sobre una ventana móvil (99.9 % mensual), el margen `1 - SLO` define el **presupuesto de error** que `sli.sh` cuantifica: mientras haya saldo, el equipo innova y asume riesgo; si se agota, congela cambios riesgosos para estabilizar, eliminando debates subjetivos y la falsa calma de un `/health` en verde.
+
 </details>
 
 <details>
@@ -113,6 +115,8 @@ flowchart LR
     DET[detectar] --> DEC[declarar] --> ROL[roles] --> CON[contener] --> REC[recuperar]
     CON --> TL[timeline] --> AP[aprender] --> ACC[acciones]
 ```
+
+Una alerta de **burn rate** accionable (`job:slo_errors_per_request:ratio_rate5m > 14.4 * 0.001` con `severity: page` y `annotations.runbook`) activa la cadena de respuesta: primero **detectar**, **declarar** el incidente y asignar **roles** claros para **contener** el impacto y **recuperar** el servicio. En paralelo, desde la contención se construye el `timeline` para **aprender** y derivar **acciones** preventivas. Así cada notificación nocturna conduce a mitigación concreta, evitando la fatiga por alertas de CPU sin runbook.
 
 </details>
 
@@ -225,6 +229,10 @@ flowchart LR
     POL -->|"firma de origen no autorizado"| REJ["rechazado"]
 ```
 
+1. El código fuente (`rutaflow/api`) entra a un builder confiable de GitHub Actions autenticado vía OIDC, que publica la imagen por digest `@sha256:...` junto a su **SBOM** (`syft`), procedencia y firma *keyless* con `cosign` (Fulcio).
+2. Antes de crear el Pod de `deployment.yaml`, la política `ClusterImagePolicy` comprueba tanto el `issuer` OIDC como el `subject` exacto del workflow autorizado.
+3. Solo las imágenes firmadas por ese pipeline llegan a runtime; cualquier imagen subida manualmente desde un portátil o repositorio ajeno se rechaza en admisión.
+
 </details>
 
 <details>
@@ -335,6 +343,8 @@ flowchart LR
     CL -.->|"drift"| REC
     CL -.->|"métricas/feedback"| GP
 ```
+
+Un equipo de producto despliega cambios entrando por el **golden path** de la plataforma interna, que guarda manifiestos estándar en Git para que el **reconciler** los sincronice con el clúster y corrija cualquier `drift`. En paralelo, políticas declarativas en OPA/Rego (`opa eval` exigiendo `runAsNonRoot: true`) operan como barandas automáticas antes y dentro del clúster, mientras las métricas devuelven feedback al golden path. Esto da autoservicio rápido sin cuellos de botella de revisión manual ni contenedores privilegiados.
 
 </details>
 

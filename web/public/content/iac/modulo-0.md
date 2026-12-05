@@ -30,6 +30,10 @@ flowchart TD
     C["data aws_ami ubuntu: most_recent true"] -->|significa| C2["consulta, no crees"]
 ```
 
+1. El bloque `provider` (como `aws` en `us-east-1`, restringido en `required_providers`) indica a `terraform init` qué plugin descargar para traducir HCL a la API destino.
+2. Un `resource` (como `aws_s3_bucket.datos`) declara propiedad completa: `terraform apply` crea y modifica el objeto, y `terraform destroy` lo borra si desaparece del código.
+3. Un `data` source (como `aws_ami.ubuntu` con `most_recent = true`) consulta atributos existentes en modo solo lectura, impidiendo que un `destroy` elimine infraestructura compartida ajena.
+
 #### Glosario del tema
 
 - **Provider:** Plugin que descarga `terraform init` para traducir bloques HCL en llamadas a la API de un proveedor (AWS, Azure, `local`, etc.).
@@ -116,6 +120,8 @@ flowchart LR
     end
 ```
 
+Cuando dos personas lanzan `terraform apply` usando archivos `terraform.tfstate` locales independientes, el cambio de A avanza `serial` en su máquina mientras B conserva una foto desactualizada. Si B ejecuta `apply` sobre esa vista vieja, sobrescribe o duplica recursos reales en la nube. Al mover el estado a un backend remoto cifrado (como S3, nunca en Git) y activar **state locking**, una única fuente de verdad bloquea escrituras simultáneas y evita corromper el inventario.
+
 #### Glosario del tema
 
 - **Estado (`terraform.tfstate`):** Archivo JSON donde Terraform registra el mapeo entre identificadores HCL, atributos reales y metadatos de los recursos desplegados.
@@ -190,6 +196,10 @@ flowchart TD
     M --> PA["Proyecto A: modulo archivo, source modulos/archivo, nombre config-a"]
     M --> PB["Proyecto B: modulo archivo, source modulos/archivo, nombre config-b"]
 ```
+
+1. Encapsular la receta en `modulos/archivo/` separa el contrato de entrada (`variables.tf` con `nombre` y `contenido`), los recursos internos (`main.tf` con `local_file`) y los valores expuestos (`outputs.tf` con `ruta_generada`).
+2. Cada bloque `module` en Proyecto A o Proyecto B referencia `source = "./modulos/archivo"` pasando sus propios parámetros sin duplicar bloques HCL.
+3. Al correr `terraform apply`, cada instancia crea archivos aislados (`config-a`, `config-b`) y cualquier ajuste futuro de seguridad o formato se propaga a todos los consumidores editando una sola carpeta.
 
 #### Glosario del tema
 
@@ -293,6 +303,8 @@ flowchart TD
     A --> E["ejecuta exactamente esos cambios, actualiza el estado"]
 ```
 
+Al cruzar tu código HCL con el `terraform.tfstate` actual, `terraform plan` calcula de forma determinista qué operaciones harán falta (`+` crear, `~` modificar, `-` destruir o `-/+` reemplazar) sin alterar la infraestructura. Esa vista previa permite revisar y aprobar el cambio en un PR antes de ejecutar `terraform apply` (idealmente sobre un archivo fijado con `-out=plan.out`). Así el estado refleja exactamente lo aprobado y frenas reemplazos destructivos accidentales en recursos con datos.
+
 #### REGLA PRÁCTICA
 Nunca corras `terraform apply` directo en un pipeline sin que un `terraform plan` haya mostrado primero exactamente qué se va a crear, modificar o destruir: es la única forma de detectar, antes de ejecutar, un recurso que el plan marque para destrucción por error (por ejemplo, un cambio que fuerza el reemplazo de un recurso con estado).
 
@@ -373,6 +385,8 @@ flowchart TD
     H --> W2["workspace staging (estado propio)"]
     H --> W3["workspace produccion (estado propio)"]
 ```
+
+Partiendo del mismo código HCL, crear entornos con `terraform workspace new` y alternarlos con `terraform workspace select` asigna a cada uno un `.tfstate` separado (`terraform.tfstate` para `default` y `terraform.tfstate.d/<nombre>/` para el resto). La expresión `terraform.workspace` inyecta el nombre activo en archivos o mapas de configuración, aislando `desarrollo`, `staging` y `produccion` en `terraform state list`. Antes de destruir, conviene verificar siempre `terraform workspace show` para no borrar el entorno equivocado.
 
 #### Glosario del tema
 
@@ -680,6 +694,10 @@ flowchart LR
     R -->|deny| X["CI falla"]
     R -->|ok| A["apply"]
 ```
+
+1. Ante un bucket S3 creado a mano fuera de IaC, un bloque declarativo `import` junto a `terraform plan -generate-config-out=generado.tf` escribe su HCL y adopta el recurso en el estado sin recrearlo ni borrar datos.
+2. En cada PR posterior, `terraform plan -out plan.out` seguido de `terraform show -json plan.out` serializa el plan ya resuelto con variables y módulos evaluados.
+3. `conftest` aplica las reglas Rego sobre ese JSON: si alguna regla `deny` detecta `block_public_acls == false`, CI falla antes de llegar a `terraform apply`; solo si todas pasan se autoriza el despliegue.
 
 #### Glosario del tema
 

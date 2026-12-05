@@ -30,6 +30,10 @@ flowchart LR
     Facade -.nunca expone.-> SQL[SQLDelight interno]
 ```
 
+1. **Punto único de entrada con `TaskClient`:** Tanto `androidApp` como `iosApp` se comunican únicamente con la fachada pública mínima `TaskClient`, que devuelve tipos cerrados de dominio como `TaskResult`.
+2. **Encapsulación con visibilidad `internal`:** `TareaRepositoryImpl` queda marcado `internal`, actuando como puente privado entre la fachada y las dependencias técnicas del módulo `shared`.
+3. **Aislamiento frente a cambios de infraestructura:** Como ni `HttpClient` (Ktor) ni SQLDelight aparecen en firmas públicas, puedes actualizar versiones o cambiar tablas locales sin romper la compilación de las pantallas Android ni Swift.
+
 #### Glosario del tema
 
 - **Fachada (*Facade*):** Interfaz pública reducida (como `TaskClient`) que encapsula múltiples repositorios y detalles de infraestructura detrás de operaciones orientadas al consumidor.
@@ -116,6 +120,10 @@ flowchart LR
     Closure -->|captura fuerte| SwiftVM
     Close[subscription.close en deinit] -.rompe el ciclo.-> Wrapper
 ```
+
+1. **Formación del ciclo entre dos gestores de memoria:** El `Swift ViewModel` (gestionado por ARC) retiene al wrapper Kotlin (gestionado por el GC de Kotlin/Native), que retiene el closure Swift de callback, y si ese closure captura `self` fuertemente cierra un bucle que ni ARC ni el GC pueden recolectar por separado.
+2. **Desacople con captura débil:** Declarar `[weak self]` en el closure evita que la referencia de vuelta incremente el conteo de retención del `ViewModel`, permitiendo que `deinit` pueda ejecutarse al cerrar la pantalla.
+3. **Cierre determinista en `deinit`:** Invocar `subscription.close()` en `deinit` cancela el `Job` de la coroutine en Kotlin y suelta el callback y cualquier socket abierto, rompiendo definitivamente la fuga de memoria.
 
 #### Glosario del tema
 

@@ -30,6 +30,10 @@ flowchart TD
     B -->|COPY --from=build solo el artefacto| F
 ```
 
+1. La etapa inicial `FROM node:22-alpine AS build` recibe el código fuente y `package*.json`, instala las `devDependencies` con `RUN npm ci` y compila el artefacto con `npm run build`.
+2. Al declarar un segundo `FROM node:22-alpine`, Docker descarta el sistema de archivos previo y trae únicamente los archivos compilados mediante `COPY --from=build`.
+3. La imagen final arranca con `CMD ["node", "dist/index.js"]` pesando una fracción del original, acelerando el autoescalado y eliminando compiladores y CVEs innecesarios en producción.
+
 #### Glosario del tema
 
 - **Build multi-stage:** `Dockerfile` con múltiples instrucciones `FROM` donde las etapas intermedias compilan artefactos y solo la etapa final se empaqueta como imagen resultante.
@@ -133,6 +137,8 @@ flowchart TD
     end
 ```
 
+Cuando `docker build` evalúa cada instrucción de un `Dockerfile`, calcula una huella sobre los archivos copiados y reutiliza las capas inmutables previas mientras nada cambie. Colocar `COPY package*.json ./` antes de `RUN npm ci` aísla la instalación pesada de dependencias; así, al editar `index.js`, solo se invalida la capa posterior de `COPY . .` y `npm ci` aparece como `CACHED`. En el orden inverso, cualquier cambio menor en el código fuente invalida `COPY . .` primero y provoca un efecto cascada que reinstala todas las dependencias desde cero en cada despliegue.
+
 #### Glosario del tema
 
 - **Capa de imagen (*image layer*):** Diferencia inmutable del sistema de archivos producida por cada instrucción del `Dockerfile` y reutilizable entre builds.
@@ -215,6 +221,8 @@ flowchart LR
     D["Distroless<br/>Solo el runtime<br/>SIN shell<br/>SIN paquetes"]
 ```
 
+Al elegir la instrucción `FROM` decides qué sistema operativo de usuario acompaña a tu aplicación: una base completa como Ubuntu o `node:22` incluye gestor de paquetes, `curl` y cientos de utilidades (~100–300 MB), mientras **Alpine** reduce el tamaño a ~5 MB usando `musl` y BusyBox con un shell mínimo. **Distroless** recorta aún más la pila y deja únicamente el runtime necesario, eliminando `/bin/sh` y cualquier gestor de paquetes. Con esto disminuyes los CVEs reportados y bloqueas que un atacante abra una consola interactiva si logra ejecutar código en el contenedor.
+
 #### Glosario del tema
 
 - **Alpine Linux:** Distribución Linux minimalista (~5 MB) basada en `musl libc` y BusyBox, muy usada como base ligera en contenedores.
@@ -276,6 +284,8 @@ flowchart LR
         V1["Docker decide dónde vive"] --> V2["/data dentro del contenedor (portable, sobrevive a docker rm)"]
     end
 ```
+
+Los archivos escritos en la capa efímera de un contenedor desaparecen al ejecutar `docker rm`, por lo que necesitas montar almacenamiento externo según tu entorno. Con un **bind mount** (`-v "$(pwd)":/app`), tu carpeta local `./src` se refleja de forma bidireccional e instantánea en `/app/src`, ideal para iterar código sin reconstruir imágenes. En cambio, un **volumen gestionado** (`docker volume create`) se monta en `/data` desacoplado de las rutas del host, haciendo que datos críticos como bases de datos sean portables y sobrevivan al borrado o reemplazo del contenedor.
 
 #### REGLA PRÁCTICA
 Usa bind mount cuando quieres ver reflejado al instante el código que editas en tu máquina (desarrollo local); usa un volumen gestionado cuando necesitas que los datos sobrevivan a `docker rm` y sean portables entre hosts, sin depender de una ruta específica de tu filesystem (bases de datos, uploads en producción).
@@ -344,6 +354,8 @@ flowchart LR
     end
 ```
 
+En la red `bridge` por defecto, cada contenedor recibe una IP dinámica distinta tras cada reinicio y carece de resolución automática por nombre, rompiendo conexiones basadas en IPs fijas. Al crear una red propia con `docker network create` y adjuntar los contenedores mediante `--network`, el **DNS embebido** de Docker (`127.0.0.11`) registra cada `--name` y traduce las llamadas de `contenedor A` hacia `b` a su IP vigente. Como resultado, los servicios se comunican de forma estable sin exponer puertos con `-p` y quedan aislados del resto de redes del host.
+
 #### Glosario del tema
 
 - **Red bridge definida por el usuario:** Red virtual creada con `docker network create` que proporciona aislamiento de tráfico y resolución DNS automática por nombre de contenedor.
@@ -397,6 +409,8 @@ flowchart LR
     ACR["Azure Container Registry"]
     HAR["Harbor (autoalojado, control total)"]
 ```
+
+Tras compilar y etiquetar una imagen OCI localmente, `docker push` envía sus capas y manifiestos a través de la API `/v2/...` hacia un **container registry** desde donde cualquier nodo puede recuperarla con `docker pull`. **Docker Hub** cubre distribución pública o privada estándar, **AWS ECR** y **Azure Container Registry** se integran directamente con los permisos IAM de cada nube, y **Harbor** ofrece control total en instalaciones autoalojadas. Usar un registro privado o mirror evita bloqueos por *rate limit* (`429 Too Many Requests`) en autoescalados y garantiza entregas reproducibles.
 
 #### Glosario del tema
 
@@ -460,6 +474,10 @@ flowchart LR
     B --> N[(volumen nuevo)]
     N --> P[postgres:17 restaurado]
 ```
+
+1. Primero detienes el contenedor de base de datos con `docker stop` para vaciar buffers a disco y lanzas un contenedor efímero `alpine` que monta `datos-rutaflow` en solo lectura (`:ro`) y comprime su contenido con `tar czf` hacia `datos-rutaflow.tgz` en el host.
+2. Ante una pérdida del volumen, creas uno nuevo con `docker volume create` y otro `alpine --rm` ejecuta `tar xzf` para restaurar los archivos sobre el destino.
+3. Al iniciar `postgres:17` montando ese volumen nuevo, la base arranca íntegra y evitas copias corruptas de páginas o archivos WAL.
 
 #### Glosario del tema
 
@@ -563,6 +581,10 @@ flowchart TB
     R & K & N --> P["proceso con mínimo poder"]
 ```
 
+1. Desde la construcción en el `Dockerfile`, `USER 10001:10001` fija un UID numérico sin privilegios de `root` para que el proceso nunca arranque como `uid=0`.
+2. Al ejecutar `docker run`, se combinan tres restricciones del kernel: `--read-only` junto a `--tmpfs /tmp` (bloquea escrituras en `/app` o `/etc` con `EROFS` dejando solo memoria temporal en `/tmp`), `--cap-drop ALL` y `--security-opt no-new-privileges`.
+3. Así obtienes un proceso confinado al mínimo poder posible, impidiendo modificar binarios o escalar privilegios si comprometen tu aplicación.
+
 #### Glosario del tema
 
 - **UID numérico fijo (`USER 10001:10001`):** Especificación de usuario no root por número en lugar de nombre para que políticas como `runAsNonRoot` en Kubernetes puedan verificarlo sin leer `/etc/passwd`.
@@ -653,6 +675,8 @@ flowchart TB
     D -->|"Windows"| F["Podman o Rancher Desktop"]
     D -->|"Linux"| G["Docker Engine o Podman nativo"]
 ```
+
+La selección del motor local parte de un filtro de licencia: si tu empresa supera **250 empleados o 10 M USD anuales**, **Docker Desktop** exige suscripción comercial, mientras que por debajo es gratuito. A continuación el sistema operativo acota las alternativas compatibles con imágenes OCI y `docker compose`: **macOS** admite Podman, Colima o Rancher Desktop; **Windows** trabaja con Podman o Rancher Desktop (sin Colima); y **Linux** ejecuta Docker Engine o Podman de forma nativa. Seguir este árbol evita incumplimientos en auditorías sin reescribir tus `Dockerfile` ni `compose.yaml`.
 
 #### Glosario del tema
 

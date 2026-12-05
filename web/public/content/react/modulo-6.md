@@ -52,6 +52,10 @@ graph TD
     style E fill:#e8f5e9
 ```
 
+1. **Suscripción compartida por `queryKey`:** Tanto `PanelEnvios` como `ResumenZona` llaman a `useQuery` usando exactamente la misma `queryKey: ['envios', 'norte']`, apuntando a una única entrada dentro de `QueryClient`.
+2. **Deduplicación de red en el primer montaje:** Aunque ambos componentes se monten a la vez, TanStack Query detecta que ya existe una consulta activa para `['envios', 'norte']` y dispara una sola petición HTTP.
+3. **Reutilización instantánea desde caché:** Al llegar la respuesta se almacena en caché y ambos widgets reciben el mismo resultado (y cualquier montaje posterior reutiliza los datos cacheados sin duplicar llamadas).
+
 </details>
 
 <details>
@@ -172,6 +176,10 @@ graph TD
     style C fill:#fff3e0
     style H fill:#e8f5e9
 ```
+
+1. **Escritura imperativa con `useMutation`:** Cuando el usuario crea un envío nuevo, `useMutation` ejecuta `mutationFn` enviando el `POST /api/envios` al servidor.
+2. **Invalidación declarativa en `onSuccess`:** Al confirmarse el alta en el servidor, el callback `onSuccess` llama a `queryClient.invalidateQueries({ queryKey: ['envios'] })`, marcando como obsoleta la entrada de caché usada por `PanelEnvios`.
+3. **Refetch automático y UI sincronizada:** TanStack Query detecta que `PanelEnvios` está suscrito a esa clave obsoleta, lanza automáticamente `GET /api/envios` en segundo plano y actualiza la lista en pantalla sin que el usuario recargue la página.
 
 </details>
 
@@ -303,6 +311,10 @@ sequenceDiagram
         C-->>U: UI vuelve al estado previo + notificación
     end
 ```
+
+1. **Apuesta instantánea en `onMutate`:** Antes de que salga la petición HTTP, `onMutate` cancela refetches en vuelo (`cancelQueries`), guarda una copia del estado previo (`anterior`) y escribe el cambio directamente en la caché con `setQueryData`, dando respuesta visual inmediata.
+2. **Ejecución real en el servidor:** A continuación `mutationFn` envía el cambio al backend; si el servidor confirma, el estado optimista queda validado (y se reconcilia con los datos oficiales en `onSettled`).
+3. **Rollback determinista en `onError`:** Si el servidor rechaza la operación, `onError` restaura la caché exacta con `setQueryData(..., context.anterior)` y notifica el fallo, evitando que la interfaz muestre un cambio que nunca existió.
 
 </details>
 

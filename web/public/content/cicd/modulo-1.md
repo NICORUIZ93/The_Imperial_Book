@@ -515,6 +515,10 @@ flowchart TD
     SD --> SR["Se entrega solo la respuesta estable"]
 ```
 
+1. En **A/B**, `abVariant(userId, split)` aplica hashing `sha256` sobre el usuario para asignarlo siempre a la misma variante y comparar métricas de producto sin mezclar grupos.
+2. En **Canary**, un porcentaje acotado del tráfico real recibe la versión candidata para medir salud técnica y decidir si avanzar o revertir.
+3. En **Shadow**, `serveWithShadow` duplica la petición hacia `shadow(request)` con `timeoutMs` acotado, descarta su respuesta y entrega solo `stableResult`, validando `v2` bajo carga real sin exponer fallos al cliente siempre que no duplique efectos externos.
+
 #### Glosario del tema
 - **A/B testing**: Experimento controlado que enruta consistentemente a un usuario hacia la variante A o B para comparar métricas de producto o negocio.
 - **Shadow traffic (dark launch)**: Replicación asíncrona de peticiones reales hacia una versión candidata descartando su respuesta hacia el cliente.

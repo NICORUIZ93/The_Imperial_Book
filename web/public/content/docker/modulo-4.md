@@ -28,6 +28,10 @@ flowchart LR
   Index --> Arm["Manifest linux/arm64 (sha256:bbb...)"]
 ```
 
+1. Con `docker buildx build --platform linux/amd64,linux/arm64`, el builder compila de forma independiente los artefactos binarios para arquitectura x86 y ARM.
+2. En lugar de publicar un único manifiesto, `buildx` genera un **OCI Image Index** bajo el tag `:1.4.0` que referencia dos manifiestos concretos identificados por su digest inmutable (`sha256:aaa...` y `sha256:bbb...`).
+3. Cuando un portátil Apple Silicon o un servidor Linux x86 hacen `pull`, descargan automáticamente los bytes exactos de su CPU, eliminando errores `exec format error` en producción.
+
 #### Glosario del tema
 - **Image Digest (`@sha256:...`):** identificador inmutable basado en el hash del contenido de la imagen OCI; garantiza que todos los nodos descarguen exactamente los mismos bytes.
 - **Image Index (Manifest List):** descriptor OCI que agrupa múltiples manifiestos por arquitectura (`amd64`, `arm64`) bajo una sola referencia lógica.
@@ -87,6 +91,10 @@ flowchart LR
   Sign --> Verify["Cluster verifica firma antes de programar Pod"]
 ```
 
+1. El pipeline toma la imagen fijada por su digest inmutable (`@sha256`) y la analiza con **Trivy**, generando un inventario **SBOM** (SPDX o CycloneDX) y auditando vulnerabilidades CVE en paquetes del sistema y dependencias.
+2. Solo si pasa el umbral de `0 CRITICAL`, `cosign sign --yes` firma criptográficamente ese digest exacto sin llaves estáticas usando identidad **OIDC** y registro público **Rekor**.
+3. Antes de programar el Pod, el clúster verifica la firma, bloqueando imágenes alteradas (*TOCTOU*) y permitiendo localizar al instante servicios afectados ante un zero-day.
+
 #### Glosario del tema
 - **SBOM (Software Bill of Materials):** inventario estructurado de todas las librerías, paquetes del sistema y licencias empaquetadas dentro de un artefacto.
 - **Cosign (Sigstore):** herramienta estándar CNCF para firmar y verificar imágenes OCI y atestaciones almacenándolas en el propio registro sin cambiar el código de la app.
@@ -138,6 +146,8 @@ flowchart LR
   Pid1 -->|"Cierre ordenado < 10s"| Exit["Salida limpia 0 (sin SIGKILL)"]
   Stdout["stdout/stderr"] -->|"json-file max-size=10m max-file=3"| Disk["Disco acotado <= 30 MB/contenedor"]
 ```
+
+Durante un apagado con `docker stop`, el motor envía `SIGTERM` directamente al **PID 1**; usar la forma JSON exec (`["node", "server.js"]`) o `tini` en lugar de `sh -c` permite que la app drene peticiones abiertas y termine con código `0` en menos de 10 segundos sin ser abatida por `SIGKILL`. Simultáneamente, todo lo emitido por `stdout`/`stderr` pasa al driver `json-file` acotado con `max-size=10m` y `max-file=3`, limitando el espacio a 30 MB por contenedor para impedir que archivos `*-json.log` saturen el disco del servidor.
 
 #### Glosario del tema
 - **PID 1 en contenedor:** primer proceso arrancado por `ENTRYPOINT`/`CMD`, encargado de recibir `SIGTERM` y recoger procesos zombis; conviene usar formato JSON exec (`["node", "server.js"]`) y no forma shell.

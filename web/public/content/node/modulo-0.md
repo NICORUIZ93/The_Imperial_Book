@@ -75,6 +75,10 @@ flowchart LR
     LIBUV -->|"notifica finalización"| QUEUE["continuación pendiente"] --> V8
 ```
 
+1. **Ejecución en V8:** V8 corre tu JavaScript línea por línea en un solo hilo principal; cuando encuentra una operación de red o disco, no se detiene a esperar, sino que delega la petición a `libuv` y sigue ejecutando el resto del código.
+2. **Delegación a `libuv` y el SO:** `libuv` registra la operación en el sistema operativo (sockets no bloqueantes o el *thread pool* para disco/DNS) y vigila con el Event Loop cuándo termina.
+3. **Regreso por la cola de continuaciones:** Al completarse el I/O, `libuv` coloca el callback o la resolución de la `Promise` en la cola pendiente; en cuanto la pila de V8 queda vacía, V8 retoma esa continuación sin haber congelado a otros clientes.
+
 #### Glosario del tema
 
 - **V8**
@@ -178,6 +182,10 @@ flowchart LR
   validar --> config["config inmutable"]
   config --> servicio["servicio usa valores explícitos"]
 ```
+
+1. **Lectura de entradas del proceso:** Al arrancar, `process.argv` expone los argumentos del CLI y `process.env` entrega variables de entorno siempre como cadenas (`string`) o `undefined`, mientras `process.version`, `process.platform` y los módulos core con prefijo `node:` aportan diagnóstico explícito del runtime.
+2. **Conversión y validación en frontera:** Como un puerto o flag llega como texto (o ausente), el arranque convierte los tipos y valida rangos antes de abrir sockets; si falta un dato obligatorio, el proceso falla rápido en vez de comportarse mal en producción.
+3. **Configuración inmutable:** Una vez validada, esa configuración se congela en un objeto explícito que reciben los servicios, evitando que el resto del código lea `process.env` a ciegas en medio de una petición.
 
 #### Glosario del tema
 
@@ -303,6 +311,10 @@ flowchart LR
     TICK["nextTick"] -. "antes de continuar" .-> TIMER
 ```
 
+1. **Ciclo ordenado de fases:** El Event Loop recorre en bucle `timers` (`setTimeout`/`setInterval` vencidos), `pending callbacks` (errores de I/O diferidos), `poll` (espera y despacha lecturas de red/archivo), `check` (`setImmediate`) y `close callbacks` (cierre de sockets).
+2. **Interrupción prioritaria de `nextTick`:** Entre el final de una operación y la entrada a la siguiente fase, Node vacía por completo la cola de `process.nextTick` (y luego las microtareas de `Promise`), por eso `nextTick` se ejecuta antes de continuar el ciclo.
+3. **Causa y efecto en producción:** Si abusas de `process.nextTick` recursivo, el bucle nunca llega a `poll` y el servidor deja de aceptar tráfico; en cambio, `setImmediate` cede paso al I/O pendiente y se ejecuta de forma predecible en la fase `check`.
+
 #### Glosario del tema
 
 - **Fase `poll` y fase `check`**
@@ -407,6 +419,10 @@ sequenceDiagram
   FS-->>L: escritura resuelta o rechazada
   L->>B: rechazo capturado como error
 ```
+
+1. **Despacho síncrono del evento:** Cuando el caso de uso llama a `emit('entrega.actualizada')`, el `EventEmitter` invoca al listener de auditoría de inmediato y de forma síncrona, y este lanza un `appendFile` asíncrono sobre el sistema de archivos antes de devolver el control a `emit`.
+2. **Desuscripción sin cancelar I/O en curso:** Al ejecutar `off` con la misma referencia de función, `listenerCount` baja a cero y no habrá fugas de memoria en futuros eventos, pero la escritura en disco que ya había iniciado sigue su curso en `libuv`.
+3. **Captura del resultado asíncrono:** Cuando el archivo termina de escribirse (o falla por permisos/disco), la promesa se resuelve o su rechazo se canaliza como error controlado en el emisor, evitando que un rechazo no manejado derrumbe el proceso.
 
 #### Glosario del tema
 

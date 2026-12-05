@@ -45,6 +45,10 @@ graph TD
     style E fill:#e8f5e9
 ```
 
+1. **Instantánea congelada en la forma estática:** Al hacer clic con `intentos = 0`, llamar dos veces a `setIntentos(intentos + 1)` evalúa `0 + 1` en ambas llamadas porque `intentos` no cambia dentro del mismo render; la cola recibe dos veces el valor `1` y el resultado final es `1`.
+2. **Encadenamiento sobre el estado pendiente en la forma funcional:** Al pasar `setIntentos(i => i + 1)` dos veces, React encola dos funciones actualizadoras; al procesar la cola, la primera recibe `0` y devuelve `1`, y la segunda recibe ese `1` pendiente y devuelve `2`.
+3. **Regla práctica:** Siempre que el nuevo valor dependa del valor anterior (contadores, toggles, listas), usa la forma funcional `prev => ...` para evitar sobrescrituras por estado obsoleto.
+
 </details>
 
 <details>
@@ -115,6 +119,10 @@ graph TD
     style H fill:#ffeb3b
 ```
 
+1. **Fase de Render (cálculo puro en memoria):** Al cambiar `pin`, React invoca tu función componente (y ejecuta cualquier `console.log` dentro de ella, incluso dos veces bajo `<StrictMode>`) para construir un nuevo árbol de elementos en memoria.
+2. **Reconciliación (comparación diferencial):** React contrasta el árbol recién calculado contra el árbol anterior para averiguar si realmente cambió algún atributo, texto o nodo.
+3. **Fase de Commit (parche mínimo al DOM):** Solo si hubo diferencias reales, React entra en Commit y modifica únicamente los nodos DOM afectados; si el resultado es idéntico al anterior, el navegador no toca el DOM aunque la función se haya ejecutado.
+
 #### REGLA PRÁCTICA
 El render puede ejecutarse (y tu `console.log` puede correr, incluso varias veces) sin que haya ningún cambio visible en el DOM: el commit solo ocurre si la reconciliación encuentra una diferencia real entre el árbol nuevo y el anterior.
 
@@ -178,6 +186,10 @@ graph TD
     style D fill:#ffcdd2
     style E fill:#c8e6c9
 ```
+
+1. **Sin batching (modelo previo a React 18 fuera de eventos React):** Cada llamada (`setEnviando(true)`, `setIntentos(i => i + 1)`, `setError(null)`) dispararía su propio render y commit por separado, ejecutando el componente 3 veces y exponiendo estados intermedios inconsistentes en pantalla.
+2. **Con batching automático (React 18+):** React espera a que termine el manejador (e incluso callbacks asíncronos como `fetch` o `setTimeout`) y agrupa las tres actualizaciones en una sola pasada.
+3. **Efecto directo en rendimiento y coherencia:** El componente se ejecuta una única vez (`console.log` impreso 1 vez) y el DOM recibe un solo commit con el estado final combinado, sin necesidad de empaquetar estados independientes en un solo objeto.
 
 </details>
 
@@ -245,6 +257,10 @@ graph TD
     style F fill:#e8f5e9
 ```
 
+1. **Intercepción de cada tecla:** Cuando el usuario escribe `'5'`, el navegador dispara el evento `onChange` y tu manejador ejecuta `setPin('5')` en lugar de dejar que el `<input>` gobierne su propio valor.
+2. **Actualización de estado y nuevo render:** React actualiza `pin` a `'5'`, vuelve a ejecutar el componente y entrega el nuevo `value={pin}` al elemento `<input>`.
+3. **Fuente única de verdad:** El texto visible en pantalla siempre coincide con el estado de React (inicializado como cadena vacía `''` y nunca `undefined`); por eso, si pasas `value={pin}` sin actualizarlo en `onChange`, el campo queda congelado.
+
 </details>
 
 <details>
@@ -299,6 +315,10 @@ sequenceDiagram
     R->>C: pide p+1 tres veces
     C-->>R: nuevo render: paradas = 4
 ```
+
+1. **Estado fijo dentro de cada fotografía de render:** Durante un render donde `paradas = 0`, ejecutar `setParadas(paradas + 1)` tres veces seguidas encola tres solicitudes idénticas de `0 + 1`; cuando React genera la siguiente instantánea, `paradas` solo sube a `1`.
+2. **Acumulación correcta con actualizadores funcionales:** Al llamar `setParadas(p => p + 1)` tres veces desde el render donde `paradas = 1`, React encadena las tres funciones en la cola (`1 → 2 → 3 → 4`) y el siguiente render recibe `4`.
+3. **Pureza del render:** Como un componente puede ejecutarse repetidas veces para calcular la instantánea (y el doble en `<StrictMode>`), nunca debe mutar variables externas como `registro.push(paradas)` durante el render.
 
 </details>
 

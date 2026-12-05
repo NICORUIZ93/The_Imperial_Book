@@ -395,6 +395,10 @@ flowchart LR
     C --> D["Resumen\n(checklist final)"]
 ```
 
+1. **Teoría primero:** Comprendes el modelo mental del servicio cloud y sus garantías antes de escribir comandos, para saber qué resultado esperar y por qué.
+2. **Laboratorio guiado con verificación:** Ejecutas cada operación contra tu entorno Floci local y compruebas la salida real; ver el cambio en el servicio fija el concepto mucho mejor que solo leerlo.
+3. **Ejercicios sin ayuda y resumen:** Resuelves los retos de forma autónoma y cierras con el checklist final, convirtiendo la exposición pasiva en habilidad reproducible.
+
 #### Glosario del tema
 - **Ciclo teoría-práctica-evaluación:** Método iterativo donde cada concepto se estudia primero, se implementa en laboratorio después y se comprueba mediante una salida verificable.
 - **Control de versiones (`git`):** Sistema que guarda instantáneas inmutables de tus archivos y bitácoras para rastrear cambios y revertir errores.
@@ -450,6 +454,10 @@ flowchart TB
     R --> C["AZ c: app"]
     U["usuarios en Colombia"] -->|"latencia baja"| R
 ```
+
+1. **Selección de región por proximidad:** Los usuarios en Colombia llegan a la región `sa-east-1` con menor latencia de red porque los paquetes recorren menos distancia física que hasta otro continente.
+2. **Aislamiento de fallos entre AZ:** Dentro de esa región, la aplicación se replica en las zonas de disponibilidad `a`, `b` y `c`, mientras la base primaria vive en `AZ a` y su réplica sincronizada en `AZ b`.
+3. **Causa y efecto ante una caída:** Si `AZ a` sufre un corte eléctrico o de red, el tráfico sigue atendiéndose en `AZ b` y `AZ c` y la réplica puede promoverse a primaria sin tumbar el servicio completo.
 
 #### Glosario del tema
 - **IaaS / PaaS / SaaS:** Modelos que definen cuánta infraestructura gestionas: servidores virtuales (IaaS), plataforma de ejecución sin parchear el SO (PaaS) o aplicación lista para usar (SaaS).

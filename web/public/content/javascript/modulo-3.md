@@ -27,6 +27,10 @@ flowchart LR
     GUIA["guia (propiedades propias)"] --> PROTO["guiaProto (métodos compartidos)"] --> OBJECT["Object.prototype"] --> NULL["null"]
 ```
 
+1. **Búsqueda en propiedades propias primero:** Al leer una propiedad o método sobre `guia`, el motor consulta primero las propiedades definidas directamente en `guia` (verificables con `Object.hasOwn`).
+2. **Delegación por `[[Prototype]]`:** Si no la encuentra, sigue el enlace interno hacia `guiaProto` (creado por ejemplo con `Object.create(guiaProto)`) para reutilizar métodos compartidos sin duplicarlos por instancia.
+3. **Fin de la cadena en `Object.prototype` → `null`:** Si tampoco existe allí, sube a `Object.prototype` y termina en `null` devolviendo `undefined`; por eso conviene filtrar con `Object.hasOwn` al iterar claves.
+
 #### Glosario del tema
 
 - **`[[Prototype]]`:** Enlace interno oculto que conecta un objeto con su objeto padre para delegar búsquedas de propiedades y métodos.
@@ -108,6 +112,10 @@ classDiagram
     Envio <|-- EnvioExpress
 ```
 
+1. **Herencia prototipal detrás de `extends`:** Declarar `class EnvioExpress extends Envio` enlaza `EnvioExpress.prototype` con `Envio.prototype`, heredando `numero` y `describir()` sin copiar código.
+2. **Inicialización obligatoria con `super()`:** En el constructor de `EnvioExpress`, debes invocar `super(numero)` antes de leer o asignar `this.prioridad`, porque es la clase base `Envio` quien crea e inicializa la instancia `this`.
+3. **Sobrescritura y reutilización:** `EnvioExpress` puede redefinir `describir()` invocando `super.describir()` para ampliar el comportamiento del padre manteniendo la misma interfaz pública.
+
 #### Glosario del tema
 
 - **`class`:** Sintaxis declarativa que define una función constructora (no invocable sin `new`) y coloca sus métodos en su `prototype`.
@@ -185,6 +193,10 @@ flowchart LR
     INPUT["movimientos"] --> GETTER["get total: cálculo derivado"] --> VIEW["lectura como propiedad"]
     KEY["estado dinámico"] --> COMPUTED["{ [estado]: cantidad }"]
 ```
+
+1. **Valores derivados siempre al día con `get`:** Definir `get total()` convierte un cálculo sobre `movimientos` en una propiedad de lectura; el consumidor lee `obj.total` sin paréntesis y el motor recalcula el valor al vuelo, evitando que un total almacenado aparte quede desincronizado.
+2. **Validación opcional con `set`:** De forma simétrica, un `set` intercepta asignaciones para validar invariantes antes de guardar el dato.
+3. **Claves dinámicas con propiedades computadas:** La sintaxis `{ [estado]: cantidad }` evalúa la expresión entre corchetes en tiempo de ejecución para nombrar dinámicamente la clave del objeto resultante.
 
 #### Glosario del tema
 
@@ -265,6 +277,10 @@ flowchart LR
     CALLER["consumidor"] --> API["métodos públicos validados"] --> PRIVATE["#estado privado"]
     CALLER -. "acceso directo rechazado" .-> PRIVATE
 ```
+
+1. **Frontera real mediante campos `#privados`:** A diferencia de una convención `_estado` o de `Object.freeze` (que solo es superficial), `#estado` vive en una ranura privada verificada léxicamente por el motor JavaScript.
+2. **Interacción exclusivamente vía API pública:** El consumidor solo puede modificar el estado llamando a métodos públicos de la clase que validan las invariantes de negocio antes de escribir en `#estado`.
+3. **Rechazo garantizado ante acceso externo:** Intentar leer o mutar `#estado` desde fuera de la clase produce un error de sintaxis, y el campo permanece invisible para `Object.keys` y `JSON.stringify`.
 
 #### Glosario del tema
 
@@ -358,6 +374,10 @@ sequenceDiagram
     F->>I: next()
     I-->>F: done true
 ```
+
+1. **Inicio del protocolo con `[Symbol.iterator]()`:** Cuando un bucle `for...of` (o `[...ruta]`) recorre tu objeto `Ruta`, JavaScript invoca su método especial `[Symbol.iterator]()` para obtener un objeto iterador.
+2. **Avance paso a paso con `next()`:** En cada vuelta, `for...of` llama a `iterador.next()`, que devuelve `{ value, done: false }` entregando el siguiente elemento sin exponer la estructura interna.
+3. **Señal de cierre (`done: true`):** Cuando no quedan más elementos, `next()` retorna `{ value: undefined, done: true }` y el bucle termina limpiamente (un generador `function*` automatiza todo este protocolo).
 
 #### Glosario del tema
 

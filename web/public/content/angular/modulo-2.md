@@ -49,6 +49,10 @@ flowchart LR
   S -->|"leido dentro de"| E["effect: efecto secundario"]
 ```
 
+1. **Fuente reactiva mutable (`signal(0)`):** El signal guarda el valor actual y acepta cambios explícitos mediante `.set(5)` o `.update(v => v + 1)`, notificando automáticamente a sus consumidores.
+2. **Derivación memoizada (`computed`):** Al leer `contador()` dentro de `computed(() => contador() * 2)`, Angular registra la dependencia y cachea el resultado; el cálculo solo se repite si `contador` cambia y alguien vuelve a leer `doble()`.
+3. **Efectos secundarios controlados (`effect`):** `effect()` también rastrea automáticamente los signals leídos en su cuerpo para ejecutar tareas externas (logs, sincronización con almacenamiento o DOM) después de que el estado cambie.
+
 </details>
 
 <details>
@@ -302,6 +306,10 @@ flowchart LR
   S2["signal"] -->|"toObservable()"| O2["Observable$ (RxJS)"]
 ```
 
+1. **De flujo asíncrono a valor síncrono (`toSignal()`):** Convierte un `Observable$` de RxJS en un `Signal` de solo lectura, gestionando automáticamente la suscripción y la desuscripción cuando se destruye el contexto de inyección.
+2. **De estado reactivo a flujo temporal (`toObservable()`):** Expone un `Signal` como `Observable$` para poder encadenar operadores temporales de RxJS como `debounceTime(300)` y `switchMap` (por ejemplo, cancelando búsquedas HTTP obsoletas).
+3. **Criterio de convivencia:** Usa signals para estado síncrono de pantalla y Observables para secuencias de eventos en el tiempo, cruzando entre ambos únicamente mediante estos dos puentes oficiales.
+
 #### REGLA PRÁCTICA
 Usa un signal para estado síncrono simple que se lee directamente; usa un Observable/RxJS cuando necesites componer tiempo (`debounceTime`, `switchMap`, cancelación). No elijas uno "por estilo": `toSignal()`/`toObservable()` son los puentes oficiales para cruzar entre ambos sin reescribir la lógica existente.
 
@@ -552,6 +560,10 @@ flowchart LR
   S -->|cambia a 0| R["cantidad() se recalcula = 0"]
 ```
 
+1. **Estado inicial derivado de la fuente:** `cantidad = linkedSignal(() => Math.min(this.stockDisponible(), 1))` calcula su valor inicial a partir de `stockDisponible`, igual que un `computed()`.
+2. **Sobrescritura manual por el usuario:** A diferencia de `computed()`, `linkedSignal` es editable (`WritableSignal`): mientras `stockDisponible` no cambie, el usuario puede llamar `cantidad.set(3)` y conservar su elección.
+3. **Reinicio automático al cambiar la fuente:** En cuanto `stockDisponible` cambia (por ejemplo a `0` al elegir otro producto), `linkedSignal` descarta el *override* anterior y recalcula la fórmula (`0`), evitando que la UI quede atrapada en una cantidad inválida.
+
 </details>
 
 <details>
@@ -646,6 +658,10 @@ sequenceDiagram
   R-->>U: value() = c-2
   Note over R: respuesta tardía de c-1 descartada
 ```
+
+1. **Disparo reactivo desde signals:** Al ejecutar `conductorId.set('c-1')`, `resource()` reevalúa su función `params` y lanza la petición asíncrona para `c-1` exponiendo automáticamente `.isLoading()` y `.hasValue()`.
+2. **Cancelación al cambiar la dependencia:** Si el usuario cambia rápido a `conductorId.set('c-2')` antes de que `c-1` responda, `resource()` dispara la nueva petición para `c-2` y señala la cancelación de la anterior vía `AbortSignal`.
+3. **Eliminación de condiciones de carrera:** Aunque la respuesta lenta de `c-1` llegue más tarde que `c-2`, `resource()` la descarta y mantiene `value()` sincronizado exclusivamente con `c-2`.
 
 </details>
 

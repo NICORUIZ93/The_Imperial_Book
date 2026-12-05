@@ -28,6 +28,8 @@ flowchart LR
   Burn -->|"Burn Rate lento (3x en 6h/3d)"| Ticket["Ticket en horario laboral (sin despertar)"]
 ```
 
+La regla PromQL evalúa simultáneamente la tasa de errores `5xx` en dos ventanas (`5m` y `1h`) frente al umbral `14.4 * 0.001` de un SLO del 99.9 %. Solo cuando **ambas** ventanas confirman un **Burn Rate >= 14.4x** (consumiendo 2 % del presupuesto mensual en una hora) se dispara `ApiPagosErrorBudgetFastBurn` como página urgente; un desgaste lento (`3x` en `6h`/`3d`) genera un ticket en horario laboral. Exigir doble ventana descarta picos breves ya recuperados y frena la fatiga de alertas nocturnas sin impacto real.
+
 #### Glosario del tema
 - **Error Budget:** margen cuantificado (`1 - SLO`) de fallos o latencia degradada aceptable antes de congelar despliegues arriesgados y priorizar confiabilidad.
 - **Burn Rate:** factor multiplicador que expresa qué tan rápido se está consumiendo el Error Budget respecto a la tasa lineal sostenible sobre la ventana del SLO.
@@ -95,6 +97,10 @@ flowchart LR
   Prom --> Hist["histogram_quantile(0.99, ...) -> p99 real agregado"]
 ```
 
+1. Cada réplica de la aplicación expone contadores acumulados por intervalo de latencia en `http_request_duration_seconds_bucket` siguiendo el método **RED**.
+2. Prometheus calcula la tasa de cambio con `rate(...[5m])` y consolida todas las instancias mediante `sum by (le)` para preservar los límites superiores de cada cubo del histograma.
+3. Sobre esos cubos agregados, `histogram_quantile(0.99, ...)` interpola el percentil `p99` global real, evitando el error de promediar percentiles por pod y visibilizando colas lentas que un promedio oculta.
+
 #### Glosario del tema
 - **Método RED:** enfoque de dashboards centrado en el cliente: *Rate* (peticiones/s), *Errors* (tasa de fallos), *Duration* (distribución de latencia).
 - **Percentil `p99`:** valor de latencia por debajo del cual responde el 99 % de las peticiones más rápidas, revelando el comportamiento de la peor fracción que un promedio oculta.
@@ -149,6 +155,8 @@ flowchart LR
   Exp --> Obs["3. Observar alertas + SLO durante fallo"]
   Obs --> Post["4. Postmortem blameless + action items concretos"]
 ```
+
+Un **Game Day** arranca formulando una hipótesis falsable (por ejemplo, que ante la caída de una réplica DB el failover tarde `< 15s` y dispare la alerta de burn rate) antes de inyectar un fallo controlado con **blast radius** mínimo y botón de aborto. Durante la ejecución, el equipo observa si alertas y SLO responden según lo esperado. El ejercicio cierra con un **postmortem blameless** que reconstruye la línea temporal y crea acciones técnicas en CI/CD o runbooks, corrigiendo debilidades del sistema en lugar de culpar personas.
 
 #### Glosario del tema
 - **Blast radius (radio de impacto):** límite máximo controlado de usuarios, tráfico o porcentaje de nodos afectados si un experimento de caos sale peor de lo previsto (con botón de abortar inmediato).

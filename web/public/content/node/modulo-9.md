@@ -27,6 +27,10 @@ flowchart LR
   Json --> Stdout[process.stdout]
 ```
 
+1. **Filtro temprano por severidad:** Al invocar `log(level, message, fields)`, el logger compara `level` contra `LOG_LEVEL`; si el evento es menos severo (por ejemplo `debug` cuando el entorno corre en `info`), lo descarta al instante sin gastar CPU serializando.
+2. **Lista blanca de campos seguros:** Si pasa el umbral, solo se conservan las claves presentes en `camposPermitidos`, evitando filtrar contraseñas, tokens o datos personales que alguien haya pasado por descuido.
+3. **Salida JSON por líneas a `stdout`:** El evento se serializa con `JSON.stringify(evento) + '\n'` y se escribe en `process.stdout` para que recolectores de logs (Docker, Kubernetes, CloudWatch) lo indexen y busquen por campo sin expresiones regulares frágiles.
+
 #### Glosario del tema
 
 - **Logging estructurado (NDJSON)**
@@ -154,6 +158,10 @@ flowchart LR
   Gen --> Bind
 ```
 
+1. **Validación del identificador entrante:** Al llegar cada petición HTTP, el middleware revisa la cabecera `x-request-id`: si viene presente y cumple un formato seguro (<= 64 caracteres), la reutiliza para enlazar la traza con el proxy o servicio llamante.
+2. **Generación de respaldo:** Si la cabecera falta o es inválida (evitando inyección de saltos de línea o abuso de memoria), Node genera un nuevo identificador único con `crypto.randomUUID()`.
+3. **Propagación bidireccional:** Ese `requestId` se adjunta a cada log emitido durante la petición y se devuelve en la cabecera de respuesta para que el cliente o soporte pueda localizar toda la secuencia de eventos en segundos.
+
 #### Glosario del tema
 
 - **Correlation ID (`x-request-id`)**
@@ -279,6 +287,10 @@ flowchart TB
   API --> GRPC[gRPC: Protobuf binario + HTTP/2 + streaming]
 ```
 
+1. **REST sobre semántica HTTP:** Modela recursos con URLs, verbos y códigos de estado estándar, aprovechando de forma nativa cachés HTTP, CDNs y herramientas universales de depuración.
+2. **GraphQL orientado a la consulta:** Expone un esquema fuertemente tipado donde el cliente pide exactamente los campos que necesita en una sola petición, reduciendo *over-fetching* cuando conviven clientes móviles y web muy distintos.
+3. **gRPC para comunicación de alto rendimiento:** Serializa contratos en Protobuf binario sobre HTTP/2 con soporte nativo para *streaming* bidireccional, lo que reduce latencia y ancho de banda entre microservicios internos.
+
 #### Glosario del tema
 
 - **Contrato de API (Schema / Spec)**
@@ -392,6 +404,10 @@ flowchart TD
   Fatal --> Log[Registra el fallo]
   Log --> Exit[Termina para que el supervisor reinicie]
 ```
+
+1. **Drenaje ordenado ante `SIGTERM`:** Cuando el orquestador pide detener el proceso con `SIGTERM`, el servidor deja de aceptar conexiones nuevas (`server.close`) mientras permite que las solicitudes en vuelo terminen antes de cerrar la base de datos y salir limpiamente.
+2. **Corte de seguridad por plazo:** Si alguna petición queda colgada más allá del *timeout* configurado, el proceso fuerza el cierre de las conexiones restantes y termina con error para evitar bloquear un despliegue indefinidamente.
+3. **Fallo rápido ante excepciones fatales:** Si ocurre una excepción no capturada, el estado en memoria ya no es confiable; en lugar de seguir sirviendo datos corruptos, registra el fallo en los logs y termina para que el supervisor levante una instancia limpia.
 
 #### Glosario del tema
 
@@ -551,6 +567,10 @@ sequenceDiagram
     D-->>O: publish(ENV-1) con contexto req-A
 ```
 
+1. **Aislamiento de contexto concurrente:** `req-A` y `req-B` entran en paralelo a `consultarRuta()` envueltas en `AsyncLocalStorage.run()`, de modo que Node mantiene separado el almacén de cada petición aunque sus operaciones asíncronas se intercalen en el mismo Event Loop.
+2. **Finalización fuera de orden sin mezcla:** Aunque `ENV-2` (`req-B`) termina antes que la consulta lenta `ENV-1` (`req-A`), `getStore()` dentro de cada continuación recupera exactamente el contexto de quien originó la llamada.
+3. **Observabilidad desacoplada:** Al emitir `diagnostics_channel.publish()`, el suscriptor de observabilidad recibe cada evento ya correlacionado con su `req-B` o `req-A` sin tener que arrastrar el `requestId` como parámetro manual en todas las funciones.
+
 #### Glosario del tema
 
 - **`AsyncLocalStorage` (`node:async_hooks`)**
@@ -663,6 +683,10 @@ flowchart LR
   Req --> OTel[Span OpenTelemetry + atributos]
   Shutdown[SIGTERM] --> Flush["server.close + sdk.shutdown()"]
 ```
+
+1. **Instrumentación antes de cargar el servidor:** Importar `telemetry.js` y llamar a `sdk.start()` primero es crítico porque OpenTelemetry parchea los módulos de Node (`http`, `express`, drivers) en el momento en que se cargan; si Express se importa antes, los spans quedan incompletos.
+2. **Doble señal por cada petición:** Cada request HTTP actualiza contadores e histogramas de latencia en `prom-client` (expuestos en `/metrics` para scraping de Prometheus) y simultáneamente genera un *span* de OpenTelemetry con ruta, estado y duración.
+3. **Vaciado limpio en `SIGTERM`:** Al apagarse, el servidor cierra conexiones entrantes con `server.close` y espera a `sdk.shutdown()` para enviar los últimos *spans* en búfer al colector en lugar de perder las trazas del incidente.
 
 #### Glosario del tema
 

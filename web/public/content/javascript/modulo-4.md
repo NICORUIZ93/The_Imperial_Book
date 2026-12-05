@@ -27,6 +27,10 @@ flowchart LR
     RAW["guías recibidas"] --> FILTER["filter: solo EN_RUTA"] --> MAP["map: extraer peso"] --> REDUCE["reduce: sumar carga"]
 ```
 
+1. **Selección sin mutar (`filter`):** A partir de las guías recibidas, `filter` genera un array nuevo conservando únicamente las que están en estado `'EN_RUTA'`, sin alterar el array original.
+2. **Transformación 1 a 1 (`map`):** Sobre ese subconjunto filtrado, `map` extrae el peso numérico de cada guía manteniendo exactamente la misma longitud.
+3. **Agregación final (`reduce`):** Por último, `reduce` recorre los pesos partiendo de un acumulador inicial (`0`) para sumarlos en un único valor de carga total, logrando un pipeline declarativo, puro y fácil de leer.
+
 #### Glosario del tema
 
 - **Transformación (`map`):** Operación pura que devuelve un array nuevo de igual longitud aplicando una función a cada elemento.
@@ -96,6 +100,10 @@ flowchart TD
     NEED -->|"valores únicos"| SET["Set"]
     NEED -->|"claves dinámicas"| MAP["Map"]
 ```
+
+1. **Secuencias ordenadas y registros fijos (`Array` y `Object`):** Elige `Array` cuando importa el orden posicional y puede haber duplicados; elige `Object` cuando modelas una entidad con campos conocidos de antemano.
+2. **Colecciones sin duplicados (`Set`):** Cuando solo necesitas garantizar unicidad y comprobar pertenencia rápida en O(1) con `.has()`, `Set` evita recorridos lineales y duplicados accidentales.
+3. **Diccionarios con claves dinámicas (`Map`):** Cuando las claves vienen de datos externos o no son strings, `Map` evita colisiones con propiedades heredadas de `Object.prototype` (como `'constructor'` o `'toString'`) y expone `.size` directamente.
 
 #### REGLA PRÁCTICA
 Si necesitas orden y puedes repetir valores, usa Array; si la forma de los campos es fija y conocida de antemano, usa Object; si solo te importa "¿ya existe esto?" sin duplicados, usa Set; si las claves se generan en tiempo de ejecución (IDs, códigos), usa Map en vez de Object — un Object con claves dinámicas puede chocar con propiedades heredadas del prototipo, un Map no.
@@ -170,6 +178,10 @@ flowchart LR
     OLD -. "permanece intacto" .-> CHECK["comparación y auditoría"]
 ```
 
+1. **Copia selectiva a lo largo de la ruta modificada:** Para actualizar una propiedad anidada sin mutar el estado anterior, creas copias nuevas únicamente en los niveles desde la raíz hasta el campo cambiado (*structural sharing*).
+2. **Reutilización de ramas intactas:** Los subobjetos que no cambiaron conservan la misma referencia, evitando el costo de clonar profundamente toda la estructura.
+3. **Trazabilidad y detección eficiente:** Como el estado anterior permanece intacto, comparar referencias (`anterior !== nuevo`) permite auditar cambios, implementar deshacer y avisar a la UI exactamente qué cambió.
+
 #### Glosario del tema
 
 - **Inmutabilidad:** Principio de no alterar un valor u objeto existente, generando en su lugar una nueva versión con los cambios aplicados.
@@ -234,6 +246,10 @@ flowchart LR
     ORIGINAL --> WITH["with"] --> REPLACED["copia con reemplazo"]
     ORIGINAL -. "sin cambios" .-> VERIFY["verificación"]
 ```
+
+1. **Ordenamiento seguro con `toSorted()`:** A diferencia de `Array.prototype.sort()`, que reordena el array original en sitio, `toSorted()` devuelve una copia ordenada dejando intacta la referencia recibida.
+2. **Reemplazo puntual con `with()`:** `arr.with(indice, valor)` (al igual que `toReversed()` y `toSpliced()`) construye una copia con el elemento sustituido sin tocar el original.
+3. **Verificación de inmutabilidad:** El array original conserva exactamente su orden y contenido previo, previniendo bugs silenciosos al renderizar props o compartir estado entre vistas.
 
 #### Glosario del tema
 
@@ -304,6 +320,10 @@ flowchart LR
     APP -->|"se elimina"| GC["elegible para recolección"]
     WEAK -. "no impide liberar" .-> GC
 ```
+
+1. **Asociación de metadatos sin retención fuerte:** La aplicación mantiene vivo un objeto de vida corta (como un nodo DOM) mientras un `WeakMap` guarda metadatos asociados usando ese objeto como clave débil.
+2. **Eliminación de la referencia principal:** Cuando la aplicación deja de referenciar el objeto (por ejemplo al eliminar la fila del DOM), la única referencia restante es la clave débil del `WeakMap`.
+3. **Recolección automática sin fugas:** Como el *Garbage Collector* ignora las referencias débiles, el objeto y su entrada en el `WeakMap` se liberan automáticamente (razón por la cual `WeakMap` no es enumerable ni tiene `.size`).
 
 #### Glosario del tema
 

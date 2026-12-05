@@ -29,6 +29,8 @@ flowchart LR
   Sign -->|"f''(c) = 0"| Incon["No concluyente: revisar cambio de signo de f'"]
 ```
 
+Hallar un candidato \(c\) donde la pendiente se anula (\(f'(c) = 0\)) todavía no distingue un valle de una cima ni de un descanso plano. Evaluar la segunda derivada \(f''(c)\) clasifica la curvatura local al instante: si \(f''(c) > 0\) la curva abre hacia arriba y garantiza un **mínimo local**, mientras que \(f''(c) < 0\) indica concavidad hacia abajo y confirma un **máximo local**. Cuando \(f''(c) = 0\) la prueba no decide y exige comprobar si \(f'(x)\) cambia de signo alrededor de \(c\), evitando elegir el lote más caro antes de verificar los extremos de \([a, b]\).
+
 #### Glosario del tema
 - **Punto crítico:** valor \(c\) en el dominio donde \(f'(c) = 0\) o \(f'(c)\) no está definida.
 - **Punto de inflexión:** punto donde la función cambia su concavidad (de cóncava hacia arriba a cóncava hacia abajo o viceversa).

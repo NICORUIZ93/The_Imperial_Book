@@ -25,6 +25,10 @@ flowchart LR
     ND["flujo no declarado"] -->|bloqueado| X["✗"]
 ```
 
+1. **Flujo principal explícito de extremo a extremo:** Cada salto permitido está declarado: `Internet → edge/WAF → balanceador → API privada → DB privada`, con observabilidad obligatoria desde el balanceador hacia `logs/metrics` y salida de la API hacia servicios cloud por `endpoint privado`.
+2. **Denegación por defecto de todo lo demás:** Cualquier tráfico que no figure en esa matriz de flujos declarados (`flujo no declarado`) cae automáticamente en bloqueo (`✗`).
+3. **Por qué pensar en flujos antes que en subredes:** Diseñar primero quién debe hablar con quién, por qué puerto y en qué dirección evita reglas permisivas tipo `0.0.0.0/0` y facilita auditar el perímetro de seguridad.
+
 #### Glosario del tema
 - **Referencia de Security Group:** Regla de entrada o salida que autoriza tráfico usando el ID de otro Security Group (`source_security_group_id`) en vez de bloques IP estáticos.
 - **Firewall con estado (stateful):** Mecanismo de inspección donde el tráfico de respuesta de una conexión permitida se autoriza automáticamente sin reglas inversas explícitas.
@@ -86,6 +90,10 @@ flowchart TD
     ORG --> SAND["cuenta sandbox"]
     SEC -.->|"guardrail: Deny StopLogging"| PROD
 ```
+
+1. **Acceso federado y aislamiento por cuentas:** Los usuarios entran mediante identidad federada a la organización `RutaFlow`, que separa las cargas en cuentas independientes (`seguridad/logs`, `producción`, `no-producción` y `sandbox`) para contener errores y costos.
+2. **Registro centralizado e inmutable:** Los logs de auditoría se envían a la cuenta de `seguridad/logs`, fuera del alcance de los administradores cotidianos de producción.
+3. **Guardrails preventivos a nivel organización:** Una política de control (`Deny StopLogging`) impuesta desde la organización impide que incluso un rol privilegiado en `producción` apague la auditoría, convirtiendo el gobierno en una base repetible.
 
 #### Glosario del tema
 - **Landing Zone:** Estructura multi-cuenta base y automatizada que entrega redes, identidad federada, bitácoras centralizadas y controles de cumplimiento antes de desplegar aplicaciones.
@@ -154,6 +162,10 @@ flowchart LR
     F["fallo"] --> DET["detectar"] --> CONT["contener"] --> REST["conmutar/restaurar"] --> VAL["validar"] --> COM["comunicar"]
 ```
 
+1. **Disponibilidad dentro de la región vs recuperación fuera de ella:** Replicar entre `zonas A/B` en `región A` mantiene el servicio activo ante la caída de un centro de datos (disponibilidad), mientras copiar backups o réplicas hacia `región B` o un almacén aislado protege contra la pérdida completa de una región o un borrado masivo (recuperación).
+2. **Secuencia operativa ante un fallo:** Ninguna arquitectura sirve sin un procedimiento claro: `detectar` el incidente, `contener` el daño, `conmutar o restaurar`, `validar` que los datos y endpoints responden bien y `comunicar` el estado a usuarios y negocio.
+3. **Causa y efecto:** Confundir alta disponibilidad con respaldo deja a la empresa indefensa ante corrupción lógica de datos, porque un `DELETE` accidental se replica en milisegundos entre zonas.
+
 #### Glosario del tema
 - **RTO (Recovery Time Objective):** Tiempo máximo tolerable desde que ocurre la interrupción hasta que el servicio vuelve a estar operativo y validado para el negocio.
 - **RPO (Recovery Point Objective):** Ventana máxima de pérdida de datos aceptable medida hacia atrás desde el momento del incidente, determinada por la frecuencia de backups o replicación.
@@ -210,6 +222,10 @@ flowchart LR
     B["backup"] --> R["restaurar aislado"] --> I["integridad"] --> PF["prueba funcional"] --> M["medir RTO/RPO"]
     H["hipótesis"] --> L["limitar"] --> IF["inyectar fallo"] --> O["observar"] --> AB["abortar/recuperar"] --> AP["aprender"]
 ```
+
+1. **Ciclo de validación real del backup:** Un respaldo solo cuenta cuando se restaura en un entorno aislado, se comprueba su integridad, se ejecuta una prueba funcional de la aplicación y se miden el `RTO` (tiempo de recuperación) y el `RPO` (datos perdidos) reales.
+2. **Experimentos controlados de resiliencia:** En paralelo, el ciclo de ingeniería del caos formula una hipótesis, limita el radio de impacto, inyecta un fallo controlado, observa el comportamiento, aborta o recupera si supera el umbral y documenta lo aprendido.
+3. **Valor operativo:** Ambos bucles sustituyen suposiciones optimistas por evidencia medida antes de enfrentar una emergencia real.
 
 #### Glosario del tema
 - **GameDay:** Simulacro programado donde el equipo ejecuta fallos o restauraciones reales en un entorno aislado para medir tiempos de respuesta, validar runbooks y detectar brechas operativas.
@@ -272,6 +288,10 @@ flowchart LR
     H --> X["plan: resolver primero"]
     M --> Y["backlog con fecha"]
 ```
+
+1. **Evaluación estructurada con los 6 pilares:** La `Arquitectura RutaFlow` se revisa sistemáticamente con preguntas binarias (sí/no) que cubren excelencia operativa, seguridad, fiabilidad, eficiencia de rendimiento, optimización de costos y sostenibilidad.
+2. **Clasificación por severidad de riesgo:** Cada brecha detectada se etiqueta como riesgo alto (afecta seguridad, pérdida de datos o caída crítica) o riesgo medio (deuda técnica o eficiencia mejorable).
+3. **Plan de remediación priorizado:** Los riesgos altos entran de inmediato en un plan de resolución prioritaria, mientras los medios pasan a un backlog con fecha comprometida para que la revisión se traduzca en mejoras concretas.
 
 #### Glosario del tema
 - **Pilar de Confiabilidad:** Dimensión arquitectónica enfocada en la capacidad de una carga de trabajo para recuperarse de fallos de infraestructura o servicio y escalar ante la demanda.
@@ -370,6 +390,10 @@ flowchart LR
     C -->|sí| B["BLOQUEADO: CI falla"]
     C -->|no| A["apply"]
 ```
+
+1. **Inspección previa en formato estructurado:** Antes de tocar la nube, el pipeline genera `terraform plan -json` y se lo entrega al script de política `residencia.sh`.
+2. **Verificación automática de jurisdicción:** El script analiza todos los recursos etiquetados con `datos=personales` y comprueba si alguno intenta desplegarse fuera de las regiones geográficas permitidas por la regulación.
+3. **Prevención antes del aprovisionamiento:** Si detecta una región prohibida, el CI falla y bloquea el despliegue; solo cuando todos los recursos cumplen la política de residencia se habilita `terraform apply`.
 
 #### Glosario del tema
 - **Residencia de datos:** Requisito legal o contractual que restringe en qué países o regiones geográficas físicas pueden almacenarse y procesarse determinados datos.

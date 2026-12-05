@@ -169,6 +169,10 @@ flowchart LR
     L --> R["Response / fetch<br/>igual que en el navegador"]
 ```
 
+1. **Texto a bytes reales (`Buffer`):** `'Calle 26 Ñ'` tiene 10 caracteres visuales pero ocupa 11 bytes en UTF-8 porque la `Ñ` necesita dos bytes; `Buffer.from(..., 'utf8')` convierte la cadena a su representación binaria exacta en memoria fuera del heap de cadenas de V8.
+2. **Transporte seguro en JSON con Base64:** Como JSON no admite bytes crudos, `toString('base64')` los codifica en texto ASCII transportable y `Buffer.from(..., 'base64')` reconstruye los mismos 11 bytes sin pérdida en el destino.
+3. **Puente hacia las Web APIs:** Envolver ese `Buffer` en un `Blob` permite pasarlo directamente a `Response` o `fetch` con exactamente la misma interfaz que en el navegador, facilitando compartir lógica entre cliente y servidor.
+
 #### Glosario del tema
 
 - **`Buffer`**
@@ -408,6 +412,10 @@ flowchart LR
     U --> C["copia.csv<br/>idéntica"]
 ```
 
+1. **Compresión incremental por chunks:** Al encadenar `posiciones.csv` (134 KB) hacia `zlib.createGzip()`, Node no carga todo el archivo en RAM; lee bloques pequeños, los comprime al vuelo en el *thread pool* de `libuv` y escribe `posiciones.csv.gz`.
+2. **Descompresión simétrica:** En el paso inverso, `zlib.createGunzip()` lee el flujo comprimido bloque a bloque y reconstruye `copia.csv` con exactamente los mismos bytes que el original.
+3. **Causa y efecto en escala:** Como la memoria consumida depende del tamaño del búfer del stream y no del peso del CSV, el mismo flujo comprime tanto 134 KB como varios gigabytes sin provocar un *Out Of Memory*.
+
 #### Glosario del tema
 
 - **`gzip` (`createGzip` / `createGunzip`)**
@@ -513,6 +521,10 @@ sequenceDiagram
     W->>B: consume
     B-->>R: drain: reanuda
 ```
+
+1. **Saturación del búfer interno:** Cuando el `Readable` produce datos más rápido de lo que el `Writable` puede vaciarlos a disco o red, `write(chunk)` supera el `highWaterMark` del búfer y devuelve `false` como señal de alerta.
+2. **Pausa coordinada (backpressure):** Al recibir `false`, el productor deja de leer o escribir nuevos chunks; si ignorara ese retorno, el búfer crecería sin límite hasta agotar la memoria del proceso Node.
+3. **Reanudación con `drain`:** En cuanto el `Writable` termina de consumir los bytes acumulados y el búfer se libera, emite el evento `drain`, indicando al `Readable` que ya es seguro reanudar el flujo.
 
 #### Glosario del tema
 
@@ -662,6 +674,10 @@ flowchart LR
   Temp -->|pipeline completa| Publish[Publicar con rename]
   Validate -. error o abort .-> Cleanup[Borrar salida temporal]
 ```
+
+1. **Flujo seguro hacia archivo temporal:** `stream/promises.pipeline()` conecta la lectura del archivo de entrada con el `Transform` de validación y escribe el resultado en un archivo temporal, gestionando automáticamente el *backpressure* entre etapas.
+2. **Publicación atómica al terminar:** Solo cuando el último chunk pasa la validación y el stream cierra limpiamente, el proceso ejecuta `rename` para publicar el archivo definitivo, evitando que otro lector vea un archivo a medio escribir.
+3. **Limpieza garantizada ante fallos:** Si el `Transform` detecta un dato inválido o se dispara un `AbortSignal`, `pipeline()` destruye todos los streams encadenados y propaga el error para que el bloque de limpieza borre la salida temporal sin dejar descriptores abiertos.
 
 #### Glosario del tema
 

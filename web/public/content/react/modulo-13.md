@@ -55,6 +55,10 @@ graph TD
     style G fill:#e8f5e9
 ```
 
+1. **Estado de carga capturado por `Suspense`:** Mientras la petición de `useQuery` (o `use()`) está pendiente, el componente suspende y el límite `<Suspense>` más cercano muestra el `fallback` (skeleton o indicador de carga) sin ensuciar el componente con ramas condicionales manuales.
+2. **Estado de error contenido por `ErrorBoundary`:** Si la carga falla o ocurre una excepción en el render, el `<ErrorBoundary>` atrapa el fallo, aísla el daño en ese subárbol y muestra una UI de recuperación con `resetErrorBoundary` o `resetKeys` para reintentar.
+3. **Camino feliz limpio:** Cuando los datos están listos y válidos, el componente renderiza su contenido normal con la certeza de que la carga y los errores ya fueron manejados por sus fronteras.
+
 </details>
 
 <details>
@@ -424,6 +428,10 @@ graph LR
 
 #### CÓMO FUNCIONA
 
+1. **Cadena determinista para hidratar sin *mismatch*:** El servidor procesa la petición con un `locale` y `timeZone` explícitos, genera el HTML con `Intl` usando esos mismos parámetros y envía el payload JSON al cliente; cuando el primer render en el navegador produce exactamente el mismo árbol DOM, la hidratación enlaza los eventos sin *hydration mismatch*.
+2. **Control de entrega en producción:** Antes de publicar, el build verifica el presupuesto de JavaScript (`bundle budget`) y despliega primero en un *canary deploy*.
+3. **Observabilidad por versión y reversión segura:** Las métricas reales de usuarios (*RUM* / Core Web Vitals) etiquetadas por `deployment ID` determinan si se amplía el despliegue a toda la producción o se ejecuta un *rollback* compatible ante una regresión.
+
 </details>
 
 <details>
@@ -513,6 +521,10 @@ flowchart LR
     D --> E["React 19 + ajustes manuales"]
     E --> F["pruebas + build + recorrido"]
 ```
+
+1. **Escala intermedia en React 18.3:** Antes de instalar React 19, subes de `18.2` a `18.3`, una versión puente que conserva compatibilidad pero imprime avisos exactos por cada API obsoleta (`ReactDOM.render`, `propTypes`, `defaultProps` en funciones) para corregirlos sin romper producción.
+2. **Refactorización automatizada con codemods:** Una vez limpia la consola de avisos, ejecutas el codemod oficial `react/19` que reescribe mecánicamente el código en masa (por ejemplo migrando `ReactDOM.render` a `createRoot`).
+3. **Actualización y verificación completa:** Instalas React 19, resuelves los ajustes manuales restantes y validas con la suite de pruebas, el build de producción y un recorrido de los flujos críticos.
 
 </details>
 

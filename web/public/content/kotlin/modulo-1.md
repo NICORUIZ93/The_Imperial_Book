@@ -42,6 +42,8 @@ flowchart LR
     E2 --> E3
 ```
 
+Partiendo del módulo `:shared` en `academia-kmp` configurado con `kotlin("multiplatform")` y destino `jvm()`, el aprendizaje avanza en cuatro bloques acumulativos: **Fundamentos** (módulos 0–1) afianza sintaxis en `commonMain` y `commonTest`, **Aplicación** (2–3) suma funciones y `kotlinx-coroutines-core`, **Integración** (4–6) conecta red, datos y plataformas, y **Experto** (7–13) aborda producción. Validar primero cada hito con `./gradlew :shared:jvmTest` evita mezclar bugs de lógica compartida con errores del toolchain de Android o Xcode.
+
 </details>
 
 <details>
@@ -123,6 +125,8 @@ flowchart LR
   B -->|sí| C["?. devuelve null / ?: usa el valor por defecto"]
   B -->|no| D["?. accede normalmente / !! fuerza el acceso"]
 ```
+
+Recibir un valor nullable (`Tipo?`, como `apodo: String?`) obliga al compilador de Kotlin a bifurcar el acceso según si la referencia es `null` o apunta a un valor real. Ante `null`, el *safe call* `?.` cortocircuita devolviendo `null` sin fallar y el operador Elvis `?:` aporta un valor por defecto (`0` o `"invitado"`); si no es nulo, `?.` accede con normalidad mientras `!!` fuerza la conversión a no nulo. Así conviertes potenciales `NullPointerException` en producción en comprobaciones verificadas al compilar.
 
 #### Glosario del tema
 
@@ -222,6 +226,10 @@ flowchart LR
   A["data class Persona(nombre, edad)"] --> B[equals/hashCode/toString/copy generados]
   C["fun String.esEmailValido()"] --> D[nuevo método sobre String sin heredar]
 ```
+
+1. Declarar `data class Persona(val nombre: String, val edad: Int)` instruye al compilador a generar `equals()`, `hashCode()`, `toString()` y `copy()` a partir del constructor primario.
+2. En paralelo, escribir `fun String.esEmailValido()` compila una función estática con tipo receptor que se invoca como `correo.esEmailValido()` sin heredar de `String` ni crear clases `*Utils`.
+3. Obtienes **igualdad estructural** con `==` y copias inmutables con `ana.copy(edad = 29)`, evitando tests fallidos por comparación de referencias y mutaciones compartidas.
 
 #### Glosario del tema
 
@@ -326,6 +334,8 @@ flowchart LR
   D --> F
   E --> F
 ```
+
+Un valor de entrada —como `edad` o una instancia de `sealed class EstadoUI`— entra al bloque `when`, que evalúa sus ramas en orden (`in 0..12`, `is EstadoUI.Exito` o `else`) y devuelve directamente el resultado de la primera coincidencia hacia un `val` o retorno `=`. No necesita `break` ni variables `var` temporales, y tras `is` aplica **smart cast** automático sobre `estado.datos`. Al evaluar una `sealed class` sin `else`, el compilador exige **exhaustividad** y frena la compilación si olvidas cubrir un estado nuevo.
 
 #### Glosario del tema
 

@@ -243,6 +243,10 @@ flowchart LR
     H -->|"por día"| D["diario: 5 años"]
 ```
 
+1. **Ingesta de alta resolución a corto plazo:** El sensor escribe una lectura cada minuto en la tabla de datos crudos, conservando máxima precisión solo durante 7 días cuando resulta útil para depurar incidentes recientes.
+2. **Reducción progresiva de resolución (*downsampling*):** Al envejecer, una agregación horaria resume 60 lecturas en `min`, `prom` y `max` conservándolas por 12 meses, y una agregación diaria compacta aún más la serie para retener tendencias por 5 años.
+3. **Equilibrio entre precisión y almacenamiento:** Así consultas tendencias históricas de años en milisegundos sin pagar por almacenar ni escanear millones de puntos crudos por minuto.
+
 #### Glosario del tema
 - **Downsampling (Reducción de resolución):** Agregación de puntos crudos de alta frecuencia en resúmenes periódicos (por hora o día) conservando métricas clave como mínimo, promedio y máximo.
 - **Índice compuesto `(entidad, instante)`:** Ordenación física que agrupa las lecturas de un mismo camión en rango temporal continuo, evitando escaneos completos de tabla.

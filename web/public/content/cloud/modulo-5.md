@@ -160,6 +160,10 @@ sequenceDiagram
   APIGW-->>Cliente: respuesta HTTP 200
 ```
 
+1. **Reenvío íntegro por integración proxy:** Cuando el cliente envía `GET /tareas`, API Gateway en Floci empaqueta método, ruta, cabeceras, query params y cuerpo dentro de un único objeto `event` y se lo pasa directo a la función Lambda sin plantillas de mapeo intermedias.
+2. **Consulta al almacenamiento:** La función Lambda lee el `event`, ejecuta `get-item` o `query` sobre DynamoDB y recibe los items encontrados.
+3. **Respuesta HTTP controlada por Lambda:** Lambda devuelve un JSON con contrato estricto (`{ statusCode: 200, body: JSON }`) y API Gateway lo traduce literalmente a la respuesta HTTP 200 que recibe el cliente.
+
 #### Glosario del tema
 - **Integración `AWS_PROXY`:** Modo donde API Gateway reenvía el request HTTP íntegro a Lambda sin transformaciones VTL y delega en Lambda el código de estado y cabeceras de respuesta.
 - **`integration-http-method POST`:** Método HTTP interno que API Gateway usa siempre al invocar el endpoint Invoke de AWS Lambda, sin importar si la ruta pública es `GET`, `PUT` o `POST`.

@@ -47,6 +47,10 @@ flowchart TB
   A --> C[iosMain: APIs de iOS]
 ```
 
+1. **Núcleo agnóstico en `commonMain`:** Aquí declaras modelos (`data class Tarea`), casos de uso y contratos usando solo Kotlin estándar y librerías multiplataforma; `compileKotlinMetadata` valida que no haya ningún import específico de Android o iOS.
+2. **Extensiones aisladas por plataforma:** `androidMain` e `iosMain` heredan la visibilidad de `commonMain` para consumir sus clases y añadir implementaciones apoyadas en `android.*` o frameworks de Apple (`Foundation`, `UIKit`).
+3. **Efecto en compilación:** Como la flecha va de `commonMain` hacia cada plataforma y nunca al revés, un cambio en `androidMain` no contamina `iosMain`, pero importar una clase de Android en `commonMain` rompe de inmediato la compilación de iOS.
+
 </details>
 
 <details>
@@ -138,6 +142,10 @@ flowchart LR
   D[compilador] -->|vincula en COMPILACIÓN, no en ejecución| B
   D --> C
 ```
+
+1. **Contrato en `commonMain` con `expect`:** Declaras la firma `expect fun nombrePlataforma(): String` en el código compartido para que cualquier lógica común pueda llamarla sin conocer detalles del sistema operativo.
+2. **Implementaciones concretas con `actual`:** En `androidMain` implementas la función leyendo `Build.VERSION` y en `iosMain` usando `UIDevice.currentDevice.systemName`, manteniendo exactamente la misma firma.
+3. **Vinculación estática en compilación:** El compilador de Kotlin empareja cada `expect` con el `actual` correspondiente al target que está generando; no existe reflexión ni despacho dinámico en ejecución, y olvidar un `actual` en cualquier target detiene el build.
 
 </details>
 
@@ -341,6 +349,10 @@ flowchart TB
   B --> E[macosMain]
 ```
 
+1. **Grafo de visibilidad con `dependsOn`:** `appleMain` declara `dependsOn(commonMain)`, y luego tanto `iosMain` como `macosMain` declaran `dependsOn(appleMain)`, creando una cadena de herencia donde cada nodo hijo ve todo lo definido en sus ancestros.
+2. **Compartición sin duplicar ni contaminar Android:** El código que usa APIs de Apple Foundation (`NSFileManager`) vive una sola vez en `appleMain`, quedando disponible para iOS y macOS sin aparecer nunca en `androidMain`.
+3. **Visibilidad estrictamente descendente:** Las flechas nunca suben: `commonMain` no puede referenciar símbolos de `appleMain`, lo que garantiza que `androidMain` siga compilando sin depender de SDKs de Apple.
+
 </details>
 
 <details>
@@ -471,6 +483,10 @@ flowchart TB
     T --> S & F
 ```
 
+1. **Fuente única de versiones en `gradle/libs.versions.toml`:** Centralizas allí las versiones exactas de Kotlin, Ktor y Coroutines para que ningún subproyecto declare dependencias divergentes que provoquen conflictos binarios.
+2. **Molde reutilizable en `build-logic`:** El *convention plugin* `rutaflow.kmp.library` lee el catálogo y aplica de forma uniforme los targets KMP (`androidTarget`, `iosArm64`, `iosSimulatorArm64`) y opciones del compilador.
+3. **Adopción mínima en cada módulo:** Tanto `shared/build.gradle.kts` como `feature-envios/build.gradle.kts` solo aplican `id("rutaflow.kmp.library")` y consumen alias del catálogo `libs`, logrando que un ajuste en `build-logic` se propague de inmediato a todo el repositorio.
+
 </details>
 
 <details>
@@ -585,6 +601,10 @@ flowchart TB
     C --> W["wasmJs: Compose web"]
     C --> I["ios / android: apps"]
 ```
+
+1. **Lógica pura en un solo origen (`commonMain`):** Funciones como `tarifa()` se escriben una vez con tipos estándar de Kotlin sin acoplarse a APIs de JVM, DOM ni iOS.
+2. **Múltiples backends desde el mismo AST:** Al declarar los targets `jvm()`, `js()`, `wasmJs()` junto a `android`/`ios`, Kotlin compila la misma lógica a bytecode para el servidor Ktor, a JavaScript (exponiendo símbolos con `@JsExport`), a WebAssembly para Compose Web y a binarios móviles.
+3. **Cero divergencia de reglas:** Cuando cambia una regla de recargo o redondeo en `commonMain`, todos los targets regeneran su artefacto con el mismo comportamiento exacto sin mantener implementaciones paralelas.
 
 </details>
 

@@ -29,6 +29,10 @@ flowchart LR
   Work --> Cleanup["Cleanup automático incluso si falla"]
 ```
 
+1. Invocado desde `cron` o la CLI tras parsear banderas con `getopts`, el script intenta adquirir un candado exclusivo no bloqueante con `flock -n` sobre un descriptor; si otra instancia sigue corriendo, sale al instante sin solapar trabajo.
+2. Con el bloqueo asegurado, crea un directorio aislado mediante `mktemp -d` y registra `trap cleanup EXIT` antes de ejecutar la lógica idempotente.
+3. Termine con éxito, error o `Ctrl+C`, el manejador limpia el temporal y el kernel libera el `flock` incluso ante `SIGKILL`, evitando backups corruptos y basura acumulada en `/tmp`.
+
 #### Glosario del tema
 - **`trap ... EXIT`:** manejador de señal que garantiza ejecutar una función de limpieza justo cuando el script finaliza por éxito, error o interrupción.
 - **`flock`:** bloqueo consultivo a nivel de descriptor de archivo manejado por el kernel; si el proceso muere, el kernel libera el candado automáticamente.
@@ -96,6 +100,8 @@ flowchart LR
   Meta --> Init["cloud-init (1er arranque)"]
   Init --> Host["Usuario deploy + SSH key + ufw + paquetes"]
 ```
+
+Provisionar una máquina virtual desde una imagen base cloud inyecta el bloque `user-data` encabezado obligatoriamente por `#cloud-config` (validable antes con `cloud-init schema --config-file`). Durante el primer arranque, `cloud-init` interpreta ese YAML declarativo para aplicar `packages`, `users` y `runcmd`, dejando trazabilidad en `/var/log/cloud-init-output.log`. El host nace listo desde el minuto cero con usuario `deploy`, clave `ssh-ed25519`, paquetes base y firewall `ufw` activo, eliminando configuraciones manuales propensas a olvidos de seguridad.
 
 #### Glosario del tema
 - **`user-data`:** bloque de configuración pasado a una máquina virtual al momento de crearla (AWS EC2, DigitalOcean, Hetzner, QEMU/KVM).
@@ -170,6 +176,8 @@ flowchart LR
   Ctrl -->|"sin agentes extra"| Web2["web-02"]
   Task["Tarea (template / apt / systemd)"] -->|"solo si cambia"| Handler["Handler: reload nginx"]
 ```
+
+Desde un único nodo de control, **Ansible** lee el inventario YAML y se conecta por `SSH` a `web-01` y `web-02` sin instalar agentes en los destinos. Cada tarea declarativa (`ansible.builtin.apt`, `copy`, `template`, `systemd`) compara el estado actual contra el deseado y aplica cambios solo si existe divergencia (verificables antes con `--check --diff`), disparando el *handler* `reload nginx` vía `notify` únicamente cuando cambia la configuración. Reejecutar el playbook devuelve `changed=0`, evitando líneas duplicadas y reinicios innecesarios.
 
 #### Glosario del tema
 - **Idempotencia:** propiedad de una operación por la cual aplicarla múltiples veces deja el sistema exactamente igual que aplicarla una sola vez cuando ya cumple el estado objetivo.

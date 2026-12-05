@@ -28,6 +28,8 @@ flowchart LR
   Status -->|"CrashLoopBackOff"| Logs["kubectl logs pod --previous + Last State (Exit 1 / OOMKilled 137)"]
 ```
 
+Inspeccionar el estado devuelto por `kubectl get pods` dirige el diagnóstico sin borrar Pods a ciegas: `Pending` revela un fallo del *scheduler* (falta de CPU/RAM para `requests` o PVC sin bound, visible con `kubectl describe pod`), `ImagePullBackOff` señala tag inexistente o falta de `imagePullSecret`, y `CrashLoopBackOff` indica que el contenedor cayó tras arrancar. En este último caso, cruzar `kubectl logs pod --previous` con `Last State` separa un error de aplicación (`Exit 1`) de un desbordamiento de RAM (`OOMKilled`, código `137`).
+
 #### Glosario del tema
 - **`--previous` (`-p`):** bandera de `kubectl logs` que muestra la salida estándar del contenedor justo antes de su último reinicio; esencial en `CrashLoopBackOff`.
 - **Clases QoS:** prioridad de desalojo asignada por Kubernetes (`Guaranteed` cuando `requests == limits` en todos los contenedores; `Burstable` si difieren; `BestEffort` si no se declaran).
@@ -85,6 +87,10 @@ flowchart LR
   Check -->|"Solo queda 1 disponible si drena"| Wait["Bloquea drain hasta crear reemplazo Ready en node-2"]
   Check -->|"Hay réplicas suficientes en otros nodos"| Evict["Desalojo seguro con zero downtime"]
 ```
+
+1. Ejecutar `kubectl drain node-1` durante un mantenimiento dispara la comprobación del `PodDisruptionBudget` (`minAvailable: 2`) vinculado a `app: api`.
+2. Si desalojar `node-1` dejara solo 1 réplica disponible, Kubernetes bloquea el `drain` hasta que el `Deployment` levante un reemplazo `Ready` en `node-2` (repartido gracias a `topologySpreadConstraints`).
+3. Únicamente cuando hay réplicas sanas suficientes en otros nodos procede el desalojo, logrando **zero downtime** en actualizaciones de nodos y evitando caídas totales al drenar un host.
 
 #### Glosario del tema
 - **PodDisruptionBudget (PDB):** recurso declarativo (`minAvailable` o `maxUnavailable`) que protege la disponibilidad mínima ante interrupciones voluntarias (upgrades, drenado, escalado descendente).
@@ -159,6 +165,8 @@ flowchart LR
   API["Pod API (role: backend)"] -->|"Permitido por NetworkPolicy Ingress"| DB
   API -->|"Permitido por Egress"| DNS["kube-dns UDP/TCP 53"]
 ```
+
+Aplicar una `NetworkPolicy` base *Default Deny* (`podSelector: {}`) sobre un CNI compatible como Cilium o Calico cierra la conectividad plana por defecto: el `Pod Web (marketing)` queda bloqueado al intentar conectar al puerto `5432` de `PostgreSQL`. Sobre ese cierre se abren dos excepciones exactas: `Ingress` desde `role: backend` hacia `5432` y `Egress` al puerto UDP/TCP `53` de `kube-dns`. Así frenas el movimiento lateral si comprometen el frontend sin dejar sin resolución DNS a los servicios internos.
 
 #### Glosario del tema
 - **Default Deny NetworkPolicy:** política vacía con `podSelector: {}` sin reglas `ingress`/`egress` que rechaza todo tráfico hacia/desde el namespace como punto de partida seguro.

@@ -32,6 +32,10 @@ sequenceDiagram
     F-->>UI: Promise con la guía
 ```
 
+1. **Invocación que siempre retorna una `Promise`:** Cuando la interfaz llama a `consultarGuia()` (marcada `async`), recibe de inmediato una `Promise` pendiente mientras el cuerpo empieza a correr hasta el primer `await`.
+2. **Pausa local sin bloquear el hilo:** Al llegar a `await fetch(...)`, solo se suspende esta función `async`; el hilo principal queda libre para atender clics y animaciones mientras la API procesa la solicitud.
+3. **Reanudación automática como microtarea:** Cuando la respuesta llega, el motor reanuda `consultarGuia()` con el valor desenvuelto y resuelve la `Promise` devuelta a la UI (y si lanzas varias peticiones independientes, conviene lanzarlas con `Promise.all` para evitar un *waterfall*).
+
 #### Glosario del tema
 
 - **`async`:** Modificador que convierte el retorno de una función en una `Promise` y habilita la palabra clave `await` en su cuerpo.
@@ -466,6 +470,10 @@ flowchart LR
     D --> T["separarLineas()<br/>TransformStream"]
     T --> L["for await<br/>una línea por vez"]
 ```
+
+1. **Recepción progresiva de bytes (`ReadableStream`):** A medida que el servidor envía paradas en trozos, `respuesta.body` expone un `ReadableStream` de `Uint8Array` sin esperar a que termine toda la descarga en memoria.
+2. **Decodificación y segmentación segura (`TransformStream`):** `pipeThrough(new TextDecoderStream())` convierte los bytes a UTF-8 protegiendo caracteres multibyte partidos entre paquetes, y `separarLineas()` acumula fragmentos incompletos hasta emitir líneas enteras.
+3. **Consumo controlado con `for await`:** El bucle `for await` procesa cada línea completa conforme llega con *backpressure* automático, evitando fallos de parseo por trozos cortados a la mitad.
 
 #### Glosario del tema
 

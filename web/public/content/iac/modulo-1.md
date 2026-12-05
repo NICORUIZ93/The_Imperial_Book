@@ -28,6 +28,8 @@ flowchart LR
   Lock --> State["Actualiza estado remoto en S3"]
 ```
 
+Con `backend "s3"` y `use_lockfile = true` (Terraform 1.10+ / OpenTofu), el primer ejecutor (Ingeniero o CI A) crea un archivo `.tflock` nativo en S3 sin necesitar DynamoDB antes de actualizar `terraform.tfstate`. Si CI B intenta aplicar cambios al mismo tiempo, el backend lo rechaza de inmediato hasta que A termine y libere el bloqueo. Separar además las claves del estado por capa (`networking`, `data`, `apps`) evita corrupción concurrente y limita el **blast radius** ante cualquier fallo.
+
 #### Glosario del tema
 - **State locking:** mecanismo de exclusión mutua que impide ejecutar dos modificaciones (`apply`/`destroy`) simultáneas sobre el mismo archivo de estado.
 - **Blast radius:** conjunto máximo de recursos reales que podrían verse afectados o bloqueados si un cambio o estado fallara.
@@ -91,6 +93,10 @@ flowchart LR
   Choice -->|"Sí"| Update["Actualiza HCL + apply -refresh-only"]
   Choice -->|"No"| Revert["terraform apply revierte al código HCL"]
 ```
+
+1. Tras un cambio manual hecho en la consola durante una incidencia, `terraform plan -refresh-only` consulta la API real y compara cada atributo contra `terraform.tfstate` sin proponer cambios sobre la infraestructura.
+2. Con esa divergencia visible en pantalla, decides si el ajuste de emergencia debe quedarse o revertirse.
+3. Si lo conservas, reflejas el valor en tu código HCL y sincronizas el estado con `terraform apply -refresh-only`; si fue indebido, un `terraform apply` normal restaura lo declarado en HCL sin pisar arreglos legítimos a ciegas.
 
 #### Glosario del tema
 - **Infrastructure Drift:** discrepancia entre el estado real de los recursos en el proveedor cloud y lo declarado en los archivos HCL + `terraform.tfstate`.

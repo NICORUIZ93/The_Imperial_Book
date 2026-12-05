@@ -58,6 +58,10 @@ graph TD
     style E fill:#e8f5e9
 ```
 
+1. **Fallo diferido en JavaScript puro:** Al renderizar `<EnvioCard>` sin la prop obligatoria `guia`, JavaScript no valida el contrato al escribir el código; el fallo se esconde hasta que el usuario abre la pantalla en producción y la tarjeta aparece rota o vacía.
+2. **Contrato estático con `interface EnvioCardProps`:** Al declarar `guia: string` (y `children: React.ReactNode` cuando recibe contenido anidado), el compilador `tsc` verifica cada punto de invocación de `<EnvioCard>` durante el desarrollo.
+3. **Corrección antes del despliegue:** Si falta una prop requerida o tiene un tipo incompatible, el editor y el build fallan de inmediato antes de llegar al usuario.
+
 </details>
 
 <details>
@@ -267,6 +271,10 @@ flowchart TD
     C --> E
     D --> E
 ```
+
+1. **Elemento por defecto sin prop `as`:** Si invocas `<Boton>` sin pasar `as`, el genérico `T extends React.ElementType = 'button'` fija el componente subyacente como `'button'` y TypeScript solo acepta atributos válidos de un botón HTML.
+2. **Adaptación polimórfica según `as`:** Al pasar `as="a"`, `T` se infiere como `'a'` y `ComponentPropsWithoutRef<T>` exige y autocompleta `href`; al pasar `as="label"`, habilita `htmlFor` y rechaza props incompatibles.
+3. **Seguridad en tiempo de compilación:** El mismo componente reutilizable proyecta automáticamente las props exactas del elemento HTML elegido, impidiendo errores silenciosos como pasar `href` a un `<button>`.
 
 </details>
 

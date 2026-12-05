@@ -36,6 +36,8 @@ flowchart LR
   C -. "puede rechazarse" .-> X["Error de negocio"]
 ```
 
+El comando imperativo `ConfirmarEntrega` entra con una intención dirigida al servicio dueño del dominio y todavía puede rechazarse con un error de negocio si incumple una invariante. Solo cuando la operación queda confirmada nace el hecho inmutable `EntregaConfirmada`, que se traduce a un **evento de integración** con contrato público versionado (`schemaVersion: 1`, `eventId` estable y carga mínima). Ese contrato se difunde en abanico hacia Facturación, Notificaciones y Analítica sin acoplarlos al esquema interno de la base de datos ni exponerlos a comandos fallidos.
+
 #### Glosario del tema
 
 - **Evento de dominio:** Registro inmutable en tiempo pasado de algo que ya ocurrió dentro de un contexto acotado (por ejemplo, `EntregaConfirmada`).
@@ -150,6 +152,10 @@ flowchart LR
   Q --> C["Consumidor idempotente"]
   C --> E["Efecto externo"]
 ```
+
+1. En vez de hacer una escritura dual propensa a fallos de red, la transacción local (`TransactWriteCommand`) persiste en **DynamoDB** el cambio del agregado `entrega` y el registro `pendiente` en `outbox` de manera atómica: o se guardan ambos o ninguno.
+2. Un proceso **Relay** independiente lee los ítems pendientes del outbox, los publica en **SQS** y los marca como publicados; si SQS falla, el registro sigue pendiente para reintentarse sin perder el hecho.
+3. Como el relay puede reenviar en caso de caída tras publicar, el consumidor recibe desde SQS con lógica **idempotente** antes de disparar el efecto externo.
 
 #### Glosario del tema
 
@@ -321,6 +327,8 @@ sequenceDiagram
   end
 ```
 
+Ante una entrega *at-least-once* de `EntregaConfirmada` desde **SQS**, el consumidor extrae el `eventId` e intenta reservarlo en la tabla **Inbox** con un `Put` condicional `attribute_not_exists`, evitando carreras entre réplicas concurrentes. Si la reserva tiene éxito, ejecuta el efecto externo y marca la clave como completada (o la libera en el `catch` si hubo un fallo transitorio para habilitar el reintento). Si el `eventId` ya existía en el Inbox, devuelve `ack` a la cola sin reejecutar el efecto, impidiendo cobros o acciones duplicadas por *visibility timeout*.
+
 #### Glosario del tema
 
 - **Idempotencia:** Propiedad por la cual procesar el mismo mensaje una o varias veces produce exactamente el mismo estado final y el mismo efecto externo que procesarlo una sola vez.
@@ -459,6 +467,8 @@ flowchart LR
   C --> D["Notificar"]
   D --> F["Saga completada"]
 ```
+
+Sin una transacción distribuida global entre microservicios, el orquestador encadena transacciones locales paso a paso (`Confirmar entrega` → `Reservar cupo` → `Emitir factura` → `Notificar`) registrando cada avance. Si un paso intermedio falla —por ejemplo, al emitir la factura—, no existe un `ROLLBACK` SQL transversal; la saga recorre los pasos ya completados en **orden inverso** ejecutando sus acciones compensatorias (`Compensar reserva` y luego `Compensar confirmación`), sin compensar el paso que falló. De este modo evita dejar cupos bloqueados o estados inconsistentes a mitad del flujo.
 
 #### Glosario del tema
 

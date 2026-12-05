@@ -187,6 +187,10 @@ sequenceDiagram
     U->>S: unregisterReceiver al salir
 ```
 
+1. **Registro ligado al ciclo de vida:** Al entrar a la pantalla (por ejemplo dentro de `DisposableEffect`), `EstadoEnergia` registra `EnergiaReceiver` en el sistema con `ContextCompat.registerReceiver` y la bandera `RECEIVER_NOT_EXPORTED` exigida desde Android 14.
+2. **Entrega reactiva del evento del sistema:** Cuando el dispositivo se conecta al cargador, Android despacha `ACTION_POWER_CONNECTED` a `onReceive`, que actualiza el estado en memoria (`cargando`) sin ejecutar operaciones bloqueantes en el hilo principal.
+3. **Desregistro garantizado al salir:** En `onDispose`, la pantalla invoca `unregisterReceiver`; si omites este paso, el sistema retiene referencias al receptor y al contexto provocando fugas de memoria o entregas sobre una UI destruida.
+
 #### Glosario del tema
 
 - **`BroadcastReceiver` dinámico**
@@ -747,6 +751,10 @@ flowchart LR
     D -->|no| N["ignorar"]
 ```
 
+1. **Lectura continua del hardware:** Al suscribir un `SensorEventListener` en `SensorManager` sobre `TYPE_ACCELEROMETER`, cada muestra física invoca `onSensorChanged` con el vector tridimensional `(x, y, z)` en `m/s²`.
+2. **Cálculo de magnitud total:** Calcular la norma euclidiana `√(x² + y² + z²)` vuelve la detección independiente de cómo esté girado el teléfono y recuerda que en reposo el valor base ronda `9.8 m/s²` por la gravedad terrestre.
+3. **Evaluación del umbral de impacto:** Solo cuando la magnitud supera el límite configurado (`> 25 m/s²`) se registra un evento de golpe y se descartan vibraciones normales; además debes llamar a `unregisterListener` al cerrar la pantalla para no drenar la batería.
+
 #### Glosario del tema
 
 - **`SensorManager` y `SensorEventListener`**
@@ -855,6 +863,10 @@ sequenceDiagram
     S->>R: GEOFENCE_TRANSITION_ENTER
     R->>R: notifica "llegando a ENV-42"
 ```
+
+1. **Registro de perímetro en Play Services:** La app crea una región circular (`setCircularRegion` de `200 m` con expiración y transición `GEOFENCE_TRANSITION_ENTER`) y la entrega a `GeofencingClient.addGeofences` junto con un `PendingIntent` mutable (`FLAG_MUTABLE`).
+2. **Vigilancia delegada de bajo consumo:** En lugar de mantener el GPS abierto todo el día desde tu proceso, Google Play Services combina red, Wi-Fi y ubicación fusionada en segundo plano mientras el conductor se desplaza.
+3. **Disparo diferido al cruzar el radio:** Cuando el sistema detecta la entrada a la zona `ENV-42`, rellena los extras del `PendingIntent` e invoca a `GeocercaReceiver`, que emite la notificación de llegada incluso si la UI estaba cerrada.
 
 #### Glosario del tema
 

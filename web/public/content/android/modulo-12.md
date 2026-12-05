@@ -464,6 +464,10 @@ flowchart TD
     C --> N["Correlación observada, no causalidad demostrada"]
 ```
 
+1. **Captura en paralelo de tres capas del dispositivo:** Sobre el mismo instante de prueba ejecutas `dumpsys meminfo` (PSS y uso de heap del proceso), `dumpsys thermalservice` (nivel de estrangulamiento térmico del SoC) y `getprop ro.boot.verifiedbootstate` (integridad del arranque) guardando cada salida en un archivo distinto.
+2. **Registro de contexto temporal:** Agrupas los tres volcados junto a un `README` con hora exacta y acción ejecutada (reposo frente a carga) para que las métricas queden ancladas a un escenario reproducible.
+3. **Comparación sin saltar a conclusiones:** Al contrastar dos muestras detectas qué subió junto con la degradación (por ejemplo, temperatura o memoria nativa), pero esa variación refleja correlación observada y exige aislar variables antes de afirmar causalidad.
+
 </details>
 
 <details>

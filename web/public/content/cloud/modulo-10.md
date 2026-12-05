@@ -32,6 +32,10 @@ flowchart LR
     T --> S3["Suscriptor 3 (Email: alertar)"]
 ```
 
+1. **Publicación única hacia el topic:** El publicador emite un solo evento al Topic SNS sin saber cuántos consumidores existen ni qué hace cada uno, evitando acoplar el código productor a cada nuevo requisito.
+2. **Distribución paralela (*fan-out*):** SNS replica automáticamente esa copia a todos los suscriptores registrados a la vez: la cola SQS para procesamiento confiable, la Lambda para notificaciones inmediatas y el canal de Email para alertas.
+3. **Extensibilidad sin cambios en el origen:** Si mañana necesitas auditar o indexar el mismo evento, basta suscribir un nuevo destino al Topic sin modificar ni redesplegar al publicador.
+
 #### Glosario del tema
 
 - **Fan-out:** Patrón de mensajería en el que un único mensaje publicado en un topic se replica automáticamente hacia múltiples suscriptores independientes en paralelo.
@@ -110,6 +114,10 @@ flowchart LR
     RULE -->|"no coincide"| DROP["entra al bus, no dispara nada"]
 ```
 
+1. **Ingesta al bus de eventos:** Tanto el evento `estado=entregado` como `estado=en_ruta` llegan al mismo bus `rutaflow-eventos` en formato JSON estructurado.
+2. **Evaluación declarativa de reglas:** La regla `SoloEntregados` inspecciona el patrón `detail.estado == entregado` directamente dentro de EventBridge, sin necesidad de ejecutar una Lambda solo para filtrar.
+3. **Enrutamiento selectivo:** El evento que coincide dispara el destino configurado (por ejemplo enviar un SMS), mientras el evento `en_ruta` simplemente se descarta para esa regla, ahorrando invocaciones y manteniendo la lógica limpia.
+
 #### Glosario del tema
 
 - **Event Bus:** Canal centralizado de EventBridge que recibe eventos JSON estructurados de múltiples fuentes (servicios AWS, aplicaciones propias o SaaS) y los evalúa contra sus reglas.
@@ -176,6 +184,10 @@ flowchart LR
     T["Topic SNS"] --> Q1["Cola SQS (Suscriptor 1)"] --> R1["retiene mensajes si el consumidor está caído"]
     T --> Q2["Cola SQS (Suscriptor 2)"] --> R2["retiene mensajes independientemente"]
 ```
+
+1. **Difusión desde SNS hacia colas dedicadas:** Cuando el Topic SNS publica un evento, entrega una copia independiente a la Cola SQS del Suscriptor 1 y otra a la Cola SQS del Suscriptor 2.
+2. **Resiliencia ante consumidores caídos:** A diferencia de suscribir un endpoint directo a SNS, cada cola SQS retiene los mensajes de forma duradera si su servicio consumidor está apagado o saturado.
+3. **Aislamiento de ritmos y fallos:** Si el Suscriptor 1 se retrasa o falla, su cola acumula y reintenta sus mensajes (o los manda a su DLQ) sin frenar ni afectar en nada al Suscriptor 2.
 
 #### Glosario del tema
 

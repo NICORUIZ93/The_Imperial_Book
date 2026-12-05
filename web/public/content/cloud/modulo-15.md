@@ -195,6 +195,10 @@ flowchart LR
     C["EventBridge Pipes"] --> C1["conexión directa simple entre dos servicios, sin orquestación compleja"]
 ```
 
+1. **Standard workflow (Step Functions):** Diseñado para procesos largos (hasta un año), garantiza ejecución exactamente una vez y guarda historial auditable de cada transición, ideal para pagos o aprobaciones.
+2. **Express workflow:** Pensado para miles de eventos por segundo de corta duración (máximo 5 minutos) con entrega al menos una vez y costo mucho menor por volumen.
+3. **EventBridge Pipes:** Cuando solo necesitas conectar un origen (como SQS o DynamoDB Streams) con un destino aplicando un filtro o enriquecimiento puntual, evita el costo y la complejidad de una máquina de estados completa.
+
 #### REGLA PRÁCTICA
 Si solo necesitas conectar dos servicios sin pasos intermedios, usa EventBridge Pipes y ahórrate Step Functions. Si sí necesitas orquestar varios pasos, elige Standard cuando el flujo sea largo y deba ejecutarse exactamente una vez con trazabilidad completa, y Express cuando sea de alto volumen, corta duración y tolere al menos una vez.
 
@@ -257,6 +261,10 @@ flowchart LR
     L1 & L2 & L3 --> S["procesados/*.ok<br/>idempotente"]
     R -->|"3 fallos"| Q["cola de revisión"]
 ```
+
+1. **División en lotes paralelos:** Los 10 archivos de entrada se reparten en lotes independientes (`lote 1`, `lote 2`, `lote 3`) para procesarlos en paralelo y aislar fallos sin repetir todo el trabajo.
+2. **Reintentos acotados y cola de revisión:** Si `lote 2` sufre un `timeout`, se reintenta hasta un máximo de 3 veces; si agota los intentos, pasa a una cola de revisión manual mientras los demás lotes completan normalmente.
+3. **Escritura idempotente de resultados:** Cada lote exitoso genera su marca `procesados/*.ok` de forma idempotente, garantizando que reintentar un lote parcialmente ejecutado nunca duplique efectos ni corrompa el resultado final.
 
 #### Glosario del tema
 - **Idempotencia:** Propiedad por la que ejecutar la misma operación múltiples veces produce exactamente el mismo estado final que ejecutarla una sola vez, indispensable ante reintentos automáticos.

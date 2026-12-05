@@ -38,6 +38,10 @@ sequenceDiagram
     T-->>E: ejecuta una vez por ventana
 ```
 
+1. **Agrupación por silencio con `debounce`:** Cada vez que llegan eventos seguidos de escritura, `debounce` cancela el `setTimeout` previo y reinicia el temporizador; la función solo se dispara una vez cuando el usuario hace una pausa completa (ideal para búsquedas en API).
+2. **Cadencia acotada con `throttle`:** Ante eventos continuos como `scroll` o `resize`, `throttle` permite ejecutar la función como máximo una vez por ventana de tiempo, descartando llamadas intermedias sin esperar a que el movimiento termine.
+3. **Limpieza obligatoria:** Como ambos dependen de temporizadores vivos dentro de un closure, exponer un método `.cancel()` al desmontar la vista evita que callbacks pendientes corran sobre pantallas ya cerradas.
+
 </details>
 
 <details>
@@ -267,6 +271,10 @@ flowchart LR
     COMPARE -->|"sin mejora"| FIND
 ```
 
+1. **Medición inicial reproducible:** Graba siempre el mismo escenario de interacción en el panel Performance de DevTools (apoyándote en `performance.mark`/`performance.measure`) para establecer una línea base objetiva.
+2. **Diagnóstico sobre el *flame chart*:** Examina las barras más anchas de Scripting, Layout o Paint para detectar el verdadero cuello de botella (por ejemplo, reconstruir 10 000 nodos DOM) en vez de optimizar funciones rápidas por intuición.
+3. **Ciclo experimental de un solo cambio:** Aplica exactamente un cambio por iteración y vuelve a grabar el mismo escenario; si las métricas no mejoran, regresas a investigar el perfil en lugar de acumular optimizaciones ciegas.
+
 </details>
 
 <details>
@@ -351,6 +359,10 @@ flowchart TD
     UX --> CLS["CLS: estabilidad visual"]
     UX --> INP["INP: respuesta a interacción"]
 ```
+
+1. **LCP (Largest Contentful Paint — carga percibida):** Mide cuánto tarda en pintarse el elemento principal visible del viewport (objetivo ≤ 2.5 s), reflejando cuándo el usuario percibe que la página realmente cargó.
+2. **CLS (Cumulative Layout Shift — estabilidad visual):** Suma los desplazamientos inesperados de contenido ya pintado (como un banner sin altura reservada que empuja un botón bajo el dedo del usuario), con objetivo ≤ 0.1.
+3. **INP (Interaction to Next Paint — fluidez interactiva):** Mide la latencia desde que el usuario hace clic o teclea hasta que el navegador pinta la respuesta visual (objetivo ≤ 200 ms), evaluando el bloqueo real del hilo principal en dispositivos reales.
 
 </details>
 

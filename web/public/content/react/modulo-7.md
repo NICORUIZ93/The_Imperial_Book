@@ -46,6 +46,10 @@ graph TD
     style D fill:#fff3e0
 ```
 
+1. **Store externo sin boilerplate (`Zustand`):** Cuando el estado global necesita ser compartido entre muchas ramas sin envolver la app en múltiples Providers, `create((set, get) => ...)` define estado y acciones en un bloque compacto fuera del árbol de React.
+2. **Suscripción granular por selector:** Al consumir con `useCarrito(state => state.items)`, Zustand compara solo la porción seleccionada mediante `useSyncExternalStore` y únicamente re-renderiza ese componente cuando `items` cambia, a diferencia de Context API que re-renderiza a todos los consumidores.
+3. **Criterio frente a Context y Redux Toolkit:** Deja Context para datos pequeños y poco cambiantes (tema, idioma), Zustand para estado global ágil con selectores y Redux Toolkit solo cuando el proyecto exige convenciones estrictas y ecosistema de slices/middleware a gran escala.
+
 </details>
 
 <details>
@@ -345,6 +349,10 @@ stateDiagram-v2
 ---
 
 #### CÓMO FUNCIONA
+
+1. **Transiciones estrictamente permitidas:** La máquina creada con `createMachine` arranca en `Inactivo` y declara explícitamente qué eventos acepta cada estado; `Inactivo` solo reacciona a `CONFIRMAR` para pasar a `Confirmando` e ignora por completo eventos fuera de lugar como `EXITO` o `ERROR`.
+2. **Resolución controlada y recuperación:** Desde `Confirmando`, únicamente puede salir hacia `Exito` (estado final) o hacia `Error`; si llega a `Error`, volver a despachar `CONFIRMAR` permite reintentar de forma predecible sin estados contradictorios.
+3. **Prevención de estados imposibles:** A diferencia de múltiples booleanos o un `useReducer` permisivo donde un doble clic dispara peticiones simultáneas, XState descarta eventos no declarados para el estado actual (mientras Jotai resuelve otro problema: componer estado reactivo atómico de abajo hacia arriba).
 
 </details>
 

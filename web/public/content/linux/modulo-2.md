@@ -91,6 +91,8 @@ flowchart LR
   Socket --> Pkt["5. tcpdump puerto"]
 ```
 
+Diagnosticar un fallo de conectividad recorre la pila de red de abajo hacia arriba: `ip link` e `ip -br addr` confirman interfaz activa e IP local, `ip route get <ip>` revela qué interfaz y gateway elegirá el kernel y `dig +short` verifica la resolución DNS. Después, `ss -tulpn` consulta al kernel vía `netlink` para confirmar que el servicio escuche en `0.0.0.0` y no solo en `127.0.0.1`, y `tcpdump` inspecciona los paquetes reales en tránsito. Seguir esta secuencia evita tocar reglas de firewall cuando el problema es un DNS desactualizado, una ruta ausente o un bind local.
+
 #### Glosario del tema
 - **`ss` (Socket Statistics):** reemplazo moderno y rápido de `netstat` que consulta directamente al kernel vía `netlink`.
 - **Bind address (`127.0.0.1` vs `0.0.0.0`):** interfaz sobre la que escucha un socket; `127.0.0.1` rechaza todo tráfico entrante desde fuera de la propia máquina.
@@ -150,6 +152,8 @@ sequenceDiagram
   Servidor-->>Cliente: SYN-ACK
   Cliente->>Servidor: ACK (Conexión establecida)
 ```
+
+Capturar tráfico con `tcpdump -i any -nn` permite seguir el handshake TCP desde el `SYN` inicial del cliente, respondido con `SYN-ACK` por el servidor y cerrado con `ACK` para abrir la conexión. Cuando el puerto no tiene proceso en escucha o la cola `listen backlog` del kernel se llena, el servidor contesta con `RST` inmediato o descarta el `SYN` en silencio, produciendo `Connection reset by peer` sin dejar rastro en la app. Ajustar parámetros como `net.core.somaxconn` en `/etc/sysctl.d/` y recargar con `sysctl --system` evita descartes bajo picos de tráfico.
 
 #### Glosario del tema
 - **Flag `RST`:** paquete TCP de reinicio abrupto que cierra una conexión sin cierre ordenado ni espera.

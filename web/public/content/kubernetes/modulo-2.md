@@ -36,6 +36,10 @@ sequenceDiagram
   C->>A: start (solo tras healthy)
 ```
 
+1. `docker compose up` arranca primero el contenedor `db` y retiene la creación de `api` mediante `depends_on` con `condition: service_healthy`.
+2. Docker ejecuta repetidamente el `healthcheck` con `pg_isready` dentro de `db` hasta confirmar que PostgreSQL escucha y acepta conexiones, cambiando su estado a `healthy`.
+3. Solo entonces inicia `api` (que en ejecución comprueba `SELECT 1` y devuelve `503` si la base cae), evitando fallos inmediatos por `ECONNREFUSED` y bucles de reinicio mientras PostgreSQL inicializa su clúster.
+
 </details>
 
 <details>
@@ -131,6 +135,10 @@ sequenceDiagram
   H->>D: reemplazar pods (solo si J OK)
 ```
 
+1. Durante un `helm upgrade`, Helm renderiza las plantillas y lanza primero el `Job` anotado con `helm.sh/hook: pre-upgrade` (borrando el anterior mediante `before-hook-creation`) para ejecutar `npm run migrate`.
+2. Helm espera la terminación del `Job`: si la migración falla con código distinto de cero, detiene el upgrade sin tocar los Pods activos.
+3. Solo tras completarse con éxito reemplaza los Pods del `Deployment`, evitando errores 500 masivos provocados por una versión nueva consultando columnas que aún no existen.
+
 </details>
 
 <details>
@@ -215,6 +223,8 @@ flowchart LR
   VS -->|10%| V2[Subset v2]
   V2 -.->|sin pods etiquetados| E[503 UH]
 ```
+
+Las peticiones del cliente entran al `VirtualService` de Istio, que reparte el tráfico en proporción *canary* `90/10` hacia los subconjuntos `v1` y `v2` definidos por un `DestinationRule` según la etiqueta `version` de los Pods. Mientras el 90 % va a `v1`, el 10 % apunta a `v2`; si ningún Pod posee la etiqueta `version: v2` o no hay réplicas listas, Envoy falla ese 10 % al instante devolviendo **`503 UH`** (*no healthy upstream*). Validar antes con `istioctl analyze` y revisar las etiquetas de Pod evita cortes silenciosos al activar el reparto.
 
 </details>
 
@@ -303,6 +313,10 @@ sequenceDiagram
   A->>K: revertir a 3 (selfHeal)
 ```
 
+1. Si alguien escala el clúster por fuera de Git con `kubectl scale --replicas=10`, introduce una desviación (*configuration drift*) frente a las 3 réplicas declaradas en `main`.
+2. El controlador de **Argo CD** reconcilia periódicamente el estado vivo contra el repositorio configurado en el recurso `Application` y detecta que `10 != 3` (`OutOfSync`).
+3. Gracias a `syncPolicy.automated.selfHeal: true` (junto a `prune: true` para recursos eliminados), revierte el Deployment automáticamente a 3 réplicas y preserva a Git como única fuente de verdad.
+
 </details>
 
 <details>
@@ -366,6 +380,8 @@ flowchart LR
   P1[Ejecucion 1: changed] --> P2[Ejecucion 2: lineinfile changed=0]
   P1b[Ejecucion 1: shell echo] --> P2b[Ejecucion 2: shell echo linea duplicada]
 ```
+
+Comparar dos corridas consecutivas del playbook ilustra la **idempotencia** en Ansible: con `lineinfile`, `regexp: '^RUTAFLOW_API_KEY='` y secretos cifrados en `ansible-vault`, la primera ejecución inserta la entrada (`changed`) y la segunda verifica que la línea ya coincide reportando `changed=0` sin modificar `/etc/environment`. En cambio, repetir un `shell: echo ... >>` apila líneas duplicadas en cada corrida y genera falsos `changed`, corrompiendo el archivo de configuración del servidor cada vez que reaplicas el playbook.
 
 </details>
 
@@ -442,6 +458,10 @@ flowchart LR
   B -->|fallo/reintento| B
   C --> D[4 metricas DORA]
 ```
+
+1. Cada commit integrado entra al pipeline CI/CD; si fallan las pruebas o el *gate* de seguridad, el cambio entra en bucle de fallo/reintento y no se contabiliza como despliegue válido.
+2. Únicamente los cambios aprobados llegan a producción, dejando trazas objetivas en `git log` y en los eventos `Started` de `kubectl get events`.
+3. Con esos despliegues reales se calculan las **4 métricas DORA** (*Deployment Frequency*, *Lead Time*, *Change Failure Rate* y *MTTR*), evitando confundir merges rápidos con entregas estables en producción.
 
 </details>
 

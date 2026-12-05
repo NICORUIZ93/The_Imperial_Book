@@ -577,6 +577,10 @@ flowchart LR
     ING --> SVC["Service mi-api"] --> PODS["Pods del Deployment mi-api"]
 ```
 
+1. Desde tu equipo, `kubectl` usa el contexto `academia` contra el `kube-apiserver` del perfil aislado (`minikube start -p academia`) para crear el Deployment, el Service y el recurso `Ingress`.
+2. En paralelo, `minikube tunnel -p academia` tiende la ruta local hacia el addon `ingress` (NGINX), que inspecciona la cabecera `Host: mi-api.local` de cada solicitud.
+3. El Ingress Controller reenvía el tráfico al Service `mi-api:80` y a sus Pods, evitando el fallo típico en que un `Ingress` sin controlador ni túnel nunca responde o devuelve `404`.
+
 #### Glosario del tema
 
 - **Perfil de Minikube (`-p`):** Instancia completamente aislada de clúster local con su propio contexto en `kubeconfig`, addons y recursos asignados.

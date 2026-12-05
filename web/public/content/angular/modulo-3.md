@@ -37,6 +37,10 @@ flowchart LR
   C["ComponenteC inject(TareasService)"] --> S
 ```
 
+1. **Registro perezoso en el inyector raíz:** Decorar `TareasService` con `@Injectable({ providedIn: 'root' })` lo registra en el `EnvironmentInjector` global sin crear la instancia hasta que alguien la solicite por primera vez (y permitiendo *tree-shaking* si nadie lo usa).
+2. **Resolución compartida en toda la aplicación:** Cuando `ComponenteA`, `ComponenteB` y `ComponenteC` ejecutan `inject(TareasService)`, Angular devuelve exactamente la misma referencia en memoria.
+3. **Estado sincronizado sin cableado extra:** Cualquier cambio hecho mediante `agregar()` sobre el signal interno del servicio se refleja instantáneamente en los tres componentes sin emitir eventos en cadena.
+
 </details>
 
 <details>
@@ -249,6 +253,10 @@ flowchart TD
   C -.->|"resuelve buscando desde el mas cercano"| R
 ```
 
+1. **Árbol paralelo de inyectores:** Angular organiza tres niveles jerárquicos de resolución: el inyector raíz (`providedIn: 'root'`), el inyector de ruta (`providers` en una `Route`) y el inyector local del componente (`providers` en `@Component`).
+2. **Búsqueda ascendente desde el consumidor:** Cuando un componente invoca `inject(ContadorIntentosService)`, Angular busca primero en su propio `ElementInjector`; si no lo encuentra sube a los padres, luego al inyector de ruta y por último a `root`.
+3. **Aislamiento intencional:** El nivel más cercano gana; por eso registrar un servicio en `providers` de `@Component` crea una instancia independiente por instancia del componente, ideal cuando dos formularios en la misma pantalla no deben compartir intentos.
+
 </details>
 
 <details>
@@ -360,6 +368,10 @@ flowchart LR
   T -->|"CON provider useValue"| V["valor inyectable real"]
   T -->|"inject(TOKEN, optional:true)"| N["null, sin error"]
 ```
+
+1. **Clave en tiempo de ejecución con `InjectionToken`:** Como las interfaces TypeScript desaparecen al compilar a JavaScript, `new InjectionToken<string>('API_URL')` crea un objeto único en memoria que el inyector puede usar como clave para valores no-clase.
+2. **Resolución exitosa o fallo explícito (`NG0201`):** Si registraste `{ provide: API_URL, useValue: '...' }`, `inject(API_URL)` devuelve esa cadena real; si olvidas registrar el provider, Angular falla de inmediato con `NG0201` en vez de entregar `undefined` silenciosamente.
+3. **Inyección opcional controlada:** Cuando un valor de configuración puede no existir en ciertos entornos, `inject(API_URL, { optional: true })` suprime `NG0201` y devuelve `null` para que apliques un respaldo explícito.
 
 </details>
 

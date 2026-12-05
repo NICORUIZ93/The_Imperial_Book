@@ -65,6 +65,10 @@ flowchart TD
     B -->|cifra| C["Datos reales (volumen grande, cifrado localmente con la clave de datos)"]
 ```
 
+1. **Jerarquía de dos llaves (*envelope encryption*):** La clave maestra vive custodiada dentro de KMS y jamás abandona el servicio; su trabajo es generar y cifrar una clave de datos efímera mucho más pequeña.
+2. **Cifrado local de gran volumen:** Tu aplicación usa la clave de datos en texto plano para cifrar localmente archivos o registros pesados a máxima velocidad y luego borra esa clave de la memoria.
+3. **Almacenamiento seguro y descifrado:** Guardas juntos los datos cifrados y la clave de datos cifrada por KMS; para leer después, pides a KMS descifrar únicamente la pequeña clave de datos sin enviar nunca gigabytes por red.
+
 #### Glosario del tema
 - **Envelope encryption (KMS):** cifrar datos pesados con una clave efímera local y proteger únicamente esa clave de datos bajo una clave KMS maestra.
 - **KMS Alias:** puntero legible (`alias/rutaflow-backup`) que permite rotar o cambiar la clave subyacente sin modificar scripts ni código.
@@ -115,6 +119,10 @@ flowchart LR
     A["SSM Parameter Store"] --> A1["configuración general, económico, rotación manual"]
     B["Secrets Manager"] --> B1["secretos sensibles, rotación automática programada, auditoría completa"]
 ```
+
+1. **SSM Parameter Store para configuración general:** Centraliza parámetros no críticos o secretos sencillos (URLs, feature flags, límites) con bajo costo o capa gratuita, asumiendo que cualquier rotación corre por tu cuenta.
+2. **Secrets Manager para credenciales sensibles:** Está diseñado para contraseñas de bases de datos y claves de API que requieren rotación automática programada (integrada con Lambda/RDS) y trazabilidad de auditoría exhaustiva.
+3. **Criterio de decisión:** Usa Parameter Store cuando buscas orden y economía en configuración, y elige Secrets Manager cuando el riesgo de una credencial filtrada exige rotación periódica sin intervención humana.
 
 #### REGLA PRÁCTICA
 Si rotar manualmente es aceptable y el dato no es sensible, usa Parameter Store por costo; si el dato requiere rotación automática programada y auditoría, usa Secrets Manager aunque cueste más.

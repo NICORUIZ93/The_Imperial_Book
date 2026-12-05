@@ -25,6 +25,10 @@ flowchart LR
   Merge --> Apply["terraform apply (CI, con lock de estado)"]
 ```
 
+1. **Planificación segura en el Pull Request:** Al abrir un PR, el CI ejecuta `terraform plan` en modo de solo lectura y publica el diff exacto de qué recursos se crearán, modificarán o destruirán.
+2. **Revisión humana antes del cambio:** El equipo inspecciona ese diff (detectando destrucciones accidentales de bases de datos o aperturas de red) antes de aprobar el merge a `main`.
+3. **Aplicación controlada con bloqueo de estado:** Tras el merge, el CI ejecuta `terraform apply` adquiriendo un *lock* sobre el estado remoto para impedir que dos pipelines modifiquen la misma infraestructura en paralelo y corrompan el `tfstate`.
+
 #### Glosario del tema
 - **Backend remoto:** Almacenamiento centralizado (como un bucket S3) donde Terraform guarda el archivo `terraform.tfstate` fuera de las máquinas locales de los desarrolladores.
 - **State Locking:** Mecanismo de exclusión mutua mediante una tabla DynamoDB con clave `LockID` que impide ejecuciones simultáneas de Terraform sobre el mismo estado.
@@ -97,6 +101,10 @@ flowchart LR
   end
 ```
 
+1. **Arquitectura simple hoy (sin Service Mesh):** Mientras RutaFlow solo tiene `confirmar-entrega (Lambda)` y `planificador (ECS)` desacoplados sin llamadas directas entre sí, añadir un *service mesh* introduciría complejidad, latencia y consumo de RAM sin beneficio real.
+2. **Cuándo sí justifica un Service Mesh:** Si el sistema crece a tres o más microservicios internos comunicándose directamente (`A ↔ B ↔ C`), un *sidecar* junto a cada contenedor automatiza cifrado `mTLS`, reintentos, telemetría y políticas de tráfico sin duplicar librerías en cada lenguaje.
+3. **Principio de proporcionalidad:** Adoptar herramientas de orquestación avanzada solo cuando el problema de comunicación servicio-a-servicio realmente existe evita sobreingeniería.
+
 #### Glosario del tema
 - **Service Mesh:** Capa de infraestructura dedicada (usualmente mediante proxies sidecar como Envoy) que gestiona comunicación servicio-a-servicio, cifrado mTLS, reintentos y trazabilidad.
 - **Sidecar Proxy:** Contenedor auxiliar desplegado junto a cada contenedor de aplicación dentro de una misma tarea o pod para interceptar y controlar todo su tráfico de red.
@@ -147,6 +155,10 @@ flowchart LR
   Reportes["Reportes pesados"] --> Lectura
   SE["ShipmentEvents (us-east-1)"] <-->|tabla global| SE2["ShipmentEvents (us-west-2)"]
 ```
+
+1. **Descarga de lecturas pesadas en RDS:** Las escrituras transaccionales van siempre a la instancia primaria `rutaflow-facturacion`, que replica de forma asíncrona hacia `rutaflow-facturacion-lectura`; dirigir los reportes pesados a la réplica evita degradar la latencia del flujo de negocio.
+2. **Replicación multi-región con DynamoDB Global Tables:** En paralelo, `ShipmentEvents` se sincroniza bidireccionalmente entre `us-east-1` y `us-west-2`, permitiendo lecturas y escrituras locales de baja latencia y continuidad si una región entera falla.
+3. **Compromiso de consistencia:** Tanto la réplica de lectura de RDS como las tablas globales replican asíncronamente, por lo que las consultas inmediatas deben tolerar un breve retardo de replicación.
 
 #### Glosario del tema
 - **VPC Endpoint Gateway:** Ruta privada gestionada dentro de la tabla de ruteo de la VPC para acceder a S3 o DynamoDB sin atravesar Internet ni pagar tráfico por NAT Gateway.
@@ -216,6 +228,10 @@ flowchart LR
   L -.->|traza X-Ray| XR2["Segmento: Lambda"]
   DB -.->|traza X-Ray| XR3["Segmento: DynamoDB"]
 ```
+
+1. **Eliminación de *cold starts* en ruta crítica:** El cliente llama a `API Gateway`, que invoca `confirmar-entrega` con 2 entornos preaprovisionados (*Provisioned Concurrency*) listos en memoria antes de escribir en `ShipmentEvents`, manteniendo la latencia p99 estable incluso tras periodos inactivos.
+2. **Propagación de traza distribuida con X-Ray:** Cada salto emite su propio segmento correlacionado (`Segmento: API Gateway`, `Segmento: Lambda`, `Segmento: DynamoDB`) bajo un mismo `Trace ID`.
+3. **Visibilidad completa de rendimiento:** Al inspeccionar la traza puedes distinguir al instante si una lentitud vino del tiempo de red en el gateway, del código de la función o de un cuello de botella en DynamoDB.
 
 #### Glosario del tema
 - **Concurrencia aprovisionada:** Reserva de instancias de ejecución de AWS Lambda ya inicializadas (con runtime y dependencias cargadas) para atender invocaciones con latencia predecible sin cold start.
@@ -294,6 +310,10 @@ descubrirse en la factura final.
 
 #### CÓMO FUNCIONA
 
+1. **Detección temprana de anomalías de costo:** AWS Budgets compara continuamente el gasto real de RutaFlow contra el límite de `$50` y, al cruzar el umbral del `80%`, dispara una notificación inmediata a `equipo-rutaflow@example.com` antes de que un bucle infinito consuma todo el presupuesto mensual.
+2. **Segregación de funciones sobre controles financieros:** El rol operativo `RutaFlowConfirmarEntregaRole` está explícitamente bloqueado para modificar o desactivar la alarma de presupuesto.
+3. **Defensa conjunta seguridad + FinOps:** Impedir que una carga de trabajo altere sus propias alertas garantiza que ni un bug ni un atacante puedan ocultar un pico de consumo o abuso de recursos.
+
 #### Glosario del tema
 - **FinOps:** Práctica operativa y cultural que une ingeniería, finanzas y negocio para dar visibilidad en tiempo real y responsabilizar a cada equipo del costo de sus recursos cloud.
 - **AWS Budgets:** Servicio que compara el gasto real o proyectado contra un límite definido y dispara notificaciones o acciones automáticas al cruzar un porcentaje umbral.
@@ -351,6 +371,10 @@ flowchart TD
   M4 --> R
 ```
 
+1. **Cada tecnología nace de un problema concreto:** RutaFlow no adopta modas por catálogo: usa `SNS/EventBridge` para desacoplar notificaciones, `Athena/Glue` para consultar históricos en S3 sin mover datos, `Bedrock` para redactar textos variables de SMS y `AWS + Azure + GCP` cuando el negocio exige portabilidad.
+2. **Composición progresiva:** Al resolver cada necesidad con el servicio gestionado adecuado, la arquitectura final converge naturalmente en un sistema distribuido con eventos, analítica, IA y capacidades multi-cloud.
+3. **Regla de oro:** Si no puedes explicar qué problema concreto justifica un componente en la parte izquierda del diagrama, ese componente no debería existir en la arquitectura.
+
 #### Glosario del tema
 - **Arquitectura orientada a eventos:** Patrón donde los servicios emiten hechos inmutables a un bus (como EventBridge) sin conocer qué consumidores reaccionarán ni bloquear su flujo principal.
 - **Consulta in-situ (Serverless SQL):** Capacidad de herramientas como Amazon Athena para ejecutar consultas SQL directamente sobre archivos Parquet o JSON en S3 sin cargar un clúster permanente.
@@ -400,6 +424,10 @@ flowchart LR
     D --> A3["MEDIA: 3+ AccessDenied"]
     A1 & A2 & A3 --> R["runbook: revocar, investigar"]
 ```
+
+1. **Ingesta de auditoría desde CloudTrail:** Cada llamada a la API de la cuenta queda registrada como evento en CloudTrail y es evaluada por reglas de detección (`detectar.sh` en local o `GuardDuty` en AWS).
+2. **Priorización por severidad de amenaza:** El detector clasifica automáticamente señales críticas como `ALTA` (uso de la cuenta `root` o intento de `StopLogging` para borrar huellas) y señales de reconocimiento como `MEDIA` (3 o más errores `AccessDenied` consecutivos).
+3. **Respuesta guiada por runbook:** Cada alerta activa el procedimiento operativo (`runbook`) para revocar credenciales comprometidas e investigar el alcance antes de que el atacante escale privilegios.
 
 #### Glosario del tema
 - **AWS CloudTrail:** Servicio de auditoría que registra cada llamada a API realizada en la cuenta (quién, desde qué IP, qué acción, sobre qué recurso y si fue permitida o denegada).

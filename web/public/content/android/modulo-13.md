@@ -50,6 +50,10 @@ flowchart LR
   D --> E[finder + assertion]
 ```
 
+1. **Montaje aislado del árbol:** `ComposeTestRule.setContent` inserta tu `@Composable` real en un entorno de prueba en memoria sin depender de abrir manualmente la app ni recorrer pantallas previas en un emulador.
+2. **Sincronización automática (idling):** Tras renderizar o simular un clic, la regla avanza el reloj de composición y espera a que terminen las recomposiciones pendientes antes de continuar, evitando `Thread.sleep` frágiles.
+3. **Inspección sobre el árbol semántico:** Una vez estable el árbol, los *finders* localizan nodos por texto, rol o `testTag` y las *assertions* verifican el resultado observable sobre esa representación semántica.
+
 </details>
 
 <details>
@@ -176,6 +180,10 @@ flowchart LR
   A -->|varios nodos| D[falla: ambiguo, usa onAllNodes o testTag]
 ```
 
+1. **Consulta por predicado sobre el árbol semántico:** Un *finder* singular (`onNodeWithText`, `onNodeWithTag`) recorre los nodos semánticos buscando coincidencias exactas de su predicado, no vistas Android tradicionales.
+2. **Cardinalidad estricta igual a 1:** Solo cuando coincide exactamente un nodo se ejecutan la *assertion* (`assertIsDisplayed`) o la *action* (`performClick`, `performTextInput`) sobre ese elemento concreto.
+3. **Fallo rápido en los extremos:** Si encuentra `0` nodos aborta porque el elemento no existe en pantalla; si encuentra `2` o más falla por ambigüedad para impedir que el test toque el control equivocado, obligándote a desambiguar con `Modifier.testTag` o `onAllNodes`.
+
 </details>
 
 <details>
@@ -295,6 +303,10 @@ flowchart LR
 ```
 
 #### CÓMO FUNCIONA
+
+1. **Fusión automática con `mergeDescendants = true`:** Al activarse sobre un contenedor, Compose reúne las propiedades semánticas de los hijos (ícono, título `"Comprar leche"`, fecha `"hoy"`) en una sola parada enfocable, pero las concatena tal cual y puede producir anuncios fragmentados o redundantes en TalkBack.
+2. **Reemplazo controlado con `clearAndSetSemantics`:** Este modificador descarta por completo la semántica heredada de los hijos y escribe una única descripción coherente (`contentDescription = "Tarea: Comprar leche, vence hoy"`), evitando ruido de íconos decorativos o separadores visuales.
+3. **Precaución con controles interactivos:** Como `clearAndSetSemantics` borra todo lo que había debajo, solo debes aplicarlo cuando la tarjeta sea una unidad única o redeclarar explícitamente `role` y `customActions` si contiene controles internos activables.
 
 </details>
 
@@ -497,6 +509,10 @@ flowchart LR
   C --> D[valor final al completarse duracion]
 ```
 
+1. **Normalización del reloj:** En cada frame, `animateFloatAsState` con `tween(durationMillis, easing)` divide el tiempo transcurrido por `durationMillis` para obtener una fracción lineal entre `0` y `1`.
+2. **Transformación por curva `Easing`:** Esa fracción temporal pasa por la función de easing (por ejemplo `LinearOutSlowInEasing`), que acelera o desacelera el progreso visual para que el movimiento resulte natural y no robótico.
+3. **Interpolación hasta el destino:** Compose usa el progreso transformado para interpolar (`lerp`) entre el valor inicial y el final en el instante `t`, alcanzando exactamente el valor objetivo cuando el progreso llega a `1`.
+
 </details>
 
 <details>
@@ -628,6 +644,10 @@ flowchart LR
   A[tween: duracion fija] --> B[llega exactamente a los N ms]
   C[spring: fisica simulada] --> D[converge segun stiffness y damping, sin duracion fija]
 ```
+
+1. **Trayectoria con reloj fijo (`tween`):** `tween` calcula cada frame en función de una duración exacta en milisegundos; si el objetivo cambia a mitad de recorrido, reinicia la curva desde cero sin heredar la inercia previa, lo que genera cortes visuales.
+2. **Trayectoria gobernada por física (`spring`):** `spring(dampingRatio, stiffness)` simula un resorte real dentro de `AnimatedContent` o `animate*AsState`: al interrumpirse conserva la velocidad en curso y redirige suavemente hacia el nuevo estado.
+3. **Convergencia emergente:** En `spring` no fijas una duración en milisegundos; `stiffness` controla qué tan rápido acelera hacia la meta y `dampingRatio` determina si rebota (subamortiguado) o se detiene sin oscilar (críticamente amortiguado).
 
 </details>
 

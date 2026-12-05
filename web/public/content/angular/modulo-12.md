@@ -51,6 +51,10 @@ flowchart TD
   D -->|"no"| FIX["actualizar la incompatible"]
 ```
 
+1. **Inventario de las tres piezas del entorno:** Recoges las versiones exactas de `@angular/core` y `@angular/cli` desde `package.json` (o `ng version`), la versión activa de Node.js (`node --version`) y la versión de TypeScript instalada.
+2. **Cruce contra la matriz oficial:** Comparas ese trío contra la tabla de compatibilidad de Angular, ya que el compilador, los paquetes ESM y los tipos de Angular exigen rangos específicos de Node y TypeScript.
+3. **Corrección focalizada antes de depurar código:** Si la combinación es soportada puedes avanzar; si alguna pieza queda fuera de rango, actualizas primero la herramienta incompatible en vez de perseguir errores falsos en tu código fuente.
+
 </details>
 
 <details>
@@ -207,6 +211,10 @@ flowchart LR
   V20 -->|"build + test"| V21["Angular 21"]
   V21 -->|"build + test"| V22["Angular 22"]
 ```
+
+1. **Avance de un único salto mayor por etapa (`N → N+1`):** Pasas de Angular 18 a 19, luego a 20, 21 y finalmente 22 ejecutando `ng update` en cada escalón para que corran sus *schematics* automáticos de migración.
+2. **Compuerta obligatoria `build + test` entre versiones:** No avanzas a la versión siguiente hasta que la aplicación compile limpiamente, pasen las pruebas y quede un commit verificado que sirve como punto de *rollback*.
+3. **Aislamiento de regresiones:** Si un cambio de API o dependencia rompe algo en el salto `20 → 21`, sabes con certeza qué versión introdujo el fallo en lugar de depurar cuatro ciclos de cambios acumulados a la vez.
 
 </details>
 

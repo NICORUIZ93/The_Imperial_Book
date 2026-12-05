@@ -45,6 +45,10 @@ graph LR
     style I fill:#e8f5e9
 ```
 
+1. **Normalización con `SyntheticEvent`:** React captura los eventos nativos del navegador y los entrega envueltos en un `SyntheticEvent` que garantiza una API consistente (`preventDefault()`, `target.value`, `currentTarget`) entre distintos navegadores.
+2. **Consecuencia de omitir `preventDefault()` en `<form onSubmit>`:** Si el usuario pulsa Enter o Enviar sin llamar a `e.preventDefault()`, el navegador ejecuta el envío HTTP tradicional y recarga la página completa, destruyendo todo el estado en memoria de React.
+3. **Control total dentro de la SPA:** Al invocar `e.preventDefault()`, interceptas el envío de forma síncrona, lees los campos desde `new FormData(e.currentTarget)` y actualizas el estado con `setRegistrados` preservando toda la sesión.
+
 </details>
 
 <details>
@@ -131,6 +135,10 @@ graph TD
     style D fill:#ffebee
     style G fill:#e8f5e9
 ```
+
+1. **Cuello de botella con `useState` por campo:** En un formulario de 10 o más campos controlados, cada pulsación dispara `setState` y fuerza un re-render del formulario completo, volviendo lenta la escritura cuando hay validaciones o listas asociadas.
+2. **Registro basado en `ref` con React Hook Form:** `register('email', ...)` conecta cada `<input>` mediante `ref` de forma no controlada, dejando que el DOM nativo gestione cada tecla sin invocar `setState`.
+3. **Renders únicamente cuando importan:** Durante la escritura ocurren `0` re-renders de React; el componente solo vuelve a renderizar al validar en `handleSubmit` o cuando cambia `formState.errors`.
 
 </details>
 
@@ -345,6 +353,10 @@ sequenceDiagram
     S-->>F: ok o error
     F->>F: notas reales actualizadas o nota optimista retirada
 ```
+
+1. **Respuesta inmediata con `useOptimistic`:** En cuanto el mensajero envía «portería cerrada», el formulario invoca `agregarOptimista` y proyecta una fila temporal marcada como «enviando…» antes de que responda la red, evitando clics repetidos por impaciencia.
+2. **Transición rastreada con `useActionState`:** Al mismo tiempo corre la Form Action asíncrona `guardarNota()`, mientras `useActionState` expone el estado pendiente y gestiona el resultado o error devuelto.
+3. **Reconciliación automática al volver del servidor:** Si el servidor confirma, las notas reales reemplazan la entrada optimista; si falla, React descarta automáticamente la capa optimista temporal y muestra el error sin requerir lógica manual de rollback.
 
 </details>
 

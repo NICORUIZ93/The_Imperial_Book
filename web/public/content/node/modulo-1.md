@@ -241,6 +241,10 @@ flowchart TD
     T -- commonjs o ausente --> C
 ```
 
+1. **Resolución por extensión explícita:** Cuando Node carga un archivo, primero mira su extensión: `.mjs` fuerza siempre el cargador de módulos ES (`import`/`export`), mientras `.cjs` fuerza CommonJS (`require`/`module.exports`) sin consultar `package.json`.
+2. **Desempate mediante `package.json`:** Si el archivo termina en `.js`, Node sube por el árbol de directorios hasta el `package.json` más cercano y revisa el campo `type`: `"module"` lo interpreta como ESM, y `"commonjs"` (o su ausencia) lo carga como CommonJS.
+3. **Causa y efecto al convivir:** Esta regla explica por qué puedes mezclar ambos formatos en el mismo repositorio sin conflictos: basta nombrar el puente con `.cjs` o `.mjs` cuando necesitas una sintaxis distinta al valor por defecto del paquete.
+
 #### Glosario del tema
 
 - **ESM (ECMAScript Modules)**
@@ -442,6 +446,10 @@ flowchart LR
     API -->|"dependencia local"| CORE
 ```
 
+1. **Raíz coordinadora del monorepo:** El `package.json` raíz declara los directorios bajo `workspaces` (`packages/core` y `packages/api`), de modo que `npm` o `pnpm` resuelve todas las dependencias en un único grafo compartido.
+2. **Enlace local simbólico:** Cuando `packages/api` declara dependencia sobre el paquete de dominio `packages/core`, el gestor crea un enlace directo dentro de `node_modules` apuntando a la carpeta local en lugar de descargarlo del registro remoto.
+3. **Causa y efecto en el desarrollo:** Cualquier cambio en las reglas de negocio de `core` queda disponible al instante para la capa HTTP de `api` sin empaquetar ni publicar versiones intermedias, manteniendo los límites de módulo claros.
+
 #### Glosario del tema
 
 - **Workspace (Monorepo)**
@@ -552,6 +560,10 @@ flowchart LR
     T --> R[(registro npm o privado)]
     T --> A[app: npm install]
 ```
+
+1. **Selección estricta de artefactos:** Al ejecutar `npm pack`, npm lee el código fuente de `tarifas/src` pero filtra qué entra al paquete guiándose por el campo `files` y los puntos de entrada públicos definidos en `exports` dentro de `package.json`.
+2. **Empaquetado reproducible:** El resultado es un tarball versionado (`rutaflow-tarifas-1.0.0.tgz`) que contiene exactamente lo que recibirán los consumidores, dejando fuera pruebas, borradores y secretos locales.
+3. **Distribución y consumo:** Ese mismo `.tgz` se puede probar instalándolo localmente en otra app (`npm install`) antes de publicarlo en el registro público o privado, asegurando que la API exportada funciona exactamente como se declaró.
 
 #### Glosario del tema
 

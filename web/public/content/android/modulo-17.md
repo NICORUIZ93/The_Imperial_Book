@@ -234,6 +234,10 @@ flowchart TD
     FEAT -.->|no permitido| DATA
 ```
 
+1. **Ensamblaje unidireccional desde `:app`:** El módulo `:app` conoce a `:feature:entregas` y a las implementaciones concretas para cablear la navegación e inyección de dependencias, actuando como punto de entrada único.
+2. **Dependencia exclusiva de contratos estables:** `:feature:entregas` solo puede importar `:core:model` y `:core:ui` (nunca otro `:feature:*` ni `:core:data`), lo que evita ciclos y permite recompilar únicamente el módulo modificado cuando cambia una pantalla.
+3. **Frontera verificada por Gradle:** Al prohibir la arista `:feature:entregas -> :core:data`, el compilador impide acoplar la UI a detalles de Room o Retrofit y obliga a comunicarse mediante interfaces estables.
+
 #### Glosario del tema
 
 - **Módulo de funcionalidad (*Feature Module*)**
@@ -320,6 +324,10 @@ flowchart LR
     AAB --> RET[retrace de fallos]
     MAP --> RET
 ```
+
+1. **Optimización y empaquetado con R8:** Tras compilar y validar las pruebas, R8 (`isMinifyEnabled` y `isShrinkResources`) elimina clases y recursos no alcanzables, ofusca nombres y produce dos salidas inseparables: el `AAB` firmado y el archivo `mapping.txt`.
+2. **Integración de rendimiento y trazabilidad:** El *Baseline Profile* se empaqueta dentro del `AAB` para precompilar rutas críticas en la instalación, y a partir del artefacto final se generan su *checksum* y SBOM antes de habilitar la publicación manual.
+3. **Diagnóstico posterior con `retrace`:** Cuando ocurre un fallo en producción, el stack trace ofuscado del `AAB` se combina con el `mapping.txt` exacto de esa build en `retrace` para recuperar los nombres reales de clases y líneas.
 
 #### Glosario del tema
 

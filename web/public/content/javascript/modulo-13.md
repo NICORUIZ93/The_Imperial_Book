@@ -39,6 +39,10 @@ flowchart LR
   B -->|caso nuevo sin rama| F["assertNever: error de compilación"]
 ```
 
+1. **Discriminante en una unión etiquetada:** `DeliveryStatus` modela cada estado posible con una propiedad literal `kind` (`'assigned'`, `'in-transit'`, `'delivered'`) y campos exclusivos de ese estado.
+2. **Estrechamiento por rama (`narrowing`):** En cada `case` del `switch (status.kind)`, TypeScript estrecha el tipo al miembro exacto, permitiéndote leer `courierId`, `lat/lng` o `receivedBy` con autocompletado y sin *casts* inseguros.
+3. **Exhaustividad garantizada con `assertNever`:** En el `default`, el tipo residual debe ser `never`; si mañana alguien añade `kind: 'cancelled'` y olvida su `case`, `assertNever(status)` falla en compilación en vez de devolver `undefined` en producción.
+
 </details>
 
 <details>
@@ -146,6 +150,10 @@ sequenceDiagram
     W-->>UI: postMessage({kind: "success", ...})
   end
 ```
+
+1. **Cruce de frontera por `postMessage`:** El hilo principal envía `payload` al Web Worker con `postMessage`, pero los tipos de TypeScript se borran al compilar (*type erasure*), así que el worker recibe datos serializados sin garantía en tiempo de ejecución.
+2. **Validación en runtime dentro del Worker:** Tratando `event.data` como `unknown`, el worker verifica con *type guards* que la estructura real del mensaje sea válida antes de operar sobre ella.
+3. **Respuesta discriminada hacia la UI:** Si el payload es inválido devuelve `{ kind: 'error', ... }` sin crashear el worker; si es válido ejecuta el cálculo pesado fuera del hilo principal y retorna `{ kind: 'success', ... }` manteniendo la interfaz fluida.
 
 </details>
 
@@ -257,6 +265,10 @@ flowchart LR
   V[vista-mapa.ts] -->|import dinámico await import| Maps
   Maps -. "si M también lo importa estático" .-> Bundle["incluido en el bundle inicial igual"]
 ```
+
+1. **Intención de carga diferida con `await import()`:** `vista-mapa.ts` importa `maplibre-gl` dinámicamente para que el navegador solo descargue esa librería pesada cuando el usuario abra la vista del mapa.
+2. **Efecto del `import` estático paralelo:** Si `main.ts` mantiene un `import` estático hacia `maplibre-gl` (o hacia su CSS), el bundler ve una dependencia obligatoria desde el punto de entrada y arrastra igualmente la librería al arranque inicial.
+3. **Condición real para *code-splitting*:** `manualChunks` solo agrupa archivos, no difiere su descarga; para sacar `maplibre-gl` del bundle inicial debes eliminar toda ruta estática desde `main.ts` y dejar exclusivamente bordes dinámicos.
 
 </details>
 
@@ -373,6 +385,10 @@ flowchart LR
   D -.-> F
   D -.-> R
 ```
+
+1. **Comportamiento incorporado en `<button>`:** Usar un `<button>` nativo entrega de serie activación por teclado (`Enter` y `Espacio`), manejo de foco visible en el orden de tabulación y rol semántico `button` en el Árbol de Accesibilidad.
+2. **Deuda oculta de `<div onclick>`:** Un `<div>` con clic carece de foco, rol y soporte de teclado; para igualar al botón nativo tendrías que reimplementar manualmente `tabindex`, `role="button"`, `keydown` y gestión de estado `disabled`/`aria-busy`.
+3. **Beneficio directo:** Elegir primero los elementos HTML semánticos reduce código frágil y garantiza compatibilidad inmediata con teclado y lectores de pantalla.
 
 </details>
 
@@ -494,6 +510,10 @@ flowchart TD
   R -.->|nunca sale del navegador| Net["red/servidor externo"]
 ```
 
+1. **Entrada y evaluación 100 % local:** La función pura `deliveryRisk()` recibe `battery`, `accuracyMeters` y `minutesLate` directamente en el navegador y calcula el resultado con latencia cero sin cargar modelos ML de varios megabytes.
+2. **Salida auditable en vez de caja negra:** Devuelve un `score` acompañado de los factores explicables exactos que lo produjeron, facilitando entender por qué se disparó una alerta (por ejemplo mala precisión GPS en un túnel).
+3. **Privacidad y criterio humano:** Los datos nunca abandonan el navegador hacia servidores externos y el resultado se usa como señal para revisión humana, nunca para aplicar sanciones automáticas injustas.
+
 </details>
 
 <details>
@@ -566,6 +586,10 @@ flowchart LR
     PERMISSION -->|"granted"| WATCH["watchPosition"] --> VALIDATE["precisión + antigüedad"] --> MAP["actualizar mapa"]
     PERMISSION -->|"denied"| FALLBACK["entrada manual / explicación"]
 ```
+
+1. **Solicitud de permiso bajo acción explícita:** El seguimiento solo pide permiso de geolocalización cuando la persona inicia la acción (no al cargar la página), reduciendo rechazos inmediatos.
+2. **Validación de calidad cuando se concede (`granted`):** `watchPosition` emite lecturas continuas que se filtran por precisión (`accuracyMeters`) y antigüedad antes de mover el marcador en el mapa, evitando falsas llegadas por antenas celulares imprecisas (y limpiando el `watchId` al terminar).
+3. **Plan B digno ante rechazo (`denied`):** Si el usuario niega el permiso, la interfaz muestra una explicación clara y ofrece entrada manual de ubicación en vez de quedar bloqueada.
 
 </details>
 
@@ -830,6 +854,10 @@ classDiagram
     RoutePlanner --> FastestStrategy
     RoutePlanner --> LowBatteryStrategy
 ```
+
+1. **Contrato común intercambiable:** `FastestStrategy` y `LowBatteryStrategy` comparten la misma firma `calculate(delivery)`, encapsulando cada política de ordenamiento o selección de ruta sin mezclarlas en un `if/else` monolítico.
+2. **Inyección en tiempo de ejecución:** `RoutePlanner.plan(delivery, strategy)` recibe la estrategia como parámetro (o función pura en JavaScript) en lugar de depender de un singleton global mutable, facilitando añadir nuevas políticas sin modificar el planificador.
+3. **Aislamiento de pruebas y datos:** Al combinar estrategias puras con copias inmutables (`toSorted()`), puedes probar cada estrategia de forma independiente sin contaminar el objeto `delivery` original.
 
 </details>
 
@@ -1099,6 +1127,10 @@ flowchart LR
     NEED["necesidad"] --> STATUS["estado TC39 / estándar"] --> SUPPORT["soporte objetivo"] --> COST["polyfill y tamaño"] --> ADAPTER["adaptador con fallback"]
 ```
 
+1. **Evaluación disciplinada de propuestas modernas:** Ante una necesidad real (como fechas civiles o `Temporal`), revisas primero su etapa en TC39 y la matriz de soporte de tus navegadores/runtimes objetivo.
+2. **Análisis de costo de *polyfill*:** Mides el impacto en kilobytes y rendimiento de incluir un polyfill frente a usar APIs ya estables en todos tus clientes (como `Date` + `Intl` o `Array.fromAsync` donde exista soporte).
+3. **Encapsulación detrás de un adaptador:** Ocultas la elección en un módulo propio (`src/platform/time.js`) con *fallback*, de modo que puedas migrar a la API nativa cuando madure el soporte sin reescribir veinte componentes.
+
 </details>
 
 <details>
@@ -1191,6 +1223,10 @@ sequenceDiagram
     F->>P: libera en orden inverso: cierra cache, borra temporales
     F->>A: await cierra reporte.csv
 ```
+
+1. **Adquisición ligada al alcance del bloque:** Dentro de `exportar()`, declaras `await using archivo = ...` para abrir `reporte.csv` y registras en un `DisposableStack` tanto `use(cache)` como `defer(borrarTemporales)`.
+2. **Cierre automático al salir del bloque:** Sin importar si la función termina normalmente, con un `return` temprano o lanzando una excepción, el motor dispara la limpieza automáticamente sin anidar `try/finally`.
+3. **Liberación en orden LIFO (inverso):** Primero el `DisposableStack` ejecuta `[Symbol.dispose]()` en orden inverso (cierra `cache` y borra temporales) y finalmente `await using` espera a que `archivo[Symbol.asyncDispose]()` cierre `reporte.csv` de forma segura.
 
 </details>
 
@@ -1300,6 +1336,10 @@ flowchart LR
   F[".wasm falla o no carga"] --> FB["Fallback JS: funcionalidad no se rompe"]
 ```
 
+1. **Peaje inicial de carga e instanciación:** Cargar el archivo `.wasm`, compilarlo e instanciarlo —sumado al cruce de memoria JS↔WASM— introduce un coste fijo que puede superar el tiempo total de una operación simple.
+2. **Punto de equilibrio por carga de trabajo:** Solo cuando ejecutas suficientes iteraciones de cómputo numérico denso o procesamiento binario amortizas ese coste fijo y WebAssembly supera claramente a JavaScript puro; para cálculos cortos, JS puro gana.
+3. **Resiliencia con *fallback* JS:** Si el binario `.wasm` falla al descargarse o el entorno restringe su compilación, la aplicación cae de forma transparente a la implementación en JavaScript para que la funcionalidad nunca se rompa.
+
 </details>
 
 <details>
@@ -1400,6 +1440,10 @@ flowchart LR
     SW --> NETWORK["API / red"]
     SW --> QUEUE["cola offline idempotente"]
 ```
+
+1. **Intercepción centralizada en el Service Worker:** El `Service Worker` corre en un hilo separado y se interpone entre la app web y la red mediante el evento `fetch`.
+2. **Enrutamiento según estrategia de caché:** Para el *app shell* versionado (`install`/`activate` limpiando versiones viejas) consulta `Cache Storage`; para datos frescos contacta a la API/red aplicando políticas como *network-first* o *stale-while-revalidate*.
+3. **Resiliencia offline con cola idempotente:** Cuando el usuario realiza escrituras sin conexión, el Service Worker o la app las encola localmente con claves idempotentes para reenviarlas sin duplicados cuando vuelve la red.
 
 </details>
 

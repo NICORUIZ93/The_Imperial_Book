@@ -30,6 +30,8 @@ flowchart LR
   P3["Partición 3"] --> C3["Consumidor C"]
 ```
 
+Con `key=pedido-42` en el productor, el particionador aplica `hash(key) % 4` para dirigir de forma determinista todos los mensajes de ese pedido a la **Partición 2**, donde se preserva el orden estricto de llegada. Del lado lector, el **Consumer Group** reparte las 4 particiones entre `Consumidor A`, `B` y `C` garantizando que cada partición sea leída por una sola instancia a la vez. Elegir una llave de alta cardinalidad evita *hot partitions* e impide procesar `PedidoCancelado` antes que `PedidoCreado`, recordando que el paralelismo útil nunca supera el número de particiones.
+
 #### Glosario del tema
 - **Consumer Group:** conjunto lógico de instancias que colaboran repartiéndose las particiones de un tópico de forma que cada partición es leída por una sola instancia del grupo a la vez.
 - **Hot partition:** partición desbalanceada que recibe un volumen desproporcionado de mensajes porque la llave elegida tiene baja cardinalidad (ej. `pais="US"`).
@@ -95,6 +97,10 @@ flowchart LR
   Worker -->|"1. Persistir en DB + dedupe"| DB["PostgreSQL"]
   DB -->|"2. Commit OK"| Ack["3. Enviar ACK / Commit offset"]
 ```
+
+1. Aunque la cola acumule `20k` mensajes en un pico, configurar `prefetch = 20` aplica **backpressure** para que el worker mantenga a lo sumo `20` mensajes sin confirmar en memoria, evitando caídas por *OOM*.
+2. Por cada mensaje en vuelo, el worker ejecuta primero la escritura y deduplicación en **PostgreSQL** sin activar `auto-commit` prematuro.
+3. Únicamente cuando el `COMMIT` en base de datos confirma éxito se envía el `ACK` (o *commit* de offset) al broker; si el proceso cae antes, el mensaje regresa a la cola preservando la garantía *At-Least-Once*.
 
 #### Glosario del tema
 - **Backpressure:** mecanismo mediante el cual un consumidor frena la tasa a la que recibe nuevos mensajes cuando su capacidad de procesamiento o escritura está cerca del límite.
@@ -162,6 +168,8 @@ flowchart LR
   G1 --> W1["Worker 1"]
   G2 --> W2["Worker 2"]
 ```
+
+Etiquetar cada evento entrante con un `MessageGroupId` granular por entidad (`orden-1`, `orden-2`) divide la cola FIFO en subflujos independientes sin sacrificar el orden de cada orden. Los mensajes dentro de `orden-1` se entregan estrictamente en serie a `Worker 1` mientras el anterior sigue oculto por el *Visibility Timeout*, pero `orden-2` avanza en paralelo en `Worker 2`. Así se elimina el cuello de botella de usar un `MessageGroupId = "global"` y se acota el *head-of-line blocking* únicamente a la orden afectada cuando un mensaje tarda o falla.
 
 #### Glosario del tema
 - **Head-of-line blocking:** bloqueo en el cual un único mensaje lento o atascado detiene el procesamiento de todos los mensajes detrás de él dentro de la misma partición o grupo.

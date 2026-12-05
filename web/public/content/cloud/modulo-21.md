@@ -494,6 +494,10 @@ flowchart LR
     C --> A["API RutaFlow"]
 ```
 
+1. **Absorción volumétrica en capas 3 y 4 (Shield):** Antes de inspeccionar HTTP, AWS Shield mitiga inundaciones de red y transporte (como SYN floods o amplificación UDP) en el borde.
+2. **Inspección HTTP en capa 7 (WAF):** El tráfico que supera Shield pasa por AWS WAF, donde reglas administradas (SQLi, XSS, bots) y límites de tasa por IP deciden si permitir la petición o rechazarla de inmediato con `403`.
+3. **Protección del origen:** Únicamente el tráfico legítimo alcanza `CloudFront / ALB` y finalmente la `API RutaFlow`, evitando que un ataque sature tu cómputo o dispare el autoescalado y la factura.
+
 #### Glosario del tema
 
 - **Web ACL (WAF v2):** Conjunto ordenado de reglas HTTP que inspeccionan cabeceras, cuerpo o tasa de peticiones y deciden permitir (`allow`), contar (`count`) o bloquear (`block`, HTTP `403`).

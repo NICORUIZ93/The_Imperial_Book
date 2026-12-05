@@ -39,6 +39,8 @@ flowchart LR
     end
 ```
 
+Sin una sonda configurada, `depends_on` solo espera a que el contenedor `db` cambie a estado `running`, lanzando `app` antes de que PostgreSQL termine de inicializar su almacenamiento y provocando fallos de conexión en bucle. Al declarar un `healthcheck` que ejecuta `pg_isready` periódicamente junto a `condition: service_healthy`, Compose evalúa la disponibilidad real de `db` y reintenta si falla hasta alcanzar `healthy`. Solo tras ese resultado positivo arranca `app`, evitando caídas prematuras durante despliegues en frío.
+
 </details>
 
 <details>
@@ -112,6 +114,8 @@ flowchart LR
     E1[".env.example (SÍ se versiona)<br/>POSTGRES_PASSWORD="]
     E2[".env (NO se versiona, en .gitignore)<br/>POSTGRES_PASSWORD=real-secreto-123"]
 ```
+
+Antes de levantar contenedores, `docker compose` lee el archivo `.env` local para interpolar expresiones como `${POSTGRES_PASSWORD:-sin-configurar}` directamente dentro de `compose.yaml`. Para no filtrar credenciales, el repositorio solo versiona la plantilla `.env.example` con claves vacías, mientras `.env` queda listado en `.gitignore` con los secretos reales de cada entorno. Puedes auditar el resultado final resuelto con `docker compose config`, asegurando portabilidad entre máquinas sin exponer contraseñas en el historial de Git.
 
 </details>
 
@@ -187,6 +191,8 @@ flowchart LR
     end
 ```
 
+Cada invocación de `docker compose up` crea automáticamente una red bridge aislada por proyecto (`app-principal_default` y `otro-proyecto_default`). Dentro de cada red, el servidor DNS embebido de Docker (`127.0.0.11`) resuelve los nombres lógicos de servicio: `app` alcanza a `db` y `cache` por nombre, mientras `web` en `otro-proyecto` resuelve únicamente a su propio `db`. Este aislamiento evita colisiones entre stacks que comparten nombres de servicio en un mismo host y elimina la necesidad de usar IPs fijas o `localhost`.
+
 </details>
 
 <details>
@@ -256,6 +262,8 @@ flowchart TD
     C --> AD["admin-db (profiles: [&quot;debug&quot;] → solo con --profile debug)"]
     C --> G["generador (profiles: [&quot;seed&quot;] → solo con --profile seed)"]
 ```
+
+Por defecto, `docker compose up` levanta únicamente los servicios base sin etiqueta de perfil (`app` y `db`) y omite por completo los servicios opcionales. Aquellos marcados con `profiles: ["debug"]` como `admin-db` o `profiles: ["seed"]` como `generador` solo se crean cuando los activas explícitamente con `--profile debug`, `--profile seed` o la variable `COMPOSE_PROFILES`. Así mantienes un único manifiesto para todo el equipo sin consumir gigabytes de RAM en herramientas auxiliares cuando solo necesitas el núcleo del sistema.
 
 </details>
 

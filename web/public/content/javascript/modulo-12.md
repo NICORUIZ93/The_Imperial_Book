@@ -37,6 +37,10 @@ flowchart LR
     CSP["CSP / Trusted Types"] -. "defensa adicional" .-> TEXT
 ```
 
+1. **Validación en la frontera de entrada:** Todo dato externo (parámetros de URL, respuestas de API o `localStorage`) se valida estructuralmente antes de tocar el DOM.
+2. **Elección segura del *sink* según el tipo de dato:** El texto plano se asigna con `textContent` (nunca se interpreta como HTML), las URLs se filtran por *allowlist* de protocolos (`https:`, `http:`) tras normalizarlas con `new URL(...)` para bloquear `javascript:`, y si se requiere HTML enriquecido pasa por un sanitizador mantenido.
+3. **Defensa en profundidad en el navegador:** Cabeceras `CSP` estrictas y `Trusted Types` actúan como red de seguridad adicional bloqueando ejecuciones no autorizadas incluso si se escapara un descuido en el código.
+
 </details>
 
 <details>
@@ -127,6 +131,10 @@ flowchart LR
     UNMOUNT["unmount"] --> ABORT["abort / disconnect / unsubscribe"] -. "rompe retención" .-> LISTENER
 ```
 
+1. **Cadena de retención desde una raíz global:** Aunque elimines el elemento visual del DOM, si `window` mantiene registrado un `listener` cuyo `closure` captura la vista o su contenedor `root`, el recolector de basura (GC) ve el objeto como alcanzable y jamás libera esa memoria.
+2. **Corte explícito en `unmount`:** Al desmontar la vista, ejecutas `abort()` (con `AbortController`), `disconnect()` (para `ResizeObserver`/`IntersectionObserver`) o `unsubscribe()` en tu store.
+3. **Efecto en el Garbage Collector:** Al romper el enlace entre `window` y el listener, la vista y su closure dejan de ser alcanzables desde ninguna raíz y V8 reclama su memoria en el siguiente ciclo de GC.
+
 </details>
 
 <details>
@@ -205,6 +213,10 @@ flowchart TD
     RECOVER -->|"sí"| STATE["estado explícito + reintento controlado"]
     RECOVER -->|"no"| CAUSE["propagar con cause"] --> BOUNDARY["frontera UI"] --> EVENT["evento mínimo correlacionado"]
 ```
+
+1. **Evaluación local de recuperación:** Ante un fallo, la primera decisión es si la capa actual puede recuperarse por sí misma (por ejemplo con un estado explícito de error en UI y un reintento controlado con límite).
+2. **Propagación con contexto (`cause`):** Si esa capa no puede resolver el fallo, vuelve a lanzar un error de dominio preservando el error original en `{ cause }` hasta llegar a la frontera de UI.
+3. **Telemetría mínima y segura:** La frontera muestra un mensaje útil al usuario y emite un evento correlacionado construido con *allowlist* de campos (sin filtrar tokens ni cabeceras) y aislado para que un fallo del reporter nunca dispare un bucle infinito.
 
 </details>
 
@@ -310,6 +322,10 @@ flowchart LR
 ```
 
 #### CÓMO FUNCIONA
+
+1. **Mejora progresiva desde HTML funcional:** Construyes una base que funciona con HTML estándar, aplicas *feature detection* para comprobar si el navegador soporta una API avanzada y solo entonces activas la mejora opcional sin romper entornos más limitados.
+2. **Datos canónicos separados de la presentación:** Guardas siempre valores neutros en dominio (instante UTC ISO-8601 + zona horaria, monto numérico + código ISO de moneda, texto + `locale`) en lugar de cadenas preformateadas.
+3. **Proyección local con `Intl`:** La capa de presentación pasa esos datos por `Intl.DateTimeFormat` e `Intl.NumberFormat` con `locale` y `timeZone` explícitos para mostrar fechas, horas y monedas correctas para cada usuario.
 
 </details>
 

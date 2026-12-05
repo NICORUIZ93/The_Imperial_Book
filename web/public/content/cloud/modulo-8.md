@@ -24,6 +24,10 @@ flowchart LR
     L -->|lee/escribe| SQS["SQS (proceso en segundo plano)"]
 ```
 
+1. **Entrada HTTP unificada:** El cliente (`curl` o frontend) habla únicamente con API Gateway en modo proxy, que expone la interfaz REST y delega cada solicitud a la función Lambda de lógica CRUD.
+2. **Persistencia especializada por tipo de dato:** Lambda guarda los datos estructurados de cada tarea en DynamoDB y almacena los archivos adjuntos binarios en S3, evitando inflar los items NoSQL con archivos pesados.
+3. **Desacoplamiento asíncrono con SQS:** Para trabajos lentos sobre los adjuntos, Lambda encola un mensaje en SQS y responde al cliente sin esperar, dejando el procesamiento pesado en segundo plano.
+
 #### Glosario del tema
 - **GSI (Global Secondary Index):** Índice secundario en DynamoDB (como `estado-fecha`) con su propia clave de partición y ordenación para consultar atributos distintos a la clave primaria sin hacer `Scan`.
 - **Integración proxy (API Gateway):** Modo en que API Gateway reenvía la petición HTTP completa a Lambda y devuelve exactamente el código de estado, headers y cuerpo que la función retorna.
@@ -86,6 +90,10 @@ flowchart LR
     end
 ```
 
+1. **Operaciones directas por clave primaria:** `POST /tareas` invoca `put_item`, `GET /tareas/{id}` usa `get_item`, `PUT /tareas/{id}` modifica atributos con `update_item` y `DELETE /tareas/{id}` borra con `delete_item`, todas en tiempo constante sobre la clave `id`.
+2. **Listado filtrado eficiente:** `GET /tareas?estado=pendiente` no recorre toda la tabla con `Scan`, sino que ejecuta una `query` sobre el índice secundario global `estado-fecha`, leyendo únicamente las tareas pendientes ordenadas por fecha.
+3. **Causa y efecto en diseño serverless:** Alinear cada verbo HTTP con su operación exacta de DynamoDB garantiza respuestas rápidas y consumo mínimo de capacidad incluso al crecer la tabla.
+
 #### Glosario del tema
 - **Operación `Query` vs `Scan`:** `Query` lee únicamente los ítems que coinciden con una clave de partición específica; `Scan` recorre cada ítem de toda la tabla.
 - **UpdateExpression:** Cláusula declarativa (`SET estado = :e`) que modifica atributos concretos de un ítem sin sobrescribir ni reenviar el documento completo.
@@ -138,6 +146,10 @@ flowchart TD
     D3 -.-> L2["Lambda #quot;procesar-adjunto#quot; (disparada por el mensaje SQS)"]
     L2 --> D5["procesa el adjunto, actualiza el item en DynamoDB"]
 ```
+
+1. **Camino rápido síncrono (`crear-tarea`):** Al recibir `POST /tareas` con adjunto, la primera Lambda guarda la tarea y la referencia en DynamoDB, sube el binario a S3, publica en SQS el mensaje con `tarea_id` y devuelve `201 Created` de inmediato.
+2. **Activación asíncrona desacoplada:** El mensaje en SQS dispara independientemente a la Lambda `procesar-adjunto` sin bloquear la conexión HTTP del usuario.
+3. **Actualización diferida de estado:** La segunda Lambda procesa el archivo (por ejemplo genera miniatura o extrae metadatos) y actualiza el item en DynamoDB; si falla, SQS reintenta automáticamente sin obligar al cliente a reenviar la subida.
 
 #### Glosario del tema
 - **Desacoplamiento asíncrono:** Patrón donde el productor publica un trabajo en una cola y responde al usuario de inmediato sin esperar a que el consumidor termine el procesamiento.
@@ -194,6 +206,10 @@ flowchart TD
         Q3["sqs:ReceiveMessage/DeleteMessage"]
     end
 ```
+
+1. **Permisos mínimos para `lambda-crud-tareas`:** Su rol IAM solo autoriza operaciones CRUD/Query en la tabla de tareas, `s3:PutObject` para subir adjuntos y `sqs:SendMessage` para encolar trabajos, sin permiso para borrar buckets ni consumir mensajes.
+2. **Permisos separados para `lambda-procesar-adjunto`:** Este segundo rol únicamente puede leer adjuntos (`s3:GetObject`), actualizar el resultado en DynamoDB (`dynamodb:UpdateItem`) y consumir/borrar mensajes de la cola (`sqs:ReceiveMessage/DeleteMessage`).
+3. **Reducción del radio de impacto:** Separar roles por función garantiza que, si una vulnerabilidad compromete la API pública, el atacante no obtiene capacidades exclusivas del worker interno (ni viceversa).
 
 #### Glosario del tema
 - **Segregación de roles por función:** Práctica de crear un rol IAM dedicado por cada Lambda en lugar de compartir un rol general entre todo el backend.
@@ -254,6 +270,10 @@ flowchart TD
     T --> S1["1. Documentación de la API (por endpoint): método + ruta, propósito, request, response de éxito, códigos de error"]
     T --> S2["2. Guía de despliegue (paso a paso): orden de creación de recursos, comandos exactos, verificación final"]
 ```
+
+1. **Contrato consumible de la API:** La primera mitad de la documentación detalla cada endpoint (método, ruta, propósito, ejemplo de request, respuesta exitosa y códigos de error) para que cualquier consumidor o frontend integre sin leer el código fuente.
+2. **Guía de despliegue reproducible:** La segunda mitad fija el orden exacto de creación de recursos (tabla, bucket, cola, roles, funciones y API Gateway), los comandos concretos y una prueba de verificación final.
+3. **Causa y efecto operativo:** Seguir el orden correcto evita fallos por dependencias inexistentes (como enlazar una Lambda a una cola que aún no existe) y permite reconstruir todo el entorno desde cero en minutos.
 
 #### Glosario del tema
 - **Modo estricto Bash (`set -euo pipefail`):** Conjunto de opciones que detiene el script ante cualquier error de comando (`-e`), variable indefinida (`-u`) o fallo en tuberías (`-o pipefail`).

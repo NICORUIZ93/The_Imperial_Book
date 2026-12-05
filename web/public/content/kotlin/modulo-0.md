@@ -100,6 +100,10 @@ flowchart TD
     RES --> DRAWABLE
 ```
 
+1. Al ejecutar `./gradlew assembleDebug`, Gradle lee `app/build.gradle.kts` para resolver dependencias y configurar el plugin `com.android.application` del módulo `app/`.
+2. Desde `app/src/main/`, el compilador procesa el código Kotlin en `java/com/miapp/`, empaqueta los textos de `res/values/strings.xml` y gráficos de `res/drawable/`, e integra los permisos y componentes de `AndroidManifest.xml`.
+3. El resultado es un **APK/AAB instalable** con responsabilidades separadas, evitando mezclar lógica de negocio en `res/` o romper el sync editando el `build.gradle.kts` raíz.
+
 #### Glosario del tema
 
 - **Gradle Wrapper (`./gradlew`):** Script versionado dentro del repositorio que descarga y ejecuta la versión exacta de Gradle del proyecto, garantizando builds reproducibles en cualquier máquina y CI.
@@ -188,6 +192,8 @@ flowchart TD
     SEL --> NIGHT
     SEL --> XHDPI
 ```
+
+Cuando tu código pide una constante generada por AAPT2 como `R.string.titulo_bienvenida`, el runtime de Android inspecciona idioma, modo oscuro y densidad del dispositivo antes de resolver el archivo. Si encuentra una carpeta con **calificador de configuración** coincidente (`values-es/`, `values-night/` o `drawable-xhdpi/`), carga esa variante; si la clave falta allí, cae por *fallback* al respaldo en `res/values/strings.xml`. Así adaptas la app sin textos literales dispersos en los `@Composable` ni crashes por `Resources.NotFoundException`.
 
 #### Glosario del tema
 
@@ -285,6 +291,10 @@ flowchart TD
     INTENT --> CATEGORY
     MANIFEST -->|"leído por el SO antes de instalar"| SO
 ```
+
+1. Antes de instalar el APK, Android lee `AndroidManifest.xml` y recorre `<application>` para validar permisos solicitados y componentes declarados.
+2. Al detectar `<activity android:name=".MainActivity">` con un `<intent-filter>` que combina `MAIN` y `LAUNCHER`, el sistema operativo fija el **punto de entrada** y publica el icono de lanzamiento.
+3. Junto a módulos Gradle como `:core` (`kotlin-jvm`) registrados en `settings.gradle.kts`, separa el contrato del SO de la lógica pura y evita recompilar todo `:app` ni acoplar reglas al `Context`.
 
 #### Glosario del tema
 

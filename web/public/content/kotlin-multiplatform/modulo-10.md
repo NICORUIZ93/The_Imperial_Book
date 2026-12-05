@@ -242,6 +242,10 @@ flowchart LR
     PodExterno[Pod de networking existente] -.conflicto si se duplica.-> AppIOS
 ```
 
+1. **Exportación selectiva en Kotlin/Native:** Por defecto Kotlin/Native oculta las dependencias transitivas de `shared` al construir `Shared.xcframework`; declarar `export(project(":domain"))` expone exclusivamente los contratos de dominio hacia Swift.
+2. **Aislamiento de librerías internas:** Mantener `HttpClient` (Ktor) sin exportar evita inflar el binario, oculta tipos de infraestructura y reduce la superficie de API que Swift debe consumir.
+3. **Prevención de colisiones en la app iOS:** Si exportaras dependencias internas o duplicaras símbolos ya presentes en un Pod externo de networking en la app consumidora, el enlazador fallaría o produciría colisiones en tiempo de ejecución.
+
 #### Glosario del tema
 
 - **`export(project(":domain"))`:** Directiva de Gradle en Kotlin/Native que incluye los símbolos públicos de un módulo dependiente dentro de la cabecera del framework generado para Swift.
@@ -378,6 +382,10 @@ flowchart TD
     Gate -->|si| Verde[pipeline verde]
     Gate -->|no| Rojo[pipeline falla]
 ```
+
+1. **Expansión de la matriz en CI:** GitHub Actions toma `strategy.matrix` con dos versiones explícitas (`xcode 16.2` y `26.3`) y lanza dos jobs `build-ios` independientes en paralelo seleccionando cada SDK con `xcode-select -s`.
+2. **Compuerta conjunta de validación:** Ambos jobs deben terminar en éxito (idealmente con `fail-fast: false` para diagnosticar ambos sin cancelar el otro) antes de dar por verde el pipeline.
+3. **Garantía real de compatibilidad mínima:** Si un cambio introduce una API exclusiva de Xcode 26.3, el job de Xcode 16.2 falla en el propio PR y detiene el merge antes de romper a los equipos consumidores.
 
 #### Glosario del tema
 

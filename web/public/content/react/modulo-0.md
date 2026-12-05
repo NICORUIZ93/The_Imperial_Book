@@ -42,6 +42,10 @@ flowchart LR
     E2 --> E3
 ```
 
+1. **Progresión acumulativa en cuatro etapas:** El recorrido del track arranca con **Fundamentos** (módulos 0–2: JSX, estado, efectos y hooks) para consolidar el modelo mental de renderizado antes de construir flujos reales.
+2. **De pantalla individual a arquitectura completa:** En **Aplicación** (módulos 3–5) combinas formularios, Context y enrutamiento; luego en **Integración** (módulos 6–8) incorporas datos de servidor con TanStack Query, estado global y pruebas con Vitest y Testing Library.
+3. **Dominio de producción en la etapa Experto:** Los módulos 9–14 cierran el ciclo con rendimiento en Fiber, Server Components, TypeScript avanzado, proyecto integrador y migración a React 19, apoyados en el entorno de pruebas que configuras una sola vez con Vite y `vitest`.
+
 </details>
 
 <details>
@@ -113,6 +117,10 @@ graph TD
     style C fill:#f3e5f5
     style D fill:#e8f5e9
 ```
+
+1. **Traducción en compilación:** JSX (`<Boton texto='Enviar' onClick={...} />`) no es HTML; Babel o el compilador de Vite lo transforma en una llamada JavaScript `React.createElement(Boton, props, children)` (o `jsx(...)` con el runtime automático).
+2. **Construcción del elemento en memoria:** Al ejecutarse en runtime, esa llamada no crea nodos HTML aún: devuelve un objeto plano liviano `{ type, props, key, ref }` que describe qué debería verse; por eso un nombre en minúscula se trata como etiqueta HTML y no como función componente.
+3. **Materialización en el DOM:** React reconcilia ese árbol de descripciones y solo entonces crea o actualiza el elemento `<button>` real en el navegador.
 
 </details>
 
@@ -232,6 +240,10 @@ graph TD
     style F fill:#c8e6c9
 ```
 
+1. **Emparejamiento por `key` durante la reconciliación:** Cuando el array se reordena de `[envio1, envio2, envio3]` a `[envio3, envio1, envio2]`, React compara el árbol anterior y el nuevo buscando coincidencias por `key`, no inspeccionando el contenido interno.
+2. **Por qué falla `key={índice}`:** Como las posiciones `0`, `1` y `2` siguen existiendo con las mismas keys numéricas, React cree que el primer elemento sigue siendo el mismo nodo y solo cambia sus props, dejando pegado el estado local de `envio1` (como texto escrito en un `<input>`) sobre `envio3`.
+3. **Por qué funciona `key={envio.id}`:** Al ligar la `key` al identificador estable del dato, React detecta que `envio1` se movió de posición y desplaza su instancia junto con todo su estado intacto.
+
 </details>
 
 <details>
@@ -342,6 +354,10 @@ graph TD
     style G fill:#e3f2fd
 ```
 
+1. **Rigidez de la herencia (`extends`):** Crear subclases como `TarjetaEspecial extends Tarjeta` acopla los detalles internos del padre a cada variante; cualquier ajuste en la clase base puede romper subclases inesperadas y duplica lógica.
+2. **Flexibilidad mediante `props.children`:** Con composición, `<Tarjeta>` es un contenedor agnóstico que solo define el marco visual y renderiza `{children}` en su interior, recibiendo sin cambios un `<p>Envío</p>`, `<p>Conductor</p>` o `<p>Entrega</p>`.
+3. **Agrupación limpia con Fragments:** Cuando el contenido que pasas necesita devolver varios nodos hermanos (como varios `<td>` dentro de un `<tr>`), envolverlos en `<>...</>` cumple la regla de raíz única de JSX sin inyectar un `<div>` extra que rompa el HTML.
+
 </details>
 
 <details>
@@ -436,6 +452,10 @@ graph TD
     style G fill:#e3f2fd
     style H fill:#e3f2fd
 ```
+
+1. **Presencia o ausencia con `&&`:** Cuando `cargando` es `true`, `{cargando && <Spinner />}` evalúa y renderiza `<Spinner />`; cuando es `false`, el cortocircuito devuelve `false` y React no pinta nada (asegúrate de que el lado izquierdo sea estrictamente booleano para no imprimir un `0` accidental).
+2. **Elección entre dos vistas con el ternario `? :`:** Cuando existe una alternativa explícita para ambos casos —`envio` presente muestra el perfil y `envio === null` muestra `'Sin datos'`—, el operador ternario garantiza que siempre se renderice exactamente una de las dos ramas.
+3. **Expresiones evaluadas en cada render:** Ambos operadores viven dentro de llaves `{...}` de JSX y se recalculan en cada renderizado según el estado vigente, manteniendo la vista sincronizada sin manipular el DOM imperativamente.
 
 </details>
 

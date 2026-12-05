@@ -27,6 +27,8 @@ flowchart LR
   Static["terraform fmt -check + validate + checkov"] -->|"Bloquea buckets públicos / IAM abierto"| PR["Pull Request seguro"]
 ```
 
+Mientras `sensitive = true` solo oculta el valor en la terminal (`(sensitive value)`) pero sigue guardándolo en texto plano dentro de `terraform.tfstate`, marcar una variable con `ephemeral = true` (Terraform 1.10+) la mantiene solo en memoria durante la ejecución sin persistirla en el plan ni en el estado. En paralelo, ejecutar `terraform fmt -check`, `terraform validate` y `checkov` inspecciona el HCL antes de desplegar. Así el Pull Request bloquea buckets públicos o permisos IAM abiertos antes de tocar producción.
+
 #### Glosario del tema
 - **Atributo `ephemeral = true`:** marca valores temporales en Terraform 1.10+ que viven únicamente durante la ejecución en memoria sin persistirse en el plan ni en `terraform.tfstate`.
 - **Análisis estático de IaC:** escaneo del código HCL previo al despliegue (con herramientas como `tflint`, `checkov` o `trivy config`) para detectar buckets públicos, cifrado desactivado o permisos `*`.
@@ -83,6 +85,10 @@ flowchart LR
   PR["Pull Request"] -->|"OIDC rol solo-lectura + plan -out=tfplan"| Review["Revisión de diff en PR"]
   Review -->|"Merge a main"| Apply["CI asume rol deploy + apply tfplan"]
 ```
+
+1. Al abrir un Pull Request, el runner de CI intercambia un token **OIDC** de corta vida por un rol cloud de solo lectura (sin llaves IAM estáticas) y genera un plan binario con `terraform plan -out=tfplan`.
+2. El equipo revisa exactamente ese diff en el PR antes de aprobar el merge, sin arriesgar permisos de escritura en ramas no fusionadas.
+3. Tras fusionar en `main`, CI asume el rol de despliegue y ejecuta `terraform apply tfplan`, aplicando únicamente lo revisado o fallando si la infraestructura cambió entre medias.
 
 #### Glosario del tema
 - **OIDC (*OpenID Connect*) en CI:** intercambio de un token firmado de corta vida del runner de CI por credenciales temporales de un rol cloud, eliminando `AWS_ACCESS_KEY_ID` estáticas en los secretos del repo.

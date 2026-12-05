@@ -43,6 +43,10 @@ flowchart LR
   C --> D["List<Tarea> tipado"]
 ```
 
+1. **Definición declarativa en `.sq`:** Escribes las sentencias reales `CREATE TABLE` y las consultas nombradas (`selectTodas`) en archivos `.sq` dentro de `commonMain/sqldelight`.
+2. **Validación y generación en compilación:** Durante el build, el plugin de SQLDelight parsea tu SQL, verifica que cada tabla y columna exista y genera funciones Kotlin tipadas (usando `ColumnAdapter` cuando hay tipos personalizados).
+3. **Consumo seguro en código común:** Al invocar `database.tareaQueries.selectTodas()`, obtienes directamente `List<Tarea>` con tipos verificados; cualquier error tipográfico en una columna detiene la compilación en lugar de fallar en producción.
+
 </details>
 
 <details>
@@ -173,6 +177,10 @@ flowchart LR
   B --> D[mismo resultado]
   C --> D
 ```
+
+1. **Consultas compiladas en `commonMain`:** Las queries generadas por SQLDelight no hablan con ninguna API de plataforma; solo dependen de la interfaz común `SqlDriver`.
+2. **Adaptación física por plataforma:** Mediante `expect`/`actual` (o inyección), `androidMain` proporciona `AndroidSqliteDriver` (conectado a `android.database.sqlite` y `Context`) mientras `iosMain` proporciona `NativeSqliteDriver` (enlazado a la librería SQLite nativa vía SQLiter).
+3. **Ejecución equivalente en todos los targets:** Ambos drivers traducen las mismas sentencias parametrizadas sobre el motor SQLite local y devuelven exactamente los mismos registros tipados a la capa compartida.
 
 </details>
 

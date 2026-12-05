@@ -50,6 +50,8 @@ flowchart LR
     C --> C3["4 = r-- (otros)"]
 ```
 
+Inspeccionar `script.sh` con `ls -l` revela el tipo (`-` archivo regular, `d` directorio) y los nueve bits que gobiernan tres cerraduras sobre su inodo: **propietario** (`nicolas`), **grupo** (`devops`) y **otros**. Al ejecutar `chmod 754 script.sh`, cada dígito suma lectura (`4`), escritura (`2`) y ejecución (`1`) para fijar `rwx`, `r-x` y `r--`, mientras `chown` controla la titularidad. Así se habilita `./script.sh` bajo mínimo privilegio sin caer en `chmod 777`, evitando que procesos ajenos alteren scripts o que OpenSSH rechace claves expuestas.
+
 #### Glosario del tema
 
 - **Notación octal (`chmod 754`):** Representación numérica de permisos donde cada dígito suma lectura (`4`), escritura (`2`) y ejecución (`1`) para dueño, grupo y otros.
@@ -117,6 +119,8 @@ flowchart LR
     K3["comando &"] --> R3["proceso lanzado en segundo plano, terminal libre"]
     K4["jobs"] --> R4["lista procesos en segundo plano de esta sesión"]
 ```
+
+Lanzar un proceso con `comando &` lo mueve a segundo plano devolviendo el control de la terminal y guardando su PID en `$!`, lo que permite listarlo luego con `jobs` o esperarlo con `wait`. Para detenerlo, `kill <pid>` envía `SIGTERM` (señal `15`), que el script puede interceptar mediante `trap ... TERM` para cerrar recursos ordenadamente; en cambio, `kill -9 <pid>` entrega `SIGKILL` al kernel para destruirlo al instante sin limpieza. Reservar `SIGKILL` solo para procesos bloqueados evita archivos temporales corruptos y `lockfile` huérfanos.
 
 #### Glosario del tema
 
@@ -187,6 +191,10 @@ flowchart LR
     E -->|cuenta ocurrencias únicas| F["resultado"]
 ```
 
+1. Las líneas crudas de `app.log` pasan por `stdout` a través de tuberías (`|`) hacia `grep "ERROR"`, que descarta el ruido, y `awk '{print $1}'`, que extrae solo la columna clave sin cargar el archivo entero en RAM.
+2. Esa salida filtrada entra en `sort`, paso indispensable para juntar las entradas idénticas antes de que `uniq -c` cuente sus ocurrencias adyacentes.
+3. El resultado entrega frecuencias exactas de fallos en segundos y, si lo guardas con `>>` en vez de `>`, conservas el historial sin truncar logs previos ni saturar la memoria.
+
 #### Glosario del tema
 
 - **Pipe (`|`):** Conector del shell que redirige la salida estándar (`stdout`) de un comando a la entrada estándar (`stdin`) del siguiente.
@@ -252,6 +260,8 @@ flowchart TD
     S --> U["u: falla si usas una variable no definida"]
     S --> P["pipefail: un pipe falla si CUALQUIER comando de la cadena falla"]
 ```
+
+Incluir `set -euo pipefail` justo debajo de `#!/bin/bash` reemplaza el modo permisivo de Bash antes de ejecutar una sola instrucción. La bandera `-e` detiene el script al primer código de salida distinto de `0`, `-u` aborta con `unbound variable` si se expande una variable sin definir (obligando a usar valores seguros como `${ENTORNO:-desarrollo}`) y `-o pipefail` propaga errores desde cualquier tramo de un pipe. Así el script falla rápido y de forma predecible, evitando desastres como expandir una variable vacía dentro de `rm -rf`.
 
 #### Glosario del tema
 
@@ -325,6 +335,8 @@ flowchart TD
     C --> W["día de la semana (0-6, 0=domingo)"]
 ```
 
+Cada minuto, el demonio `crond` compara el reloj del sistema contra los cinco campos de cada entrada en `crontab`: minuto (`0-59`, donde `*/5` equivale a cada 5 minutos), hora (`0-23`), día del mes (`1-31`), mes (`1-12`) y día de la semana (`0-6`). Cuando todos coinciden, lanza `/ruta/script.sh` desde `$HOME` con un `PATH` mínimo (`/usr/bin:/bin`) y sin cargar `.bashrc`. Por eso fijar rutas absolutas y redirigir `stderr` (`2>&1`) garantiza salidas auditables y evita tareas que fallan en silencio fuera de tu terminal interactiva.
+
 #### Glosario del tema
 
 - **`crontab`:** Tabla de programación por usuario donde cada línea combina cinco campos temporales con el comando absoluto a ejecutar.
@@ -391,6 +403,10 @@ flowchart TD
     L1["Capa 1: Autenticación SSH por clave pública"] --> L2["Capa 2: Firewall (ufw/iptables)"] --> L3["Capa 3: SELinux / AppArmor"]
 ```
 
+1. **Capa 1 (SSH):** exige autenticación criptográfica con clave pública `ed25519` en `~/.ssh/authorized_keys` (`chmod 600`) y desactiva `PasswordAuthentication`, frenando ataques de fuerza bruta sobre el puerto `22`.
+2. **Capa 2 (Firewall):** `ufw` o `iptables` aplica denegación entrante por defecto y expone únicamente los puertos indispensables, reduciendo la superficie de red.
+3. **Capa 3 (MAC):** AppArmor o SELinux confinan cada binario desde el kernel a un perfil estricto de archivos y puertos, conteniendo daños incluso si un proceso con permisos POSIX válidos es vulnerado.
+
 #### Glosario del tema
 
 - **Autenticación por clave pública (`ed25519`):** Mecanismo criptográfico donde la clave privada permanece en el cliente y solo la pública (`.pub`) se guarda en `~/.ssh/authorized_keys` del servidor.
@@ -448,6 +464,10 @@ flowchart LR
     LB --> I3["Instancia 3"]
 ```
 
+1. Cuando el cliente solicita `ejemplo.com`, primero consulta al **DNS** (verificable con `nslookup`) para traducir el nombre en la IP pública `203.0.113.10` (registro `A`/`AAAA`).
+2. Con esa IP, abre la conexión TCP (comprobable con `nc -vz <host> 443`) hacia el **balanceador de carga**, que opera en capa 4 (IP y puerto) o en capa 7 (inspeccionando rutas HTTP y terminando TLS).
+3. A partir de ahí, el balanceador reparte peticiones entre `Instancia 1`, `Instancia 2` e `Instancia 3`, eliminando puntos únicos de fallo y permitiendo aislar en qué capa exacta se corta la red.
+
 #### Glosario del tema
 
 - **DNS (*Domain Name System*):** Sistema distribuido que traduce nombres legibles (`example.com`) en direcciones IP (registros `A`/`AAAA`).
@@ -500,6 +520,8 @@ Al finalizar este tema podrás:
 flowchart LR
     Plan --> Code --> Build --> Test --> Release --> Deploy --> Operate --> Monitor --> Plan
 ```
+
+El ciclo arranca en **Plan** priorizando cambios pequeños que avanzan por `Code` y una cadena automatizada de `Build`, `Test`, `Release` y `Deploy` para validar cada entrega de forma repetible. Una vez en producción, `Operate` y `Monitor` recogen métricas reales de errores, latencia y disponibilidad que regresan directo a `Plan` cerrando el bucle de retroalimentación. Este lazo continuo elimina los traspasos manuales entre desarrollo y operaciones y evita desplegar rápido pero a ciegas sin aprender de los incidentes.
 
 #### Glosario del tema
 
@@ -563,6 +585,10 @@ flowchart LR
   E --> A[access log JSON]
   B -. no publica puerto al host .- E
 ```
+
+1. Todo el tráfico externo entra por `NGINX edge` en el puerto `:8080`, mientras `backend:3000` usa `expose` en Docker Compose y queda oculto e inaccesible directamente desde el host.
+2. En `location /api/`, la barra final de `proxy_pass http://demo_api/;` reescribe `/api/health` a `/health`, propaga `Host`, `X-Request-ID` y `X-Forwarded-For`, y aplica `proxy_connect_timeout` y `proxy_read_timeout`.
+3. NGINX registra cada llamada en `access_log` JSON con `$upstream_response_time` y devuelve `502` o `504` si el backend cae o se cuelga, evitando perder la IP del cliente o agotar workers.
 
 #### Glosario del tema
 
@@ -690,6 +716,8 @@ flowchart LR
     A --> S[sudo: solo systemctl restart despacho]
 ```
 
+Asignar a `ana` al grupo `despacho` y aplicar `chmod 2770` sobre `/srv/rutaflow/manifiestos` habilita lectura y escritura al equipo mientras el bit `setgid` (`2`, visible como `s`) fuerza a que todo archivo nuevo herede el grupo `despacho`. En paralelo, `beto` queda bloqueado con `Permission denied` por no pertenecer al grupo, y una regla `440` validada con `visudo -cf` en `/etc/sudoers.d/` limita el `sudo` de `ana` únicamente a `/usr/bin/systemctl restart despacho.service`. Así se colabora sin romper permisos diarios ni entregar acceso total de `root`.
+
 #### Glosario del tema
 
 - **Bit `setgid` en directorios (`2` en `2770`, mostrado como `s`):** Fuerza a que todo archivo o subdirectorio creado dentro herede automáticamente el grupo propietario del directorio padre en lugar del grupo primario del usuario.
@@ -801,6 +829,10 @@ flowchart LR
     P -- stdout --> J[(journal)]
     J --> Q[journalctl -u reporte-despacho]
 ```
+
+1. A las `06:30`, `reporte-despacho.timer` (`OnCalendar` y `Persistent=true`) activa `reporte-despacho.service` (`Type=oneshot`), recuperando la corrida al encender si el servidor estuvo apagado.
+2. El servicio ejecuta `reporte-despacho.sh` como `User=ana` con `ProtectHome=true` y `NoNewPrivileges=true` para acotar sus privilegios.
+3. `systemd` captura automáticamente su `stdout` y `stderr` en el **journal**, permitiendo consultar la salida con `journalctl -u reporte-despacho` sin gestionar archivos `.log` manuales ni perder ejecuciones tras mantenimientos.
 
 #### Glosario del tema
 

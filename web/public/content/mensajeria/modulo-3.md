@@ -92,6 +92,10 @@ flowchart LR
   Cons -->|"Poison pill o retries > 3"| DLQ["Dead Letter Queue (headers de error)"]
 ```
 
+1. Al recibir un mensaje de la **Cola Principal**, el consumidor clasifica cualquier excepción en lugar de reencolar ciegamente en bucle infinito.
+2. Si es un fallo transitorio (red, `HTTP 503`, *deadlock*) dentro del límite (`<= 3` intentos), deriva el mensaje al **Retry Topic** con *exponential backoff* + *jitter* aleatorio, dispersando la carga para evitar *thundering herd* al volver a la cola.
+3. Si detecta un **poison pill** (payload corrupto) o supera los `3` reintentos, lo aparta en la **Dead Letter Queue (DLQ)** con cabeceras `x-dlq-*` de diagnóstico para inspección y *replay* sin bloquear la partición.
+
 #### Glosario del tema
 - **Poison pill:** mensaje malformado o semánticamente inválido que falla siempre que se intenta procesar; si se reencola indefinidamente congela el consumidor.
 - **Jitter:** variación aleatoria sumada al intervalo de espera entre reintentos para evitar que miles de clientes golpeen a la vez el mismo servicio recuperándose (*thundering herd*).

@@ -27,6 +27,10 @@ flowchart LR
   S2 --> S3["3. Contract: elimina columna vieja cuando 100% corre v2+"]
 ```
 
+1. **Expand:** en lugar de renombrar o borrar columnas en vivo (lo que rompe pods antiguos y toma `ACCESS EXCLUSIVE`), añades la nueva columna `nullable` (y `CHECK ... NOT VALID` con `lock_timeout`) mientras el código v2 escribe en ambos campos.
+2. **Backfill:** rellenas las filas históricas en lotes pequeños y validas restricciones con `VALIDATE CONSTRAINT` o `CREATE INDEX CONCURRENTLY` sin frenar el tráfico de usuarios.
+3. **Contract:** solo cuando el `100%` de las réplicas corre v2+ y dejó de leer la columna vieja, la eliminas de forma segura logrando cero tiempo de inactividad.
+
 #### Glosario del tema
 - **Expand-and-Contract:** estrategia en fases para migrar esquemas manteniendo retrocompatibilidad con la versión anterior de la app durante despliegues sin tiempo de inactividad.
 - **`lock_timeout`:** límite máximo que una migración DDL espera para adquirir un lock de tabla antes de abortar en lugar de apilar todas las consultas de usuarios detrás.
@@ -85,6 +89,10 @@ flowchart LR
   Prod["PostgreSQL Activo"] -->|"pg_dump -Fc (snapshot consistente MVCC)"| File["respaldo.dump"]
   File -->|"pg_restore a DB temporal de verificación"| Check["Validar conteos e integridad -> Backup certificado"]
 ```
+
+1. `pg_dump -Fc` extrae un snapshot lógico consistente gracias a **MVCC** sobre el PostgreSQL activo y genera `respaldo.dump` en formato binario comprimido, sin bloquear lecturas ni escrituras de producción.
+2. Ese archivo no se da por bueno al guardarlo: se ejecuta `pg_restore` (compatible con paralelismo `-j N`) sobre una base temporal efímera para comprobar que el volcado es legible y restaura sin errores de esquema.
+3. Al validar conteos de tablas e integridad básica en la base temporal, certificas el respaldo y detectas al instante archivos vacíos o corruptos antes de una emergencia real.
 
 #### Glosario del tema
 - **Formato personalizado (`-Fc`):** formato binario comprimido de `pg_dump` que permite restauración paralela (`-j N`) y selección selectiva de tablas con `pg_restore`.

@@ -28,6 +28,10 @@ flowchart LR
   Hook -->|"limpio (exit 0)"| Sign["Firma con llave SSH -> Commit verificado"]
 ```
 
+1. Configurar `git config core.hooksPath .githooks` redirige los ganchos de Git desde `.git/hooks/` (ignorado por el repo) a una carpeta versionada compartida por todo el equipo.
+2. Al lanzar `git commit`, `.githooks/pre-commit` escanea `git diff --cached --name-only` y aborta con `exit 1` si detecta archivos `.env` o `.pem`, impidiendo que el secreto entre siquiera al historial local.
+3. Si el staging está limpio (`exit 0`), Git firma el objeto con tu llave SSH (`gpg.format = ssh`) para certificar autoría, recordando duplicar el chequeo en CI frente a `--no-verify`.
+
 #### Glosario del tema
 - **`core.hooksPath`:** opción de configuración de Git que apunta a un directorio versionado donde viven los hooks del repositorio.
 - **Firma SSH de commits:** verificación criptográfica introducida en Git 2.34+ que autentica la autoría de cada commit usando tu llave pública SSH (`allowed_signers`).
@@ -90,6 +94,10 @@ flowchart LR
   Rotate --> Purge["3. Purgar historial (git filter-repo)"]
   Purge --> Audit["4. Revisar logs de acceso y prevenir con hook/CI"]
 ```
+
+1. En cuanto una credencial llega a un remoto, `git rm` es insuficiente porque el commit original sigue expuesto con `git log -S`; la acción urgente e innegociable es **rotar y revocar** la clave en el proveedor para neutralizar bots que escanean diffs al instante.
+2. Solo con la credencial invalidada reescribes y purgas el archivo de todo el historial mediante `git filter-repo`.
+3. Por último, auditas los logs de acceso en busca de uso indebido y blindas el flujo con hooks y escáneres en CI para evitar nuevas fugas.
 
 #### Glosario del tema
 - **Rotación de credenciales:** invalidar inmediatamente la clave comprometida y emitir una nueva antes de preocuparse por la limpieza cosmética de Git.

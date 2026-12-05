@@ -92,6 +92,10 @@ flowchart LR
   V["var"] --> X["Solo para comprender código legado"]
 ```
 
+1. **Regla de decisión por reasignación:** Al declarar un identificador, pregúntate si volverás a apuntarlo a otro valor; si no cambiará de referencia, elige `const` por defecto para que el motor te proteja de reasignaciones accidentales.
+2. **Reasignación controlada con `let`:** Cuando el identificador sí debe reasignarse (como un contador o un acumulador dentro de un bucle), `let` crea una vinculación independiente en cada bloque `{ ... }`, evitando que los callbacks compartan una sola variable como ocurría con `var`.
+3. **Matiz importante sobre objetos y `var`:** `const` impide reasignar la variable pero permite mutar propiedades internas de un objeto; `var` queda relegado únicamente a comprender código legado por su alcance de función y *hoisting* propenso a errores.
+
 #### Glosario del tema
 
 - **Binding (vinculación):** Asociación entre un identificador y una dirección o valor en el entorno léxico actual.
@@ -357,6 +361,10 @@ flowchart TB
   N --> P["process y sistema operativo"]
   B --> D["document y DOM"]
 ```
+
+1. **Núcleo portable en ECMAScript puro:** La función `resumenEnvio` solo depende de sus argumentos y del estándar del lenguaje, por lo que puede importarse como ES Module sin cambios tanto en una CLI de Node.js como en la interfaz del navegador.
+2. **Separación de APIs del *host*:** Solo las capas de entrada/salida consumen objetos propios del entorno: la CLI accede a `process` y al sistema operativo en Node.js, mientras el cliente web manipula `document` y el DOM.
+3. **Beneficio práctico:** Mantener la regla pura libre de `window` o `fs` permite reutilizarla y probarla en cualquier runtime sin chocar con `ReferenceError: window is not defined`.
 
 #### Glosario del tema
 

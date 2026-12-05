@@ -31,6 +31,10 @@ flowchart LR
     Q --> W["Worker asíncrono\nlog: shipmentId=env-4471"]
 ```
 
+1. **Inyección en la frontera:** API Gateway recibe la solicitud y registra el primer log con `shipmentId=env-4471`, propagando ese mismo identificador hacia la Lambda `confirmar-entrega`.
+2. **Continuidad a través de la cola:** La Lambda registra su ejecución con `shipmentId=env-4471` e incluye ese atributo dentro del mensaje enviado a `SQS DeliveryCommands`.
+3. **Trazabilidad extremo a extremo:** Cuando el worker asíncrono procesa el mensaje segundos después, vuelve a imprimir `shipmentId=env-4471`, permitiendo reconstruir en CloudWatch Logs todo el recorrido distribuido con una sola búsqueda.
+
 #### Glosario del tema
 
 - **Log group:** Contenedor lógico en CloudWatch Logs que agrupa streams de una misma aplicación o función y comparte configuración de retención y permisos.
@@ -204,6 +208,10 @@ flowchart TD
     B1 --> C["3. Consultar dashboard de métricas"] --> C1["contexto general del sistema en ese momento"]
     C1 --> D["4. X-Ray trace"] --> D1["latencia exacta por segmento de la solicitud"]
 ```
+
+1. **Acotar el síntoma en logs:** Empiezas filtrando los logs por patrón de error para determinar cuándo comenzó el fallo y con qué frecuencia se repite, y de ahí extraes un `correlation ID` representativo.
+2. **Reconstruir la transacción y su contexto:** Con ese `correlation ID` sigues la secuencia completa entre servicios y consultas el dashboard de métricas para verificar si el pico coincide con saturación de CPU, errores 5xx o un despliegue reciente.
+3. **Aislar el cuello de botella con X-Ray:** Finalmente abres la traza de X-Ray para ver la latencia exacta por segmento (API Gateway, Lambda, DynamoDB) y señalar qué componente provocó la degradación.
 
 #### Glosario del tema
 

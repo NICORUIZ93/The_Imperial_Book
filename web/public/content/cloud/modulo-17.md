@@ -25,6 +25,10 @@ flowchart LR
     CP -->|usuario confirmado, listo para initiate-auth| U
 ```
 
+1. **Registro delegado al Cognito User Pool:** Cuando el conductor envía `sign-up` con su contraseña, Cognito se encarga del hashing seguro, las políticas de complejidad y el envío del código de verificación, devolviendo `UserConfirmed: false` junto al identificador estable `UserSub`.
+2. **Confirmación de identidad:** El usuario presenta el código recibido mediante `confirm-sign-up`, demostrando control real del correo o teléfono registrado.
+3. **Cuenta lista para autenticar:** Una vez confirmado, Cognito habilita `initiate-auth` para emitir tokens estándar, evitando que tu equipo mantenga código propio propenso a vulnerabilidades de criptografía o recuperación de cuentas.
+
 #### Glosario del tema
 - **User Pool:** Directorio gestionado de usuarios en Cognito que almacena cuentas, valida contraseñas, gestiona verificación de email/teléfono, MFA y emite tokens JWT tras el login.
 - **App Client (`UserPoolClient`):** Configuración registrada dentro de un User Pool que identifica a una app específica (web, móvil, CLI) y define sus flujos OAuth/auth permitidos y expiración de tokens.
@@ -82,6 +86,10 @@ flowchart LR
     B["ID Token"] --> B1["identidad del usuario (sub, email, grupos)"]
     C["Refresh Token"] --> C1["renueva Access/ID Token sin reingresar credenciales"]
 ```
+
+1. **Access Token (qué puede hacer):** Transporta permisos y *scopes* para que tu API Gateway o backend decida si autoriza una llamada a un endpoint; suele expirar rápido (minutos u hora) para acotar el riesgo si se intercepta.
+2. **ID Token (quién es el usuario):** Contiene los atributos de identidad (`sub`, `email`, grupos) que usa el cliente para personalizar la interfaz y mostrar el perfil autenticado, no para autorizar llamadas internas.
+3. **Refresh Token (continuidad de sesión):** Tiene mayor duración y se guarda de forma segura para pedir nuevos Access e ID Tokens cuando caducan, manteniendo la sesión abierta sin pedir la contraseña cada hora.
 
 #### Glosario del tema
 - **Access Token (JWT):** Token portador de corta duración con `token_use: "access"` y `scope`, diseñado para autorizar peticiones hacia APIs protegidas (`Authorization: Bearer <AccessToken>`).
@@ -145,6 +153,10 @@ sequenceDiagram
     Cliente->>Servidor: presenta el código + el verificador ORIGINAL
     Servidor->>Cliente: valida y emite el token
 ```
+
+1. **Compromiso criptográfico inicial:** Antes de abrir el login, el cliente genera un secreto aleatorio (*code verifier*) en memoria, calcula su hash (*code challenge*) y envía solo ese *challenge* al servidor de autorización.
+2. **Intercambio con prueba de posesión:** El servidor responde con un código de autorización temporal; para canjearlo por tokens, el cliente debe presentar tanto ese código como el *verifier* original.
+3. **Defensa contra intercepción:** El servidor vuelve a aplicar el hash al *verifier* y comprueba que coincide con el *challenge* inicial; si un atacante robó el código de autorización en tránsito pero no posee el *verifier*, no puede obtener el token.
 
 #### Glosario del tema
 - **`code_verifier`:** Cadena aleatoria criptográficamente segura (43–128 caracteres) generada por el cliente al iniciar el login y conservada solo en memoria/sesión local hasta el canje del código.

@@ -28,6 +28,10 @@ flowchart LR
   Sealed --> Transf["MetodoPago.Transferencia"]
 ```
 
+1. Un payload JSON con discriminador explícito (`"tipo": "tarjeta"`) entra al decodificador configurado con `Json { classDiscriminator = "tipo"; ignoreUnknownKeys = true }`.
+2. En vez de usar reflexión en runtime, el plugin de `kotlinx.serialization` emplea el `KSerializer` generado al compilar sobre `sealed interface MetodoPago` (`@Serializable`) y `@SerialName` para instanciar `MetodoPago.Tarjeta` o `Transferencia`.
+3. Conservas **null safety** y valores por defecto sin fallos por ofuscación R8/ProGuard ni `UnknownKeyException` cuando el backend añade campos.
+
 #### Glosario del tema
 - **Serialización multiplataforma en compilación:** generación estática de adaptadores (`KSerializer`) mediante plugin del compilador de Kotlin, compatible con JVM, Android, JS, Wasm y Native.
 - **`SerialName`:** anotación para desacoplar el nombre de campo en el contrato JSON del nombre idiomático de propiedad en tu clase Kotlin.
@@ -92,6 +96,8 @@ flowchart LR
   Code["Repo / ViewModel (recibe CoroutineDispatcher inyectado)"] --> Test["runTest { ... } (Tiempo virtual)"]
   Test -->|"advanceTimeBy(3000); runCurrent()"| Assert["Aserción exacta sobre Flow emitido"]
 ```
+
+Inyectar el `CoroutineDispatcher` por constructor en tu repositorio o `ViewModel` en lugar de fijar `Dispatchers.IO` permite ejecutarlos dentro de `runTest` con `StandardTestDispatcher(testScheduler)`. Llamar a `advanceTimeBy(3000)` y `runCurrent()` avanza el reloj virtual en microsegundos reales, disparando los `delay()` y las emisiones pendientes de `Flow` o `StateFlow` exactamente cuando lo indicas. Así verificas cada estado intermedio con determinismo absoluto, eliminando esperas lentas y *flaky tests* en CI.
 
 #### Glosario del tema
 - **`runTest`:** constructor de `kotlinx-coroutines-test` que ejecuta el bloque bajo un `TestCoroutineScheduler`, saltando automáticamente llamadas `delay()` en tiempo virtual.
@@ -158,6 +164,8 @@ flowchart LR
   Outer["MenuBuilder (@MenuDsl)"] --> Inner["ItemBuilder (@MenuDsl)"]
   Inner -.->|"Bloqueado por @DslMarker"| OuterMethod["No permite llamar menu.item() dentro de otro item"]
 ```
+
+Anidar lambdas con receptor (`Builder.() -> Unit`) en un DSL como `MenuBuilder` e `ItemBuilder` deja visible por defecto el `this` del bloque exterior dentro del interior, permitiendo invocar `menu.item()` dentro de otro `item`. Aplicar la misma meta-anotación `@DslMarker` (como `@MenuDsl` o `@RouterDsl`) a ambos builders oculta implícitamente el receptor padre en el ámbito hijo. Cualquier anidación inválida se bloquea en **tiempo de compilación**, evitando estructuras de menú o rutas corruptas en ejecución.
 
 #### Glosario del tema
 - **Lambda con receptor (`T.() -> Unit`):** tipo de función cuya ejecución enlaza `this` directamente a una instancia de `T`, base de los DSLs de Gradle Kotlin, Compose y Ktor.

@@ -32,6 +32,8 @@ flowchart LR
   A -->|cancelado| E[cancela B y C en cascada]
 ```
 
+Dentro de `coroutineScope { ... }`, lanzar `async { obtenerUsuario() }` y `async { obtenerPedidos() }` inicia ambas funciones `suspend` en paralelo y devuelve dos `Deferred` que se combinan con `.await()`. En vez de sumar 200 ms + 200 ms secuenciales, la pantalla termina en **200 ms** (medible con `currentTime` en `runTest`). Si el scope padre se cancela —como al cerrar la pantalla— o una hija falla, la **concurrencia estructurada** cancela en cascada a ambas coroutines, evitando fugas de batería y tareas huérfanas de `GlobalScope`.
+
 #### Glosario del tema
 
 - **Concurrencia estructurada:** Principio que vincula el ciclo de vida de cada coroutine al ámbito (`CoroutineScope`) en el que fue lanzada, evitando fugas de recursos y propagando errores y cancelaciones.
@@ -375,6 +377,8 @@ flowchart LR
   C["withContext(Dispatchers.IO)"] --> D[hilo principal libre durante el trabajo]
   D --> E[withContext devuelve el control a Main al terminar]
 ```
+
+Invocar una operación bloqueante de disco o base de datos directo en el hilo llamador secuestra `Dispatchers.Main`: mientras dura el bloqueo, la UI queda congelada sin renderizar cuadros ni avanzar otras coroutines, causando tirones o diálogos ANR. Envolverla en `withContext(Dispatchers.IO)` suspende la coroutine, mueve el bloqueo al pool de E/S dejando `Main` libre y devuelve el control automáticamente al hilo original al terminar. Así garantizas **main-safety** en funciones `suspend` sin bloquear la interfaz.
 
 #### Glosario del tema
 

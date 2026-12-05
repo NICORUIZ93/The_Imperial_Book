@@ -218,6 +218,15 @@ for (const { courseId, ids } of trackEntries) {
       emptyLayers += 1;
       errors.push(`Capa 1/2 vacía en ${courseId}/modulo-${id}.md`);
     }
+    const howSections = raw.split(/^#### C[ÓO]MO FUNCIONA/mi).slice(1);
+    for (const sec of howSections) {
+      const end = sec.search(/^#### |<\/details>/m);
+      const proseOnly = (end >= 0 ? sec.slice(0, end) : sec).replace(/```mermaid[\s\S]*?```/g, '').trim();
+      if (proseOnly.length < 40) {
+        errors.push(`Sección "Cómo funciona" sin explicación didáctica (<40 chars fuera de Mermaid) en ${courseId}/modulo-${id}.md`);
+        break;
+      }
+    }
   }
 }
 console.log(

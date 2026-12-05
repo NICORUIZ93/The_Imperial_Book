@@ -165,6 +165,10 @@ flowchart LR
     CF["CloudFormation (específico AWS)"] -->|vs| TF["Terraform/OpenTofu (multi-nube)"] -->|vs| CDK["CDK (lenguaje de programación real)"]
 ```
 
+1. **Detección de *drift*:** Cuando alguien modifica un recurso a mano en la consola, el estado real diverge del template declarado en código; *drift detection* compara ambos y alerta esa deriva antes de que el próximo despliegue la sobrescriba o falle.
+2. **Ecosistema multi-herramienta de IaC:** CloudFormation ofrece integración nativa profunda pero limitada a AWS; Terraform/OpenTofu usa lenguaje declarativo HCL portable entre múltiples nubes; y CDK permite generar infraestructura usando lenguajes reales (TypeScript, Python, Go) con abstracciones reutilizables.
+3. **Principio común:** Sin importar la herramienta elegida, el código versionado en Git debe mantenerse como única fuente de verdad del entorno.
+
 #### Glosario del tema
 - **Configuration Drift:** Divergencia entre la configuración real de un recurso en la nube (alterada por consola, CLI o scripts externos) y su definición declarada en la plantilla IaC.
 - **State file (`tfstate`):** Archivo de estado utilizado por Terraform/OpenTofu para mapear el código HCL con los IDs reales en la nube; CloudFormation gestiona ese estado internamente en el servicio.

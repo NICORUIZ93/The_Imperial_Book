@@ -21,6 +21,10 @@ flowchart LR
     C["Consumidor\n(Lambda, proceso, etc.)\nNo sabe nada del productor"] -->|"recibe mensaje"| Q
 ```
 
+1. **Envío desacoplado por el productor:** La API o servicio publica un mensaje en la cola SQS y responde de inmediato al cliente; no conoce quién lo procesará ni se queda esperando a que el trabajo termine.
+2. **Persistencia duradera en la cola:** SQS almacena el mensaje de forma redundante hasta que un consumidor lo procese y lo borre, absorbiendo picos de tráfico incluso si el consumidor está lento o temporalmente caído.
+3. **Lectura autónoma por el consumidor:** Una Lambda o worker consulta la cola a su propio ritmo (`receive-message`), procesando cada tarea sin acoplar su disponibilidad ni su escala a la del productor.
+
 #### Glosario del tema
 - **Productor:** Servicio o función que publica mensajes en la cola mediante `SendMessage` sin esperar el resultado del procesamiento posterior.
 - **Consumidor:** Worker o función que consulta (`ReceiveMessage`) la cola, ejecuta la lógica de negocio y confirma el borrado del mensaje.
@@ -70,6 +74,10 @@ flowchart TD
     DEL --> ELIM["Mensaje eliminado definitivamente"]
     TO --> VIS["Mensaje vuelve a ser visible\n(posible entrega duplicada)"]
 ```
+
+1. **Publicación y reserva temporal:** `send-message` deja el mensaje visible en la cola; cuando un consumidor ejecuta `receive-message`, SQS le entrega un `ReceiptHandle` y vuelve el mensaje invisible durante el *visibility timeout* para que otro worker no lo tome a la vez.
+2. **Camino exitoso (`delete-message`):** Si el consumidor termina el trabajo antes de que venza ese plazo y llama a `delete-message` con el `ReceiptHandle`, SQS elimina el mensaje definitivamente.
+3. **Camino de fallo o lentitud (timeout):** Si el proceso cae o tarda más que el *visibility timeout*, el mensaje reaparece como visible y otro consumidor lo procesará, razón por la cual tus consumidores deben ser idempotentes frente a entregas duplicadas.
 
 #### Glosario del tema
 - **`VisibilityTimeout`:** Ventana de tiempo (por defecto 30 s) durante la cual SQS oculta un mensaje recién recibido para que otros consumidores no lo tomen en paralelo.
@@ -123,6 +131,10 @@ flowchart TD
     Q -->|"No — reintento normal"| CP
     Q -->|"Sí"| DLQ["Dead Letter Queue\n(para inspección manual)"]
 ```
+
+1. **Reintentos controlados en la cola principal:** Cuando un mensaje entra a la cola principal y el consumidor falla sin borrarlo, SQS lo vuelve visible al vencer el *visibility timeout* e incrementa internamente su contador de recepciones.
+2. **Evaluación de `maxReceiveCount`:** Si todavía no alcanza el límite configurado, el mensaje se reintenta normalmente para superar fallos transitorios (como un microcorte de red).
+3. **Aislamiento en la Dead Letter Queue:** Al alcanzar `maxReceiveCount`, SQS mueve automáticamente el mensaje venenoso a la DLQ, evitando que bloquee infinitamente a los workers y conservando su carga intacta para inspección manual y reprocesamiento.
 
 #### Glosario del tema
 - **Dead Letter Queue (DLQ):** Cola secundaria destinada exclusivamente a recibir mensajes que no pudieron procesarse con éxito tras el número máximo de intentos.
@@ -215,6 +227,10 @@ una futura cola de eventos de estado de ese mismo sistema debería declararse `.
 ---
 
 #### CÓMO FUNCIONA
+
+1. **Cola Standard (máximo rendimiento sin orden estricto):** Distribuye mensajes entre múltiples particiones internas, por lo que `Msg 1`, `Msg 2` y `Msg 3` pueden llegar desordenados (`Msg 3`, `Msg 1`, `Msg 2`) o incluso entregarse más de una vez.
+2. **Cola FIFO particionada por `MessageGroupId`:** Garantiza entrega exactamente una vez y orden estricto dentro de cada grupo (`Msg 1 → Msg 2 → Msg 3` en el grupo A, y lo mismo en el grupo B), impidiendo que un estado `entregado` se procese antes de `creado`.
+3. **Paralelismo entre grupos distintos:** Mientras los mensajes de un mismo envío (`grupo A`) esperan en fila ordenada, otro envío (`grupo B`) avanza en paralelo, combinando consistencia de estado con escalabilidad horizontal.
 
 #### Glosario del tema
 - **Sufijo `.fifo`:** Terminación obligatoria en el nombre de toda cola FIFO al momento de crearla (no se puede convertir una cola Standard existente a FIFO).

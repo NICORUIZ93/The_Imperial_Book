@@ -561,6 +561,10 @@ flowchart LR
     M -->|no| C["confirmar hipótesis"]
 ```
 
+1. Definir un **estado estable** medible en PromQL (éxito >= 99 % bajo tráfico sintético de `hey`) fija la línea base y la hipótesis de que perder una réplica no degrada el servicio.
+2. Se inyecta un `PodChaos` acotado (`action: pod-kill`, `mode: one`, `duration: "5m"`) en `staging` para mantener un **blast radius** mínimo mientras se vigila la tasa de éxito.
+3. Si el éxito cae bajo 95 %, se aborta al instante con `kubectl delete podchaos` y se registra el hallazgo (como un `readinessProbe` faltante); si se sostiene, la hipótesis queda confirmada con evidencia.
+
 </details>
 
 <details>

@@ -50,6 +50,10 @@ graph TD
     style E fill:#e8f5e9
 ```
 
+1. **Fragilidad de los selectores de implementación:** Buscar un elemento con `getByClassName('.btn-primary')` acopla la prueba a nombres CSS internos; basta renombrar o migrar estilos para que el test falle aunque el botón siga funcionando perfecto.
+2. **Consulta centrada en el usuario (`getByRole`):** Testing Library localiza el control mediante `screen.getByRole('button', { name: /confirmar/i })`, usando exactamente el mismo rol ARIA y nombre accesible que perciben los usuarios y lectores de pantalla.
+3. **Doble garantía por prueba:** Así la prueba sobrevive a refactors de CSS y, al mismo tiempo, detecta de inmediato regresiones de accesibilidad (como convertir un `<button>` en un `<div>` sin rol).
+
 </details>
 
 <details>
@@ -248,6 +252,10 @@ flowchart LR
     E --> B
     C -->|No| F[Assert sobre result.current]
 ```
+
+1. **Montaje en un componente anfitrión invisible:** `renderHook(() => useContador())` invoca tu hook dentro del ciclo real de React y coloca su valor de retorno en `result.current`.
+2. **Actualizaciones sincronizadas con `act(...)`:** Cuando necesitas disparar una acción que cambia estado (como `result.current.incrementar()`), la envuelves en `act(...)` para que React ejecute el re-render y los efectos pendientes antes de continuar.
+3. **Lectura fresca de `result.current`:** Tras `act(...)`, `result.current` apunta al nuevo objeto retornado por el hook (nunca desestructures primitivas al principio del test), permitiéndote afirmar el nuevo estado con precisión.
 
 </details>
 

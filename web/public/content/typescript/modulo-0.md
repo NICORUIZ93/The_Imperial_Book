@@ -169,6 +169,8 @@ flowchart LR
     API["JSON externo"] --> VALIDATE["validación runtime"] --> DOMAIN["Guia confiable"]
 ```
 
+Dos fronteras distintas protegen la integridad de los datos: sobre el código fuente interno, `tsc` con `"strict": true` (`noImplicitAny`, `strictNullChecks`) y `"noUncheckedIndexedAccess": true` atrapa nulos e índices fuera de rango antes de compilar a JavaScript, donde los tipos desaparecen. En paralelo, todo JSON externo de una API carece de garantías estáticas y debe cruzar una **validación runtime** antes de convertirse en una `Guia` confiable, evitando que un `as Guia` cuele strings o campos faltantes que generen `NaN`.
+
 #### Glosario del tema
 - **`strict: true`**: Bandera maestra de `tsconfig.json` que activa `strictNullChecks`, `noImplicitAny`, `strictFunctionTypes` y otras comprobaciones esenciales.
 - **`noUncheckedIndexedAccess`**: Opción que incluye `| undefined` al indexar arrays o diccionarios (`arr[0]`), obligando a comprobar existencia antes de operar.
@@ -469,6 +471,10 @@ flowchart LR
     E --> S[SoloTexto: guia y destino]
     T[tarifas satisfies Record] --> K[keyof: Bogotá o Medellín]
 ```
+
+1. Desde una única interfaz `Envio` se derivan vistas sin duplicar contratos: `Omit` excluye `costoInterno` (`EnvioPublico`), `Pick` construye el `Formulario` de `guia` y `kilos`, y el tipo condicional `SoloTexto` conserva solo propiedades `string`.
+2. En paralelo, `tarifas` aplica `satisfies Record<string, number>` para comprobar que todos sus valores sean numéricos sin ensanchar sus claves a `string`.
+3. Como resultado, `keyof typeof tarifas` preserva los literales `'Bogotá' | 'Medellín'`, atrapando en compilación claves mal escritas que en runtime devolverían `undefined`.
 
 #### Glosario del tema
 - **`satisfies`**: Operador que verifica que una expresión cumple un tipo contrato sin ensanchar ni perder el tipo literal inferido de sus propiedades.

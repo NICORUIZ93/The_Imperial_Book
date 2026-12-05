@@ -29,6 +29,10 @@ flowchart TD
     Repo --> IOS[iosApp: solo UI]
 ```
 
+1. **Centro puro en `dominio/`:** Aquí viven las entidades, interfaces de repositorio y casos de uso sin ninguna dependencia de red, base de datos ni plataforma, de modo que toda regla de negocio se escribe una sola vez.
+2. **Implementación en `data/` y pruebas rápidas en `commonTest`:** `TareaRepositoryImpl` implementa los contratos del dominio combinando Ktor y SQLDelight, mientras `commonTest` inyecta *fakes* en memoria contra esos mismos contratos.
+3. **Presentación delgada por plataforma:** Tanto `androidApp` como `iosApp` consumen el repositorio/casos de uso compartidos y se enfocan exclusivamente en renderizado nativo, navegación e interacción del usuario.
+
 #### Glosario del tema
 
 - **Capa `dominio/`:** Paquete en `commonMain` que agrupa entidades de negocio, interfaces de repositorio y casos de uso independientes de red, base de datos o UI.
@@ -98,6 +102,10 @@ flowchart TD
     Guardar --> Leer[Leer selectTodas desde cache]
     Red -->|No, excepción| Leer
 ```
+
+1. **Intento de sincronización remota:** Al llamar a `obtenerTodas()`, el repositorio intenta consultar `api.get` mediante Ktor para traer los datos más recientes del servidor.
+2. **Escritura atómica en caché local:** Si la red responde correctamente, los DTOs se mapean y guardan en bloque dentro de una `transaction { ... }` de SQLDelight para no dejar la base de datos a medias si la app se cierra.
+3. **Lectura única con *fallback* offline:** Tanto tras actualizar la caché como cuando la petición lanza una excepción de red, el método devuelve siempre `selectTodas()` desde SQLDelight, garantizando que la pantalla muestre los últimos datos válidos incluso sin cobertura.
 
 #### Glosario del tema
 
@@ -177,6 +185,10 @@ flowchart LR
     Shared --> I[iosApp nativo]
     Shared -.opcional.-> CMP[Compose Multiplatform compartido]
 ```
+
+1. **Núcleo compartido de alto retorno:** `commonMain` agrupa dominio, networking y persistencia porque duplicar validaciones, DTOs y caché entre Kotlin y Swift genera redundancia pura y bugs divergentes.
+2. **Presentación nativa donde aporta fidelidad:** `androidApp` e `iosApp` pueden conservar UI nativa (Jetpack Compose y SwiftUI) para respetar al máximo gestos, navegación y guías de cada sistema operativo.
+3. **UI compartida como decisión opcional:** Si el equipo prioriza velocidad de entrega sobre personalización extrema por plataforma, puede activar Compose Multiplatform sobre el mismo núcleo sin reescribir la capa de datos.
 
 #### Glosario del tema
 

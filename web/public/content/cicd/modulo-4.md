@@ -29,6 +29,8 @@ flowchart LR
   Close["PR cerrado o mergeado"] -->|"Trigger pull_request: closed"| Destroy["Eliminar Namespace pr-42"]
 ```
 
+Al abrirse o actualizarse un Pull Request, el primer job inspecciona el diff del monorepo y genera una matriz dinámica (`fromJSON`) únicamente con los paquetes modificados, de modo que el segundo job prueba, construye la imagen de vista previa y despliega un **entorno efímero** aislado (`pr-42`). Cuando el PR se fusiona o cierra, el trigger `pull_request: types: [closed]` dispara `cleanup-preview` para eliminar ese namespace. Así reduces los tiempos de CI al alcance real del cambio y evitas acumular recursos cloud huérfanos.
+
 #### Glosario del tema
 - **Matriz dinámica (`fromJSON`):** técnica de GitHub Actions / GitLab CI donde un job calcula una lista JSON en runtime y los jobs siguientes expanden runners paralelos solo para esa lista.
 - **Entorno efímero (Preview Environment):** despliegue aislado por Pull Request creado automáticamente al abrir el PR y destruido al mergear o cerrar para evitar acumulación de costos.
@@ -93,6 +95,10 @@ flowchart LR
   Attest --> Gate["Admission Controller verifica firma y procedencia en Deploy"]
 ```
 
+1. Con `permissions: id-token: write`, el runner de GitHub Actions intercambia un JWT OIDC por un rol temporal de 15 minutos en AWS o GCP (`aws-actions/configure-aws-credentials`), eliminando llaves estáticas `AWS_ACCESS_KEY_ID` de los secretos.
+2. Durante la compilación con acciones fijadas por SHA inmutable, el pipeline genera el artefacto junto a su **SLSA Provenance** firmada que atesta commit, repositorio y builder.
+3. Al desplegar, el **Admission Controller** valida firma y procedencia, bloqueando imágenes subidas a mano o alteradas fuera de CI.
+
 #### Glosario del tema
 - **Federación OIDC en CI:** intercambio de un token JWT firmado por el proveedor de CI por credenciales efímeras cloud sin almacenar llaves estáticas en secretos del repositorio.
 - **SLSA Provenance:** metadato verificable firmado criptográficamente que certifica qué código fuente, repositorio y builder generaron exactamente un binario o imagen OCI.
@@ -153,6 +159,8 @@ flowchart LR
   Prod -->|"¿Requirió hotfix/rollback?"| CFR["Change Failure Rate (%)"]
   CFR -->|"Tiempo hasta restaurar"| MTTR["Mean Time to Restore"]
 ```
+
+Desde que un commit entra al repositorio hasta que corre en producción se miden **Lead Time for Changes** y la cadencia de entregas (**Deployment Frequency**), calculados sobre eventos `EventoDeploy` reales con `resumirDora`. Cada despliegue que provoca degradación y exige rollback o hotfix alimenta el **Change Failure Rate (CFR)**, mientras el lapso hasta restaurar el servicio define el **MTTR**. Medir las cuatro juntas expone cuellos de botella operativos y evita optimizar velocidad a costa de estabilidad o métricas de vanidad.
 
 #### Glosario del tema
 - **Lead Time for Changes:** tiempo transcurrido desde que un commit entra al repositorio hasta que corre con éxito en producción.

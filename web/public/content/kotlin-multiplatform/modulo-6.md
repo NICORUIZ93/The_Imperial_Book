@@ -111,6 +111,10 @@ flowchart LR
     Mock --> FAIL[compileKotlinIosArm64 falla]
 ```
 
+1. **Dos estrategias desde `commonTest`:** Al escribir pruebas compartidas puedes inyectar un *fake* escrito en Kotlin puro (`TareaRepositoryFake` respaldado por una lista en memoria) o un *mock* dinámico basado en manipulación de bytecode JVM.
+2. **Divergencia en la compilación nativa:** Aunque el *mock* dinámico compila y corre en Android/JVM gracias a reflexión y proxies en runtime, falla en `:shared:compileKotlinIosArm64` porque Kotlin/Native compila AOT a código máquina y no soporta generación dinámica de bytecode.
+3. **Portabilidad verificada del fake:** `TareaRepositoryFake` solo usa Kotlin estándar, por lo que compila y se ejecuta de forma idéntica tanto en Android como en iOS sin frameworks de mocking.
+
 #### Glosario del tema
 
 - **Fake:** Implementación funcional simplificada de una interfaz (por ejemplo, en memoria) usada en pruebas para reproducir comportamiento real sin red ni base de datos.
@@ -168,6 +172,10 @@ sequenceDiagram
     VD-->>Test: avanza sin esperar reloj real
     Test->>Test: assertEquals esperado resultado
 ```
+
+1. **Ejecución sobre reloj sintético:** `runTest` lanza el bloque `suspend` dentro de un `TestScope` respaldado por un `TestDispatcher` que sustituye el reloj del sistema operativo por tiempo virtual.
+2. **Salto instantáneo de suspensiones:** Cuando la función bajo prueba alcanza `delay(5_000)`, el scheduler detecta que no hay otras tareas listas en el instante actual y adelanta automáticamente el reloj virtual 5000 ms sin bloquear el hilo real.
+3. **Aserciones deterministas y rápidas:** El test reanuda inmediatamente después del `delay` y valida `assertEquals(esperado, resultado)` en milisegundos, eliminando esperas largas y *flakes* por lentitud de CI.
 
 #### Glosario del tema
 
@@ -234,6 +242,10 @@ flowchart LR
     J & N --> R["ops/s ± error"]
     R --> D["comparar implementaciones por target"]
 ```
+
+1. **Código medido único en `commonMain`:** Escribes los métodos anotados con `@Benchmark` y `@State` una sola vez (con el plugin `allopen` para permitir herencia en JVM) sobre el algoritmo compartido.
+2. **Ejecución con el arnés adecuado por target:** `kotlinx-benchmark` compila la misma suite usando JMH en `jvmBenchmark` (con *warmups* para estabilizar el JIT) y un arnés nativo compilado AOT en `macosArm64Benchmark`.
+3. **Comparación objetiva por plataforma:** Cada ejecución entrega throughput (`ops/s`) con margen de error estadístico, permitiéndote verificar si una optimización realmente acelera ambos runtimes o solo beneficia a uno.
 
 #### Glosario del tema
 

@@ -49,6 +49,10 @@ flowchart LR
 
 #### CÓMO FUNCIONA
 
+1. **Evaluación perezosa y memoización inicial:** Cuando declaras `computed(() => calcular(precio()))`, la función no corre hasta la primera lectura; al leerlo por primera vez, Angular ejecuta `calcular`, registra `precio` como dependencia y cachea el resultado.
+2. **Reutilización sin recalcular:** En lecturas repetidas mientras `precio` no haya cambiado, `computed()` devuelve inmediatamente el valor almacenado sin volver a invocar `calcular`.
+3. **Invalidación dirigida al mutar el signal:** Cuando `precio.set(...)` cambia el valor, el `computed` queda marcado como sucio y solo en la siguiente lectura vuelve a ejecutar la función con el valor actualizado (y si hay un `effect()`, requiere contexto de inyección y `TestBed.tick()` en pruebas).
+
 </details>
 
 <details>
@@ -234,6 +238,10 @@ flowchart LR
   D -->|no| N[duración de animación normal]
 ```
 
+1. **Consulta segura de la preferencia del sistema:** El componente consulta `window.matchMedia('(prefers-reduced-motion: reduce)')` (protegido con `typeof window !== 'undefined'` para no fallar en SSR) y almacena el resultado en un signal.
+2. **Derivación reactiva de la duración:** Un `computed()` evalúa `matches === true`: si el usuario activó movimiento reducido, colapsa la duración a `1ms` (prácticamente instantánea, preservando eventos `transitionend`); si es `false`, mantiene la duración normal.
+3. **Respeto dinámico de accesibilidad:** Al reflejar ese valor en la plantilla, evitas mareos vestibulares sin deshabilitar la funcionalidad ni romper el renderizado en servidor.
+
 </details>
 
 <details>
@@ -350,6 +358,10 @@ sequenceDiagram
   HTML->>CL: cliente lee state.get(KEY, default)
   CL->>CL: NO repite la petición HTTP
 ```
+
+1. **Escritura en el servidor durante SSR:** El servidor obtiene las entregas desde la API y las guarda en `TransferState` mediante `state.set(KEY, datos)` usando una clave tipada creada con `makeStateKey`.
+2. **Serialización incrustada en el HTML:** Al renderizar la respuesta, Angular serializa ese mapa dentro de `<script id="ng-state" type="application/json">` en el mismo documento HTML enviado al navegador.
+3. **Reutilización sin doble petición al hidratar:** Cuando la aplicación se hidrata en el cliente, consulta `state.get(KEY, default)` y consume los datos ya presentes en memoria, evitando repetir la llamada HTTP y eliminando el parpadeo de carga.
 
 </details>
 

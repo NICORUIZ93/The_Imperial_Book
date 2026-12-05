@@ -27,6 +27,10 @@ flowchart LR
   Summary -->|tests igual a cero| Fail[Corregir descubrimiento]
 ```
 
+1. **Descubrimiento y ejecución nativa:** Al lanzar `node --test`, el runner integrado busca archivos de prueba por convención (`*.test.js`, carpeta `test/`) y ejecuta cada caso registrado con `node:test` sin instalar frameworks externos.
+2. **Verificación estricta:** Dentro de cada caso, `node:assert/strict` compara valores y tipos de forma exacta (`===` y comparación profunda), fallando la prueba ante cualquier discrepancia silenciosa.
+3. **Lectura crítica del resumen:** Al terminar, revisas el total de `tests` y `failures`: si `tests` es `0`, el runner no ejecutó nada (falso verde por ruta o patrón incorrecto) y debes corregir el descubrimiento antes de confiar en el resultado.
+
 #### Glosario del tema
 
 - **Test runner nativo (`node:test`)**
@@ -128,6 +132,10 @@ flowchart LR
     V --> F[Refactor con pruebas en verde]
     F --> R
 ```
+
+1. **Rojo (especificar el fallo):** Escribes primero una prueba en `node:test` para un comportamiento que todavía no existe y verificas que falla por la razón esperada, confirmando que la prueba realmente evalúa el requisito.
+2. **Verde (código mínimo):** Implementas solo el código necesario para que esa prueba pase sin sobre-diseñar ni añadir ramas que nadie está probando.
+3. **Refactor protegido:** Con toda la suite en verde como red de seguridad, limpias duplicación y mejoras nombres; si algo se rompe, las pruebas avisan al instante antes de iniciar el siguiente ciclo.
 
 #### Glosario del tema
 
@@ -237,6 +245,10 @@ flowchart TB
     U -->|"no: probado"| B["base"]
 ```
 
+1. **Árbol de decisiones en `tarifa(kilos, urgente)`:** Cada `if` abre dos caminos posibles: validar si `kilos <= 0` (lanza `RangeError`) y comprobar si el envío es `urgente` (multiplica `base * 2` frente a devolver `base`).
+2. **Por qué la cobertura de líneas engaña:** Si solo pruebas un caso normal (`kilos > 0` y `urgente = false`), las ramas de error y recargo quedan sin visitar aunque el archivo reporte un porcentaje alto de líneas ejecutadas.
+3. **Causa y efecto de los umbrales por rama:** Exigir cobertura de ramas en `node:test` obliga a escribir pruebas para las entradas límite (`kilos <= 0` y `urgente = true`), evitando que bugs ocultos en caminos poco frecuentes lleguen a producción.
+
 #### Glosario del tema
 
 - **Cobertura de líneas (Line coverage)**
@@ -336,6 +348,10 @@ flowchart LR
   Express --> Response[Status + Headers + JSON]
   Response --> Expect[expect status y body]
 ```
+
+1. **Orquestación sin servidor persistente:** Vitest ejecuta la suite y pasa la instancia `app` de Express a `request(app)` de Supertest, que levanta un puerto efímero en memoria por prueba y lo cierra al terminar.
+2. **Recorrido real de la pila HTTP:** La petición atraviesa los mismos middlewares (JSON, validación, auth) y rutas reales de Express que en producción, en vez de invocar controladores sueltos con objetos `req`/`res` inventados.
+3. **Aserciones sobre el contrato:** Supertest captura código de estado, cabeceras y cuerpo JSON reales, permitiendo que `expect` valide exactamente lo que verá un cliente HTTP.
 
 #### Glosario del tema
 
@@ -475,6 +491,10 @@ flowchart LR
   Assert --> Finally[Cerrar cliente y contenedor]
 ```
 
+1. **Base de datos real y reproducible:** El test arranca con Testcontainers una imagen de PostgreSQL con versión fijada en un puerto aleatorio, evitando diferencias entre un mock en memoria y el motor SQL de producción.
+2. **Pruebas de reglas del motor:** Sobre un esquema limpio recién aplicado, el código ejecuta consultas, restricciones `UNIQUE`/`CHECK` y transacciones reales para confirmar que el SQL y el aislamiento responden como se espera.
+3. **Limpieza determinista:** Al finalizar (incluso si una aserción falla), el bloque `finally` cierra el pool de conexiones y destruye el contenedor efímero para no dejar datos residuales ni puertos ocupados.
+
 #### Glosario del tema
 
 - **Contenedor efímero**
@@ -609,6 +629,10 @@ flowchart LR
   Result --> Assert[Aserciones de argumentos y llamadas]
   Assert --> CI[npm ci y suite en CI]
 ```
+
+1. **Sustitución en el puerto de frontera:** La prueba ejercita tu regla de negocio inyectando un *fake* en el puerto del proveedor externo, eliminando llamadas reales por red que harían la suite lenta o intermitente.
+2. **Simulación de escenarios adversos:** El *fake* devuelve respuestas controladas (éxito, timeout o error HTTP 500), permitiéndote verificar que tus reintentos, timeouts y mapeos de error funcionan ante fallos difíciles de reproducir en vivo.
+3. **Verificación y ejecución en CI:** Las aserciones inspeccionan los argumentos enviados y el número exacto de llamadas, y en CI `npm ci` instala versiones bloqueadas para correr toda la suite de forma determinista en cada push.
 
 #### Glosario del tema
 
@@ -757,6 +781,10 @@ flowchart LR
   Protocol --> Client[VS Code o Chrome DevTools]
   Client --> Step[Inspeccionar variables y avanzar paso a paso]
 ```
+
+1. **Arranque pausado con inspector:** Lanzar `node --inspect-brk src/depurar.js` detiene el script en la primera línea (y en cualquier sentencia `debugger`) para darte tiempo de conectar el depurador antes de que el código termine.
+2. **Canal de depuración de V8:** Node abre el protocolo V8 Inspector en `ws://127.0.0.1:9229`, exponiendo la pila de llamadas, los cierres (*closures*) y el estado de memoria en tiempo real.
+3. **Inspección paso a paso:** VS Code o Chrome DevTools se conectan a ese WebSocket y te dejan evaluar expresiones, poner puntos de ruptura condicionales y avanzar línea por línea hasta aislar la causa raíz sin llenar el código de `console.log`.
 
 #### Glosario del tema
 

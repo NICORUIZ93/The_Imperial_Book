@@ -31,6 +31,8 @@ flowchart TD
     T --> T22["instancia node-22: checkout, deps, test"]
 ```
 
+Cuando se abre un `pull_request`, el workflow de CI dispara en paralelo dos jobs aislados: `lint` ejecuta sus `steps` de `actions/checkout`, instalación de dependencias y linter, mientras `test` expande `strategy.matrix` con `node-version: [22, 24]`. Cada instancia matricial arranca en su propio runner limpio con `actions/setup-node` y corre `npm test` sin compartir estado. Así verificas múltiples runtimes a la vez y detectas incompatibilidades de Node antes de llegar a producción.
+
 #### Glosario del tema
 - **Job**: Unidad de ejecución aislada dentro de un workflow que corre en su propio runner y sistema de archivos temporal.
 - **Step**: Paso secuencial dentro de un job (acción reutilizable con `uses` o comando shell con `run`).
@@ -284,6 +286,10 @@ flowchart LR
     ST --> A{"aprobación"}
     A --> P["deploy producción @sha256:abc"]
 ```
+
+1. Un push a `main` ejecuta `npm ci`, exige pruebas con `--coverage.thresholds.branches=80`, construye la imagen con `docker/build-push-action` y exporta su digest inmutable `@sha256:...`.
+2. El job `escaneo` corre `aquasecurity/trivy-action` con `severity: CRITICAL` y `exit-code: '1'`; solo si pasa con cero críticas, `staging` despliega ese mismo digest.
+3. Tras la aprobación manual del **Protected Environment** `produccion`, se promueve exactamente el mismo `@sha256:...`, evitando que una recompilación o tag mutable como `:latest` introduzca dependencias rotas.
 
 #### Glosario del tema
 - **Quality gate**: Condición automatizada (cobertura >= 80 %, 0 CVE críticas) que aborta el pipeline si no se cumple.

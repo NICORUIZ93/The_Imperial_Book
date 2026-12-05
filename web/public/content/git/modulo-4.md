@@ -27,6 +27,8 @@ flowchart LR
   GitDir --> W2["../hotfix-urgente: main / fix"]
 ```
 
+Enlazar una segunda carpeta con `git worktree add ../hotfix-urgente main` comparte la misma base de objetos `.git` sin clonar el repositorio, pero separa por completo el **working tree** y la rama activa (sin permitir la misma rama abierta en dos sitios). Así resuelves un parche urgente en `../hotfix-urgente` mientras tu directorio principal preserva archivos sin terminar y cachés de compilación en `feat/nueva-api`. Evitas malabares con `git stash` y al acabar liberas la referencia con `git worktree remove`.
+
 #### Glosario del tema
 - **Worktree:** directorio de trabajo enlazado al mismo `.git` principal donde puedes tener otra rama abierta en paralelo (sin poder tener exactamente la misma rama checked out en dos sitios a la vez).
 
@@ -85,6 +87,8 @@ flowchart LR
   Clone["git clone --filter=blob:none --sparse"] --> Tree["Historial de commits + árboles (~MB)"]
   Tree -->|"git sparse-checkout set apps/api"| Disk["Solo carpeta asignada en disco"]
 ```
+
+Lanzar `git clone --filter=blob:none --sparse` descarga todo el grafo de commits y árboles en pocos megabytes, pero pospone la descarga de archivos pesados antiguos hasta que realmente los abras. A diferencia de `--depth=1`, que recorta ancestros e inutiliza `git bisect` o `git blame`, el clon *blobless* conserva el historial completo. Después, `git sparse-checkout set apps/api` (en modo `--cone`) materializa en disco solo la carpeta asignada, ahorrando minutos de red y gigabytes en monorepos gigantes.
 
 #### Glosario del tema
 - **Clon *blobless* (`--filter=blob:none`):** descarga todos los commits y árboles pero difiere la descarga del contenido de archivos antiguos hasta que hagas checkout o `git show` de ellos.

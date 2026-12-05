@@ -30,6 +30,10 @@ flowchart LR
   B --> D[cada elemento pasa por la función recibida]
 ```
 
+1. `procesarLista(lista, accion)` recibe simultáneamente la colección `List<Int>` y una función inyectada con firma `(Int) -> Unit`, pasada como *trailing lambda* fuera de los paréntesis.
+2. Internamente, `lista.forEach { accion(it) }` fija la estructura de recorrido y delega en `accion` qué operación ejecutar sobre cada elemento `it`.
+3. Un único bucle reutilizable sirve para duplicar, elevar al cuadrado o registrar valores cambiando solo la lambda, eliminando bucles duplicados que se desincronizan al modificar las reglas de iteración.
+
 #### Glosario del tema
 
 - **Tipo función (`(A, B) -> R`):** Tipo que describe la firma de una función que recibe parámetros `A, B` y devuelve `R` (o `Unit` si no devuelve valor útil).
@@ -226,6 +230,8 @@ flowchart LR
   D[pedidos] -->|fold suma| E[total acumulado]
 ```
 
+Dos colecciones inmutables (`personas` y `pedidos`) atraviesan tuberías funcionales puras sin bucles ni variables mutables: primero `filter { it.edad >= 18 }` conserva solo adultos del mismo tipo `Persona`, y luego `map { it.nombre }` transforma esa lista en `List<String>`. En paralelo, `pedidos.fold(0.0)` parte de una semilla explícita y acumula `pedido.monto` en un único `Double`. Usar `fold(0.0)` devuelve `0.0` ante listas vacías y evita el `UnsupportedOperationException` que lanzaría `reduce` con un cliente sin pedidos.
+
 #### Glosario del tema
 
 - **`sealed class`:** Clase abstracta cuya jerarquía de subclases es conocida en tiempo de compilación, ideal para representar máquinas de estado o resultados (`Cargando`, `Exito`, `Error`).
@@ -408,6 +414,10 @@ flowchart LR
     C["Comparator<Any>"] -->|"in T: se acepta"| CE["Comparator<Envio>"]
     R["inline fun <reified T>"] --> I["is T en ejecución"]
 ```
+
+1. Marcar `sealed interface Resultado<out T>` como covariante (solo produce `T`) permite pasar `Resultado<Envio>` donde se espera `Resultado<Any>` y devolver `Resultado.Fallo : Resultado<Nothing>` para cualquier `T`.
+2. Declarar contravarianza `in T` en consumidores como `Comparator<Any>` autoriza reutilizarlo donde se pide `Comparator<Envio>` manteniendo seguridad de tipos.
+3. Combinar `inline fun <reified T>` sustituye el tipo real en el punto de llamada, habilitando `it is T` en ejecución y superando el *type erasure* de la JVM.
 
 #### Glosario del tema
 

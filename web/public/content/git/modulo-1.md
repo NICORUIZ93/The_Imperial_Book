@@ -29,6 +29,8 @@ flowchart LR
   Theirs --> Merge
 ```
 
+Activar `merge.conflictStyle = zdiff3` transforma los conflictos de `git merge` o `rebase` al añadir un tercer bloque bajo `|||||||` con el contenido original del **ancestro común (merge base)** entre tu rama (`HEAD`) y la entrante (`main`). Ver exactamente de qué valor partían ambos lados —por ejemplo `tarifa=100` antes de cambiar a `85` y `120`— aclara la intención de cada edición. Así combinas o eliges cambios con certeza y evitas borrar por accidente una regla de negocio reciente.
+
 #### Glosario del tema
 - **Ancestro común (merge base):** último commit compartido antes de que las dos ramas divergieran.
 - **`zdiff3`:** estilo de conflicto de Git que incluye el bloque original del ancestro común además de las dos versiones en disputa y comprime líneas idénticas de bordes.
@@ -95,6 +97,10 @@ flowchart LR
   Stage --> C1["Commit 1: fix crítico"]
   WD -->|"resto en local"| C2["Commit 2: refactor limpio"]
 ```
+
+1. Con dos modificaciones mezcladas en el **working tree** (incluso dentro del mismo archivo), `git add -p` divide el diff en bloques independientes (*hunks*) para aceptar (`y`) o dejar fuera (`n`) cada fragmento.
+2. Al pasar al staging area únicamente las líneas del arreglo urgente —verificable con `git diff --cached`—, creas el **Commit 1** enfocado solo en el fix crítico.
+3. El resto de ediciones permanece en tu directorio de trabajo para formar el **Commit 2** de refactorización, logrando PRs pequeños cuya reversión no tumba mejoras válidas.
 
 #### Glosario del tema
 - **Hunk:** bloque contiguo de líneas modificadas dentro de un diff que Git permite incluir (`y`) o omitir (`n`) por separado.

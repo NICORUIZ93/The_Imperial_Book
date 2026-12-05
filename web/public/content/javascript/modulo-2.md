@@ -28,6 +28,10 @@ flowchart LR
     FACTORY --> ENV2["entorno privado B"] --> API2["incrementar / valor"]
 ```
 
+1. **Creación de entornos privados independientes:** Cada invocación de `crearContador()` reserva un entorno léxico nuevo en el *heap* (`entorno privado A` y `entorno privado B`), con su propia variable interna de conteo.
+2. **Retención por *closure*:** Aunque `crearContador()` ya haya retornado y salido del *Call Stack*, las funciones expuestas (`incrementar`, `valor`) conservan su referencia `[[Environment]]` hacia el entorno en el que nacieron.
+3. **Encapsulación sin colisiones:** Llamar `API1.incrementar()` solo altera el entorno A sin tocar B, y ningún código externo puede corromper el estado privado directamente.
+
 #### Glosario del tema
 
 - **Scope léxico:** Regla por la cual la visibilidad de las variables queda determinada por la ubicación física en el código fuente, no por dónde se invoca la función.
@@ -100,6 +104,10 @@ flowchart LR
     ENTER["entrar al bloque"] --> TDZ["binding existe, acceso bloqueado"]
     TDZ --> DECL["ejecutar let / const"] --> READY["valor accesible"]
 ```
+
+1. **Entrada al bloque y nacimiento en TDZ:** Al entrar a un bloque `{ ... }`, la fase de creación registra los identificadores `let` y `const` en el entorno léxico, pero los deja sin inicializar dentro de la *Temporal Dead Zone* (TDZ).
+2. **Bloqueo de lecturas prematuras:** Cualquier intento de leer o asignar ese identificador antes de alcanzar su línea de declaración lanza de inmediato `ReferenceError: Cannot access '...' before initialization`.
+3. **Inicialización en tiempo de ejecución:** Solo cuando la ejecución evalúa la línea `let`/`const`, el *binding* sale de la TDZ, recibe su valor y queda accesible para el resto del bloque.
 
 #### Glosario del tema
 
@@ -178,6 +186,10 @@ sequenceDiagram
     F3-->>M: 6
 ```
 
+1. **Apilamiento progresivo (LIFO):** `main` llama a `factorial(3)`, que empuja su *stack frame* y llama a `factorial(2)`, que a su vez empuja otro marco para `factorial(1)`; cada marco conserva sus propios argumentos y punto de retorno.
+2. **Desapilamiento desde el caso base:** Al alcanzar `factorial(1)`, devuelve `1` y su marco se libera; `factorial(2)` multiplica `2 * 1` y devuelve `2`; finalmente `factorial(3)` calcula `3 * 2` y entrega `6` a `main`.
+3. **Límite físico de la pila:** Si falta el caso base o hay una referencia circular sin corte, los marcos se acumulan sin desapilarse hasta lanzar `RangeError: Maximum call stack size exceeded`.
+
 #### Glosario del tema
 
 - **Call Stack:** Pila única LIFO donde el motor registra qué función está ejecutándose actualmente y a dónde debe regresar al terminar.
@@ -247,6 +259,10 @@ flowchart TD
     FN --> BOUND["bind(obj): this fijado"]
     ARROW2["arrow"] --> LEXICAL["this heredado léxicamente"]
 ```
+
+1. **Enlace dinámico en funciones normales según el *call-site*:** Al invocar `obj.metodo()`, `this` apunta al objeto antes del punto (`obj`); si extraes la misma función y la llamas suelta (`fn()`), en modo estricto `this` vale `undefined`.
+2. **Fijación explícita con `.bind(obj)`:** `fn.bind(obj)` devuelve una nueva función cuyo `this` queda atado permanentemente a `obj`, útil al pasar un método como callback de un listener.
+3. **Enlace léxico en *arrow functions*:** Una función flecha ignora cómo se invoca; hereda de forma permanente el `this` del ámbito circundante donde fue declarada.
 
 #### Glosario del tema
 
@@ -318,6 +334,10 @@ flowchart LR
     FACTORY2["factory"] --> CLOSURE["estado por closure"] --> OBJECT["objeto público"]
     CLASS["class"] --> PROTO["métodos en prototype"] --> INSTANCE["instancia con new"]
 ```
+
+1. **Fábricas con *closure* (`factory`):** Una *factory function* guarda el estado privado (por ejemplo un `Map` interno) dentro de un closure y devuelve un objeto literal con los métodos públicos; no usa `new` ni `this`, facilita inyectar dependencias y aísla cada instancia en pruebas.
+2. **Clases sobre prototipos (`class`):** Una `class` instanciada con `new` almacena los métodos una sola vez en `prototype` y los comparte entre todas las instancias, ahorrando memoria cuando creas miles de objetos.
+3. **Criterio de elección:** Usa fábricas para servicios, repositorios con estado encapsulado o inyección sencilla, y `class` cuando necesites jerarquías de instancias numerosas que compartan métodos vía prototipo.
 
 #### Glosario del tema
 
@@ -399,6 +419,10 @@ flowchart BT
     INNER["entorno de función interna"] --> OUTER["entorno de función externa"] --> GLOBAL2["entorno global"]
     STACK["call stack: orden dinámico"] -. "estructura distinta" .-> INNER
 ```
+
+1. **Cadena estática de ámbitos (*Scope Chain*):** Cuando el motor busca un identificador dentro de la función interna, revisa primero su *Lexical Environment* local; si no está, sigue el puntero `outer` hacia el entorno de la función externa donde fue **escrita**, y luego hacia el entorno global.
+2. **Orden dinámico en el *Call Stack*:** El *Call Stack* registra quién invocó a quién en tiempo de ejecución, una estructura completamente distinta a la *Scope Chain*.
+3. **Consecuencia al pasar callbacks:** Aunque un callback se ejecute desde otro módulo o utilidad, siempre resuelve sus variables siguiendo su *Scope Chain* léxica original, nunca las variables locales del invocador.
 
 #### Glosario del tema
 

@@ -44,6 +44,10 @@ flowchart LR
   C --> D
 ```
 
+1. **Cliente compartido en `commonMain`:** Configuras una sola instancia de `HttpClient` con sus plugins (`ContentNegotiation` y `kotlinx.serialization`) y escribes todas las llamadas HTTP una única vez.
+2. **Sustitución del motor por plataforma:** Al construir el cliente inyectas un `HttpClientEngine` concreto: `OkHttp` en `androidMain` y `Darwin` (`URLSession`) en `iosMain` (o `MockEngine` en `commonTest`).
+3. **Contrato uniforme en la salida:** Sin importar qué motor ejecute el socket debajo del capó, ambos targets deserializan los mismos DTOs y entregan exactamente los mismos resultados y manejo de errores.
+
 </details>
 
 <details>
@@ -299,6 +303,10 @@ flowchart LR
   C[llamada 2: GET /perfil] --> B
   B --> D[ambas llegan al servidor CON el mismo header, sin repetirlo en el código]
 ```
+
+1. **Punto único de intercepción:** Al instalar `install(Auth)` con proveedor `bearer` en `HttpClient`, tanto `GET /tareas` como `GET /perfil` atraviesan el mismo pipeline saliente sin duplicar cabeceras en cada endpoint.
+2. **Inyección y renovación automática:** El interceptor lee `BearerTokens`, adjunta `Authorization: Bearer ...` a cada petición y, si el servidor responde `401 Unauthorized`, ejecuta `refreshTokens` de forma centralizada antes de reintentar.
+3. **Reducción de errores en producción:** Añadir nuevas rutas nunca corre el riesgo de olvidar el header de autenticación porque la seguridad vive en la configuración del cliente y no repetida en cada función de red.
 
 </details>
 

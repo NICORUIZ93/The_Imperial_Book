@@ -31,6 +31,10 @@ flowchart LR
     U --> D[Dibujo, semántica e interacción]
 ```
 
+1. **Bajada de restricciones (`Constraints`):** El composable padre transmite hacia abajo los límites `minWidth`, `maxWidth`, `minHeight` y `maxHeight` a lo largo de la cadena de `Modifier` en orden secuencial.
+2. **Medición única y subida de tamaño:** Cada hijo se mide una sola vez respetando esos límites y devuelve su ancho y alto finales; por eso el orden de `Modifier` altera el resultado (por ejemplo, `clickable` antes o después de `padding` cambia el área táctil).
+3. **Colocación y pase de dibujo:** Con las dimensiones ya conocidas, el padre ubica cada hijo en coordenadas `(x, y)` y Compose ejecuta las fases de dibujo, árbol semántico e interacción sin requerir múltiples pasadas de layout.
+
 #### Glosario del tema
 
 - **`Constraints`**
@@ -226,6 +230,10 @@ stateDiagram-v2
     Error --> Editando: corregir sin perder texto
     Guardado --> [*]
 ```
+
+1. **Edición con validación diferida:** Mientras el formulario está en `Editando`, cada `OutlinedTextField` refleja el estado inmutable del `ViewModel` y solo muestra errores en campos ya tocados o tras pulsar el botón de envío (`ImeAction.Done`), evitando marcar todo en rojo antes de escribir.
+2. **Transición atómica a `Enviando`:** Al pasar las validaciones, el estado cambia a `Enviando` (bloqueando envíos duplicados y mostrando progreso) mientras se ejecuta la petición de guardado.
+3. **Recuperación sin pérdida de datos:** Si el servidor acepta, pasa a `Guardado`; si hay timeout o rechazo, transiciona a `Error` anunciando el problema a TalkBack y regresa a `Editando` conservando intacto el texto que el usuario ya redactó.
 
 #### Glosario del tema
 

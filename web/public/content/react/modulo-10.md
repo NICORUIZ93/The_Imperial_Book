@@ -52,6 +52,10 @@ graph TD
     style E fill:#2196f3
 ```
 
+1. **Server Component por defecto (sin directiva):** En frameworks con RSC como Next.js, todo componente es un Server Component a menos que indiques lo contrario; se ejecuta exclusivamente en el servidor, puede usar `async/await` para consultar la base de datos (`db.tarea.findMany()`) y no suma ni un byte al bundle JavaScript del navegador.
+2. **Client Component explícito con `'use client'`:** Solo cuando una pieza necesita interactividad del navegador (`useState`, `useEffect`, manejadores `onClick`), marcas ese archivo con `'use client'` para enviar su código al cliente e hidratarlo.
+3. **Beneficio arquitectónico:** Mantener la mayoría del árbol en el servidor reduce el JavaScript descargado y evita cascadas de peticiones `fetch` desde el cliente, reservando `'use client'` para las hojas interactivas.
+
 </details>
 
 <details>
@@ -281,6 +285,10 @@ graph LR
     style D fill:#e8f5e9
     style E fill:#ffebee
 ```
+
+1. **Invocación automática por `POST`:** Al enviar el `<form>`, el framework serializa los datos y despacha una petición `POST` hacia el endpoint público que generó internamente para la Server Action (`confirmarEntregaAction`).
+2. **Validación obligatoria en el servidor:** Como cualquier cliente externo podría invocar ese endpoint con `curl` saltándose el formulario, la Server Action comprueba el PIN (y la autenticación/autorización) en el servidor antes de tocar datos.
+3. **Rama de persistencia o rechazo:** Si el PIN es correcto, actualiza la base de datos marcando el envío como `entregado` y devuelve la respuesta al cliente; si es incorrecto, lanza o devuelve un error sin modificar ningún registro.
 
 </details>
 

@@ -23,6 +23,10 @@ flowchart BT
     B --> C["Athena (consulta SQL usando esos metadatos, sin mover los datos)"]
 ```
 
+1. **Almacenamiento desacoplado en S3:** El *data lake* guarda archivos crudos (CSV, JSON, Parquet) directamente en S3 a bajo costo sin obligarte a transformarlos ni cargarlos antes en una base de datos tradicional.
+2. **Capa de metadatos en Glue Catalog:** Glue no duplica los datos; únicamente registra la definición lógica de cada tabla (columnas, tipos, formato de serialización y prefijo S3 donde viven los archivos).
+3. **Consultas serverless con Athena:** Cuando ejecutas SQL en Athena, este consulta primero el Glue Catalog para saber dónde leer y cómo interpretar los bytes, y escanea directamente los archivos en S3 sin moverlos.
+
 #### Glosario del tema
 - **Data Lake (S3):** Repositorio centralizado de almacenamiento de objetos capaz de guardar datos crudos estructurados, semiestructurados (JSON, CSV) o columnares (Parquet) a bajo costo sin esquema rígido previo a la escritura.
 - **AWS Glue Data Catalog:** Metastore compatible con Apache Hive que almacena definiciones de bases de datos, tablas, esquemas de columnas y ubicaciones S3 para que Athena, EMR o Redshift Spectrum los compartan.
@@ -82,6 +86,10 @@ flowchart LR
     CR --> GC["Glue Catalog\n(tabla ubicaciones_historico)"]
     GC --> AT["Athena\n(consulta SQL)"]
 ```
+
+1. **Descubrimiento automático con Glue Crawler:** El crawler inspecciona los archivos depositados en el bucket `rutaflow-ubicaciones-historico`, detecta el formato e infiere automáticamente los nombres y tipos de columnas sin redactar DDL a mano.
+2. **Registro en el catálogo:** Con el esquema inferido, el crawler crea o actualiza la tabla `ubicaciones_historico` dentro de Glue Catalog apuntando a las rutas exactas en S3.
+3. **Explotación inmediata en Athena:** En cuanto la tabla queda registrada, cualquier analista o servicio puede consultar `SELECT ... FROM ubicaciones_historico` en Athena sobre los datos recién llegados.
 
 #### Glosario del tema
 - **Glue Crawler:** Proceso gestionado que recorre rutas de S3, DynamoDB o JDBC, detecta formato y esquema mediante clasificadores y sincroniza tablas y particiones en Glue Data Catalog.
@@ -151,6 +159,10 @@ flowchart LR
     A["Sin particiones"] --> A1["Athena escanea TODOS los archivos de la tabla, filtra después"]
     B["Con particiones + partition pruning"] --> B1["Athena IGNORA por completo las carpetas fuera del filtro, sin leerlas"]
 ```
+
+1. **Tabla sin particiones (escaneo completo):** Si todos los archivos viven mezclados en un solo prefijo, Athena debe descargar y leer cada byte de la tabla antes de aplicar el `WHERE`, disparando tanto el tiempo de consulta como el costo por terabyte escaneado.
+2. **Particionamiento + *partition pruning*:** Al organizar los archivos en carpetas por criterio de filtro (por ejemplo `anio=2026/mes=03/`) y usar formato columnar como Parquet, Athena descarta en fase de planificación todas las carpetas fuera del filtro.
+3. **Impacto directo en costo y latencia:** Como los prefijos descartados ni siquiera se leen de S3, una consulta mensual sobre años de histórico puede costar y tardar una fracción mínima.
 
 #### REGLA PRÁCTICA
 Si tus consultas casi siempre filtran por una misma columna (como la fecha), particiona la tabla por esa columna: partition pruning hace que Athena ni siquiera lea los archivos fuera del filtro, en vez de escanearlos todos y descartar después.

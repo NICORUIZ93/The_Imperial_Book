@@ -31,6 +31,8 @@ flowchart LR
     VER -->|"anómalo"| RB["rollback"]
 ```
 
+Cada `git push` activa una cadena secuencial gobernada por `needs`: primero `test` corre `npm ci && npm test`, luego `build` compila y publica la imagen etiquetada con `${{ github.sha }}`, y `scan` la analiza con `aquasecurity/trivy-action` fijada por SHA de commit. Si Trivy detecta una CVE `CRITICAL`, `exit-code: "1"` detiene el pipeline antes de desplegar; si pasa limpio, `helm upgrade --install` actualiza el clúster y la verificación de métricas confirma el cierre o dispara **rollback**, impidiendo liberar vulnerabilidades o regresiones.
+
 #### Glosario del tema
 - **Gate bloqueante**: Paso automatizado (`exit-code: "1"`) que impide la ejecución de los jobs posteriores cuando falla una condición de calidad o seguridad.
 - **Pinning por SHA**: Fijar una GitHub Action al hash completo de 40 caracteres del commit en lugar de un tag móvil (`@v4`), evitando ataques a la cadena de suministro.
@@ -172,6 +174,8 @@ flowchart LR
     D -. "correlation_id c-77" .- C
 ```
 
+Partiendo del `commit` inicial (`4f2c1ab`), cada etapa del pipeline registra una línea en `eventos.jsonl` enlazada por el mismo `correlation_id` (`c-77`): `build` publica la imagen inmutable `@sha256:9a1`, `scan` guarda `resultado: "aprobado"` y `deploy` despliega exactamente ese digest. Al ejecutar `trazabilidad.sh`, `jq` valida que no existan commits mezclados, etiquetas `:latest` ni despliegues sin escaneo aprobado, resolviendo la falta de auditoría durante incidentes para saber qué código exacto corre en producción.
+
 #### Glosario del tema
 - **`correlation_id`**: Identificador compartido por todos los eventos de una misma corrida del pipeline para agruparlos y reconstruir su historia.
 - **JSON Lines (`.jsonl`)**: Formato de registro donde cada línea es un objeto JSON independiente, ideal para auditoría secuencial y procesamiento en streaming.
@@ -261,6 +265,8 @@ flowchart LR
     ART -->|"existe y coincide"| OK["respuesta anclada"]
     ART -->|"no existe"| GEN["respuesta genérica"]
 ```
+
+Ante cada pregunta de dominio en `checklist.md`, tu justificación arquitectónica se contrasta con un artefacto operativo concreto: un recurso (`Deployment` frente a `StatefulSet`), un componente (`operador` GitOps frente al `runner`) o un umbral medible (`rollback` con error > 1 % durante 5 min). El script `evaluar_checklist.sh` con `awk` rechaza respuestas cortas o frases vacías sin evidencia y solo aprueba decisiones **ancladas**, evitando auditorías basadas en buenas prácticas genéricas imposibles de verificar.
 
 #### Glosario del tema
 - **Decisión anclada**: Justificación técnica que especifica el artefacto, parámetro o métrica verificable en lugar de repetir definiciones abstractas.

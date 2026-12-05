@@ -44,6 +44,10 @@ graph TD
     style C fill:#4caf50
 ```
 
+1. **Sincronización al montar:** Tras el primer commit del componente, `useEffect` se ejecuta para conectar con el sistema externo (iniciar un `fetch` con `AbortController`, suscribir un listener de `window` o abrir un WebSocket).
+2. **Limpieza antes de volver a sincronizar:** Cada vez que cambia una dependencia del array (como `zona`), React ejecuta **primero** la función de limpieza del efecto anterior (`controller.abort()` o `removeEventListener`) para cancelar el trabajo obsoleto y **después** corre el nuevo efecto con la nueva `zona`.
+3. **Desconexión al desmontar:** Cuando el componente desaparece del árbol, React invoca una última vez la función de limpieza, evitando fugas de memoria y llamadas a `setState` con respuestas tardías.
+
 </details>
 
 <details>
@@ -366,6 +370,10 @@ graph TD
     style E fill:#2196f3
 ```
 
+1. **Estado visible con `useState`:** Llamar a `setCount(1)` informa a React de que la UI debe reflejar un nuevo dato, lo que programa un nuevo render y actualiza el DOM cuando corresponda.
+2. **Caja mutable silenciosa con `useRef`:** Modificar `count.current = 1` cambia una propiedad de un objeto JavaScript persistente entre renders, pero no notifica a React ni dispara re-render alguno.
+3. **Criterio de elección:** Si el cambio debe verse en pantalla usa `useState`; si solo necesitas conservar un dato auxiliar entre renders (ID de temporizador, contador de renders, referencia a un nodo DOM) sin redibujar la interfaz, usa `useRef`.
+
 </details>
 
 <details>
@@ -457,6 +465,10 @@ graph TD
     style G fill:#ffebee
     style H fill:#e8f5e9
 ```
+
+1. **Primer filtro — costo real del cálculo:** Si el cálculo es liviano (por ejemplo filtrar unas decenas de elementos), envolverlo en `useMemo` o `useCallback` añade memoria y comparación de dependencias que cuestan más que simplemente recalcularlo.
+2. **Segundo filtro — consumo en un componente hijo:** Si el valor o callback costoso no se pasa como prop a un hijo ni sirve como dependencia de un efecto, memoizar su referencia no ahorra renders en el subárbol.
+3. **Tercer filtro — hijo protegido con `React.memo`:** Aunque la prop mantenga la misma referencia, un hijo normal se re-renderiza igual cuando el padre cambia; solo cuando el hijo está envuelto en `React.memo` la memoización evita efectivamente ese re-render.
 
 </details>
 
@@ -557,6 +569,10 @@ graph TD
     style H fill:#e8f5e9
     style J fill:#e8f5e9
 ```
+
+1. **Orden fijo por lista enlazada (Reglas de los hooks):** React identifica cada hook por la posición exacta en la que se llama en cada render; declararlos siempre en el nivel superior y nunca dentro de `if` o bucles evita que los estados internos se desalineen entre renders.
+2. **Transiciones centralizadas con `useReducer`:** En lugar de coordinar varios `useState` dispersos que pueden quedar en estados imposibles, despachas una `action` con `dispatch` y el `reducer` puro calcula el nuevo estado completo en un único lugar.
+3. **Superficie controlada con `useImperativeHandle`:** Cuando un padre necesita invocar una acción imperativa vía `ref`, `useImperativeHandle` expone únicamente los métodos que tú decides (como `enfocar()`) en vez de filtrar todo el nodo DOM o instancia interna.
 
 </details>
 
@@ -662,6 +678,10 @@ Como **siguiente** paso, lleva lo aprendido al próximo tema y conéctalo con el
 **Fuente oficial:** [documentación de React](https://react.dev/reference/react).
 
 #### CÓMO FUNCIONA
+
+1. **Aislamiento de la excepción en el subárbol:** Cuando `<Mapa />` lanza un error durante el render (por ejemplo al leer `coordenadas.lat` sobre `null`), la excepción asciende por el árbol hasta encontrar el `<ErrorBoundary>` ancestro más cercano.
+2. **Transición de estado en la frontera:** React invoca `static getDerivedStateFromError` en la clase `ErrorBoundary` para cambiar su estado a `haFallado: true` (y opcionalmente `componentDidCatch` para registrar telemetría).
+3. **Resto de la aplicación intacto:** En el siguiente render, `ErrorBoundary` reemplaza solo la zona del mapa por la UI de recuperación (`'No se pudo cargar el mapa'`), mientras `<App />` y `Lista de envíos` permanecen completamente funcionales.
 
 </details>
 
@@ -857,6 +877,10 @@ flowchart LR
 ```
 
 #### CÓMO FUNCIONA
+
+1. **Sincronización antes de pintar (`useLayoutEffect`):** Tras ejecutar el render y mutar el DOM, React corre `useLayoutEffect` de forma **síncrona** antes de que el navegador pinte en pantalla; así puedes medir con `getBoundingClientRect()` y corregir la posición de un `Tooltip` sin que el usuario vea ningún parpadeo.
+2. **Trabajo asíncrono después de pintar (`useEffect`):** Una vez el navegador pintó el frame, React ejecuta `useEffect` para tareas que no deben bloquear el pintado (peticiones de red, suscripciones o WebSockets).
+3. **Lectura fresca sin reconectar (`useEffectEvent`):** Cuando ese `useEffect` necesita consultar un valor reactivo reciente (como el tema o un callback) sin incluirlo en el array de dependencias ni reiniciar la conexión cada vez que cambie, lo lee a través de `useEffectEvent`.
 
 </details>
 

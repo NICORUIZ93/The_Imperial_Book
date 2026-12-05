@@ -24,6 +24,10 @@ flowchart LR
     B --> K4["backups/db.sql"] --> O4["objeto D"]
 ```
 
+1. **Contenedor plano de objetos:** El bucket `mi-bucket` actúa como un espacio de nombres plano donde cada clave (`hola.txt`, `fotos/2024/viaje.jpg`, `backups/db.sql`) apunta directamente a su objeto binario.
+2. **Prefijos en lugar de carpetas reales:** Aunque `fotos/2024/viaje.jpg` y `fotos/2024/playa.jpg` se vean agrupados visualmente, S3 no crea directorios físicos; las barras `/` son solo caracteres dentro de la clave que permiten filtrar por prefijo.
+3. **Causa y efecto en diseño:** Porque el acceso se resuelve por clave completa (y no recorriendo un árbol de inodos), S3 escala a millones de objetos en un mismo bucket sin degradar el rendimiento de búsqueda.
+
 #### Glosario del tema
 - **Bucket:** Contenedor lógico raíz de S3 cuyo nombre debe ser globalmente único, en minúsculas, sin espacios ni guiones bajos (`_`).
 - **Objeto:** Unidad básica almacenada en S3 compuesta por los bytes del archivo, su clave única y sus metadatos asociados.
@@ -105,6 +109,10 @@ flowchart TD
     CUS --> C2["x-amz-meta-categoria: factura"]
 ```
 
+1. **Metadatos del sistema gestionados por S3:** Al subir `facturas/2024/factura-001.pdf`, S3 registra automáticamente `Content-Type`, `Content-Length`, `ETag` (huella de integridad) y `Last-Modified` para que navegadores, cachés y clientes sepan cómo interpretar y validar el objeto.
+2. **Metadatos personalizados definidos por ti:** En la misma subida puedes adjuntar pares clave-valor con el prefijo `x-amz-meta-` (como `usuario-id` o `categoria`), que S3 almacena junto al objeto y devuelve en una consulta ligera `head-object`.
+3. **Impacto práctico:** Puedes inspeccionar a quién pertenece la factura o verificar si cambió (`ETag`) sin descargar los 245 KB del PDF, y si necesitas cambiar un metadato personalizado deberás sobrescribir o copiar el objeto sobre sí mismo.
+
 #### Glosario del tema
 - **`Content-Type`:** Cabecera MIME (`image/jpeg`, `application/pdf`, `application/json`) que indica al cliente HTTP cómo interpretar los bytes del objeto.
 - **Metadatos `x-amz-meta-*`:** Pares clave-valor definidos por la aplicación al subir el objeto para adjuntar contexto de negocio (como ID de envío o conductor).
@@ -185,6 +193,10 @@ plantilla nace con el versionado activo que acabás de probar a mano.
 
 #### CÓMO FUNCIONA
 
+1. **Historial inmutable por subida:** Con el versionado activo sobre la clave `informe.pdf`, la primera subida crea `v1` (contenido A) y la segunda no la destruye, sino que añade `v2` (contenido B) como versión actual.
+2. **Borrado reversible mediante marcador:** Al ejecutar un borrado sin `VersionId`, S3 inserta un *delete marker* encima de `v2`; un listado o `get-object` normal devuelve `404`, pero `v1` y `v2` siguen intactas y vuelven a ser visibles si eliminas ese marcador.
+3. **Control de costos con ciclo de vida:** Como cada versión histórica ocupa almacenamiento facturable, combinar el versionado con reglas de *lifecycle* garantiza recuperación ante errores humanos sin acumular versiones obsoletas indefinidamente.
+
 #### Glosario del tema
 - **`VersionId`:** Identificador único asignado por S3 a cada revisión guardada de una misma clave cuando el versionado está habilitado.
 - **Marcador de borrado (`DeleteMarker`):** Registro especial sin cuerpo que ocupa la posición más reciente tras un `delete-object`, haciendo que `get-object` sin `VersionId` responda `404`.
@@ -238,6 +250,10 @@ flowchart LR
     D0["Día 0\nStandard\n(rápido, caro)"] --> D30["Día 30\nAcceso infrecuente\n(más barato, algo más de coste por acceso)"]
     D30 --> D90["Día 90\nArchivo profundo\n(muy barato, recuperación en horas, no ms)"]
 ```
+
+1. **Día 0 en Standard:** Los archivos recién creados suelen consultarse con frecuencia, por eso nacen en almacenamiento Standard con acceso en milisegundos y sin penalización por recuperación.
+2. **Día 30 a Acceso Infrecuente:** Cuando baja la probabilidad de lectura, una regla automática mueve el objeto a una clase más barata por gigabyte almacenado, a cambio de un pequeño recargo cada vez que sí se lee.
+3. **Día 90 a Archivo Profundo:** Los datos históricos o regulatorios pasan a almacenamiento frío de costo mínimo donde recuperar un objeto toma horas en vez de milisegundos, ajustando el gasto al valor operativo real de cada etapa.
 
 #### Glosario del tema
 - **Clase de almacenamiento (`StorageClass`):** Nivel tarifario y de disponibilidad de S3 (`STANDARD`, `STANDARD_IA`, `GLACIER_IR`, `DEEP_ARCHIVE`) optimizado según frecuencia de lectura.
@@ -297,6 +313,10 @@ flowchart LR
     C["URL pre-firmada\n(acceso temporal, sin credenciales,\nexpira en el tiempo)"]
 ```
 
+1. **Política de bucket (control centralizado):** Es un documento JSON adjunto al bucket que define quién puede ejecutar qué acciones y sobre qué prefijos, ideal para auditoría y reglas a escala de toda la aplicación.
+2. **ACL (mecanismo heredado):** Asigna permisos básicos directamente a un objeto o bucket puntual; suele desactivarse hoy en día porque fragmenta la seguridad y dificulta saber quién tiene acceso.
+3. **URL pre-firmada (acceso temporal acotado):** El backend firma con sus credenciales un enlace HTTP con fecha de expiración exacta, permitiendo que un cliente descargue o suba un único objeto directo a S3 sin recibir credenciales IAM ni hacer público el bucket.
+
 #### Glosario del tema
 - **Política de bucket (Bucket Policy):** Documento JSON basado en recursos que define qué identidades pueden ejecutar qué acciones sobre el bucket y sus prefijos.
 - **URL pre-firmada (`presign`):** Enlace HTTPS con firma SigV4 y parámetro `X-Amz-Expires` que delega temporalmente una operación puntual sobre un único objeto.
@@ -344,6 +364,10 @@ sequenceDiagram
     Floci-->>SDK: Respuesta compatible con AWS
     SDK-->>Estudiante: Nombre y fecha de cada bucket
 ```
+
+1. **Llamada firmada desde tu SDK:** Tu script invoca `ListBuckets` a través del SDK oficial de AWS usando credenciales de prueba (`test`) y apuntando el endpoint hacia `Floci :4566` en lugar de los servidores públicos de AWS.
+2. **Enrutamiento en Floci hacia S3 local:** Floci recibe la petición HTTP compatible con el protocolo de AWS y la despacha internamente al motor local de S3.
+3. **Respuesta idéntica a la nube real:** S3 devuelve la lista `Buckets[]` en el mismo formato XML/JSON que AWS, por lo que el SDK la deserializa y muestra el nombre y fecha de cada bucket sin que tu código necesite ramas especiales para desarrollo local.
 
 </details>
 

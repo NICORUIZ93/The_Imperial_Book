@@ -32,6 +32,10 @@ flowchart LR
     KT -. "internal no se exporta" .-> SWIFT
 ```
 
+1. **Compilación nativa por arquitectura:** Kotlin/Native toma el código compartido de `commonMain` y compila por separado los binarios nativos para `iosSimulatorArm64` (simulador Apple Silicon) e `iosArm64` (dispositivo físico).
+2. **Empaquetado como módulo Objective-C/Apple:** Gradle ensambla `Shared.framework` con sus tres contratos (`Info.plist` con `FMWK`, `module.modulemap` y el *umbrella header* `Shared.h`) para que Clang y Xcode lo reconozcan al ejecutar `import Shared`.
+3. **Control estricto de visibilidad:** Solo las declaraciones `public` se traducen al header exportado; cualquier símbolo marcado `internal` queda oculto y no aparece disponible desde Swift.
+
 #### Glosario del tema
 
 - **Umbrella header (`Shared.h`):** Cabecera Objective-C principal declarada en `module.modulemap` que agrupa todas las declaraciones públicas que Kotlin/Native expone hacia Swift.

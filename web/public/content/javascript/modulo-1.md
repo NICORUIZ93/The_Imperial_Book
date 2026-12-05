@@ -28,6 +28,10 @@ flowchart LR
     LOOKUP -->|"clave ausente"| ERROR["error de dominio"]
 ```
 
+1. **Despacho directo mediante tabla de *handlers*:** En lugar de encadenar múltiples `if/else if` o un `switch` propenso a olvidar `break` (*fall-through*), usas el tipo de acción como clave sobre un objeto o `Map` de funciones.
+2. **Resolución en tiempo constante:** El motor localiza directamente la función correspondiente (por ejemplo `handlers[accion]`) en O(1) y la ejecuta con claridad declarativa.
+3. **Fallo explícito para claves ausentes:** Si la clave no existe en la tabla, una guarda con *early return* lanza un error de dominio en vez de dejar pasar estados silenciosamente inválidos.
+
 #### Glosario del tema
 
 - **Lookup table (tabla de búsqueda):** Objeto o `Map` que mapea claves de entrada a valores o funciones sin cascadas de `if`.
@@ -108,6 +112,10 @@ flowchart TD
     CALL --> ARROW["arrow: this léxico y disponible tras asignación"]
 ```
 
+1. **`function` declaration (disponible por *hoisting*):** Al entrar al alcance, el motor eleva tanto el nombre como el cuerpo completo de la función, por lo que puedes invocarla incluso antes de su línea de declaración.
+2. **Function expression (`const fn = function () {}`):** Aunque el identificador queda registrado en la *Temporal Dead Zone*, no tiene valor hasta que la ejecución alcanza la asignación; invocarla antes lanza `ReferenceError`.
+3. **Arrow function (`const fn = () => ...`):** Comparte la regla de disponibilidad tras la asignación, pero además no crea su propio `this` ni `arguments`, heredando el `this` léxico del ámbito donde fue definida.
+
 #### Glosario del tema
 
 - **Function declaration:** Sentencia `function nombre() {}` elevada completamente al inicio de su alcance antes de ejecutar código.
@@ -178,6 +186,10 @@ flowchart LR
     VALUES["valores separados"] -->|"rest recolecta"| ARRAY["array"]
     ARRAY -->|"spread expande"| VALUES2["valores separados"]
 ```
+
+1. **Recolección con `rest` (`...args`):** Cuando `...` aparece en la lista de parámetros de una función o en una desestructuración, agrupa múltiples valores separados en un único `Array` (u objeto) real listo para iterar con `.map()` o `.reduce()`.
+2. **Expansión con `spread` (`...array`):** Cuando `...` aparece en una llamada o literal (`[...arr]`, `{ ...obj }`), realiza la operación inversa: despliega cada elemento o propiedad enumerable como valores independientes.
+3. **Cuidado con referencias anidadas:** El *spread* de objetos crea solo una copia superficial (*shallow copy*); los subobjetos internos conservan la misma referencia y mutarlos afecta también al original.
 
 #### Glosario del tema
 
@@ -255,6 +267,10 @@ flowchart LR
     D --> C[ciudad]
     E --> R["...publica sin guia"]
 ```
+
+1. **Extracción directa y renombrado desde el objeto `entrega`:** La desestructuración lee `guia` por su nombre exacto y extrae `estado` renombrándolo localmente a `estadoActual` (`estado: estadoActual`) para evitar colisiones de nombres.
+2. **Desestructuración anidada:** Al escribir `destino: { ciudad }`, navegas un nivel más profundo para obtener `ciudad` directamente (combinable con valores por defecto como `= {}` en parámetros para no lanzar `TypeError` si falta el argumento).
+3. **Resto limpio (`...publica`):** El patrón `rest` agrupa todas las propiedades restantes excepto las ya extraídas (`guia`), produciendo un objeto nuevo sin mutar `entrega`.
 
 #### Glosario del tema
 
@@ -357,6 +373,10 @@ flowchart LR
     X["entrada"] --> F["validar"] --> G["calcular"] --> H["formatear"] --> RESULT["resultado"]
 ```
 
+1. **Funciones como datos en una tubería:** Como en JavaScript las funciones son ciudadanos de primera clase, puedes pasar `validar`, `calcular` y `formatear` como argumentos a una función de orden superior como `pipe`.
+2. **Flujo secuencial sin estado compartido:** La entrada `X` entra en `validar`, su salida alimenta directamente a `calcular` y el valor devuelto pasa a `formatear` hasta entregar el resultado final.
+3. **Pruebas y composición aisladas:** Cada etapa es una función pura pequeña e independiente que puedes probar, reordenar o envolver con utilidades como `debounce` sin tocar el resto del flujo.
+
 #### Glosario del tema
 
 - **Función de orden superior (HOF):** Función que toma al menos una función como parámetro o devuelve otra función como resultado.
@@ -432,6 +452,10 @@ flowchart LR
     GLOBAL["scope global"] --> IIFE["IIFE: scope temporal privado"]
     MODULE["ES module: scope de archivo"] --> EXPORTS["exports explícitos"]
 ```
+
+1. **Aislamiento legado con IIFE:** Antes de los módulos nativos, envolver un script en `(function () { ... })()` creaba un alcance de función temporal para que sus `var` internas no contaminaran el `scope global` (`window`).
+2. **Aislamiento estándar con ES Modules:** En JavaScript moderno, cada archivo cargado como módulo tiene automáticamente su propio alcance privado y únicamente expone hacia fuera lo declarado con `export`.
+3. **Evolución de `arguments`:** En funciones tradicionales legadas, `arguments` recogía los parámetros recibidos como objeto *array-like* (sin `.map()`); en código moderno conviene usar parámetros *rest* (`...args`), que sí producen un `Array` real y funcionan en *arrow functions*.
 
 #### Glosario del tema
 

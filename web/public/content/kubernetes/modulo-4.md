@@ -29,6 +29,8 @@ flowchart LR
   Prod --> RenderP["kubectl apply -k overlays/prod"]
 ```
 
+Desde un único directorio `base/` con el `Deployment` y `Service` comunes en YAML válido, cada entorno en `overlays/dev` y `overlays/prod` declara únicamente sus diferencias en `kustomization.yaml` mediante `patches` e `images`: 1 réplica con `debug=true` en desarrollo frente a 3 réplicas e imagen fijada por digest `sha256` en producción. Al ejecutar `kubectl kustomize` o `kubectl apply -k`, Kustomize compone el manifiesto final sin templating frágil, eliminando copias divergentes entre staging y producción.
+
 #### Glosario del tema
 - **Base y Overlay:** patrón de Kustomize donde `base/` contiene los recursos canónicos compartidos y cada directorio `overlays/<entorno>` aplica parches, prefijos o etiquetas específicas.
 - **`images` transformer:** directiva nativa de `kustomization.yaml` que permite actualizar la etiqueta o digest de una imagen sin editar el Deployment base.
@@ -99,6 +101,10 @@ flowchart LR
   Argo -->|"2. PreSync Job -> Deployment -> Health"| K8s["Kubernetes API Server"]
 ```
 
+1. En GitOps *pull-based*, el pipeline de CI compila la imagen, pasa tests y actualiza solo el tag en el repositorio GitOps, sin guardar jamás un `kubeconfig` de producción ni hacer *push* al clúster.
+2. **Argo CD**, corriendo dentro del clúster, ejecuta `Pull & Diff` contra Git para detectar diferencias respecto al `kube-apiserver`.
+3. Al sincronizar, aplica en orden `PreSync Job -> Deployment -> Health` y corrige *drift* con `selfHeal`/`prune`, eliminando credenciales críticas expuestas en CI y despliegues sin migraciones previas.
+
 #### Glosario del tema
 - **Drift (desviación):** diferencia entre el estado declarado en Git y el estado real corriendo en Kubernetes (por ejemplo tras un `kubectl scale` urgente manual).
 - **PreSync Hook / Sync Wave:** mecanismo de Argo CD para ejecutar jobs (como migraciones de base de datos) y esperar a que finalicen con éxito antes de desplegar los nuevos Pods de aplicación.
@@ -164,6 +170,10 @@ flowchart LR
   ESO -->|"Crea y rota"| K8sSec["Kubernetes Secret (en memoria etcd)"]
   K8sSec --> Pod["Pods pagos"]
 ```
+
+1. Git guarda únicamente un manifiesto `ExternalSecret` con la ruta de la clave (como `prod/pagos/database`) y `refreshInterval`, sin almacenar ningún valor real ni Base64.
+2. **External Secrets Operator (ESO)** lee el recurso, se autentica vía IAM/IRSA contra AWS Secrets Manager o Vault mediante `ClusterSecretStore` y obtiene las credenciales vigentes.
+3. ESO crea y rota automáticamente el `Secret` nativo en `etcd` para los Pods de `pagos`, evitando filtrar contraseñas trivialmente reversibles en el historial de Git.
 
 #### Glosario del tema
 - **Base64:** codificación reversible sin clave secreta pensada para transportar datos binarios en texto, **no** cifrado.

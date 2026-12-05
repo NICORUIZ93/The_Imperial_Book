@@ -34,6 +34,10 @@ flowchart LR
   E -->|"health"| H["/_localstack/health"]
 ```
 
+1. **Arranque aislado del emulador:** Al ejecutar `floci start` desde la terminal, Docker o Podman levanta el contenedor del emulador AWS exponiendo su API compatible en el puerto `:4566`.
+2. **Redirección de entorno en la shell:** Correr `eval $(floci env)` exporta `AWS_ENDPOINT_URL` y las credenciales ficticias `test`, logrando que `AWS CLI`, SDKs y Terraform envíen tráfico HTTP local a `:4566` sin tocar ninguna cuenta real de AWS.
+3. **Verificación de salud antes de trabajar:** Consultar el endpoint de salud (`/_localstack/health`) confirma que los servicios internos terminaron de arrancar y están listos para recibir comandos.
+
 #### Glosario del tema
 - **Aislamiento de endpoint:** Práctica de validar explícitamente que `AWS_ENDPOINT_URL` apunte a hosts permitidos (`localhost`, `127.0.0.1`, `aws-local`) antes de ejecutar operaciones SDK.
 - **Endpoint de salud (`/_localstack/health`):** Ruta HTTP local que expone el estado de inicialización de los servicios emulados dentro del contenedor.
@@ -158,6 +162,10 @@ flowchart TD
   D -->|"existe"| F["Revisa metadatos y contenido"]
 ```
 
+1. **Diagnóstico por capas desde red hasta objeto:** Ante un error en S3, primero descartas conectividad (¿responde `:4566`? Si no, revisas `floci start`, puerto y red del contenedor) y después firmas/permisos (`SignatureDoesNotMatch` o `AccessDenied` apuntan a credenciales `test/test` o región equivocada).
+2. **Verificación de existencia de recursos:** Superada la autenticación, compruebas si falla el bucket (`NoSuchBucket` → créalo o corrige el nombre) o la clave exacta (`404` en `head-object` → revisa prefijo y nombre).
+3. **Inspección de contenido como último paso:** Solo cuando red, firma, bucket y clave están confirmados revisas metadatos y cuerpo del objeto, ahorrando horas de prueba y error desordenado.
+
 #### Glosario del tema
 - **`head-object`:** Operación ligera de la API S3 que recupera únicamente encabezados HTTP y metadatos personalizados (`x-amz-meta-*`) sin descargar el cuerpo del objeto.
 - **`SignatureDoesNotMatch`:** Error devuelto por S3 cuando la firma criptográfica SigV4 calculada por el cliente no coincide con la esperada por el servidor (clave secreta, región o payload).
@@ -280,6 +288,10 @@ flowchart LR
   T -->|"rojo"| L["Logs y limpieza"]
   L --> D["docker compose down -v"]
 ```
+
+1. **Empaquetado y red aislada de Compose:** `docker compose build` construye la imagen del verificador y la conecta, junto con el servicio `aws-local` (`Floci :4566`), dentro de la red interna de Compose donde ambos se resuelven por nombre de servicio.
+2. **Ejecución de pruebas reproducibles:** Las pruebas corren dentro del contenedor verificador contra Floci sin depender de dependencias instaladas en la máquina anfitriona.
+3. **Salida limpia en éxito o fallo:** Si las pruebas pasan (`verde`) se genera el informe o artefacto; si fallan (`rojo`) se recolectan logs y siempre se cierra con `docker compose down -v` para borrar contenedores y volúmenes temporales.
 
 #### Glosario del tema
 - **Red de Docker Compose:** Red bridge aislada donde cada servicio declarado en `docker-compose.yml` es resoluble por su nombre de servicio mediante DNS interno.
@@ -414,6 +426,10 @@ flowchart LR
   A --> O["Outputs"]
   D["terraform destroy"] --> R
 ```
+
+1. **Planificación y estado declarativo:** `terraform plan` lee `main.tf` y lo compara contra el estado local (`terraform.tfstate`) para previsualizar exactamente qué recursos se crearán o modificarán antes de ejecutar cambios.
+2. **Aprovisionamiento contra Floci `:4566`:** Al ejecutar `terraform apply`, el `Provider AWS` redirige sus *endpoints* hacia `Floci :4566`, aprovisiona las colas `SQS` y buckets `S3` declarados y expone sus URLs/ARNs en `Outputs`.
+3. **Destrucción reproducible:** Cuando termina el ejercicio o la prueba, `terraform destroy` usa el mismo proveedor y estado para desmontar cada recurso creado sin dejar residuos.
 
 #### Glosario del tema
 - **`s3_use_path_style`:** Opción del proveedor AWS de Terraform que envía peticiones a `http://localhost:4566/<bucket>` en lugar de `<bucket>.localhost:4566`, evitando fallos de resolución DNS local.

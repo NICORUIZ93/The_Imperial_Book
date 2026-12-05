@@ -29,6 +29,10 @@ flowchart LR
     RuntimeChoice -->|"Cold start aceptable<br/>Eventos asíncrono"| NodeJS["Node.js (sin provisioned)"]
 ```
 
+1. **Rama de baja latencia interactiva:** Cuando hay usuarios esperando una respuesta HTTP y el arranque en frío (*cold start*) debe mantenerse por debajo de 100 ms, combinar un runtime compilado ligero como Go con *Provisioned Concurrency* mantiene entornos precalentados listos al instante.
+2. **Rama asíncrona orientada a eventos:** Cuando la función procesa colas SQS o eventos en segundo plano donde unos cientos de milisegundos de inicialización no afectan la experiencia, usar Node.js bajo demanda (sin *Provisioned*) maximiza el ahorro al escalar a cero.
+3. **Causa y efecto en arquitectura:** Elegir el runtime y el aprovisionamiento según la sensibilidad a la latencia evita pagar por capacidad ociosa donde no hace falta, sin sacrificar velocidad en rutas críticas.
+
 #### CUÁNDO NO USAR ESTO
 Escenario: RutaFlow considera cambiar confirmar-entrega de Node.js a Go para reducir cold start en una nueva función: "api-rastreo" que usuarios llaman directamente (esperan &lt;100ms).
 
@@ -656,6 +660,10 @@ flowchart LR
     C --> P["vence en <= 180 días: planear"]
     C --> O["ok"]
 ```
+
+1. **Inventario y cruce automático:** Primero recolectas todas las funciones Lambda desplegadas con su runtime actual y las cruzas contra el calendario oficial de fin de soporte del proveedor.
+2. **Clasificación accionable por riesgo:** El cruce separa inmediatamente las funciones en tres cubetas: `VENCIDO` (requieren migración urgente porque pierden parches y bloquean actualizaciones), `<= 180 días` (se planifican en el roadmap con margen para pruebas) y `ok`.
+3. **Efecto preventivo:** Detectar deprecaciones antes de la fecha límite evita emergencias en producción cuando el proveedor impide desplegar cambios sobre un runtime obsoleto.
 
 #### Glosario del tema
 

@@ -168,6 +168,10 @@ flowchart LR
   B -->|no, mismo valor| D[no hace nada: optimización]
 ```
 
+1. **Escritura sobre estado observable:** Al asignar `contador.value = 1` en un objeto creado con `remember { mutableStateOf(0) }`, Compose intercepta la mutación dentro de su sistema de *snapshots*.
+2. **Comparación por igualdad estructural:** El runtime evalúa si el nuevo valor es distinto al anterior (`!=`); si es idéntico, descarta la notificación y evita trabajo innecesario de renderizado.
+3. **Recomposición dirigida:** Solo cuando el valor cambia efectivamente, Compose invalida y vuelve a ejecutar únicamente los alcances `@Composable` que leyeron `.value`, actualizando la UI sin redibujar toda la pantalla.
+
 </details>
 
 <details>
@@ -613,6 +617,10 @@ flowchart TB
 
 #### CÓMO FUNCIONA
 
+1. **Centralización de recursos en `commonMain/composeResources`:** Colocas textos por idioma (`values/strings.xml`, `values-en/strings.xml`) e íconos vectoriales (`drawable/camion.xml`) una sola vez dentro del módulo compartido.
+2. **Generación tipada en compilación:** Al construir el proyecto, Compose Multiplatform procesa esos archivos y genera la clase Kotlin `Res` con referencias verificadas (`Res.string.*`, `Res.plurals.*`, `Res.drawable.*`).
+3. **Resolución automática por plataforma e idioma:** Los composables leen `stringResource`, `pluralStringResource` o `painterResource` y el runtime empaquetado selecciona la variante correspondiente al *locale* del dispositivo en Android, iOS y escritorio.
+
 </details>
 
 <details>
@@ -731,6 +739,10 @@ flowchart TB
     C --> B["clickable: onClickLabel 'marcar como entregado'"]
     C -->|"TalkBack / VoiceOver"| L["'ENV-42, en ruta, marcar como entregado'"]
 ```
+
+1. **Agrupación en un único foco con `mergeDescendants`:** Al aplicar `Modifier.semantics(mergeDescendants = true)` sobre `TarjetaEnvio`, Compose fusiona las propiedades semánticas del título (`heading`), el estado del ícono (`stateDescription`) y la acción táctil (`onClickLabel`) en un solo nodo accesible.
+2. **Traductor multiplataforma hacia servicios nativos:** Compose Multiplatform proyecta ese mismo árbol semántico hacia el protocolo de accesibilidad de cada sistema (TalkBack en Android y VoiceOver en iOS) sin duplicar código por plataforma.
+3. **Resultado coherente para el usuario:** En vez de obligar a deslizar por cuatro fragmentos aislados o anunciar íconos sin etiqueta, el lector verbaliza una sola frase comprensible: *"ENV-42, en ruta, marcar como entregado"*.
 
 </details>
 
@@ -856,6 +868,10 @@ flowchart LR
     J --> R["Recomposición con estado preservado"]
 ```
 
+1. **Compilación incremental al guardar:** Cuando modificas un composable en `TarjetaEnvio.kt` y guardas, Compose Hot Reload compila únicamente el delta de código cambiado sin reconstruir toda la aplicación ni desplegar en un emulador.
+2. **Reemplazo en caliente sobre la JVM de escritorio:** El agente de `hotRunDesktop` inyecta las clases actualizadas dentro del proceso JVM que ya está ejecutando la UI compartida de `commonMain`.
+3. **Recomposición sin perder estado:** Compose dispara una recomposición de los nodos afectados preservando el árbol de `remember { mutableStateOf(...) }`, de modo que ves el nuevo diseño en segundos sin volver a rellenar formularios ni navegar de nuevo.
+
 </details>
 
 <details>
@@ -965,6 +981,10 @@ sequenceDiagram
     P->>N: navigate(NavUri)
     N->>D: codigo = ENV-42
 ```
+
+1. **Intercepción del enlace por el sistema operativo:** Cuando el usuario pulsa `rutaflow://envio/ENV-42` en un SMS, Android (`intent-filter` con `launchMode="singleTask"`) o iOS (`CFBundleURLSchemes` en `Info.plist`) reconoce el esquema y entrega la URI a la aplicación.
+2. **Traducción en el `NavController` común:** La capa de plataforma reenvía la URI al `NavHost` compartido en `commonMain` llamando a `navigate(NavUri)`.
+3. **Extracción tipada del destino:** El grafo busca el `navDeepLink` que coincide con el patrón `rutaflow://envio/{codigo}`, extrae `codigo = "ENV-42"` y abre directamente la pantalla `DetalleEnvio` con ese parámetro.
 
 </details>
 

@@ -27,6 +27,8 @@ flowchart LR
   R -->|"Filtro puesto en WHERE e.fecha = hoy"| Drop["Descarta NULL: equivale a INNER JOIN"]
 ```
 
+Partiendo de la tabla izquierda `repartidores`, el lugar donde colocas el filtro temporal `e.fecha = hoy` cambia por completo el resultado de un `LEFT JOIN`. Si lo incluyes dentro de la cláusula `ON`, el motor filtra `entregas` durante el emparejamiento y conserva con `NULL` a los repartidores sin entregas hoy (que `COUNT(e.id)` contará como `0`). En cambio, mover `e.fecha = hoy` al `WHERE` se evalúa después de unir y descarta todos los `NULL`, degradando silenciosamente la consulta a un `INNER JOIN` que oculta a quienes no registraron actividad.
+
 #### Glosario del tema
 - **Cardinalidad (1:N vs N:M):** relación cuantitativa entre filas de dos tablas; unir dos tablas 1:N distintas antes de agregar multiplica filas erróneamente.
 - **`LEFT JOIN ... ON`:** conserva todas las filas de la izquierda aplicando las condiciones del lado derecho durante el emparejamiento, antes de filtrar resultados globales.
@@ -85,6 +87,8 @@ flowchart LR
   Rows["Filas de entregas"] -->|"GROUP BY zona"| Collapsed["1 fila por zona (pierde detalle)"]
   Rows -->|"OVER (PARTITION BY zona ORDER BY peso DESC)"| Windowed["Conserva cada entrega + ranking y acumulado"]
 ```
+
+Sobre un mismo conjunto de filas de entregas, `GROUP BY zona` y una función de ventana toman caminos opuestos en cuanto a granularidad. `GROUP BY` colapsa todas las entregas de cada zona en una sola fila resumida, perdiendo el detalle individual de cada envío. Con `OVER (PARTITION BY zona ORDER BY peso DESC)`, el motor agrupa lógicamente por zona y ordena por peso para calcular `DENSE_RANK()`, `SUM()` acumulado o `LAG()` **sin eliminar ninguna fila**; luego puedes envolver ese resultado en una CTE (`WITH`) para filtrar el top por zona.
 
 #### Glosario del tema
 - **CTE (*Common Table Expression*):** consulta temporal con nombre definida mediante `WITH ... AS (...)` válida únicamente dentro de la sentencia SQL actual.

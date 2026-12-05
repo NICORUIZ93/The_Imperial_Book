@@ -26,6 +26,10 @@ flowchart LR
   Headers --> Response[Respuesta HTTP endurecida]
 ```
 
+1. **Interceptación temprana en Express:** Registrar `app.use(helmet(...))` antes de tus rutas hace que cada respuesta saliente pase por el filtro de seguridad de forma uniforme, sin depender de que cada controlador recuerde fijar cabeceras.
+2. **Reducción de superficie de ataque:** `helmet` elimina `X-Powered-By` (evitando anunciar la tecnología exacta) y añade `Content-Security-Policy` (limita orígenes de scripts), `X-Content-Type-Options: nosniff` (frena *MIME sniffing*) y `Strict-Transport-Security` (fuerza HTTPS).
+3. **Efecto en el navegador:** El navegador recibe una respuesta endurecida y bloquea automáticamente scripts inyectados o degradaciones de protocolo antes de que se ejecuten en el cliente.
+
 #### Glosario del tema
 
 - **Content-Security-Policy (CSP)**
@@ -125,6 +129,10 @@ flowchart LR
   Limiter -->|sí| Handler["204 No Content + RateLimit-Remaining"]
   Limiter -->|no| Reject["429 Too Many Requests + Retry-After"]
 ```
+
+1. **Conteo por ventana de tiempo:** Cada petición a `POST /acceso` consulta el contador del cliente para la ventana de 30 segundos y evalúa si sigue dentro del cupo máximo de 3 intentos.
+2. **Paso normal con transparencia:** Mientras no supere el límite, el middleware deja pasar la petición al controlador (`204 No Content`) y añade la cabecera `RateLimit-Remaining` para que clientes legítimos sepan cuánta cuota les queda.
+3. **Freno contra fuerza bruta:** En la cuarta petición dentro de la misma ventana, el limitador corta antes de ejecutar la lógica costosa y responde `429 Too Many Requests` junto con `Retry-After`, protegiendo CPU y credenciales frente a ataques automatizados.
 
 #### Glosario del tema
 
@@ -227,6 +235,10 @@ flowchart LR
   Text[Texto de usuario para HTML] --> Escape["escapeHtml(texto)"]
   Escape --> SafeHtml[Texto literal sin ejecución de scripts]
 ```
+
+1. **Validación estricta y consultas parametrizadas (SQLi):** La entrada del cliente se valida primero contra `/^RF-\d+$/` (rechazando formatos inesperados) y luego se pasa como parámetro `$1` en `pool.query`, logrando que PostgreSQL trate el valor siempre como dato y jamás como sintaxis SQL ejecutable.
+2. **Escape contextual de salida (XSS):** Cuando un texto suministrado por el usuario va a renderizarse dentro de HTML, `escapeHtml(texto)` transforma caracteres especiales (`<`, `>`, `&`, `"`) en entidades inocuas.
+3. **Resultado en el cliente:** El navegador muestra el texto literal en pantalla sin interpretar etiquetas `<script>` ni atributos de eventos maliciosos.
 
 #### Glosario del tema
 
@@ -338,6 +350,10 @@ flowchart LR
   BOLA -->|sí| DTO["vistaEntrega(entrega): solo id y codigo"]
   DTO --> Res[Respuesta segura sin campos internos]
 ```
+
+1. **Defensa contra BOLA (autorización a nivel de objeto):** Que un actor tenga un token válido no basta; antes de exponer la entrega solicitada, el backend comprueba que `actor.id === entrega.propietarioId` y responde `403` si intenta leer un recurso ajeno cambiando el ID en la URL.
+2. **Proyección explícita con DTO:** Superada la comprobación de pertenencia, `vistaEntrega(entrega)` construye una salida con solo `id` y `codigo` en lugar de serializar el objeto crudo de la base de datos.
+3. **Prevención de fuga de propiedades:** Este filtro impide que campos internos (costos, notas privadas, hashes o metadatos de auditoría) se filtren accidentalmente en la respuesta JSON.
 
 #### Glosario del tema
 
@@ -460,6 +476,10 @@ flowchart LR
   Gate -->|sí| Fail[process.exitCode = 1: bloquear pipeline]
   Gate -->|no| Pass[process.exitCode = 0: continuar]
 ```
+
+1. **Instalación reproducible y escaneo estructurado:** En GitHub Actions, `npm ci` reconstruye exactamente el árbol de `package-lock.json` y `node auditar.js` ejecuta `npm audit --json` para obtener un reporte procesable por máquina.
+2. **Enriquecimiento de hallazgos:** El script extrae paquete afectado, severidad, código CWE y enlace al aviso de seguridad para que el equipo entienda qué vulnerabilidad concreta existe y por qué importa.
+3. **Puerta de calidad automatizada:** Si algún hallazgo iguala o supera `AUDIT_MIN_SEVERITY`, el proceso sale con `process.exitCode = 1` y bloquea el merge o despliegue; si todos quedan por debajo del umbral, sale con `0` y el pipeline continúa.
 
 #### Glosario del tema
 
@@ -643,6 +663,10 @@ flowchart LR
     W -->|no| NO
     W -->|sí| OK
 ```
+
+1. **Principio de mínimo privilegio en el runtime:** Al activar el modelo de permisos de Node, el proceso (`leer-envios.mjs` y todas sus dependencias) nace sin acceso al sistema de archivos salvo las rutas autorizadas explícitamente por bandera.
+2. **Lectura acotada frente a intento indebido:** Leer dentro de `datos/` funciona porque coincide con `--allow-fs-read`, pero intentar leer `/etc/hostname` dispara inmediatamente `ERR_ACCESS_DENIED` antes de abrir el descriptor en el SO.
+3. **Control separado de escritura:** Escribir en `datos/` vuelve a evaluarse contra `--allow-fs-write`; si no se concedió, Node bloquea la operación, conteniendo el impacto de una dependencia comprometida.
 
 #### Glosario del tema
 

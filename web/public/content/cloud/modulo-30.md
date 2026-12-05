@@ -23,6 +23,10 @@ flowchart LR
     B["Sintaxis: aws sqs send-message vs az servicebus queue send"] --> B1["ESPECÍFICO de cada proveedor"]
 ```
 
+1. **Principio arquitectónico portable:** El patrón de desacoplar productor y consumidor con una cola (protegiendo contra picos y caídas) se transfiere intacto entre AWS, Azure, GCP o infraestructura propia.
+2. **Sintaxis y CLI específicas del proveedor:** En cambio, los comandos concretos (`aws sqs send-message` frente a `az servicebus queue send`) cambian de nombre, flags y SDK según la nube elegida.
+3. **Estrategia de aprendizaje:** Dominar primero el patrón arquitectónico hace que cambiar de proveedor sea solo cuestión de consultar documentación de sintaxis, no de reaprender ingeniería cloud desde cero.
+
 #### Glosario del tema
 - **Puerto (*Port*):** Interfaz definida por el dominio (`DeliveryRepository`) que declara qué operaciones necesita la lógica de negocio sin revelar cómo se implementan.
 - **Adaptador (*Adapter*):** Implementación concreta de un puerto para un proveedor o entorno específico (en memoria para tests, DynamoDB en AWS, Cosmos DB en Azure o Firestore en GCP).
@@ -172,6 +176,10 @@ flowchart LR
     C["Lambda (cloud local)"] --> C1["runtime REAL en contenedor Docker"]
 ```
 
+1. **Motores reales detrás del endpoint emulado:** En cloud local (Floci), las llamadas de control traducen los servicios AWS a procesos reales: `RDS` levanta un PostgreSQL real, `ECS` ejecuta contenedores Docker reales y `Lambda` corre tu código dentro de un runtime real en contenedor.
+2. **Fidelidad en pruebas de integración:** Como las consultas SQL, las variables de entorno y el aislamiento del contenedor se ejecutan en motores genuinos y no en simulaciones en memoria, los errores de sintaxis, timeouts y drivers aparecen antes de llegar a AWS.
+3. **Uso directo en CI/CD:** Puedes ejecutar toda tu suite contra el mismo entorno local en cada Pull Request sin cuentas compartidas ni costos de nube.
+
 #### Glosario del tema
 - **Healthcheck (`/_floci/health`):** Endpoint HTTP de verificación que confirma cuándo el emulador y sus servicios internos están listos para recibir llamadas CLI/SDK.
 - **`trap ... EXIT`:** Mecanismo de Bash que garantiza la detención y limpieza del contenedor de pruebas aunque un comando intermedio aborte con error (`set -euo pipefail`).
@@ -239,6 +247,10 @@ Al finalizar este tema podrás: levantar Floci con un único `docker-compose.yml
 flowchart TD
     A["LocalStack + Azurite + gcloud emulators (3 herramientas separadas)"] -->|migración| B["cloud local (1 único endpoint, AWS + Azure + GCP)"]
 ```
+
+1. **Consolidación de herramientas fragmentadas:** En lugar de instalar, configurar puertos y mantener versiones compatibles de tres emuladores separados (`LocalStack` para AWS, `Azurite` para Azure y los emuladores de `gcloud` para GCP), migras hacia un único entorno local.
+2. **Un solo endpoint multi-nube:** Cloud local expone servicios de AWS, Azure y GCP detrás de un punto de entrada unificado, simplificando `docker compose`, scripts de CI y la incorporación de nuevos desarrolladores.
+3. **Conciencia de límites:** Aun consolidando el desarrollo diario y las pruebas de contrato, sigues validando en la nube real los límites físicos, cuotas, latencias y permisos IAM finos que ningún emulador reproduce al 100 %.
 
 #### Glosario del tema
 - **Endpoint unificado multi-nube:** Punto único de acceso local que expone superficies compatibles con APIs de AWS, Azure y GCP desde una sola instancia.
@@ -398,6 +410,10 @@ flowchart TD
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Crea recursos únicos por prueba de integración y consulta una evidencia recién almacenada. Ejecuta dos pruebas en paralelo y demuestra que no comparten nombres ni dejan recursos tras un fallo.
 
 #### CÓMO FUNCIONA
+
+1. **Riesgo del flujo manual sin Testcontainers:** Cuando CI arranca un único Floci en un puerto fijo antes de todas las suites y lo apaga al final, las pruebas comparten estado global: un bucket o cola olvidado por la Suite A puede romper o contaminar silenciosamente a la Suite B.
+2. **Ciclo de vida aislado con Testcontainers:** Cada suite declara su propio `FlociContainer.start()` y `stop()`, obteniendo un contenedor limpio en un puerto aleatorio del host sin colisiones.
+3. **Paralelismo reproducible:** Gracias a ese aislamiento total, `Suite A` y `Suite B` corren en paralelo tanto en tu portátil como en CI sin preparación manual previa ni recursos huérfanos tras un fallo.
 
 #### Glosario del tema
 - **`FlociContainer`:** Clase del módulo Testcontainers oficial (`io.floci:testcontainers-floci` / `@floci/testcontainers`) que gestiona el arranque, espera de puerto y apagado de Floci.
@@ -615,6 +631,10 @@ flowchart TB
     E -->|sí| R6["Rehospedar"]
 ```
 
+1. **Descarte y contención inicial:** El árbol empieza preguntando si la aplicación aún se usa (`Retirar` si nadie la necesita) y si tiene dependencias legales o de hardware local inamovibles (`Retener` en sitio).
+2. **Sustitución o rediseño de valor:** Si existe un producto comercial equivalente conviene `Recomprar` (SaaS); si el sistema cambia con frecuencia y da ventaja competitiva merece `Refactorizar` hacia arquitectura cloud-native.
+3. **Migración práctica de sistemas estables:** Para aplicaciones estables, si su sistema operativo ya no tiene soporte se actualiza la plataforma (`Replataformar`), y si está soportado se traslada tal cual con menor riesgo (`Rehospedar` / *lift-and-shift*).
+
 #### Glosario del tema
 - **Rehospedar (*Rehost / Lift-and-Shift*):** Mover una carga de trabajo a máquinas virtuales en la nube sin modificar su arquitectura ni código fuente.
 - **Replataformar (*Replatform*):** Ajustar la plataforma base (por ejemplo, migrar a RDS gestionado o contenedores) manteniendo intacta la lógica central de la aplicación.
@@ -704,6 +724,10 @@ flowchart LR
     V --> P["VPC 10.20.0.0/16<br/>API RutaFlow"]
     P -. "solo 192.168.10.50/32" .-> B
 ```
+
+1. **Conectividad cifrada y redundante:** La red de la bodega (`192.168.10.0/24`, donde vive el servidor de impresión) se enlaza al `Virtual Private Gateway (VGW)` de la `VPC 10.20.0.0/16` mediante dos túneles IPsec simultáneos, evitando pérdida de servicio si cae un túnel.
+2. **Segmentación estricta de retorno:** Aunque las dos redes quedan conectadas privadamente, las reglas de ruteo y firewall limitan el acceso desde la `API RutaFlow` únicamente al host exacto `192.168.10.50/32`.
+3. **Principio de mínimo alcance híbrido:** Ningún otro equipo de la bodega queda expuesto a la nube y ningún recurso en la VPC puede escanear lateralmente la subred local.
 
 #### Glosario del tema
 - **Virtual Private Gateway (VGW):** Extremo VPN gestionado en el lado de la VPC de AWS al que se asocian los túneles IPsec y la propagación de rutas.

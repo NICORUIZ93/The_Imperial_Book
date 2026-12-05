@@ -53,6 +53,8 @@ flowchart LR
     end
 ```
 
+Bajo virtualización tradicional, un **hipervisor** emula hardware físico para que cada aplicación arranque su propio sistema operativo completo con kernel independiente, multiplicando el consumo de RAM y el tiempo de inicio. Con contenedores, **Docker Engine** ejecuta `App A`, `App B` y `App C` como procesos nativos sobre el mismo **kernel Linux del host**, aislándolos con *namespaces* (PID, red, montajes) y acotándolos con *cgroups*. El resultado es un arranque casi instantáneo y mayor densidad de servicios, reservando las VMs para cuando necesitas aislar kernels distintos.
+
 #### REGLA PRÁCTICA
 Usa contenedores cuando varias apps pueden compartir el mismo kernel Linux del host; usa una VM completa cuando necesitas aislar sistemas operativos distintos entre sí o del host, no solo procesos.
 
@@ -110,6 +112,10 @@ flowchart TD
     L1 --> L2 --> L3 --> IMG["Imagen (capas apiladas)"]
     IMG -->|"docker run"| CNT["Contenedor (instancia en ejecución,\ncon su propio estado)"]
 ```
+
+1. Cada instrucción del `Dockerfile` que altera archivos (`FROM node:20`, `RUN npm install`, `COPY . .`) produce una capa inmutable de solo lectura en **OverlayFS**, mientras `CMD node app.js` añade metadatos de arranque.
+2. Docker apila estas diferencias criptográficas para formar la **imagen** final, que puedes auditar paso a paso con `docker history`.
+3. Al ejecutar `docker run`, el motor monta una fina capa escribible (*copy-on-write*) sobre la pila inmutable para instanciar el contenedor, garantizando builds reproducibles y compartición eficiente de disco entre instancias.
 
 </details>
 
@@ -174,6 +180,10 @@ flowchart LR
     B -->|"docker pull"| C["Tu máquina\n(descargas)"]
 ```
 
+1. Construyes una imagen en tu máquina local, le asignas una referencia explícita con `docker tag` y la subes al registro remoto (como **Docker Hub**) mediante `docker push`.
+2. El registry almacena sus capas y calcula un manifiesto identificado por un **digest SHA-256** inmutable (`RepoDigests`), aunque el puntero de etiqueta (`:latest` o `:1.0`) sea mutable.
+3. Cuando cualquier servidor ejecuta `docker pull`, descarga solo las capas faltantes; fijar versiones explícitas o digests evita que distintos nodos ejecuten código diferente bajo el mismo tag `:latest`.
+
 </details>
 
 <details>
@@ -230,6 +240,10 @@ flowchart TD
     C --> STOP["docker stop\n(apagarlo)"]
     STOP --> RM["docker rm\n(eliminarlo)"]
 ```
+
+1. El ciclo arranca descargando la imagen al disco local con `docker pull` e instanciando su proceso principal (PID 1) mediante `docker run`.
+2. Mientras corre, operas sobre él sin reiniciarlo: `docker ps` confirma su estado, `docker logs` lee `stdout`/`stderr` del PID 1 y `docker exec` abre procesos secundarios dentro de sus mismos *namespaces* para depurar.
+3. Al finalizar, `docker stop` envía `SIGTERM` dejando el contenedor en estado `Exited` y `docker rm` libera su capa escribible y nombre, evitando borrar evidencia antes de revisar logs o fallar por nombres ocupados.
 
 </details>
 
@@ -291,6 +305,10 @@ flowchart LR
     YML -->|"docker compose up"| NET["Red compartida compose_default"]
     NET --> CNT["Contenedor: floci\nPuerto 4566 expuesto\nVolumen ./data ↔ /state"]
 ```
+
+1. Partiendo de un manifiesto declarativo `docker-compose.yml` (con imagen `floci/floci:latest`, mapeo de puerto `4566:4566` y montaje `./data` en `/state`), `docker compose up` coordina toda la topología en un solo paso.
+2. Compose crea primero la red compartida `compose_default` para la comunicación entre servicios y después arranca el contenedor enlazando puertos y almacenamiento.
+3. El servicio queda accesible en el puerto `4566` con estado persistente desacoplado del contenedor, evitando perder datos tras `docker compose down` salvo que invoques explícitamente `down -v`.
 
 </details>
 

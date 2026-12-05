@@ -44,6 +44,10 @@ flowchart LR
   C --> D[navegador muestra de inmediato, sin esperar JS]
 ```
 
+1. **Ejecución en Node.js con `renderApplication`:** En el servidor, `@angular/platform-server` arranca la app Angular con su `BootstrapContext` sobre un DOM virtualizado sin necesidad de un navegador real.
+2. **Resolución previa de plantillas y datos:** Angular evalúa componentes, rutas y datos antes de responder, serializando el árbol resultante en un documento HTML completo.
+3. **Pintura inmediata en el cliente:** El navegador recibe y dibuja el contenido ya resuelto desde el primer byte sin esperar a descargar ni ejecutar el bundle JavaScript, mejorando tanto el tiempo hasta el primer pintado como el SEO.
+
 </details>
 
 <details>
@@ -288,6 +292,10 @@ stateDiagram-v2
   Loading --> Complete: descarga exitosa
   Loading --> Error: descarga falla
 ```
+
+1. **Estado inicial (`Initial`):** Antes de que se cumpla el disparador (`on viewport`, `on interaction` o `on idle`), Angular renderiza únicamente el bloque `@placeholder` sin descargar el chunk JavaScript del componente diferido.
+2. **Descarga en curso (`Loading`):** En cuanto se cumple el trigger, el bloque pasa a `Loading`, solicita el chunk bajo demanda y muestra `@loading` mientras llega el código.
+3. **Resolución o recuperación (`Complete` / `Error`):** Si el chunk se descarga y compila correctamente, Angular monta el componente real (`Complete`); si la red falla, transiciona al bloque `@error` para ofrecer un mensaje claro o reintento en vez de fallar silenciosamente.
 
 </details>
 
@@ -628,6 +636,10 @@ flowchart TB
     S -->|sí| SSR["RenderMode.Server<br/>cada petición"]
     S -->|no| C["RenderMode.Client<br/>navegador"]
 ```
+
+1. **Contenido estático compartido (`RenderMode.Prerender`):** Si el HTML es idéntico para todos los visitantes y cambia poco (como portada, `/ayuda` o rutas enumerables con `getPrerenderParams()`), `app.routes.server.ts` lo genera una sola vez durante `ng build` como archivo estático.
+2. **Contenido dinámico con SEO o pintura rápida (`RenderMode.Server`):** Si el HTML varía por petición pero necesita indexación o primera pintura inmediata, Angular lo renderiza en el servidor en cada solicitud.
+3. **Rutas privadas interactivas (`RenderMode.Client`):** Cuando la pantalla depende de sesión local y no requiere SEO (por ejemplo un panel autenticado), el servidor delega el renderizado completo al navegador para ahorrar CPU en backend.
 
 </details>
 

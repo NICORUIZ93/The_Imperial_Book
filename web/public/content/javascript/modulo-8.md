@@ -134,6 +134,10 @@ flowchart BT
     BUTTON["botón dentro de una guía"] --> LI["li[data-numero]"] --> LIST["ul: único listener"]
 ```
 
+1. **Burbujeo desde el elemento pulsado (*bubbling*):** Al hacer clic en un botón dentro de una fila de guía, el evento nace en ese botón (`event.target`) y asciende hacia `li[data-numero]` y luego hasta el `<ul>` padre.
+2. **Un único listener en el contenedor `<ul>`:** En vez de registrar cientos de `addEventListener` por cada botón, el listener en `<ul>` intercepta todos los clics y verifica con `event.target.closest('button')` si provienen de un botón válido y con `closest('li[data-numero]')` a qué guía pertenecen.
+3. **Menos memoria y soporte automático para filas dinámicas:** Cualquier fila nueva añadida después al `<ul>` funciona inmediatamente sin registrar listeners extra y sin acumular fugas al re-renderizar.
+
 </details>
 
 <details>

@@ -51,6 +51,10 @@ flowchart LR
   O -->|"(seleccionar)=manejador"| P
 ```
 
+1. **Entrada obligatoria como señal (`input.required`):** El componente padre pasa `[titulo]="valor"` hacia el hijo; si se omite en plantilla el compilador detiene el build con `NG8008`, y si se omite al instanciar dinámicamente Angular lanza `NG0950` antes de permitir lecturas indefinidas.
+2. **Lectura reactiva sin mutar props:** Dentro de `Tarjeta`, `titulo()` es un `InputSignal` de solo lectura que notifica automáticamente a la plantilla o a cualquier `computed()` cuando el padre cambia el valor.
+3. **Salida explícita hacia arriba (`output()`):** Al hacer clic el usuario, el hijo invoca `seleccionar.emit()`, disparando el manejador `(seleccionar)` del padre sin acoplar al hijo a la lógica externa.
+
 </details>
 
 <details>
@@ -631,6 +635,10 @@ sequenceDiagram
   A->>D: renderiza altura calculada
 ```
 
+1. **Render inicial del DOM:** Angular pinta primero la plantilla del componente `TrackingPanel` en el DOM del navegador para que las consultas `viewChild.required()` apunten a elementos reales.
+2. **Separación de fases `write` y `read` en `afterNextRender`:** Primero corre la fase `write` (para aplicar estilos sin forzar recálculo inmediato) y luego la fase `read` (para medir dimensiones del panel y encabezado con `getBoundingClientRect()` sin provocar *layout thrashing* ni romperse en SSR).
+3. **Actualización reactiva del layout:** Con la medida ya obtenida, el componente actualiza el signal `mapHeight` y Angular vuelve a renderizar la altura exacta del contenedor.
+
 </details>
 
 <details>
@@ -858,6 +866,10 @@ flowchart TD
     B -->|"sí"| D["pipe puro se ejecuta: 17 kg"]
     E["pipe impuro"] --> F["se ejecuta siempre: 17 kg"]
 ```
+
+1. **Verificación por referencia en pipes puros (`pure: true`):** Al recibir la entrada, Angular compara la referencia anterior con la nueva mediante `Object.is`; si mutaste el array con `.push()`, la referencia sigue siendo la misma y el pipe no se ejecuta (se queda en `7 kg`).
+2. **Recálculo al entregar nueva referencia:** Si reemplazas el array inmutablemente (`[...paquetes, nuevo]`), la referencia cambia, el pipe puro se ejecuta una sola vez y actualiza el resultado a `17 kg`.
+3. **Costo del pipe impuro (`pure: false`):** Al desactivar la pureza, Angular ignora la comprobación de referencia y reejecuta el pipe en cada ciclo de detección de cambios (clics, eventos de teclado, timers), actualizando a `17 kg` pero degradando el rendimiento si la lista es grande.
 
 </details>
 

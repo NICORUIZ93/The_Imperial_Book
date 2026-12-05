@@ -30,6 +30,10 @@ flowchart TD
     BI --> Verde
 ```
 
+1. **Validación rápida inicial (`test-common`):** Al hacer `push` a `main`, el primer job corre `./gradlew :shared:allTests` para comprobar lógica compartida y fallar rápido si hay regresiones.
+2. **Compilación paralela condicionada por `needs`:** Solo cuando `test-common` pasa, se desbloquean en paralelo `build-android` (`assembleDebug`, viable en Linux) y `build-ios` sobre `macos-latest` (obligatorio porque los binarios Apple requieren Xcode y macOS).
+3. **Cierre conjunto del pipeline:** El pipeline únicamente queda en verde si ambos targets producen sus artefactos sin error, evitando que un `actual` roto en `iosMain` pase desapercibido en un CI solo Linux.
+
 #### Glosario del tema
 
 - **Runner macOS (`macos-latest`):** Agente de CI con macOS y Xcode preinstalados, indispensable para compilar y enlazar targets Apple de Kotlin/Native y ejecutar tests en simulador iOS.
@@ -126,6 +130,10 @@ sequenceDiagram
     Dev->>TF: upload_to_testflight
     TF-->>Dev: build visible para testers
 ```
+
+1. **Versionado automático antes de compilar:** Al invocar `fastlane beta`, el primer paso ejecuta `increment_build_number` para subir `CFBundleVersion` y evitar rechazos de App Store Connect por número de build duplicado.
+2. **Compilación y firma reproducibles:** A continuación `build_app` compila el esquema `MiApp` con los perfiles de firma configurados y genera el paquete `MiApp.ipa` sin intervención manual en la UI de Xcode.
+3. **Distribución directa a pruebas:** Finalmente `upload_to_testflight` sube el `.ipa` firmado a TestFlight y deja la compilación disponible para testers con la misma receta en local y en CI.
 
 #### Glosario del tema
 
