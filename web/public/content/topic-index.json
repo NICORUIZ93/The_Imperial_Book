@@ -6732,12 +6732,12 @@
         "fragment": "tema-1-productor-consumidor-y-claves-de-particion"
       },
       {
-        "title": "Idempotencia, retries acotados y Dead Letter Topics (DLT)",
-        "fragment": "tema-2-idempotencia-retries-acotados-y-dead-letter-topics-dlt"
+        "title": "Idempotencia, reintentos y DLT",
+        "fragment": "tema-2-idempotencia-reintentos-y-dlt"
       },
       {
-        "title": "Patrón Outbox, Inbox y fin del Dual Write",
-        "fragment": "tema-3-patron-outbox-inbox-y-fin-del-dual-write"
+        "title": "Outbox, inbox y duplicados reales",
+        "fragment": "tema-3-outbox-inbox-y-duplicados-reales"
       },
       {
         "title": "Evolución de esquemas y Schema Registry",
@@ -6758,54 +6758,54 @@
         "fragment": "tema-3-jms-y-mensajeria-empresarial"
       },
       {
-        "title": "Spring Cloud Stream: binding sin acoplarse al broker",
-        "fragment": "tema-4-spring-cloud-stream-binding-sin-acoplarse-al-broker"
+        "title": "Spring Cloud Stream: binding de mensajería sin acoplarse al broker",
+        "fragment": "tema-4-spring-cloud-stream-binding-de-mensajeria-sin-acoplarse-al-broker"
       }
     ],
     "12": [
       {
-        "title": "Jobs, steps y procesamiento por chunks",
-        "fragment": "tema-1-jobs-steps-y-procesamiento-por-chunks"
+        "title": "Jobs, steps y chunk processing",
+        "fragment": "tema-1-jobs-steps-y-chunk-processing"
       },
       {
         "title": "Reintentos, skip e idempotencia en batch",
         "fragment": "tema-2-reintentos-skip-e-idempotencia-en-batch"
       },
       {
-        "title": "Scheduling, JobParameters e instancias reanudables",
-        "fragment": "tema-3-scheduling-jobparameters-e-instancias-reanudables"
+        "title": "Scheduling, parámetros y operación",
+        "fragment": "tema-3-scheduling-parametros-y-operacion"
       }
     ],
     "13": [
       {
-        "title": "Mono, Flux y el ciclo de suscripción",
-        "fragment": "tema-1-mono-flux-y-el-ciclo-de-suscripcion"
+        "title": "Mono, Flux y backpressure",
+        "fragment": "tema-1-mono-flux-y-backpressure"
       },
       {
-        "title": "WebClient y composición no bloqueante",
-        "fragment": "tema-2-webclient-y-composicion-no-bloqueante"
+        "title": "WebFlux, controladores y endpoints funcionales",
+        "fragment": "tema-2-webflux-controladores-y-endpoints-funcionales"
       },
       {
-        "title": "Cuándo WebFlux vale la complejidad, y R2DBC",
-        "fragment": "tema-3-cuando-webflux-vale-la-complejidad-y-r2dbc"
+        "title": "R2DBC y persistencia reactiva",
+        "fragment": "tema-3-r2dbc-y-persistencia-reactiva"
       },
       {
-        "title": "Backpressure real en WebFlux con reactor-test",
-        "fragment": "tema-4-backpressure-real-en-webflux-con-reactor-test"
+        "title": "Cuándo NO usar reactive",
+        "fragment": "tema-4-cuando-no-usar-reactive"
       }
     ],
     "14": [
       {
-        "title": "Schema-first: el contrato antes del código",
-        "fragment": "tema-1-schema-first-el-contrato-antes-del-codigo"
+        "title": "Esquema, queries y mutations",
+        "fragment": "tema-1-esquema-queries-y-mutations"
       },
       {
-        "title": "Data fetchers, relaciones y el problema N+1",
-        "fragment": "tema-2-data-fetchers-relaciones-y-el-problema-n-1"
+        "title": "DataLoader, N+1 y paginación",
+        "fragment": "tema-2-dataloader-n-1-y-paginacion"
       },
       {
-        "title": "Mutations, subscriptions y pruebas",
-        "fragment": "tema-3-mutations-subscriptions-y-pruebas"
+        "title": "Seguridad, errores y testing",
+        "fragment": "tema-3-seguridad-errores-y-testing"
       }
     ],
     "15": [

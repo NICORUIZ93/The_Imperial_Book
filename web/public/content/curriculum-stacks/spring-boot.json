@@ -683,23 +683,23 @@
      "courseSources": []
     },
     {
-     "title": "Idempotencia, retries acotados y Dead Letter Topics (DLT)",
+     "title": "Idempotencia, reintentos y DLT",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-idempotencia-retries-acotados-y-dead-letter-topics-dlt"
+      "fragment": "tema-2-idempotencia-reintentos-y-dlt"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Patrón Outbox, Inbox y fin del Dual Write",
+     "title": "Outbox, inbox y duplicados reales",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-patron-outbox-inbox-y-fin-del-dual-write"
+      "fragment": "tema-3-outbox-inbox-y-duplicados-reales"
      },
      "sources": [],
      "courseSources": []
@@ -757,12 +757,12 @@
      "courseSources": []
     },
     {
-     "title": "Spring Cloud Stream: binding sin acoplarse al broker",
+     "title": "Spring Cloud Stream: binding de mensajería sin acoplarse al broker",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 4,
-      "fragment": "tema-4-spring-cloud-stream-binding-sin-acoplarse-al-broker"
+      "fragment": "tema-4-spring-cloud-stream-binding-de-mensajeria-sin-acoplarse-al-broker"
      },
      "sources": [],
      "courseSources": []
@@ -776,12 +776,12 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Jobs, steps y procesamiento por chunks",
+     "title": "Jobs, steps y chunk processing",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-jobs-steps-y-procesamiento-por-chunks"
+      "fragment": "tema-1-jobs-steps-y-chunk-processing"
      },
      "sources": [],
      "courseSources": []
@@ -798,12 +798,12 @@
      "courseSources": []
     },
     {
-     "title": "Scheduling, JobParameters e instancias reanudables",
+     "title": "Scheduling, parámetros y operación",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-scheduling-jobparameters-e-instancias-reanudables"
+      "fragment": "tema-3-scheduling-parametros-y-operacion"
      },
      "sources": [],
      "courseSources": []
@@ -817,45 +817,45 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Mono, Flux y el ciclo de suscripción",
+     "title": "Mono, Flux y backpressure",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-mono-flux-y-el-ciclo-de-suscripcion"
+      "fragment": "tema-1-mono-flux-y-backpressure"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "WebClient y composición no bloqueante",
+     "title": "WebFlux, controladores y endpoints funcionales",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-webclient-y-composicion-no-bloqueante"
+      "fragment": "tema-2-webflux-controladores-y-endpoints-funcionales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cuándo WebFlux vale la complejidad, y R2DBC",
+     "title": "R2DBC y persistencia reactiva",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-cuando-webflux-vale-la-complejidad-y-r2dbc"
+      "fragment": "tema-3-r2dbc-y-persistencia-reactiva"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Backpressure real en WebFlux con reactor-test",
+     "title": "Cuándo NO usar reactive",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 4,
-      "fragment": "tema-4-backpressure-real-en-webflux-con-reactor-test"
+      "fragment": "tema-4-cuando-no-usar-reactive"
      },
      "sources": [],
      "courseSources": []
@@ -869,34 +869,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Schema-first: el contrato antes del código",
+     "title": "Esquema, queries y mutations",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-schema-first-el-contrato-antes-del-codigo"
+      "fragment": "tema-1-esquema-queries-y-mutations"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Data fetchers, relaciones y el problema N+1",
+     "title": "DataLoader, N+1 y paginación",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-data-fetchers-relaciones-y-el-problema-n-1"
+      "fragment": "tema-2-dataloader-n-1-y-paginacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Mutations, subscriptions y pruebas",
+     "title": "Seguridad, errores y testing",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 3,
-      "fragment": "tema-3-mutations-subscriptions-y-pruebas"
+      "fragment": "tema-3-seguridad-errores-y-testing"
      },
      "sources": [],
      "courseSources": []
