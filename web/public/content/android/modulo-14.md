@@ -38,14 +38,6 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 **Errores comunes:** lanzar un Intent implícito sin envolver `startActivity` en `try/catch`, asumiendo que siempre habrá una app que lo resuelva —en un emulador AOSP sin Google Play ese error cierra la app igual que en el Paso 4—, y usar `ACTION_CALL` en vez de `ACTION_DIAL` olvidando que el primero exige el permiso `CALL_PHONE` en tiempo de ejecución.
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    A[App del repartidor] -- ACTION_SEND --> S{Sistema Android}
-    S --> W[WhatsApp]
-    S --> G[Gmail]
-    A -- ACTION_VIEW geo: --> S
-    S --> M[App de mapas]
-```
 
 </details>
 
@@ -152,16 +144,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant S as Sistema
-    participant R as EnergiaReceiver
-    participant U as EstadoEnergia
-    U->>S: registerReceiver al entrar
-    S->>R: ACTION_POWER_CONNECTED
-    R->>U: estado = cargando
-    U->>S: unregisterReceiver al salir
-```
 
 ```bash
 mkdir android-plataforma-tema2 && cd android-plataforma-tema2
@@ -265,14 +247,6 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 **Errores comunes:** olvidar declarar `android:foregroundServiceType="location"` en el manifiesto antes de llamar a `startForeground` en Android 14+, o subir la prioridad a `PRIORITY_HIGH_ACCURACY` con un intervalo corto sin medir antes el consumo real de batería en el emulador.
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    A[am start-foreground-service] --> S[SeguimientoService]
-    S --> N[Notificación persistente]
-    S --> F[FusedLocationProviderClient]
-    F -- cada 15 s --> C[LocationCallback]
-    C --> L[logcat o envío a la central]
-```
 
 </details>
 
@@ -321,17 +295,6 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 **Errores comunes:** compartir una URI `file://` en vez de `content://` esperando que funcione igual en todos los Android —en Android 7+ ese error termina en `FileUriExposedException`, como en el Paso 4—, u olvidar declarar la carpeta en `rutas_compartidas.xml`, lo que hace que `getUriForFile` lance `IllegalArgumentException`.
 
 #### ► CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-    participant A as App del repartidor
-    participant F as FileProvider
-    participant C as App de correo
-    A->>F: getUriForFile(comprobante)
-    F-->>A: content://.../comprobantes/comprobante-BO-1.txt
-    A->>C: ACTION_SEND + permiso de lectura
-    C->>F: abre la URI
-    F-->>C: contenido del archivo
-```
 
 </details>
 
@@ -339,17 +302,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant A as App del repartidor
-    participant F as FileProvider
-    participant C as App de correo
-    A->>F: getUriForFile(comprobante)
-    F-->>A: content://.../comprobantes/comprobante-BO-1.txt
-    A->>C: ACTION_SEND + permiso de lectura
-    C->>F: abre la URI
-    F-->>C: contenido del archivo
-```
 
 ```bash
 mkdir android-plataforma-tema4 && cd android-plataforma-tema4
@@ -447,13 +399,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    S["paradas: List<LatLng>"] --> M["GoogleMap"]
-    M --> K["Marker por parada"]
-    M --> P["Polyline de la ruta"]
-    S --> B["LatLngBounds"] --> C["CameraPositionState.animate"]
-```
 
 </details>
 
@@ -461,13 +406,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    S["paradas: List<LatLng>"] --> M["GoogleMap"]
-    M --> K["Marker por parada"]
-    M --> P["Polyline de la ruta"]
-    S --> B["LatLngBounds"] --> C["CameraPositionState.animate"]
-```
 
 ```kotlin
 package co.rutaflow.conductor.mapa
@@ -542,13 +480,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    S["Acelerómetro"] -->|"onSensorChanged x,y,z"| M["magnitud = √(x²+y²+z²)"]
-    M --> D{"> 25 m/s²?"}
-    D -->|sí| G["registrar golpe"]
-    D -->|no| N["ignorar"]
-```
 
 ```kotlin
 package co.rutaflow.conductor.sensores
@@ -623,17 +554,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant A as App
-    participant G as GeofencingClient
-    participant S as Sistema (Play services)
-    participant R as GeocercaReceiver
-    A->>G: addGeofences(parada ENV-42, 200 m)
-    Note over S: el conductor se mueve
-    S->>R: GEOFENCE_TRANSITION_ENTER
-    R->>R: notifica "llegando a ENV-42"
-```
 
 ```kotlin
 package co.rutaflow.conductor.geocercas
@@ -745,15 +665,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    C["Cámara"] --> CX["LifecycleCameraController"]
-    CX --> P["Preview<br/>PreviewView"]
-    CX --> I["ImageCapture<br/>foto de entrega"]
-    CX --> A["ImageAnalysis"]
-    A --> ML["ML Kit BarcodeScanner"]
-    ML --> G["código de guía"]
-```
 
 </details>
 
@@ -761,15 +672,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    C["Cámara"] --> CX["LifecycleCameraController"]
-    CX --> P["Preview<br/>PreviewView"]
-    CX --> I["ImageCapture<br/>foto de entrega"]
-    CX --> A["ImageAnalysis"]
-    A --> ML["ML Kit BarcodeScanner"]
-    ML --> G["código de guía"]
-```
 
 ```kotlin
 package co.rutaflow.conductor.camara
@@ -868,18 +770,6 @@ sequenceDiagram
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-    participant A as App
-    participant B as Báscula BLE
-    A->>B: escaneo filtrado por UUID de servicio
-    B-->>A: anuncio
-    A->>B: connectGatt
-    A->>B: discoverServices
-    A->>B: readCharacteristic(peso)
-    B-->>A: onCharacteristicRead: 12.5 kg
-    A->>B: close()
-```
 
 </details>
 
@@ -887,18 +777,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant A as App
-    participant B as Báscula BLE
-    A->>B: escaneo filtrado por UUID de servicio
-    B-->>A: anuncio
-    A->>B: connectGatt
-    A->>B: discoverServices
-    A->>B: readCharacteristic(peso)
-    B-->>A: onCharacteristicRead: 12.5 kg
-    A->>B: close()
-```
 
 ```xml
 <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
@@ -972,12 +850,14 @@ I Bascula: peso 12.5 kg
 
 </details>
 
-### Proyecto 15: la app del repartidor se integra con el sistema
+#### Integración final de la app del repartidor
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Conecta las piezas del módulo en un flujo end-to-end verificable en emulador o dispositivo físico:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar proyecto 15: la app del repartidor se integra con el sistema.
+1. Al entrar en la geocerca de la parada (`GeofencingEvent`), inicia el `ForegroundService` de entrega y habilita la captura con CameraX + lectura de código de barras ML Kit.
+2. Comparte el comprobante generado a través de `FileProvider` (`content://`) sin exponer rutas `file://`, y lee el peso desde el periférico BLE simulado.
+3. Valida compilación y pruebas instrumentadas de permisos y servicios:
 
-</details>
+```bash
+./gradlew :app:lintDebug :app:testDebugUnitTest
+```

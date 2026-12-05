@@ -216,22 +216,15 @@ aws elasticache describe-users --query "Users[?UserId=='lector-posiciones']"
 
 </details>
 
-### Laboratorio 23.1 — Clúster ElastiCache con cache-aside
+#### Laboratorio 23.1 y 23.2 — Cache-aside con Redis/Valkey y acceso IAM sin contraseñas estáticas
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Implementa el patrón *cache-aside* (`get` -> miss -> leer DB -> `set` con TTL) y genera un token temporal IAM para autenticarte contra la base de datos o caché en lugar de guardar una contraseña fija en `.env`:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 23.1 — clúster elasticache con cache-aside.
+```bash
+# 1. Simular cache-aside con Redis CLI
+redis-cli SET "tarifa:zona-norte" '{"base":12500}' EX 300
+redis-cli TTL "tarifa:zona-norte"
 
-</details>
-
-### Laboratorio 23.2 — Usuario con autenticación IAM
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 23.2 — usuario con autenticación iam.
-
-</details>
+# 2. Solicitar token temporal IAM para RDS / conexión
+aws rds generate-db-auth-token --hostname db.rutaflow.internal --port 5432 --username app_rutaflow
+```

@@ -452,14 +452,6 @@ flowchart TB
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TB
-    R["commonMain/composeResources"] --> V["values/strings.xml (es)"]
-    R --> E["values-en/strings.xml"]
-    R --> D["drawable/camion.xml"]
-    V & E & D -->|"build"| RES["clase Res generada"]
-    RES --> A["Android"] & I["iOS"] & DK["Escritorio"]
-```
 
 </details>
 
@@ -467,14 +459,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    R["commonMain/composeResources"] --> V["values/strings.xml (es)"]
-    R --> E["values-en/strings.xml"]
-    R --> D["drawable/camion.xml"]
-    V & E & D -->|"build"| RES["clase Res generada"]
-    RES --> A["Android"] & I["iOS"] & DK["Escritorio"]
-```
 
 ```xml
 <resources>
@@ -559,13 +543,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    C["TarjetaEnvio (mergeDescendants)"] --> T["Text: ENV-42 (heading)"]
-    C --> I["Icon: estado (stateDescription)"]
-    C --> B["clickable: onClickLabel 'marcar como entregado'"]
-    C -->|"TalkBack / VoiceOver"| L["'ENV-42, en ruta, marcar como entregado'"]
-```
 
 ```kotlin
 package co.rutaflow.ui
@@ -655,13 +632,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    E["Editar TarjetaEnvio.kt"] --> G["Guardar"]
-    G --> C["Compilación incremental"]
-    C --> J["JVM en ejecución: código reemplazado"]
-    J --> R["Recomposición con estado preservado"]
-```
 
 ```kotlin
 plugins {
@@ -737,16 +707,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant S as SMS
-    participant P as Android / iOS
-    participant N as NavController (común)
-    participant D as DetalleEnvio
-    S->>P: rutaflow://envio/ENV-42
-    P->>N: navigate(NavUri)
-    N->>D: codigo = ENV-42
-```
 
 ```kotlin
 package co.rutaflow.navegacion

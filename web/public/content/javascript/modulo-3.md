@@ -82,18 +82,6 @@ classDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-classDiagram
-    class Envio {
-      +numero
-      +describir()
-    }
-    class EnvioExpress {
-      +prioridad
-      +describir()
-    }
-    Envio <|-- EnvioExpress
-```
 
 ```bash
 mkdir ejemplo-clases
@@ -149,11 +137,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    INPUT["movimientos"] --> GETTER["get total: cálculo derivado"] --> VIEW["lectura como propiedad"]
-    KEY["estado dinámico"] --> COMPUTED["{ [estado]: cantidad }"]
-```
 
 ```bash
 mkdir ejemplo-propiedades
@@ -220,12 +203,6 @@ configuracion.limites.porMinuto = 999; // el freeze es superficial: el objeto an
 console.log(configuracion.limites.porMinuto); // 999: la mutación anidada sí tuvo efecto
 ```
 
-```mermaid
-flowchart LR
-    CALLER["consumidor"] --> API["métodos públicos validados"] --> PRIVATE["#estado privado"]
-    CALLER -. "acceso directo rechazado" .-> PRIVATE
-```
-
 ```bash
 mkdir ejemplo-encapsulacion
 cd ejemplo-encapsulacion
@@ -287,18 +264,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant F as for...of
-    participant R as Ruta
-    participant I as iterador
-    F->>R: [Symbol.iterator]()
-    R-->>F: iterador
-    F->>I: next()
-    I-->>F: value y done false
-    F->>I: next()
-    I-->>F: done true
-```
 
 ```bash
 mkdir iterables && cd iterables

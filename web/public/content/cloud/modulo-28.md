@@ -312,22 +312,16 @@ AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
 
 </details>
 
-### Laboratorio 29.1 — Costo sintetizado y exportación FOCUS
+#### Laboratorio 29.1 y 29.2 — Costo FOCUS y descubrimiento por etiquetas (`Resource Groups`)
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Consulta recursos etiquetados con `Proyecto=RutaFlow` para inventariar costos compartidos y verificar que ningún recurso huérfano queda sin dueño:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 29.1 — costo sintetizado y exportación focus.
+```bash
+aws resourcegroupstaggingapi get-resources \
+  --tag-filters Key=Proyecto,Values=RutaFlow \
+  --query 'ResourceTagMappingList[].{ARN:ResourceARN,Tags:Tags}'
 
-</details>
-
-### Laboratorio 29.2 — Descubrimiento centralizado por etiqueta
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 29.2 — descubrimiento centralizado por etiqueta.
-
-</details>
+aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 \
+  --granularity MONTHLY --metrics UnblendedCost \
+  --group-by Type=TAG,Key=Proyecto
+```

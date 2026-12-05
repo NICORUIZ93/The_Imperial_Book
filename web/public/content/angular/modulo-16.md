@@ -107,12 +107,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    A[".screen clases Tailwind + ios:/android:"] --> B[Compilador de Angular Native]
-    B --> C[Build time: resuelve variante de plataforma]
-    C --> D[Estilos nativos embebidos, sin cascada CSS en runtime]
-```
 
 ```bash
 ng new ejemplo
@@ -185,12 +179,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    A["/entregas (lista, stack raíz)"] -- "push" --> B["/entregas/:guia (detalle)"]
-    B -- "inject LocationService" --> C[Módulo de Expo: ubicación nativa]
-    C --> D[Coordenadas reales del dispositivo]
-```
 
 ```bash
 ng new ejemplo
@@ -288,18 +276,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    A[Evaluar Angular Native] --> B{Página de limitaciones revisada?}
-    B -->|No| Z[Evaluación incompleta]
-    B -->|Sí| C{Cubre los módulos Expo que necesito?}
-    C -->|No| D[Esperar o construir el módulo faltante]
-    C -->|Sí| E{Puedo testear sin simulador en CI?}
-    E -->|No| F[Costo de CI más alto de lo esperado]
-    E -->|Sí| G{Proyecto en 0.x: equipo tolera breaking changes?}
-    G -->|No| H[No adoptar todavía en producción]
-    G -->|Sí| I[Piloto interno, no cliente final]
-```
 
 ```bash
 ng new ejemplo

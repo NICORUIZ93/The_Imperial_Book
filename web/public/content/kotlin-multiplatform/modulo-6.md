@@ -126,15 +126,6 @@ fun pruebaConDelay() = runTest {
 }
 ```
 
-```mermaid
-sequenceDiagram
-    participant Test as Test runTest
-    participant VD as Dispatcher tiempo virtual
-    Test->>VD: delay 5000 ms simulados
-    VD-->>Test: avanza sin esperar reloj real
-    Test->>Test: assertEquals esperado resultado
-```
-
 ```kotlin
 @Test
 fun pruebaConDelay() = runTest {
@@ -172,13 +163,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    B["@Benchmark en commonMain"] --> J["jvmBenchmark (JMH)"]
-    B --> N["macosArm64Benchmark (Native)"]
-    J & N --> R["ops/s ± error"]
-    R --> D["comparar implementaciones por target"]
-```
 
 ```kotlin
 plugins {

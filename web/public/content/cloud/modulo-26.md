@@ -184,22 +184,14 @@ curl -s http://localhost:4566/_aws/ses | grep -o '"bounce@simulator.amazonses.co
 
 </details>
 
-### Laboratorio 27.1 — API GraphQL con resolver local
+#### Laboratorio 27.1 y 27.2 — GraphQL con AppSync y simulación de rebotes en SES
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Inspecciona el esquema GraphQL registrado y prueba la ruta de manejo de rebotes (`bounce`) usando las direcciones simuladas oficiales de SES antes de enviar correos reales:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 27.1 — api graphql con resolver local.
+```bash
+aws appsync list-graphql-apis --query 'graphqlApis[].{Nombre:name,Id:apiId,Endpoint:uris.GRAPHQL}'
 
-</details>
-
-### Laboratorio 27.2 — Simulador de entrega, rebote y queja con SES
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 27.2 — simulador de entrega, rebote y queja con ses.
-
-</details>
+aws sesv2 send-email --from-email-address avisos@rutaflow.local \
+  --destination '{"ToAddresses":["bounce@simulator.amazonses.com"]}' \
+  --content '{"Simple":{"Subject":{"Data":"Prueba rebote"},"Body":{"Text":{"Data":"Verificación de cola de rebotes"}}}}'
+```

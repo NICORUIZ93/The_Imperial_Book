@@ -83,17 +83,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    subgraph Antes["Antes"]
-        direction LR
-        A_main(("main")) --> A_f1(("WIP")) --> A_f2(("fix")) --> A_f3(("fix2"))
-    end
-    subgraph Despues["Después de squash"]
-        direction LR
-        D_main(("main")) --> D_f1(("Añade validación"))
-    end
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo1/rebase
@@ -132,10 +121,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    G["good: v1.0"] --> M["punto medio"] --> B["bad: HEAD (bug presente)"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo1/bisect
@@ -185,15 +170,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    L["hook local (opcional)"] --> LC{"¿pasa?"}
-    LC -->|"sí"| LO["commit creado"]
-    LC -->|"no"| LX["commit cancelado"]
-    C["CI del equipo (obligatoria)"] --> CC{"¿pasa?"}
-    CC -->|"sí"| CO["PR fusionable"]
-    CC -->|"no"| CX["PR bloqueada"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo1/hooks
@@ -243,16 +219,6 @@ Si varios paquetes cambian juntos con frecuencia y necesitas que un mismo commit
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    subgraph Monorepo
-        M1["/paquete-a /paquete-b (un commit toca ambos)"]
-    end
-    subgraph Polyrepo
-        P1["repo-a (propio CI)"]
-        P2["repo-b (propio CI)"]
-    end
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo1/monorepo-demo
@@ -298,17 +264,6 @@ La pregunta que decide es "¿la rama ya es compartida?": en tu propia rama local
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    subgraph Reset["git reset --hard &lt;anterior&gt;"]
-        direction LR
-        R1(("main")) --> R2(("●")) --> R3(("●")) --> R4(("●"))
-    end
-    subgraph Revert["git revert &lt;a-deshacer&gt;"]
-        direction LR
-        V1(("main")) --> V2(("●")) --> V3(("●")) --> V4(("●")) --> V5(("revierte"))
-    end
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo1/reset-revert
@@ -347,14 +302,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    R["git reflog"]
-    R --> E1["a1b2c3d HEAD@{0}: reset: moving to HEAD~3"]
-    R --> E2["e4f5g6h HEAD@{1}: commit: Añade validación"]
-    R --> E3["i7j8k9l HEAD@{2}: checkout: moving from main"]
-    E2 --> F["git reset --hard e4f5g6h"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo1/reflog

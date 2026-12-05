@@ -263,13 +263,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-  R["regla pura resumenEnvio"] --> N["CLI de Node.js"]
-  R --> B["interfaz del navegador"]
-  N --> P["process y sistema operativo"]
-  B --> D["document y DOM"]
-```
 
 ```bash
 mkdir ejemplo-entorno-js

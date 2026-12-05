@@ -51,15 +51,6 @@ aws s3 mb s3://pruebas-entrega
 aws s3 cp entrega-001.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg
 ```
 
-```mermaid
-flowchart LR
-    B["Bucket: mi-bucket"]
-    B --> K1["hola.txt"] --> O1["objeto A"]
-    B --> K2["fotos/2024/viaje.jpg"] --> O2["objeto B"]
-    B --> K3["fotos/2024/playa.jpg"] --> O3["objeto C"]
-    B --> K4["backups/db.sql"] --> O4["objeto D"]
-```
-
 ```bash
 mkdir ejemplo-s3 && cd ejemplo-s3
 printf 'entrega 001 firmada\n' > entrega-001.txt
@@ -158,14 +149,6 @@ ejecutarlo por CLI: escribe en tu propio `template.yaml` el bucket `PruebasEntre
 plantilla nace con el versionado activo que acabás de probar a mano.
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    subgraph K["Clave: informe.pdf — versionado ACTIVO"]
-        S1["Subida 1"] --> V1["versión v1\n(contenido A)"]
-        V1 --> S2["Subida 2"] --> V2["versión v2\n(contenido B)\n← versión actual"]
-        V2 --> BR["Borrado"] --> DM["marcador de borrado\n← versión actual\n(oculta v1 y v2 del listado normal)"]
-    end
-```
 
 </details>
 
@@ -173,14 +156,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    subgraph K["Clave: informe.pdf — versionado ACTIVO"]
-        S1["Subida 1"] --> V1["versión v1\n(contenido A)"]
-        V1 --> S2["Subida 2"] --> V2["versión v2\n(contenido B)\n← versión actual"]
-        V2 --> BR["Borrado"] --> DM["marcador de borrado\n← versión actual\n(oculta v1 y v2 del listado normal)"]
-    end
-```
 
 ```bash
 aws s3api put-bucket-versioning --bucket pruebas-entrega --versioning-configuration Status=Enabled
@@ -220,11 +195,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    D0["Día 0\nStandard\n(rápido, caro)"] --> D30["Día 30\nAcceso infrecuente\n(más barato, algo más de coste por acceso)"]
-    D30 --> D90["Día 90\nArchivo profundo\n(muy barato, recuperación en horas, no ms)"]
-```
 
 Crea el archivo `lifecycle.json`:
 
@@ -268,12 +238,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    A["Política de bucket\n(reglas JSON sobre el bucket completo,\nauditable, flexible)"]
-    B["ACL\n(permisos directos a un objeto/bucket,\nmenos recomendado)"]
-    C["URL pre-firmada\n(acceso temporal, sin credenciales,\nexpira en el tiempo)"]
-```
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -322,20 +286,6 @@ s3-sdk-lab/                 # elige UNA de estas dos estructuras
 ├── s3-list-buckets.js
 ├── build.gradle.kts        # opción Java
 └── src/main/java/S3ListBuckets.java
-```
-
-```mermaid
-sequenceDiagram
-    actor Estudiante
-    participant SDK as "SDK AWS"
-    participant Floci as "Floci :4566"
-    participant S3 as "Servicio S3 local"
-    Estudiante->>SDK: Ejecuta el cliente que escribió
-    SDK->>Floci: ListBuckets + credenciales test
-    Floci->>S3: Enruta la operación
-    S3-->>Floci: Buckets[]
-    Floci-->>SDK: Respuesta compatible con AWS
-    SDK-->>Estudiante: Nombre y fecha de cada bucket
 ```
 
 </details>
@@ -476,32 +426,23 @@ La salida es la misma que la de la opción A. `creationDate()` es un `Instant`, 
 
 </details>
 
-### Provoca un fallo útil antes de continuar
+#### Provoca un fallo útil y practica CRUD + Versionado S3
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Comprueba en Floci (`$AWS_ENDPOINT_URL`) el comportamiento real de S3 ante una llave inexistente, operaciones CRUD y múltiples versiones de un mismo objeto:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar provoca un fallo útil antes de continuar.
+```bash
+# 1. Fallo controlado: leer una clave inexistente devuelve NoSuchKey (exit != 0)
+aws s3 cp s3://rutaflow-evidencias/no-existe.txt - || echo "Error esperado: clave ausente"
 
-</details>
+# 2. Parte 1 — CRUD básico
+echo '{"estado":"recibido"}' > guia.json
+aws s3 mb s3://rutaflow-evidencias
+aws s3 cp guia.json s3://rutaflow-evidencias/guias/g-101.json
+aws s3 ls s3://rutaflow-evidencias/guias/
 
-### Parte 1 — Operaciones CRUD básicas
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar parte 1 — operaciones crud básicas.
-
-</details>
-
-### Parte 2 — Versionado
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar parte 2 — versionado.
-
-</details>
+# 3. Parte 2 — Habilitar versionado y comparar versiones v1 vs v2
+aws s3api put-bucket-versioning --bucket rutaflow-evidencias --versioning-configuration Status=Enabled
+echo '{"estado":"en-ruta"}' > guia.json
+aws s3 cp guia.json s3://rutaflow-evidencias/guias/g-101.json
+aws s3api list-object-versions --bucket rutaflow-evidencias --prefix guias/g-101.json
+```

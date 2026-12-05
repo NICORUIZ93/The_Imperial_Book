@@ -141,32 +141,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph TD
-    A["Usuario: Crear envío nuevo"]
-    
-    B["useMutation ejecuta"]
-    C["POST /api/envios<br/>crea en servidor"]
-    
-    D["onSuccess:<br/>invalidateQueries"]
-    E["PanelEnvios<br/>queryKey: ['envios']"]
-    
-    F["queryClient marca obsoleto"]
-    G["Refetch automático<br/>GET /api/envios"]
-    
-    H["PanelEnvios<br/>muestra nuevo envío"]
-    
-    A -->|dispara| B
-    B -->|ejecuta| C
-    C -->|exitoso| D
-    D -->|invalida| E
-    E -->|dispara| F
-    F -->|causa| G
-    G -->|resultado| H
-    
-    style C fill:#fff3e0
-    style H fill:#e8f5e9
-```
 
 ```jsx
 const queryClient = useQueryClient();
@@ -286,24 +260,6 @@ useMutation({
   },
   onError: (err, vars, contexto) => queryClient.setQueryData(['tareas'], contexto.anterior), // revierte si falla
 });
-```
-
-```mermaid
-sequenceDiagram
-    participant U as Usuario
-    participant C as Cache (React Query)
-    participant S as Servidor
-    U->>C: onMutate actualiza cache optimista
-    C-->>U: UI refleja cambio instantáneo
-    C->>S: mutationFn envía petición real
-    alt Servidor confirma
-        S-->>C: éxito
-        C-->>U: estado final confirmado
-    else Servidor rechaza
-        S-->>C: error
-        C->>C: onError revierte a "anterior"
-        C-->>U: UI vuelve al estado previo + notificación
-    end
 ```
 
 ```bash

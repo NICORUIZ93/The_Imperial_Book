@@ -124,13 +124,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  A["queries compartidas (commonMain)"] --> B["AndroidSqliteDriver (androidMain)"]
-  A --> C["NativeSqliteDriver (iosMain)"]
-  B --> D[mismo resultado]
-  C --> D
-```
 
 ```bash
 mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
@@ -427,13 +420,6 @@ flowchart TB
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TB
-    C["commonMain: SesionRepository"] --> I["interface AlmacenSecreto"]
-    I --> A["androidMain: AES-GCM + Keystore"]
-    I --> S["iosMain: Keychain"]
-    I --> F["commonTest: AlmacenFalso"]
-```
 
 </details>
 

@@ -238,13 +238,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    L["ListaViewModel"] --> U["PuedeTomarEnvioUseCase"]
-    D["DetalleViewModel"] --> U
-    U --> C["ConductorRepository"]
-    U --> E["EnvioRepository"]
-```
 
 </details>
 

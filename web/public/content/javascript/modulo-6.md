@@ -326,13 +326,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    S["Servidor<br/>envía paradas"] -->|bytes en trozos| B["respuesta.body<br/>ReadableStream"]
-    B --> D["TextDecoderStream<br/>bytes a texto"]
-    D --> T["separarLineas()<br/>TransformStream"]
-    T --> L["for await<br/>una línea por vez"]
-```
 
 ```js
 import { createServer } from 'node:http';
@@ -388,12 +381,10 @@ llegó: Cliente
 
 </details>
 
-### Comprueba lo construido
+#### Comprueba lo construido
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Ejecuta el script con trazado de promesas y verifica en consola que la cadena asíncrona respeta el orden esperado (`Bodega` -> `Calle 26` -> `Cliente`) y maneja errores rechazados mediante `try/catch` sin promesas colgadas (`unhandledRejection`).
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar comprueba lo construido.
-
-</details>
+```bash
+node src/async/flujo-entregas.js
+```

@@ -110,17 +110,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    subgraph Correcto["Orden CORRECTO (maximiza caché)"]
-        direction TD
-        C1["COPY package*.json ./ (cambia poco)"] --> C2["RUN npm ci (se cachea)"] --> C3["COPY . . (cambia)"]
-    end
-    subgraph Incorrecto["Orden INCORRECTO"]
-        direction TD
-        I1["COPY . . (cambia siempre)"] --> I2["RUN npm ci (se reinstala siempre)"]
-    end
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo2/cache-test && cd academia-devops/src/modulo2/cache-test
@@ -182,12 +171,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    U["Imagen base completa (Ubuntu)<br/>Shell, gestor de cientos de utilidades<br/>~100-300 MB"]
-    A["Alpine<br/>Shell mínimo<br/>~5 MB"]
-    D["Distroless<br/>Solo el runtime<br/>SIN shell<br/>SIN paquetes"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo2/imagenes-base
@@ -275,15 +258,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    subgraph Bridge["Red bridge por defecto"]
-        A1["contenedor A (solo por IP, sin nombres)"]
-    end
-    subgraph UserNet["Red definida por el usuario"]
-        A2["contenedor A (puede llamar a &quot;b&quot; por NOMBRE)"]
-    end
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo2/redes && cd academia-devops/src/modulo2/redes
@@ -317,13 +291,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    DH["Docker Hub (público, o privado)"]
-    ECR["AWS ECR (integrado con IAM AWS)"]
-    ACR["Azure Container Registry"]
-    HAR["Harbor (autoalojado, control total)"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo2/registry && cd academia-devops/src/modulo2/registry
@@ -366,14 +333,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    V[(volumen datos-rutaflow)] --> A[alpine tar czf]
-    A --> T[datos-rutaflow.tgz en el host]
-    T --> B[alpine tar xzf]
-    B --> N[(volumen nuevo)]
-    N --> P[postgres:17 restaurado]
-```
 
 ```bash
 mkdir respaldo-volumenes && cd respaldo-volumenes
@@ -455,14 +414,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    I["Dockerfile: USER 10001"] --> C["docker run"]
-    C --> R["--read-only + tmpfs /tmp"]
-    C --> K["--cap-drop ALL"]
-    C --> N["no-new-privileges"]
-    R & K & N --> P["proceso con mínimo poder"]
-```
 
 ```js
 const http = require('node:http');
@@ -533,16 +484,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    A["¿Empresa con 250+ empleados<br/>o 10 M USD+ al año?"] -->|sí| B["Docker Desktop con suscripción<br/>o un motor libre"]
-    A -->|no| C["Docker Desktop gratis<br/>o un motor libre"]
-    B --> D{"¿Sistema?"}
-    C --> D
-    D -->|"macOS"| E["Podman, Colima o Rancher Desktop"]
-    D -->|"Windows"| F["Podman o Rancher Desktop"]
-    D -->|"Linux"| G["Docker Engine o Podman nativo"]
-```
 
 La licencia de Docker Desktop (revisada en las páginas oficiales el 2026-11-18) es gratis para empresas con
 **menos de 250 empleados y menos de 10 M USD al año**. Con esa regla y el sistema operativo, la decisión queda así:

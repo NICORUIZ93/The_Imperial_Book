@@ -138,12 +138,14 @@ aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.{Estado:St
 
 </details>
 
-### Laboratorio 30.1 — Servidor, usuario y clave SSH
+#### Laboratorio 30.1 — Alta de usuario SFTP con clave pública SSH y carpeta restringida
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Crea el usuario en AWS Transfer Family restringido a su directorio S3 (`HomeDirectory`) y adjunta únicamente la clave pública SSH (nunca la privada):
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 30.1 — servidor, usuario y clave ssh.
-
-</details>
+```bash
+aws transfer create-user --server-id "$SERVER_ID" \
+  --user-name socio-logistica \
+  --role arn:aws:iam::000000000000:role/transfer-s3-socio \
+  --home-directory /rutaflow-intercambio/socio-logistica \
+  --ssh-public-key-body "$(cat ~/.ssh/id_ed25519.pub)"
+```

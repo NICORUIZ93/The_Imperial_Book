@@ -12,7 +12,7 @@ const contentDir = path.join(publicDir, 'content');
 const errors = [];
 const warnings = [];
 
-// 1. Paridad entre tracks/*.track.ts + course-data.ts (cloud) y modulo-N.md
+// 1. Paridad entre tracks/*.track.ts y modulo-N.md
 const trackEntries = getTrackEntries();
 const expectedIndex = {};
 
@@ -104,6 +104,14 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
     }
     if (/(?:\*\*Nota de verificación|\bNota honesta:)/i.test(raw)) {
       warnings.push(`Nota interna de verificación pendiente en ${entry.name}/${file}`);
+    }
+
+    if (/Este tema es principalmente conceptual en esta versión/i.test(raw)) {
+      errors.push(`Plantilla conceptual genérica prohibida en ${entry.name}/${file}`);
+    }
+
+    if (entry.name !== 'java' && /Experto<br\/>módulos 9–22/i.test(raw)) {
+      errors.push(`Diagrama de hoja de ruta copiado de Java en ${entry.name}/${file}`);
     }
 
     const openDetails = (proseNoInlineCode.match(/<details\b/gi) || []).length;

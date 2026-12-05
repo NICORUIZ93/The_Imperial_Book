@@ -4,70 +4,21 @@
 
 ## Antes de comenzar: construye un laboratorio seguro
 
-DevOps trabaja intensamente con Linux, incluso si tu computador usa Windows o macOS. Necesitas Git, VS Code, Docker y una shell compatible. Practicaremos en local para no generar costos ni modificar servidores reales.
+DevOps trabaja intensamente con Linux, incluso si tu computador usa Windows o macOS. Necesitas Git, VS Code, Docker y una shell Bash compatible. Practicaremos en contenedores y directorios locales para no generar costos ni modificar servidores reales.
 
-### Windows
+#### Entorno recomendado por sistema operativo
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+- **Windows:** habilita **WSL2** (`wsl --install -d Ubuntu`) y ejecuta tus scripts dentro de Bash en Ubuntu; evita CMD clásico para permisos POSIX o pipes.
+- **macOS:** usa **Terminal** (o iTerm2) teniendo presentes las diferencias GNU vs BSD (`sed -i ''`, `stat -f`), y usa Docker cuando necesites herramientas GNU exactas.
+- **Linux (Ubuntu/Debian):** usa la terminal nativa (`bash`) y verifica pertenecer al grupo `docker` (`id -nG`) antes de lanzar contenedores.
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar windows.
-
-</details>
-
-### macOS
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar macos.
-
-</details>
-
-### Linux (Ubuntu/Debian)
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    E0["Fundamentos<br/>módulos 0–3"]
-    E1["Aplicación<br/>módulos 4–5"]
-    E2["Integración<br/>módulos 6–8"]
-    E3["Experto<br/>módulos 9–22"]
-    E0 --> E1
-    E1 --> E2
-    E2 --> E3
-```
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
 ```bash
+uname -srm
 git --version
 docker --version
 docker compose version
-docker run --rm hello-world
+docker run --rm alpine:3.21 cat /etc/os-release
 ```
-
-```mermaid
-flowchart LR
-    E0["Fundamentos<br/>módulos 0–3"]
-    E1["Aplicación<br/>módulos 4–5"]
-    E2["Integración<br/>módulos 6–8"]
-    E3["Experto<br/>módulos 9–22"]
-    E0 --> E1
-    E1 --> E2
-    E2 --> E3
-```
-
-</details>
 
 ### Tema 1: Sistema de archivos y permisos (chmod/chown) · Básico · 20 min
 
@@ -144,13 +95,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    K1["kill &lt;pid&gt;"] --> S1["SIGTERM"] --> R1["el proceso puede capturarla y cerrar ordenadamente"]
-    K2["kill -9 &lt;pid&gt;"] --> S2["SIGKILL"] --> R2["el kernel termina el proceso, sin oportunidad de limpieza"]
-    K3["comando &"] --> R3["proceso lanzado en segundo plano, terminal libre"]
-    K4["jobs"] --> R4["lista procesos en segundo plano de esta sesión"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo0/procesos && cd academia-devops/src/modulo0/procesos
@@ -199,14 +143,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    A["cat app.log"] -->|lee el archivo completo| B["grep &quot;ERROR&quot;"]
-    B -->|filtra líneas con &quot;ERROR&quot;| C["awk '{print $1}'"]
-    C -->|extrae 1ra columna| D["sort"]
-    D -->|ordena| E["uniq -c"]
-    E -->|cuenta ocurrencias únicas| F["resultado"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo0/filtros && cd academia-devops/src/modulo0/filtros
@@ -252,13 +188,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    S["#!/bin/bash<br/>set -euo pipefail"]
-    S --> E["e: el script se detiene en el primer comando que falle"]
-    S --> U["u: falla si usas una variable no definida"]
-    S --> P["pipefail: un pipe falla si CUALQUIER comando de la cadena falla"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo0/robusto && cd academia-devops/src/modulo0/robusto
@@ -310,15 +239,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    C["*/5 * * * * /ruta/script.sh"]
-    C --> M["minuto (0-59, */5 = cada 5 minutos)"]
-    C --> H["hora (0-23)"]
-    C --> D["día del mes (1-31)"]
-    C --> MO["mes (1-12)"]
-    C --> W["día de la semana (0-6, 0=domingo)"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo0/cron && cd academia-devops/src/modulo0/cron
@@ -364,10 +284,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    L1["Capa 1: Autenticación SSH por clave pública"] --> L2["Capa 2: Firewall (ufw/iptables)"] --> L3["Capa 3: SELinux / AppArmor"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo0/hardening && cd academia-devops/src/modulo0/hardening
@@ -404,13 +320,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    Cliente --> DNS["DNS (ejemplo.com → 203.0.113.10)"] --> LB["Balanceador de carga"]
-    LB --> I1["Instancia 1"]
-    LB --> I2["Instancia 2"]
-    LB --> I3["Instancia 3"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo0/redes && cd academia-devops/src/modulo0/redes
@@ -443,10 +352,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    Plan --> Code --> Build --> Test --> Release --> Deploy --> Operate --> Monitor --> Plan
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo0/cultura && cd academia-devops/src/modulo0/cultura
@@ -569,14 +474,6 @@ services:
     depends_on: [backend]
 ```
 
-```mermaid
-flowchart LR
-  C[Cliente :8080] --> E[NGINX edge]
-  E -->|/api/health se convierte en /health| B[backend:3000]
-  E --> A[access log JSON]
-  B -. no publica puerto al host .- E
-```
-
 </details>
 
 ### Tema 10: Usuarios, grupos, permisos compartidos y sudo con mínimo privilegio · Básico · 20 min
@@ -602,13 +499,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    A[ana] --> G[grupo despacho]
-    G --> D["/srv/rutaflow/manifiestos 2770"]
-    B[beto] -. sin grupo .-> D
-    A --> S[sudo: solo systemctl restart despacho]
-```
 
 ```bash
 mkdir usuarios-linux && cd usuarios-linux
@@ -700,13 +590,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    T[reporte-despacho.timer] -- 06:30 --> S[reporte-despacho.service]
-    S -- User=ana --> P[reporte-despacho.sh]
-    P -- stdout --> J[(journal)]
-    J --> Q[journalctl -u reporte-despacho]
-```
 
 ```bash
 mkdir systemd-despacho && cd systemd-despacho

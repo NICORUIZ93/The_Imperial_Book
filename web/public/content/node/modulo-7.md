@@ -151,14 +151,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    T["tarifa(kilos, urgente)"] --> D{"kilos <= 0"}
-    D -->|"sí: sin probar"| E["RangeError"]
-    D -->|"no: probado"| U{"urgente"}
-    U -->|"sí: sin probar"| X["base * 2"]
-    U -->|"no: probado"| B["base"]
-```
 
 ```js
 export function tarifa(kilos, urgente = false) {
@@ -890,12 +882,12 @@ jobs:
 
 </details>
 
-### Ejercicio independiente y salida
+#### Ejercicio independiente y cierre del proyecto
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Añade una prueba con `node:test` que verifique la expiración real de caché o límite de peticiones sin `setTimeout` reales (usando `t.mock.timers.enable()`), y ejecuta la suite nativa con cobertura mínima en terminal:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar ejercicio independiente y salida.
+```bash
+node --test --experimental-test-coverage
+```
 
-</details>
+Asegúrate de que las líneas cubiertas superan el umbral definido en tu workflow antes de abrir el pull request.

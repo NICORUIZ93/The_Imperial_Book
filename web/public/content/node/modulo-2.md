@@ -262,13 +262,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    A["posiciones.csv<br/>134 KB"] --> G["createGzip()"]
-    G --> Z["posiciones.csv.gz"]
-    Z --> U["createGunzip()"]
-    U --> C["copia.csv<br/>idéntica"]
-```
 
 ```js
 import { createReadStream, createWriteStream } from 'node:fs';
@@ -331,16 +324,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant R as Readable rápido
-    participant B as Búfer
-    participant W as Writable lento
-    R->>B: write(chunk)
-    B-->>R: false: pausa
-    W->>B: consume
-    B-->>R: drain: reanuda
-```
 
 ```js
 import { Writable } from "node:stream";

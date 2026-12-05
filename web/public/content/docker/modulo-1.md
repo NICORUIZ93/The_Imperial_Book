@@ -87,11 +87,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    E1[".env.example (SÍ se versiona)<br/>POSTGRES_PASSWORD="]
-    E2[".env (NO se versiona, en .gitignore)<br/>POSTGRES_PASSWORD=real-secreto-123"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo3/env-demo && cd academia-devops/src/modulo3/env-demo
@@ -147,18 +142,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    subgraph P1["Proyecto &quot;app-principal&quot; (red: app-principal_default)"]
-        direction LR
-        A1["app"] -->|por nombre| D1["db"]
-        A1 -->|por nombre| Cc1["cache"]
-    end
-    subgraph P2["Proyecto &quot;otro-proyecto&quot; (red: otro-proyecto_default)"]
-        direction LR
-        W1["web"] -->|SU PROPIO db, sin relación con el otro proyecto| D2["db"]
-    end
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo3/proyecto-a academia-devops/src/modulo3/proyecto-b
@@ -210,14 +193,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    C["docker-compose.yml"]
-    C --> A["app (sin perfil → siempre se levanta)"]
-    C --> D["db (sin perfil → siempre se levanta)"]
-    C --> AD["admin-db (profiles: [&quot;debug&quot;] → solo con --profile debug)"]
-    C --> G["generador (profiles: [&quot;seed&quot;] → solo con --profile seed)"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo3/perfiles && cd academia-devops/src/modulo3/perfiles

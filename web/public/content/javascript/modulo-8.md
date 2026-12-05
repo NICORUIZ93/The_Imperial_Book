@@ -121,11 +121,6 @@ export function delegarAcciones(lista, alSeleccionar) {
 }
 ```
 
-```mermaid
-flowchart BT
-    BUTTON["botón dentro de una guía"] --> LI["li[data-numero]"] --> LIST["ul: único listener"]
-```
-
 ```js
 import { delegarAcciones } from "./ui/eventos-guias.js";
 
@@ -482,12 +477,10 @@ npm run dev
 
 </details>
 
-### Comprueba lo construido
+#### Comprueba lo construido
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Levanta el servidor de desarrollo y verifica en el panel **Performance** que la planificación con `requestAnimationFrame` o tareas troceadas mantiene los frames bajo 16 ms sin bloquear la escritura ni los clics del usuario:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar comprueba lo construido.
-
-</details>
+```bash
+npm run dev
+```

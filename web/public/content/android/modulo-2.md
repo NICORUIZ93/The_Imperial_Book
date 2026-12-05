@@ -259,17 +259,6 @@ sequenceDiagram
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-  participant U as Usuario (gesto)
-  participant S as Sistema Android
-  participant A as App
-  U->>S: desliza desde el borde
-  S->>A: Flow BackEventCompat (progreso)
-  A->>S: anima transición propia
-  U->>S: completa el gesto
-  S->>A: decide: diálogo o navegar
-```
 
 </details>
 

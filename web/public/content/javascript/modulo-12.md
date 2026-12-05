@@ -34,15 +34,6 @@ title.textContent = product.name;
 card.replaceChildren(title);
 ```
 
-```mermaid
-flowchart LR
-    INPUT["URL / API / storage"] --> VALIDATE["validar estructura"]
-    VALIDATE --> TEXT["textContent para texto"]
-    VALIDATE --> URL["allowlist para URL"]
-    VALIDATE --> HTML["sanitizador mantenido si se permite HTML"]
-    CSP["CSP / Trusted Types"] -. "defensa adicional" .-> TEXT
-```
-
 ```bash
 mkdir ejemplo-seguridad-browser
 cd ejemplo-seguridad-browser
@@ -160,12 +151,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    FAILURE["fallo"] --> RECOVER{"¿la capa puede recuperar?"}
-    RECOVER -->|"sí"| STATE["estado explícito + reintento controlado"]
-    RECOVER -->|"no"| CAUSE["propagar con cause"] --> BOUNDARY["frontera UI"] --> EVENT["evento mínimo correlacionado"]
-```
 
 ```bash
 mkdir ejemplo-errores-privacidad
@@ -241,11 +226,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    BASE["HTML funcional"] --> DETECT["detectar capacidad"] --> ENHANCE["mejora opcional"]
-    DATA["instante + zona / cantidad + moneda / texto + locale"] --> INTL["Intl"] --> PRESENT["presentación local"]
-```
 
 </details>
 
@@ -253,11 +233,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    BASE["HTML funcional"] --> DETECT["detectar capacidad"] --> ENHANCE["mejora opcional"]
-    DATA["instante + zona / cantidad + moneda / texto + locale"] --> INTL["Intl"] --> PRESENT["presentación local"]
-```
 
 ```bash
 mkdir ejemplo-locale-time
@@ -299,42 +274,15 @@ npm test -- src/i18n/formatear-seguimiento.test.js
 
 </details>
 
-### ECMAScript vivo, propuestas y fechas modernas
+#### Endurecimiento de la SPA y verificación ECMAScript moderna
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+1. **Fechas y APIs modernas:** usa `Intl.DateTimeFormat` con zona explícita o `Temporal` (con polyfill donde el entorno aún no lo soporte nativamente) evitando mutar objetos `Date`.
+2. **Endurecimiento de SPA:** valida con pruebas automatizadas que toda entrada de usuario se inserta con `textContent` (nunca `innerHTML` sin sanitizar), que el router aborta peticiones pendientes al cambiar de vista y que `localStorage` solo guarda preferencias no sensibles:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar ecmascript vivo, propuestas y fechas modernas.
+```bash
+npm run lint
+npm test
+npm run build
+```
 
-</details>
-
-### Proyecto de endurecimiento de la SPA
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar proyecto de endurecimiento de la spa.
-
-</details>
-
-### Comprueba lo construido
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar comprueba lo construido.
-
-</details>
-
-### Método de estudio y proyecto de ampliación
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar método de estudio y proyecto de ampliación.
-
-</details>
+3. **Ampliación recomendada:** agrega una política CSP sin `'unsafe-inline'` y mide la ausencia de fugas de listeners tras 20 cambios de ruta consecutivos.

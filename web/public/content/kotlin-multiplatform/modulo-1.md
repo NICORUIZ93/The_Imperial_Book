@@ -31,12 +31,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  A["ObtenerTareasPendientesUseCase"] --> B["TareaRepository (interfaz)"]
-  B -.->|implementación real| C[TareaRepositoryImpl]
-  B -.->|implementación fake| D[FakeTareaRepository]
-```
 
 </details>
 
@@ -223,13 +217,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  A["single: TareaRepository"] -->|misma instancia siempre| B[primera solicitud]
-  A -->|misma instancia siempre| C[segunda solicitud]
-  D["factory: ObtenerTareasPendientesUseCase"] -->|instancia NUEVA| E[primera solicitud]
-  D -->|instancia NUEVA| F[segunda solicitud]
-```
 
 </details>
 
@@ -237,13 +224,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  A["single: TareaRepository"] -->|misma instancia siempre| B[primera solicitud]
-  A -->|misma instancia siempre| C[segunda solicitud]
-  D["factory: ObtenerTareasPendientesUseCase"] -->|instancia NUEVA| E[primera solicitud]
-  D -->|instancia NUEVA| F[segunda solicitud]
-```
 
 ```kotlin
 package com.academia.kmp

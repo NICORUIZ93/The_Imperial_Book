@@ -143,21 +143,6 @@ Lambda debe devolver                            Lambda devuelve lo que sea,
 {statusCode, headers, body}                     otra plantilla VTL lo transforma
 ```
 
-```mermaid
-sequenceDiagram
-  participant Cliente
-  participant APIGW as API Gateway (Floci)
-  participant Lambda as Función Lambda
-  participant DynamoDB
-
-  Cliente->>APIGW: GET /tareas
-  APIGW->>Lambda: invoke (integración proxy, event = petición completa)
-  Lambda->>DynamoDB: get-item / query
-  DynamoDB-->>Lambda: item(s) encontrados
-  Lambda-->>APIGW: {statusCode: 200, body: JSON}
-  APIGW-->>Cliente: respuesta HTTP 200
-```
-
 ```bash
 aws apigateway put-integration --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST \
   --type AWS_PROXY --integration-http-method POST \
@@ -244,12 +229,15 @@ curl -X POST "http://localhost:4566/restapis/$API_ID/dev/_user_request_/entregas
 
 </details>
 
-### Laboratorio 6.1 — Construir y desplegar el endpoint
+#### Laboratorio 6.1 — Construir y desplegar el endpoint HTTP
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Expón la función Lambda tras un API Gateway HTTP API, crea la ruta `POST /entregas` y verifica los códigos `201` y `400` con `curl`:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 6.1 — construir y desplegar el endpoint.
-
-</details>
+```bash
+API_ID=$(aws apigatewayv2 create-api --name rutaflow-http --protocol-type HTTP \
+  --target arn:aws:lambda:us-east-1:000000000000:function:validar-envio \
+  --query 'ApiId' --output text)
+aws apigatewayv2 get-apis --query "Items[?ApiId=='$API_ID'].ApiEndpoint" --output text
+curl -i -X POST "$AWS_ENDPOINT_URL/restapis/$API_ID/local/_user_request_/entregas" \
+  -H "Content-Type: application/json" -d '{"envioId":"RF-601"}'
+```

@@ -45,20 +45,6 @@ aws dynamodb put-item --table-name ShipmentEvents --item \
   '{"shipmentId":{"S":"env-4471"},"sequence":{"N":"1"},"tipo":{"S":"creado"}}'
 ```
 
-```mermaid
-flowchart LR
-    subgraph SQL["Base de datos relacional (SQL) — esquema fijo, todas las filas tienen las mismas columnas"]
-        direction TB
-        R1["id=1, titulo=A, estado=pendiente"]
-        R2["id=2, titulo=B, estado=hecho"]
-    end
-    subgraph DDB["DynamoDB (NoSQL)"]
-        direction TB
-        D1["id: 1 · titulo: A · estado: pendiente"]
-        D2["id: 2 · titulo: B · estado: hecho · prioridad: alta (atributo extra)"]
-    end
-```
-
 ```bash
 aws dynamodb create-table --table-name ShipmentEvents \
   --attribute-definitions AttributeName=shipmentId,AttributeType=S AttributeName=sequence,AttributeType=N \
@@ -100,13 +86,6 @@ HASH: ________
 RANGE: ________ (o NONE si solo HASH)
 Justificación en 2 líneas: ________
 Unidades de lectura Scan vs Query: ________ vs ________
-```
-
-```mermaid
-flowchart TD
-    T["Tabla: Tareas (clave primaria: id)"]
-    T --> I1["Item 1: id t-001, Comprar leche, pendiente"]
-    T --> I2["Item 2: id t-002, Pagar factura, hecho, prioridad alta"]
 ```
 
 ```bash
@@ -284,12 +263,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    Primary["Tabla base<br/>HASH: shipmentId<br/>RANGE: sequence"]
-    Primary -->|"eventual consistency"| GSI["GSI EstadoIndex<br/>HASH: estado<br/>RANGE: sequence"]
-    Primary -->|"strong consistency"| LSI["LSI opcional<br/>Misma HASH<br/>RANGE distinto<br/>Límite 10GB"]
-```
 
 ```mermaid
 flowchart TD
@@ -344,12 +317,6 @@ Justificación: ________
 Costo estimado Scan vs Query: ________
 ```
 
-```mermaid
-flowchart LR
-    Q["Query usuario_id = u-001; lee solo items de esa particion"]
-    S["Scan estado pendiente; examina todos los items de la tabla"]
-```
-
 ```bash
 aws dynamodb scan --table-name ShipmentEvents --select COUNT
 aws dynamodb query --table-name ShipmentEvents \
@@ -359,22 +326,33 @@ aws dynamodb query --table-name ShipmentEvents \
 
 </details>
 
-### Laboratorio 4.1 — CRUD completo
+#### Laboratorio 4.1 — CRUD completo en DynamoDB
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Crea la tabla `Envios` (PK `envioId`), inserta un ítem, actualízalo de forma condicional y verifica su lectura directa por clave:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 4.1 — crud completo.
+```bash
+aws dynamodb create-table --table-name Envios \
+  --attribute-definitions AttributeName=envioId,AttributeType=S \
+  --key-schema AttributeName=envioId,KeyType=HASH \
+  --billing-mode PAY_PER_REQUEST
 
-</details>
+aws dynamodb put-item --table-name Envios \
+  --item '{"envioId":{"S":"ENV-401"},"estado":{"S":"CREADO"},"version":{"N":"1"}}'
+aws dynamodb update-item --table-name Envios \
+  --key '{"envioId":{"S":"ENV-401"}}' \
+  --update-expression "SET estado = :e, version = version + :uno" \
+  --condition-expression "version = :esperada" \
+  --expression-attribute-values '{":e":{"S":"EN_RUTA"},":uno":{"N":"1"},":esperada":{"N":"1"}}'
+aws dynamodb get-item --table-name Envios --key '{"envioId":{"S":"ENV-401"}}'
+```
 
-### Laboratorio 4.2 — Query vs Scan
+#### Laboratorio 4.2 — `Query` vs `Scan`
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Compara una lectura indexada con `Query` por clave primaria frente a `Scan` (que recorre toda la tabla y consume RCU completas), midiendo `ScannedCount` vs `Count` en la respuesta `--return-consumed-capacity TOTAL`:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 4.2 — query vs scan.
-
-</details>
+```bash
+aws dynamodb query --table-name Envios --key-condition-expression "envioId = :id" \
+  --expression-attribute-values '{":id":{"S":"ENV-401"}}' --return-consumed-capacity TOTAL
+aws dynamodb scan --table-name Envios --filter-expression "estado = :e" \
+  --expression-attribute-values '{":e":{"S":"EN_RUTA"}}' --return-consumed-capacity TOTAL
+```

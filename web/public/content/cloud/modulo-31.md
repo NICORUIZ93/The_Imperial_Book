@@ -39,14 +39,6 @@ resource "aws_security_group_rule" "api_to_db" {
 }
 ```
 
-```mermaid
-flowchart LR
-    I["Internet"] --> W["edge/WAF"] --> B["balanceador"] --> A["API privada"] --> D["DB privada"]
-    B --> L["logs/metrics"]
-    A --> EP["endpoint privado"]
-    ND["flujo no declarado"] -->|bloqueado| X["✗"]
-```
-
 ```bash
 DB_SG=$(aws ec2 create-security-group --group-name rutaflow-db-interna \
   --description "Solo accesible desde demo-nodo" --query GroupId --output text)
@@ -91,16 +83,6 @@ flowchart TD
     "Condition": {"StringNotLike": {"aws:PrincipalArn": "*/SecurityAutomation"}}
   }]
 }
-```
-
-```mermaid
-flowchart TD
-    ID["identidad federada"] --> ORG["organización RutaFlow"]
-    ORG --> SEC["cuenta seguridad/logs\n(inmutables)"]
-    ORG --> PROD["cuenta producción"]
-    ORG --> NOPROD["cuenta no-producción"]
-    ORG --> SAND["cuenta sandbox"]
-    SEC -.->|"guardrail: Deny StopLogging"| PROD
 ```
 
 ```bash
@@ -149,12 +131,6 @@ pedidos          30 min    5 min     warm standby + réplica
 pagos            5 min     ~0        proveedor idempotente + failover ensayado
 ```
 
-```mermaid
-flowchart LR
-    A["región A: zonas A/B\n(disponibilidad)"] -->|"réplica/backup"| B["región B o almacén aislado\n(recuperación)"]
-    F["fallo"] --> DET["detectar"] --> CONT["contener"] --> REST["conmutar/restaurar"] --> VAL["validar"] --> COM["comunicar"]
-```
-
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
 ```
@@ -196,12 +172,6 @@ experiment:
   action: "terminar una réplica no líder"
   abort: "error_rate > 0.05 for 2m"
   verify: ["alarm fired", "traffic shifted", "capacity recovered"]
-```
-
-```mermaid
-flowchart LR
-    B["backup"] --> R["restaurar aislado"] --> I["integridad"] --> PF["prueba funcional"] --> M["medir RTO/RPO"]
-    H["hipótesis"] --> L["limitar"] --> IF["inyectar fallo"] --> O["observar"] --> AB["abortar/recuperar"] --> AP["aprender"]
 ```
 
 ```bash
@@ -323,13 +293,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    P["terraform plan -json"] --> R["residencia.sh"]
-    R --> C{"¿datos=personales<br/>fuera de regiones permitidas?"}
-    C -->|sí| B["BLOQUEADO: CI falla"]
-    C -->|no| A["apply"]
-```
 
 Crea `residencia.sh`. `jq` recorre los cambios del plan de Terraform y la salida decide si el CI falla:
 
@@ -377,22 +340,12 @@ salida: 1
 
 </details>
 
-### Nube de evolución continua y vigilancia de retiros
+#### Vigilancia de retiros en la nube y proyecto de ampliación
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+1. **Detección continua de deprecaciones:** consulta qué funciones Lambda mantienen runtimes antiguos (`python3.9`, `nodejs18.x`) y programa su actualización antes de la ventana de fin de soporte:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar nube de evolución continua y vigilancia de retiros.
+```bash
+aws lambda list-functions --query 'Functions[?Runtime==`nodejs18.x` || Runtime==`python3.9`].{Nombre:FunctionName,Runtime:Runtime}'
+```
 
-</details>
-
-### Método de estudio y proyecto de ampliación
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar método de estudio y proyecto de ampliación.
-
-</details>
+2. **Proyecto de ampliación:** combina en Terraform un pipeline completo (API Gateway -> Lambda `nodejs24.x` -> SQS con DLQ -> DynamoDB con PITR y alarmas CloudWatch), ejecútalo sobre Floci en local y automatiza la destrucción limpia (`terraform destroy`) y recreación reproducible en CI.

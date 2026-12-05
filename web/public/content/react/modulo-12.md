@@ -197,31 +197,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph TD
-    A["Patrón correcto<br/>useEnvios encapsulado"]
-    B["Componente 1<br/>useEnvios"]
-    C["Componente 2<br/>useEnvios"]
-    D["Componente 3<br/>useEnvios"]
-    E["Cache unificada<br/>queryKey: envios"]
-    
-    A --> B
-    A --> C
-    A --> D
-    B -->|comparte| E
-    C -->|comparte| E
-    D -->|comparte| E
-    
-    F["Patrón incorrecto<br/>useQuery directo"]
-    G["Componente typo<br/>queryKey: envio"]
-    H["Cache duplicada<br/>disparada redundante"]
-    
-    F --> G
-    G -->|crea| H
-    
-    style E fill:#e8f5e9
-    style H fill:#ffebee
-```
 
 ```ts
 import { useQuery } from '@tanstack/react-query'

@@ -222,22 +222,6 @@ graph LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph LR
-    A["Tecla presionada<br/>urgente"] -->|Prioridad 1| B["Actualizar input<br/>render inmediato"]
-    C["Filtrar 10k items<br/>no urgente"] -->|Prioridad 2| D["useTransition<br/>puede esperar"]
-    A -.->|Interrumpe| D
-    B --> E["Input responde<br/>instantáneamente"]
-    D --> F["Lista se actualiza<br/>en background"]
-    
-    G["Fiber: árbol interrumpible<br/>y priorizable"]
-    G -.->|Posibilita| A
-    G -.->|Posibilita| D
-    
-    style B fill:#4caf50
-    style E fill:#4caf50
-    style F fill:#ff9800
-```
 
 ```jsx
 import { useState, useTransition } from 'react';
@@ -381,14 +365,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    P["Padre: crea la promesa una vez"] --> S["Suspense fallback: Cargando"]
-    S --> D["DetalleEnvio: use(promesa)"]
-    D -->|pendiente| S
-    D -->|resuelta| V["muestra el envío"]
-    D -->|rechazada| E["ErrorBoundary: mensaje"]
-```
 
 ```jsx
 import { createContext, Suspense, use, useState } from 'react';
@@ -462,13 +438,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    C["Código del componente"] --> L{"¿Cumple las reglas de React?"}
-    L -->|sí| M["Compiler agrega memoización"]
-    L -->|no| S["Compiler lo salta + aviso del linter"]
-    M --> D["React DevTools: insignia Memo ✨"]
-```
 
 ```js
 import babel from '@rolldown/plugin-babel';

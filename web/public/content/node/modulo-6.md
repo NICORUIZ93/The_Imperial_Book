@@ -502,19 +502,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-  participant C as Cliente
-  participant A as API
-  C->>A: POST /api/auth/login { email, password }
-  A->>A: Verifica hash y firma JWT
-  A-->>C: 200 { token }
-  C->>A: GET /api/usuarios (sin token)
-  A-->>C: 401 No autorizado
-  C->>A: GET /api/usuarios + Authorization: Bearer <token>
-  A->>A: Middleware valida el JWT
-  A-->>C: 200 [ usuarios sin hashes ]
-```
 
 ```bash
 mkdir ejemplo-login-flow
@@ -618,12 +605,12 @@ curl -s -i http://127.0.0.1:3000/api/usuarios \
 
 </details>
 
-### Proyecto 6: API operativa de entregas
+#### Proyecto 6: API operativa de entregas protegida
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Ejecuta la secuencia completa de autenticación (registro/login -> emisión de token -> acceso con `Authorization: Bearer`) y comprueba que rutas protegidas devuelven `401` sin cabecera válida, `403` con rol insuficiente y `429` al superar el límite de intentos:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar proyecto 6: api operativa de entregas.
-
-</details>
+```bash
+for i in 1 2 3 4 5 6; do
+  curl -s -o /dev/null -w "intento $i -> %{http_code}\n" http://127.0.0.1:3000/api/usuarios
+done
+```

@@ -84,13 +84,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  A["expect fun nombrePlataforma()"] --> B["actual (androidMain): Build.VERSION"]
-  A --> C["actual (iosMain): UIDevice.systemName"]
-  D[compilador] -->|vincula en COMPILACIÓN, no en ejecución| B
-  D --> C
-```
 
 ```kotlin
 // shared/src/commonMain/kotlin/com/academia/kmp/Plataforma.kt
@@ -220,13 +213,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-  A[commonMain] --> B[appleMain]
-  A --> C[androidMain]
-  B --> D[iosMain]
-  B --> E[macosMain]
-```
 
 ```kotlin
 // jerarquía intermedia: iosMain y macosMain dependen de appleMain, no directamente de commonMain
@@ -322,13 +308,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    T["gradle/libs.versions.toml"] --> P["build-logic: rutaflow.kmp.library"]
-    P --> S["shared/build.gradle.kts<br/>id('rutaflow.kmp.library')"]
-    P --> F["feature-envios/build.gradle.kts<br/>id('rutaflow.kmp.library')"]
-    T --> S & F
-```
 
 ```toml
 [versions]
@@ -409,13 +388,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    C["commonMain: tarifa()"] --> J["jvm: servidor Ktor"]
-    C --> S["js: cotizador web (@JsExport)"]
-    C --> W["wasmJs: Compose web"]
-    C --> I["ios / android: apps"]
-```
 
 ```kotlin
 pluginManagement { includeBuild("build-logic") }

@@ -38,15 +38,6 @@ suspend fun cargarPantalla() = coroutineScope {
 }
 ```
 
-```mermaid
-flowchart LR
-  A[coroutineScope] --> B["async obtenerUsuario()"]
-  A --> C["async obtenerPedidos()"]
-  B --> D[ambas en paralelo]
-  C --> D
-  A -->|cancelado| E[cancela B y C en cascada]
-```
-
 ```kotlin
 package com.academia.kmp
 

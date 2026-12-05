@@ -339,25 +339,6 @@ graph LR
 * Ejecutar: `npm run build && npm start` en el proyecto Next.js `app` del módulo 10
 
 #### ► CÓMO FUNCIONA
-```mermaid
-graph LR
-    A["Request con locale/zona"] --> B["HTML servidor"]
-    B --> C["Payload JSON"]
-    C --> D["Primer render cliente"]
-    D -->|Coincide| E["Hidratación exitosa"]
-    D -->|No coincide| F["Hydration mismatch"]
-    
-    G["Build"] --> H["Presupuesto JS"]
-    H --> I["Canary deploy"]
-    I --> J["RUM por deployment ID"]
-    J -->|Éxito| K["Ampliar a producción"]
-    J -->|Regresión| L["Rollback compatible"]
-    
-    style E fill:#4caf50
-    style F fill:#f44336
-    style K fill:#4caf50
-    style L fill:#ff9800
-```
 
 </details>
 
@@ -375,26 +356,6 @@ const due = new Intl.DateTimeFormat(locale, {
   dateStyle: 'long',
   timeZone: userTimeZone,
 }).format(new Date(task.dueAt));
-```
-
-```mermaid
-graph LR
-    A["Request con locale/zona"] --> B["HTML servidor"]
-    B --> C["Payload JSON"]
-    C --> D["Primer render cliente"]
-    D -->|Coincide| E["Hidratación exitosa"]
-    D -->|No coincide| F["Hydration mismatch"]
-    
-    G["Build"] --> H["Presupuesto JS"]
-    H --> I["Canary deploy"]
-    I --> J["RUM por deployment ID"]
-    J -->|Éxito| K["Ampliar a producción"]
-    J -->|Regresión| L["Rollback compatible"]
-    
-    style E fill:#4caf50
-    style F fill:#f44336
-    style K fill:#4caf50
-    style L fill:#ff9800
 ```
 
 ```tsx
@@ -452,14 +413,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    A["React 18.2"] --> B["18.3: ver avisos"]
-    B --> C["corregir avisos"]
-    C --> D["codemod react/19"]
-    D --> E["React 19 + ajustes manuales"]
-    E --> F["pruebas + build + recorrido"]
-```
 
 ```jsx
 // ANTES (React 18 y anteriores):
@@ -504,32 +457,15 @@ Después del codemod y de React 19: npm test pasa y npm run build termina sin er
 
 </details>
 
-### React 19.2, Compiler y seguridad de Server Components
+#### Auditoría final de React 19, Compiler y Server Components
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+1. **Adopción de React Compiler y React 19:** habilita `eslint-plugin-react-hooks` actualizado, valida los Server Actions con esquemas en servidor (`zod`/validador) y verifica que ninguna prop sensible ni secreto cruce la frontera `"use client"`.
+2. **Hidratación y build reproducible:** ejecuta el análisis estático y el build de producción para confirmar cero mismatches de hidratación:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar react 19.2, compiler y seguridad de server components.
+```bash
+npm run lint
+npm test -- --run
+npm run build
+```
 
-</details>
-
-### Proyecto: auditoría resiliente de la SPA y su versión Next.js
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar proyecto: auditoría resiliente de la spa y su versión next.js.
-
-</details>
-
-### Método de estudio y proyecto de ampliación
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar método de estudio y proyecto de ampliación.
-
-</details>
+3. **Proyecto de ampliación:** toma una vista del proyecto Next.js con Server Component + formulario con `useActionState`, añade `ErrorBoundary` de recuperación con reintento y verifica el flujo completo sin JavaScript y con red lenta 3G.

@@ -56,13 +56,6 @@ INFO correlation_id=5e4cb908-9175-4b8d-a8b7-089ac5e2e211 accion=procesar_tarea
 INFO correlation_id=5e4cb908-9175-4b8d-a8b7-089ac5e2e211 accion=tarea_guardada
 ```
 
-```mermaid
-flowchart LR
-    AG["API Gateway\nlog: shipmentId=env-4471"] --> L["Lambda confirmar-entrega\nlog: shipmentId=env-4471"]
-    L --> Q["SQS DeliveryCommands\nmensaje: shipmentId=env-4471"]
-    Q --> W["Worker asíncrono\nlog: shipmentId=env-4471"]
-```
-
 ```bash
 aws logs create-log-group --log-group-name /rutaflow/confirmar-entrega
 aws logs create-log-stream --log-group-name /rutaflow/confirmar-entrega --log-stream-name invocacion-001
@@ -112,11 +105,6 @@ flowchart LR
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Genera un error controlado al confirmar una entrega y haz que active el filtro y la alarma definidos. Registra la demora observada y el enlace al diagnóstico que recibirá la persona de guardia.
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    A["Log #quot;ERROR ...#quot; emitido"] --> B["metric filter cuenta ocurrencias"] --> C["métrica #quot;Errores#quot; incrementa"]
-    C --> D["métrica #quot;Errores#quot; > 5 en 60s"] --> E["alarma se dispara"] --> F["notificación automática al equipo"]
-```
 
 </details>
 
@@ -127,12 +115,6 @@ flowchart LR
 ```bash
 aws logs put-metric-filter --log-group-name /mi-app/backend --filter-name ContarErrores --filter-pattern "ERROR" --metric-transformations metricName=Errores,metricNamespace=MiApp,metricValue=1
 aws cloudwatch put-metric-alarm --alarm-name MuchosErrores --metric-name Errores --namespace MiApp --statistic Sum --period 60 --threshold 5 --comparison-operator GreaterThanThreshold --evaluation-periods 1
-```
-
-```mermaid
-flowchart LR
-    A["Log #quot;ERROR ...#quot; emitido"] --> B["metric filter cuenta ocurrencias"] --> C["métrica #quot;Errores#quot; incrementa"]
-    C --> D["métrica #quot;Errores#quot; > 5 en 60s"] --> E["alarma se dispara"] --> F["notificación automática al equipo"]
 ```
 
 ```bash

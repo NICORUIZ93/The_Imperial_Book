@@ -37,14 +37,6 @@ aws cognito-idp create-user-pool --pool-name MiApp --auto-verified-attributes em
 aws cognito-idp create-user-pool-client --user-pool-id <pool-id> --client-name web-client --no-generate-secret
 ```
 
-```mermaid
-flowchart LR
-    U["Conductor"] -->|sign-up + password| CP["Cognito User Pool\n(hashing, verificación, códigos)"]
-    CP -->|UserConfirmed:false + UserSub| U
-    U -->|confirm-sign-up con código| CP
-    CP -->|usuario confirmado, listo para initiate-auth| U
-```
-
 ```bash
 POOL_ID=$(aws cognito-idp create-user-pool --pool-name RutaFlowConductores --auto-verified-attributes email --query UserPool.Id --output text)
 CLIENT_ID=$(aws cognito-idp create-user-pool-client --user-pool-id "$POOL_ID" --client-name app-conductor --no-generate-secret --query UserPoolClient.ClientId --output text)
@@ -78,13 +70,6 @@ flowchart LR
 #### Código y verificación
 ```bash
 aws cognito-idp initiate-auth --client-id <client-id> --auth-flow USER_PASSWORD_AUTH --auth-parameters USERNAME=alice@ejemplo.com,PASSWORD="Segura123!"
-```
-
-```mermaid
-flowchart LR
-    A["Access Token"] --> A1["autoriza acceso a APIs (permisos, scopes)"]
-    B["ID Token"] --> B1["identidad del usuario (sub, email, grupos)"]
-    C["Refresh Token"] --> C1["renueva Access/ID Token sin reingresar credenciales"]
 ```
 
 ```bash

@@ -213,14 +213,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    B["build: imagen @sha256:abc"] --> T["pruebas + cobertura >= 80 %"]
-    T --> S["escaneo: 0 críticas"]
-    S --> ST["deploy staging @sha256:abc"]
-    ST --> A{"aprobación"}
-    A --> P["deploy producción @sha256:abc"]
-```
 
 ```yaml
 name: entrega

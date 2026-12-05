@@ -33,14 +33,6 @@ aws sns subscribe --topic-arn arn:aws:sns:us-east-1:000000000000:mis-alertas --p
 aws sns publish --topic-arn ... --message "Alerta importante"
 ```
 
-```mermaid
-flowchart LR
-    P["Publicador"] --> T["Topic SNS"]
-    T --> S1["Suscriptor 1 (SQS: procesar)"]
-    T --> S2["Suscriptor 2 (Lambda: notificar)"]
-    T --> S3["Suscriptor 3 (Email: alertar)"]
-```
-
 ```bash
 TOPIC_ARN=$(aws sns create-topic --name rutaflow-envio-entregado --query TopicArn --output text)
 NOTIF_Q=$(aws sqs create-queue --queue-name notificaciones-cliente --query QueueUrl --output text)
@@ -97,15 +89,6 @@ aws events put-events --entries '[{"Source":"mi.app","DetailType":"TareaCreada",
 ```bash
 aws events put-rule --name ReglaEjemplo --event-bus-name mi-bus --event-pattern '{"source":["mi.app"]}'
 # Solo eventos con source="mi.app" disparan esta regla, filtrado declarativo sobre el contenido
-```
-
-```mermaid
-flowchart LR
-    E1["evento estado=entregado"] --> BUS["Event Bus rutaflow-eventos"]
-    E2["evento estado=en_ruta"] --> BUS
-    BUS --> RULE{"Regla SoloEntregados\ndetail.estado == entregado"}
-    RULE -->|"coincide"| DEST["destino configurado\n(ej. notificar SMS)"]
-    RULE -->|"no coincide"| DROP["entra al bus, no dispara nada"]
 ```
 
 ```bash

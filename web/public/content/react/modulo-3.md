@@ -100,22 +100,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph TD
-    A["Formulario con 10+ campos"]
-    
-    B["Con useState individual"] -->|Cada tecla| C["setFieldValue dispara<br/>Re-render completo"]
-    C -->|Costo| D["10+ renders por tecla<br/>Formulario lento"]
-    
-    E["Con React Hook Form"] -->|Cada tecla| F["useRef/DOM interno<br/>Sin setState"]
-    F -->|Costo| G["0 re-renders de React<br/>Solo en submit"]
-    
-    A -->|Enfoque 1| B
-    A -->|Enfoque 2| E
-    
-    style D fill:#ffebee
-    style G fill:#e8f5e9
-```
 
 ```jsx
 const { register, handleSubmit, formState: { errors } } = useForm();
@@ -284,17 +268,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant U as Mensajero
-    participant F as Formulario
-    participant S as Servidor
-    U->>F: envía «portería cerrada»
-    F->>F: agregarOptimista: nota «enviando…»
-    F->>S: guardarNota()
-    S-->>F: ok o error
-    F->>F: notas reales actualizadas o nota optimista retirada
-```
 
 ```jsx
 import { useActionState, useOptimistic, useState } from 'react';

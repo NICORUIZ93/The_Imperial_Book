@@ -83,16 +83,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  subgraph Hoy["RutaFlow hoy"]
-    L["confirmar-entrega (Lambda)"] -.->|sin llamada directa| P["planificador (ECS, sin mesh)"]
-  end
-  subgraph Futuro["Si hubiera 3+ servicios internos"]
-    S1["Servicio A"] <-->|sidecar mTLS| S2["Servicio B"]
-    S2 <-->|sidecar mTLS| S3["Servicio C"]
-  end
-```
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -128,13 +118,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  W["Escrituras reales"] --> Primaria["rutaflow-facturacion (primaria)"]
-  Primaria -.->|replicación asíncrona| Lectura["rutaflow-facturacion-lectura"]
-  Reportes["Reportes pesados"] --> Lectura
-  SE["ShipmentEvents (us-east-1)"] <-->|tabla global| SE2["ShipmentEvents (us-west-2)"]
-```
 
 ```bash
 aws autoscaling put-scaling-policy --auto-scaling-group-name rutaflow-workers \
@@ -188,15 +171,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  C["Cliente"] --> AG["API Gateway"]
-  AG --> L["confirmar-entrega (2 entornos aprovisionados)"]
-  L --> DB["ShipmentEvents"]
-  AG -.->|traza X-Ray| XR["Segmento: API Gateway"]
-  L -.->|traza X-Ray| XR2["Segmento: Lambda"]
-  DB -.->|traza X-Ray| XR3["Segmento: DynamoDB"]
-```
 
 ```bash
 aws logs start-query --log-group-name /aws/lambda/confirmar-entrega \
@@ -251,12 +225,6 @@ declares en tu propia `template.yaml` — `DeliveryCommands`, `ShipmentEvents`, 
 descubrirse en la factura final.
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  Gasto["Gasto real de RutaFlow"] --> Presupuesto["Alarma de presupuesto (80% de $50)"]
-  Presupuesto -->|notifica| Equipo["equipo-rutaflow@example.com"]
-  Rol["RutaFlowConfirmarEntregaRole"] -.->|NO debería poder| Presupuesto
-```
 
 </details>
 
@@ -264,12 +232,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  Gasto["Gasto real de RutaFlow"] --> Presupuesto["Alarma de presupuesto (80% de $50)"]
-  Presupuesto -->|notifica| Equipo["equipo-rutaflow@example.com"]
-  Rol["RutaFlowConfirmarEntregaRole"] -.->|NO debería poder| Presupuesto
-```
 
 ```bash
 aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=ModifyBudget \
@@ -311,17 +273,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-  P1["Problema: desacoplar notificación de confirmación"] --> M1["SNS/EventBridge (Módulo 11)"]
-  P2["Problema: consultar históricos sin mover datos"] --> M2["Athena/Glue (Módulo 19)"]
-  P3["Problema: redactar texto variable por SMS"] --> M3["Bedrock (Módulo 20)"]
-  P4["Problema: mismo caso en 3 proveedores"] --> M4["AWS + Azure + GCP (Módulo 8)"]
-  M1 --> R["RutaFlow: el resultado se parece a 'microservicios + Big Data + IA + multi-cloud'"]
-  M2 --> R
-  M3 --> R
-  M4 --> R
-```
 
 ```bash
 aws events list-rules --event-bus-name rutaflow-eventos --query 'Rules[].Name'
@@ -356,14 +307,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    CT["CloudTrail: eventos"] --> D["detectar.sh / GuardDuty"]
-    D --> A1["ALTA: uso de root"]
-    D --> A2["ALTA: StopLogging"]
-    D --> A3["MEDIA: 3+ AccessDenied"]
-    A1 & A2 & A3 --> R["runbook: revocar, investigar"]
-```
 
 ```json
 [

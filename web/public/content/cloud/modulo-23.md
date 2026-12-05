@@ -348,22 +348,14 @@ aws deploy create-deployment --application-name demo-app --deployment-group-name
 
 </details>
 
-### Laboratorio 24.1 — Compilación real con CodeBuild
+#### Laboratorio 24.1 y 24.2 — Compilación en CodeBuild y despliegue canary con CodeDeploy
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Dispara la compilación a partir del `buildspec.yml` y verifica un despliegue progresivo (`Canary10Percent5Minutes`) sobre alias de Lambda antes de promover el 100% del tráfico:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 24.1 — compilación real con codebuild.
+```bash
+BUILD_ID=$(aws codebuild start-build --project-name rutaflow-api-build --query 'build.id' --output text)
+aws codebuild batch-get-builds --ids "$BUILD_ID" --query 'builds[0].buildStatus'
 
-</details>
-
-### Laboratorio 24.2 — Despliegue canary de Lambda con CodeDeploy
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 24.2 — despliegue canary de lambda con codedeploy.
-
-</details>
+aws deploy get-deployment-config --deployment-config-name CodeDeployDefault.LambdaCanary10Percent5Minutes \
+  --query 'deploymentConfigInfo.trafficRoutingConfig'
+```

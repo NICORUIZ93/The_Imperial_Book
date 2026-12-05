@@ -76,17 +76,6 @@ import { afterEach } from 'vitest'
 afterEach(cleanup)
 ```
 
-```mermaid
-flowchart LR
-    E0["Fundamentos<br/>módulos 0–2"]
-    E1["Aplicación<br/>módulos 3–5"]
-    E2["Integración<br/>módulos 6–8"]
-    E3["Experto<br/>módulos 9–14"]
-    E0 --> E1
-    E1 --> E2
-    E2 --> E3
-```
-
 </details>
 
 ### Tema 1: JSX es azúcar sintáctica sobre createElement · Básico · 40 min
@@ -211,24 +200,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph TD
-    A["Array inicial:<br/>envio1, envio2, envio3"] -->|Reordenar| B["Array después:<br/>envio3, envio1, envio2"]
-    
-    C["Con key=índice:<br/>React piensa que<br/>posición 0 cambió<br/>de contenido"]
-    D["Con key=id:<br/>React sabe que<br/>cada envío se movió<br/>pero sigue siendo<br/>el mismo envío"]
-    
-    A -.->|ERROR| C
-    A -.->|CORRECTO| D
-    
-    C -->|Resultado| E["Estado de envio1<br/>se pierde o mezcla"]
-    D -->|Resultado| F["Estado de envio1<br/>se mantiene<br/>donde se mueva"]
-    
-    style C fill:#ffebee
-    style D fill:#e8f5e9
-    style E fill:#ffcdd2
-    style F fill:#c8e6c9
-```
 
 ```jsx
 {tareas.map(tarea => <li key={tarea.id}>{tarea.titulo}</li>)}
@@ -316,24 +287,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph TD
-    A["Herencia<br/>TarjetaEspecial extends Tarjeta<br/>duplica lógica, rígido"]
-    B["Composición<br/>Tarjeta renderiza children<br/>reutilizable para cualquier contenido"]
-    
-    A -->|Problema| C["Cambiar Tarjeta base<br/>afecta todas las subclases"]
-    B -->|Ventaja| D["Tarjeta es agnóstica<br/>el contenido es independiente"]
-    
-    B -->|Uso 1| E["&lt;Tarjeta&gt;<br/>  &lt;p&gt;Envío&lt;/p&gt;<br/>&lt;/Tarjeta&gt;"]
-    B -->|Uso 2| F["&lt;Tarjeta&gt;<br/>  &lt;p&gt;Conductor&lt;/p&gt;<br/>&lt;/Tarjeta&gt;"]
-    B -->|Uso 3| G["&lt;Tarjeta&gt;<br/>  &lt;p&gt;Entrega&lt;/p&gt;<br/>&lt;/Tarjeta&gt;"]
-    
-    style C fill:#ffebee
-    style D fill:#e8f5e9
-    style E fill:#e3f2fd
-    style F fill:#e3f2fd
-    style G fill:#e3f2fd
-```
 
 ```jsx
 function Tarjeta({ children }) {
@@ -406,25 +359,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph TD
-    A["Estado: cargando"] -->|true| B["Mostrar Spinner"]
-    A -->|false| C["Spinner no renderiza"]
-    
-    D["Estado: envio"] -->|envio existe| E["Mostrar Perfil del envío"]
-    D -->|envio es null| F["Mostrar mensaje 'Sin datos'"]
-    
-    B -.->|"&&"| G["Cortocircuito:<br/>algo o nada"]
-    E -.->|"ternario"| H["Dos alternativas<br/>reales de contenido"]
-    F -.->|"ternario"| H
-    
-    style B fill:#4caf50
-    style C fill:#9e9e9e
-    style E fill:#4caf50
-    style F fill:#ff9800
-    style G fill:#e3f2fd
-    style H fill:#e3f2fd
-```
 
 ```jsx
 function Spinner() {

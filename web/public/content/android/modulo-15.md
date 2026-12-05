@@ -258,16 +258,6 @@ flowchart TD
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    W[Tamaño y postura actuales] --> C{Espacio útil}
-    C -->|Compacto| O[Una superficie + barra]
-    C -->|Medio| M[Rail o dos paneles si caben]
-    C -->|Expandido| E[Lista y detalle]
-    O --> S[Estado compartido fuera del layout]
-    M --> S
-    E --> S
-```
 
 </details>
 
@@ -275,16 +265,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    W[Tamaño y postura actuales] --> C{Espacio útil}
-    C -->|Compacto| O[Una superficie + barra]
-    C -->|Medio| M[Rail o dos paneles si caben]
-    C -->|Expandido| E[Lista y detalle]
-    O --> S[Estado compartido fuera del layout]
-    M --> S
-    E --> S
-```
 
 ```kotlin
 package com.academia.adaptive
@@ -333,18 +313,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant A as App Android
-    participant S as Servidor
-    participant C as Credential Manager
-    A->>S: solicita challenge de un solo uso
-    S-->>A: opciones WebAuthn y challenge
-    A->>C: getCredential(opciones)
-    C-->>A: respuesta firmada
-    A->>S: assertion completa
-    S-->>A: sesión si origen, firma y challenge son válidos
-```
 
 ```kotlin
 package com.academia.identidad
@@ -422,19 +390,6 @@ sequenceDiagram
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-    participant A as App del conductor
-    participant P as Play Integrity
-    participant S as API RutaFlow
-    participant G as Google (decode)
-    A->>P: request(requestHash de la entrega)
-    P-->>A: token
-    A->>S: POST /entregas + token
-    S->>G: decodeIntegrityToken
-    G-->>S: veredicto
-    S->>S: compara requestHash y decide
-```
 
 </details>
 
@@ -442,19 +397,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant A as App del conductor
-    participant P as Play Integrity
-    participant S as API RutaFlow
-    participant G as Google (decode)
-    A->>P: request(requestHash de la entrega)
-    P-->>A: token
-    A->>S: POST /entregas + token
-    S->>G: decodeIntegrityToken
-    G-->>S: veredicto
-    S->>S: compara requestHash y decide
-```
 
 ```kotlin
 package co.rutaflow.conductor.integridad

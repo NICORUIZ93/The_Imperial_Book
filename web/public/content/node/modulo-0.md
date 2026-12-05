@@ -130,16 +130,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  process["process"] --> argumentos["argv: argumentos del CLI"]
-  process --> entorno["env: cadenas o undefined"]
-  proceso["version y platform"] --> diagnostico["diagnóstico del runtime"]
-  core["módulos core node:"] --> diagnostico
-  entorno --> validar["convertir y validar"]
-  validar --> config["config inmutable"]
-  config --> servicio["servicio usa valores explícitos"]
-```
 
 ```bash
 mkdir ejemplo-config-node
@@ -220,11 +210,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    TIMER["timers"] --> PENDING["pending callbacks"] --> POLL["poll: I/O"] --> CHECK["check: setImmediate"] --> CLOSE["close callbacks"] --> TIMER
-    TICK["nextTick"] -. "antes de continuar" .-> TIMER
-```
 
 ```bash
 mkdir ejemplo-event-loop
@@ -293,22 +278,6 @@ emisor.on("dato", (valor) => console.log("recibido:", valor));
 emisor.emit("dato", 42);
 ```
 
-```mermaid
-sequenceDiagram
-  participant C as Caso de uso
-  participant B as EventEmitter
-  participant L as Listener de auditoría
-  participant FS as I/O de archivo
-  C->>B: emit(entrega.actualizada)
-  B->>L: invoca listener de forma síncrona
-  L->>FS: inicia appendFile asíncrono
-  B-->>C: emit devuelve el control
-  C->>B: off(misma función)
-  Note right of B: listenerCount queda en cero. El I/O ya iniciado continúa.
-  FS-->>L: escritura resuelta o rechazada
-  L->>B: rechazo capturado como error
-```
-
 ```bash
 mkdir ejemplo-event-emitter
 cd ejemplo-event-emitter
@@ -362,12 +331,12 @@ mkdir -p src/runtime src/config src/cli src/eventos
 
 </details>
 
-### Proyecto 0: runtime observable de entregas
+#### Proyecto 0: runtime observable de entregas
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Conecta los cuatro directorios (`src/runtime`, `src/config`, `src/cli`, `src/eventos`) en un entrypoint ESM que valide variables de entorno antes de suscribir eventos y mida retrasos de event loop con `monitorEventLoopDelay`:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar proyecto 0: runtime observable de entregas.
+```bash
+node --env-file=.env --watch src/cli/index.js
+```
 
-</details>
+Verifica que al faltar una variable obligatoria el proceso sale con código distinto de cero sin dejar listeners abiertos.

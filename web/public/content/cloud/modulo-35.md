@@ -144,18 +144,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-  E["Error al operar S3"] --> A{"¿Responde el endpoint?"}
-  A -->|"no"| A1["Revisa floci start, puerto y red del contenedor"]
-  A -->|"sí"| B{"¿Firma o permisos?"}
-  B -->|"SignatureDoesNotMatch / AccessDenied"| B1["Revisa credenciales test/test y región"]
-  B -->|"firma correcta"| C{"¿Existe el bucket?"}
-  C -->|"NoSuchBucket"| C1["Crea el bucket o corrige el nombre"]
-  C -->|"existe"| D{"¿Existe la clave?"}
-  D -->|"404 en head-object"| D1["Revisa prefijo y clave exacta"]
-  D -->|"existe"| F["Revisa metadatos y contenido"]
-```
 
 ```bash
 mkdir -p laboratorio-floci/modulo-22/tema-2-s3/{src,test,datos}
@@ -263,16 +251,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  B["docker compose build"] --> I["Imagen del verificador"]
-  F["Servicio aws-local<br/>Floci :4566"] --> N["Red de Compose"]
-  I --> N
-  N --> T["Pruebas dentro del contenedor"]
-  T -->|"verde"| R["Informe / artefacto"]
-  T -->|"rojo"| L["Logs y limpieza"]
-  L --> D["docker compose down -v"]
-```
 
 ```bash
 mkdir -p laboratorio-floci/modulo-22/tema-3-contenedor/{src,test}
@@ -391,18 +369,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  H["main.tf"] --> P["terraform plan"]
-  P --> S["Estado local"]
-  P --> A["terraform apply"]
-  A --> R["Provider AWS"]
-  R -->|"endpoints"| F["Floci :4566"]
-  F --> Q["SQS"]
-  F --> B["S3"]
-  A --> O["Outputs"]
-  D["terraform destroy"] --> R
-```
 
 ```bash
 mkdir -p laboratorio-floci/modulo-22/tema-4-terraform

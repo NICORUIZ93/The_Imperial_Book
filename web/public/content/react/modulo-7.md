@@ -258,26 +258,9 @@ stateDiagram-v2
     end note
 ```
 
-
 ---
 
 #### ► CÓMO FUNCIONA
-```mermaid
-stateDiagram-v2
-    [*] --> Inactivo
-    Inactivo --> Confirmando: CONFIRMAR
-    Confirmando --> Exito: EXITO
-    Confirmando --> Error: ERROR
-    Error --> Confirmando: CONFIRMAR
-    Exito --> [*]
-    
-    note right of Inactivo
-        No acepta EXITO ni ERROR
-    end note
-    note right of Confirmando
-        Solo transita a Exito o Error
-    end note
-```
 
 </details>
 
@@ -285,22 +268,6 @@ stateDiagram-v2
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-stateDiagram-v2
-    [*] --> Inactivo
-    Inactivo --> Confirmando: CONFIRMAR
-    Confirmando --> Exito: EXITO
-    Confirmando --> Error: ERROR
-    Error --> Confirmando: CONFIRMAR
-    Exito --> [*]
-    
-    note right of Inactivo
-        No acepta EXITO ni ERROR
-    end note
-    note right of Confirmando
-        Solo transita a Exito o Error
-    end note
-```
 
 ```jsx
 import { createMachine } from 'xstate';

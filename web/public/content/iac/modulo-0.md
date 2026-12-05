@@ -93,18 +93,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    subgraph SR["Sin backend remoto"]
-        A1["Estado local A"]
-        A2["Estado local B"]
-        N1["(pueden estar desactualizados)"]
-    end
-    subgraph CR["Con backend remoto + locking"]
-        S1["Estado remoto compartido (S3)"]
-        N2["+ lock activo durante cualquier apply"]
-    end
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo8/state-local && cd academia-devops/src/modulo8/state-local
@@ -159,14 +147,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    M["modulos/archivo/"] --> F1["main.tf (resource local_file)"]
-    M --> F2["variables.tf (nombre, contenido)"]
-    M --> F3["outputs.tf (ruta_generada)"]
-    M --> PA["Proyecto A: modulo archivo, source modulos/archivo, nombre config-a"]
-    M --> PB["Proyecto B: modulo archivo, source modulos/archivo, nombre config-b"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo8/modulos-demo/modulos/archivo-config
@@ -308,12 +288,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    H["Mismo código HCL"] --> W1["workspace desarrollo (estado propio)"]
-    H --> W2["workspace staging (estado propio)"]
-    H --> W3["workspace produccion (estado propio)"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo8/workspaces && cd academia-devops/src/modulo8/workspaces
@@ -533,15 +507,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    M["bucket creado a mano"] -->|"bloque import"| P["terraform plan -generate-config-out"]
-    P --> S["estado: recurso adoptado"]
-    C["cambio en PR"] --> J["terraform show -json plan"]
-    J --> R["conftest + reglas Rego"]
-    R -->|deny| X["CI falla"]
-    R -->|ok| A["apply"]
-```
 
 ```hcl
 import {

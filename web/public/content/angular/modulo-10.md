@@ -364,15 +364,6 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 **Errores comunes:** probar un `mat-table` consultando clases CSS internas de Material en vez de un harness (`MatTableHarness`), lo que rompe la prueba en cada actualización de versión; omitir `LiveAnnouncer` al anunciar un cambio de estado y asumir que el rol ARIA del componente ya lo cubre.
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    T[Tablero] --> MT[mat-table]
-    T --> MB[mat-flat-button]
-    T --> LA[LiveAnnouncer del CDK]
-    S[spec] --> H[harnesses]
-    H --> MT
-    H --> MB
-```
 
 </details>
 

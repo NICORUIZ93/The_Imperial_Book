@@ -50,11 +50,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  A[AppModule tradicional] -->|declarations + imports| B[bootstrap centralizado]
-  C[bootstrapApplication] -->|ApplicationConfig plano| D[provide* explicitos, sin modulo]
-```
 
 </details>
 
@@ -180,12 +175,6 @@ flowchart TD
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TD
-  A["Paso 1: NgModule -> standalone: true (mover imports al componente)"] --> B["Paso 2: RouterModule.forRoot -> provideRouter(routes)"]
-  B --> C["Paso 3: eliminar el NgModule ya vacio"]
-  C --> D["Automatizacion: ng generate @angular/core:standalone"]
-```
 
 </details>
 
@@ -270,16 +259,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    subgraph WS["workspace rutaflow-ws"]
-      L["projects/rutas-ui<br/>librería"]
-      P["projects/panel<br/>aplicación"]
-      C["projects/portal<br/>aplicación"]
-    end
-    L -->|"public-api.ts"| P
-    L -->|"public-api.ts"| C
-```
 
 ```ts
 import { Component, computed, input } from '@angular/core';
@@ -352,12 +331,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    H["Host: panel<br/>localhost:4200"] -->|"loadRemoteModule"| E["remoteEntry.json<br/>facturación :4201"]
-    E --> F["FacturasPagina"]
-    H -. "Angular y RxJS compartidos" .- F
-```
 
 ```js
 const { withNativeFederation, shareAll } = require('@angular-architects/native-federation/config');

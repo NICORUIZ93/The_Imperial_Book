@@ -86,15 +86,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    D1["FROM node:20"] --> L1["Capa 1: node:20 base"]
-    D2["RUN npm install"] --> L2["Capa 2: dependencias"]
-    D3["COPY . ."] --> L3["Capa 3: código app"]
-    D4["CMD node app.js"]
-    L1 --> L2 --> L3 --> IMG["Imagen (capas apiladas)"]
-    IMG -->|"docker run"| CNT["Contenedor (instancia en ejecución,\ncon su propio estado)"]
-```
 
 ```bash
 mkdir -p ejemplo-imagen/src && cd ejemplo-imagen
@@ -139,11 +130,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    A["Tu máquina\n(construyes)"] -->|"docker push"| B["Docker Hub\nfloci/floci:latest"]
-    B -->|"docker pull"| C["Tu máquina\n(descargas)"]
-```
 
 ```bash
 mkdir ejemplo-registry && cd ejemplo-registry
@@ -182,17 +168,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    P["docker pull"] --> IMG["imagen en disco"]
-    IMG --> R["docker run"]
-    R --> C["contenedor corriendo"]
-    C --> PS["docker ps\n(ver si corre)"]
-    C --> LOGS["docker logs\n(ver su salida)"]
-    C --> EXEC["docker exec\n(entrar dentro)"]
-    C --> STOP["docker stop\n(apagarlo)"]
-    STOP --> RM["docker rm\n(eliminarlo)"]
-```
 
 ```bash
 mkdir ejemplo-comandos && cd ejemplo-comandos
@@ -235,18 +210,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    subgraph YML["docker-compose.yml"]
-        Y1["services:"]
-        Y2["floci:"]
-        Y3["image: floci/floci:latest"]
-        Y4["ports: 4566 to 4566"]
-        Y5["persistent volume: ./data to /state"]
-    end
-    YML -->|"docker compose up"| NET["Red compartida compose_default"]
-    NET --> CNT["Contenedor: floci\nPuerto 4566 expuesto\nVolumen ./data ↔ /state"]
-```
 
 ```yaml
 services:
@@ -279,25 +242,26 @@ docker compose run --rm lector
 
 </details>
 
-### Laboratorio 1.1 — Comandos esenciales con una imagen de prueba
+#### Laboratorio 1.1 — Comandos esenciales con una imagen de prueba
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Ejecuta un contenedor efímero, inspecciona sus procesos y logs, y comprueba que `--rm` lo limpia al salir:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 1.1 — comandos esenciales con una imagen de prueba.
+```bash
+docker pull alpine:3.21
+docker run --rm --name prueba-env -e APP_ENV=local alpine:3.21 sh -c 'echo "Entorno=$APP_ENV"; uname -a'
+docker ps -a --filter "name=prueba-env"
+docker images alpine:3.21
+```
 
-</details>
+#### Laboratorio 1.2 — Instalar `floci-cli` y levantar Floci
 
-### Laboratorio 1.2 — Instalar floci-cli y levantar Floci
+Instala la CLI local (o verifica el servicio mediante Docker Compose en el laboratorio 1.3) y comprueba la respuesta de salud en el puerto `4566`:
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 1.2 — instalar floci-cli y levantar floci.
-
-</details>
+```bash
+docker run -d --name floci-local -p 4566:4566 floci/floci:2.2.0
+curl -fsS http://localhost:4566/_floci/health || docker logs --tail 20 floci-local
+docker stop floci-local && docker rm floci-local
+```
 
 ### Laboratorio 1.3 — Probar la AWS CLI contra Floci
 

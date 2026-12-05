@@ -37,14 +37,6 @@ androidApp/           ← UI Compose o Jetpack Compose nativo
 iosApp/                ← UI SwiftUI consumiendo Shared.framework (módulo 8)
 ```
 
-```mermaid
-flowchart TD
-    Dominio[dominio: modelos y casos de uso] --> Repo[data: TareaRepositoryImpl]
-    Repo --> CT[commonTest: fakes]
-    Repo --> Android[androidApp: solo UI]
-    Repo --> IOS[iosApp: solo UI]
-```
-
 ```text
 shared/src/
   commonMain/kotlin/
@@ -99,14 +91,6 @@ class TareaRepositoryImpl(
 }
 ```
 
-```mermaid
-flowchart TD
-    Llamada[obtenerTodas] --> Red{Petición a api.get funciona?}
-    Red -->|Sí| Guardar[Guardar remotas en SQLDelight]
-    Guardar --> Leer[Leer selectTodas desde cache]
-    Red -->|No, excepción| Leer
-```
-
 ```kotlin
 class TareaRepositoryImpl(
     private val api: HttpClient,
@@ -153,13 +137,6 @@ flowchart LR
 ```
 Compartido (redundancia pura si se duplicara): lógica de negocio, networking, persistencia
 Decisión de arquitectura del equipo: UI nativa (fidelidad) vs Compose Multiplatform (velocidad compartida)
-```
-
-```mermaid
-flowchart LR
-    Shared[commonMain: dominio + networking + persistencia] --> A[androidApp nativo]
-    Shared --> I[iosApp nativo]
-    Shared -.opcional.-> CMP[Compose Multiplatform compartido]
 ```
 
 ```text

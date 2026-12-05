@@ -69,12 +69,6 @@ aws textract analyze-document --document '{"S3Object":{"Bucket":"mi-bucket","Nam
 aws transcribe start-transcription-job --transcription-job-name mi-transcripcion --media '{"MediaFileUri":"s3://mi-bucket/audio.mp3"}' --output-bucket-name mi-bucket
 ```
 
-```mermaid
-flowchart LR
-    A["Textract: imagen/PDF escaneado"] --> A1["texto + estructura (tablas, formularios)"]
-    B["Transcribe: audio hablado"] --> B1["texto escrito, buscable y procesable"]
-```
-
 ```bash
 aws s3 cp factura-escaneada.jpg s3://adjuntos-tareas/facturas/factura-001.jpg
 aws textract analyze-document --document '{"S3Object":{"Bucket":"adjuntos-tareas","Name":"facturas/factura-001.jpg"}}' --feature-types FORMS
@@ -144,16 +138,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    M["versión del modelo"] --> F{"¿ficha completa?"}
-    F -->|no| X["BLOQUEADO"]
-    F -->|sí| G{"¿cada grupo cumple su umbral?"}
-    G -->|no| X
-    G -->|sí| P{"¿prompt sin datos personales?"}
-    P -->|no| X
-    P -->|sí| A["APROBADO + registro"]
-```
 
 La ficha del modelo que el equipo quiere publicar va en `ficha.json` (en la vida real viene del registro de modelos):
 

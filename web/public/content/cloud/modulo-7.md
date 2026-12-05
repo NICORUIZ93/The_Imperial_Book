@@ -126,22 +126,25 @@ gcloud pubsub topics publish delivery-commands --message '{"shipmentId":"env-500
 
 </details>
 
-### Laboratorio 8.1 — Azure: Blob Storage y Queue Storage
+#### Laboratorio 8.1 — Azure: Blob Storage y Queue Storage (equivalente a S3 + SQS)
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Prueba localmente con **Azurite** en Docker los comandos homólogos en Azure CLI (`az`):
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 8.1 — azure: blob storage y queue storage.
+```bash
+docker run -d --name azurite-local -p 10000:10000 -p 10001:10001 mcr.microsoft.com/azure-storage/azurite
+export AZURE_STORAGE_CONNECTION_STRING="DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;QueueEndpoint=http://127.0.0.1:10001/devstoreaccount1;"
+az storage container create --name evidencias
+az storage queue create --name entregas-pendientes
+```
 
-</details>
+#### Laboratorio 8.2 — GCP: Cloud Storage y Pub/Sub (equivalente a S3 + SNS/SQS)
 
-### Laboratorio 8.2 — GCP: Cloud Storage y Pub/Sub
+Comprueba el flujo publicar/suscribir con el emulador oficial de Pub/Sub en Docker:
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 8.2 — gcp: cloud storage y pub/sub.
-
-</details>
+```bash
+gcloud config configurations list
+gcloud pubsub topics create entregas-creadas
+gcloud pubsub subscriptions create sub-notificaciones --topic=entregas-creadas
+gcloud pubsub topics publish entregas-creadas --message='{"envioId":"RF-801"}'
+gcloud pubsub subscriptions pull sub-notificaciones --auto-ack
+```

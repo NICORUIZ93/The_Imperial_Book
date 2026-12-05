@@ -788,16 +788,6 @@ test("la reconciliación repara solo la fuente ausente", () => {
 npm test
 ```
 
-```mermaid
-flowchart LR
-  Bytes[Bytes crudos y headers] --> Verify[Verificar firma, versión y ventana]
-  Verify -->|inválido| Reject[Rechazar sin aplicar]
-  Verify -->|válido| Dedup[Deduplicar delivery]
-  Dedup --> Apply[Aplicar evento una sola vez]
-  Source[Fuente autoritativa] --> Reconcile[Reconciliar proyección]
-  Reconcile --> Repair[Reparar evento ausente]
-```
-
 </details>
 
 ### Proyecto: API contractual con efectos recuperables

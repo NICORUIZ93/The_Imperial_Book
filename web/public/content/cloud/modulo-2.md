@@ -58,16 +58,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    SM["send-message"] --> MV["Mensaje en cola, visible"]
-    MV --> RM["receive-message"]
-    RM --> INV["Mensaje invisible durante el visibility timeout\n(el consumidor recibe el ReceiptHandle)"]
-    INV --> DEL["delete-message a tiempo"]
-    INV --> TO["Timeout expira sin borrado"]
-    DEL --> ELIM["Mensaje eliminado definitivamente"]
-    TO --> VIS["Mensaje vuelve a ser visible\n(posible entrega duplicada)"]
-```
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -106,13 +96,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    ME["Mensaje enviado"] --> CP["Cola principal"]
-    CP -->|"recibido, falla, vuelve a ser visible\n(se repite hasta maxReceiveCount)"| Q{"¿Se alcanzó maxReceiveCount?"}
-    Q -->|"No — reintento normal"| CP
-    Q -->|"Sí"| DLQ["Dead Letter Queue\n(para inspección manual)"]
-```
 
 ```bash
 DLQ_URL=$(aws sqs create-queue --queue-name delivery-commands-dlq --query QueueUrl --output text)
@@ -183,22 +166,6 @@ una futura cola de eventos de estado de ese mismo sistema debería declararse `.
 ---
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    subgraph STD["Cola Standard — orden no garantizado, posible duplicado"]
-        S1["Msg 3"]
-        S2["Msg 1"]
-        S3["Msg 2"]
-    end
-    subgraph FA["Cola FIFO (grupo A) — orden garantizado dentro del grupo A"]
-        direction LR
-        A1["Msg 1"] --> A2["Msg 2"] --> A3["Msg 3"]
-    end
-    subgraph FB["Cola FIFO (grupo B) — orden garantizado dentro del grupo B"]
-        direction LR
-        B1["Msg 1"] --> B2["Msg 2"] --> B3["Msg 3"]
-    end
-```
 
 </details>
 
@@ -206,22 +173,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    subgraph STD["Cola Standard — orden no garantizado, posible duplicado"]
-        S1["Msg 3"]
-        S2["Msg 1"]
-        S3["Msg 2"]
-    end
-    subgraph FA["Cola FIFO (grupo A) — orden garantizado dentro del grupo A"]
-        direction LR
-        A1["Msg 1"] --> A2["Msg 2"] --> A3["Msg 3"]
-    end
-    subgraph FB["Cola FIFO (grupo B) — orden garantizado dentro del grupo B"]
-        direction LR
-        B1["Msg 1"] --> B2["Msg 2"] --> B3["Msg 3"]
-    end
-```
 
 ```bash
 FIFO_URL=$(aws sqs create-queue --queue-name shipment-events.fifo --attributes FifoQueue=true --query QueueUrl --output text)
@@ -233,22 +184,31 @@ aws sqs receive-message --queue-url "$FIFO_URL" --max-number-of-messages 3
 
 </details>
 
-### Laboratorio 3.1 — Ciclo completo con cola Standard y DLQ
+#### Laboratorio 3.1 — Cola Standard y Dead Letter Queue (DLQ)
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Crea la DLQ, adjúntala con `maxReceiveCount=2` en `RedrivePolicy` y verifica cómo un mensaje fallido termina en la DLQ:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 3.1 — ciclo completo con cola standard y dlq.
+```bash
+DLQ_URL=$(aws sqs create-queue --queue-name entregas-dlq --query 'QueueUrl' --output text)
+DLQ_ARN=$(aws sqs get-queue-attributes --queue-url "$DLQ_URL" --attribute-names QueueArn --query 'Attributes.QueueArn' --output text)
+MAIN_URL=$(aws sqs create-queue --queue-name entregas-pendientes \
+  --attributes "{\"RedrivePolicy\":\"{\\\"deadLetterTargetArn\\\":\\\"$DLQ_ARN\\\",\\\"maxReceiveCount\\\":2}\",\"VisibilityTimeout\":\"1\"}" \
+  --query 'QueueUrl' --output text)
 
-</details>
+aws sqs send-message --queue-url "$MAIN_URL" --message-body '{"envio":"ENV-101"}'
+aws sqs receive-message --queue-url "$MAIN_URL" >/dev/null && sleep 2
+aws sqs receive-message --queue-url "$MAIN_URL" >/dev/null && sleep 2
+aws sqs receive-message --queue-url "$DLQ_URL"
+```
 
-### Laboratorio 3.2 — Cola FIFO con MessageGroupId
+#### Laboratorio 3.2 — Cola FIFO con `MessageGroupId`
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Crea una cola `.fifo`, envía dos mensajes en el mismo grupo y confirma que se reciben exactamente en el orden enviado:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 3.2 — cola fifo con messagegroupid.
-
-</details>
+```bash
+FIFO_URL=$(aws sqs create-queue --queue-name pedidos-ordenados.fifo \
+  --attributes FifoQueue=true,ContentBasedDeduplication=true --query 'QueueUrl' --output text)
+aws sqs send-message --queue-url "$FIFO_URL" --message-group-id "ruta-norte" --message-body "parada-1"
+aws sqs send-message --queue-url "$FIFO_URL" --message-group-id "ruta-norte" --message-body "parada-2"
+aws sqs receive-message --queue-url "$FIFO_URL" --max-number-of-messages 2
+```

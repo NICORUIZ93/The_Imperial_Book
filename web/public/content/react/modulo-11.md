@@ -225,16 +225,6 @@ function Boton<T extends React.ElementType = 'button'>({ as, ...props }: BotonPr
 }
 ```
 
-```mermaid
-flowchart TD
-    A["Boton as=?"] -->|as no definido| B["Componente = 'button'"]
-    A -->|as='a'| C["Componente = 'a', requiere href"]
-    A -->|as='label'| D["Componente = 'label', requiere htmlFor"]
-    B --> E[TypeScript infiere props válidas de ComponentPropsWithoutRef T]
-    C --> E
-    D --> E
-```
-
 ```bash
 npm run build
 ```

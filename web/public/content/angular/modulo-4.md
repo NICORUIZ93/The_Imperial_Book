@@ -389,17 +389,6 @@ sequenceDiagram
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-    participant U as Usuario
-    participant R as Router
-    participant F as envioResolver
-    participant C as DetalleEnvio
-    U->>R: navega a /envios/ENV-42
-    R->>F: ejecuta el resolver
-    F-->>R: Envio o RedirectCommand
-    R->>C: activa con input envio
-```
 
 </details>
 

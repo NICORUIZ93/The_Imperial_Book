@@ -372,25 +372,17 @@ aws backup describe-backup-job --backup-job-id "$JOB_ID" --query 'State'
 
 </details>
 
-### Laboratorio 25.1 — Configuración dinámica con AppConfig
+#### Laboratorio 25.1 y 25.2 — AppConfig dinámico y plan de respaldo para DynamoDB
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Publica un feature flag validado mediante JSON Schema en AppConfig y asocia una regla de AWS Backup con retención explícita para la tabla `Envios`:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 25.1 — configuración dinámica con appconfig.
+```bash
+aws appconfigdata start-configuration-session \
+  --application-identifier rutaflow --environment-identifier prod --configuration-profile-identifier flags
 
-</details>
-
-### Laboratorio 25.2 — Plan de respaldo para DynamoDB
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 25.2 — plan de respaldo para dynamodb.
-
-</details>
+aws backup create-backup-plan --backup-plan \
+  '{"BackupPlanName":"plan-envios-diario","Rules":[{"RuleName":"diario","TargetBackupVaultName":"Default","ScheduleExpression":"cron(0 5 * * ? *)","Lifecycle":{"DeleteAfterDays":14}}]}'
+```
 
 ### Tema 6: Simulacro de restauración: comprobar contenido, no solo la existencia del backup · Avanzado · 30 min
 

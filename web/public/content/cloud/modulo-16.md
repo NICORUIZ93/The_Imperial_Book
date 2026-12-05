@@ -33,12 +33,6 @@ aws kinesis create-stream --stream-name mi-stream --shard-count 2
 aws kinesis put-record --stream-name mi-stream --partition-key user-001 --data $(echo -n "evento-1" | base64)
 ```
 
-```mermaid
-flowchart LR
-    S["SQS: mensaje consumido por UN consumidor"] --> S1["eliminado de la cola"]
-    K["Kinesis/Kafka: registro persiste durante el retention period"] --> K1["múltiples consumidores leen independientemente, cada uno con su propio offset"]
-```
-
 ```bash
 aws kinesis create-stream --stream-name rutaflow-ubicacion-conductores --shard-count 1
 aws kinesis put-record --stream-name rutaflow-ubicacion-conductores --partition-key conductor-c891 --data $(echo -n '{"conductorId":"c-891","lat":4.6097,"lon":-74.0817}' | base64)
@@ -80,20 +74,6 @@ flowchart TD
 #### Código y verificación
 ```bash
 aws kafka create-cluster --cluster-name mi-kafka --broker-node-group-info '{"InstanceType":"kafka.m5.large", ...}' --number-of-broker-nodes 1 --kafka-version "3.5.1"
-```
-
-```mermaid
-flowchart TD
-    T["Topic con 3 particiones"]
-    subgraph GA["Consumer Group A"]
-        C1["Consumidor 1 (partición 0)"]
-        C2["Consumidor 2 (partición 1,2)"]
-    end
-    subgraph GB["Consumer Group B (independiente)"]
-        C3["lee las mismas particiones con su propio offset, sin afectar al Group A"]
-    end
-    T --> GA
-    T --> GB
 ```
 
 ```bash

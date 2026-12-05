@@ -326,18 +326,6 @@ curl http://127.0.0.1:3000/lenta
 kill -TERM 12345
 ```
 
-```mermaid
-flowchart TD
-  Running[Servidor atendiendo] --> Signal[Recibe SIGTERM]
-  Signal --> Stop[Deja de aceptar conexiones]
-  Stop --> Drain[Completa solicitudes activas]
-  Drain -->|antes del plazo| Close[Cierra recursos y sale]
-  Drain -->|vence el plazo| Force[Cierra conexiones restantes y falla]
-  Running --> Fatal[Excepción no capturada]
-  Fatal --> Log[Registra el fallo]
-  Log --> Exit[Termina para que el supervisor reinicie]
-```
-
 </details>
 
 ### Tema 5: Contexto por petición con AsyncLocalStorage y eventos con diagnostics_channel · Avanzado · 45 min

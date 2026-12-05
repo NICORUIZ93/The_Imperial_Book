@@ -30,12 +30,6 @@ aws glue create-database --database-input '{"Name":"tienda"}'
 aws glue create-table --database-name tienda --table-input '{"Name":"pedidos","StorageDescriptor":{...}}'
 ```
 
-```mermaid
-flowchart BT
-    A["Data lake (S3, datos crudos, cualquier formato)"] --> B["Glue Catalog (metadatos: esquema, formato, ubicación)"]
-    B --> C["Athena (consulta SQL usando esos metadatos, sin mover los datos)"]
-```
-
 ```bash
 aws glue create-database --database-input '{"Name":"rutaflow_analytics"}'
 aws glue create-table --database-name rutaflow_analytics --table-input '{
@@ -89,13 +83,6 @@ aws glue start-crawler --name crawler-pedidos
 
 aws athena start-query-execution --query-string "SELECT ... FROM tienda.pedidos ..."
 # → consulta SQL directa sobre los archivos en S3, usando ese esquema
-```
-
-```mermaid
-flowchart LR
-    S3["rutaflow-ubicaciones-historico (S3)"] --> CR["Glue Crawler\n(infiere esquema real)"]
-    CR --> GC["Glue Catalog\n(tabla ubicaciones_historico)"]
-    GC --> AT["Athena\n(consulta SQL)"]
 ```
 
 ```bash

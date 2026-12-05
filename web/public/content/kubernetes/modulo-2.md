@@ -106,15 +106,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-  participant H as helm upgrade
-  participant J as Job (pre-upgrade)
-  participant D as Deployment
-  H->>J: ejecutar migración
-  J-->>H: completado (o falla y detiene)
-  H->>D: reemplazar pods (solo si J OK)
-```
 
 ```bash
 mkdir ejemplo-helm && cd ejemplo-helm
@@ -181,13 +172,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  U[Cliente] --> VS[VirtualService 90/10]
-  VS -->|90%| V1[Subset v1]
-  VS -->|10%| V2[Subset v2]
-  V2 -.->|sin pods etiquetados| E[503 UH]
-```
 
 ```bash
 kubectl get deployment rutaflow-delivery-api -o jsonpath='{.metadata.labels.version}'
@@ -256,16 +240,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-  participant G as Git (infra)
-  participant A as Argo CD
-  participant K as Clúster
-  Note over K: kubectl scale --replicas=10 (manual)
-  A->>K: reconciliar contra Git
-  K-->>A: diverge (10 != 3)
-  A->>K: revertir a 3 (selfHeal)
-```
 
 ```bash
 mkdir ejemplo-gitops && cd ejemplo-gitops
@@ -311,11 +285,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  P1[Ejecucion 1: changed] --> P2[Ejecucion 2: lineinfile changed=0]
-  P1b[Ejecucion 1: shell echo] --> P2b[Ejecucion 2: shell echo linea duplicada]
-```
 
 ```bash
 docker run --rm -it -v "$PWD":/playbooks ansible/ansible-runner ansible-playbook -i /playbooks/inventory.ini --ask-vault-pass /playbooks/site.yml
@@ -373,13 +342,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  A[Commits] --> B[Pipeline CI/CD]
-  B -->|exito + gate seguridad| C[Despliegue real a produccion]
-  B -->|fallo/reintento| B
-  C --> D[4 metricas DORA]
-```
 
 ```bash
 kubectl get events --field-selector reason=Started -n rutaflow --sort-by='.lastTimestamp'

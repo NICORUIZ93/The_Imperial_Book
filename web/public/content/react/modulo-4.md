@@ -192,24 +192,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph TD
-    A["Pestanias<br/>Context privado<br/>estado interno: activa"]
-    B["Pestanias.Panel 1<br/>índice: 0<br/>consuma Context"]
-    C["Pestanias.Panel 2<br/>índice: 1<br/>consuma Context"]
-    D["Panel activo renderiza"]
-    
-    A -->|Provee| B
-    A -->|Provee| C
-    B -->|Si activa==0| D
-    C -->|Si activa==1| D
-    
-    E["Usuario no gestiona estado"]
-    E -.->|Usa| A
-    
-    style A fill:#e3f2fd
-    style D fill:#e8f5e9
-```
 
 ```jsx
 import { createContext, useContext, useState } from 'react';

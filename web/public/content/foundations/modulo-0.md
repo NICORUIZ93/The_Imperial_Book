@@ -57,14 +57,14 @@ Para abrir una terminal:
 - **Windows:** abre **PowerShell** desde el menú Inicio.
 - **En cualquier sistema:** dentro de VS Code, menú **Terminal → New Terminal**.
 
-Este módulo es la puerta de entrada al curso de Fundamentos. El curso avanza en cuatro etapas:
+Este módulo es la puerta de entrada al curso de Fundamentos. El curso avanza en cuatro etapas a lo largo de sus 11 módulos (0 al 10):
 
 ```mermaid
 flowchart LR
     E0["Fundamentos<br/>módulos 0–3"]
-    E1["Aplicación<br/>módulos 4–5 y 12"]
-    E2["Integración<br/>módulos 6–8 y 13–14"]
-    E3["Experto<br/>módulos 9–11"]
+    E1["Aplicación<br/>módulos 4–5"]
+    E2["Integración<br/>módulos 6–8"]
+    E3["Dominio base<br/>módulos 9–10"]
     E0 --> E1
     E1 --> E2
     E2 --> E3

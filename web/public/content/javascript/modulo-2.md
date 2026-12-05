@@ -75,11 +75,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    ENTER["entrar al bloque"] --> TDZ["binding existe, acceso bloqueado"]
-    TDZ --> DECL["ejecutar let / const"] --> READY["valor accesible"]
-```
 
 ```bash
 mkdir ejemplo-hoisting
@@ -134,19 +129,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant M as main
-    participant F3 as factorial(3)
-    participant F2 as factorial(2)
-    participant F1 as factorial(1)
-    M->>F3: llamar
-    F3->>F2: llamar
-    F2->>F1: llamar
-    F1-->>F2: 1
-    F2-->>F3: 2
-    F3-->>M: 6
-```
 
 ```bash
 mkdir ejemplo-call-stack
@@ -194,13 +176,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    FN["misma función normal"] --> METHOD["obj.metodo(): this = obj"]
-    FN --> LOOSE["invocación suelta: this = undefined"]
-    FN --> BOUND["bind(obj): this fijado"]
-    ARROW2["arrow"] --> LEXICAL["this heredado léxicamente"]
-```
 
 ```bash
 mkdir ejemplo-this
@@ -249,11 +224,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    FACTORY2["factory"] --> CLOSURE["estado por closure"] --> OBJECT["objeto público"]
-    CLASS["class"] --> PROTO["métodos en prototype"] --> INSTANCE["instancia con new"]
-```
 
 ```bash
 mkdir ejemplo-factory
@@ -312,11 +282,6 @@ flowchart BT
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart BT
-    INNER["entorno de función interna"] --> OUTER["entorno de función externa"] --> GLOBAL2["entorno global"]
-    STACK["call stack: orden dinámico"] -. "estructura distinta" .-> INNER
-```
 
 ```bash
 mkdir ejemplo-contextos

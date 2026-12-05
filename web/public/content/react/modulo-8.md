@@ -200,16 +200,6 @@ act(() => result.current.incrementar());
 expect(result.current.valor).toBe(1);
 ```
 
-```mermaid
-flowchart LR
-    A[renderHook invoca el hook] --> B[result.current expone el valor actual]
-    B --> C{Interacción cambia estado?}
-    C -->|Sí| D[act envuelve la actualización]
-    D --> E[React procesa el update + efectos]
-    E --> B
-    C -->|No| F[Assert sobre result.current]
-```
-
 ```bash
 npm test -- useFiltroZona
 ```

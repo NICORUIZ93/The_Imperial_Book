@@ -200,22 +200,16 @@ sqlite3 :memory: < series.sql
 
 </details>
 
-### Laboratorio 28.1 — Grafo de relaciones con Neptune
+#### Laboratorio 28.1 y 28.2 — Grafos (Neptune) y búsqueda full-text (OpenSearch)
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Elige el motor según el patrón de consulta: traversal multi-salto sobre relaciones en grafo frente a tokenización y relevancia por texto completo:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 28.1 — grafo de relaciones con neptune.
+```bash
+# Consulta de conteo en OpenSearch (búsqueda full-text sobre índice de envíos)
+curl -fsS -X POST "http://localhost:9200/envios/_search" \
+  -H "Content-Type: application/json" \
+  -d '{"query":{"match":{"observaciones":"retraso aduana"}}}'
 
-</details>
-
-### Laboratorio 28.2 — Búsqueda de texto completo con OpenSearch
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 28.2 — búsqueda de texto completo con opensearch.
-
-</details>
+# Verificación de clúster Neptune / estado de endpoint de grafo
+aws neptune describe-db-clusters --query 'DBClusters[].{Id:DBClusterIdentifier,Estado:Status,Endpoint:Endpoint}'
+```

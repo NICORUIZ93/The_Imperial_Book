@@ -227,14 +227,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    D["docker run jenkins/jenkins"] --> J["Jenkins sin plugins"]
-    J --> P["Instalar Pipeline via REST API"]
-    P --> L["/pipeline-model-converter/validate"]
-    L -->|sintaxis valida| OK["Jenkinsfile listo para un job"]
-    L -->|error de sintaxis| ERR["Mensaje de linea y columna exactas"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo16/jenkins

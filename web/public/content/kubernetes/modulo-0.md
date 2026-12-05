@@ -615,13 +615,6 @@ flowchart TB
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TB
-    S["scheduler"] --> N1["worker 1: api-1"]
-    S --> N2["worker 2: api-2"]
-    S --> N3["worker 3 (taint batch): reporte"]
-    S -. "api no tolera batch" .-> N3
-```
 
 </details>
 
@@ -629,13 +622,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    S["scheduler"] --> N1["worker 1: api-1"]
-    S --> N2["worker 2: api-2"]
-    S --> N3["worker 3 (taint batch): reporte"]
-    S -. "api no tolera batch" .-> N3
-```
 
 ```yaml
 kind: Cluster

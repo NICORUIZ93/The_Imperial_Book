@@ -66,13 +66,6 @@ zip funcion.zip index.js
 
 ```mermaid
 flowchart LR
-    RuntimeChoice["Runtime elegido"]
-    RuntimeChoice -->|"Cold start <100ms<br/>Usuarios esperando"| Go["Go + Provisioned"]
-    RuntimeChoice -->|"Cold start aceptable<br/>Eventos asíncrono"| NodeJS["Node.js (sin provisioned)"]
-```
-
-```mermaid
-flowchart LR
     A["Servidor tradicional\nCapacidad reservada 24/7, coste fijo\naunque no haya tráfico"]
     B["Serverless (Lambda)\nSin capacidad reservada\nSe aprovisiona por invocación,\ncoste solo mientras se ejecuta"]
 ```
@@ -586,54 +579,39 @@ liquidar           java21       ok hasta 2029-06-30
 
 </details>
 
-### Laboratorio 5.1 — Desplegar e invocar
+#### Laboratorio 5.1 y 5.2 — Desplegar, invocar y actualizar una Lambda
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Empaqueta la función Node.js 24, créala en Floci, invócala verificando el payload JSON y actualiza su variable de entorno sin reescribir el ZIP:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 5.1 — desplegar e invocar.
+```bash
+cat <<'EOF' > index.mjs
+export const handler = async (event) => ({
+  statusCode: 200,
+  env: process.env.RUTA_ENV ?? "local",
+  recibido: event.envioId ?? null,
+});
+EOF
+zip -q funcion.zip index.mjs
 
-</details>
+aws lambda create-function --function-name validar-envio \
+  --runtime nodejs24.x --role arn:aws:iam::000000000000:role/lambda-exec \
+  --handler index.handler --zip-file fileb://funcion.zip
 
-### Laboratorio 5.2 — Actualizar código y configuración
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 5.2 — actualizar código y configuración.
-
-</details>
-
-### El Problema
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar el problema.
-
-</details>
-
-### Tu Tarea
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar tu tarea.
-
-</details>
-
-### Solución Esperada
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
+aws lambda invoke --function-name validar-envio --payload '{"envioId":"RF-501"}' out.json && cat out.json
+aws lambda update-function-configuration --function-name validar-envio \
+  --environment 'Variables={RUTA_ENV=staging}'
 ```
-GSI: "EstadoRutaFlow" o "PorEstadoYTiempo"
+
+#### Desafío integrado — Índice GSI y Lambda de consulta por estado
+
+Implementa un índice secundario global (`EstadoRutaFlow`, PK `estado`, SK `timestamp`) sobre `Envios` para reemplazar `Scan` por `Query` acotado:
+
+1. **El problema:** consultar envíos `"en_ruta"` con `Scan` degrada el p95 cuando la tabla crece.
+2. **Tu tarea:** agrega el GSI `EstadoRutaFlow` y haz que `obtener-envios-en-ruta` consulte con `KeyConditionExpression: "estado = :e"` y límite configurable (`Limit: 100`).
+3. **Solución esperada y por qué importa:**
+
+```text
+GSI: "EstadoRutaFlow"
   HASH: estado (ej. "en_ruta")
   RANGE: timestamp (ISO 8601)
 
@@ -641,18 +619,6 @@ Lambda: obtener-envios-en-ruta
   Input: { estado: "en_ruta", limit: 100 }
   Output: { count: 45, envios: [...], queryTime: "45ms" }
   Errores: 400 si estado inválido, 500 si DynamoDB falla
-
-Test: ✓ devuelve count, ✓ devuelve array de envios, ✓ incluye queryTime
 ```
 
-</details>
-
-### Por Qué Importa
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar por qué importa.
-
-</details>
+Consultar por GSI mantiene la latencia predecible independientemente del volumen histórico acumulado en estados terminados.

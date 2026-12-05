@@ -303,22 +303,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph TD
-    A["useState(0)"] -->|Modificar con setter| B["setCount(1)"]
-    B -->|Dispara| C["Nuevo render"]
-    
-    D["useRef(0)"] -->|Modificar directamente| E["count.current = 1"]
-    E -->|No dispara| F["Nada, persiste solo"]
-    
-    G["¿Cuándo cambio afecta la UI?"] 
-    
-    C -->|Sí| G
-    F -->|No| G
-    
-    style B fill:#4caf50
-    style E fill:#2196f3
-```
 
 ```jsx
 const renderCount = useRef(0);
@@ -388,25 +372,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph TD
-    A["Cálculo X se ejecuta"]
-    
-    B["¿Es costoso?"]
-    B -->|No| C["Memoizar NO vale<br/>Overhead > Beneficio"]
-    B -->|Sí| D["¿Un hijo lo usa?"]
-    
-    D -->|No| E["Memoizar NO vale<br/>¿Para qué?"]
-    D -->|Sí| F["¿El hijo es memo?"]
-    
-    F -->|No| G["Memoizar NO vale<br/>El hijo se renderiza igual"]
-    F -->|Sí| H["Memoizar SÍ vale<br/>Evita re-render del hijo"]
-    
-    style C fill:#ffebee
-    style E fill:#ffebee
-    style G fill:#ffebee
-    style H fill:#e8f5e9
-```
 
 ```jsx
 const resultado = useMemo(() => calculoCostoso(datos), [datos]); // memoiza un VALOR
@@ -484,25 +449,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph TD
-    A["Reglas de los hooks"] --> B["Mismo orden siempre"]
-    A --> C["Nivel superior del componente"]
-    A --> D["NUNCA dentro de if/loop"]
-    
-    E["useReducer"] --> F["dispatch action"]
-    F --> G["reducer puro"]
-    G --> H["nuevo estado"]
-    
-    I["useImperativeHandle"] --> J["Expone SOLO API decidida"]
-    I --> K["No toda la instancia"]
-    
-    style B fill:#e3f2fd
-    style C fill:#e3f2fd
-    style D fill:#ffebee
-    style H fill:#e8f5e9
-    style J fill:#e8f5e9
-```
 
 ```jsx
 import { useReducer } from 'react';
@@ -578,13 +524,6 @@ Como **siguiente** paso, lleva lo aprendido al próximo tema y conéctalo con el
 **Fuente oficial:** [documentación de React](https://react.dev/reference/react).
 
 #### ► CÓMO FUNCIONA
-```mermaid
-graph TD
-    A[App] --> B[Lista de envíos ✓]
-    A --> C[ErrorBoundary]
-    C --> D[Mapa 💥 lanza error]
-    C -.captura.-> E[UI de recuperación: 'No se pudo cargar el mapa']
-```
 
 </details>
 
@@ -592,13 +531,6 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph TD
-    A[App] --> B[Lista de envíos ✓]
-    A --> C[ErrorBoundary]
-    C --> D[Mapa 💥 lanza error]
-    C -.captura.-> E[UI de recuperación: 'No se pudo cargar el mapa']
-```
 
 ```jsx
 import { Component } from "react";
@@ -741,14 +673,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    R["render: JSX"] --> D["actualiza el DOM"]
-    D --> L["useLayoutEffect<br/>mide y corrige"]
-    L --> P["el navegador pinta"]
-    P --> E["useEffect<br/>conecta, pide datos"]
-    E -. "usa" .-> V["useEffectEvent<br/>valores recientes"]
-```
 
 </details>
 
@@ -756,14 +680,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    R["render: JSX"] --> D["actualiza el DOM"]
-    D --> L["useLayoutEffect<br/>mide y corrige"]
-    L --> P["el navegador pinta"]
-    P --> E["useEffect<br/>conecta, pide datos"]
-    E -. "usa" .-> V["useEffectEvent<br/>valores recientes"]
-```
 
 ```jsx
 import { useLayoutEffect, useRef, useState } from 'react';

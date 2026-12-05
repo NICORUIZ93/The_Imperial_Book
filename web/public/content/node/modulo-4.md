@@ -439,12 +439,13 @@ curl -F "foto=@falso.txt;type=text/plain" http://localhost:3000/entregas/RF-4471
 
 </details>
 
-### Proyecto 4: API operativa de entregas
+#### Proyecto 4: API operativa de entregas
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Comprueba el flujo completo del proyecto integrando validación de entradas, manejo de archivos adjuntos (`multipart/form-data`) rechazando tipos no permitidos y respuestas estructuradas de error `RFC 9457`:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar proyecto 4: api operativa de entregas.
+```bash
+curl -i -F "foto=@una-foto.jpg" http://localhost:3000/entregas/RF-4471/evidencia
+curl -i -F "foto=@falso.txt;type=text/plain" http://localhost:3000/entregas/RF-4471/evidencia
+```
 
-</details>
+La primera petición debe responder `201 Created`; la segunda `415 Unsupported Media Type` o `400 Bad Request` sin guardar archivos huérfanos en disco.

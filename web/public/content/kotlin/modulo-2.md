@@ -198,13 +198,6 @@ val nombres = personas.filter { it.edad >= 18 }.map { it.nombre }
 val total = pedidos.fold(0.0) { acumulado, pedido -> acumulado + pedido.monto }
 ```
 
-```mermaid
-flowchart LR
-  A[personas] -->|filter edad>=18| B[adultos]
-  B -->|map nombre| C[nombres]
-  D[pedidos] -->|fold suma| E[total acumulado]
-```
-
 ```kotlin
 package com.academia.kmp
 
@@ -330,12 +323,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    E["Resultado<Envio>"] -->|"out T: se acepta"| A["Resultado<Any>"]
-    C["Comparator<Any>"] -->|"in T: se acepta"| CE["Comparator<Envio>"]
-    R["inline fun <reified T>"] --> I["is T en ejecución"]
-```
 
 ```kotlin
 package co.rutaflow.genericos

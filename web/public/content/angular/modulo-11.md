@@ -200,13 +200,6 @@ stateDiagram-v2
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-stateDiagram-v2
-  [*] --> Initial
-  Initial --> Loading: trigger cumplido
-  Loading --> Complete: descarga exitosa
-  Loading --> Error: descarga falla
-```
 
 ```bash
 mkdir -p src/app
@@ -419,13 +412,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    R{"¿El HTML es igual para todos<br/>y cambia poco?"} -->|sí| P["RenderMode.Prerender<br/>ng build"]
-    R -->|no| S{"¿Necesita SEO o<br/>primera pintura rápida?"}
-    S -->|sí| SSR["RenderMode.Server<br/>cada petición"]
-    S -->|no| C["RenderMode.Client<br/>navegador"]
-```
 
 ```ts
 import { RenderMode, ServerRoute } from '@angular/ssr';
@@ -516,17 +502,6 @@ sequenceDiagram
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-    participant S as Servidor
-    participant N as Navegador
-    S->>N: HTML completo: estado + mapa
-    N->>N: hidrata el estado (crítico)
-    Note over N: el mapa se ve, pero sin JS
-    N->>N: el usuario baja hasta el mapa
-    N->>S: descarga el chunk del mapa
-    N->>N: hidrata el mapa
-```
 
 </details>
 

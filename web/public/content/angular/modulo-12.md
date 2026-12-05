@@ -105,13 +105,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  V18["Angular 18"] -->|"build + test"| V19["Angular 19"]
-  V19 -->|"build + test"| V20["Angular 20"]
-  V20 -->|"build + test"| V21["Angular 21"]
-  V21 -->|"build + test"| V22["Angular 22"]
-```
 
 ```bash
 mkdir plan-migracion

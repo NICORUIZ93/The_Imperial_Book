@@ -31,12 +31,6 @@ Azure: Functions → Cosmos DB / Service Bus / Blob Storage local
 GCP: Firestore + Cloud Storage + Pub/Sub local (solo lectura)
 ```
 
-```mermaid
-flowchart LR
-    A["Principio: #quot;desacoplar productor y consumidor con una cola#quot;"] --> A1["PORTABLE"]
-    B["Sintaxis: aws sqs send-message vs az servicebus queue send"] --> B1["ESPECÍFICO de cada proveedor"]
-```
-
 ```bash
 mkdir rutaflow-puertos
 cd rutaflow-puertos
@@ -208,10 +202,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    A["LocalStack + Azurite + gcloud emulators (3 herramientas separadas)"] -->|migración| B["cloud local (1 único endpoint, AWS + Azure + GCP)"]
-```
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -343,17 +333,6 @@ flowchart TD
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Crea recursos únicos por prueba de integración y consulta una evidencia recién almacenada. Ejecuta dos pruebas en paralelo y demuestra que no comparten nombres ni dejan recursos tras un fallo.
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    subgraph SIN["Sin Testcontainers"]
-        S1["CI arranca Floci manualmente"] --> S2["corren las suites"] --> S3["CI apaga Floci manualmente"]
-        S3 -.-> N1["estado compartido entre suites, puerto fijo, arranque/apagado a mano"]
-    end
-    subgraph CON["Con Testcontainers"]
-        A1["Suite A: FlociContainer.start()"] --> A2["prueba"] --> A3["stop() (aislado, puerto aleatorio)"]
-        B1["Suite B: FlociContainer.start()"] --> B2["prueba"] --> B3["stop() (aislado, puerto aleatorio)"]
-    end
-```
 
 </details>
 
@@ -431,18 +410,6 @@ describe("S3", () => {
         expect(Buckets?.some(b => b.Name === "my-bucket")).toBe(true);
     });
 });
-```
-
-```mermaid
-flowchart TD
-    subgraph SIN["Sin Testcontainers"]
-        S1["CI arranca Floci manualmente"] --> S2["corren las suites"] --> S3["CI apaga Floci manualmente"]
-        S3 -.-> N1["estado compartido entre suites, puerto fijo, arranque/apagado a mano"]
-    end
-    subgraph CON["Con Testcontainers"]
-        A1["Suite A: FlociContainer.start()"] --> A2["prueba"] --> A3["stop() (aislado, puerto aleatorio)"]
-        B1["Suite B: FlociContainer.start()"] --> B2["prueba"] --> B3["stop() (aislado, puerto aleatorio)"]
-    end
 ```
 
 Crea el proyecto con este `build.gradle.kts`:
@@ -568,19 +535,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    A["¿Se usa?"] -->|no| R1["Retirar"]
-    A -->|sí| B["¿Depende de algo local?"]
-    B -->|sí| R2["Retener"]
-    B -->|no| C["¿Hay SaaS equivalente?"]
-    C -->|sí| R3["Recomprar"]
-    C -->|no| D["¿Cambia seguido?"]
-    D -->|sí| R4["Refactorizar"]
-    D -->|no| E["¿SO soportado?"]
-    E -->|no| R5["Replataformar"]
-    E -->|sí| R6["Rehospedar"]
-```
 
 ```java
 // SieteR.java — decide qué hacer con cada aplicación al migrar, de la pregunta más barata a la más cara
@@ -650,12 +604,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    B["Bodega 192.168.10.0/24<br/>servidor de impresión"] -->|"túnel 1 y túnel 2 (IPsec)"| V["VGW"]
-    V --> P["VPC 10.20.0.0/16<br/>API RutaFlow"]
-    P -. "solo 192.168.10.50/32" .-> B
-```
 
 ```hcl
 resource "aws_vpn_gateway" "vgw" {

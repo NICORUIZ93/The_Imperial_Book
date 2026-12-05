@@ -381,17 +381,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant C as Cliente
-    participant S as Servidor Node
-    C->>S: saludo TLS, ALPN: h2, http/1.1
-    S-->>C: certificado + ALPN elegido: h2
-    C->>S: stream 1: GET /rutas
-    C->>S: stream 3: GET /paradas
-    S-->>C: stream 1: 200
-    S-->>C: stream 3: 200
-```
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -446,12 +435,11 @@ respuesta: HTTP/2.0 sobre TLSv1.3
 
 </details>
 
-### Proyecto 3: API HTTP nativa de tareas
+#### Proyecto 3: API HTTP nativa de tareas
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Integra el router sobre `node:http` (o `node:http2` con TLS local), valida encabezados y tamaño máximo del body antes de parsear JSON, y verifica códigos `200`, `201`, `400` y `413` desde otra terminal:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar proyecto 3: api http nativa de tareas.
-
-</details>
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/tareas
+curl -s -X POST -H "Content-Type: application/json" -d '{"titulo":"Revisar manifiesto"}' http://127.0.0.1:3000/tareas
+```

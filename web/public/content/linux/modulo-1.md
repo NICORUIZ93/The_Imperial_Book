@@ -34,15 +34,6 @@ mkdir -p academia-devops/src/modulo18/tema-1-endurecer
 cd academia-devops/src/modulo18/tema-1-endurecer
 ```
 
-```mermaid
-flowchart LR
-    C["Consola del proveedor"] --> V["VPS Ubuntu 24.04"]
-    K["Clave ed25519"] --> S["sshd con drop-in"]
-    S --> U["ufw: deny salvo 22/80/443"]
-    U --> F["fail2ban sobre el journal"]
-    U --> P["unattended-upgrades"]
-```
-
 Crea el archivo `tema-1.sh`:
 
 ```bash
@@ -168,18 +159,6 @@ mkdir -p academia-devops/src/modulo18/tema-2-tls
 cd academia-devops/src/modulo18/tema-2-tls
 ```
 
-```mermaid
-sequenceDiagram
-    participant D as DNS
-    participant L as Let's Encrypt
-    participant N as nginx
-    D->>L: app.tudominio.com resuelve a la IP
-    L->>N: validación HTTP-01 en el puerto 80
-    N-->>L: token del desafío
-    L-->>N: certificado (90 días)
-    N->>N: certbot.timer renueva antes de los 30 días restantes
-```
-
 Crea el archivo `tema-2.sh`:
 
 ```bash
@@ -275,15 +254,6 @@ flowchart LR
 ```bash
 mkdir -p academia-devops/src/modulo18/tema-3-despliegue/app
 cd academia-devops/src/modulo18/tema-3-despliegue
-```
-
-```mermaid
-flowchart LR
-    R1["releases/20261030-1200"] --> C["current (symlink)"]
-    C --> S["systemd: rutaflow.service"]
-    S --> N["nginx :443"]
-    N --> H["/health"]
-    R2["releases/20261031-0900"] -.->|rollback| C
 ```
 
 Crea el archivo `app/server.js`:
@@ -461,16 +431,6 @@ flowchart LR
 ```bash
 mkdir -p academia-devops/src/modulo18/tema-4-restic
 cd academia-devops/src/modulo18/tema-4-restic
-```
-
-```mermaid
-flowchart LR
-    A["/srv/rutaflow/releases"] --> B["restic backup"]
-    B --> R[("Repositorio cifrado")]
-    R --> C["restic check"]
-    R --> D["restore a /tmp/simulacro"]
-    D --> E["node server.js en :3001"]
-    E --> F["curl /health"]
 ```
 
 Crea el archivo `tema-4.sh`:

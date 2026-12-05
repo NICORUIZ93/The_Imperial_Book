@@ -72,24 +72,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    subgraph Crear["Crear tarea"]
-        A1["POST /tareas"] --> A2["put_item"]
-    end
-    subgraph Leer["Leer una tarea"]
-        B1["GET /tareas/{id}"] --> B2["get_item"]
-    end
-    subgraph Listar["Listar tareas"]
-        C1["GET /tareas?estado=pendiente"] --> C2["query sobre el GSI estado-fecha (nunca scan)"]
-    end
-    subgraph Actualizar["Actualizar tarea"]
-        D1["PUT /tareas/{id}"] --> D2["update_item"]
-    end
-    subgraph Eliminar["Eliminar tarea"]
-        E1["DELETE /tareas/{id}"] --> E2["delete_item"]
-    end
-```
 
 ```bash
 aws dynamodb put-item --table-name Tareas --item \
@@ -127,16 +109,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    P["POST /tareas (con archivo adjunto)"] --> L["Lambda #quot;crear-tarea#quot;"]
-    L --> D1["put_item en DynamoDB (tarea + referencia S3)"]
-    L --> D2["sube el archivo a S3"]
-    L --> D3["send-message a SQS: {#quot;tarea_id#quot;:#quot;t-001#quot;,#quot;accion#quot;:#quot;procesar_adjunto#quot;}"]
-    L --> D4["responde 201 Created AL INSTANTE (no espera el procesamiento)"]
-    D3 -.-> L2["Lambda #quot;procesar-adjunto#quot; (disparada por el mensaje SQS)"]
-    L2 --> D5["procesa el adjunto, actualiza el item en DynamoDB"]
-```
 
 ```bash
 aws s3 cp entrega-001.jpg s3://adjuntos-tareas/t-001/factura.jpg
@@ -177,19 +149,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    subgraph R1["Rol #quot;lambda-crud-tareas#quot;"]
-        P1["dynamodb:PutItem/GetItem/UpdateItem/DeleteItem/Query"]
-        P2["s3:PutObject"]
-        P3["sqs:SendMessage"]
-    end
-    subgraph R2["Rol #quot;lambda-procesar-adjunto#quot;"]
-        Q1["s3:GetObject"]
-        Q2["dynamodb:UpdateItem"]
-        Q3["sqs:ReceiveMessage/DeleteMessage"]
-    end
-```
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -234,12 +193,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    T["Documentación esperada del proyecto"]
-    T --> S1["1. Documentación de la API (por endpoint): método + ruta, propósito, request, response de éxito, códigos de error"]
-    T --> S2["2. Guía de despliegue (paso a paso): orden de creación de recursos, comandos exactos, verificación final"]
-```
 
 ```bash
 mkdir -p ejemplo-documentado/scripts && cd ejemplo-documentado
@@ -276,102 +229,15 @@ bash scripts/desplegar.sh
 
 </details>
 
-### Requisitos funcionales
+#### Especificación y criterios de verificación del proyecto integrador
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar requisitos funcionales.
-
-</details>
-
-### Requisitos técnicos
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar requisitos técnicos.
-
-</details>
-
-### Entregables
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar entregables.
-
-</details>
-
-### Docker
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar docker.
-
-</details>
-
-### S3
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar s3.
-
-</details>
-
-### SQS
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar sqs.
-
-</details>
-
-### DynamoDB
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar dynamodb.
-
-</details>
-
-### Lambda
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar lambda.
-
-</details>
-
-### API Gateway
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar api gateway.
-
-</details>
-
-### IAM
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar iam.
-
-</details>
+1. **Requisitos funcionales:** crear pedido (`POST /pedidos`) validando esquema JSON, subir comprobante firmado a S3, publicar evento en SQS y procesar transición de estado en DynamoDB mediante Lambda disparada por el mapping SQS.
+2. **Requisitos técnicos:** todo recurso reproducible mediante script o Compose sin secretos hardcodeados, manejo idempotente de mensajes duplicados (`ConditionExpression`) y DLQ configurada en SQS.
+3. **Checklist de entregables y verificación por servicio:**
+   - **Docker:** `docker compose up -d` levanta Floci saludable en `:4566`.
+   - **S3:** bucket `rutaflow-comprobantes` creado con bloqueo público y política de ciclo de vida.
+   - **SQS:** cola principal + `RedrivePolicy` hacia `rutaflow-dlq`.
+   - **DynamoDB:** tabla `Pedidos` con PK `pedidoId` y GSI por `estado`.
+   - **Lambda:** handler empaquetado sin `node_modules` redundantes, probado con `aws lambda invoke` y evento SQS.
+   - **API Gateway:** endpoints `POST /pedidos` y `GET /pedidos/{id}` devolviendo `201`, `400` y `404`.
+   - **IAM:** rol mínimo con `s3:PutObject`, `dynamodb:PutItem/GetItem` y `sqs:ReceiveMessage` únicamente sobre los ARN del proyecto (`No *` en producción).

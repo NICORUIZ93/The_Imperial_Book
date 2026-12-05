@@ -133,13 +133,6 @@ flowchart TD
 El proyecto integrador RutaFlow aplicaría la misma cautela si expusiera `SyncEngine.drain()` (`shared/src/commonMain/kotlin/com/academia/kmp/SyncEngine.kt`) vía Swift Export: la app de entregas seguiría consumiendo el wrapper manual como vía estable, dejando el `async` exportado detrás de un flag mientras Swift Export madura. **Cuándo no conviene** adoptarlo todavía: si la app ya tiene wrappers manuales estables y funcionando, migrar todo de una sola vez a una herramienta en estado Alpha es un trade-off que cambia riesgo conocido (mantenimiento manual) por riesgo desconocido (una dependencia que puede romper el mapeo en el siguiente upgrade de Kotlin) — conviene esperar a Beta/estable antes de ese reemplazo total.
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    TaskClient[TaskClient suspend] --> Manual[wrapper manual Swift estable]
-    TaskClient --> Export[Swift Export async experimental]
-    Manual --> AppProd[App iOS produccion]
-    Export --> Lab[modulo experimental aislado]
-```
 
 </details>
 
@@ -185,13 +178,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    Domain["project domain"] -->|export explicito| XCF[Shared.xcframework]
-    Ktor[HttpClient interno] -.NO exportar.-> XCF
-    XCF --> AppIOS[App iOS consumidora]
-    PodExterno[Pod de networking existente] -.conflicto si se duplica.-> AppIOS
-```
 
 ```kotlin
 kotlin {
@@ -239,13 +225,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    V120[1.2.0 publicado] -->|cache de consumidores| Cliente[apps que ya resolvieron 1.2.0]
-    Bug[bug encontrado] --> V121[1.2.1 nueva version]
-    V121 --> NuevoCliente[apps que resuelven despues]
-    V120 -.nunca se reescribe.-> V120
-```
 
 </details>
 
@@ -253,13 +232,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    V120[1.2.0 publicado] -->|cache de consumidores| Cliente[apps que ya resolvieron 1.2.0]
-    Bug[bug encontrado] --> V121[1.2.1 nueva version]
-    V121 --> NuevoCliente[apps que resuelven despues]
-    V120 -.nunca se reescribe.-> V120
-```
 
 ```kotlin
 publishing {
@@ -302,15 +274,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    Matrix["matrix xcode 16.2 y 26.3"] --> J1[job build-ios xcode 16.2]
-    Matrix --> J2[job build-ios xcode 26.3]
-    J1 --> Gate{ambos compilan?}
-    J2 --> Gate
-    Gate -->|si| Verde[pipeline verde]
-    Gate -->|no| Rojo[pipeline falla]
-```
 
 ```yaml
 name: CI

@@ -342,13 +342,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    R["Región sa-east-1"] --> A["AZ a: app + base primaria"]
-    R --> B["AZ b: app + réplica"]
-    R --> C["AZ c: app"]
-    U["usuarios en Colombia"] -->|"latencia baja"| R
-```
 
 ```markdown
 # Decisión de región para RutaFlow

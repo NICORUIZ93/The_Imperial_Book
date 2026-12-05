@@ -283,12 +283,6 @@ flowchart TB
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TB
-    S["SwiftUI: ContentView"] --> R["ResumenView: UIViewControllerRepresentable"]
-    R --> C["ComposeUIViewController<br/>PantallaResumen (Kotlin)"]
-    C --> U["UIKitView: MKMapView"]
-```
 
 </details>
 
@@ -296,12 +290,6 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TB
-    S["SwiftUI: ContentView"] --> R["ResumenView: UIViewControllerRepresentable"]
-    R --> C["ComposeUIViewController<br/>PantallaResumen (Kotlin)"]
-    C --> U["UIKitView: MKMapView"]
-```
 
 ```kotlin
 package co.rutaflow.ios

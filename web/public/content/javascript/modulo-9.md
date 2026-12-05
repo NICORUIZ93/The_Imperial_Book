@@ -249,12 +249,10 @@ npm test -- src/api/cliente-guias.test.js
 
 </details>
 
-### Comprueba lo construido
+#### Comprueba lo construido
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Ejecuta la batería de pruebas sobre el cliente HTTP simulando respuestas `200`, timeouts con `AbortController` y errores `5xx` sin depender de red externa:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar comprueba lo construido.
-
-</details>
+```bash
+npm test -- src/api/cliente-guias.test.js
+```

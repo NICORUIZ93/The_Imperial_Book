@@ -154,14 +154,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    C["commit 4f2c1ab"] --> I["imagen @sha256:9a1"]
-    I --> S["scan aprobado"]
-    S --> D["deploy del mismo digest"]
-    C -. "correlation_id c-77" .- S
-    D -. "correlation_id c-77" .- C
-```
 
 ```bash
 mkdir ejemplo && cd ejemplo
@@ -234,13 +226,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    Q["pregunta de dominio"] --> A["respuesta"]
-    A --> ART["artefacto: archivo, comando o métrica"]
-    ART -->|"existe y coincide"| OK["respuesta anclada"]
-    ART -->|"no existe"| GEN["respuesta genérica"]
-```
 
 ```bash
 mkdir ejemplo && cd ejemplo

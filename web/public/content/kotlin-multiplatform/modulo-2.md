@@ -215,12 +215,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  A[llamada 1: GET /tareas] --> B[interceptor agrega Authorization]
-  C[llamada 2: GET /perfil] --> B
-  B --> D[ambas llegan al servidor CON el mismo header, sin repetirlo en el código]
-```
 
 ```kotlin
 package com.academia.kmp

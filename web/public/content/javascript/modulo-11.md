@@ -171,17 +171,6 @@ export function crearStore(estadoInicial) {
 }
 ```
 
-```mermaid
-sequenceDiagram
-    participant A as Acción
-    participant S as Store
-    participant V as Vista
-    V->>S: subscribe(render)
-    A->>S: setState(cambio)
-    S-->>V: estado nuevo
-    V->>S: unsubscribe() al destruirse
-```
-
 ```js
 import { describe, it, expect, vi } from "vitest";
 import { crearStore } from "../src/store.js";
@@ -446,12 +435,11 @@ export function crearAplicacion(raiz, dependencias) {
 
 </details>
 
-### Comprueba lo construido
+#### Comprueba lo construido
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Verifica en el navegador que navegar entre rutas crea una vista nueva y desmonta la anterior limpiando todos sus listeners (`destroy()`), evitando fugas de memoria al alternar rutas repetidamente:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar comprueba lo construido.
-
-</details>
+```bash
+npm run build
+npm test
+```

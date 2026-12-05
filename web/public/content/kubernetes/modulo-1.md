@@ -105,13 +105,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    I["Internet"] --> IC["Ingress Controller (único punto de entrada externo)"]
-    IC -->|"host: api.miapp.com"| S1["Service &quot;mi-api&quot;"]
-    IC -->|"host: admin.miapp.com"| S2["Service &quot;mi-admin&quot;"]
-    IC -->|"path: /docs"| S3["Service &quot;documentacion&quot;"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo7/ingress && cd academia-devops/src/modulo7/ingress
@@ -183,13 +176,6 @@ flowchart TD
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    H["HorizontalPodAutoscaler (objetivo: 70% CPU, min:2, max:10)"] --> O["observa uso real de CPU de las réplicas actuales"]
-    O --> D{"¿uso > 70%?"}
-    D -->|Sí| INC["incrementa réplicas (hasta 10)"]
-    D -->|"No, uso bajo"| DEC["reduce réplicas (hasta el mínimo de 2)"]
-```
 
 </details>
 
@@ -225,12 +211,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    L["livenessProbe falla repetidamente"] --> LR2["Kubernetes REINICIA el contenedor"]
-    R["readinessProbe falla"] --> RR["Kubernetes deja de enrutar tráfico (NO reinicia)"]
-    S["startupProbe (gracia inicial)"] --> SR["liveness/readiness no se evalúan aún"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo7/probes && cd academia-devops/src/modulo7/probes
@@ -316,11 +296,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    R["Role lector-pods en desarrollo: get y list de Pods"] -->|RoleBinding conecta Role e identidad| SA["ServiceAccount mi-app-sa"]
-    SA --> P["Pod que usa esta cuenta"]
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo7/rbac && cd academia-devops/src/modulo7/rbac
@@ -390,18 +365,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    subgraph PA["Pod A"]
-        A1["Contenedor app A"]
-        A2["Proxy sidecar (Envoy)"]
-    end
-    subgraph PB["Pod B"]
-        B1["Contenedor app B"]
-        B2["Proxy sidecar (Envoy)"]
-    end
-    A2 <-->|mTLS cifrado| B2
-```
 
 ```bash
 mkdir -p academia-devops/src/modulo7/service-mesh/nginx && cd academia-devops/src/modulo7/service-mesh
@@ -515,12 +478,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    A["pod api"] -->|"5432 permitido"| D["pod postgres"]
-    X["pod de pruebas"] -. "bloqueado" .-> D
-    N["namespace produccion<br/>enforce: restricted"] --> R["rechaza pods con privilegios"]
-```
 
 ```yaml
 apiVersion: v1

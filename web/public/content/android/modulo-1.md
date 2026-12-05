@@ -225,14 +225,6 @@ flowchart TB
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TB
-    T["RutaFlowTheme"] --> D{"Android 12+ y dinámico?"}
-    D -->|sí| DY["dynamicLight/DarkColorScheme"]
-    D -->|no| FX["esquema propio claro/oscuro"]
-    DY & FX --> M["MaterialTheme"]
-    M --> B["Button, Card, Text leen roles"]
-```
 
 </details>
 

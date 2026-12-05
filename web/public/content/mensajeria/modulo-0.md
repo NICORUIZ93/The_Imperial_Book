@@ -128,16 +128,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  A["Agregado: entrega"] --> T["Transacción local"]
-  O["Outbox pendiente"] --> T
-  T --> D[("DynamoDB")]
-  R["Relay"] --> D
-  R --> Q["SQS"]
-  Q --> C["Consumidor idempotente"]
-  C --> E["Efecto externo"]
-```
 
 ```bash
 mkdir -p arquitectura-moderna/modulo-20/tema-2-outbox/{src,scripts,test}
@@ -287,21 +277,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-  participant Q as SQS
-  participant C as Consumidor
-  participant I as Inbox
-  participant E as Efecto
-  Q->>C: EntregaConfirmada (eventId)
-  C->>I: Put condicional attribute_not_exists
-  alt reserva exitosa
-    C->>E: ejecutar efecto
-    C->>I: completar
-  else ya existe
-    C-->>Q: ack sin repetir
-  end
-```
 
 ```bash
 mkdir -p arquitectura-moderna/modulo-20/tema-3-idempotencia/{src,test}
@@ -420,16 +395,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  S["Inicio"] --> A["Confirmar entrega"]
-  A --> B["Reservar cupo"]
-  B -->|falla| CA["Compensar confirmación"]
-  B --> C["Emitir factura"]
-  C -->|falla| CB["Compensar reserva"]
-  C --> D["Notificar"]
-  D --> F["Saga completada"]
-```
 
 ```bash
 mkdir -p arquitectura-moderna/modulo-20/tema-4-sagas/{src,test}

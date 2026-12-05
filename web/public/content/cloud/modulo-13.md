@@ -70,13 +70,6 @@ aws ecs create-cluster --cluster-name mi-cluster
 aws ecs run-task --cluster mi-cluster --task-definition mi-api-task
 ```
 
-```mermaid
-flowchart TD
-    TD["Task Definition (qué correr, cuánta memoria/CPU)"] --> C["ECS Cluster"]
-    C --> F["Fargate → AWS gestiona los servidores subyacentes (serverless)"]
-    C --> E["EC2 mode → tú gestionas las instancias EC2 subyacentes (más control)"]
-```
-
 ```bash
 aws ecs register-task-definition --family rutaflow-planificador-task \
   --container-definitions '[{"name":"planificador","image":"localhost:4566/rutaflow-planificador:latest","memory":512,"cpu":256}]'
@@ -115,13 +108,6 @@ Si la carga es corta, orientada a eventos y puede escalar a cero, usa Lambda; si
 aws eks create-cluster --name dev-cluster --role-arn arn:aws:iam::000000000000:role/eks-role
 aws eks update-kubeconfig --name dev-cluster
 kubectl run nginx --image=nginx:alpine
-```
-
-```mermaid
-flowchart LR
-    A["Lambda"] --> A1["cargas cortas orientadas a eventos, escala a cero automáticamente"]
-    B["ECS"] --> B1["contenedores, orquestación propietaria de AWS, más simple"]
-    C["EKS"] --> C1["contenedores, Kubernetes estándar, portable multi-nube"]
 ```
 
 ```bash

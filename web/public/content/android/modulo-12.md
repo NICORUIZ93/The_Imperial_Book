@@ -241,35 +241,16 @@ class FileRepository(
 
 </details>
 
-### Android 17: privacidad, compatibilidad y dispositivos grandes
+#### Privacidad, dispositivos grandes y auditoría de release
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+1. **Privacidad y pantallas grandes:** adapta la UI con `WindowSizeClass` (Compact/Medium/Expanded), habilita edge-to-edge sin ocultar acciones tras barras del sistema y declara solo los permisos granulares imprescindibles (Photo Picker sin pedir acceso total a galería).
+2. **Verificación antes de subir un `.aab`:** ejecuta las pruebas en emulador compacto y tablet junto con el build con R8 activo:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar android 17: privacidad, compatibilidad y dispositivos grandes.
+```bash
+./gradlew testDebugUnitTest connectedDebugAndroidTest bundleRelease
+```
 
-</details>
-
-### Proyecto: app resistente a dispositivo, red y release
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar proyecto: app resistente a dispositivo, red y release.
-
-</details>
-
-### Método de estudio y proyecto de ampliación
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar método de estudio y proyecto de ampliación.
-
-</details>
+3. **Ampliación recomendada:** agrega un worker de WorkManager con política `ExistingWorkPolicy.KEEP` y backoff exponencial para sincronizar operaciones offline pendientes tras pérdida de conectividad.
 
 ### Tema 5: Del dispositivo al diagnóstico: SoC, memoria, límites térmicos y arranque verificado · Avanzado · 45 min
 

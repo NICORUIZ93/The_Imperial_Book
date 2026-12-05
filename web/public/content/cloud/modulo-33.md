@@ -212,20 +212,6 @@ aws s3 mb s3://agente-seguro
 aws s3api head-bucket --bucket agente-seguro
 ```
 
-```mermaid
-sequenceDiagram
-  actor Persona as "Estudiante"
-  participant Agent as "Agente de programación"
-  participant Repo as "Código y pruebas"
-  participant Floci as "Floci local"
-  Persona->>Agent: Objetivo + límites + criterio verificable
-  Agent->>Repo: Modifica código
-  Agent->>Floci: Ejecuta CLI, SDK o IaC con claves test
-  Floci-->>Agent: Estado y errores reales del contrato
-  Agent->>Repo: Ejecuta pruebas y guarda evidencia
-  Persona->>Repo: Revisa diff, seguridad y resultado
-```
-
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
 ```
@@ -347,14 +333,6 @@ gcloud storage cp gs://demo-local/eventos/RF-102.json recuperado.json
 cmp evento.json recuperado.json
 ```
 
-```mermaid
-flowchart LR
-  Mobile["Aplicación del repartidor"] -->|"evidencia.json"| Storage["Blob Storage o Cloud Storage"]
-  Storage -->|"URI + id del envío"| Event["Service Bus o Pub/Sub"]
-  Event --> Worker["Procesador"]
-  Worker --> Verify["Hash, metadatos y estado"]
-```
-
 ```bash
 eval "$(floci gcp env)"
 export CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE=http://localhost:4588/   # gcloud ignora STORAGE_EMULATOR_HOST
@@ -394,12 +372,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  CLI["AWS CLI / SDK / Terraform"] --> F["Floci (puerto 4566)"]
-  UI["floci-ui (proyecto aparte)"] --> F
-  F --> E["Mismo estado real: buckets, tablas, secretos, colas"]
-```
 
 ```bash
 # en una carpeta aparte, fuera de este repo

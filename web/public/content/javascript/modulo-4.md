@@ -81,15 +81,6 @@ console.log([...enRuta.difference(conIncidencia)]); // ['RF-101', 'RF-103']
 console.log(enRuta.isDisjointFrom(new Set(['RF-999']))); // true
 ```
 
-```mermaid
-flowchart TD
-    NEED{"¿Qué representa el dato?"}
-    NEED -->|"secuencia y duplicados"| ARRAY["Array"]
-    NEED -->|"registro de forma fija"| OBJECT["Object"]
-    NEED -->|"valores únicos"| SET["Set"]
-    NEED -->|"claves dinámicas"| MAP["Map"]
-```
-
 ```bash
 mkdir ejemplo-set-map
 cd ejemplo-set-map
@@ -130,11 +121,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    OLD["estado anterior"] --> COPY["copia de cada nivel modificado"] --> NEW["estado nuevo"]
-    OLD -. "permanece intacto" .-> CHECK["comparación y auditoría"]
-```
 
 ```bash
 mkdir ejemplo-inmutabilidad
@@ -177,12 +163,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    ORIGINAL["array original"] --> TOSORTED["toSorted"] --> SORTED["copia ordenada"]
-    ORIGINAL --> WITH["with"] --> REPLACED["copia con reemplazo"]
-    ORIGINAL -. "sin cambios" .-> VERIFY["verificación"]
-```
 
 ```bash
 mkdir ejemplo-metodos-inmutables
@@ -230,13 +210,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    OBJECT["objeto de vida corta"] --> APP["referencia de la aplicación"]
-    OBJECT -. "clave débil" .-> WEAK["WeakMap: metadatos"]
-    APP -->|"se elimina"| GC["elegible para recolección"]
-    WEAK -. "no impide liberar" .-> GC
-```
 
 ```bash
 mkdir ejemplo-weak

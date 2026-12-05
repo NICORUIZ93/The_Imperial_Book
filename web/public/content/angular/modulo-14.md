@@ -160,13 +160,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  N[cantidad = 0] --> R["Intl.PluralRules('es').select(0)"]
-  R --> C["'other' -> '0 tareas'"]
-  N2[cantidad = 1] --> R2["Intl.PluralRules('es').select(1)"]
-  R2 --> C2["'one' -> '1 tarea'"]
-```
 
 ```bash
 mkdir -p src/app
@@ -333,14 +326,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    G["Grabar en Profiler"] --> C["Elegir el ciclo más alto"]
-    C --> F["Flame graph: componente más ancho"]
-    F --> H["Hipótesis: método en plantilla"]
-    H --> X["Cambiar a computed"]
-    X --> G2["Grabar otra vez y comparar"]
-```
 
 ```ts
 import { Component, computed, signal } from '@angular/core';
@@ -425,16 +410,6 @@ Content-Security-Policy: script-src 'nonce-R4nd0m' 'strict-dynamic'; object-src 
   require-trusted-types-for 'script'; trusted-types angular angular#unsafe-bypass
 ```
 
-```mermaid
-flowchart LR
-    S["Servidor: genera nonce aleatorio"] -->|"cabecera CSP + index.html con nonce"| N["Navegador"]
-    N --> A{"¿El script tiene el nonce?"}
-    A -->|sí| OK["se ejecuta"]
-    A -->|no| B["bloqueado y reportado"]
-    N --> T{"¿innerHTML con TrustedHTML?"}
-    T -->|no| B
-```
-
 ```ts
 import { AngularNodeAppEngine, createNodeRequestHandler, writeResponseToNodeResponse } from '@angular/ssr/node';
 import express from 'express';
@@ -488,32 +463,14 @@ Un <script> inyectado sin nonce aparece en consola como «Refused to execute inl
 
 </details>
 
-### Angular v22 y adopción según estabilidad
+#### Criterios de adopción en Angular 21+ / v22 y auditoría integral
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+1. **Adopción por estabilidad:** usa `standalone`, `@if`/`@for`, `input()`/`output()`, `computed()`, `@defer` y Zoneless donde ya son estables; mantén las APIs experimentales encapsuladas tras un adaptador para poder actualizarlas con `ng update` sin reescribir vistas.
+2. **Auditoría de seguridad, accesibilidad y rendimiento:** ejecuta las pruebas de contraste, navegación por teclado y perfilado en producción antes de aprobar un release:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar angular v22 y adopción según estabilidad.
+```bash
+npx ng build --configuration production
+npx ng test --watch=false
+```
 
-</details>
-
-### Proyecto: auditoría integral de la aplicación standalone
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar proyecto: auditoría integral de la aplicación standalone.
-
-</details>
-
-### Método de estudio y proyecto de ampliación
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar método de estudio y proyecto de ampliación.
-
-</details>
+3. **Proyecto de ampliación:** añade CSP estricta con `nonce` por petición, cabecera `Trusted-Types: angular` y reporte Core Web Vitals (INP < 200 ms) sobre una ruta pesada cargada con `@defer (on viewport)`.

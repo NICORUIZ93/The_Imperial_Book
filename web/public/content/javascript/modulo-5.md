@@ -96,14 +96,6 @@ stateDiagram-v2
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-stateDiagram-v2
-    [*] --> pending
-    pending --> fulfilled: resolve(valor)
-    pending --> rejected: reject(error)
-    fulfilled --> [*]
-    rejected --> [*]
-```
 
 </details>
 
@@ -119,15 +111,6 @@ function buscarGuiaSincronaOAsincrona(codigo) {
 
 Promise.try(buscarGuiaSincronaOAsincrona, '101')
   .catch(error => console.error(error.message)); // captura también el throw síncrono
-```
-
-```mermaid
-stateDiagram-v2
-    [*] --> pending
-    pending --> fulfilled: resolve(valor)
-    pending --> rejected: reject(error)
-    fulfilled --> [*]
-    rejected --> [*]
 ```
 
 ```bash
@@ -181,14 +164,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    ASK{"¿Qué resultado necesita el llamador?"}
-    ASK -->|"todos o ninguno"| ALL["Promise.all"]
-    ASK -->|"reporte de cada operación"| SETTLED["Promise.allSettled"]
-    ASK -->|"primera finalizada"| RACE["Promise.race"]
-    ASK -->|"primera exitosa"| ANY["Promise.any"]
-```
 
 ```bash
 mkdir ejemplo-combinadores
@@ -240,13 +215,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    SOURCE["Código fuente"] --> AST["Parser y AST"] --> IGNITION["Ignition: bytecode"] --> HOT{"¿caliente?"}
-    HOT -->|"sí"| TURBO["TurboFan"]
-    HOT -->|"no"| STAY["sigue en bytecode"]
-    TURBO -->|"deoptimización"| IGNITION
-```
 
 ```bash
 mkdir ejemplo-ast
@@ -299,12 +267,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    ROOTS["raíces: globales y stack"] --> LIVE["objetos alcanzables en heap"]
-    HEAP["heap"] --> MARK["Mark: marcar alcanzables"] --> SWEEP["Sweep: liberar no marcados"]
-    LIVE --> MARK
-```
 
 ```bash
 mkdir ejemplo-memoria-js

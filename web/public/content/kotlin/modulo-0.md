@@ -166,19 +166,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    DEFAULT["res/values/strings.xml (por defecto)<br/>string name='titulo' → Bienvenido"]
-    SEL{"Android elige según configuración del dispositivo"}
-    ES["values-es/ (idioma español)"]
-    NIGHT["values-night/ (modo oscuro)"]
-    XHDPI["drawable-xhdpi/ (pantalla alta densidad)"]
-
-    DEFAULT --> SEL
-    SEL --> ES
-    SEL --> NIGHT
-    SEL --> XHDPI
-```
 
 ```bash
 test -f settings.gradle.kts || cd academia-android   # entra solo si aún no estás en la raíz
@@ -255,21 +242,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    MANIFEST["AndroidManifest.xml"]
-    APPLICATION["&lt;application&gt;"]
-    ACTIVITY["&lt;activity android:name='.MainActivity'&gt;"]
-    INTENT["&lt;intent-filter&gt;"]
-    ACTION["&lt;action android:name='...MAIN' /&gt;"]
-    CATEGORY["&lt;category android:name='...LAUNCHER' /&gt;"]
-    SO["Sistema operativo decide permisos y punto de entrada"]
-
-    MANIFEST --> APPLICATION --> ACTIVITY --> INTENT
-    INTENT --> ACTION
-    INTENT --> CATEGORY
-    MANIFEST -->|"leído por el SO antes de instalar"| SO
-```
 
 ```mermaid
 flowchart TD

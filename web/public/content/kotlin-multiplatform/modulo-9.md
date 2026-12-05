@@ -51,15 +51,6 @@ iOS SwiftUI -> wrapper Swift --/        |
 cancelación/lifecycle deben cruzar en ambas direcciones
 ```
 
-```mermaid
-flowchart LR
-    Android[androidApp] --> Facade[TaskClient facade minima]
-    IOS[iosApp Swift] --> Facade
-    Facade --> Repo[TareaRepositoryImpl internal]
-    Facade -.nunca expone.-> Ktor[HttpClient interno]
-    Facade -.nunca expone.-> SQL[SQLDelight interno]
-```
-
 ```kotlin
 public interface TaskClient {
     public suspend fun task(id: TaskId): TaskResult
@@ -108,14 +99,6 @@ Swift ViewModel -> Kotlin client -> callback closure -> Swift ViewModel
        ARC                GC                  captura fuerte
 cancel handle + weak capture + lifecycle -> romper ciclo
 GC Kotlin != close(driver/socket/native handle)
-```
-
-```mermaid
-flowchart LR
-    SwiftVM[Swift ViewModel] -->|retiene| Wrapper[wrapper Kotlin]
-    Wrapper -->|retiene callback| Closure[closure Swift]
-    Closure -->|captura fuerte| SwiftVM
-    Close[subscription.close en deinit] -.rompe el ciclo.-> Wrapper
 ```
 
 ```kotlin
@@ -199,13 +182,6 @@ flowchart TD
 Tu proyecto RutaFlow ilustra el mismo riesgo sin `abiValidation`: si el `SyncEngine` que creas en `shared/src/commonMain/kotlin/com/academia/kmp/SyncEngine.kt` cambiara el orden de los parámetros de `drain()` sin que ningún check lo detecte, un consumidor Android que todavía no recompiló contra la nueva versión podría enlazar en runtime contra una firma distinta a la que espera. **Cuándo no conviene** activar `abiValidation` desde el primer commit: en un módulo compartido que todavía no tiene ningún consumidor externo publicado (solo se consume por fuente, dentro del mismo build), el dump de API es puro overhead de mantenimiento sin ningún consumidor al que proteger — conviene activarlo recién cuando el artefacto se publica como dependencia binaria real, no antes.
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    Dump[dump ABI aprobado] --> Check[gradlew shared:checkKotlinAbi]
-    NuevaAPI[nueva firma publica] --> Check
-    Check -->|coincide| Pasa[CI verde]
-    Check -->|difiere sin aprobar| Falla[CI falla explicito]
-```
 
 </details>
 
@@ -225,14 +201,6 @@ API source -> updateKotlinAbi/checkKotlinAbi -> ABI/KLib
                           `-> consumer compile Android + Swift
 schemas N-2 -> migraciones -> datos actuales
 tag inmutable -> Maven targets + XCFramework -> apps de prueba -> publicar
-```
-
-```mermaid
-flowchart TD
-    Dump[dump ABI aprobado] --> Check[gradlew shared:checkKotlinAbi]
-    NuevaAPI[nueva firma publica] --> Check
-    Check -->|coincide| Pasa[CI verde]
-    Check -->|difiere sin aprobar| Falla[CI falla explicito]
 ```
 
 ```bash
@@ -310,32 +278,17 @@ public enum class DiagnosticEvent { SYNC_STARTED, SYNC_CONFLICT, SYNC_FAILED }
 
 </details>
 
-### Kotlin 2.4 y estado real de cada target
+#### Matriz de verificación multiplataforma (Kotlin 2.x)
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Valida que el núcleo compartido compila y ejecuta sus pruebas en cada target soportado sin introducir dependencias específicas de UI ni fugas de recursos nativos:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar kotlin 2.4 y estado real de cada target.
+```bash
+./gradlew :shared:jvmTest :shared:iosSimulatorArm64Test --info
+./gradlew :shared:assembleXCFramework
+```
 
-</details>
+#### Checklist del SDK compartido estable y operable
 
-### Proyecto: SDK compartido estable y operable
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar proyecto: sdk compartido estable y operable.
-
-</details>
-
-### Método de estudio y proyecto de ampliación
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar método de estudio y proyecto de ampliación.
-
-</details>
+1. **Frontera mínima:** solo dominio, contratos serializables y casos de uso viven en `commonMain`; el acceso a almacenamiento seguro, sockets y ciclos de vida permanece detrás de interfaces `expect`/`actual` o puertos inyectados.
+2. **Recursos externos cerrados:** todo cliente HTTP, base de datos SQLDelight o flujo `CoroutineScope` expone un método explícito de cierre (`close()` / `cancel()`) probado bajo rotación o baja de memoria.
+3. **Compatibilidad binaria y diagnósticos:** se validan cambios de API pública con compatibilidad binaria y símbolos (`dSYM`/mapping) archivados por versión antes de publicar el `.xcframework` y el artefacto `.aar`.

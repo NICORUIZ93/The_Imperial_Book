@@ -441,22 +441,21 @@ En CloudWatch, la métrica limite-por-ip muestra las peticiones bloqueadas.
 
 </details>
 
-### Laboratorio 22.1 — Application Load Balancer con enrutamiento por ruta
+#### Laboratorio 22.1 — Application Load Balancer con enrutamiento por ruta
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Crea dos Target Groups (`/api/*` y `/static/*`), un listener en el puerto 80 con regla por path y verifica el código de respuesta de los target health checks:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 22.1 — application load balancer con enrutamiento por ruta.
+```bash
+TG_API=$(aws elbv2 create-target-group --name tg-api --protocol HTTP --port 8080 --vpc-id vpc-12345678 \
+  --health-check-path /health --query 'TargetGroups[0].TargetGroupArn' --output text)
+aws elbv2 describe-target-health --target-group-arn "$TG_API"
+```
 
-</details>
+#### Laboratorio 22.2 — Certificado ACM, distribución CloudFront y registro DNS
 
-### Laboratorio 22.2 — Certificado, distribución CDN y zona DNS
+Emite un certificado TLS local/ACM, asígnalo a una distribución CloudFront con origen S3/ALB y crea el alias DNS en Route 53 validando la resolución:
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 22.2 — certificado, distribución cdn y zona dns.
-
-</details>
+```bash
+aws acm request-certificate --domain-name api.rutaflow.local --validation-method DNS
+aws route53 list-hosted-zones --query 'HostedZones[].{Nombre:Name,Id:Id}'
+```

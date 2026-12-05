@@ -34,15 +34,6 @@ sum(rate(http_requests_total{route="/envios",code=~"2.."}[5m]))
 sum(rate(http_requests_total{route="/envios"}[5m]))
 ```
 
-```mermaid
-flowchart LR
-    V["viaje de usuario\n(crear envío → confirmado)"] --> SLI["SLI (proporción buenos/válidos)"]
-    SLI --> SLO["SLO + ventana (99.9% mensual)"]
-    SLO --> P["presupuesto de error"]
-    P -->|"sano"| INN["innovar, aceptar más riesgo"]
-    P -->|"agotado"| EST["estabilizar, congelar cambios riesgosos"]
-```
-
 ```bash
 mkdir -p ejemplo-slo && cd ejemplo-slo
 ```
@@ -106,12 +97,6 @@ flowchart LR
   annotations:
     summary: "La API consume rápidamente su presupuesto de error"
     runbook: "https://runbooks.example/tasks-api/high-burn"
-```
-
-```mermaid
-flowchart LR
-    DET[detectar] --> DEC[declarar] --> ROL[roles] --> CON[contener] --> REC[recuperar]
-    CON --> TL[timeline] --> AP[aprender] --> ACC[acciones]
 ```
 
 ```bash
@@ -202,15 +187,6 @@ cosign verify \
   --certificate-identity-regexp='github.com/example/tasks/' \
   --certificate-oidc-issuer='https://token.actions.githubusercontent.com' \
   registry.example/tasks@sha256:ABC
-```
-
-```mermaid
-flowchart LR
-    S["source (rutaflow/api)"] --> B["builder confiable\n(GitHub Actions OIDC)"]
-    B --> D["digest + SBOM + provenance + signature"]
-    D --> POL["policy/admission"]
-    POL -->|"firma válida y autorizada"| RT["runtime (deployment.yaml)"]
-    POL -->|"firma de origen no autorizado"| REJ["rechazado"]
 ```
 
 ```bash
@@ -344,22 +320,21 @@ spec:
 
 </details>
 
-### Kubernetes 1.36, OpenTelemetry 1.59 y herramientas con ciclo propio
+#### Verificación de versiones y trazabilidad (Kubernetes + OpenTelemetry)
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Antes de desplegar un pipeline de observabilidad en equipo, comprueba las versiones activas y la compatibilidad del collector y los manifiestos de seguridad:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar kubernetes 1.36, opentelemetry 1.59 y herramientas con ciclo propio.
+```bash
+kubectl version --client
+kubectl auth can-i get pods -n observabilidad
+otelcol-contrib --version
+```
 
-</details>
+Checklist de cierre del módulo:
+1. Cada servicio define al menos un SLI cuantificable (latencia p95, tasa de error 5xx) vinculado a un presupuesto de error.
+2. Ninguna alerta despierta al equipo de guardia sin enlazar a un runbook ejecutable y verificable.
+3. Toda imagen desplegada incluye su digest SHA-256 y bloque `securityContext` con `runAsNonRoot: true`.
 
-### Método de estudio y proyecto de ampliación
+#### Proyecto de ampliación recomendado
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar método de estudio y proyecto de ampliación.
-
-</details>
+Instrumenta un microservicio HTTP + cola de mensajes con trazas W3C (`traceparent`), exporta métricas RED hacia OpenTelemetry Collector y valida con una prueba de fallo simulado (inyección de latencia o caída de dependencia) que la alerta se dispara dentro de la ventana esperada sin generar falsos positivos al recuperarse.

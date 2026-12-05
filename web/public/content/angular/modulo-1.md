@@ -340,17 +340,6 @@ export class MiComponente implements OnChanges, OnInit, AfterViewInit, OnDestroy
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-  participant A as Angular
-  participant Cp as Componente
-  A->>Cp: constructor
-  A->>Cp: ngOnChanges (si hay inputs)
-  A->>Cp: ngOnInit (una sola vez)
-  A->>Cp: ngDoCheck (cada ciclo)
-  A->>Cp: ngAfterViewInit (una sola vez)
-  A->>Cp: ngOnDestroy (fixture.destroy)
-```
 
 </details>
 
@@ -358,17 +347,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-  participant A as Angular
-  participant Cp as Componente
-  A->>Cp: constructor
-  A->>Cp: ngOnChanges (si hay inputs)
-  A->>Cp: ngOnInit (una sola vez)
-  A->>Cp: ngDoCheck (cada ciclo)
-  A->>Cp: ngAfterViewInit (una sola vez)
-  A->>Cp: ngOnDestroy (fixture.destroy)
-```
 
 ```ts
 export class MiComponente implements OnChanges, OnInit, AfterViewInit, OnDestroy {
@@ -461,19 +439,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-  participant A as Angular
-  participant C as TrackingPanel
-  participant D as DOM navegador
-  A->>D: renderiza plantilla
-  A->>C: afterNextRender.write
-  C->>D: escribe estilo
-  A->>C: afterNextRender.read
-  C->>D: mide panel y encabezado
-  C->>A: actualiza signal mapHeight
-  A->>D: renderiza altura calculada
-```
 
 ```bash
 ng new ejemplo
@@ -617,13 +582,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    A["entrada al pipe"] --> B{"¿cambió la referencia?"}
-    B -->|"no"| C["pipe puro no se ejecuta: 7 kg"]
-    B -->|"sí"| D["pipe puro se ejecuta: 17 kg"]
-    E["pipe impuro"] --> F["se ejecuta siempre: 17 kg"]
-```
 
 ```bash
 mkdir angular-pipes && cd angular-pipes

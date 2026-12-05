@@ -234,12 +234,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    ROOT["workspace raíz"] --> CORE["packages/core: dominio"]
-    ROOT --> API["packages/api: HTTP"]
-    API -->|"dependencia local"| CORE
-```
 
 ```bash
 mkdir ejemplo-workspaces
@@ -307,14 +301,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    S[tarifas/src] --> P[npm pack]
-    J[package.json files y exports] --> P
-    P --> T[rutaflow-tarifas-1.0.0.tgz]
-    T --> R[(registro npm o privado)]
-    T --> A[app: npm install]
-```
 
 ```bash
 mkdir paquete-npm
@@ -521,12 +507,12 @@ npm run start --workspace @academia/api
 
 </details>
 
-### Verificación y entrega
+#### Verificación y entrega del workspace
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Antes de cerrar el módulo, verifica que los paquetes del monorepo comparten versiones deterministas, que el lockfile coincide y que ningún script implícito bloquea una instalación limpia:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar verificación y entrega.
-
-</details>
+```bash
+npm ci --ignore-scripts
+npm run generate
+npm test --workspaces --if-present
+```

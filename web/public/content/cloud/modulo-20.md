@@ -314,13 +314,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    I[Internet] --> IGW[Internet Gateway]
-    IGW --> PUB[Subred pública: Balanceador]
-    PUB --> PRIV[Subred privada: App + Base de datos]
-    PRIV -.sin ruta directa a internet.-> I
-```
 
 ```bash
 # 1. Crear la VPC
@@ -336,22 +329,23 @@ aws ec2 describe-security-groups --group-ids "$SG"
 
 </details>
 
-### Laboratorio 21.1 — Lanzar una instancia EC2 con acceso SSH e IMDS
+#### Laboratorio 21.1 — Lanzar una instancia EC2 y consultar IMDSv2
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Crea un par de claves, lanza una instancia con `user-data` que expone una ruta `/health`, verifica que responde por `curl` y que solicita token IMDSv2 (sin IMDSv1 sin token):
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 21.1 — lanzar una instancia ec2 con acceso ssh e imds.
+```bash
+KEY_ID=$(aws ec2 create-key-pair --key-name demo-ec2 --query 'KeyName' --output text)
+INST_ID=$(aws ec2 run-instances --image-id ami-12345678 --instance-type t3.micro --key-name "$KEY_ID" \
+  --metadata-options HttpTokens=required --query 'Instances[0].InstanceId' --output text)
+aws ec2 describe-instances --instance-ids "$INST_ID" --query 'Reservations[0].Instances[0].State.Name'
+```
 
-</details>
+#### Laboratorio 21.2 — Auto Scaling Group con capacidad deseada
 
-### Laboratorio 21.2 — Auto Scaling Group con reconciliador en vivo
+Define una plantilla de lanzamiento y un Auto Scaling Group entre `min=1` y `max=3`, sube `desired-capacity` a `2` y verifica que se reconcilia el número exacto de instancias activas:
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 21.2 — auto scaling group con reconciliador en vivo.
-
-</details>
+```bash
+aws autoscaling update-auto-scaling-group --auto-scaling-group-name rutaflow-asg --desired-capacity 2
+aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names rutaflow-asg \
+  --query 'AutoScalingGroups[0].Instances[].{Id:InstanceId,Estado:LifecycleState}'
+```

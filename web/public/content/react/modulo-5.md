@@ -225,22 +225,6 @@ graph LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-graph LR
-    A["Usuario navega<br/>a /admin"]
-    B["RutaProtegida<br/>verifica rol"]
-    C{Es supervisor?}
-    D["Renderiza Admin"]
-    E["Redirige a /"]
-
-    A --> B
-    B --> C
-    C -->|Sí| D
-    C -->|No| E
-
-    style D fill:#e8f5e9
-    style E fill:#ffebee
-```
 
 ```jsx
 export default function Admin() {

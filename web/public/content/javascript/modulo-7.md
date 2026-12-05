@@ -94,11 +94,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    SOURCE["módulos fuente"] --> SHAKE["eliminar exports no usados"] --> MAIN["chunk inicial"]
-    SOURCE --> SPLIT["import dinámico"] --> LAZY["chunk bajo demanda"]
-```
 
 ```bash
 mkdir ejemplo-code-splitting
@@ -166,11 +161,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    DEV["npm run dev"] --> NATIVE["ESM nativo + transformaciones esbuild"]
-    BUILD["npm run build"] --> ROLLUP["Rollup"] --> DIST["dist: chunks, hash y minificación"]
-```
 
 ```bash
 mkdir ejemplo-vite
@@ -261,13 +251,6 @@ mkdir src
   },
   "devDependencies": { "vite": "^7.0.0" }
 }
-```
-
-```mermaid
-flowchart LR
-    TYPE["type: formato de módulos"] --> NODE["interpretación de .js"]
-    EXPORTS["exports: API pública"] --> CONSUMER["consumidores permitidos"]
-    SCRIPTS["scripts: tareas repetibles"] --> TEAM["equipo y CI"]
 ```
 
 ```json
@@ -368,14 +351,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    NEED{"Necesidad principal"}
-    NEED -->|"aplicación nueva"| VITE["Vite: desarrollo + build"]
-    NEED -->|"biblioteca"| ROLLUP["Rollup"]
-    NEED -->|"proyecto legado configurable"| WEBPACK["Webpack"]
-    NEED -->|"transformar sintaxis"| TRANSFORM["Babel / SWC / esbuild"]
-```
 
 ```bash
 mkdir ejemplo-build-tools
@@ -446,14 +421,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    M["main.mjs"] --> C["config.mjs<br/>top-level await"]
-    M --> A["a.mjs"]
-    A --> B["b.mjs"]
-    B -. "ciclo: lee a.mjs solo dentro de funciones" .-> A
-    C --> J["config.json"]
-```
 
 ```json
 { "region": "bogota" }
@@ -525,14 +492,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    P["npm publish<br/>rutas-util 1.0.0"] --> R["Registro npm"]
-    R -->|.tgz| I["npm ci"]
-    L["package-lock.json<br/>integrity sha512-..."] --> I
-    I -->|hash coincide| OK["instala"]
-    I -->|hash distinto| NO["rechaza: EINTEGRITY"]
-```
 
 ```js
 import { createHash } from 'node:crypto';
@@ -583,12 +542,11 @@ rutas-util-alterado.tgz: NO coincide, npm rechazaría la instalación
 
 </details>
 
-### Comprueba lo construido
+#### Comprueba lo construido
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Verifica la integridad de tu proyecto y sus dependencias ejecutando la comprobación de lockfile (`npm ci`), scripts ESM sin dependencias ocultas y pruebas unitarias sobre módulos puros:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar comprueba lo construido.
-
-</details>
+```bash
+npm ci --dry-run
+npm test
+```

@@ -112,18 +112,6 @@ lane :beta do
 end
 ```
 
-```mermaid
-sequenceDiagram
-    participant Dev as fastlane beta
-    participant Build as build_app
-    participant TF as TestFlight
-    Dev->>Dev: increment_build_number
-    Dev->>Build: build_app scheme MiApp
-    Build-->>Dev: MiApp.ipa firmado
-    Dev->>TF: upload_to_testflight
-    TF-->>Dev: build visible para testers
-```
-
 ```ruby
 # fastlane/Fastfile
 lane :beta do

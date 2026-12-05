@@ -37,13 +37,6 @@ export class TareasService {
 }
 ```
 
-```mermaid
-flowchart LR
-  A["ComponenteA inject(TareasService)"] --> S["UNA instancia raiz (providedIn: root)"]
-  B["ComponenteB inject(TareasService)"] --> S
-  C["ComponenteC inject(TareasService)"] --> S
-```
-
 ```bash
 mkdir demo-di
 cd demo-di
@@ -290,12 +283,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  T["new InjectionToken(API_URL)"] -->|"SIN provider"| E["NG0201 real"]
-  T -->|"CON provider useValue"| V["valor inyectable real"]
-  T -->|"inject(TOKEN, optional:true)"| N["null, sin error"]
-```
 
 ```ts
 export const API_URL = new InjectionToken<string>('API_URL');

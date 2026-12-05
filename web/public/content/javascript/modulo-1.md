@@ -82,12 +82,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    CALL["momento de invocación"] --> DECL["declaration: disponible por hoisting"]
-    CALL --> EXPR["expression: disponible tras asignación"]
-    CALL --> ARROW["arrow: this léxico y disponible tras asignación"]
-```
 
 ```bash
 mkdir ejemplo-funciones
@@ -136,11 +130,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    VALUES["valores separados"] -->|"rest recolecta"| ARRAY["array"]
-    ARRAY -->|"spread expande"| VALUES2["valores separados"]
-```
 
 ```bash
 mkdir ejemplo-parametros
@@ -195,14 +184,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    E[objeto entrega] --> G[guia]
-    E --> S[estado como estadoActual]
-    E --> D[destino]
-    D --> C[ciudad]
-    E --> R["...publica sin guia"]
-```
 
 ```bash
 mkdir desestructuracion && cd desestructuracion
@@ -281,10 +262,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    X["entrada"] --> F["validar"] --> G["calcular"] --> H["formatear"] --> RESULT["resultado"]
-```
 
 ```bash
 mkdir ejemplo-composicion
@@ -338,11 +315,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    GLOBAL["scope global"] --> IIFE["IIFE: scope temporal privado"]
-    MODULE["ES module: scope de archivo"] --> EXPORTS["exports explícitos"]
-```
 
 ```bash
 mkdir ejemplo-legado

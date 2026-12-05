@@ -111,12 +111,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  A[finder] -->|cero nodos| B[falla: no encontrado]
-  A -->|un nodo| C[assertion/action sobre ESE nodo]
-  A -->|varios nodos| D[falla: ambiguo, usa onAllNodes o testTag]
-```
 
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
@@ -189,11 +183,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  A[ícono + título + fecha] -->|mergeDescendants automático| B["ícono, Comprar leche, hoy" -- 3 anuncios sueltos]
-  A -->|clearAndSetSemantics manual| C["Tarea: Comprar leche, vence hoy" -- 1 anuncio coherente]
-```
 
 </details>
 
@@ -320,12 +309,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  A[valor inicial] --> B[easing: fraccion_tiempo -> fraccion_progreso]
-  B --> C[valor interpolado en instante t]
-  C --> D[valor final al completarse duracion]
-```
 
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
@@ -417,11 +400,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  A[tween: duracion fija] --> B[llega exactamente a los N ms]
-  C[spring: fisica simulada] --> D[converge segun stiffness y damping, sin duracion fija]
-```
 
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0

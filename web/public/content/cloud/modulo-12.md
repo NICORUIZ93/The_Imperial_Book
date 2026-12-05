@@ -30,12 +30,6 @@ aws rds create-db-instance --db-instance-identifier mi-postgres --db-instance-cl
 aws rds wait db-instance-available --db-instance-identifier mi-postgres
 ```
 
-```mermaid
-flowchart LR
-    A["RDS (SQL)"] --> A1["relaciones complejas, joins, transacciones ACID multi-fila, consultas ad hoc"]
-    B["DynamoDB (NoSQL)"] --> B1["patrón de acceso conocido y simple, escala horizontal ilimitada"]
-```
-
 ```bash
 aws rds create-db-instance --db-instance-identifier rutaflow-facturacion --db-instance-class db.t3.micro \
   --engine postgres --master-username admin --master-user-password admin123 --allocated-storage 20
@@ -82,13 +76,6 @@ aws rds restore-db-instance-from-db-snapshot --db-instance-identifier mi-postgre
 # mi-postgres-2 es una instancia NUEVA e independiente; mi-postgres original permanece intacta
 ```
 
-```mermaid
-flowchart LR
-    I["rutaflow-facturacion\n(instancia original)"] -->|"create-db-snapshot"| S["snap-facturacion-001"]
-    S -->|"restore-db-instance-from-db-snapshot"| R["rutaflow-facturacion-restaurada\n(instancia NUEVA, independiente)"]
-    I -.->|"nunca se toca durante el restore"| I
-```
-
 ```bash
 aws rds create-db-snapshot --db-instance-identifier rutaflow-facturacion --db-snapshot-identifier snap-facturacion-001
 aws rds wait db-snapshot-available --db-snapshot-identifier snap-facturacion-001
@@ -123,12 +110,6 @@ flowchart LR
 ```sql
 -- V1__agregar_estado_pago.sql
 ALTER TABLE facturas ADD COLUMN estado_pago TEXT DEFAULT 'pendiente';
-```
-
-```mermaid
-flowchart LR
-    V1["V1__agregar_estado_pago.sql"] --> D1["aplicado en dev, staging, producción, en ese orden rastreado"]
-    D1 --> V2["V2__agregar_fecha_pago.sql"] --> D2["aplicado consistentemente después de V1 en cada entorno"]
 ```
 
 ```bash

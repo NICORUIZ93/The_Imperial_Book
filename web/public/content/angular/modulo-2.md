@@ -385,12 +385,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  S["stockDisponible"] --> L["linkedSignal: Math.min(stock, 1)"]
-  L -->|usuario escribe 3| O["cantidad() = 3 (override)"]
-  S -->|cambia a 0| R["cantidad() se recalcula = 0"]
-```
 
 ```bash
 ng new ejemplo
@@ -445,17 +439,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-  participant U as Usuario
-  participant R as resource()
-  U->>R: conductorId.set('c-1')
-  R->>R: fetch c-1 (lento)
-  U->>R: conductorId.set('c-2')
-  R->>R: fetch c-2 (rápido)
-  R-->>U: value() = c-2
-  Note over R: respuesta tardía de c-1 descartada
-```
 
 ```bash
 ng new ejemplo

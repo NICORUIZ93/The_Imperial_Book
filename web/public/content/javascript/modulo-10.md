@@ -189,11 +189,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    RECORD["1. Grabar el mismo escenario"] --> FIND["2. Identificar cuello real"] --> CHANGE["3. Aplicar un cambio"] --> COMPARE["4. Repetir y comparar"]
-    COMPARE -->|"sin mejora"| FIND
-```
 
 ```bash
 mkdir ejemplo-profiling
@@ -256,12 +251,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    UX["Experiencia observable"] --> LCP["LCP: contenido principal"]
-    UX --> CLS["CLS: estabilidad visual"]
-    UX --> INP["INP: respuesta a interacción"]
-```
 
 ```bash
 mkdir ejemplo-web-vitals
@@ -297,12 +286,11 @@ npm run preview
 
 </details>
 
-### Comprueba lo construido
+#### Comprueba lo construido
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Genera el bundle de producción y levanta la vista previa para confirmar que el código dividido en chunks carga bajo demanda y los assets conservan hashes deterministas:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar comprueba lo construido.
-
-</details>
+```bash
+npm run build
+npm run preview
+```

@@ -168,12 +168,6 @@ mkdir src
 }
 ```
 
-```mermaid
-flowchart LR
-    SOURCE["Código fuente"] --> TSC["TypeScript strict"] --> JS["JavaScript"]
-    API["JSON externo"] --> VALIDATE["validación runtime"] --> DOMAIN["Guia confiable"]
-```
-
 ```ts
 import type { Guia, EstadoGuia } from "../dominio/guia";
 
@@ -301,13 +295,6 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 **Errores comunes:** activar `experimentalDecorators` y mezclar su firma antigua con la sintaxis estándar de TypeScript 5, produciendo errores de tipos confusos; esperar que un decorador de campo como `@positivo` se valide al compilar, cuando en realidad se ejecuta recién al crear cada instancia.
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    S["@servicio"] --> CL[clase Cotizador]
-    P["@positivo"] --> CA[campo precioKilo]
-    R["@registrar"] --> ME[método cotizar]
-    ME --> L[log de cada llamada]
-```
 
 </details>
 
@@ -415,13 +402,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    E[Envio] --> O[Omit costoInterno: EnvioPublico]
-    E --> F[Formulario de Pick guia y kilos]
-    E --> S[SoloTexto: guia y destino]
-    T[tarifas satisfies Record] --> K[keyof: Bogotá o Medellín]
-```
 
 ```bash
 mkdir ts-avanzado && cd ts-avanzado
@@ -498,12 +478,17 @@ debe ser positivo [ 'guia', 'destino' ] 7000
 
 </details>
 
-### Comprueba lo construido
+#### Comprueba lo construido
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Ejecuta el chequeo estricto de compilación y corre los ejemplos con soporte nativo de tipos en **Node.js 24 LTS** (o con `npx tsx`) para comprobar cero errores de tipos antes de pasar al módulo siguiente:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar comprueba lo construido.
+```bash
+npx tsc --noEmit --strict src/*.ts
+node --test dist/**/*.test.js
+```
 
-</details>
+Verifica que se cumplen estos cuatro puntos:
+1. El archivo `tsconfig.json` tiene `"strict": true` y `"noUncheckedIndexedAccess": true` sin usar `any` ni `@ts-ignore`.
+2. Tus union types discriminados fallan en compilación si falta manejar algún caso en `switch` (prueba añadiendo un caso temporal).
+3. Los genéricos restringidos con `extends` rechazan objetos sin la propiedad requerida.
+4. Al pasar `satisfies` sobre un diccionario de rutas o permisos se preservan las claves literales exactas en el autocompletado.

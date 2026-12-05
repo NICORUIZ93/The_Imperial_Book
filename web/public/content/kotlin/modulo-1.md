@@ -98,17 +98,6 @@ gradle wrapper --gradle-version 9.7.0
 ./gradlew :shared:jvmTest
 ```
 
-```mermaid
-flowchart LR
-    E0["Fundamentos<br/>módulos 0–1"]
-    E1["Aplicación<br/>módulos 2–3"]
-    E2["Integración<br/>módulos 4–6"]
-    E3["Experto<br/>módulos 7–13"]
-    E0 --> E1
-    E1 --> E2
-    E2 --> E3
-```
-
 </details>
 
 ### Tema 1: Null safety real · Básico · 40 min
@@ -211,11 +200,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  A["data class Persona(nombre, edad)"] --> B[equals/hashCode/toString/copy generados]
-  C["fun String.esEmailValido()"] --> D[nuevo método sobre String sin heredar]
-```
 
 ```kotlin
 package com.academia.kmp
@@ -305,17 +289,6 @@ val descripcion = when (edad) {
     in 13..17 -> "adolescente"
     else -> "adulto"
 }
-```
-
-```mermaid
-flowchart LR
-  A[valor de entrada] --> B{when}
-  B -->|rango 1| C[valor 1]
-  B -->|rango 2| D[valor 2]
-  B -->|else| E[valor por defecto]
-  C --> F[devuelto directamente]
-  D --> F
-  E --> F
 ```
 
 ```kotlin

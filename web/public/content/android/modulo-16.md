@@ -84,14 +84,6 @@ flowchart TD
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    A[Colección de entregas] --> B[Viewport y margen]
-    B --> C[Items compuestos]
-    A --> D{Clave estable}
-    D -->|id| E[Estado y animación siguen la entidad]
-    D -->|índice| F[Estado salta al reordenar]
-```
 
 </details>
 
@@ -99,14 +91,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    A[Colección de entregas] --> B[Viewport y margen]
-    B --> C[Items compuestos]
-    A --> D{Clave estable}
-    D -->|id| E[Estado y animación siguen la entidad]
-    D -->|índice| F[Estado salta al reordenar]
-```
 
 ```kotlin
 @Composable
@@ -159,15 +143,6 @@ stateDiagram-v2
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-stateDiagram-v2
-    [*] --> Editando
-    Editando --> Enviando: envío válido
-    Enviando --> Guardado: respuesta aceptada
-    Enviando --> Error: timeout o rechazo
-    Error --> Editando: corregir sin perder texto
-    Guardado --> [*]
-```
 
 ```kotlin
 data class Formulario(val direccion: String = "", val tocado: Boolean = false) {
@@ -223,15 +198,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    C[Composición] --> L[LaunchedEffect con clave]
-    C --> D[DisposableEffect con clave]
-    L --> X[Coroutine cancelada al salir]
-    D --> Y[onDispose libera el listener]
-    K[Cambio de clave] --> L
-    K --> D
-```
 
 </details>
 
@@ -272,14 +238,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    G[Gesto de puntero] --> E[Progreso normalizado]
-    B[Botón o control estándar] --> E
-    E --> V[Canvas dibuja]
-    E --> S[Semántica anuncia el valor]
-    S --> T[TalkBack y pruebas]
-```
 
 </details>
 
@@ -287,14 +245,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    G[Gesto de puntero] --> E[Progreso normalizado]
-    B[Botón o control estándar] --> E
-    E --> V[Canvas dibuja]
-    E --> S[Semántica anuncia el valor]
-    S --> T[TalkBack y pruebas]
-```
 
 ```kotlin
 @Composable

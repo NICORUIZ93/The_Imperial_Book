@@ -1997,12 +1997,39 @@ son de lo primero que se simplifica al revisar código.
 
 </details>
 
-### Proyecto 1: calculadora de presupuesto desde carpeta vacía
+#### Proyecto 1: calculadora de presupuesto desde carpeta vacía
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Crea una carpeta nueva, escribe la clase `Presupuesto.java` separando cálculo puro (ingresos menos gastos fijos y variables) del formateo de salida y compruébalo en consola con **JDK 25**:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar proyecto 1: calculadora de presupuesto desde carpeta vacía.
+```bash
+mkdir -p proyecto-presupuesto/src
+cat <<'EOF' > proyecto-presupuesto/src/Presupuesto.java
+public record Movimiento(String concepto, int centavos) {}
 
-</details>
+public class Presupuesto {
+    static int saldoDisponible(Movimiento[] movimientos) {
+        int total = 0;
+        for (Movimiento m : movimientos) {
+            total += m.centavos();
+        }
+        return total;
+    }
+
+    public static void main(String[] args) {
+        Movimiento[] mes = {
+            new Movimiento("Nómina", 2500_00),
+            new Movimiento("Alquiler", -950_00),
+            new Movimiento("Mercado", -320_50)
+        };
+        int saldo = saldoDisponible(mes);
+        if (saldo != 1229_50) {
+            throw new AssertionError("Saldo inesperado: " + saldo);
+        }
+        System.out.printf("Saldo neto: $%.2f%n", saldo / 100.0);
+    }
+}
+EOF
+java proyecto-presupuesto/src/Presupuesto.java
+```
+
+Salida esperada: `Saldo neto: $1229.50` sin excepciones de aserción.

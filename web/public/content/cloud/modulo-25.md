@@ -176,22 +176,17 @@ aws stepfunctions list-state-machines --query 'stateMachines[].name'
 
 </details>
 
-### Laboratorio 26.1 — Entrega automática con Firehose
+#### Laboratorio 26.1 y 26.2 — Firehose hacia S3 y EventBridge Pipe SQS -> Lambda
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+Envía un registro de telemetría a Firehose y conecta una cola SQS directamente con Lambda mediante un Pipe con filtro declarativo, sin código pegamento de polling:
 
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 26.1 — entrega automática con firehose.
+```bash
+aws firehose put-record --delivery-stream-name rutaflow-eventos \
+  --record '{"Data":"eyJldmVudG8iOiJlbnRyZWdhIn0K"}'
 
-</details>
-
-### Laboratorio 26.2 — Pipe de SQS a Lambda sin código intermedio
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Nota de construcción
-Este tema es principalmente conceptual en esta versión. La verificación se realiza con las preguntas de comprensión y el criterio de cuándo NO usar laboratorio 26.2 — pipe de sqs a lambda sin código intermedio.
-
-</details>
+aws pipes create-pipe --name pipe-entregas-prioritarias \
+  --role-arn arn:aws:iam::000000000000:role/pipe-role \
+  --source arn:aws:sqs:us-east-1:000000000000:entregas-pendientes \
+  --source-parameters '{"FilterCriteria":{"Filters":[{"Pattern":"{\"body\":{\"prioridad\":[\"ALTA\"]}}"}]}}' \
+  --target arn:aws:lambda:us-east-1:000000000000:function:validar-envio
+```

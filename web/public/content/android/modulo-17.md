@@ -37,14 +37,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    A[:app] --> L[kotlinx-coroutines-core]
-    B[:feature:entregas] --> L
-    L --> V{Versión resuelta}
-    V -->|mayor solicitada| S[1.10.2]
-    V -->|constraint| C[Límite explícito]
-```
 
 </details>
 
@@ -105,15 +97,6 @@ flowchart TD
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    M[main] --> D1[demo]
-    M --> P1[prod]
-    D1 --> DD[demoDebug]
-    D1 --> DR[demoRelease]
-    P1 --> PD[prodDebug]
-    P1 --> PR[prodRelease]
-```
 
 </details>
 
@@ -121,15 +104,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    M[main] --> D1[demo]
-    M --> P1[prod]
-    D1 --> DD[demoDebug]
-    D1 --> DR[demoRelease]
-    P1 --> PD[prodDebug]
-    P1 --> PR[prodRelease]
-```
 
 ```kotlin
 android {
@@ -175,14 +149,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-    APP[:app] --> FEAT[:feature:entregas]
-    FEAT --> MODEL[:core:model]
-    FEAT --> COREUI[:core:ui]
-    DATA[:core:data] --> MODEL
-    FEAT -.->|no permitido| DATA
-```
 
 ```kotlin
 // feature/entregas/build.gradle.kts
@@ -229,17 +195,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    SRC[Código y pruebas] --> R8[R8 y shrinker]
-    R8 --> AAB[AAB firmado]
-    R8 --> MAP[mapping.txt]
-    BP[Baseline Profile] --> AAB
-    AAB --> CHK[Checksum y SBOM]
-    CHK --> PUB[Publicación manual]
-    AAB --> RET[retrace de fallos]
-    MAP --> RET
-```
 
 ```kotlin
 buildTypes.named("release") {
@@ -293,14 +248,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    T["Módulo :macrobenchmark"] -->|"instala build benchmark"| A["App"]
-    T -->|"10 iteraciones"| A
-    A --> S["StartupTimingMetric"]
-    A --> F["FrameTimingMetric"]
-    S & F --> R["mínimo / mediana / máximo"]
-```
 
 </details>
 
@@ -308,14 +255,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    T["Módulo :macrobenchmark"] -->|"instala build benchmark"| A["App"]
-    T -->|"10 iteraciones"| A
-    A --> S["StartupTimingMetric"]
-    A --> F["FrameTimingMetric"]
-    S & F --> R["mínimo / mediana / máximo"]
-```
 
 ```kotlin
 package co.rutaflow.benchmark

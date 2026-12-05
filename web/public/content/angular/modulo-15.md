@@ -33,14 +33,6 @@ flowchart LR
 ```
 
 #### ► CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  S["signal(precio)"] --> C["computed(() => calcular(precio))"]
-  C -->|primera lectura| E1[ejecuta la función, cachea]
-  C -->|lecturas repetidas SIN cambio| E2[devuelve el valor cacheado, NO reejecuta]
-  S -->|cambia| C
-  C -->|siguiente lectura| E3[reejecuta: dependencia cambió]
-```
 
 </details>
 
@@ -187,12 +179,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  M["matchMedia('prefers-reduced-motion: reduce')"] --> D{"¿matches === true?"}
-  D -->|sí| R[duración de animación = 1ms]
-  D -->|no| N[duración de animación normal]
-```
 
 ```bash
 mkdir -p src/app
@@ -287,16 +273,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-  participant SV as Servidor (SSR)
-  participant HTML as HTML enviado
-  participant CL as Cliente (hidratación)
-  SV->>SV: fetch entregas + state.set(KEY, datos)
-  SV->>HTML: embebe datos serializados
-  HTML->>CL: cliente lee state.get(KEY, default)
-  CL->>CL: NO repite la petición HTTP
-```
 
 ```bash
 mkdir -p src/app

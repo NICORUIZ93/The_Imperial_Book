@@ -115,18 +115,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-  participant UI as Hilo principal
-  participant W as Worker
-  UI->>W: postMessage(payload) — tipo solo en compilación
-  W->>W: valida forma real del payload
-  alt payload inválido
-    W-->>UI: postMessage({kind: "error", ...})
-  else payload válido
-    W-->>UI: postMessage({kind: "success", ...})
-  end
-```
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-2
@@ -215,12 +203,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  M[main.ts] -->|import estático| Maps[maplibre-gl]
-  V[vista-mapa.ts] -->|import dinámico await import| Maps
-  Maps -. "si M también lo importa estático" .-> Bundle["incluido en el bundle inicial igual"]
-```
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-3
@@ -314,15 +296,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  B["&lt;button&gt; nativo"] --> K["Teclado: Enter/Espacio ya funcionan"]
-  B --> F["Foco visible ya funciona"]
-  B --> R["Rol semántico ya existe"]
-  D["&lt;div onclick&gt;"] -.->|hay que reimplementar manualmente| K
-  D -.-> F
-  D -.-> R
-```
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-4
@@ -420,13 +393,6 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart TD
-  I[battery, accuracy, minutesLate] --> R["deliveryRisk(): cálculo 100% local"]
-  R --> S["score + factores explicables"]
-  S --> H["Revisión humana, nunca sanción automática"]
-  R -.->|nunca sale del navegador| Net["red/servidor externo"]
-```
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-6
@@ -477,12 +443,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    ACTION["persona inicia seguimiento"] --> PERMISSION{"permiso"}
-    PERMISSION -->|"granted"| WATCH["watchPosition"] --> VALIDATE["precisión + antigüedad"] --> MAP["actualizar mapa"]
-    PERMISSION -->|"denied"| FALLBACK["entrada manual / explicación"]
-```
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-7
@@ -678,14 +638,6 @@ classDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-classDiagram
-    class RoutePlanner { +plan(delivery, strategy) }
-    class FastestStrategy { +calculate(delivery) }
-    class LowBatteryStrategy { +calculate(delivery) }
-    RoutePlanner --> FastestStrategy
-    RoutePlanner --> LowBatteryStrategy
-```
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-10
@@ -895,11 +847,6 @@ const entregas = await Array.fromAsync(paginasDeEntregas());
 console.log(entregas.length); // 2
 ```
 
-```mermaid
-flowchart LR
-    NEED["necesidad"] --> STATUS["estado TC39 / estándar"] --> SUPPORT["soporte objetivo"] --> COST["polyfill y tamaño"] --> ADAPTER["adaptador con fallback"]
-```
-
 ```bash
 mkdir ejemplo-js-modulo-14-tema-14
 cd ejemplo-js-modulo-14-tema-14
@@ -960,17 +907,6 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-sequenceDiagram
-    participant F as exportar()
-    participant A as archivo (await using)
-    participant P as pila (DisposableStack)
-    F->>A: abre reporte.csv
-    F->>P: use(cache) y defer(borrar temporales)
-    Note over F: termina el bloque
-    F->>P: libera en orden inverso: cierra cache, borra temporales
-    F->>A: await cierra reporte.csv
-```
 
 ```js
 class Conexion {
@@ -1056,13 +992,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-  L["Carga + instanciación (costo fijo)"] --> C{"¿Suficientes iteraciones para compensar?"}
-  C -->|sí| W[WASM gana]
-  C -->|no| J[JS puro gana]
-  F[".wasm falla o no carga"] --> FB["Fallback JS: funcionalidad no se rompe"]
-```
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-5
@@ -1141,13 +1070,6 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Código y verificación
-```mermaid
-flowchart LR
-    APP["App web"] --> SW["Service Worker"]
-    SW --> CACHE["Cache Storage"]
-    SW --> NETWORK["API / red"]
-    SW --> QUEUE["cola offline idempotente"]
-```
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-11
