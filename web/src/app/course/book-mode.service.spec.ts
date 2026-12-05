@@ -5,8 +5,8 @@ const STORAGE_KEY = 'imperial-book-book-mode';
 describe('BookModeService', () => {
   beforeEach(() => localStorage.clear());
 
-  it('abre en modo libro cuando no hay preferencia guardada', () => {
-    expect(new BookModeService().enabled()).toBe(true);
+  it('abre en lectura continua lineal con todos los módulos visibles cuando no hay preferencia guardada', () => {
+    expect(new BookModeService().enabled()).toBe(false);
   });
 
   it('recuerda el modo continuo entre instancias', () => {
@@ -29,6 +29,6 @@ describe('BookModeService', () => {
   it('ignora un valor guardado desconocido', () => {
     localStorage.setItem(STORAGE_KEY, 'quizá');
 
-    expect(new BookModeService().enabled()).toBe(true);
+    expect(new BookModeService().enabled()).toBe(false);
   });
 });

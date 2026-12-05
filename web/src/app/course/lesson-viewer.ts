@@ -480,7 +480,7 @@ export class LessonViewerComponent implements OnDestroy {
     this.enhanceVerifiableExercises(container);
     this.enhanceTemplateBlocks(container);
     this.annotateModuleGlossary(container);
-    this.transformEditorialLayersToTabs(container);
+    this.transformEditorialLayersToBookSections(container);
     this.addTopicNavigation(Array.from(container.querySelectorAll<HTMLHeadingElement>('h3.topic-heading')), hasPractice);
     numberBookExhibits(container, this.module()?.id ?? 0);
     this.refreshBookStructure(container);
@@ -1041,20 +1041,18 @@ export class LessonViewerComponent implements OnDestroy {
   }
 
   /**
-   * Reemplaza los dos acordeones anidados (Capa 1 Lectura / Capa 2 Construcción)
-   * dentro de cada tema por una barra de pestañas interactiva limpia:
-   *   1. Teoría y Conceptos
-   *   2. Código y Laboratorio
-   *   3. Verificación (si existen ejercicios o checkpoints en Construcción)
+   * Despliega las capas Capa 1 (Lectura) y Capa 2 (Construcción) como secciones
+   * editoriales lineales siempre visibles dentro del capítulo, como un libro continuo
+   * sin ocultar código ni ejercicios detrás de pestañas o acordeones.
    */
-  private transformEditorialLayersToTabs(container: HTMLElement): void {
-    container.querySelectorAll<HTMLElement>('.topic-body').forEach((body, topicIdx) => {
+  private transformEditorialLayersToBookSections(container: HTMLElement): void {
+    container.querySelectorAll<HTMLElement>('.topic-body').forEach(body => {
       const reading = body.querySelector<HTMLDetailsElement>(':scope > details.editorial-layer-reading');
       const build = body.querySelector<HTMLDetailsElement>(':scope > details.editorial-layer-build');
       if (!reading && !build) return;
-      if (body.querySelector(':scope > .topic-tabs-shell')) return;
+      if (body.querySelector(':scope > .editorial-flow')) return;
 
-      const stripSummary = (layer: HTMLDetailsElement | null): HTMLElement => {
+      const extractContent = (layer: HTMLDetailsElement | null): HTMLElement => {
         const panel = document.createElement('div');
         if (!layer) return panel;
         Array.from(layer.childNodes).forEach(node => {
@@ -1064,69 +1062,42 @@ export class LessonViewerComponent implements OnDestroy {
         return panel;
       };
 
-      const theoryPanel = stripSummary(reading);
-      const labPanel = stripSummary(build);
+      const theoryBody = extractContent(reading);
+      const labBody = extractContent(build);
+      const verifyNodes = Array.from(labBody.querySelectorAll<HTMLElement>(':scope > .verifiable-exercise, :scope > .checkpoint'));
+      const verifyBody = document.createElement('div');
+      verifyNodes.forEach(node => verifyBody.appendChild(node));
 
-      // Si Capa 2 contiene ejercicios verificables o checkpoints, se agrupan en pestaña Verificación.
-      const verifyNodes = Array.from(labPanel.querySelectorAll<HTMLElement>(':scope > .verifiable-exercise, :scope > .checkpoint'));
-      const verifyPanel = document.createElement('div');
-      verifyNodes.forEach(node => verifyPanel.appendChild(node));
-
-      const tabs: { id: string; label: string; badge?: string; panel: HTMLElement }[] = [];
-      if (theoryPanel.children.length > 0 || theoryPanel.textContent?.trim()) {
-        tabs.push({ id: 'teoria', label: 'Teoría y Conceptos', panel: theoryPanel });
+      const sections: { id: string; kicker: string; label: string; body: HTMLElement }[] = [];
+      if (theoryBody.children.length > 0 || theoryBody.textContent?.trim()) {
+        sections.push({ id: 'teoria', kicker: '01 · Lectura', label: 'Teoría y conceptos', body: theoryBody });
       }
-      if (labPanel.children.length > 0 || labPanel.textContent?.trim()) {
-        tabs.push({ id: 'lab', label: 'Código y Laboratorio', panel: labPanel });
+      if (labBody.children.length > 0 || labBody.textContent?.trim()) {
+        sections.push({ id: 'lab', kicker: '02 · Práctica', label: 'Código y laboratorio', body: labBody });
       }
-      if (verifyPanel.children.length > 0) {
-        tabs.push({ id: 'verificacion', label: 'Verificación', badge: String(verifyPanel.children.length), panel: verifyPanel });
+      if (verifyBody.children.length > 0) {
+        sections.push({ id: 'verificacion', kicker: '03 · Comprobación', label: 'Verificación', body: verifyBody });
       }
-      if (!tabs.length) return;
+      if (!sections.length) return;
 
-      const shell = document.createElement('div');
-      shell.className = 'topic-tabs-shell';
+      const flow = document.createElement('div');
+      flow.className = 'editorial-flow';
 
-      const bar = document.createElement('div');
-      bar.className = 'topic-tabs-bar';
-      bar.setAttribute('role', 'tablist');
-      bar.setAttribute('aria-label', 'Capas del tema');
+      sections.forEach(section => {
+        const block = document.createElement('section');
+        block.className = 'editorial-layer-section';
+        block.dataset['layer'] = section.id;
 
-      tabs.forEach((tab, i) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'topic-tab-btn';
-        btn.dataset['topicTab'] = tab.id;
-        btn.id = `topic-${topicIdx}-tab-${tab.id}`;
-        btn.setAttribute('role', 'tab');
-        btn.setAttribute('aria-selected', String(i === 0));
-        btn.setAttribute('aria-controls', `topic-${topicIdx}-panel-${tab.id}`);
-        btn.innerHTML = tab.badge
-          ? `<span>${escapeHtml(tab.label)}</span><small>${escapeHtml(tab.badge)}</small>`
-          : `<span>${escapeHtml(tab.label)}</span>`;
-        bar.appendChild(btn);
-
-        tab.panel.className = 'topic-tab-panel';
-        tab.panel.dataset['tabPanel'] = tab.id;
-        tab.panel.id = `topic-${topicIdx}-panel-${tab.id}`;
-        tab.panel.setAttribute('role', 'tabpanel');
-        tab.panel.setAttribute('aria-labelledby', btn.id);
-        tab.panel.hidden = i !== 0;
+        const header = document.createElement('div');
+        header.className = 'editorial-section-kicker';
+        header.innerHTML = `<span>${escapeHtml(section.kicker)}</span><strong>${escapeHtml(section.label)}</strong>`;
+        block.appendChild(header);
+        block.appendChild(section.body);
+        flow.appendChild(block);
       });
 
-      const showAllBtn = document.createElement('button');
-      showAllBtn.type = 'button';
-      showAllBtn.className = 'topic-tab-all';
-      showAllBtn.dataset['topicShowAll'] = 'false';
-      showAllBtn.setAttribute('aria-pressed', 'false');
-      showAllBtn.textContent = 'Ver todo';
-      bar.appendChild(showAllBtn);
-
-      shell.appendChild(bar);
-      tabs.forEach(tab => shell.appendChild(tab.panel));
-
       const anchor = reading ?? build!;
-      anchor.replaceWith(shell);
+      anchor.replaceWith(flow);
       if (reading && build) build.remove();
     });
   }
@@ -1282,8 +1253,8 @@ export class LessonViewerComponent implements OnDestroy {
       toggle.type = 'button';
       toggle.className = 'topic-toggle';
       toggle.dataset['topicToggle'] = String(index);
-      toggle.setAttribute('aria-expanded', String(index === 0));
-      toggle.innerHTML = `<span>${index === 0 ? 'Ocultar tema' : 'Abrir tema'}</span><span aria-hidden="true">⌄</span>`;
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.innerHTML = '<span>Ocultar tema</span><span aria-hidden="true">⌄</span>';
       heading.appendChild(toggle);
       const body = document.createElement('div');
       body.className = 'topic-body';
@@ -1293,7 +1264,7 @@ export class LessonViewerComponent implements OnDestroy {
         body.appendChild(bodyNode);
         bodyNode = next;
       }
-      card.classList.toggle('expanded', index === 0);
+      card.classList.add('expanded');
       card.appendChild(body);
       this.addTopicTroubleshooting(body);
       this.addTopicFocusLink(body, index);
@@ -1539,9 +1510,9 @@ export class LessonViewerComponent implements OnDestroy {
     const cards = Array.from(container.querySelectorAll<HTMLElement>('.topic-card'));
     // En la ruta de un tema, restaurar no puede reabrir el primero: el foco
     // del autor manda sobre el orden por defecto del capítulo.
-    const target = this.focusedTopicIndex() ?? 0;
+    const focus = this.focusedTopicIndex();
     cards.forEach((card, index) => {
-      const expanded = index === target;
+      const expanded = focus === null ? true : index === focus;
       card.classList.toggle('expanded', expanded);
       const toggle = card.querySelector<HTMLButtonElement>('[data-topic-toggle]');
       toggle?.setAttribute('aria-expanded', String(expanded));

@@ -119,7 +119,7 @@ Construye y verifica el ejemplo.
       expect(page.querySelector('.build-method')).toBeFalsy();
       expect(page.querySelectorAll('.implementation-guide')).toHaveLength(0);
       expect(page.querySelector('.learning-contract')).toBeFalsy();
-      expect(page.querySelectorAll('.topic-card.expanded')).toHaveLength(1);
+      expect(page.querySelectorAll('.topic-card.expanded')).toHaveLength(2);
       expect(text).toContain('Aprende construyendo');
       expect(text).not.toContain('Contenido teórico');
       expect(page.querySelector('.topic-practice')).toBeFalsy();
@@ -131,6 +131,8 @@ Construye y verifica el ejemplo.
       expect(firstTopicBody?.contains(firstCode!)).toBe(true);
       expect(firstTopicBody?.contains(detailedExplanation!)).toBe(true);
       const secondTopicToggle = page.querySelectorAll<HTMLButtonElement>('.topic-toggle')[1];
+      expect(secondTopicToggle?.getAttribute('aria-expanded')).toBe('true');
+      secondTopicToggle?.click();
       expect(secondTopicToggle?.getAttribute('aria-expanded')).toBe('false');
       secondTopicToggle?.click();
       expect(secondTopicToggle?.getAttribute('aria-expanded')).toBe('true');

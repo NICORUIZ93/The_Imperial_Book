@@ -32,8 +32,8 @@ export class BookModeService {
       if (saved === 'on') return true;
       if (saved === 'off') return false;
     } catch {
-      // localStorage no disponible: se usa el modo libro por defecto.
+      // localStorage no disponible: lectura continua lineal por defecto.
     }
-    return true;
+    return false;
   }
 }

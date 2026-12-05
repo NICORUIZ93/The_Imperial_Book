@@ -524,69 +524,39 @@
 .lesson-markdown ::ng-deep .topic-toggle span:last-child { font-size: 13px; transition: transform 0.18s ease; }
 .lesson-markdown ::ng-deep .topic-toggle[aria-expanded='true'] span:last-child { transform: rotate(180deg); }
 
-// Pestañas limpias por tema (Teoría | Código y Laboratorio | Verificación)
-.lesson-markdown ::ng-deep .topic-tabs-shell {
+// Flujo lineal de libro por tema (Teoría | Práctica | Verificación siempre abiertos)
+.lesson-markdown ::ng-deep .editorial-flow {
+  display: grid;
+  gap: 24px;
   margin: 18px 0 24px;
 }
-.lesson-markdown ::ng-deep .topic-tabs-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 18px;
-  padding: 5px;
-  border: 1px solid $bd;
-  border-radius: 12px;
-  background: $bg2;
+.lesson-markdown ::ng-deep .editorial-layer-section {
+  padding-top: 18px;
+  border-top: 1px solid $bd;
 }
-.lesson-markdown ::ng-deep .topic-tab-btn {
+.lesson-markdown ::ng-deep .editorial-layer-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.lesson-markdown ::ng-deep .editorial-section-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  background: transparent;
-  color: $i3;
-  font: 600 13px/1 $sans;
-  transition: all $transition;
-}
-.lesson-markdown ::ng-deep .topic-tab-btn:hover {
-  color: $ink;
-  background: color-mix(in srgb, var(--bg-elevated) 55%, transparent);
-}
-.lesson-markdown ::ng-deep .topic-tab-btn[aria-selected='true'] {
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
-  background: $wh;
-  color: $p;
-  box-shadow: $sh;
-}
-.lesson-markdown ::ng-deep .topic-tab-btn small {
-  min-width: 20px;
-  padding: 2px 6px;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 4px 12px 4px 10px;
   border-radius: $rpill;
-  background: $pl;
-  color: $p;
-  font: 700 10.5px/1 $mono;
-  text-align: center;
-}
-.lesson-markdown ::ng-deep .topic-tab-all {
-  margin-left: auto;
-  min-height: 32px;
-  padding: 0 11px;
   border: 1px solid $bd;
-  border-radius: 8px;
-  background: $wh;
-  color: $mu;
-  font: 600 11.5px/1 $sans;
-  transition: border-color $transition, color $transition;
+  background: $bg2;
 }
-.lesson-markdown ::ng-deep .topic-tab-all:hover,
-.lesson-markdown ::ng-deep .topic-tab-all[aria-pressed='true'] {
-  border-color: $p;
+.lesson-markdown ::ng-deep .editorial-section-kicker span {
+  font: 700 10.5px/1 $mono;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: $p;
-  background: $pl;
+}
+.lesson-markdown ::ng-deep .editorial-section-kicker strong {
+  font: 600 12px/1 $sans;
+  color: $ink;
 }
 .lesson-markdown ::ng-deep .topic-tab-panel[hidden] {
   display: none !important;
