@@ -6500,8 +6500,8 @@
         "fragment": "tema-1-inversion-de-control-y-el-contenedor-de-spring"
       },
       {
-        "title": "Inyección por constructor vs por campo",
-        "fragment": "tema-2-inyeccion-por-constructor-vs-por-campo"
+        "title": "Inyección por constructor frente a inyección por campo",
+        "fragment": "tema-2-inyeccion-por-constructor-frente-a-inyeccion-por-campo"
       },
       {
         "title": "Estereotipos, autoconfiguración y scopes",
@@ -6512,64 +6512,64 @@
         "fragment": "tema-4-ciclo-de-vida-de-los-beans-y-apagado-ordenado"
       },
       {
-        "title": "Proxies y AOP: `@Aspect`, `@Around` y `BeanPostProcessor`",
+        "title": "Proxies y AOP: @Aspect, @Around y BeanPostProcessor",
         "fragment": "tema-5-proxies-y-aop-aspect-around-y-beanpostprocessor"
       },
       {
-        "title": "Varias implementaciones (`@Primary`, `@Qualifier`) y SpEL",
-        "fragment": "tema-6-varias-implementaciones-primary-qualifier-y-spel"
+        "title": "Varias implementaciones (@Primary, @Qualifier) y expresiones SpEL",
+        "fragment": "tema-6-varias-implementaciones-primary-qualifier-y-expresiones-spel"
       },
       {
-        "title": "Java moderno en Spring Boot: virtual threads, scoped values, pattern matching y AOT",
-        "fragment": "tema-7-java-moderno-en-spring-boot-virtual-threads-scoped-values-pattern-matching-y-aot"
+        "title": "Java moderno para Spring Boot: virtual threads, scoped values, pattern matching y AOT/arranque",
+        "fragment": "tema-7-java-moderno-para-spring-boot-virtual-threads-scoped-values-pattern-matching-y-aot-arranque"
       }
     ],
     "1": [
       {
-        "title": "Spring Initializr, BOM y starters",
-        "fragment": "tema-1-spring-initializr-bom-y-starters"
+        "title": "Spring Initializr y starters",
+        "fragment": "tema-1-spring-initializr-y-starters"
       },
       {
-        "title": "application.yml vs application.properties y precedencia",
-        "fragment": "tema-2-application-yml-vs-application-properties-y-precedencia"
+        "title": "application.yml frente a application.properties",
+        "fragment": "tema-2-application-yml-frente-a-application-properties"
       },
       {
-        "title": "Perfiles por entorno y arquitectura por capas",
-        "fragment": "tema-3-perfiles-por-entorno-y-arquitectura-por-capas"
+        "title": "Perfiles y estructura por capas",
+        "fragment": "tema-3-perfiles-y-estructura-por-capas"
       }
     ],
     "2": [
       {
-        "title": "DTOs inmutables vs entidades expuestas",
-        "fragment": "tema-1-dtos-inmutables-vs-entidades-expuestas"
+        "title": "Por qué DTOs en vez de entidades directamente",
+        "fragment": "tema-1-por-que-dtos-en-vez-de-entidades-directamente"
       },
       {
-        "title": "Validación en frontera y respuesta controlada",
-        "fragment": "tema-2-validacion-en-frontera-y-respuesta-controlada"
+        "title": "Validación con Bean Validation y ResponseEntity",
+        "fragment": "tema-2-validacion-con-bean-validation-y-responseentity"
       },
       {
-        "title": "Errores centralizados con `@RestControllerAdvice` y `ProblemDetail`",
-        "fragment": "tema-3-errores-centralizados-con-restcontrolleradvice-y-problemdetail"
+        "title": "Manejo centralizado de errores con @ControllerAdvice",
+        "fragment": "tema-3-manejo-centralizado-de-errores-con-controlleradvice"
       },
       {
-        "title": "Mapeo limpio y Lombok / MapStruct sin riesgos",
-        "fragment": "tema-4-mapeo-limpio-y-lombok-mapstruct-sin-riesgos"
+        "title": "Lombok y MapStruct sin exponer datos internos",
+        "fragment": "tema-4-lombok-y-mapstruct-sin-exponer-datos-internos"
       },
       {
-        "title": "OpenAPI con `springdoc`: contrato como prueba",
-        "fragment": "tema-5-openapi-con-springdoc-contrato-como-prueba"
+        "title": "OpenAPI con springdoc: el contrato como prueba",
+        "fragment": "tema-5-openapi-con-springdoc-el-contrato-como-prueba"
       },
       {
-        "title": "Paginación HTTP acotada contra abusos",
-        "fragment": "tema-6-paginacion-http-acotada-contra-abusos"
+        "title": "Paginación HTTP con validación y un límite de recursos explícito",
+        "fragment": "tema-6-paginacion-http-con-validacion-y-un-limite-de-recursos-explicito"
       },
       {
-        "title": "Serialización JSON determinista y fechas (`Jackson` / `JsonMapper`)",
-        "fragment": "tema-7-serializacion-json-determinista-y-fechas-jackson-jsonmapper"
+        "title": "JSON con Jackson 3: JsonMapper, fechas y valores por defecto nuevos",
+        "fragment": "tema-7-json-con-jackson-3-jsonmapper-fechas-y-valores-por-defecto-nuevos"
       },
       {
-        "title": "Evolución y versionado de APIs (incl. Spring Framework 7)",
-        "fragment": "tema-8-evolucion-y-versionado-de-apis-incl-spring-framework-7"
+        "title": "Versionado de API nativo de Spring Framework 7",
+        "fragment": "tema-8-versionado-de-api-nativo-de-spring-framework-7"
       }
     ],
     "3": [
@@ -6578,8 +6578,8 @@
         "fragment": "tema-1-datasource-jdbctemplate-y-dao"
       },
       {
-        "title": "JdbcClient: la API fluida moderna para SQL explícito",
-        "fragment": "tema-2-jdbcclient-la-api-fluida-moderna-para-sql-explicito"
+        "title": "JdbcClient: la API fluida de Spring para SQL explícito",
+        "fragment": "tema-2-jdbcclient-la-api-fluida-de-spring-para-sql-explicito"
       },
       {
         "title": "@Transactional, rollback y límites de transacción",
@@ -6596,16 +6596,16 @@
         "fragment": "tema-2-el-problema-n-1-y-su-correccion"
       },
       {
-        "title": "Proyecciones DTO y paginación limpia",
-        "fragment": "tema-3-proyecciones-dto-y-paginacion-limpia"
+        "title": "Más allá del N+1: el límite de LAZY y páginas DTO",
+        "fragment": "tema-3-mas-alla-del-n-1-el-limite-de-lazy-y-paginas-dto"
       },
       {
-        "title": "Migraciones versionadas con Flyway",
-        "fragment": "tema-4-migraciones-versionadas-con-flyway"
+        "title": "Migraciones con Flyway",
+        "fragment": "tema-4-migraciones-con-flyway"
       },
       {
-        "title": "Spring Data MongoDB: documentos vs relacional",
-        "fragment": "tema-5-spring-data-mongodb-documentos-vs-relacional"
+        "title": "Spring Data MongoDB: documentos, consultas derivadas y cuándo elegir un modelo de documentos",
+        "fragment": "tema-5-spring-data-mongodb-documentos-consultas-derivadas-y-cuando-elegir-un-modelo-de-documentos"
       }
     ],
     "5": [
