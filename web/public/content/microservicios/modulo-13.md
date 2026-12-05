@@ -46,12 +46,12 @@ Señal clara de mala arquitectura: cada vez que el equipo de producto pide una r
 
 > **Trampa común:** Meter lógica condicional de negocio o transformaciones pesadas de entidad dentro del gateway central convirtiéndolo en un monolito cuello de botella compartido por toda la empresa.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **API Gateway**: punto único de entrada HTTP que centraliza políticas transversales (routing, TLS, auth, rate limiting, observabilidad) hacia backends internos.
 - **Cross-cutting concern**: preocupación técnica compartida por todos los servicios (autorización, logs, throttling) mejor gestionada de manera uniforme en infraestructura.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un bug en una regla de validación de facturas jamás debería vivir dentro del código del API Gateway?
 
@@ -95,12 +95,12 @@ Construye BFFs por **canal o experiencia diferenciada** (p. ej. `mobile-bff`, `w
 
 > **Trampa común:** Corregir un cálculo de impuestos solo en el `mobile-bff` olvidando el `web-bff`, provocando que al usuario le cobren cifras distintas según desde qué dispositivo compre.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Over-fetching**: enviar decenas de atributos innecesarios al cliente desperdiciando red y tiempo de deserialización móvil.
 - **BFF (Backend for Frontend)**: capa adaptadora específica por canal cliente mantenida junto a su cliente para agregar y simplificar llamadas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Quién debe ser dueño del repositorio de un `mobile-bff` en equipos multidisciplinares?
 
@@ -156,12 +156,12 @@ console.log(evaluateEdgePolicy({ authValid: true, rateExceeded: false, bodyBytes
 
 > **Trampa común:** Aceptar la cabecera HTTP `X-User-Id` dentro de un microservicio interno sin verificar mTLS/JWT ni limpiar esa cabecera en la puerta externa: cualquier atacante puede suplantar a cualquier usuario inyectando `X-User-Id`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Trust Boundary**: límite arquitectónico que separa tráfico público no confiable de comunicación interna verificada.
 - **Rate Limiting (`429`)**: restricción distribuida (usualmente Token Bucket / Sliding Window sobre Redis) para proteger servicios contra picos abusivos o DoS.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué validar el JWT únicamente en el API Gateway no basta para evitar vulnerabilidades BOLA/IDOR (`GET /orders/otro-usuario`)?
 
@@ -218,12 +218,12 @@ En agregaciones de BFF la latencia del endpoint equivale al **servicio más lent
 
 > **Trampa común:** Usar `Promise.all(...)` sin `Promise.allSettled` ni timeouts individuales sobre servicios secundarios opcionales: convierte cualquier servicio periférico no crítico en un punto único de fallo para toda la aplicación.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Degradación elegante (Graceful Degradation)**: capacidad del sistema para continuar sirviendo su funcionalidad esencial devolviendo datos por defecto u omitiendo secciones secundarias cuando falla una dependencia no crítica.
 - **`Promise.allSettled`**: primitiva estándar de JavaScript que espera todas las promesas indicando individualmente `fulfilled` o `rejected` sin abortar el lote ante el primer rechazo.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué `Promise.allSettled` es casi siempre superior a `Promise.all` dentro de un endpoint BFF de inicio o ficha de producto?
 

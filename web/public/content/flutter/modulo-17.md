@@ -113,7 +113,7 @@ generaste un modelo; aquí configuras la generación para un paquete entero y la
 - **Ejemplo:** `dart pub add json` falla con `_macros from sdk doesn't exist`.
 - **Error típico:** seguir un tutorial de 2024 con `@JsonCodable` y perder una tarde.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -775,7 +775,7 @@ tema** (Módulo 10, Tema 1), **los tres árboles y `const`** (Módulo 1, Tema 6)
 - **Ejemplo:** `AnalysisContextCollection(includedPaths: ['/…/app_reparto/lib'])`.
 - **Error típico:** pasar rutas relativas: deben ser absolutas y normalizadas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1534,7 +1534,7 @@ analizador del Tema 2** y **las pruebas unitarias** (Módulo 9, Tema 1).
 - **Ejemplo:** `testBuilder(copiableBuilder(...), {'demo|lib/modelo.dart': ...})`.
 - **Error típico:** comparar el texto exacto del código generado, con sus saltos de línea: dependen del formateador.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2254,7 +2254,7 @@ Este tema usa **las clases y `factory`** (Módulo 0, Tema 2), **las pruebas** (M
 - **Ejemplo:** `Points: 160/160.`
 - **Error típico:** fiarse solo de `--dry-run`, que no revisa la descripción ni el formato.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

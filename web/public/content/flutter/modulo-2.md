@@ -133,7 +133,7 @@ Este tema usa las **restricciones** y el **árbol de render** (Módulo 1, Tema 6
 - **Ejemplo:** `Vertical viewport was given unbounded height.`
 - **Error típico:** «arreglarlo» con `shrinkWrap: true`, que construye todas las filas y pierde la ventaja del Módulo 1, Tema 5.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando despachas un paquete en una bodega, el encargado te da una caja de cartón. Tú puedes rellenarla como
@@ -551,7 +551,7 @@ Este tema usa **restricción sin límite** (Tema 1) y **`Expanded`** (Módulo 1,
 - **Ejemplo:** `Row(children: [Text('EN-4471'), Spacer(), Bloque('Urgente')])`.
 - **Error típico:** usar varios `SizedBox` de ancho «a ojo» para empujar, que se rompen al cambiar el ancho de pantalla.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En un estante de bodega pones cajas de tamaño fijo y queda un hueco. Con ese hueco puedes hacer tres cosas. Dejarlo
@@ -928,7 +928,7 @@ Este tema usa **`LayoutBuilder`** y **restricciones** (Tema 1) y **`Expanded`** 
 - **Ejemplo:** `anchoMinimoFila = 560`: cuatro tarjetas de unos 130 puntos.
 - **Error típico:** elegir el punto de quiebre por el modelo de teléfono en lugar de por el contenido que debe caber.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un empleado de bodega quiere saber si una caja grande cabe en el estante. Puede mirar el plano del edificio, que
@@ -1319,7 +1319,7 @@ Este tema usa **`MediaQuery.sizeOf`** (Tema 3), **`Expanded`** (Tema 2) y **`Sta
 - **Ejemplo:** `NavigationBar` en la compacta, `NavigationRail` en las demás.
 - **Error típico:** perder el estado al cambiar de estructura: aquí la guía elegida vive en el `State`, por encima de las dos estructuras.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una empresa de envíos usa tres tipos de vehículo: moto, furgón y camión. No fabrica un solo vehículo que se estira
@@ -1750,7 +1750,7 @@ del Módulo 1, Tema 3.
 - **Ejemplo:** `ConstrainedBox(constraints: BoxConstraints(minHeight: 64, ...))` en `CifraTurno`.
 - **Error típico:** usar `SizedBox(height: 64)` para que todas las tarjetas «midan lo mismo».
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando pegas una etiqueta de envío en una caja, evitas las esquinas dobladas y la cinta. La caja mide lo que mide,
@@ -2208,7 +2208,7 @@ modificadores de clase de Dart 3, como `sealed` (Módulo 0, Tema 6); **`abstract
 - **Ejemplo:** etiqueta pequeña y apagada a 4 puntos de su dato; 16 entre datos; 24 entre secciones.
 - **Error típico:** separar la etiqueta de su dato más que de la sección anterior, como en «antes» (7 y 22 sin regla).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una empresa de envíos con buena imagen no deja que cada sucursal elija sus colores y sus letreros. Tiene un manual:

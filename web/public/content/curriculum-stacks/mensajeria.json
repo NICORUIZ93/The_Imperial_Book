@@ -105,6 +105,129 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Particionado, llaves de orden y *Consumer Groups*",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-particionado-llaves-de-orden-y-consumer-groups"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Semántica de entrega, `ack` y control de *Backpressure*",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-semantica-de-entrega-ack-y-control-de-backpressure"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Patrones de particionamiento en RabbitMQ, SQS FIFO y colas compartidas",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-patrones-de-particionamiento-en-rabbitmq-sqs-fifo-y-colas-compartidas"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Evolución de esquemas con Schema Registry y reglas de compatibilidad",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-evolucion-de-esquemas-con-schema-registry-y-reglas-de-compatibilidad"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Clasificación de fallos, *Backoff* exponencial con *Jitter* y DLQ",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-clasificacion-de-fallos-backoff-exponencial-con-jitter-y-dlq"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Operación y reprocesamiento (*Replay*) seguro desde DLQ",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-operacion-y-reprocesamiento-replay-seguro-desde-dlq"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Sagas orquestadas frente a Sagas coreografiadas",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-sagas-orquestadas-frente-a-sagas-coreografiadas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Outbox con Change Data Capture (CDC / Debezium) frente a Polling",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-outbox-con-change-data-capture-cdc-debezium-frente-a-polling"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Trazabilidad distribuida y pruebas de caos en mensajería",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-trazabilidad-distribuida-y-pruebas-de-caos-en-mensajeria"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

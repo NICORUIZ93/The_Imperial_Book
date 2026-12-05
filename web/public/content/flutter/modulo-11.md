@@ -263,7 +263,7 @@ Este tema usa **el modo profile** (Módulo 8, Tema 3), **las excepciones y las t
 - **Ejemplo:** `#00 abs 00007f3b885405d6 virt 00000000002e35d6 _kDartSnapshotText+0x1f75d6`.
 - **Error típico:** pegar solo el mensaje en el reporte y perder las direcciones.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una obra de teatro pasa por tres etapas. En los ensayos, el director detiene la escena, cambia una frase y repite. En
@@ -639,7 +639,7 @@ Este tema usa **las constantes `const`** (Módulo 0, Tema 1), **el tema desde un
 - **Ejemplo:** la URL del servidor no es secreta; la clave para firmar pagos, sí: vive en el servidor.
 - **Error típico:** poner un token privado en `config/prod.json`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una imprenta produce el mismo folleto para dos ciudades. Cambia la dirección de la oficina y el color del encabezado,
@@ -959,7 +959,7 @@ Este tema usa **los paquetes de desarrollo** (`dev:`, Módulo 9), **el color de 
 - **Ejemplo:** fondo `#3F51B5` con el primer plano del ícono en el centro.
 - **Error típico:** hacer una «pantalla de inicio» en Flutter con un `Future.delayed` de tres segundos: alarga el arranque en lugar de cubrirlo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una empresa de envíos pinta su logotipo en camiones, cajas, sobres y uniformes. Es el mismo logotipo en tamaños y
@@ -1368,7 +1368,7 @@ Este tema usa **el script de CI** (Módulo 9, Tema 5), **la versión y la ofusca
 - **Ejemplo:** `CLAVE_JKS_BASE64` y `CLAVE_PASSWORD`.
 - **Error típico:** imprimir el secreto en un paso de depuración (`echo $CLAVE_PASSWORD`).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un notario pone su sello en cada documento. El sello demuestra que el documento viene de él y que nadie lo alteró

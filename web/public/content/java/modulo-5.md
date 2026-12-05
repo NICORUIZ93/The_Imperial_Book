@@ -125,7 +125,7 @@ clases con las que Java los representa.
 - **Ejemplo:** `precio.get(2, TimeUnit.SECONDS)` en `CotizadorExecutor.java`.
 - **Error típico:** llamar `get()` sin límite de tiempo sobre una tarea que puede colgarse para siempre.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -563,7 +563,7 @@ Este tema usa **ExecutorService**, **Callable** y **Future** (ficha en el Tema 1
 - **Ejemplo:** sin executor, la tarea corre en `ForkJoinPool.commonPool-worker-1`.
 - **Error típico:** mandar consultas bloqueantes al pool común y frenar también los streams paralelos de la aplicación.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -983,7 +983,7 @@ Este tema usa **hilo de plataforma**, **ExecutorService** y **Future** (ficha en
 - **Ejemplo:** `Thread.sleep(100)` simula una consulta remota de 100 ms con CPU casi en cero.
 - **Error típico:** medir solo la CPU y concluir que «el sistema está libre» mientras miles de peticiones esperan.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1426,7 +1426,7 @@ Este tema usa **hilo**, **memoria compartida**, **condición de carrera**, **sec
 - **Ejemplo:** con JDK 21, `-Djdk.tracePinnedThreads=short` informa `reason:MONITOR` en `Pinning.java:16`.
 - **Error típico:** migrar a hilos virtuales en JDK 21 con bibliotecas llenas de `synchronized` y no ver ninguna mejora.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2052,7 +2052,7 @@ el Tema 3) y la interrupción, que verás a fondo en el Tema 7.
 - **Ejemplo:** `java --enable-preview --source 25 CheckoutEstructurado.java`.
 - **Error típico:** copiar código de structured concurrency de un artículo de JDK 21 (`ShutdownOnFailure`) a JDK 25, donde esa API ya no existe.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2445,7 +2445,7 @@ y **`fork` y `join` del scope** (ficha en el Tema 5).
 - **Ejemplo:** `ScopedValue.where(REQUEST_ID, "req-7f3a").run(() -> ...)`.
 - **Error típico:** comprobar `isBound()` y olvidar el caso `false`; `requestIdActual()` devuelve `sin-request` para cubrirlo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2854,7 +2854,7 @@ Este tema usa **Future** y **ExecutorService** (ficha en el Tema 1), **Completab
 - **Ejemplo:** con `cancel(false)`, `cerrada conexion-1` nunca se imprime.
 - **Error típico:** cerrar recursos al final del bloque `try` en lugar de usar try-with-resources o `finally`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

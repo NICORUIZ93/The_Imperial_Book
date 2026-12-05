@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `jdbcTemplate.update("INSERT INTO guia(id, codigo) VALUES (?, ?)", 1, "G1");`.
 - **Error típico:** Concatenar entrada del usuario en el SQL (`"WHERE id = " + id`) en lugar de usar parámetros `?` o nombrados.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -106,7 +106,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** `JdbcTemplate` con `?` posicionales es rellenar casillas por número (`campo 1, campo 2, campo 3`); `JdbcClient` con `:nombre` es etiquetar cada casilla por su nombre explícito (`:codigo`, `:estado`) y leer el resultado de forma fluida.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 String codigo = jdbcClient.sql("SELECT codigo FROM guia WHERE id = :id")
@@ -162,7 +162,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** El proxy transaccional vigila únicamente lo que **sale por la puerta del método**: si sales normal, firma el recibo (`commit`); si sales lanzando una `RuntimeException` sin atrapar, anula toda la operación (`rollback`).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR

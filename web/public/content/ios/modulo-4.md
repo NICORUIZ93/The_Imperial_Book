@@ -150,7 +150,7 @@ Este tema usa **los errores con `throws`** (Módulo 0, Tema 1) y **los `struct` 
 - **Ejemplo:** `segundos(reloj.now - inicio)` imprime `0.9 s`.
 - **Error típico:** comparar tiempos exactos en una prueba (`== .milliseconds(300)`).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una persona que despacha pedidos por teléfono. Si llama a un proveedor y se queda con el auricular en la
@@ -678,7 +678,7 @@ Este tema usa **`async let` y `Task`** (Tema 1) y **los `switch` sobre errores**
 - **Ejemplo:** `conLimite(.milliseconds(500)) { try await lento.detalle("EN-4471") }`.
 - **Error típico:** un límite con `Task.sleep` en serie después de la operación, que no corta nada.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en un jefe de bodega que reparte cuarenta encargos entre ayudantes. No se va a casa hasta que todos vuelven,
@@ -1094,7 +1094,7 @@ Este tema usa **los grupos de tareas** (Tema 2) y **las clases y su identidad** 
 - **Ejemplo:** `asignarConError` comprueba la capacidad, espera al servicio y agrega sin volver a comprobar.
 - **Error típico:** «comprobar, esperar, actuar» con un `await` en medio.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una planilla de conteo pegada en la pared de la bodega. Ocho personas escanean paquetes y cada una actualiza
@@ -1565,7 +1565,7 @@ Este tema usa **los actores y el aislamiento** (Tema 3), **las tareas** (Tema 1)
 - **Ejemplo:** sin `@concurrent` y con la función activada, la medición da 0 latidos (comprobado abajo, en el Ejercicio 2).
 - **Error típico:** confiar en que «es `async`, así que no bloquea» sin saber qué modo tiene el proyecto.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa otra vez en la ventanilla del Tema 3, ahora en la entrada de la bodega. Es la única que atiende al público: si
@@ -2528,7 +2528,7 @@ Este tema usa **las tareas y la cancelación** (Temas 1 y 2), **`conLimite`** (T
 - **Ejemplo:** con un lector lento, `.bufferingNewest(1)` leyó 6 de 30 posiciones, siempre la más reciente.
 - **Error típico:** usar `.unbounded` para posiciones de GPS y mostrar la moto donde estaba hace rato.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una cinta transportadora entre la zona de carga y la de despacho. Alguien pone paquetes en la cinta cuando

@@ -109,7 +109,7 @@ Módulo 2, Tema 4 (Problema resuelto 4.4), junto con la **recursión** y la **no
 - **Ejemplo:** `lista.sort(Comparator.comparingInt(Parada::km))` es estable; la mezcla con `<=` también; quick sort con Lomuto no.
 - **Error típico:** ordenar por distancia con un método inestable y luego culpar a los datos porque las guías «se desordenan».
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 **Paso 1: partir alrededor de un pivote.** Toma las distancias `[7, 2, 9, 4, 3, 8, 5]` y el último valor, `5`,
 como pivote. Recorre con `j` de izquierda a derecha. Cuando `datos[j]` es menor que `5`, lo intercambias con la
 posición `frontera` y avanzas la frontera. Al final pones el pivote en `frontera`.
@@ -661,7 +661,7 @@ está en el Módulo 2, Tema 8. **Grafo**, **vértice** y **arista** están en el
 - **Ejemplo:** desde Chapinero agrega Usaquén (4), Suba (3), Engativá (5), Kennedy (2) y Bosa (3): total 17.
 - **Error típico:** aplicarlo a un grafo no conexo: no hay arista que cruce y `min` no tiene qué devolver.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 **Paso 1: refutar con un contraejemplo.** La regla «usa siempre la moneda más grande» paga 1700 pesos con
 `[1000, 500, 200]`, que es óptimo. Con fichas de 4, 3 y 1, para pagar 6 usa `[4, 1, 1]`, tres fichas, cuando
 `[3, 3]` usa dos. Un solo caso basta para refutar la regla. La programación dinámica del Módulo 2 da el óptimo verdadero.
@@ -1018,7 +1018,7 @@ corto** en tramos, del Módulo 2, Tema 7.
 - **Ejemplo:** con el reembolso de 4, encuentra que Chapinero cuesta 1 por `Deposito -> Kennedy -> Chapinero`.
 - **Error típico:** hacer solo `V - 2` rondas: un camino de `V - 1` tramos queda sin terminar de mejorar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 **Paso 1: la cola de prioridad.** `PriorityQueue` guarda el montículo en un arreglo interno. `add` agrega al final
 y hace **subir** el valor mientras sea menor que su padre. `poll` saca la raíz, pone el último en su lugar y lo
 hace **bajar**. Un montículo de `n` elementos tiene altura `log2(n)`: cada operación cuesta `O(log n)`.
@@ -1511,7 +1511,7 @@ grande** están en el Módulo 2, Temas 3 y 4.
 - **Ejemplo:** en el caso adversario hace 39 951 comparaciones contra 1 017 501 de la ingenua.
 - **Error típico:** reiniciar `k = 0` tras encontrar una aparición: se pierden apariciones solapadas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 **Paso 1: el costo de la fuerza bruta.** Hay `n - m + 1` posiciones de inicio. En el caso adversario cada una
 compara los `m` caracteres. Total: `(n - m + 1) · m`. Con `n = 20 001` y `m = 51` da `19 951 · 51 = 1 017 501`.
 
@@ -1814,7 +1814,7 @@ Módulo 2, Tema 4. La **matriz de distancias** es una lista de listas: `d[a][b]`
 - **Ejemplo:** invertir las posiciones 3 y 4 cambia `… Chapinero -> Usaquen …` por `… Usaquen -> Chapinero …` y baja de 24 a 22 km.
 - **Error típico:** invertir un segmento que incluye el depósito: la ruta deja de empezar y terminar en él.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 **Paso 1: contar los órdenes.** Con el depósito fijo y `n - 1` paradas, hay `(n - 1)!` órdenes. Cada uno se suma
 en `O(n)`. La búsqueda exhaustiva cuesta `O(n!)`.
 

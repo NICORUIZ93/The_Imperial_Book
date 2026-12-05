@@ -72,6 +72,129 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Cociente incremental, recta tangente y definición de derivada",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-cociente-incremental-recta-tangente-y-definicion-de-derivada"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Reglas algebraicas: potencia, producto y cociente",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-reglas-algebraicas-potencia-producto-y-cociente"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Regla de la cadena y derivación implícita",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-regla-de-la-cadena-y-derivacion-implicita"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Puntos críticos, crecimiento y criterio de la segunda derivada",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-puntos-criticos-crecimiento-y-criterio-de-la-segunda-derivada"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Optimización aplicada con restricciones",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-optimizacion-aplicada-con-restricciones"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Aproximación lineal y polinomios de Taylor",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-aproximacion-lineal-y-polinomios-de-taylor"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Integral definida, sumas de Riemann y Teorema Fundamental",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-integral-definida-sumas-de-riemann-y-teorema-fundamental"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cambio de variable (sustitución) y valor promedio",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-cambio-de-variable-sustitucion-y-valor-promedio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Derivadas parciales y vector gradiente para optimización",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-derivadas-parciales-y-vector-gradiente-para-optimizacion"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

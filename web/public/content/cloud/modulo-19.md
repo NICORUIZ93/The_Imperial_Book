@@ -9,15 +9,32 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a usar Bedrock para redactar el texto del SMS de confirmación de entrega (Módulo 10-11), y a comprobar qué parte de eso es realmente verificable en local. Prerrequisitos: Módulos 10 y 11 completos.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Invocar `aws bedrock-runtime invoke-model` para generar el borrador de un SMS de confirmación de entrega en RutaFlow.
+- Verificar empíricamente mediante `diff` que el emulador local devuelve respuestas stub deterministas ante la misma entrada.
+- Distinguir qué aspectos del contrato de Bedrock Runtime se validan en local frente al comportamiento no determinista de un LLM en AWS real.
+
+*Prerrequisitos: Módulos 10 y 11 completos.*
+
+> **Problema real:** Un equipo intenta escribir pruebas automatizadas de integración en CI llamando directamente a Bedrock en AWS real para validar el formato del SMS de entrega. Las pruebas fallan de forma intermitente porque el modelo varía la redacción en cada llamada, además de generar costes por token en cada push y bloquearse si no hay credenciales de red.
+
+> **Modelo mental:** En local, Bedrock Runtime funciona como un doble de acción con guion fijo: acepta el mismo formato de petición y devuelve la misma estructura de respuesta para que pruebes tu cableado sin variabilidad; en producción, el modelo real improvisa dentro de las instrucciones del prompt.
+
+#### Glosario del tema
+
+- **Amazon Bedrock Runtime:** Plano de datos de Bedrock que expone la API `invoke-model` para enviar prompts a modelos fundacionales gestionados sin administrar infraestructura de GPUs.
+- **Respuesta stub determinista:** Salida predefinida y repetible devuelta por un entorno local para la misma entrada, ideal para validar contratos de serialización y manejo de errores.
+- **No determinismo (en LLMs):** Propiedad de los modelos generativos reales por la cual el mismo prompt puede producir variaciones de redacción entre invocaciones sucesivas.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 --body '{"prompt":"Hola","max_tokens":100}' --cli-binary-format raw-in-base64-out output.json
 ```
@@ -38,6 +55,14 @@ aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
 diff salida1.json salida2.json
 ```
 
+> **Trampa común:** Omitir `--cli-binary-format raw-in-base64-out` en AWS CLI v2 al pasar `--body` como texto JSON sin codificar en Base64. Sin esa bandera, el CLI falla con un error de codificación antes siquiera de enviar la solicitud a Bedrock Runtime.
+
+#### Ejercicio verificable 1
+
+Al ejecutar `diff salida1.json salida2.json` tras las dos invocaciones idénticas en local, ¿qué salida esperas obtener y por qué ese mismo `diff` no sería una prueba confiable contra AWS Bedrock real?
+
+**Respuesta esperada:** En local `diff salida1.json salida2.json` no produce ninguna salida (código de salida `0`), porque el stub local es determinista y devuelve exactamente el mismo archivo para la misma entrada. En AWS Bedrock real el `diff` puede fallar de forma intermitente porque el modelo generativo puede redactar frases distintas aunque el prompt sea idéntico.
+
 </details>
 
 ### Tema 2: Textract y Transcribe · Avanzado · 40 min
@@ -45,22 +70,39 @@ diff salida1.json salida2.json
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a extraer automáticamente cliente y monto de una factura escaneada (Módulo 13) con Textract, y a transcribir el reporte de voz de un conductor con Transcribe. Prerrequisitos: Módulo 13 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Subir documentos escaneados a S3 e invocar `aws textract analyze-document` con `--feature-types FORMS` y `TABLES` para extraer pares clave-valor y tablas de facturas.
+- Iniciar un trabajo asíncrono de transcripción de audio con `aws transcribe start-transcription-job` sobre reportes de voz almacenados en S3.
+- Elegir entre Textract y Transcribe según el tipo de entrada no estructurada (imagen/PDF vs. audio hablado) en los flujos de RutaFlow.
+
+*Prerrequisitos: Módulo 13 completo.*
+
+> **Problema real:** Los operadores de RutaFlow reciben cientos de facturas escaneadas de transportistas externos y notas de voz de conductores reportando incidencias en ruta. Capturar manualmente cliente, monto y motivo de retraso genera errores de transcripción, retrasos de días en la facturación y datos imposibles de buscar en bases relacionales.
+
+> **Modelo mental:** Textract y Transcribe son traductores especializados de entrada no estructurada a JSON procesable: Textract lee documentos visuales preservando su estructura (campos de formulario y celdas de tabla), mientras Transcribe convierte audio hablado en texto indexable mediante trabajos asíncronos respaldados por S3.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A["Textract: imagen/PDF escaneado"] --> A1["texto + estructura (tablas, formularios)"]
     B["Transcribe: audio hablado"] --> B1["texto escrito, buscable y procesable"]
 ```
 
+#### Glosario del tema
+
+- **Amazon Textract:** Servicio gestionado de OCR inteligente que extrae no solo texto plano, sino relaciones estructurales como pares clave-valor (`FORMS`) y filas/columnas (`TABLES`) de imágenes y PDFs.
+- **Amazon Transcribe:** Servicio de reconocimiento automático del habla (ASR) que convierte archivos de audio almacenados en S3 en transcripciones de texto estructurado con marcas de tiempo.
+- **Feature types (en Textract):** Parámetros (`FORMS`, `TABLES`) que indican a `analyze-document` qué estructuras semánticas adicionales debe detectar además de las líneas de texto básicas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 aws textract analyze-document --document '{"S3Object":{"Bucket":"mi-bucket","Name":"documento.jpg"}}' --feature-types TABLES FORMS
 ```
@@ -76,6 +118,14 @@ aws transcribe start-transcription-job --transcription-job-name reporte-conducto
   --media '{"MediaFileUri":"s3://adjuntos-tareas/audios/reporte-c891.mp3"}' --output-bucket-name adjuntos-tareas
 ```
 
+> **Trampa común:** Reutilizar el mismo `--transcription-job-name` en dos ejecuciones sucesivas de `start-transcription-job` o apuntar a una clave S3 inexistente. En Transcribe los nombres de job deben ser únicos por cuenta y región, y el archivo multimedia debe existir previamente en el bucket especificado.
+
+#### Ejercicio verificable 2
+
+En el flujo de `factura-001.jpg` y `reporte-c891.mp3`, ¿por qué el comando de Textract incluye `--feature-types FORMS` en lugar de limitarse a OCR plano, y por qué Transcribe recibe `--output-bucket-name` mientras Textract devuelve el resultado directamente?
+
+**Respuesta esperada:** `--feature-types FORMS` le indica a Textract que asocie etiquetas con sus valores (por ejemplo, `Cliente` y `Monto` como pares clave-valor) en lugar de devolver solo líneas sueltas. Textract `analyze-document` responde de forma síncrona para una sola página, mientras `start-transcription-job` es un trabajo asíncrono que deposita la transcripción resultante en el bucket S3 indicado en `--output-bucket-name`.
+
 </details>
 
 ### Tema 3: Stub vs mock, y qué probar localmente · Avanzado · 40 min
@@ -83,25 +133,42 @@ aws transcribe start-transcription-job --transcription-job-name reporte-conducto
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a documentar, para los SMS generados (Tema 1) y las facturas extraídas (Tema 2), qué se puede confiar probando en Floci y qué necesita el servicio real de AWS. Prerrequisitos: Temas 1-2 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Diferenciar con precisión un stub (respuesta fija y determinista) de un mock (verificación de expectativas sobre cómo fue invocado un colaborador).
+- Definir una matriz clara de qué pruebas de Bedrock, Textract y Transcribe son confiables en Floci y cuáles requieren evaluación contra AWS real.
+- Validar el contrato de entrada/salida de `invoke-model` en local sin caer en la falsa sensación de haber probado la calidad semántica del modelo.
+
+*Prerrequisitos: Temas 1-2 de este módulo.*
+
+> **Problema real:** Un equipo aprueba una nueva plantilla de prompt para los SMS de RutaFlow porque todas sus pruebas unitarias contra el stub local pasaron en verde. Al desplegar en producción con Bedrock real, el modelo devuelve respuestas de 400 caracteres que se cortan en el proveedor de SMS y mencionan campos internos porque nadie evaluó la calidad real del prompt.
+
+> **Modelo mental:** Probar un servicio de IA contra un stub local es como probar la instalación eléctrica de un horno con un voltímetro: confirmas que el enchufe, el cableado y los fusibles funcionan sin fallo, pero para saber si el pan sale bien horneado necesitas encender el horno real.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A["Stub Bedrock (cloud local)"] --> A1["verifica: estructura de request/response, manejo de errores de API"]
     B["Bedrock real (AWS)"] --> B1["verifica: calidad del contenido generado, comportamiento ante prompts reales"]
 ```
 
-#### ► REGLA PRÁCTICA
+#### REGLA PRÁCTICA
 Usa el stub local para todo lo que sea estructura de la llamada (request/response, manejo de errores) porque es rápido y repetible; reserva el servicio real de AWS para verificar la calidad del contenido generado, que el stub no puede reproducir.
+
+#### Glosario del tema
+
+- **Stub:** Sustituto de prueba que devuelve respuestas preprogramadas y deterministas para aislar el código bajo prueba de dependencias externas.
+- **Mock:** Doble de prueba que además de responder registra y verifica expectativas de interacción (por ejemplo, que se llamó exactamente una vez con ciertos parámetros).
+- **Prueba de contrato:** Verificación enfocada en la forma, tipos de campos, serialización y manejo de errores de una API, independiente de la calidad semántica de la respuesta generada.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 # Lo que SÍ confirma el stub de Floci (estructura del contrato):
@@ -110,6 +177,14 @@ aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
 cat stub.json
 ```
 
+> **Trampa común:** Escribir aserciones que validen el texto literal del stub local como si fuera calidad de negocio, o viceversa, intentar ejecutar evaluaciones de prompts contra AWS real en cada commit del pipeline CI. Lo primero da falsos positivos en producción; lo segundo vuelve el CI lento, costoso y no determinista.
+
+#### Ejercicio verificable 3
+
+Para los flujos de SMS generados con Bedrock (Tema 1) y extracción de facturas con Textract (Tema 2), indica dos verificaciones que SÍ debes automatizar con el stub de Floci y dos que requieren obligatoriamente el servicio real de AWS.
+
+**Respuesta esperada:** En Floci debes automatizar: (1) la estructura válida del request/response JSON y la serialización Base64, y (2) el manejo de errores cuando faltan campos obligatorios o el archivo S3 no existe. En AWS real debes evaluar: (1) la claridad, brevedad y tono del SMS generado por el LLM ante prompts reales, y (2) la precisión real de OCR de Textract sobre facturas escaneadas con ruido, sellos o distintas tipografías.
+
 </details>
 
 ### Tema 4: Gobierno de IA y ML: fichas de modelo, umbrales por grupo y una puerta antes de publicar · Avanzado · 45 min
@@ -117,10 +192,21 @@ cat stub.json
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Necesitas `jq` 1.6 o superior. Crea academia-labs/cloud/gobierno-ia. En un proyecto real, la ficha viene del registro de modelos (SageMaker Model Registry, MLflow) y las métricas de la evaluación.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Auditar una ficha de modelo (`ficha.json`) verificando campos obligatorios de trazabilidad (`proposito`, `datos_entrenamiento`, `responsable`).
+- Evaluar métricas desagregadas por subgrupo (`error_medio_min` global vs. `error_medio_min_zona_rural`) para detectar sesgos ocultos tras buenos promedios generales.
+- Implementar una puerta automatizada (`puerta_modelo.sh`) con `jq` que bloquee la publicación de un modelo si falta documentación, un grupo incumple su umbral o el prompt contiene datos personales (PII).
+
+*Prerrequisitos: `jq` 1.6 o superior. Crea `academia-labs/cloud/gobierno-ia`. En un proyecto real, la ficha viene del registro de modelos (SageMaker Model Registry, MLflow) y las métricas de la evaluación.*
+
+> **Problema real:** Un modelo de estimación de tiempos de entrega de RutaFlow muestra un error promedio excelente de 6.2 minutos y pasa a producción. Dos semanas después, las quejas en zonas rurales se disparan porque allí el error medio es de 14.8 minutos, y además auditoría detecta una cédula real de un cliente incrustada como ejemplo dentro del `prompt_sistema`.
+
+> **Modelo mental:** Una puerta de gobierno de IA es un control de calidad automatizado en CI/CD: antes de promover una versión a producción, el pipeline exige tres sellos independientes —ficha completa, desempeño justo por subgrupo y ausencia de PII— y bloquea el despliegue si falla cualquiera de ellos.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     M["versión del modelo"] --> F{"¿ficha completa?"}
@@ -132,12 +218,18 @@ flowchart LR
     P -->|sí| A["APROBADO + registro"]
 ```
 
+#### Glosario del tema
+
+- **Ficha de modelo (Model Card):** Documento estructurado que registra propósito, datos de entrenamiento, responsable, métricas de evaluación y limitaciones de una versión específica de un modelo.
+- **Evaluación desagregada por grupo:** Medición de desempeño separada por segmentos (por ejemplo, urbano vs. rural) para impedir que un buen promedio global oculte fallos graves en un subgrupo.
+- **PII (Personally Identifiable Information):** Datos personales que permiten identificar a una persona (como nombres completos o números de documento de identidad) y que no deben filtrarse en prompts de sistema ni logs.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 La ficha del modelo que el equipo quiere publicar va en `ficha.json` (en la vida real viene del registro de modelos):
 
@@ -183,5 +275,13 @@ estimador-tiempo-entrega v3: BLOQUEADO
  - error_medio_min_zona_rural = 14.8 supera 12.0
  - el prompt de sistema contiene datos personales
 ```
+
+> **Trampa común:** Validar únicamente la métrica promedio global (`error_medio_min <= 8.0`) o dejar que `puerta_modelo.sh` imprima `"BLOQUEADO"` devolviendo código de salida `0`. En un pipeline CI/CD real, si el script no termina con código de salida distinto de cero al bloquear, el despliegue continuará pese a la advertencia.
+
+#### Ejercicio verificable 4
+
+Con `ficha.json` y `puerta_modelo.sh`, ¿por qué el modelo `estimador-tiempo-entrega v3` queda `BLOQUEADO` aunque su `error_medio_min` global (6.2) está por debajo de 8.0, y qué dos cambios mínimos en `ficha.json` harían que pase a `APROBADO`?
+
+**Respuesta esperada:** Queda `BLOQUEADO` por dos motivos independientes: la métrica desagregada `error_medio_min_zona_rural` (14.8) supera su umbral de 12.0, y `prompt_sistema` contiene un número de 10 dígitos (`1020304050`) que dispara la detección de PII. Para pasar a `APROBADO`, el modelo debe reentrenarse/ajustarse hasta lograr `error_medio_min_zona_rural <= 12.0` y el `prompt_sistema` debe eliminar el dato personal (usando un ejemplo sintético sin documento de identidad).
 
 </details>

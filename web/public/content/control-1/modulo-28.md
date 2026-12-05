@@ -30,7 +30,7 @@ Al terminar este bloque podrás:
 - **Ejemplo:** Con \(P = 1\) y \(N = -1\) (un rodeo antihorario), \(Z = -1 + 1 = 0\) → lazo cerrado estable.
 - **Error típico:** Concluir inestabilidad automáticamente cuando \(P > 0\), olvidando que un lazo cerrado puede estabilizar una planta inestable si rodea \(-1\) en sentido antihorario.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Resuelve primero en papel (45 minutos máximo):
 1. **Punto 1:** Para \(L_1(s) = \frac{8}{s(s^2 + 6s + 8)}\), halla \(\omega_{pc}\), MG (en dB), \(\omega_{gc}\) y MF.
@@ -83,7 +83,7 @@ Al terminar este bloque podrás:
 
 > **Modelo mental:** El principio de separación te permite diseñar el piloto (`K`, dónde poner los polos del sistema) y el radar (`L`, qué tan rápido converge el observador) de forma independiente, siempre que \(\det(\mathcal{C}) \neq 0\) y \(\det(\mathcal{O}) \neq 0\).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Resuelve en papel (45 minutos máximo):
 4. **Punto 4:** Halla para qué valores de \(c\) pierde observabilidad el par \(A = \begin{bmatrix}0 & 1\\ -6 & -5\end{bmatrix}, C = [c\;\; 1]\).
@@ -132,7 +132,7 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `python-control`, `autocorrección`, `diagnóstico de errores`
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 1. Ejecuta `corrige_final.py` **solo después** de terminar ambos bloques de 45 minutos.
 2. Si fallaste un punto de Nyquist o márgenes, repasa el Módulo 20 o 23; si fallaste ubicación de polos o Ackermann, repasa el Módulo 25 o 26.

@@ -7,15 +7,30 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con un FormGroup real evaluado directamente en un test unitario (sin renderizar NINGÚN template HTML), que cada validador reporta su error específico exacto — la ventaja de testabilidad que la teoría de este tema describe, demostrada en código.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Construir un `FormGroup` estrictamente tipado con controles `nonNullable: true` y validadores síncronos compuestos (`Validators.required`, `Validators.email`).
+- Verificar en tests unitarios puros (sin renderizar HTML ni usar `TestBed`) que cada validador expone su clave exacta dentro de `control.errors`.
+- Diferenciar los distintos estados de error de un mismo campo (`required` frente a `email`) para mostrar mensajes precisos en la plantilla.
+
+> **Problema real:** Un formulario de checkout muestra el mensaje genérico «Email obligatorio» incluso cuando el usuario ya escribió `ana@`, porque la plantilla solo comprueba `email.invalid` en vez de inspeccionar `email.errors?.['required']` y `email.errors?.['email']`, o porque al llamar a `form.reset()` sin `nonNullable: true` los controles se vuelven `null` y rompen el tipado estricto.
+
+> **Modelo mental:** En Reactive Forms, la fuente de verdad vive en un árbol síncrono de objetos TypeScript (`FormGroup` -> `FormControl`), no en el DOM. Cada `setValue()` reevalúa de inmediato los validadores y recalcula `errors` y `valid` de abajo hacia arriba, permitiendo probar toda la lógica del formulario como funciones puras.
+
+#### Glosario del tema
+
+- **`FormGroup`:** Contenedor que agrupa controles nombrados y calcula su validez agregada a partir del estado de todos sus hijos.
+- **`nonNullable: true`:** Opción de `FormControl` que hace que `reset()` devuelva el valor inicial (por ejemplo `''`) en lugar de `null`, manteniendo el tipo `string` en lugar de `string | null`.
+- **`ValidationErrors`:** Objeto clave-valor retornado por un validador (como `{ email: true }`) o `null` cuando el control es válido.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 FormGroup { nombre, email }
         │
@@ -90,6 +105,14 @@ describe('FormGroup de entrega valida campos y reporta el error especifico', () 
 });
 ```
 
+> **Trampa común:** Olvidar `{ nonNullable: true }` al crear un `FormControl('')`: al ejecutar `form.reset()`, Angular asigna `null` al control en vez de `''`, lo que obliga a lidiar con `string | null` o provoca fallos al llamar métodos de cadena como `.trim()`.
+
+#### Ejercicio verificable 1
+
+En `delivery-form.model.spec.ts`, si solo asignas `form.controls.email.setValue('ana@example.com')` dejando `nombre` vacío, ¿qué valores tendrán `form.controls.email.valid`, `form.controls.nombre.errors?.['required']` y `form.valid`?
+
+**Respuesta esperada:** `form.controls.email.valid` es `true`, `form.controls.nombre.errors?.['required']` es `true`, y `form.valid` sigue siendo `false` porque un `FormGroup` solo es válido cuando todos sus controles hijos son válidos.
+
 </details>
 
 ### Tema 2: Validadores asíncronos · Intermedio · 45 min
@@ -97,13 +120,28 @@ describe('FormGroup de entrega valida campos y reporta el error especifico', () 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con el reloj simulado de Vitest (vi.useFakeTimers() y vi.advanceTimersByTime()), que un control con un validador asíncrono real permanece en estado PENDING mientras la petición simulada está en curso, y se resuelve a VALID o INVALID exactamente cuan…
+#### Objetivos
 
-#### ► LA IDEA EN UNA FRASE
+Al finalizar este tema podrás:
+
+- Escribir un validador asíncrono `AsyncValidatorFn` que consulta un servicio basado en `Observable` y mapea la respuesta a un objeto de error o `null`.
+- Comprobar con relojes simulados de Vitest (`vi.useFakeTimers()` y `vi.advanceTimersByTime(300)`) la transición real `PENDING` -> `INVALID` / `VALID`.
+- Combinar validadores síncronos y asíncronos entendiendo por qué Angular solo dispara los asíncronos cuando los síncronos ya pasaron.
+
+> **Problema real:** Un formulario de registro permite pulsar «Enviar» mientras la verificación HTTP de disponibilidad de email todavía está en vuelo, o se queda atascado para siempre en `status: 'PENDING'` porque el Observable devuelto por el validador asíncrono (por ejemplo, un `Subject` o store) nunca completa.
+
+> **Modelo mental:** Un control con `AsyncValidatorFn` pasa a `status: 'PENDING'` en cuanto sus validadores síncronos pasan; Angular se suscribe al Observable retornado, cancela automáticamente suscripciones anteriores si el valor vuelve a cambiar, y solo fija `VALID` o `INVALID` cuando el Observable emite y completa.
+
+#### Glosario del tema
+
+- **`AsyncValidatorFn`:** Función que recibe un `AbstractControl` y devuelve un `Observable<ValidationErrors | null>` o una `Promise<ValidationErrors | null>`.
+- **Estado `PENDING`:** Estado intermedio de un control (y de su `FormGroup` padre) mientras al menos un validador asíncrono aún no ha resuelto.
+- **Reloj simulado (`vi.useFakeTimers`):** Utilidad de Vitest que controla el paso del tiempo en tests para probar `delay(300)` o `debounceTime` de forma determinista y sin esperas reales.
+
+#### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con el reloj simulado de Vitest (vi.useFakeTimers() y vi.advanceTimersByTime()), que un control con un validador asíncrono real permanece en estado PENDING mientras la petición simulada está en curso, y se resuelve a VALID o INVALID exactamente cuando el Observable emite.**
 
-#### ► LA ANALOGÍA
+#### LA ANALOGÍA
 **Conceptos clave:** `AsyncValidatorFn`, validación contra un servicio externo.
 
 Un validador asíncrono verifica una condición que requiere consultar una fuente externa (típicamente el servidor, mediante una petición HTTP), como verificar si un email ya está registrado en el sistema antes de permitir continuar un formulario de registro, una validación que no puede resolverse instantáneamente y de forma síncrona como los validadores del Tema 1 (`Validators.required`, que puede evaluarse inmediatamente sin ninguna espera). Un `AsyncValidatorFn` recibe el control a validar y devuelve un Observable (o una Promesa) que eventualmente emite `null` (si la validación pasa) o un objeto de error (si falla), integrándose con el mismo mecanismo de reporte de errores que los validadores síncronos, de modo que la plantilla puede consultar `form.controls.email.errors?.["emailOcupado"]` exactamente con la misma sintaxis usada para errores de validadores síncronos.
@@ -141,7 +179,7 @@ new FormControl('', { asyncValidators: [emailDisponibleValidator(servicio)] });
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 setValue('ocupado@x.com')
         │
@@ -230,6 +268,14 @@ describe('validador asincrono gestiona PENDING mientras el Observable esta en cu
 npx ng test --watch=false
 ```
 
+> **Trampa común:** Devolver desde un `AsyncValidatorFn` un Observable de larga duración (como un `BehaviorSubject` o `valueChanges`) sin cerrarlo con `first()` o `take(1)`: Angular espera a que el Observable complete para salir de `PENDING`, dejando el formulario bloqueado indefinidamente.
+
+#### Ejercicio verificable 2
+
+En `email-disponible.validator.spec.ts`, si en el primer test solo avanzas el reloj `vi.advanceTimersByTime(200)` en lugar de `300`, ¿qué valor tendrá `control.status` y qué contendrá `control.errors`?
+
+**Respuesta esperada:** `control.status` seguirá siendo `'PENDING'` y `control.errors` será `null`, porque el `delay(300)` del servicio simulado aún no ha emitido el resultado de disponibilidad.
+
 </details>
 
 ### Tema 3: FormArray para campos dinámicos · Intermedio · 45 min
@@ -237,15 +283,30 @@ npx ng test --watch=false
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con push/removeAt reales sobre un FormArray, que el número de controles crece y decrece dinámicamente, y que cada control agregado valida de forma completamente independiente de los demás.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Gestionar listas dinámicas de controles con `FormArray` utilizando `push()`, `removeAt()` y `at(indice)` con tipado completo.
+- Verificar que agregar o eliminar controles en un `FormArray` preserva la independencia de estado y validación de los demás elementos.
+- Evaluar cómo la validez individual de cualquier ítem del `FormArray` propaga su estado al `FormGroup` contenedor.
+
+> **Problema real:** Un formulario de contacto permite añadir teléfonos extra, pero al borrar el primer teléfono (`removeAt(0)`) la plantilla muestra el mensaje de error del teléfono borrado en el segundo campo porque el `@for` usó `track $index` en lugar de rastrear la referencia del control (`track control`).
+
+> **Modelo mental:** `FormArray` es una colección ordenada de `AbstractControl` hijos donde cada elemento mantiene su propio valor, estado (`touched`, `dirty`, `errors`) y validadores; `push()` y `removeAt()` mutan la lista y recalculan automáticamente la validez agregada del array y del `FormGroup` padre.
+
+#### Glosario del tema
+
+- **`FormArray`:** Contenedor indexado de controles homogéneos o heterogéneos cuya longitud puede crecer y decrecer en tiempo de ejecución.
+- **`at(indice)`:** Método tipado de `FormArray` que devuelve el control en la posición indicada sin necesidad de casts manuales.
+- **`removeAt(indice)`:** Método que elimina el control de esa posición, reindexa los controles posteriores y actualiza la validez del formulario.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 FormArray inicial: [ tel0 ]
         │ push(new FormControl(''))
@@ -320,6 +381,14 @@ describe('FormArray de telefonos crece y decrece dinamicamente', () => {
 npx ng test --watch=false
 ```
 
+> **Trampa común:** En una plantilla con `@for`, usar `track $index` al iterar sobre `form.controls.telefonos.controls` y luego eliminar un elemento intermedio con `removeAt(i)`: el DOM reutiliza el `<input>` del índice desplazado y desincroniza foco o estado visual. Usa `track control` (la instancia del propio `FormControl`).
+
+#### Ejercicio verificable 3
+
+En `telefonos-form.model.spec.ts`, después de ejecutar `agregarTelefono(form)` y `form.controls.telefonos.at(0).setValue('123456789')`, ¿cuál es el valor de `form.valid` y qué pasaría con `form.valid` si acto seguido llamas a `quitarTelefono(form, 1)`?
+
+**Respuesta esperada:** Antes de quitar el índice `1`, `form.valid` es `false` porque `at(1)` está vacío e incumple `Validators.required`; al ejecutar `quitarTelefono(form, 1)` solo queda `at(0)` con `'123456789'`, por lo que `form.valid` pasa automáticamente a `true`.
+
 </details>
 
 ### Tema 4: Template-driven forms — cuándo siguen siendo válidos · Intermedio · 45 min
@@ -327,15 +396,30 @@ npx ng test --watch=false
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con un componente real renderizado y [(ngModel)], que escribir en un <input> actualiza la propiedad del componente en ambas direcciones, y reproducir el error real de compilación de plantilla que ocurre al olvidar importar FormsModule.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Configurar enlace bidireccional con `[(ngModel)]` importando `FormsModule` en un componente standalone.
+- Verificar en un test de componente con `TestBed` y `fixture.whenStable()` que un evento `input` en el DOM actualiza la propiedad del componente.
+- Identificar cuándo los formularios *template-driven* son suficientes (búsquedas simples) frente a cuándo conviene pasar a Reactive Forms o Signal Forms.
+
+> **Problema real:** Un desarrollador añade `<input [(ngModel)]="busqueda">` en un componente standalone sin importar `FormsModule` y recibe el error de compilación `NG8002: Can't bind to 'ngModel' since it isn't a known property of 'input'`, o al meterlo dentro de un `<form>` olvida el atributo `name` y Angular lanza `NG01352` en tiempo de ejecución.
+
+> **Modelo mental:** En Template-Driven Forms, las directivas de `FormsModule` (`NgModel`, `NgForm`) construyen el `FormControl` de manera implícita y asíncrona a partir del HTML; por eso probarlos exige montar el componente y esperar `fixture.whenStable()`, a diferencia de Reactive Forms donde el modelo ya existe síncronamente en TypeScript.
+
+#### Glosario del tema
+
+- **`FormsModule`:** Módulo de `@angular/forms` que aporta las directivas `ngModel` y `ngForm` necesarias para formularios *template-driven*.
+- **Enlace bidireccional (`[(ngModel)]`):** Azúcar sintáctico (*banana in a box*) que combina el binding de entrada `[ngModel]` con el evento de salida `(ngModelChange)`.
+- **`fixture.whenStable()`:** Promesa de `ComponentFixture` que espera a que concluyan las microtareas pendientes (como la actualización asíncrona de `ngModel`) antes de realizar aserciones en un test.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌────────────────┐   usuario escribe   ┌───────────────────┐
 │  <input>  (DOM)  │ ───────────────────▶│ componente.busqueda│
@@ -397,14 +481,45 @@ describe('ngModel sincroniza el input del DOM con la propiedad del componente', 
 });
 ```
 
+> **Trampa común:** Olvidar el atributo `name` en un `<input [(ngModel)]="...">` cuando está dentro de una etiqueta `<form>`: `FormsModule` registra cada control en el `NgForm` padre usando `name` como clave, y sin él lanza un error en ejecución a menos que se marque `[ngModelOptions]="{ standalone: true }"`.
+
+#### Ejercicio verificable 4
+
+En `busqueda-template.component.ts`, ¿qué error produce Angular si eliminas `FormsModule` del array `imports` del componente y ejecutas `npx ng test --watch=false`?
+
+**Respuesta esperada:** Falla la compilación de la plantilla con el error `NG8002` (`Can't bind to 'ngModel' since it isn't a known property of 'input'`), porque sin `FormsModule` la directiva `NgModel` no está disponible en el alcance standalone del componente.
+
 </details>
 
 ### Tema 5: Signal Forms: formularios basados en signals (Angular 22) · Intermedio · 45 min
 
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Declarar un formulario reactivo con `form(this.modelo, schema, { submission })` sobre un `signal<Entrega>` estándar de `@angular/forms/signals`.
+- Enlazar controles y envíos mediante `[formField]` y `[formRoot]` leyendo `touched()`, `invalid()` y `errors()` directamente como signals.
+- Comprobar por qué las actualizaciones del modelo deben ser inmutables (`modelo.update(m => ({ ...m, ... }))`) y cómo `type="number"` mantiene el tipo numérico en el signal.
+
+> **Problema real:** Al migrar un formulario a Signal Forms, un desarrollador muta el objeto en sitio (`this.modelo().guia = 'RF-9999'`) y el `<input>` jamás se actualiza porque el `signal` no detectó una nueva referencia, produciendo una desincronización silenciosa entre el modelo y la vista.
+
+> **Modelo mental:** En Signal Forms, tu `signal<T>` es la única fuente de verdad y `form(modelo, esquema)` proyecta sobre él un árbol de *field signals* (`formulario.guia()`) con estado reactivo (`value()`, `touched()`, `invalid()`, `errors()`). Las reglas del esquema (`required`, `pattern`, `email`, `min`, `max`) reaccionan automáticamente a cada cambio inmutable del signal sin suscripciones RxJS ni `ControlValueAccessor` manual.
+
+#### Glosario del tema
+
+- **`form(modelo, esquema)`:** Función de `@angular/forms/signals` que vincula un `WritableSignal` con un esquema declarativo de validaciones y devuelve un árbol de campos reactivos.
+- **`[formField]` y `[formRoot]`:** Directivas que conectan cada `<input>` y el `<form>` con sus nodos correspondientes del árbol de Signal Forms, gestionando valor, `touched` y envío (`submission.action`).
+- **Actualización inmutable del modelo:** Uso de `modelo.update(m => ({ ...m, campo: nuevoValor }))` para reemplazar la referencia del objeto y notificar a los signals dependientes.
+
+</details>
+
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```ts
 import { Component, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
@@ -582,5 +697,13 @@ it('valida el rango del peso y guarda un número', async () => {
   expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toBe('El peso máximo es 30 kg');
 });
 ```
+
+> **Trampa común:** Mutar directamente una propiedad del objeto dentro del signal (`this.modelo().guia = 'RF-9999'`) en vez de crear un nuevo objeto con `this.modelo.update(m => ({ ...m, guia: 'RF-9999' }))`: el comparador de igualdad por referencia (`Object.is`) ve el mismo objeto y no propaga el cambio al `<input>` ni a las validaciones.
+
+#### Ejercicio verificable 5
+
+En `FormularioEntrega`, ¿qué sucede con `registrada()` y con `formulario.guia().touched()` cuando el usuario hace clic en el botón «Registrar» con todos los campos todavía vacíos?
+
+**Respuesta esperada:** `submission.action` no se ejecuta (por lo que `registrada()` permanece `null`), pero `[formRoot]` marca automáticamente todos los campos como tocados (`formulario.guia().touched()` pasa a `true`) para que los mensajes de error en `@if (...touched() && ...invalid())` se hagan visibles de inmediato.
 
 </details>

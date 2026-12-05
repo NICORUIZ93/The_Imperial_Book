@@ -120,7 +120,7 @@ records y patrones** (Módulo 0, Tema 6).
 - **Ejemplo:** el botón principal pasa de `x=36..236` (español) a `x=203..324` (árabe).
 - **Error típico:** probar solo en inglés y español, que van en la misma dirección.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -916,7 +916,7 @@ comprobada con una prueba** (Módulo 12, Tema 1), que era otra forma de vigilar 
 - **Ejemplo:** `build_muy_largo` con un máximo de 40 líneas.
 - **Error típico:** subir el umbral cada vez que alguien lo supera.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1523,7 +1523,7 @@ Este tema usa **el analizador y `dart fix`** (Módulo 0, Tema 4), **las pruebas 
 - **Ejemplo:** `builder: (context, hijo) => MaterialUiCompatibilityBridge(child: hijo!)`.
 - **Error típico:** dejarlo para siempre en lugar de presionar al paquete para que migre.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2164,7 +2164,7 @@ errores de red** (Módulo 5, Tema 4) y **los secretos fuera del binario** (Módu
 - **Ejemplo:** `ClienteChat(base: Uri.parse('http://127.0.0.1:8150'))`: la app conoce tu servidor, no al proveedor.
 - **Error típico:** la clave en el binario o en `--dart-define`: se extrae del APK en minutos (Módulo 11).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

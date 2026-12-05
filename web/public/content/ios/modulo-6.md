@@ -138,7 +138,7 @@ Este tema usa **`Codable`** (Módulo 5, Tema 1) y **las clases** (Módulo 0, Tem
 - **Ejemplo:** `@Attribute(.unique) var guia: String`.
 - **Error típico:** esperar un error al insertar un duplicado: en la prueba, el segundo `save()` no falló y quedó 1 fila, con el destinatario de la segunda inserción.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina dos formas de llevar la planilla de la ruta. En la primera, cada vez que cambias una casilla pasas a limpio
@@ -1107,7 +1107,7 @@ Este tema usa **las *key paths*** (Módulo 0) y **las vistas que dependen de un 
 - **Ejemplo:** `_entregas = Query(filter: …, sort: …)` en el `init` de `ListaEntregas`.
 - **Error típico:** usar `@Query` en una clase o fuera de una vista: no tiene el contexto del entorno.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En una bodega grande no pides «tráeme todo y yo busco». Llenas un formulario: «solo las cajas pendientes y frágiles,
@@ -1786,7 +1786,7 @@ Este tema usa **las clases y las referencias** (Módulo 0, Tema 2) y **los model
 - **Ejemplo:** `Conductor.entregas`.
 - **Error típico:** olvidar que los huérfanos siguen apareciendo en las consultas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una carpeta de oficina con hojas dentro y en un directorio de empleados. Si tiras la carpeta de un
@@ -2114,7 +2114,7 @@ Este tema usa **los modelos del Tema 1** y **`Codable` con claves opcionales** (
 - **Ejemplo:** `didMigrate: { contexto in … entrega.prioridad = entrega.fragil ? 2 : 1 … }`.
 - **Error típico:** olvidar `try contexto.save()` al final del closure.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando una oficina se muda, las cajas viejas no se tiran: se abren en la oficina nueva y su contenido se acomoda en

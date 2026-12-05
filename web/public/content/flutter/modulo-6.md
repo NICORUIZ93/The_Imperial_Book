@@ -125,7 +125,7 @@ Este tema usa **`Notifier`** y **overrides** (Módulo 4, Temas 3 y 6) y **`theme
 - **Ejemplo:** `SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();`.
 - **Error típico:** olvidarlo y ver la prueba fallar porque no hay plataforma.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando te subes al carro de otra persona, ajustas el asiento y los espejos. Algunos carros recuerdan esos ajustes:
@@ -565,7 +565,7 @@ Este tema usa **SQL** (Fundamentos), **`Future`** (Módulo 0, Tema 3) y **la ide
 - **Ejemplo:** `SEARCH entregas USING INDEX idx_entregas_estado (estado=?)`.
 - **Error típico:** crear índices en todas las columnas «por si acaso».
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una bodega pequeña se organiza con una libreta. Una bodega con cientos de paquetes necesita estantes numerados, un
@@ -944,7 +944,7 @@ alarma** (Módulo 5, Tema 4).
 - **Ejemplo:** el aviso «2 cambios guardados en el teléfono» y el ícono de nube con flecha.
 - **Error típico:** esconderlo: el conductor marca dos veces o llama a despacho para confirmar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un mensajero en una zona rural sin señal no deja de trabajar. Entrega los paquetes y anota cada entrega en su planilla.
@@ -1434,7 +1434,7 @@ Este tema usa **`StatefulWidget`** y **`dispose`** (Módulo 1, Tema 4) y **`Segm
 - **Ejemplo:** `'novedad'` con propiedades `'observacion'` y `'motivo'`.
 - **Error típico:** generarlo con algo que cambia en cada ejecución.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina que estás llenando un formulario en una ventanilla y te piden que cedas el puesto un momento. Antes de
@@ -1830,7 +1830,7 @@ Este tema usa **JSON** (Módulo 5, Tema 2) y **`Future`** (Módulo 0, Tema 3).
 - **Ejemplo:** `await f.flush()` antes de cerrar.
 - **Error típico:** confiar en que `writeString` ya dejó los datos en el disco.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Si pasas en limpio una planilla importante borrando la vieja mientras escribes la nueva, una interrupción te deja sin

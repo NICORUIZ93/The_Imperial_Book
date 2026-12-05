@@ -7,10 +7,25 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás implementar, probar y elegir entre debounce y throttle según la interacción, incluyendo cancelación al desmontar. Aplicarás espera a la búsqueda y frecuencia limitada al seguimiento del mapa del proyecto.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Implementar `debounce` con soporte de cancelación (`cancel()`) y `throttle` con ventana de enfriamiento, eligiendo cada uno según la semántica de la interacción.
+- Probar ambas utilidades de forma determinista con Vitest sin depender de esperas reales prolongadas.
+- Cancelar temporizadores pendientes al desmontar vistas para evitar ejecuciones tardías sobre nodos eliminados.
+
+> **Problema real:** Un buscador de entregas dispara una petición HTTP en cada pulsación de tecla saturando el backend con respuestas fuera de orden, y al cambiar de pantalla antes de que expire el `setTimeout` de `debounce` la función intenta escribir resultados en un DOM ya desmontado.
+
+> **Modelo mental:** Tanto `debounce` como `throttle` envuelven una función mediante un closure que controla un temporizador en el *event loop*: `debounce` agrupa ráfagas reiniciando la cuenta atrás en cada llamada hasta que haya silencio durante `esperaMs`, mientras que `throttle` abre una puerta periódica dejando pasar a lo sumo una invocación cada `intervaloMs`.
+
+#### Glosario del tema
+
+- **Debounce:** Técnica que pospone la ejecución de una función hasta que transcurre un período de inactividad sin nuevas invocaciones.
+- **Throttle:** Técnica que limita la frecuencia máxima de ejecución de una función a una vez por cada ventana de tiempo definida.
+- **Cancelación (`cancel()`):** Operación que ejecuta `clearTimeout` sobre el temporizador pendiente para impedir invocaciones tras desmontar un componente.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
     participant E as Eventos
@@ -28,7 +43,7 @@ sequenceDiagram
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-frecuencia
@@ -66,6 +81,14 @@ export function throttle(funcion, intervaloMs) {
 npm test -- src/utilidades/frecuencia.test.js
 ```
 
+> **Trampa común:** Usar `debounce` en lugar de `throttle` para eventos continuos como `scroll` o seguimiento de posición en un mapa: mientras el usuario siga desplazándose sin parar, `debounce` reinicia el temporizador indefinidamente y la interfaz parece congelada hasta que suelta por completo.
+
+#### Ejercicio verificable 1
+
+Con `debounce(fn, 300)` y `throttle(fn, 300)` del ejemplo, si un usuario dispara 5 llamadas consecutivas separadas por 100 ms cada una (en `t = 0, 100, 200, 300, 400` ms), ¿cuántas veces se ejecuta `fn` en cada caso?
+
+**Respuesta esperada:** Con `debounce`, `fn` se ejecuta **1 sola vez** en `t = 700` ms (300 ms después de la última llamada); con `throttle`, `fn` se ejecuta **2 veces**: inmediatamente en `t = 0` ms y de nuevo en `t = 300` ms (o `400` ms según cuándo se libere `habilitada`).
+
 </details>
 
 ### Tema 2: Memoización · Intermedio · 35 min
@@ -73,15 +96,30 @@ npm test -- src/utilidades/frecuencia.test.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás memoizar una función pura con caché limitada, medir aciertos y reconocer cuándo el coste de memoria supera el ahorro. Optimizarás un cálculo repetido de tarifa del proyecto sin almacenar respuestas cambiantes.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Implementar una función `memoize(fn, limite)` respaldada por un `Map` acotado que expulse la entrada más antigua antes de exceder su presupuesto de memoria.
+- Instrumentar aciertos de caché (`estadisticas()`) para medir si la memoización realmente ahorra cómputo en escenarios repetitivos.
+- Reconocer cuándo una función impura, dependiente del tiempo o con entradas de alta cardinalidad no debe memoizarse.
+
+> **Problema real:** Una caché en memoria sin límite de entradas crece durante horas en una aplicación de despacho hasta agotar el heap del navegador, o devuelve tarifas obsoletas porque memoizó una función que dependía de una tasa externa mutable en lugar de solo sus argumentos.
+
+> **Modelo mental:** En JavaScript, `Map` preserva el orden de inserción, de modo que `cache.keys().next().value` entrega en $O(1)$ la clave más antigua para aplicar expulsión FIFO; sin embargo, la memoización solo es matemáticamente válida para funciones puras (mismos argumentos → mismo resultado) cuyo coste de ejecución supere al de serializar la clave (`JSON.stringify(args)`).
+
+#### Glosario del tema
+
+- **Memoización:** Caché de resultados de una función pura indexada por sus argumentos para evitar recalcular llamadas idénticas.
+- **Caché acotada (evicción FIFO):** Estructura con un límite máximo de entradas que descarta la más antigua cuando alcanza su capacidad.
+- **Cardinalidad de entradas:** Cantidad de combinaciones distintas de argumentos que recibe la función; si casi ninguna se repite, la caché solo añade consumo de memoria y latencia.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-memoizacion
 cd ejemplo-memoizacion
@@ -114,6 +152,14 @@ export function memoize(fn, limite = 100) {
 node src/performance/medir-tarifa.js
 ```
 
+> **Trampa común:** Usar `JSON.stringify(args)` como clave con objetos que tienen las mismas propiedades en distinto orden (`{ a: 1, b: 2 }` vs `{ b: 2, a: 1 }`) o con valores que `JSON.stringify` no distingue bien (`undefined`, `NaN`, funciones), provocando fallos de caché o colisiones silenciosas.
+
+#### Ejercicio verificable 2
+
+En `memoize(fn, limite = 100)`, si llamas a la función memoizada con `limite = 2` usando las entradas `("A")`, `("B")`, `("C")` y luego otra vez `("A")`, ¿cuál es el valor de `estadisticas()` al final?
+
+**Respuesta esperada:** `{ entradas: 2, aciertos: 0 }`, porque al insertar `"C"` la caché alcanzó el límite y eliminó `"A"` (la entrada más antigua en el `Map`), de modo que la segunda llamada con `"A"` vuelve a calcular `fn("A")` sin registrar acierto.
+
 </details>
 
 ### Tema 3: Web Workers para trabajo pesado · Avanzado · 40 min
@@ -121,15 +167,30 @@ node src/performance/medir-tarifa.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás mover un cálculo CPU-intensivo a un Web Worker, intercambiar mensajes, manejar error y terminar trabajo obsoleto. Mantendrás interactiva la interfaz del proyecto mientras se ordenan candidatos de una ruta.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Delegar un ordenamiento o cálculo intensivo en CPU a un Web Worker ESM (`{ type: "module" }`) sin congelar el hilo principal de la interfaz.
+- Intercambiar mensajes tipados con `solicitudId`, gestionar errores y garantizar el cierre del worker con `finally(() => worker.terminate())`.
+- Exponer una función `cancelar()` que aborte cálculos obsoletos cuando el usuario cambia los parámetros antes de recibir la respuesta.
+
+> **Problema real:** Al ordenar decenas de miles de distancias de rutas en el hilo principal, los botones y animaciones de la página se congelan durante cientos de milisegundos, y al lanzar un segundo cálculo sin terminar el anterior se acumulan workers activos consumiendo RAM.
+
+> **Modelo mental:** Un Web Worker corre en un hilo separado del sistema operativo con su propio *event loop* y heap de V8, sin acceso al DOM; `postMessage` serializa los datos mediante el algoritmo *Structured Clone* (o transfiere `ArrayBuffer` sin copiar) y `worker.terminate()` detiene de inmediato el hilo y libera su memoria.
+
+#### Glosario del tema
+
+- **Web Worker:** Hilo de ejecución en segundo plano aislado del DOM que permite ejecutar JavaScript intensivo en CPU sin bloquear el renderizado.
+- **Structured Clone:** Algoritmo usado por `postMessage` para copiar estructuras de datos (objetos, arrays, `Map`, `Date`) entre hilos de forma segura.
+- **Terminación (`worker.terminate()`):** Cierre inmediato de un worker desde el hilo principal para liberar recursos o cancelar trabajo obsoleto.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-web-worker
 cd ejemplo-web-worker
@@ -166,6 +227,14 @@ export function optimizarRuta(distancias, solicitudId) {
 npm run dev
 ```
 
+> **Trampa común:** Mover tareas triviales a un Web Worker creando un `new Worker(...)` por cada pequeña llamada sin medir: el coste de arrancar el hilo y clonar datos grandes con `postMessage` puede superar al tiempo del propio cálculo si no se justifica o no se reutiliza el worker.
+
+#### Ejercicio verificable 3
+
+En `optimizarRuta(distancias, solicitudId)`, ¿por qué el worker ordena `[...data.distancias].sort((a, b) => a - b)` en vez de usar `data.distancias.sort()` sin comparador?
+
+**Respuesta esperada:** Porque `Array.prototype.sort()` sin función comparadora convierte los números a strings y los ordena lexicográficamente (colocando `10` antes que `2`), y además el spread `[...data.distancias]` evita mutar el array recibido.
+
 </details>
 
 ### Tema 4: Profiling con DevTools · Avanzado · 45 min
@@ -173,10 +242,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás grabar un escenario reproducible, localizar una tarea larga en el flame chart, aplicar un solo cambio y comparar la misma métrica. Elaborarás evidencia de rendimiento para el filtro del proyecto.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Instrumentar bloques de código críticos con la User Timing API (`performance.mark` y `performance.measure`) para localizarlos por nombre en el flame chart de DevTools.
+- Aplicar el ciclo disciplinado de profiling (grabar escenario reproducible → localizar cuello real → aplicar un solo cambio → volver a medir y comparar).
+- Distinguir una tarea larga (*Long Task* > 50 ms) de optimizaciones prematuras sin evidencia numérica.
+
+> **Problema real:** Un equipo reescribe una función auxiliar suponiendo que es lenta, pero la aplicación sigue tardando 180 ms por pulsación porque el cuello real en el flame chart era el re-renderizado completo de 10 000 nodos DOM en cada tecla y no el filtro en memoria.
+
+> **Modelo mental:** El panel **Performance** de DevTools muestrea la pila de llamadas de V8 y las fases de renderizado (Scripting, Layout, Paint) en una línea de tiempo; `performance.measure("filtro-app", ...)` inserta una barra etiquetada en la pista *Timings* para cruzar exactamente tus marcas de negocio con los picos de CPU.
+
+#### Glosario del tema
+
+- **Flame chart:** Gráfica temporal donde el eje horizontal muestra la duración y el vertical la profundidad de la pila de llamadas de funciones.
+- **User Timing API (`performance.mark` / `measure`):** API estándar de alta resolución para registrar marcas personalizadas visibles en DevTools y telemetría.
+- **Long Task:** Tarea del hilo principal que supera los 50 ms y retrasa la respuesta a interacciones del usuario.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     RECORD["1. Grabar el mismo escenario"] --> FIND["2. Identificar cuello real"] --> CHANGE["3. Aplicar un cambio"] --> COMPARE["4. Repetir y comparar"]
@@ -188,7 +272,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-profiling
@@ -227,6 +311,14 @@ mkdir src docs
 npm run dev
 ```
 
+> **Trampa común:** Hacer profiling con varias pestañas pesadas abiertas, extensiones de Chrome activas o aplicando tres cambios a la vez antes de volver a medir: el ruido externo y los cambios múltiples impiden saber qué modificación mejoró o empeoró realmente la métrica.
+
+#### Ejercicio verificable 4
+
+En `filtrarGuias(guias, termino)`, ¿qué ventaja aporta añadir `performance.mark("filtro-inicio")`, `performance.mark("filtro-fin")` y `performance.measure("filtro-app", ...)` frente a usar únicamente `console.time`?
+
+**Respuesta esperada:** `performance.measure` registra entradas estructuradas en el timeline del panel **Performance** de DevTools (pista *Timings*) y en `performance.getEntriesByName("filtro-app")`, lo que permite correlacionar visualmente la duración exacta del filtro con el layout, el pintado y la pila de llamadas en el mismo gráfico.
+
 </details>
 
 ### Tema 5: Core Web Vitals · Avanzado · 40 min
@@ -234,10 +326,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás instrumentar LCP, CLS e INP, relacionar cada métrica con una experiencia visible y distinguir laboratorio de datos de campo. Medirás el proyecto en producción local y corregirás un desplazamiento provocado deliberadamente.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Instrumentar `LCP`, `CLS` e `INP` en producción local mediante la librería `web-vitals` sin exponer datos personales del usuario.
+- Relacionar cada métrica con su síntoma observable (carga del elemento principal, saltos de layout y latencia de interacción).
+- Diferenciar datos de laboratorio (Lighthouse / DevTools) de datos de campo (RUM) recogidos en dispositivos reales.
+
+> **Problema real:** Una aplicación obtiene 98 en Lighthouse en el portátil del desarrollador, pero los usuarios en móviles reales sufren saltos bruscos de pantalla (`CLS` alto) al cargarse un banner sin altura reservada y botones que tardan 400 ms en responder (`INP` pobre) cuando interactúan con la lista.
+
+> **Modelo mental:** Los Core Web Vitals traducen la física del navegador en tres umbrales centrados en el usuario: **LCP** mide cuándo se pinta el bloque principal visible (objetivo ≤ 2.5 s), **CLS** acumula desplazamientos inesperados de elementos ya pintados (objetivo ≤ 0.1) e **INP** mide la peor latencia desde un clic o tecla hasta el siguiente frame pintado (objetivo ≤ 200 ms).
+
+#### Glosario del tema
+
+- **LCP (Largest Contentful Paint):** Tiempo desde el inicio de la navegación hasta que se renderiza el elemento de contenido más grande visible en el viewport.
+- **CLS (Cumulative Layout Shift):** Puntuación acumulada de desplazamientos visuales inesperados que ocurren durante la vida de la página.
+- **INP (Interaction to Next Paint):** Latencia representativa entre una interacción del usuario (clic, toque, tecla) y la actualización visual resultante en pantalla.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     UX["Experiencia observable"] --> LCP["LCP: contenido principal"]
@@ -250,7 +357,7 @@ flowchart TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-web-vitals
@@ -283,6 +390,14 @@ export function iniciarWebVitals() {
 npm run build
 npm run preview
 ```
+
+> **Trampa común:** Medir Core Web Vitals únicamente en modo desarrollo (`npm run dev`) o enviar en el payload de telemetría datos sensibles como direcciones o números de guía: el servidor de desarrollo no refleja el peso real de los chunks minificados y la telemetría de rendimiento nunca debe contener PII.
+
+#### Ejercicio verificable 5
+
+Si al cargar la vista previa de producción insertas dinámicamente un aviso de 60 px de altura encima del listado de guías 500 ms después del primer pintado sin reservar su espacio previo, ¿cuál de las tres métricas (`LCP`, `CLS`, `INP`) empeorará directamente y cómo se corrige?
+
+**Respuesta esperada:** Empeorará **CLS** (*Cumulative Layout Shift*), porque el contenido ya pintado se desplaza bruscamente hacia abajo; se corrige reservando la altura mínima del contenedor desde el CSS inicial o mostrando el aviso sin empujar el flujo existente.
 
 </details>
 

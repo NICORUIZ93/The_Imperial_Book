@@ -113,7 +113,7 @@ Este tema usa **los `Stream`** (Módulo 0, Tema 8), **las interfaces y los doble
 - **Ejemplo:** `tienda.guion = Guion.pendiente`.
 - **Error típico:** una tienda falsa que siempre aprueba: las pruebas pasan y los casos difíciles quedan sin probar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1155,7 +1155,7 @@ por estados** (Módulo 12, Tema 4).
 - **Ejemplo:** `test/pantallazos/m18-planes-comprando.png`.
 - **Error típico:** fotografiar solo el estado bonito (el catálogo).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1687,7 +1687,7 @@ y **los `switch` con patrones** (Módulo 0).
 - **Ejemplo:** `→ 409 recibo_de_otra_cuenta`.
 - **Error típico:** confiar en el `productoId` que manda la app.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2532,7 +2532,7 @@ pruebas con reloj fijo** (Módulo 12, Tema 2).
 - **Ejemplo:** una suscripción mensual de prueba se renueva cada 5 minutos, hasta 6 veces.
 - **Error típico:** probar con una cuenta normal en una pista de prueba: según la documentación de Google, se cobra de verdad.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

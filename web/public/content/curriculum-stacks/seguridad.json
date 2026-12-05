@@ -138,6 +138,129 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "OAuth 2.1, OpenID Connect (OIDC) y flujo con PKCE",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-oauth-2-1-openid-connect-oidc-y-flujo-con-pkce"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Almacenamiento de tokens, cookies endurecidas y rotación de Refresh Tokens",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-almacenamiento-de-tokens-cookies-endurecidas-y-rotacion-de-refresh-tokens"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Validación estricta de JWT, `alg=none` y rotación de llaves JWKS",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-validacion-estricta-de-jwt-alg-none-y-rotacion-de-llaves-jwks"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Autorización RBAC/ABAC y erradicación de IDOR / BOLA",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-autorizacion-rbac-abac-y-erradicacion-de-idor-bola"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Prevención de SSRF, Mass Assignment y validación de límites",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-prevencion-de-ssrf-mass-assignment-y-validacion-de-limites"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Rate Limiting, cabeceras HTTP defensivas y Content Security Policy",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-rate-limiting-cabeceras-http-defensivas-y-content-security-policy"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Envelope Encryption, KMS y rotación sin downtime",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-envelope-encryption-kms-y-rotacion-sin-downtime"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Zero Trust, identidad de carga de trabajo y mTLS",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-zero-trust-identidad-de-carga-de-trabajo-y-mtls"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Detección, contención y respuesta a incidentes de seguridad",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-deteccion-contencion-y-respuesta-a-incidentes-de-seguridad"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

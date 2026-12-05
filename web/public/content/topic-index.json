@@ -833,6 +833,48 @@
         "title": "Cuándo NO existe, y continuidad",
         "fragment": "tema-3-cuando-no-existe-y-continuidad"
       }
+    ],
+    "2": [
+      {
+        "title": "Cociente incremental, recta tangente y definición de derivada",
+        "fragment": "tema-1-cociente-incremental-recta-tangente-y-definicion-de-derivada"
+      },
+      {
+        "title": "Reglas algebraicas: potencia, producto y cociente",
+        "fragment": "tema-2-reglas-algebraicas-potencia-producto-y-cociente"
+      },
+      {
+        "title": "Regla de la cadena y derivación implícita",
+        "fragment": "tema-3-regla-de-la-cadena-y-derivacion-implicita"
+      }
+    ],
+    "3": [
+      {
+        "title": "Puntos críticos, crecimiento y criterio de la segunda derivada",
+        "fragment": "tema-1-puntos-criticos-crecimiento-y-criterio-de-la-segunda-derivada"
+      },
+      {
+        "title": "Optimización aplicada con restricciones",
+        "fragment": "tema-2-optimizacion-aplicada-con-restricciones"
+      },
+      {
+        "title": "Aproximación lineal y polinomios de Taylor",
+        "fragment": "tema-3-aproximacion-lineal-y-polinomios-de-taylor"
+      }
+    ],
+    "4": [
+      {
+        "title": "Integral definida, sumas de Riemann y Teorema Fundamental",
+        "fragment": "tema-1-integral-definida-sumas-de-riemann-y-teorema-fundamental"
+      },
+      {
+        "title": "Cambio de variable (sustitución) y valor promedio",
+        "fragment": "tema-2-cambio-de-variable-sustitucion-y-valor-promedio"
+      },
+      {
+        "title": "Derivadas parciales y vector gradiente para optimización",
+        "fragment": "tema-3-derivadas-parciales-y-vector-gradiente-para-optimizacion"
+      }
     ]
   },
   "cicd": {
@@ -930,6 +972,20 @@
       {
         "title": "Bruno y Postman, evaluar con el mismo contrato",
         "fragment": "tema-6-bruno-y-postman-evaluar-con-el-mismo-contrato"
+      }
+    ],
+    "4": [
+      {
+        "title": "Pipelines incrementales en monorepos y entornos efímeros por PR",
+        "fragment": "tema-1-pipelines-incrementales-en-monorepos-y-entornos-efimeros-por-pr"
+      },
+      {
+        "title": "Seguridad de Supply Chain: OIDC cloud, SLSA Provenance y Cosign",
+        "fragment": "tema-2-seguridad-de-supply-chain-oidc-cloud-slsa-provenance-y-cosign"
+      },
+      {
+        "title": "Métricas DORA reales y mejora continua de entrega",
+        "fragment": "tema-3-metricas-dora-reales-y-mejora-continua-de-entrega"
       }
     ]
   },
@@ -2287,6 +2343,34 @@
         "title": "Docker Compose — servicios, redes y volúmenes",
         "fragment": "tema-5-docker-compose-servicios-redes-y-volumenes"
       }
+    ],
+    "3": [
+      {
+        "title": "Redes Docker, DNS embebido y aislamiento backend-frontend",
+        "fragment": "tema-1-redes-docker-dns-embebido-y-aislamiento-backend-frontend"
+      },
+      {
+        "title": "Seguridad en ejecución: `USER`, `cap_drop`, `read_only` y límites de recursos",
+        "fragment": "tema-2-seguridad-en-ejecucion-user-cap-drop-read-only-y-limites-de-recursos"
+      },
+      {
+        "title": "BuildKit avanzado: cache mounts, secretos en build y `.dockerignore`",
+        "fragment": "tema-3-buildkit-avanzado-cache-mounts-secretos-en-build-y-dockerignore"
+      }
+    ],
+    "4": [
+      {
+        "title": "Builds multi-arquitectura con `buildx`, digest inmutables y OCI",
+        "fragment": "tema-1-builds-multi-arquitectura-con-buildx-digest-inmutables-y-oci"
+      },
+      {
+        "title": "SBOM, escaneo de vulnerabilidades y firma criptográfica (Cosign / Trivy)",
+        "fragment": "tema-2-sbom-escaneo-de-vulnerabilidades-y-firma-criptografica-cosign-trivy"
+      },
+      {
+        "title": "Operación en vivo: Healthchecks reales, rotación de logs y depuración",
+        "fragment": "tema-3-operacion-en-vivo-healthchecks-reales-rotacion-de-logs-y-depuracion"
+      }
     ]
   },
   "flutter": {
@@ -3025,6 +3109,46 @@
         "title": "Referencia rápida de Git: los tres árboles y los comandos por intención",
         "fragment": "tema-8-referencia-rapida-de-git-los-tres-arboles-y-los-comandos-por-intencion"
       }
+    ],
+    "1": [
+      {
+        "title": "Conflictos de fusión con contexto `zdiff3`",
+        "fragment": "tema-1-conflictos-de-fusion-con-contexto-zdiff3"
+      },
+      {
+        "title": "Pull Requests pequeños y preparación atómica con `git add -p`",
+        "fragment": "tema-2-pull-requests-pequenos-y-preparacion-atomica-con-git-add-p"
+      }
+    ],
+    "2": [
+      {
+        "title": "`git reset` vs `git revert` vs `git restore` y rescate con `reflog`",
+        "fragment": "tema-1-git-reset-vs-git-revert-vs-git-restore-y-rescate-con-reflog"
+      },
+      {
+        "title": "Búsqueda binaria automatizada de bugs con `git bisect`",
+        "fragment": "tema-2-busqueda-binaria-automatizada-de-bugs-con-git-bisect"
+      }
+    ],
+    "3": [
+      {
+        "title": "Hooks versionados con `core.hooksPath` y firma de commits SSH",
+        "fragment": "tema-1-hooks-versionados-con-core-hookspath-y-firma-de-commits-ssh"
+      },
+      {
+        "title": "Respuesta correcta ante un secreto filtrado en Git",
+        "fragment": "tema-2-respuesta-correcta-ante-un-secreto-filtrado-en-git"
+      }
+    ],
+    "4": [
+      {
+        "title": "Trabajo paralelo sin stashes con `git worktree`",
+        "fragment": "tema-1-trabajo-paralelo-sin-stashes-con-git-worktree"
+      },
+      {
+        "title": "Clonado parcial (`--filter=blob:none`) y `sparse-checkout`",
+        "fragment": "tema-2-clonado-parcial-filter-blob-none-y-sparse-checkout"
+      }
     ]
   },
   "iac": {
@@ -3064,6 +3188,46 @@
       {
         "title": "terraform import y policy as code: adoptar recursos existentes y revisar planes con reglas",
         "fragment": "tema-9-terraform-import-y-policy-as-code-adoptar-recursos-existentes-y-revisar-planes-con-reglas"
+      }
+    ],
+    "1": [
+      {
+        "title": "Backend remoto, locking nativo y *blast radius*",
+        "fragment": "tema-1-backend-remoto-locking-nativo-y-blast-radius"
+      },
+      {
+        "title": "Detección y reconciliación de *drift* (`-refresh-only`)",
+        "fragment": "tema-2-deteccion-y-reconciliacion-de-drift-refresh-only"
+      }
+    ],
+    "2": [
+      {
+        "title": "Por qué `for_each` supera a `count` al gestionar colecciones",
+        "fragment": "tema-1-por-que-for-each-supera-a-count-al-gestionar-colecciones"
+      },
+      {
+        "title": "Contratos estrictos con `validation`, `precondition` y módulos",
+        "fragment": "tema-2-contratos-estrictos-con-validation-precondition-y-modulos"
+      }
+    ],
+    "3": [
+      {
+        "title": "Refactorización no destructiva (`moved {}`) e `import {}` declarativo",
+        "fragment": "tema-1-refactorizacion-no-destructiva-moved-e-import-declarativo"
+      },
+      {
+        "title": "Pruebas automatizadas de infraestructura con `terraform test`",
+        "fragment": "tema-2-pruebas-automatizadas-de-infraestructura-con-terraform-test"
+      }
+    ],
+    "4": [
+      {
+        "title": "Protección de secretos (`sensitive` / `ephemeral`) y análisis estático",
+        "fragment": "tema-1-proteccion-de-secretos-sensitive-ephemeral-y-analisis-estatico"
+      },
+      {
+        "title": "Flujo GitOps para IaC (`plan` en PR, `apply` en `main` con OIDC)",
+        "fragment": "tema-2-flujo-gitops-para-iac-plan-en-pr-apply-en-main-con-oidc"
       }
     ]
   },
@@ -4325,6 +4489,20 @@
         "title": "Dispatchers y withContext: en qué hilo corre tu código",
         "fragment": "tema-4-dispatchers-y-withcontext-en-que-hilo-corre-tu-codigo"
       }
+    ],
+    "4": [
+      {
+        "title": "`kotlinx.serialization`, contratos polimórficos y valores por defecto",
+        "fragment": "tema-1-kotlinx-serialization-contratos-polimorficos-y-valores-por-defecto"
+      },
+      {
+        "title": "Testing determinista de Coroutines y `Flow` con `runTest`",
+        "fragment": "tema-2-testing-determinista-de-coroutines-y-flow-con-runtest"
+      },
+      {
+        "title": "DSLs seguros en compilación con `@DslMarker` y Ktor idiomático",
+        "fragment": "tema-3-dsls-seguros-en-compilacion-con-dslmarker-y-ktor-idiomatico"
+      }
     ]
   },
   "kotlin-multiplatform": {
@@ -4665,6 +4843,34 @@
         "title": "DevSecOps y métricas DORA",
         "fragment": "tema-6-devsecops-y-metricas-dora"
       }
+    ],
+    "3": [
+      {
+        "title": "Diagnóstico sistemático de Pods (`Pending`, `CrashLoop`, `OOMKilled`)",
+        "fragment": "tema-1-diagnostico-sistematico-de-pods-pending-crashloop-oomkilled"
+      },
+      {
+        "title": "Alta disponibilidad real con `PodDisruptionBudget` y Topología",
+        "fragment": "tema-2-alta-disponibilidad-real-con-poddisruptionbudget-y-topologia"
+      },
+      {
+        "title": "Microsegmentación de red con `NetworkPolicy` Zero Trust",
+        "fragment": "tema-3-microsegmentacion-de-red-con-networkpolicy-zero-trust"
+      }
+    ],
+    "4": [
+      {
+        "title": "Kustomize limpio (`base` y `overlays`) frente a duplicación YAML",
+        "fragment": "tema-1-kustomize-limpio-base-y-overlays-frente-a-duplicacion-yaml"
+      },
+      {
+        "title": "Operación GitOps Pull-based con Argo CD",
+        "fragment": "tema-2-operacion-gitops-pull-based-con-argo-cd"
+      },
+      {
+        "title": "Secretos seguros en GitOps con External Secrets Operator (ESO)",
+        "fragment": "tema-3-secretos-seguros-en-gitops-con-external-secrets-operator-eso"
+      }
     ]
   },
   "linux": {
@@ -4731,6 +4937,48 @@
         "title": "Respaldos que se restauran: restic, RPO/RTO y simulacro",
         "fragment": "tema-4-respaldos-que-se-restauran-restic-rpo-rto-y-simulacro"
       }
+    ],
+    "2": [
+      {
+        "title": "Discos, particiones, inodos y volúmenes lógicos (LVM)",
+        "fragment": "tema-1-discos-particiones-inodos-y-volumenes-logicos-lvm"
+      },
+      {
+        "title": "Pila de red Linux con `iproute2`, sockets con `ss` y resolución DNS",
+        "fragment": "tema-2-pila-de-red-linux-con-iproute2-sockets-con-ss-y-resolucion-dns"
+      },
+      {
+        "title": "Captura de paquetes con `tcpdump` y ajustes de kernel con `sysctl`",
+        "fragment": "tema-3-captura-de-paquetes-con-tcpdump-y-ajustes-de-kernel-con-sysctl"
+      }
+    ],
+    "3": [
+      {
+        "title": "Diagnóstico de CPU, *load average* y procesos con `vmstat` y `pidstat`",
+        "fragment": "tema-1-diagnostico-de-cpu-load-average-y-procesos-con-vmstat-y-pidstat"
+      },
+      {
+        "title": "Presión de memoria, page cache, swap y OOM Killer",
+        "fragment": "tema-2-presion-de-memoria-page-cache-swap-y-oom-killer"
+      },
+      {
+        "title": "Análisis de discos con `iostat`, descriptores (`lsof`) y logs con `journalctl`",
+        "fragment": "tema-3-analisis-de-discos-con-iostat-descriptores-lsof-y-logs-con-journalctl"
+      }
+    ],
+    "4": [
+      {
+        "title": "Bash de nivel producción: `getopts`, `trap`, `mktemp` y `flock`",
+        "fragment": "tema-1-bash-de-nivel-produccion-getopts-trap-mktemp-y-flock"
+      },
+      {
+        "title": "Aprovisionamiento inicial con `cloud-init`",
+        "fragment": "tema-2-aprovisionamiento-inicial-con-cloud-init"
+      },
+      {
+        "title": "Gestión de configuración idempotente con Ansible",
+        "fragment": "tema-3-gestion-de-configuracion-idempotente-con-ansible"
+      }
     ]
   },
   "mensajeria": {
@@ -4768,6 +5016,48 @@
       {
         "title": "Idempotencia en consumidores ante redeliveries",
         "fragment": "tema-4-idempotencia-en-consumidores-ante-redeliveries"
+      }
+    ],
+    "2": [
+      {
+        "title": "Particionado, llaves de orden y *Consumer Groups*",
+        "fragment": "tema-1-particionado-llaves-de-orden-y-consumer-groups"
+      },
+      {
+        "title": "Semántica de entrega, `ack` y control de *Backpressure*",
+        "fragment": "tema-2-semantica-de-entrega-ack-y-control-de-backpressure"
+      },
+      {
+        "title": "Patrones de particionamiento en RabbitMQ, SQS FIFO y colas compartidas",
+        "fragment": "tema-3-patrones-de-particionamiento-en-rabbitmq-sqs-fifo-y-colas-compartidas"
+      }
+    ],
+    "3": [
+      {
+        "title": "Evolución de esquemas con Schema Registry y reglas de compatibilidad",
+        "fragment": "tema-1-evolucion-de-esquemas-con-schema-registry-y-reglas-de-compatibilidad"
+      },
+      {
+        "title": "Clasificación de fallos, *Backoff* exponencial con *Jitter* y DLQ",
+        "fragment": "tema-2-clasificacion-de-fallos-backoff-exponencial-con-jitter-y-dlq"
+      },
+      {
+        "title": "Operación y reprocesamiento (*Replay*) seguro desde DLQ",
+        "fragment": "tema-3-operacion-y-reprocesamiento-replay-seguro-desde-dlq"
+      }
+    ],
+    "4": [
+      {
+        "title": "Sagas orquestadas frente a Sagas coreografiadas",
+        "fragment": "tema-1-sagas-orquestadas-frente-a-sagas-coreografiadas"
+      },
+      {
+        "title": "Outbox con Change Data Capture (CDC / Debezium) frente a Polling",
+        "fragment": "tema-2-outbox-con-change-data-capture-cdc-debezium-frente-a-polling"
+      },
+      {
+        "title": "Trazabilidad distribuida y pruebas de caos en mensajería",
+        "fragment": "tema-3-trazabilidad-distribuida-y-pruebas-de-caos-en-mensajeria"
       }
     ]
   },
@@ -5793,6 +6083,34 @@
         "title": "Una plataforma interna es un producto con límites",
         "fragment": "tema-4-una-plataforma-interna-es-un-producto-con-limites"
       }
+    ],
+    "3": [
+      {
+        "title": "Arquitectura OpenTelemetry: Trazas, Spans y contexto W3C",
+        "fragment": "tema-1-arquitectura-opentelemetry-trazas-spans-y-contexto-w3c"
+      },
+      {
+        "title": "Collector en producción y estrategias de *Tail Sampling*",
+        "fragment": "tema-2-collector-en-produccion-y-estrategias-de-tail-sampling"
+      },
+      {
+        "title": "Correlación entre Logs, Métricas y Trazas (Ejemplares)",
+        "fragment": "tema-3-correlacion-entre-logs-metricas-y-trazas-ejemplares"
+      }
+    ],
+    "4": [
+      {
+        "title": "Error Budgets y alertas *Multi-Window Multi-Burn-Rate*",
+        "fragment": "tema-1-error-budgets-y-alertas-multi-window-multi-burn-rate"
+      },
+      {
+        "title": "Instrumentación RED vs USE y diseño de *Dashboards* para incidentes",
+        "fragment": "tema-2-instrumentacion-red-vs-use-y-diseno-de-dashboards-para-incidentes"
+      },
+      {
+        "title": "Game Days, Chaos Engineering y Postmortems sin culpas",
+        "fragment": "tema-3-game-days-chaos-engineering-y-postmortems-sin-culpas"
+      }
     ]
   },
   "react": {
@@ -6130,6 +6448,48 @@
       {
         "title": "Reconocimiento de tu propio laboratorio: puertos, estados y banners",
         "fragment": "tema-6-reconocimiento-de-tu-propio-laboratorio-puertos-estados-y-banners"
+      }
+    ],
+    "2": [
+      {
+        "title": "OAuth 2.1, OpenID Connect (OIDC) y flujo con PKCE",
+        "fragment": "tema-1-oauth-2-1-openid-connect-oidc-y-flujo-con-pkce"
+      },
+      {
+        "title": "Almacenamiento de tokens, cookies endurecidas y rotación de Refresh Tokens",
+        "fragment": "tema-2-almacenamiento-de-tokens-cookies-endurecidas-y-rotacion-de-refresh-tokens"
+      },
+      {
+        "title": "Validación estricta de JWT, `alg=none` y rotación de llaves JWKS",
+        "fragment": "tema-3-validacion-estricta-de-jwt-alg-none-y-rotacion-de-llaves-jwks"
+      }
+    ],
+    "3": [
+      {
+        "title": "Autorización RBAC/ABAC y erradicación de IDOR / BOLA",
+        "fragment": "tema-1-autorizacion-rbac-abac-y-erradicacion-de-idor-bola"
+      },
+      {
+        "title": "Prevención de SSRF, Mass Assignment y validación de límites",
+        "fragment": "tema-2-prevencion-de-ssrf-mass-assignment-y-validacion-de-limites"
+      },
+      {
+        "title": "Rate Limiting, cabeceras HTTP defensivas y Content Security Policy",
+        "fragment": "tema-3-rate-limiting-cabeceras-http-defensivas-y-content-security-policy"
+      }
+    ],
+    "4": [
+      {
+        "title": "Envelope Encryption, KMS y rotación sin downtime",
+        "fragment": "tema-1-envelope-encryption-kms-y-rotacion-sin-downtime"
+      },
+      {
+        "title": "Zero Trust, identidad de carga de trabajo y mTLS",
+        "fragment": "tema-2-zero-trust-identidad-de-carga-de-trabajo-y-mtls"
+      },
+      {
+        "title": "Detección, contención y respuesta a incidentes de seguridad",
+        "fragment": "tema-3-deteccion-contencion-y-respuesta-a-incidentes-de-seguridad"
       }
     ]
   },
@@ -6551,6 +6911,46 @@
         "title": "De SQL a Excel: reportes con tablas y fórmulas vivas",
         "fragment": "tema-7-de-sql-a-excel-reportes-con-tablas-y-formulas-vivas"
       }
+    ],
+    "1": [
+      {
+        "title": "`INNER`/`LEFT JOIN` y prevención de explosión cartesiana",
+        "fragment": "tema-1-inner-left-join-y-prevencion-de-explosion-cartesiana"
+      },
+      {
+        "title": "CTEs (`WITH`) y funciones de ventana (`OVER`, `PARTITION BY`)",
+        "fragment": "tema-2-ctes-with-y-funciones-de-ventana-over-partition-by"
+      }
+    ],
+    "2": [
+      {
+        "title": "B-Tree, regla del prefijo izquierdo e índices parciales",
+        "fragment": "tema-1-b-tree-regla-del-prefijo-izquierdo-e-indices-parciales"
+      },
+      {
+        "title": "Lectura real de `EXPLAIN (ANALYZE, BUFFERS)`",
+        "fragment": "tema-2-lectura-real-de-explain-analyze-buffers"
+      }
+    ],
+    "3": [
+      {
+        "title": "MVCC, anomalías concurrentes y niveles de aislamiento",
+        "fragment": "tema-1-mvcc-anomalias-concurrentes-y-niveles-de-aislamiento"
+      },
+      {
+        "title": "Colas de trabajo seguras en SQL (`FOR UPDATE SKIP LOCKED`) y prevención de deadlocks",
+        "fragment": "tema-2-colas-de-trabajo-seguras-en-sql-for-update-skip-locked-y-prevencion-de-deadlocks"
+      }
+    ],
+    "4": [
+      {
+        "title": "Bloqueos DDL y patrón Expand-and-Contract",
+        "fragment": "tema-1-bloqueos-ddl-y-patron-expand-and-contract"
+      },
+      {
+        "title": "Respaldos verificables (`pg_dump` / `pg_restore`) y simulacro de recuperación",
+        "fragment": "tema-2-respaldos-verificables-pg-dump-pg-restore-y-simulacro-de-recuperacion"
+      }
     ]
   },
   "typescript": {
@@ -6600,6 +7000,48 @@
       {
         "title": "Webhooks verificables y recuperación por reconciliación",
         "fragment": "tema-5-webhooks-verificables-y-recuperacion-por-reconciliacion"
+      }
+    ],
+    "2": [
+      {
+        "title": "Genéricos con restricciones, `keyof` y tipos indexados",
+        "fragment": "tema-1-genericos-con-restricciones-keyof-y-tipos-indexados"
+      },
+      {
+        "title": "Uniones discriminadas, tipos nominales (branded) y exhaustividad",
+        "fragment": "tema-2-uniones-discriminadas-tipos-nominales-branded-y-exhaustividad"
+      },
+      {
+        "title": "Tipos mapeados, condicionales, `infer` y Template Literals",
+        "fragment": "tema-3-tipos-mapeados-condicionales-infer-y-template-literals"
+      }
+    ],
+    "3": [
+      {
+        "title": "Errores tipados con el patrón `Result<T, E>` frente a `throw`",
+        "fragment": "tema-1-errores-tipados-con-el-patron-result-t-e-frente-a-throw"
+      },
+      {
+        "title": "Concurrencia acotada, timeouts y cancelación con `AbortSignal`",
+        "fragment": "tema-2-concurrencia-acotada-timeouts-y-cancelacion-con-abortsignal"
+      },
+      {
+        "title": "Arquitectura modular, inversión de dependencias y fronteras limpias",
+        "fragment": "tema-3-arquitectura-modular-inversion-de-dependencias-y-fronteras-limpias"
+      }
+    ],
+    "4": [
+      {
+        "title": "Configuración de `tsconfig.json`, `Project References` y diagnóstico de lentitud",
+        "fragment": "tema-1-configuracion-de-tsconfig-json-project-references-y-diagnostico-de-lentitud"
+      },
+      {
+        "title": "Pruebas de tipos en CI con `expectTypeOf` y contratos evolutivos",
+        "fragment": "tema-2-pruebas-de-tipos-en-ci-con-expecttypeof-y-contratos-evolutivos"
+      },
+      {
+        "title": "Empaquetado ESM moderno, mapas de exportación y migración gradual",
+        "fragment": "tema-3-empaquetado-esm-moderno-mapas-de-exportacion-y-migracion-gradual"
       }
     ]
   }

@@ -52,12 +52,12 @@ Por defecto en Spring Boot, `@Scheduled` usa un solo hilo (`pool.size = 1`): una
 
 > **Trampa común:** Confundir `fixedRate` con `fixedDelay`: si la tarea tarda 90 s y `fixedRate = 60 s`, las ejecuciones se encadenan sin descanso ni pausa entre corridas (o se solapan si el scheduler tiene varios hilos).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`fixedDelay` vs `fixedRate`**: `fixedDelay` cuenta desde que termina la ejecución previa; `fixedRate` intenta mantener la cadencia desde el inicio anterior.
 - **ShedLock**: librería ligera que coordina exclusión mutua entre múltiples réplicas Spring usando una tabla SQL o Redis.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Ejecuta `SchedulePolicy.java` para comprobar la regla mínima de ejecución exclusiva en clúster.
 
@@ -129,12 +129,12 @@ public class PedidoListeners {
 
 > **Trampa común:** Usar un `@EventListener` normal para enviar correos o webhooks desde dentro de `@Transactional`: cualquier rollback posterior habrá dejado el efecto secundario irreversible ya ejecutado en el mundo exterior.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`ApplicationEventPublisher`**: bus interno de eventos síncrono/asíncrono del `ApplicationContext`.
 - **`AFTER_COMMIT`**: fase de escucha que pospone el disparo del evento hasta verificar que la transacción actual se confirmó con éxito.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Simula en `TxEvent.java` la decisión de publicación según el resultado real del commit transaccional.
 
@@ -202,12 +202,12 @@ public class MailSenderAdapter {
 
 > **Trampa común:** Dejar sin configurar timeouts en `spring.mail.properties`; un firewall silencioso hacia el puerto 587 congelará todos tus workers de correo indefinidamente.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`JavaMailSender`**: abstracción de Spring para construir y despachar correos planos o MIME con adjuntos y plantillas.
 - **Mailpit**: servidor SMTP de prueba ligero con interfaz web y API JSON para aserciones en tests de integración.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo evitas que la caída temporal de SMTP provoque fallos `500` en la creación de pedidos o envíe correos duplicados en reintentos?
 
@@ -260,12 +260,12 @@ public class ProductoCatalogoService {
 
 > **Trampa común:** Cachear objetos enormes sin `maximumSize` ni `expireAfterWrite` en Caffeine (provoca `OutOfMemoryError` lento), o usar `@Cacheable` en mutaciones/consultas dependientes de permisos por usuario olvidando incluir `#userId` en la `key`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Cache Stampede**: avalancha de consultas simultáneas a la base de datos en el instante en que expira una clave muy demandada.
 - **TTL (Time To Live)**: tiempo máximo tras el cual una entrada en caché se invalida automáticamente para limitar obsolescencia.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Ejecuta `CacheMini.java` para comprobar cómo `computeIfAbsent` implementa carga perezosa en caché local y analiza cuándo devuelve datos obsoletos.
 
@@ -329,12 +329,12 @@ En Spring Web Services (`spring-boot-starter-webservices`), `WebServiceTemplate`
 
 > **Trampa común:** Propagar clases autogeneradas con anotaciones `@XmlElement` hasta el controlador REST o la base de datos: acoplas el ciclo de vida completo de tu plataforma a los caprichos del WSDL de un tercero.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Anti-Corruption Layer (ACL)**: capa traductora entre dos sistemas con modelos conceptuales distintos para impedir que el modelo ajeno contamine el dominio propio.
 - **SOAP Fault**: sobre estándar XML que transporta códigos y detalles de error en respuestas SOAP.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Qué archivo o paquete del dominio debería contener `import jakarta.xml.bind.*` al integrar un ERP externo vía SOAP?
 
@@ -383,12 +383,12 @@ En Spring Boot 4 / Framework 7, `@ImportHttpServices(group = "users", types = Us
 
 > **Trampa común:** Asumir que un proxy `@HttpExchange` tiene timeouts seguros o reintentos inteligentes configurados por defecto: si no configuras la factoría HTTP subyacente, las llamadas pueden quedarse colgadas agotando todos los hilos del servidor.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`@HttpExchange`**: anotación declarativa de Spring Framework 6+/7 para definir contratos HTTP de cliente reutilizables sobre `RestClient` o `WebClient`.
 - **`RestClient`**: cliente HTTP síncrono fluido introducido en Spring Boot 3.2 para reemplazar gradualmente al antiguo `RestTemplate`.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Implementa una interfaz mínima y un doble de prueba en Java puro (`Hsc.java`) demostrando cómo desacoplar el consumidor respecto a HTTP.
 
@@ -450,12 +450,12 @@ Nunca aceptes `userId` como parámetro rellenado por el modelo LLM cuando el usu
 
 > **Trampa común:** Incluir una cláusula de sistema tipo `"Solo muestra datos del usuario 42"` esperando que el prompt proteja datos multi-tenant. Un atacante con prompt injection anulará las instrucciones textuales en segundos si la herramienta no filtra en Java/SQL.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Tool Calling**: mecanismo mediante el cual un modelo solicita al backend ejecutar una función declarada y luego redacta la respuesta con el resultado.
 - **Prompt Injection**: técnica donde entrada de usuario o contenido recuperado manipula las instrucciones del modelo para desviar su comportamiento.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Ejecuta `ToolAuth.java` para modelar el invariante mínimo de autorización server-side en cualquier herramienta Spring AI.
 
@@ -505,12 +505,12 @@ Incluso dentro de tu propio corpus autorizado puede existir un documento con tex
 
 > **Trampa común:** Recuperar `topK = 10` resultados globales sin filtro de metadatos y luego intentar filtrar en el prompt o pedirle al modelo que ignore documentos de otros clientes.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **RAG (Retrieval-Augmented Generation)**: arquitectura que recupera evidencia relevante en una base documental/vectorial antes de invocar al modelo generador.
 - **Filter Expression (Vector ACL)**: predicado determinista aplicado sobre metadatos en la búsqueda de similitud para aislar tenants y permisos.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Ejecuta `RagAcl.java` para comprobar cómo debe filtrarse la lista de documentos por propietario autenticado antes de componer el contexto del prompt.
 
@@ -562,12 +562,12 @@ Solo `política A` entra al flujo de salida. En Spring AI con PostgreSQL `pgvect
 
 > **Trampa común:** Reutilizar credenciales administrativas globales compartidas dentro de un servidor MCP sin propagar la identidad del usuario real ni aplicar auditoría por invocación.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **MCP (Model Context Protocol)**: protocolo abierto estandarizado para conectar modelos y clientes IA con fuentes de contexto, recursos y herramientas externas.
 - **Streamable HTTP / STDIO**: mecanismos de transporte soportados por MCP para comunicación remota sobre web o local mediante flujos estándar.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Simula en `McpTool.java` la definición declarativa mínima de metadatos de una herramienta MCP de solo lectura.
 

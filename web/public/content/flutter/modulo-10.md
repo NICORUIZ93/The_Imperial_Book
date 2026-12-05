@@ -172,7 +172,7 @@ records en un `for`** (Módulo 0, Tema 6).
 - **Ejemplo:** `ColoresEstado` con `exito`/`enExito` y `alerta`/`enAlerta`, uno para claro y otro para oscuro.
 - **Error típico:** guardar esos colores en constantes globales: no cambian con el modo oscuro.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una empresa de envíos tiene un manual de marca. Los camiones, los uniformes y las facturas no deciden su color: lo
@@ -585,7 +585,7 @@ nombre** (Módulo 0, Tema 6).
 - **Ejemplo:** un `titleLarge` (22) no es texto grande; un `headlineSmall` (24), sí.
 - **Error típico:** declarar «grande» un texto de 16 para usar el límite de 3:1.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en un letrero de calle. Letras blancas sobre fondo azul oscuro se leen desde lejos, incluso con sol. Letras
@@ -963,7 +963,7 @@ Este tema usa **el tema y los roles de color** (Temas 1 y 2), **las pruebas de w
 - **Ejemplo:** `await expectLater(tester, meetsGuideline(androidTapTargetGuideline))`.
 - **Error típico:** confiar solo en las pautas: una pantalla puede pasarlas todas y anunciar algo confuso (lo verás en la fila fusionada).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina que describes una oficina por teléfono a alguien que no puede verla. No le dices el color de las paredes: le
@@ -1412,7 +1412,7 @@ patrones en `switch`** (Módulo 0, Tema 6).
 - **Ejemplo:** `confirmarCierre(context)` devuelve `true`, `false` o `null`.
 - **Error típico:** usar `showDialog` con `CupertinoAlertDialog`: el diálogo es de iOS y la animación, de Android.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en un conductor que maneja el mismo camión en dos países. El camión es igual, pero en cada país usa las

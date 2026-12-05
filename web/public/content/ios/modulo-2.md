@@ -107,7 +107,7 @@ Este tema usa **las vistas como `struct`** (Módulo 1, Tema 1), **`struct` y `mu
 - **Ejemplo:** `actual` en `PantallaParadas` es la fuente; la etiqueta que copia en `@State` crea una segunda.
 - **Error típico:** «guardar una copia por si acaso» en la vista hija.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una planilla de papel que alguien reimprime cada pocos segundos. Si anotas a lápiz «3 paquetes subidos»
@@ -640,7 +640,7 @@ Este tema usa **`@State` y la fuente de verdad** (Tema 1) y **`struct` como valo
 - **Ejemplo:** `FormularioEntrega(entrega: .constant(Entrega()))`.
 - **Error típico:** usarlo fuera de vistas previas y preguntarse por qué el campo no deja escribir.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en el aire acondicionado de una oficina. El aparato está en la pared, pero cada persona puede tener un control
@@ -1040,7 +1040,7 @@ Este tema usa **`@State` e identidad** (Tema 1), **enlaces** (Tema 2) y **clases
 - **Ejemplo:** `RutaDelDia` es `@MainActor`, igual que las vistas.
 - **Error típico:** cambiar el modelo desde `Task.detached`, que Swift 6 rechaza al compilar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una cartelera de avisos en la bodega. El sistema antiguo tenía un timbre general. Cada vez que alguien
@@ -1823,7 +1823,7 @@ Este tema usa **`@Observable`** (Tema 3), **`@State` como dueño** (Tema 1) y **
 - **Ejemplo:** la tabla de este tema, armada con los números del módulo.
 - **Error típico:** «optimizar» vistas que nunca se volvían a evaluar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en las condiciones de una oficina: la luz, el idioma de los letreros, la temperatura. Nadie se las pasa de mano

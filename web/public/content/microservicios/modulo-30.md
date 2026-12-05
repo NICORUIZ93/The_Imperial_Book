@@ -48,12 +48,12 @@ Cada servicio del capstone mantiene su propio `Dockerfile` multi-stage, migracio
 
 > **Trampa común:** Diseñar arquitectura de microservicios sin esquema de propiedad de datos (*database-per-service*) o multiplicando servicios sin equipos independientes que los operen.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Context Map de RutaFlow**: especificación de qué contextos emiten eventos de dominio, qué endpoints síncronos exponen y qué base de datos pertenece a cada servicio.
 - **Autonomía de despliegue**: capacidad de liberar una nueva versión de `billing` sin coordinar reinicios ni migraciones en `orders` o `catalog`.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué `POST /orders` consulta `GET /catalog/items/:id` síncronamente con timeout/caché en lugar de esperar una respuesta de ida y vuelta por Kafka solo para mostrar el precio inicial?
 
@@ -102,12 +102,12 @@ Aplica cambios aditivos en eventos y APIs (`status` + `state` temporalmente en t
 
 > **Trampa común:** Posponer Outbox, `Idempotency-Key` y DLQ "hasta después del MVP": el primer incidente real con duplicación financiera cuesta más de corregir que haberlo diseñado limpio desde el inicio.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Dead Letter Queue (DLQ)**: cola de aislamiento donde aterrizan eventos malformados o que agotan reintentos para investigación sin atascar al resto de mensajes sanos.
 - **Tolerant Reader**: consumidor que valida únicamente los campos mínimos requeridos ignorando adiciones futuras opcionales.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Qué diferencia práctica existe entre ignorar silenciosamente un evento duplicado (`duplicate-ignored`) y mandarlo a la `DLQ` (`dlq-invalid`)?
 
@@ -153,12 +153,12 @@ Al recibir `SIGTERM`: marca `readiness` como `503` (o deja que el Endpoint contr
 
 > **Trampa común:** Mezclar dependencias externas en el `livenessProbe` o imprimir cabeceras `Authorization` / contraseñas en los logs JSON de Pino al depurar errores `401`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Event Loop Health**: vigilancia explícita de retardos del hilo principal JavaScript (`nodejs_eventloop_lag_seconds`) para distinguir saturación síncrona de caídas de red.
 - **Graceful Shutdown ordenado**: secuencia inversa en `SIGTERM` -> retirar tráfico -> drenar HTTP -> cerrar consumidores broker -> cerrar pool SQL.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué en Node.js al llegar `SIGTERM` debes cerrar primero los consumidores de colas / servidor HTTP y **al final** el pool de PostgreSQL y cliente Redis?
 
@@ -214,12 +214,12 @@ Prepara siempre cinco evidencias objetivas:
 
 > **Trampa común:** Defender decisiones ante un ARB diciendo *"creo que aguanta bastante"* sin benchmarks p95 medidos ni estrategia explícita ante degradación de dependencias o recortes de presupuesto.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Test de carga (k6 / Autocannon)**: simulación controlada de usuarios y rampas de tráfico recurrentes para descubrir cuellos de botella (pool SQL, Event Loop lag, p99) antes que el tráfico real.
 - **Trade-off explícito**: balance consciente y documentado en ADR donde cada ventaja obtenida (latencia, coste, autonomía) enumera exactamente qué complejidad o limitación asume a cambio.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Durante una prueba de carga k6 en RutaFlow descubres que los pods de `orders` tienen solo 20% de CPU usada pero el `p95` salta de 60 ms a 1.800 ms bajo 400 req/s: ¿qué dos métricas debes revisar inmediatamente antes de subir réplicas?
 

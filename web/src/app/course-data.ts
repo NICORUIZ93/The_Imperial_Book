@@ -151,6 +151,6 @@ export const TRACKS: Track[] = [
 
 export const findTrack = (trackId: string): Track | undefined => TRACKS.find(t => t.id === trackId);
 
-/** Cursos sin logotipo propio en public/brands: el catálogo muestra su marca tipográfica. */
-export const TRACKS_WITHOUT_LOGO = new Set<string>(['git', 'linux', 'sql', 'arquitectura', 'seguridad', 'typescript', 'kotlin', 'docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'mensajeria', 'microservicios', 'calculo']);
+/** Todos los 28 cursos cuentan con logotipo SVG propio en public/brands/. */
+export const TRACKS_WITHOUT_LOGO = new Set<string>();
 export const trackLogo = (trackId: string): string | null => TRACKS_WITHOUT_LOGO.has(trackId) ? null : `brands/${trackId}.svg`;

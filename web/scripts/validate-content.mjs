@@ -189,13 +189,24 @@ for (const { courseId, ids } of trackEntries) {
     if (!fs.existsSync(mdPath)) continue;
     totalModules += 1;
     const raw = fs.readFileSync(mdPath, 'utf8');
-    if (raw.split('\n').length < 120) shortModules += 1;
-    if (/Capa 1/i.test(raw) && /Capa 2/i.test(raw)) withLayers += 1;
-    if (/Glosario del tema/i.test(raw)) withGlossary += 1;
-    if (/Ejercicio verificable/i.test(raw)) withExercises += 1;
-    if (/Problema real/i.test(raw)) withProblem += 1;
-    if (/Modelo mental/i.test(raw)) withMental += 1;
-    if (/Trampa común/i.test(raw)) withTrap += 1;
+    if (raw.split('\n').length < 120) {
+      shortModules += 1;
+      errors.push(`Módulo demasiado corto (<120 líneas) en ${courseId}/modulo-${id}.md`);
+    }
+    const hasLayers = /Capa 1/i.test(raw) && /Capa 2/i.test(raw);
+    const hasGlossary = /Glosario del tema/i.test(raw);
+    const hasExercises = /Ejercicio verificable/i.test(raw);
+    const hasObjectives = /Objetivos/i.test(raw);
+    const hasProblem = /Problema real|#### El problema/i.test(raw);
+    const hasMental = /Modelo mental|En palabras sencillas/i.test(raw);
+    const hasTrap = /Trampa com[uú]n|Error t[ií]pico/i.test(raw);
+    if (hasLayers) withLayers += 1; else errors.push(`Faltan Capas 1/2 en ${courseId}/modulo-${id}.md`);
+    if (hasGlossary) withGlossary += 1; else errors.push(`Falta Glosario del tema en ${courseId}/modulo-${id}.md`);
+    if (hasExercises) withExercises += 1; else errors.push(`Falta Ejercicio verificable en ${courseId}/modulo-${id}.md`);
+    if (!hasObjectives) errors.push(`Faltan Objetivos en ${courseId}/modulo-${id}.md`);
+    if (hasProblem) withProblem += 1; else errors.push(`Falta Problema real / El problema en ${courseId}/modulo-${id}.md`);
+    if (hasMental) withMental += 1; else errors.push(`Falta Modelo mental / En palabras sencillas en ${courseId}/modulo-${id}.md`);
+    if (hasTrap) withTrap += 1; else errors.push(`Falta Trampa común / Error típico en ${courseId}/modulo-${id}.md`);
     if (/\[Video apoyo\s*\([^)]+\)\]/i.test(raw)) withVideo += 1;
     const capaRe = /<details[^>]*>\s*<summary>\s*<strong>\s*Capa\s+[12][^<]*<\/strong>\s*<\/summary>([\s\S]*?)<\/details>/gi;
     let m;
@@ -203,7 +214,10 @@ for (const { courseId, ids } of trackEntries) {
     while ((m = capaRe.exec(raw)) !== null) {
       if (m[1].trim().length < 20) { hasEmptyLayer = true; break; }
     }
-    if (hasEmptyLayer) emptyLayers += 1;
+    if (hasEmptyLayer) {
+      emptyLayers += 1;
+      errors.push(`Capa 1/2 vacía en ${courseId}/modulo-${id}.md`);
+    }
   }
 }
 console.log(

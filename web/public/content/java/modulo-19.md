@@ -233,7 +233,7 @@ un solo validador que funcione con clases que todavía no existen?
 - **Ejemplo:** `f.setAccessible(true)` antes de `f.get(obj)` en `faltantes`.
 - **Error típico:** olvidarlo con campos `private`: `IllegalAccessException: ... with modifiers "private final"`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -721,7 +721,7 @@ mensaje en los logs. Con `indexOf` y `substring` cada regla son diez líneas fr�
 - **Ejemplo:** `(\w+)*\1z` tarda 9, 45 y 349 ms con 14, 18 y 22 letras en `Retroceso.java`.
 - **Error típico:** aceptar regex escritas por usuarios o aplicar patrones ambiguos a textos largos sin límite de tamaño.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1115,7 +1115,7 @@ decides qué hacer con los decimales que sobran?
 - **Ejemplo:** `new BigDecimal("100.00").divide(BigDecimal.valueOf(3), 2, RoundingMode.HALF_UP)` da `33.33`.
 - **Error típico:** `divide(divisor)` sin argumentos: `Non-terminating decimal expansion; no exact representable decimal result.`
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1421,7 +1421,7 @@ siempre cierto. ¿Cómo escribes esa expectativa dentro del código para que fal
 - **Ejemplo:** `Contratos.porcentaje` rechaza entradas inválidas y asegura su resultado con `assert`.
 - **Error típico:** documentar el contrato solo en un comentario que nadie comprueba.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1718,7 +1718,7 @@ recompilarlo. ¿Cómo descubre el publicador los canales disponibles sin conocer
 - **Ejemplo:** `Provider com.aurora.notif.SmsNotificadr not found`.
 - **Error típico:** capturar `Exception` para protegerse: `ServiceConfigurationError` es un `Error` y no entra en ese `catch`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2082,7 +2082,7 @@ lo escribe, las fechas también, y el catálogo debe ordenarse como en un diccio
 - **Ejemplo:** con `PRIMARY`, `arbol` y `Árbol` son iguales (`true`); con `TERTIARY`, no.
 - **Error típico:** buscar duplicados con `equals` en vez de un `Collator` `PRIMARY`: «Árbol» y «arbol» pasan como distintos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2441,7 +2441,7 @@ exige una clase proxy por interfaz. ¿Cómo envuelves todos los métodos de cual
 - **Ejemplo:** `despachar` llama a `registrar` y la salida muestra un solo `BEGIN despachar`.
 - **Error típico:** anotar con `@Transactional` un método que solo se llama desde la misma clase y esperar una transacción nueva.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2921,7 +2921,7 @@ nombre falló con un mensaje desconcertante. ¿Quién decide de dónde sale cada
 - **Ejemplo:** `mismo nombre=true misma clase=false` para la clase cargada por `l1` y por `l2`.
 - **Error típico:** el `ClassCastException` de «`X` cannot be cast to class `X`»: lee los cargadores entre paréntesis.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3337,7 +3337,7 @@ dinámico con tipos comprobados y atomicidad?
 - **Ejemplo:** `CAS 10->11 = true` y luego `CAS 10->12 = false` porque ya vale 11.
 - **Error típico:** ignorar el `false` que devuelve: la actualización no ocurrió y nadie se entera.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

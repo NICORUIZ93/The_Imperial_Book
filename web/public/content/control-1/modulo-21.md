@@ -78,7 +78,7 @@ Este tema resuelve esos puntos con el mismo orden que conviene usar en el examen
 - **Ejemplo:** un proporcional con \(K_p=1\) deja error \(0{,}5\) ante un escalón unitario.
 - **Error típico:** confundirlo con el error de medición del sensor.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Resolver un parcial de control es contar una historia técnica en cuatro actos. Primero se describe el sistema y se identifican sus partes. Segundo se obtiene el modelo de un bloque físico. Tercero se analiza una respuesta en el tiempo. Cuarto se justifica una decisión de control.
@@ -352,7 +352,7 @@ La solución completa exige reconocer cuál corresponde, ejecutarlo y verificar 
 - **Ejemplo:** el modelo de dos estados anterior da \(G(0)=0{,}5\).
 - **Error típico:** invertir \(sI-A\) con \(A\) mal escrita.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 El segundo parcial se parece a un taller con cuatro herramientas. El lugar de raíces es una regla: mide distancias en el plano. Bode es un mapa de frequencias: muestra dónde el lazo amplifica y cuánto se atrasa. Ziegler-Nichols es una receta de cocina: convierte una oscilación medida en parámetros. El modelo de estados es una radiografía: muestra las variables internas.

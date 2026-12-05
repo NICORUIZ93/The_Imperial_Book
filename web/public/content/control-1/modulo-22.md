@@ -92,7 +92,7 @@ Las soluciones no son el final del ejercicio. La corrección es la parte más ú
 - **Ejemplo:** \(M_p=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\).
 - **Error típico:** usarlo sin saber cuándo aplica cada expresión.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un simulacro es un ensayo con público: se hace en las mismas condiciones que el examen para que el día real no haya sorpresas. La diferencia entre aprobar y quedarse corto suele ser la administración del tiempo, no el conocimiento.
@@ -373,7 +373,7 @@ El formulario de este tema está verificado con código: las fórmulas se evalú
 - **Ejemplo:** \(e_{ss}=1/(1+K_p)\) exige estabilidad del lazo.
 - **Error típico:** usarla en un lazo inestable porque el número sale finito.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un formulario es una caja de herramientas con etiquetas. Cada herramienta sirve para algo y tiene un límite. El destornillador no reemplaza al martillo, y la fórmula de sobrepico no reemplaza al análisis de un sistema con ceros.

@@ -7,10 +7,14 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás comprobar en vivo, con datos reales, por qué DynamoDB no obliga a un esquema fijo. Prerrequisitos: Módulo 1 (floci start, eval $(floci env)).
+#### Objetivos
+Al finalizar este tema podrás: justificar cuándo usar DynamoDB (NoSQL) frente a SQL, crear una tabla con facturación bajo demanda y comprobar que dos ítems distintos pueden tener atributos diferentes. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** En aplicaciones con picos masivos de tráfico o eventos heterogéneos (como telemetría de entregas con campos opcionales según el tipo de paquete), las migraciones `ALTER TABLE` y los `JOIN` de bases relacionales tradicionales bloquean escrituras y generan cuellos de botella difíciles de escalar horizontalmente.
+
+> **Modelo mental:** DynamoDB organiza los datos en particiones físicas distribuidas usando un hash de la clave de partición; cada ítem es un documento independiente sin esquema fijo (excepto sus atributos clave) diseñado alrededor de los patrones de acceso conocidos de antemano.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     subgraph SQL["Base de datos relacional (SQL) — esquema fijo, todas las filas tienen las mismas columnas"]
@@ -25,12 +29,19 @@ flowchart LR
     end
 ```
 
+#### Glosario del tema
+- **Esquema flexible (*Schemaless*):** Propiedad por la cual solo los atributos de la clave primaria deben declararse al crear la tabla; los demás atributos pueden variar entre ítems.
+- **Modo `PAY_PER_REQUEST`:** Modalidad *on-demand* de DynamoDB donde pagas por cada lectura/escritura consumida sin aprovisionar capacidad fija previa.
+- **Partición física:** Unidad interna de almacenamiento SSD respaldada por una clave hash que permite lecturas y escrituras en milisegundos sin importar el tamaño total de la tabla.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Elegir un atributo con baja cardinalidad como clave de partición (por ejemplo `estado="pendiente"`) concentra casi todo el tráfico en una sola partición física (*hot key*), generando estrangulamiento (*throttling*) incluso cuando el resto de la tabla está ociosa.
+
 ```error-output
 An error occurred (ValidationException) when calling the PutItem operation: One or more parameter values were invalid: Missing the key sequence in the item
 ```
@@ -56,6 +67,11 @@ aws dynamodb put-item --table-name ShipmentEvents --item \
   '{"shipmentId":{"S":"env-4471"},"sequence":{"N":"2"},"tipo":{"S":"entregado"},"fotoKey":{"S":"envio-4471/entrega-001.jpg"},"firmaCliente":{"BOOL":true}}'
 ```
 
+#### Ejercicio verificable 1
+Inserta un tercer ítem en `ShipmentEvents` para `shipmentId="env-4471"` con `sequence=3` y un atributo nuevo `notaReceptor` que no existe en los ítems 1 y 2, y luego lee todos los ítems de `env-4471` con `query`.
+
+**Respuesta esperada:** `put-item` finaliza sin errores sin haber modificado el esquema de la tabla, y `query` devuelve los 3 ítems mostrando atributos distintos en cada uno.
+
 </details>
 
 ### Tema 2: Tablas, items y atributos · Intermedio · 30 min
@@ -63,10 +79,14 @@ aws dynamodb put-item --table-name ShipmentEvents --item \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a distinguir, sobre la tabla ShipmentEvents que ya creaste, qué es obligatorio en un item y qué no. Prerrequisitos: Módulo 1 (floci start, eval $(floci env)), Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: distinguir en la tabla `ShipmentEvents` qué atributos forman parte obligatoria del esquema de claves, leer ítems puntuales con `get-item` e inspeccionar el `KeySchema` de la tabla. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`), Tema 1 de este módulo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Declarar todos los atributos en `--attribute-definitions` durante `create-table` (por costumbre SQL) falla con `ValidationException` porque DynamoDB solo permite definir ahí los atributos que realmente participan en la clave primaria o en índices.
+
+> **Modelo mental:** Una tabla DynamoDB es una colección de ítems (máximo 400 KB por ítem); cada ítem es un mapa de atributos donde la clave primaria identifica unívocamente al registro y `put-item` sobre la misma clave reemplaza el ítem completo si no hay expresión condicional.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     T["Tabla: Tareas (clave primaria: id)"]
@@ -74,12 +94,19 @@ flowchart TD
     T --> I2["Item 2: id t-002, Pagar factura, hecho, prioridad alta"]
 ```
 
+#### Glosario del tema
+- **Ítem:** Registro individual dentro de una tabla DynamoDB, equivalente conceptual a una fila o documento JSON, limitado a 400 KB incluyendo nombres y valores.
+- **`KeySchema`:** Definición de los atributos obligatorios de clave (`HASH` y opcionalmente `RANGE`) que debe incluir todo ítem al insertarse o consultarse por clave exacta.
+- **`get-item`:** Operación de lectura directa por clave primaria completa que recupera un único ítem en tiempo constante (O(1)).
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Llamar a `get-item` enviando únicamente `shipmentId` cuando la tabla tiene clave compuesta (`shipmentId` + `sequence`), o usar `put-item` para cambiar un solo campo olvidando que `put-item` sobrescribe todo el ítem existente en esa clave (a diferencia de `update-item`).
+
 ```
 Clave elegida (Primaria o GSI): ________
 HASH: ________
@@ -95,6 +122,11 @@ aws dynamodb get-item --table-name ShipmentEvents \
   --key '{"shipmentId":{"S":"env-4471"},"sequence":{"N":"1"}}'
 ```
 
+#### Ejercicio verificable 2
+Ejecuta `get-item` pasando solo `{"shipmentId":{"S":"env-4471"}}` (sin `sequence`) para observar el error de clave incompleta, y luego repítelo con ambos atributos de clave más `--projection-expression "tipo, origen"`.
+
+**Respuesta esperada:** La primera llamada falla con `ValidationException` por falta del elemento clave `sequence`; la segunda devuelve únicamente los atributos `tipo` y `origen` del ítem `sequence=1`.
+
 </details>
 
 ### Tema 3: Tipos de datos — S, N, B, BOOL, NULL, L, M · Intermedio · 30 min
@@ -102,10 +134,14 @@ aws dynamodb get-item --table-name ShipmentEvents \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás modelar un evento de entrega real con tipos anidados (lista y mapa). Prerrequisitos: Módulo 1 (floci start, eval $(floci env)), Temas 1-2 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: modelar estructuras anidadas en DynamoDB usando descriptores de tipo explícitos (`S`, `N`, `B`, `BOOL`, `NULL`, `L`, `M`) y prevenir errores de ordenamiento numérico causados por guardar números como cadenas. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`), Temas 1-2 de este módulo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Si un servicio guarda un campo numérico como string (`{"S":"2"}` y `{"S":"10"}`) en un atributo de ordenamiento, las consultas de rango fallan silenciosamente ordenando `"10"` antes que `"2"` por orden alfabético en lugar de numérico.
+
+> **Modelo mental:** La API base de DynamoDB es explícitamente tipada en JSON mediante envoltorios de un carácter (`S` texto, `N` número serializado como string, `BOOL` booleano, `L` lista heterogénea, `M` mapa anidado); incluso cuando `N` viaja entre comillas en JSON, DynamoDB lo indexa y compara aritméticamente.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     I["Item con distintos tipos de dato"]
@@ -120,12 +156,19 @@ flowchart TD
     A5 --> A5b["cp: S = &quot;110111&quot;"]
 ```
 
+#### Glosario del tema
+- **Descriptor de tipo (`S`, `N`, `BOOL`):** Etiqueta explícita del protocolo de DynamoDB que indica cómo almacenar, validar y ordenar cada valor escalar.
+- **Tipos documento (`L` y `M`):** Estructuras anidadas de lista ordenada (`L`) y mapa clave-valor (`M`) soportadas hasta 32 niveles de profundidad dentro de un mismo ítem.
+- **`ExpressionAttributeNames` (`#s`):** Mapa de alias obligatorio cuando un nombre de atributo coincide con palabras reservadas de DynamoDB (como `sequence`, `status` o `timestamp`).
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Usar palabras reservadas de DynamoDB (como `status`, `data` o `timestamp`) directamente en expresiones sin alias `#campo` provoca `ValidationException`, y enviar números en JSON sin comillas dentro de `{"N": 2}` falla porque el protocolo exige `{"N": "2"}`.
+
 ```
 Foto 1: { formato: "jpg", tamaño: 1243 bytes, timestamp: "2026-10-06T14:23:15Z", resolucion: "1920x1080" }
 Foto 2: { formato: "webp", tamaño: 891 bytes, timestamp: "2026-10-06T14:23:22Z", resolucion: "1920x1080" }
@@ -197,6 +240,11 @@ while read -r item; do
 done
 ```
 
+#### Ejercicio verificable 3
+Inserta en `ShipmentEvents` un ítem con `shipmentId="env-4471"`, `sequence={"N":"10"}`, y un atributo `fotos` de tipo lista (`L`) que contenga dos mapas (`M`) completos usando los datos de Foto 1 y Foto 2 del ejemplo, y ejecuta la consulta `BETWEEN 1 AND 10`.
+
+**Respuesta esperada:** `query` con `BETWEEN :start AND :end` (`1` a `10`) devuelve los ítems ordenados numéricamente (`1`, `2`, ..., `10`) e incluye el atributo `fotos` como lista de dos mapas.
+
 </details>
 
 ### Tema 4: Clave primaria simple (HASH) vs compuesta (HASH + RANGE) · Intermedio · 30 min
@@ -204,10 +252,14 @@ done
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a comprobar en la propia tabla ShipmentEvents por qué necesita clave compuesta y no una clave simple. Prerrequisitos: Módulo 1 (floci start, eval $(floci env)), Temas 1-3 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: diferenciar cuándo modelar una tabla con clave primaria simple (`HASH`) y cuándo usar clave compuesta (`HASH` + `RANGE`) para consultar colecciones de ítems ordenados en `ShipmentEvents`. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`), Temas 1-3 de este módulo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Si `ShipmentEvents` usara únicamente `shipmentId` como clave simple `HASH`, cada nuevo evento (`asignado`, `en camino`, `entregado`) sobrescribiría el evento anterior y perderías por completo la línea de tiempo del envío.
+
+> **Modelo mental:** La clave `HASH` (Partition Key) decide en qué partición física vive el grupo de ítems (colección de ítems), mientras que la clave `RANGE` (Sort Key) los mantiene ordenados físicamente dentro de esa partición para habilitar consultas por prefijo o rango (`BETWEEN`, `>=`, `begins_with`).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     subgraph SIMP["Clave simple (solo HASH) — Tabla: Usuarios — cada id es único"]
@@ -223,21 +275,32 @@ flowchart LR
     end
 ```
 
-#### ► REGLA PRÁCTICA
+#### REGLA PRÁCTICA
 Usa clave simple (solo HASH) cuando cada entidad es un único ítem identificado por un valor único, como Usuarios; usa clave compuesta (HASH + RANGE) cuando un mismo HASH agrupa varios ítems relacionados que necesitas ordenar o filtrar, como los pedidos de un mismo usuario por fecha.
+
+#### Glosario del tema
+- **Partition Key (`HASH`):** Atributo cuyo valor pasa por una función hash interna para ubicar la partición física del ítem; en consultas `Query` siempre exige igualdad exacta (`=`).
+- **Sort Key (`RANGE`):** Segundo atributo opcional de la clave primaria que ordena los ítems con el mismo `HASH` y permite filtros de rango eficaces.
+- **Colección de ítems (*Item Collection*):** Conjunto de todos los ítems que comparten exactamente el mismo valor de Partition Key dentro de una tabla o índice.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Intentar cambiar la clave primaria (`HASH` o `RANGE`) de una tabla DynamoDB después de crearla; el `KeySchema` de la tabla base es inmutable tras su creación, por lo que cualquier error de diseño en la clave obliga a crear una tabla nueva y migrar los datos.
 
 ```bash
 aws dynamodb query --table-name ShipmentEvents \
   --key-condition-expression "shipmentId = :id" \
   --expression-attribute-values '{":id":{"S":"env-4471"}}'
 ```
+
+#### Ejercicio verificable 4
+Consulta todos los eventos de `env-4471` ordenados de forma descendente usando `--no-scan-index-forward` y filtrando únicamente los de `sequence >= 2` dentro de `--key-condition-expression`.
+
+**Respuesta esperada:** `query` devuelve los ítems de `env-4471` con `sequence >= 2` ordenados de mayor a menor secuencia sin necesidad de leer otros `shipmentId`.
 
 </details>
 
@@ -246,10 +309,14 @@ aws dynamodb query --table-name ShipmentEvents \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear y usar el índice EstadoIndex que ya está declarado en template.yaml sobre ShipmentEvents. Prerrequisitos: Módulo 1 (floci start, eval $(floci env)), Tema 4 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: diferenciar índices secundarios globales (GSI) y locales (LSI), crear el índice `EstadoIndex` sobre `ShipmentEvents` y consultar eficientemente por `estado` sin recorrer toda la tabla. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`), Tema 4 de este módulo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Cuando el equipo de operaciones pide listar "todos los envíos en estado `entregado`" y tu tabla solo tiene clave `shipmentId`, no puedes usar `Query` sobre la tabla base y terminas ejecutando un `Scan` costoso y lento cada vez que carga el panel.
+
+> **Modelo mental:** Un GSI crea una réplica asíncrona (consistencia eventual) proyectada con un nuevo par `HASH`/`RANGE` independiente de la tabla base; un LSI reutiliza exactamente el mismo `HASH` con otro `RANGE` (consistencia fuerte posible, pero solo se puede crear al nacer la tabla y limita cada colección a 10 GB).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     Primary["Tabla base<br/>HASH: shipmentId<br/>RANGE: sequence"]
@@ -257,12 +324,18 @@ flowchart LR
     Primary -->|"strong consistency"| LSI["LSI opcional<br/>Misma HASH<br/>RANGE distinto<br/>Límite 10GB"]
 ```
 
+#### Glosario del tema
+- **GSI (*Global Secondary Index*):** Índice que puede agregarse después de crear la tabla, con Partition Key y Sort Key propias, replicado de forma asíncrona desde la tabla base.
+- **LSI (*Local Secondary Index*):** Índice con la misma Partition Key que la tabla base y distinta Sort Key; debe definirse obligatoriamente en `create-table`.
+- **Proyección (`ProjectionType`):** Conjunto de atributos copiados al índice (`ALL`, `KEYS_ONLY` o `INCLUDE`) para equilibrar costo de almacenamiento frente a necesidad de lecturas adicionales.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Intentar pasar `--consistent-read` al consultar un GSI (lo cual falla porque los GSI solo admiten consistencia eventual) o subestimar que si un GSI tiene poca capacidad de escritura aprovisionada puede estrangular las escrituras en la tabla base.
 
 ```mermaid
 flowchart TD
@@ -283,6 +356,11 @@ aws dynamodb query --table-name ShipmentEvents --index-name EstadoIndex \
   --key-condition-expression "estado = :e" --expression-attribute-values '{":e":{"S":"entregado"}}'
 ```
 
+#### Ejercicio verificable 5
+Inserta un ítem en `ShipmentEvents` con `shipmentId="env-4472"`, `sequence=1`, `estado="en_ruta"`, y consulta `EstadoIndex` filtrando `estado = "en_ruta"` junto con `--consistent-read` para observar el rechazo y luego sin esa bandera.
+
+**Respuesta esperada:** La consulta con `--consistent-read` sobre el GSI falla con `ValidationException` (consistencia fuerte no soportada en GSI), y sin esa bandera devuelve el ítem `env-4472`.
+
 </details>
 
 ### Tema 6: Query vs Scan · Intermedio · 30 min
@@ -290,25 +368,36 @@ aws dynamodb query --table-name ShipmentEvents --index-name EstadoIndex \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a medir, con números reales, la diferencia de costo entre Query y Scan sobre ShipmentEvents. Prerrequisitos: Módulo 1 (floci start, eval $(floci env)), Temas 2 y 4 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: medir la diferencia real en ítems examinados y capacidad consumida entre `Query` y `Scan` sobre `ShipmentEvents`, y diagnosticar cuándo una consulta requiere crear un índice. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`), Temas 2 y 4 de este módulo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Un `Scan` con `--filter-expression` puede devolver solo 2 ítems al cliente mientras lee y factura millones de ítems de toda la tabla, disparando los costos de RCU y degradando la latencia p95 en producción.
+
+> **Modelo mental:** `Query` va directo a la partición exacta del `HASH` solicitado y lee solo esos ítems (`ScannedCount ≈ Count`); `Scan` barre secuencialmente todas las particiones de la tabla completa y aplica el filtro *después* de haber leído y cobrado cada página de datos.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     Q["Query usuario_id = u-001; lee solo items de esa particion"]
     S["Scan estado pendiente; examina todos los items de la tabla"]
 ```
 
-#### ► REGLA PRÁCTICA
+#### REGLA PRÁCTICA
 Si conoces la clave de partición que buscas, usa Query: lee solo esa partición. Si necesitas filtrar por un atributo que no es la clave, un Scan examina toda la tabla antes de filtrar — suele ser la señal de que falta un índice secundario adecuado.
+
+#### Glosario del tema
+- **`ScannedCount` vs `Count`:** `ScannedCount` indica cuántos ítems leyó y cobró DynamoDB antes de aplicar filtros; `Count` indica cuántos pasaron el filtro y llegaron en la respuesta.
+- **`FilterExpression`:** Filtro aplicado en servidor *después* de leer los ítems en un `Query` o `Scan`; reduce el ancho de banda devuelto, pero NO reduce las RCU consumidas.
+- **RCU (*Read Capacity Unit*):** Unidad que mide el consumo de lectura de una tabla DynamoDB en función del tamaño de los ítems leídos (hasta 4 KB por unidad).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Creer que añadir `--limit 10` o `--filter-expression` a un `Scan` lo vuelve rápido y barato; con `FilterExpression`, DynamoDB lee hasta 1 MB por página de toda la tabla aunque ningún ítem cumpla la condición, consumiendo RCU completas.
+
 ```
 Nombre del GSI: ________
 HASH: ________
@@ -323,6 +412,11 @@ aws dynamodb query --table-name ShipmentEvents \
   --key-condition-expression "shipmentId = :id" \
   --expression-attribute-values '{":id":{"S":"env-4471"}}' --select COUNT
 ```
+
+#### Ejercicio verificable 6
+Ejecuta un `scan` sobre `ShipmentEvents` filtrando por `shipmentId = "env-4471"` con `--filter-expression` y `--return-consumed-capacity TOTAL`, y compáralo con el `query` equivalente sobre la misma tabla comparando `ScannedCount` y `Count`.
+
+**Respuesta esperada:** El `scan` reporta `ScannedCount` igual al total de ítems de la tabla (incluyendo `env-4472`), mientras que el `query` reporta `ScannedCount` igual a `Count` (solo los ítems de `env-4471`).
 
 </details>
 

@@ -51,12 +51,12 @@ Ordena tus cachés de fuera hacia dentro para máxima eficiencia:
 
 > **Trampa común:** Guardar datos personalizados de usuario en cachés CDN o en cachés sin incluir `userId`/`tenantId` en la clave, o usar caché local infinita sin `max` ni `ttl`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Cache-Aside con TTL**: patrón donde la app consulta caché antes de BD y guarda el resultado con caducidad acotada.
 - **`stale-while-revalidate`**: directiva HTTP/caché que sirve instantáneamente una copia ligeramente expirada mientras la refresca en segundo plano.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un objeto `const cache = new Map()` en un módulo Node jamás debe usarse sin límite de tamaño ni TTL en un catálogo de 500.000 productos?
 
@@ -105,12 +105,12 @@ Si realmente tienes tareas intensivas de CPU ineludibles (generación PDF, resiz
 
 > **Trampa común:** Ejecutar `JSON.parse`/`JSON.stringify` sobre payloads gigantes (decenas de MB) en el hilo HTTP o usar funciones síncronas (`fs.readFileSync`, `pbkdf2Sync`, regex complejos vulnerables a ReDoS) en handlers Express/Fastify.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Event Loop Delay**: tiempo extra de espera que sufren callbacks listos porque el único hilo de ejecución JS está bloqueado por trabajo síncrono pesado o pausas largas de GC.
 - **Flamegraph**: visualización jerárquica donde el ancho de cada bloque representa cuánto tiempo total de CPU consumió cada función y su cadena de llamadas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 En un endpoint HTTP Node.js que responde normalmente en 5 ms, ¿qué le ocurre a otros 50 clientes concurrentes si una sola petición ejecuta un bucle síncrono de cálculo que tarda 800 ms?
 
@@ -162,12 +162,12 @@ Para encontrar la raíz exacta de un leak real: captura dos o tres **Heap Snapsh
 
 > **Trampa común:** Registrar listeners (`emitter.on('data', ...)`) dentro de handlers de peticiones HTTP sin eliminarlos al cerrar la conexión (provocando además el aviso clásico `MaxListenersExceededWarning`).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Retainer Path**: cadena exacta de referencias desde la raíz de GC (`global`, módulos activos, stack activo) que mantiene vivo un objeto en el Heap impidiendo liberarlo.
 - **Heap Snapshot**: fotografía completa de todos los objetos alojados en memoria V8 y sus referencias para comparar crecimiento entre dos instantes `t1` y `t2`.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un solo Heap Snapshot casi nunca basta para probar un Memory Leak, y por qué siempre debes comparar al menos dos o tres bajo carga?
 
@@ -221,12 +221,12 @@ console.log('remaining:', bufferQueue.length);
 
 > **Trampa común:** Escalar réplicas horizontales de una app Node que guarda sesiones de usuario, contadores de rate limit o colas `Bull` locales en RAM, rompiendo el servicio aleatoriamente según qué pod atienda la petición.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Load Leveling (Queue-based)**: desacoplar picos instantáneos de entrada mediante una cola duradera para que trabajadores secundarios consuman a una tasa constante digerible por la BD.
 - **`stream.pipeline`**: utilidad estándar de Node.js que conecta streams gestionando automáticamente *backpressure*, cierre ante errores y limpieza de file descriptors.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué ante un pico de 3.000 notificaciones/segundo hacia envío de emails o procesamiento pesado es mejor responder `202 Accepted` con cola que aumentar `maxReplicas` de PostgreSQL?
 

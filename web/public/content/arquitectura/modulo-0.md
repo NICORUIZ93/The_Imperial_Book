@@ -93,7 +93,7 @@ algo que un programa comprueba?
 - **Ejemplo:** el comentario `// C2: PIN de 6 dígitos` en `Entregas.java` y la línea `C2 ok` de `PruebaCriterios.java`.
 - **Error típico:** cambiar un criterio sin buscar su prueba: la prueba sigue verde comprobando una regla vieja.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Un requisito nace de un stakeholder, no de quien programa. Se escribe primero en palabras y luego se le pone medida.
 La historia de usuario agrupa la necesidad; los criterios de aceptación la vuelven comprobable. Cada criterio se
 vuelve una prueba, y la prueba deja evidencia.
@@ -471,7 +471,7 @@ el cliente recibe dos avisos. ¿Qué parte del sistema debe impedirlo, y cómo d
 - **Ejemplo:** `java FitnessDependencias.java antes` termina con `salida: 1`; con `despues`, con `salida: 0`.
 - **Error típico:** escribir la regla en un documento y no en código: el primer cambio apurado la rompe sin que nadie lo note.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Primero se eligen los atributos de calidad que más importan. Cada uno se escribe como escenario con medida. Después se
 comparan alternativas por su trade-off, se decide y se deja una fitness function que vigile la decisión.
 
@@ -871,7 +871,7 @@ obligan a tocar la misma función, que además ya funciona. ¿Cómo la reorganiz
 - **Ejemplo:** `Caracterizar.java` imprime las respuestas y el contenido de la base para tres casos; la salida se guarda en `antes.txt`.
 - **Error típico:** «corregir» de paso lo que la foto muestra raro; primero se refactoriza igual, después se corrige con su propia prueba.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Se empieza con una foto del comportamiento actual. Luego se separan las responsabilidades: la regla va al dominio con
 sus interfaces; la base de datos y el aviso van a adaptadores. La función vieja queda como fachada con la misma firma. Al
 final se repite la foto: si es idéntica, la refactorización es segura.
@@ -1435,7 +1435,7 @@ arreglar algún día» tiene 40 entradas sin orden. ¿Cómo dejas memoria de las
 - **Ejemplo:** `@Deprecated(since = "2", forRemoval = true)` sobre `tarifa()` produce `warning: [removal] tarifa(double) in Tarifas has been deprecated and marked for removal`.
 - **Error típico:** borrar la función vieja sin aviso previo; el código de otros equipos se rompe el día del despliegue.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada decisión importante se escribe como ADR al tomarla. Se implementa, se mide y, si llega evidencia nueva, se
 revisa con un ADR que reemplaza al anterior. La deuda se anota con costo e interés y se paga en orden de
 recuperación. Los cambios públicos pasan por una etapa de deprecación antes de retirar lo viejo.
@@ -1820,7 +1820,7 @@ de auditoría cambió sin que nadie lo tocara. ¿Por qué una copia de un objeto
 - **Ejemplo:** con `List.copyOf`, la versión 7 conserva `[creado]`, la 8 tiene `[creado, asignado]` y `add` lanza `UnsupportedOperationException`.
 - **Error típico:** declarar el campo como `List` y guardar la lista que te pasaron sin copiarla: quien la creó todavía la puede modificar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Copiar un record copia sus **campos**. Si un campo es un número, la copia tiene su propio número. Si el campo es una
 lista, la copia guarda la **misma referencia**: las dos versiones apuntan a una sola lista. Para que no se compartan
 cambios, la lista debe ser de un tipo que no se pueda modificar.
@@ -2142,7 +2142,7 @@ sabes qué pediste exactamente, si el agente lo cumplió y si tocó algo que no 
 - **Ejemplo:** antes, `criterios: 3  cubiertos: 2` y `sin prueba: C3`; después, `cubiertos: 3`.
 - **Error típico:** nombrar la prueba con otro formato (`c3_...`) y que el verificador no la reconozca.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 La especificación es la fuente de verdad. El agente recibe la especificación, no una idea suelta. Su cambio pasa
 por dos comprobaciones automáticas (alcance y cobertura), por las pruebas y por una revisión humana. Si la revisión
 encuentra un caso no previsto, se agrega como criterio y el ciclo se repite.
@@ -2551,7 +2551,7 @@ alguna mejora algo. ¿Cómo decides cuáles se quedan antes de que el agente las
 - **Ejemplo:** `éxito 40% sin la skill -> 80% con ella (aporta)`.
 - **Error típico:** medir con tareas distintas en cada variante; la diferencia ya no se puede atribuir a la skill.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada skill pasa por tres niveles en orden. El primero revisa forma y seguridad. El segundo busca duplicados contra
 las demás. El tercero mide si mejora el resultado. Una falla en el nivel 1 o un duplicado bloquea la publicación.
 

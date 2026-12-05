@@ -9,15 +9,26 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás identificar exactamente qué dos configuraciones cambian al migrar un proyecto Terraform de Floci (local) a un proveedor cloud real.
+#### Objetivos
+Al finalizar este tema podrás: identificar exactamente las dos piezas de configuración que cambian al migrar un proyecto Terraform desde Floci local hacia una cuenta AWS real (eliminación del endpoint personalizado local y sustitución de credenciales ficticias por roles IAM reales de mínimo privilegio).
+
+> **Problema real:** Copiar un bloque `provider "aws"` de laboratorio a producción olvidando un `endpoints { s3 = ... }` o claves estáticas hardcodeadas provoca despliegues fallidos en CI/CD o exposición crítica de credenciales de larga duración.
+
+> **Modelo mental:** La lógica declarativa de recursos (`resource`, `variable`, `output`) permanece idéntica entre Floci y la nube real; únicamente cambia la capa de conectividad e identidad en el `provider` (de endpoint local `http://localhost:4566` + `test/test` a resolución estándar por `region` + roles IAM temporales).
+
+#### Glosario del tema
+- **Override de endpoint en Terraform:** Bloque `endpoints { ... }` dentro del proveedor AWS que redirige las llamadas de API hacia un servidor local como Floci.
+- **Rol IAM de mínimo privilegio:** Identidad temporal que concede exclusivamente las acciones y recursos necesarios para que Terraform ejecute el despliegue en producción.
+- **Paridad declarativa:** Propiedad de la infraestructura como código donde los módulos de recursos no cambian al cambiar de entorno, solo sus variables y proveedor.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Dejar `skip_credentials_validation = true` o claves estáticas en los archivos `.tf` compartidos de producción en lugar de aislar las diferencias en archivos `.tfvars` o perfiles de entorno separados.
 ```
 ┌── Terraform contra Floci (local) ────────┐   ┌── Terraform contra AWS real ─────────┐
 │ endpoints = { s3 = "http://localhost:4566" } │   │ region = "us-east-1"                        │
@@ -75,6 +86,11 @@ diff <(grep -v '^$' bucket-config-floci.txt) <(sed 's/produccion/floci/' bucket-
 cat bucket-config-floci.txt
 ```
 
+#### Ejercicio verificable 1
+Ejecuta la comparación `diff` entre `bucket-config-floci.txt` y `bucket-config-produccion.txt` tras aplicar ambos proyectos con Terraform en Docker y verifica las dos líneas que difieren.
+
+**Respuesta esperada:** La salida de `diff` y `cat` confirma exactamente dos diferencias estructurales: la sustitución de `endpoint=http://localhost:4566` por `region=us-east-1` (sin endpoint personalizado) y el cambio de credenciales `test/test` por credenciales IAM reales de mínimo privilegio.
+
 </details>
 
 ### Tema 2: Gestión de secretos cloud-native · Avanzado · 20 min
@@ -82,15 +98,26 @@ cat bucket-config-floci.txt
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás describir el flujo completo de un secreto gestionado de forma nativa por un proveedor cloud, desde su almacenamiento hasta su inyección en el pipeline de despliegue.
+#### Objetivos
+Al finalizar este tema podrás: implementar el ciclo completo de gestión de secretos cloud-native desde su almacenamiento cifrado en Secrets Manager hasta su recuperación e inyección dinámica en tiempo de ejecución sin escribir secretos en archivos versionados.
+
+> **Problema real:** Subir por error un archivo `.env` o una clave API en texto plano a un repositorio Git compromete la credencial de forma permanente en el historial y obliga a rotaciones de emergencia en todos los entornos.
+
+> **Modelo mental:** En producción los secretos nunca viajan dentro del código ni de la imagen Docker; residen en un almacén gestionado (`Secrets Manager` / `Key Vault` / `Secret Manager`) y el pipeline o contenedor autenticado por rol IAM los solicita bajo demanda justo al arrancar.
+
+#### Glosario del tema
+- **Almacén de secretos gestionado:** Servicio cloud (como AWS Secrets Manager) que cifra valores sensibles en reposo con KMS, controla accesos por IAM y registra auditoría de cada lectura.
+- **Inyección en tiempo de ejecución:** Práctica de pasar credenciales como variables de entorno en memoria al iniciar un proceso o contenedor sin persistirlas en disco dentro del repositorio.
+- **Rotación de secretos:** Renovación periódica y automatizada de claves o contraseñas almacenadas sin necesidad de recompilar ni redeployar manualmente la aplicación.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Recuperar un secreto en el pipeline y volcarlo en un archivo `.env` dentro del artefacto o imprimir su valor completo en los logs de CI (`echo "$SECRETO"`), exponiéndolo en el historial de builds.
 ```
 ┌── Desarrollo local (Módulo 3) ────┐   ┌── Producción real (este tema) ──────────┐
 │ .env (archivo local, nunca            │   │ Secrets Manager / Key Vault / Secret Manager │
@@ -119,6 +146,11 @@ docker run --rm -e API_KEY="$SECRETO" node:22-alpine node -e "console.log('API_K
 grep -r "sk-real-gestionado-por-secrets-manager" . 2>/dev/null || echo "no encontrado en ningún archivo versionado"
 ```
 
+#### Ejercicio verificable 2
+Ejecuta el flujo completo creando el secreto `mi-api/api-key`, inyectándolo en el contenedor `node:22-alpine` y comprobando con `grep -r` en el directorio del proyecto que no quedó rastro en disco; luego detén y elimina `localstack-secretos`.
+
+**Respuesta esperada:** Node imprime `API_KEY inyectada, longitud: 38` (longitud de `sk-real-gestionado-por-secrets-manager`), `grep` imprime `no encontrado en ningún archivo versionado` y no quedan secretos guardados en archivos locales.
+
 </details>
 
 ### Tema 3: IaC multi-nube · Avanzado · 20 min
@@ -126,15 +158,26 @@ grep -r "sk-real-gestionado-por-secrets-manager" . 2>/dev/null || echo "no encon
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás distinguir entre "Terraform soporta múltiples proveedores" y "mi infraestructura es realmente portable entre proveedores", construyendo un módulo con la misma interfaz para dos proveedores distintos.
+#### Objetivos
+Al finalizar este tema podrás: diferenciar entre soporte sintáctico multi-proveedor en Terraform y portabilidad real entre nubes, encapsulando diferencias internas tras una misma interfaz de variables y outputs en módulos reutilizables.
+
+> **Problema real:** Escribir código Terraform duplicado por cada nube o creer que un mismo recurso `aws_s3_bucket` funciona en Azure o GCP genera acoplamiento fuerte, inconsistencias de nombres y migraciones traumáticas.
+
+> **Modelo mental:** La portabilidad en IaC sigue el principio de abstracción de interfaces: el módulo raíz consume contratos estables (`nombre_archivo`, `contenido`, `output ruta`), mientras cada submódulo traduce ese contrato a las convenciones y recursos nativos del proveedor destino.
+
+#### Glosario del tema
+- **Interfaz de módulo:** Conjunto de variables de entrada (`variable`) y salidas (`output`) que define cómo los consumidores interactúan con un módulo sin conocer su implementación interna.
+- **Encapsulamiento de proveedor:** Diseño donde los nombres de recursos específicos y particularidades de cada nube quedan aislados dentro de submódulos dedicados.
+- **Output unificado:** Valor expuesto con el mismo nombre desde módulos heterogéneos para permitir automatización común aguas arriba.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Intentar crear una mega-abstracción genérica que oculte características esenciales de cada proveedor (como políticas IAM o clases de almacenamiento específicas), terminando en un "mínimo común denominador" rígido lleno de condicionales frágiles.
 ```
 ┌── "Terraform soporta múltiples providers" ┐   ┌── "Mi infraestructura es realmente portable" ┐
 │ Puedo escribir código para AWS Y Azure          │   │ Requiere módulos con la MISMA interfaz               │
@@ -202,6 +245,11 @@ cat objeto-proveedor-b-config.txt
 docker run --rm -v "$(pwd)":/trabajo -w /trabajo hashicorp/terraform:1.9 output -json | jq .
 ```
 
+#### Ejercicio verificable 3
+Añade en `main.tf` un módulo adicional o modifica el `contenido` de entrada manteniendo exactamente los mismos nombres de variables (`nombre_archivo`, `contenido`), aplica de nuevo con Terraform y verifica los `outputs` JSON con `jq`.
+
+**Respuesta esperada:** `terraform output -json | jq .` muestra las claves `ruta_a` y `ruta_b` con las rutas diferenciadas (`salida-proveedor-a-config.txt` y `objeto-proveedor-b-config.txt`) producidas desde la misma interfaz de entrada.
+
 </details>
 
 ### Tema 4: Checklist de salida a producción · Avanzado · 20 min
@@ -209,15 +257,26 @@ docker run --rm -v "$(pwd)":/trabajo -w /trabajo hashicorp/terraform:1.9 output 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás construir y ejecutar una checklist verificable de salida a producción que cubra observabilidad, seguridad, resiliencia, costos y documentación.
+#### Objetivos
+Al finalizar este tema podrás: construir y ejecutar una checklist automatizada de salida a producción (*Production Readiness Review*) que valide de manera objetiva evidencias de observabilidad, seguridad, resiliencia y documentación antes de liberar tráfico.
+
+> **Problema real:** Realizar lanzamientos a producción basados en confirmaciones verbales ("ya probamos que levanta") deja servicios en vivo sin logs estructurados, sin runbooks de emergencia y con archivos `.env` olvidados en el repositorio.
+
+> **Modelo mental:** Una checklist de salida a producción solo es confiable cuando se convierte en una puerta ejecutable (exit code `0` o `1`): cada criterio debe comprobar un artefacto concreto verificable por máquina, no una opinión subjetiva.
+
+#### Glosario del tema
+- **Production Readiness Review (PRR):** Revisión formal previa al pase a producción que verifica requisitos mínimos de operación, seguridad, observabilidad y recuperación.
+- **Compuerta de calidad (Quality Gate):** Paso automatizado en CI/CD que bloquea el despliegue si alguna verificación obligatoria retorna un código de salida distinto de cero.
+- **Runbook de incidentes:** Guía operativa paso a paso que indica síntomas, comandos de diagnóstico y procedimientos de rollback para resolver fallos en guardia.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Mantener una checklist extensa en un documento estático que nadie actualiza ni ejecuta antes de los despliegues, o marcar como cumplida la resiliencia sin haber probado realmente el procedimiento de rollback.
 ```
 ┌──────────────────────────────────────────┐
 │      Checklist de salida a producción         │
@@ -272,6 +331,11 @@ Resumen: 2/4 items cumplidos
 código de salida: 1
 ```
 
+#### Ejercicio verificable 4
+Crea los artefactos faltantes `proyecto-simulado/healthcheck.md` (documentando la ruta y código esperado de salud) y `proyecto-simulado/runbook.md` (con pasos de mitigación), y vuelve a ejecutar `./verificar-checklist.sh; echo "código de salida: $?"`.
+
+**Respuesta esperada:** Todos los ítems muestran `[CUMPLE]`, el resumen imprime `Resumen: 4/4 items cumplidos` y el código de salida cambia a `0`.
+
 </details>
 
 ### Tema 5: GitOps con ArgoCD y FluxCD · Avanzado · 20 min
@@ -279,15 +343,26 @@ código de salida: 1
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás explicar el modelo de reconciliación pull-based de GitOps y demostrar cómo corrige automáticamente una deriva manual no autorizada.
+#### Objetivos
+Al finalizar este tema podrás: explicar el modelo de reconciliación continua *pull-based* de GitOps (ArgoCD/FluxCD) frente al despliegue tradicional *push-based*, demostrando mediante un bucle de verificación cómo el controlador corrige automáticamente derivas manuales fuera de Git.
+
+> **Problema real:** Cuando un operador ejecuta un `kubectl edit` o `kubectl scale` manual en caliente para resolver una urgencia sin actualizar el repositorio, el estado del clúster diverge de Git (*configuration drift*) y el siguiente despliegue o reinicio revierte el cambio inesperadamente provocando otra caída.
+
+> **Modelo mental:** En GitOps el repositorio Git es la única fuente de verdad y las credenciales de escritura sobre el clúster nunca salen al exterior en CI: un agente dentro del clúster compara continuamente el estado deseado (Git) contra el estado vivo y reconcilia cualquier divergencia.
+
+#### Glosario del tema
+- **Reconciliación pull-based:** Ciclo continuo donde un controlador dentro del clúster extrae la configuración declarada desde Git y ajusta los recursos vivos para igualarlos.
+- **Deriva de configuración (Drift):** Diferencia no registrada entre lo ejecutado en el clúster vivo y los manifiestos versionados en la rama principal de Git.
+- **Fuente única de verdad (SSOT):** Principio operativo donde todo cambio autorizado a producción debe quedar registrado como commit en Git antes de aplicarse.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Permitir acceso manual `kubectl apply` a producción junto con ArgoCD/FluxCD con auto-sync habilitado sin educar al equipo: el agente revertirá el parche de emergencia en segundos si el cambio no se hizo primero mediante commit en Git.
 ```
 ┌── CD tradicional (push) ──────────────┐   ┌── GitOps (pull) ────────────────────┐
 │ Pipeline CI/CD ──▶ kubectl apply           │   │ Repositorio Git (estado deseado)         │
@@ -336,6 +411,11 @@ cat estado-real-clúster.yaml
 cat estado-real-clúster.yaml
 ```
 
+#### Ejercicio verificable 5
+Actualiza `deployment-mi-api.yaml` en el repositorio Git simulado a `replicas: 5` realizando un nuevo commit con `alpine/git`, ejecuta `./reconciliar.sh` y confirma que el estado del clúster adopta el nuevo valor deseado tras la reconciliación.
+
+**Respuesta esperada:** `./reconciliar.sh` detecta la diferencia frente al commit actualizado, imprime `DERIVA DETECTADA... Reconciliado: estado real ahora coincide con Git.` y `cat estado-real-clúster.yaml` muestra `replicas: 5`.
+
 </details>
 
 ### Tema 6: Platform Engineering — Internal Developer Platforms (IDPs) · Avanzado · 20 min
@@ -343,15 +423,26 @@ cat estado-real-clúster.yaml
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás explicar el problema que resuelve una Internal Developer Platform y diseñar una interfaz mínima de autoservicio para una tarea común de despliegue.
+#### Objetivos
+Al finalizar este tema podrás: diseñar una interfaz mínima de autoservicio propia de una Internal Developer Platform (IDP) que estandarice creación de repositorios, CI de seguridad, `Dockerfile` y manifiestos de Kubernetes con healthchecks para múltiples equipos sin duplicar configuración manual.
+
+> **Problema real:** Cuando cada equipo de producto arma desde cero sus propios pipelines, Dockerfiles y manifiestos de Kubernetes, se multiplican errores repetidos de seguridad, ausencia de probes de salud y una carga cognitiva enorme que frena la entrega de software.
+
+> **Modelo mental:** Una IDP trata la plataforma interna como un producto con *Golden Paths* (caminos dorados): ofrece plantillas de autoservicio parametrizadas que empaquetan las mejores prácticas de seguridad, observabilidad y despliegue sin impedir que el equipo se concentre en su lógica de negocio.
+
+#### Glosario del tema
+- **Internal Developer Platform (IDP):** Conjunto integrado de herramientas, plantillas y flujos de autoservicio construidos por el equipo de plataforma para acelerar el ciclo de vida de las aplicaciones.
+- **Golden Path (Camino dorado):** Ruta soportada, preconfigurada y recomendada para crear, probar y desplegar un servicio cumpliendo estándares corporativos por defecto.
+- **Autoservicio gobernado:** Capacidad de un desarrollador para aprovisionar infraestructura o pipelines en minutos mediante entradas simples sin tickets manuales ni pérdida de cumplimiento.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Construir una IDP tan rígida que bloquee necesidades legítimas de los equipos sin ofrecer puntos de extensión, o tan compleja de usar que los desarrolladores prefieran esquivarla copiando scripts viejos.
 ```
 ┌── Sin IDP ──────────────────────────┐   ┌── Con IDP ───────────────────────────┐
 │ Equipo A construye su pipeline desde cero  │   │ Equipos A, B y C usan la MISMA plataforma  │
@@ -419,6 +510,11 @@ diff servicios/mi-nuevo-servicio/.github/workflows/ci.yml servicios/servicio-equ
 echo "diferencias fuera del nombre del servicio: (vacío si son consistentes)"
 ```
 
+#### Ejercicio verificable 6
+Extiende `crear-servicio.sh` para incluir una `readinessProbe` junto a `livenessProbe` en `deployment.yaml`, crea un tercer servicio `servicio-pagos` y compara su `deployment.yaml` contra una plantilla actualizada verificando la consistencia.
+
+**Respuesta esperada:** `find servicios/servicio-pagos -type f` lista `Dockerfile`, `.github/workflows/ci.yml` y `deployment.yaml`, y este último contiene tanto `livenessProbe` como `readinessProbe` configuradas sobre `/health` en el puerto `3000`.
+
 </details>
 
 ### Tema 7: FinOps: costos visibles por servicio, etiquetas obligatorias y presupuestos con alertas · Avanzado · 40 min
@@ -426,10 +522,19 @@ echo "diferencias fuera del nombre del servicio: (vacío si son consistentes)"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa Terraform con el proveedor AWS. Para practicar sin costo, usa el emulador local del track de cloud (que incluye un Cost Explorer simulado) o una cuenta de pruebas con créditos.
+#### Objetivos
+Al finalizar este tema podrás: aplicar prácticas FinOps en infraestructura como código mediante `default_tags` obligatorios en Terraform, presupuestos segmentados por etiqueta de entorno con alertas pronosticadas (`FORECASTED`) y consultas de costo agrupadas en Cost Explorer. Prerrequisitos: Terraform con proveedor AWS y emulador local o cuenta de pruebas con créditos.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Cuando decenas de microservicios comparten una cuenta sin etiquetado uniforme, la factura mensual aparece como un bloque opaco donde nadie sabe qué entorno (pruebas o producción) o qué equipo disparó el consumo hasta que el mes termina.
+
+> **Modelo mental:** FinOps técnico une tres piezas en cadena: `default_tags` garantiza atribución automática en cada recurso desde su nacimiento, `aws_budgets_budget` filtra por etiqueta (`user:entorno$...`) alertando sobre el *ritmo proyectado* (`FORECASTED` > 80%), y Cost Explorer traduce etiquetas en reportes de gasto por unidad de negocio.
+
+#### Glosario del tema
+- **`default_tags` (Terraform):** Bloque a nivel de proveedor AWS que inyecta automáticamente un conjunto obligatorio de etiquetas (`proyecto`, `entorno`, `equipo`) en todos los recursos compatibles.
+- **Alerta `FORECASTED`:** Notificación de AWS Budgets que se dispara cuando la proyección estadística indica que el gasto superará el umbral antes de fin de mes.
+- **Etiqueta de asignación de costos:** Etiqueta activada en facturación para desglosar métricas como `UnblendedCost` por proyecto, entorno o centro de costo en Cost Explorer.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     T["Terraform default_tags<br/>servicio, entorno, equipo"] --> R["recursos etiquetados"]
@@ -443,7 +548,9 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Crear etiquetas en Terraform con nombres inconsistentes (`Env` vs `entorno`) o olvidar activar las etiquetas definidas por el usuario como *Cost Allocation Tags* en la consola de facturación, haciendo que `cost_filter` o `group-by` devuelvan grupos vacíos.
 
 ```hcl
 provider "aws" {
@@ -494,5 +601,10 @@ aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-11-18 \
 terraform plan muestra los recursos con tags_all que incluyen proyecto = "rutaflow", entorno = "pruebas" y equipo = "plataforma", y el presupuesto rutaflow-pruebas con límite 150 USD.
 La consulta de costos devuelve un grupo por valor de la etiqueta entorno (por ejemplo, entorno$produccion y entorno$pruebas) con su UnblendedCost.
 ```
+
+#### Ejercicio verificable 7
+Ejecuta `terraform plan -var entorno=produccion` comparando el cambio en `limit_amount` frente a `entorno=pruebas`, y verifica que la etiqueta `entorno` se propaga en `tags_all` y en el filtro `cost_filter` del recurso `aws_budgets_budget.entorno`.
+
+**Respuesta esperada:** El plan de Terraform para `entorno=produccion` muestra el presupuesto `rutaflow-produccion` con `limit_amount = "800"`, `cost_filter` con `user:entorno$produccion` y `notification_type = "FORECASTED"` al `80`%.
 
 </details>

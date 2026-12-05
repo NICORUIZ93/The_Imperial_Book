@@ -59,12 +59,12 @@ srv.listen(0, '127.0.0.1', async () => {
 
 > **Trampa común:** Envolver `fetch(url)` sin pasar `signal: AbortSignal.timeout(...)` confiando en el timeout del balanceador Nginx o del cliente móvil mientras el servidor interno mantiene miles de promesas abiertas.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`AbortSignal.timeout(ms)`**: mecanismo estándar Web/Node que cancela automáticamente una petición `fetch` cuando supera el límite configurado.
 - **Keep-Alive (Undici)**: reutilización de conexiones TCP abiertas para ahorrar handshakes TLS entre llamadas internas repetitivas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un reintento automático ante `TimeoutError` en `POST /orders` puede crear dos pedidos idénticos si falta `Idempotency-Key`?
 
@@ -118,12 +118,12 @@ Un `Service` ClusterIP estándar de Kubernetes balancea **conexiones TCP**, no p
 
 > **Trampa común:** Reutilizar el número de campo `= 2` tras eliminar un campo viejo o usar gRPC directo desde navegadores web sin proxy HTTP/JSON o `grpc-web` / Connect.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Multiplexación HTTP/2**: envío simultáneo e intercalado de múltiples streams de peticiones/respuestas sobre una única conexión TCP.
 - **gRPC Deadline**: instante absoluto de expiración propagado entre servicios para abortar operaciones ya vencidas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si escalas de 1 a 4 réplicas un servidor gRPC en Kubernetes detrás de un ClusterIP estándar sin mesh ni headless DNS, ¿por qué los nuevos pods casi no reciben tráfico?
 
@@ -175,12 +175,12 @@ Para resolver `Order.product` en listas de 50 órdenes con una única llamada `G
 
 > **Trampa común:** Instanciar un `DataLoader` de forma global compartida fuera del contexto de petición HTTP: mezcla datos privados en caché entre sesiones de usuarios diferentes.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`DataLoader`**: utilidad que agrupa múltiples peticiones individuales ocurridas en un mismo ciclo del event loop en una única consulta batch (`ids[]`).
 - **BFF (Backend For Frontend)**: servicio adaptador diseñado para agregar y dar forma exacta a los datos requeridos por una interfaz web o móvil concreta.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué `DataLoader` debe instanciarse nuevo en cada petición HTTP entrante al servidor GraphQL en lugar de reutilizarse en ámbito módulo global?
 
@@ -237,12 +237,12 @@ console.log(consume(event)); // duplicate
 
 > **Trampa común:** Hacer `channel.ack(msg)` en RabbitMQ justo al leer el mensaje (o usar `noAck: true`) antes de guardarlo en PostgreSQL: si el proceso cae en mitad del insert, el mensaje se perdió para siempre.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`prefetch` (QoS AMQP)**: número máximo de mensajes sin confirmar (`unacked`) que RabbitMQ envía simultáneamente a un consumidor Node.
 - **Rebalance Storm**: ciclo repetido donde consumidores Kafka pierden heartbeats por bloqueo o lentitud y redistribuyen particiones continuamente sin progresar.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un consumidor RabbitMQ debe enviar `channel.ack(msg)` únicamente después de persistir exitosamente su efecto en base de datos?
 
@@ -284,12 +284,12 @@ NATS brilla en latencia sub-milisegundo, tamaño binario diminuto (~20 MB), patr
 
 > **Trampa común:** Usar `NATS Core` sin JetStream asumiendo semántica de cola durable similar a RabbitMQ/Kafka.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Subject**: jerarquía textual separada por puntos (`domain.event.v1`) usada por NATS para enrutar mensajes sin configuración previa pesada.
 - **JetStream**: motor integrado de persistencia, streams, consumer durables y entrega at-least-once dentro de NATS.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Para cuál de estos dos casos encaja mejor NATS Core sin persistencia: (a) emitir telemetría efímera de estado "usuario escribiendo..." cada segundo, o (b) registrar pagos completados?
 
@@ -344,12 +344,12 @@ El flujo óptimo casi nunca es 100% síncrono ni 100% asíncrono: en checkout au
 
 > **Trampa común:** Construir cadenas síncronas largas (`A -> B -> C -> D`) cuya disponibilidad efectiva cae multiplicativamente ($0.99^4 \approx 96\%$) y dispara la latencia de cola p99.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Acoplamiento temporal**: dependencia operativa donde el emisor falla o se bloquea si el receptor está temporalmente lento o fuera de línea.
 - **Availability Multiplicative Penalty**: caída compuesta de disponibilidad al encadenar múltiples llamadas síncronas obligatorias en una misma petición usuario.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si un flujo síncrono depende secuencialmente de 4 microservicios distintos y cada uno tiene 99.0% de disponibilidad, ¿cuál es la disponibilidad teórica conjunta sin fallbacks?
 

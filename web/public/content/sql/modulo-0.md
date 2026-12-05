@@ -223,7 +223,7 @@ pueda dejarlo huérfano?
 - **Ejemplo:** cambiar el color de «trabajo» en `categorias` afecta `1` fila; en la tabla repetida afecta `2` y deja una fila vieja.
 - **Error típico:** repetir texto escrito a mano («trabajo» y «Trabajo») y obtener dos categorías donde había una.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Modelar es pasar de palabras a tablas en tres pasos. Primero subrayas los **sustantivos** que importan: son las
 entidades. Después anotas qué dato describe a cada una: son los atributos. Al final, para cada par de entidades,
 preguntas «¿cuántos de un lado van con uno del otro?»: esa es la relación.
@@ -573,7 +573,7 @@ cualquier usuario. ¿Cómo se piden esos datos a la base y cómo se evita que un
 - **Ejemplo:** tras aplicar `migracion_001.sql`, `PRAGMA user_version` devuelve `1` y la segunda ejecución de `Aplicar.java` la salta.
 - **Error típico:** editar una migración ya aplicada en otro equipo; se escribe una migración nueva.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Escribes `SELECT` primero, pero el motor no lo ejecuta primero. Lógicamente, la base arma las filas con `FROM` y
 `JOIN`, las filtra con `WHERE` y las agrupa con `GROUP BY`. Después filtra grupos con `HAVING`, calcula las
 columnas de `SELECT` y al final ordena y recorta:
@@ -935,7 +935,7 @@ datos imposibles y que encuentre rápido las 100 tareas pendientes entre 10 000?
 - **Ejemplo:** `SELECT estado, COUNT(*) * 100.0 / (SELECT COUNT(*) FROM tareas) FROM tareas GROUP BY estado` devuelve `[(completada, 99.0), (pendiente, 1.0)]`.
 - **Error típico:** indexar una columna con dos valores repartidos a medias: el índice casi nunca ahorra lecturas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Sin índice, para encontrar las tareas pendientes la base lee las 10 000 filas una por una. Con un índice sobre
 `estado`, baja por un árbol ordenado desde la raíz hasta el rango donde empiezan las pendientes y solo lee esas
 filas:
@@ -1346,7 +1346,7 @@ producto a la vez, ¿quién gana? Necesitas que las dos escrituras ocurran junta
 - **Ejemplo:** SQLite puede guardar un documento JSON: `SELECT json_extract(doc, '$.cliente.ciudad'), json_array_length(doc, '$.paquetes') FROM envios_doc` devuelve `[(Bogotá, 2)]`.
 - **Error típico:** elegir NoSQL «porque escala» para datos muy relacionados como inventario y movimientos, y reimplementar los `JOIN` a mano.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Una transacción tiene un solo camino feliz y una salida de emergencia en cada paso. Si cualquier paso falla, el
 programa ejecuta `ROLLBACK` y la base vuelve al estado de `BEGIN`:
 
@@ -1724,7 +1724,7 @@ entregada no debe volver atrás, la cambie quien la cambie. Con `SELECT`, `JOIN`
 - **Ejemplo:** con dos entregas de 8.5 kg de Ana, `RANK()` da `1, 1, 3` y `ROW_NUMBER()` da `1, 2, 3`.
 - **Error típico:** usar `RANK() = 1` para «una sola fila por grupo» y recibir dos cuando hay empate.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Las subconsultas y las vistas reorganizan **preguntas**. Los triggers reaccionan a **cambios**. Este es el camino de
 un `UPDATE` sobre el estado de una entrega con los dos triggers del Problema resuelto 5.2:
 
@@ -2059,7 +2059,7 @@ la regla de la tarifa y el proceso de cierre **dentro** de la base, para que tod
 - **Ejemplo:** `PERFORM tarifa(0);` dentro del `DO` de `plpgsql.sql` termina en `NOTICE:  error controlado: kilos debe ser positivo: 0`.
 - **Error típico:** usar `SELECT` sin `INTO`; PostgreSQL responde con la pista `If you want to discard the results of a SELECT, use PERFORM instead.`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Una función responde: se usa donde va un valor, como una columna de un `SELECT`. Un procedimiento actúa: se
 ejecuta solo, con `CALL`, y puede recorrer datos y escribir en otras tablas.
 
@@ -2367,7 +2367,7 @@ genera el archivo directamente desde SQL, con fórmulas que se actualicen solas?
 - **Ejemplo:** tras recalcular con LibreOffice, `Verificar.java` muestra `E2 =C2/B2 -> 0.666666666666667`.
 - **Error típico:** dar por verificado un reporte leyendo un archivo recién creado: los `null` no prueban nada.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El trabajo se reparte. **SQL agrupa y cuenta**, porque lo hace mejor y más rápido. **Excel presenta, filtra y
 recalcula**, porque es donde trabaja quien lee el reporte. Java solo une las dos partes, escribiendo el `.xlsx` con
 `java.util.zip`, sin bibliotecas externas:

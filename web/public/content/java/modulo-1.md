@@ -1769,7 +1769,7 @@ se propaga hasta la factura. ¿Cómo haces que un producto **no pueda existir** 
 - **Ejemplo:** líneas 11–12 del Problema resuelto 1.2 imprimen `== -> false` y `equals -> false`.
 - **Error típico:** comparar dos `String` con `==`; puede dar `false` con el mismo contenido. Usa `equals`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2331,7 +2331,7 @@ nuevo sin tocar el catálogo, el carrito ni la factura?
 - **Ejemplo:** `ProductoFisico` valida su peso y deja que `Producto` valide el precio: ninguna subclase relaja una regla de la base.
 - **Error típico:** sobrescribir un método para que lance `UnsupportedOperationException`: quien usa la base no lo espera.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2899,7 +2899,7 @@ eje, y cómo consigues que la calculadora no tenga un `switch` por cada regla?
 - **Ejemplo:** `SinDescuento.INSTANCIA` (líneas 65–80); `aplicar(3750)` devuelve `3750`.
 - **Error típico:** devolver `null` cuando no hay descuento y obligar a cada llamador a escribir `if (descuento != null)`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3532,7 +3532,7 @@ otro paquete debería usar. ¿Quién elige qué método se ejecuta, y cómo esco
 - **Ejemplo:** con `A x = new B();`, `x.f()` imprime `A.f` y `B.f()` imprime `B.f`.
 - **Error típico:** anotarlo con `@Override`: `error: static methods cannot be annotated with @Override`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -4116,7 +4116,7 @@ escribir ese código a mano y sin perder la validación?
 - **Ejemplo:** `algo instanceof Direccion(String calle, String ciudad)` (línea 24) imprime `patrón -> Madrid / Calle Mayor 12`.
 - **Error típico:** poner los componentes en otro orden o con otro tipo: el patrón deja de coincidir con la cabecera del record.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -4605,7 +4605,7 @@ El problema no era solo estético. Si querías que `ProductoFisico` recibiera un
 - **Ejemplo:** `javac --release 21 ConstructorFlexible.java` rechaza el prólogo; con JDK 25 sin `--release`, compila.
 - **Error típico:** probar solo con el JDK local más nuevo y descubrir el fallo en un servidor con Java 21.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

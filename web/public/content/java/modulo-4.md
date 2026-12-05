@@ -151,7 +151,7 @@ categoría y cuáles están agotados. Con bucles `for` necesitas cuatro acumulad
 - **Ejemplo:** `Collectors.groupingBy(Producto::categoria, TreeMap::new, Collectors.counting())` (línea 32) imprime `{ACCESORIOS=1, BEBIDAS=2, MOLIENDA=1}`.
 - **Error típico:** usar `toMap` con claves repetidas: `IllegalStateException: Duplicate key k (attempted merging values 1 and 2)`; usa `groupingBy` o una función de mezcla.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -583,7 +583,7 @@ Las fichas de lambda, interfaz funcional, `map` y `filter` están en el Tema 1.
 - **Ejemplo:** `Supplier<String> respaldo = () -> consultarProveedor();` en la línea 19 del Problema resuelto 2.2.
 - **Error típico:** confundir `Supplier.get()` con `Optional.get()`: el primero calcula, el segundo abre la caja a ciegas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -995,7 +995,7 @@ Las fichas de Stream, operación intermedia y operación terminal están en el T
 - **Ejemplo:** `Gatherers.scan(() -> 0, Integer::sum)` produce `[25, 65, 100, 150, 160, 220]`.
 - **Error típico:** usar `scan` cuando solo necesitas el total; `fold` o `reduce` dicen mejor la intención.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1449,7 +1449,7 @@ La ficha de referencia a método y la de `reduce` están en el Tema 1.
 - **Ejemplo:** `forEach(compartida::add)` sobre un `ArrayList` en paralelo dejó `93542 de 100000` en el Problema resuelto 4.2.
 - **Error típico:** «arreglarlo» con `synchronized` o una lista sincronizada, en lugar de producir el resultado con `toList()` o `collect`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

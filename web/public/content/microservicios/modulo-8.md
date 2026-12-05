@@ -103,12 +103,12 @@ public class CatalogClient {
 
 > **Trampa común:** Reintentar automáticamente llamadas `POST /pagos` cuando ocurre un `ReadTimeoutException` sin clave de idempotencia: el primer request probablemente sí llegó al proveedor antes de perderse el ACK, duplicando el cobro.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Connect vs Read Timeout**: tiempo límite para establecer el handshake TCP frente al tiempo máximo esperando respuesta de datos tras conectar.
 - **Timeout Budget**: presupuesto de tiempo restante asignado a toda la cadena de llamadas de una petición usuario para evitar trabajo inútil tras vencer el plazo global.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si `Gateway` tiene timeout de 1.0 s hacia el usuario y `Orders` ya consumió 700 ms llamando a inventario, ¿qué tiempo máximo le queda a `Orders` para consultar a `Catalog`?
 
@@ -174,12 +174,12 @@ Regla de oro `.proto`: añade campos con tags nuevos nunca usados antes (`= 4;`)
 
 > **Trampa común:** Asumir que borrar una línea del archivo `.proto` basta para retirarla sin añadir `reserved <tag>`, dejando la puerta abierta a colisiones binarias meses después.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Protobuf Tag**: identificador numérico compacto (1..N) codificado en el stream binario que enlaza campos entre productor y consumidor sin enviar nombres JSON repetidos.
 - **`reserved` (Protobuf)**: directiva que bloquea permanentemente números o nombres de campos retirados frente a futuras reutilizaciones.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un cambio de nombre `string user_name = 1;` a `string full_name = 1;` en un `.proto` mantiene compatibilidad binaria sobre gRPC (aunque rompe compilación si regeneras clases sin mapear), mientras que cambiar `string id = 1;` a `int64 price = 1;` es destructivo?
 
@@ -245,12 +245,12 @@ public class MessagingIdempotencyExample {
 
 > **Trampa común:** Guardar los `eventId` procesados únicamente en memoria local (`HashSet`) dentro de un microservicio con 4 pods: cuando el broker rebalancea y redespacha a otro pod tras un reinicio, el segundo pod no recuerda haber procesado el evento.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Spring Cloud Stream**: framework basado en funciones Java (`Function`/`Consumer`/`Supplier`) para conectar microservicios a Kafka o RabbitMQ sin acoplarse al cliente propietario.
 - **At-least-once delivery**: garantía estándar donde el broker jamás pierde eventos confirmados pero puede entregar copias si un consumidor falla antes de confirmar ACK/offset.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Al recibir 3 copias idénticas del evento `evt-1`, ¿qué debe ocurrir en la base de datos de un consumidor idempotente?
 
@@ -315,12 +315,12 @@ Al implementar `Idempotency-Key` en endpoints `POST /payments`:
 
 > **Trampa común:** Reintentar ciegamente métodos HTTP no idempotentes (`POST`) sin cabecera `Idempotency-Key` ni respaldo en almacenamiento duradero.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`Idempotency-Key`**: identificador único generado por el cliente para una intención de escritura que permite al servidor devolver el mismo resultado ante reintentos de red sin duplicar efectos.
 - **Desacoplamiento temporal**: propiedad de comunicaciones asíncronas donde el receptor no necesita estar disponible en el mismo instante que el emisor.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Clasifica qué estilo usarías en Tienda Aurora para (a) verificar stock en vivo al pulsar "Pagar" y (b) generar PDF de factura y enviarlo por email.
 
@@ -382,12 +382,12 @@ Que `@HttpExchange` oculte el HTTP no significa que la llamada sea local ni grat
 
 > **Trampa común:** Tratar una interfaz `@HttpExchange` como si fuera una llamada local en memoria (la "falacia de la latencia cero") ejecutándola en bucles `for` sin paginación ni timeouts.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`@HttpExchange` / `@GetExchange`**: anotaciones declarativas de Spring para generar proxies tipados de clientes HTTP.
 - **Backpressure (Contrapresión)**: mecanismo de control en streaming reactivo (RSocket) donde el consumidor señala cuántos mensajes puede procesar sin desbordarse.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un proxy HTTP declarativo (`@HttpExchange`) jamás debe llamarse dentro de un bucle de 500 ítems sin endpoint batch o caché previa?
 

@@ -25,10 +25,18 @@ docker run --rm alpine:3.21 cat /etc/os-release
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás leer la notación de permisos de Linux (rwxr-xr--), cambiarla con chmod en notación simbólica y octal, y transferir propiedad con chown, aplicando el principio de mínimo privilegio a archivos reales.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Interpretar la notación simbólica (`-rwxr-xr--`) y octal (`754`, `600`) de permisos POSIX en Linux para propietario, grupo y otros.
+- Modificar permisos con `chmod` y transferir propiedad con `chown` aplicando el principio de mínimo privilegio.
+- Verificar por qué un script sin bit de ejecución (`600`) falla al invocarse directamente con `./script.sh`.
+
+> **Problema real:** Un desarrollador aplicó `chmod -R 777` sobre el directorio de despliegues para "quitar un error de permisos" en un script. Al día siguiente, OpenSSH rechazó las claves privadas almacenadas ahí (`UNPROTECTED PRIVATE KEY FILE`) y cualquier proceso no privilegiado del servidor podía sobrescribir ejecutables de producción.
+
+> **Modelo mental:** Cada archivo en Linux tiene tres cerraduras independientes: dueño (`u`), grupo (`g`) y resto del mundo (`o`). Cada cerradura suma tres bits: lectura (`4`), escritura (`2`) y ejecución (`1`). `754` significa simplemente `4+2+1` para el dueño, `4+1` para el grupo y `4` para los demás.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     P["-rwxr-xr-- 1 nicolas devops script.sh"]
@@ -42,12 +50,18 @@ flowchart LR
     C --> C3["4 = r-- (otros)"]
 ```
 
+#### Glosario del tema
+
+- **Notación octal (`chmod 754`):** Representación numérica de permisos donde cada dígito suma lectura (`4`), escritura (`2`) y ejecución (`1`) para dueño, grupo y otros.
+- **Bit de ejecución (`x`):** En archivos permite ejecutarlos como programa o script; en directorios permite atravesarlos (`cd`) y acceder a sus inodos internos.
+- **`chown`:** Comando que cambia el usuario propietario y/o el grupo dueño de un archivo o directorio (`chown usuario:grupo archivo`).
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo0/permisos && cd academia-devops/src/modulo0/permisos
@@ -70,6 +84,13 @@ docker run --rm -v "$(pwd)":/work -w /work alpine sh -c \
   'chmod 600 script.sh; ls -l script.sh; ./script.sh; echo "codigo de salida: $?"'
 ```
 
+> **Trampa común:** Usar `chmod 777` como atajo cuando aparece `Permission denied`, o confundir el permiso de lectura en un directorio (`r`, listar nombres) con el de ejecución (`x`, entrar al directorio y abrir archivos por ruta).
+
+#### Ejercicio verificable 1
+Al ejecutar el último comando del laboratorio (`chmod 600 script.sh; ... ./script.sh`), ¿por qué falla `./script.sh` aunque el usuario actual sea el propietario del archivo y qué permiso mínimo debes añadirle para que solo el propietario pueda ejecutarlo?
+
+**Respuesta esperada:** Falla con `Permission denied` (código de salida `126`) porque `600` (`rw-------`) no incluye el bit de ejecución `x`. Para que solo el propietario pueda leerlo, editarlo y ejecutarlo, el permiso mínimo adecuado es `700` (`chmod u+x script.sh` o `chmod 700 script.sh`).
+
 </details>
 
 ### Tema 2: Procesos, señales y jobs en segundo plano · Básico · 20 min
@@ -77,10 +98,18 @@ docker run --rm -v "$(pwd)":/work -w /work alpine sh -c \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás identificar el PID de un proceso, enviarle señales (SIGTERM vs SIGKILL) y lanzarlo en segundo plano, entendiendo por qué un servicio bien diseñado debe responder a SIGTERM con un apagado ordenado.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Identificar el PID de un proceso (`$$`, `$!`) y controlar tareas en segundo plano (`&`, `jobs`, `wait`).
+- Diferenciar `SIGTERM` (apagado ordenado capturable con `trap`) de `SIGKILL` (`kill -9`, terminación inmediata por el kernel).
+- Implementar un manejador `trap ... TERM` en Bash para cerrar recursos limpiamente antes de salir.
+
+> **Problema real:** Un script de mantenimiento era detenido en despliegues con `kill -9` en lugar de `SIGTERM`. Al cortarlo abruptamente a mitad de una escritura, dejaba archivos temporales corruptos y bloqueos (`lockfile`) huérfanos que impedían arrancar la siguiente ejecución.
+
+> **Modelo mental:** `SIGTERM` es tocar la puerta y pedir al proceso que guarde su trabajo y salga (puede capturarla con `trap` y cerrar conexiones); `SIGKILL` es cortar la electricidad directamente desde el kernel: el proceso no tiene oportunidad de ejecutar una sola línea de limpieza.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     K1["kill &lt;pid&gt;"] --> S1["SIGTERM"] --> R1["el proceso puede capturarla y cerrar ordenadamente"]
@@ -89,12 +118,18 @@ flowchart LR
     K4["jobs"] --> R4["lista procesos en segundo plano de esta sesión"]
 ```
 
+#### Glosario del tema
+
+- **PID (*Process ID*):** Número entero único que asigna el kernel a cada proceso activo (`$$` en el script actual, `$!` para el último proceso lanzado en segundo plano).
+- **`SIGTERM` (señal 15):** Señal por defecto de `kill <pid>` que solicita una terminación ordenada y puede ser interceptada por el proceso.
+- **`SIGKILL` (señal 9):** Señal no capturable ni ignorable con la que el kernel termina un proceso de inmediato sin limpieza previa.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo0/procesos && cd academia-devops/src/modulo0/procesos
@@ -117,6 +152,13 @@ chmod +x tarea-larga.sh
 docker run --rm -v "$(pwd)":/work -w /work alpine sh -c './tarea-larga.sh & sleep 1; kill -TERM $!; wait'
 ```
 
+> **Trampa común:** Acostumbrarse a usar `kill -9` como primera opción en lugar de intentar primero `kill -TERM`, o olvidar que en Bash un `trap` no interrumpe un `sleep 300` en primer plano hasta que termina (a menos que se lance `sleep 300 & wait $!` en shells donde el hijo bloquea).
+
+#### Ejercicio verificable 2
+Si cambias `kill -TERM $!` por `kill -9 $!` en el comando de prueba de `tarea-larga.sh`, ¿aparecerá el mensaje `"recibi SIGTERM, cerrando ordenadamente"`? ¿Por qué?
+
+**Respuesta esperada:** No aparecerá, porque `kill -9` envía `SIGKILL`, que el kernel ejecuta de inmediato sin entregar la señal al proceso ni permitir que corra el `trap`.
+
 </details>
 
 ### Tema 3: Pipes, redirección y filtros (grep, awk, sed) · Básico · 20 min
@@ -124,10 +166,18 @@ docker run --rm -v "$(pwd)":/work -w /work alpine sh -c './tarea-larga.sh & slee
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás encadenar grep, awk y sed con pipes para filtrar, extraer y transformar texto de logs, y redirigir su resultado a archivos sin sobrescribir accidentalmente datos existentes.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Componer tuberías (*pipes* `|`) conectando `grep`, `awk`, `sort` y `uniq -c` para analizar logs estructurados en una sola línea.
+- Distinguir la redirección de sobrescritura (`>`), anexado (`>>`) y captura de errores (`2>`, `2>&1`) para no perder datos existentes.
+- Extraer columnas y resumir frecuencias de errores directamente desde la terminal sin escribir programas pesados.
+
+> **Problema real:** Durante una caída en producción con un log de 4 GB, un operador intentó abrir el archivo en un editor y agotó la RAM del servidor; luego, al guardar el filtro de errores, usó `>` en lugar de `>>` sobre el archivo de auditoría histórico y borró todos los registros del día anterior.
+
+> **Modelo mental:** Los *pipes* (`|`) convierten comandos pequeños en una línea de ensamblaje en flujo continuo: cada herramienta lee líneas por `stdin`, hace una sola tarea (filtrar con `grep`, cortar columnas con `awk`, ordenar con `sort`, contar con `uniq -c`) y entrega el resultado por `stdout` al siguiente eslabón sin cargar todo en memoria.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A["cat app.log"] -->|lee el archivo completo| B["grep &quot;ERROR&quot;"]
@@ -137,12 +187,18 @@ flowchart LR
     E -->|cuenta ocurrencias únicas| F["resultado"]
 ```
 
+#### Glosario del tema
+
+- **Pipe (`|`):** Conector del shell que redirige la salida estándar (`stdout`) de un comando a la entrada estándar (`stdin`) del siguiente.
+- **Redirección (`>` vs `>>`):** `>` trunca y sobrescribe el archivo destino desde cero; `>>` añade las líneas nuevas al final conservando el contenido previo.
+- **Filtro Unix (`grep`, `awk`, `sed`):** Utilidades de procesamiento de texto en flujo: `grep` busca patrones, `awk` extrae y opera sobre columnas, y `sed` transforma líneas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo0/filtros && cd academia-devops/src/modulo0/filtros
@@ -163,6 +219,13 @@ docker run --rm -v "$(pwd)":/work -w /work alpine sh -c \
   "grep ERROR app.log | awk '{print \$3}' | sort | uniq -c"
 ```
 
+> **Trampa común:** Usar `uniq -c` sin haber pasado antes por `sort` (`uniq` solo agrupa líneas **adyacentes** iguales, por lo que deja duplicados separados), o usar comillas dobles en `awk "{print $3}"` sin escapar `\$3`, haciendo que el shell expanda `$3` como vacío antes de invocar `awk`.
+
+#### Ejercicio verificable 3
+Sobre el archivo `app.log` de este tema, ¿qué salida exacta produce `grep ERROR app.log | awk '{print $3}' | sort | uniq -c` y por qué es indispensable `sort` antes de `uniq -c`?
+
+**Respuesta esperada:** Produce `1 conexion` y `2 timeout`. `sort` es indispensable porque `uniq -c` solo colapsa líneas repetidas que estén consecutivas; si apareciera otro `conexion` al final del log sin ordenar, `uniq -c` lo contaría como un grupo separado.
+
 </details>
 
 ### Tema 4: Variables de entorno y scripts bash robustos (set -euo pipefail) · Básico · 20 min
@@ -170,10 +233,18 @@ docker run --rm -v "$(pwd)":/work -w /work alpine sh -c \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás escribir scripts bash que usan variables de entorno con valores por defecto seguros y que se detienen inmediatamente ante errores, variables no definidas o fallos ocultos dentro de un pipe.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Proteger scripts Bash con `set -euo pipefail` para detener la ejecución ante errores, variables no definidas o fallos dentro de un pipe.
+- Definir valores por defecto seguros para variables de entorno con expansión de parámetros (`${VAR:-default}`).
+- Comprobar la idempotencia básica de un script de preparación ejecutándolo varias veces seguidas sin errores.
+
+> **Problema real:** Un script de limpieza de despliegues contenía `rm -rf "$BUILD_DIR/"*` sin `set -u`. En un runner donde `BUILD_DIR` no estaba exportada, Bash la expandió a cadena vacía y ejecutó `rm -rf /*`, destruyendo el sistema de archivos del agente de CI.
+
+> **Modelo mental:** Por defecto Bash es permisivo: si un comando falla o una variable está vacía, sigue adelante como si nada. `set -euo pipefail` activa tres frenos de emergencia: `-e` frena al primer fallo, `-u` prohíbe variables sin definir y `-o pipefail` impide que un error en el primer comando de un pipe quede oculto por el éxito del último.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     S["#!/bin/bash<br/>set -euo pipefail"]
@@ -182,12 +253,18 @@ flowchart TD
     S --> P["pipefail: un pipe falla si CUALQUIER comando de la cadena falla"]
 ```
 
+#### Glosario del tema
+
+- **`set -euo pipefail`:** Modo estricto de Bash que aborta ante códigos de salida distintos de cero (`-e`), variables indefinidas (`-u`) y errores en cualquier etapa de un pipe (`-o pipefail`).
+- **Expansión con valor por defecto (`${VAR:-valor}`):** Sintaxis POSIX que sustituye `valor` cuando `VAR` no existe o está vacía, compatible con `set -u`.
+- **Idempotencia de script:** Capacidad de ejecutar el mismo script repetidas veces (por ejemplo con `mkdir -p`) obteniendo el mismo resultado sin fallar si los artefactos ya existen.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo0/robusto && cd academia-devops/src/modulo0/robusto
@@ -212,6 +289,13 @@ chmod +x preparar.sh
 docker run --rm -v "$(pwd)":/work -w /work bash:5 sh -c './preparar.sh && ./preparar.sh && echo "AMBAS EJECUCIONES OK"'
 ```
 
+> **Trampa común:** Ejecutar un script que usa `set -o pipefail` con `/bin/sh` (Dash o Ash) en lugar de `bash`, lo que provoca un error de sintaxis porque `pipefail` no existía en shells POSIX antiguos, o olvidar que `grep` sin coincidencias devuelve código `1` y aborta el script bajo `set -e`.
+
+#### Ejercicio verificable 4
+En `preparar.sh`, si eliminas `:-desarrollo` y dejas `ENTORNO="$ENTORNO"` sin exportar `ENTORNO` en el entorno, ¿qué ocurre al ejecutar `./preparar.sh` y qué opción exacta de `set -euo pipefail` provoca ese comportamiento?
+
+**Respuesta esperada:** El script aborta inmediatamente con un error de tipo `ENTORNO: unbound variable` antes de crear el directorio `salida`, gracias a la opción `-u` (`nounset`).
+
 </details>
 
 ### Tema 5: Cron y tareas programadas · Básico · 20 min
@@ -219,10 +303,18 @@ docker run --rm -v "$(pwd)":/work -w /work bash:5 sh -c './preparar.sh && ./prep
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás escribir expresiones cron para tareas periódicas y diagnosticar por qué un script que funciona manualmente falla bajo cron por su entorno mínimo.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Escribir y leer expresiones `crontab` de cinco campos (minuto, hora, día del mes, mes y día de la semana).
+- Diagnosticar por qué un script que funciona en tu terminal interactiva falla al ejecutarse bajo `cron` debido a su `PATH` y entorno mínimos.
+- Verificar una tarea programada de forma aislada dentro de un contenedor Alpine con `crond`.
+
+> **Problema real:** Un ingeniero programó un respaldo nocturno en `crontab` que invocaba `aws s3 cp` y escribía en `./backup.sql`. Al probarlo manualmente funcionaba, pero bajo `cron` falló silenciosamente durante tres semanas porque `/usr/local/bin` no estaba en el `PATH` mínimo de `cron` y la salida de error no se redirigía a ningún log.
+
+> **Modelo mental:** `cron` ejecuta tus comandos en una habitación vacía: no carga tu `.bashrc`, usa un `PATH` mínimo (`/usr/bin:/bin`) y arranca en tu `$HOME`, no en la carpeta del proyecto. Por eso toda tarea de `cron` debe usar rutas absolutas, fijar su entorno y registrar tanto `stdout` como `stderr`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     C["*/5 * * * * /ruta/script.sh"]
@@ -233,12 +325,18 @@ flowchart TD
     C --> W["día de la semana (0-6, 0=domingo)"]
 ```
 
+#### Glosario del tema
+
+- **`crontab`:** Tabla de programación por usuario donde cada línea combina cinco campos temporales con el comando absoluto a ejecutar.
+- **Demonio `crond`:** Servicio residente que despierta cada minuto, evalúa las tablas `crontab` activas y lanza los comandos cuya expresión coincide.
+- **Entorno mínimo de cron:** Conjunto reducido de variables (`PATH`, `HOME`, `SHELL`) con el que `cron` lanza tareas, omitiendo perfiles interactivos del usuario.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo0/cron && cd academia-devops/src/modulo0/cron
@@ -262,6 +360,13 @@ docker run --rm -v "$(pwd)":/work -w /work alpine sh -c \
   "crontab /work/mi-crontab && crond -f -l 2 & sleep 65; cat /work/tarea.log; kill %1"
 ```
 
+> **Trampa común:** Usar rutas relativas (como `./tarea.sh` o `>> tarea.log`) dentro de una entrada de `crontab`, olvidar el salto de línea final en el archivo crontab o no redirigir `stderr` (`2>&1`), perdiendo los mensajes de error cuando algo falla a las 3:00 a. m.
+
+#### Ejercicio verificable 5
+¿Qué expresión `crontab` ejecutaría `/work/tarea.sh` todos los lunes a viernes a las 02:30 y por qué el script de este tema escribe en `/work/tarea.log` en lugar de `tarea.log`?
+
+**Respuesta esperada:** La expresión es `30 2 * * 1-5 /work/tarea.sh`. Usa la ruta absoluta `/work/tarea.log` porque `cron` ejecuta el trabajo desde `$HOME` (no desde `/work`), de modo que una ruta relativa escribiría el log en un directorio distinto al esperado.
+
 </details>
 
 ### Tema 6: Hardening básico — SSH sin contraseña, firewalls, SELinux/AppArmor · Básico · 20 min
@@ -269,21 +374,35 @@ docker run --rm -v "$(pwd)":/work -w /work alpine sh -c \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás generar un par de claves SSH, deshabilitar autenticación por contraseña, configurar reglas básicas de ufw y explicar qué aporta el control de acceso obligatorio de AppArmor/SELinux más allá de los permisos tradicionales.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Generar un par de claves SSH modernas (`ed25519`) e instalar la clave pública en `authorized_keys` con permisos estrictos (`600`).
+- Aplicar defensa en profundidad combinando autenticación SSH por clave (deshabilitando contraseñas), firewall de red (`ufw`/`iptables`) y control de acceso obligatorio (AppArmor/SELinux).
+- Explicar qué protege AppArmor/SELinux incluso cuando un servicio comprometido tiene permisos POSIX válidos.
+
+> **Problema real:** Un servidor recién creado quedó expuesto en el puerto 22 con `PasswordAuthentication yes`. En menos de cuatro horas recibió miles de intentos de fuerza bruta y un usuario de pruebas con contraseña débil fue comprometido, permitiendo acceso lateral al resto de la red interna.
+
+> **Modelo mental:** El hardening funciona por capas concéntricas (defensa en profundidad): las claves SSH cierran el acceso por fuerza bruta, el firewall cierra los puertos innecesarios desde la red y AppArmor/SELinux encierran a cada proceso en un perfil estricto del kernel aunque sea vulnerado.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     L1["Capa 1: Autenticación SSH por clave pública"] --> L2["Capa 2: Firewall (ufw/iptables)"] --> L3["Capa 3: SELinux / AppArmor"]
 ```
+
+#### Glosario del tema
+
+- **Autenticación por clave pública (`ed25519`):** Mecanismo criptográfico donde la clave privada permanece en el cliente y solo la pública (`.pub`) se guarda en `~/.ssh/authorized_keys` del servidor.
+- **Firewall de host (`ufw` / `nftables`):** Filtro de paquetes que aplica política por defecto de denegación entrante, abriendo únicamente los puertos necesarios (como 22, 80, 443).
+- **MAC (*Mandatory Access Control* — AppArmor/SELinux):** Control del kernel que restringe qué archivos, puertos y capacidades puede usar cada programa, independientemente de los permisos `rwx`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo0/hardening && cd academia-devops/src/modulo0/hardening
@@ -295,6 +414,13 @@ docker run --rm -v "$(pwd)":/work -w /work alpine sh -c \
   "apk add --no-cache openssh >/dev/null 2>&1; mkdir -p /root/.ssh; cat /work/clave_demo.pub > /root/.ssh/authorized_keys; chmod 600 /root/.ssh/authorized_keys; wc -l < /root/.ssh/authorized_keys"
 ```
 
+> **Trampa común:** Activar `ufw enable` o deshabilitar `PasswordAuthentication` en `/etc/ssh/sshd_config` sin haber permitido antes el puerto 22 ni probado en una segunda terminal que la clave pública funciona, bloqueándose el propio acceso al servidor remoto.
+
+#### Ejercicio verificable 6
+En el comando de verificación de este tema, ¿por qué es obligatorio ejecutar `chmod 600 /root/.ssh/authorized_keys` y qué archivo del par generado (`clave_demo` vs `clave_demo.pub`) nunca debe copiarse al servidor remoto?
+
+**Respuesta esperada:** OpenSSH en modo estricto (`StrictModes yes`) ignora `authorized_keys` si otros usuarios o el grupo pueden escribir en él, por eso se restringe a `600`. El archivo que nunca debe salir de tu máquina cliente es la clave privada (`clave_demo`); en el servidor solo se instala `clave_demo.pub`.
+
 </details>
 
 ### Tema 7: Redes — modelo OSI, TCP/IP, DNS y balanceadores de carga · Básico · 20 min
@@ -302,10 +428,18 @@ docker run --rm -v "$(pwd)":/work -w /work alpine sh -c \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás explicar en qué capa opera una herramienta de red concreta, resolver un nombre DNS manualmente y distinguir un balanceador de capa 4 de uno de capa 7.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Ubicar herramientas de diagnóstico (`nslookup`, `nc`, `curl`) dentro de las capas del modelo OSI / TCP-IP para aislar fallos de red.
+- Resolver un nombre DNS manualmente y comprobar conectividad TCP a un puerto concreto sin depender del navegador.
+- Distinguir un balanceador de capa 4 (TCP/UDP por IP y puerto) de uno de capa 7 (HTTP/HTTPS por ruta, cabeceras o host).
+
+> **Problema real:** Una API dejó de responder desde el clúster y el equipo pasó una hora revisando el código de la aplicación. Cuando finalmente ejecutaron `nslookup` y `nc -vz`, descubrieron que el problema era un registro DNS mal actualizado y un puerto 443 bloqueado por el firewall antes de llegar siquiera al servidor HTTP.
+
+> **Modelo mental:** Depurar red es subir una escalera de capas de abajo hacia arriba: primero ¿resuelve el nombre a una IP (`nslookup`)?, luego ¿acepta conexión TCP en ese puerto (`nc -vz`)?, y solo después ¿responde HTTP correctamente? Un balanceador L4 reparte conexiones TCP sin leer HTTP; uno L7 abre el sobre HTTP para enrutar por `/api` o cabeceras.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     Cliente --> DNS["DNS (ejemplo.com → 203.0.113.10)"] --> LB["Balanceador de carga"]
@@ -314,12 +448,18 @@ flowchart LR
     LB --> I3["Instancia 3"]
 ```
 
+#### Glosario del tema
+
+- **DNS (*Domain Name System*):** Sistema distribuido que traduce nombres legibles (`example.com`) en direcciones IP (registros `A`/`AAAA`).
+- **Balanceador Capa 4 (L4):** Distribuye tráfico basándose solo en IP y puerto TCP/UDP, sin inspeccionar cabeceras ni rutas de aplicación.
+- **Balanceador Capa 7 (L7):** Inspecciona el protocolo de aplicación (HTTP/HTTPS) para enrutar por ruta (`/api`), dominio (`Host`) o cabeceras y terminar TLS.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo0/redes && cd academia-devops/src/modulo0/redes
@@ -330,6 +470,13 @@ docker run --rm alpine sh -c \
   "apk add --no-cache bind-tools >/dev/null 2>&1; nslookup example.com; nc -vz example.com 443"
 ```
 
+> **Trampa común:** Usar `ping` (ICMP) como única prueba de salud de un servicio web: muchos balanceadores y firewalls en la nube bloquean ICMP aunque el puerto TCP 443 esté perfectamente abierto, generando falsos diagnósticos de "servidor caído".
+
+#### Ejercicio verificable 7
+Si `nslookup example.com` devuelve una dirección IP válida pero `nc -vz example.com 443` falla por timeout, ¿en qué capa se encuentra el problema y qué descartaste ya?
+
+**Respuesta esperada:** Ya descartaste un fallo de resolución DNS; el problema está en la conectividad de red o transporte (capa 3/4), como un firewall bloqueando el puerto 443, una ruta inaccesible o un servicio que no está escuchando en ese puerto.
+
 </details>
 
 ### Tema 8: Cultura DevOps y el ciclo Plan→Code→Build→Test→Release→Deploy→Operate→Monitor · Básico · 20 min
@@ -337,21 +484,35 @@ docker run --rm alpine sh -c \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás explicar el ciclo Plan→Code→Build→Test→Release→Deploy→Operate→Monitor como un flujo continuo, no lineal, y documentarlo para tu propio proyecto.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Explicar el ciclo infinito `Plan → Code → Build → Test → Release → Deploy → Operate → Monitor` y cómo la telemetría realimente la planificación.
+- Identificar qué prácticas técnicas y culturales eliminan los traspasos manuales entre desarrollo y operaciones.
+- Documentar el flujo DevOps concreto de un proyecto y verificarlo de forma reproducible.
+
+> **Problema real:** Un equipo entregaba paquetes ZIP a operaciones cada viernes por correo electrónico sin pruebas automatizadas ni métricas compartidas. Cuando fallaba un despliegue, desarrollo decía "en mi máquina funciona" y operaciones tardaba horas en reconstruir qué había cambiado, bloqueando nuevas entregas durante semanas.
+
+> **Modelo mental:** DevOps no es un puesto ni una herramienta aislada, sino un bucle de retroalimentación cerrado: lo que observas en `Monitor` y `Operate` (errores, latencia, uso real) alimenta directamente el siguiente `Plan`, y cada fase intermedia se automatiza para hacer entregas pequeñas, frecuentes y reversibles.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     Plan --> Code --> Build --> Test --> Release --> Deploy --> Operate --> Monitor --> Plan
 ```
+
+#### Glosario del tema
+
+- **Bucle de retroalimentación (*feedback loop*):** Conexión directa entre `Monitor`/`Operate` y `Plan` que convierte incidentes y métricas de producción en decisiones priorizadas de ingeniería.
+- **Integración y entrega continua (CI/CD):** Automatización de `Build`, `Test`, `Release` y `Deploy` para validar cada cambio pequeño de forma repetible.
+- **Responsabilidad compartida (*You build it, you run it*):** Principio cultural donde el mismo equipo que escribe el código participa en su observabilidad y operación en producción.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo0/cultura && cd academia-devops/src/modulo0/cultura
@@ -369,6 +530,13 @@ Crea el archivo `ciclo.md`:
 docker run --rm -v "$(pwd)":/work -w /work alpine sh -c "cat /work/ciclo.md; wc -l /work/ciclo.md"
 ```
 
+> **Trampa común:** Tratar el ciclo DevOps como una cascada lineal que termina en `Deploy`, sin cerrar el lazo `Operate → Monitor → Plan`. Desplegar rápido sin observabilidad ni aprendizaje de incidentes solo acelera la llegada de fallos a producción.
+
+#### Ejercicio verificable 8
+¿Por qué la flecha final del diagrama conecta `Monitor` de vuelta con `Plan` en lugar de terminar en `Operate`, y qué ejemplo concreto muestra `ciclo.md` de esa retroalimentación?
+
+**Respuesta esperada:** Porque el ciclo DevOps es continuo y los datos reales de producción guían el siguiente trabajo; en `ciclo.md` se refleja en `Plan: priorizamos incidentes reportados en Monitor`.
+
 </details>
 
 ### Tema 9: NGINX y proxies desde cero · Básico · 20 min
@@ -376,10 +544,18 @@ docker run --rm -v "$(pwd)":/work -w /work alpine sh -c "cat /work/ciclo.md; wc 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás levantar NGINX como proxy inverso delante de un backend real, conservar cabeceras como X-Forwarded-For, y diagnosticar un 502 Bad Gateway cuando el backend cae.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Configurar NGINX como proxy inverso delante de un backend Node.js aislado en Docker Compose sin exponer el puerto interno del backend al host.
+- Propagar cabeceras esenciales (`Host`, `X-Request-ID`, `X-Forwarded-For`, `X-Forwarded-Proto`) y emitir logs de acceso en formato JSON con tiempos de upstream.
+- Entender la semántica de barra final en `proxy_pass` y diagnosticar respuestas `502 Bad Gateway` o `504 Gateway Timeout`.
+
+> **Problema real:** Un equipo colocó NGINX delante de su API sin configurar `X-Forwarded-For` ni `proxy_read_timeout`. En los logs del backend todas las peticiones parecían venir de la IP interna de NGINX (inutilizando el *rate limiting* por cliente), y cuando una consulta se colgó, las conexiones quedaron abiertas hasta agotar los workers.
+
+> **Modelo mental:** Un proxy inverso es la recepción de un edificio: recibe todas las visitas externas en un único punto (`:8080`), anota cada entrada en el registro (`access_log` JSON con `$request_id`), pasa la tarjeta de identidad del visitante al oficina interna (`X-Forwarded-For`) y devuelve `502` si la oficina de atrás está cerrada.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   C[Cliente :8080] --> E[NGINX edge]
@@ -388,12 +564,18 @@ flowchart LR
   B -. no publica puerto al host .- E
 ```
 
+#### Glosario del tema
+
+- **Proxy inverso:** Servidor intermedio (como NGINX) que recibe peticiones de clientes externos, las reenvía a servidores internos (`upstream`) y devuelve sus respuestas ocultando la topología interna.
+- **`upstream`:** Bloque de NGINX que define uno o varios servidores backend destino junto con políticas de salud (`max_fails`, `fail_timeout`) y reutilización de conexiones (`keepalive`).
+- **`502 Bad Gateway` vs `504 Gateway Timeout`:** `502` indica que NGINX no pudo conectarse o recibió una respuesta inválida del backend; `504` indica que el backend aceptó la conexión pero tardó más que `proxy_read_timeout`.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir -p academia-devops/src/modulo0/nginx-demo/{nginx,backend}
 cd academia-devops/src/modulo0/nginx-demo
@@ -474,6 +656,13 @@ services:
     depends_on: [backend]
 ```
 
+> **Trampa común:** Olvidar la barra final `/` en `proxy_pass http://demo_api/;` dentro de `location /api/`. Sin esa barra, NGINX reenvía `/api/health` tal cual al backend (que responde `404` porque solo escucha `/health`); con la barra final, sustituye `/api/` por `/` y envía `/health`.
+
+#### Ejercicio verificable 9
+En esta configuración de `compose.yaml` y `nginx/default.conf`, ¿qué código HTTP devuelve `http://localhost:8080/api/health` si detienes el contenedor `backend` con `docker compose stop backend`, y qué ventaja de seguridad aporta usar `expose: ["3000"]` en lugar de `ports: ["3000:3000"]` en `backend`?
+
+**Respuesta esperada:** NGINX devuelve `502 Bad Gateway` al no poder conectar con `backend:3000`. Usar `expose` en lugar de `ports` evita publicar el puerto 3000 al host, forzando a que todo el tráfico pase obligatoriamente por el borde NGINX.
+
 </details>
 
 ### Tema 10: Usuarios, grupos, permisos compartidos y sudo con mínimo privilegio · Básico · 20 min
@@ -481,10 +670,18 @@ services:
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás crear usuarios y grupos, compartir una carpeta entre un equipo con permisos de grupo y el bit setgid, comprobar quién puede leer qué y conceder sudo solo para un comando concreto. Prerrequisitos: Temas 1 y 6 de este módulo (permisos y hardening).
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Crear usuarios y grupos de equipo (`groupadd`, `useradd`) y verificar sus identidades con `id`.
+- Configurar un directorio compartido con permisos de grupo y bit `setgid` (`chmod 2770`) para que todos los archivos nuevos hereden automáticamente el grupo del equipo.
+- Conceder privilegios `sudo` acotados a un único comando absoluto en `/etc/sudoers.d/` validando siempre la sintaxis con `visudo -cf`.
+
+> **Problema real:** Para que una operadora pudiera reiniciar un único servicio en producción, le otorgaron `ALL=(ALL) NOPASSWD: ALL` en `sudoers`, y en una carpeta compartida sin bit `setgid` cada archivo creado quedaba con el grupo privado del autor, rompiendo el acceso del resto del equipo cada mañana.
+
+> **Modelo mental:** El permiso de grupo + bit `setgid` (`2770`) convierte una carpeta en un espacio de equipo autosostenible (todo archivo nuevo hereda el grupo `despacho`), mientras que una regla granular en `/etc/sudoers.d/` entrega una llave que abre **solo** una cerradura específica (`/usr/bin/systemctl restart despacho.service`) en vez de la llave maestra de `root`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A[ana] --> G[grupo despacho]
@@ -493,12 +690,18 @@ flowchart LR
     A --> S[sudo: solo systemctl restart despacho]
 ```
 
+#### Glosario del tema
+
+- **Bit `setgid` en directorios (`2` en `2770`, mostrado como `s`):** Fuerza a que todo archivo o subdirectorio creado dentro herede automáticamente el grupo propietario del directorio padre en lugar del grupo primario del usuario.
+- **`/etc/sudoers.d/`:** Directorio modular para reglas de elevación de privilegios que deben tener permiso `440` y validarse con `visudo -cf`.
+- **Principio de mínimo privilegio:** Otorgar a cada usuario y proceso únicamente los permisos mínimos necesarios (grupos específicos y comandos exactos con ruta absoluta) para cumplir su tarea.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir usuarios-linux && cd usuarios-linux
@@ -565,6 +768,13 @@ beto fue rechazado (código 1)
     (root) NOPASSWD: /usr/bin/systemctl restart despacho.service
 ```
 
+> **Trampa común:** Editar `/etc/sudoers` o crear archivos en `/etc/sudoers.d/` sin validarlos con `visudo -cf` ni fijar `chmod 440`. Un solo error de sintaxis o permisos demasiado abiertos hace que `sudo` rechace el archivo o deje a todos los administradores sin poder elevar privilegios.
+
+#### Ejercicio verificable 10
+En la salida del laboratorio, `ana` tiene grupo primario `ana` (`gid=1002`), pero al ejecutar `sudo -u ana touch /srv/rutaflow/manifiestos/manana.csv` el archivo quedó con grupo `despacho` (`ana despacho`). ¿Qué bit exacto de `chmod 2770` provocó ese comportamiento?
+
+**Respuesta esperada:** El bit `setgid` (`2` en `2770`, visible como `drwxrws---`), que hace que los archivos creados dentro de `/srv/rutaflow/manifiestos` hereden el grupo `despacho` del directorio.
+
 </details>
 
 ### Tema 11: systemd: servicios, timers y logs con journalctl · Básico · 20 min
@@ -572,10 +782,18 @@ beto fue rechazado (código 1)
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás escribir una unidad de servicio y un timer de systemd, validarlos sin arrancarlos, calcular sus próximas ejecuciones y operar el servicio con systemctl y journalctl. Prerrequisitos: Temas 2, 5 y 10 de este módulo (procesos, cron y usuarios).
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Escribir una unidad de servicio (`Type=oneshot`) con usuario sin privilegios (`User=ana`) y directivas básicas de endurecimiento (`ProtectHome=true`, `NoNewPrivileges=true`).
+- Crear un `timer` de systemd con `OnCalendar` y `Persistent=true` como alternativa moderna y observable a `cron`.
+- Validar unidades con `systemd-analyze verify`, predecir futuras ejecuciones con `systemd-analyze calendar` y consultar la salida capturada en el journal con `journalctl`.
+
+> **Problema real:** Un servidor programaba un reporte crítico en `cron`, pero cuando la máquina estuvo apagada por mantenimiento a las 06:30, `cron` saltó la ejecución sin aviso y nadie encontró los errores porque el script no tenía rotación ni log centralizado. Con un timer de `systemd` con `Persistent=true` y `journalctl`, la tarea pendiente se dispara al volver a encender y su `stdout`/`stderr` queda indexado por unidad.
+
+> **Modelo mental:** `systemd` separa **qué** ejecutar (`.service`) de **cuándo** ejecutarlo (`.timer`), aísla el proceso con directivas de seguridad declarativas y captura automáticamente todo lo que el script imprime a `stdout`/`stderr` dentro del `journal` consultable por unidad y fecha.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     T[reporte-despacho.timer] -- 06:30 --> S[reporte-despacho.service]
@@ -584,12 +802,18 @@ flowchart LR
     J --> Q[journalctl -u reporte-despacho]
 ```
 
+#### Glosario del tema
+
+- **Unidad `.service` (`Type=oneshot`):** Definición de systemd para tareas que ejecutan un comando hasta completarse y terminan, en lugar de quedar como demonio residente.
+- **Unidad `.timer` (`OnCalendar`, `Persistent=true`):** Programador nativo de systemd que activa el servicio homónimo según calendario y recupera ejecuciones perdidas si el equipo estuvo apagado.
+- **`journalctl`:** Herramienta para consultar los logs estructurados capturados por `systemd-journald` filtrando por unidad (`-u`), rango temporal (`--since`) o severidad.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir systemd-despacho && cd systemd-despacho
@@ -642,5 +866,12 @@ systemd-analyze verify /etc/systemd/system/reporte-despacho.service /etc/systemd
 echo "--- próximas ejecuciones del timer"
 systemd-analyze calendar --iterations=3 --base-time='2026-10-30 12:00' 'Mon..Sat *-*-* 06:30:00' | grep -E 'Original|Normalized|Next|Iter'
 ```
+
+> **Trampa común:** Editar archivos en `/etc/systemd/system/` y olvidar ejecutar `systemctl daemon-reload` antes de habilitar o reiniciar el timer, o habilitar (`enable`) el `.service` en lugar del `.timer` cuando la tarea debe correr por calendario.
+
+#### Ejercicio verificable 11
+En `reporte-despacho.timer`, ¿qué efecto práctico tiene `Persistent=true` si el servidor está apagado el sábado a las 06:30 y arranca a las 08:00, y por qué `reporte-despacho.sh` no necesita redirigir su salida a un archivo `.log` propio?
+
+**Respuesta esperada:** Con `Persistent=true`, systemd detecta que la ejecución programada de las 06:30 se perdió y la dispara automáticamente al arrancar a las 08:00. El script escribe directo a `stdout` porque systemd captura toda la salida estándar y de error en el journal, consultable con `journalctl -u reporte-despacho`.
 
 </details>

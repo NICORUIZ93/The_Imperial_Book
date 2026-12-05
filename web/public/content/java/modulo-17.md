@@ -281,7 +281,7 @@ Java de forma segura y ordenada?
 - **Ejemplo:** en `MiniPool.java`, cinco consultas usan solo 2 conexiones físicas.
 - **Error típico:** obtener conexiones sin try-with-resources: `pool agotado: 0 libres tras 200 ms`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1149,7 +1149,7 @@ tanto, otro proceso puede estar leyendo ese saldo a medias. ¿Cómo agrupas las 
 - **Ejemplo:** `saldoForUpdate` en `TransferenciaService`, líneas 74–75.
 - **Error típico:** bloquear las cuentas en orden distinto en dos transferencias (A→B y B→A): se produce un deadlock.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

@@ -283,7 +283,7 @@ Este tema usa **funciones con parámetros con nombre** (Módulo 0, Tema 2), **ex
 - **Ejemplo:** `Expected: <13450>  Actual: <13500>`.
 - **Error típico:** nombres de prueba como «test 1».
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en la báscula de una oficina de envíos. Cada mañana alguien pone encima una pesa de 1 kg conocida y mira si
@@ -623,7 +623,7 @@ Este tema usa **pruebas de widgets** (Módulo 1), **keys** (Módulo 1, Tema 5) y
 - **Ejemplo:** `RepositorioFalso(fallarAlMarcar: true)` y su lista `marcadas`.
 - **Error típico:** falsos tan complejos que necesitan sus propias pruebas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina un ensayo de teatro con el tiempo en tus manos. Puedes detener la obra, mirar el escenario, mover a un actor
@@ -959,7 +959,7 @@ anónimas** (Módulo 0, Tema 2).
 - **Ejemplo:** un mock y un controlador nuevos por prueba.
 - **Error típico:** crear el mock una vez para todo el archivo: `verify(...).called(1)` cuenta las llamadas de todas las pruebas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En el rodaje de una película, la escena peligrosa no la hace el actor: la hace un doble. El doble sigue un guion
@@ -1276,7 +1276,7 @@ Este tema usa **la herramienta de pantallazos** (Módulo 1), que ya era una prue
 - **Ejemplo:** `cargarFuentes()`, `tamanoPantalla(...)` y datos fijos.
 - **Error típico:** goldens con la fuente de prueba de Flutter (cuadros grises), que no muestran el texto real.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en la prueba de color de una imprenta. Antes de imprimir mil folletos, el cliente aprueba una hoja. Desde
@@ -1594,7 +1594,7 @@ Este tema usa **las pruebas de integración en Linux** (Módulo 7, Tema 1) y **t
 - **Ejemplo:** la línea 66 de `pantalla_ruta.dart`: el botón «Reintentar» del estado de error.
 - **Error típico:** ignorar las líneas sin cubrir de los caminos de error.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un fabricante de bicicletas revisa cada pieza en el banco: frenos, cadena, ruedas. Aun así, antes de vender, alguien

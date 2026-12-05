@@ -90,7 +90,7 @@ Linealizar es exactamente eso: cambiar la curva por su recta tangente en el punt
 - **Ejemplo:** un controlador de nivel con ganancias distintas para \(2\) m y \(6\) m.
 - **Error típico:** programar ganancias sin garantizar continuidad entre zonas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Dibuja la curva de caudal contra altura. Es una curva, no una recta. Si el tanque trabaja siempre cerca de \(4\) m, solo usas un tramo pequeño de esa curva. En ese tramo, la curva y su recta tangente son casi indistinguibles.

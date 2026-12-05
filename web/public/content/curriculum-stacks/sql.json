@@ -86,6 +86,126 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "`INNER`/`LEFT JOIN` y prevención de explosión cartesiana",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-inner-left-join-y-prevencion-de-explosion-cartesiana"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "CTEs (`WITH`) y funciones de ventana (`OVER`, `PARTITION BY`)",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-ctes-with-y-funciones-de-ventana-over-partition-by"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "B-Tree, regla del prefijo izquierdo e índices parciales",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-b-tree-regla-del-prefijo-izquierdo-e-indices-parciales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Lectura real de `EXPLAIN (ANALYZE, BUFFERS)`",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-lectura-real-de-explain-analyze-buffers"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "MVCC, anomalías concurrentes y niveles de aislamiento",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-mvcc-anomalias-concurrentes-y-niveles-de-aislamiento"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Colas de trabajo seguras en SQL (`FOR UPDATE SKIP LOCKED`) y prevención de deadlocks",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-colas-de-trabajo-seguras-en-sql-for-update-skip-locked-y-prevencion-de-deadlocks"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Bloqueos DDL y patrón Expand-and-Contract",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-bloqueos-ddl-y-patron-expand-and-contract"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Respaldos verificables (`pg_dump` / `pg_restore`) y simulacro de recuperación",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-respaldos-verificables-pg-dump-pg-restore-y-simulacro-de-recuperacion"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

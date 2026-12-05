@@ -7,17 +7,32 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás crear y ejecutar un proyecto modular con ESM, reconocer un módulo CommonJS y diagnosticar el error que aparece al mezclar ambos formatos. Separarás el dominio de entregas del proyecto de su punto de entrada mediante exports nombrados.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Configurar un proyecto Node.js en modo ESM mediante `"type": "module"` en `package.json` y separar el dominio (`crearGuia`) de su punto de entrada.
+- Distinguir la resolución estática de `import`/`export` en ESM frente a la carga dinámica con `require` en CommonJS.
+- Diagnosticar errores típicos al ejecutar módulos ESM directamente en Node, como omitir la extensión `.js` o mezclar sintaxis CommonJS y ESM.
+
+> **Problema real:** Un servicio Node.js migrado parcialmente a `import`/`export` falla al arrancar con `ERR_MODULE_NOT_FOUND` porque las rutas relativas omiten `.js`, o lanza `ReferenceError: require is not defined in ES module scope` al mezclar archivos CommonJS sin extensión `.cjs`.
+
+> **Modelo mental:** En ESM el motor V8 construye el grafo completo de módulos en tres fases antes de ejecutar código (construcción, instanciación de bindings vivos y evaluación); en CommonJS, `require()` se ejecuta de forma síncrona durante el tiempo de ejecución devolviendo una copia del objeto `module.exports`.
+
+#### Glosario del tema
+
+- **ESM (ECMAScript Modules):** Sistema estándar de módulos de JavaScript basado en `import`/`export` estáticos, analizable antes de la ejecución.
+- **CommonJS (CJS):** Formato histórico de Node.js basado en `require()` y `module.exports`, resuelto dinámicamente en tiempo de ejecución.
+- **Export nombrado:** Contrato explícito (`export function crearGuia`) que obliga al consumidor a importar el símbolo con su nombre exacto y facilita el análisis estático.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     ESM["ESM: import/export estático"] --> GRAPH["grafo analizable"] --> SHAKE["tree-shaking"]
     CJS["CommonJS: require dinámico"] --> RUNTIME["resolución al ejecutar"]
 ```
 
-#### ► REGLA PRÁCTICA
+#### REGLA PRÁCTICA
 Para código nuevo, usa ESM (`import`/`export`): al ser estático, una herramienta de build puede analizar el grafo de dependencias antes de ejecutar nada y eliminar lo que no se usa (tree-shaking). Solo recurre a `require` dinámico de CommonJS cuando necesites decidir en tiempo de ejecución qué módulo cargar, algo que ESM no permite de forma estática.
 
 </details>
@@ -25,7 +40,7 @@ Para código nuevo, usa ESM (`import`/`export`): al ser estático, una herramien
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-esm-cjs
@@ -71,6 +86,14 @@ const guia = crearGuia("RF-101");
 console.log(guia);
 ```
 
+> **Trampa común:** Importar `./dominio/guia` sin la extensión `.js` funciona en algunos bundlers pero falla en Node.js puro con `ERR_MODULE_NOT_FOUND`, porque el algoritmo de resolución ESM de Node exige rutas explícitas con extensión.
+
+#### Ejercicio verificable 1
+
+Si en `src/main.js` cambias `import { crearGuia } from "./dominio/guia.js"` por `const { crearGuia } = require("./dominio/guia.js")` manteniendo `"type": "module"` en `package.json`, ¿qué error lanza Node.js al ejecutar `npm start` y por qué?
+
+**Respuesta esperada:** Lanza `ReferenceError: require is not defined in ES module scope` porque `"type": "module"` le indica a Node que interprete todos los `.js` del paquete como ESM, donde `require` no existe como variable global del módulo.
+
 </details>
 
 ### Tema 2: Tree-shaking y code-splitting · Intermedio · 40 min
@@ -78,10 +101,25 @@ console.log(guia);
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás diferenciar eliminación de código no usado y carga bajo demanda, generar un bundle de producción y comprobar ambos efectos inspeccionando artefactos reales. Optimizarás el reporte de entregas del proyecto con evidencia, no por suposición.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Diferenciar la eliminación de código muerto (*tree-shaking*) de la división en fragmentos bajo demanda (*code-splitting*) con `import()`.
+- Generar un bundle de producción con Vite/Rollup y verificar en los artefactos reales que `reporteNuncaUsado` desapareció y `auditoria.js` quedó en un chunk separado.
+- Medir el impacto de ambas técnicas en el tamaño del chunk inicial de la aplicación.
+
+> **Problema real:** Una aplicación web tarda varios segundos en volverse interactiva en conexiones móviles porque importa estáticamente módulos pesados de reportes y auditoría que el usuario solo abre en una pantalla secundaria, y además incluye utilidades nunca invocadas con efectos laterales ocultos que impiden al bundler descartarlas.
+
+> **Modelo mental:** Rollup recorre el árbol sintáctico (AST) desde el punto de entrada siguiendo únicamente los `import` estáticos que realmente se referencian para podar exports puros no usados (*tree-shaking*); cuando encuentra un `import()` dinámico, corta el grafo en ese borde y emite un chunk independiente que el navegador descarga solo cuando se ejecuta esa línea.
+
+#### Glosario del tema
+
+- **Tree-shaking:** Eliminación en tiempo de build de exports ESM no referenciados y libres de efectos laterales (*side effects*).
+- **Code-splitting:** Separación del bundle en múltiples chunks para que el navegador descargue únicamente el código necesario en la carga inicial.
+- **Efecto lateral (*side effect*):** Código que muta estado externo al evaluarse el módulo (como modificar `window` o registrar listeners globales), impidiendo que el bundler lo elimine de forma segura.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     SOURCE["módulos fuente"] --> SHAKE["eliminar exports no usados"] --> MAIN["chunk inicial"]
@@ -93,7 +131,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-code-splitting
@@ -138,6 +176,14 @@ document.querySelector("#auditoria").addEventListener("click", async () => {
 });
 ```
 
+> **Trampa común:** Importar `auditoria.js` de forma estática en otro archivo del proyecto anula el *code-splitting*: Rollup detecta que el módulo ya es requerido al arranque y lo fusiona dentro del chunk inicial aunque mantengas el `import()` dinámico en el manejador del clic.
+
+#### Ejercicio verificable 2
+
+Tras ejecutar `npm run build` con el código del tema, buscas en la carpeta `dist/assets/` las cadenas `MARCADOR_ELIMINADO` y `AUDITORIA_CARGADA`. ¿En qué archivo debería aparecer cada una?
+
+**Respuesta esperada:** `MARCADOR_ELIMINADO` no debe aparecer en ningún archivo porque `reporteNuncaUsado` no se importa y el *tree-shaking* lo elimina; `AUDITORIA_CARGADA` debe aparecer únicamente en un chunk separado del bundle principal, cargado al hacer clic en `#auditoria`.
+
 </details>
 
 ### Tema 3: Vite y esbuild · Intermedio · 40 min
@@ -145,10 +191,25 @@ document.querySelector("#auditoria").addEventListener("click", async () => {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás crear desde una carpeta vacía una aplicación con Vite, explicar qué ocurre durante desarrollo y producción, ejecutar ambos modos e interpretar un error de resolución. El resultado será la primera interfaz web ejecutable del proyecto.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Crear una aplicación web con Vite desde cero y ejecutar tanto el servidor de desarrollo (`npm run dev`) como el artefacto de producción (`npm run build` + `npm run preview`).
+- Explicar por qué Vite usa ESM nativo y `esbuild` en desarrollo, pero delega el empaquetado de producción a Rollup.
+- Diagnosticar errores de resolución de módulos o assets al servir la aplicación en desarrollo frente a la vista previa de producción.
+
+> **Problema real:** Un equipo nota que el servidor de desarrollo tarda 40 segundos en arrancar tras añadir nuevas pantallas porque el bundler reconstruye todo el grafo en cada inicio, y al pasar a producción aparecen rutas rotas a estilos o scripts que sí funcionaban en local.
+
+> **Modelo mental:** En desarrollo, Vite sirve cada módulo ESM bajo demanda al navegador y usa `esbuild` (escrito en Go) solo para pre-empaquetar dependencias de `node_modules` y transpilar archivos individuales al vuelo; en producción, Rollup analiza el grafo entero para generar chunks minificados con hash de contenido en `dist/`.
+
+#### Glosario del tema
+
+- **Vite:** Herramienta de frontend que combina un servidor de desarrollo basado en ESM nativo con un pipeline de build de producción sobre Rollup.
+- **esbuild:** Empaquetador y transpilador ultrarrápido escrito en Go que Vite emplea en desarrollo para pre-empaquetar dependencias y transformar sintaxis.
+- **Hash de contenido:** Sufijo derivado del contenido de un asset compilado (por ejemplo `index-4a9b2c.js`) que permite caché agresiva en CDN sin servir versiones obsoletas.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     DEV["npm run dev"] --> NATIVE["ESM nativo + transformaciones esbuild"]
@@ -160,7 +221,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-vite
@@ -207,6 +268,14 @@ npm run build
 npm run preview
 ```
 
+> **Trampa común:** Dar por válida la aplicación solo porque funciona con `npm run dev` sin probar `npm run build` y `npm run preview`; los errores de rutas públicas, imports dinámicos no analizables o variables de entorno solo suelen aflorar en el bundle generado por Rollup.
+
+#### Ejercicio verificable 3
+
+¿Por qué `npm run dev` arranca casi al instante incluso cuando el proyecto crece en número de módulos, mientras que `npm run build` tarda proporcionalmente al tamaño total del código?
+
+**Respuesta esperada:** Porque en desarrollo Vite no empaqueta toda la aplicación antes de arrancar: sirve los archivos ESM al navegador solo cuando una ruta los solicita; en `npm run build`, Rollup debe recorrer, optimizar, minificar y dividir todo el grafo para producir `dist/`.
+
 </details>
 
 ### Tema 4: package.json — exports, type y scripts · Intermedio · 40 min
@@ -214,10 +283,25 @@ npm run preview
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás configurar type, scripts y exports con una intención concreta, ejecutar el contrato operativo del proyecto y diagnosticar JSON inválido o una exportación no autorizada. Dejarás este proyecto reproducible para otra persona.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Configurar `"type"`, `"scripts"` y `"exports"` en `package.json` con un contrato claro entre el paquete y sus consumidores.
+- Encapsular rutas internas de una librería mediante el mapa `"exports"` para exponer únicamente los puntos de entrada públicos.
+- Ejecutar verificaciones reproducibles con `npm run check` y diagnosticar errores de JSON inválido o subrutas no exportadas.
+
+> **Problema real:** Un consumidor importa directamente un archivo interno (`@academia/dominio/src/interno.js`) que el equipo de mantenimiento refactoriza semanas después, rompiendo la compilación de varios proyectos porque el paquete nunca restringió su API pública en `package.json`.
+
+> **Modelo mental:** `package.json` actúa como manifiesto de resolución para Node.js y los bundlers: `"type"` fija el modo de parseo de los `.js`, `"exports"` crea una frontera estricta que bloquea cualquier subruta no declarada con `ERR_PACKAGE_PATH_NOT_EXPORTED`, y `"scripts"` estandariza los comandos que ejecutan desarrolladores y CI.
+
+#### Glosario del tema
+
+- **Mapa `exports`:** Campo de `package.json` que define explícitamente qué subrutas puede importar un consumidor externo y oculta los archivos internos del paquete.
+- **`"type": "module"`:** Declaración del manifiesto que hace que Node.js interprete todos los archivos `.js` del alcance del paquete como ESM.
+- **Contrato de scripts:** Conjunto de comandos declarados en `"scripts"` (`dev`, `build`, `preview`, `check`) que garantizan la misma forma de construir y validar el proyecto en cualquier máquina.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     TYPE["type: formato de módulos"] --> NODE["interpretación de .js"]
@@ -230,7 +314,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-package-exports
 cd ejemplo-package-exports
@@ -268,6 +352,14 @@ mkdir src
 npm run check
 ```
 
+> **Trampa común:** Añadir `"exports"` a una librería y olvidar incluir el punto de entrada raíz `"."` o declarar una coma final inválida en `package.json`; en el primer caso `import "@academia/dominio"` fallará con `ERR_PACKAGE_PATH_NOT_EXPORTED` y en el segundo `npm` abortará al parsear el JSON.
+
+#### Ejercicio verificable 4
+
+Dado el `package.json` de `@academia/dominio` del ejemplo (con `"exports"` definiendo solo `"."` y `"./estados"`), ¿qué sucede si otro paquete intenta ejecutar `import { crearGuia } from "@academia/dominio/src/guia.js"`?
+
+**Respuesta esperada:** Node.js y el bundler rechazan la importación con el error `ERR_PACKAGE_PATH_NOT_EXPORTED`, porque el campo `"exports"` bloquea el acceso a cualquier archivo interno que no esté listado explícitamente en el mapa.
+
 </details>
 
 ### Tema 5: import() dinámico e import.meta · Avanzado · 40 min
@@ -275,15 +367,30 @@ npm run check
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás cargar un módulo solo cuando el usuario lo solicite, manejar el rechazo de esa carga y resolver un recurso relativo con import.meta.url. Integrarás una auditoría diferida en el proyecto sin bloquear la experiencia principal.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Cargar módulos bajo demanda con `import()` dinámico y gestionar estados de carga, bloqueo de clics repetidos y recuperación ante fallos de red.
+- Resolver rutas a recursos relativos al módulo actual usando `new URL("./datos/catalogo.json", import.meta.url)` sin depender del directorio de trabajo ni de la ruta HTML.
+- Integrar una funcionalidad opcional (`abrirAuditoria`) que no penaliza el arranque de la aplicación.
+
+> **Problema real:** Un módulo intenta cargar `./datos/catalogo.json` usando una ruta relativa como cadena simple (`fetch("./datos/catalogo.json")`), lo que funciona en `/` pero devuelve 404 cuando el usuario navega a una subruta como `/entregas/RF-101`, y un error de red al hacer `import()` deja el botón deshabilitado de forma permanente.
+
+> **Modelo mental:** `import()` es una expresión que devuelve una `Promise` resuelta con el objeto de espacio de nombres del módulo cuando el chunk termina de descargarse y evaluarse; `import.meta.url` expone la URL absoluta del archivo donde vive el código actual, permitiendo que `new URL(relativa, import.meta.url)` sea estable en cualquier ruta y detectable por Vite para empaquetar el asset.
+
+#### Glosario del tema
+
+- **`import()` dinámico:** Expresión asíncrona que solicita y evalúa un módulo en tiempo de ejecución devolviendo una promesa con sus exports.
+- **`import.meta.url`:** Metadato estándar de ESM que contiene la URL absoluta del módulo actual tanto en navegadores como en Node.js.
+- **Recuperación de UI ante rechazo:** Manejo del bloque `catch` que informa al usuario y reactiva el control (`boton.disabled = false`) cuando falla la descarga del chunk.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-import-dinamico
 cd ejemplo-import-dinamico
@@ -325,6 +432,14 @@ npm run dev
 npm run build
 ```
 
+> **Trampa común:** Deshabilitar el botón antes del `await import(...)` y olvidar rehabilitarlo dentro del `catch`; si la conexión se corta momentáneamente al descargar el chunk diferido, el usuario queda sin posibilidad de reintentar sin recargar toda la página.
+
+#### Ejercicio verificable 5
+
+En `src/main.js`, ¿por qué `boton.disabled = false` está dentro del `catch` y no en un `finally`? ¿Qué ocurriría si la carga tiene éxito y el usuario vuelve a pulsar el botón?
+
+**Respuesta esperada:** Al poner `boton.disabled = false` solo en `catch`, si la carga falla el usuario puede reintentar, mientras que si tiene éxito el botón permanece deshabilitado evitando disparar `abrirAuditoria` de forma repetida e innecesaria sobre una auditoría ya cargada.
+
 </details>
 
 ### Tema 6: Webpack, Rollup y Babel/SWC · Avanzado · 45 min
@@ -332,10 +447,25 @@ npm run build
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás separar las responsabilidades de servidor de desarrollo, bundler y transformador, comparar alternativas con criterios medibles y registrar una decisión técnica. Mantendrás Vite en el proyecto o justificarás un cambio con evidencia reproducible.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Separar las responsabilidades de servidor de desarrollo, bundler de producción y transpilador de sintaxis entre Vite, Rollup, Webpack, Babel y SWC.
+- Documentar una decisión arquitectónica (ADR) basada en criterios observables en lugar de preferencias subjetivas.
+- Medir de forma repetible la cantidad de chunks y el peso total en bytes de `dist/assets/` mediante un script Node.js.
+
+> **Problema real:** Un equipo migra de bundler por moda sin medir antes ni después, duplicando la complejidad de configuración (Babel + Webpack manual) cuando el cuello de botella real era una librería pesada sin dividir en chunks.
+
+> **Modelo mental:** El pipeline moderno divide el trabajo en tres capas: transpilación de sintaxis (Babel, SWC o esbuild), resolución y empaquetado del grafo de módulos (Rollup o Webpack) y orquestación de desarrollo rápido (Vite); evaluar una herramienta requiere medir tiempo de build, número de chunks y bytes emitidos sobre el mismo código fuente.
+
+#### Glosario del tema
+
+- **ADR (Architecture Decision Record):** Documento breve que registra el contexto, las alternativas evaluadas, la decisión tomada y sus consecuencias medibles.
+- **Bundler:** Herramienta (como Rollup o Webpack) que recorre el grafo de dependencias y genera los artefactos optimizados para producción.
+- **Transpilador:** Compilador fuente a fuente (como Babel, SWC o esbuild) que traduce sintaxis moderna o TypeScript a JavaScript compatible con los entornos objetivo.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     NEED{"Necesidad principal"}
@@ -350,7 +480,7 @@ flowchart TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-build-tools
@@ -395,6 +525,14 @@ npm run build
 node scripts/medir-build.js
 ```
 
+> **Trampa común:** Confundir el rol de un transpilador (Babel/SWC) con el de un bundler (Rollup/Webpack): transpilar archivos de forma aislada no resuelve *tree-shaking* ni *code-splitting* entre módulos, y medir el rendimiento solo por percepción visual oculta regresiones de peso en `dist/assets/`.
+
+#### Ejercicio verificable 6
+
+En `scripts/medir-build.js`, ¿por qué se utiliza `Promise.all(archivos.map(...))` junto con `new URL("../dist/assets/", import.meta.url)` en lugar de leer los tamaños secuencialmente con una ruta relativa como `"./dist/assets"`?
+
+**Respuesta esperada:** `new URL(..., import.meta.url)` garantiza que la ruta a `dist/assets/` funcione sin importar desde qué directorio se invoque `node`, y `Promise.all` consulta los metadatos (`stat`) de todos los chunks en paralelo para obtener la suma total de bytes más rápido.
+
 </details>
 
 ### Tema 7: Módulos ES a fondo: top-level await, ciclos de importación e import maps · Avanzado · 45 min
@@ -402,10 +540,25 @@ node scripts/medir-build.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Vas a crear cinco archivos pequeños y ejecutarlos con Node.js 22 o superior. Crea la carpeta academia-labs/javascript/esm-a-fondo. Todos los archivos usan la extensión .mjs, así Node los trata como módulos ES sin tocar package.json.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Utilizar *top-level `await`* en un módulo `.mjs` para cargar configuración asíncrona antes de que los módulos consumidores continúen su evaluación.
+- Explicar cómo funcionan los *live bindings* de ESM en dependencias circulares (`a.mjs` ↔ `b.mjs`) y por qué leer un import dentro de una función evita errores de inicialización.
+- Ejecutar módulos ES nativos en Node.js usando la extensión `.mjs` sin modificar `package.json`.
+
+> **Problema real:** Dos módulos que se importan mutuamente fallan en producción con `ReferenceError: Cannot access 'nombreA' before initialization` porque uno lee el valor importado en el nivel superior antes de que el otro haya terminado de evaluar sus `const`.
+
+> **Modelo mental:** En ESM las importaciones no son copias sino enlaces vivos (*live bindings*) a la memoria del módulo exportador; si un módulo usa *top-level `await`*, V8 pausa la evaluación de todos sus dependientes hasta que la promesa se resuelva, y en un ciclo de importación las declaraciones `function` se elevan durante la instanciación mientras que las `const` permanecen en la Zona Muerta Temporal (TDZ) hasta que se evalúa su línea.
+
+#### Glosario del tema
+
+- **Top-level `await`:** Capacidad de usar `await` directamente en el cuerpo principal de un módulo ES, convirtiendo su evaluación en asíncrona para todo módulo que lo importe.
+- **Live binding (enlace vivo):** Vínculo directo de solo lectura entre un `import` y la variable exportada, cuyo valor refleja el estado actual tras la evaluación.
+- **Ciclo de importación:** Relación en la que el módulo A importa a B y B importa a A; es seguro solo si los valores `const`/`let` se leen después de la evaluación (por ejemplo, dentro de funciones).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     M["main.mjs"] --> C["config.mjs<br/>top-level await"]
@@ -420,7 +573,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```json
 { "region": "bogota" }
@@ -466,6 +619,14 @@ console.log(saludar());
 console.log(`B lee a A después de evaluar: ${quienEsA()}`);
 ```
 
+> **Trampa común:** Leer `nombreA` en el nivel superior de `b.mjs` (por ejemplo `console.log(nombreA)`) cuando `a.mjs` importó a `b.mjs` primero; como `const nombreA = 'A'` todavía no se ha evaluado, V8 lanza `ReferenceError: Cannot access 'nombreA' before initialization` (TDZ).
+
+#### Ejercicio verificable 7
+
+Si en `b.mjs` añades `export const copia = nombreA;` en el nivel superior y ejecutas `node main.mjs`, ¿por qué falla mientras que `quienEsA()` funciona correctamente?
+
+**Respuesta esperada:** Falla con `ReferenceError` porque `main.mjs` importa `a.mjs`, que evalúa `b.mjs` antes de ejecutar la línea `export const nombreA = 'A'`; en ese instante `nombreA` está en la TDZ, mientras que `quienEsA()` solo lee el *live binding* cuando se invoca después de que ambos módulos ya terminaron de evaluarse.
+
 </details>
 
 ### Tema 8: Cadena de suministro npm: lockfile, integridad y paquetes alterados · Avanzado · 45 min
@@ -473,10 +634,25 @@ console.log(`B lee a A después de evaluar: ${quienEsA()}`);
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa Node.js 24 LTS (o 20+) y una terminal. Crea la carpeta academia-labs/javascript/cadena-suministro. El ejemplo simula la publicación y la instalación sin descargar nada, así puedes alterar un paquete sin riesgo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Explicar cómo `package-lock.json` registra hashes criptográficos (`sha512-...`) para garantizar que cada instalación descargue exactamente los mismos bytes.
+- Reproducir localmente la verificación de integridad que realiza `npm ci` usando `node:crypto` sobre un paquete legítimo y uno alterado.
+- Identificar por qué un fallo `EINTEGRITY` protege contra compromisos en la cadena de suministro y cuándo usar `npm ci` en lugar de `npm install`.
+
+> **Problema real:** Un pipeline de CI ejecuta `npm install` sin respetar el lockfile o ignora un cambio inesperado de hash tras un compromiso en un registro de paquetes, empaquetando en producción código malicioso inyectado que exfiltra credenciales del navegador.
+
+> **Modelo mental:** Un hash SHA-512 actúa como huella digital determinista de cada archivo `.tgz` en `package-lock.json`; al ejecutar `npm ci`, el gestor recalcula el hash de los bytes descargados y aborta inmediatamente con `EINTEGRITY` si un solo byte difiere respecto al lockfile versionado en el repositorio.
+
+#### Glosario del tema
+
+- **Lockfile (`package-lock.json`):** Archivo determinista que fija versiones exactas, árbol resuelto y hashes de integridad de todas las dependencias directas y transitivas.
+- **Integridad SRI (`sha512-...`):** Resumen criptográfico en formato Subresource Integrity usado por npm para comprobar que un paquete no fue modificado tras su registro.
+- **`npm ci`:** Comando de instalación limpia diseñado para CI y producción que borra `node_modules`, exige `package-lock.json` y falla si existe cualquier discrepancia de versiones o integridad.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     P["npm publish<br/>rutas-util 1.0.0"] --> R["Registro npm"]
@@ -491,7 +667,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```js
 import { createHash } from 'node:crypto';
@@ -539,6 +715,14 @@ lockfile registrado con sha512-nnu+uJngDBWve…
 rutas-util-1.0.0.tgz: coincide
 rutas-util-alterado.tgz: NO coincide, npm rechazaría la instalación
 ```
+
+> **Trampa común:** Borrar `package-lock.json` y volver a ejecutar `npm install` para "arreglar" un error `EINTEGRITY` sin investigar la causa; eso sobrescribe el hash esperado y acepta silenciosamente el paquete potencialmente alterado.
+
+#### Ejercicio verificable 8
+
+En `verificar-integridad.mjs`, si alguien añadiera únicamente un espacio en blanco al final de `rutas-util-1.0.0.tgz` sin cambiar su código lógico, ¿qué veredicto imprimiría el script y por qué?
+
+**Respuesta esperada:** Imprimiría `NO coincide, npm rechazaría la instalación`, porque SHA-512 calcula el digest sobre los bytes exactos del archivo y cualquier cambio mínimo (incluso un solo espacio) produce un hash completamente distinto.
 
 </details>
 

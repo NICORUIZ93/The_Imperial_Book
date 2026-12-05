@@ -32,7 +32,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Con deficiencia angular \(\phi = 30^\circ\), el parámetro \(\alpha = \frac{1 - \operatorname{sen}(30^\circ)}{1 + \operatorname{sen}(30^\circ)} = \frac{1}{3}\).
 - **Error típico:** Colocar \(p < z\) creyendo que estás haciendo un adelanto (con \(p < z\) añades atraso de fase y empeoras la estabilidad transitoria).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -98,7 +98,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Un compensador de atraso coloca un cero y un polo pegados cerca del origen como una pareja silenciosa: lejos de ahí (en el polo rápido \(s_d\)) sus ángulos se cancelan casi por completo, pero en \(s = 0\) (bajas frecuencias) multiplican la ganancia por \(\beta = z/p\).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 En \(s \to 0\):
 \[G_c(0) = \frac{z}{p} = \beta > 1 \qquad (z > p \text{ y ambos } \ll |s_d|)\]
@@ -154,7 +154,7 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `op-amp`, `redes RC`, `implementación analógica`
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Una red inversora con impedancias RC en entrada (\(R_1 \parallel C_1\)) y realimentación (\(R_2 \parallel C_2\)) implementa:
 \[G_c(s) = -\frac{R_2}{R_1}\cdot\frac{R_1 C_1 s + 1}{R_2 C_2 s + 1} = -\frac{C_1}{C_2}\cdot\frac{s + \frac{1}{R_1 C_1}}{s + \frac{1}{R_2 C_2}}\]

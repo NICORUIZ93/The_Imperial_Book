@@ -110,7 +110,7 @@ Este tema usa **`struct` y valores** (Módulo 0, Tema 2), **protocolos con tipo 
 - **Ejemplo:** `TarjetaEnvio` usa `InsigniaEstado`, y `ListaTarjetas` usa `TarjetaEnvio`.
 - **Error típico:** copiar y pegar el mismo trozo de interfaz en vez de extraerlo a una vista con parámetros.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en cómo se pide un mueble a un carpintero. No le dices qué movimientos hacer con el serrucho: le entregas un
@@ -765,7 +765,7 @@ Este tema usa **el `body` y la composición** (Tema 1) y **los genéricos** (Mó
 - **Ejemplo:** en la fila F, el fondo amarillo de EN-4471 se monta sobre EN-4472.
 - **Error típico:** usar `offset` para maquetar y descubrir que se encima con otras vistas en pantallas más angostas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina que empacas un regalo. Si primero lo envuelves en papel amarillo y luego lo metes en una caja más grande, ves
@@ -1147,7 +1147,7 @@ Este tema usa **el orden de los modificadores y el marco** (Tema 2) y **la insig
 - **Ejemplo:** `adaptable && tamanoTexto.isAccessibilitySize ? AnyLayout(VStackLayout…) : AnyLayout(HStackLayout…)`.
 - **Error típico:** escribir un `if` con un `HStack` y un `VStack` con el mismo contenido duplicado.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una repisa donde acomodas tres cajas: una pequeña, una mediana y una que se puede aplastar. Primero pones
@@ -1595,7 +1595,7 @@ Este tema usa **la tarjeta** (Tema 1), **el medidor** (Tema 2) y **las pilas y e
 - **Ejemplo:** `#Preview("Ruta de hoy · oscuro") { RutaDeHoy(…).preferredColorScheme(.dark) }`.
 - **Error típico:** vistas previas que dependen de la red o de una base de datos real y nunca cargan.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en un restaurante con un menú de trescientos platos. Ninguna cocina prepara los trescientos al abrir por si

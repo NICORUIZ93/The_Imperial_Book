@@ -132,7 +132,7 @@ Este tema usa lo que ya conoces: **CPU**, **sistema operativo** y **proceso** ti
 - **Ejemplo:** las líneas 15 a 31 de `Maquina.java` son un ciclo de instrucción completo.
 - **Error típico:** creer que una línea de Java es una instrucción de CPU; una sola línea puede costar cientos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Un proceso pasa por tres estados. **Listo** significa que espera en la cola; **ejecutando**, que tiene la CPU;
 **terminado**, que ya no necesita nada. El planificador saca el primero de la cola y le da como máximo un quantum.
 Si el proceso no terminó, vuelve al final de la cola. Cada vez que la CPU pasa a otro proceso, hay un cambio de contexto.
@@ -456,7 +456,7 @@ Este tema usa lo que ya conoces: **algoritmo** (Módulo 1, Tema 1), **record** (
 - **Ejemplo:** `(+ (* 4200.0 2.5) 3000.0)`: la multiplicación es hija de la suma, así que va primero.
 - **Error típico:** evaluar el texto de izquierda a derecha sin construir el árbol y perder la precedencia.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Un compilador trabaja por fases, como una línea de producción. El **analizador léxico** convierte caracteres en
 tokens. El **analizador sintáctico** comprueba la gramática y construye el árbol. Después vienen el análisis de
 tipos, la optimización y la generación de código. Este tema construye las dos primeras fases y evalúa el árbol.
@@ -907,7 +907,7 @@ Este tema usa lo que ya conoces: tablas, `SELECT`, `INSERT`, consultas con pará
 - **Ejemplo:** de 4 entregas del sur con lluvia, 3 se retrasaron: confianza `0.75`.
 - **Error típico:** dividir entre todas las filas en vez de entre las que cumplen la condición; eso es el soporte.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Los datos viven primero en el sistema transaccional, que registra cada entrega. Cada noche, un proceso copia esos
 datos al almacén analítico. Allí se responden preguntas agregadas con `GROUP BY`. La minería de datos va un paso más
 allá: no responde una pregunta que traes, sino que busca reglas que no habías formulado.
@@ -1225,7 +1225,7 @@ flotante** (Módulo 1, Tema 5). Para recorrer dos arreglos a la vez, en pares, s
 - **Ejemplo:** el filtro `[-1, 1]` calcula «píxel derecho menos píxel izquierdo»; da 9 justo en el borde.
 - **Error típico:** quedarse con el valor máximo y olvidar que un borde de blanco a negro da un número negativo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Todo proyecto de aprendizaje automático sigue el mismo orden. Separa los datos en entrenamiento y prueba. Construye
 una línea base. Ajusta el modelo **solo** con los datos de entrenamiento. Mide el error de ambos con los datos de
 prueba. Si el modelo no gana con claridad, te quedas con la línea base.
@@ -1546,7 +1546,7 @@ otras funciones como argumento, como el `Predicate` del Tema 3 de este módulo.
 - **Ejemplo:** al duplicar `n`, el error de la salida se divide aproximadamente entre 4.
 - **Error típico:** confundirlo con el error de redondeo del punto flotante, que es mucho más pequeño aquí.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Un programa de gráficos trabaja en dos mundos. En el **mundo geométrico**, los puntos tienen coordenadas reales y
 se transforman con fórmulas exactas. En el **mundo de la pantalla**, solo hay píxeles en filas y columnas enteras.
 La rasterización es el puente entre los dos.
@@ -1886,7 +1886,7 @@ Este tema usa lo que ya conoces: **red**, **cliente y servidor**, **HTTP** y **p
 - **Ejemplo:** recomendar «añadir trazas antes de comprar servidores» en vez de pedir presupuesto sin evidencia.
 - **Error típico:** borrar los datos que contradicen la conclusión que el jefe esperaba.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Un hallazgo profesional tiene tres partes separadas. La **evidencia** son mediciones reproducibles. La **inferencia**
 es lo que crees que significan. La **decisión** es lo que propones hacer y debe ser coherente con ambas.
 

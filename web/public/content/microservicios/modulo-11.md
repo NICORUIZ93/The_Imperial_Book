@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Llamar a `http://pagos-service/cobros` en vez de `http://10.0.4.18:8081/cobros`.
 - **Error típico:** Duplicar sistemas de registro (Eureka encima de DNS de Kubernetes) añadiendo latencia y otro punto de fallo sin necesidad.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Cuando una instancia arranca, pasa su comprobación de salud (*healthcheck*) antes de recibir tráfico. Si falla o se destruye, el registro o el balanceador la retira de la lista de destinos válidos.
 
@@ -115,7 +115,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Enrutar `/api/pedidos/**` al servicio de pedidos tras validar el token Bearer y limitar a 100 peticiones/minuto.
 - **Error típico:** Programar validaciones de dominio o transformaciones pesadas de negocio en los filtros del gateway.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -181,7 +181,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Si el 50% de las últimas 20 llamadas fallan o exceden 1.5 s, abrir el circuito 10 s antes de probar una petición en `HalfOpen`.
 - **Error típico:** Configurar `retry` sin timeout previo ni idempotencia en operaciones `POST` que crean pagos o pedidos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 stateDiagram-v2
@@ -280,7 +280,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Propagar la cabecera estándar W3C `traceparent` entre Gateway, Pedidos y Pagos.
 - **Error típico:** Escribir `console.log("Error pagando")` como texto plano sin `traceId` ni `pedidoId` en formato JSON estructurado.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 sequenceDiagram

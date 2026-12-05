@@ -7,15 +7,32 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a compilar el servicio de seguimiento de RutaFlow dentro de un contenedor real, con un proyecto demo-build que sube el artefacto a S3. Prerrequisitos: Módulo 2 completo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Crear un bucket de artefactos S3 y un proyecto de CodeBuild (`demo-build`) configurado con una imagen Docker real (`alpine:latest`).
+- Disparar una compilación mediante `start-build` con `--buildspec-override` y consultar su estado con `batch-get-builds`.
+- Verificar que la compilación genera y publica el artefacto resultante (`salida.txt`) en S3 sin depender de la máquina del desarrollador.
+
+Prerrequisitos: Módulo 2 completo.
+
+> **Problema real:** Un servicio compila en el portátil de un desarrollador porque tiene una versión antigua de OpenSSL instalada globalmente, pero falla al desplegarse porque nunca se ejecutó en un entorno de compilación limpio y reproducible.
+
+> **Modelo mental:** CodeBuild es un ejecutor efímero basado en contenedores: cada `start-build` levanta una imagen Docker limpia, ejecuta tus comandos de compilación en aislamiento, sube únicamente los artefactos declarados a S3 y destruye el contenedor al terminar.
+
+#### Glosario del tema
+
+- **Proyecto de CodeBuild:** Definición reutilizable que vincula origen del código (`--source`), imagen de compilación (`--environment`), rol de servicio IAM y destino de artefactos (`--artifacts`).
+- **Artefacto de compilación:** Archivo o paquete resultante de la build (por ejemplo `salida.txt` o un `.zip`) que CodeBuild empaqueta y almacena en S3 para las etapas posteriores de despliegue.
+- **`--buildspec-override`:** Parámetro de `start-build` que permite suministrar o sustituir en línea las instrucciones de compilación para esa ejecución puntual.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-24/tema-1-codebuild-real.sh — ejecutar con: bash tema-1-codebuild-real.sh
 aws s3 mb s3://demo-artefactos
@@ -53,6 +70,14 @@ artifacts:
 aws codebuild batch-get-builds --ids "$ID" --query 'builds[0].buildStatus'
 ```
 
+> **Trampa común:** Lanzar `start-build` antes de crear el bucket `demo-artefactos` o consultar `batch-get-builds` de inmediato asumiendo que `IN_PROGRESS` es un fallo en lugar de esperar a que `buildComplete` sea `True`.
+
+#### Ejercicio verificable 1
+
+¿Qué papel cumple `--artifacts type=S3,location=demo-artefactos` en `demo-build`, y por qué `batch-get-builds` puede devolver `IN_PROGRESS` justo después de `start-build`?
+
+**Respuesta esperada:** `--artifacts` indica a CodeBuild que empaquete los archivos listados en la sección `artifacts:` del buildspec (`salida.txt`) y los suba al bucket S3 `demo-artefactos`. `start-build` es asíncrono porque levanta y ejecuta el contenedor Docker en segundo plano, así que el estado pasa de `IN_PROGRESS` a `SUCCEEDED` (o `FAILED`) al finalizar.
+
 </details>
 
 ### Tema 2: buildspec.yml — fases y artefactos · Avanzado · 40 min
@@ -60,15 +85,32 @@ aws codebuild batch-get-builds --ids "$ID" --query 'builds[0].buildStatus'
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás definir fases y artefactos desde cero. Prerrequisitos: Docker y Node.js; verifica node --version.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Estructurar un archivo `buildspec.yml` (`version: 0.2`) separando las fases `install`, `pre_build`, `build` y `post_build`.
+- Configurar `artifacts.base-directory` y `artifacts.files` para publicar únicamente los archivos finales (`app.txt` y `app.sha256`) en S3.
+- Esperar la finalización de una build mediante un bucle sobre `buildComplete` y comprobar los artefactos generados en S3.
+
+Prerrequisitos: Docker y Node.js; verifica `node --version`.
+
+> **Problema real:** Un `buildspec.yml` incluye `files: ['**/*']` sin `base-directory`; cada compilación empaqueta `node_modules`, archivos `.git` y temporales de 400 MB en S3, ralentizando todos los despliegues y exponiendo archivos internos que no debían publicarse.
+
+> **Modelo mental:** `buildspec.yml` es una línea de montaje determinista en cuatro estaciones ordenadas (`install → pre_build → build → post_build`): cada fase prepara el terreno para la siguiente y al final solo lo seleccionado por `base-directory` + `files` sale empaquetado hacia S3.
+
+#### Glosario del tema
+
+- **`buildspec.yml`:** Especificación YAML versionada junto al código fuente que declara las fases, comandos y artefactos de una compilación de CodeBuild.
+- **Fases (`install`, `pre_build`, `build`, `post_build`):** Etapas secuenciales que separan instalación de herramientas, preparación/autenticación, compilación principal y empaquetado/verificación (como `sha256sum`).
+- **`base-directory`:** Carpeta raíz relativa desde la que CodeBuild recolecta los archivos listados en `artifacts.files`, evitando arrastrar rutas intermedias o código fuente innecesario.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-buildspec && cd ejemplo-buildspec
 ```
@@ -127,6 +169,14 @@ artifacts:
     - build.log'
 ```
 
+> **Trampa común:** Indentar incorrectamente el YAML del `buildspec.yml` o listar `dist/app.txt` dentro de `files:` cuando ya definiste `base-directory: dist`, lo que provoca que CodeBuild no encuentre el archivo en `dist/dist/app.txt` y falle la fase `UPLOAD_ARTIFACTS`.
+
+#### Ejercicio verificable 2
+
+En el `buildspec.yml` del tema, ¿en qué orden se ejecutan `mkdir -p dist`, `echo ... > dist/app.txt` y `sha256sum`, y por qué `files:` lista `app.txt` en lugar de `dist/app.txt`?
+
+**Respuesta esperada:** Se ejecutan en el orden de sus fases: `pre_build` (`mkdir -p dist`), luego `build` (`echo ... > dist/app.txt`) y finalmente `post_build` (`sha256sum`). `files:` usa `app.txt` porque `base-directory: dist` ya fija `dist/` como directorio raíz de empaquetado.
+
 </details>
 
 ### Tema 3: CodeDeploy — aplicaciones, grupos y configuraciones predefinidas · Avanzado · 40 min
@@ -134,10 +184,21 @@ artifacts:
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear demo-app, la aplicación CodeDeploy que va a gestionar los despliegues canary del servicio de seguimiento compilado en el Tema 1. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Crear una aplicación CodeDeploy (`demo-app`) con `--compute-platform Lambda` y un grupo de implementación (`demo-grupo`) con estrategia canary.
+- Listar las 17 configuraciones de despliegue predefinidas y comparar el perfil de riesgo entre `AllAtOnce`, `Canary` y `Linear`.
+- Configurar `--deployment-style BLUE_GREEN` con `WITH_TRAFFIC_CONTROL` asociando el rol de servicio IAM correspondiente.
+
+Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Un equipo despliega una nueva versión de una función de pagos con `CodeDeployDefault.LambdaAllAtOnce`; un error de deserialización impacta al 100 % de los clientes en el primer segundo en vez de quedar contenido en un 10 % durante una ventana canary.
+
+> **Modelo mental:** CodeDeploy separa **dónde despliegas** (la aplicación y su `computePlatform`: `Server`, `Lambda` o `ECS`) de **cómo y con cuánto riesgo despliegas** (el grupo de implementación y su configuración de tráfico `AllAtOnce`, `Canary` o `Linear`).
+
+#### LA ANALOGÍA
 El grupo de implementación es la flota a reemplazar; la configuración de despliegue decide qué tan rápido (o cuidadosamente) se reemplaza.
 
 **Conceptos clave:** `computePlatform`, grupo de implementación, configuración de despliegue, las 17 configuraciones integradas.
@@ -173,12 +234,18 @@ aws deploy list-deployment-configs --query "deploymentConfigsList" --output text
 
 **Cómo crece tu proyecto:** `demo-app` es la aplicación CodeDeploy que gestionará todos los despliegues canary de las funciones Lambda del proyecto integrador.
 
+#### Glosario del tema
+
+- **Aplicación CodeDeploy:** Contenedor lógico vinculado a una plataforma de cómputo fija (`Server`, `Lambda` o `ECS`).
+- **Grupo de implementación (Deployment Group):** Recurso dentro de la aplicación que define el estilo (`BLUE_GREEN` / `IN_PLACE`), el rol IAM y la estrategia de cambio de tráfico.
+- **Configuración de despliegue (`deployment-config`):** Regla que controla la velocidad y el porcentaje del cambio de tráfico (por ejemplo `CodeDeployDefault.LambdaCanary10Percent5Minutes`).
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-24/tema-3-aplicacion-y-grupo.sh — ejecutar con: bash tema-3-aplicacion-y-grupo.sh
 aws deploy create-application --application-name demo-app --compute-platform Lambda
@@ -197,6 +264,14 @@ aws deploy create-deployment-group --application-name demo-app --deployment-grou
   --deployment-style deploymentType=BLUE_GREEN,deploymentOption=WITH_TRAFFIC_CONTROL
 ```
 
+> **Trampa común:** Asociar una configuración de despliegue pensada para ECS (como `CodeDeployDefault.ECSAllAtOnce`) a una aplicación creada con `--compute-platform Lambda`, o intentar eliminar una de las 17 configuraciones predefinidas.
+
+#### Ejercicio verificable 3
+
+¿Qué número devuelve `aws deploy list-deployment-configs ... | wc -w` en un entorno limpio y cuál es la diferencia operativa entre elegir `CodeDeployDefault.LambdaCanary10Percent5Minutes` y `CodeDeployDefault.LambdaAllAtOnce`?
+
+**Respuesta esperada:** Devuelve `17` (las configuraciones predefinidas inmutables). `LambdaCanary10Percent5Minutes` envía solo el 10 % del tráfico a la nueva versión durante 5 minutos antes de pasar al 100 %, limitando el radio de impacto ante fallos, mientras que `LambdaAllAtOnce` mueve el 100 % del tráfico de golpe.
+
 </details>
 
 ### Tema 4: Despliegue Blue/Green de Lambda — cambio de tráfico por alias · Avanzado · 40 min
@@ -204,10 +279,21 @@ aws deploy create-deployment-group --application-name demo-app --deployment-grou
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a mover el alias live del servicio de seguimiento de la versión 1 a la versión 2 con el canary de demo-grupo (Tema 3), y a confirmar que un hook fallido revierte solo. Prerrequisitos: Tema 3 de este módulo, Módulo 5 (versiones y alias).
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Iniciar un despliegue canary de Lambda mediante `create-deployment` con un `AppSpecContent` que mueve el alias `live` de `CurrentVersion: 1` a `TargetVersion: 2`.
+- Comprender cómo CodeDeploy actualiza el `RoutingConfig` del alias durante la ventana canary antes de promover el 100 % del tráfico.
+- Explicar cómo los lifecycle hooks (`BeforeAllowTraffic` / `AfterAllowTraffic`) disparan una reversión automática del alias cuando reportan `Failed`.
+
+Prerrequisitos: Tema 3 de este módulo, Módulo 5 (versiones y alias).
+
+> **Problema real:** Un script propio de CI actualiza el alias `live` de una función Lambda directamente a la versión 2 sin pruebas de humo ni rollback automático; la nueva versión carece de una variable de entorno y el 100 % de las confirmaciones de entrega fallan hasta que alguien revierte el alias a mano.
+
+> **Modelo mental:** En Lambda Blue/Green, las versiones `1` y `2` son artefactos inmutables y el alias `live` es una válvula con porcentaje (`RoutingConfig`): CodeDeploy gira gradualmente la válvula y, si un lifecycle hook de validación reporta `Failed`, la devuelve al 100 % en la versión `1` automáticamente.
+
+#### LA ANALOGÍA
 El alias Lambda es el puntero que CodeDeploy mueve gradualmente; los lifecycle hooks son catadores que prueban cada lote antes de dejarlo avanzar al resto del tráfico.
 
 **Conceptos clave:** alias Lambda, `RoutingConfig`, lifecycle hook `BeforeAllowTraffic`/`AfterAllowTraffic`, reversión automática.
@@ -243,12 +329,18 @@ aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Publica dos versiones de la función de confirmación y usa un alias para seleccionar tráfico. Envía peticiones identificables, observa la versión ejecutada y practica volver a la anterior.
 
+#### Glosario del tema
+
+- **`RoutingConfig` de alias Lambda:** Configuración que reparte un porcentaje de invocaciones hacia una versión secundaria durante un despliegue canary o lineal.
+- **AppSpec (`AppSpecContent`):** Documento de despliegue que especifica la función, el alias, `CurrentVersion`, `TargetVersion` y opcionalmente los hooks de validación.
+- **Lifecycle Hook (`BeforeAllowTraffic` / `AfterAllowTraffic`):** Función Lambda de verificación que debe llamar a `PutLifecycleEventHookExecutionStatus` con `Succeeded` o `Failed` para autorizar o revertir el despliegue.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-24/tema-4-canary-lambda.sh — ejecutar con: bash tema-4-canary-lambda.sh
 ID=$(aws deploy create-deployment --application-name demo-app --deployment-group-name demo-grupo \
@@ -264,6 +356,14 @@ ID=$(aws deploy create-deployment --application-name demo-app --deployment-group
 aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
 ```
 
+> **Trampa común:** Escribir una función de lifecycle hook que verifica la nueva versión pero olvida invocar `PutLifecycleEventHookExecutionStatus`: CodeDeploy quedará esperando hasta agotar el timeout y abortará el despliegue aunque la función nueva esté sana.
+
+#### Ejercicio verificable 4
+
+Si durante el despliegue canary de `demo-tracking` (de versión `1` a versión `2`), el hook `BeforeAllowTraffic` llama a `put-lifecycle-event-hook-execution-status` con `Failed`, ¿qué sucede con el alias `live` y con el estado final del despliegue?
+
+**Respuesta esperada:** CodeDeploy aborta la promoción, revierte automáticamente el alias `live` al 100 % sobre la versión `1` y marca el despliegue como `Failed` sin intervención manual.
+
 </details>
 
 ### Tema 5: Despliegue Blue/Green de ECS — cambio de tráfico por listener ELB · Avanzado · 40 min
@@ -271,10 +371,21 @@ aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a desplegar una nueva definición de tarea del servicio de seguimiento en ECS usando el listener de demo-alb (Módulo 22) para cambiar tráfico de azul a verde. Prerrequisitos: Módulo 22 completo, Módulo 14 (ECS).
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Crear una aplicación CodeDeploy para ECS (`demo-app-ecs`) y un grupo de implementación Blue/Green vinculado al listener de `demo-alb` y a la pareja de grupos objetivo azul y verde.
+- Lanzar un despliegue de ECS con un `AppSpecContent` que apunta a una nueva revisión de `TaskDefinition`.
+- Explicar el requisito `deploymentController.type: EXTERNAL` y el ciclo de promoción del conjunto verde a `PRIMARY` antes de retirar el azul.
+
+Prerrequisitos: Módulo 22 completo, Módulo 14 (ECS).
+
+> **Problema real:** Un equipo intenta desplegar Blue/Green sobre un servicio ECS creado con el controlador nativo `ECS`; CodeDeploy rechaza el despliegue porque no tiene autoridad sobre el servicio ni una pareja de Target Groups separada para conmutar el listener del ALB.
+
+> **Modelo mental:** En ECS Blue/Green, CodeDeploy levanta en paralelo una flota verde completa con la nueva `TaskDefinition`, conmuta atómicamente el listener del ALB del Target Group azul al verde cuando supera validación, y solo elimina el conjunto azul después de promover el verde a `PRIMARY`.
+
+#### LA ANALOGÍA
 Blue/Green es mantener dos flotas completas y mover el letrero del listener hacia la nueva recién cuando está lista, en vez de reemplazar tareas una por una mientras siguen atendiendo tráfico real.
 
 **Conceptos clave:** conjunto de tareas verde, `TargetService`, promoción a PRIMARY, AppSpec.
@@ -319,12 +430,18 @@ aws deploy create-deployment-group --application-name demo-app-ecs --deployment-
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Prepara dos revisiones del servicio de seguimiento con grupos objetivo separados. Cambia el listener en laboratorio y demuestra que puedes restaurar el destino anterior sin reconstruir la imagen.
 
+#### Glosario del tema
+
+- **`deploymentController.type: EXTERNAL`:** Configuración del servicio ECS que delega la gestión de conjuntos de tareas y el cambio de tráfico a CodeDeploy en lugar del controlador rolling nativo.
+- **`targetGroupPairInfoList`:** Par de grupos objetivo (azul y verde) más el listener de producción del ALB entre los cuales CodeDeploy conmuta el tráfico.
+- **Promoción a `PRIMARY`:** Paso final en el que el conjunto de tareas verde pasa a ser el activo principal y el conjunto azul anterior puede drenarse y eliminarse.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-24/tema-5-blue-green-ecs.sh — ejecutar con: bash tema-5-blue-green-ecs.sh
 # El listener se recupera por nombre del ALB del Módulo 22 — no hace falta
@@ -345,6 +462,14 @@ LB_ARN=$(aws elbv2 describe-load-balancers --names demo-alb --query 'LoadBalance
 aws deploy create-deployment --application-name demo-app --deployment-group-name demo-grupo-ecs \
   --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"TargetService\":{\"Type\":\"AWS::ECS::Service\",\"Properties\":{\"TaskDefinition\":\"arn:aws:ecs:us-east-1:000000000000:task-definition/rutaflow-planificador-task:2\"}}}]}"}'
 ```
+
+> **Trampa común:** Apuntar `create-deployment` al nombre de aplicación de Lambda (`demo-app`) en vez de la aplicación ECS (`demo-app-ecs`) donde vive `demo-grupo-ecs`, o intentar adjuntar un servicio ECS que no fue creado con `deploymentController.type: EXTERNAL`.
+
+#### Ejercicio verificable 5
+
+¿Por qué un despliegue Blue/Green de ECS necesita dos Target Groups (`demo-objetivos-azul` y `demo-objetivos-verde`) además del listener del ALB, y qué ventaja ofrece esto si detectas un fallo justo después de mover tráfico al verde?
+
+**Respuesta esperada:** Cada Target Group aísla una revisión distinta del servicio (la versión actual en azul y la nueva en verde) para que el listener del ALB pueda conmutar el tráfico atómicamente. Si el verde falla, el conjunto azul sigue vivo y listo para recibir tráfico de vuelta al instante sin reconstruir imágenes.
 
 </details>
 

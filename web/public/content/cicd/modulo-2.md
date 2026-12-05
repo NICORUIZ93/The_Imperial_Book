@@ -9,10 +9,16 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a validar, con un script, que el pipeline de RutaFlow encadena sus etapas con gates bloqueantes y etiqueta la imagen con el hash del commit. Prerrequisitos: módulos 1-12 completos, Docker (para ejecutar `yq` sin instalarlo) y `jq` (`brew install jq` o `apt install jq`); no necesitas un clúster real…
+#### Objetivos
+Al finalizar este tema podrás:
+- Verificar programáticamente con `yq` y `jq` que un pipeline encadena sus etapas (`test -> build -> scan -> deploy`) con gates bloqueantes.
+- Confirmar que la imagen desplegada conserva el identificador de commit (`github.sha`) y que las acciones de terceros están fijadas por SHA inmutable.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Un cambio en el workflow de despliegue eliminó por error `needs: scan` en el job `deploy` y cambió la acción de escaneo a una etiqueta mutable (`@v0`); durante un incidente posterior se desplegó una imagen con dos CVE críticas que el escáner sí había detectado pero no bloqueó.
+
+> **Modelo mental:** Un pipeline completo funciona como una cadena de montaje con cerraduras: cada etapa valida su contrato (`needs`), publica o referencia un único artefacto etiquetado con el commit, y detiene el avance con código de salida distinto de cero ante cualquier fallo de seguridad o prueba.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     PUSH["git push"] --> TEST["test"]
@@ -25,12 +31,17 @@ flowchart LR
     VER -->|"anómalo"| RB["rollback"]
 ```
 
+#### Glosario del tema
+- **Gate bloqueante**: Paso automatizado (`exit-code: "1"`) que impide la ejecución de los jobs posteriores cuando falla una condición de calidad o seguridad.
+- **Pinning por SHA**: Fijar una GitHub Action al hash completo de 40 caracteres del commit en lugar de un tag móvil (`@v4`), evitando ataques a la cadena de suministro.
+- **Grafo de dependencias (`needs`)**: Declaración explícita del orden de ejecución y bloqueo entre jobs dentro de un workflow.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo && cd ejemplo
@@ -128,6 +139,13 @@ imagen etiquetada con el hash del commit en build, scan y deploy
 acciones fijadas por SHA de commit
 ```
 
+> **Trampa común:** Validar únicamente que `trivy-action` exista en el YAML sin comprobar `exit-code: "1"`; por defecto muchas herramientas de escaneo reportan vulnerabilidades como advertencia y devuelven código `0`, dejando pasar imágenes vulnerables a producción.
+
+#### Ejercicio verificable 1
+En `verificar_pipeline.sh`, ¿qué comprueba exactamente la expresión `select(.uses | test("@[0-9a-f]{40}$") | not)` y por qué falla el script si encuentra una coincidencia?
+
+**Respuesta esperada:** Busca cualquier paso que use una acción externa sin fijar un hash de commit SHA-1 completo de 40 caracteres hexadecimales (por ejemplo `@v4` en lugar de `@3d3c42e5...`), porque los tags mutables pueden reescribirse aguas arriba e inyectar código malicioso en el runner.
+
 </details>
 
 ### Tema 2: Uniendo cada módulo del track en un solo flujo · Avanzado · 45 min
@@ -135,10 +153,16 @@ acciones fijadas por SHA de commit
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a reconstruir la cadena commit → imagen → escaneo → despliegue a partir de eventos trazables y a detectar cuándo un pipeline perdió esa trazabilidad. Prerrequisitos: Tema 1 de este módulo y `jq`.
+#### Objetivos
+Al finalizar este tema podrás:
+- Reconstruir la cadena completa `commit -> imagen -> escaneo -> despliegue` a partir de eventos JSONL correlacionados.
+- Detectar automáticamente rupturas de trazabilidad (commits mezclados, etiquetas `:latest` o despliegues sin escaneo aprobado).
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Tras un fallo en producción a las 03:00, el equipo sabía que había un error en la API, pero la imagen desplegada usaba `:latest` y no había `correlation_id` ni registro de qué commit o escaneo la generó; tardaron dos horas en identificar qué código estaba corriendo realmente.
+
+> **Modelo mental:** La trazabilidad end-to-end une cada evento del ciclo de entrega mediante un `correlation_id` común, un `commit` único y un `digest` inmutable (`@sha256:...`), permitiendo auditar desde cualquier instancia en producción qué código y qué pruebas la respaldan.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     C["commit 4f2c1ab"] --> I["imagen @sha256:9a1"]
@@ -148,12 +172,17 @@ flowchart LR
     D -. "correlation_id c-77" .- C
 ```
 
+#### Glosario del tema
+- **`correlation_id`**: Identificador compartido por todos los eventos de una misma corrida del pipeline para agruparlos y reconstruir su historia.
+- **JSON Lines (`.jsonl`)**: Formato de registro donde cada línea es un objeto JSON independiente, ideal para auditoría secuencial y procesamiento en streaming.
+- **Inmutabilidad de artefacto**: Propiedad garantizada al referenciar la imagen por `@sha256:...` en `build` y `deploy`, prohibiendo tags mutables como `:latest`.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo && cd ejemplo
@@ -201,6 +230,13 @@ etapas: commit -> build -> scan -> deploy
 cadena completa: true
 ```
 
+> **Trampa común:** Comprobar únicamente que exista un evento `deploy` con el mismo `correlation_id` sin validar que el `imagen` de `deploy` coincida byte a byte con el `imagen` generado en `build` y que exista un evento `scan` con `resultado == "aprobado"`.
+
+#### Ejercicio verificable 2
+En `trazabilidad.sh`, si el evento `build` genera `api@sha256:9a1` pero el evento `deploy` reporta `api:latest`, ¿qué condición de validación falla y qué mensaje imprime?
+
+**Respuesta esperada:** Falla la condición `[[ $(jq 'length' <<<"$imagenes") == 1 && $(jq 'any(contains(":latest"))' <<<"$imagenes") == false ]]`, deteniendo el script con `fallo: la imagen no es trazable por digest`.
+
 </details>
 
 ### Tema 3: Cierre del track — checklist final y reflexión · Avanzado · 45 min
@@ -208,10 +244,16 @@ cadena completa: true
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a responder un checklist de decisiones reales del pipeline de RutaFlow y a comprobar, con un evaluador, si tus respuestas están ancladas en artefactos concretos. Prerrequisitos: Temas 1-2 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás:
+- Justificar decisiones arquitectónicas y operativas de un pipeline CI/CD anclándolas en artefactos concretos (manifiestos, métricas, comandos).
+- Verificar con un evaluador automatizado que tus justificaciones técnicas evitan respuestas genéricas sin evidencia operativa.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Durante una auditoría técnica posterior a un incidente, un equipo afirmó seguir "buenas prácticas de GitOps y alta disponibilidad", pero al revisar sus manifiestos no tenían probes, guardaban tokens estáticos en el runner y no existía umbral documentado de rollback.
+
+> **Modelo mental:** En ingeniería de plataformas una decisión solo existe si está respaldada por un artefacto verificable: qué recurso (`Deployment` vs `StatefulSet`), qué límite numérico (error > 1 % durante 5 minutos) y qué componente concreto ejecuta la operación.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     Q["pregunta de dominio"] --> A["respuesta"]
@@ -220,12 +262,17 @@ flowchart LR
     ART -->|"no existe"| GEN["respuesta genérica"]
 ```
 
+#### Glosario del tema
+- **Decisión anclada**: Justificación técnica que especifica el artefacto, parámetro o métrica verificable en lugar de repetir definiciones abstractas.
+- **GitOps**: Modelo operativo donde el estado deseado vive en Git y un controlador dentro del clúster sincroniza los cambios sin exponer credenciales externas al runner.
+- **Runbook / Checklist de salida**: Conjunto de comprobaciones objetivas previas a considerar un sistema listo para producción.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo && cd ejemplo
@@ -273,5 +320,12 @@ chmod +x evaluar_checklist.sh
 preguntas respondidas: 3
 respuestas ancladas a una decisión: true
 ```
+
+> **Trampa común:** Redactar justificaciones vagas de arquitectura ("usamos GitOps porque es buena práctica") sin indicar dónde viven las credenciales, qué recurso almacena el estado o qué umbral concreto dispara el rollback.
+
+#### Ejercicio verificable 3
+Según `evaluar_checklist.sh`, ¿por qué rechazaría el evaluador la respuesta `"GitOps es usar Git como fuente de verdad para desplegar"` en la sección `## 2. GitOps y credenciales`?
+
+**Respuesta esperada:** Porque tiene menos de 12 palabras, coincide con la frase genérica prohibida `es usar git como fuente de verdad` y no nombra ninguna decisión técnica o artefacto concreto (`operador`, `runner`, etc.).
 
 </details>

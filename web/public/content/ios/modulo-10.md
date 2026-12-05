@@ -105,7 +105,7 @@ Este tema usa **las colecciones y los cierres** (Módulo 0) y **las pruebas aloj
 - **Ejemplo:** `senales.withIntervalSignpost("resumen lento") { … }`.
 - **Error típico:** usar `print` con tiempos: no aparece en Instruments y se queda en el código de producción.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -710,7 +710,7 @@ Este tema usa **las vistas y modificadores** (Módulo 1) y **XCUITest** (Módulo
 - **Ejemplo:** `try app.performAccessibilityAudit { problema in … }`.
 - **Error típico:** devolver `true` en el manejador para todo y nunca mirar la lista.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1389,7 +1389,7 @@ Este tema usa **los stacks y `@Environment`** (Módulos 1 y 2), y **las capturas
 - **Ejemplo:** `anfitrion.traitOverrides.preferredContentSizeCategory = tamanoTexto` en `CapturaRasgos.swift`.
 - **Error típico:** sacar conclusiones de una captura donde el título no creció porque solo se cambió el entorno.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1781,7 +1781,7 @@ Este tema usa **las capturas del Tema 3** y **la auditoría del Tema 2**.
 - **Ejemplo:** `.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())`.
 - **Error típico:** `.frame(width: 24, height: 24)` en el botón.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

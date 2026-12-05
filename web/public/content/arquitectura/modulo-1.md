@@ -125,7 +125,7 @@ redefinen: se aplican.
 - **Ejemplo:** la cabecera `Idempotency-Key: op-42` hace que el segundo intento responda `200` con `"repetida":true`.
 - **Error típico:** generar una clave nueva en cada reintento; así cada intento parece una operación distinta.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cuando el cliente envía la confirmación hay tres caminos. La petición se pierde y el servidor no hace nada. La
 petición llega, el servidor guarda y la respuesta se pierde. O todo llega bien. Desde el cliente, los dos primeros
 caminos se ven **idénticos**: un timeout. Por eso el reintento debe ser seguro en los tres casos.
@@ -583,7 +583,7 @@ Este tema usa la **cola FIFO** (`ArrayDeque`) del Módulo 2, Tema 2, de Fundamen
 - **Ejemplo:** «ninguna ubicación vende más unidades de las asignadas»: `vendidas <= STOCK`.
 - **Error típico:** no escribirlo; sin invariante explícito no hay criterio para elegir la consistencia de cada operación.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Una escritura llega a la primaria, que la aplica y responde. El cambio viaja a la réplica por una cola y se aplica
 después. Entre esos dos instantes, leer la réplica da un dato viejo. Para cada lectura decides: ¿tolera ese atraso?
 Si no lo tolera, exiges una versión mínima o lees de la primaria.
@@ -942,7 +942,7 @@ continúa la **clave de idempotencia** del Tema 1 de este módulo. Las órdenes 
 - **Ejemplo:** `evt-op-41` llega tres veces y la tabla `avisos` lo contiene una vez.
 - **Error típico:** comprar una herramienta que promete «exactly once» y no deduplicar; la promesa casi siempre se limita al interior del broker.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El retiro y su evento se guardan en la **misma transacción**: el stock baja y la fila de `outbox` aparece, o no pasa
 nada. Después, el relay lee las filas no publicadas, las envía al broker y las marca. Si cae entre enviar y marcar,
 la próxima vuelta las envía otra vez: hay duplicados, pero ninguno se pierde.
@@ -1438,7 +1438,7 @@ Este tema usa el **registro** con `java.util.logging` (SQL, Módulo 0, Tema 1), 
 - **Ejemplo:** `presupuesto de error=10 eventos  consumido=22 (220%)`.
 - **Error típico:** alertar por cada error suelto; se alerta cuando el ritmo de consumo agotaría el presupuesto antes de tiempo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 La resiliencia empieza por no esperar a quien no responde. El circuit breaker cuenta fallos seguidos; al llegar al
 umbral se abre y rechaza al instante, y el servicio usa una alternativa. Tras el enfriamiento deja pasar una prueba:
 si sale bien, se cierra; si falla, vuelve a abrirse.
@@ -1902,7 +1902,7 @@ Este tema usa el **mensaje** y la **transacción** del Tema 3, y la **partición
 - **Ejemplo:** `votos={inventario=true, pagos=false, despacho=true} -> ABORT`.
 - **Error típico:** usar 2PC entre microservicios para cada operación; su bloqueo y su latencia lo hacen frágil. El Tema 3 (outbox) es la alternativa habitual.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Sin reloj común, el orden se construye con mensajes. Cada nodo numera sus eventos. Cada mensaje lleva el número del
 emisor. Quien recibe salta por encima de ese número. Así, una causa siempre tiene un número menor que su efecto.
 
@@ -2269,7 +2269,7 @@ Módulo 2, Tema 2, de Fundamentos, y el servidor `HttpServer` del Tema 1 de este
 - **Ejemplo:** `throughput=98.7/s` y una latencia media de unos 75 ms dan `L=λ·W=7.4`, cerca de los 8 hilos del cliente.
 - **Error típico:** usar el p95 como W; la ley usa la **media**.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Con concurrencia 1, el cliente envía, espera, recibe y envía la siguiente. Si cada petición tarda 22 ms, salen unas
 45 por segundo. Con concurrencia 4 hay cuatro peticiones en curso: si el servidor atiende las cuatro a la vez, salen
 cuatro veces más por segundo y cada una sigue tardando lo mismo.
@@ -2618,7 +2618,7 @@ El código de salida de un programa (`System.exit`) tiene su ficha en el Módulo
 - **Ejemplo:** «ADR-007: réplica de lectura para consultas de stock», con la estimación antes y después.
 - **Error típico:** escribir solo la decisión; sin contexto ni números, nadie sabrá cuándo deja de ser válida.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Escribes los requisitos como supuestos numéricos. Calculas la carga promedio y la multiplicas por el factor de pico.
 Divides entre la capacidad **medida** de cada componente (Tema 6). El que pase del umbral es el cuello de botella.
 Eliges el cambio mínimo que lo resuelve, vuelves a estimar y registras la decisión con sus números.

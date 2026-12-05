@@ -156,7 +156,7 @@ Este tema usa **`StatefulWidget`**, **`setState`** y **`mounted`** (Módulo 1, T
 - **Ejemplo:** la `Bitacora` de la prueba imprime cada `push` y `pop`.
 - **Error típico:** usarlo para lógica de la app; sirve para analítica y diagnóstico.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En la ventanilla de una oficina de envíos, el empleado te pasa un formulario y espera. Tú lo llenas en otra mesa y
@@ -553,7 +553,7 @@ Este tema usa **pila de navegación** y **ruta** (Tema 1).
 - **Ejemplo:** `/facturas` usa `errorBuilder`; `/entregas/EN-9999`, el `builder` de `:guia`.
 - **Error típico:** una pantalla de error sin salida; debe tener al menos un botón para volver a un lugar conocido.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Para encontrar un paquete en una bodega grande no recorres pasillos al azar. Usas su ubicación: «zona B, estante 4,
@@ -969,7 +969,7 @@ Este tema usa **`NavigationBar`** (Módulo 2, Tema 4), **`go_router`** y **rutas
 - **Ejemplo:** `StatefulShellRoute.indexedStack` lo usa por dentro.
 - **Error típico:** iniciar trabajo costoso (un temporizador, una descarga) en una pestaña oculta sin pausarlo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un despachador tiene tres carpetas sobre el escritorio: entregas, rutas y personal. Si está revisando la página 12
@@ -1338,7 +1338,7 @@ Este tema usa **`go_router`** (Tema 2), **`ChangeNotifier`** (se presenta aquí 
 - **Ejemplo:** `/login?desde=%2Fentregas%2FEN-4475`.
 - **Error típico:** armar la dirección con texto (`'/login?desde=$destino'`) y romperla con caracteres especiales; `Uri(...)` codifica por ti.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En la entrada de una bodega hay un portero. Si llegas sin credencial, te manda a recepción, pero anota a qué
@@ -1751,7 +1751,7 @@ Este tema usa **`go_router`** y **rutas hijas** (Tema 2) y el **reloj de las pru
 - **Ejemplo:** pantallazo a los 150 ms de una transición de 300 ms.
 - **Error típico:** usar `pumpAndSettle` con una animación que se repite para siempre: la prueba se queda esperando y falla.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando un empleado saca un paquete del estante y lo pone sobre el mostrador, ves el recorrido. Sabes que el paquete
@@ -2156,7 +2156,7 @@ Este tema usa **`Navigator.pop` con resultado** y **`mounted`** (Tema 1) y **`Sa
 - **Ejemplo:** el `await showDialog<bool>(...)` funciona igual que el `await push<bool>` del Tema 1.
 - **Error típico:** cerrar la hoja con `context.go(...)` de `go_router`: cambia la ubicación en lugar de solo cerrar la hoja.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En el mostrador de una oficina de envíos ocurren tres tipos de conversación. «¿Qué tipo de envío quiere?» es una

@@ -67,12 +67,12 @@ En proyectos reales copia primero `gradle/`, `gradlew`, `build.gradle.kts` y res
 
 > **Trampa común:** Olvidar `.dockerignore` (enviando carpetas `.git/` y `build/` al daemon Docker) o correr el contenedor Java como `root` por defecto.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Multi-stage build**: construcción Docker en dos o más etapas `FROM` donde la imagen final descarta compiladores, SDKs y código fuente.
 - **Usuario no-root (`USER 1000`)**: restricción de seguridad en contenedor que impide escalar privilegios dentro del filesystem del host si el proceso sufre vulnerabilidad.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué copiar primero `build.gradle.kts` / `pom.xml` antes que `src/` mejora dramáticamente los tiempos de build CI en Docker?
 
@@ -140,12 +140,12 @@ spec:
 
 > **Trampa común:** Apuntar `livenessProbe` y `readinessProbe` al mismo `/actuator/health` global conectado a base de datos o Redis: un microcorte externo provoca reinicios en cadena de todos tus pods.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`requests` vs `limits` (K8s)**: recursos mínimos garantizados por el scheduler (`requests`) frente al techo duro (`limits`) donde el kernel mata el contenedor por OOM o aplica CPU throttling.
 - **Liveness vs Readiness**: liveness decide reinicio del pod; readiness decide inclusión o retiro en el balanceador de tráfico del `Service`.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si tu aplicación Java sufre `Exit Code 137` (`OOMKilled`) recurrentemente al recibir tráfico aunque configuraste `-Xmx512m` dentro de un pod con `limits.memory: 512Mi`, ¿cuál es la causa?
 
@@ -199,12 +199,12 @@ Un Canary real con Argo Rollouts o Flagger mide automáticamente métricas Prome
 
 > **Trampa común:** Configurar un HPA basado en CPU (`averageUtilization: 70`) sin haber definido `resources.requests.cpu` en el Deployment: el HPA mostrará `<unknown>` y jamás escalará.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **HPA (`autoscaling/v2`)**: controlador de Kubernetes que observa utilización CPU/RAM o métricas custom Prometheus para ajustar réplicas automáticamente dentro de `minReplicas..maxReplicas`.
 - **Canary Release**: estrategia de despliegue progresivo que desvía un porcentaje pequeño inicial hacia la nueva versión validando métricas antes de generalizarla.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un HPA puede ser insuficiente ante un pico masivo repentino por llamada a un servicio I/O lento si solo escala por CPU?
 
@@ -250,12 +250,12 @@ Separa el repo de código fuente de la app (CI genera y etiqueta imagen immutabl
 
 > **Trampa común:** Referenciar etiquetas mutables como `image: orders-api:latest` dentro de manifiestos GitOps: Git no registra qué binario concreto corre ni puede garantizar rollbacks deterministas.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Configuration Drift**: divergencia entre los archivos versionados en Git y la configuración viva desplegada en el clúster tras modificaciones manuales.
 - **GitOps**: modelo operativo declarativo donde todo cambio de infraestructura se aprueba por Pull Request y un reconciliador continuo sincroniza el clúster.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué en GitOps siempre se despliegan imágenes Docker etiquetadas por versión semántica o SHA inmutable (`1.4.2-a91f3c`) en vez de `:latest`?
 
@@ -305,12 +305,12 @@ Nunca elijas Native Image o CRaC por intuición: mide en staging arranque real h
 
 > **Trampa común:** Comparar únicamente el segundo `0.1 s` de "Started Application" sin medir consumo de memoria pico ni latencia p99 bajo carga sostenida en JVM frente a binario nativo.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **RSS (Resident Set Size)**: memoria física total real ocupada por el proceso en el contenedor (Heap + Metaspace + memoria nativa).
 - **AOT Cache (Project Leyden)**: caché generada en fase de entrenamiento sobre JVM estándar para eliminar trabajo repetitivo de carga de clases al arrancar.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un servicio backend que corre 24 horas al día con tráfico intenso suele rendir igual o mejor sobre JVM estándar + AOT Cache que compilado como binario Native Image sin PGO?
 

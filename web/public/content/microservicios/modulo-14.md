@@ -13,6 +13,12 @@ En distribución, el fallo parcial es normal: un servicio lento, una red inestab
 <details>
 <summary>Capa 1: Versión esencial — Arquitectura del taller `inventario` (:8081) + `pedidos` (:8080)</summary>
 
+#### Objetivos
+Al finalizar este tema podrás:
+- aislar fallos de servicios dependientes usando `@CircuitBreaker` con Resilience4j;
+- combinar presupuestos de timeout en cascada y estrategias seguras de *fallback*;
+- validar el comportamiento de disyuntores con *Chaos Engineering* y `/actuator/circuitbreakers`.
+
 En este taller construirás paso a paso dos proyectos Spring Boot independientes (`inventario` y `pedidos`), reproducirás la caída en cascada apagando inventario, y blindarás `ClienteInventario` con `@CircuitBreaker(name = "inventario", fallbackMethod = "respaldo")`, `spring-boot-starter-aop` y Actuator (`/actuator/circuitbreakers`).
 
 </details>
@@ -553,12 +559,12 @@ BUILD SUCCESS
 
 > **Trampa común:** Configurar `@CircuitBreaker` olvidando incluir `spring-boot-starter-aop` o llamarlo mediante autoinvocación `this.consultar(...)`: la aplicación compila normal pero el disyuntor queda completamente apagado.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Resilience4j**: librería ligera de tolerancia a fallos funcional/anotada estándar en Spring Boot para Circuit Breaker, Retry, Bulkhead y TimeLimiter.
 - **Fallback Method**: método local alternativo con la misma firma (más `Throwable`) invocado automáticamente cuando falla la llamada protegida o el circuito está abierto.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un endpoint `GET /actuator/circuitbreakers` mostrando estado `OPEN` debe vigilarse en producción con alertas automáticas?
 
@@ -758,12 +764,12 @@ Mientras gRPC propaga deadlines automáticamente entre servicios en la cabecera 
 
 > **Trampa común:** Configurar el timeout interno en `RestClient`/`WebClient` más largo (p. ej. 30 s por defecto) que el timeout del Ingress/Gateway (5 s): provoca acumulaciones zombis bajo picos de latencia.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Timeout Budget**: asignación decreciente del plazo máximo total entre cada servicio participante de una petición distribuida.
 - **Cancelación en cascada**: propagación temprana del vencimiento para liberar pools de hilos y conexiones SQL en downstream.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si el gateway expira a los 1.500 ms, `orders` tarda 400 ms locales y llama a `catalog` con timeout de 2.000 ms, ¿qué defecto de diseño existe?
 
@@ -810,12 +816,12 @@ Al servir datos cacheados ligeramente vencidos por fallback, añade metadatos o 
 
 > **Trampa común:** Usar un `fallbackMethod` que aprueba un cobro por defecto, concede acceso sin comprobar permisos o retorna un saldo falso para "evitar que la petición falle".
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Degradación elegante**: continuar entregando el flujo principal del usuario omitiendo funciones accesorias tras una caída parcial.
 - **Fail-Closed**: política de rechazar explícitamente la operación ante indisponibilidad cuando inventar un resultado viola seguridad o invariantes financieras.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué `Resilience4j` exige que un `fallbackMethod` acepte el mismo tipo de retorno y parámetros del método protegido más un `Throwable` adicional?
 
@@ -862,12 +868,12 @@ public class ChaosExample {
 
 > **Trampa común:** Ejecutar pruebas destructivas de caos directamente contra producción sin condiciones automáticas de abortado, sin backups verificados o antes de tener observabilidad básica funcionando.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Blast Radius**: alcance máximo de usuarios, pods o regiones afectados durante un experimento controlado de caos.
 - **Game Day**: sesión práctica periódica del equipo simulando caídas reales (BD, red, nodos) para validar alertas, runbooks y degradación elegante.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Qué herramienta puedes añadir a Testcontainers en Java para simular 2.000 ms de latencia TCP entre `pedidos` y `inventario` durante un test automático de CI?
 

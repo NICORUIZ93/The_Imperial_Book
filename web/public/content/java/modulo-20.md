@@ -768,7 +768,7 @@ publicar?
 - **Ejemplo:** el proyecto no la pone en `ReglaEnvio` porque tiene `test` y `motivo`; por eso crea las reglas con la fábrica `ReglaEnvio.de`.
 - **Error típico:** ponerla en una interfaz con dos métodos abstractos: `error: Unexpected @FunctionalInterface annotation`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1079,7 +1079,7 @@ todo el código. ¿Cómo modelas un cálculo de dos entradas y cómo fijas una d
 - **Ejemplo:** `conImpuesto.apply(iva)` (línea 29) devuelve `conIva`, que el stream usa en la línea 32: `[119.00, 297.50, 47.60]`.
 - **Error típico:** fijar un valor mutable y modificarlo después; usa valores inmutables como `BigDecimal`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1370,7 +1370,7 @@ una corrección en la regla de peso no llega a todas. ¿Cómo armas reglas nueva
 - **Ejemplo:** `filter(Predicate.not(e -> e.destino().equals("BOG")))` (línea 35) imprime `no BOG   = [A2, A4]`.
 - **Error típico:** escribir `filter(!esBog)`: `!` solo funciona con `boolean`, no con un `Predicate`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1646,7 +1646,7 @@ qué orden ejecuta realmente un stream sus pasos, y cuándo se salta alguno?
 - **Ejemplo:** con `sorted()` (línea 25), las cuatro trazas `antes:` aparecen antes de cualquier `después:`.
 - **Error típico:** poner `sorted()` antes de `limit` en un stream enorme pensando que solo ordena los primeros.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1933,7 +1933,7 @@ comunica «mismo tipo de entrada y salida»?
 - **Ejemplo:** `reduce(BinaryOperator.minBy(Comparator.naturalOrder()))` (líneas 34 y 37) imprime `mínimo          = 8000`.
 - **Error típico:** olvidar que `reduce` sin identidad devuelve `Optional`; hay que cerrarlo con `orElseThrow()` u `orElse`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2216,7 +2216,7 @@ primer cambio no alteró nada; el segundo hizo que todos los ids terminaran en u
 - **Ejemplo:** `map(Integer::toString)` sobre `Stream<Integer>` encaja con `toString(int)` y con `toString()`.
 - **Error típico:** insistir con la referencia; usa `Object::toString` o la lambda `i -> Integer.toString(i)`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2498,7 +2498,7 @@ anidados y `null` el código se llena de comprobaciones. ¿Cómo encadenas búsq
 - **Ejemplo:** `buscarPorId("A4").filter(e -> e.estado() == Estado.ENTREGADO).isPresent()` (líneas 35–36) imprime `false`.
 - **Error típico:** usar `filter` y después `get()`; si el valor no cumple, `get()` lanza `NoSuchElementException`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2787,7 +2787,7 @@ los pasos?
 - **Ejemplo:** `map(String::trim).map(String::toUpperCase).filter(permitido)` (líneas 36–37) imprime `NORMALIZADOS=[BOG, MED]`.
 - **Error típico:** filtrar antes de normalizar: `filtrar y luego normalizar = []`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3071,7 +3071,7 @@ Si usas `collect` o `forEach` para todo, el código no dice qué preguntas. ¿Qu
 - **Ejemplo:** `filter(e -> e.estado() == Estado.EN_RUTA).findFirst()` (líneas 29–30) da `A4`.
 - **Error típico:** llamar a `get()` sobre el resultado sin comprobar; si nada cumple, lanza `NoSuchElementException`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3364,7 +3364,7 @@ decide el orden de un mapa agrupado y cómo lo fijas?
 - **Ejemplo:** con `() -> new EnumMap<>(Estado.class)` (línea 30), la salida sigue la declaración: `PENDIENTE, EN_RUTA, ENTREGADO, FALLIDO`.
 - **Error típico:** pasar `EnumMap::new` como fábrica; no compila porque `EnumMap` no tiene constructor sin argumentos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3648,7 +3648,7 @@ acumuló en un arreglo `caja[0] += v`. Las pruebas pasaron casi siempre; en prod
 - **Ejemplo:** la auditoría de Java, Módulo 4, Tema 4, midió `seq=12ms par=2ms` en una corrida; el número útil allí era `same=true`, no los milisegundos.
 - **Error típico:** decidir con una sola medición casera; en este módulo no se ejecutó JMH, así que no se afirma ninguna aceleración.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3927,7 +3927,7 @@ un log y luego a una cola de mensajes. ¿Cómo separas lo que se calcula de lo q
 - **Ejemplo:** en el proyecto, `ReporteEnvios` es el núcleo y `App.main` el borde: calcula `REPORTE:[A1, A2, A3, A4]` y se lo pasa al `Consumer`.
 - **Error típico:** llamar a `System.out.println` o a un repositorio desde dentro de `ReporteEnvios`; el núcleo deja de poder probarse solo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -4247,7 +4247,7 @@ cómo sabes que terminó?
 - **Ejemplo:** el bloque try-with-resources de las líneas 52–57 publica tres eventos y cierra.
 - **Error típico:** esperar con `Thread.sleep` a que termine; el tiempo varía entre equipos y la prueba se vuelve intermitente.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

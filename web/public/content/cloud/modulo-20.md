@@ -7,10 +7,21 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás lanzar una instancia desde cero. Prerrequisitos: Docker y Node.js; verifica node --version.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Lanzar, detener y terminar instancias EC2 en Floci verificando su correspondencia directa con contenedores Docker reales.
+- Interpretar el ciclo de vida de una instancia (`pending`, `running`, `stopping`, `stopped`, `shutting_down`, `terminated`) y su traducción a comandos Docker.
+- Auditar el estado de tus instancias desde AWS CLI y correlacionarlo con `docker ps` y `docker ps -a`.
+
+Prerrequisitos: Docker y Node.js; verifica `node --version`.
+
+> **Problema real:** Un equipo de plataforma automatiza el apagado nocturno de entornos de staging usando `TerminateInstances` por error en lugar de `StopInstances`. Al día siguiente, los volúmenes efímeros y la configuración instalada en las instancias desaparecen por completo, dejando sin entorno de pruebas a todo el sprint.
+
+> **Modelo mental:** En Floci, una instancia EC2 no es un registro ficticio en memoria: cada `RunInstances` crea y arranca un contenedor Docker real cuyo ciclo de vida (`stop`, `start`, `rm -f`) se refleja 1:1 en los estados que reporta la API de EC2.
+
+#### CÓMO FUNCIONA
 ```mermaid
 stateDiagram-v2
  [*] --> pending: RunInstances (docker create + start)
@@ -23,12 +34,18 @@ stateDiagram-v2
  terminated --> [*]: consultable 1h, luego se elimina
 ```
 
+#### Glosario del tema
+
+- **Instancia EC2:** Unidad de cómputo virtual bajo demanda que en Floci se materializa como un contenedor Docker real gestionado por la API de EC2.
+- **Estado `stopped` vs `terminated`:** `stopped` detiene el contenedor conservándolo en disco para reiniciarlo con `StartInstances`, mientras que `terminated` ejecuta `docker rm -f` y destruye el contenedor de forma irreversible.
+- **Periodo de retención de metadatos:** Ventana aproximada de 1 hora durante la cual una instancia `terminated` sigue siendo consultable en `DescribeInstances` antes de desaparecer del listado.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 # archivo: src/labs/modulo-21/tema-1-ciclo-de-vida.sh — ejecutar con: bash tema-1-ciclo-de-vida.sh
@@ -47,6 +64,14 @@ bash tema-1-ciclo-de-vida.sh
 aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceId,State.Name]' --output text
 ```
 
+> **Trampa común:** Ejecutar `docker ps` sin `-a` después de `stop-instances` y asumir que la instancia se borró. Al detenerla, el contenedor pasa a estado `Exited` y solo aparece con `docker ps -a`; únicamente `terminate-instances` lo elimina del host.
+
+#### Ejercicio verificable 1
+
+Si ejecutas `aws ec2 stop-instances` sobre una instancia activa y luego `aws ec2 terminate-instances` sobre otra, ¿qué diferencia verás al correr `docker ps -a` y qué operación permite recuperar la instancia?
+
+**Respuesta esperada:** La instancia detenida con `stop-instances` sigue listada en `docker ps -a` en estado `Exited` y puede reactivarse con `aws ec2 start-instances`; la instancia terminada con `terminate-instances` fue eliminada con `docker rm -f`, ya no existe en `docker ps -a` y no puede reiniciarse.
+
 </details>
 
 ### Tema 2: AMIs, grupos de seguridad y claves SSH · Avanzado · 30 min
@@ -54,10 +79,21 @@ aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceId,State
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a preparar el grupo de seguridad y la clave SSH que el primer nodo de reparto va a usar para arrancar. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Crear un grupo de seguridad con reglas de entrada TCP y comprender qué parte se valida en Floci frente a AWS real.
+- Importar tu clave pública SSH real con `ImportKeyPair` para que Floci la inyecte en `/root/.ssh/authorized_keys`.
+- Explicar cómo Floci mapea identificadores AMI conocidos y desconocidos hacia imágenes Docker reales.
+
+Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Un desarrollador prueba un despliegue local en Floci con un grupo de seguridad sin regla de entrada al puerto 8080; en local la API responde igual porque Docker enruta por su red puente, pero al subir la misma plantilla a AWS producción todos los clientes reciben timeout.
+
+> **Modelo mental:** La AMI elige la imagen base del contenedor, la clave SSH importada (`ImportKeyPair`) sí se inyecta físicamente en el contenedor para acceso real, y el Security Group funciona en Floci como catálogo declarativo de plano de control que solo aplica filtrado de paquetes en AWS real.
+
+#### LA ANALOGÍA
 La AMI es el molde de la instancia; el security group es la portería que declara qué tráfico debería entrar; la key pair es la llave real para entrar por SSH.
 
 **Conceptos clave:** mapeo de AMI a imagen Docker, `CreateSecurityGroup`, `ImportKeyPair`, inyección de clave pública.
@@ -92,12 +128,18 @@ Los grupos de seguridad se crean, almacenan y devuelven correctamente vía `Crea
 
 **¿Por qué es importante?** Saber que los grupos de seguridad no filtran tráfico realmente en Floci evita que confundas "mi laboratorio funcionó a pesar de reglas restrictivas" con "mis reglas de seguridad son correctas": esa validación real solo la obtienes contra AWS de verdad.
 
+#### Glosario del tema
+
+- **AMI (Amazon Machine Image):** Plantilla del sistema operativo y software base de una instancia; en Floci se resuelve contra una tabla de imágenes Docker con respaldo por defecto en Amazon Linux 2023.
+- **Security Group:** Firewall virtual con estado asociado a instancias EC2 que declara reglas de tráfico entrante y saliente; en Floci se persiste en el plano de control sin filtrado real de paquetes.
+- **Key Pair (`ImportKeyPair`):** Par de claves criptográficas SSH cuya clave pública se inyecta en `/root/.ssh/authorized_keys` del contenedor al arrancar.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-21/tema-2-security-group-y-clave.sh — ejecutar con: bash tema-2-security-group-y-clave.sh
 GROUP_ID=$(aws ec2 create-security-group \
@@ -113,6 +155,14 @@ aws ec2 authorize-security-group-ingress --group-id "$GROUP_ID" --protocol tcp -
 aws ec2 import-key-pair --key-name demo-key --public-key-material fileb://~/.ssh/id_rsa.pub
 ```
 
+> **Trampa común:** Usar `aws ec2 create-key-pair` en lugar de `import-key-pair` esperando conectarse por SSH real al contenedor, o pasar `--public-key-material` con `file://` en vez de `fileb://`, lo que provoca errores de codificación en AWS CLI v2.
+
+#### Ejercicio verificable 2
+
+¿Por qué un script de automatización que pide `ami-0abc12345678` sigue arrancando en Floci sin error, y por qué debes usar `import-key-pair` en lugar de `create-key-pair` si necesitas iniciar sesión SSH real?
+
+**Respuesta esperada:** Floci mapea cualquier ID de AMI no reconocido a su imagen por defecto de Amazon Linux 2023, evitando que scripts pensados para AWS fallen; además, `create-key-pair` genera un PEM ficticio que no autentica SSH real, mientras que `import-key-pair` inyecta tu clave pública real en `/root/.ssh/authorized_keys`.
+
 </details>
 
 ### Tema 3: UserData e IMDS — arranque automatizado y credenciales por instancia · Avanzado · 30 min
@@ -120,15 +170,32 @@ aws ec2 import-key-pair --key-name demo-key --public-key-material fileb://~/.ssh
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás inicializar una instancia desde cero. Prerrequisitos: Docker y Node.js; verifica node --version.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Inicializar automáticamente una instancia EC2 al arrancar mediante un script en `--user-data`.
+- Solicitar un token de sesión IMDSv2 (`PUT /latest/api/token`) y consultar metadatos de la instancia con el encabezado `x-aws-ec2-metadata-token`.
+- Verificar que los logs de arranque no expongan secretos ni contraseñas en texto plano.
+
+Prerrequisitos: Docker y Node.js; verifica `node --version`.
+
+> **Problema real:** Una aplicación web con vulnerabilidad SSRF permite a un atacante hacer peticiones `GET` arbitrarias al endpoint de metadatos IMDSv1 (`169.254.169.254`) y robar las credenciales temporales del rol IAM de la instancia sin necesidad de enviar encabezados personalizados.
+
+> **Modelo mental:** `UserData` es el guion de bienvenida que se ejecuta una sola vez al nacer el contenedor, e IMDSv2 es una ventanilla interna protegida por sesión: primero obtienes un token efímero con `PUT` y solo presentando ese token en un encabezado puedes leer identidad y credenciales de la instancia.
+
+#### Glosario del tema
+
+- **UserData:** Script o directiva de inicialización que EC2 entrega a la instancia durante el primer arranque para instalar paquetes, escribir archivos o levantar servicios sin intervención manual.
+- **IMDSv2 (Instance Metadata Service v2):** Protocolo orientado a sesión que exige un token temporal obtenido mediante `PUT` antes de consultar `/latest/meta-data/`, mitigando ataques SSRF simples.
+- **TTL del token IMDSv2:** Tiempo de vida en segundos (`x-aws-ec2-metadata-token-ttl-seconds`) durante el cual el token emitido sigue siendo válido para consultar metadatos.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-21/tema-3-userdata-imds.sh — ejecutar con: bash tema-3-userdata-imds.sh
 aws ec2 run-instances --image-id ami-amazonlinux2023 --instance-type t2.micro \
@@ -148,6 +215,14 @@ bash tema-3-userdata-imds.sh
 docker logs "$(docker ps -lq)" | grep -ci 'secret\|password' || true
 ```
 
+> **Trampa común:** Escribir contraseñas, tokens o claves de API directamente dentro del script de `--user-data`. Ese script queda legible por cualquiera con permiso `DescribeInstanceAttribute` y suele filtrarse en `docker logs` o en `cloud-init-output.log`.
+
+#### Ejercicio verificable 3
+
+¿Qué dos pasos HTTP exige IMDSv2 para leer `instance-id`, y por qué no debes incrustar credenciales de base de datos directamente en `--user-data`?
+
+**Respuesta esperada:** Primero requiere un `PUT` a `/latest/api/token` con el encabezado `x-aws-ec2-metadata-token-ttl-seconds` para obtener un token, y luego un `GET` a `/latest/meta-data/instance-id` enviando ese token en el encabezado `x-aws-ec2-metadata-token`. No deben incrustarse secretos en `--user-data` porque quedan expuestos en metadatos y logs de arranque en texto plano.
+
 </details>
 
 ### Tema 4: Auto Scaling — configuraciones de lanzamiento y grupos · Avanzado · 30 min
@@ -155,10 +230,21 @@ docker logs "$(docker ps -lq)" | grep -ci 'secret\|password' || true
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a declarar demo-asg, el grupo que mantiene siempre disponible al menos un nodo de reparto activo. Prerrequisitos: Temas 2-3 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Crear una configuración de lanzamiento (`CreateLaunchConfiguration`) con imagen, tipo de instancia, grupo de seguridad y clave SSH.
+- Declarar el Auto Scaling Group `demo-asg` con límites mínimo, máximo y capacidad deseada (`min-size`, `max-size`, `desired-capacity`).
+- Explicar cómo la integración entre Auto Scaling y los grupos objetivo ELB evita enviar tráfico a instancias terminadas.
+
+Prerrequisitos: Temas 2-3 de este módulo.
+
+> **Problema real:** Un servicio de despacho corre sobre una única instancia EC2 lanzada manualmente; cuando el host subyacente sufre un fallo de hardware a las 3:00 a. m., el servicio permanece caído hasta que un ingeniero de guardia crea otra instancia a mano.
+
+> **Modelo mental:** Separar la Launch Configuration (el molde inmutable de cada instancia) del Auto Scaling Group (el contrato de cuántas instancias `InService` deben existir entre un mínimo y un máximo) convierte la disponibilidad de la flota en una declaración que la plataforma mantiene sola.
+
+#### LA ANALOGÍA
 Un Auto Scaling Group es una flota con mínimo, máximo y capacidad deseada declarados: vos decís el resultado que querés, el grupo se encarga de los pasos para lograrlo.
 
 **Conceptos clave:** launch configuration, Auto Scaling Group, capacidad mínima/máxima/deseada, adjunto a grupos objetivo ELB.
@@ -196,12 +282,18 @@ aws autoscaling create-auto-scaling-group \
 
 **Cómo crece tu proyecto:** `demo-asg` es el grupo que mantiene siempre disponible al menos un nodo de reparto activo para el proyecto integrador, incluso si uno falla.
 
+#### Glosario del tema
+
+- **Launch Configuration:** Plantilla inmutable que define AMI, tipo de instancia, grupos de seguridad, clave SSH y UserData para las instancias que crea un Auto Scaling Group.
+- **Auto Scaling Group (ASG):** Recurso declarativo que mantiene el número de instancias `InService` alineado con `DesiredCapacity` dentro de los límites `MinSize` y `MaxSize`.
+- **Target Group Attachment:** Enlace que registra automáticamente instancias nuevas en un balanceador de carga y las da de baja antes de terminarlas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-21/tema-4-launch-config.sh — ejecutar con: bash tema-4-launch-config.sh
 aws autoscaling create-launch-configuration \
@@ -221,6 +313,14 @@ aws autoscaling create-auto-scaling-group --auto-scaling-group-name demo-asg \
   --launch-configuration-name demo-lc --min-size 1 --max-size 3 --desired-capacity 1 --availability-zones us-east-1a
 ```
 
+> **Trampa común:** Intentar modificar en el sitio una Launch Configuration ya existente para cambiar la AMI o el `UserData`. Las Launch Configurations son inmutables: debes crear una nueva versión con otro nombre y actualizar el ASG para que apunte a ella (o usar Launch Templates en AWS moderno).
+
+#### Ejercicio verificable 4
+
+Si `demo-asg` tiene `--min-size 1 --max-size 3 --desired-capacity 1` y la única instancia activa muere inesperadamente, ¿qué hace el Auto Scaling Group y por qué conviene adjuntarlo a un Target Group de ELB?
+
+**Respuesta esperada:** El Auto Scaling Group detecta que hay 0 instancias `InService` frente a una capacidad deseada de 1 y lanza automáticamente una nueva instancia con `demo-lc`. Adjuntarlo al Target Group garantiza que el balanceador registre la instancia nueva y retire la fallida de la rotación sin intervención manual.
+
 </details>
 
 ### Tema 5: El reconciliador de capacidad y las políticas de escalado · Avanzado · 30 min
@@ -228,10 +328,21 @@ aws autoscaling create-auto-scaling-group --auto-scaling-group-name demo-asg \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a forzar que el reconciliador de demo-asg (Tema 4) escale de verdad, y a comprobar qué pasa cuando le pedís algo imposible. Prerrequisitos: Tema 4 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Modificar `DesiredCapacity` en `demo-asg` y observar el ciclo de reconciliación cada 10 segundos en Floci.
+- Auditar eventos de scale-out y scale-in mediante `DescribeScalingActivities`.
+- Distinguir el rol de los lifecycle hooks y de las políticas basadas en métricas frente al ajuste manual de capacidad.
+
+Prerrequisitos: Tema 4 de este módulo.
+
+> **Problema real:** Durante un pico de pedidos de fin de semana, un equipo sube la capacidad deseada sin configurar un cooldown ni drenaje mediante lifecycle hooks; el grupo oscila agresivamente entre lanzar y terminar instancias, cortando trabajos de procesamiento en curso.
+
+> **Modelo mental:** El reconciliador es un bucle de control cerrado: cada 10 segundos mide el estado observado (`InService`) contra el estado deseado (`DesiredCapacity`) y ejecuta únicamente la diferencia —lanzar si faltan, drenar y terminar si sobran— registrando cada decisión en `DescribeScalingActivities`.
+
+#### LA ANALOGÍA
 El reconciliador compara, cada 10 segundos, cuántas instancias hay contra cuántas debería haber — como un encargado de turno que cuenta meseros y llama a alguien de guardia si faltan.
 
 **Conceptos clave:** reconciliador de capacidad, ciclo de 10 segundos, scale-out, scale-in, lifecycle hooks, políticas de escalado.
@@ -266,12 +377,18 @@ aws autoscaling describe-scaling-activities --auto-scaling-group-name demo-asg
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Aumenta la demanda simulada de procesamiento y observa las decisiones de capacidad. Documenta umbral, enfriamiento y capacidad máxima; al bajar la carga, comprueba que las tareas en curso no se pierden.
 
+#### Glosario del tema
+
+- **Reconciliador de capacidad:** Proceso periódico (cada 10 s en Floci) que compara instancias `InService` contra `DesiredCapacity` y lanza o termina instancias hasta igualar ambos números.
+- **Scale-out / Scale-in:** Expansión horizontal añadiendo instancias cuando falta capacidad (`scale-out`) o contracción eliminando instancias no protegidas cuando sobra (`scale-in`).
+- **Lifecycle Hook:** Pausa controlada durante el lanzamiento o terminación que permite ejecutar inicialización o drenaje de tareas antes de continuar (`CONTINUE`) o abortar (`ABANDON`).
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-21/tema-5-reconciliador.sh — ejecutar con: bash tema-5-reconciliador.sh
 aws autoscaling set-desired-capacity --auto-scaling-group-name demo-asg --desired-capacity 3
@@ -289,6 +406,14 @@ sleep 12
 aws autoscaling describe-scaling-activities --auto-scaling-group-name demo-asg
 ```
 
+> **Trampa común:** Pedir una capacidad deseada mayor a `MaxSize` (o menor a `MinSize`) esperando que el grupo amplíe los límites automáticamente, o consultar `describe-scaling-activities` al milisegundo siguiente sin esperar al menos un ciclo de 10 segundos del reconciliador.
+
+#### Ejercicio verificable 5
+
+Si `demo-asg` tiene `MinSize=1`, `MaxSize=3` y 1 instancia `InService`, ¿qué ocurre cuando ejecutas `set-desired-capacity --desired-capacity 3` y esperas 12 segundos, y qué ocurriría si pidieras `--desired-capacity 5`?
+
+**Respuesta esperada:** Con `--desired-capacity 3`, tras un ciclo de 10 segundos el reconciliador lanza 2 instancias adicionales hasta llegar a 3 `InService`, quedando constancia en `describe-scaling-activities`. Pedir `--desired-capacity 5` es rechazado porque supera `MaxSize=3`.
+
 </details>
 
 ### Tema 6: VPC y redes — subredes, security groups y el flujo del tráfico · Avanzado · 30 min
@@ -296,10 +421,21 @@ aws autoscaling describe-scaling-activities --auto-scaling-group-name demo-asg
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás crear una VPC con una subred pública y una privada, un security group, y explicar por qué una base de datos va en la subred privada mientras el balanceador va en la pública. Prerrequisitos: Módulo 0 (fundamentos de redes: IP, puertos) y Floci corriendo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Crear una VPC con un bloque CIDR (`10.0.0.0/16`) y segmentarla en una subred pública y una subred privada.
+- Configurar un Security Group específico para base de datos que restrinja el puerto `5432` exclusivamente al rango interno de la VPC.
+- Justificar arquitectónicamente por qué los balanceadores viven en subredes públicas y las bases de datos en subredes privadas sin ruta directa a Internet.
+
+Prerrequisitos: Módulo 0 (fundamentos de redes: IP, puertos) y Floci corriendo.
+
+> **Problema real:** Un equipo despliega una base de datos PostgreSQL en una subred pública con IP pública y un Security Group abierto a `0.0.0.0/0` en el puerto `5432` para facilitar pruebas; en menos de una hora recibe miles de intentos automatizados de fuerza bruta desde Internet.
+
+> **Modelo mental:** Una VPC es tu edificio privado dividido en zonas de acceso: la subred pública es la recepción conectada a la calle por el Internet Gateway (donde va el balanceador), mientras que la subred privada es la bóveda interior donde viven la app y la base de datos, accesibles únicamente por pasillos autorizados mediante Security Groups.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     I[Internet] --> IGW[Internet Gateway]
@@ -308,12 +444,18 @@ flowchart LR
     PRIV -.sin ruta directa a internet.-> I
 ```
 
+#### Glosario del tema
+
+- **VPC (Virtual Private Cloud):** Red virtual aislada en la nube con su propio espacio de direcciones IP privadas definido por un bloque CIDR (por ejemplo `10.0.0.0/16`).
+- **Subred pública vs privada:** Una subred pública tiene ruta hacia un Internet Gateway para exponer puntos de entrada como balanceadores; una subred privada carece de ruta entrante directa desde Internet.
+- **Bloque CIDR:** Notación (`IP/prefijo`, como `10.0.1.0/24`) que delimita el rango exacto de direcciones IP asignadas a una VPC, una subred o una regla de Security Group.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 # 1. Crear la VPC
@@ -326,6 +468,14 @@ SG=$(aws ec2 create-security-group --group-name db-sg --description "DB" --vpc-i
 aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 5432 --cidr 10.0.0.0/16
 aws ec2 describe-security-groups --group-ids "$SG"
 ```
+
+> **Trampa común:** Abrir el puerto de base de datos (`5432`) con `--cidr 0.0.0.0/0` en vez de limitarlo al bloque CIDR de la VPC o al Security Group de la aplicación, o crear subredes con rangos CIDR superpuestos que AWS rechaza.
+
+#### Ejercicio verificable 6
+
+En la arquitectura creada (`VPC 10.0.0.0/16`, subred pública `10.0.1.0/24`, subred privada `10.0.2.0/24` y `db-sg`), ¿qué tráfico permite la regla del puerto `5432` y por qué la base de datos no debe colocarse en `10.0.1.0/24`?
+
+**Respuesta esperada:** La regla de `db-sg` permite conexiones TCP al puerto `5432` únicamente desde direcciones internas dentro de `10.0.0.0/16`. La base de datos debe residir en la subred privada (`10.0.2.0/24`) para no tener ruta directa desde Internet ni exponerse fuera del perímetro de la VPC.
 
 </details>
 

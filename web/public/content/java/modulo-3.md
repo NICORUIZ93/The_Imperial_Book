@@ -122,7 +122,7 @@ lenguajes no tienen: el compilador revisa algunas excepciones antes de ejecutar.
 - **Ejemplo:** `at CheckedVsUnchecked.reservar(CheckedVsUnchecked.java:13)` en la salida del Problema resuelto 1.2.
 - **Error típico:** leer solo la última línea de la traza, que suele ser `main`, en vez de la primera, que señala el origen.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -518,7 +518,7 @@ Las fichas de `throw`, `try-catch` y traza de pila están en el Tema 1.
 - **Ejemplo:** la salida `suprimida: falló el cierre` del Problema resuelto 2.2.
 - **Error típico:** registrar solo `getMessage()` de la principal y no mirar `getSuppressed()`: el fallo de cierre queda invisible.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -912,7 +912,7 @@ Las fichas de excepción checked y unchecked están en el Tema 1.
 - **Ejemplo:** `private static final long serialVersionUID = 1L;` en la línea 4 del Problema resuelto 3.1.
 - **Error típico:** omitirla con `-Xlint:all -Werror`, como en el `build.gradle.kts` del laboratorio: la compilación falla.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

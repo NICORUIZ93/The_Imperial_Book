@@ -7,28 +7,43 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás enviar y recibir un mensaje real en una cola SQS. Prerrequisitos: Módulo 1 (floci start, eval $(floci env)).
+#### Objetivos
+Al finalizar este tema podrás: explicar el desacople entre productores y consumidores mediante colas SQS, crear una cola estándar, enviar un mensaje JSON y recibirlo desde la CLI. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Si una API HTTP procesa síncronamente tareas pesadas (como generar PDFs o confirmar entregas en varios servicios) durante la petición del cliente, un pico de tráfico o la caída de un servicio interno satura hilos y provoca errores `504 Gateway Timeout` en cascada.
+
+> **Modelo mental:** SQS actúa como un búfer duradero e intermediario: el productor entrega el mensaje a la cola y continúa de inmediato sin conocer quién lo procesará; el consumidor extrae mensajes a su propio ritmo mediante *polling*, absorbiendo picos de carga.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     P["Productor\n(API, servicio)\nNo sabe nada del consumidor,\nno espera respuesta directa"] -->|"envía mensaje"| Q["Cola SQS\n(almacena hasta que se procese)\nPersiste el mensaje de forma duradera"]
     C["Consumidor\n(Lambda, proceso, etc.)\nNo sabe nada del productor"] -->|"recibe mensaje"| Q
 ```
 
+#### Glosario del tema
+- **Productor:** Servicio o función que publica mensajes en la cola mediante `SendMessage` sin esperar el resultado del procesamiento posterior.
+- **Consumidor:** Worker o función que consulta (`ReceiveMessage`) la cola, ejecuta la lógica de negocio y confirma el borrado del mensaje.
+- **Cola Standard:** Tipo de cola SQS con altísimo rendimiento y entrega *al menos una vez* (at-least-once) donde el orden es de mejor esfuerzo.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Usar el nombre de la cola en lugar de su `QueueUrl` completa al invocar `send-message` o `receive-message`, o asumir que `receive-message` borra automáticamente el mensaje de la cola tras leerlo.
 
 ```bash
 QUEUE_URL=$(aws sqs create-queue --queue-name delivery-commands --query QueueUrl --output text)
 aws sqs send-message --queue-url "$QUEUE_URL" --message-body '{"shipmentId":"env-4471","accion":"confirmar-entrega"}'
 aws sqs receive-message --queue-url "$QUEUE_URL"
 ```
+
+#### Ejercicio verificable 1
+Crea una segunda cola llamada `notificaciones-envio`, envía el mensaje `{"shipmentId":"env-5002","canal":"sms"}` y recíbelo imprimiendo únicamente el cuerpo (`Messages[0].Body`) con `--query`.
+
+**Respuesta esperada:** `aws sqs receive-message --queue-url ... --query 'Messages[0].Body' --output text` imprime `{"shipmentId":"env-5002","canal":"sms"}` junto con el registro en la cola creada.
 
 </details>
 
@@ -37,10 +52,14 @@ aws sqs receive-message --queue-url "$QUEUE_URL"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás procesar un mensaje sin perderlo ni duplicarlo por accidente. Prerrequisitos: Tema 1 completo (cola delivery-commands con al menos un mensaje).
+#### Objetivos
+Al finalizar este tema podrás: controlar el ciclo de vida de un mensaje SQS entendiendo el `VisibilityTimeout` y eliminando explícitamente el mensaje con su `ReceiptHandle` para evitar reprocesamientos duplicados. Prerrequisitos: Tema 1 completo (cola `delivery-commands` con al menos un mensaje).
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Si un consumidor tarda 45 segundos en procesar una orden pero el `VisibilityTimeout` de la cola es de 30 segundos, SQS vuelve a hacer visible el mensaje antes de terminar y un segundo worker cobra o procesa la misma entrega dos veces.
+
+> **Modelo mental:** Leer un mensaje en SQS equivale a pedirlo prestado con un temporizador (`VisibilityTimeout`): mientras corre el reloj, otros consumidores no lo ven; si completas el trabajo y llamas a `delete-message` con el `ReceiptHandle` vigente, desaparece para siempre; si el reloj expira, regresa a la cola.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     SM["send-message"] --> MV["Mensaje en cola, visible"]
@@ -52,12 +71,18 @@ flowchart TD
     TO --> VIS["Mensaje vuelve a ser visible\n(posible entrega duplicada)"]
 ```
 
+#### Glosario del tema
+- **`VisibilityTimeout`:** Ventana de tiempo (por defecto 30 s) durante la cual SQS oculta un mensaje recién recibido para que otros consumidores no lo tomen en paralelo.
+- **`ReceiptHandle`:** Token temporal único generado cada vez que se recibe un mensaje; es obligatorio enviarlo a `delete-message` para confirmar su borrado.
+- **Idempotencia:** Propiedad del consumidor que garantiza que procesar el mismo mensaje más de una vez produce exactamente el mismo estado final sin efectos duplicados.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Reutilizar un `ReceiptHandle` viejo después de que expiró el `VisibilityTimeout` o confundir `MessageId` con `ReceiptHandle`; `delete-message` falla o no borra el intento actual si no usas el `ReceiptHandle` de la recepción más reciente.
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -71,6 +96,11 @@ aws sqs delete-message --queue-url "$QUEUE_URL" --receipt-handle "$RECEIPT"
 aws sqs receive-message --queue-url "$QUEUE_URL"
 ```
 
+#### Ejercicio verificable 2
+Envía un mensaje a `delivery-commands`, recíbelo pasando `--visibility-timeout 5` sin borrarlo, verifica inmediatamente con otro `receive-message` que no aparece, espera 6 segundos y vuelve a llamar a `receive-message`.
+
+**Respuesta esperada:** La segunda llamada inmediata devuelve vacío (`{}`), y tras esperar 6 segundos la tercera llamada vuelve a entregar el mismo mensaje con un nuevo `ReceiptHandle`.
+
 </details>
 
 ### Tema 3: Dead Letter Queues (DLQ) · Intermedio · 40 min
@@ -78,10 +108,14 @@ aws sqs receive-message --queue-url "$QUEUE_URL"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás comprobar que un mensaje problemático termina aislado en una DLQ real, sin bloquear el resto de la cola. Prerrequisitos: Tema 2 completo.
+#### Objetivos
+Al finalizar este tema podrás: configurar una Dead Letter Queue (DLQ) mediante `RedrivePolicy` y comprobar cómo un mensaje que falla repetidamente se aísla automáticamente tras superar `maxReceiveCount`. Prerrequisitos: Tema 2 completo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Un mensaje con JSON corrupto ("poison pill") que hace fallar siempre al consumidor entra en un bucle infinito de reintentos, consumiendo CPU, generando miles de logs de error y retrasando el procesamiento de todos los mensajes válidos detrás de él.
+
+> **Modelo mental:** La DLQ funciona como una zona de cuarentena conectada por una regla `RedrivePolicy`: SQS cuenta cuántas veces fue entregado un mensaje sin ser borrado (`ApproximateReceiveCount`); al alcanzar `maxReceiveCount`, lo mueve fuera de la cola principal para análisis manual o reproceso posterior.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     ME["Mensaje enviado"] --> CP["Cola principal"]
@@ -90,12 +124,18 @@ flowchart TD
     Q -->|"Sí"| DLQ["Dead Letter Queue\n(para inspección manual)"]
 ```
 
+#### Glosario del tema
+- **Dead Letter Queue (DLQ):** Cola secundaria destinada exclusivamente a recibir mensajes que no pudieron procesarse con éxito tras el número máximo de intentos.
+- **`RedrivePolicy`:** Atributo JSON de la cola origen que define el ARN de destino (`deadLetterTargetArn`) y el umbral de reintentos (`maxReceiveCount`).
+- **Mensaje tóxico (*Poison Pill*):** Mensaje malformado o inconsistente que provoca fallos deterministas en cada intento de consumo y debe aislarse para proteger el flujo normal.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Intentar conectar una cola Standard como DLQ de una cola FIFO (o viceversa); en AWS SQS tanto la cola principal como su DLQ deben ser exactamente del mismo tipo (ambas Standard o ambas `.fifo`).
 
 ```bash
 DLQ_URL=$(aws sqs create-queue --queue-name delivery-commands-dlq --query QueueUrl --output text)
@@ -108,6 +148,11 @@ aws sqs send-message --queue-url "$QUEUE_URL" --message-body '{"shipmentId":"env
 aws sqs receive-message --queue-url "$DLQ_URL"
 ```
 
+#### Ejercicio verificable 3
+Configura `VisibilityTimeout=1` en `$QUEUE_URL`, recibe el mensaje fallido dos veces sin borrarlo esperando 2 segundos entre recepciones, y luego consulta `$DLQ_URL` con `receive-message`.
+
+**Respuesta esperada:** Tras superar `maxReceiveCount=2`, una tercera recepción en `$QUEUE_URL` ya no devuelve el mensaje, mientras que `aws sqs receive-message --queue-url "$DLQ_URL"` entrega el cuerpo `{"shipmentId":"env-9999","accion":"comando-malformado"}`.
+
 </details>
 
 ### Tema 4: Colas FIFO vs Standard · Intermedio · 40 min
@@ -115,10 +160,14 @@ aws sqs receive-message --queue-url "$DLQ_URL"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás decidir y probar cuándo RutaFlow necesita orden garantizado. Prerrequisitos: Tema 1 completo.
+#### Objetivos
+Al finalizar este tema podrás: comparar colas Standard y FIFO, decidir cuándo una carga requiere orden estricto y probar una cola `.fifo` con `MessageGroupId` y deduplicación en Floci. Prerrequisitos: Tema 1 completo.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Si los eventos de estado de un envío (`creado`, `asignado`, `entregado`) viajan por una cola Standard, un reordenamiento de red puede procesar `entregado` antes que `asignado` y dejar la base de datos en un estado inconsistente.
+
+> **Modelo mental:** Una cola Standard maximiza el paralelismo aceptando reordenamientos y posibles duplicados ocasionales; una cola FIFO serializa estrictamente la entrega por `MessageGroupId` (carriles independientes ordenados) y descarta duplicados dentro de una ventana de 5 minutos usando `MessageDeduplicationId`.
+
+#### LA ANALOGÍA
 FIFO es una fila única con turnos; Standard prioriza velocidad y no promete orden.
 
 **Conceptos clave:** cola Standard, cola FIFO, orden garantizado, deduplicación, `MessageGroupId`, `MessageDeduplicationId`.
@@ -165,14 +214,20 @@ una futura cola de eventos de estado de ese mismo sistema debería declararse `.
 
 ---
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
+
+#### Glosario del tema
+- **Sufijo `.fifo`:** Terminación obligatoria en el nombre de toda cola FIFO al momento de crearla (no se puede convertir una cola Standard existente a FIFO).
+- **`MessageGroupId`:** Etiqueta que agrupa mensajes que deben respetarse en orden estricto entre sí; grupos diferentes se procesan en paralelo.
+- **`MessageDeduplicationId`:** Clave (explícita o derivada del contenido vía `ContentBasedDeduplication`) que evita duplicar un mismo mensaje enviado dos veces en 5 minutos.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Usar un único `MessageGroupId` estático (como `"default"`) para todos los mensajes de la aplicación, lo que elimina todo el paralelismo de la cola FIFO; además, omitir `--message-deduplication-id` cuando `ContentBasedDeduplication` no está activado provoca un error de validación.
 
 ```bash
 FIFO_URL=$(aws sqs create-queue --queue-name shipment-events.fifo --attributes FifoQueue=true --query QueueUrl --output text)
@@ -181,6 +236,11 @@ aws sqs send-message --queue-url "$FIFO_URL" --message-body "en-camino" --messag
 aws sqs send-message --queue-url "$FIFO_URL" --message-body "entregado" --message-group-id env-4471 --message-deduplication-id d3
 aws sqs receive-message --queue-url "$FIFO_URL" --max-number-of-messages 3
 ```
+
+#### Ejercicio verificable 4
+Sobre `shipment-events.fifo`, envía nuevamente el mensaje `"asignado"` reutilizando exactamente `--message-group-id env-4471 --message-deduplication-id d1`, y envía otro mensaje con `--message-group-id env-4472 --message-deduplication-id d4`. Verifica qué mensajes entrega `receive-message`.
+
+**Respuesta esperada:** El envío repetido con `d1` es deduplicado (no genera un duplicado en la cola), mientras que el mensaje del grupo `env-4472` con `d4` sí se entrega normalmente.
 
 </details>
 

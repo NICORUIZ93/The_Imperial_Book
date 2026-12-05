@@ -439,7 +439,7 @@ datos y habrá que probar la regla sin consola. ¿Cómo organizas el código par
 - **Ejemplo:** `App.main` crea `RepositorioPedidosEnMemoria` y se lo pasa a `ProcesarPedidosUseCase`.
 - **Error típico:** hacer `new RepositorioPedidosEnMemoria()` dentro del caso de uso: ya no se puede sustituir.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -910,7 +910,7 @@ el build sea el mismo en cualquier máquina?
 - **Ejemplo:** `gradlew` fija Gradle 9.9.1, `JavaLanguageVersion.of(25)` fija el JDK y `junit-bom:5.13.4` fija JUnit.
 - **Error típico:** declarar una dependencia sin versión o usar el `gradle` instalado: cada equipo compila con algo distinto.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

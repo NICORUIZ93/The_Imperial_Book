@@ -4,21 +4,42 @@
 
 ### Tema 1: Worker Threads para trabajo CPU-bound · Intermedio · 45 min
 
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Identificar cuándo una operación síncrona CPU-bound bloquea el Event Loop principal de Node.js.
+- Delegar cálculos intensivos a un hilo separado usando `node:worker_threads` con `workerData` y `parentPort`.
+- Gestionar el ciclo de vida del worker (`message`, `error` y `worker.terminate()`) sin dejar hilos huérfanos.
+
 > **Problema real:** Un cálculo intensivo en memoria congela el hilo único del Event Loop de Node.js impidiendo que las demás peticiones HTTP reciban respuesta durante segundos.
 
 > **Modelo mental:** **Worker Threads (`node:worker_threads`)** ejecutan JavaScript pesado en hilos paralelos separados con canales de mensaje, dejando libre al Event Loop principal para aceptar I/O de red sin bloqueos.
 
-<details>
-<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
-
+#### CÓMO FUNCIONA
 - El hilo principal de Node atiende miles de peticiones de red siempre que **no bloquees la CPU**; delega cálculos síncronos largos o cifrado pesado a `Worker` dedicados (o pools como Piscina) escuchando `message` y `error` y acotando siempre entradas.
+
+#### Glosario del tema
+
+- **Trabajo CPU-bound**
+  - **Definición técnica:** Operación cuyo tiempo de ejecución depende del uso intensivo del procesador (compresión, criptografía, cálculos recursivos o parsing masivo) en lugar de esperar I/O externo.
+  - **En palabras sencillas:** Tareas que ponen al procesador a calcular sin parar y congelan todo lo demás si corren en el hilo principal.
+  - **Ejemplo:** Calcular `fibonacci(35)` recursivamente dentro de un handler HTTP bloquea los `setInterval` y las demás solicitudes.
+  - **Error típico:** Pensar que envolver un bucle pesado en `async/await` o `Promise` lo vuelve no bloqueante; las promesas siguen corriendo en el mismo hilo del Event Loop.
+
+- **Worker Thread (`node:worker_threads`)**
+  - **Definición técnica:** Hilo de ejecución con su propio aislado de V8 y Event Loop dentro del mismo proceso Node.js, comunicado con el hilo padre mediante clonación estructurada (`postMessage`) o memoria compartida (`SharedArrayBuffer`).
+  - **En palabras sencillas:** Un segundo hilo dentro del mismo proceso Node donde puedes mandar cálculos pesados sin congelar el servidor.
+  - **Ejemplo:** `new Worker(new URL(import.meta.url), { workerData: { n: 35 } })`.
+  - **Error típico:** Crear un `new Worker(...)` por cada petición sin límite de concurrencia ni pool, agotando RAM y CPU en picos de tráfico.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir practica-worker
 cd practica-worker
@@ -72,23 +93,60 @@ if (!isMainThread) {
 node src/calcular.js
 ```
 
+> **Trampa común:** Olvidar llamar `await worker.terminate()` (o no limpiar el `setInterval`) cuando el worker termina o falla, dejando hilos o timers activos que impiden salir limpiamente al proceso.
+
+#### Ejercicio verificable 1
+Al ejecutar `node src/calcular.js` con `n: 35`, ¿qué demuestra ver impreso `"el hilo principal responde"` varias veces antes del resultado `{ ok: true, valor: 9227465 }`, y qué devuelve si cambias `n` a `50`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Ver los mensajes del `setInterval` cada 40 ms mientras `fibonacci(35)` se ejecuta demuestra que el Event Loop principal sigue libre y respondiendo. Con `n: 50`, la validación de cota (`n > 40`) lanza `RangeError` dentro del worker y el `catch` envía `{ ok: false, error: "n debe ser un entero entre 0 y 40" }` al hilo principal sin colgar la CPU.
+
+</details>
+
+**Respuesta esperada:** Confirma que el Event Loop principal no se bloquea durante el cálculo; con `n: 50` el worker responde `{ ok: false, error: "n debe ser un entero entre 0 y 40" }` gracias a la cota de entrada.
+
 </details>
 
 ### Tema 2: Cluster module y balanceo entre procesos · Intermedio · 45 min
 
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Escalar un servidor HTTP de Node.js a múltiples núcleos de CPU usando `node:cluster` y `os.availableParallelism()`.
+- Comprobar por qué el estado en memoria local no se comparte entre procesos workers.
+- Aplicar cierre ordenado (`SIGTERM` + `server.close`) en cada worker del clúster.
+
+> **Problema real:** Una API Node.js desplegada en una máquina de 8 núcleos se satura al 100 % de un solo núcleo mientras los otros 7 permanecen ociosos, y al levantar varias réplicas las variables globales en RAM devuelven valores inconsistentes entre peticiones.
+
 > **Modelo mental:** Un proceso Node solo aprovecha un núcleo CPU; **`node:cluster`** o múltiples réplicas de contenedor detrás de Kubernetes escalan horizontalmente aprovechando `os.availableParallelism()` sin compartir estado mutado en RAM local.
 
-<details>
-<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
-
+#### CÓMO FUNCIONA
 - Arranca tantos workers como núcleos necesites (`cluster.fork()` en host físico o réplicas de contenedor 1:1 en Kubernetes) externalizando siempre cachés, sesiones y locks hacia Redis o PostgreSQL.
+
+#### Glosario del tema
+
+- **Proceso primario (`cluster.isPrimary`)**
+  - **Definición técnica:** Proceso coordinador en `node:cluster` encargado de crear (`fork`), supervisar y reiniciar procesos workers, así como distribuir las conexiones entrantes del puerto compartido.
+  - **En palabras sencillas:** El jefe que arranca los procesos hijos y reparte las peticiones entre ellos sin atender lógica de negocio directamente.
+  - **Ejemplo:** `if (cluster.isPrimary) { for (let i = 0; i < cantidad; i += 1) cluster.fork(); }`.
+  - **Error típico:** Guardar sesiones de usuario o contadores de rate limit en un `Map` en memoria pensando que todos los workers comparten el mismo objeto.
+
+- **`os.availableParallelism()`**
+  - **Definición técnica:** Función de `node:os` que devuelve una estimación del número de núcleos disponibles para el proceso actual, respetando mejor las cuotas de CPU que `os.cpus().length`.
+  - **En palabras sencillas:** La forma recomendada en Node moderno de preguntar cuántos procesos paralelos tiene sentido abrir.
+  - **Ejemplo:** `const cantidad = Math.min(2, os.availableParallelism());`.
+  - **Error típico:** Lanzar `cluster.fork()` multiplicado por todos los núcleos del host dentro de un contenedor limitado a 1 vCPU en Kubernetes, generando thrashing de contexto.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir practica-cluster
 cd practica-cluster
@@ -143,23 +201,66 @@ for i in {1..8}; do curl -s http://127.0.0.1:3000/; done
 kill -TERM PID_IMPRESO_POR_TU_PRIMARIO
 ```
 
+> **Trampa común:** Guardar estado mutable (sesiones, tokens temporales o contadores `atendidas`) en variables locales del proceso esperando consistencia global. En un clúster cada worker tiene su propio espacio de memoria y dos peticiones consecutivas del mismo cliente pueden caer en PIDs distintos.
+
+#### Ejercicio verificable 2
+Al ejecutar el bucle `for i in {1..8}; do curl -s http://127.0.0.1:3000/; done`, ¿por qué el campo `atendidas` no llega a `8` en un solo worker y qué implicación arquitectónica tiene eso para sesiones de usuario?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque las 8 peticiones se reparten entre los dos procesos workers (cada uno con su propio `pid` y su propia variable `atendidas` en memoria, llegando por ejemplo a `4` cada uno). En consecuencia, cualquier estado compartido como sesiones, cachés o límites de tasa debe vivir fuera del proceso Node, en un almacén externo como Redis o PostgreSQL.
+
+</details>
+
+**Respuesta esperada:** Cada worker mantiene su propia memoria independiente y atiende solo una fracción de las 8 peticiones, demostrando que las sesiones y estado compartido deben externalizarse a Redis o base de datos.
+
 </details>
 
 ### Tema 3: Redis para caché, idempotencia y Pub/Sub · Avanzado · 45 min
 
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Implementar el patrón Cache-Aside con expiración (`EX`) para reducir lecturas repetitivas contra la base de datos.
+- Garantizar idempotencia atómica entre múltiples instancias usando `SET` con las opciones `{ NX: true, EX: ttl }`.
+- Diferenciar cuándo sirve Redis Pub/Sub (eventos efímeros en vivo) frente a colas persistentes.
+
+> **Problema real:** Con varias réplicas de tu API atendiendo tráfico simultáneo, dos reintentos de un webhook llegan al mismo milisegundo y cobran dos veces al cliente, mientras las consultas repetidas de catálogo saturan PostgreSQL.
+
 > **Modelo mental:** Redis actúa como almacenamiento compartido en memoria para tres patrones distintos en Node: **Cache-Aside con TTL (`EX`)** contra lecturas lentas, **Idempotencia atómica (`NX EX`)** contra doble procesamiento, y **Pub/Sub efímero** entre instancias cuando no necesitas persistencia de cola.
 
-<details>
-<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
-
+#### CÓMO FUNCIONA
 - Usa `redis.set(key, val, { NX: true, EX: ttl })` para reclamar operaciones únicas sin condición de carrera y recuerda que Pub/Sub estándar entrega en vivo sin almacenar mensajes si no hay suscriptores conectados.
+
+#### Glosario del tema
+
+- **Cache-Aside (Lazy Loading)**
+  - **Definición técnica:** Estrategia de caché donde la aplicación consulta primero Redis, ante un *cache miss* lee la fuente de verdad y escribe el resultado en Redis con un tiempo de vida (`EX`).
+  - **En palabras sencillas:** Mirar primero si ya está en caché; si no, buscarlo en la base de datos y guardarlo unos segundos para las siguientes lecturas.
+  - **Ejemplo:** `findDeliveryCached("RF-100")` consulta `repository.findById` solo una vez y sirve la segunda lectura desde Redis.
+  - **Error típico:** Guardar claves en Redis sin `EX` (TTL), provocando que la memoria crezca indefinidamente o que datos obsoletos nunca caduquen.
+
+- **Operación atómica `SET ... NX EX`**
+  - **Definición técnica:** Comando único de Redis que solo crea la clave si no existe (`NX`) y le asigna expiración (`EX`) en una misma operación indivisible.
+  - **En palabras sencillas:** Reservar un identificador de operación de forma que solo una instancia gane la carrera y la clave expire sola después.
+  - **Ejemplo:** `await redis.set("orden:RF-100", "procesada", { NX: true, EX: 3600 })` devuelve `"OK"` la primera vez y `null` en duplicados.
+  - **Error típico:** Hacer `GET` y luego `SET` en dos comandos separados; entre ambos, dos peticiones concurrentes leen `null` y procesan la orden por duplicado.
+
+- **Pub/Sub efímero**
+  - **Definición técnica:** Patrón de mensajería *fire-and-forget* de Redis donde los mensajes publicados se entregan únicamente a los suscriptores conectados en ese preciso instante sin almacenarse en disco ni cola.
+  - **En palabras sencillas:** Una radio en directo: si no estás sintonizado cuando hablan, pierdes el mensaje.
+  - **Ejemplo:** `publisher.publish("delivery.changed", "desconectado")` devuelve `0` cuando el suscriptor ya hizo `quit()`.
+  - **Error típico:** Usar Redis Pub/Sub para tareas críticas como facturación o envío de correos donde perder mensajes durante un reinicio es inaceptable.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir practica-redis
 cd practica-redis
@@ -242,23 +343,62 @@ console.log({ recibidos, receptoresAusentes });
 await publisher.quit();
 ```
 
+> **Trampa común:** Reutilizar la misma conexión de cliente Redis para `subscribe` y para comandos normales como `get` o `publish`. Una vez que una conexión entra en modo suscriptor solo admite comandos de suscripción, por lo que siempre debes crear una conexión dedicada con `publisher.duplicate()`.
+
+#### Ejercicio verificable 3
+Al ejecutar `node src/app.js` y el script de Pub/Sub, ¿qué valores imprimen `llamadasAlRepositorio`, `segundaReserva` y `receptoresAusentes`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+- `llamadasAlRepositorio` vale `1` porque la segunda llamada a `findDeliveryCached("RF-100")` acierta en la caché de Redis.
+- `segundaReserva` vale `null` porque la clave `"orden:RF-100"` ya existía y `{ NX: true }` rechazó sobrescribirla.
+- `receptoresAusentes` vale `0` porque el suscriptor se desconectó antes del segundo `publish` y Redis Pub/Sub no retiene mensajes para oyentes ausentes.
+
+</details>
+
+**Respuesta esperada:** `llamadasAlRepositorio: 1`, `segundaReserva: null` y `receptoresAusentes: 0`.
+
 </details>
 
 ### Tema 4: Colas de trabajo con BullMQ · Avanzado · 45 min
 
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Desacoplar peticiones HTTP rápidas de trabajos pesados o lentos usando `Queue` y `Worker` de BullMQ sobre Redis.
+- Configurar reintentos con `exponential` backoff y deduplicación mediante `jobId` determinista.
+- Proteger el consumidor contra efectos secundarios duplicados y cerrar limpiamente `worker` y `queue`.
+
+> **Problema real:** Generar etiquetas PDF, enviar correos o procesar archivos dentro de una petición HTTP eleva la latencia a varios segundos, agota timeouts del cliente y pierde trabajos cuando un servicio externo falla momentáneamente.
+
 > **Modelo mental:** Para trabajos diferibles o picos de tráfico (emails, PDFs, miniaturas), encola con **BullMQ sobre Redis**: persiste cada `jobId`, aplica reintentos con `exponential` backoff e idempotencia en el `Worker` sin frenar el servidor HTTP.
 
-<details>
-<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
-
+#### CÓMO FUNCIONA
 - Desacopla productores HTTP de workers pesados con `Queue` + `Worker` en `bullmq`, fija `jobId` únicos para evitar encolados repetidos, limita `concurrency` y captura eventos `failed` y `error`.
+
+#### Glosario del tema
+
+- **Backoff exponencial**
+  - **Definición técnica:** Política de reintento que incrementa el tiempo de espera entre intentos fallidos de forma exponencial (por ejemplo 100 ms, 200 ms, 400 ms) para evitar saturar un servicio degradado.
+  - **En palabras sencillas:** Esperar cada vez un poco más antes de volver a intentar una tarea que falló.
+  - **Ejemplo:** `attempts: 3, backoff: { type: "exponential", delay: 100 }`.
+  - **Error típico:** Configurar reintentos inmediatos sin delay, convirtiendo un fallo temporal en una tormenta de peticiones que tumba la base de datos.
+
+- **Idempotencia en el Worker**
+  - **Definición técnica:** Propiedad por la cual ejecutar el mismo trabajo más de una vez produce exactamente el mismo estado final sin duplicar efectos externos (cobros, correos o filas).
+  - **En palabras sencillas:** Asegurar que si un trabajo se reintenta tras un corte, no haga el daño dos veces.
+  - **Ejemplo:** Comprobar si la guía ya fue procesada antes de generar la etiqueta o usar una clave única en base de datos.
+  - **Error típico:** Confiar solo en `jobId` para evitar duplicados cuando un worker muere justo después de aplicar el efecto pero antes de confirmar el job en Redis.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir practica-bullmq
 cd practica-bullmq
@@ -336,6 +476,20 @@ node src/cola.js
 docker rm -f redis-practica-bullmq
 ```
 
+> **Trampa común:** Usar un `Set` en memoria (como `efectosLocales` del laboratorio) en producción con varios workers o reinicios. En producción la marca de idempotencia debe persistirse en PostgreSQL o Redis, nunca en RAM de un solo proceso.
+
+#### Ejercicio verificable 4
+En `src/cola.js`, ¿por qué el primer intento falla pero el job termina completándose con el mismo `jobId: "etiqueta-RF-100"`, y qué ocurre al llamar `queue.add(...)` una segunda vez con el mismo `jobId`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+El código lanza un error deliberado cuando `job.attemptsMade === 0`. Como el job se encoló con `attempts: 3` y backoff exponencial de 100 ms, BullMQ lo reintenta automáticamente; en el segundo intento (`attemptsMade === 1`) completa con éxito. Al volver a llamar `queue.add` con el mismo `jobId: "etiqueta-RF-100"` mientras ese job sigue registrado en Redis, BullMQ deduplica el encolado y devuelve el mismo ID sin crear un trabajo duplicado.
+
+</details>
+
+**Respuesta esperada:** BullMQ reintenta automáticamente tras el primer fallo hasta completar en el intento 2 gracias a `attempts: 3`, y el segundo `queue.add` con igual `jobId` no duplica el trabajo mientras permanezca en la cola.
+
 </details>
 
 #### Caso real: Immich, colas BullMQ en producción
@@ -372,19 +526,48 @@ Fuente: [arquitectura de Immich](https://docs.immich.app/developer/architecture)
 
 ### Tema 5: PM2, memory leaks y heap snapshots · Avanzado · 45 min
 
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Interpretar las métricas de `process.memoryUsage()` (`rss`, `heapUsed`, `external`) para detectar fugas sostenidas de memoria.
+- Capturar y comparar Heap Snapshots con `node --inspect` para localizar objetos retenidos (*retainers*) que impiden actuar al Garbage Collector.
+- Aplicar cotas máximas en estructuras en memoria y gestionar procesos de larga duración con PM2.
+
+> **Problema real:** Un servicio Node.js funciona bien durante las primeras horas, pero su consumo de RAM crece en escalera hasta que el sistema operativo o Kubernetes mata el proceso con `OOMKilled`, provocando cortes periódicos en producción.
+
 > **Modelo mental:** Un proceso Node long-running crece hasta `OOMKilled` cuando colecciones globales o listeners quedan retenidos sin techo ni limpieza; compara **Heap Snapshots** espaciados bajo carga para identificar qué *retainer* impide al GC liberar memoria.
 
-<details>
-<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
-
+#### CÓMO FUNCIONA
 - Nunca acumules datos históricos ni cachés ilimitadas en `Map`/`Array` globales; fija cotas máximas (LRU + TTL), elimina listeners al finalizar streams/sockets y diagnostica crecimiento sostenido comparando heap snapshots en producción/staging.
+
+#### Glosario del tema
+
+- **Retainer (Retenedor de memoria)**
+  - **Definición técnica:** Referencia viva desde una raíz del Garbage Collector (variable global, closure, timer o listener activo) que mantiene alcanzable a un objeto e impide que V8 libere su memoria.
+  - **En palabras sencillas:** La cadena de referencias que "sujeta" un objeto en memoria aunque ya no lo necesites.
+  - **Ejemplo:** El array global `retenidos` en `src/leak.js` al que se hace `push` cada 500 ms sin vaciarlo jamás.
+  - **Error típico:** Pensar que el Garbage Collector tiene un bug cuando en realidad un `Map`, `Array` o `EventEmitter` global conserva referencias vivas.
+
+- **Heap Snapshot**
+  - **Definición técnica:** Volcado completo del grafo de objetos en el heap de V8 en un instante dado, comparable contra capturas posteriores (vista *Comparison*) para medir objetos asignados y no liberados (`Delta`).
+  - **En palabras sencillas:** Una radiografía de toda la memoria de Node en un momento exacto para ver qué está creciendo sin parar.
+  - **Ejemplo:** Tomar dos snapshots separados por 30 segundos en Chrome DevTools conectado a `127.0.0.1:9229` y ordenar por `# Delta` o `Size Delta`.
+  - **Error típico:** Tomar solo un snapshot aislado; una única captura muestra el tamaño actual, pero no demuestra qué objetos están fugándose con el tiempo.
+
+- **`rss` vs `heapUsed`**
+  - **Definición técnica:** `heapUsed` mide la memoria ocupada por objetos JavaScript en el heap de V8, mientras que `rss` (Resident Set Size) incluye todo el proceso en RAM: código, stack, heap de V8 y buffers externos (`external`).
+  - **En palabras sencillas:** `heapUsed` es lo que usan tus objetos JS; `rss` es la factura total de RAM del proceso Node.
+  - **Ejemplo:** `process.memoryUsage()` devuelve `{ rss, heapTotal, heapUsed, external }`.
+  - **Error típico:** Vigilar solo `heapUsed` cuando la fuga está en `Buffer` nativos o addons C++ que disparan `external` y `rss`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir practica-memoria
 cd practica-memoria
@@ -431,14 +614,28 @@ module.exports = {
 };
 ```
 
+> **Trampa común:** Configurar `max_memory_restart` en PM2 como única "solución" a un memory leak. Reiniciar el proceso oculta el síntoma temporalmente pero corta conexiones en curso y no elimina el *retainer* raíz.
+
+#### Ejercicio verificable 5
+Al ejecutar `node --inspect=127.0.0.1:9229 src/leak.js` y tomar dos Heap Snapshots separados por 15 segundos, ¿qué métrica crece de forma monotónica en consola y qué estructura en `src/leak.js` aparece como *retainer* en la vista *Comparison*?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Tanto `objetos` como `heapUsedMB` y `rssMB` crecen sin estabilizarse en cada tick de 500 ms. Al comparar el Snapshot 2 contra el Snapshot 1 en Chrome DevTools (vista *Comparison*), el delta positivo de strings (`"x".repeat(1024)`) y objetos `{ solicitud, payload }` apunta en el panel *Retainers* directamente al array de ámbito de módulo `retenidos`.
+
 </details>
 
-### 1. Crea el proyecto y Redis
+**Respuesta esperada:** `heapUsedMB` y `rssMB` crecen de forma sostenida sin descender, y la vista *Comparison* señala al array `retenidos` como el *retainer* que impide al GC liberar los objetos.
+
+</details>
+
+#### 1. Crea el proyecto y Redis
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir laboratorio-despachos
 cd laboratorio-despachos
@@ -459,12 +656,12 @@ docker run --name redis-laboratorio-despachos -p 127.0.0.1:6379:6379 -d redis:7.
 
 </details>
 
-### 2. Implementa el cálculo CPU-bound
+#### 2. Implementa el cálculo CPU-bound
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```js
 import { parentPort, workerData } from "node:worker_threads";
 
@@ -477,12 +674,12 @@ parentPort.postMessage({ guia: workerData.guia, puntuacion });
 
 </details>
 
-### 3. Implementa cluster, límite de Workers y productor
+#### 3. Implementa cluster, límite de Workers y productor
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```js
 import cluster from "node:cluster";
 import http from "node:http";
@@ -572,12 +769,12 @@ if (cluster.isPrimary) {
 
 </details>
 
-### 4. Implementa el consumidor con reintento y cierre
+#### 4. Implementa el consumidor con reintento y cierre
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```js
 import { Worker } from "bullmq";
 import { setTimeout as delay } from "node:timers/promises";
@@ -609,12 +806,12 @@ process.on("SIGTERM", cerrar);
 
 </details>
 
-### 5. Ejecuta y observa
+#### 5. Ejecuta y observa
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 node src/api.js
 ```
@@ -636,12 +833,12 @@ time curl -s 'http://127.0.0.1:3000/etiqueta?guia=RF-202'
 
 </details>
 
-### 6. Verificación y cierre
+#### 6. Verificación y cierre
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 docker rm -f redis-laboratorio-despachos
 ```

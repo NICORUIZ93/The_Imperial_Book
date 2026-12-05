@@ -11,13 +11,40 @@ Cada tema verifica su garantía con pruebas de integración reales: `RouterTesti
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con RouterTestingHarness (la utilidad oficial de test de router de Angular) navegando realmente entre rutas, que la separación tareas/ / auth/ funciona como puntos de integración explícitos: el guard de auth/ bloquea o permite el acceso a las rutas…
+#### Objetivos
+Al finalizar este tema podrás:
+- estructurar una aplicación Angular standalone por features (`tareas/` y `auth/`) manteniendo `app.routes.ts` y `app.config.ts` como capa de composición;
+- conectar dominios independientes a través de contratos explícitos (`CanActivateFn` e interceptores HTTP) sin crear dependencias ocultas;
+- comprobar mediante `RouterTestingHarness` que el guard de `auth/` controla la navegación real hacia las rutas de `tareas/`.
 
-#### ► LA IDEA EN UNA FRASE
+> **Problema real:** En aplicaciones organizadas por tipo de archivo (`components/`, `services/`, `guards/`), los componentes de tareas terminan importando lógica interna de autenticación; al cambiar la forma de guardar la sesión, se rompen decenas de archivos y pruebas unitarias en dominios que no deberían enterarse.
+
+> **Modelo mental:** Cada carpeta de feature (`tareas/`, `auth/`) funciona como un departamento autónomo con su propia lógica interna; la raíz de la aplicación (`app.routes.ts`, `app.config.ts`) solo conecta sus puertas públicas (rutas exportadas, guards e interceptores) mediante contratos explícitos.
+
+#### Glosario del tema
+
+**Arquitectura por feature**
+- **Definición técnica:** Organización del código fuente según dominios funcionales del negocio (`tareas/`, `auth/`) agrupando componentes, rutas y stores propios en un mismo subárbol.
+- **En palabras sencillas:** Guardar juntas todas las piezas de una misma funcionalidad en lugar de repartirlas por carpetas técnicas genéricas.
+- **Ejemplo:** Ubicar `tarea-lista.ts`, `tarea-detalle.ts`, `tareas.store.ts` y `tareas.routes.ts` dentro de `src/app/tareas/`.
+- **Error típico:** Crear carpetas globales `components/` y `services/` donde cada feature importa archivos internos de otra sin fronteras claras.
+
+**Punto de integración explícito**
+- **Definición técnica:** Interfaz pública reducida (como un arreglo `Routes`, un `CanActivateFn` o un `HttpInterceptorFn`) mediante la cual dos features colaboran sin acoplarse a detalles privados.
+- **En palabras sencillas:** La ventanilla única por la que se comunican dos módulos de la app sin entrar a revisar cómo está construido el otro por dentro.
+- **Ejemplo:** Componer `tareasRoutes` dentro de `app.routes.ts` protegidas por `authGuard`, sin que `TareasStore` inyecte `AuthService` manualmente para decidir navegación.
+- **Error típico:** Importar servicios internos de `auth/` dentro de componentes de `tareas/` y crear dependencias circulares difíciles de probar.
+
+**RouterTestingHarness**
+- **Definición técnica:** Utilidad oficial de `@angular/router/testing` que ejecuta navegaciones reales dentro de `TestBed`, evaluando guards, resolvers y lazy loading, y entrega la instancia del componente activado.
+- **En palabras sencillas:** Un simulador real del router para tus tests que comprueba si una ruta protegida deja pasar al usuario o lo redirige de verdad.
+- **Ejemplo:** Llamar `await RouterTestingHarness.create('/tareas')` con sesión cerrada y confirmar que la navegación termina en `/login`.
+- **Error típico:** Probar el guard llamándolo como una función aislada y omitir que el router realice correctamente la redirección (`UrlTree`) en la configuración de rutas.
+
+#### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con RouterTestingHarness (la utilidad oficial de test de router de Angular) navegando realmente entre rutas, que la separación tareas/ / auth/ funciona como puntos de integración explícitos: el guard de auth/ bloquea o permite el acceso a las rutas de tareas/ según el estado real de sesión.**
 
-#### ► LA ANALOGÍA
+#### LA ANALOGÍA
 **Conceptos clave:** organización por feature, separación entre `tareas/` y `auth/`, `RouterTestingHarness`.
 
 Siguiendo el principio de organización por feature estudiado en el Módulo 8, el proyecto integrador se estructura en dos features principales claramente separadas: `tareas/`, que agrupa todo lo relacionado con la gestión de tareas (`tarea-lista.ts` para listar, `tarea-detalle.ts` para ver/editar una tarea individual, `tareas.store.ts` como store centralizado de estado, y `tareas.routes.ts` con las rutas específicas de esta feature), y `auth/`, que agrupa todo lo relacionado con autenticación (`auth.guard.ts` como guard funcional de protección de rutas, `auth.interceptor.ts` como interceptor de autenticación HTTP, y `auth.service.ts` como servicio de estado de sesión).
@@ -53,6 +80,20 @@ Al finalizar podrás confirmar, con `RouterTestingHarness` (la utilidad oficial 
 
 **Conocimiento previo:** Módulo 4 de este track (routing y guards); Módulo 8 (organización por feature).
 
+> **Trampa común:** Inyectar `AuthService` directamente dentro de `TareasStore` o en cada componente de vista para comprobar sesión a mano rompe el desacoplamiento por feature y deja huecos si alguien entra por una ruta hija nueva sin pasar por ese componente.
+
+#### Ejercicio verificable 1
+Avanzado. ¿Qué utilidad oficial de `@angular/router/testing` permite ejecutar navegaciones reales en `TestBed` para comprobar que el guard de `auth/` protege o redirige el acceso a las rutas de `tareas/`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`RouterTestingHarness` levanta el router configurado en `TestBed` (junto con `provideRouter(...)`), dispara una navegación real hacia la URL deseada evaluando `canActivate` y `loadChildren`, y permite verificar tanto el componente renderizado como la ruta final tras una redirección.
+
+</details>
+
+**Respuesta esperada:** RouterTestingHarness
+
 </details>
 
 ### Tema 2: Integrando routing, store y formularios · Avanzado · 45 min
@@ -60,13 +101,40 @@ Al finalizar podrás confirmar, con `RouterTestingHarness` (la utilidad oficial 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, inyectando TareasStore desde dos componentes distintos dentro del mismo TestBed, que Angular entrega la MISMA instancia singleton a ambos (gracias a providedIn: 'root'), garantizando que ambos vean siempre el mismo estado consistente sin sincronizac…
+#### Objetivos
+Al finalizar este tema podrás:
+- centralizar el estado de una feature en un store basado en signals (`TareasStore`) registrado como singleton con `providedIn: 'root'`;
+- exponer señales de solo lectura (`.asReadonly()`) y métodos públicos de mutación para evitar escrituras descontroladas desde plantillas o formularios;
+- demostrar en `TestBed` que dos componentes distintos (`ListaComponent` y `DetalleComponent`) reciben exactamente la misma instancia del store.
 
-#### ► LA IDEA EN UNA FRASE
+> **Problema real:** Un equipo declara `providers: [TareasStore]` dentro del decorador `@Component` de la vista de lista y también en la vista de detalle; al agregar una tarea en una pantalla, la otra no se entera porque Angular creó dos instancias independientes en memoria.
+
+> **Modelo mental:** Un store con `@Injectable({ providedIn: 'root' })` vive en el inyector raíz como una única pizarra compartida: todas las rutas leen de la misma pizarra en modo solo lectura (`asReadonly()`) y cualquier cambio viaja a través de métodos explícitos del store.
+
+#### Glosario del tema
+
+**providedIn: 'root'**
+- **Definición técnica:** Opción de `@Injectable` que registra el servicio en el `EnvironmentInjector` raíz como singleton único y habilita el tree-shaking si ninguna ruta o componente lo inyecta.
+- **En palabras sencillas:** La etiqueta que le indica a Angular que cree una sola instancia compartida del store para toda la aplicación.
+- **Ejemplo:** `@Injectable({ providedIn: 'root' }) export class TareasStore`.
+- **Error típico:** Duplicar `TareasStore` en el arreglo `providers` de un componente standalone y generar una instancia aislada para ese subárbol.
+
+**Signal.asReadonly()**
+- **Definición técnica:** Método de `WritableSignal` que retorna una vista `Signal<T>` sin acceso a `.set()` ni `.update()`.
+- **En palabras sencillas:** Un cristal protector sobre el estado del store para que los componentes puedan leerlo reactivamente pero no alterarlo directamente.
+- **Ejemplo:** `todas = this.tareas.asReadonly();` combinado con el método público `agregar(titulo: string)`.
+- **Error típico:** Exponer el `WritableSignal` público y dejar que formularios o plantillas ejecuten `store.tareas.set(...)` saltándose validaciones del dominio.
+
+**Identidad referencial en TestBed (`toBe`)**
+- **Definición técnica:** Comprobación estricta (`===`) de que dos referencias obtenidas desde componentes distintos apuntan exactamente al mismo objeto en memoria.
+- **En palabras sencillas:** La prueba definitiva de que dos pantallas no tienen copias parecidas, sino exactamente el mismo store singleton.
+- **Ejemplo:** `expect(fixtureLista.componentInstance.store).toBe(fixtureDetalle.componentInstance.store);`.
+- **Error típico:** Usar `toEqual()` en vez de `toBe()`, lo que pasa incluso si ambos componentes recibieron dos instancias separadas con valores iniciales iguales.
+
+#### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, inyectando TareasStore desde dos componentes distintos dentro del mismo TestBed, que Angular entrega la MISMA instancia singleton a ambos (gracias a providedIn: 'root'), garantizando que ambos vean siempre el mismo estado consistente sin sincronización manual.**
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   G["auth.guard.ts CanActivateFn"] -->|protege| R["tareas.routes.ts loadComponent lazy"]
@@ -80,7 +148,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p src/app/tareas
@@ -152,6 +220,20 @@ npx ng test --watch=false
 export class TareasStore { /* ... */ }
 ```
 
+> **Trampa común:** Añadir `providers: [TareasStore]` dentro del `@Component` de `ListaComponent` o `DetalleComponent` crea una instancia local independiente y rompe la sincronización compartida entre rutas.
+
+#### Ejercicio verificable 2
+Avanzado. En el fragmento `@Injectable({ providedIn: '____' })`, ¿qué valor garantiza que `ListaComponent` y `DetalleComponent` compartan exactamente la misma instancia singleton de `TareasStore`, y qué matcher de test verifica esa identidad?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`providedIn: 'root'` registra el servicio en el inyector raíz de la aplicación. En el test, `toBe(...)` compara identidad referencial estricta (`===`), demostrando que ambos componentes recibieron la misma instancia en memoria y no copias equivalentes.
+
+</details>
+
+**Respuesta esperada:** 'root' (verificado con toBe)
+
 </details>
 
 ### Tema 3: TareasStore — combinando signals, computed y HttpClient · Avanzado · 45 min
@@ -159,10 +241,37 @@ export class TareasStore { /* ... */ }
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con HttpTestingController real (la utilidad oficial de Angular para interceptar peticiones HTTP en tests), que TareasStore.cargar() realiza realmente la petición GET esperada y que pendientes deriva correctamente su valor mediante computed() a parti…
+#### Objetivos
+Al finalizar este tema podrás:
+- integrar peticiones HTTP de `HttpClient` dentro de un store reactivo actualizando señales de datos y carga (`items`, `cargando`);
+- derivar colecciones filtradas como `pendientes` mediante `computed()` sin mantener listas paralelas sincronizadas a mano;
+- probar `TareasStore.cargar()` sin red real usando `provideHttpClientTesting()` y `HttpTestingController`.
 
-#### ► LA IDEA EN UNA FRASE
+> **Problema real:** Un servicio guarda por separado `tareas` y `pendientes` en dos arrays o dos signals distintos; cuando llegan nuevos datos del backend o falla una petición, una lista queda desincronizada o el indicador `cargando` permanece en `true` para siempre.
+
+> **Modelo mental:** El store guarda únicamente el estado fuente mínimo (`items` y `cargando`), deja que `HttpClient` actualice `items` tras cada respuesta o apague `cargando` en el error, y delega todas las vistas derivadas (`pendientes`) a `computed()`.
+
+#### Glosario del tema
+
+**Estado derivado (`computed()`)**
+- **Definición técnica:** Señal de solo lectura memoizada que calcula su resultado a partir de otras señales y solo se recalcula cuando cambia alguna dependencia leída.
+- **En palabras sencillas:** Una fórmula reactiva automática que mantiene actualizado un subconjunto o resumen cada vez que cambian los datos base.
+- **Ejemplo:** `readonly pendientes = computed(() => this.items().filter((t) => !t.hecha));`.
+- **Error típico:** Declarar `pendientes` como una segunda `signal` e intentar mantenerla al día manualmente en cada `next()` o dentro de un `effect()`.
+
+**provideHttpClientTesting()**
+- **Definición técnica:** Función de `@angular/common/http/testing` que sustituye el transporte real de `HttpClient` por un controlador en memoria dentro de `TestBed`.
+- **En palabras sencillas:** El enchufe de pruebas que permite interceptar peticiones de `HttpClient` y responderlas al instante sin servidor real.
+- **Ejemplo:** `providers: [provideHttpClient(), provideHttpClientTesting()]` en `TestBed.configureTestingModule`.
+- **Error típico:** Registrar `provideHttpClientTesting()` olvidando incluir antes `provideHttpClient()`.
+
+**httpMock.verify()**
+- **Definición técnica:** Método de `HttpTestingController` que comprueba al finalizar el test que no quedaron peticiones HTTP abiertas ni inesperadas sin responder.
+- **En palabras sencillas:** El cierre de auditoría del test para asegurar que el store disparó exactamente las llamadas HTTP esperadas y ninguna de más.
+- **Ejemplo:** Invocar `httpMock.verify()` al término del `it(...)` tras `req.flush([...])`.
+- **Error típico:** Omitir `verify()` y no detectar que `cargar()` se ejecutó dos veces por un error de suscripción.
+
+#### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con HttpTestingController real (la utilidad oficial de Angular para interceptar peticiones HTTP en tests), que TareasStore.cargar() realiza realmente la petición GET esperada y que pendientes deriva correctamente su valor mediante computed() a partir de los datos recibidos.**
 
 </details>
@@ -175,7 +284,7 @@ Al finalizar podrás confirmar, con `HttpTestingController` real (la utilidad of
 
 **Conocimiento previo:** Módulo 7 de este track (HttpClient); Temas 1-2 de este módulo.
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```ts
 // src/app/tareas/tareas.store.ts
@@ -240,5 +349,19 @@ describe('TareasStore', () => {
   });
 });
 ```
+
+> **Trampa común:** Olvidar apagar `this.cargando.set(false)` dentro del manejador `error` de `subscribe()` deja la interfaz bloqueada mostrando un spinner infinito si el endpoint devuelve `500` o falla la red.
+
+#### Ejercicio verificable 3
+Avanzado. En la prueba de `TareasStore`, ¿qué secuencia de llamadas sobre `HttpTestingController` intercepta la petición a `/api/tareas`, inyecta la respuesta simulada y valida que no quedaron peticiones pendientes?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Primero `httpMock.expectOne('/api/tareas')` captura la única petición esperada y expone el `TestRequest`; luego `req.flush([...])` entrega el arreglo de tareas simulado haciendo que `items` y `computed()` (`pendientes`) se actualicen; por último `httpMock.verify()` confirma que no hubo peticiones adicionales sin atender.
+
+</details>
+
+**Respuesta esperada:** expectOne, flush y verify()
 
 </details>

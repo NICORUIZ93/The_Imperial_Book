@@ -98,7 +98,7 @@ Este tema usa **método** y **descomposición** (Módulo 1, Tema 4), **prueba de
 - **Ejemplo:** `calc(ruta, true)` se reemplaza por `totalClienteFrecuente(envios)`.
 - **Error típico:** agregar una segunda bandera (`calc(ruta, true, false)`); ya son cuatro comportamientos en un método.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Refactorizar código heredado sigue siempre el mismo ciclo. Primero pones la red: una **prueba de caracterización** que
 compara lo nuevo con lo viejo. Luego haces **un** cambio pequeño, ejecutas la prueba y, si sigue en verde, haces el
 siguiente. Si se pone en rojo, deshaces el último cambio: sabes exactamente cuál fue.
@@ -721,7 +721,7 @@ Este tema usa **excepción** (Módulo 1, Tema 1), **herencia** y **subclase** (M
 - **Ejemplo:** `/** La guía no tiene el formato del operador postal. */` en la línea 2 de `GuiaInvalida.java`.
 - **Error típico:** escribir un Javadoc que repite el nombre (`/** Guía inválida. */`); debe decir cuándo ocurre.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Con códigos de error, cada llamador debe recordar comparar el resultado con `"-1"` y `"-2"` antes de usarlo. Si lo
 olvida, el programa sigue con un código donde esperaba un estado y el problema aparece más adelante, lejos de la causa. Con excepciones,
 olvidar el manejo **detiene** el programa en el punto exacto, con un nombre que explica qué pasó.
@@ -1225,7 +1225,7 @@ Este tema usa **clase**, **objeto**, **atributo**, **método** y **constructor**
 - **Ejemplo:** `pedido.puedeDespacharseA(cobertura)` en lugar de revisar desde afuera la dirección del cliente.
 - **Error típico:** repetir la misma decisión en cada llamador; cuando la regla cambia, uno queda viejo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Antes, cada llamador conocía la forma completa: `Pedido` tiene `cliente`, que tiene `direccion`, que puede ser
 `null`. Después, solo `Pedido` conoce esa forma. Los llamadores le piden lo que necesitan: la ciudad de destino o si
 se puede despachar. `Cliente` y `Direccion` siguen siendo estructuras de datos: no tienen lógica y está bien leerlas.
@@ -1637,7 +1637,7 @@ Este tema usa **prueba unitaria**, **JUnit** y **Gradle** (Módulo 4; Módulo 5,
 - **Ejemplo:** `cuentaLosDiasDeRetraso` corre cuatro veces, una por fila, y cada ejecución aparece con su nombre.
 - **Error típico:** mezclar en una parametrizada casos de reglas distintas (tarifa y retraso); cuando falla, el nombre ya no dice qué regla se rompió.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El código de producción **no cambia** en este tema: `Tarifas.java` es el mismo antes y después. Lo que se refactoriza es la
 suite. Cada propiedad de F.I.R.S.T. se comprueba con algo observable, no con opinión.
 

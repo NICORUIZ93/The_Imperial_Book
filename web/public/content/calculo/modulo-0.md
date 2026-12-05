@@ -42,7 +42,7 @@ Muchos estudiantes memorizan derivadas e integrales como recetas aisladas sin en
 - **Ejemplo:** `diff(x**2, x)` devuelve `2*x`.
 - **Error típico:** olvidar declarar `x = Symbol('x')` antes de escribir una expresión algebraica en Python.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 El cálculo responde dos preguntas cotidianas: **qué tan rápido cambia algo en este instante** (derivada) y **cuánto se acumuló en total** (integral). Ambas preguntas nacen de una sola herramienta previa: **acercarse tanto como queramos** a un punto sin necesidad de tocarlo (límite).
@@ -163,7 +163,7 @@ Leer demostraciones resueltas da la ilusión de haber entendido un tema. Sin emb
 - **Ejemplo:** calcular a mano que la derivada de \(3x^2\) es \(6x\) y confirmarlo luego con `diff(3*x**2, x)`.
 - **Error típico:** asumir que si el script corre sin errores, entendiste el porqué del resultado.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 El músculo matemático se entrena con lápiz y papel; Python actúa como un tutor inmediato que te dice si tu resultado final coincide o dónde divergió.

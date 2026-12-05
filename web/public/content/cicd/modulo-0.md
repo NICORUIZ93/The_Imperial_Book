@@ -11,10 +11,16 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás escribir un workflow de GitHub Actions con un job matricial que ejecuta las mismas pruebas contra varias versiones de runtime en paralelo.
+#### Objetivos
+Al finalizar este tema podrás:
+- Escribir un workflow de GitHub Actions con un job matricial que ejecute las mismas pruebas contra varias versiones de runtime en paralelo.
+- Configurar `strategy.matrix` y verificar la sintaxis del pipeline y la ejecución por versión localmente con contenedores.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Un equipo validaba su API únicamente en Node 22 dentro de CI mientras producción corría en Node 24; un cambio menor en `node:http` rompió el arranque en producción tras el despliegue porque nadie probó ambas versiones en paralelo.
+
+> **Modelo mental:** Una matriz de build multiplica un mismo job cambiando solo los parámetros declarados (`matrix.node-version`), aislando cada combinación en un runner limpio para detectar incompatibilidades de runtime antes del merge.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     W["Workflow CI"]
@@ -25,12 +31,17 @@ flowchart TD
     T --> T22["instancia node-22: checkout, deps, test"]
 ```
 
+#### Glosario del tema
+- **Job**: Unidad de ejecución aislada dentro de un workflow que corre en su propio runner y sistema de archivos temporal.
+- **Step**: Paso secuencial dentro de un job (acción reutilizable con `uses` o comando shell con `run`).
+- **Matrix (`strategy.matrix`)**: Mecanismo declarativo para expandir un job en múltiples ejecuciones paralelas variando versiones, sistemas operativos o configuraciones.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo4/ci-matriz/.github/workflows
@@ -68,6 +79,13 @@ for version in 22 24; do
 done
 ```
 
+> **Trampa común:** Olvidar `fail-fast: false` cuando quieres ver qué versiones fallaron; por defecto, si una instancia de la matriz falla, GitHub Actions cancela las demás en curso y oculta fallos simultáneos en otros runtimes.
+
+#### Ejercicio verificable 1
+Si defines `matrix.node-version: [22, 24]` y `matrix.os: [ubuntu-latest, alpine]` en un mismo job sin `exclude`, ¿cuántos runners paralelos intenta lanzar el workflow y qué ocurre si falla la combinación `22 + alpine` con la configuración por defecto?
+
+**Respuesta esperada:** Lanza 4 runners (`2 × 2` combinaciones). Con `fail-fast: true` (el valor por defecto), en cuanto falla `22 + alpine`, GitHub Actions cancela automáticamente las otras combinaciones que sigan ejecutándose.
+
 </details>
 
 ### Tema 2: Caché de dependencias en CI · Intermedio · 35 min
@@ -75,15 +93,26 @@ done
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás configurar caché de dependencias basada en el lockfile para evitar reinstalaciones innecesarias en cada ejecución del pipeline.
+#### Objetivos
+Al finalizar este tema podrás:
+- Configurar la caché de dependencias en CI derivada del hash del lockfile.
+- Evitar reinstalaciones innecesarias en cada ejecución del pipeline sin reutilizar dependencias obsoletas.
+
+> **Problema real:** Un pipeline tardaba 9 minutos por PR descargando `node_modules` desde cero en cada commit; al activar una caché con clave fija (`npm-cache`) sin incluir el hash del lockfile, los jobs siguieron instalando versiones viejas después de actualizar una librería crítica de seguridad.
+
+> **Modelo mental:** La caché de CI funciona como un mapa clave-valor inmutable: si el hash criptográfico del lockfile coincide con una ejecución previa, restauras los artefactos descargados en segundos; si cambia aunque sea un byte, la clave cambia y fuerza una instalación limpia.
+
+#### Glosario del tema
+- **Lockfile (`package-lock.json`)**: Archivo que fija las versiones exactas y hashes de integridad de todo el árbol de dependencias.
+- **Cache key**: Identificador único calculado (por ejemplo, con `hashFiles('**/package-lock.json')`) para guardar y recuperar una caché exacta.
+- **`restore-keys`**: Prefijos de respaldo que permiten recuperar una caché parcial más cercana cuando no hay coincidencia exacta de clave.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── Ejecución 1 (lockfile hash-A) ──┐   ┌── Ejecución 2 (mismo hash-A) ──┐
 │ npm ci (instalación completa)        │   │ restaura caché con clave "hash-A"  │
@@ -105,6 +134,13 @@ time docker run --rm -v "$(pwd)":/app -v npm-cache-demo:/root/.npm -w /app node:
 time docker run --rm -v "$(pwd)":/app -v npm-cache-demo:/root/.npm -w /app node:22-alpine npm install --prefer-offline
 ```
 
+> **Trampa común:** Cachear `node_modules` directamente entre distintos sistemas operativos o versiones de Node rompe binarios nativos compilados; es mucho más seguro cachear la store de paquetes (`~/.npm` o el cache de `pnpm`) y ejecutar `npm ci`.
+
+#### Ejercicio verificable 2
+¿Por qué la clave de caché en CI debe incluir `hashFiles('**/package-lock.json')` en lugar de usar simplemente el nombre de la rama?
+
+**Respuesta esperada:** Porque si la clave depende solo de la rama, al añadir o actualizar una dependencia en `package-lock.json` el pipeline seguiría restaurando la caché antigua en vez de invalidarla y descargar los paquetes actualizados.
+
 </details>
 
 ### Tema 3: Artifacts y reportes de cobertura · Intermedio · 35 min
@@ -112,15 +148,26 @@ time docker run --rm -v "$(pwd)":/app -v npm-cache-demo:/root/.npm -w /app node:
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás publicar un reporte de cobertura como artifact descargable de una ejecución de CI, y pasar resultados entre jobs que no comparten sistema de archivos.
+#### Objetivos
+Al finalizar este tema podrás:
+- Publicar un reporte de cobertura o un binario compilado como artifact descargable desde una ejecución de CI.
+- Transferir resultados verificados entre jobs independientes que no comparten sistema de archivos.
+
+> **Problema real:** Un job de `build` compilaba el proyecto correctamente y otro job de `deploy` volvía a compilar desde cero con variables distintas; un fallo silencioso generó un paquete diferente en producción al que había pasado los tests de integración.
+
+> **Modelo mental:** Cada job de CI nace en un contenedor o máquina efímera aislada; un artifact es el buzón temporal de solo lectura gestionado por el orquestador para pasar salidas concretas (`dist/`, `coverage/`) de un job productor a un job consumidor posterior.
+
+#### Glosario del tema
+- **Artifact**: Conjunto de archivos producido por un job y almacenado temporalmente por la plataforma de CI para descarga humana o consumo en jobs dependientes.
+- **Retención (`retention-days`)**: Tiempo máximo durante el cual la plataforma conserva el artifact antes de eliminarlo automáticamente.
+- **Aislamiento de runner**: Garantía de que dos jobs no comparten disco local ni memoria, requiriendo transferencia explícita mediante artifacts o registros.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── Job "test" ────────────────┐       ┌── Job "deploy" (posterior) ──┐
 │ ejecuta tests con --coverage      │  ───▶ │ descarga el artifact              │
@@ -137,6 +184,13 @@ docker run --rm -v artifacts-demo:/artifacts alpine sh -c \
   "echo 'job deploy: leyendo artifact del job anterior'; cat /artifacts/coverage/resumen.txt"
 ```
 
+> **Trampa común:** Confundir `cache` con `artifact`: la caché es un atajo optimista que puede ser purgado en cualquier momento (no garantiza existencia), mientras que los artifacts son salidas contractuales necesarias para inspeccionar fallos o continuar el pipeline.
+
+#### Ejercicio verificable 3
+Si el job `deploy` tiene `needs: test` y necesita leer `coverage/resumen.txt` generado en `test`, ¿por qué falla si intenta abrir `./coverage/resumen.txt` directamente sin `download-artifact`?
+
+**Respuesta esperada:** Porque `test` y `deploy` se ejecutan en runners aislados con sistemas de archivos independientes; `test` debe subir `coverage/` con `upload-artifact` y `deploy` debe descargarlo explícitamente con `download-artifact`.
+
 </details>
 
 ### Tema 4: Pipelines como código (GitHub Actions/GitLab CI) · Intermedio · 35 min
@@ -144,15 +198,26 @@ docker run --rm -v artifacts-demo:/artifacts alpine sh -c \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás explicar por qué versionar el pipeline de CI/CD como código junto al proyecto da trazabilidad y reversibilidad que una configuración manual externa no da.
+#### Objetivos
+Al finalizar este tema podrás:
+- Explicar las ventajas operativas de versionar el pipeline de CI/CD en YAML dentro del mismo repositorio que el código.
+- Auditar, revisar por pull request y revertir cambios en la definición de un pipeline usando el historial de Git.
+
+> **Problema real:** Un ingeniero modificó manualmente la configuración de un job en la interfaz web de Jenkins para saltar los tests durante una emergencia y olvidó restaurarla; durante tres semanas llegaron bugs a producción sin rastro en Git de quién cambió el pipeline ni cuándo.
+
+> **Modelo mental:** Tratar el pipeline como código (`.github/workflows/ci.yml` o `.gitlab-ci.yml`) somete la automatización de entregas a las mismas garantías que la aplicación: revisión por pares, diffs auditables, pruebas en ramas y `git revert` instantáneo.
+
+#### Glosario del tema
+- **Pipeline as Code**: Definición declarativa de etapas, triggers y jobs en archivos versionados dentro del repositorio de código fuente.
+- **Trigger (`on:`)**: Evento de Git o programación temporal (`push`, `pull_request`, `schedule`) que dispara la ejecución automática del workflow.
+- **Trazabilidad**: Capacidad de vincular exactamente qué versión del pipeline ejecutó y validó cada commit concreto.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── .github/workflows/ci.yml (versionado junto al código) ──┐
 │ cambios pasan por pull request, revisión, historial de Git   │
@@ -187,6 +252,13 @@ jobs:
   git show HEAD~1:.github/workflows/ci.yml'
 ```
 
+> **Trampa común:** Permitir que un workflow disparado por `pull_request` desde un fork acceda a secretos de producción, o usar acciones de terceros por etiqueta mutable (`@v4`) en lugar de fijarlas por SHA de commit completo.
+
+#### Ejercicio verificable 4
+¿Qué ventaja concreta ofrece `git show HEAD~1:.github/workflows/ci.yml` frente a configurar los pasos de build únicamente desde la interfaz web del servidor de CI?
+
+**Respuesta esperada:** Permite inspeccionar y restaurar exactamente qué reglas y comandos ejecutaba el pipeline en cualquier commit pasado, y obliga a que cualquier modificación pase por pull request y revisión antes de afectar a `main`.
+
 </details>
 
 ### Tema 5: Promoción entre entornos con quality gates: el mismo artefacto de pruebas a producción · Avanzado · 45 min
@@ -194,10 +266,16 @@ jobs:
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa GitHub Actions en un repositorio con un Dockerfile. Crea en Settings > Environments los entornos staging y produccion; en produccion agrega revisores obligatorios.
+#### Objetivos
+Al finalizar este tema podrás:
+- Implementar un pipeline de promoción entre `staging` y `produccion` con quality gates bloqueantes (pruebas, cobertura mínima y escaneo de vulnerabilidades).
+- Promover exactamente el mismo artefacto inmutable (`@sha256:...`) validado en pruebas hacia producción tras aprobación humana.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Un pipeline recompilaba la imagen Docker en el job de producción usando `npm install` sin lockfile estricto; entre la prueba en staging y el deploy a producción se publicó una versión menor rota de una librería transitiva, tumbando el servicio pese a que staging había pasado en verde.
+
+> **Modelo mental:** Construye y escanea el artefacto una sola vez, captura su digest criptográfico (`sha256`), y pásalo de entorno en entorno (`staging` -> `produccion`) detrás de compuertas automáticas y aprobaciones explícitas para que producción ejecute exactamente los mismos bytes verificados.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     B["build: imagen @sha256:abc"] --> T["pruebas + cobertura >= 80 %"]
@@ -207,12 +285,17 @@ flowchart LR
     A --> P["deploy producción @sha256:abc"]
 ```
 
+#### Glosario del tema
+- **Quality gate**: Condición automatizada (cobertura >= 80 %, 0 CVE críticas) que aborta el pipeline si no se cumple.
+- **Image digest (`@sha256:...`)**: Identificador criptográfico inmutable del contenido exacto de una imagen OCI, a diferencia de tags mutables como `:latest`.
+- **Protected Environment**: Entorno de GitHub Actions con reglas de protección como revisores obligatorios o restricción de ramas antes de desplegar.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```yaml
 name: entrega
@@ -279,5 +362,12 @@ git commit -am "cambio" && git push
 En Actions: build ✓, escaneo ✓, staging ✓ y produccion «Waiting for review».
 Tras aprobar, el log de produccion imprime el mismo digest sha256 que el de staging.
 ```
+
+> **Trampa común:** Desplegar usando un tag mutable (`api:main` o `api:latest`) en el job de `produccion` en lugar del `digest` emitido por `build`; si otro commit termina mientras el revisor aprueba, el deploy termina subiendo una imagen distinta a la probada en `staging`.
+
+#### Ejercicio verificable 5
+En el workflow de promoción del tema, ¿por qué el job `produccion` referencia `ghcr.io/rutaflow/api@${{ needs.build.outputs.digest }}` en lugar de volver a ejecutar `docker build`?
+
+**Respuesta esperada:** Para garantizar inmutabilidad binaria: producción despliega exactamente la misma imagen que pasó las pruebas unitarias, el umbral de cobertura, el escaneo de Trivy y la validación en `staging`, sin riesgo de que una recompilación introduzca cambios o dependencias distintas.
 
 </details>

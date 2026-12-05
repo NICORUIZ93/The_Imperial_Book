@@ -60,12 +60,12 @@ Si dos microservicios (`orders-validator` y `orders-core`) se despliegan casi si
 
 > **Trampa común:** Negarse a consolidar dos servicios mal trazados por "miedo a retroceder al monolito", perpetuando latencias multiplicativas y despliegues bloqueados (*lockstep deployments*).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Sobre-descomposición**: fraccionamiento artificial por entidad o capa técnica generando demasiados microservicios diminutos con alta sobrecarga de red y coordinación.
 - **Lockstep Deploy**: necesidad recurrente de desplegar simultáneamente múltiples servicios para evitar roturas por contratos frágiles o tablas compartidas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cuál es la causa raíz habitual cuando un cambio en una sola regla fiscal exige abrir Pull Requests simultáneos en 4 microservicios?
 
@@ -116,12 +116,12 @@ Si al confirmar compra necesitas avisar a 4 servicios distintos síncronamente v
 
 > **Trampa común:** Copiar plantillas complejas de Saga/CQRS/Event Sourcing para flujos simples que caben en una única transacción `@Transactional`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Acoplamiento temporal**: dependencia crítica donde la indisponibilidad instantánea de un receptor hace fallar al instante la transacción del emisor.
 - **Sobrecarga de Saga**: coste operativo en compensaciones, idempotencia y ausencia de aislamiento intermedio aceptable únicamente cuando cruza múltiples servicios.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cuándo conviene reemplazar una llamada REST síncrona interna por una proyección local alimentada por eventos?
 
@@ -175,12 +175,12 @@ Antes de servir respuestas de la nueva implementación a clientes reales, duplic
 
 > **Trampa común:** Migrar tráfico escribiendo datos nuevos únicamente en el servicio nuevo sin sincronización inversa hacia el legado antes de estar listos para retirar definitivamente la tabla heredada (impide volver atrás si hay fallo).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Dark Launching / Shadow Reads**: técnica de validación silenciosa en producción enviando copias de peticiones reales al nuevo servicio para comparar paridad sin afectar respuestas del usuario.
 - **Reconciliación por Checksum**: verificación automática que compara sumas/conteos críticos entre tabla origen legada y nueva proyección migrada.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué el patrón Strangler Fig prohíbe apagar el sistema legado antes de demostrar paridad de datos (`checksumsMatch`) y plan probado de rollback?
 
@@ -239,12 +239,12 @@ Asigna de forma explícita capacidad continua por ciclo/sprint (p. ej. 15–20% 
 
 > **Trampa común:** Usar las métricas DORA para evaluar o sancionar rendimiento individual de desarrolladores en lugar de diagnosticar cuellos de botella del sistema y pipeline CI/CD del equipo.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Lead Time for Changes**: tiempo transcurrido desde el commit aprobado hasta que el cambio opera sano en producción.
 - **Change Failure Rate (CFR)**: porcentaje de despliegues en producción que provocan degradación y requieren rollback o hotfix inmediato.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si tu `Lead Time` cayó a 2 horas tras automatizar CI/CD pero tu `Change Failure Rate` subió de 4% a 25%, ¿qué prioridad técnica debería tomar el equipo antes de añadir nuevas features?
 

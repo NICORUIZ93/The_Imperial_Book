@@ -118,7 +118,7 @@ color** (Módulo 2, Tema 6).
 - **Ejemplo:** `ValueKey(entregada)`.
 - **Error típico:** usar `UniqueKey()`: anima en cada reconstrucción, aunque nada haya cambiado.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en un regulador de luz de una sala. No describes cada nivel intermedio: giras la perilla hasta «más
@@ -484,7 +484,7 @@ Este tema usa **`StatefulWidget` y `dispose`** (Módulo 1, Tema 4), **`LayoutBui
 - **Ejemplo:** `was disposed with an active Ticker`.
 - **Error típico:** liberar el controlador después de `super.dispose()`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina el director de una orquesta. No toca ningún instrumento: marca el compás, y cada músico entra cuando le
@@ -925,7 +925,7 @@ Este tema usa **`ListView.builder`** (Módulo 1, Tema 5) y **las pruebas de inte
 - **Ejemplo:** el peor cuadro de 31,7 ms con el cálculo en `build`.
 - **Error típico:** buscarlo a ojo, en el emulador y en modo debug.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en un folioscopio, esa libreta que parece animarse cuando pasas sus páginas rápido. Si una página se pega y
@@ -1280,7 +1280,7 @@ Este tema usa **`Future` y la cola de eventos** (Módulo 0, Tema 3) y **el cálc
 - **Ejemplo:** el cálculo es CPU; las peticiones del Módulo 5 eran espera.
 - **Error típico:** mover peticiones HTTP a un isolate «para que no se trabe»: no se trababan.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una ventanilla de envíos con un solo empleado. Si se pone a cuadrar la caja del mes, la fila deja de
@@ -1586,7 +1586,7 @@ Este tema usa **`CustomPaint`** (Módulo 7, Tema 2), **`AnimationController`** (
 - **Ejemplo:** `pintadasDelMapa`.
 - **Error típico:** dejarlo en el código de producción.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en los dibujos animados clásicos, hechos con hojas de acetato superpuestas. El fondo del paisaje se pinta una

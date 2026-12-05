@@ -138,7 +138,7 @@ dominio** (Módulo 5, Tema 3).
 - **Ejemplo:** `integration_test/canales_test.dart` con `-d linux`.
 - **Error típico:** querer cubrirlo todo con pruebas de integración; se reservan para lo que necesita la plataforma.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En una empresa con dos oficinas que hablan idiomas distintos, nadie entra a la otra oficina a buscar papeles. Hay una
@@ -592,7 +592,7 @@ Tema 6).
 - **Ejemplo:** `_Linea` con las lecturas.
 - **Error típico:** dibujar con valores fijos de píxeles: se usa `tamano` para escalar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Para saber el estado del tráfico, puedes llamar a la central cada cinco minutos y preguntar. O puedes encender la
@@ -970,7 +970,7 @@ Tema 6).
 - **Ejemplo:** `example/integration_test/plugin_integration_test.dart`.
 - **Error típico:** dejar la prueba de la plantilla (`getPlatformVersion`) y no probar los métodos propios.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un electrodoméstico que se vende en varios países trae el mismo aparato y un adaptador de enchufe por país. El
@@ -1432,7 +1432,7 @@ Tema 4) y **servicios reemplazables** (Módulo 4, Tema 6).
 - **Ejemplo:** `PermisosFalsos` con la secuencia denegado, denegado para siempre.
 - **Error típico:** llamar a `permission_handler` directamente en el widget: el flujo no se puede probar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Si un desconocido toca a tu puerta y pide pasar sin decir para qué, cierras. Si primero se presenta y explica que
@@ -1883,7 +1883,7 @@ red** (Módulo 6, Tema 3).
 - **Ejemplo:** `JPEG: true` en el servidor.
 - **Error típico:** confiar en el nombre del archivo o en el tipo que declara el cliente.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando envías por correo un formulario con una foto adjunta, metes las dos cosas en el mismo sobre, separadas, y cada

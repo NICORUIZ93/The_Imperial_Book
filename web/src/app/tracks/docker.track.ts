@@ -41,7 +41,7 @@ export const DOCKER_MODULES: CourseModule[] = [
       'Ejecuta docker pull hello-world y luego docker run hello-world, y explica con tus palabras qué hizo cada comando',
       'Lista los contenedores activos con docker ps y los detenidos con docker ps -a',
       'Escribe un docker-compose.yml mínimo con un servicio y levántalo con docker compose up',
-      'Laboratorio 1.1 — Levantar Floci AWS: docker run -p 4566:4566 floci/floci:latest y verifica con curl http://localhost:4566/_localstack/health',
+      'Laboratorio 1.1 — Levantar Floci AWS: docker run -p 4566:4566 floci/floci:latest y verifica con curl http://localhost:4566/_floci/health',
       'Laboratorio 1.2 — Configurar AWS CLI: aws configure y pruébalo con aws s3 ls --endpoint-url=http://localhost:4566',
     ],
     ['¿Qué diferencia hay entre una imagen Docker y un contenedor en ejecución?', '¿Por qué Floci se distribuye como imagen Docker en vez de un instalador tradicional?'],
@@ -49,5 +49,26 @@ export const DOCKER_MODULES: CourseModule[] = [
     'Floci AWS corriendo en el puerto 4566, con AWS CLI configurado y verificado contra ese endpoint.',
     ['aws']
   ),
-
+  m(3, 'Redes internas, endurecimiento de contenedores y BuildKit', 'Seguridad y BuildKit', 'Integración', '3 h 30 min', '#475569',
+    'Aísla bases de datos en redes internal: true, ejecuta contenedores sin root (--read-only, --cap-drop=ALL) e inyecta secretos temporales en compilación con BuildKit.',
+    ['Redes bridge personalizadas e internal: true en Compose', 'Ejecución endurecida: --user, --cap-drop=ALL, --read-only y --pids-limit', 'BuildKit avanzado: cache mounts, secretos y .dockerignore'],
+    [
+      'Separa servicios web y PostgreSQL en redes pública e interna sin exponer el puerto 5432',
+      'Ejecuta un contenedor con UID no root, rootfs de solo lectura y cero capacidades Linux',
+      'Usa --mount=type=secret en Dockerfile verificando que el token no aparece en docker history',
+    ],
+    ['¿Por qué usar internal: true en la red privada de base de datos?', '¿Por qué rm ~/.npmrc en un RUN posterior no elimina el secreto de las capas Docker?'],
+    ['Docker', 'BuildKit', 'Docker Compose'],
+    'Compose endurecido sin root ni puertos internos expuestos y build reproducible con BuildKit.'),
+  m(4, 'Build multi-arquitectura, firma de artefactos y operación de contenedores', 'Multi-arch y producción', 'Experto', '3 h 30 min', '#475569',
+    'Compila imágenes multi-plataforma amd64/arm64 con buildx, genera SBOM con Trivy, sella digests con Cosign y controla señales SIGTERM y rotación de logs.',
+    ['Builds multi-arquitectura con docker buildx y digest @sha256', 'SBOM CycloneDX, escaneo de CVEs (Trivy) y firma con Cosign', 'HEALTHCHECK sin curl, PID 1 con forma exec y rotación json-file'],
+    [
+      'Compila un paquete OCI multi-arch para linux/amd64 y linux/arm64 con buildx',
+      'Genera un SBOM CycloneDX y bloquea CI si existen CVEs CRITICAL o HIGH parcheables',
+      'Configura logging max-size/max-file y forma JSON exec para recibir SIGTERM al instante',
+    ],
+    ['¿Qué error ocurre si ejecutas una imagen arm64 en un nodo linux/amd64?', '¿Por qué CMD ["node", "server.js"] apaga más rápido que CMD node server.js?'],
+    ['Docker Buildx', 'Trivy', 'Cosign'],
+    'Imagen multi-arch acompañada de SBOM CycloneDX, escaneo limpio y rotación segura de logs.'),
 ];

@@ -1,39 +1,90 @@
 @use '../styles/tokens' as *;
 
-:host { display:contents; }
+:host { display: contents; }
+
 .palette-scrim {
-  position:fixed; inset:0; z-index:100;
-  display:flex; align-items:flex-start; justify-content:center; padding-top:12vh;
-  background:rgba(8,12,22,.62); backdrop-filter:blur(6px);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(56px, 12vh, 130px) 16px 24px;
+  background: rgba(3, 5, 11, 0.72);
+  backdrop-filter: blur(12px);
 }
+
 .palette {
-  width:min(620px, 92vw); overflow:hidden;
-  border:1px solid $bd2; border-radius:16px; background:$wh; box-shadow:$shl;
+  width: min(660px, 100%);
+  overflow: hidden;
+  border: 1px solid $bd2;
+  border-radius: $rl;
+  background: $wh;
+  box-shadow: $shl;
 }
+
 .palette-input {
-  display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid $bd;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid $bd;
 }
-.palette-input lucide-icon { width:18px; color:$p; flex-shrink:0; }
+.palette-input lucide-icon { width: 19px; height: 19px; color: $p; flex-shrink: 0; }
 .palette-input input {
-  flex:1; border:0; outline:0; color:$ink; background:transparent;
-  font:400 15px/1.4 var(--font-sans);
+  flex: 1;
+  border: 0;
+  outline: 0;
+  color: $ink;
+  background: transparent;
+  font: 500 15.5px/1.4 $sans;
 }
-.palette-input input::placeholder { color:$mu; }
+.palette-input input::placeholder { color: $mu; }
+
 .palette-input .icon-button {
-  width:32px; height:32px; display:grid; place-items:center; border:1px solid $bd;
-  border-radius:8px; color:$mu; background:$bg2; flex-shrink:0;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid $bd;
+  border-radius: $rs;
+  color: $i3;
+  background: $bg2;
+  flex-shrink: 0;
 }
-.palette-input .icon-button:hover { color:$ink; border-color:$bd2; }
-.palette-results { max-height:54vh; overflow-y:auto; padding:8px; }
+.palette-input .icon-button:hover { color: $p; border-color: $p; }
+
+.palette-results {
+  max-height: min(56vh, 460px);
+  overflow-y: auto;
+  padding: 10px;
+}
 .palette-result {
-  display:flex; flex-direction:column; gap:3px; width:100%; padding:10px 12px;
-  border:1px solid transparent; border-radius:10px;
-  color:$ink; background:transparent; text-align:left; cursor:pointer;
-  transition:background var(--transition), border-color var(--transition);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: $rr;
+  color: $ink;
+  background: transparent;
+  text-align: left;
+  transition: background $transition, border-color $transition;
 }
-.palette-result:hover { background:$bg2; }
-.palette-result.active { border-color:color-mix(in srgb,var(--accent) 35%,var(--border)); background:$pl; outline:0; }
-.palette-result strong { color:$ink; font:600 13.5px/1.4 var(--font-sans); }
-.palette-result.active strong { color:$p; }
-.palette-result span { color:$mu; font:400 11.5px/1.45 var(--font-sans); }
-.palette-empty { padding:20px 12px; color:$mu; font:400 13px/1.6 var(--font-sans); text-align:center; }
+.palette-result:hover { background: $bg2; }
+.palette-result.active {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: $pl;
+  outline: 0;
+}
+.palette-result strong { color: $ink; font: 700 14.5px/1.35 $sans; }
+.palette-result.active strong { color: $p; }
+.palette-result span { color: $mu; font: 400 12px/1.45 $sans; }
+
+.palette-empty {
+  padding: 32px 16px;
+  color: $mu;
+  font: 400 14px/1.6 $sans;
+  text-align: center;
+}

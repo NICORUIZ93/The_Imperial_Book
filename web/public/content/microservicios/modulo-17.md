@@ -66,12 +66,12 @@ En proyectos reales actuales prefiere la librería **`jose`** (estándar WebCryp
 
 > **Trampa común:** Usar `===` para comparar secretos/HMAC manualmente, usar `jwt.decode()` en lugar de `jwt.verify()`, o olvidar validar `algorithms` y `audience`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`timingSafeEqual`**: comparación binaria en tiempo constante de Node.js que impide deducir caracteres secretos midiendo diferencias de nanosegundos.
 - **`jose` / `jsonwebtoken`**: bibliotecas Node.js para emitir y verificar JWS/JWE; `jose` destaca por compatibilidad nativa ESM, WebCrypto y JWKS remoto.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un middleware JWT en Node debe fijar explícitamente `algorithms: ['RS256']` en `verify(...)` al trabajar con clave pública PEM?
 
@@ -124,12 +124,12 @@ console.log('edit-other:', canEditOrder(session.user, 'u2'));
 
 > **Trampa común:** Usar `bcrypt`/`sha256` sin salt adecuado o comprobar únicamente `if (!req.user) return 401;` sin verificar ownership en controladores REST (`GET /orders/:id`).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Argon2id / scrypt**: funciones derivadoras de clave lentas y resistentes a GPU diseñadas específicamente para almacenar hashes de contraseñas.
 - **AuthN vs AuthZ**: separación entre verificar identidad del actor (`401`) y validar privilegios/propiedad sobre la operación (`403`).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si un usuario envía un JWT perfectamente válido pero pertenece al cliente A e intenta modificar un pedido del cliente B, ¿qué código HTTP corresponde devolver?
 
@@ -184,12 +184,12 @@ Añade siempre `Vary: Origin` al responder dinámicamente desde una allowlist pa
 
 > **Trampa común:** Combinar `Access-Control-Allow-Origin: *` o reflejar `req.headers.origin` sin filtrar mientras `Access-Control-Allow-Credentials: true` está activo.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **CORS Allowlist**: lista cerrada de orígenes (`scheme + host + port`) autorizados explícitamente por entorno para consumir una API desde navegadores.
 - **Helmet**: middleware Node.js que configura automáticamente cabeceras HTTP de seguridad recomendadas por OWASP.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un servidor Express puede responder bien a un ataque desde `curl` aunque hayas configurado perfectamente CORS con una lista blanca estricta?
 
@@ -240,12 +240,12 @@ En Mongoose además activa `mongoose.set('sanitizeFilter', true)` o valida **tod
 
 > **Trampa común:** Validar únicamente `req.body` olvidando los **query params** (`req.query`), donde Express por defecto convierte `?filter[$ne]=1` en un objeto JavaScript `{ filter: { $ne: '1' } }`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **NoSQL Injection**: manipulación de consultas en bases documentales inyectando operadores JSON (`$ne`, `$gt`, `$regex`) donde se esperaba un valor escalar.
 - **Type Confusion en JS**: riesgo en lenguajes dinámicos cuando una variable esperada como `string` recibe en runtime un `object` JSON manipulable.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo entra una inyección NoSQL a través de una URL `GET /users?role[$ne]=USER` incluso sin enviar body JSON?
 
@@ -292,12 +292,12 @@ console.log(evaluateReleaseChecks({ authzTests: true, inputValidation: true, sec
 
 > **Trampa común:** Tratar la seguridad como una auditoría puntual antes de producción en vez de pruebas automatizadas en cada commit de CI.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **OWASP API Security Top 10**: lista de referencia de vulnerabilidades críticas específicas de APIs modernas (BOLA, consumo sin límites, SSRF, exposición excesiva).
 - **SSRF (Server-Side Request Forgery)**: ataque donde una URL controlada por el usuario engaña al servidor backend para consultar metadatos cloud o servicios internos privados.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué nunca debes pasar una URL proporcionada por el usuario directamente a `await fetch(req.body.avatarUrl)` sin filtrar hosts/IPs?
 
@@ -347,12 +347,12 @@ try {
 
 > **Trampa común:** Imprimir `console.log(process.env)` o la URL completa de PostgreSQL con usuario y password (`postgres://user:PASS@host`) cuando falla la conexión inicial al arrancar.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Secret Manager**: servicio dedicado de custodia de secretos con cifrado KMS, políticas IAM por servicio, pista de auditoría y rotación automatizada.
 - **Log Redaction**: censura determinista de campos y cabeceras sensibles antes de serializar logs hacia sistemas centrales de telemetría.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si ocurre un fallo al conectar con PostgreSQL en Node al arrancar, ¿qué error grave cometen muchos desarrolladores al capturar el `catch (err)`?
 

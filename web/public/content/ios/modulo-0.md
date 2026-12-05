@@ -159,7 +159,7 @@ Este tema no usa temas anteriores: es el punto de partida.
 - **Ejemplo:** `func leerPeso(_ texto: String) throws(ErrorDeLectura) -> Int`; con `try leerPeso("cero")` el `catch` imprime `pesoInvalido("cero")`.
 - **Error típico:** lanzar otro tipo de error dentro de la función: `throw SinConexion()` no compila (`thrown expression type 'SinConexion' cannot be converted to error type 'ErrorDeLectura'`).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en el formulario de un envío. Algunas casillas son obligatorias, como la guía o el peso. Otras pueden quedar
@@ -671,7 +671,7 @@ Este tema usa **los opcionales** (Tema 1).
 - **Ejemplo:** la dirección del almacenamiento es la misma antes de escribir y distinta después.
 - **Error típico:** evitar `struct` «porque copiar arreglos es caro».
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina dos formas de pasar información en una oficina. Puedes entregar una fotocopia del formulario: quien la recibe
@@ -1104,7 +1104,7 @@ Este tema usa **los opcionales** (Tema 1) y **los `struct`** (Tema 2).
 - **Ejemplo:** `func envioDePrueba() -> some Tarifable`; `let envios: [any Tarifable]`.
 - **Error típico:** escribir `[Tarifable]` sin `any`: en Swift 6 todavía compila, pero con la función futura `ExistentialAny` es una advertencia que anuncia un error.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en los formularios de una empresa de envíos. El de entrega pide quién recibió y a qué hora. El de intento
@@ -1553,7 +1553,7 @@ Este tema usa **los opcionales** (Tema 1), **las clases y su identidad** (Tema 2
 - **Ejemplo:** la pantalla creada con `fuerte: true` sigue viva al terminar el bloque.
 - **Error típico:** `[weak self]` en todos los closures «por si acaso», incluso en los que no escapan.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando le pides a un compañero «ordena estos paquetes del más pesado al más liviano», no le explicas cómo comparar
@@ -2037,7 +2037,7 @@ Este tema usa **`struct` y tipos valor** (Tema 2) y **los genéricos** (Tema 4).
 - **Ejemplo:** `error: 'otro' used after consume`, con `note: consumed here` y `note: used here`.
 - **Error típico:** creer que el código está bien porque `-typecheck` no dio errores.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en un boleto de bus de un solo viaje. Puedes mostrárselo al conductor para que lo revise, y lo sigues teniendo.

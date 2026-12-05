@@ -9,10 +9,22 @@ Automatizar despliegues es el comienzo, no el final. Un sistema profesional defi
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a definir un SLI/SLO para el viaje "crear un envío y verlo confirmado" en la API de RutaFlow, y a calcular cuánto presupuesto de error queda disponible en la ventana actual. Prerrequisitos: Módulo 9 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Traducir un recorrido crítico de usuario en un SLI medible expresado como proporción de eventos buenos sobre eventos válidos.
+- Calcular el presupuesto de error disponible y consumido a partir de un SLO y su ventana temporal para gobernar la velocidad de cambios.
+
+> **Problema real:** Un equipo mantiene un 99.99 % de disponibilidad en `/health`, pero el flujo real de crear envíos falla el 3 % de las veces por timeouts contra la base de datos; mientras las métricas de infraestructura lucen verdes, los clientes sufren fallos y las discusiones entre producto y operaciones se vuelven subjetivas.
+
+> **Modelo mental:** Un **SLI** mide la experiencia real del usuario (buenos / válidos), el **SLO** fija la meta interna de calidad (p. ej. 99.9 % en 30 días), y el complemento ($1 - \text{SLO} = 0.1\%$) define el **presupuesto de error**: una cuenta bancaria de fallos permitidos que se invierte en innovar y desplegar rápido mientras haya saldo, y se congela para estabilizar cuando se agota.
+
+#### Glosario del tema
+- **SLI (*Service Level Indicator*):** Métrica cuantitativa de confiabilidad observada desde la perspectiva del cliente (típicamente $\text{eventos buenos} / \text{eventos válidos}$).
+- **SLO (*Service Level Objective*):** Meta objetivo interna para un SLI durante una ventana móvil determinada (p. ej., 99.9 % en 30 días).
+- **Presupuesto de error (*Error Budget*):** Margen tolerable de incumplimiento ($1 - \text{SLO}$) que alinea a desarrollo y operaciones para equilibrar velocidad de entrega y estabilidad.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     V["viaje de usuario\n(crear envío → confirmado)"] --> SLI["SLI (proporción buenos/válidos)"]
@@ -27,7 +39,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```promql
 sum(rate(http_requests_total{route="/envios",code=~"2.."}[5m]))
 /
@@ -66,6 +78,13 @@ Presupuesto: 1000 eventos
 Consumido: 550 (55.0% del presupuesto)
 ```
 
+> **Trampa común:** Incluir errores del cliente (`4xx` como `400 Bad Request` o `404`) dentro de los fallos del servidor al calcular el SLI, o excluir el endpoint principal detrás de un `/health` sintético: terminas activando congelamiento de despliegues por culpa de entradas inválidas de usuarios o ignorando caídas reales.
+
+#### Ejercicio verificable 1
+En `sli.sh`, con `validos=1000000`, `buenos=999450` y `slo=0.999`, ¿cuántos eventos malos adicionales podría sufrir la API antes de que el script imprima `"presupuesto de error agotado: congelar cambios riesgosos"` y termine con `exit 1`?
+
+**Respuesta esperada:** El presupuesto total es $1{,}000{,}000 \times (1 - 0.999) = 1{,}000$ eventos y ya se consumieron $550$, por lo que quedan $450$ eventos disponibles antes de agotar el presupuesto.
+
 </details>
 
 ### Tema 2: Una alerta debe conducir a una acción · Avanzado · 45 min
@@ -73,10 +92,22 @@ Consumido: 550 (55.0% del presupuesto)
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a configurar una alerta de "fast burn" sobre el presupuesto de error de /envios, con labels y annotations correctamente separados, y un runbook vinculado. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Diseñar alertas basadas en tasa de consumo del presupuesto de error (*burn rate*) en lugar de umbrales arbitrarios de CPU o RAM.
+- Estructurar `labels` de baja cardinalidad para enrutamiento y `annotations` descriptivas con enlace obligatorio a un `runbook`.
+
+> **Problema real:** Un ingeniero de guardia recibe 40 alertas nocturnas por "CPU > 80 %" que se resuelven solas y sin impacto real al usuario; tras semanas de fatiga de alertas, ignora una notificación real mientras el servicio quema el 100 % de su presupuesto de error mensual en 2 horas.
+
+> **Modelo mental:** Una alerta paginada (*page*) debe dispararse solo cuando la experiencia del usuario o el presupuesto de error están en riesgo inminente **y** existe una acción humana documentada en un runbook. Separar `labels` (enrutamiento fijo, baja cardinalidad) de `annotations` (texto humano variable y URL del runbook) protege tanto al operador como a Prometheus.
+
+#### Glosario del tema
+- **Burn rate (tasa de consumo):** Velocidad a la que se consume el presupuesto de error respecto a una tasa uniforme (un burn rate de `14.4x` agota el presupuesto de 30 días en ~50 horas, o el 2 % en 1 hora).
+- **Alta cardinalidad en labels:** Inclusión de valores dinámicos e ilimitados (`user_id`, `request_id`) en etiquetas de métricas o alertas, multiplicando exponencialmente las series temporales en memoria.
+- **Runbook:** Guía operativa concisa y accionable vinculada en `annotations` que indica cómo diagnosticar y mitigar esa alerta específica.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     DET[detectar] --> DEC[declarar] --> ROL[roles] --> CON[contener] --> REC[recuperar]
@@ -88,7 +119,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```yaml
 - alert: FastErrorBudgetBurn
   expr: job:slo_errors_per_request:ratio_rate5m > (14.4 * 0.001)
@@ -155,6 +186,13 @@ annotations: runbook, summary
 
 Agrega a `labels` un `user_id: "42"` y vuelve a ejecutar: `fallo: FastErrorBudgetBurnEnvios: labels de alta cardinalidad ["user_id"]`.
 
+> **Trampa común:** Colocar detalles variables como la IP de la instancia o el `user_id` dentro de `labels` para que aparezcan en Slack, o crear alertas con `severity: page` sin un `runbook`: generas alertas huérfanas que despiertan a alguien a las 3 AM sin saber qué comprobar ni cómo actuar.
+
+#### Ejercicio verificable 2
+En `verificar_alerta.sh`, ¿qué tres condiciones mínimas de calidad operativa exige el script `jq` sobre cada regla de alerta antes de aprobar el YAML?
+
+**Respuesta esperada:** Exige que existan los campos obligatorios `alert`, `expr` y `for`; que `labels` contenga `severity` y únicamente claves permitidas de baja cardinalidad (`severity`, `service`, `team`); que exista `annotations.runbook`; y que `expr` mida consumo de presupuesto (`ratio_rate5m`).
+
 </details>
 
 ### Tema 3: Construir una imagen no demuestra de dónde proviene · Avanzado · 45 min
@@ -162,10 +200,22 @@ Agrega a `labels` un `user_id: "42"` y vuelve a ejecutar: `fallo: FastErrorBudge
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a generar el SBOM de la imagen de RutaFlow y a firmarla con cosign, verificando que solo se acepte una imagen firmada por el pipeline de CI real. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Generar un SBOM (*Software Bill of Materials*) con `syft` y verificar firmas *keyless* de imágenes con `cosign`.
+- Configurar una política de admisión `ClusterImagePolicy` que restrinja el despliegue únicamente a imágenes firmadas por el workflow OIDC autorizado en GitHub Actions.
+
+> **Problema real:** Un atacante compromete credenciales de Docker Hub o un desarrollador sube manualmente desde su portátil una imagen etiquetada como `:1.0.0` con código sin revisar; el clúster la descarga y ejecuta en producción porque nadie validó su origen criptográfico ni su digest.
+
+> **Modelo mental:** Construir una imagen demuestra que compiló en algún lugar, no quién la construyó ni con qué código. La seguridad de la cadena de suministro (*supply chain*) vincula el **digest inmutable** de la imagen con un **SBOM** (inventario de paquetes), **procedencia** y una **firma criptográfica** emitida por la identidad OIDC del pipeline de CI, verificada en la puerta del clúster antes de admitir el Pod.
+
+#### Glosario del tema
+- **SBOM (*Software Bill of Materials*):** Inventario estandarizado (p. ej. CycloneDX o SPDX) de todas las librerías, binarios y dependencias empaquetadas dentro de una imagen o artefacto.
+- **Firma *keyless* (Sigstore/Cosign):** Firma de corta duración emitida usando la identidad OIDC del pipeline de CI (Fulcio + Rekor) sin gestionar llaves privadas estáticas de larga vida.
+- **`ClusterImagePolicy`:** Recurso de controlador de admisión que rechaza en Kubernetes cualquier imagen cuya firma no coincida con el `issuer` y `subject` autorizados.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     S["source (rutaflow/api)"] --> B["builder confiable\n(GitHub Actions OIDC)"]
@@ -180,7 +230,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 syft packages registry.example/tasks@sha256:ABC -o cyclonedx-json > sbom.json
 cosign verify \
@@ -248,6 +298,13 @@ subject: https://github.com/rutaflow/api/.github/workflows/release.yml@refs/head
 Borra la línea `subject:` y vuelve a ejecutar: la política aceptaría firmas de cualquier repositorio y el script
 termina con `fallo: sin subject que limite el repositorio firmante`.
 
+> **Trampa común:** Validar únicamente `issuer: https://token.actions.githubusercontent.com` sin restringir `subject` al repositorio y workflow exacto: cualquier usuario de GitHub en el mundo podría ejecutar un workflow público en su propia cuenta, firmar una imagen maliciosa con OIDC de GitHub y pasar la validación de admisión.
+
+#### Ejercicio verificable 3
+Observa `politica.yaml` y `verificar_politica.sh`: ¿por qué es crítico especificar tanto `issuer` como `subject` en la sección `keyless.identities`, y por qué en `syft` y `cosign verify` se referencia la imagen por `@sha256:ABC` en lugar de por tag?
+
+**Respuesta esperada:** `issuer` identifica al proveedor OIDC (GitHub Actions) mientras que `subject` restringe la autorización al repositorio y workflow específicos (`rutaflow/api/.github/workflows/release.yml@refs/heads/main`); referenciar por `@sha256:` evita ataques *TOCTOU* donde alguien sustituya un tag mutable después de la verificación.
+
 </details>
 
 ### Tema 4: Una plataforma interna es un producto con límites · Avanzado · 45 min
@@ -255,10 +312,22 @@ termina con `fallo: sin subject que limite el repositorio firmante`.
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a escribir una política Rego que rechace en el clúster de RutaFlow cualquier Pod que corra como root, y a medir el tiempo hasta el primer deploy exitoso de un desarrollador nuevo usando el golden path. Prerrequisitos: Tema 3 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Implementar políticas declarativas en Rego (OPA) para bloquear despliegues inseguros (como contenedores ejecutándose como `root`) antes de llegar al clúster.
+- Comprender el rol de una plataforma interna (*Internal Developer Platform*) que ofrece *golden paths* autoservicio con barandas de seguridad integradas.
+
+> **Problema real:** Un equipo de seguridad revisa manualmente cada Pull Request de Kubernetes durante días buscando contenedores privilegiados o sin límites de recursos, creando cuellos de botella para desarrollo mientras los manifiestos urgentes terminan saltándose la revisión.
+
+> **Modelo mental:** Una plataforma interna es un **producto para desarrolladores** cuyo camino dorado (*golden path*) hace que lo seguro sea también lo más rápido. Las políticas como código (OPA/Rego o Pod Security Admission) actúan como barandas automáticas en CI y en el API server: dejan autonomía total al equipo de producto dentro de límites no negociables.
+
+#### Glosario del tema
+- **Golden path:** Plantilla o flujo estándar curado y autoservicio que permite a un desarrollador desplegar un servicio en producción cumpliendo seguridad, observabilidad y CI/CD por defecto.
+- **OPA / Rego:** Motor de políticas de propósito general (*Open Policy Agent*) cuyo lenguaje declarativo Rego evalúa documentos JSON/YAML (como manifiestos de Kubernetes) para emitir decisiones de denegación o aprobación.
+- **`runAsNonRoot: true`:** Directiva de `securityContext` en Kubernetes que obliga al kubelet a verificar que el proceso del contenedor no arranque con UID `0` (root).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     EQ["equipo"] --> GP["API/golden path"] --> GIT["Git"] --> REC["reconciler"] --> CL["cluster"]
@@ -272,7 +341,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p ejemplo-politica && cd ejemplo-politica
@@ -317,6 +386,13 @@ spec:
       securityContext:
         runAsNonRoot: true
 ```
+
+> **Trampa común:** Validar solo `c.securityContext.runAsNonRoot` a nivel de contenedor en Rego sin considerar el `spec.securityContext` a nivel de Pod o sin validar `allowPrivilegeEscalation: false`; o esperar a descubrir la violación de política en producción en vez de correr `opa eval` / `conftest` en el pipeline de CI.
+
+#### Ejercicio verificable 4
+Observa los dos manifiestos del laboratorio (`pod-root.yaml` y `rutaflow-delivery-api`) frente a la regla `deny[msg]` de `policy.rego`. ¿Qué devuelve `opa eval` para `pod-root.yaml` y qué bloque concreto permite que `rutaflow-delivery-api` pase la evaluación?
+
+**Respuesta esperada:** Para `pod-root.yaml`, `opa eval` devuelve `["app debe ejecutar como non-root"]` porque `c.securityContext.runAsNonRoot` no está definido como verdadero; `rutaflow-delivery-api` pasa la política porque declara explícitamente `securityContext: { runAsNonRoot: true }` dentro del contenedor `app`.
 
 </details>
 

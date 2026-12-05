@@ -96,12 +96,12 @@ En Spring Boot 3.4+, `MockMvcTester` ofrece aserciones fluidas integradas con As
 
 > **Trampa común:** Usar `@SpringBootTest` + `@MockitoBean` en 80 pruebas unitarias simples: la suite tarda 10 minutos, reinicia contextos múltiples veces y sigue sin probar consultas SQL reales.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Slice Test (`@WebMvcTest` / `@DataJpaTest`)**: test de Spring Boot que carga exclusivamente una capa técnica concreta para equilibrar velocidad y realismo.
 - **Stub vs Mock**: un stub devuelve datos fijos preparados para probar estado resultante; un mock verifica interacciones específicas hacia dependencias externas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un test de controlador debe probar tanto el camino `201 Created` como el rechazo `400 Bad Request` con JSON inválido?
 
@@ -153,12 +153,12 @@ Desde Spring Boot 3.1+ ya no necesitas boilerplate `@DynamicPropertySource` para
 
 > **Trampa común:** Enmascarar incompatibilidades SQL configurando `MODE=PostgreSQL` en H2 y creer que ya equivale al motor de producción.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Testcontainers**: librería que gestiona contenedores Docker desechables directamente desde el ciclo de vida de JUnit 5.
 - **`@ServiceConnection`**: anotación de Spring Boot que inyecta automáticamente host, puerto y credenciales del contenedor en los starters correspondientes.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo evitas que levantar contenedores Testcontainers ralentice los builds locales en cada guardado?
 
@@ -215,12 +215,12 @@ public class ContractShapeExample {
 
 > **Trampa común:** Validar igualdad exacta del cuerpo JSON completo en un contract test o exigir que el proveedor devuelva datos literales en lugar de coincidencias por tipo (`like(10.5)`).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Consumer-Driven Contract (CDC)**: práctica donde cada consumidor define explícitamente el subconjunto de respuestas/eventos que exige al proveedor.
 - **Pact Broker**: repositorio centralizado que versiona contratos pact y evalúa matrices de compatibilidad (`can-i-deploy`).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué Pact reemplaza gran parte de los tests E2E entre docenas de microservicios?
 
@@ -276,12 +276,12 @@ Añade reglas para prohibir inyección por campo (`GeneralCodingRules.NO_CLASSES
 
 > **Trampa común:** Dejar la arquitectura limpia únicamente en diagramas estáticos de Confluence que nadie consulta seis meses después.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **ArchUnit**: librería Java que analiza bytecode compilado como pruebas unitarias JUnit para verificar capas, dependencias, ciclos y convenciones.
 - **Erosión arquitectónica**: degradación progresiva del diseño cuando la presión de entregas introduce acoplamientos atajo no bloqueados en CI.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo impides en toda la base de código que nuevos desarrolladores introduzcan `@Autowired` sobre atributos privados?
 
@@ -327,12 +327,12 @@ Combina reglas automáticas de formato en build (Spotless / Checkstyle) para aho
 
 > **Trampa común:** Exigir 80% de cobertura global inmediata en un proyecto heredado gigante (bloquea todo) en vez de exigir la puerta de calidad estricta sobre **New Code** en cada Pull Request.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Quality Gate**: conjunto de umbrales binarios (bugs, vulnerabilidades, duplicación, cobertura en código nuevo) que aprueban o bloquean el merge en CI.
 - **Clean as You Code**: metodología que enfoca los quality gates en garantizar calidad en todo código nuevo o modificado sin paralizar entregas sobre código legado.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Qué riesgo conlleva obligar arbitrariamente un 90% de cobertura por porcentaje puro en un PR sin revisión humana?
 
@@ -383,12 +383,12 @@ Los emuladores locales validan integración de código cliente, formatos XML/JSO
 
 > **Trampa común:** Hardcodear credenciales ficticias `"test"/"test"` o `pathStyleAccessEnabled(true)` dentro del bean principal de producción por conveniencia del test local.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`endpointOverride`**: configuración del SDK AWS para apuntar llamadas de clientes S3/SQS hacia un emulador local en vez de AWS público.
 - **IAM Role / Default Credentials Chain**: mecanismo recomendado en nube para autenticar aplicaciones sin claves estáticas hardcodeadas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Qué diferencia crítica sigue existiendo aunque tus pruebas pasen al 100% contra Floci u otro emulador local?
 

@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `CrearPedido` → `ReservarInventario` → `Cobrar` (falla) → `LiberarInventario` → `CancelarPedido`.
 - **Error típico:** Intentar usar bloqueos distribuidos 2PC/XA sobre microservicios HTTP/mensajería de alta latencia.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -95,7 +95,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Publicar ambos campos `precio` (deprecado) y `amountCents` durante una ventana de migración antes de retirar `precio`.
 - **Error típico:** Renombrar o borrar campos de un payload ya consumido por otros equipos en el mismo despliegue.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -159,7 +159,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Insertar `event_id` en tabla `inbox_events` con `PRIMARY KEY (event_id)` dentro de la misma transacción del efecto.
 - **Error típico:** Activar reintentos automáticos en red o colas sin implementar primero idempotencia en el destino.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 // Ejemplo mínimo conceptual en Java (en producción usar tabla/constraint persistente)

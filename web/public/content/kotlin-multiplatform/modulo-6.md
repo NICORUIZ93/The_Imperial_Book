@@ -9,10 +9,18 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a escribir un test en commonTest que verifique ObtenerTareasPendientesUseCase (Módulo 4) una sola vez y lo ejecutes contra el target Android y el target iOS sin duplicar código. Prerrequisitos: JDK 25 y el Gradle Wrapper del proyecto (módulo 0, «Antes de comenzar…
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► LA ANALOGÍA
+- Escribir pruebas unitarias en `commonTest` usando `kotlin.test` (`@Test`, `assertEquals`) para verificar casos de uso compartidos como `ObtenerTareasPendientesUseCase`.
+- Ejecutar una misma suite de pruebas contra los targets Android/JVM e iOS sin duplicar aserciones ni lógica de verificación.
+- Identificar qué cobertura resuelve `commonTest` y qué pruebas nativas específicas por plataforma siguen siendo necesarias.
+
+> **Problema real:** Un equipo mantiene pruebas unitarias separadas en JUnit para Android y XCTest para iOS sobre la misma regla de filtrado de tareas pendientes. Tras un cambio de negocio, actualizan el test de Android pero olvidan el de iOS; el bug llega a producción solo en una plataforma porque no existía una fuente única de verificación en `commonTest`.
+
+> **Modelo mental:** `kotlin.test` actúa como una fachada multiplataforma de pruebas: las mismas anotaciones y aserciones escritas una sola vez en `commonTest` se compilan contra JUnit en JVM/Android y contra el runner nativo en Kotlin/Native (iOS). Si la regla de negocio vive en `commonMain`, su verificación debe vivir en `commonTest` para validar ambos runtimes desde un único archivo.
+
+#### LA ANALOGÍA
 `kotlin.test` ofrece aserciones (`assertEquals`, `assertTrue`) que se compilan contra la implementación de testing de cada target, permitiendo escribir un único test en `commonTest` que corre de forma nativa en ambas plataformas. La analogía es una única inspección de calidad aplicada automáticamente a dos fábricas que siguen el mismo plano.
 
 **Conceptos clave:** un único test, ejecutado contra ambos targets.
@@ -46,6 +54,12 @@ Esta capacidad de "escribir una vez, probar en ambas plataformas" es el compleme
 
 **Transferencia al proyecto integrador «Núcleo móvil compartido»:** Prueba en commonTest las reglas de confirmación con datos válidos, duplicados e incompletos. Ejecuta los targets disponibles y documenta las pruebas nativas adicionales que commonTest no sustituye.
 
+#### Glosario del tema
+
+- **`commonTest`:** Source set compartido de Kotlin Multiplatform donde residen las pruebas independientes de plataforma que Gradle ejecuta en cada target configurado.
+- **`kotlin.test`:** Biblioteca estándar multiplataforma que proporciona `@Test` y aserciones (`assertEquals`, `assertTrue`, `assertFailsWith`) delegando en el framework nativo de cada target.
+- **Target de prueba:** Plataforma concreta (por ejemplo, `jvmTest`, `androidUnitTest` o `iosSimulatorArm64Test`) sobre la cual se compila y corre el código de `commonTest`.
+
 </details>
 
 <details>
@@ -54,6 +68,20 @@ Esta capacidad de "escribir una vez, probar en ambas plataformas" es el compleme
 #### Objetivo observable
 Al finalizar vas a escribir un test en `commonTest` que verifique `ObtenerTareasPendientesUseCase` (Módulo 4) una sola vez y lo ejecutes contra el target Android y el target iOS sin duplicar código. Prerrequisitos: JDK 25 y el Gradle Wrapper del proyecto (módulo 0, «Antes de comenzar»; comprueba con `./gradlew --version`).
 
+#### Implementación paso a paso
+Agrega `ObtenerTareasPendientesUseCaseTest` en `shared/src/commonTest/kotlin/` y ejecuta los tests multiplataforma con Gradle:
+
+```bash
+./gradlew :shared:allTests
+```
+
+> **Trampa común:** Importar `org.junit.Test` o `org.junit.Assert.assertEquals` por autocompletado del IDE dentro de `commonTest`. Esos imports solo existen en JVM/Android y rompen inmediatamente la compilación de los targets nativos de iOS; usa siempre `kotlin.test.Test` y `kotlin.test.assertEquals`.
+
+#### Ejercicio verificable 1
+¿Por qué falla la compilación de `:shared:iosSimulatorArm64Test` si un test en `commonTest` importa `org.junit.Test` en lugar de `kotlin.test.Test`, aunque el test pase en Android/JVM?
+
+**Respuesta esperada:** Porque `org.junit.Test` pertenece a la biblioteca JVM de JUnit, que no existe en Kotlin/Native; `kotlin.test.Test` es la abstracción multiplataforma que se mapea al runner correspondiente de cada target (JUnit en JVM y el runner nativo en iOS).
+
 </details>
 
 ### Tema 2: Fakes en vez de mocks · Avanzado · 30 min
@@ -61,10 +89,18 @@ Al finalizar vas a escribir un test en `commonTest` que verifique `ObtenerTareas
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a reemplazar un mock generado dinámicamente por un TareaRepositoryFake escrito a mano, compatible con cualquier target de Kotlin Multiplatform. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Explicar por qué los frameworks de mocking dinámico basados en bytecode JVM (como Mockito o MockK sobre JVM) no compilan en targets Kotlin/Native.
+- Implementar un fake ligero en Kotlin puro (`TareaRepositoryFake`) que cumpla el contrato de la interfaz del repositorio en `commonTest`.
+- Validar que los tests basados en fakes compilan y pasan de forma uniforme en todos los targets con `./gradlew :shared:allTests`.
+
+> **Problema real:** Un equipo migra tests existentes de Android a `commonTest` manteniendo mocks generados en tiempo de ejecución con Mockito/MockK. En local solo corren `jvmTest` y todo parece verde, pero al activar `compileKotlinIosArm64` en CI el build falla porque Kotlin/Native no soporta generación dinámica de proxies ni reflexión de bytecode JVM.
+
+> **Modelo mental:** Un *mock* dinámico intercepta llamadas manipulando bytecode o reflexión en tiempo de ejecución (dependiendo de la JVM), mientras que un *fake* es una implementación real y mínima de la interfaz escrita en Kotlin puro (por ejemplo, respaldada por una `List` o `Map` en memoria). Como el fake no depende de ningún runtime externo, compila en JVM, iOS, JS y Wasm sin fricción y prueba comportamiento en lugar de acoplarse a llamadas internas.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     CT[commonTest] --> Fake[TareaRepositoryFake Kotlin puro]
@@ -75,12 +111,18 @@ flowchart LR
     Mock --> FAIL[compileKotlinIosArm64 falla]
 ```
 
+#### Glosario del tema
+
+- **Fake:** Implementación funcional simplificada de una interfaz (por ejemplo, en memoria) usada en pruebas para reproducir comportamiento real sin red ni base de datos.
+- **Mock dinámico:** Objeto de prueba generado en tiempo de ejecución mediante proxies o instrumentación de bytecode JVM, incompatible con la compilación AOT de Kotlin/Native.
+- **Compilación AOT (Ahead-of-Time):** Compilación directa a código máquina nativo usada por Kotlin/Native para iOS, donde no existe generación dinámica de clases en runtime.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 class TareaRepositoryFake(private val datos: List<Tarea>) : TareaRepository {
@@ -92,6 +134,13 @@ class TareaRepositoryFake(private val datos: List<Tarea>) : TareaRepository {
 ./gradlew :shared:allTests
 ```
 
+> **Trampa común:** Convertir un fake en una copia compleja del repositorio real con lógica duplicada, o compartir una misma instancia mutable de `TareaRepositoryFake` entre varios `@Test`. Cada test debe instanciar su propio fake con el estado inicial exacto para garantizar aislamiento y determinismo.
+
+#### Ejercicio verificable 2
+¿Qué ventaja técnica inmediata tiene reemplazar un mock dinámico de `TareaRepository` por `TareaRepositoryFake` en `commonTest` cuando el proyecto compila para `iosArm64`?
+
+**Respuesta esperada:** `TareaRepositoryFake` es Kotlin puro sin dependencia de reflexión ni generación de bytecode JVM, por lo que compila y se ejecuta sin errores tanto en Android/JVM como en Kotlin/Native (`iosArm64` / `iosSimulatorArm64`), evitando el fallo de compilación de los mocks dinámicos en iOS.
+
 </details>
 
 ### Tema 3: runTest para coroutines · Avanzado · 30 min
@@ -99,10 +148,18 @@ class TareaRepositoryFake(private val datos: List<Tarea>) : TareaRepository {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a escribir un test con runTest que verifique una función suspend con delay() interno, corriendo instantáneamente en tiempo real. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Ejecutar funciones `suspend` dentro de pruebas en `commonTest` usando `runTest` de `kotlinx-coroutines-test`.
+- Comprender cómo el reloj de tiempo virtual (*virtual time*) adelanta llamadas a `delay()` sin bloquear el reloj real de la máquina.
+- Verificar resultados de lógica asíncrona de forma determinista y rápida en todos los targets con `./gradlew :shared:allTests`.
+
+> **Problema real:** Un caso de uso con reintentos exponenciales usa `delay(5_000)` entre intentos. Al probarlo con `runBlocking` en lugar de `runTest`, cada prueba tarda 15 segundos reales, dispara timeouts intermitentes en runners lentos de CI y vuelve inviable ejecutar la suite antes de cada commit.
+
+> **Modelo mental:** `runTest` crea un `TestScope` gobernado por un `TestDispatcher` con reloj virtual. Cuando una coroutine se suspende en `delay(5_000)`, el dispatcher no duerme el hilo del sistema operativo: detecta que no hay trabajo pendiente en el instante actual y avanza el reloj virtual instantáneamente hasta el momento en que la coroutine debe reanudarse.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
     participant Test as Test runTest
@@ -112,12 +169,18 @@ sequenceDiagram
     Test->>Test: assertEquals esperado resultado
 ```
 
+#### Glosario del tema
+
+- **`runTest`:** Constructor de pruebas de `kotlinx-coroutines-test` que ejecuta un bloque `suspend` con tiempo virtual y espera automáticamente a las coroutines hijas lanzadas en su `TestScope`.
+- **Tiempo virtual (*virtual time*):** Reloj sintético controlado por el `TestScheduler` que permite simular esperas largas (`delay`) en milisegundos reales.
+- **`TestDispatcher`:** Despachador de coroutines diseñado para pruebas que coordina la ejecución determinista y el avance controlado del tiempo virtual.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```kotlin
 @Test
 fun pruebaConDelay() = runTest {
@@ -138,6 +201,13 @@ fun pruebaConDelay() = runTest {
 ./gradlew :shared:allTests
 ```
 
+> **Trampa común:** Mezclar `withContext(Dispatchers.IO)` o `Dispatchers.Default` hardcodeados dentro del código bajo prueba. Esos dispatchers usan hilos y reloj real fuera del `TestScheduler`, anulando el salto de tiempo virtual de `runTest` y provocando *flakiness*; inyecta siempre el `CoroutineDispatcher` para poder sustituirlo en tests.
+
+#### Ejercicio verificable 3
+Si `funcionConDelay()` ejecuta internamente `delay(5_000)` sobre el mismo `CoroutineContext` del llamador, ¿cuánto tiempo real aproximado tarda `pruebaConDelay()` al ejecutarse dentro de `runTest` y por qué?
+
+**Respuesta esperada:** Tarda unos pocos milisegundos (prácticamente instantáneo), porque `runTest` usa un dispatcher de tiempo virtual que adelanta el reloj simulado 5 000 ms sin bloquear ni dormir el hilo real del sistema operativo.
+
 </details>
 
 ### Tema 4: Benchmarks multiplataforma con kotlinx-benchmark: medir el mismo código en cada target · Avanzado · 40 min
@@ -145,10 +215,18 @@ fun pruebaConDelay() = runTest {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa un proyecto KMP con el plugin org.jetbrains.kotlinx.benchmark y la librería kotlinx-benchmark-runtime. El plugin allopen es necesario para la JVM. Crea el source set de benchmarks en commonMain o en un módulo benchmarks.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Configurar el plugin `org.jetbrains.kotlinx.benchmark` y `kotlin("plugin.allopen")` para ejecutar el mismo `@Benchmark` en JVM (JMH) y Kotlin/Native (`macosArm64`).
+- Diseñar un benchmark reproducible con `@State` y `@Setup` para aislar la preparación de datos de la operación medida.
+- Comparar resultados de rendimiento (`ops/s ± error`) entre implementaciones (por ejemplo, `List` frente a `HashSet`) en ambos targets antes de optimizar.
+
+> **Problema real:** Un equipo optimiza un algoritmo de búsqueda en `commonMain` basándose únicamente en micro-mediciones caseras con `System.currentTimeMillis()` en JVM. Al desplegar en iOS, la misma rutina resulta más lenta de lo esperado porque Kotlin/Native tiene un modelo de asignación de memoria y GC distinto al JIT de la JVM, y las mediciones manuales omitieron calentamiento (*warmups*) y varianza estadística.
+
+> **Modelo mental:** `kotlinx-benchmark` separa el código medido (escrito una vez en `commonMain`) del motor de medición de cada plataforma: en JVM delega en JMH (que gestiona calentamiento del JIT y evita eliminación de código muerto) y en Native genera un binario de benchmark dedicado. Así comparas algoritmos con rigor estadístico (`ops/s ± error`) sobre cada runtime real.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     B["@Benchmark en commonMain"] --> J["jvmBenchmark (JMH)"]
@@ -157,12 +235,18 @@ flowchart LR
     R --> D["comparar implementaciones por target"]
 ```
 
+#### Glosario del tema
+
+- **JMH (Java Microbenchmark Harness):** Motor estándar de benchmarking para la JVM que controla *warmups*, compilación JIT y prevención de optimizaciones falsas (*dead code elimination*).
+- **`allopen`:** Plugin del compilador de Kotlin necesario en JVM para que las clases anotadas con `@State` (finales por defecto en Kotlin) sean abiertas y puedan ser extendidas por el código generado por JMH.
+- **Warmup (calentamiento):** Iteraciones iniciales descartadas antes de medir para estabilizar cachés, compilación JIT y asignadores de memoria.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 plugins {
@@ -219,5 +303,12 @@ ParadasBenchmark.buscarEnLista      thrpt    5     ~260   ±   10  ops/s
 ParadasBenchmark.buscarEnSet        thrpt    5   ~3 900   ±  120  ops/s
 (las cifras dependen de la máquina; buscarEnSet debe ganar por un orden de magnitud en los dos targets)
 ```
+
+> **Trampa común:** No devolver el resultado calculado desde una función `@Benchmark` (por ejemplo, calcular `buscados.count { ... }` y descartarlo). El compilador JIT o LLVM puede eliminar todo el bucle como código muerto (*dead code elimination*), reportando cifras artificialmente altas que no miden nada real.
+
+#### Ejercicio verificable 4
+¿Por qué es obligatorio configurar el plugin `kotlin("plugin.allopen")` con `allOpen { annotation("org.openjdk.jmh.annotations.State") }` en el target JVM de `ParadasBenchmark`?
+
+**Respuesta esperada:** Porque en Kotlin todas las clases son `final` por defecto, pero JMH necesita generar subclases de las clases anotadas con `@State` para ejecutar el harness en JVM; sin `allopen`, la generación de código de JMH falla al compilar `jvmBenchmark`.
 
 </details>

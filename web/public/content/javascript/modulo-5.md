@@ -9,21 +9,36 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás predecir el orden entre código síncrono, microtareas y tareas, y reconocer cuándo una operación bloquea el hilo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Predecir el orden exacto de ejecución entre código síncrono, cola de microtareas (*microtasks*) y cola de tareas (*macrotasks*).
+- Explicar cómo el *Event Loop* coordina la pila de llamadas (*Call Stack*) con las colas asíncronas.
+- Identificar bucles o cálculos pesados que bloquean el hilo principal e impiden repintar la interfaz.
+
+> **Problema real:** Un botón actualiza un estado y luego ejecuta una promesa encadenada mientras un `setTimeout(..., 0)` limpia el indicador; como las microtareas vacían su cola antes del siguiente *macrotask* y antes del repintado del navegador, el spinner desaparece antes de mostrarse o el orden de logs contradice lo esperado.
+
+> **Modelo mental:** El *Event Loop* sigue un ciclo estricto: 1) vacía por completo el *Call Stack* síncrono; 2) vacía **todas** las microtareas pendientes (`Promise.then`, `queueMicrotask`), incluso las encoladas por otras microtareas; 3) opcionalmente permite renderizar al navegador; 4) toma **una** macrotarea (`setTimeout`, eventos de I/O) y repite el ciclo.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     STACK["Call stack: 1, 4"] --> MICRO["Microtasks: 3"] --> MACRO["Macrotask: 2"] --> LOOP["Siguiente ciclo"]
 ```
+
+#### Glosario del tema
+
+- **Event Loop:** Bucle coordinador del runtime que despacha tareas pendientes hacia el *Call Stack* cuando este queda vacío.
+- **Microtask Queue:** Cola de alta prioridad (callbacks de `Promise`, `queueMicrotask`) que se vacía por completo tras cada turno síncrono antes de pasar a la siguiente tarea.
+- **Macrotask (Task):** Unidad de trabajo independiente (como `setTimeout`, `setInterval` o un evento del usuario) atendida una por vuelta del *Event Loop*.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```anatomy
 event-loop-dispatcher
@@ -47,6 +62,14 @@ console.log('D: fin síncrono');
 node src/event-loop.js
 ```
 
+> **Trampa común:** Asumir que `setTimeout(fn, 0)` se ejecuta inmediatamente después del código actual o antes que un `.then()`: el temporizador va a la cola de macrotareas, por lo que cualquier microtarea pendiente correrá primero.
+
+#### Ejercicio verificable 1
+
+Al ejecutar `node src/event-loop.js`, ¿en qué orden exacto se imprimen las letras `A`, `B`, `C` y `D`?
+
+**Respuesta esperada:** Se imprimen `A: código síncrono`, `D: fin síncrono`, `C: microtarea` y por último `B: tarea del temporizador`, porque primero termina todo lo síncrono, luego se vacía la cola de microtareas y al final se ejecuta la macrotarea del `setTimeout`.
+
 </details>
 
 ### Tema 2: Promesas · Intermedio · 45 min
@@ -54,10 +77,19 @@ node src/event-loop.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás crear y encadenar una promesa con caminos de éxito, rechazo y limpieza, sin ejecutar dos resultados lógicos.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Crear promesas con `new Promise((resolve, reject) => ...)` garantizando una única transición de estado (`fulfilled` o `rejected`).
+- Encadenar `.then()`, `.catch()` y `.finally()` propagando valores o errores de forma controlada.
+- Normalizar funciones que pueden lanzar síncronamente o devolver una promesa mediante `Promise.try`.
+
+> **Problema real:** Una función de validación lanza `throw new Error(...)` de forma síncrona antes de retornar una `Promise`; el llamador confía en `validar().catch(mostrarError)` y la aplicación falla con una excepción no capturada porque el `throw` ocurrió fuera de la cadena de promesas.
+
+> **Modelo mental:** Una `Promise` es una máquina de estados inmutable de un solo disparo: nace en `pending` y pasa exactamente una vez a `fulfilled` (con valor) o `rejected` (con motivo). Su ejecutor corre síncronamente al instanciarla, pero cualquier reacción registrada con `.then`/`.catch`/`.finally` siempre se agenda como *microtask* asíncrona.
+
+#### LA ANALOGÍA
 **Conceptos clave:** estados de una promesa (pending/fulfilled/rejected), `new Promise`, `.then`/`.catch`.
 
 Una Promesa representa un valor que estará disponible en algún momento futuro, encapsulando el resultado (aún desconocido) de una operación asíncrona en uno de tres estados posibles: `pending` (pendiente, el resultado aún no está disponible), `fulfilled` (cumplida, la operación tuvo éxito y hay un valor resultante disponible), o `rejected` (rechazada, la operación falló y hay una razón de error disponible). Una vez que una Promesa transiciona de `pending` a `fulfilled` o `rejected`, su estado queda fijo permanentemente; no puede volver a `pending` ni cambiar de un estado resuelto a otro, una garantía fundamental que hace el comportamiento de las Promesas predecible y componible.
@@ -95,14 +127,20 @@ stateDiagram-v2
     rejected --> [*]
 ```
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
+
+#### Glosario del tema
+
+- **Settled (asentada):** Estado definitivo de una promesa cuando deja de estar `pending` (ya sea `fulfilled` o `rejected`) y su resultado no puede volver a cambiar.
+- **Encadenamiento (`.then`):** Mecanismo por el cual cada `.then()` devuelve una nueva promesa resuelta con el valor retornado (o desenvuelta si retorna otra promesa).
+- **`Promise.try`:** Utilidad ES2025 que ejecuta una función y envuelve tanto su retorno síncrono/asíncrono como cualquier `throw` síncrono en una sola promesa.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```javascript
 function buscarGuiaSincronaOAsincrona(codigo) {
   if (!codigo.startsWith('RF-')) throw new Error('código inválido'); // lanzamiento síncrono
@@ -138,6 +176,14 @@ buscarGuia('RF-101')
 node src/promesa.js
 ```
 
+> **Trampa común:** Olvidar el `return` antes de `reject(...)` dentro de `new Promise`: si hay código debajo, seguirá ejecutándose después de llamar a `reject` (aunque la segunda llamada a `resolve`/`reject` sea ignorada silenciosamente).
+
+#### Ejercicio verificable 2
+
+En `src/promesa.js`, si invocas `buscarGuia('999')`, ¿qué bloques entre `.then()`, `.catch()` y `.finally()` se ejecutan y en qué orden?
+
+**Respuesta esperada:** Se omite `.then()`, se ejecuta `.catch()` imprimiendo `'código inválido'` y finalmente se ejecuta `.finally()` imprimiendo `'consulta terminada'`.
+
 </details>
 
 ### Tema 3: Promise.all, allSettled, race y any · Avanzado · 40 min
@@ -145,10 +191,19 @@ node src/promesa.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás seleccionar el combinador según la política de fallos y construir resultados parciales, timeout y primera respuesta exitosa.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Elegir entre `Promise.all`, `Promise.allSettled`, `Promise.race` y `Promise.any` según la tolerancia a fallos.
+- Construir patrones de *timeout* con `Promise.race` y reportes parciales con `Promise.allSettled`.
+- Evitar rechazos tempranos no deseados cuando varias operaciones independientes corren en paralelo.
+
+> **Problema real:** Un dashboard carga 4 paneles en paralelo con `Promise.all`; un fallo menor en el servicio de notificaciones rechaza toda la vista y oculta los otros 3 paneles que sí respondieron correctamente, cuando debía usar `Promise.allSettled`.
+
+> **Modelo mental:** Todos los combinadores reciben un iterable de promesas que ya están corriendo en paralelo (la concurrencia ocurre al iniciarlas, no dentro del combinador) y difieren únicamente en su condición de cierre: `all` falla rápido al primer rechazo; `allSettled` espera a todas devolviendo `{ status, value | reason }`; `race` adopta el primer estado (éxito o error); `any` espera al primer éxito y solo rechaza con `AggregateError` si todas fallan.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     ASK{"¿Qué resultado necesita el llamador?"}
@@ -158,12 +213,18 @@ flowchart TD
     ASK -->|"primera exitosa"| ANY["Promise.any"]
 ```
 
+#### Glosario del tema
+
+- **Fail-fast (`Promise.all`):** Estrategia que rechaza la promesa combinada en el instante en que cualquiera de las promesas de entrada es rechazada.
+- **`Promise.allSettled`:** Combinador que espera a que todas las promesas terminen y entrega un array de resultados individuales (`fulfilled` o `rejected`).
+- **`AggregateError`:** Error compuesto que agrupa los múltiples motivos de rechazo cuando todas las promesas pasadas a `Promise.any` fallan.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-combinadores
@@ -190,6 +251,14 @@ try {
 node src/combinadores.js
 ```
 
+> **Trampa común:** Pensar que `Promise.race` cancela las promesas perdedoras tras ganar el timeout: las demás peticiones siguen ejecutándose en segundo plano salvo que las abortes explícitamente con `AbortController`.
+
+#### Ejercicio verificable 3
+
+Al ejecutar `node src/combinadores.js`, ¿qué devuelve `resultados.map(resultado => resultado.status)` y qué diferencia habría si usases `Promise.any([ok, falla])`?
+
+**Respuesta esperada:** `resultados.map(...)` imprime `['fulfilled', 'rejected']` porque `Promise.allSettled` reporta cada resultado sin lanzar excepción; `Promise.any([ok, falla])` resolvería directamente con `'ubicación'` ignorando el rechazo de `falla`.
+
 </details>
 
 ### Tema 4: El motor V8 — JIT y AST · Avanzado · 45 min
@@ -197,10 +266,19 @@ node src/combinadores.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás reconocer las etapas fuente→AST→bytecode→optimización y obtener evidencia sin asumir que una función fue optimizada.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Describir las etapas del motor V8 desde el código fuente hasta el código máquina optimizado (AST, Ignition y TurboFan).
+- Inspeccionar un AST real en Node.js usando herramientas como `acorn`.
+- Explicar qué provoca una deoptimización (*bailout*) al mezclar formas de objetos inconsistentes.
+
+> **Problema real:** Una función crítica de cálculo recibe objetos con propiedades en distinto orden o tipos cambiantes (`peso` a veces `number` y a veces `string`); el JIT de V8 invalida sus suposiciones de *Hidden Class* (*inline cache megamorphic*), provocando deoptimizaciones repetidas y picos de latencia en el render o servidor.
+
+> **Modelo mental:** V8 no ejecuta código fuente ni texto directamente: el *Parser* lo transforma en un AST (*Abstract Syntax Tree*); luego el intérprete **Ignition** genera *bytecode* para arrancar rápido y recolecta perfilado de tipos; cuando una función se vuelve "caliente" (*hot*), el compilador JIT **TurboFan** (y Maglev) la compila a código máquina asumiendo tipos estables, volviendo al *bytecode* (*deopt*) si esas suposiciones se rompen.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     SOURCE["Código fuente"] --> AST["Parser y AST"] --> IGNITION["Ignition: bytecode"] --> HOT{"¿caliente?"}
@@ -209,12 +287,18 @@ flowchart LR
     TURBO -->|"deoptimización"| IGNITION
 ```
 
+#### Glosario del tema
+
+- **AST (Abstract Syntax Tree):** Representación en árbol de la estructura sintáctica del código generada por el parser antes de producir *bytecode*.
+- **Ignition:** Intérprete de V8 que compila el AST a *bytecode* compacto y recopila retroalimentación de tipos durante la ejecución.
+- **Deoptimización:** Retroceso de TurboFan hacia *bytecode* de Ignition cuando una función compilada recibe tipos distintos a los asumidos.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-ast
@@ -243,6 +327,14 @@ console.log(ast.type, ast.body[0].type);
 node src/ast.mjs
 ```
 
+> **Trampa común:** Escribir micro-optimizaciones manuales prematuras o asumir que una función de prueba ejecutada 10 veces ya fue compilada por TurboFan: sin suficiente ejecución repetida (*hot path*), solo corre en Ignition y tus mediciones no reflejan el comportamiento optimizado.
+
+#### Ejercicio verificable 4
+
+En `src/ast.mjs`, ¿qué representa `ast.type` (`'Program'`) y `ast.body[0].type` (`'ExportNamedDeclaration'`) al parsear `src/regla.js`, y en qué fase ocurre un `SyntaxError` frente a un `TypeError`?
+
+**Respuesta esperada:** `ast.type` es `'Program'` (raíz del módulo) y `ast.body[0].type` es `'ExportNamedDeclaration'` (la sentencia `export const tarifa = ...`); un `SyntaxError` ocurre temprano durante la fase de parsing al construir el AST, mientras un `TypeError` ocurre después en tiempo de ejecución.
+
 </details>
 
 ### Tema 5: Stack, Heap y Garbage Collection · Avanzado · 45 min
@@ -250,10 +342,19 @@ node src/ast.mjs
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás identificar referencias que retienen objetos, implementar una caché limitada y medir memoria sin asumir cuándo se ejecutará el GC.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Distinguir qué vive en el *Stack* (marcos, primitivos locales y punteros) frente al *Heap* (objetos, arrays y closures).
+- Identificar referencias retenidas inadvertidamente (closures, cachés sin límite, listeners sin limpiar) que provocan fugas de memoria.
+- Comprender el algoritmo *Mark-and-Sweep* del *Garbage Collector* sin asumir el instante exacto de recolección.
+
+> **Problema real:** Una caché en memoria implementada como `const cache = new Map()` acumula resultados por cada búsqueda del usuario sin límite ni política de desalojo (LRU); tras horas de uso en una SPA o servidor Node, el *Heap* alcanza su límite y el proceso muere con `FATAL ERROR: JavaScript heap out of memory`.
+
+> **Modelo mental:** El *Garbage Collector* de V8 parte desde las raíces (*GC roots*: objeto global, marcos activos en el *Call Stack* y referencias de entorno) y recorre el grafo de punteros en el *Heap* (*Mark*). Todo objeto alcanzable desde alguna raíz sobrevive; todo objeto inalcanzable queda marcado para ser reclamado (*Sweep*), sin importar si tiene referencias circulares internas entre sí.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     ROOTS["raíces: globales y stack"] --> LIVE["objetos alcanzables en heap"]
@@ -261,12 +362,18 @@ flowchart TD
     LIVE --> MARK
 ```
 
+#### Glosario del tema
+
+- **Heap:** Región de memoria dinámica donde el motor asigna objetos, arrays y entornos de *closure* de tamaño variable.
+- **Alcanzabilidad (reachability):** Criterio del GC según el cual un objeto permanece vivo si existe al menos una cadena de referencias desde una raíz activa hasta él.
+- **Memory leak (fuga de memoria):** Retención accidental de objetos ya inútiles mediante referencias activas (globales, mapas sin cota o listeners) que impide al GC liberarlos.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-memoria-js
@@ -295,5 +402,13 @@ try {
 ```bash
 node src/memoria.js
 ```
+
+> **Trampa común:** Creer que dos objetos con referencia circular (`a.ref = b; b.ref = a`) provocan fuga de memoria en JS moderno: el algoritmo *Mark-and-Sweep* moderno no se basa en conteo simple de referencias, así que si ni `a` ni `b` son alcanzables desde una raíz, ambos son recolectados.
+
+#### Ejercicio verificable 5
+
+Al ejecutar `node src/memoria.js`, ¿qué imprimen las dos líneas de `console.log` y qué estructura de memoria se desborda en `desbordar()`?
+
+**Respuesta esperada:** La primera línea imprime `'EN_RUTA' true` porque `original` y `alias` apuntan al mismo objeto en el *Heap*; la segunda imprime `'RangeError'` porque la recursión sin caso base agota el *Call Stack* (`Maximum call stack size exceeded`).
 
 </details>

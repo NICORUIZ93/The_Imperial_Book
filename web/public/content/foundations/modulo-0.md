@@ -182,7 +182,7 @@ el programa?, ¿qué cambia mientras se ejecuta? Sin esas respuestas, cualquier 
 - **Ejemplo:** en `java Entorno.java`, `java` es el programa y `Entorno.java` el archivo que debe leer.
 - **Error típico:** escribir mal el nombre del programa: `jav` produce `command not found`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cuando escribes `java Entorno.java` y pulsas Enter, ocurren cuatro cosas en orden:
 
 1. La terminal entrega la orden al sistema operativo.
@@ -437,7 +437,7 @@ palabra, ¿cuándo se nota el cambio?
 - **Ejemplo:** `cat Saludo.java` imprime las cuatro líneas del archivo.
 - **Error típico:** usarlo en PowerShell esperando lo mismo en todos los casos; allí `cat` es un alias de `Get-Content`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El camino de una línea de código tiene cuatro estaciones:
 
 1. Escribes el código en el **editor**.
@@ -702,7 +702,7 @@ escribe el comando para que funcione desde cualquier lugar?
 - **Ejemplo:** `mkdir labs/practica-rutas`, `cd labs/practica-rutas` y `pwd` muestra `/home/ana/labs/practica-rutas`.
 - **Error típico:** `cd` a una carpeta mal escrita: `bash: cd: labs/ejemplo-ruta: No such file or directory`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El sistema de archivos es un árbol. Arriba está la raíz `/`; dentro, carpetas que contienen carpetas y archivos.
 Cuando escribes una ruta:
 
@@ -943,7 +943,7 @@ archivos toca ni cómo saber si salió bien. Pegar a ciegas es peligroso: un com
 - **Ejemplo:** `java Argumentos.java RF-101 urgente` produce `[RF-101, urgente]`.
 - **Error típico:** pedir `args[0]` cuando no se escribió ningún argumento: el arreglo está vacío y el programa falla.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Antes de pulsar Enter, lee el comando de izquierda a derecha en tres preguntas:
 
 1. **¿Qué programa?** La primera palabra. Si no existe, el shell responde `command not found`.
@@ -1236,7 +1236,7 @@ de que funciona: no le basta con «a mí me corrió». ¿Cómo recibe datos un p
 - **Ejemplo:** un `README.md` con el comando `echo Ana | java Entrada.java` y la salida copiada de la terminal.
 - **Error típico:** escribir la salida de memoria en lugar de copiarla; un acento o un espacio de diferencia ya no es evidencia.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Un programa interactivo tiene tres momentos:
 
 1. `IO.readln` escribe la pregunta por la salida estándar y espera una línea por la entrada estándar.
@@ -1596,7 +1596,7 @@ ve exactamente la terminal y cómo se averigua qué tecla hace qué en **tu** in
 - **Ejemplo:** `"when": "editorTextFocus"` activa la regla solo cuando el cursor está dentro del texto de un archivo.
 - **Error típico:** probar el atajo con el foco en la terminal o en el explorador: la condición no se cumple y no pasa nada.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Hay dos caminos separados dentro de VS Code:
 
 1. **Del búfer al disco.** Lo que escribes vive en el búfer. Solo al guardar (a mano o con Auto Save) llega al

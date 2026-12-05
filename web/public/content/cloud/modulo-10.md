@@ -9,10 +9,21 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a distribuir el evento real "envío entregado" de RutaFlow a dos consumidores independientes sin que confirmar-entrega conozca a ninguno de los dos. Prerrequisitos: Módulo 5 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Desacoplar el publicador `confirmar-entrega` de sus consumidores reales en RutaFlow mediante un topic de Amazon SNS.
+- Configurar políticas de acceso en colas SQS (`sqs:SendMessage` condicionado por `aws:SourceArn`) para que un topic SNS entregue mensajes de forma segura.
+- Verificar la entrega simultánea del evento `"envío entregado"` a múltiples colas independientes (`notificaciones-cliente` y `analitica-entregas`).
+
+*Prerrequisitos: Módulo 5 completo.*
+
+> **Problema real:** En RutaFlow, cuando `confirmar-entrega` llamaba directamente por HTTP al servicio de SMS y al servicio de analítica, una caída del panel de métricas bloqueaba la confirmación de entrega al conductor y obligaba a reescribir la Lambda cada vez que nacía un nuevo consumidor (facturación, auditoría, webhooks).
+
+> **Modelo mental:** Un topic SNS es un megáfono con lista de suscriptores: el publicador anuncia una sola vez lo que ocurrió (`shipmentId=env-4471, estado=entregado`) y no sabe ni le importa cuántos oyentes hay ni cómo procesa cada uno su copia.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     P["Publicador"] --> T["Topic SNS"]
@@ -21,12 +32,18 @@ flowchart LR
     T --> S3["Suscriptor 3 (Email: alertar)"]
 ```
 
+#### Glosario del tema
+
+- **Fan-out:** Patrón de mensajería en el que un único mensaje publicado en un topic se replica automáticamente hacia múltiples suscriptores independientes en paralelo.
+- **Topic SNS:** Canal lógico de publicación/suscripción gestionado que recibe eventos de productores y los empuja (push) a todos los endpoints suscritos.
+- **Resource-based policy (en SQS):** Política JSON adjunta a una cola SQS que autoriza explícitamente a un servicio externo (como `sns.amazonaws.com` desde un `aws:SourceArn` concreto) a invocar `sqs:SendMessage`.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 aws sns create-topic --name mis-alertas
 aws sns subscribe --topic-arn arn:aws:sns:us-east-1:000000000000:mis-alertas --protocol sqs --notification-endpoint arn:aws:sqs:us-east-1:000000000000:mi-cola
@@ -54,6 +71,14 @@ aws sqs receive-message --queue-url "$NOTIF_Q"
 aws sqs receive-message --queue-url "$ANALYTICS_Q"
 ```
 
+> **Trampa común:** Suscribir una cola SQS a un topic SNS sin configurar la política de acceso (`set-queue-attributes`) en la cola. En local puede parecer que funciona si el emulador omite permisos, pero en AWS real SNS falla silenciosamente al entregar y la cola permanece vacía.
+
+#### Ejercicio verificable 1
+
+Si necesitas agregar un tercer consumidor (`facturacion-entregas`) al flujo de `rutaflow-envio-entregado`, ¿qué cambios debes hacer en el código de `confirmar-entrega` y qué pasos debes ejecutar en infraestructura?
+
+**Respuesta esperada:** En el código de `confirmar-entrega` no se realiza ningún cambio porque solo publica al `TOPIC_ARN`. En infraestructura debes crear la cola `facturacion-entregas`, aplicarle la política `sqs:SendMessage` restringida por `aws:SourceArn` igual al `TOPIC_ARN`, y ejecutar `aws sns subscribe` con `--protocol sqs` apuntando al ARN de la nueva cola.
+
 </details>
 
 ### Tema 2: EventBridge: bus de eventos con filtrado declarativo · Intermedio · 45 min
@@ -61,10 +86,21 @@ aws sqs receive-message --queue-url "$ANALYTICS_Q"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a filtrar los eventos de ShipmentEvents (Módulo 4) para que solo "entregado" dispare la notificación SMS, sin que creado o en_ruta la activen por error. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Crear un bus de eventos personalizado (`rutaflow-eventos`) en Amazon EventBridge para centralizar eventos de dominio.
+- Escribir reglas declarativas con `--event-pattern` que enruten únicamente los eventos con `detail.estado = "entregado"` y descarten otros estados sin escribir código de filtrado.
+- Emitir eventos estructurados con `Source`, `DetailType` y `Detail` y validar qué eventos coinciden con la regla `SoloEntregados`.
+
+*Prerrequisitos: Tema 1 de este módulo.*
+
+> **Problema real:** Si todos los cambios de estado de `ShipmentEvents` (`creado`, `en_ruta`, `reprogramado`, `entregado`) se envían a una Lambda notificadora y el filtro vive dentro del código, la Lambda se invoca innecesariamente en cada transición, generando costes extra, ruido en logs y riesgo de enviar SMS duplicados o erróneos al cliente.
+
+> **Modelo mental:** EventBridge es una central de clasificación postal por reglas JSON: los paquetes entran al bus con etiquetas estructuradas (`Source`, `DetailType`, `Detail`) y cada regla inspecciona el sobre de forma declarativa para reenviar solo lo que coincide con su patrón.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     E1["evento estado=entregado"] --> BUS["Event Bus rutaflow-eventos"]
@@ -74,12 +110,18 @@ flowchart LR
     RULE -->|"no coincide"| DROP["entra al bus, no dispara nada"]
 ```
 
+#### Glosario del tema
+
+- **Event Bus:** Canal centralizado de EventBridge que recibe eventos JSON estructurados de múltiples fuentes (servicios AWS, aplicaciones propias o SaaS) y los evalúa contra sus reglas.
+- **Event Pattern:** Documento JSON declarativo asociado a una regla que especifica los valores exactos (en arrays) que deben coincidir en campos como `source`, `detail-type` o `detail` para activar los destinos.
+- **Detail / DetailType:** Metadatos estándar de un evento en EventBridge: `DetailType` nombra el tipo de evento (ej. `CambioEstado`) y `Detail` contiene la carga útil JSON serializada como string.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 aws events create-event-bus --name mi-bus
 aws events put-rule --name ReglaEjemplo --event-bus-name mi-bus --event-pattern '{"source":["mi.app"]}'
@@ -99,6 +141,14 @@ aws events put-events --entries '[{"Source":"rutaflow.envios","DetailType":"Camb
 aws events put-events --entries '[{"Source":"rutaflow.envios","DetailType":"CambioEstado","Detail":"{\"shipmentId\":\"env-4471\",\"estado\":\"en_ruta\"}","EventBusName":"rutaflow-eventos"}]'
 ```
 
+> **Trampa común:** Pasar `Detail` como un objeto JSON anidado en lugar de un string JSON escapado en `put-events`, o escribir el valor del `--event-pattern` como escalar (`"estado":"entregado"`) en vez de lista (`"estado":["entregado"]`). EventBridge exige que los valores en el patrón sean arrays y que `Detail` sea una cadena JSON válida.
+
+#### Ejercicio verificable 2
+
+Con la regla `SoloEntregados` configurada con `--event-pattern '{"source":["rutaflow.envios"],"detail":{"estado":["entregado"]}}'`, ¿qué ocurre cuando se publica el segundo evento (`estado: "en_ruta"`) en `rutaflow-eventos` y cómo ajustarías el patrón si también quisieras disparar la regla para `estado: "fallido"`?
+
+**Respuesta esperada:** El evento con `estado: "en_ruta"` es aceptado por el bus `rutaflow-eventos`, pero no coincide con la regla y no invoca ningún destino. Para incluir también `fallido`, basta agregar el valor al array del patrón: `'{"source":["rutaflow.envios"],"detail":{"estado":["entregado","fallido"]}}'`.
+
 </details>
 
 ### Tema 3: SNS + SQS juntos, y Azure Event Hubs · Intermedio · 45 min
@@ -106,27 +156,52 @@ aws events put-events --entries '[{"Source":"rutaflow.envios","DetailType":"Camb
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a comprobar que notificaciones-cliente (Tema 1) no pierde ningún mensaje aunque nadie lo esté leyendo por un rato. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Combinar SNS y SQS para obtener distribución fan-out con durabilidad y desacople temporal frente a consumidores lentos o caídos.
+- Verificar que `notificaciones-cliente` retiene los mensajes publicados en `rutaflow-envio-entregado` consultando `ApproximateNumberOfMessages` sin que haya un consumidor activo.
+- Contrastar el modelo SNS + SQS (mensajería fan-out con colas independientes) con un servicio de streaming de eventos de alto rendimiento como Azure Event Hubs.
+
+*Prerrequisitos: Tema 1 de este módulo.*
+
+> **Problema real:** Durante una ventana de mantenimiento de 20 minutos del microservicio de SMS en RutaFlow, una suscripción directa HTTP/Lambda habría agotado reintentos o saturado errores, perdiendo notificaciones de entregas completadas. Con SQS interpuesto entre SNS y el trabajador, los mensajes esperan intactos en la cola hasta que el servicio vuelve a estar sano.
+
+> **Modelo mental:** SNS reparte las copias al instante, pero no guarda buzón; SQS es el buzón persistente de cada destinatario. Juntos permiten que cada consumidor procese a su propio ritmo y sobreviva a caídas sin afectar ni al productor ni a los demás suscriptores.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     T["Topic SNS"] --> Q1["Cola SQS (Suscriptor 1)"] --> R1["retiene mensajes si el consumidor está caído"]
     T --> Q2["Cola SQS (Suscriptor 2)"] --> R2["retiene mensajes independientemente"]
 ```
 
+#### Glosario del tema
+
+- **Durabilidad desacoplada (SNS + SQS):** Patrón en el que SNS realiza el fan-out y cada suscriptor posee su propia cola SQS que persiste los mensajes hasta ser consumidos y eliminados explícitamente.
+- **ApproximateNumberOfMessages:** Atributo de SQS que indica cuántos mensajes visibles están esperando en la cola para ser procesados por un consumidor.
+- **Azure Event Hubs:** Plataforma gestionada de ingesta de streaming de eventos en Azure basada en particiones y grupos de consumidores, orientada a telemetría y flujos continuos de alto volumen con reproducción por offset.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 aws sns publish --topic-arn "$TOPIC_ARN" --message '{"shipmentId":"env-5002","estado":"entregado"}'
 aws sns publish --topic-arn "$TOPIC_ARN" --message '{"shipmentId":"env-5003","estado":"entregado"}'
 aws sqs get-queue-attributes --queue-url "$NOTIF_Q" --attribute-names ApproximateNumberOfMessages
 ```
+
+> **Trampa común:** Confiar en `receive-message` sin eliminar (`delete-message`) los mensajes tras procesarlos o asumir que `ApproximateNumberOfMessages` refleja mensajes que ya están "en vuelo" (`ApproximateNumberOfMessagesNotVisible`). Si un consumidor lee un mensaje y falla sin borrarlo, reaparecerá tras el `VisibilityTimeout`.
+
+#### Ejercicio verificable 3
+
+Después de publicar los eventos de `env-5002` y `env-5003` en `$TOPIC_ARN` sin ejecutar ningún consumidor sobre `$NOTIF_Q` ni sobre `$ANALYTICS_Q`, ¿qué valor mínimo esperas ver en `ApproximateNumberOfMessages` de `$NOTIF_Q` y qué sucede con `$ANALYTICS_Q` si el consumidor de notificaciones vacía `$NOTIF_Q`?
+
+**Respuesta esperada:** `ApproximateNumberOfMessages` en `$NOTIF_Q` mostrará al menos `2` (más cualquier mensaje previo no eliminado). Si el consumidor de notificaciones vacía `$NOTIF_Q`, `$ANALYTICS_Q` permanece completamente intacta con sus propias copias porque cada cola SQS suscrita retiene y gestiona su estado de forma independiente.
 
 </details>

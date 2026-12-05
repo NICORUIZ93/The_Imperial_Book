@@ -275,6 +275,47 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Pipelines incrementales en monorepos y entornos efímeros por PR",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-pipelines-incrementales-en-monorepos-y-entornos-efimeros-por-pr"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Seguridad de Supply Chain: OIDC cloud, SLSA Provenance y Cosign",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-seguridad-de-supply-chain-oidc-cloud-slsa-provenance-y-cosign"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Métricas DORA reales y mejora continua de entrega",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-metricas-dora-reales-y-mejora-continua-de-entrega"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

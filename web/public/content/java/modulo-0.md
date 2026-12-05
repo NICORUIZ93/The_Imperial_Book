@@ -1388,7 +1388,7 @@ sin dejar archivos. Un proyecto real no funciona así. Antes de ejecutar Tienda 
 - **Ejemplo:** el mismo `Hola.java` compilado con `--release 21` muestra `major version: 65` y corre en la JVM 21.
 - **Error típico:** «arreglar» `UnsupportedClassVersionError` recompilando al azar, en lugar de fijar `--release` o el toolchain.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1877,7 +1877,7 @@ terminal ejecuta con otra. Antes de culpar al código necesitas saber qué Java 
 - **Ejemplo:** `jlink --add-modules java.base --output runtime-aurora` deja en `bin` solo `java` y `keytool`.
 - **Error típico:** olvidar un módulo que la aplicación usa; el programa falla al arrancar en producción.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2302,7 +2302,7 @@ salió mal. Para eso tienes que saber qué hace cada palabra de esa línea y qu�
 - **Ejemplo:** `System.err.println("Uso: ...")` escribe el aviso de uso por el canal de error.
 - **Error típico:** escribir los errores en `System.out`; quien redirige la salida a un archivo los mezcla con los datos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2787,7 +2787,7 @@ si un pedido grande se vuelve negativo o si dos variables cambian a la vez sin q
 - **Ejemplo:** `vacio.nombre` produce `Cannot read field "nombre" because "vacio" is null`.
 - **Error típico:** leer solo la primera línea del error; la segunda (`at Referencias.main(Referencias.java:26)`) dice la línea exacta.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3329,7 +3329,7 @@ compara cadenas sin normalizar, el mismo producto se comporta como dos. Además,
 - **Ejemplo:** el bloque de ayuda imprime `Uso:` sin espacios delante y `  catalogo` con dos.
 - **Error típico:** escribir texto en la misma línea de las `"""` de apertura: `illegal text block open delimiter sequence, missing line terminator`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3883,7 +3883,7 @@ Necesitas expresar esas reglas sin que un paréntesis mal puesto o un caso olvid
 - **Ejemplo:** `for (long subtotal : subtotales)` procesa 1600, 5600 y 10470.
 - **Error típico:** escribir `i <= arreglo.length`; la última vuelta lee una posición que no existe.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -4426,7 +4426,7 @@ se copia y qué se comparte.
 - **Ejemplo:** `List<Integer> cantidades = new ArrayList<>();` con dos `add` imprime `[3, 7]`.
 - **Error típico:** confundir `length` (arreglos) con `size()` (listas). El Módulo 2 trata las colecciones a fondo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -4883,7 +4883,7 @@ laborables y guarda la hora del pedido para la pasarela de pagos, que vive en ot
 - **Ejemplo:** un método que recibe un `Date` puede cambiarlo: la entrega pasa del 1 al 2 de enero sin que el llamador lo pida.
 - **Error típico:** compartir un `SimpleDateFormat` entre hilos; no es seguro y produce fechas corruptas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -5441,7 +5441,7 @@ necesita calcular el valor de su inventario con un archivo que quepa en una pant
 - **Ejemplo:** `javac --release 21` sobre `LeerNombre.java` falla con dos errores y código de salida 1.
 - **Error típico:** usar `-source` y `-target` sueltos; `--release` además restringe la API a la de esa versión.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

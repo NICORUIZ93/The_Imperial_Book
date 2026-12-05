@@ -11,10 +11,25 @@ Una SPA puede aprobar el flujo feliz y aun desaparecer ante un error de render, 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a envolver DetalleEnvio en un ErrorBoundary + Suspense que distinga un fallo real de la carga normal, con un botón de recuperación que invalida la query en vez de repetir el mismo recurso rechazado. Prerrequisitos: Módulo 6 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Combinar `ErrorBoundary` (con `resetKeys`, `fallbackRender` y `onError`) y `<Suspense>` alrededor de `DetalleEnvio` para contener fallos sin desmontar toda la SPA.
+- Diferenciar el estado de carga normal (promesa pendiente en `Suspense`) del estado de fallo (promesa rechazada capturada por `ErrorBoundary`).
+- Diseñar recuperación real en el reintento cambiando o invalidando el recurso fallido en lugar de volver a leer la misma promesa rechazada en caché.
+
+> **Problema real:** Un error de red en `DetalleEnvio` no estaba contenido por un `ErrorBoundary`; la excepción subió hasta la raíz y dejó toda la aplicación en blanco, ocultando incluso la barra de navegación para cambiar a otro envío. Al añadir el boundary, el botón "Intentar de nuevo" seguía leyendo la misma promesa rechazada del `Map` y nunca lograba recuperarse.
+
+> **Modelo mental:** `Suspense` y `ErrorBoundary` son fronteras complementarias del árbol React: `Suspense` atrapa promesas pendientes para mostrar un esqueleto, mientras `ErrorBoundary` atrapa excepciones de render (o promesas rechazadas en `use(...)`) y aísla el daño a esa sección. Para que `resetErrorBoundary` funcione, la precondición o entrada en caché que falló debe renovarse antes de re-renderizar.
+
+#### Glosario del tema
+
+- **`ErrorBoundary`:** Componente frontera que intercepta errores lanzados durante el render de sus descendientes, renderiza un `fallback` seguro y permite reportar el `componentStack` en `onError`.
+- **`resetKeys`:** Lista de valores (por ejemplo `[envioId]`) que reinicia automáticamente el `ErrorBoundary` cuando el usuario navega a otro envío sin necesidad de pulsar reintentar.
+- **Recuperación de recurso:** Acción de limpiar la entrada fallida en caché o invalidar la query antes de ejecutar `resetErrorBoundary`, evitando re-lanzar inmediatamente la misma promesa rechazada.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["Componente en árbol"]
@@ -45,7 +60,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```tsx
 <ErrorBoundary
@@ -132,6 +147,14 @@ npm install react-error-boundary
 npm run dev
 ```
 
+> **Trampa común:** Llamar `resetErrorBoundary()` en `DetalleEnvio` sin eliminar primero la entrada rechazada de `cache` (`cache.delete(envioId)`), lo que provoca que `use(obtenerEnvio('RF-0000'))` vuelva a recibir exactamente la misma promesa rechazada y regrese al fallback al instante.
+
+#### Ejercicio verificable 1
+
+En el ejemplo de `App`, si seleccionas `RF-0000 (falla)`, aparece el fallback de error, y luego haces clic en el botón de navegación `RF-4471`, ¿por qué la interfaz se recupera automáticamente sin pulsar "Intentar de nuevo"?
+
+**Respuesta esperada:** Porque `ErrorBoundary` recibe `resetKeys={[envioId]}`. Al cambiar `envioId` de `'RF-0000'` a `'RF-4471'`, el boundary se reinicia automáticamente y `<Suspense>` renderiza `DetalleEnvio` con el nuevo identificador.
+
 </details>
 
 ### Tema 2: La composición visual debe conservar semántica y foco · Avanzado · 45 min
@@ -139,15 +162,30 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a corregir el campo de PIN de confirmación de entrega para que un error de validación mueva el foco al campo inválido y lo anuncie mediante aria-describedby, en vez de solo cambiar un color. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Construir `CampoPin` vinculando explícitamente `<label htmlFor={id}>`, `aria-invalid={Boolean(error)}` y `aria-describedby` hacia el mensaje de error con `role="alert"`.
+- Conservar elementos HTML nativos y anunciar errores de validación de forma programática en lugar de depender únicamente de cambios de color.
+- Verificar que el flujo de teclado y lector de pantalla mantiene nombre, rol, estado y retroalimentación asociada en formularios de React.
+
+> **Problema real:** El formulario de confirmación de entrega pintaba el borde del campo PIN en rojo cuando fallaba, sin `aria-invalid` ni `aria-describedby` ni manejo de foco. Quienes usaban teclado o lector de pantalla pulsaban "Confirmar" sin recibir ningún aviso de por qué el formulario no avanzaba.
+
+> **Modelo mental:** La accesibilidad en React nace de la semántica del DOM generado: cada campo compuesto (`CampoPin`) debe conservar su `<label>` asociado por `id`, reflejar su validez mediante `aria-invalid`, enlazar el texto de error con `aria-describedby` y mover el foco al primer campo inválido al fallar el envío.
+
+#### Glosario del tema
+
+- **`aria-invalid`:** Atributo ARIA booleano que informa a tecnologías de asistencia que el valor actual de un campo falló la validación.
+- **`aria-describedby`:** Atributo que referencia el `id` de uno o más nodos (como `${id}-error`) para que el lector de pantalla lea el mensaje de error junto con el campo.
+- **Gestión de foco:** Práctica de trasladar el foco con `ref.current?.focus()` al campo con error o a un resumen de errores tras un envío inválido para que el usuario de teclado pueda corregir de inmediato.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```tsx
 function Field({ id, label, error, ...props }: FieldProps) {
   const errorId = `${id}-error`;
@@ -207,6 +245,14 @@ export default function App() {
 npm run dev
 ```
 
+> **Trampa común:** Mostrar el texto de error con `aria-describedby="pin-error"` sin renderizar el elemento con `id="pin-error"` cuando no hay error (o dejar `aria-describedby` apuntando a un `id` inexistente), u olvidar `htmlFor` en el `<label>`.
+
+#### Ejercicio verificable 2
+
+En `CampoPin`, ¿por qué `aria-describedby` se asigna como `error ? errorId : undefined` en lugar de dejar siempre `aria-describedby={errorId}`?
+
+**Respuesta esperada:** Porque el párrafo `<p id={errorId} role="alert">{error}</p>` solo existe en el DOM cuando `error` tiene contenido. Pasar `undefined` cuando no hay error evita dejar una referencia `aria-describedby` rota apuntando a un `id` que no existe en el documento.
+
 </details>
 
 ### Tema 3: Cliente y servidor forman una sola frontera de seguridad · Avanzado · 45 min
@@ -214,10 +260,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a auditar la Server Action confirmarEntregaAction (Módulo 10) para confirmar que autentica y autoriza dentro de la propia función, no solo ocultando el botón en el cliente. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Auditar Server Actions (`deleteTask`, `confirmarEntregaAction`) para garantizar que autentican sesión, validan `FormData` y autorizan permisos dentro de la propia función de servidor.
+- Minimizar los datos enviados desde Server Components hacia Client Components mediante DTOs serializables que nunca filtren secretos ni campos privados.
+- Aplicar defensa en profundidad frente a XSS evitando HTML sin sanitizar en `dangerouslySetInnerHTML`, validando esquemas de URL y usando CSP.
+
+> **Problema real:** Un panel administrativo ocultaba el botón "Confirmar entrega" si `usuario.rol !== 'operador'`, pero la Server Action no verificaba sesión ni rol en el servidor. Además, un Server Component pasaba el objeto completo `usuario` (incluyendo `passwordHash` y tokens internos) como prop a un Client Component, exponiéndolo en el payload RSC del navegador.
+
+> **Modelo mental:** Cliente y servidor comparten JSX, pero nunca comparten confianza. Todo lo que cruza `"use client"` es visible para cualquiera que inspeccione la red del navegador, y toda Server Action es un endpoint HTTP público que debe autenticar, autorizar y validar cada entrada como si viniera de un cliente hostil.
+
+#### Glosario del tema
+
+- **DTO mínimo en frontera RSC:** Objeto plano reducido únicamente a los campos públicos necesarios antes de pasarlo como prop de un Server Component a un Client Component.
+- **Sanitización contextual:** Limpieza de HTML no confiable mediante una librería mantenida y política explícita antes de inyectarlo en `dangerouslySetInnerHTML`, complementada con CSP/Trusted Types.
+- **Autorización en servidor:** Verificación explícita dentro de cada Server Action (`requireSession()` + `authorize(...)`) de que el usuario autenticado tiene permiso sobre el recurso concreto.
+
+#### LA ANALOGÍA
 Una Server Action es un endpoint invocable, no una función privada por estar junto al componente — una puerta tras el mostrador, no una habitación secreta; debe autenticar y autorizar dentro de la propia acción.
 **Conceptos clave:** XSS, escape, dangerouslySetInnerHTML, sanitización contextual, URL, CSP, nonce, Server Component, Client Component, serialización, secreto, Server Action, autenticación, autorización, CSRF y cache.
 
@@ -272,6 +333,14 @@ CSP/Trusted Types cubren DOM completo
 #### Objetivo observable
 Al finalizar vas a auditar la Server Action `confirmarEntregaAction` (Módulo 10) para confirmar que autentica y autoriza dentro de la propia función, no solo ocultando el botón en el cliente. Prerrequisitos: Tema 2 de este módulo.
 
+> **Trampa común:** Validar solo que `session` exista (`requireSession()`) sin comprobar si ese `session.userId` tiene permiso sobre ese `taskId` o `envioId` concreto (vulnerabilidad IDOR), o sanitizar HTML con expresiones regulares caseras en lugar de un sanitizador dedicado.
+
+#### Ejercicio verificable 3
+
+En `deleteTask(formData: FormData)`, si un usuario autenticado cambia el campo oculto `taskId` en las DevTools por el ID de una tarea perteneciente a otro equipo, ¿qué línea del ejemplo bloquea la eliminación y por qué no basta `requireSession()`?
+
+**Respuesta esperada:** La bloquea `await authorize(session.userId, 'delete', taskId)`. `requireSession()` solo confirma autenticación (quién es el usuario), pero no autorización (si ese usuario tiene permiso para eliminar esa tarea específica).
+
 </details>
 
 ### Tema 4: Hidratación determinista, idioma y releases medibles · Experto · 45 min
@@ -279,10 +348,25 @@ Al finalizar vas a auditar la Server Action `confirmarEntregaAction` (Módulo 10
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a eliminar un mismatch de hidratación en DetalleEnvio causado por formatear la fecha estimada con la zona horaria del navegador del cliente, distinta de la usada en el servidor. Prerrequisitos: Tema 3 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Eliminar mismatches de hidratación pasando `locale` y `userTimeZone` explícitos desde el servidor al Client Component `FechaEntrega`.
+- Formatear fechas y monedas de forma determinista con `Intl.DateTimeFormat` e `Intl.NumberFormat` para que el HTML del servidor y el primer render del cliente coincidan exactamente.
+- Planificar despliegues medibles con presupuestos de JS, telemetría RUM por deployment ID, canary y rollback compatible.
+
+> **Problema real:** `FechaEntrega` formateaba `"2026-11-20T03:30:00Z"` sin especificar `timeZone`. El servidor en UTC renderizó `"20 de noviembre de 2026"`, pero el navegador de un operador en Bogotá (`America/Bogota`, UTC-5) calculó `"19 de noviembre de 2026"` durante la hidratación, provocando un error de *hydration mismatch* y un salto visible de fecha en pantalla.
+
+> **Modelo mental:** La hidratación no "reemplaza" el HTML del servidor: React recorre el DOM existente esperando que coincida nodo a nodo con el primer render del cliente para adjuntar listeners. Cualquier fuente no determinista (`Date.now()`, `Math.random()`, zona horaria implícita o `localStorage` durante el render) rompe ese contrato; la solución es decidir el contexto (`locale`, `userTimeZone`) una sola vez y pasarlo serializado.
+
+#### Glosario del tema
+
+- **Hydration mismatch:** Discrepancia entre el HTML generado por SSR en el servidor y el árbol producido en el primer render del cliente, que fuerza trabajo extra o provoca estado visual inconsistente.
+- **Determinismo de render:** Propiedad por la cual el mismo componente con las mismas props produce exactamente la misma salida en el servidor y en el navegador.
+- **RUM (Real User Monitoring):** Medición continua de métricas reales (LCP, INP, CLS) en navegadores de usuarios finales, etiquetada por ruta y *deployment ID*.
+
+#### LA ANALOGÍA
 La hidratación une listeners al HTML del servidor asumiendo que el primer render del cliente coincide exactamente; una zona horaria implícita (o `Date.now()`, `Math.random()`) produce un mismatch.
 **Conceptos clave:** SSR, hydration, mismatch, determinismo, identifierPrefix, suppressHydrationWarning, locale, timezone, RTL, streaming, bundle budget, Core Web Vitals, RUM, deployment ID y rollback.
 
@@ -338,14 +422,14 @@ graph LR
 
 * Ejecutar: `npm run build && npm start` en el proyecto Next.js `app` del módulo 10
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```tsx
 const price = new Intl.NumberFormat(locale, {
   style: 'currency',
@@ -387,6 +471,14 @@ export default function PaginaFecha() {
 npm run dev
 ```
 
+> **Trampa común:** Silenciar el error colocando `suppressHydrationWarning` en contenedores grandes en lugar de corregir la causa raíz (como pasar `timeZone: userTimeZone` de forma explícita), ocultando bugs de fechas erróneas o handlers asociados al nodo equivocado.
+
+#### Ejercicio verificable 4
+
+En `FechaEntrega`, con `fechaEstimada="2026-11-20T03:30:00Z"`, `locale="es-CO"` y `userTimeZone="America/Bogota"`, ¿qué ocurre si eliminas la propiedad `timeZone: userTimeZone` de `Intl.DateTimeFormat` cuando el servidor corre en UTC y el usuario abre la página desde Colombia?
+
+**Respuesta esperada:** El servidor formatea la fecha en UTC (`20 de noviembre de 2026`) y el navegador del cliente la formatea en hora de Colombia (`19 de noviembre de 2026`), produciendo un *hydration mismatch* porque el texto renderizado en el primer render del cliente no coincide con el HTML enviado por el servidor.
+
 </details>
 
 ### Tema 5: Migrar a React 19: codemods, cambios que rompen y verificación · Experto · 45 min
@@ -394,10 +486,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Necesitas un proyecto con React 18, Git limpio y pruebas que pasen. Crea una rama migracion-react-19. Los codemods se ejecutan con npx codemod.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Ejecutar una migración segura de React 18 a React 19 pasando primero por React 18.3 para detectar y corregir advertencias de APIs deprecadas.
+- Aplicar el codemod oficial (`npx codemod@latest react/19/migration-recipe`) para actualizar patrones como `ReactDOM.render` -> `createRoot`, `forwardRef` -> `ref` como prop y `defaultProps` -> valores por defecto en parámetros.
+- Validar la migración en una rama aislada mediante `npm test`, `npm run build` y un recorrido funcional.
+
+> **Problema real:** Un equipo saltó directamente de React 18.2 a React 19 en la rama principal sin pasar por 18.3 ni correr codemods; la aplicación falló en tiempo de ejecución en producción porque un punto de entrada antiguo aún usaba `ReactDOM.render` y varios componentes dependían de `defaultProps` en funciones.
+
+> **Modelo mental:** Migrar de versión mayor en React es un proceso incremental guiado por señales: React 18.3 mantiene compatibilidad pero imprime avisos exactos de todo lo que desaparecerá en React 19; los codemods automatizan la refactorización mecánica sobre el AST y la suite de pruebas + build confirman que no quedan regresiones antes de fusionar.
+
+#### Glosario del tema
+
+- **React 18.3 (versión puente):** Release idéntica en comportamiento a 18.2 que añade advertencias explícitas (`will be removed in React 19`) para localizar APIs obsoletas antes de actualizar.
+- **Codemod:** Script de transformación automática de código fuente (como `react/19/migration-recipe`) que reescribe patrones obsoletos de forma sistemática.
+- **`ref` como prop:** Simplificación introducida en React 19 que permite recibir `ref` directamente en las props de un componente funcional sin envolverlo en `forwardRef`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A["React 18.2"] --> B["18.3: ver avisos"]
@@ -412,7 +519,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 // ANTES (React 18 y anteriores):
@@ -454,6 +561,14 @@ npm test && npm run build
 Con React 18.3, la consola muestra avisos «will be removed in React 19» para cada patrón obsoleto.
 Después del codemod y de React 19: npm test pasa y npm run build termina sin errores.
 ```
+
+> **Trampa común:** Saltarse el paso intermedio de React 18.3 o asumir que el codemod cubre el 100 % de los casos (como librerías de terceros incompatibles o tipos de `@types/react`), fusionando sin revisar los cambios generados ni ejecutar `npm test && npm run build`.
+
+#### Ejercicio verificable 5
+
+En el componente `Campo` migrado a React 19, ¿qué dos patrones de React 18 se reemplazaron y cómo se expresan ahora en la firma `export default function Campo({ etiqueta = 'Código', ref })`?
+
+**Respuesta esperada:** Se reemplazaron `forwardRef` (ahora `ref` se recibe directamente como una prop normal desestructurada en la firma) y `Campo.defaultProps = { etiqueta: 'Código' }` (ahora el valor por defecto se declara con sintaxis estándar de JavaScript `etiqueta = 'Código'`).
 
 </details>
 

@@ -57,12 +57,12 @@ Al pasar una llamada en memoria (`nanosegundos`) a HTTP/Kafka (`milisegundos`), 
 
 > **Trampa común:** Elegir microservicios en fase inicial "para escalar algún día" mientras los equipos despliegan juntos en releases coordinados cada viernes.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Monolito modular**: arquitectura de despliegue único estructurada internamente en módulos aislados con APIs públicas estrictas y sin ciclos entre ellos.
 - **Regla de los 4/5**: umbral de evidencia práctica (límite claro, despliegue autónomo, equipo listo, escalado distinto y dolor real de coordinación) antes de dividir procesos.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué Tienda Aurora extrae `billing` como servicio independiente antes que dividir `catalogo` y `pedidos`?
 
@@ -125,12 +125,12 @@ public class OrderAggregate {
 
 > **Trampa común:** Diseñar aggregates gigantes ("Dios") con diez colecciones hijas cargadas en bloque: provoca contención de bloqueos optimistas en base de datos y transacciones largas innecesarias.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Bounded Context**: frontera explícita lingüística y de modelo dentro de la cual los términos y reglas de negocio tienen un único significado preciso.
 - **Aggregate Root**: entidad puerta de entrada responsable de garantizar todas las reglas invariantes antes de cambiar estado.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 En `OrderAggregate`, ¿por qué llamando dos veces seguidas a `order.pay()` debe lanzarse `IllegalStateException("invalid-transition")` en lugar de emitir dos eventos `OrderPaid`?
 
@@ -186,12 +186,12 @@ Spring Modulith incluye además un **Event Publication Registry** persistente en
 
 > **Trampa común:** Declarar "módulos independientes" por carpeta visual dejando todas las clases `public` sin `verify()` automático en CI.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Spring Modulith**: proyecto oficial de Spring para estructurar, verificar y documentar módulos de dominio dentro de una sola aplicación Boot.
 - **Contrato de paquete interno (`.internal`)**: subpaquetes ocultos cuyas clases solo pueden usarse dentro de su propio módulo.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Qué paso previo hace que extraer un módulo a microservicio separado sea trivial cuando usas Spring Modulith?
 
@@ -247,12 +247,12 @@ public class StranglerExample {
 
 > **Trampa común:** Apagar el sistema antiguo antes de validar paridad de datos (checksums) y sin mecanismo de reversión inmediata en la pasarela.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Strangler Fig**: estrategia de reemplazo progresivo interceptando tráfico en borde para migrar capacidad por capacidad sin reescrituras "big bang".
 - **Backfill**: carga y verificación inicial de datos históricos hacia el almacenamiento de un servicio nuevo antes de asumir tráfico activo.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué `safeCutover` debe verificar siempre `rollbackReady` antes de dirigir tráfico al nuevo servicio?
 
@@ -306,12 +306,12 @@ Adoptar `database-per-service` tiene un precio explícito que debes aceptar cons
 
 > **Trampa común:** Dividir el código en 5 repositorios manteniendo una única instancia PostgreSQL donde todos leen las mismas tablas: creaste un **monolito distribuido**.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Eventual Consistency**: garantía de que tras propagarse eventos asíncronos entre servicios sus vistas locales convergen al mismo estado aunque no sean atómicas al milisegundo.
 - **Read Model (Proyección)**: tabla local optimizada en un servicio consumidor construida a partir de eventos emitidos por el servicio dueño.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un microservicio dueño de la tabla `orders` jamás debe conceder credenciales SQL de escritura ni lectura a otro microservicio?
 

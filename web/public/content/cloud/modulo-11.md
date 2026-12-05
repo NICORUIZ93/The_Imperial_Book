@@ -9,10 +9,21 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a usar shipmentId como correlation ID real para seguir una entrega a través de confirmar-entrega (Módulo 5), API Gateway (Módulo 6) y SQS (Módulo 5 Tema 6). Prerrequisitos: Módulo 5 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Organizar trazas de ejecución en CloudWatch Logs mediante log groups y log streams bien estructurados.
+- Propagar `shipmentId` como correlation ID real a través de API Gateway, la Lambda `confirmar-entrega`, SQS y workers asíncronos en RutaFlow.
+- Filtrar eventos de log por correlation ID con `aws logs filter-log-events` para reconstruir el recorrido exacto de una entrega.
+
+*Prerrequisitos: Módulo 5 completo.*
+
+> **Problema real:** Un cliente de RutaFlow reporta que su envío `env-4471` nunca recibió confirmación, pero hay miles de peticiones concurrentes por minuto. Sin un identificador común en cada línea de log, es imposible saber qué invocación de Lambda o qué mensaje en SQS correspondió a esa entrega específica.
+
+> **Modelo mental:** Un log group es el archivador de un servicio (`/rutaflow/confirmar-entrega`), cada log stream es una carpeta de una instancia o ejecución concreta, y el correlation ID es el número de expediente impreso en cada hoja para poder reunir toda la historia de una transacción con una sola búsqueda.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     AG["API Gateway\nlog: shipmentId=env-4471"] --> L["Lambda confirmar-entrega\nlog: shipmentId=env-4471"]
@@ -20,12 +31,18 @@ flowchart LR
     Q --> W["Worker asíncrono\nlog: shipmentId=env-4471"]
 ```
 
+#### Glosario del tema
+
+- **Log group:** Contenedor lógico en CloudWatch Logs que agrupa streams de una misma aplicación o función y comparte configuración de retención y permisos.
+- **Log stream:** Secuencia cronológica de eventos de log emitidos por una misma fuente concreta (por ejemplo, una instancia de contenedor o ejecución de Lambda).
+- **Correlation ID:** Identificador único (como `shipmentId` o un UUID) generado al inicio de una operación y propagado en todos los logs, encabezados y mensajes derivados para correlacionar una transacción distribuida.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 aws logs create-log-group --log-group-name /mi-app/backend
 aws logs create-log-stream --log-group-name /mi-app/backend --log-stream-name app-001
@@ -64,6 +81,14 @@ aws logs put-log-events --log-group-name /rutaflow/confirmar-entrega --log-strea
 aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "env-4471"
 ```
 
+> **Trampa común:** Enviar el `timestamp` en segundos (`date +%s`) en lugar de milisegundos al invocar `put-log-events`, o registrar mensajes de texto libre sin incluir el `shipmentId` de forma consistente. CloudWatch Logs rechaza timestamps fuera de rango o los ubica en 1970, haciendo que los filtros por ventana temporal no encuentren nada.
+
+#### Ejercicio verificable 1
+
+Si registras dos eventos en `/rutaflow/confirmar-entrega` —uno con `shipmentId=env-4471` y otro con `shipmentId=env-5002`— ¿por qué `aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "env-4471"` devuelve solo la traza del primer envío sin necesidad de especificar el nombre del log stream?
+
+**Respuesta esperada:** Porque `filter-log-events` busca a través de todos los log streams que pertenecen al log group `/rutaflow/confirmar-entrega` y filtra únicamente los eventos cuyo mensaje coincide con el patrón `"env-4471"`, permitiendo reconstruir la traza aunque la transacción haya pasado por múltiples streams.
+
 </details>
 
 ### Tema 2: Metric filters y alarmas · Intermedio · 45 min
@@ -71,10 +96,21 @@ aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a convertir el error de validación real de confirmar-entrega (Módulo 5, "comando de entrega inválido") en una métrica con alarma. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Transformar el error real de validación de `confirmar-entrega` (`"comando de entrega inválido"`) en una métrica numérica mediante un metric filter de CloudWatch Logs.
+- Configurar una alarma de CloudWatch con agregación (`Sum`), período, umbral (`--threshold`) y períodos de evaluación (`--evaluation-periods`).
+- Consultar el conteo derivado con `aws cloudwatch get-metric-statistics` para verificar que el pipeline de alerta funciona de extremo a extremo.
+
+*Prerrequisitos: Tema 1 de este módulo.*
+
+> **Problema real:** Una actualización defectuosa de la app móvil de conductores empezó a enviar PINs de 4 dígitos en lugar de 6. La Lambda `confirmar-entrega` rechazó cientos de entregas escribiendo `"comando de entrega inválido"` en los logs, pero nadie se enteró hasta que soporte recibió decenas de llamadas porque no existía ninguna métrica ni alarma sobre ese error.
+
+> **Modelo mental:** Un metric filter es un lector automático que vigila el flujo de logs y presiona un contador cada vez que detecta una frase clave; la alarma es el timbre conectado a ese contador que suena cuando el ritmo de fallos cruza el umbral definido.
+
+#### LA ANALOGÍA
 Un metric filter transforma una marca de texto repetida en los logs en un contador numérico observable, sin que tengas que instrumentar manualmente cada punto del código.
 
 **Conceptos clave:** convertir patrones de texto en logs a métricas numéricas monitoreables, más económico que métricas custom manuales.
@@ -94,7 +130,7 @@ Una alarma configurada sobre esa métrica derivada (`threshold=5`, `evaluation-p
 
 **¿Por qué es importante?** Un metric filter es más barato que una métrica custom porque deriva la métrica automáticamente de logs que la aplicación ya emite, sin instrumentación manual adicional; las alarmas permiten detectar problemas proactivamente antes de que los usuarios los reporten por otros canales.
 
-**Diagrama:**
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -104,14 +140,18 @@ flowchart LR
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Genera un error controlado al confirmar una entrega y haz que active el filtro y la alarma definidos. Registra la demora observada y el enlace al diagnóstico que recibirá la persona de guardia.
 
-#### ► CÓMO FUNCIONA
+#### Glosario del tema
+
+- **Metric filter:** Regla de CloudWatch Logs que evalúa cada línea de log entrante contra un patrón y publica un punto de dato en una métrica de CloudWatch por cada coincidencia.
+- **Namespace (de métricas):** Contenedor lógico (como `RutaFlow` o `MiApp`) que aísla las métricas de una aplicación para evitar colisiones de nombres con otros servicios.
+- **Evaluation periods:** Número de períodos consecutivos durante los cuales la métrica debe infringir el umbral para que una alarma cambie al estado `ALARM`, evitando falsos positivos por picos aislados.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 aws logs put-metric-filter --log-group-name /mi-app/backend --filter-name ContarErrores --filter-pattern "ERROR" --metric-transformations metricName=Errores,metricNamespace=MiApp,metricValue=1
 aws cloudwatch put-metric-alarm --alarm-name MuchosErrores --metric-name Errores --namespace MiApp --statistic Sum --period 60 --threshold 5 --comparison-operator GreaterThanThreshold --evaluation-periods 1
@@ -127,6 +167,14 @@ aws cloudwatch get-metric-statistics --namespace RutaFlow --metric-name Comandos
   --start-time "$(date -u -v-5M +%Y-%m-%dT%H:%M:%S)" --end-time "$(date -u +%Y-%m-%dT%H:%M:%S)" --period 60 --statistics Sum
 ```
 
+> **Trampa común:** Olvidar escapar las comillas dobles al buscar una frase con espacios en `--filter-pattern` (por ejemplo, pasar `"comando de entrega inválido"` sin comillas literales internas). Sin comillas literales, CloudWatch trata cada palabra como términos independientes en lugar de la frase exacta, provocando coincidencias inesperadas.
+
+#### Ejercicio verificable 2
+
+Con la alarma `MuchosErrores` configurada con `--statistic Sum --period 60 --threshold 5 --comparison-operator GreaterThanThreshold --evaluation-periods 1`, ¿se dispara la alarma si llegan exactamente 5 logs con `"ERROR"` en un minuto? ¿Qué valor cambiarías si quisieras exigir 2 minutos seguidos de errores antes de alertar?
+
+**Respuesta esperada:** No se dispara con exactamente 5 errores porque el operador es `GreaterThanThreshold` (estrictamente mayor que 5, es decir, 6 o más). Para exigir 2 minutos consecutivos superando el umbral, cambiarías `--evaluation-periods 1` a `--evaluation-periods 2`.
+
 </details>
 
 ### Tema 3: Diagnóstico sistemático y X-Ray · Intermedio · 45 min
@@ -134,10 +182,21 @@ aws cloudwatch get-metric-statistics --namespace RutaFlow --metric-name Comandos
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás investigar incidentes desde cero. Prerrequisitos: Node.js y Docker; verifica node --version.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Aplicar un flujo ordenado de 4 pasos (logs de error, correlation ID, métricas y trazas distribuidas) para investigar incidentes desde cero.
+- Aislar primero las líneas `ERROR` y luego reconstruir la secuencia completa de una transacción afectada usando su `shipmentId`.
+- Identificar cuándo es necesario pasar de logs y métricas a AWS X-Ray para ubicar cuellos de botella por segmento de latencia.
+
+*Prerrequisitos: Node.js y Docker; verifica `node --version`.*
+
+> **Problema real:** Ante una alerta de latencia alta en producción, un equipo empieza a reiniciar contenedores y revisar código al azar sin saber si el fallo está en API Gateway, en la Lambda o en DynamoDB. Ese enfoque improvisado alarga el tiempo de recuperación (MTTR) y suele ocultar la evidencia original del incidente.
+
+> **Modelo mental:** Diagnosticar un incidente es como enfocar un microscopio paso a paso: primero detectas el síntoma global (patrón `ERROR`), luego aíslas una muestra completa (`shipmentId`), revisas los signos vitales del sistema (métricas) y finalmente mides cuánto tardó cada órgano en la cadena (segmentos de X-Ray).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     A["1. Filtrar logs por patrón de error"] --> A1["¿cuándo y con qué frecuencia?"]
@@ -146,12 +205,18 @@ flowchart TD
     C1 --> D["4. X-Ray trace"] --> D1["latencia exacta por segmento de la solicitud"]
 ```
 
+#### Glosario del tema
+
+- **Diagnóstico sistemático:** Metodología paso a paso basada en evidencia (síntoma → traza de entidad → contexto de métricas → perfil de latencia) para encontrar la causa raíz sin adivinar.
+- **AWS X-Ray:** Servicio de trazado distribuido que registra el viaje completo de una solicitud a través de múltiples microservicios y desglosa el tiempo consumido por cada segmento y subsegmento.
+- **Segmento (en X-Ray):** Registro de trabajo realizado por un servicio concreto dentro de una traza, incluyendo hora de inicio, duración, estado HTTP y posibles errores o reintentos.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-incidente && cd ejemplo-incidente
@@ -163,5 +228,13 @@ aws logs put-log-events --log-group-name /rutaflow/confirmar-entrega --log-strea
 aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "ERROR" --query 'events[].message' --output text
 aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern '"env-4471"' --query 'events[].message' --output text
 ```
+
+> **Trampa común:** Quedarse únicamente con el filtro `ERROR` y no hacer la segunda consulta por el `shipmentId` afectado. Al ver solo la línea de error pierdes los eventos `INFO` previos (como parámetros recibidos o pasos completados antes del fallo) que explican por qué se produjo la excepción.
+
+#### Ejercicio verificable 3
+
+Al ejecutar las dos consultas `filter-log-events` sobre `/rutaflow/confirmar-entrega`, ¿qué diferencia clave obtienes entre filtrar por `"ERROR"` y filtrar por `'"env-4471"'`, y por qué `env-5002` queda fuera de ambos resultados?
+
+**Respuesta esperada:** El filtro `"ERROR"` devuelve solo la línea del fallo (`ERROR shipmentId=env-4471 msg=tabla no encontrada`), revelando el `shipmentId` afectado; el filtro `'"env-4471"'` reconstruye toda la secuencia de ese envío (tanto el `INFO` inicial como el `ERROR`). `env-5002` queda fuera porque solo registró un evento `INFO` y pertenece a otro correlation ID.
 
 </details>

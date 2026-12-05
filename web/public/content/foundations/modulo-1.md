@@ -74,7 +74,7 @@ resultado sale? y ¿qué hacer con un dato raro, como un envío con estado «per
 - **Ejemplo:** `assert Pendientes.contarPendientes(List.of()) == 0;`.
 - **Error típico:** ejecutar las pruebas sin `-ea`: un `assert` falso pasa en silencio y crees que todo está bien.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Programar empieza antes del código. Primero se aclara la **necesidad**; luego se fijan **entradas y salidas**; después
 se escribe el **algoritmo** y los **casos de prueba**, y solo al final el **código**. Los casos se diseñan antes del
 código para no ajustarlos a lo que el programa ya hace.
@@ -358,7 +358,7 @@ número. ¿Cómo guarda un programa un dato, cómo lo cambia y cómo convierte l
 - **Ejemplo:** `Integer.parseInt("3")` devuelve el número `3`.
 - **Error típico:** guardar el texto en un `int` sin convertir: `int cantidad = IO.readln();` no compila.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Antes de ejecutar, el compilador revisa que cada valor quepa en el tipo de su variable. Después, `main` se ejecuta
 de arriba abajo, una línea a la vez. En cada asignación, primero calcula el lado derecho y después guarda el
 resultado en la variable de la izquierda. Cuando una variable se usa más adelante, Java toma el valor que tiene
@@ -590,7 +590,7 @@ arriba abajo. ¿Cómo hace un programa para decidir y para repetir?
 - **Ejemplo:** la tabla del Problema resuelto 3.2.
 - **Error típico:** saltarse una iteración y concluir que el programa «está mal» cuando el error estaba en el trazado.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Un `if` divide el camino en ramas y Java sigue solo una. Un bucle hace que el camino vuelva hacia atrás y repita un
 bloque. Combinando ambas cosas se puede describir casi cualquier algoritmo.
 
@@ -854,7 +854,7 @@ y reutilizar por separado?
 - **Ejemplo:** `java Costo.java` corre `Costo.main`; `java PruebaCosto.java` corre `PruebaCosto.main` y usa `Costo` sin correr su `main`.
 - **Error típico:** escribir `main` sin `static` o con otros parámetros: Java dice que no encuentra el punto de entrada.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cuando Java compila, guarda cada función pero no la ejecuta. Al llamarla, copia cada argumento en su parámetro,
 ejecuta el cuerpo y, con `return`, entrega el resultado a quien llamó. Antes de eso, el compilador comprueba que cada
 llamada tenga los argumentos del tipo correcto y que cada camino de la función devuelva lo que promete.
@@ -1145,7 +1145,7 @@ escribes un número o una letra?
 - **Ejemplo:** `new BigDecimal("0.1").add(new BigDecimal("0.2"))` da `0.3`.
 - **Error típico:** sumarlo con `+`: `new BigDecimal("0.1") + 0.2` no compila (`bad operand types for binary operator '+'`). Se usan sus métodos: `add`, `subtract`, `multiply`, `compareTo`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Todo lo que guarda el computador son bytes. Lo que cambia es la **regla** para leerlos. Un entero se lee por
 posiciones en base 2. Un texto se lee carácter por carácter: cada uno tiene un punto de código y UTF-8 lo convierte
 en uno o más bytes. Un `double` guarda una aproximación en base 2 de 64 bits.
@@ -1414,7 +1414,7 @@ envío con las reglas que los protegen?
 - **Ejemplo:** `System.out.println(envio)` muestra `RF-101 (2.5 kg) - entregado`.
 - **Error típico:** leer desde otra clase un atributo privado: `guia has private access in Envio`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Una clase se define una vez y se usa para crear muchos objetos. Al escribir `new Envio("RF-101", 2.5)`, Java crea un
 objeto vacío, ejecuta el constructor con ese objeto en `this` y devuelve el objeto lleno. Cada objeto guarda sus
 propios atributos; los métodos viven en la clase y trabajan sobre el objeto con el que se llaman.
@@ -1737,7 +1737,7 @@ tocarla. ¿Cómo reutilizas una clase sin copiarla y cómo cambias una pieza sin
 - **Ejemplo:** `aviso.enviar(...)` imprime con `AvisoConsola` y guarda en una lista con `AvisoMemoria`.
 - **Error típico:** llenar el código de `if (aviso instanceof AvisoConsola) ... else if ...` en lugar de llamar al método común.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 La herencia responde «ES un»: un envío express **es** un envío, así que extiende `Envio`. La composición responde
 «TIENE un»: un envío **tiene** un aviso, así que lo guarda en un atributo. La clase abstracta `Aviso` fija qué debe
 saber hacer cualquier aviso, y el compilador lo comprueba antes de ejecutar.

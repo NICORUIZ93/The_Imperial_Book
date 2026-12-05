@@ -108,7 +108,7 @@ ventana de la app** (Módulo 9).
 - **Ejemplo:** `ios14-tira-resorte.png`, de 0 a 0,6 s cada 0,1 s.
 - **Error típico:** «probar» una animación con `sleep` y un pantallazo: el instante exacto nunca es el mismo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -740,7 +740,7 @@ Este tema usa **cómo SwiftUI propone tamaños a las vistas** (Módulo 1) y **la
 - **Ejemplo:** la variante `.anchoPorDefecto` dentro de un `ScrollView(.horizontal)`.
 - **Error típico:** usarlo «para no lidiar con opcionales».
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1325,7 +1325,7 @@ XCUITest** (Módulo 9).
 - **Ejemplo:** `vista.sizeThatFits(CGSize(width: ancho, height: .greatestFiniteMagnitude))`.
 - **Error típico:** fijar un alto con `.frame(height:)` y que el texto largo quede escondido.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2091,7 +2091,7 @@ Este tema usa **el Tema 3** (representables y coordinador) y **`@Bindable`** (M�
 - **Ejemplo:** `if controlador.entregas != entregas { … reloadData() }`.
 - **Error típico:** recargar siempre: se pierde el desplazamiento y la animación de selección.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

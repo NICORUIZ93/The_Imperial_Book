@@ -92,7 +92,7 @@ Ese cambio de representación es la base del diseño. En lugar de probar polos a
 - **Ejemplo:** para \(\sigma=-3\), \(\tau=0{,}333\) s y \(t_s\approx1{,}33\) s.
 - **Error típico:** reportar \(\tau\) como tiempo de establecimiento.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Dibuja un mapa con dos ejes: horizontal para el decaimiento, vertical para la oscilación. Un polo a la izquierda decae; a la derecha crece. Cuanto más arriba, más rápido oscila. Cuanto más lejos del origen, más rápido responde.
@@ -371,7 +371,7 @@ El criterio de Routh permite decidir la estabilidad sin calcular las raíces. Es
 - **Ejemplo:** un modo inestable no observable no aparece en \(G(s)\).
 - **Error típico:** confundir estabilidad entrada-salida con estabilidad interna.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 El eje imaginario es una frontera. A la izquierda, los modos se apagan; a la derecha, crecen. Sobre la línea, se quedan oscilando o constantes. La primera regla de estabilidad es simple: todos los polos a la izquierda.
@@ -627,7 +627,7 @@ La zona también ayuda a elegir entre candidatos. Dos pares de polos pueden cump
 - **Ejemplo:** sobrepico máximo y tiempo de establecimiento máximo.
 - **Error típico:** confundir una especificación con una preferencia y relajarla sin justificar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cada especificación es una línea en el mapa. El sobrepico dibuja un cono: cuanto más estrecho, menos se pasa el sistema. El tiempo de establecimiento dibuja una vertical: cuanto más a la izquierda, más rápido. El tiempo de pico dibuja una horizontal: cuanto más arriba, más rápido oscila.

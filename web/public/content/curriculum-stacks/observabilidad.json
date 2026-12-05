@@ -201,6 +201,88 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Arquitectura OpenTelemetry: Trazas, Spans y contexto W3C",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-arquitectura-opentelemetry-trazas-spans-y-contexto-w3c"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Collector en producción y estrategias de *Tail Sampling*",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-collector-en-produccion-y-estrategias-de-tail-sampling"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Correlación entre Logs, Métricas y Trazas (Ejemplares)",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-correlacion-entre-logs-metricas-y-trazas-ejemplares"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Error Budgets y alertas *Multi-Window Multi-Burn-Rate*",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-error-budgets-y-alertas-multi-window-multi-burn-rate"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Instrumentación RED vs USE y diseño de *Dashboards* para incidentes",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-instrumentacion-red-vs-use-y-diseno-de-dashboards-para-incidentes"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Game Days, Chaos Engineering y Postmortems sin culpas",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-game-days-chaos-engineering-y-postmortems-sin-culpas"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

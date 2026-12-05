@@ -159,7 +159,7 @@ Las estructuras abstractas ya están definidas en Fundamentos, Módulo 2: **list
 - **Ejemplo:** `List.of("cafe", "equipo")` imprime `[cafe, equipo] tamaño=2`.
 - **Error típico:** `List.of(...).add("regalo")` termina con `java.lang.UnsupportedOperationException`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -596,7 +596,7 @@ La **tabla hash**, la **cubeta** (*bucket*), la **función hash** y la **colisi�
 - **Ejemplo:** `Objects.hash(valor)` en la línea 30 del Problema resuelto 2.1.
 - **Error típico:** pasarle campos distintos de los que usa `equals`; usa siempre los mismos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -986,7 +986,7 @@ La integración con el proveedor antiguo de Tienda Aurora usa un `CodigoLegado` 
 - **Ejemplo:** después de `lineas.add("TAZ-0002 x1")`, la copia sigue imprimiendo `[CAF-0001 x2]`.
 - **Error típico:** asignar `this.lineas = lineas;` sin copiar: cualquier cambio externo altera el pedido.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1406,7 +1406,7 @@ Las colecciones `List`, `ArrayList` y `Map` vienen del Tema 1 de este módulo. L
 - **Ejemplo:** `textos.getClass() == enteros.getClass()` imprime `true` y la clase real es `java.util.ArrayList`.
 - **Error típico:** sobrecargar `procesar(List<String>)` y `procesar(List<Integer>)`: `name clash ... have the same erasure`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1906,7 +1906,7 @@ En Tienda Aurora el catálogo se ve por SKU en el inventario, por precio en la t
 - **Ejemplo:** `otro.removeIf(sku -> sku.startsWith("AGO"))` imprime `[CAF-0001, TAZ-0002] cambió=true`.
 - **Error típico:** usarlo sobre `List.of(...)`; copia antes con `new ArrayList<>(...)`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2343,7 +2343,7 @@ La **pila** (LIFO) y la **cola** (FIFO) como ideas abstractas están en Fundamen
 - **Ejemplo:** el arreglo interno de la cola es el orden de recorrido: `AUR-1002` en la raíz y `AUR-1004` y `AUR-1003` como sus hijos.
 - **Error típico:** usar `toString()` o un recorrido para «ver la cola en orden»; copia y ordena, o saca con `poll`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

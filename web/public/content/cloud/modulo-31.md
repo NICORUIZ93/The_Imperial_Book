@@ -9,10 +9,14 @@ Una colección de servicios funcionales todavía puede fallar como sistema. La a
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a declarar el flujo real que demo-nodo (Módulo 21) necesita hacia la base de datos de facturación (Módulo 13), por referencia de grupo, no por rango abierto. Prerrequisitos: Módulos 13 y 21 completos.
+#### Objetivos
+Al finalizar este tema podrás: declarar explícitamente el flujo de red que `demo-nodo` (Módulo 21) necesita hacia la base de datos de facturación (Módulo 13) mediante referencia de Security Group en lugar de rangos CIDR abiertos. Prerrequisitos: Módulos 13 y 21 completos.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** En arquitecturas reales de AWS, abrir el puerto `5432` de PostgreSQL a toda la subred privada (`10.0.0.0/16`) o a `0.0.0.0/0` permite que cualquier instancia comprometida o pod vecino intente conectarse a la base de datos si logra entrar a la VPC, además de romper cuando el autoscaling asigna nuevas IPs dinámicas a la API.
+
+> **Modelo mental:** Un Security Group referenciando a otro Security Group modela una relación de confianza por identidad lógica de carga de trabajo ("solo instancias que portan la insignia `demo-nodo` pueden hablar al puerto `5432` de `rutaflow-db-interna`"), con estado automático para el tráfico de retorno, independientemente de las direcciones IP efímeras.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     I["Internet"] --> W["edge/WAF"] --> B["balanceador"] --> A["API privada"] --> D["DB privada"]
@@ -21,12 +25,19 @@ flowchart LR
     ND["flujo no declarado"] -->|bloqueado| X["✗"]
 ```
 
+#### Glosario del tema
+- **Referencia de Security Group:** Regla de entrada o salida que autoriza tráfico usando el ID de otro Security Group (`source_security_group_id`) en vez de bloques IP estáticos.
+- **Firewall con estado (stateful):** Mecanismo de inspección donde el tráfico de respuesta de una conexión permitida se autoriza automáticamente sin reglas inversas explícitas.
+- **Movimiento lateral:** Desplazamiento de un atacante desde un servicio comprometido hacia otros recursos internos cuando la segmentación permite tráfico innecesario entre subredes.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Usar `--cidr 0.0.0.0/0` temporalmente "para probar conectividad" en un Security Group de RDS y olvidarlo abierto, o referenciar un Security Group por nombre en una VPC distinta en lugar de usar su `GroupId` en la misma VPC.
 ```hcl
 resource "aws_security_group_rule" "api_to_db" {
   type                     = "ingress"
@@ -46,6 +57,11 @@ aws ec2 authorize-security-group-ingress --group-id "$DB_SG" --protocol tcp --po
   --source-group demo-nodo
 ```
 
+#### Ejercicio verificable 1
+Inspecciona las reglas de entrada del grupo `rutaflow-db-interna` con `aws ec2 describe-security-groups --group-ids "$DB_SG"` y comprueba que el puerto `5432` solo referencia al grupo origen `demo-nodo` sin ninguna entrada en `IpRanges` (`0.0.0.0/0`).
+
+**Respuesta esperada:** La consulta JSON devuelve `IpPermissions` con `FromPort: 5432`, `ToPort: 5432`, `IpProtocol: "tcp"`, una entrada en `UserIdGroupPairs` apuntando al ID de `demo-nodo` y una lista `IpRanges: []` vacía.
+
 </details>
 
 ### Tema 2: Una landing zone convierte gobierno en una base repetible · Avanzado · 45 min
@@ -53,10 +69,14 @@ aws ec2 authorize-security-group-ingress --group-id "$DB_SG" --protocol tcp --po
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a escribir el guardrail real que impediría que alguien desactive CloudTrail en la cuenta de producción de RutaFlow. Prerrequisitos: Módulo 29 (STS, cuentas).
+#### Objetivos
+Al finalizar este tema podrás: diseñar y simular el guardrail organizacional que impide desactivar `CloudTrail` en la cuenta de producción de RutaFlow, estableciendo una base repetible de gobierno multi-cuenta. Prerrequisitos: Módulo 29 (STS, cuentas).
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Cuando múltiples equipos operan cuentas cloud con permisos administrativos locales, un incidente, un script mal parametrizado o un atacante con credenciales elevadas puede ejecutar `cloudtrail:StopLogging` para borrar huellas o evitar alertas, dejando a seguridad sin trazabilidad forense.
+
+> **Modelo mental:** Una landing zone separa las cargas por función en cuentas independientes (seguridad/logs, producción, no-producción, sandbox) y aplica barreras preventivas (SCPs o políticas de denegación explícita) desde la raíz organizacional; en IAM, un `Deny` explícito siempre prevalece sobre cualquier `Allow` local.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     ID["identidad federada"] --> ORG["organización RutaFlow"]
@@ -67,12 +87,19 @@ flowchart TD
     SEC -.->|"guardrail: Deny StopLogging"| PROD
 ```
 
+#### Glosario del tema
+- **Landing Zone:** Estructura multi-cuenta base y automatizada que entrega redes, identidad federada, bitácoras centralizadas y controles de cumplimiento antes de desplegar aplicaciones.
+- **Guardrail preventivo:** Política de control (como una Service Control Policy o un `Deny` condicional) que bloquea acciones prohibidas antes de que se ejecuten, incluso para administradores de cuenta.
+- **Evaluación explícita de denegación:** Regla de IAM donde cualquier sentencia `Deny` aplicable anula de inmediato cualquier permiso `Allow` concedido en otras políticas adjuntas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Escribir un `Deny` sobre `cloudtrail:StopLogging` sin la condición de excepción (`StringNotLike` sobre `aws:PrincipalArn`) bloquea incluso al pipeline de automatización de seguridad cuando necesita rotar o mantener el trail, o bien olvidar proteger `cloudtrail:DeleteTrail` y `cloudtrail:UpdateTrail`.
 ```json
 {
   "Version": "2012-10-17",
@@ -101,6 +128,11 @@ aws iam simulate-custom-policy --policy-input-list file://guardrail-cloudtrail.j
   --action-names cloudtrail:StopLogging --resource-arns "*"
 ```
 
+#### Ejercicio verificable 2
+Ejecuta `aws iam simulate-custom-policy` usando `guardrail-cloudtrail.json` junto con una política permisiva `Allow *` y el contexto simulado de un rol operativo distinto a `SecurityAutomation`, verificando que la acción `cloudtrail:StopLogging` sea rechazada.
+
+**Respuesta esperada:** La salida del simulador muestra `"EvalDecision": "explicitDeny"` para `cloudtrail:StopLogging`, confirmando que el guardrail anula el `Allow *` cuando `aws:PrincipalArn` no coincide con `*/SecurityAutomation`.
+
 </details>
 
 ### Tema 3: Disponibilidad y recuperación responden preguntas distintas · Avanzado · 45 min
@@ -108,22 +140,33 @@ aws iam simulate-custom-policy --policy-input-list file://guardrail-cloudtrail.j
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a asignar un RTO y un RPO reales a tres servicios concretos de RutaFlow, no un "lo más rápido posible" genérico. Prerrequisitos: Módulos 4 y 13 completos.
+#### Objetivos
+Al finalizar este tema podrás: definir métricas concretas de RTO y RPO para tres servicios críticos de RutaFlow (`confirmar-entrega`, `ShipmentEvents` y `rutaflow-facturacion`), diferenciando alta disponibilidad intra-región de recuperación ante desastres. Prerrequisitos: Módulos 4 y 13 completos.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Exigir "cero caída y cero pérdida de datos" para todo el sistema dispara el costo de infraestructura (multi-región activo-activo, replicación síncrona costosa) mientras deja sin plan real a los flujos críticos cuando ocurre corrupción lógica de datos o falla toda una región.
+
+> **Modelo mental:** La disponibilidad responde "¿cuánto tiempo sobrevive el servicio sin degradarse ante fallos locales de hardware o zona?" (Multi-AZ); la recuperación responde "¿cuánto tiempo tarda volver a operar tras un desastre mayor (`RTO`) y cuántos minutos de datos recientes acepta perder el negocio (`RPO`)?".
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A["región A: zonas A/B\n(disponibilidad)"] -->|"réplica/backup"| B["región B o almacén aislado\n(recuperación)"]
     F["fallo"] --> DET["detectar"] --> CONT["contener"] --> REST["conmutar/restaurar"] --> VAL["validar"] --> COM["comunicar"]
 ```
 
+#### Glosario del tema
+- **RTO (Recovery Time Objective):** Tiempo máximo tolerable desde que ocurre la interrupción hasta que el servicio vuelve a estar operativo y validado para el negocio.
+- **RPO (Recovery Point Objective):** Ventana máxima de pérdida de datos aceptable medida hacia atrás desde el momento del incidente, determinada por la frecuencia de backups o replicación.
+- **Warm Standby:** Estrategia de recuperación donde existe una versión reducida pero activa del entorno en otra región lista para escalar y asumir tráfico durante un failover.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Confundir alta disponibilidad Multi-AZ con respaldo ante borrado accidental: una réplica síncrona replica de inmediato un `DELETE` o `DROP TABLE` sin `WHERE`, por lo que sin PITR o snapshots aislados el RPO real frente a corrupción lógica no es cero.
 ```text
 Servicio         RTO       RPO       Estrategia
 catálogo         4 h       24 h      reconstruir + backup
@@ -142,6 +185,11 @@ ShipmentEvents            30 min    5 min     PITR de DynamoDB (Módulo 4) + ré
 rutaflow-facturacion      4 h       24 h      snapshot diario (Módulo 13) + restore probado
 ```
 
+#### Ejercicio verificable 3
+Documenta en un archivo `matriz-dr-rutaflow.md` la tabla de RTO/RPO para los tres servicios y verifica con `aws dynamodb describe-continuous-backups --table-name ShipmentEvents` que PITR está habilitado en estado `ENABLED` para respaldar el RPO de 5 minutos.
+
+**Respuesta esperada:** El archivo contiene las tres filas con RTO, RPO y estrategia justificada sin valores genéricos, y `describe-continuous-backups` reporta `"PointInTimeRecoveryStatus": "ENABLED"`.
+
 </details>
 
 ### Tema 4: Un backup solo existe operativamente después de restaurarlo · Avanzado · 45 min
@@ -149,22 +197,33 @@ rutaflow-facturacion      4 h       24 h      snapshot diario (Módulo 13) + res
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a restaurar de verdad el snapshot de rutaflow-facturacion (Módulo 13) y a medir si el RTO del Tema 3 se cumple en la práctica, no solo en la tabla. Prerrequisitos: Módulo 13 Tema 2, Tema 3 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: restaurar de forma aislada el snapshot de `rutaflow-facturacion` (Módulo 13), ejecutar una validación funcional con datos reales y medir el RTO real frente al objetivo definido en el Tema 3, además de estructurar un experimento de ingeniería del caos controlado. Prerrequisitos: Módulo 13 Tema 2, Tema 3 de este módulo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Muchos equipos descubren en medio de un incidente real que sus respaldos estaban vacíos, cifrados con una clave KMS revocada, o que restaurar una base de datos de producción tarda 6 horas cuando su SLA prometía un RTO de 2 horas.
+
+> **Modelo mental:** Un respaldo automático es solo una promesa en disco; únicamente se convierte en capacidad de recuperación cuando se restaura en un entorno aislado, pasa pruebas de integridad de esquema/filas y el reloj confirma que cabe dentro del RTO acordado.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     B["backup"] --> R["restaurar aislado"] --> I["integridad"] --> PF["prueba funcional"] --> M["medir RTO/RPO"]
     H["hipótesis"] --> L["limitar"] --> IF["inyectar fallo"] --> O["observar"] --> AB["abortar/recuperar"] --> AP["aprender"]
 ```
 
+#### Glosario del tema
+- **GameDay:** Simulacro programado donde el equipo ejecuta fallos o restauraciones reales en un entorno aislado para medir tiempos de respuesta, validar runbooks y detectar brechas operativas.
+- **Estado estable (Steady State):** Línea base medible de salud del sistema (por ejemplo, tasa de éxito >= 99% y latencia p95 < 500 ms) usada para decidir si un experimento degrada el servicio.
+- **Radio de explosión (Blast Radius):** Alcance máximo del impacto que puede provocar una falla inyectada o un cambio defectuoso, acotado explícitamente antes de iniciar una prueba.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Restaurar un snapshot de RDS sobre el mismo identificador de producción o dentro de la misma subred sin cambiar credenciales ni deshabilitar triggers de notificación externa, provocando envíos duplicados o sobrescritura de datos vigentes.
 ```yaml
 experiment:
   hypothesis: "La API conserva su SLO al perder una réplica"
@@ -185,6 +244,11 @@ aws rds wait db-instance-available --db-instance-identifier rutaflow-facturacion
 psql -h localhost -U admin -d postgres -c "SELECT count(*) FROM facturas;"
 ```
 
+#### Ejercicio verificable 4
+Ejecuta la restauración cronometrada del snapshot `snap-facturacion-001` hacia `rutaflow-facturacion-gameday`, espera el estado `available` con `aws rds wait` y valida la tabla `facturas` mediante `psql` registrando el tiempo total transcurrido.
+
+**Respuesta esperada:** El comando `aws rds describe-db-instances --db-instance-identifier rutaflow-facturacion-gameday` reporta `DBInstanceStatus: "available"`, `SELECT count(*) FROM facturas;` retorna un conteo mayor o igual a 1 sin errores, y la suma de tiempos `real` medidos es menor a las 4 horas del RTO objetivo.
+
 </details>
 
 ### Tema 5: Well-Architected: revisar una arquitectura con los seis pilares · Avanzado · 45 min
@@ -192,10 +256,14 @@ psql -h localhost -U admin -d postgres -c "SELECT count(*) FROM facturas;"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa JDK 21 o superior. Crea la carpeta academia-labs/cloud/well-architected. Ten a mano el diagrama de la arquitectura del proyecto integrador.
+#### Objetivos
+Al finalizar este tema podrás: evaluar una arquitectura cloud frente a los seis pilares del marco Well-Architected (Excelencia operativa, Seguridad, Confiabilidad, Eficiencia de rendimiento, Optimización de costos y Sostenibilidad), priorizando los riesgos altos antes del backlog operativo. Prerrequisitos: JDK 21 o superior, carpeta `academia-labs/cloud/well-architected` y diagrama de la arquitectura del proyecto integrador.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Revisar una arquitectura "a ojo" suele concentrarse en rendimiento o precio e ignorar silenciosamente brechas críticas como ausencia de Multi-AZ en la base de datos o roles IAM con permisos excesivos que terminan causando caídas o incidentes de seguridad evitables.
+
+> **Modelo mental:** Well-Architected funciona como una lista de verificación estructurada de compensaciones (trade-offs) por pilar: convierte decisiones implícitas de diseño en preguntas binarias auditables que clasifican cada brecha en riesgo alto (bloqueante) o riesgo medio (planificable).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A["Arquitectura RutaFlow"] --> P["6 pilares<br/>preguntas sí/no"]
@@ -205,12 +273,19 @@ flowchart LR
     M --> Y["backlog con fecha"]
 ```
 
+#### Glosario del tema
+- **Pilar de Confiabilidad:** Dimensión arquitectónica enfocada en la capacidad de una carga de trabajo para recuperarse de fallos de infraestructura o servicio y escalar ante la demanda.
+- **Riesgo Alto (High Risk Issue):** Brecha identificada en una revisión Well-Architected que expone la operación a pérdida de datos, indisponibilidad grave o compromisos de seguridad inmediatos.
+- **Compensación arquitectónica (Trade-off):** Decisión consciente donde se prioriza un atributo (por ejemplo, menor latencia o mayor disponibilidad) aceptando un costo adicional o complejidad operativa medida.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Tratar la revisión Well-Architected como un trámite puntual antes de salir a producción y nunca volver a ejecutarla tras añadir nuevos microservicios, bases de datos o integraciones de terceros.
 
 ```java
 // RevisionWa.java — revisión ligera de Well-Architected: cada pilar con preguntas de sí/no y su riesgo
@@ -268,6 +343,11 @@ OK Optimización de costos: 2/2
 Riesgos altos a resolver primero: 2
 ```
 
+#### Ejercicio verificable 5
+Modifica `RevisionWa.java` para marcar `"multi-AZ en la base"` y `"mínimo privilegio revisado"` como `true` tras remediar esas brechas en tu diseño, y agrega una pregunta de sostenibilidad sobre retención de logs; vuelve a ejecutar `java RevisionWa.java`.
+
+**Respuesta esperada:** La salida de consola muestra `OK Seguridad: 3/3`, `OK Confiabilidad: 2/2` y la línea final cambia a `Riesgos altos a resolver primero: 0`.
+
 </details>
 
 ### Tema 6: Residencia y soberanía de datos: que los datos personales vivan donde la ley permite · Avanzado · 40 min
@@ -275,10 +355,14 @@ Riesgos altos a resolver primero: 2
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Necesitas `jq` 1.6 o superior. Crea academia-labs/cloud/residencia. En un proyecto real, genera el plan con terraform show -json plan.out > plan.json; aquí usarás un plan de ejemplo.
+#### Objetivos
+Al finalizar este tema podrás: automatizar en CI/CD una compuerta de cumplimiento de residencia y soberanía de datos usando `jq` sobre la salida JSON de `terraform plan`, bloqueando despliegues de recursos con datos personales fuera de las regiones autorizadas. Prerrequisitos: `jq` 1.6 o superior, carpeta `academia-labs/cloud/residencia` y un archivo `plan.json` exportado con `terraform show -json`.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Un desarrollador puede copiar un módulo de Terraform de otro proyecto con `region = "eu-west-1"` o crear un bucket de respaldo en una región por defecto distinta, violando regulaciones de protección de datos personales y disparando sanciones legales sin que el pipeline lo detecte.
+
+> **Modelo mental:** La gobernanza de residencia de datos no debe depender de revisiones manuales en consola: se implementa como política como código (Policy as Code) determinista que inspecciona el grafo de cambios de Terraform (`resource_changes`) antes del `apply` y aborta el despliegue si la etiqueta de clasificación PII aparece en una región no permitida.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     P["terraform plan -json"] --> R["residencia.sh"]
@@ -287,12 +371,19 @@ flowchart LR
     C -->|no| A["apply"]
 ```
 
+#### Glosario del tema
+- **Residencia de datos:** Requisito legal o contractual que restringe en qué países o regiones geográficas físicas pueden almacenarse y procesarse determinados datos.
+- **Policy as Code:** Expresión de reglas de seguridad, cumplimiento o arquitectura en archivos ejecutables versionados que validan automáticamente planes de infraestructura en CI/CD.
+- **PII (Personally Identifiable Information):** Datos personales que permiten identificar directa o indirectamente a una persona natural y requieren controles estrictos de ubicación y acceso.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Validar únicamente `aws_s3_bucket` olvidando que el proveedor AWS en Terraform suele heredar la región del bloque `provider` cuando el recurso no define un atributo `region` propio, o confiar en etiquetas aplicadas manualmente después del `apply` en lugar de `tags_all`.
 
 Crea `residencia.sh`. `jq` recorre los cambios del plan de Terraform y la salida decide si el CI falla:
 
@@ -337,6 +428,11 @@ BLOQUEADO aws_s3_bucket.respaldo_eu: datos personales en eu-west-1
 1 problema(s) de residencia
 salida: 1
 ```
+
+#### Ejercicio verificable 6
+Corrige `plan.json` moviendo `aws_s3_bucket.respaldo_eu` a `"sa-east-1"`, añade `"us-east-2"` a `REGIONES_PERMITIDAS` solo si decides probar una nueva región aprobada, o mantén la lista original y ejecuta `./residencia.sh plan.json; echo "salida: $?"`.
+
+**Respuesta esperada:** El script imprime `0 problema(s) de residencia` sin ninguna línea que comience por `BLOQUEADO`, y el código de salida impreso es `salida: 0`.
 
 </details>
 

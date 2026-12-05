@@ -416,7 +416,7 @@ declaras una sola vez que `Cliente` vive en la tabla `clientes` y dejas que una 
 - **Ejemplo:** `auroraPU` (H2) y `auroraPostgresPU` (PostgreSQL) en el `persistence.xml` del proyecto.
 - **Error típico:** con `exclude-unlisted-classes` en `true`, olvidar listar una entidad nueva: Hibernate no la reconoce.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -882,7 +882,7 @@ distintos. ¿Qué tablas necesita cada caso y cómo se lo dices a JPA?
 - **Ejemplo:** con `JOINED`, `pagos (id, monto)`, `pagos_tarjeta (id, ultimos4)` y `pagos_transferencia (id, banco)`.
 - **Error típico:** elegir `TABLE_PER_CLASS` con `GenerationType.IDENTITY`: cada tabla numera por su cuenta y los ids se repetirían; usa una secuencia.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1566,7 +1566,7 @@ Un empleado de Tienda Aurora cambia el nombre de un cliente en pantalla. El cód
 - **Ejemplo:** `em.createQuery("select count(p) from Pedido p", Long.class).getSingleResult()`.
 - **Error típico:** `getSingleResult()` sin filas: lanza `NoResultException`; si puede no haber, usa `getResultList()`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2128,7 +2128,7 @@ dos, uno o ninguno. Con texto concatenado, cada combinación es un caso especial
 - **Ejemplo:** `BooleanBuilder filtros = new BooleanBuilder();` en la línea 78.
 - **Error típico:** reutilizar el mismo `BooleanBuilder` en dos búsquedas: la segunda arrastra los filtros de la primera.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2596,7 +2596,7 @@ dispara ese `for`, y cómo lo averiguas?
 - **Ejemplo:** `stats.getPrepareStatementCount()` devuelve `4` y luego `1` en `DemoSql`.
 - **Error típico:** olvidar `stats.clear()` entre mediciones y sumar consultas de la anterior.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3072,7 +3072,7 @@ qué cargar por caso de uso, y qué riesgo trae una caché compartida?
 - **Ejemplo:** con `cacheL2.remove(1L)` tras el `UPDATE` externo, la siguiente sesión lee `Ana María`.
 - **Error típico:** confiar solo en el tiempo de vida para datos de dinero o inventario.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3435,7 +3435,7 @@ detectas el choque?
 - **Ejemplo:** un registro de auditoría con `REQUIRES_NEW` se confirma aunque el pedido falle y haga `rollback`.
 - **Error típico:** usar `REQUIRES_NEW` para todo: cada método abre su conexión y el pool se agota.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3789,7 +3789,7 @@ primer `INSERT` falla. ¿Cómo haces que ese error aparezca en la prueba y no en
 - **Ejemplo:** `"jakarta.persistence.jdbc.url", POSTGRES.getJdbcUrl()` en las líneas 53–57.
 - **Error típico:** escribir el puerto 5432 en la prueba: choca con un PostgreSQL local o no encuentra nada.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

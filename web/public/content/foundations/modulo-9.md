@@ -90,7 +90,7 @@ número de clases. ¿Cómo agregas comportamiento a un objeto, en cualquier comb
 - **Ejemplo:** el record `Operacion(String nombre, IntUnaryOperator funcion)` guarda la función junto a su nombre.
 - **Error típico:** imprimir la lambda en un registro esperando ver el nombre del método: sale un texto que nadie entiende.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada decorador **tiene** un objeto con el mismo método `enviar` y lo guarda en el campo `envuelto`: es composición. Al
 llamar `enviar`, el decorador de afuera hace su parte y le pasa la llamada al de adentro. El cliente no sabe cuántas
 capas hay: solo ve algo que responde a `enviar`.
@@ -477,7 +477,7 @@ olvidada deja pasar una acción prohibida sin ningún error. ¿Cómo haces que c
 - **Ejemplo:** `Accion.desde("despachar")` devuelve `Accion.DESPACHAR`.
 - **Error típico:** pasar un nombre que no existe: `IllegalArgumentException: No enum constant Accion.DESPACAR`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Primero el mapa. Las flechas son las únicas transiciones permitidas:
 
 ```mermaid
@@ -865,7 +865,7 @@ variar solo lo que cambia?
 - **Ejemplo:** `incluir` devuelve `true` para todo; `ReporteFallidas` lo sobrescribe para quedarse solo con las fallidas.
 - **Error típico:** escribir `boolean incluye(Entrega entrega)` en la subclase sin `@Override`: es un método nuevo, no sobrescribe el gancho y el reporte incluye todo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 La clase base es abstracta y tiene el método plantilla `generar`, declarado `final`. Ese método nunca cambia: llama a los pasos en
 orden. `formatear` es abstracto, así que toda subclase debe implementarlo. `encabezado`, `incluir` y `pie` son
 ganchos con un valor por defecto.
@@ -1233,7 +1233,7 @@ dirección pero sí las otras reglas. ¿Cómo combinas reglas distintas para cas
 - **Ejemplo:** en `new Direccion(new Peso())`, el sucesor de `Direccion` es el objeto `Peso` y el de `Peso` es `null`.
 - **Error típico:** asumir que la cadena tiene un eslabón porque creaste el objeto: si no está como sucesor de nadie, no participa.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada validador recibe su sucesor al crearse. `manejar` llama a `revisar`; si hay error, responde y la cadena se
 corta. Si no, pasa el pedido al sucesor. El último, sin sucesor, responde `aceptado`.
 
@@ -1597,7 +1597,7 @@ uno conozca a todos?
 - **Ejemplo:** `Mensajero.reportarAveria` llama a `central.notificar(...)`.
 - **Error típico:** usar un colega antes de registrarlo: su campo `central` vale `null` y aparece una `NullPointerException`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada mensajero se registra una vez en la central, que lo guarda en un mapa y le deja una referencia a sí
 misma. Cuando un mensajero reporta una avería, solo avisa a la central. La central busca un libre y le asigna la guía.
 
@@ -1936,7 +1936,7 @@ el cambio de ahora también modifica la versión guardada. ¿Cómo guardas una f
 - **Ejemplo:** `record Parada(String nombre, String hora)` y `Memento` con `paradas = List.copyOf(paradas)`.
 - **Error típico:** asignar un campo: `error: hora has private access in Parada`. El compilador no deja ni intentarlo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Antes de cada cambio, el historial le pide a la ruta una instantánea y la apila. Para deshacer, desapila la última y
 se la devuelve a la ruta. Para poder rehacer, antes de restaurar guarda la foto actual en otra pila.
 
@@ -2270,7 +2270,7 @@ repetir la pregunta por el tipo y sin olvidar casos?
 - **Ejemplo:** `Caja.aceptar(v)` llama a `v.visitar(this)` con `this` de tipo `Caja`; si `v` es `CalculoTarifa`, se ejecuta la tarifa de caja.
 - **Error típico:** escribir un solo `aceptar` en una clase base común con `v.visitar(this)`: ahí `this` no es ni `Sobre` ni `Caja`, y el compilador no encuentra la sobrecarga. Cada clase necesita su propio `aceptar`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada clase de paquete tiene un solo método nuevo, `aceptar`, que llama al método de su tipo en el visitante. Cada
 visitante implementa la interfaz `Visitante<R>`, con un `visitar` por tipo de paquete; `R` es el tipo del resultado
 (`Integer` para la tarifa, `String` para la etiqueta). Para calcular una tarifa no se pregunta el tipo: se le pide al
@@ -2628,7 +2628,7 @@ que se repite sin mezclar lo que es de cada uno?
 - **Ejemplo:** `memoriaUsada()` llama tres veces a `System.gc()` y resta `freeMemory()` de `totalMemory()`.
 - **Error típico:** medir sin recoger la basura antes: la resta incluye objetos muertos y puede salir hasta negativa.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada `Marcador` guarda solo su posición y una referencia a un `TipoMarcador`. La fábrica guarda los tipos en un
 mapa con la clave `List.of(color, icono)`. La primera vez crea el tipo; las demás devuelve el mismo objeto.
 

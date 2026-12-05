@@ -118,7 +118,7 @@ escritorio** (Módulo 11).
 - **Ejemplo:** `SimpleAttributionWidget(source: Text('OpenStreetMap contributors'))`.
 - **Error típico:** taparla con un panel inferior.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -474,7 +474,7 @@ y **las pruebas unitarias** (Módulo 9, Tema 1).
 - **Ejemplo:** a 1 189 m, estimado 150 s, real 145 s.
 - **Error típico:** dividir por la velocidad instantánea: con un semáforo, la estimación salta a infinito.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -978,7 +978,7 @@ Este tema usa **`Stream` y `StreamController`** (Módulo 0, Tema 5), **`Timer`**
 - **Ejemplo:** `if (n <= ultimaRecibida) return;`.
 - **Error típico:** sumar distancias o contar entregas con mensajes repetidos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1538,7 +1538,7 @@ pantalla virtual** (Módulo 11).
 - **Ejemplo:** `demo_mapa.sh` captura a los 3, 9 y 17 segundos.
 - **Error típico:** revisar solo el estado inicial.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

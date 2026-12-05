@@ -16,10 +16,14 @@ La progresión de ejercicios se inspira en el índice público [bregman-arie/dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás instalar la CLI, iniciar el emulador, comprobar su salud y ejecutar un script que rechaza cualquier endpoint que no sea local. Conocimiento previo: terminal, Docker o Podman en ejecución, Node.js 22 o superior y nociones de variables de entorno.
+#### Objetivos
+Al finalizar este tema podrás: instalar la CLI de Floci, iniciar el emulador local, comprobar su endpoint de salud y ejecutar un script de verificación en Node.js que rechaza cualquier endpoint que no sea local. Conocimiento previo: terminal, Docker o Podman en ejecución, Node.js 22 o superior y nociones de variables de entorno.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Ejecutar pruebas de integración o scripts de Terraform creyendo que apuntan al emulador local cuando `AWS_ENDPOINT_URL` quedó vacío o sobreescrito por un perfil real crea buckets y colas facturables en la cuenta AWS corporativa o falla con errores confusos de permisos.
+
+> **Modelo mental:** Antes de probar lógica de aplicación, la terminal debe funcionar como una compuerta de aislamiento explícito: `eval $(floci env)` fija el endpoint local y credenciales ficticias, y una función validadora (`validarEndpoint`) garantiza en código que ninguna petición salga hacia `amazonaws.com`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   T["Terminal"] -->|"floci start"| D["Docker o Podman"]
@@ -30,12 +34,19 @@ flowchart LR
   E -->|"health"| H["/_localstack/health"]
 ```
 
+#### Glosario del tema
+- **Aislamiento de endpoint:** Práctica de validar explícitamente que `AWS_ENDPOINT_URL` apunte a hosts permitidos (`localhost`, `127.0.0.1`, `aws-local`) antes de ejecutar operaciones SDK.
+- **Endpoint de salud (`/_localstack/health`):** Ruta HTTP local que expone el estado de inicialización de los servicios emulados dentro del contenedor.
+- **Credenciales ficticias (`test`/`test`):** Pares clave-secreto requeridos sintácticamente por la firma SigV4 de AWS CLI y SDKs sin otorgar acceso a cuentas reales.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Abrir una nueva pestaña de terminal sin volver a ejecutar `eval $(floci env)` o tener `AWS_PROFILE` exportado en el shell, haciendo que el SDK ignore el endpoint local o intente resolver perfiles de `~/.aws/credentials`.
 
 ```bash
 mkdir -p laboratorio-floci/modulo-22/tema-1-entorno/{src,test,scripts}
@@ -114,6 +125,11 @@ test('incluye el origen cuando la salud falla', async () => {
 });
 ```
 
+#### Ejercicio verificable 1
+Ejecuta la suite unitaria con `node --test` en `tema-1-entorno` y luego prueba `validarEndpoint('https://s3.us-east-1.amazonaws.com')` desde Node para comprobar que aborta antes de enviar tráfico de red.
+
+**Respuesta esperada:** Los tres tests en `node --test` pasan con estado `pass` y la invocación contra el dominio real lanza `Error: endpoint real detectado: https://s3.us-east-1.amazonaws.com`.
+
 </details>
 
 ### Tema 2: S3 y diagnóstico de red: objetos, metadatos y errores · Avanzado · 45 min
@@ -121,10 +137,14 @@ test('incluye el origen cuando la salud falla', async () => {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás crear un bucket, subir un objeto con metadatos, consultarlo y clasificar los errores más frecuentes con una función que devuelve una causa probable y una acción. Conocimiento previo: Tema 1, CLI de AWS instalada y el emulador en ejecución.
+#### Objetivos
+Al finalizar este tema podrás: crear un bucket S3, subir un objeto con metadatos personalizados, consultarlo con `head-object` y clasificar sistemáticamente los errores más frecuentes de S3 (`NoSuchBucket`, `AccessDenied`, `SignatureDoesNotMatch`, `PermanentRedirect`, `ECONNREFUSED`) en causa probable y acción. Conocimiento previo: Tema 1, CLI de AWS instalada y el emulador en ejecución.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Cuando una aplicación falla al leer o escribir en S3, los desarrolladores suelen asumir un bug de código o de permisos IAM cuando la causa real puede ser un puerto caído (`ECONNREFUSED`), una región distinta (`PermanentRedirect`) o un bucket no inicializado (`NoSuchBucket`).
+
+> **Modelo mental:** Diagnosticar errores de almacenamiento en la nube sigue un árbol de descarte de cuatro capas de red a dato: conectividad HTTP al endpoint -> validez de firma SigV4 y región -> existencia del contenedor/bucket -> existencia exacta de la clave y metadatos del objeto.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
   E["Error al operar S3"] --> A{"¿Responde el endpoint?"}
@@ -138,12 +158,19 @@ flowchart TD
   D -->|"existe"| F["Revisa metadatos y contenido"]
 ```
 
+#### Glosario del tema
+- **`head-object`:** Operación ligera de la API S3 que recupera únicamente encabezados HTTP y metadatos personalizados (`x-amz-meta-*`) sin descargar el cuerpo del objeto.
+- **`SignatureDoesNotMatch`:** Error devuelto por S3 cuando la firma criptográfica SigV4 calculada por el cliente no coincide con la esperada por el servidor (clave secreta, región o payload).
+- **Prefijo en S3:** Subcadena inicial de la clave de un objeto (por ejemplo `envios/`) que simula carpetas lógicas aunque S3 almacena objetos en un espacio plano.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Confundir `NoSuchBucket` con un error `404` de clave inexistente en `head-object`, o añadir una barra inicial `/` en `--key /envios/RF-1.json` creando una ruta distinta a `envios/RF-1.json`.
 
 ```bash
 mkdir -p laboratorio-floci/modulo-22/tema-2-s3/{src,test,datos}
@@ -223,6 +250,11 @@ aws s3api head-object \
 node --test
 ```
 
+#### Ejercicio verificable 2
+Sube `datos/RF-1.json` con `--metadata origen=laboratorio,tema=s3`, ejecuta `aws s3api head-object --bucket rutaflow-labs --key envios/RF-1.json --query 'Metadata'` y corre `node --test` para validar los cuatro casos de `explicarErrorS3`.
+
+**Respuesta esperada:** `head-object` devuelve `{"origen": "laboratorio", "tema": "s3"}` y `node --test` reporta los 4 tests en estado `pass` clasificando correctamente `NoSuchBucket`, `SignatureDoesNotMatch`, `ECONNREFUSED` y errores desconocidos.
+
 </details>
 
 ### Tema 3: Contenedores y CI: una imagen que se prueba contra Floci · Avanzado · 45 min
@@ -230,10 +262,14 @@ node --test
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás construir una imagen sin dependencias externas, esperar a que Floci responda desde otro contenedor y ejecutar una prueba de humo que falle con un mensaje útil si la red está mal configurada. Conocimiento previo: Temas 1 y 2, Docker y Docker Compose instalados.
+#### Objetivos
+Al finalizar este tema podrás: empaquetar una prueba de humo en una imagen Docker sin dependencias externas, esperar activamente a que el endpoint de salud de Floci responda desde otro contenedor dentro de la red de Compose y diagnosticar fallos de resolución de nombres. Conocimiento previo: Temas 1 y 2, Docker y Docker Compose instalados.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Un error clásico en pipelines con Docker Compose es asumir que porque el contenedor del emulador o base de datos ya inició (`depends_on`), la API HTTP ya escucha peticiones, provocando fallos intermitentes (`ECONNREFUSED`) o llamadas erróneas a `localhost` desde dentro de otro contenedor.
+
+> **Modelo mental:** Dentro de un contenedor Docker, `localhost` apunta al propio contenedor y no al host ni a contenedores vecinos; la comunicación entre servicios usa el nombre del servicio Compose (`http://aws-local:4566`), y la disponibilidad real solo se confirma haciendo polling sobre el endpoint de salud (`esperarSalud`).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   B["docker compose build"] --> I["Imagen del verificador"]
@@ -245,12 +281,19 @@ flowchart LR
   L --> D["docker compose down -v"]
 ```
 
+#### Glosario del tema
+- **Red de Docker Compose:** Red bridge aislada donde cada servicio declarado en `docker-compose.yml` es resoluble por su nombre de servicio mediante DNS interno.
+- **Sondeo de disponibilidad (Readiness polling):** Bucle acotado de reintentos con espera exponencial o fija hasta que una API responde HTTP `200`, distinto al arranque del proceso.
+- **Prueba de humo (Smoke test):** Verificación mínima y rápida que confirma que el entorno integrado responde antes de ejecutar suites extensas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Configurar `AWS_ENDPOINT_URL=http://localhost:4566` dentro de un contenedor de pruebas en Compose en lugar de `http://aws-local:4566`, haciendo que el verificador intente conectarse a sí mismo y agote los reintentos con `ECONNREFUSED`.
 
 ```bash
 mkdir -p laboratorio-floci/modulo-22/tema-3-contenedor/{src,test}
@@ -339,6 +382,11 @@ COPY test ./test
 CMD ["node", "--test"]
 ```
 
+#### Ejercicio verificable 3
+Construye la imagen del verificador con `docker build -t verificador-floci .` y ejecuta las pruebas unitarias de `esperarSalud` con `docker run --rm verificador-floci` (o conectado a la red de Compose con `-e AWS_ENDPOINT_URL=http://aws-local:4566`).
+
+**Respuesta esperada:** La imagen construye sin instalar paquetes externos (`npm` vacío) y `node --test` confirma que `esperarSalud` reintenta ante `ECONNREFUSED`, resuelve al tercer intento y lanza el mensaje con el endpoint exacto cuando agota intentos.
+
 </details>
 
 ### Tema 4: Terraform, SQS y operación: infraestructura reproducible y ejercicios · Avanzado · 45 min
@@ -346,10 +394,14 @@ CMD ["node", "--test"]
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás declarar una cola SQS y un bucket S3 contra Floci, leer un plan, aplicar cambios, enviar y recibir un mensaje y destruir todo sin dejar recursos. Conocimiento previo: Temas 1 a 3, Terraform instalado y el emulador en ejecución.
+#### Objetivos
+Al finalizar este tema podrás: declarar un bucket S3 y una cola SQS en Terraform apuntando a Floci, revisar y guardar un plan de ejecución, aplicar la infraestructura, enviar y consumir un mensaje JSON con AWS CLI y destruir todos los recursos sin dejar residuos. Conocimiento previo: Temas 1 a 3, Terraform instalado y el emulador en ejecución.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Ejecutar `terraform apply` contra un emulador local sin las banderas de omisión de metadatos (`skip_credentials_validation`, `s3_use_path_style`) bloquea el `plan` durante minutos intentando contactar al servicio STS o IMDS de AWS real, o falla al resolver subdominios `<bucket>.localhost`.
+
+> **Modelo mental:** Terraform gestiona un grafo de estado declarativo (`plan` -> `apply` -> `output` -> `destroy`) donde el bloque `provider "aws"` traduce llamadas CRUD hacia `http://localhost:4566` usando acceso *path-style* para S3, manteniendo idempotencia entre infraestructura y estado guardado.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   H["main.tf"] --> P["terraform plan"]
@@ -363,12 +415,19 @@ flowchart LR
   D["terraform destroy"] --> R
 ```
 
+#### Glosario del tema
+- **`s3_use_path_style`:** Opción del proveedor AWS de Terraform que envía peticiones a `http://localhost:4566/<bucket>` en lugar de `<bucket>.localhost:4566`, evitando fallos de resolución DNS local.
+- **Plan guardado (`-out=laboratorio.tfplan`):** Instantánea binaria del plan revisado que garantiza que `terraform apply` ejecutará exactamente los cambios aprobados y no otros posteriores.
+- **Ciclo completo IaC (`apply` / `destroy`):** Validación de punta a punta que demuestra no solo que la infraestructura se crea de cero, sino también que puede desmontarse limpiamente sin dependencias colgadas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Omitir `s3_use_path_style = true` o `skip_requesting_account_id = true` en el bloque `provider "aws"` al trabajar con emuladores locales, o ejecutar `terraform destroy` sin comprobar que el bucket S3 esté vacío cuando no se habilitó `force_destroy`.
 
 ```bash
 mkdir -p laboratorio-floci/modulo-22/tema-4-terraform
@@ -438,5 +497,10 @@ aws sqs receive-message \
   --query 'Messages[0].Body'
 terraform destroy -auto-approve
 ```
+
+#### Ejercicio verificable 4
+Aplica `laboratorio.tfplan`, envía el mensaje `{"tipo":"EntregaConfirmada","envio":"RF-1"}` a la URL devuelta por `terraform output -raw cola_url`, léelo con `receive-message` y finalmente ejecuta `terraform destroy -auto-approve` comprobando con `terraform show` que no quedan recursos gestionados.
+
+**Respuesta esperada:** `aws sqs receive-message` imprime `"{\"tipo\":\"EntregaConfirmada\",\"envio\":\"RF-1\"}"`, `terraform destroy` reporta `Destroy complete! Resources: 2 destroyed.` y `terraform show` no lista recursos activos.
 
 </details>

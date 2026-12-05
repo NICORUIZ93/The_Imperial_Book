@@ -92,7 +92,7 @@ mañana el pago con criptomonedas, cada parte del código que decide «qué hace
 - **Ejemplo:** `switch (pago) { case PagoTarjeta t -> …; case PagoTransferencia t -> …; case PagoEfectivo e -> …; }`.
 - **Error típico:** agregar una variante y no actualizar el `switch`: `the switch expression does not cover all possible input values`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -566,7 +566,7 @@ repite el tipo dos veces y un casteo equivocado explota en ejecución. ¿Cómo p
 - **Ejemplo:** `case PagoEfectivo efectivo` antes de `case PagoEfectivo efectivo when …` domina al segundo.
 - **Error típico:** ordenar de lo general a lo específico: `this case label is dominated by a preceding case label`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -960,7 +960,7 @@ de Tienda Aurora es un texto de varias líneas que hoy se arma con `+` y `\n`. �
 - **Ejemplo:** `"""\n    Pedido: %s\n    """.formatted("PED-100")` da `Pedido: PED-100\n`.
 - **Error típico:** escribir texto en la misma línea que las `"""` de apertura: no compila.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

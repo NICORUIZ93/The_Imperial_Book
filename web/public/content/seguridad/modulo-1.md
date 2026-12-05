@@ -118,7 +118,7 @@ Módulo 4, Tema 4) y el **riesgo** (Tema 1 del Módulo 0 de este curso).
 - **Ejemplo:** `CVE-2020-36518;2026-12-31;equipo-inventario;...` deja pasar la de Jackson hasta fin de año.
 - **Error típico:** ignorar el hallazgo para siempre en la configuración del escáner, sin fecha ni dueño.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El analizador lee el árbol de dependencias tal como lo imprime Gradle: la sangría dice quién trae a quién, y una
 flecha `pedida -> resuelta` indica qué versión ganó. Para cada dependencia busca avisos del mismo paquete cuyo rango
 contenga su versión. Cada hallazgo se clasifica por severidad y se compara con la política: lo crítico y lo alto
@@ -538,7 +538,7 @@ Este tema usa **cifrado simétrico**, **AES-GCM**, **nonce** y la diferencia ent
 - **Ejemplo:** AWS KMS, Google Cloud KMS, Azure Key Vault o el motor Transit de Vault hacen lo que `envolver` y `desenvolver` hacen aquí.
 - **Error típico:** dar a la aplicación permiso para leer la clave maestra en lugar de permiso solo para desenvolver.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Para cifrar, el programa genera una DEK nueva, cifra cada valor con AES-GCM usando el nombre de la propiedad como AAD,
 envuelve la DEK con la clave maestra y escribe todo en un archivo que conserva los nombres legibles. Para descifrar,
 desenvuelve la DEK con la clave maestra y descifra cada valor con su nombre. Para rotar, desenvuelve con la maestra
@@ -904,7 +904,7 @@ Este tema usa la **integración continua** (Fundamentos, Módulo 4, Tema 4), el 
 - **Ejemplo:** `gradle/actions/setup-gradle@main` es código de otra organización corriendo con tu token.
 - **Error típico:** revisar las dependencias de la aplicación (Tema 1) y no las del pipeline.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El revisor lee el workflow línea por línea y aplica cinco reglas: R1, no hay `permissions:` arriba; R2, hay
 `write-all`; R3, una acción no está fijada a un SHA de 40 caracteres; R4, `pull_request_target` junto con checkout de
 la cabeza del pull request; R5, un `run:` que interpola un dato del pull request. Las de severidad media avisan; las
@@ -1194,7 +1194,7 @@ seguridad** (Tema 1 de este módulo).
 - **Ejemplo:** el SBOM conecta la construcción (qué entró) con el despliegue (qué corre).
 - **Error típico:** confiar en el registro de paquetes sin comprobar sumas ni firmas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El generador recorre los `.jar` de una carpeta. Para cada uno busca `META-INF/maven/.../pom.properties`; si existe, de
 ahí salen grupo, artefacto y versión. Si no, usa el manifiesto y el nombre del archivo, y lo registra como evidencia más
 débil. Calcula el SHA-256 de cada jar y escribe el SBOM. Después, el mismo SBOM sirve para dos consultas: comparar los
@@ -1537,7 +1537,7 @@ Módulo 0, Tema 2).
 - **Ejemplo:** `ServicioSeguro.java` envía las dos; el DAST las comprueba.
 - **Error típico:** poner una CSP permisiva (`unsafe-inline`) para que «no se rompa nada», con lo que pierde casi todo su efecto.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El SAST le pide a `javac` el árbol de sintaxis del archivo y lo recorre con un visitante: en cada llamada mira el
 nombre del método y la forma de sus argumentos; en cada variable, su nombre y su valor inicial. El DAST arranca sin
 código: envía sondas al servicio en marcha y decide por lo que vuelve. Cada uno ve cosas que el otro no ve.
@@ -1982,7 +1982,7 @@ Tema 2) y la **superficie de ataque** como parte del **modelo de amenazas** (Tem
 - **Ejemplo:** este tema solo escanea `127.0.0.1` con servicios que el propio programa levanta.
 - **Error típico:** escanear la IP pública de la empresa desde la casa sin avisar a nadie.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El programa levanta dos servicios de laboratorio con un banner cada uno. Luego lanza cien intentos de conexión en
 paralelo, uno por puerto, con un tiempo límite de 300 ms. Si la conexión se completa, lee hasta 64 bytes y se queda con
 la primera línea como banner. Si el sistema la rechaza, el puerto está cerrado; si se agota el tiempo, filtrado.

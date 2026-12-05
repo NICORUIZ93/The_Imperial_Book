@@ -7,15 +7,26 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a acumular eventos reales de "entregado" en un stream Firehose que los deja en S3 sin que escribas ningún consumidor. Prerrequisitos: Módulo 19 completo.
+#### Objetivos
+Al finalizar este tema podrás: acumular eventos reales de `"entregado"` en un stream de Amazon Data Firehose que los deposita automáticamente en S3 sin escribir ni operar ningún consumidor propio. Prerrequisitos: Módulo 19 completo.
+
+> **Problema real:** En pipelines de auditoría y telemetría en AWS/Floci, mantener procesos consumidores propios (EC2, ECS o Lambda) solo para agrupar eventos por tamaño o intervalo, comprimirlos y escribir objetos en S3 genera costos de cómputo continuos, riesgo de pérdida en reinicios y miles de archivos minúsculos que degradan consultas posteriores en Athena.
+
+> **Modelo mental:** Amazon Data Firehose funciona como una tubería de entrega gestionada sin shards visibles ni código consumidor: los productores envían registros mediante `PutRecord` o `PutRecordBatch`, el servicio los retiene en un búfer temporal definido por tamaño (MB) o tiempo (segundos) y los vuelca en bloques consolidados hacia el destino configurado (como S3).
+
+#### Glosario del tema
+- **Delivery Stream:** Recurso gestionado de Firehose que recibe registros entrantes, los agrupa en búfer y los entrega automáticamente a un destino final.
+- **Buffering (`SizeInMBs` / `IntervalInSeconds`):** Ventana dual que determina cuándo Firehose vacía sus registros acumulados hacia S3 (lo que ocurra primero: alcanzar el tamaño límite o vencer el tiempo).
+- **PutRecord / PutRecordBatch:** Operaciones de API de plano de datos usadas por los productores para inyectar uno o hasta 500 registros en un delivery stream.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Esperar que cada `put-record` aparezca al instante como un objeto en S3 en producción sin considerar el intervalo de búfer (por defecto 60–300 s en AWS real), o configurar un rol IAM sin permisos `s3:PutObject`, `s3:GetBucketLocation` y `s3:AbortMultipartUpload` sobre el bucket destino.
 ```bash
 # archivo: src/labs/modulo-26/tema-1-firehose.sh — ejecutar con: bash tema-1-firehose.sh
 aws firehose create-delivery-stream --delivery-stream-name demo-eventos
@@ -35,6 +46,18 @@ done
 aws s3 ls s3://floci-firehose-results/ --recursive
 ```
 
+#### Ejercicio verificable 1
+Inspecciona la configuración del stream `demo-eventos`, envía un sexto registro con la guía `RF-006` y verifica que `PutRecord` devuelve un `RecordId` válido y el stream permanece en estado `ACTIVE`.
+
+```bash
+aws firehose describe-delivery-stream --delivery-stream-name demo-eventos \
+  --query 'DeliveryStreamDescription.{Nombre:DeliveryStreamName,Estado:DeliveryStreamStatus}'
+aws firehose put-record --delivery-stream-name demo-eventos \
+  --record '{"Data":"{\"guia\":\"RF-006\",\"evento\":\"entregado\"}"}'
+```
+
+**Respuesta esperada:** `describe-delivery-stream` devuelve `"Nombre": "demo-eventos"` y `"Estado": "ACTIVE"`, y `put-record` responde con un objeto JSON que contiene `"RecordId": "..."` junto a la aparición de los objetos acumulados al listar `s3://floci-firehose-results/`.
+
 </details>
 
 ### Tema 2: Firehose vs Kinesis Data Streams — quién consume los datos · Avanzado · 40 min
@@ -42,10 +65,14 @@ aws s3 ls s3://floci-firehose-results/ --recursive
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a comparar, con comandos reales, el stream de ubicaciones del Módulo 17 (que tú consumís) contra demo-eventos del Tema 1 (que Firehose consume por vos). Prerrequisitos: Módulo 17 completo, Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: comparar, con comandos reales, el stream de ubicaciones particionado del Módulo 17 (que tú consumes con código propio) contra `demo-eventos` del Tema 1 (que Firehose consume y entrega por ti). Prerrequisitos: Módulo 17 completo, Tema 1 de este módulo.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Equipos de arquitectura suelen elegir Kinesis Data Streams cuando solo necesitaban archivar eventos en S3 —pagando por capacidad aprovisionada de shards y manteniendo consumidores con manejo de checkpoints— o adoptan Firehose cuando varios microservicios necesitaban leer el mismo flujo en tiempo real con latencia subsegundo y reprocesamiento histórico (replay).
+
+> **Modelo mental:** La diferencia estructural está en la propiedad del cursor de lectura: Kinesis Data Streams expone shards, números de secuencia e iteradores de shard con retención de 24 horas a 365 días para múltiples consumidores en paralelo (fan-out); Firehose oculta los shards y actúa como consumidor único gestionado orientado a entrega en lotes hacia almacenamiento o analítica.
+
+#### LA ANALOGÍA
 Operar un consumidor propio es conducir el camión tú mismo; delegar en Firehose es contratar una empresa de logística que entrega sin que manejes nada en el camino.
 
 **Conceptos clave:** consumidor propio vs entrega gestionada, latencia de entrega, transformación en tránsito.
@@ -80,12 +107,19 @@ aws kinesis describe-stream --stream-name demo-stream --query 'StreamDescription
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Compara el consumo interactivo de posiciones con su archivo analítico. Justifica quién controla lectura, reintentos y retención en cada alternativa y comprueba un lote de eventos con identificadores conocidos.
 
+#### Glosario del tema
+- **Shard:** Unidad base de capacidad e ingestión en Kinesis Data Streams (hasta 1 MB/s o 1 000 registros/s de entrada y 2 MB/s de salida).
+- **Shard Iterator:** Puntero temporal de lectura (`TRIM_HORIZON`, `LATEST`, `AT_SEQUENCE_NUMBER`) que un consumidor propio necesita para leer registros de Kinesis.
+- **Fan-out:** Patrón en el que dos o más consumidores independientes leen simultáneamente el mismo stream de datos sin interferir entre sí.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Intentar llamar operaciones de Kinesis (`get-shard-iterator` o `get-records`) sobre un delivery stream de Firehose, o crear un stream Kinesis con un único shard y superar su cuota de escritura de 1 MB/s o 1 000 registros/s provocando errores `ProvisionedThroughputExceededException`.
 ```bash
 # archivo: src/labs/modulo-26/tema-2-comparar-firehose-kinesis.sh — ejecutar con: bash tema-2-comparar-firehose-kinesis.sh
 aws firehose describe-delivery-stream --delivery-stream-name demo-eventos \
@@ -100,6 +134,16 @@ aws kinesis create-stream --stream-name rutaflow-ubicacion-conductores --shard-c
 aws kinesis describe-stream --stream-name rutaflow-ubicacion-conductores --query 'StreamDescription.Shards'
 ```
 
+#### Ejercicio verificable 2
+Lista los shards del stream `rutaflow-ubicacion-conductores` con `aws kinesis list-shards` y compáralo con la salida de `aws firehose list-delivery-streams` para evidenciar qué servicio expone particiones de lectura y cuál solo nombres de entrega.
+
+```bash
+aws kinesis list-shards --stream-name rutaflow-ubicacion-conductores --query 'Shards[].ShardId'
+aws firehose list-delivery-streams --query 'DeliveryStreamNames'
+```
+
+**Respuesta esperada:** `list-shards` devuelve al menos un identificador como `["shardId-000000000000"]` (indicando que el consumidor debe iterar shards), mientras que `list-delivery-streams` devuelve únicamente el arreglo de nombres como `["demo-eventos"]` sin ningún shard asociado.
+
 </details>
 
 ### Tema 3: EventBridge Pipes — conectar origen y destino sin código de pegamento · Avanzado · 40 min
@@ -107,15 +151,26 @@ aws kinesis describe-stream --stream-name rutaflow-ubicacion-conductores --query
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a conectar una cola de notificaciones directamente a una Lambda con un pipe, sin escribir ninguna función que haga polling. Prerrequisitos: Módulo 11 completo.
+#### Objetivos
+Al finalizar este tema podrás: conectar una cola SQS de notificaciones directamente a una función Lambda mediante un EventBridge Pipe, sin escribir ni mantener ninguna función intermedia que haga polling. Prerrequisitos: Módulo 11 completo.
+
+> **Problema real:** Escribir y mantener funciones Lambda o microservicios cuyo único propósito es hacer polling continuo de una cola SQS, leer un stream de DynamoDB o consumir Kinesis solo para filtrar unos pocos campos y reenviar mensajes a un destino genera código "pegamento" repetitivo, latencia extra y fallos silenciosos en la gestión de lotes y reintentos.
+
+> **Modelo mental:** EventBridge Pipes es un conducto declarativo punto a punto de 4 etapas (`Source → Filtering → Enrichment → Target`) que gestiona automáticamente el polling, la agrupación en lotes y la conservación de orden entre un único origen con eventos y un único destino, descartando mensajes no deseados antes de invocar enriquecimiento o destino.
+
+#### Glosario del tema
+- **EventBridge Pipe:** Recurso de integración 1:1 gestionado que lee de un origen compatible (SQS, Kinesis, DynamoDB Streams, Kafka/MQ) y entrega a un destino sin código de polling.
+- **FilterCriteria:** Regla JSON declarativa evaluada en la etapa de filtrado del pipe para descartar eventos irrelevantes sin generar invocaciones ni costos de destino.
+- **Enrichment:** Etapa opcional del pipe que transforma o complementa cada lote de eventos mediante Lambda, Step Functions, API Gateway o API Destinations antes de enviarlo al destino.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Configurar un `--role-arn` en el pipe sin permisos duales (`sqs:ReceiveMessage`/`sqs:DeleteMessage`/`sqs:GetQueueAttributes` en el origen y `lambda:InvokeFunction` en el destino), o definir el patrón de `FilterCriteria` buscando campos en la raíz del evento cuando en mensajes SQS el JSON del usuario llega encapsulado dentro de la propiedad `"body"`.
 ```bash
 # archivo: src/labs/modulo-26/tema-3-pipe.sh — ejecutar con: bash tema-3-pipe.sh
 # Crea la cola aquí mismo: el ejercicio no depende de haber corrido nada antes.
@@ -141,6 +196,16 @@ aws sqs send-message --queue-url "$COLA_URL" --message-body '{"tarea":"notificar
 aws logs tail /aws/lambda/demo-notificar --since 1m
 ```
 
+#### Ejercicio verificable 3
+Verifica el estado y los extremos configurados de `demo-pipe` mediante `describe-pipe` y confirma en una sola consulta JSON que su `Source` apunta a `demo-cola` y su `Target` apunta a `demo-notificar`.
+
+```bash
+aws pipes describe-pipe --name demo-pipe \
+  --query '{Nombre:Name,Estado:CurrentState,Origen:Source,Destino:Target}'
+```
+
+**Respuesta esperada:** La salida JSON muestra `"Nombre": "demo-pipe"`, `"Estado": "RUNNING"` (o estado activo del pipe en tu entorno local), `"Origen": "arn:aws:sqs:us-east-1:000000000000:demo-cola"` y `"Destino": "arn:aws:lambda:us-east-1:000000000000:function:demo-notificar"`.
+
 </details>
 
 ### Tema 4: Cuándo usar Pipes frente a reglas EventBridge o Step Functions · Avanzado · 40 min
@@ -148,15 +213,26 @@ aws logs tail /aws/lambda/demo-notificar --since 1m
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a confirmar, consultando las tres APIs reales, que RutaFlow ya usa las tres piezas de integración donde corresponde: Pipes, reglas EventBridge y Step Functions. Prerrequisitos: Módulos 11 y 16, Tema 3 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: confirmar, consultando las tres APIs reales, cuándo RutaFlow debe usar EventBridge Pipes, reglas de EventBridge Event Bus o máquinas de estado de Step Functions según la topología de integración. Prerrequisitos: Módulos 11 y 16, Tema 3 de este módulo.
+
+> **Problema real:** Sin criterios claros de topología, los equipos terminan orquestando simples reenvíos 1:1 con Step Functions (pagando transiciones de estado por cada mensaje) o intentando forzar lógica multi-paso con compensaciones y esperas largas dentro de reglas de EventBridge o Pipes sin estado persistente.
+
+> **Modelo mental:** Las tres herramientas cubren ejes ortogonales: **EventBridge Pipes** resuelve integración **1:1** desde orígenes con polling/orden hacia un destino; **EventBridge Event Bus** resuelve enrutamiento **N:M** desacoplado por reglas de contenido hacia múltiples suscriptores; **Step Functions** resuelve **orquestación con estado**, bifurcaciones, reintentos por paso y manejo de fallos (Saga).
+
+#### Glosario del tema
+- **Enrutamiento N:M (Event Bus):** Patrón pub/sub donde múltiples productores publican eventos en un bus central y múltiples reglas independientes los distribuyen a distintos destinos.
+- **Orquestación con estado:** Coordinación explícita de pasos secuenciales, paralelos o compensatorios cuyo progreso persiste entre invocaciones (Step Functions).
+- **Integración punto a punto (1:1):** Conexión directa entre un único origen de flujo/cola y un único destino con preservación de orden y filtrado previo (Pipes).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Omitir `--event-bus-name` al ejecutar `aws events list-rules` (consultando por defecto el bus `default` en lugar del bus personalizado `rutaflow-eventos` y asumiendo por error que no existen reglas), o asumir que una regla de EventBridge Event Bus puede hacer polling nativo de una cola SQS sin un Pipe intermedio.
 ```bash
 # archivo: src/labs/modulo-26/tema-4-cuando-cada-uno.sh — ejecutar con: bash tema-4-cuando-cada-uno.sh
 aws pipes describe-pipe --name demo-pipe --query 'Source'
@@ -173,6 +249,17 @@ aws pipes describe-pipe --name demo-pipe --query 'Source'
 aws events list-rules --event-bus-name rutaflow-eventos --query 'Rules[].Name'
 aws stepfunctions list-state-machines --query 'stateMachines[].name'
 ```
+
+#### Ejercicio verificable 4
+Ejecuta una inspección conjunta en formato tabla de los pipes activos, las reglas del bus `rutaflow-eventos` (o `demo-bus`) y las máquinas de estado disponibles para documentar qué pieza atiende cada patrón en tu entorno.
+
+```bash
+aws pipes list-pipes --query 'Pipes[].{Nombre:Name,Estado:CurrentState}' --output table
+aws events list-rules --event-bus-name rutaflow-eventos --query 'Rules[].{Regla:Name,Estado:State}' --output table 2>/dev/null || true
+aws stepfunctions list-state-machines --query 'stateMachines[].{Maquina:name,Tipo:type}' --output table
+```
+
+**Respuesta esperada:** Tres tablas claras donde `list-pipes` muestra `demo-pipe` (integración 1:1), `list-rules` lista las reglas de enrutamiento del bus (si ya fue creado en el laboratorio) y `list-state-machines` lista las máquinas de estado de orquestación registradas en Floci.
 
 </details>
 

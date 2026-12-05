@@ -11,10 +11,25 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás evaluar React Server Components desde cero. Prerrequisitos: Node.js LTS, npm y editor. Verifica node --version y npm --version.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Crear un proyecto Next.js con App Router y reconocer que todo componente es un Server Component por defecto salvo que incluya `"use client"`.
+- Escribir un Server Component `async` (`PaginaTareas`) que consulta datos directamente en el servidor sin enviar lógica ni dependencias de base de datos al bundle del navegador.
+- Distinguir qué responsabilidades pertenecen al servidor (lectura de datos, secretos, acceso a BD) y cuáles requieren ejecución en cliente.
+
+> **Problema real:** En una SPA clásica, una página de listado descargaba el bundle JS, montaba el componente, disparaba un `useEffect` hacia una ruta API y recién entonces consultaba la base de datos, sumando latencia de red en cascada y enviando librerías pesadas de formateo al navegador sin necesidad.
+
+> **Modelo mental:** Un Server Component se ejecuta exclusivamente en el servidor y envía al cliente solo el resultado serializado del árbol React (payload RSC), nunca su código JavaScript ni sus importaciones. Por eso puede ser `async` y acceder directo a `db.tarea.findMany()` con cero kilobytes extra en el cliente.
+
+#### Glosario del tema
+
+- **React Server Component (RSC):** Componente que solo se ejecuta en el servidor, soporta `async/await` en su cuerpo y no se incluye en el JavaScript enviado al navegador.
+- **App Router:** Enrutador de Next.js basado en `app/` donde todos los archivos `page.tsx` y `layout.tsx` son Server Components por defecto.
+- **Payload RSC:** Representación serializada del árbol de componentes renderizado en el servidor que React reconstruye en el cliente sin re-ejecutar el código de servidor.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["React Component"]
@@ -42,7 +57,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```tsx
 async function PaginaTareas() {
@@ -67,6 +82,14 @@ cd app
 npm run dev
 ```
 
+> **Trampa común:** Intentar usar hooks de cliente (`useState`, `useEffect`) o manejadores como `onClick` dentro de `PaginaTareas` sin marcar el componente interactivo con `"use client"`, o asumir que un proyecto Vite estándar ejecuta Server Components igual que Next.js.
+
+#### Ejercicio verificable 1
+
+En `PaginaTareas`, si importas una librería pesada de 80 kB para formatear fechas o acceder a `db.tarea.findMany()`, ¿cuántos kilobytes de esa librería se descargan en el navegador del usuario?
+
+**Respuesta esperada:** Cero kilobytes. Al ser un Server Component (sin `"use client"`), `PaginaTareas` y sus dependencias se ejecutan únicamente en el servidor y solo envían al cliente el resultado renderizado para `ListaTareas`.
+
 </details>
 
 ### Tema 2: use client para interactividad · Avanzado · 45 min
@@ -74,8 +97,23 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a marcar BotonConfirmarEntrega con "use client" porque usa useState, mientras PaginaEnvio (su padre) permanece como Server Component. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Colocar la directiva `"use client"` en `BotonConfirmarEntrega` para habilitar `useState` y `onClick` manteniendo `PaginaEnvio` como Server Component.
+- Pasar props serializables (`envioId: string`) desde un Server Component hacia un Client Component a través de la frontera cliente/servidor.
+- Comprobar con `npm run build` que la frontera `"use client"` compila sin errores y minimiza el JavaScript enviado al cliente.
+
+> **Problema real:** Un desarrollador puso `"use client"` en la parte superior de `page.tsx` solo para añadir un botón con `useState`, convirtiendo toda la página y sus hijos en Client Components y rompiendo el acceso `async` directo a la base de datos en el servidor.
+
+> **Modelo mental:** `"use client"` no significa "renderizar solo en el navegador"; marca la frontera de módulo a partir de la cual el código y sus importaciones se incluyen en el bundle del cliente para hidratarse y responder a eventos. Empujar esa directiva hacia las hojas interactivas (`BotonConfirmarEntrega`) conserva el resto del árbol ligero en el servidor.
+
+#### Glosario del tema
+
+- **Directiva `"use client"`:** Declaración en la primera línea de un archivo que define la frontera entre código exclusivo de servidor y módulos que se empaquetan para el cliente.
+- **Props serializables:** Valores que pueden atravesar la red en el payload RSC (strings, números, booleanos, objetos planos y arrays); excluye funciones, instancias de clase o conexiones de BD.
+- **Hoja interactiva:** Componente pequeño al final del árbol que encapsula estado y eventos (`BotonConfirmarEntrega`), dejando el layout y la obtención de datos en Server Components padres.
 
 </details>
 
@@ -85,7 +123,7 @@ Al finalizar vas a marcar BotonConfirmarEntrega con "use client" porque usa useS
 #### Objetivo observable
 Al finalizar vas a marcar `BotonConfirmarEntrega` con `"use client"` porque usa `useState`, mientras `PaginaEnvio` (su padre) permanece como Server Component. Prerrequisitos: Tema 1 de este módulo.
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```tsx
 // src/components/BotonConfirmarEntrega.tsx
@@ -134,6 +172,14 @@ export default async function PaginaEnvio({ params }: { params: Promise<{ id: st
 npm run build
 ```
 
+> **Trampa común:** Intentar pasar una función creada en el Server Component `PaginaEnvio` (por ejemplo, `onConfirm={() => console.log(id)}`) como prop a `BotonConfirmarEntrega`: las funciones no son serializables a través de la frontera RSC (salvo Server Actions) y provocarán un error de compilación o ejecución.
+
+#### Ejercicio verificable 2
+
+En `PaginaEnvio`, ¿por qué el archivo no lleva `"use client"` a pesar de importar y renderizar `<BotonConfirmarEntrega envioId={envio.id} />`, y qué ocurriría si `envioId` fuera una instancia de `Date` con métodos personalizados o una función callback?
+
+**Respuesta esperada:** Porque un Server Component puede importar y renderizar Client Components sin convertirse en uno; la frontera `"use client"` empieza en `BotonConfirmarEntrega.tsx`. Si se pasara una función callback normal como prop desde el Server Component, Next.js lanzaría un error porque las props que cruzan la frontera deben ser serializables.
+
 </details>
 
 ### Tema 3: Streaming con Suspense en el servidor · Avanzado · 40 min
@@ -141,15 +187,30 @@ npm run build
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a envolver la sección de "historial de ubicaciones" de PaginaEnvio (una consulta lenta) en Suspense, para que el resto de la página se muestre sin esperarla. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Aislar una consulta lenta de servidor (`HistorialUbicaciones`) dentro de un `<Suspense fallback={...}>` para no bloquear el primer render de `PaginaEnvio`.
+- Entender cómo Next.js envía HTML inicial inmediato por streaming y sustituye el fallback cuando la promesa del Server Component se resuelve.
+- Diseñar fronteras de `Suspense` alineadas con la jerarquía visual para mejorar el tiempo hasta el primer contenido visible.
+
+> **Problema real:** `PaginaEnvio` hacía `await obtenerHistorial(envioId)` (3 segundos) en el cuerpo principal de la página antes de devolver JSX; el usuario veía una pantalla en blanco durante 3 segundos completos aunque el título, destino y botón de confirmación ya estaban listos en 20 ms.
+
+> **Modelo mental:** Con streaming SSR, el servidor no espera a que terminen todas las consultas para empezar a responder. Envía de inmediato el HTML del cascarón y el `fallback` de `<Suspense>` manteniendo la conexión HTTP abierta; en cuanto `HistorialUbicaciones` resuelve sus datos, el servidor transmite el fragmento final y React lo intercambia en su lugar sin recargar la página.
+
+#### Glosario del tema
+
+- **Streaming SSR:** Envío progresivo de la respuesta HTML desde el servidor en fragmentos conforme los componentes asíncronos terminan de resolverse.
+- **Frontera de `Suspense`:** Límite que indica a React qué parte de la pantalla puede esperar con un `fallback` sin bloquear el resto del árbol.
+- **Waterfall de datos:** Secuencia de `await` encadenados en el mismo componente que obliga a esperar una consulta lenta antes de empezar o mostrar secciones independientes.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```jsx
 <Suspense fallback={<Spinner />}>
   <SeccionLenta /> {/* el resto de la página se muestra mientras esto carga */}
@@ -173,6 +234,14 @@ async function HistorialUbicaciones({ envioId }: { envioId: string }) {
 npm run dev
 ```
 
+> **Trampa común:** Hacer `const historial = await obtenerHistorial(envio.id)` arriba en `PaginaEnvio` y pasar el array ya resuelto al hijo dentro de `<Suspense>`: el `Suspense` nunca llega a activarse porque el padre se bloqueó esperando los 3 segundos antes de renderizarlo.
+
+#### Ejercicio verificable 3
+
+En el ejemplo de `HistorialUbicaciones`, ¿qué debe ocurrir en la red y en pantalla durante los primeros 3 segundos tras abrir la ruta del envío?
+
+**Respuesta esperada:** El servidor envía inmediatamente el HTML del encabezado y del resto de la página junto con `<p>Cargando historial…</p>` mientras la respuesta HTTP permanece abierta en streaming; a los 3 segundos, cuando `obtenerHistorial(envioId)` resuelve, llega el `<ul>` con los puntos del historial y reemplaza el texto de carga.
+
 </details>
 
 ### Tema 4: Server Actions · Avanzado · 45 min
@@ -180,10 +249,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a implementar confirmarEntregaAction como Server Action, invocada directamente desde un <form> sin que escribas una ruta API propia, y a tratarla como lo que es: un endpoint POST público que Next.js crea por ti. Prerrequisitos: Tema 3 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Implementar una Server Action (`confirmarEntregaAction`) con `"use server"` conectada directamente al atributo `action` de un `<form>` sin escribir una ruta `/api/...` manual.
+- Validar las entradas recibidas (`FormData`, como el PIN) y aplicar las mismas comprobaciones de seguridad que en cualquier endpoint HTTP público.
+- Comprender el flujo POST que genera automáticamente Next.js al invocar una Server Action desde el cliente.
+
+> **Problema real:** Un equipo creó una Server Action para marcar entregas asumiendo que, como se importaba desde un componente interno, nadie fuera de la UI podía invocarla; un atacante replicó la petición `POST` con `curl` sin pasar por el formulario y alteró estados de envíos sin validar el PIN ni la sesión.
+
+> **Modelo mental:** Una Server Action es azúcar sintáctico sobre un endpoint `POST` público que el framework expone y enlaza por ti. Aunque ahorra escribir `fetch` y rutas API repetitivas, se ejecuta en el servidor con datos que vienen de internet: debe validar siempre sus argumentos, autenticar al usuario y verificar permisos antes de tocar la base de datos.
+
+#### Glosario del tema
+
+- **Server Action (`"use server"`):** Función asíncrona que corre exclusivamente en el servidor y puede invocarse desde un `<form action={...}>` o desde un Client Component mediante una petición `POST` gestionada por React/Next.js.
+- **Endpoint POST implícito:** Ruta interna que el bundler y el servidor de Next.js asignan a cada Server Action exportada; cualquiera que conozca su identificador puede enviarle una petición HTTP directa.
+- **`FormData`:** Objeto estándar del navegador que agrupa los campos de un `<form>` y se pasa automáticamente como argumento a una Server Action al enviarlo.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph LR
     A["Cliente:<br/>Formulario"] -->|POST generado<br/>por el framework| B["Server Action<br/>endpoint público"]
@@ -205,5 +289,13 @@ graph LR
 
 #### Objetivo observable
 Al finalizar vas a implementar `confirmarEntregaAction` como Server Action, invocada directamente desde un `<form>` sin que escribas una ruta API propia, y a tratarla como lo que es: un endpoint POST público que Next.js crea por ti. Prerrequisitos: Tema 3 de este módulo.
+
+> **Trampa común:** Confiar en validaciones del lado del cliente (como atributos `required` o `disabled` en el botón) y omitir la validación del PIN y de la sesión dentro de `confirmarEntregaAction`, dejando el endpoint vulnerable a envíos directos fuera del navegador.
+
+#### Ejercicio verificable 4
+
+Según el diagrama de flujo de `confirmarEntregaAction`, ¿qué debe ocurrir en el servidor si alguien envía una petición `POST` directa con un PIN incorrecto, y por qué no basta con validar el PIN en el `<form>` del cliente?
+
+**Respuesta esperada:** La Server Action debe validar el PIN en el servidor, rechazar la operación lanzando o devolviendo un error de PIN incorrecto y no modificar la base de datos. La validación en cliente es solo UX porque cualquier persona puede enviar una petición `POST` directa saltándose el formulario y el JavaScript del navegador.
 
 </details>

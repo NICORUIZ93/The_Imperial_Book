@@ -245,6 +245,88 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Redes Docker, DNS embebido y aislamiento backend-frontend",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-redes-docker-dns-embebido-y-aislamiento-backend-frontend"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Seguridad en ejecución: `USER`, `cap_drop`, `read_only` y límites de recursos",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-seguridad-en-ejecucion-user-cap-drop-read-only-y-limites-de-recursos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "BuildKit avanzado: cache mounts, secretos en build y `.dockerignore`",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-buildkit-avanzado-cache-mounts-secretos-en-build-y-dockerignore"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Builds multi-arquitectura con `buildx`, digest inmutables y OCI",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-builds-multi-arquitectura-con-buildx-digest-inmutables-y-oci"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "SBOM, escaneo de vulnerabilidades y firma criptográfica (Cosign / Trivy)",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-sbom-escaneo-de-vulnerabilidades-y-firma-criptografica-cosign-trivy"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Operación en vivo: Healthchecks reales, rotación de logs y depuración",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-operacion-en-vivo-healthchecks-reales-rotacion-de-logs-y-depuracion"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

@@ -61,13 +61,13 @@ public class GuiaEventConsumer {
 
 > **Trampa común:** Publicar con `key = null` esperando que Kafka mantenga el orden cronológico global de todas las entidades: `null` reparte en round-robin/sticky entre particiones y desordena transiciones de estado de una misma entidad.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Partición**: log físico ordenado e inmutable dentro de un topic; es la unidad real de paralelismo y orden en Kafka.
 - **Offset**: identificador entero incremental de la posición de un registro dentro de una partición.
 - **Consumer Group**: conjunto lógico de consumidores que se reparten las particiones de un topic para escalar lectura sin duplicar trabajo normal.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Compila y ejecuta esta simulación en Java puro para confirmar cómo el hash determinista asigna la misma clave siempre a la misma partición.
 
@@ -138,13 +138,13 @@ Un consumidor idempotente verifica si ese `eventId` ya surtió efecto antes de e
 
 > **Trampa común:** Reintentar indefinidamente (`maxAttempts` infinito) errores deterministas como `NullPointerException` o errores de esquema JSON. Detiene toda la partición indefinidamente ("consumer lag explosion").
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Poison Pill**: mensaje malformado o no procesable que falla siempre y bloquea el avance del consumidor si no se desvía.
 - **DLT (Dead Letter Topic)**: topic auxiliar donde aterrizan mensajes tras agotar reintentos o sufrir errores permanentes.
 - **Non-blocking retries (`@RetryableTopic`)**: estrategia que delega reintentos largos a topics secundarios escalonados para no frenar la partición principal.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Ejecuta `RetryPolicy.java` para validar la clasificación entre error transitorio y error permanente frente al límite máximo de intentos.
 
@@ -202,13 +202,13 @@ Imprime `RETRY`, `DLT`, `DLT`: solo un error transitorio dentro del presupuesto 
 
 > **Trampa común:** Publicar en Kafka dentro de un `@Transactional` de base de datos esperando que un fallo de red haga rollback automático del mensaje enviado (o peor, manteniendo abierta la conexión de base de datos mientras Kafka bloquea por red).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Dual Write**: anti-patrón de escribir de forma independiente en dos sistemas no atómicos (BD y broker) exponiéndose a inconsistencia parcial.
 - **Transactional Outbox**: tabla puente dentro de la misma BD transaccional que persiste eventos de dominio atómicamente con el agregado.
 - **CDC (Change Data Capture)**: captura en tiempo real de inserciones sobre la tabla Outbox desde el log de transacciones de la base de datos.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Comprueba en `OutboxFlow.java` qué garantiza atomicidad frente a un fallo intermedio.
 
@@ -272,12 +272,12 @@ public class OutboxFlow {
 
 > **Trampa común:** Renombrar un campo en caliente o añadir un campo obligatorio **sin valor `default`** asumiendo que todos los consumidores se actualizarán en el mismo segundo que el productor.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Schema Registry**: repositorio versionado de esquemas (Avro/Protobuf/JSON) que asigna IDs y valida reglas de compatibilidad al publicar.
 - **Compatibilidad `FULL`**: garantía bidireccional donde código antiguo y nuevo conviven leyendo mensajes de ambas versiones.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Simula la regla básica de compatibilidad `BACKWARD` al evolucionar un esquema Avro añadiendo un campo `priority`.
 

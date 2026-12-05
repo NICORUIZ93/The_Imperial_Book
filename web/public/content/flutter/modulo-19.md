@@ -144,7 +144,7 @@ capas** (Módulo 12, Tema 1).
 - **Ejemplo:** `com.google.android.gms.permission.AD_ID` aparece sin que nadie lo escribiera.
 - **Error típico:** declarar en la tienda que la app «no usa el ID de publicidad» sin mirar el manifiesto fusionado.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -746,7 +746,7 @@ errores** (Módulo 13, Tema 1).
 - **Ejemplo:** `No implementation found for method _init on channel plugins.flutter.io/google_mobile_ads`.
 - **Error típico:** tocar `MobileAds.instance` en escritorio «solo para leer algo».
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1421,7 +1421,7 @@ Este tema usa **la inyección del reloj** (Módulo 12, Tema 2), **las interfaces
 - **Ejemplo:** `intersticial: cargado` inmediatamente después de cada `mostrado`.
 - **Error típico:** pedir el anuncio en el momento de mostrarlo y hacer esperar a la persona.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2162,7 +2162,7 @@ inyección del reloj** (Módulo 12, Tema 2).
 - **Ejemplo:** `gma_mediation_applovin` hace que AdMob pueda servir anuncios de AppLovin.
 - **Error típico:** agregar redes «por si acaso» y no revisar el manifiesto fusionado ni el formulario de UMP.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

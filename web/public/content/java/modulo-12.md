@@ -171,7 +171,7 @@ existan correos válidos?
 - **Ejemplo:** `this.tags = List.copyOf(builder.tags);` crea una lista inmutable propia del `Email`.
 - **Error típico:** escribir `this.tags = tags;`: en `EmailAntes.java` la etiqueta `intruso` aparece en un correo ya creado.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -737,7 +737,7 @@ precio. ¿Cómo dejas una sola decisión de creación y cambias reglas de precio
 - **Ejemplo:** `new BigDecimal("100.00").multiply(new BigDecimal("0.90"))` da `90.0000`, con escala 4.
 - **Error típico:** `assertEquals(new BigDecimal("90.00"), total)` falla aunque el monto sea correcto; usa `compareTo(...) == 0`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1418,7 +1418,7 @@ oscuro, y nada avisó. ¿Cómo haces que una pantalla solo pueda recibir piezas 
 - **Ejemplo:** `new PantallaCheckout(new OscuroUiFactory())` crea botón e input oscuros desde la misma fábrica.
 - **Error típico:** usarla para un único producto: ahí basta una factory simple (Tema 2 de este módulo).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1904,7 +1904,7 @@ cada uno, y cómo sabes cuándo no poner ninguna?
 - **Ejemplo:** `compartidas.computeIfAbsent(clave, k -> k)` en `EtiquetaFactory` crea una sola etiqueta por combinación.
 - **Error típico:** guardar `null`: `put("C-1", null)` termina con `java.lang.NullPointerException`, a diferencia de `HashMap`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -3333,7 +3333,7 @@ heredan etiquetas que nadie pidió. ¿Cómo copias un objeto sin que la copia y 
 - **Ejemplo:** `(PlantillaCampana) super.clone()` devuelve un objeto nuevo con la **misma** lista de etiquetas.
 - **Error típico:** olvidar `implements Cloneable`: `java.lang.CloneNotSupportedException: PlantillaCampana`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

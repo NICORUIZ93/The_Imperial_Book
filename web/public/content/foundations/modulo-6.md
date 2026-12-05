@@ -150,7 +150,7 @@ Este tema usa lo que ya conoces: **precondición** y **postcondición** tienen s
 - **Ejemplo:** `@ForAll @IntRange(min = 0, max = Integer.MAX_VALUE) int stock` le pide a jqwik enteros no negativos para `stock`.
 - **Error típico:** escribir una propiedad que repite el código probado (`assertEquals(retirar(s, c), retirar(s, c))`): nunca falla y no prueba nada.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Especificar es escribir la regla de forma que no admita dos lecturas. Lo haces en tres pasos.
 
 **Paso 1: separa las proposiciones.** «No se puede retirar más de lo que hay» contiene dos ideas que se pueden
@@ -784,7 +784,7 @@ Tema 4. Aquí se usa la notación matemática de los conjuntos, que se explica e
 - **Ejemplo:** \(1 + 2 + \dots + n = \frac{n(n+1)}{2}\) para todo \(n \ge 0\).
 - **Error típico:** probar solo el paso inductivo y olvidar el caso base. Sin la primera ficha, nada cae.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 **Notación de conjuntos.** Un conjunto se escribe entre llaves: \(A = \{\text{leer}, \text{editar}\}\). \(x \in A\) se
 lee «\(x\) pertenece a \(A\)» y \(x \notin A\), «no pertenece». \(\lvert A \rvert\) es el **cardinal**: cuántos
 elementos tiene, como `A.size()`. \(\varnothing\) es el conjunto vacío. Los elementos no se repiten ni tienen orden.
@@ -1220,7 +1220,7 @@ cambio creó una dependencia circular entre capas del código. Contar a mano y r
 - **Ejemplo:** `[dominio, aplicación, infraestructura, pruebas]`.
 - **Error típico:** pedir el orden de un grafo con ciclo y no enterarse: el `ordenTopologico` de este tema lanza `IllegalStateException` y muestra el ciclo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 **Contar sin listar.** Primero preguntas: ¿la tarea se hace por pasos (multiplica) o por caminos alternativos (suma)?
 Después: ¿importa el orden? ¿se puede repetir? Estas dos preguntas eligen la fórmula.
 
@@ -1682,7 +1682,7 @@ de los Temas 2 y 3.
 - **Ejemplo:** pedidos y retraso tienen \(r = 0.95\), pero dentro de un mismo nivel de tráfico \(r = 0.27\).
 - **Error típico:** calcularla con una lista constante: la fórmula divide 0 entre 0 y devuelve `NaN` sin avisar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Hay tres caminos hacia un número, del más exacto al más realista:
 
 1. **Contar:** si puedes listar \(\Omega\) y los resultados son igual de probables, \(P(A) = \lvert A \rvert / \lvert \Omega \rvert\).

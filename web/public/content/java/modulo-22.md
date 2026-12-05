@@ -535,7 +535,7 @@ tiene dos `BOG` repetidas y un mapa «pierde» una entrada que sigue ahí. ¿Qu�
 - **Ejemplo:** `warning: [overrides] Class SinHashCode overrides equals, but neither it nor any superclass overrides hashCode method`.
 - **Error típico:** silenciarlo con `@SuppressWarnings("overrides")` fuera de un contraejemplo didáctico.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -940,7 +940,7 @@ nuevo, los envíos entregados aparecen «en ruta». ¿Qué se copió mal y qué 
 - **Ejemplo:** el conteo de `OrdinalFragil.java` imprime `{PENDIENTE=1, EN_RUTA=3, FALLIDO=1}` aunque la lista empieza por `EN_RUTA`.
 - **Error típico:** usar `HashMap<EstadoEnvio, …>`: funciona, pero el orden de recorrido no es el de los estados y gasta más memoria.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1448,7 +1448,7 @@ tarea. ¿Por qué una tarea pequeña mantiene viva una pantalla entera?
 - **Ejemplo:** la tarea anónima en `PENDIENTES` mantiene viva la `Pantalla` de 20 MB (`pantalla viva: true`).
 - **Error típico:** registrar *listeners* o tareas anónimas en un objeto de larga vida y nunca quitarlos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

@@ -81,12 +81,12 @@ try { await cb.call(async () => 'ok'); } catch (e) { console.log(e.message, cb.s
 
 > **Trampa común:** Abrir el circuito (`OPEN`) sin definir **Fallback** útil ni métricas, o reiniciar `failures` con errores `400` de validación del usuario.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`CLOSED` / `OPEN` / `HALF_OPEN`**: los tres estados clásicos del disyuntor según permita tráfico normal, corte inmediato o envíe sondas de recuperación.
 - **`opossum` / `cockatiel`**: librerías maduras de resiliencia en Node.js/TypeScript con métricas, bulkheads y timeouts componibles.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué cuando el circuito está `OPEN` las peticiones se rechazan en menos de 1 milisegundo sin tocar la red?
 
@@ -149,12 +149,12 @@ console.log(await retry(flaky), 'attempts:', calls);
 
 > **Trampa común:** Reintentar sin límite `while(true)`, reintentar errores de validación `400`, o reintentar `POST /charges` sin `Idempotency-Key`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Exponential Backoff**: incremento multiplicativo del tiempo de espera tras cada fallo consecutivo (`100 ms, 200 ms, 400 ms...`).
 - **Full Jitter**: componente aleatorio uniforme aplicado sobre la espera calculada para evitar sincronización de clientes (**thundering herd**).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si la pasarela externa de pagos devuelve `HTTP 402 Payment Required` (tarjeta sin fondos), ¿cuántas veces debería reintentar el backend?
 
@@ -211,12 +211,12 @@ En Redis con múltiples réplicas usa **Lua atómico** (`INCR key` + `PEXPIRE ke
 
 > **Trampa común:** Ejecutar `INCR` y después `EXPIRE` como dos comandos Redis independientes sin transacción Lua: si cae la red justo tras `INCR`, la clave queda bloqueando a esa IP **para siempre** sin TTL.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Token Bucket / Sliding Window**: algoritmos de rate limiting que suavizan picos de borde evitando el salto brusco de doble ráfaga al cambiar el minuto de reloj (*Fixed Window boundary spike*).
 - **Cabecera `Retry-After`**: cabecera estándar devuelta junto a HTTP `429` o `503` indicando cuántos segundos esperar antes del próximo intento.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué limitar únicamente por dirección IP (`req.ip`) provoca falsos positivos bloqueando usuarios inocentes en aplicaciones móviles o redes empresariales?
 
@@ -279,12 +279,12 @@ Configura timeouts en todas las capas, nunca en una sola:
 
 > **Trampa común:** Usar `setTimeout` dentro de `Promise.race` olvidando `clearTimeout(timer)` en el bloque `finally`, dejando timers vivos durante segundos/minutos tras peticiones rápidas exitosas (fuga de handles).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`AbortController` / `AbortSignal`**: API estándar Web/Node para propagar señales de cancelación cooperativa a `fetch`, streams, timers y consultas cancelables.
 - **`statement_timeout`**: límite máximo en PostgreSQL para abortar en el motor cualquier query lenta evitando que siga quemando CPU tras expirar el cliente Node.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si el API Gateway corta una petición del usuario al cabo de 2 segundos (`504`), pero PostgreSQL no tiene `statement_timeout` configurado en una query pesada de reporte de 40 segundos, ¿qué sucede en el servidor SQL?
 
@@ -337,12 +337,12 @@ console.log(await safeRecommendations());
 
 > **Trampa común:** Ocultar fallos reales devolviendo valores falsos con `200 OK` en mutaciones críticas o dejar sin telemetría cuántas respuestas están sirviéndose en modo degradado.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Fail-Open vs Fail-Closed**: decisión de permitir operación degradada ante caída de dependencia (p. ej. recomendaciones) frente a rechazar explícitamente por seguridad/consistencia (auth, pagos).
 - **Stale-If-Error**: patrón donde el cliente o gateway sirve datos cacheados ligeramente vencidos únicamente mientras el servicio origen responde errores `5xx`.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Clasifica si aplicarías *Fallback degradado* o *Fail-Closed (`503`)* ante caída de (a) servicio de productos similares y (b) servicio de validación de permiso RBAC.
 

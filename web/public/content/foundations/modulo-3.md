@@ -108,7 +108,7 @@ y ver la página, y en qué paso se rompió para él?
 - **Ejemplo:** `curl -i http://127.0.0.1:8000/` muestra la respuesta con sus cabeceras (opción `-i`).
 - **Error típico:** leer el error `curl: (7)` como «página no encontrada»; significa que ni siquiera hubo conexión.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Abrir una URL son cuatro pasos. El cliente separa la URL en sus partes. Luego resuelve el nombre del host a una IP
 con DNS. Después se conecta a esa IP en el puerto indicado. Solo si alguien escucha ahí, envía la petición y espera
 la respuesta. Cada paso puede fallar con un mensaje distinto, y ese mensaje te dice dónde buscar.
@@ -446,7 +446,7 @@ responde. Ahora necesitas un **acuerdo escrito** sobre qué se pide y qué se re
 - **Ejemplo:** `GET`, `PUT` y `DELETE` son idempotentes por contrato; `POST` no lo es.
 - **Error típico:** reintentar un `POST` automáticamente tras un corte de red y crear el envío dos veces.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 HTTP es un intercambio de texto con forma fija. El cliente abre la conexión del Tema 1 y escribe la petición. El
 servidor lee el método y la ruta, decide qué hacer y escribe la respuesta. El código de estado resume el resultado.
 Las cabeceras dicen cómo leer el cuerpo.
@@ -835,7 +835,7 @@ HTML para que la página tenga sentido sin verla?
 - **Ejemplo:** `validarGuia("rf-4471")` devuelve `"La guía debe tener la forma RF-123."`.
 - **Error típico:** validar solo en el navegador y confiar en el dato en el servidor sin revisarlo de nuevo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El navegador descarga el HTML con la petición del Tema 2. Luego lo lee de arriba abajo y construye el DOM. El
 lector de pantalla, el teclado y JavaScript trabajan sobre ese árbol, no sobre el texto del archivo. Por eso un
 `label` bien unido al campo cambia lo que oye el repartidor, aunque en pantalla todo se vea igual.
@@ -1285,7 +1285,7 @@ número, y no a ojo, si un color se puede leer?
 - **Ejemplo:** `button:focus-visible { outline: 3px solid #6d5dfc; }`.
 - **Error típico:** escribir `outline: none` para quitar «el borde feo»; quien navega con teclado queda a ciegas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El navegador descarga el HTML y, por cada `<link rel="stylesheet">`, pide la hoja de estilos con otra petición HTTP.
 Para cada elemento del DOM busca las reglas cuyos selectores coinciden. Si dos declaraciones compiten, decide la
 cascada. Después calcula cajas y posiciones según el ancho de la ventana.
@@ -1622,7 +1622,7 @@ código del envío y consulten. Debe servir en celular, con lector de pantalla y
 - **Ejemplo:** `evidencia.txt` con las cabeceras de `curl -sI` y el resultado de `Auditar.java`.
 - **Error típico:** guardar la salida sin el comando que la produjo; nadie sabe cómo repetirla.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El proyecto junta los cuatro temas en una sola página. El HTML semántico y el `label` vienen del Tema 3. La cuadrícula
 de dos columnas y el foco visible vienen del Tema 4. El servidor y `curl` son los de los Temas 1 y 2. Al final, un
 script audita la página y todo queda escrito en un archivo de evidencia.

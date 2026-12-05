@@ -108,6 +108,126 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Backend remoto, locking nativo y *blast radius*",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-backend-remoto-locking-nativo-y-blast-radius"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Detección y reconciliación de *drift* (`-refresh-only`)",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-deteccion-y-reconciliacion-de-drift-refresh-only"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Por qué `for_each` supera a `count` al gestionar colecciones",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-por-que-for-each-supera-a-count-al-gestionar-colecciones"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Contratos estrictos con `validation`, `precondition` y módulos",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-contratos-estrictos-con-validation-precondition-y-modulos"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Refactorización no destructiva (`moved {}`) e `import {}` declarativo",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-refactorizacion-no-destructiva-moved-e-import-declarativo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas automatizadas de infraestructura con `terraform test`",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-pruebas-automatizadas-de-infraestructura-con-terraform-test"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Protección de secretos (`sensitive` / `ephemeral`) y análisis estático",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-proteccion-de-secretos-sensitive-ephemeral-y-analisis-estatico"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Flujo GitOps para IaC (`plan` en PR, `apply` en `main` con OIDC)",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-flujo-gitops-para-iac-plan-en-pr-apply-en-main-con-oidc"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

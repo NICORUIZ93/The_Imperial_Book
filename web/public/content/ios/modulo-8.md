@@ -153,7 +153,7 @@ Tema 4).
 - **Ejemplo:** se lee `lista.titulo` dentro del seguimiento y después se asigna dos veces: el aviso sale una sola vez.
 - **Error típico:** esperar en una prueba un aviso por cada cambio y contar dos; con un solo seguimiento llega uno.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En una obra de teatro, el guion dice qué pasa en cada escena y qué responde cada personaje. Los actores lo
@@ -688,7 +688,7 @@ Este tema usa **los protocolos** (Módulo 0, Tema 3), **los errores tipados** (M
 - **Ejemplo:** `public actor RepositorioEnviosJSON: RepositorioEnvios`.
 - **Error típico:** una `class` con un `var` cache y llamadas desde varias tareas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En una empresa, el procedimiento para entregar un paquete frágil está escrito una sola vez en el manual. Lo siguen el
@@ -1230,7 +1230,7 @@ Este tema usa **los módulos y `import`** (Módulo 0) y **las pruebas con Swift 
 - **Ejemplo:** `app/App/Vistas/` y `app/App/Composicion/` en el mismo módulo `EnviosApp`.
 - **Error típico:** creer que las carpetas de Xcode separan algo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un edificio de oficinas tiene puertas con tarjeta. Contabilidad entra a su piso y al archivo; no entra a la sala de
@@ -1911,7 +1911,7 @@ con estados** (Módulo 5, Tema 4).
 - **Ejemplo:** `.disabled(!modelo.puedeConfirmar)` en lugar de repetir la condición de la firma.
 - **Error típico:** un `if envio.fragil && firma.isEmpty` en la vista.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En una casa, cada electrodoméstico tiene su enchufe y cada pared su toma. Pero alguien tuvo que decidir qué circuito

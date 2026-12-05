@@ -9,22 +9,33 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a escribir y probar un confirmDelivery de RutaFlow diseñado contra un puerto DeliveryRepository, no contra un proveedor cloud específico, y lo ejecutarás con dos adaptadores creados por ti. Prerrequisitos: Módulo 5 completo y Node.js.
+#### Objetivos
+Al finalizar este tema podrás: escribir y probar un caso de uso `confirmDelivery` de RutaFlow diseñado contra el puerto `DeliveryRepository` —independiente de AWS, Azure o GCP— y validarlo con un adaptador en memoria antes de conectarlo a proveedores reales. Prerrequisitos: Módulo 5 completo y Node.js.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Acoplar las reglas de negocio directamente a `@aws-sdk/client-dynamodb`, `@azure/cosmos` o `@google-cloud/firestore` impide correr pruebas unitarias rápidas sin red y convierte cualquier estrategia multi-nube o cambio de base de datos en una reescritura costosa.
+
+> **Modelo mental:** La **arquitectura hexagonal (Puertos y Adaptadores)** mantiene el dominio (`confirmDelivery`) y sus contratos (`DeliveryRepository`) libres de SDKs externos; los principios de validación e idempotencia por `commandId` son 100 % portables entre AWS, Azure y GCP aunque cambie la sintaxis de cada adaptador.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A["Principio: #quot;desacoplar productor y consumidor con una cola#quot;"] --> A1["PORTABLE"]
     B["Sintaxis: aws sqs send-message vs az servicebus queue send"] --> B1["ESPECÍFICO de cada proveedor"]
 ```
 
+#### Glosario del tema
+- **Puerto (*Port*):** Interfaz definida por el dominio (`DeliveryRepository`) que declara qué operaciones necesita la lógica de negocio sin revelar cómo se implementan.
+- **Adaptador (*Adapter*):** Implementación concreta de un puerto para un proveedor o entorno específico (en memoria para tests, DynamoDB en AWS, Cosmos DB en Azure o Firestore en GCP).
+- **Idempotencia por `commandId`:** Garantía de que reintentar el mismo comando devuelve el resultado previo sin duplicar efectos secundarios en el repositorio.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Filtrar tipos de respuesta propios del SDK de AWS/Azure/GCP (como `AttributeValue` de DynamoDB) dentro de la interfaz del puerto, o comprobar `findCommandResult(commandId)` después de ejecutar la escritura en lugar de hacerlo antes de confirmar.
 ```
 AWS: API Gateway → Lambda → DynamoDB / SQS / S3, protegido con Cognito, desplegado con CloudFormation
 Azure: Functions → Cosmos DB / Service Bus / Blob Storage local
@@ -130,6 +141,15 @@ test('rechaza un PIN inválido antes de escribir', async () => {
 });
 ```
 
+#### Ejercicio verificable 1
+Guarda los archivos en `src/confirm-delivery.ts`, `src/memory-delivery-repository.ts` y `tests/confirm-delivery.test.ts` dentro de `rutaflow-puertos` y ejecuta la suite de pruebas con `tsx`.
+
+```bash
+npx tsx --test tests/*.test.ts
+```
+
+**Respuesta esperada:** La ejecución finaliza con código de salida `0` reportando `2` pruebas superadas (`confirma una sola vez por commandId` y `rechaza un PIN inválido antes de escribir`) y `0` fallos.
+
 </details>
 
 ### Tema 2: Arquitectura interna de cloud local y su uso en CI/CD · Avanzado · 45 min
@@ -137,10 +157,14 @@ test('rechaza un PIN inválido antes de escribir', async () => {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás probar contra motores reales desde cero. Prerrequisitos: Docker, y JDK 21 con Gradle o Node.js según el lenguaje; verifica `java --version` o `node --version`.
+#### Objetivos
+Al finalizar este tema podrás: automatizar pruebas de integración contra motores cloud reales en un flujo efímero de CI/CD con contenedores Floci aislados. Prerrequisitos: Docker, y JDK 21 con Gradle o Node.js según el lenguaje; verifica `java --version` o `node --version`.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Ejecutar pruebas de integración contra una cuenta compartida de desarrollo genera colisiones entre ramas paralelas, costos residuales por recursos sin limpiar y falsos negativos cuando dos pipelines modifican el mismo bucket o tabla al mismo tiempo.
+
+> **Modelo mental:** En CI/CD, un emulador con motores reales funciona como un **sandbox efímero por ejecución**: el script levanta el contenedor (`docker run`), espera el endpoint de salud (`_floci/health`), valida contra motores reales (PostgreSQL, ECS, Lambda en Docker) y destruye el contenedor con `trap ... EXIT` al terminar.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A["RDS (cloud local)"] --> A1["PostgreSQL REAL corriendo"]
@@ -148,12 +172,19 @@ flowchart LR
     C["Lambda (cloud local)"] --> C1["runtime REAL en contenedor Docker"]
 ```
 
+#### Glosario del tema
+- **Healthcheck (`/_floci/health`):** Endpoint HTTP de verificación que confirma cuándo el emulador y sus servicios internos están listos para recibir llamadas CLI/SDK.
+- **`trap ... EXIT`:** Mecanismo de Bash que garantiza la detención y limpieza del contenedor de pruebas aunque un comando intermedio aborte con error (`set -euo pipefail`).
+- **Motor real en contenedor:** Ejecución de procesos reales (PostgreSQL, Lambda runtime, contenedores ECS) en lugar de respuestas mockeadas en memoria.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Ejecutar `aws s3 mb` inmediatamente después de `docker run -d` sin esperar a que `/_floci/health` responda HTTP 200, u olvidar el `trap` de limpieza dejando contenedores huérfanos bloqueando el puerto `4566` en runners autoalojados.
 
 ```bash
 mkdir ejemplo-ci && cd ejemplo-ci
@@ -180,6 +211,15 @@ aws s3 ls | grep -q "ci-evidencias-$$" && echo "prueba de integración: ok"
 bash ci-integracion.sh
 ```
 
+#### Ejercicio verificable 2
+Ejecuta `bash ci-integracion.sh` y comprueba inmediatamente después con `docker ps` que no quedó ningún contenedor `floci-ci-*` residual en ejecución.
+
+```bash
+bash ci-integracion.sh && docker ps --filter "name=floci-ci-" --format "{{.Names}}"
+```
+
+**Respuesta esperada:** El script imprime `prueba de integración: ok` seguido de `limpieza: floci-ci-... detenido`, y el comando `docker ps` final no devuelve ninguna línea (limpieza garantizada).
+
 </details>
 
 ### Tema 3: Migración desde otros emuladores, y límites de un emulador · Avanzado · 45 min
@@ -187,21 +227,32 @@ bash ci-integracion.sh
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a levantar Floci con un único docker-compose.yml y a confirmar en vivo un límite real documentado, en vez de asumir paridad total con AWS. Prerrequisitos: Módulo 30 completo.
+#### Objetivos
+Al finalizar este tema podrás: levantar Floci con un único `docker-compose.yml` unificando emulación multi-nube y comprobar en vivo un límite real documentado en vez de asumir paridad total con los proveedores en producción. Prerrequisitos: Módulo 30 completo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Mantener múltiples emuladores independientes (LocalStack, Azurite y gcloud emulators) consume mucha memoria, fragmenta los scripts de arranque y suele generar falsa seguridad cuando los equipos asumen que el emulador reproduce el 100 % de políticas IAM, latencias y cuotas reales.
+
+> **Modelo mental:** Un emulador unificado acelera el **desarrollo local y la validación de contratos SDK** de AWS, Azure y GCP desde un único punto de entrada, pero siempre existe una **frontera de paridad documentada** (cuotas, IAM estricto, planos de datos específicos) que debe validarse en entornos cloud de staging antes de producción.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     A["LocalStack + Azurite + gcloud emulators (3 herramientas separadas)"] -->|migración| B["cloud local (1 único endpoint, AWS + Azure + GCP)"]
 ```
+
+#### Glosario del tema
+- **Endpoint unificado multi-nube:** Punto único de acceso local que expone superficies compatibles con APIs de AWS, Azure y GCP desde una sola instancia.
+- **Límite de paridad:** Diferencia documentada entre un servicio emulado localmente y su homólogo gestionado en la nube real (por ejemplo, evaluación IAM estricta o tiempos de aprovisionamiento).
+- **Consolidación de stack:** Sustitución de múltiples contenedores emuladores heterogéneos por una única configuración declarativa de `docker-compose.yml`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Asumir que porque una operación no falla por permisos IAM en el emulador local tampoco fallará en AWS/Azure/GCP real, o conservar variables `AWS_ENDPOINT_URL` / `AZURITE_*` de emuladores previos apuntando a puertos antiguos tras migrar a `eval $(floci env)`.
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -213,6 +264,16 @@ eval $(floci env)
 aws s3 mb s3://demo-multi-nube
 ```
 
+#### Ejercicio verificable 3
+Verifica el estado de salud del endpoint unificado en `http://localhost:4566/_floci/health` y lista el bucket `demo-multi-nube` para confirmar que las variables exportadas por `eval $(floci env)` apuntan al contenedor activo.
+
+```bash
+curl -fsS http://localhost:4566/_floci/health
+aws s3 ls | grep demo-multi-nube
+```
+
+**Respuesta esperada:** El endpoint `/_floci/health` devuelve una respuesta JSON saludable (`200 OK`) y `aws s3 ls` muestra el bucket `demo-multi-nube` creado en el entorno unificado.
+
 </details>
 
 ### Tema 4: Testcontainers — pruebas de integración automatizadas · Avanzado · 45 min
@@ -220,10 +281,14 @@ aws s3 mb s3://demo-multi-nube
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás aislar suites de prueba desde cero. Prerrequisitos: Docker, y JDK 21 con Gradle o Node.js según el lenguaje; verifica `java --version` o `node --version`.
+#### Objetivos
+Al finalizar este tema podrás: aislar suites de pruebas de integración desde cero usando los módulos oficiales de Testcontainers para Floci (`FlociContainer`) en Java o Node.js, sin puertos fijos ni estado compartido entre ejecuciones. Prerrequisitos: Docker, y JDK 21 con Gradle o Node.js según el lenguaje; verifica `java --version` o `node --version`.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Ejecutar suites de integración contra un servidor Floci único y persistente en el puerto `4566` filtra buckets y registros creados por pruebas anteriores y provoca fallos por conflicto de puertos cuando varias suites corren en paralelo en CI.
+
+> **Modelo mental:** Testcontainers acopla un contenedor Floci limpio al ciclo de vida de cada suite (`@Container static` en JUnit 5 o `beforeAll`/`afterAll` en Jest), asigna un puerto dinámico aleatorio expuesto vía `floci.getEndpoint()` y destruye el contenedor al concluir las pruebas.
+
+#### LA ANALOGÍA
 El módulo gestiona ciclo de vida como un técnico que prepara y limpia el laboratorio.
 
 **Conceptos clave:** módulo Testcontainers oficial por lenguaje, ciclo de vida gestionado automáticamente, sin puerto fijo ni contenedor persistente entre suites.
@@ -332,14 +397,21 @@ flowchart TD
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Crea recursos únicos por prueba de integración y consulta una evidencia recién almacenada. Ejecuta dos pruebas en paralelo y demuestra que no comparten nombres ni dejan recursos tras un fallo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
+
+#### Glosario del tema
+- **`FlociContainer`:** Clase del módulo Testcontainers oficial (`io.floci:testcontainers-floci` / `@floci/testcontainers`) que gestiona el arranque, espera de puerto y apagado de Floci.
+- **Puerto dinámico de host:** Puerto aleatorio asignado por Docker/Testcontainers en cada ejecución para evitar colisiones entre suites paralelas, consultado con `getEndpoint()`.
+- **Aislamiento de suite:** Garantía de que cada clase o archivo de pruebas parte de un estado vacío y utiliza nombres únicos (por ejemplo con `UUID`) por caso de prueba.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Declarar `FlociContainer` como campo no estático por cada método `@Test` (arrancando un contenedor Docker completo en cada prueba y multiplicando la duración del build), o olvidar `.forcePathStyle(true)` en `S3Client` al conectarse al puerto aleatorio de `floci.getEndpoint()`.
 ```java
 import io.floci.testcontainers.FlociContainer;
 import org.junit.jupiter.api.Test;
@@ -504,6 +576,16 @@ gradle wrapper && ./gradlew test     # con Docker en marcha
 Las dos pruebas pasan aunque se ejecuten en cualquier orden: cada una crea su bucket con un nombre aleatorio y
 `bucketNuevoEstaVacio` no ve el objeto que guardó `guardaEvidencia`.
 
+#### Ejercicio verificable 4
+Ejecuta la suite `AisladoTest` con Gradle forzando la re-ejecución de pruebas (`--rerun-tasks`) para verificar que ambas pruebas pasan de forma repetible e independiente sobre un contenedor nuevo.
+
+```bash
+cd ejemplo-isolated-tests
+./gradlew test --rerun-tasks --info | grep -E "guardaEvidencia|bucketNuevoEstaVacio|BUILD SUCCESSFUL"
+```
+
+**Respuesta esperada:** La salida confirma que `guardaEvidencia` y `bucketNuevoEstaVacio` pasaron sin depender del orden de ejecución y finaliza con `BUILD SUCCESSFUL`, destruyendo el contenedor `FlociContainer` automáticamente al terminar.
+
 </details>
 
 ### Tema 5: Migrar a la nube: las 7 R para decidir qué hacer con cada aplicación · Avanzado · 40 min
@@ -511,10 +593,14 @@ Las dos pruebas pasan aunque se ejecuten en cualquier orden: cada una crea su bu
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa JDK 21 o superior. Crea la carpeta academia-labs/cloud/migracion. Prepara una lista de las aplicaciones de tu organización (o usa la del ejemplo).
+#### Objetivos
+Al finalizar este tema podrás: clasificar un inventario real de aplicaciones usando el árbol de decisión de las 7 R para elegir entre retirar, retener, recomprar, refactorizar, replataformar o rehospedar cada carga de trabajo. Prerrequisitos: JDK 21 o superior (`java --version`), carpeta `academia-labs/cloud/migracion` y una lista de aplicaciones de tu organización (o la del ejemplo).
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Abordar una migración masiva aplicando *Rehost* (*lift-and-shift*) a todo el inventario traslada ineficiencias y costos heredados a la nube, mientras que intentar *Refactor* cloud-native en todas las aplicaciones simultáneamente agota presupuesto y retrasa meses los beneficios de la migración.
+
+> **Modelo mental:** El marco de las 7 R ordena las decisiones de migración como un **árbol de costo y retorno de inversión**: primero elimina lo obsoleto (**Retire**), respeta restricciones físicas (**Retain**), adopta SaaS donde no hay ventaja competitiva (**Repurchase**), e invierte **Refactor** solo donde el negocio cambia rápido, dejando **Replatform** y **Rehost** para acelerar el resto.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TB
     A["¿Se usa?"] -->|no| R1["Retirar"]
@@ -529,12 +615,19 @@ flowchart TB
     E -->|sí| R6["Rehospedar"]
 ```
 
+#### Glosario del tema
+- **Rehospedar (*Rehost / Lift-and-Shift*):** Mover una carga de trabajo a máquinas virtuales en la nube sin modificar su arquitectura ni código fuente.
+- **Replataformar (*Replatform*):** Ajustar la plataforma base (por ejemplo, migrar a RDS gestionado o contenedores) manteniendo intacta la lógica central de la aplicación.
+- **Refactorizar (*Refactor / Re-architect*):** Rediseñar la aplicación con servicios nativos cloud (serverless, colas, eventos) cuando la velocidad de cambio del negocio justifica la inversión.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Migrar servidores sin validar antes si la aplicación sigue en uso (desperdiciando dinero en la nube por cargas candidatas a *Retire*), o confundir *Replatform* con *Refactor* elevando innecesariamente el alcance técnico de una migración de plataforma.
 
 ```java
 // SieteR.java — decide qué hacer con cada aplicación al migrar, de la pregunta más barata a la más cara
@@ -580,6 +673,16 @@ facturacion          -> Replataformar (replatform): cambiar la base, no el códi
 intranet             -> Rehospedar (rehost): mover tal cual
 ```
 
+#### Ejercicio verificable 5
+Añade al inventario de `SieteR.java` una aplicación adicional llamada `legacy-almacen` (`seUsa=true`, `tieneSaasEquivalente=false`, `cambiaSeguido=false`, `dependeDeHardwareLocal=false`, `sistemaOperativoSoportado=false`), ejecuta `java SieteR.java` y verifica la estrategia asignada.
+
+```bash
+cd academia-labs/cloud/migracion
+java SieteR.java
+```
+
+**Respuesta esperada:** La salida imprime las 6 clasificaciones originales más `legacy-almacen       -> Replataformar (replatform): cambiar la base, no el código`, confirmando que el árbol prioriza la compatibilidad del sistema operativo antes de rehospedar.
+
 </details>
 
 ### Tema 6: Nube híbrida: conectar el centro de datos con la nube de forma segura y medible · Avanzado · 45 min
@@ -587,10 +690,14 @@ intranet             -> Rehospedar (rehost): mover tal cual
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa Terraform con el proveedor AWS. La VPN real necesita un equipo o software VPN del lado local (por ejemplo, strongSwan); puedes practicar el plan y el diseño de rutas sin él.
+#### Objetivos
+Al finalizar este tema podrás: diseñar y validar con Terraform una conexión de nube híbrida VPN Site-to-Site IPsec con enrutamiento acotado de mínimo privilegio entre una bodega local y una VPC de RutaFlow. Prerrequisitos: Terraform instalado con el proveedor AWS; la VPN real requiere un equipo o software VPN local (por ejemplo, strongSwan), aunque puedes practicar el plan y el diseño de rutas sin él.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Exponer servicios internos on-premise (servidores de impresión o bases locales) directamente a Internet para conectarlos con la nube amplía la superficie de ataque, mientras que anunciar todo el rango `/24` de la oficina por una VPN permite movimientos laterales hacia equipos que la nube nunca necesita alcanzar.
+
+> **Modelo mental:** Una conexión híbrida Site-to-Site en AWS enlaza un **Virtual Private Gateway (VGW)** en la VPC con un **Customer Gateway (CGW)** en la sede física a través de dos túneles IPsec redundantes, restringiendo el alcance mediante rutas explícitas de host (`/32`) en la tabla de rutas privada de la VPC.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     B["Bodega 192.168.10.0/24<br/>servidor de impresión"] -->|"túnel 1 y túnel 2 (IPsec)"| V["VGW"]
@@ -598,12 +705,19 @@ flowchart LR
     P -. "solo 192.168.10.50/32" .-> B
 ```
 
+#### Glosario del tema
+- **Virtual Private Gateway (VGW):** Extremo VPN gestionado en el lado de la VPC de AWS al que se asocian los túneles IPsec y la propagación de rutas.
+- **Customer Gateway (CGW):** Recurso que representa el dispositivo o software VPN físico en la red local mediante su IP pública y su ASN BGP.
+- **Mínimo privilegio de red (`/32`):** Regla de enrutamiento que expone únicamente una dirección IP específica (`192.168.10.50/32`) en lugar de toda la subred local (`192.168.10.0/24`).
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Configurar `aws_vpn_connection_route` olvidando añadir la ruta correspondiente en `aws_route` dentro de la `aws_route_table` privada de la VPC (el tráfico nunca sale hacia el VGW), o usar rangos CIDR solapados entre la VPC (`10.20.0.0/16`) y la sede local impidiendo el enrutamiento IPsec.
 
 ```hcl
 resource "aws_vpn_gateway" "vgw" {
@@ -646,5 +760,15 @@ aws ec2 describe-vpn-connections --query "VpnConnections[0].VgwTelemetry[].[Outs
 terraform plan: «Plan: 5 to add» (VGW, CGW, conexión VPN, ruta de la VPN y ruta de la tabla).
 describe-vpn-connections muestra dos filas, una por túnel, con estado UP cuando el equipo local está configurado.
 ```
+
+#### Ejercicio verificable 6
+Valida la sintaxis del directorio `infra` y ejecuta el plan de Terraform comprobando que la ruta declarada hacia el servidor de impresión de bodega utiliza exclusivamente la máscara `/32`.
+
+```bash
+terraform -chdir=infra validate
+terraform -chdir=infra plan -no-color | grep -E "Plan:|192\.168\.10\.50/32"
+```
+
+**Respuesta esperada:** `terraform validate` devuelve `Success! The configuration is valid.`, y el filtro sobre `plan` muestra `Plan: 5 to add, 0 to change, 0 to destroy.` junto a las referencias exactas a `192.168.10.50/32` sin abrir el bloque `/24`.
 
 </details>

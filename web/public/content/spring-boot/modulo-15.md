@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `List<Reserva> deVehiculo(Vehiculo vehiculo);` en vez de recibir entidades JPA.
 - **Error típico:** Crear carpetas `domain/`, `application/`, `infrastructure/` mientras el código de `domain/` sigue importando `@Entity`, `HttpStatus` o `Spring Data`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -171,7 +171,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** **C4** es el mapa con zoom (país → ciudad → barrio → edificio) que muestra *cómo es* el sistema; un **ADR** es la bitácora del arquitecto que explica *por qué* se construyó así y qué alternativas se descartaron.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 | Nivel C4 | Qué muestra | Ejemplo |
 |---|---|---|
@@ -226,7 +226,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Los nombres de carpetas solos son carteles de «prohibido el paso» sin candado; **Spring Modulith** pone guardias en los tests de CI (`verify()`) que hacen fallar el build si un módulo importa clases internas de otro módulo sin pasar por su API pública.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 @Test

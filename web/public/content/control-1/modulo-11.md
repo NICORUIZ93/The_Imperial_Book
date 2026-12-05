@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** En \(G(s) = \frac{10}{2s + 5}\), divides todo por 5: \(\frac{2}{0.4s + 1} \implies K = 2, \tau = 0.4\text{ s}\).
 - **Error típico:** Leer \(K = 10\) y \(\tau = 2\) sin dividir entre el término constante \(5\).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 \[G(s) = \frac{b}{as + c} = \frac{b/c}{(a/c)s + 1} \implies K = \frac{b}{c}, \quad \tau = \frac{a}{c}\]
 
@@ -90,7 +90,7 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `escalón`, `impulso`, `rampa`, `tiempo de asentamiento`
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ![Respuesta al escalón de un sistema de primer orden](content/figures/control-1/primer-orden-escalon.svg)
 
@@ -158,7 +158,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Un retardo puro \(e^{-Ts}\) es una cinta transportadora de \(T\) segundos: lo que entra hoy llega exactamente con la misma forma \(T\) segundos después, sin deformarse ni atenuarse, pero demasiado tarde para reaccionar rápido.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Por la propiedad de traslación en el tiempo de Laplace:
 \[\mathcal{L}\{f(t - T)u(t - T)\} = e^{-Ts}F(s)\]
@@ -220,7 +220,7 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `identificación experimental`, `curva de reacción`, `pendiente inicial`
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Ante un escalón de amplitud \(A\):
 1. Mide el cambio total de salida \(\Delta y = y(\infty) - y(0)\); entonces \(K = \Delta y / A\).

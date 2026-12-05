@@ -61,12 +61,12 @@ public ResponseEntity<GuiaResponse> crear(@Valid @RequestBody GuiaRequest reques
 
 > **Trampa común:** Reutilizar la entidad `@Entity` en `@RequestBody` ahorrando cinco líneas. Produce cargas perezosas inesperadas (`LazyInitializationException`), ciclos infinitos JSON (`@OneToMany`/`@ManyToOne`) y vulnerabilidades de mass assignment.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **DTO (Data Transfer Object)**: objeto plano que define exactamente qué entra y qué sale por un endpoint sin lógica de persistencia.
 - **Mass Assignment**: vulnerabilidad donde campos internos del dominio se sobrescriben porque el binder JSON acepta la entidad directa.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Escribe un record `CrearClienteRequest` que valide `email` válido y `nombre` no vacío, y un `ClienteResponse` que excluya `documentoFiscal` o cualquier dato interno.
 
@@ -127,12 +127,12 @@ curl -s -i -H 'Content-Type: application/json' -d '{"destino":""}' http://localh
 
 > **Trampa común:** Olvidar `@Valid` en campos DTO anidados (`@Valid DireccionRequest direccion`). Las restricciones dentro de `DireccionRequest` jamás se evaluarán si el campo padre no lleva `@Valid`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Bean Validation (Jakarta Validation)**: especificación estándar (`@NotNull`, `@NotBlank`, `@Positive`, `@Size`) ejecutada por Hibernate Validator.
 - **Fail-fast en frontera**: rechazar datos inválidos en la entrada HTTP antes de abrir transacciones de base de datos.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Prueba qué ocurre en Java si validas un input antes de procesarlo versus dejar pasar `""`.
 
@@ -202,12 +202,12 @@ Regla de seguridad: los `5xx` internos nunca deben devolver mensajes de excepci�
 
 > **Trampa común:** Capturar `Exception.class` devolviendo siempre `500` sin dejar pasar o extender `ResponseEntityExceptionHandler`, ocultando así errores `404`, `405 Method Not Allowed` o `415 Unsupported Media Type` como falsos `500`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`@RestControllerAdvice`**: interceptor transversal que agrupa `@ExceptionHandler` para todos los controladores REST.
 - **`ProblemDetail` (RFC 9457)**: formato JSON estándar para errores HTTP (`type`, `title`, `status`, `detail`, `instance`).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Añade un handler para `IllegalArgumentException` o una excepción de dominio `SaldoInsuficienteException` mapeándola a `409 Conflict` con `ProblemDetail`.
 
@@ -258,12 +258,12 @@ Con `unmappedTargetPolicy = ReportingPolicy.ERROR`, si alguien añade un campo n
 
 > **Trampa común:** `@Data` sobre clases `@Entity` con `@OneToMany`. Invocar `log.info("Entity {}", entity)` dispara carga perezosa de listas enteras o recursión infinita entre padre e hijo.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **MapStruct**: procesador de anotaciones Java que genera implementaciones concretas de mappers en tiempo de compilación.
 - **Contrato de `ReportingPolicy.ERROR`**: política que falla la compilación si un atributo destino queda sin asignar.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo evitas que MapStruct mapee silenciosamente a `null` un campo renombrado en un DTO?
 
@@ -308,12 +308,12 @@ public ResponseEntity<GuiaResponse> crear(@Valid @RequestBody GuiaRequest reques
 
 > **Trampa común:** Dejar Swagger UI expuesto sin autenticación en un servicio de producción que maneja endpoints administrativos sensibles.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **OpenAPI Specification**: formato YAML/JSON estándar independiente del lenguaje para describir endpoints, esquemas y códigos HTTP.
 - **`springdoc-openapi`**: librería que inspecciona anotaciones Spring MVC y Bean Validation para emitir OpenAPI 3 sin código duplicado.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Qué test mínimo de `MockMvc` garantiza que tu esquema OpenAPI sigue siendo válido y accesible en desarrollo/test?
 
@@ -362,12 +362,12 @@ También puedes configurar el límite global en YAML: `spring.data.web.pageable.
 
 > **Trampa común:** Serializar `PageImpl` directamente sin `PagedModel` (`VIA_DTO`): Spring emite advertencias de estabilidad porque la estructura interna de `PageImpl` puede cambiar entre versiones.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`Pageable`**: contrato de Spring Data que encapsula número de página, tamaño y ordenamiento (`Sort`).
 - **Keyset pagination**: paginación basada en el último cursor visto en lugar de `OFFSET`, ideal para grandes volúmenes.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Ejecuta la lógica de acotado con un `page` superior al total de elementos para comprobar que no lanza `IndexOutOfBoundsException`.
 
@@ -422,12 +422,12 @@ Nunca asumas cómo serializa un campo nuevo: protégelo con `@JsonTest` y `Jacks
 
 > **Trampa común:** Usar `LocalDateTime` en eventos públicos o APIs internacionales: carece de offset/zona horaria y genera ambigüedad entre servidores en UTC y clientes en otra zona.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`JsonMapper`**: builder inmutable moderno de Jackson para personalizar módulos, fechas y visibilidad sin mutar estado global.
 - **ISO-8601 UTC (`2026-12-05T10:30:00Z`)**: representación textual inequívoca de instantes en tiempo universal.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué `Instant` es preferible a `LocalDateTime` en contratos JSON entre microservicios?
 
@@ -473,12 +473,12 @@ public PagedModel<GuiaV2Response> listarV2(Pageable pageable) { ... }
 
 > **Trampa común:** Multiplicar versiones `v1`, `v2`, `v3` cada sprint por cambios puramente aditivos en vez de reservar el versionado solo para rupturas reales y documentar fechas claras de deprecación (`Sunset`).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Cambio retrocompatible**: evolución aditiva que clientes existentes siguen procesando sin modificar su código.
 - **Sunset header**: cabecera HTTP que anuncia la fecha planificada de retiro de una versión antigua de la API.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Clasifica estos tres cambios como *compatible* o *rupturista*: (a) añadir campo `trackingUrl` en `GuiaResponse`, (b) renombrar `destino` a `ciudadDestino`, (c) hacer obligatorio un nuevo campo en `GuiaRequest`.
 

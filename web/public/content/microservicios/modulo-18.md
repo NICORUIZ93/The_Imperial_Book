@@ -75,12 +75,12 @@ En Spring Boot + Actuator, `micrometer-registry-prometheus` expone `/actuator/pr
 
 > **Trampa común:** Emitir percentiles pre-calculados localmente (`p99` por pod) o añadir `orderId` / rutas sin parametrizar como etiqueta de Prometheus (**explosión de cardinalidad**).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **RED / USE Metrics**: marcos estándar de instrumentación orientados a experiencia de petición (Rate, Errors, Duration) y recursos internos (Utilization, Saturation, Errors).
 - **Alta cardinalidad**: número desbordado de combinaciones únicas en etiquetas de métrica que destruye la memoria de series temporales (TSDB).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si necesitas alertar sobre latencia en un servicio desplegado con 8 pods detrás de un balanceador, ¿por qué debes publicar histogramas acumulativos en Micrometer en lugar de promedios o percentiles precalculados por pod?
 
@@ -133,12 +133,12 @@ Con `micrometer-tracing-bridge-otel` + `opentelemetry-exporter-otlp`, Spring Boo
 
 > **Trampa común:** Usar `new Thread(...)` manual o executors sin envolver contexto (`ContextPropagatingTaskDecorator`), cortando la traza en mitad y dejando spans huérfanos en servicios asíncronos.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **W3C `traceparent`**: cabecera HTTP estándar que transporta versión, `traceId` de 16 bytes, `parentSpanId` y bandera de muestreo entre procesos.
 - **Tail-based Sampling**: estrategia en el OTel Collector que decide si guardar una traza *después* de terminar completa, conservando siempre los errores y respuestas lentas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué cuando añades `@Async` o un hilo manual en Spring desaparece el `traceId` en los logs ejecutados dentro del hilo secundario si no configuras propagación?
 
@@ -192,12 +192,12 @@ Desde Spring Boot 3.4+, puedes activar salida JSON estructurada nativa sin libre
 
 > **Trampa común:** Volcar cuerpos enteros de `HttpServletRequest` / tokens JWT / tarjetas / emails personales en los logs JSON para depurar más cómodo, violando privacidad (GDPR/PCI) y exponiendo sesiones activas.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **SLO (Service Level Objective)**: meta cuantitativa de fiabilidad para indicadores de usuario (`99.9%` respuestas exitosas y `< 300 ms` p99).
 - **Error Budget / Alert Fatigue**: margen máximo de fallos tolerado en una ventana de tiempo; alertar por causas ruidosas (CPU puntual) sin impacto usuario provoca saturación humana e ignorar alertas reales.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si activas `logging.structured.format.console=logstash` en Spring Boot y correlacionas con OpenTelemetry, ¿qué campo permite saltar desde un pico de latencia `500` en Prometheus/Grafana directo a los logs exactos de todos los microservicios que participaron en esa compra?
 

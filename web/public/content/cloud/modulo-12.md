@@ -9,22 +9,39 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear el esquema relacional real de facturación de RutaFlow, y a comprobar por qué DynamoDB (Módulo 4) no sería la elección correcta para este caso específico. Prerrequisitos: Módulo 4 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Aprovisionar una instancia relacional de PostgreSQL en Amazon RDS y esperar a que pase a estado disponible (`db-instance-available`).
+- Diseñar y crear el esquema relacional de facturación de RutaFlow (`clientes`, `facturas` y `pagos`) con llaves foráneas que garanticen integridad referencial.
+- Justificar técnicamente cuándo elegir RDS (SQL con transacciones ACID y joins) frente a DynamoDB (NoSQL con patrones de acceso acotados).
+
+*Prerrequisitos: Módulo 4 completo.*
+
+> **Problema real:** El equipo de finanzas de RutaFlow necesita conciliar pagos parciales contra facturas y cruzar montos por cliente en reportes mensuales ad hoc. Intentar modelar esto en DynamoDB obligaría a duplicar datos manualmente, hacer múltiples escaneos costosos y arriesgar inconsistencias si un pago se registra sin actualizar el saldo de su factura.
+
+> **Modelo mental:** DynamoDB es un casillero ultrarrápido donde siempre sabes exactamente en qué cajón buscar; RDS (PostgreSQL) es una contabilidad relacional con reglas estrictas donde el motor impide registrar una factura de un cliente inexistente y te permite cruzar tablas con total flexibilidad.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A["RDS (SQL)"] --> A1["relaciones complejas, joins, transacciones ACID multi-fila, consultas ad hoc"]
     B["DynamoDB (NoSQL)"] --> B1["patrón de acceso conocido y simple, escala horizontal ilimitada"]
 ```
 
+#### Glosario del tema
+
+- **Amazon RDS:** Servicio gestionado de bases de datos relacionales (como PostgreSQL o MySQL) que automatiza aprovisionamiento, parches, respaldos y recuperación.
+- **Integridad referencial (`REFERENCES`):** Restricción declarada mediante llaves foráneas que impide insertar registros huérfanos (por ejemplo, una factura sin un cliente válido en `clientes`).
+- **Transacción ACID:** Conjunto de operaciones que se ejecutan de forma atómica, consistente, aislada y durable, garantizando que cambios multi-tabla (como registrar un pago y actualizar una factura) se completen juntos o se reviertan por completo.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 aws rds create-db-instance --db-instance-identifier mi-postgres --db-instance-class db.t3.micro --engine postgres --master-username admin --master-user-password admin123 --allocated-storage 20
 aws rds wait db-instance-available --db-instance-identifier mi-postgres
@@ -41,6 +58,14 @@ CREATE TABLE pagos (id SERIAL PRIMARY KEY, factura_id INT REFERENCES facturas(id
 "
 ```
 
+> **Trampa común:** Intentar conectarse con `psql` inmediatamente después de ejecutar `create-db-instance` sin esperar a `aws rds wait db-instance-available`, o usar tipos de punto flotante (`FLOAT`) en lugar de `NUMERIC` para montos monetarios, lo que introduce errores de redondeo en facturación.
+
+#### Ejercicio verificable 1
+
+En el esquema creado en `rutaflow-facturacion`, ¿qué ocurre si intentas insertar una fila en `facturas` con `cliente_id = 999` cuando la tabla `clientes` está vacía, y qué ventaja ofrece esto respecto a almacenar el mismo documento en DynamoDB?
+
+**Respuesta esperada:** PostgreSQL rechaza el `INSERT` con un error de violación de llave foránea (`foreign key constraint`) porque el cliente `999` no existe en `clientes`. Esto garantiza integridad referencial a nivel de motor de base de datos, evitando facturas huérfanas sin depender de validaciones frágiles en cada microservicio, algo que DynamoDB no impone de forma nativa.
+
 </details>
 
 ### Tema 2: Snapshots y restore · Avanzado · 45 min
@@ -48,10 +73,21 @@ CREATE TABLE pagos (id SERIAL PRIMARY KEY, factura_id INT REFERENCES facturas(id
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a respaldar rutaflow-facturacion (Tema 1) y a restaurarlo como una instancia nueva, probando que el histórico de facturas sobrevive a un error humano. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Crear un snapshot manual de la instancia `rutaflow-facturacion` y esperar su disponibilidad con `aws rds wait db-snapshot-available`.
+- Restaurar un snapshot en una instancia nueva e independiente (`rutaflow-facturacion-restaurada`) sin alterar la instancia original.
+- Verificar mediante `psql` que los datos de `facturas` se conservan intactos tras la restauración.
+
+*Prerrequisitos: Tema 1 de este módulo.*
+
+> **Problema real:** Durante una tarea de soporte, un operador ejecuta un `DELETE FROM facturas` olvidando la cláusula `WHERE` en producción. Sin un snapshot reciente y un procedimiento ensayado de restore, el equipo no puede recuperar el histórico de facturación ni aislar los datos borrados sin arriesgarse a sobrescribir transacciones legítimas posteriores.
+
+> **Modelo mental:** Un snapshot de RDS es una fotografía inmutable del volumen de la base de datos en un instante preciso; restaurarlo nunca "rebobina" la base original en sitio, sino que levanta un clon independiente donde puedes inspeccionar, rescatar filas o promoverlo como nueva instancia principal.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     I["rutaflow-facturacion\n(instancia original)"] -->|"create-db-snapshot"| S["snap-facturacion-001"]
@@ -59,12 +95,18 @@ flowchart LR
     I -.->|"nunca se toca durante el restore"| I
 ```
 
+#### Glosario del tema
+
+- **DB Snapshot:** Copia puntual e inmutable del almacenamiento completo de una instancia RDS, conservada de forma independiente del ciclo de vida de la instancia si se crea manualmente.
+- **Restore fuera de sitio (out-of-place):** Mecanismo de RDS por el cual `restore-db-instance-from-db-snapshot` siempre crea una instancia nueva con un identificador y endpoint propios, dejando intacta la instancia original.
+- **RPO (Recovery Point Objective):** Cantidad máxima de datos (medida en tiempo) que una organización tolera perder entre el último respaldo válido y el momento de un incidente.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 aws rds create-db-snapshot --db-instance-identifier mi-postgres --db-snapshot-identifier snap-001
 aws rds restore-db-instance-from-db-snapshot --db-instance-identifier mi-postgres-2 --db-snapshot-identifier snap-001
@@ -84,6 +126,14 @@ aws rds wait db-instance-available --db-instance-identifier rutaflow-facturacion
 psql -h localhost -U admin -d postgres -c "SELECT count(*) FROM facturas;"
 ```
 
+> **Trampa común:** Intentar pasar el mismo `--db-instance-identifier` de la instancia original al comando `restore-db-instance-from-db-snapshot` pensando que la sobrescribirá. RDS rechaza identificadores duplicados; además, en AWS real, una instancia restaurada adopta el security group por defecto si no se especifica explícitamente el de producción.
+
+#### Ejercicio verificable 2
+
+Tras restaurar `snap-facturacion-001` en `rutaflow-facturacion-restaurada`, ¿qué sucede con las facturas insertadas en `rutaflow-facturacion` después de tomar el snapshot y cómo afecta el restore a la instancia original?
+
+**Respuesta esperada:** La instancia original `rutaflow-facturacion` no se modifica ni se reinicia durante el restore; sigue teniendo las facturas nuevas. En cambio, `rutaflow-facturacion-restaurada` contiene exactamente el estado que existía en el momento en que se creó `snap-facturacion-001`, por lo que no incluye las inserciones posteriores al snapshot.
+
 </details>
 
 ### Tema 3: Migrations · Avanzado · 45 min
@@ -91,22 +141,39 @@ psql -h localhost -U admin -d postgres -c "SELECT count(*) FROM facturas;"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a agregar una columna nueva a facturas (Tema 1) con una migración versionada, y a comprobar qué pasa si la corrés dos veces por accidente. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Evolucionar el esquema de `facturas` agregando la columna `estado_pago` mediante una migración SQL versionada (`V1__agregar_estado_pago.sql`).
+- Registrar las migraciones aplicadas en una tabla de control (`migraciones_aplicadas`) para evitar ejecuciones duplicadas.
+- Verificar la idempotencia del script comprobando qué ocurre cuando se vuelve a ejecutar por accidente en el mismo entorno.
+
+*Prerrequisitos: Tema 1 de este módulo.*
+
+> **Problema real:** Un desarrollador ejecuta un `ALTER TABLE` manual en su entorno local y en staging, pero olvida correrlo en producción antes del despliegue. Al subir la nueva versión de RutaFlow, todas las consultas de facturación fallan con `column "estado_pago" does not exist`, provocando una caída inmediata del servicio.
+
+> **Modelo mental:** Las migraciones son el historial de commits de tu esquema de base de datos: cada archivo numerado (`V1`, `V2`, ...) se aplica una sola vez en orden estricto y queda anotado en una tabla de auditoría para que dev, staging y producción tengan exactamente la misma estructura.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     V1["V1__agregar_estado_pago.sql"] --> D1["aplicado en dev, staging, producción, en ese orden rastreado"]
     D1 --> V2["V2__agregar_fecha_pago.sql"] --> D2["aplicado consistentemente después de V1 en cada entorno"]
 ```
 
+#### Glosario del tema
+
+- **Migración de esquema:** Script SQL versionado e inmutable que describe una transición incremental de la estructura de la base de datos (tablas, columnas, índices o restricciones).
+- **Tabla de control de migraciones:** Tabla interna (como `migraciones_aplicadas`, o `flyway_schema_history` en Flyway) que registra qué versiones ya se ejecutaron en ese entorno para no repetirlas.
+- **Idempotencia (en migraciones):** Propiedad que garantiza que ejecutar el proceso de migración múltiples veces produce el mismo estado final sin fallar ni corromper datos.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```sql
 -- V1__agregar_estado_pago.sql
 ALTER TABLE facturas ADD COLUMN estado_pago TEXT DEFAULT 'pendiente';
@@ -130,5 +197,13 @@ BEGIN
 END \$\$;
 "
 ```
+
+> **Trampa común:** Editar un archivo de migración ya aplicado en producción (`V1__...`) en lugar de crear una nueva versión (`V2__...`). En entornos donde `V1` ya figura en la tabla de control, los cambios editados nunca se aplican, generando divergencia silenciosa entre entornos (schema drift).
+
+#### Ejercicio verificable 3
+
+¿Qué ocurre si ejecutas exactamente dos veces el bloque `DO $$ ... END $$;` de la migración versión `1` sobre `rutaflow-facturacion`, y qué pasaría si en su lugar corrieras dos veces el `ALTER TABLE` suelto sin la tabla `migraciones_aplicadas`?
+
+**Respuesta esperada:** Con el bloque `DO $$ ... END $$;`, la primera ejecución agrega la columna `estado_pago` e inserta `version = 1` en `migraciones_aplicadas`; la segunda ejecución detecta que `version = 1` ya existe y termina sin error ni cambios (idempotente). Si corrieras el `ALTER TABLE` suelto dos veces, la segunda fallaría con un error de PostgreSQL indicando que la columna `estado_pago` ya existe.
 
 </details>

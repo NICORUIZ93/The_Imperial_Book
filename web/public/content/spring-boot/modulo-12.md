@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `Chunk<PagoCsv, PagoEntity>` de tamaño `500` para importar pagos nocturnos.
 - **Error típico:** Hacer `SELECT *` completo a memoria en el reader en vez de usar streaming (`JdbcCursorItemReader` o paginación ordenada).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -115,7 +115,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** `Retry` es volver a tocar la puerta cuando no contestaron por ruido momentáneo; `Skip` es apartar una ficha ilegible a la bandeja de incidencias con nota explicativa (si hay más de 100 fichas malas, paras la línea); e `Idempotencia` asegura que volver a pasar la misma factura nunca cobre dos veces.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 import java.util.*;
@@ -207,7 +207,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** `JobInstance` es «Conciliación del 2026-05-22»; cada vez que intentas correrla creas una `JobExecution` (intento 1 fallido, intento 2 completado). Una vez completada esa instancia, Spring Batch protege los datos prohibiendo repetir exactamente los mismos parámetros salvo que explícitamente cambies `run.id`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 public class JobParams {

@@ -94,7 +94,7 @@ El riesgo es tratar el esquema como un detalle. Si el modelo interno se expone t
 - **Ejemplo:** la query `{ __schema { types { name } } }`.
 - **Error típico:** dejarla abierta en producción y regalar el mapa completo de la API.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en un restaurante con menú fijo. En REST, el cliente pide «el plato del día» y recibe todo lo que traiga, le guste o no. En GraphQL, hay una carta detallada y el cliente compone su pedido: una entrada, dos acompañamientos y sin postre. La cocina prepara exactamente eso.
@@ -372,7 +372,7 @@ La solución es agrupar: recibir todas las claves de una vez y resolverlas en un
 - **Ejemplo:** dos campos que piden el mismo cliente comparten resultado.
 - **Error típico:** usarlo como caché global y servir datos viejos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina que un mesero toma una mesa con cinco personas y, en vez de anotar los cinco platos y llevarlos juntos, va a la cocina cinco veces: una por persona. El servicio funciona, pero la cocina recibe cinco pedidos separados cuando podía recibir uno.
@@ -684,7 +684,7 @@ El problema más difícil es el error. Por defecto, una excepción en un resolve
 - **Ejemplo:** la guía recién creada.
 - **Error típico:** publicar el objeto entero con datos sensibles.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una mutation es como enviar un formulario: el cliente manda los datos, el servidor los guarda y devuelve el comprobante con el número de radicado. La diferencia con REST es que el comprobante tiene la forma que el cliente pidió: solo el id, o el recurso completo.

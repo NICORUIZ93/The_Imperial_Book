@@ -7,10 +7,21 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a declarar demo-alb para repartir tráfico entre los nodos de reparto de demo-asg (Módulo 21). Prerrequisitos: Módulo 21 completo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Declarar un Application Load Balancer (`demo-alb`), un grupo objetivo (`demo-objetivos`), un listener HTTP y reglas de enrutamiento por ruta (`/api/*`).
+- Explicar el orden de evaluación por prioridad entre reglas explícitas y la regla por defecto inmutable de un listener.
+- Diferenciar lo que valida el plano de control de ELB v2 en Floci (Fase 1) del reenvío real de tráfico HTTP y health checks activos (Fase 2).
+
+Prerrequisitos: Módulo 21 completo.
+
+> **Problema real:** Un equipo añade una regla `/api/*` con prioridad `100` detrás de una regla más amplia `/*` con prioridad `10`; todo el tráfico de la API termina cayendo en el grupo objetivo equivocado devolviendo `404` en producción.
+
+> **Modelo mental:** Un ALB separa tres responsabilidades encadenadas: el **listener** escucha en protocolo y puerto, las **reglas ordenadas por prioridad numérica ascendente** deciden el destino según ruta o host, y el **target group** agrupa las instancias reales que recibirán las peticiones saludables.
+
+#### LA ANALOGÍA
 Un ALB es una central que escucha, decide según reglas (ruta, host) y envía al grupo objetivo correspondiente, retirando de la rotación cualquier objetivo que falle el healthcheck.
 
 **Conceptos clave:** Application Load Balancer (ALB), grupo objetivo (target group), listener, regla de enrutamiento, Fase 1 vs Fase 2.
@@ -50,12 +61,18 @@ aws elbv2 create-rule --listener-arn "$LISTENER_ARN" --priority 10 \
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Enruta seguimiento y operaciones a grupos objetivo distintos. Retira una instancia del grupo de prueba y confirma mediante peticiones que el tráfico se dirige únicamente a destinos saludables.
 
+#### Glosario del tema
+
+- **Application Load Balancer (ALB):** Balanceador de carga de capa 7 (HTTP/HTTPS) que inspecciona rutas, encabezados y hosts para enrutar peticiones hacia distintos grupos objetivo.
+- **Target Group (Grupo objetivo):** Conjunto lógico de destinos (`instance`, `ip` o `lambda`) hacia el que el ALB reenvía tráfico y sobre el que evalúa comprobaciones de estado.
+- **Listener y regla por prioridad:** Punto de escucha en un puerto/protocolo con una acción por defecto inmutable y reglas evaluadas de menor a mayor número de prioridad.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-22/tema-1-alb.sh — ejecutar con: bash tema-1-alb.sh
 LB_ARN=$(aws elbv2 create-load-balancer --name demo-alb --type application --scheme internet-facing \
@@ -77,6 +94,14 @@ LISTENER_ARN=$(aws elbv2 create-listener --load-balancer-arn "$LB_ARN" --protoco
   --default-actions Type=forward,TargetGroupArn="$TG_ARN" --query 'Listeners[0].ListenerArn' --output text)
 ```
 
+> **Trampa común:** Interpretar `State: initial` en `describe-target-health` dentro de Floci como si la aplicación estuviera rota, o asignar dos reglas con el mismo número de `--priority` en el mismo listener, lo que falla de forma atómica.
+
+#### Ejercicio verificable 1
+
+Si un listener tiene una regla de prioridad `10` para `/api/*`, una de prioridad `20` para `/api/v2/*` y la regla por defecto, ¿qué regla atrapará una petición a `/api/v2/envios` y qué estado reporta `describe-target-health` en Floci?
+
+**Respuesta esperada:** La atrapa la regla de prioridad `10` (`/api/*`), porque el ALB evalúa las reglas en orden numérico ascendente y se detiene en la primera coincidencia (para distinguir `/api/v2/*` debería tener prioridad menor que `10`). En Floci, `describe-target-health` siempre reporta `initial` porque solo emula el plano de control (Fase 1).
+
 </details>
 
 ### Tema 2: ACM — certificados TLS con criptografía real · Avanzado · 35 min
@@ -84,15 +109,32 @@ LISTENER_ARN=$(aws elbv2 create-listener --load-balancer-arn "$LB_ARN" --protoco
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a emitir el certificado TLS que demo-alb (Tema 1) va a necesitar para su listener HTTPS. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Solicitar un certificado TLS en ACM para `api.demo.example.com` usando validación por DNS.
+- Consultar el estado de emisión (`Status`) y recuperar el certificado X.509 real en formato PEM con `get-certificate`.
+- Comprender la diferencia entre la emisión inmediata en Floci y el flujo de validación DNS/renovación automática en AWS real.
+
+Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Un equipo olvida publicar el registro CNAME de validación de ACM en su zona DNS antes de lanzar un despliegue; el certificado permanece en estado `PENDING_VALIDATION` durante horas y el listener HTTPS del ALB no puede aceptar tráfico cifrado.
+
+> **Modelo mental:** ACM actúa como una autoridad certificadora integrada con tu infraestructura: emite y gestiona certificados TLS X.509 vinculados a un dominio exacto para que servicios de borde como ALB o CloudFront terminen conexiones HTTPS sin que tengas que rotar archivos `.pem` a mano.
+
+#### Glosario del tema
+
+- **ACM (AWS Certificate Manager):** Servicio administrado que aprovisiona, valida y renueva certificados TLS/SSL para servicios integrados como ALB y CloudFront.
+- **Validación DNS (`--validation-method DNS`):** Método que demuestra la propiedad del dominio mediante un registro CNAME específico en DNS y habilita la renovación automática en AWS real.
+- **Certificado X.509 / PEM:** Documento criptográfico codificado en texto Base64 que vincula un nombre de dominio con su clave pública para establecer sesiones TLS.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-22/tema-2-acm.sh — ejecutar con: bash tema-2-acm.sh
 CERT_ARN=$(aws acm request-certificate --domain-name api.demo.example.com --validation-method DNS \
@@ -111,6 +153,14 @@ CERT_ARN=$(aws acm request-certificate --domain-name api.demo.example.com --vali
 aws acm describe-certificate --certificate-arn "$CERT_ARN" --query 'Certificate.Status' --output text
 ```
 
+> **Trampa común:** Solicitar el certificado en una región distinta a la del ALB (o fuera de `us-east-1` cuando se va a asociar a CloudFront en AWS real), provocando que el balanceador o la distribución rechacen el ARN por desajuste de región.
+
+#### Ejercicio verificable 2
+
+¿Qué estado devuelve `aws acm describe-certificate` para `api.demo.example.com` en Floci tras ejecutar `request-certificate`, y qué paso adicional exige AWS real antes de alcanzar ese mismo estado cuando usas `--validation-method DNS`?
+
+**Respuesta esperada:** En Floci devuelve `ISSUED` de inmediato con criptografía real disponible vía `get-certificate`. En AWS real nace en `PENDING_VALIDATION` y solo pasa a `ISSUED` cuando creas en tu DNS el registro CNAME de validación que ACM indica.
+
 </details>
 
 ### Tema 3: CloudFront — distribución de contenido y control de acceso al origen · Avanzado · 35 min
@@ -118,10 +168,21 @@ aws acm describe-certificate --certificate-arn "$CERT_ARN" --query 'Certificate.
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a distribuir las fotos de entrega de pruebas-entrega (Módulo 2) por CDN, en vez de servirlas directamente desde S3. Prerrequisitos: Módulo 2 completo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Crear una distribución CloudFront apuntando a un bucket S3 de origen con redirección obligatoria a HTTPS (`redirect-to-https`).
+- Lanzar una invalidación de caché (`create-invalidation`) y entender el control de concurrencia optimista mediante `ETag` e `If-Match`.
+- Distinguir cómo OAC protege el origen S3 y qué requisitos adicionales exige un dominio propio en AWS real.
+
+Prerrequisitos: Módulo 2 completo.
+
+> **Problema real:** Tras publicar una corrección crítica en un archivo estático de S3, los clientes siguen recibiendo la versión vieja durante 24 horas porque la distribución CloudFront mantiene la respuesta en caché sin invalidación ni versionado en el nombre de archivo.
+
+> **Modelo mental:** CloudFront separa el almacenamiento autoritativo (el origen S3) de la capa de distribución cacheada: cada distribución es un documento versionado por `ETag` que define qué se cachea, durante cuánto tiempo (TTL) y quién puede leer el origen (OAC).
+
+#### LA ANALOGÍA
 CloudFront es una red de sucursales: la caché evita que cada petición tenga que viajar hasta el almacén central (el bucket S3 de origen).
 
 **Conceptos clave:** distribución, política de caché, invalidación, control de acceso de origen (OAC).
@@ -160,12 +221,18 @@ aws cloudfront create-invalidation --distribution-id "$DIST_ID" \
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Distribuye solo recursos públicos del seguimiento mediante el borde. Comprueba que una evidencia privada no se vuelve accesible al reutilizar la misma política de caché o de origen.
 
+#### Glosario del tema
+
+- **Distribución CloudFront:** Recurso que vincula uno o más orígenes (como S3 o ALB) con comportamientos de caché, políticas TLS y reglas de entrega en el borde.
+- **Invalidación de caché:** Operación que fuerza la expiración anticipada de rutas específicas (por ejemplo `/*`) antes de que venza su TTL.
+- **Control de concurrencia optimista (`ETag` / `If-Match`):** Mecanismo que exige enviar el `ETag` vigente en cada `PUT` o `DELETE` para impedir que dos cambios concurrentes se sobrescriban.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-22/tema-3-cloudfront.sh — ejecutar con: bash tema-3-cloudfront.sh
 DIST_ID=$(aws cloudfront create-distribution --distribution-config \
@@ -181,6 +248,14 @@ DIST_ID=$(aws cloudfront create-distribution --distribution-config \
   --query 'Distribution.Id' --output text)
 ```
 
+> **Trampa común:** Intentar borrar una distribución habilitada sin deshabilitarla primero (`DistributionNotDisabled`), u omitir `--if-match` con el `ETag` actualizado (`InvalidIfMatchVersion`) tras una modificación previa.
+
+#### Ejercicio verificable 3
+
+¿Qué dos errores específicos evita el ciclo `get-distribution-config -> update-distribution (Enabled=false) -> delete-distribution` con `--if-match`, y por qué no basta un CNAME en DNS para usar `fotos.demo.example.com` en AWS real?
+
+**Respuesta esperada:** Pasar el `ETag` vigente en `--if-match` evita `InvalidIfMatchVersion` (sobrescrituras concurrentes) y deshabilitar antes de borrar evita `DistributionNotDisabled`. En AWS real, además del registro DNS, `fotos.demo.example.com` debe declararse como nombre alternativo (CNAME/alias) en la distribución y estar cubierto por su certificado TLS.
+
 </details>
 
 ### Tema 4: Route53 — zonas alojadas y registros de recursos · Avanzado · 35 min
@@ -188,10 +263,21 @@ DIST_ID=$(aws cloudfront create-distribution --distribution-config \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear la zona DNS de demo.example.com y apuntar fotos.demo.example.com hacia la distribución CloudFront del Tema 3. Prerrequisitos: Tema 3 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Crear una zona alojada en Route53 para `demo.example.com` usando un `--caller-reference` idempotente.
+- Publicar un registro `CNAME` para `fotos.demo.example.com.` mediante un lote atómico en `change-resource-record-sets`.
+- Explicar por qué los registros `SOA` y `NS` del vértice no se pueden eliminar y por qué un `CNAME` no puede vivir en el vértice de la zona.
+
+Prerrequisitos: Tema 3 de este módulo.
+
+> **Problema real:** Al migrar un dominio de producción, un ingeniero publica un registro `CNAME` con un TTL de 86 400 segundos apuntando a un nombre mal escrito; aunque corrige el error dos minutos después, los clientes con caché DNS siguen fallando durante todo el día.
+
+> **Modelo mental:** Una zona alojada es una tabla transaccional de registros DNS para un dominio raíz: cada lote de `ChangeResourceRecordSets` se valida de forma atómica (todo o nada) y protege la integridad del vértice manteniendo intactos los registros `SOA` y `NS`.
+
+#### LA ANALOGÍA
 DNS es una agenda jerárquica que traduce un nombre legible a un destino real, y una zona alojada es la página de esa agenda que le corresponde a tu dominio.
 
 **Conceptos clave:** zona alojada, registro SOA/NS, `ChangeResourceRecordSets`, comprobación de estado (health check).
@@ -228,12 +314,18 @@ aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID"
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Crea la zona alojada del seguimiento y publica los subdominios de sus servicios como registros separados. Intenta borrar el `SOA` del vértice y conserva el rechazo como prueba de que ese registro lo gestiona el servicio, no tú.
 
+#### Glosario del tema
+
+- **Zona alojada (Hosted Zone):** Contenedor de registros DNS que define cómo enrutar el tráfico para un dominio y sus subdominios.
+- **Registros `SOA` y `NS`:** Registros autoritativos creados automáticamente en el vértice de la zona para identificar los servidores de nombres y los parámetros de sincronización; no pueden borrarse manualmente.
+- **`ChangeResourceRecordSets`:** Operación atómica que aplica creaciones, actualizaciones (`UPSERT`) o eliminaciones de registros devolviendo el estado `INSYNC`.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-22/tema-4-route53.sh — ejecutar con: bash tema-4-route53.sh
 ZONE_ID=$(aws route53 create-hosted-zone --name demo.example.com --caller-reference "$(date +%s)" \
@@ -250,6 +342,14 @@ aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-bat
   '{"Changes":[{"Action":"CREATE","ResourceRecordSet":{"Name":"fotos.demo.example.com.","Type":"CNAME","TTL":300,"ResourceRecords":[{"Value":"d111111abcdef8.cloudfront.net"}]}}]}'
 ```
 
+> **Trampa común:** Intentar crear un registro `CNAME` en el vértice (`demo.example.com.`) en lugar de un subdominio (`fotos.demo.example.com.`), o reutilizar el mismo `--caller-reference` con parámetros distintos esperando crear una segunda zona.
+
+#### Ejercicio verificable 4
+
+Al listar `list-resource-record-sets` tras ejecutar el script del tema, ¿cuántos registros aparecen en total y qué sucede si intentas eliminar el registro `SOA` del vértice con `Action: DELETE`?
+
+**Respuesta esperada:** Aparecen 3 registros: los dos automáticos del vértice (`SOA` y `NS`) más el `CNAME` de `fotos.demo.example.com.`. Intentar borrar el `SOA` es rechazado por Route53 porque los registros de autoridad del vértice los gestiona el servicio.
+
 </details>
 
 ### Tema 5: Cómo se integran los cuatro servicios en una arquitectura de borde real · Avanzado · 35 min
@@ -257,10 +357,21 @@ aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-bat
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a encadenar los cuatro servicios de este módulo: demo-alb (Tema 1) con el certificado de api.demo.example.com (Tema 2), y el CNAME de Route53 apuntando al balanceador mientras fotos.demo.example.com sigue apuntando a CloudFront. Prerrequisitos: Temas 1-4 de este…
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Recuperar por nombre los ARNs e IDs de ALB, listener, certificado ACM y zona Route53 sin depender de variables de sesiones previas.
+- Migrar el listener de `demo-alb` a `HTTPS/443` adjuntando el certificado de `api.demo.example.com`.
+- Verificar que Route53 mantiene separadas las dos rutas de borde: `api.demo.example.com` hacia el ALB y `fotos.demo.example.com` hacia CloudFront.
+
+Prerrequisitos: Temas 1-4 de este módulo.
+
+> **Problema real:** Al migrar un dominio de HTTP a HTTPS, un equipo actualiza el `CNAME` de `api.demo.example.com` hacia el ALB pero olvida adjuntar el certificado correcto al listener `443`; todos los clientes móviles rechazan la conexión por error de handshake TLS aunque la API de backend esté sana.
+
+> **Modelo mental:** El borde web funciona como una cadena de tres eslabones independientes que deben coincidir en nombre: Route53 resuelve el subdominio hacia el punto de entrada correcto (ALB o CloudFront), y ese punto de entrada presenta un certificado ACM cuyo dominio coincide exactamente con el nombre que pidió el cliente.
+
+#### LA ANALOGÍA
 ACM es la identidad criptográfica; el ALB es la recepción que termina esa conexión TLS; Route53 es el directorio que le dice al cliente a qué recepción ir.
 
 **Conceptos clave:** cadena ACM → listener ALB → Route53, dos nombres DNS para dos servicios, terminación TLS.
@@ -307,12 +418,18 @@ aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" --query "Resou
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Dibuja el recorrido DNS, TLS, distribución y balanceador del seguimiento. Provoca un fallo en una capa y conserva la prueba que lo distingue de un error de aplicación.
 
+#### Glosario del tema
+
+- **Terminación TLS:** Descifrado de la conexión HTTPS en el borde (ALB o CloudFront) usando el certificado de ACM antes de reenviar la petición al origen o backend.
+- **Cadena de borde (DNS → TLS → Entrada):** Dependencia ordenada donde Route53 apunta al punto de entrada y este presenta un certificado válido para ese mismo nombre DNS.
+- **`UPSERT` en Route53:** Acción idempotente en `change-resource-record-sets` que crea el registro si no existe o actualiza su destino si ya existe.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-22/tema-5-cadena-completa.sh — ejecutar con: bash tema-5-cadena-completa.sh
 # Cada ARN se recupera por nombre: este bloque no depende de variables de
@@ -338,6 +455,14 @@ aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-bat
   '{"Changes":[{"Action":"UPSERT","ResourceRecordSet":{"Name":"api.demo.example.com.","Type":"CNAME","TTL":300,"ResourceRecords":[{"Value":"demo-alb-123456.us-east-1.elb.amazonaws.com"}]}}]}'
 ```
 
+> **Trampa común:** Apuntar `api.demo.example.com` al dominio de CloudFront o reutilizar un certificado emitido para otro subdominio sin cubrir `api.demo.example.com`, rompiendo la validación de identidad TLS en el cliente.
+
+#### Ejercicio verificable 5
+
+Si un cliente solicita `https://api.demo.example.com/seguimiento` y recibe un error de certificado sin llegar nunca al backend, ¿qué dos capas de la cadena debes auditar primero antes de revisar el código de la aplicación?
+
+**Respuesta esperada:** Debes verificar primero que el `CNAME` de `api.demo.example.com` en Route53 apunte al ALB correcto (y no a CloudFront u otro destino), y luego confirmar que el listener `HTTPS/443` de ese ALB tenga adjunto un certificado ACM `ISSUED` que cubra `api.demo.example.com`.
+
 </details>
 
 ### Tema 6: WAF y protección DDoS: limitar peticiones y bloquear ataques comunes en el borde · Avanzado · 45 min
@@ -345,10 +470,21 @@ aws route53 change-resource-record-sets --hosted-zone-id "$ZONE_ID" --change-bat
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Declarar un Web ACL de AWS WAF v2 en Terraform con reglas administradas (`AWSManagedRulesCommonRuleSet`) y limitación por tasa de peticiones por IP.
+- Asociar el Web ACL a un ALB (`scope = "REGIONAL"`) y diferenciarlo del ámbito `CLOUDFRONT`.
+- Planificar un despliegue seguro empezando en modo `count` antes de activar `block` y validar el rechazo `403` bajo carga.
+
 Usa Terraform con el proveedor AWS. Puedes practicar el plan contra el emulador local; el bloqueo real se prueba en una cuenta con CloudFront o un balanceador.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Un bot de scraping bombardea el endpoint público `/seguimiento/{id}` con miles de peticiones por minuto desde pocas IPs, saturando la base de datos y disparando la factura de cómputo porque no existe filtrado en el borde delante del ALB.
+
+> **Modelo mental:** Shield absorbe ataques volumétricos de red en capas 3/4, mientras WAF inspecciona peticiones HTTP en capa 7 con reglas por prioridad y devuelve `403` en el borde antes de que el tráfico malicioso consuma CPU de tu aplicación.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     I["Internet"] --> S["Shield: capas 3/4"]
@@ -358,12 +494,18 @@ flowchart LR
     C --> A["API RutaFlow"]
 ```
 
+#### Glosario del tema
+
+- **Web ACL (WAF v2):** Conjunto ordenado de reglas HTTP que inspeccionan cabeceras, cuerpo o tasa de peticiones y deciden permitir (`allow`), contar (`count`) o bloquear (`block`, HTTP `403`).
+- **Regla basada en tasa (`rate_based_statement`):** Regla que bloquea temporalmente las IPs que superan un umbral de peticiones dentro de una ventana de evaluación (por ejemplo 600 en 300 s).
+- **AWS Shield:** Servicio de mitigación DDoS en capas 3 y 4 (red y transporte) que opera delante de CloudFront y ALB antes de las reglas de capa 7 de WAF.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```hcl
 resource "aws_wafv2_web_acl" "api" {
@@ -438,6 +580,14 @@ terraform plan: «Plan: 2 to add» con aws_wafv2_web_acl.api y su asociación.
 En la prueba de carga desde una IP: las primeras peticiones responden 200 y, al superar el límite, el resto responde 403.
 En CloudWatch, la métrica limite-por-ip muestra las peticiones bloqueadas.
 ```
+
+> **Trampa común:** Activar `block {}` directamente en producción sin pasar primero por `count {}` para medir falsos positivos (por ejemplo, usuarios corporativos detrás de un mismo NAT que superan el límite por IP), o usar `scope = "REGIONAL"` para un Web ACL destinado a CloudFront.
+
+#### Ejercicio verificable 6
+
+En la configuración de `aws_wafv2_web_acl.api`, ¿qué código HTTP reciben las peticiones que superan 600 solicitudes en 300 segundos desde una misma IP y por qué conviene desplegar la regla inicialmente con `count {}` en lugar de `block {}`?
+
+**Respuesta esperada:** Reciben HTTP `403` directamente desde el borde sin llegar a la API. Conviene iniciar con `count {}` y revisar las métricas de CloudWatch durante unos días para detectar falsos positivos (como oficinas detrás de una IP NAT compartida) antes de bloquear tráfico legítimo.
 
 </details>
 

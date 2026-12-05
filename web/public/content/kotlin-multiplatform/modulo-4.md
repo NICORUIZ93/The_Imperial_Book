@@ -11,10 +11,31 @@ Cada tema se practica por separado con su propia repetición progresiva y su pro
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás explicar qué significa @Composable en código compartido, qué motor gráfico usa cada plataforma, y por qué una dependencia exclusiva de Android dentro de una función compartida rompe la compilación de iOS.
+#### Objetivos
+Al finalizar este tema podrás:
+- explicar cómo `@Composable` en `commonMain` comparte árboles de UI declarativa entre Android, iOS y escritorio;
+- distinguir los motores de renderizado subyacentes (Compose nativo en Android frente a Skia/Skiko en iOS y JVM);
+- verificar componentes visuales en `commonTest` usando `runComposeUiTest`.
 
-#### ► REGLA PRÁCTICA
+**Conceptos clave:** `@Composable`, `Skia`, `Skiko`, `runComposeUiTest`
+
+> **Problema real:** Un equipo intenta importar `android.widget.Toast` dentro de un `@Composable` en `commonMain`; aunque el código de UI es idéntico visualmente en Android e iOS, esa única importación impide compilar el target iOS.
+
+> **Modelo mental:** Compose Multiplatform separa la descripción declarativa de la interfaz (funciones `@Composable` puras en `commonMain`) del lienzo que dibuja los píxeles: Android usa su runtime nativo de Jetpack Compose e iOS/Desktop dibujan exactamente los mismos nodos sobre Skia embebido.
+
+#### Glosario del tema
+
+**Compose Multiplatform**
+- **Definición técnica:** Framework declarativo de JetBrains que extiende el compilador y runtime de Jetpack Compose para compilar UI compartida hacia Android, iOS, Desktop (JVM) y Web (Wasm/JS).
+- **En palabras sencillas:** La versión multiplataforma de Jetpack Compose para escribir pantallas una vez.
+- **Ejemplo:** `PantallaTareas(tareas: List<Tarea>)` en `commonMain`.
+
+**Skia / Skiko**
+- **Definición técnica:** Motor gráfico 2D de código abierto (Skia) y su enlace Kotlin Multiplatform (Skiko) usado por Compose Multiplatform para renderizar en iOS y JVM Desktop.
+- **En palabras sencillas:** El motor de dibujo multiplataforma que pinta los botones y textos en iOS igual que en Android.
+- **Ejemplo:** `runComposeUiTest` ejecuta árboles Compose reales sobre Skiko en JVM sin emulador.
+
+#### REGLA PRÁCTICA
 Compose Multiplatform es Jetpack Compose extendido: la misma anotación `@Composable` y la misma API declarativa funcionan en `commonMain`, pero el motor de renderizado que dibuja esa UI cambia según la plataforma (nativo en Android, Skia embebido en iOS/desktop). Por eso una dependencia exclusiva de Android dentro de una función compartida no es un error de Compose: es una dependencia de plataforma colada en código que debería compilar para todas.
 
 </details>
@@ -22,7 +43,7 @@ Compose Multiplatform es Jetpack Compose extendido: la misma anotación `@Compos
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── commonMain: @Composable fun PantallaTareas(...) ──┐
 │  MISMA función, MISMA estructura declarativa          │
@@ -94,6 +115,20 @@ fun PantallaTareas(tareas: List<Tarea>) {
 }
 ```
 
+> **Trampa común:** Usar `items(tareas)` dentro de `LazyColumn` sin importar la función de extensión `androidx.compose.foundation.lazy.items`, o pasar listas sin `key = { it.id }`, lo que obliga a recomponer todos los ítems visibles ante cualquier inserción.
+
+#### Ejercicio verificable 1
+Avanzado. ¿Qué motor gráfico embebido utiliza Compose Multiplatform en iOS y Desktop JVM para renderizar la UI declarada en `commonMain`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Skia (a través de la biblioteca Skiko), permitiendo dibujar exactamente los mismos componentes declarativos fuera del runtime gráfico exclusivo de Android.
+
+</details>
+
+**Respuesta esperada:** Skia
+
 </details>
 
 ### Tema 2: Estado y recomposición — mutableStateOf y por qué la UI se redibuja · Avanzado · 20 min
@@ -101,10 +136,31 @@ fun PantallaTareas(tareas: List<Tarea>) {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás explicar por qué mutableStateOf dispara recomposición y una variable plana no, y confirmar con un modelo real que Compose evita recomponer cuando el nuevo valor es idéntico al anterior.
+#### Objetivos
+Al finalizar este tema podrás:
+- distinguir entre variables locales comunes (que Compose no observa) y `mutableStateOf` envuelto en `remember`;
+- explicar cómo el sistema de snapshots de Compose dispara recomposición únicamente cuando cambia el valor leído;
+- comprobar mediante `runComposeUiTest` que asignar un valor idéntico evita recomposiciones innecesarias.
 
-#### ► CÓMO FUNCIONA
+**Conceptos clave:** `mutableStateOf`, `remember`, `recomposición`, `optimización por igualdad`
+
+> **Problema real:** Al pulsar un botón que incrementa `var contador = 0` sin `mutableStateOf`, el número en memoria cambia pero la pantalla nunca se actualiza; por otro lado, mutar objetos in-place sin cambiar su referencia evita que Compose detecte el cambio.
+
+> **Modelo mental:** `remember { mutableStateOf(0) }` crea una casilla con timbre conectado al runtime de Compose: cada `@Composable` que lee `.value` queda suscrito al timbre; cuando escribes un valor distinto suena el timbre y se recompone solo ese alcance, pero si escribes exactamente el mismo valor (`equals` es `true`) el timbre no suena.
+
+#### Glosario del tema
+
+**`mutableStateOf`**
+- **Definición técnica:** Contenedor observable `MutableState<T>` integrado al sistema de *snapshots* de Compose que registra lecturas durante la composición y notifica escrituras distintas.
+- **En palabras sencillas:** La caja reactiva que avisa a Compose cuando su contenido cambia para redibujar la UI.
+- **Ejemplo:** `var contador by remember { mutableStateOf(0) }`.
+
+**recomposición**
+- **Definición técnica:** Re-ejecución selectiva de las funciones `@Composable` que leyeron un estado modificado tras el último cuadro.
+- **En palabras sencillas:** El redibujado inteligente solo de la parte de la pantalla afectada por el dato nuevo.
+- **Ejemplo:** Al pulsar «Completar tarea», `Text("Tareas completadas: $contador")` se actualiza de 0 a 1.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   A["contador.valor = 1"] --> B{"¿nuevo valor distinto?"}
@@ -117,7 +173,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
@@ -223,6 +279,20 @@ class OptimizacionIgualdadTest {
 }
 ```
 
+> **Trampa común:** Usar `mutableStateOf` dentro de un `@Composable` sin envolverlo en `remember { ... }`: en cada recomposición la variable se reinicializa al valor inicial y el contador vuelve a `0` tras pulsar el botón.
+
+#### Ejercicio verificable 2
+Avanzado. Si un `MutableState<Int>` vale `1` y ejecutas `contador.value = 1` en Compose Multiplatform, ¿dispara una recomposición adicional?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+No. Compose compara el valor nuevo contra el anterior usando igualdad estructural (`equals`) por defecto y omite la recomposición si no hubo cambio real.
+
+</details>
+
+**Respuesta esperada:** No
+
 </details>
 
 ### Tema 3: Theming y navegación compartidos · Avanzado · 20 min
@@ -230,10 +300,29 @@ class OptimizacionIgualdadTest {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás definir un theme compartido y explicar por qué un grafo de navegación declarado una vez en código común evita mantener dos implementaciones de navegación divergentes.
+#### Objetivos
+Al finalizar este tema podrás:
+- encapsular paletas de color y estilos en un composable `AppTheme` dentro de `commonMain`;
+- compartir un grafo de navegación multiplataforma para evitar rutas divergentes entre Android e iOS;
+- verificar mediante `runComposeUiTest` que múltiples árboles de composición leen exactamente el mismo `MaterialTheme.colorScheme`.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Android usa un tono púrpura `#7F52FF` en XML y iOS usa `#8050FF` en Asset Catalog; además cada equipo define nombres distintos para los parámetros de navegación entre pantallas, causando inconsistencias visuales y enlaces rotos.
+
+> **Modelo mental:** `AppTheme` propaga colores y tipografía hacia abajo mediante `CompositionLocal` en el árbol de Compose: cualquier pantalla hija en Android, iOS o Desktop lee el mismo `MaterialTheme.colorScheme.primary` sin acoplarse al mecanismo nativo de temas de cada sistema operativo.
+
+#### Glosario del tema
+
+**`AppTheme` compartido**
+- **Definición técnica:** Función `@Composable` en `commonMain` que envuelve su `content` con `MaterialTheme(colorScheme = ...)` inyectando colores, tipografía y formas en todo el subárbol.
+- **En palabras sencillas:** El envoltorio visual único que garantiza el mismo diseño en todas las plataformas.
+- **Ejemplo:** `AppTheme { PantallaTareas(...) }`.
+
+**`lightColorScheme`**
+- **Definición técnica:** Constructor de Material 3 en Compose que define los tokens de color (`primary`, `background`, `onBackground`) para tema claro multiplataforma.
+- **En palabras sencillas:** La paleta oficial de colores de la app escrita en Kotlin común.
+- **Ejemplo:** `lightColorScheme(primary = Color(0xFF7F52FF))`.
+
+#### LA ANALOGÍA
 **Conceptos clave:** un único esquema de diseño, grafo de navegación declarado una vez.
 
 `@Composable fun AppTheme(content: @Composable () -> Unit) { MaterialTheme(colorScheme = esquemaColoresCompartido, content = content) }` define un theme (colores, tipografía, formas) una única vez en código compartido, aplicado consistentemente sin importar en qué plataforma se renderice. Librerías de navegación compatibles con KMP (como Voyager) permiten definir el grafo completo de navegación (qué pantallas existen, cómo se conectan, qué parámetros se pasan) una única vez en código compartido, en vez de mantener dos implementaciones de navegación separadas y potencialmente divergentes.
@@ -255,7 +344,7 @@ Al finalizar podrás definir un theme compartido y explicar por qué un grafo de
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── AppTheme (commonMain): un único esquema de colores ──┐
 │  Android: se renderiza con el motor nativo               │
@@ -343,6 +432,20 @@ fun AppTheme(content: @Composable () -> Unit) {
 }
 ```
 
+> **Trampa común:** Leer `MaterialTheme.colorScheme` fuera o por encima del bloque `AppTheme { ... }` en lugar de dentro de sus hijos: los composables hermanos o padres reciben los colores por defecto de Material en vez de tu paleta corporativa.
+
+#### Ejercicio verificable 3
+Avanzado. Completa el parámetro faltante para aplicar el esquema compartido dentro de `AppTheme`: `MaterialTheme(colorScheme = ____, content = content)`
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`esquemaColoresCompartido`, que es el `ColorScheme` definido en `commonMain` mediante `lightColorScheme(...)`.
+
+</details>
+
+**Respuesta esperada:** esquemaColoresCompartido
+
 </details>
 
 ### Tema 4: Limitaciones en iOS y otros targets · Avanzado · 20 min
@@ -350,15 +453,36 @@ fun AppTheme(content: @Composable () -> Unit) {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás identificar qué tipo de integraciones nativas todavía requieren puentes específicos de plataforma en Compose Multiplatform para iOS, y decidir cuándo usar SwiftUI nativo en vez de UI compartida.
+#### Objetivos
+Al finalizar este tema podrás:
+- evaluar qué pantallas conviene escribir en Compose Multiplatform compartido frente a UI nativa (SwiftUI/UIKit);
+- identificar integraciones exclusivas del sistema operativo (Apple Pay, WidgetKit, Live Activities) que requieren puente nativo;
+- documentar y probar criterios objetivos de frontera entre UI compartida y capacidades nativas.
+
+**Conceptos clave:** `SwiftUI`, `capacidad nativa exclusiva`, `criterio de frontera`, `UI compartida`
+
+> **Problema real:** Intentar replicar en Compose Multiplatform un botón de Apple Pay o un widget de pantalla de inicio de iOS es imposible o viola guías de Apple, mientras que reescribir 40 formularios estándar en SwiftUI y Jetpack Compose por separado duplica costos sin aportar valor.
+
+> **Modelo mental:** La UI estándar (listas, formularios, tarjetas, dashboards) vive con máximo retorno en Compose Multiplatform; solo las capacidades atadas al ecosistema del sistema operativo (Apple Pay, widgets, biometría del sistema o extensiones) cruzan una interfaz `expect`/`actual` o se envuelven desde SwiftUI.
+
+#### Glosario del tema
+
+**capacidad exclusiva del sistema**
+- **Definición técnica:** Funcionalidad ligada a frameworks propietarios de un solo SO que carece de equivalente portable en el lienzo Skia compartido.
+- **En palabras sencillas:** Todo componente que exige hablar directamente con el sistema operativo nativo (Apple Pay, WidgetKit).
+- **Ejemplo:** `Widget de pantalla de inicio en iOS` -> `CAPACIDAD_EXCLUSIVA_SISTEMA`.
+
+**Compose Multiplatform para iOS**
+- **Definición técnica:** Soporte estable (desde 1.8.0) para renderizar árboles `@Composable` dentro de `UIViewController` en aplicaciones Apple.
+- **En palabras sencillas:** La tecnología lista para producción que permite compartir pantallas enteras hacia iOS.
+- **Ejemplo:** Formularios de login y listados de tareas compartidos en `commonMain`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── Android: Compose Multiplatform sobre el motor nativo, estable ────────┐
 ├── iOS: Compose Multiplatform sobre Skia embebido, estable desde 1.8.0 ──┤
@@ -417,6 +541,20 @@ class MapaDecisionUITest {
 ./gradlew :shared:jvmTest --tests "com.academia.kmp.MapaDecisionUITest"
 ```
 
+> **Trampa común:** Forzar el 100 % de la app en código compartido incluyendo diálogos del sistema, widgets o flujos de pago nativos, terminando con wrappers frágiles que se rompen en cada actualización mayor de iOS.
+
+#### Ejercicio verificable 4
+Avanzado. Según el criterio de arquitectura de UI en KMP, ¿una integración con Apple Pay debe implementarse como UI declarativa compartida (`UI_ESTANDAR`) o como capacidad nativa exclusiva (`CAPACIDAD_EXCLUSIVA_SISTEMA`)?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`CAPACIDAD_EXCLUSIVA_SISTEMA`, porque Apple Pay exige PassKit y flujos nativos autorizados exclusivamente por iOS mediante Swift/UIKit o un puente `expect`/`actual`.
+
+</details>
+
+**Respuesta esperada:** CAPACIDAD_EXCLUSIVA_SISTEMA
+
 </details>
 
 ### Tema 5: Recursos y localización en Compose Multiplatform: textos, imágenes y plurales comunes · Avanzado · 40 min
@@ -424,10 +562,32 @@ class MapaDecisionUITest {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa Compose Multiplatform 1.6 o superior con la dependencia compose.components.resources en commonMain. Crea composeApp/src/commonMain/composeResources/.
+#### Objetivos
+Al finalizar este tema podrás:
+- organizar cadenas traducibles, plurales e imágenes dentro de `commonMain/composeResources/`;
+- generar y consumir la clase tipada `Res` con `stringResource`, `pluralStringResource` y `painterResource`;
+- comprobar que el idioma y las reglas de pluralización se adaptan automáticamente al locale de Android, iOS y escritorio.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Duplicar `strings.xml` en Android y `Localizable.strings` en iOS hace que los textos diverjan con el tiempo y obliga a mantener dos scripts de traducción para la misma pantalla compartida.
+
+> **Modelo mental:** `composeResources` compila en tiempo de build todos los XML e imágenes comunes dentro de una clase Kotlin generada llamada `Res`: en lugar de buscar claves por string en runtime, los composables referencian `Res.string.saludo` con seguridad de tipos en todos los targets.
+
+#### Glosario del tema
+
+**`composeResources`**
+- **Definición técnica:** Directorio estándar en `commonMain` procesado por el plugin de recursos de Compose Multiplatform para generar accesores tipados en `Res`.
+- **En palabras sencillas:** La carpeta compartida de textos, plurales e íconos para todas las plataformas.
+- **Ejemplo:** `commonMain/composeResources/values-en/strings.xml`.
+
+**`pluralStringResource`**
+- **Definición técnica:** Composable que selecciona la variante gramatical (`one`, `other`, etc.) de un recurso `<plurals>` según el idioma activo y la cantidad suministrada.
+- **En palabras sencillas:** La función que elige automáticamente «1 entrega pendiente» vs «3 entregas pendientes».
+- **Ejemplo:** `pluralStringResource(Res.plurals.pendientes, pendientes, pendientes)`.
+
+#### CÓMO FUNCIONA
+Tras ejecutar `:composeApp:generateComposeResClass`, Gradle inspecciona `values/strings.xml`, calificadores como `values-en/` y `drawable/`, generando propiedades en `Res.string`, `Res.plurals` y `Res.drawable` listas para importar en `commonMain`.
+
+#### LA ANALOGÍA
 **Conceptos clave:** `composeResources`, `values/strings.xml`, calificador de idioma (`values-en`), `Res.string`, `stringResource`, `pluralStringResource`, `painterResource`.
 
 Los recursos comunes viven en `commonMain/composeResources/`:
@@ -451,14 +611,14 @@ flowchart TB
     RES --> A["Android"] & I["iOS"] & DK["Escritorio"]
 ```
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```xml
 <resources>
@@ -518,6 +678,20 @@ Con el sistema en inglés y 3 pendientes: «Hi, Ana», «3 pending deliveries»,
 El mismo resultado en Android, iOS y escritorio.
 ```
 
+> **Trampa común:** Nombrar archivos en `drawable/` con guiones medios (`icono-camion.svg`) o mayúsculas: Gradle exige identificadores válidos en snake_case minúscula (`icono_camion.svg`) para poder generar las propiedades de la clase `Res`.
+
+#### Ejercicio verificable 5
+Avanzado. ¿Qué función `@Composable` de `org.jetbrains.compose.resources` usas para resolver `<plurals name="pendientes">` ajustando tanto la forma gramatical como el argumento numérico `%1$d`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`pluralStringResource(Res.plurals.pendientes, cantidad, cantidad)`, pasando primero la referencia del recurso, luego la cantidad que selecciona `one`/`other` y finalmente los argumentos de formato.
+
+</details>
+
+**Respuesta esperada:** pluralStringResource
+
 </details>
 
 ### Tema 6: Accesibilidad en Compose Multiplatform: semántica que funciona con TalkBack y VoiceOver · Avanzado · 40 min
@@ -525,10 +699,31 @@ El mismo resultado en Android, iOS y escritorio.
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa Compose Multiplatform 1.7 o superior (accesibilidad en iOS estable). Activa TalkBack en el emulador de Android y VoiceOver en el simulador de iOS (Accessibility Inspector en Xcode).
+#### Objetivos
+Al finalizar este tema podrás:
+- agrupar elementos visuales relacionados en un solo nodo accesible usando `semantics(mergeDescendants = true)`;
+- describir estado y acción con `stateDescription`, `heading()` y `onClickLabel` para TalkBack y VoiceOver;
+- automatizar aserciones de accesibilidad en `commonTest` con `runComposeUiTest` y `SemanticsMatcher`.
 
-#### ► CÓMO FUNCIONA
+**Conceptos clave:** `semantics`, `mergeDescendants`, `stateDescription`, `TalkBack / VoiceOver`
+
+> **Problema real:** Un lector de pantalla recorre una tarjeta de envío anunciando por separado «ícono sin descripción, ENV-42, ícono, botón sin etiqueta», confundiendo a personas con discapacidad visual sobre qué hará el toque.
+
+> **Modelo mental:** Cada árbol de Compose mantiene en paralelo un árbol semántico que TalkBack (Android) y VoiceOver (iOS) leen en voz alta: con `mergeDescendants = true` fusionas los hijos en una única oración coherente y con `stateDescription` + `onClickLabel` anuncias estado y acción en lugar de decorar con texto innecesario.
+
+#### Glosario del tema
+
+**`mergeDescendants = true`**
+- **Definición técnica:** Propiedad del modificador `semantics` que consolida la semántica de los composables descendientes en el nodo contenedor padre para lectores de pantalla.
+- **En palabras sencillas:** Agrupar ícono y texto de una tarjeta para que TalkBack/VoiceOver la lea de un solo tirón.
+- **Ejemplo:** `Modifier.semantics(mergeDescendants = true) { stateDescription = estado }`.
+
+**`stateDescription`**
+- **Definición técnica:** Propiedad semántica de Compose que comunica el estado actual de un componente interactivo más allá de su texto fijo.
+- **En palabras sencillas:** La etiqueta dinámica que anuncia si el envío está «en ruta» o «entregado».
+- **Ejemplo:** `hasStateDescription("en ruta")` en pruebas semánticas.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TB
     C["TarjetaEnvio (mergeDescendants)"] --> T["Text: ENV-42 (heading)"]
@@ -542,7 +737,7 @@ flowchart TB
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 package co.rutaflow.ui
@@ -607,6 +802,20 @@ TalkBack lee: «ENV-42, en ruta, botón. Toca dos veces para marcar como entrega
 VoiceOver lee una frase equivalente en iOS.
 ```
 
+> **Trampa común:** Asignar un `contentDescription` redundante al `Icon` decorativo cuando el contenedor padre ya declara `stateDescription`, o olvidar `Role.Button` en `.clickable(...)`, provocando lecturas repetitivas o falta de contexto interactivo.
+
+#### Ejercicio verificable 6
+Avanzado. ¿Qué parámetro de `Modifier.semantics(...)` permite que TalkBack y VoiceOver lean todos los textos y estados de una tarjeta como una única unidad en vez de foco por foco?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`mergeDescendants = true`, que fusiona la información semántica de los hijos en el nodo padre.
+
+</details>
+
+**Respuesta esperada:** mergeDescendants = true
+
 </details>
 
 ### Tema 7: Compose Hot Reload: ver cambios de la interfaz sin reiniciar la app · Avanzado · 30 min
@@ -614,10 +823,31 @@ VoiceOver lee una frase equivalente en iOS.
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa Compose Multiplatform 1.10 o superior, donde Hot Reload viene incluido en el plugin. Necesitas el target jvm() (escritorio): Hot Reload funciona sobre la JVM. Instala el plugin de Kotlin Multiplatform en IntelliJ IDEA o Android Studio.
+#### Objetivos
+Al finalizar este tema podrás:
+- configurar el target `jvm("desktop")` junto con Compose Hot Reload en el proyecto multiplataforma;
+- ejecutar `:composeApp:hotRunDesktop --auto` para ver cambios visuales segundos después de guardar sin reiniciar el proceso;
+- identificar qué cambios preservan el estado en memoria (`remember`) y cuáles exigen reinicio completo.
 
-#### ► CÓMO FUNCIONA
+**Conceptos clave:** `Compose Hot Reload`, `jvm("desktop")`, `hotRunDesktop`, `estado preservado`
+
+> **Problema real:** Ajustar márgenes, tipografía y espaciados recompilando e instalando en el emulador de Android o simulador de iOS toma 30–60 segundos por iteración y destruye el estado del formulario en cada prueba.
+
+> **Modelo mental:** Compose Hot Reload corre la misma UI de `commonMain` sobre la JVM de escritorio con un agente que recarga únicamente las funciones modificadas tras guardar: la ventana conserva intacto el árbol de `remember { mutableStateOf(...) }` mientras recompone con los nuevos paddings o textos.
+
+#### Glosario del tema
+
+**Compose Hot Reload**
+- **Definición técnica:** Herramienta oficial del ecosistema Compose Multiplatform que realiza compilación incremental y reemplazo de código en caliente sobre el target JVM Desktop preservando el estado de composición.
+- **En palabras sencillas:** Ver cambios de diseño al instante en escritorio sin perder lo que escribiste en pantalla.
+- **Ejemplo:** `./gradlew :composeApp:hotRunDesktop --auto`.
+
+**`jvm("desktop")`**
+- **Definición técnica:** Target JVM de Gradle habilitado en un módulo KMP para ejecutar la aplicación Compose Multiplatform de escritorio.
+- **En palabras sencillas:** El objetivo de compilación ligero sobre JVM donde corre Hot Reload.
+- **Ejemplo:** `kotlin { jvm("desktop") }`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     E["Editar TarjetaEnvio.kt"] --> G["Guardar"]
@@ -631,7 +861,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 plugins {
@@ -679,6 +909,20 @@ El texto escrito en el campo sigue ahí tras cambiar el padding de 16 a 32.
 Al agregar una dependencia nueva en Gradle, la herramienta pide reiniciar.
 ```
 
+> **Trampa común:** Intentar usar Compose Hot Reload sin declarar un target `jvm()` en el módulo Compose o esperar que recargue en caliente cambios en `build.gradle.kts` (nuevas dependencias o recursos nativos de iOS), que siempre requieren reiniciar la sesión.
+
+#### Ejercicio verificable 7
+Avanzado. ¿Sobre qué target de compilación ejecuta Compose Hot Reload los cambios incrementales de UI preservando `remember`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Sobre el target `jvm` (escritorio), porque aprovecha la recarga dinámica de clases en la JVM antes de recompilar para móviles.
+
+</details>
+
+**Respuesta esperada:** jvm
+
 </details>
 
 ### Tema 8: Deep links en Compose Multiplatform: abrir una pantalla desde un enlace · Avanzado · 45 min
@@ -686,10 +930,31 @@ Al agregar una dependencia nueva en Gradle, la herramienta pide reiniciar.
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa Compose Multiplatform 1.8 o superior con org.jetbrains.androidx.navigation:navigation-compose en commonMain. Necesitas acceso a AndroidManifest.xml y al Info.plist de la app de iOS.
+#### Objetivos
+Al finalizar este tema podrás:
+- declarar rutas tipadas con `@Serializable` y asociar `navDeepLink` en el `NavHost` compartido de `commonMain`;
+- registrar el esquema de URL personalizado (`rutaflow://envio`) tanto en `AndroidManifest.xml` como en `Info.plist` de iOS;
+- validar entradas de deep link y probar la apertura directa mediante `adb` y `xcrun simctl`.
 
-#### ► CÓMO FUNCIONA
+**Conceptos clave:** `navDeepLink`, `NavHost`, `AndroidManifest.xml`, `CFBundleURLSchemes`
+
+> **Problema real:** El usuario toca un enlace `rutaflow://envio/ENV-42` en un SMS; en Android la app abre una segunda instancia o ignora el código, mientras que en iOS Safari muestra «no se puede abrir la página» porque falta registrar el esquema en `Info.plist`.
+
+> **Modelo mental:** El deep link viaja en dos tramos: primero el sistema operativo (Android `intent-filter` o iOS `CFBundleURLTypes`) intercepta la URL y despierta la app; después, el `NavHost` compartido en `commonMain` traduce esa URI a una ruta tipada `DetalleEnvio(codigo)` y valida el parámetro antes de renderizar.
+
+#### Glosario del tema
+
+**`navDeepLink`**
+- **Definición técnica:** Descriptor de ruta en `navigation-compose` que vincula un patrón de URI (`basePath`) con un destino tipado `@Serializable`.
+- **En palabras sencillas:** La regla que enseña al navegador compartido de Compose a abrir una pantalla concreta desde un enlace.
+- **Ejemplo:** `navDeepLink<DetalleEnvio>(basePath = "rutaflow://envio")`.
+
+**`launchMode="singleTask"` y `CFBundleURLTypes`**
+- **Definición técnica:** Configuraciones nativas equivalentes en Android (`AndroidManifest.xml`) e iOS (`Info.plist`) que registran el esquema URI para que el SO enrute el enlace a la app sin duplicar actividades.
+- **En palabras sencillas:** El registro oficial ante Android e iOS de que tu app responde a enlaces `rutaflow://`.
+- **Ejemplo:** `<data android:scheme="rutaflow" android:host="envio" />`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
     participant S as SMS
@@ -706,7 +971,7 @@ sequenceDiagram
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 package co.rutaflow.navegacion
@@ -769,5 +1034,19 @@ xcrun simctl openurl booted "rutaflow://envio/ENV-42"
 `xcrun simctl openurl booted ...` hace lo mismo en el simulador de iOS.
 `rutaflow://envio/abc` muestra «Enlace no válido».
 ```
+
+> **Trampa común:** Confiar ciegamente en el parámetro extraído de un deep link externo sin validarlo (por ejemplo con `Regex("ENV-\\d+")`) o dejar `MainActivity` en modo `standard` en Android, abriendo copias apiladas de la aplicación al tocar varios enlaces.
+
+#### Ejercicio verificable 8
+Avanzado. En el `NavHost` compartido con `Regex("ENV-\\d+")` validando el parámetro `codigo`, ¿qué muestra en pantalla la URI `rutaflow://envio/abc`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Muestra `Enlace no válido`, porque `"abc"` no cumple el patrón `ENV-\d+` exigido antes de renderizar el detalle.
+
+</details>
+
+**Respuesta esperada:** Enlace no válido
 
 </details>

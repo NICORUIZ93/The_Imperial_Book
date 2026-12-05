@@ -11,10 +11,25 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a organizar el proyecto integrador de RutaFlow en features/envios/ y features/auth/, separando ambos del store de Zustand reservado solo para UI. Prerrequisitos: módulos 0-11 completos.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Organizar la SPA `rutaflow-react` por dominio (`features/envios/` y `features/auth/`) manteniendo los esquemas, hooks, componentes y pruebas de cada feature cohesionados.
+- Separar el estado de cliente puro (`store/uiStore.ts` con Zustand) del estado de servidor gestionado por TanStack Query.
+- Configurar `vite.config.ts` con Vitest + `jsdom` y crear el fixture `public/api/envios.json` como base verificable del proyecto integrador.
+
+> **Problema real:** Un proyecto React agrupado solo por tipo de archivo (`components/`, `hooks/`, `types/`) duplicó los envíos de la API dentro del store global de Zustand; al actualizar un envío, el listado de la tabla quedaba desincronizado con la caché HTTP y cualquier cambio en envíos obligaba a editar cinco carpetas dispersas.
+
+> **Modelo mental:** Agrupar por *feature* coloca juntas las piezas que cambian juntas (`envio.ts`, `useEnvios.ts`, `ListaEnvios.tsx`, `flujo.test.tsx`), mientras que trazar una línea estricta entre *server state* (TanStack Query, con caché, revalidación y red) y *client UI state* (Zustand, síncrono y efímero) evita mantener dos fuentes de verdad para los mismos datos.
+
+#### Glosario del tema
+
+- **Arquitectura por features:** Organización de carpetas por dominio funcional (`features/envios/`, `features/auth/`) en lugar de capas técnicas globales.
+- **Estado de servidor vs. estado de UI:** El estado de servidor vive de forma remota y se cachea con TanStack Query; el estado de UI (`detallesVisibles`, tema) vive solo en el navegador y se gestiona con Zustand.
+- **Fixture local (`public/api/envios.json`):** Archivo JSON estático servido por Vite que permite desarrollar y probar el flujo real de `fetch` de forma determinista.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["src/"]
@@ -51,7 +66,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```
 src/
@@ -119,6 +134,14 @@ export default defineConfig({
 })
 ```
 
+> **Trampa común:** Importar `defineConfig` desde `'vite'` en lugar de `'vitest/config'` en `vite.config.ts` (lo que hace que TypeScript marque error en la propiedad `test`), o guardar el array `envios` devuelto por la API dentro de `uiStore.ts`.
+
+#### Ejercicio verificable 1
+
+Según la estructura de `rutaflow-react`, si necesitas añadir un botón para colapsar el panel lateral de filtros y además mostrar la lista de envíos del backend, ¿en qué módulo vive cada estado y por qué no deben mezclarse?
+
+**Respuesta esperada:** El estado booleano del panel lateral pertenece a `src/store/uiStore.ts` (Zustand) porque es estado puro de UI local; la lista de envíos pertenece a `src/features/envios/useEnvios.ts` (TanStack Query) porque es estado de servidor con ciclo de carga, caché e invalidación. Mezclarlos duplica la fuente de verdad y complica la sincronización con el servidor.
+
 </details>
 
 ### Tema 2: Integrando rutas, TanStack Query y Zustand · Avanzado · 45 min
@@ -126,15 +149,30 @@ export default defineConfig({
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a proteger las rutas de features/envios/ con RutaProtegida (que usa useAuth), mientras useEnvios (Tema 3) gestiona su propio ciclo de cache sin ninguna interferencia del store de Zustand. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Componer rutas protegidas en `router.tsx` envolviendo `LayoutEnvios` con `RutaProtegida` y definiendo `ListaEnvios` como ruta hija (`index: true`).
+- Integrar `useEnvios()` (TanStack Query) y `useUiStore` (Zustand con selector puntual) en `ListaEnvios.tsx` manteniendo ambas capas desacopladas.
+- Explicar por qué `RutaProtegida` controla el acceso visual de navegación mientras TanStack Query gestiona independientemente la caché de datos.
+
+> **Problema real:** Un desarrollador suscribió `ListaEnvios` al store completo con `const ui = useUiStore()` en vez de un selector y acopló la carga de envíos a un efecto dentro de `RutaProtegida`. Cada vez que cambiaba cualquier flag de UI, toda la lista se re-renderizaba y las rutas hijas quedaban atadas al layout de autenticación.
+
+> **Modelo mental:** Cada capa tiene una única responsabilidad ortogonal: React Router + `RutaProtegida` decide si el usuario puede entrar al árbol de `/envios`; TanStack Query (`useEnvios`) gestiona petición, caché e invalidación; y Zustand (`useUiStore((s) => s.detallesVisibles)`) solo suscribe al componente a la porción exacta de estado de UI que necesita.
+
+#### Glosario del tema
+
+- **Ruta protegida (`RutaProtegida`):** Componente envoltorio en el router que consulta `useAuth` y redirige a login si no hay sesión, renderizando sus hijos solo cuando el usuario está autenticado.
+- **Selector de Zustand (`(s) => s.detallesVisibles`):** Función que selecciona únicamente el campo necesario del store para evitar re-renders cuando cambian otras propiedades de UI.
+- **Ruta `index: true`:** Ruta hija que se renderiza por defecto dentro del `<Outlet />` del layout padre (`/envios`) sin añadir un segmento extra a la URL.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 RutaProtegida (useAuth) → protege las rutas de envíos con layout compartido
 ListaEnvios.tsx → consume useEnvios() → TanStack Query gestiona cache/invalidación
@@ -154,6 +192,14 @@ const { data: envios, isPending, isError } = useEnvios(); // TanStack Query, ind
 const detallesVisibles = useUiStore((s) => s.detallesVisibles); // Zustand, solo UI
 ```
 
+> **Trampa común:** Consumir `const { detallesVisibles } = useUiStore()` sin función selectora (provocando re-renders en `ListaEnvios` cada vez que cambia cualquier otra propiedad de `uiStore`, como el tema) u olvidar renderizar `<Outlet />` dentro de `LayoutEnvios`, haciendo que `ListaEnvios` nunca aparezca.
+
+#### Ejercicio verificable 2
+
+En la integración de `ListaEnvios.tsx`, si cambia una propiedad `tema` en `uiStore.ts` (que `ListaEnvios` no lee), ¿se vuelve a disparar la petición HTTP de `useEnvios()` o a re-renderizar `ListaEnvios`?
+
+**Respuesta esperada:** No. Gracias al selector `useUiStore((s) => s.detallesVisibles)`, `ListaEnvios` ni siquiera se re-renderiza cuando cambia `tema`, y `useEnvios()` gestiona su propia caché en TanStack Query completamente desacoplada de `uiStore`.
+
 </details>
 
 ### Tema 3: useEnvios — hook dedicado con TanStack Query · Experto · 45 min
@@ -161,10 +207,25 @@ const detallesVisibles = useUiStore((s) => s.detallesVisibles); // Zustand, solo
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a encapsular useQuery detrás de useEnvios(), de forma que ningún componente de la feature necesite conocer la queryKey ni la queryFn reales. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Encapsular `useQuery` dentro de `useEnvios()` para centralizar la `queryKey: ['envios']`, el `staleTime` y la `queryFn` en un único punto de la feature.
+- Validar en tiempo de ejecución la respuesta JSON del backend con `EnviosSchema.parse(...)` (Zod) antes de entregarla a los componentes.
+- Comprender cómo `staleTime: 60_000` evita peticiones redundantes cuando varios componentes consumen `useEnvios()`.
+
+> **Problema real:** Tres pantallas llamaban `useQuery` directamente: dos usaron `queryKey: ['envios']` y la tercera escribió `queryKey: ['envio']` por un error tipográfico. Al confirmar una entrega e invalidar `['envios']`, la tercera pantalla siguió mostrando el envío como pendiente; además, un cambio inesperado en el JSON del backend rompió el render porque los tipos de TypeScript desaparecen en ejecución.
+
+> **Modelo mental:** Un hook de dominio (`useEnvios`) actúa como frontera de acceso a datos de la feature: garantiza una única `queryKey` compartida para la caché e invalidación, controla la frescura (`staleTime`) y valida la forma real del JSON con Zod en la entrada para que el resto de la app reciba datos garantizados.
+
+#### Glosario del tema
+
+- **Encapsulación de query:** Patrón de ocultar `useQuery`, su `queryKey` y su `queryFn` detrás de un hook de dominio (`useEnvios`) para evitar duplicación y errores tipográficos.
+- **`staleTime`:** Tiempo en milisegundos durante el cual TanStack Query considera los datos en caché frescos y reutiliza el resultado sin lanzar un nuevo `fetch` al montar otro consumidor.
+- **Validación en runtime (`EnviosSchema.parse`):** Comprobación ejecutada por Zod al recibir el JSON de la red; a diferencia de `Promise<Envio[]>` de TypeScript, sí rechaza respuestas malformadas en producción.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["Patrón correcto<br/>useEnvios encapsulado"]
@@ -196,7 +257,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```ts
 import { useQuery } from '@tanstack/react-query'
@@ -216,5 +277,13 @@ export function useEnvios() {
   })
 }
 ```
+
+> **Trampa común:** Omitir `if (!respuesta.ok) throw new Error(...)` (porque `fetch` no rechaza promesas en respuestas HTTP 404 o 500, haciendo que TanStack Query no pase a `isError`) o confiar únicamente en `Promise<Envio[]>` sin `EnviosSchema.parse(...)` creyendo que TypeScript valida el JSON en ejecución.
+
+#### Ejercicio verificable 3
+
+Si el servidor responde con HTTP 200 pero devuelve `[{ "id": "RF-4471" }]` (sin `zona` ni `estado`), ¿qué sucede dentro de `useEnvios()` y en qué estado queda el componente que lo consume?
+
+**Respuesta esperada:** `EnviosSchema.parse(...)` lanza un error de validación de Zod dentro de `queryFn`; TanStack Query captura esa excepción y expone `isError: true` (y el error en `error`) al componente consumidor, impidiendo que datos incompletos entren en la caché o rompan el render más adelante.
 
 </details>

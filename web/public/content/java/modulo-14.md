@@ -389,7 +389,7 @@ no arranca nunca. ¿Qué garantiza que un hilo vea lo que otro escribió, y en q
 - **Ejemplo:** en `VisibilidadDemo`, `valor = 42` es un campo normal; queda publicado porque se escribe antes de `listo = true`, que es `volatile`.
 - **Error típico:** escribir la bandera antes del dato (`listo = true; valor = 42;`): un lector que vea `listo` puede leer `valor == 0`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -782,7 +782,7 @@ midiendo realmente?
 - **Ejemplo:** un método anotado `@Benchmark` que recibe `Blackhole bh` y llama `bh.consume(suma(10_000))`; no se ejecutó en este módulo (ver la nota de «Cómo funciona»).
 - **Error típico:** usar JMH sin `Blackhole` ni `return`: el JIT elimina el cálculo y JMH mide un método vacío.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1147,7 +1147,7 @@ suficiente defensa, o algo ya ocurrió antes del cast?
 - **Ejemplo:** `DeserializarConFiltro$Mensaje;java.lang.String` sin `!*` deja pasar `Tarea` y ejecuta su `readObject`.
 - **Error típico:** usar una lista de bloqueados (`!com.peligrosa.*`): siempre aparece una clase que no estaba en la lista.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1521,7 +1521,7 @@ consola. ¿Cómo apagas el proceso de forma ordenada y qué parte del runtime ne
 - **Ejemplo:** `kill -TERM` da código `143` y ejecuta el hook; `kill -KILL` da `137` y el hook no aparece.
 - **Error típico:** probar el apagado solo con `Ctrl+C` (`SIGINT`, código 130) y suponer que `kill -9` se comporta igual.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1878,7 +1878,7 @@ en cada ejecución, y qué condiciones debe cumplir para que se aplique?
 - **Ejemplo:** `AOTCache creation is complete: build/aurora.aot 12328960 bytes`; con la caché, el arranque medido bajó a 91 ms.
 - **Error típico:** usar la caché con otro classpath: `shared class paths mismatch` y la JVM arranca sin ella.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2246,7 +2246,7 @@ inventario antes de cambiar la versión en producción?
 - **Ejemplo:** el mismo `Obsoleta.class` compilado con `--release 21` imprime `numero=7 securityManager=null` en JDK 21 y en JDK 25.
 - **Error típico:** compilar con JDK 25 sin `--release` y ejecutar en 21: `UnsupportedClassVersionError ... (class file version 69.0)`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

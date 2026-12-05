@@ -7,10 +7,14 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a comprobar que el costo sintetizado de Floci cambia cuando creás y borrás un bucket real, en vez de devolver números inventados. Prerrequisitos: Módulo 2 completo.
+#### Objetivos
+Al finalizar este tema podrás: comprobar que el costo sintetizado en Floci con Cost Explorer varía al crear y eliminar un bucket real, en lugar de devolver cifras estáticas inventadas. Prerrequisitos: Módulo 2 completo.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Detectar sobrecostos inesperados o recursos huérfanos en la nube sin dominar la agrupación por dimensiones (`SERVICE`, `TAG`, granularidad diaria o mensual) hace que los equipos descubran desviaciones presupuestarias cuando la factura mensual ya cerró.
+
+> **Modelo mental:** Cost Explorer lee el inventario vivo de tus recursos mediante enumeradores por servicio (`ResourceUsageEnumerator`), cruza ese uso con el catálogo de tarifas de referencia y agrupa `UnblendedCost` por rango temporal (`Start` inclusivo, `End` exclusivo), granularidad y dimensión.
+
+#### LA ANALOGÍA
 Cost Explorer es un libro contable que agrupa el consumo real por dimensiones (servicio, tag, fecha) — un contador que revisa qué tenés encendido ahora mismo, no una factura ficticia desconectada de tu estado real.
 
 **Conceptos clave:** `GetCostAndUsage`, enumerador de uso de recursos, agrupación por dimensión.
@@ -45,12 +49,19 @@ En el comando, `--time-period` es la bandera que acota el rango de fechas a anal
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Genera el reporte local de costes del entorno de entregas y relaciona sus filas con recursos creados. Etiquétalo como estimación sintetizada: no es una factura ni predice el gasto real.
 
+#### Glosario del tema
+- **`GetCostAndUsage`:** Operación principal de Cost Explorer para consultar costos y uso agregados por periodo, granularidad y dimensiones.
+- **`UnblendedCost`:** Métrica de costo asignada en el momento en que se consume el recurso, sin prorrateos de descuentos por volumen o reservas.
+- **`ResourceUsageEnumerator`:** Componente interno de Floci mediante el cual cada servicio reporta sus recursos activos para sintetizar el cálculo de costo.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Tratar la fecha `End` de `--time-period` como inclusiva cuando en AWS Cost Explorer es exclusiva (`Start=2026-01-01,End=2026-02-01` consulta únicamente enero), o usar las cifras sintetizadas locales como si representaran una factura real de AWS con impuestos y transferencia de datos.
 ```bash
 # archivo: src/labs/modulo-29/tema-1-cost-explorer.sh — ejecutar con: bash tema-1-cost-explorer.sh
 aws s3 mb s3://demo-costo-antes 2>/dev/null
@@ -68,6 +79,18 @@ aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
   --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE
 ```
 
+#### Ejercicio verificable 1
+Elimina el bucket `s3://demo-costo-antes` y vuelve a consultar `get-cost-and-usage` agrupando por `SERVICE` para verificar el cambio respecto al reporte anterior con el bucket activo.
+
+```bash
+aws s3 rb s3://demo-costo-antes
+aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
+  --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE \
+  --query 'ResultsByTime[0].Groups[].{Servicio:Keys[0],Monto:Metrics.UnblendedCost.Amount}' --output table
+```
+
+**Respuesta esperada:** Tras eliminar el bucket, la tabla devuelta refleja la actualización de estado (el servicio S3 desaparece o reduce su `Monto` frente a la consulta previa con el bucket creado), confirmando el vínculo directo con el inventario vivo.
+
 </details>
 
 ### Tema 2: Pricing — catálogo de tarifas de referencia · Avanzado · 35 min
@@ -75,15 +98,26 @@ aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a consultar el catálogo de tarifas que el Tema 1 usa por detrás para sintetizar el costo de la infraestructura de RutaFlow. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: consultar el catálogo de tarifas de referencia en AWS Pricing que el Tema 1 utiliza internamente para sintetizar el costo de la infraestructura de RutaFlow. Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Calcular presupuestos de arquitectura buscando precios manualmente en páginas web por cada región introduce errores humanos e impide automatizar estimaciones de costo dentro de pipelines de Infraestructura como Código (FinOps *shift-left*).
+
+> **Modelo mental:** El servicio AWS Pricing expone una base consultable de SKUs y atributos técnicos (`describe-services`, `get-products`) donde filtras por código de servicio y condiciones `TERM_MATCH` (por ejemplo, `instanceType` y `regionCode`) para recuperar el documento JSON con la tarifa unitaria.
+
+#### Glosario del tema
+- **`ServiceCode`:** Identificador canónico de servicio en el catálogo de precios de AWS (por ejemplo, `AmazonEC2`, `AmazonS3`, `AmazonRDS`).
+- **`TERM_MATCH`:** Tipo de filtro de `get-products` que exige coincidencia exacta entre un atributo del producto y el valor especificado.
+- **`PriceList`:** Lista de documentos JSON devueltos por Pricing que combinan atributos técnicos del SKU con sus términos de precio (*OnDemand* / *Reserved*).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Invocar la API de AWS Pricing en regiones como `eu-west-1` o `sa-east-1` en AWS real (el endpoint del catálogo solo vive en `us-east-1` y `ap-south-1`, aunque consultes tarifas de cualquier `regionCode`), o pasar filtros con nombres de campo incorrectos como `region` en lugar de `regionCode`.
 ```bash
 # archivo: src/labs/modulo-29/tema-2-pricing.sh — ejecutar con: bash tema-2-pricing.sh
 aws pricing describe-services --service-code AmazonEC2
@@ -103,6 +137,17 @@ aws pricing get-products --service-code AmazonEC2 \
   --query 'PriceList[0]' --output text
 ```
 
+#### Ejercicio verificable 2
+Consulta el SKU de `t3.micro` en `us-east-1` y extrae del JSON devuelto el `sku`, `vcpu`, `memory` y `regionCode` para verificar los metadatos del catálogo de tarifas.
+
+```bash
+aws pricing get-products --service-code AmazonEC2 \
+  --filters 'Type=TERM_MATCH,Field=instanceType,Value=t3.micro' 'Type=TERM_MATCH,Field=regionCode,Value=us-east-1' \
+  --query 'PriceList[0]' --output text | python3 -c "import sys,json; p=json.load(sys.stdin)['product']; print(p['sku'], p['attributes'].get('vcpu'), p['attributes'].get('memory'), p['attributes'].get('regionCode'))"
+```
+
+**Respuesta esperada:** La salida imprime el identificador `sku` seguido de los atributos técnicos de la instancia (por ejemplo `2 1 GiB us-east-1`), comprobando la estructura consultable de `PriceList`.
+
 </details>
 
 ### Tema 3: BCM Data Exports — reportes de costo en formato estándar · Avanzado · 35 min
@@ -110,10 +155,14 @@ aws pricing get-products --service-code AmazonEC2 \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a generar el reporte de costo de RutaFlow en formato FOCUS, el estándar que una herramienta externa de FinOps podría consumir directamente. Prerrequisitos: Temas 1-2 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: generar el reporte de costo de RutaFlow en formato Parquet bajo el esquema abierto FOCUS 1.2 mediante BCM Data Exports para integrarlo con herramientas externas de FinOps. Prerrequisitos: Temas 1-2 de este módulo.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Cada proveedor cloud (AWS CUR, Azure Exports, GCP Billing Export) entrega sus datos de facturación con columnas, nombres y granularidades incompatibles, obligando a los equipos FinOps a mantener tuberías ETL frágiles para consolidar el gasto multi-nube.
+
+> **Modelo mental:** BCM Data Exports actúa como un canal de publicación programada hacia S3 que normaliza el consumo en archivos columnares **Parquet** conformes a **FOCUS 1.2** (generados en Floci por el sidecar DuckDB `floci-duck`), transitando por `INITIATION_IN_PROCESS` hasta `DELIVERY_SUCCESS`.
+
+#### LA ANALOGÍA
 Exportar es pedirle al contador que entregue el reporte siempre en el mismo formato estándar de la industria, no un PDF de formato libre que cada quien interpreta distinto.
 
 **Conceptos clave:** `CreateExport`, formato Parquet, esquema FOCUS, ciclo de vida de ejecución.
@@ -149,12 +198,19 @@ aws s3 ls s3://demo-facturacion/focus/ --recursive
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Exporta el coste de laboratorio y valida columnas, moneda y periodo antes de agregarlo. Una fila con unidad distinta debe detectarse en vez de sumarse silenciosamente al total.
 
+#### Glosario del tema
+- **FOCUS 1.2 (*FinOps Open Cost and Usage Specification*):** Especificación abierta e inter-proveedor para normalizar columnas, monedas, recursos y etiquetas de facturación cloud.
+- **Formato Parquet:** Formato columnar comprimido optimizado para lecturas analíticas rápidas desde Athena, DuckDB o Spark sin escanear columnas innecesarias.
+- **Estado de ejecución (`DELIVERY_SUCCESS`):** Marcador del ciclo de vida en BCM Data Exports que confirma que el archivo de exportación se escribió correctamente en el destino S3.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Especificar `"Format":"CSV"` cuando Floci únicamente soporta emisión `"PARQUET"` (provocando `ValidationException`), asumir que `DataQuery.QueryStatement` aplica filtros personalizados en Floci cuando solo se persiste para compatibilidad, o apuntar `S3Bucket` a un bucket que aún no existe.
 ```bash
 # archivo: src/labs/modulo-29/tema-3-bcm-export.sh — ejecutar con: bash tema-3-bcm-export.sh
 aws s3 mb s3://demo-facturacion
@@ -170,6 +226,18 @@ aws bcm-data-exports create-export --export \
 aws s3 ls s3://demo-facturacion/focus/ --recursive
 ```
 
+#### Ejercicio verificable 3
+Lista las exportaciones registradas en BCM Data Exports, consulta el historial de ejecuciones del primer export y verifica la existencia del archivo `.parquet` generado en S3.
+
+```bash
+EXPORT_ARN=$(aws bcm-data-exports list-exports --query 'Exports[0].ExportArn' --output text)
+aws bcm-data-exports list-executions --export-arn "$EXPORT_ARN" \
+  --query 'Executions[].{Id:ExecutionId,Estado:ExecutionStatus.StatusCode}'
+aws s3 ls s3://demo-facturacion/focus/ --recursive | grep '\.parquet$'
+```
+
+**Respuesta esperada:** `list-executions` muestra `Estado: "DELIVERY_SUCCESS"` para la ejecución generada y `aws s3 ls` lista al menos un archivo terminado en `.parquet` bajo el prefijo `focus/`.
+
 </details>
 
 ### Tema 4: Resource Groups Tagging API — descubrimiento centralizado por etiqueta · Avanzado · 35 min
@@ -177,10 +245,14 @@ aws s3 ls s3://demo-facturacion/focus/ --recursive
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a etiquetar con Proyecto=rutaflow recursos de dos servicios distintos y a descubrirlos con una sola consulta. Prerrequisitos: Módulos 2 y 4.
+#### Objetivos
+Al finalizar este tema podrás: etiquetar recursos de dos servicios distintos con `Proyecto=rutaflow` (y `Proyecto=demo`) y descubrirlos en una sola consulta transversal mediante Resource Groups Tagging API. Prerrequisitos: Módulos 2 y 4.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Cuando una plataforma acumula recursos repartidos entre S3, DynamoDB, SQS, Lambda y EC2, auditar qué pertenece a cada proyecto o detectar recursos huérfanos consultando la API de cada servicio por separado resulta lento y propenso a omisiones.
+
+> **Modelo mental:** Resource Groups Tagging API actúa como un índice transversal por etiqueta sobre toda la cuenta: `tag-resources` asocia pares clave-valor a listas de ARNs de cualquier servicio, y `get-resources` / `get-tag-keys` / `get-tag-values` permiten consultar e inventariar recursos heterogéneos con una sola llamada.
+
+#### LA ANALOGÍA
 Un tag es una etiqueta contable que conecta un recurso con su responsable o proyecto; Resource Groups Tagging API es la búsqueda universal que cruza todos los servicios a la vez.
 
 **Conceptos clave:** `TagResources`, `GetResources`, filtro de tipo de recurso, ARN arbitrario.
@@ -215,12 +287,19 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=dem
 
 **Cómo crece tu proyecto:** esta etiqueta común permite auditar de un vistazo todos los recursos que pertenecen al proyecto integrador, sin importar el servicio.
 
+#### Glosario del tema
+- **ARN (*Amazon Resource Name*):** Identificador único canónico de un recurso en AWS (`arn:aws:servicio:region:cuenta:recurso`) usado como clave en Tagging API.
+- **Tagging Taxonómico:** Convención uniforme de claves y valores (por ejemplo, `Proyecto`, `Environment`, `Owner`) que habilita atribución de costos y gobierno automático.
+- **`GetResources`:** Operación centralizada que devuelve todos los ARNs coincidentes con un filtro `--tag-filters` sin consultar servicio por servicio.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Dar por hecho que `tag-resources` valida la existencia real del recurso en el servicio destino (acepta ARNs arbitrarios o mal escritos sin error), o usar variantes inconsistentes como `Proyecto` frente a `proyecto` o `env` frente a `Environment`, rompiendo los filtros y la atribución de costos.
 ```bash
 # archivo: src/labs/modulo-29/tema-4-tagging.sh — ejecutar con: bash tema-4-tagging.sh
 aws resourcegroupstaggingapi tag-resources \
@@ -242,6 +321,18 @@ aws resourcegroupstaggingapi tag-resources \
 aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=rutaflow
 ```
 
+#### Ejercicio verificable 4
+Audita el catálogo de claves y valores de etiquetas de la cuenta usando `get-tag-keys` y `get-tag-values` y lista únicamente las etiquetas cuyo valor para `Proyecto` sea `rutaflow`.
+
+```bash
+aws resourcegroupstaggingapi get-tag-keys --query 'TagKeys'
+aws resourcegroupstaggingapi get-tag-values --key Proyecto --query 'TagValues'
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=rutaflow \
+  --query 'ResourceTagMappingList[].ResourceARN'
+```
+
+**Respuesta esperada:** `get-tag-keys` incluye `"Proyecto"`, `get-tag-values` devuelve los valores distintos (`"demo"`, `"rutaflow"`), y `get-resources` lista en una sola respuesta los ARNs de S3 y DynamoDB etiquetados con `Proyecto=rutaflow`.
+
 </details>
 
 ### Tema 5: STS en profundidad — identidad temporal y aislamiento multi-cuenta · Avanzado · 35 min
@@ -249,10 +340,14 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=rut
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a confirmar en qué cuenta simulada está operando tu sesión antes de desplegar nada, y a comprobar el aislamiento entre dos cuentas distintas. Prerrequisitos: Módulo 7 completo.
+#### Objetivos
+Al finalizar este tema podrás: confirmar con STS en qué cuenta simulada opera tu sesión antes de desplegar infraestructura y comprobar el aislamiento real entre dos cuentas distintas. Prerrequisitos: Módulo 7 completo.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Mantener credenciales permanentes de amplio alcance en estaciones de trabajo o ejecutar despliegues en la cuenta equivocada (producción en vez de staging) causa incidentes graves de seguridad, contaminación de datos y costos no autorizados.
+
+> **Modelo mental:** AWS STS (*Security Token Service*) emite credenciales temporales acotadas por rol y expiración (`AssumeRole`), expone `GetCallerIdentity` como verificación de identidad sin efectos secundarios, y en Floci resuelve el aislamiento por cuenta directamente desde cada `AWS_ACCESS_KEY_ID` de 12 dígitos.
+
+#### LA ANALOGÍA
 `GetCallerIdentity` es mostrar tu credencial actual; `AssumeRole` es cambiar de pase temporalmente, con un alcance distinto al tuyo.
 
 **Conceptos clave:** `GetCallerIdentity`, `AssumeRole`, resolución de cuenta por AKID de 12 dígitos.
@@ -287,12 +382,19 @@ AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Asume el rol de prueba del consumidor y registra identidad y expiración sin imprimir el secreto. Comprueba aislamiento entre cuentas del laboratorio y documenta la validación adicional requerida en producción.
 
+#### Glosario del tema
+- **`GetCallerIdentity`:** Llamada STS sin permisos requeridos que devuelve `UserId`, `Account` y `Arn` de las credenciales activas en la sesión.
+- **`AssumeRole`:** Operación STS que intercambia identidad origen por credenciales temporales (`AccessKeyId`, `SecretAccessKey`, `SessionToken`) asociadas a un rol IAM.
+- **Aislamiento multi-cuenta:** Separación lógica de recursos y permisos por ID de cuenta de 12 dígitos (por defecto `000000000000` en Floci).
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Creer que `sts get-caller-identity` valida permisos IAM de lectura/escritura sobre S3 o DynamoDB (solo valida que las credenciales son reconocidas), o exportar `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` tras un `assume-role` olvidando `AWS_SESSION_TOKEN`, lo que invalida la firma temporal.
 ```bash
 # archivo: src/labs/modulo-29/tema-5-sts.sh — ejecutar con: bash tema-5-sts.sh
 aws sts get-caller-identity
@@ -309,6 +411,17 @@ aws sts get-caller-identity
 AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
   aws sts get-caller-identity --query 'Account' --output text
 ```
+
+#### Ejercicio verificable 5
+Crea un bucket `s3://aislado-cuenta-222` bajo la cuenta `222222222222` y confirma que es visible en esa cuenta pero invisible al ejecutar `aws s3 ls` desde la cuenta por defecto.
+
+```bash
+AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test aws s3 mb s3://aislado-cuenta-222
+AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test aws s3 ls | grep aislado-cuenta-222
+aws s3 ls | grep aislado-cuenta-222 || echo "no visible en cuenta por defecto"
+```
+
+**Respuesta esperada:** El primer `aws s3 ls` con `222222222222` muestra `aislado-cuenta-222`, mientras que el segundo listado bajo la cuenta por defecto imprime `no visible en cuenta por defecto`, demostrando aislamiento multi-cuenta real.
 
 </details>
 

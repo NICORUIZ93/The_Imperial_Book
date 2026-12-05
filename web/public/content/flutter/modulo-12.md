@@ -128,7 +128,7 @@ unitarias** (Módulo 9, Tema 1).
 - **Ejemplo:** `test/arquitectura_test.dart`.
 - **Error típico:** escribir las reglas una vez y no ejecutarlas en el CI.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -540,7 +540,7 @@ Este tema usa **`http` y los códigos de estado** (Módulo 5, Tema 1), **guardar
 - **Ejemplo:** `Ruta(entregas, guardadaEn: 2026-11-24 07:30)`.
 - **Error típico:** guardar en la copia lo que llegó antes de validarlo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1258,7 +1258,7 @@ Este tema usa **`AsyncNotifier` y `AsyncValue`** (Módulo 4, Tema 4), **`Provide
 - **Ejemplo:** `SinConexion() => 'Sin conexión. Inténtalo de nuevo cuando tengas señal.'`.
 - **Error típico:** escribir el mensaje pensando en una sola acción (lo verás en la prueba del *view model*).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1843,7 +1843,7 @@ Este tema usa **`ConsumerWidget` y `switch` sobre `AsyncValue`** (Módulo 4), **
 - **Ejemplo:** primera ejecución con servidor, segunda sin servidor y con la copia guardada.
 - **Error típico:** querer probarlo todo de punta a punta.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

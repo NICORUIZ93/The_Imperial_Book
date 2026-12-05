@@ -42,7 +42,7 @@ Queremos saber cómo se comporta la función \(f(x) = \frac{\sin(x)}{x}\) cerca 
 - **Ejemplo:** al sustituir \(x = 0\) en \(\sin(x)/x\) aparece \(0/0\), pero el límite real vale `1`.
 - **Error típico:** escribir `0/0 = 0` o `0/0 = 1` sin analizar la función.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina que caminas hacia una puerta y en cada paso avanzas la mitad de lo que te falta. Nunca pisas la línea exacta de la puerta, pero cualquiera que te observe sabe exactamente hacia qué punto te diriges. Un límite mide ese destino.
@@ -154,7 +154,7 @@ Al calcular \(\lim_{x \to 3} \frac{x^2 - 9}{x - 3}\), sustituir \(x = 3\) arroja
 - **Ejemplo:** \(f(x) = \frac{x^2 - 9}{x - 3}\) tiene una discontinuidad evitable en \(x = 3\) con límite `6`.
 - **Error típico:** cancelar \((x - 3)\) y afirmar que la función original es igual a \(x + 3\) en *todo* punto (difieren justo en \(x = 3\)).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando numerador y denominador se hacen cero en \(x = a\), ambos esconden el factor \((x - a)\). Como en un límite \(x\) se acerca a \(a\) pero **nunca vale \(a\)**, ese factor es distinto de cero y podemos simplificarlo.
@@ -261,7 +261,7 @@ No todas las funciones apuntan al mismo lugar desde ambos lados: un interruptor 
 - **Ejemplo:** \(f(x) = x^2\) es continua en todo \(\mathbb{R}\) porque en cada \(a\) su límite coincide con \(a^2\).
 - **Error típico:** comprobar solo que el límite existe y olvidar verificar si coincide con \(f(a)\).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Si dos personas caminan hacia el mismo puente desde orillas opuestas y una llega al nivel del río mientras la otra llega a diez metros de altura, el camino está roto: no hay un único punto de encuentro.

@@ -11,10 +11,25 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás construir una unión discriminada exhaustiva, derivar tipos con utilidades y mantener un contrato público que falle al añadir estados sin manejar. Endurecerás el ciclo de entrega del proyecto sin any ni assertions que oculten deuda.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Modelar estados mutuamente excluyentes del dominio mediante uniones discriminadas (`DeliveryStatus`) bajo `"strict": true`.
+- Garantizar exhaustividad en tiempo de compilación con una función auxiliar `assertNever(value: never): never`.
+- Verificar contratos de tipos con `tsc --noEmit` sin recurrir a `any` ni aserciones inseguras (`as`).
+
+> **Problema real:** Un equipo añade un nuevo estado `'cancelled'` al dominio de entregas, pero olvida actualizar el `switch` que genera la etiqueta visible en pantalla; sin verificación exhaustiva, la función devuelve `undefined` silenciosamente en producción.
+
+> **Modelo mental:** El *type checker* de TypeScript realiza análisis de flujo de control (*control-flow narrowing*): en cada `case` de `status.kind` estrecha la unión al miembro exacto, de modo que al llegar al `default` el tipo residual es `never`; si alguien agrega una variante nueva y omite su `case`, el tipo residual deja de ser asignable a `never` y `tsc` detiene la compilación antes de desplegar.
+
+#### Glosario del tema
+
+- **Unión discriminada:** Tipo unión cuyos miembros comparten una propiedad literal común (como `kind`) que permite a TypeScript distinguir cada variante de forma segura.
+- **Exhaustividad con `never`:** Patrón que fuerza al compilador a fallar si existe algún caso de una unión discriminada sin rama correspondiente.
+- **`tsc --noEmit`:** Ejecución del compilador de TypeScript exclusivamente para validar tipos sin generar archivos JavaScript de salida.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   A["DeliveryStatus.kind"] --> B{switch}
@@ -29,7 +44,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-1
@@ -85,6 +100,14 @@ npx tsc --noEmit
 npx tsx src/demo.ts
 ```
 
+> **Trampa común:** Añadir un `default: return "Desconocido"` genérico en vez de `assertNever(status)`: aunque parece defensivo, silencia el aviso del compilador cuando se introduce un nuevo estado y oculta pantallas incompletas hasta que llegan a producción.
+
+#### Ejercicio verificable 1
+
+Si añades `| { kind: 'cancelled'; reason: string }` al tipo `DeliveryStatus` sin modificar `statusLabel`, ¿en qué línea exactamente falla `npx tsc --noEmit` y qué mensaje conceptual produce?
+
+**Respuesta esperada:** Falla en `default: return assertNever(status);` porque el tipo de `status` en la rama `default` ya no es `never`, sino `{ kind: 'cancelled'; reason: string }`, que no es asignable al parámetro `value: never`.
+
 </details>
 
 ### Tema 2: Workers y ejecución fuera del hilo principal · Avanzado · 40 min
@@ -92,10 +115,25 @@ npx tsx src/demo.ts
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás definir un protocolo de mensajes discriminado, validar entradas dentro del worker, correlacionar respuestas y cancelar solicitudes obsoletas. Calcularás distancia del proyecto sin bloquear UI ni confiar ciegamente en TypeScript.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Definir un protocolo de mensajes discriminado (`RouteResponse`) entre el hilo principal y un Web Worker en TypeScript.
+- Validar la estructura real de `event.data` en tiempo de ejecución dentro del worker (`MessageEvent<unknown>`) sin confiar ciegamente en los tipos compilados.
+- Comprobar la fluidez interactiva de la UI mientras el worker procesa y terminar el worker en `pagehide`.
+
+> **Problema real:** Un worker tipa su entrada como `MessageEvent<{ segments: number[] }>` y llama directamente a `event.data.segments.reduce(...)`; cuando un mensaje malformado o una versión desfasada llega por `postMessage`, el worker falla con `TypeError` no controlado porque los tipos de TypeScript se borran al compilar.
+
+> **Modelo mental:** TypeScript solo verifica tipos en tiempo de compilación (*type erasure*), mientras que `postMessage` cruza una frontera de serialización entre dos hilos de ejecución; tratar `event.data` como `unknown` y aplicar *type guards* en tiempo de ejecución convierte el worker en una frontera defensiva que siempre responde con un resultado discriminado `{ kind: "success" | "error" }`.
+
+#### Glosario del tema
+
+- **Type erasure (borrado de tipos):** Eliminación completa de las anotaciones de TypeScript al emitirse JavaScript ejecutable, por lo que no validan datos externos en runtime.
+- **Protocolo discriminado:** Contrato de mensajes estructurados con campo `kind` (`"success"` o `"error"`) que hace explícito el éxito y el fallo en la comunicación asíncrona.
+- **Evento `pagehide`:** Evento del ciclo de vida de la página recomendado para limpiar recursos como `worker.terminate()` sin romper el *back/forward cache* (bfcache).
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
   participant UI as Hilo principal
@@ -114,7 +152,7 @@ sequenceDiagram
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-2
@@ -179,6 +217,14 @@ window.addEventListener('pagehide', () => client.destroy(), { once: true });
 npm run dev
 ```
 
+> **Trampa común:** Olvidar `{ type: 'module' }` al instanciar `new Worker(new URL('./workers/route.worker.ts', import.meta.url), { type: 'module' })` en Vite, o asumir que el tipado `MessageEvent<RouteResponse>` protege contra mensajes corruptos en tiempo de ejecución.
+
+#### Ejercicio verificable 2
+
+En `route.worker.ts`, ¿qué mensaje envía el worker de vuelta al hilo principal si recibe `worker.postMessage({ segments: [2.4, "3.1"] })` y qué se muestra en `#result`?
+
+**Respuesta esperada:** La guarda `!data.segments.every((value) => typeof value === "number")` detecta el string `"3.1"`, el worker responde `{ kind: "error", message: "Segmentos inválidos" }` y `#result` muestra el texto `Segmentos inválidos`.
+
 </details>
 
 ### Tema 3: Bundlers y optimización · Avanzado · 45 min
@@ -186,10 +232,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás auditar el grafo de producción, crear un chunk bajo demanda y comparar bytes/solicitudes antes y después. Separarás el mapa del proyecto solo si no permanece importado de forma ansiosa.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Configurar `manualChunks` y `sourcemap: false` en `vite.config.ts` para separar una dependencia pesada (`maplibre-gl`) en su propio chunk.
+- Cargar el módulo de mapa bajo demanda mediante `await import('./map-view')` con degradación elegante si falla la red.
+- Auditar la salida de `npm run build` para verificar que el chunk de mapas no se descarga en la carga inicial por un import estático accidental.
+
+> **Problema real:** Un desarrollador añade `manualChunks: { maps: ['maplibre-gl'] }` y un `await import('./map-view')`, pero deja un `import 'maplibre-gl/dist/maplibre-gl.css'` o un import estático de `maplibre-gl` en `main.ts`, provocando que el navegador descargue recursos del mapa incluso cuando el usuario nunca pulsa "Abrir mapa".
+
+> **Modelo mental:** `manualChunks` le indica a Rollup en qué archivo agrupar un paquete, pero **no** cambia cuándo se descarga: solo un borde exclusivamente dinámico (`await import(...)`) sin ningún `import` estático paralelo en el grafo inicial hace que el chunk sea realmente diferido (*lazy*).
+
+#### Glosario del tema
+
+- **`manualChunks`:** Opción de Rollup/Vite que agrupa dependencias específicas en un archivo chunk dedicado para mejorar caché y separación de peso.
+- **Importación ansiosa (*eager import*):** `import` estático en el nivel superior que fuerza a descargar el módulo desde la carga inicial de la página.
+- **Sourcemap de producción:** Mapa que vincula código minificado con el código fuente original; desactivarlo en artefactos públicos evita exponer el código fuente sin control.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   M[main.ts] -->|import estático| Maps[maplibre-gl]
@@ -202,7 +263,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-3
@@ -269,6 +330,14 @@ npm run build
 npm run preview
 ```
 
+> **Trampa común:** Creer que `manualChunks` convierte automáticamente una dependencia en *lazy-loaded*: si cualquier archivo del bundle inicial importa estáticamente `maplibre-gl`, el navegador igualmente descarga el chunk `maps-*.js` al abrir la página.
+
+#### Ejercicio verificable 3
+
+Observa `main.ts` del ejemplo: `import 'maplibre-gl/dist/maplibre-gl.css'` está en la línea 1 de `main.ts`, mientras que `mountMap` se carga con `await import('./map-view')`. ¿Qué ocurre con el CSS del mapa en la carga inicial y cómo harías que también se descargue solo al pulsar `#open-map`?
+
+**Respuesta esperada:** Al estar importado estáticamente en `main.ts`, el CSS de `maplibre-gl` se descarga desde el arranque inicial; para diferirlo también, habría que mover `import 'maplibre-gl/dist/maplibre-gl.css'` dentro de `map-view.ts` para que Vite lo asocie al chunk dinámico.
+
 </details>
 
 ### Tema 4: Accesibilidad web · Avanzado · 45 min
@@ -276,10 +345,25 @@ npm run preview
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás construir una confirmación operable con teclado, foco visible, nombre accesible y feedback anunciado, y probarla manual y automáticamente. Harás que confirmar una entrega del proyecto no dependa de ratón, color o visión.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Usar controles HTML semánticos (`<button>`) que proveen teclado (`Enter`/`Espacio`), foco y rol nativo sin reimplementarlos sobre `<div>`.
+- Gestionar el estado ocupado de una acción asíncrona con `button.disabled`, `aria-busy="true"` y anuncios en una región viva (`role="status"`, `aria-live="polite"`).
+- Verificar el comportamiento accesible y el bloqueo de dobles envíos mediante pruebas automatizadas con Vitest y `jsdom`.
+
+> **Problema real:** Una confirmación de entrega implementada con `<div onclick>` no puede activarse con teclado ni aparece como botón para lectores de pantalla; además, al no deshabilitarse mientras responde la API, un doble clic registra la entrega dos veces y el usuario ciego nunca recibe confirmación de éxito o error.
+
+> **Modelo mental:** El navegador expone un **Árbol de Accesibilidad** paralelo al DOM que consumen lectores de pantalla y navegación por teclado: un `<button>` nativo publica automáticamente su rol, foco y activación por teclado, `aria-busy="true"` indica operación en curso y actualizar `textContent` en un `<p role="status" aria-live="polite">` dispara el anuncio auditivo sin robar el foco.
+
+#### Glosario del tema
+
+- **Árbol de accesibilidad:** Representación semántica del DOM (roles, nombres accesibles y estados ARIA) que el navegador expone a las tecnologías de asistencia.
+- **`aria-busy="true"`:** Atributo ARIA que señala que un control o región está procesando una actualización asíncrona.
+- **Región viva (`aria-live="polite"`):** Contenedor cuyos cambios de texto son anunciados por lectores de pantalla en cuanto terminan la locución actual.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   B["&lt;button&gt; nativo"] --> K["Teclado: Enter/Espacio ya funcionan"]
@@ -295,7 +379,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-4
@@ -368,6 +452,14 @@ describe('confirmación accesible', () => {
 });
 ```
 
+> **Trampa común:** Quitar el contorno de foco con `outline: none` sin ofrecer un `:focus-visible` alternativo o usar `<div>` con `click` en lugar de `<button>`: ambos rompen la operación con teclado y generan fallos críticos de accesibilidad WCAG.
+
+#### Ejercicio verificable 4
+
+En el test de `delivery-button`, ¿por qué después de llamar a `resolve()` y `await pending` se incluye además `await Promise.resolve()` antes de comprobar `expect(feedback.textContent).toBe('Entrega confirmada')`?
+
+**Respuesta esperada:** Porque `await confirmDelivery()` dentro de `onClick` agenda la continuación del bloque `try`/`finally` en la cola de microtasks; hacer `await Promise.resolve()` cede un turno adicional de microtask para asegurar que `onClick` haya terminado de actualizar `feedback.textContent` y `button.disabled = false` antes de las aserciones.
+
 </details>
 
 ### Tema 5: Web3 y machine learning en navegador · Avanzado · 40 min
@@ -375,10 +467,25 @@ describe('confirmación accesible', () => {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás construir una puntuación local explicable, probar fronteras/sesgo y decidir si ML o una red distribuida resuelven un requisito real. Crearás una señal de riesgo del proyecto que nunca sanciona automáticamente.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Implementar una función de puntuación local y explicable (`deliveryRisk`) que opera 100 % en el navegador sin enviar telemetría sensible a servidores externos.
+- Evaluar límites numéricos, sesgos potenciales y explicabilidad de los factores antes de justificar ML en cliente o tecnologías Web3.
+- Diseñar señales de riesgo que asistan a una revisión humana en lugar de ejecutar sanciones automáticas opacas.
+
+> **Problema real:** Un equipo integra un modelo de caja negra de varios megabytes (o intenta grabar eventos en blockchain sin necesidad real) para penalizar automáticamente a repartidores cuando su GPS pierde señal en un túnel, generando sanciones injustas y exponiendo datos de ubicación a terceros.
+
+> **Modelo mental:** Antes de introducir ML pesado en navegador o infraestructura descentralizada, una heurística determinista y local (*pure function*) ofrece latencia cero, privacidad por diseño (los datos nunca salen del dispositivo) y total trazabilidad de qué factor (`batteryRisk`, `gpsRisk`, `delayRisk`) contribuyó al puntaje final.
+
+#### Glosario del tema
+
+- **Modelo explicable:** Algoritmo cuya puntuación puede descomponerse en factores comprensibles y auditables por una persona.
+- **Inferencia local (on-device):** Ejecución del cálculo directamente en el navegador del usuario sin transmitir entradas sensibles por la red.
+- **Human-in-the-loop:** Principio de diseño donde una señal automática apoya la decisión de una persona en lugar de aplicar consecuencias irreversibles sin supervisión.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
   I[battery, accuracy, minutesLate] --> R["deliveryRisk(): cálculo 100% local"]
@@ -392,7 +499,7 @@ flowchart TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-6
@@ -419,6 +526,14 @@ console.log(deliveryRisk({ battery: 10, accuracyMeters: 120, minutesLate: 30 }))
 npx tsx src/risk/delivery-risk.ts
 ```
 
+> **Trampa común:** Acotar el techo de `delayRisk` con `Math.min(input.minutesLate / 120, 0.3)` sin validar entradas negativas (`minutesLate < 0`), lo que permitiría que una entrega adelantada produzca un término negativo que enmascare una batería crítica o un GPS impreciso.
+
+#### Ejercicio verificable 5
+
+¿Qué valor numérico imprime `deliveryRisk({ battery: 10, accuracyMeters: 120, minutesLate: 30 })` y cómo se descompone cada factor?
+
+**Respuesta esperada:** Imprime `0.95`: `batteryRisk` aporta `0.35` (10 < 15), `gpsRisk` aporta `0.35` (120 > 80) y `delayRisk` aporta `Math.min(30 / 120, 0.3) = 0.25`, sumando `0.35 + 0.35 + 0.25 = 0.95`.
+
 </details>
 
 ### Tema 6: Geolocalización, permisos y precisión GPS · Avanzado · 45 min
@@ -426,10 +541,25 @@ npx tsx src/risk/delivery-risk.ts
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás solicitar ubicación con consentimiento, interpretar precisión y cancelar el seguimiento sin convertir una coordenada imprecisa en una decisión logística.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Solicitar seguimiento continuo con `navigator.geolocation.watchPosition` únicamente tras una acción explícita del usuario y ofrecer entrada manual como fallback ante permisos denegados.
+- Tratar la precisión (`coords.accuracy`) y el instante de captura (`timestamp`) como parte inseparable de cada coordenada.
+- Cancelar el observador con `navigator.geolocation.clearWatch(id)` al reiniciar el seguimiento o al dispararse `pagehide`.
+
+> **Problema real:** Una app de entregas solicita geolocalización al cargar la página (lo que provoca rechazo inmediato del permiso), marca automáticamente una entrega como "en destino" con una lectura de antena celular de ±1 200 m de error, y deja `watchPosition` activo drenando la batería tras cerrar la vista.
+
+> **Modelo mental:** La Geolocation API no devuelve un punto exacto sino un círculo de incertidumbre (`latitude`, `longitude`, `accuracyMeters`) válido en un instante (`capturedAt`); además, cada llamada a `watchPosition` registra una suscripción de hardware en el navegador que debe emparejarse con `clearWatch(id)` para no duplicar observadores ni agotar la batería.
+
+#### Glosario del tema
+
+- **`watchPosition` / `clearWatch`:** Pareja de métodos de la Geolocation API para iniciar y detener la observación continua de cambios de ubicación.
+- **`coords.accuracy`:** Radio de incertidumbre en metros con un nivel de confianza aproximado del 95 % alrededor de la coordenada reportada.
+- **Fallback manual:** Alternativa de entrada explícita que mantiene operable el flujo cuando el usuario deniega el permiso o el sensor falla.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     ACTION["persona inicia seguimiento"] --> PERMISSION{"permiso"}
@@ -442,7 +572,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-7
@@ -499,6 +629,14 @@ window.addEventListener('pagehide', () => detener(), { once: true });
 npm run dev
 ```
 
+> **Trampa común:** Volver a llamar a `iniciarUbicacion(...)` al hacer clic repetidas veces en `#share` sin ejecutar primero `detener()`: se acumulan múltiples `watchPosition` simultáneos disparando callbacks duplicados y consumiendo GPS innecesariamente.
+
+#### Ejercicio verificable 6
+
+En el ejemplo de `main.js`, ¿por qué `detener()` se invoca tanto al inicio del evento `click` en `#share` como dentro del listener `pagehide`?
+
+**Respuesta esperada:** Llamar a `detener()` en el `click` cancela cualquier `watchPosition` previo antes de crear uno nuevo (evitando observadores duplicados), y llamarlo en `pagehide` asegura liberar el sensor GPS cuando el usuario abandona la página.
+
 </details>
 
 ### Tema 7: sessionStorage, cookies e IndexedDB · Avanzado · 40 min
@@ -506,15 +644,30 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás elegir almacenamiento según vida útil, tamaño, consulta y riesgo, y construir un borrador offline sin guardar credenciales accesibles a JavaScript.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Seleccionar entre `sessionStorage`, `localStorage`, cookies (`HttpOnly`) e `IndexedDB` según alcance de pestaña, volumen de datos, consultas estructuradas y exposición a XSS.
+- Implementar un borrador temporal en `sessionStorage` (`saveDraft`/`loadDraft`) con recuperación segura ante JSON corrupto.
+- Explicar por qué las credenciales de sesión nunca deben guardarse en almacenamientos legibles por JavaScript.
+
+> **Problema real:** Una aplicación guarda tokens JWT en `localStorage` o `sessionStorage`, permitiendo que cualquier dependencia comprometida o XSS robe la sesión con una sola línea, o guarda borradores en `localStorage` haciendo que dos pestañas abiertas del mismo operador se sobrescriban mutuamente.
+
+> **Modelo mental:** Cada mecanismo de almacenamiento del navegador tiene un límite de aislamiento distinto: `sessionStorage` vive aislado por pestaña y se borra al cerrarla (ideal para borradores); `localStorage` persiste entre pestañas del mismo origen; `IndexedDB` ofrece transacciones asíncronas para volúmenes grandes y búsquedas por índice; y las cookies con `HttpOnly` + `Secure` + `SameSite` son el único canal inaccesible desde `document.cookie` para sesiones autenticadas.
+
+#### Glosario del tema
+
+- **`sessionStorage`:** Almacenamiento síncrono clave-valor acotado al ciclo de vida de una única pestaña del navegador.
+- **Cookie `HttpOnly`:** Cookie que el navegador envía automáticamente en peticiones HTTP pero oculta a JavaScript para mitigar robo de sesión por XSS.
+- **`IndexedDB`:** Base de datos transaccional asíncrona integrada en el navegador, apta para grandes volúmenes de datos estructurados y trabajo offline.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-js-modulo-14-tema-8
 cd ejemplo-js-modulo-14-tema-8
@@ -556,6 +709,14 @@ input.addEventListener('input', () => {
 npm run dev
 ```
 
+> **Trampa común:** Asumir que lo leído de `sessionStorage` siempre es JSON válido del esquema actual: sin un `try/catch` en `loadDraft()`, un valor corrupto o editado manualmente rompe el arranque de toda la pantalla.
+
+#### Ejercicio verificable 7
+
+Si escribes `"Ana Pérez"` en `#recipient`, recargas esa misma pestaña y luego abres la misma URL en una segunda pestaña nueva, ¿qué aparece en `#recipient` en cada pestaña y por qué?
+
+**Respuesta esperada:** En la primera pestaña recargada sigue apareciendo `"Ana Pérez"` porque `sessionStorage` sobrevive a recargas dentro de la misma pestaña; en la segunda pestaña aparece vacío (`""`) porque cada pestaña tiene su propio `sessionStorage` independiente.
+
 </details>
 
 ### Tema 8: Expresiones regulares avanzadas y Unicode · Avanzado · 40 min
@@ -563,15 +724,30 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás construir y probar una expresión regular con grupos, anclas y Unicode, medir backtracking y reconocer cuándo un parser explícito es más seguro.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Construir expresiones regulares estrictas con anclas (`^...$`), grupos nombrados (`(?<nombre>...)`), bandera Unicode (`u`) y normalización previa `normalize('NFC')`.
+- Escapar entradas dinámicas de usuario de forma segura con `RegExp.escape()` para evitar inyección de metacaracteres en patrones construidos en runtime.
+- Reconocer riesgos de *catastrophic backtracking* (ReDoS) y cuándo reemplazar una regex compleja por un parser explícito.
+
+> **Problema real:** Una expresión regular sin anclas (`/[A-Z]{2}-\d{4}-\d{6}/`) acepta cadenas con basura alrededor como `"prefijo-CO-2026-000123"`, y construir `new RegExp(busqueda)` sin escapar falla o altera el significado cuando la búsqueda del usuario contiene paréntesis como `"CO-2026 (urgente)"`.
+
+> **Modelo mental:** El motor de expresiones regulares de V8 (Irregexp) evalúa patrones mediante retroceso (*backtracking*): las anclas `^` y `$` obligan a validar la cadena completa, `normalize('NFC')` unifica representaciones equivalentes de caracteres Unicode antes de comparar y `RegExp.escape` neutraliza metacaracteres como `(`, `)`, `*` o `+` cuando la búsqueda proviene del usuario.
+
+#### Glosario del tema
+
+- **Grupos de captura nombrados (`(?<country>...)`):** Subpatrones accesibles por nombre en `match.groups`, mejorando legibilidad frente a índices posicionales.
+- **Normalización Unicode (`NFC`):** Conversión de secuencias Unicode equivalentes (por ejemplo `e` + acento combinante) a su forma compuesta canónica antes de validar o comparar.
+- **Catastrophic backtracking (ReDoS):** Explosión exponencial del tiempo de evaluación de una regex con cuantificadores anidados ambiguos frente a entradas adversarias.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```javascript
 const busqueda = 'CO-2026 (urgente)';
 const patronSeguro = new RegExp(RegExp.escape(busqueda), 'u');
@@ -612,6 +788,14 @@ for (const invalid of ['prefijo-CO-2026-000123', 'CO-2026-123']) {
 npx tsx src/demo.ts
 ```
 
+> **Trampa común:** Omitir las anclas `^` y `$` en validadores de formato o usar cuantificadores anidados como `(a+)+$` sobre entradas no confiables: lo primero deja pasar prefijos/sufijos inválidos y lo segundo puede congelar el hilo principal por *backtracking* exponencial.
+
+#### Ejercicio verificable 8
+
+En `parseTrackingCode`, ¿por qué `'prefijo-CO-2026-000123'` lanza `TypeError` si contiene la subcadena válida `CO-2026-000123`?
+
+**Respuesta esperada:** Porque el patrón `/^(?<country>[A-Z]{2})-(?<year>\d{4})-(?<sequence>\d{6})$/u` incluye las anclas `^` y `$`, que exigen que toda la cadena —de principio a fin— coincida con la gramática y rechazan cualquier prefijo o sufijo adicional.
+
 </details>
 
 ### Tema 9: Patrones Factory, Strategy, Observer y Pub/Sub · Avanzado · 45 min
@@ -619,10 +803,25 @@ npx tsx src/demo.ts
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás reconocer Factory, Strategy, Observer y Pub/Sub, implementar una política intercambiable y justificar por qué no necesitas Singleton global para compartir estado.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Implementar el patrón Strategy en JavaScript moderno usando funciones intercambiables (`strategies.fastest`, `strategies.lowBattery`) y `toSorted()` sin mutar los datos de entrada.
+- Reconocer cuándo aplicar Factory, Strategy, Observer y Pub/Sub en arquitecturas de frontend.
+- Justificar por qué la inyección de dependencias explícita evita el acoplamiento y los problemas de testing de un Singleton global.
+
+> **Problema real:** Un planificador de rutas acumula un bloque `if/else if` gigante acoplado a todas las políticas de negocio, muta `delivery.routes` in-place con `.sort()` afectando otras vistas, y guarda la estrategia activa en un Singleton global que contamina los tests paralelos.
+
+> **Modelo mental:** En JavaScript las funciones son valores de primera clase: el patrón Strategy se reduce a pasar una función pura que cumple un contrato común `(delivery) => route`, mientras que `toSorted()` devuelve una copia ordenada sin mutar el array original y pasar las dependencias como argumentos elimina el estado global oculto.
+
+#### Glosario del tema
+
+- **Strategy:** Patrón de comportamiento que encapsula algoritmos intercambiables detrás de una interfaz común (en JS, una función) para elegirlos en tiempo de ejecución.
+- **Observer / Pub-Sub:** Patrones de notificación donde los productores publican cambios o eventos sin acoplarse a la implementación concreta de los consumidores.
+- **Inyección explícita frente a Singleton:** Pasar dependencias por parámetro facilita sustituir implementaciones y aislar pruebas, a diferencia de una instancia global compartida.
+
+#### CÓMO FUNCIONA
 ```mermaid
 classDiagram
     class RoutePlanner { +plan(delivery, strategy) }
@@ -637,7 +836,7 @@ classDiagram
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-10
@@ -675,6 +874,14 @@ console.log(planRoute(delivery, strategies.lowBattery).id);
 npx tsx src/demo.ts
 ```
 
+> **Trampa común:** Usar `routes.sort(...)` en lugar de `routes.toSorted(...)` dentro de una estrategia: `.sort()` muta el array `delivery.routes` original como efecto lateral, alterando el orden que reciben otras partes de la aplicación.
+
+#### Ejercicio verificable 9
+
+Con `delivery` y `strategies` del ejemplo, ¿qué imprime `planRoute(delivery, strategies.fastest).id` y `planRoute(delivery, strategies.lowBattery).id`, y el array `delivery.routes` cambia de orden tras ambas llamadas?
+
+**Respuesta esperada:** Imprime `'rápida'` (20 min) y `'ahorro'` (12 de energía), y `delivery.routes` conserva exactamente su orden original porque ambas estrategias utilizan `toSorted()` en lugar de mutar el array in-place.
+
 </details>
 
 ### Tema 10: WebSocket y comunicación en tiempo real · Avanzado · 45 min
@@ -682,15 +889,30 @@ npx tsx src/demo.ts
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás abrir un WebSocket, validar mensajes, mantener heartbeat y reconectar con backoff sin duplicar suscripciones.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Abrir y cerrar limpiamente una conexión `WebSocket` con cierre explícito (`socket.close(1000, 'view-unmounted')`) al desmontar o salir de la página (`pagehide`).
+- Validar cada mensaje recibido con `JSON.parse` dentro de `try/catch` y comprobar su contrato (`id`, `type`) antes de pasarlo a la UI.
+- Diseñar estrategias de *heartbeat* y reconexión con *backoff* exponencial evitando duplicar listeners o suscripciones.
+
+> **Problema real:** Un cliente WebSocket asume que todo mensaje del servidor autenticado es JSON válido y confía en el evento `open` sin cerrar sockets previos al reconectar: un mensaje malformado derriba el manejador y cada microcorte de red crea una nueva conexión paralela que duplica cada notificación en pantalla.
+
+> **Modelo mental:** Un WebSocket mantiene una conexión TCP persistente bidireccional cuyo estado (`connecting`, `connected`, `disconnected`) debe modelarse explícitamente: incluso en un canal autenticado, cada trama entrante es una frontera externa no confiable que debe validarse, y el cierre ordenado con código `1000` evita fugas de sockets en el servidor.
+
+#### Glosario del tema
+
+- **WebSocket:** Protocolo full-duplex sobre una única conexión TCP que permite al servidor empujar eventos al navegador con baja latencia.
+- **Heartbeat (ping/pong):** Intercambio periódico de mensajes livianos para detectar conexiones "zombi" caídas silenciosamente por proxies o redes móviles.
+- **Backoff exponencial con jitter:** Espera progresivamente mayor con variación aleatoria entre reintentos de reconexión para evitar saturar el servidor tras un reinicio masivo.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-js-modulo-14-tema-12
 cd ejemplo-js-modulo-14-tema-12
@@ -759,6 +981,14 @@ npm run socket
 npm run dev
 ```
 
+> **Trampa común:** Volver a crear `new WebSocket(url)` en un reintento sin cerrar ni limpiar la instancia anterior, o insertar los datos del evento con `innerHTML`: lo primero duplica eventos en pantalla y lo segundo abre XSS si algún campo del evento proviene de otro usuario.
+
+#### Ejercicio verificable 10
+
+En `connectTracking`, ¿qué ocurre si el servidor envía una cadena que no es JSON válido (por ejemplo `"ping"`) y qué ocurre si envía `{"id": 123, "type": "tracking.updated"}`?
+
+**Respuesta esperada:** Con `"ping"`, `JSON.parse` lanza un `SyntaxError`, el `catch` invoca `onState('invalid-message')` y la conexión no se rompe; con `{"id": 123, ...}`, `typeof event.id !== 'string'` hace `return` descartando silenciosamente el evento sin llamar a `onEvent`.
+
 </details>
 
 ### Tema 11: Typed Arrays, ArrayBuffer y DataView · Avanzado · 40 min
@@ -766,15 +996,30 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás interpretar un paquete binario con endianness explícito, validar fronteras y elegir entre Uint8Array y DataView.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Distinguir el búfer de bytes crudos (`ArrayBuffer`) de las vistas tipadas (`Uint8Array`, `DataView`) que interpretan su contenido.
+- Decodificar un paquete binario GPS de 8 bytes validando su instancia y longitud exacta (`buffer.byteLength !== 8`) antes de leer.
+- Especificar explícitamente el *endianness* (`false` para *big-endian*) con `DataView.getInt32` para que el protocolo no dependa de la arquitectura de CPU.
+
+> **Problema real:** Un rastreador GPS envía coordenadas en formato binario *big-endian* (orden de red), pero el cliente JavaScript las lee con `new Int32Array(buffer)`: en procesadores x86/ARM (*little-endian*) los bytes se interpretan al revés y las entregas aparecen en medio del océano.
+
+> **Modelo mental:** `ArrayBuffer` es únicamente un bloque contiguo de bytes sin tipo ni orden; los *Typed Arrays* (`Int32Array`, `Float64Array`) leen usando el *endianness* nativo de la máquina (rápidos para cómputo numérico homogéneo), mientras que `DataView` permite leer campos heterogéneos en desplazamientos arbitrarios declarando explícitamente *big-endian* (`false`) o *little-endian* (`true`).
+
+#### Glosario del tema
+
+- **`ArrayBuffer`:** Bloque fijo de memoria binaria cruda que no se lee directamente, sino a través de una vista.
+- **`DataView`:** Vista flexible sobre un `ArrayBuffer` que lee y escribe enteros y flotantes en cualquier desplazamiento con *endianness* explícito.
+- **Endianness (big-endian / little-endian):** Orden en el que se almacenan los bytes de un número multibyte (byte más significativo primero en big-endian, estándar en protocolos de red).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-js-modulo-14-tema-13
 cd ejemplo-js-modulo-14-tema-13
@@ -815,6 +1060,14 @@ try {
 npx tsx src/demo.ts
 ```
 
+> **Trampa común:** Usar `Int32Array` para decodificar un protocolo de red sin controlar el *endianness* o leer sin comprobar `buffer.byteLength`: lo primero corrompe los valores en arquitecturas con distinto orden de bytes y lo segundo lanza un `RangeError` inesperado o lee basura parcial.
+
+#### Ejercicio verificable 11
+
+En `decodeGps(buffer)`, ¿por qué el segundo argumento de `view.getInt32(0, false)` y `view.getInt32(4, false)` es `false`, y qué ocurre al invocar `decodeGps(new ArrayBuffer(7))`?
+
+**Respuesta esperada:** El argumento `false` fija lectura en *big-endian* independientemente de la CPU del dispositivo; al pasar un `ArrayBuffer` de 7 bytes, la guardia `buffer.byteLength !== 8` lanza `RangeError('Paquete GPS esperado: 8 bytes')` antes de intentar leer.
+
 </details>
 
 ### Tema 12: ECMAScript moderno, Temporal e iterator helpers · Avanzado · 40 min
@@ -822,10 +1075,25 @@ npx tsx src/demo.ts
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás verificar el estado de una característica, usar alternativas estables y aislar Temporal, iterator helpers y gestión explícita de recursos detrás de compatibilidad comprobada.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Evaluar el estado de estandarización TC39 y el soporte real en navegadores/Node antes de adoptar APIs modernas como `Temporal`, `Array.fromAsync` o *iterator helpers*.
+- Aislar capacidades emergentes detrás de un adaptador propio (`formatDeliveryInstant`, `supportsTemporal`) con fallback estable sobre `Date` + `Intl.DateTimeFormat`.
+- Consumir generadores asíncronos con `Array.fromAsync()` y validar instantes ISO antes de formatearlos.
+
+> **Problema real:** Un proyecto adopta `Temporal` directamente en veinte componentes sin adaptador ni comprobación de soporte; en navegadores que todavía no lo implementan nativamente la aplicación falla con `ReferenceError: Temporal is not defined`, y cargar un polyfill completo sin evaluar su peso infla el bundle inicial innecesariamente.
+
+> **Modelo mental:** Las propuestas de ECMAScript recorren etapas TC39 (Stage 0 → Stage 4) y llegan de forma escalonada a V8, SpiderMonkey y JavaScriptCore: encapsular el formato temporal en un adaptador (`src/platform/time.js`) respaldado por `Date` + `Intl` permite aprovechar nuevas APIs cuando existan (`typeof globalThis.Temporal !== 'undefined'`) sin romper los entornos objetivo.
+
+#### Glosario del tema
+
+- **TC39:** Comité técnico de ECMA responsable de evolucionar el estándar ECMAScript mediante etapas de madurez (Stage 0 a Stage 4).
+- **`Temporal`:** API moderna de fechas, horas y zonas horarias inmutables diseñada para superar las limitaciones históricas de `Date`.
+- **`Array.fromAsync()`:** Método estándar que materializa un iterable asíncrono (como un `async function*`) en un array resolviendo cada elemento en orden.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     NEED["necesidad"] --> STATUS["estado TC39 / estándar"] --> SUPPORT["soporte objetivo"] --> COST["polyfill y tamaño"] --> ADAPTER["adaptador con fallback"]
@@ -836,7 +1104,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```javascript
 async function* paginasDeEntregas() {
   yield { codigo: 'RF-101' };
@@ -878,6 +1146,14 @@ console.log('Temporal disponible:', supportsTemporal());
 npx tsx src/demo.ts
 ```
 
+> **Trampa común:** Construir `new Date(iso)` y pasarlo directamente a `Intl.DateTimeFormat.format()` sin validar `Number.isNaN(instant.getTime())`: una cadena malformada produce un `Invalid Date` que lanza un `RangeError` genérico lejos de donde entró el dato inválido.
+
+#### Ejercicio verificable 12
+
+En `formatDeliveryInstant(iso, timeZone, locale = 'es-CO')`, ¿qué pasa si se invoca con `formatDeliveryInstant('fecha-invalida', 'America/Bogota')` y por qué `supportsTemporal()` comprueba `typeof globalThis.Temporal !== 'undefined'`?
+
+**Respuesta esperada:** `new Date('fecha-invalida').getTime()` devuelve `NaN`, por lo que `formatDeliveryInstant` lanza `TypeError('Instante inválido')`; `supportsTemporal()` usa `typeof globalThis.Temporal !== 'undefined'` para detectar la capacidad de forma segura sin lanzar `ReferenceError` en runtimes donde `Temporal` aún no existe.
+
 </details>
 
 ### Tema 13: Gestión explícita de recursos: using, await using y DisposableStack · Avanzado · 40 min
@@ -885,10 +1161,25 @@ npx tsx src/demo.ts
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Necesitas un motor que soporte la gestión explícita de recursos: Node.js 24 o superior, o Chrome 134 o superior. Comprueba tu versión con node --version. Crea la carpeta academia-labs/javascript/recursos.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Implementar recursos gestionados síncronos (`[Symbol.dispose]`) y asíncronos (`[Symbol.asyncDispose]`) compatibles con `using` y `await using`.
+- Garantizar la liberación determinista de múltiples recursos en orden inverso (LIFO) mediante `DisposableStack`, `use()` y `defer()`.
+- Predecir el orden exacto de cierre al salir de un bloque por `return`, finalización normal o excepción.
+
+> **Problema real:** Una función que abre una conexión a base de datos, un archivo temporal y una caché usa varios `try/finally` anidados; al añadir un `return` temprano o lanzarse una excepción en el segundo paso, el primer recurso queda abierto fugando descriptores de archivo hasta tumbar el proceso Node.js.
+
+> **Modelo mental:** `using` y `await using` ligan la vida de un recurso al alcance léxico del bloque (similar a RAII en C++/Rust o `with` en Python): cuando el bloque termina —sea por `return` o por `throw`—, el motor invoca automáticamente `[Symbol.dispose]()` o `await [Symbol.asyncDispose]()` en estricto orden inverso al de declaración (LIFO), y `DisposableStack` agrupa recursos dinámicos y callbacks `defer()` bajo la misma garantía.
+
+#### Glosario del tema
+
+- **`using` / `await using`:** Declaraciones léxicas de ECMAScript que invocan automáticamente el método de limpieza de un recurso al salir de su bloque.
+- **`Symbol.dispose` / `Symbol.asyncDispose`:** Símbolos bien conocidos que definen el contrato de liberación síncrona y asíncrona de un objeto.
+- **`DisposableStack`:** Contenedor LIFO que registra varios recursos (`use`) y funciones de limpieza (`defer`) para liberarlos todos juntos al salir del ámbito.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
     participant F as exportar()
@@ -906,7 +1197,7 @@ sequenceDiagram
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```js
 class Conexion {
@@ -967,6 +1258,14 @@ borra temporales
 cierra reporte.csv
 ```
 
+> **Trampa común:** Declarar un recurso con `[Symbol.asyncDispose]()` usando `using` en vez de `await using`: `using` busca únicamente `[Symbol.dispose]()` y falla con `TypeError`, dejando sin esperar el vaciado asíncrono del recurso.
+
+#### Ejercicio verificable 13
+
+En la salida de `recursos.mjs`, ¿por qué `cierra rutas-db` se imprime **antes** que `datos de rutas-db`, y por qué dentro de `exportar()` se imprime `cierra cache` antes que `borra temporales` y `cierra reporte.csv`?
+
+**Respuesta esperada:** En `leerRuta()`, `db.consultar()` calcula el string `'datos de rutas-db'` y, al salir del bloque por el `return`, `using` ejecuta `db[Symbol.dispose]()` (`cierra rutas-db`) antes de que el llamador imprima el valor retornado; en `exportar()`, los recursos se liberan en orden inverso (LIFO): primero `pila` cierra `cache` (último registrado con `use`) y luego ejecuta `defer` (`borra temporales`), y finalmente `await using` cierra `archivo` (`reporte.csv`).
+
 </details>
 
 ### Tema 14: WebAssembly con Rust o C · Avanzado · 40 min
@@ -974,10 +1273,25 @@ cierra reporte.csv
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás compilar una función Rust a WebAssembly, cargarla con fallback JavaScript y medir carga/cómputo antes de decidir. Evaluarás un score de ruta del proyecto sin asumir que WASM siempre es más rápido.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Compilar una función pura en Rust a WebAssembly con `wasm-bindgen` e instanciarla de forma asíncrona desde TypeScript (`await init()`).
+- Envolver la invocación WASM con un fallback en JavaScript puro para que un fallo al descargar o instanciar el `.wasm` nunca rompa la aplicación.
+- Evaluar el coste fijo de carga e instanciación frente al volumen de cómputo antes de decidir si WASM supera a JavaScript optimizado por V8.
+
+> **Problema real:** Un equipo reescribe una fórmula aritmética sencilla en Rust/WASM esperando "velocidad nativa", pero el tiempo de descarga, compilación e instanciación del `.wasm` más el cruce de la frontera JS↔WASM hace que la pantalla tarde más que con una sola línea en JavaScript puro.
+
+> **Modelo mental:** WebAssembly ejecuta bytecode compilado a código máquina con rendimiento predecible para bucles numéricos densos, procesamiento binario, audio/video o codecs, pero conlleva un coste fijo de carga (`init()`) y serialización al cruzar entre memoria lineal de WASM y el heap de V8; solo compensa cuando el cómputo amortiza ese coste fijo, y siempre conviene mantener un fallback JS para degradación segura.
+
+#### Glosario del tema
+
+- **WebAssembly (WASM):** Formato binario portable de bajo nivel que se ejecuta junto a JavaScript en el navegador o Node.js dentro de un entorno aislado con memoria lineal.
+- **`wasm-bindgen`:** Herramienta del ecosistema Rust que genera los enlaces JavaScript/TypeScript necesarios para llamar funciones Rust compiladas a `.wasm`.
+- **Fallback JavaScript:** Implementación equivalente en JS que se ejecuta dentro del `catch` si el módulo `.wasm` no puede cargarse o instanciarse.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   L["Carga + instanciación (costo fijo)"] --> C{"¿Suficientes iteraciones para compensar?"}
@@ -991,7 +1305,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-5
@@ -1045,6 +1359,14 @@ const output = document.querySelector<HTMLOutputElement>('#score')!;
 output.value = String(await routeScore(12.5, 2));
 ```
 
+> **Trampa común:** Llamar a `route_score(...)` antes de completar `await init()`, o invocar `await init()` sin comprobar si el coste del cruce JS↔WASM y la descarga del `.wasm` realmente mejoran el rendimiento para un cálculo trivial.
+
+#### Ejercicio verificable 14
+
+En `routeScore(distanceKm, lateStops)`, si el archivo `.wasm` falla al descargarse por un error de red o política CSP, ¿qué valor devuelve `await routeScore(12.5, 2)` y qué queda registrado en consola?
+
+**Respuesta esperada:** El bloque `catch` registra una advertencia (`console.warn('WASM no disponible; se usa el fallback JavaScript', error)`) y calcula el resultado con el fallback JavaScript `12.5 + 2 * 5`, devolviendo `22.5` sin romper la interfaz.
+
 </details>
 
 ### Tema 15: Service Workers, PWA y estrategias de caché · Avanzado · 40 min
@@ -1052,10 +1374,25 @@ output.value = String(await routeScore(12.5, 2));
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás registrar un Service Worker, precachear la aplicación mínima, diseñar una estrategia offline y actualizarla sin servir archivos incompatibles.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Registrar un Service Worker únicamente en producción (`import.meta.env.PROD`) tras el evento `load` para no competir con la carga inicial.
+- Implementar el ciclo de vida completo (`install` para precachear el shell y assets, `activate` para limpiar cachés obsoletas y `fetch` con estrategia *network-first* y fallback `503`).
+- Distinguir entre conservar el último estado conocido offline y emitir una confirmación falsa cuando no hay red.
+
+> **Problema real:** Un Service Worker cachea indefinidamente `/index.html` con estrategia *cache-first* sin versionar la caché ni limpiar versiones viejas en `activate`: tras desplegar una actualización, los usuarios cargan el HTML antiguo que apunta a chunks JS con hashes que ya no existen en el servidor.
+
+> **Modelo mental:** Un Service Worker actúa como un proxy programable en un hilo separado entre la aplicación web, la red y `Cache Storage`: durante `install` prepara la nueva caché versionada (`academia-lab-shell-v1`), durante `activate` elimina cachés de versiones anteriores, y en `fetch` decide por petición si priorizar la red (*network-first*) o la caché (*cache-first*), devolviendo una respuesta explícita `503` si ambos fallan.
+
+#### Glosario del tema
+
+- **Service Worker:** Worker dirigido por eventos que intercepta peticiones de red del origen y gestiona caché offline de forma independiente a la pestaña.
+- **Cache Storage API:** Almacenamiento de pares `Request`/`Response` versionable por nombre de caché para servir assets y respuestas offline.
+- **Estrategia *network-first*:** Patrón que intenta obtener primero la respuesta fresca de la red y recurre a `caches.match()` únicamente cuando la red falla.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     APP["App web"] --> SW["Service Worker"]
@@ -1069,7 +1406,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-js-modulo-14-tema-11
@@ -1133,5 +1470,13 @@ registerServiceWorker();
 npm run build
 npm run preview
 ```
+
+> **Trampa común:** Registrar el Service Worker en modo desarrollo (`npm run dev`) o interceptar peticiones `POST` y orígenes de terceros dentro del evento `fetch`: en desarrollo la caché interfiere con HMR de Vite, y cachear mutaciones `POST` puede corromper operaciones no idempotentes.
+
+#### Ejercicio verificable 15
+
+En el manejador `fetch` del Service Worker del ejemplo, ¿por qué comienza con `if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;` y qué devuelve si el usuario está sin conexión y pide un recurso que no estaba en caché?
+
+**Respuesta esperada:** Esa guarda deja pasar sin interceptar peticiones que modifican estado (`POST`/`PUT`/`DELETE`) y peticiones hacia otros orígenes; si una petición `GET` del mismo origen falla sin red y `caches.match(event.request)` devuelve `undefined`, responde con `new Response('Sin conexión; recurso no disponible', { status: 503 })`.
 
 </details>

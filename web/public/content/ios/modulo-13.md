@@ -119,7 +119,7 @@ Este tema usa **protocolos y `Sendable`** (Módulos 0 y 4) y **los errores tipad
 - **Ejemplo:** `Sesion(almacen: AlmacenEnMemoria())` en `SeguridadTests`.
 - **Error típico:** declararlo `Sendable` con un `var` sin protección (error de compilación de abajo).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -668,7 +668,7 @@ Este tema usa **`URLSession` y `URLError`** (Módulo 5), **`Info.plist`** (Módu
 - **Ejemplo:** `PoliticaFijacion.problemas` avisa «solo 1 pin: agrega uno de respaldo».
 - **Error típico:** fijar solo la hoja, que se renueva cada pocos meses.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1191,7 +1191,7 @@ Este tema usa **la app y la cola del Tema 4** (lo que se registra), **las prueba
 - **Ejemplo:** `ReceptorMetricKit` guarda cada informe en `Application Support/diagnosticos/` para enviarlo después.
 - **Error típico:** registrar el suscriptor tarde, en una pantalla interna, y perder los informes de las sesiones que no llegaron ahí.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1719,7 +1719,7 @@ Este tema usa **actores y `Task.sleep`** (Módulo 4), **`URLSession`** (Módulo 
 - **Ejemplo:** `EN-4471 (el servidor rechazó el envío (400))`.
 - **Error típico:** borrar los fallidos sin avisar a nadie.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

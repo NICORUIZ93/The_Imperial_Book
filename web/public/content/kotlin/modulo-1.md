@@ -25,12 +25,12 @@ Verifica `java --version` (25), `./gradlew --version` (Gradle 9.7 o superior) y 
 Si Gradle no encuentra Java, configura `JAVA_HOME` hacia el JDK, no hacia una JRE. No intentes resolver problemas de lógica común y de toolchain iOS al mismo tiempo: haz funcionar primero los tests de `commonTest` en JVM, después cada plataforma por separado.
 
 
-### Paso 0 · Crea el proyecto `academia-kmp`
+#### Paso 0 · Crea el proyecto `academia-kmp`
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     E0["Fundamentos<br/>módulos 0–1"]
@@ -47,7 +47,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp \
          academia-kmp/shared/src/commonTest/kotlin/com/academia/kmp
@@ -105,10 +105,18 @@ gradle wrapper --gradle-version 9.7.0
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás distinguir en cualquier firma de tipo si un valor puede ser null, elegir entre safe call, non-null assertion y operador Elvis según el contexto, y explicar por qué el compilador rechaza el acceso directo a un tipo nullable.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Distinguir a simple vista entre un tipo no nulo (`String`) y un tipo nullable (`String?`) en cualquier firma de función.
+- Elegir correctamente entre *safe call* (`?.`), operador Elvis (`?:`) y *smart cast* tras comprobar `!= null`.
+- Explicar por qué el operador `!!` desactiva la protección del compilador y cuándo provoca un `NullPointerException`.
+
+> **Problema real:** Un servicio de perfiles lee el campo opcional `apodo` devuelto por una API JSON. En lenguajes sin null safety en el sistema de tipos, una llamada a `apodo.length` compila sin avisos pero derriba la aplicación en producción en cuanto un usuario nuevo deja el campo vacío.
+
+> **Modelo mental:** En Kotlin, la posibilidad de ser `null` forma parte del **tipo**, no es un accidente en tiempo de ejecución. `String` y `String?` son dos tipos distintos: el compilador te prohíbe llamar directamente a `.length` sobre un `String?` hasta que lo desempacas de forma segura con `?.`, aportas un respaldo con `?:` o demuestras que no es nulo con un `if (apodo != null)`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   A[valor: Tipo?] --> B{es null?}
@@ -116,12 +124,18 @@ flowchart LR
   B -->|no| D["?. accede normalmente / !! fuerza el acceso"]
 ```
 
+#### Glosario del tema
+
+- **Tipo nullable (`T?`):** Tipo que acepta tanto valores de `T` como la referencia `null`; el compilador impide acceder directamente a sus miembros sin comprobación previa.
+- **Safe call (`?.`) y Elvis (`?:`):** `a?.b` devuelve `null` si `a` es nulo sin lanzar excepción; `x ?: defecto` devuelve `x` si no es nulo o evalúa `defecto` en caso contrario.
+- **Non-null assertion (`!!`):** Operador que convierte a la fuerza `T?` en `T`, lanzando `NullPointerException` inmediatamente si el valor resulta ser `null`.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 package com.academia.kmp
@@ -177,6 +191,13 @@ fun saludo(nombre: String?): String {
 }
 ```
 
+> **Trampa común:** Abusar de `!!` para que "compile rápido" al trabajar con datos externos (JSON, argumentos de navegación o campos de formulario). Usar `!!` anula la principal garantía de Kotlin y convierte un error que el compilador habría prevenido en un crash silencioso en producción.
+
+#### Ejercicio verificable 1
+En el reto final `val quienSaluda = nombre ____ "invitado"`, ¿qué operador completa el hueco para que `saludo(null)` devuelva `"Hola, invitado"`, y qué tipo inferido tiene `quienSaluda`?
+
+**Respuesta esperada:** El operador es `?:` (Elvis): `val quienSaluda = nombre ?: "invitado"`. El tipo inferido de `quienSaluda` es `String` (no nullable), porque el lado derecho `"invitado"` garantiza que nunca será `null`.
+
 </details>
 
 ### Tema 2: data class y funciones de extensión · Básico · 40 min
@@ -184,22 +205,36 @@ fun saludo(nombre: String?): String {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás declarar una data class y usar copy() para producir una variante inmutable, y escribir una función de extensión que agregue comportamiento a un tipo existente sin heredar de él.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Declarar una `data class` y aprovechar la igualdad estructural (`==`), `toString()` legible y `copy()` para producir estados inmutables derivados.
+- Escribir funciones de extensión (`fun Tipo.nombre()`) para añadir utilidades expresivas a tipos existentes sin herencia ni clases `*Utils`.
+- Verificar igualdad por valor, copias parciales y funciones de extensión con pruebas en `commonTest`.
+
+> **Problema real:** Un desarrollador modela `Persona` como una `class` normal en Kotlin y compara dos instancias en un test con `assertEquals(Persona("Ana", 28), Persona("Ana", 28))`. El test falla inexplicablemente porque `class` compara referencias en memoria, no el contenido de `nombre` y `edad`. Además, al mutar `persona.edad = 29` en un objeto compartido, corrompe el estado de otra pantalla que mantenía una referencia a la misma instancia.
+
+> **Modelo mental:** Una **`data class`** dice al compilador *"esta clase es un valor, no una identidad"*: dos instancias con los mismos datos son iguales, y en lugar de mutar campos usas `.copy(...)` para crear una nueva versión sin tocar la anterior. Una **función de extensión** es una función estática con azúcar sintáctico que te permite leer operaciones en el orden natural del dominio (`correo.esEmailValido()` en lugar de `StringUtils.esEmailValido(correo)`).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   A["data class Persona(nombre, edad)"] --> B[equals/hashCode/toString/copy generados]
   C["fun String.esEmailValido()"] --> D[nuevo método sobre String sin heredar]
 ```
 
+#### Glosario del tema
+
+- **`data class`:** Clase con al menos un parámetro en su constructor primario para la cual Kotlin genera automáticamente `equals`, `hashCode`, `toString`, `copy` y `componentN` basados únicamente en las propiedades del constructor primario.
+- **Igualdad estructural (`==`) vs referencial (`===`):** `==` invoca `equals()` (en `data class` compara campo por campo), mientras que `===` comprueba si dos variables apuntan exactamente al mismo objeto en memoria.
+- **Función de extensión:** Función declarada con un tipo receptor (`fun String.esEmailValido()`) que se invoca con sintaxis de método sobre ese tipo, pero se resuelve estáticamente en tiempo de compilación sin modificar la clase original.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 package com.academia.kmp
@@ -255,6 +290,13 @@ val correo = "ana@ejemplo.com"
 val emailValido: Boolean = correo.____()
 ```
 
+> **Trampa común:** Declarar propiedades adicionales en el cuerpo de una `data class` (fuera del constructor primario) esperando que participen en `equals()`, `hashCode()` o `copy()`. Kotlin solo considera las propiedades declaradas en el constructor primario para esos métodos generados.
+
+#### Ejercicio verificable 2
+En el reto final `val emailValido: Boolean = correo.____()`, ¿qué identificador completa el hueco, y qué ocurre con el objeto original `ana` cuando ejecutas `val anaCumpleanos = ana.copy(edad = 29)`?
+
+**Respuesta esperada:** El hueco se completa con `esEmailValido` (`correo.esEmailValido()`). Al ejecutar `ana.copy(edad = 29)`, el objeto `ana` permanece intacto con `edad = 28` y se crea una nueva instancia `anaCumpleanos` con `nombre = "Ana"` y `edad = 29`.
+
 </details>
 
 ### Tema 3: when como expresión · Básico · 40 min
@@ -262,10 +304,18 @@ val emailValido: Boolean = correo.____()
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás usar when para devolver un valor directamente en vez de asignarlo dentro de cada rama, y aprovechar la verificación de exhaustividad del compilador sobre una sealed class.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Usar `when` como expresión que devuelve un valor directamente, eliminando variables temporales mutables (`var`).
+- Combinar `when` con rangos (`in 0..12`), comprobaciones de tipo (`is`) y *smart casts* automáticos dentro de cada rama.
+- Aprovechar la verificación de exhaustividad del compilador al evaluar `when` sobre una `sealed class` sin rama `else`.
+
+> **Problema real:** Un desarrollador añade un nuevo estado `SinPermisos` a la jerarquía `EstadoUI` de su aplicación. Como el código antiguo usaba un `when` con una rama `else -> ""` por defecto, el proyecto compila sin advertencias y en producción los usuarios sin permisos ven una pantalla completamente en blanco.
+
+> **Modelo mental:** A diferencia de `switch` en otros lenguajes, `when` en Kotlin es una **expresión** (produce un valor) y no requiere `break`. Cuando el valor evaluado pertenece a un conjunto cerrado (`sealed class` o `enum class`), omitir `else` convierte al compilador en un auditor gratuito: si mañana agregas un caso nuevo, el compilador señala cada `when` del proyecto que olvidaste actualizar.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   A[valor de entrada] --> B{when}
@@ -277,12 +327,18 @@ flowchart LR
   E --> F
 ```
 
+#### Glosario del tema
+
+- **Expresión vs sentencia:** Una expresión (como `when` o `if` en Kotlin) evalúa a un valor que puede asignarse a un `val` o devolverse directamente con `=`.
+- **Exhaustividad:** Propiedad verificada por el compilador cuando un `when` usado como expresión cubre todos los casos posibles de una `sealed class`, `enum` o `Boolean` sin necesidad de `else`.
+- **Smart cast:** Conversión de tipo automática aplicada por el compilador dentro de una rama `is EstadoUI.Exito ->`, que permite acceder a `estado.datos` sin hacer un cast explícito.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```kotlin
 val descripcion = when (edad) {
     in 0..12 -> "niño"
@@ -344,6 +400,13 @@ cd academia-kmp
 ./gradlew :shared:allTests
 ```
 
+> **Trampa común:** Añadir un `else -> "desconocido"` innecesario en un `when` sobre una `sealed class`. Ese `else` desactiva la comprobación de exhaustividad del compilador y oculta futuros casos olvidados cuando la jerarquía crezca.
+
+#### Ejercicio verificable 3
+En `describir(estado: EstadoUI)`, ¿por qué podemos escribir `${estado.datos.size}` dentro de la rama `is EstadoUI.Exito` sin hacer `(estado as EstadoUI.Exito).datos`, y qué ventaja ofrece no poner una rama `else`?
+
+**Respuesta esperada:** Podemos acceder directamente a `estado.datos` gracias al *smart cast* que aplica el compilador tras comprobar `is EstadoUI.Exito`. No poner `else` obliga al compilador a fallar la compilación si se agrega una nueva subclase a `EstadoUI` y se olvida manejarla en `describir`.
+
 </details>
 
 ### Tema 4: Destructuring declarations y rangos · Básico · 40 min
@@ -351,15 +414,29 @@ cd academia-kmp
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás desestructurar una data class en variables individuales con una sola declaración, e iterar un rango con el paso y la dirección correctos.
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Desestructurar una `data class` en múltiples variables (`val (x, y) = punto`) entendiendo que Kotlin delega en `component1()`, `component2()`, etc.
+- Construir e iterar rangos ascendentes (`..`), semiabiertos (`..<`), descendentes (`downTo`) y con paso personalizado (`step`).
+- Evitar el bug silencioso de reordenar propiedades en el constructor de una `data class` que se desestructura por posición.
+
+> **Problema real:** Un desarrollador escribe `for (i in 5..1)` esperando una cuenta regresiva de 5 a 1. El bucle compila sin errores pero jamás se ejecuta ni una sola vez porque `5..1` es un rango ascendente vacío; para iterar hacia atrás en Kotlin es obligatorio usar `5 downTo 1`.
+
+> **Modelo mental:** La **desestructuración** en Kotlin es **posicional, no por nombre**: `val (a, b) = punto` se traduce literalmente a `val a = punto.component1(); val b = punto.component2()`. Los **rangos** (`1..10`, `5 downTo 1`, `step 2`) son objetos de progresión ligeros que puedes iterar, convertir a lista o consultar con `in`.
+
+#### Glosario del tema
+
+- **Destructuring declaration:** Sintaxis `val (a, b) = objeto` que extrae múltiples valores de un objeto invocando secuencialmente sus funciones operador `component1()`, `component2()`, etc.
+- **Rango (`..` y `..<`):** Progresión de valores comparables; `1..5` incluye ambos extremos (1 a 5), mientras que `0..<5` excluye el límite superior (0 a 4).
+- **`downTo` y `step`:** Funciones infijas para crear progresiones descendentes (`5 downTo 1`) o modificar el incremento entre elementos (`1..10 step 2`).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── data class Punto(x, y) ──┐
 │  val (a, b) = punto          │  →  a = punto.x (component1), b = punto.y (component2)
@@ -423,5 +500,12 @@ for (i in 5 ____ 1) {
     println(i)
 }
 ```
+
+> **Trampa común:** Reordenar los campos de `data class Punto(val x: Int, val y: Int)` a `Punto(val y: Int, val x: Int)` creyendo que `val (x, y) = punto` empareja por nombre. Como la desestructuración es estrictamente posicional (`component1`, `component2`), `x` pasará a recibir el valor de `y` sin ningún error de compilación.
+
+#### Ejercicio verificable 4
+En el reto final de `Producto` y el bucle `for`, ¿qué tokens completan los dos huecos `____` y qué valores imprime el bucle `for`?
+
+**Respuesta esperada:** El primer hueco es `=` (`val (nombre, precio) = Producto("Café", 3.50)`) y el segundo es `downTo` (`for (i in 5 downTo 1)`). El bucle imprime `5`, `4`, `3`, `2`, `1` en líneas consecutivas.
 
 </details>

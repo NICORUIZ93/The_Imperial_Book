@@ -161,7 +161,7 @@ Este tema usa **`async/await`** (Módulo 4, Tema 1) y **los enums con valor brut
 - **Ejemplo:** `[1].estado: Cannot initialize EstadoEnvio from invalid String value devuelto`.
 - **Error típico:** `try?` al decodificar: el motivo se pierde y la pantalla queda vacía.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en pedir un domicilio por teléfono. Haces el pedido, cuelgas y sigues con tu día. Cuando llega el
@@ -1048,7 +1048,7 @@ Este tema usa **los enums con valores asociados** (Módulo 0, Tema 3) y **el man
 - **Ejemplo:** «Sin conexión. Revisa los datos móviles o el wifi.».
 - **Error típico:** «The operation couldn't be completed.».
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando envías una carta certificada, pueden pasar dos cosas malas muy distintas. La primera: el correo nunca llega,
@@ -1491,7 +1491,7 @@ Este tema usa **la cancelación cooperativa** (Módulo 4, Tema 2) y **`Sendable`
 - **Ejemplo:** `try await Task.sleep(for: .milliseconds(400))`.
 - **Error típico:** `try? await Task.sleep(...)`: se traga la cancelación y el bucle sigue reintentando.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Llamas a una oficina y suena ocupado. No marcas cien veces seguidas: esperas un momento, vuelves a intentar y,
@@ -2079,7 +2079,7 @@ Este tema usa **`@State`** (Módulo 2, Tema 1), **`List` y `NavigationStack`** (
 - **Ejemplo:** `http://example.com` desde el simulador → `URLError` −1022: «The resource could not be loaded because the App Transport Security policy requires the use of a secure connection.»
 - **Error típico:** desactivar ATS para toda la app (`NSAllowsArbitraryLoads`) para que funcione un servidor de pruebas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un semáforo nunca está en verde y en rojo a la vez. Tiene pocos estados, uno activo en cada momento, y cada uno

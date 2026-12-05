@@ -119,7 +119,7 @@ Este tema usa **`Comparable` y `struct`** (Módulo 0) y **las pruebas alojadas e
 - **Ejemplo:** `<string>$(URL_SERVIDOR)</string>` → `https://api.reparto.example` en Release.
 - **Error típico:** leer el valor en cada pantalla en lugar de validarlo una vez al arrancar (`ConfiguracionEntorno`).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -862,7 +862,7 @@ Este tema usa **las pautas de interfaz (HIG)** (Módulo 10) y **los `.xcconfig`*
 - **Ejemplo:** la escena `arranque-lento` duerme 4 s en `init` para poder fotografiar el telón.
 - **Error típico:** trabajo pesado y síncrono en el `init` de la app: la persona mira el telón mientras tanto.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1232,7 +1232,7 @@ Módulo 9).
 - **Ejemplo:** `ExportOptions.plist` con `method = app-store-connect` y `destination = export`.
 - **Error típico:** copiar un `ExportOptions.plist` viejo con métodos que cambiaron de nombre.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1673,7 +1673,7 @@ Este tema usa **`UserDefaults`** (Módulo 6), **el `Info.plist` y la versión** 
 - **Ejemplo:** `revisar` sobre `Info-mala.plist` encuentra 7 errores y 1 aviso.
 - **Error típico:** descubrir en el correo de App Store Connect lo que una prueba habría visto en un segundo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

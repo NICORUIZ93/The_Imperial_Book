@@ -6,7 +6,7 @@ Cuando un proceso de negocio cruza servicios y bases de datos, no hay transacci�
 
 ## Proyecto desde cero: tienda-aurora-consistency
 
-### Prerrequisitos
+#### Prerrequisitos
 
 ```bash
 java -version    # JDK 25+
@@ -14,7 +14,7 @@ gradle --version # Gradle 9.x
 docker --version  # Docker 24+ (para PostgreSQL, Kafka, Debezium)
 ```
 
-### Estructura del proyecto
+#### Estructura del proyecto
 
 ```text
 tienda-aurora-consistency/
@@ -40,12 +40,12 @@ tienda-aurora-consistency/
         └── saga/InventorySaga.java
 ```
 
-### build.gradle.kts (raíz)
+#### build.gradle.kts (raíz)
 
 ```kotlin
 plugins {
     java
-    id("org.springframework.boot") version "3.5.0" apply false
+    id("org.springframework.boot") version "4.0.0" apply false
     id("io.spring.dependency-management") version "1.1.7" apply false
 }
 
@@ -62,14 +62,14 @@ subprojects {
 }
 ```
 
-### settings.gradle.kts
+#### settings.gradle.kts
 
 ```kotlin
 rootProject.name = "tienda-aurora-consistency"
 include("orders-service", "billing-service", "inventory-service")
 ```
 
-### docker-compose.yml
+#### docker-compose.yml
 
 ```yaml
 services:
@@ -167,12 +167,12 @@ El error más común es hacer dual write fuera de transacción o asumir que Outb
 
 > **Trampa común:** Hacer `kafkaTemplate.send(...).get()` bloqueante dentro de un `@Transactional`: retienes conexiones Hikari abiertas mientras la red hacia Kafka puede tardar segundos o fallar tras ya haber hecho commit o antes de completarlo.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **CDC (Change Data Capture)**: lectura continua de cambios confirmados directamente desde el log de transacciones de base de datos (WAL en PostgreSQL) mediante Debezium.
 - **Dual Write**: escritura paralela no atómica hacia BD y broker capaz de dejar ambos sistemas divergentes ante fallos parciales.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un conector Debezium CDC sobre tabla Outbox sigue requiriendo consumidores idempotentes en Kafka?
 
@@ -372,12 +372,12 @@ La tabla de la saga es lo que permite sobrevivir a caídas: si el orquestador se
 
 > **Trampa común:** Programar compensaciones que no toleran reintentos idempotentes o guardar la máquina de estados de la saga solo en variables en RAM del orquestador sin persistencia SQL.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Orquestación vs Coreografía**: modelo con coordinador central con estado propio frente a modelo descentralizado donde cada servicio escucha y reacciona a eventos.
 - **Compensación en orden inverso**: ejecución semántica contraria ($T_n^{-1} \dots T_1^{-1}$) cuando falla un paso intermedio antes de alcanzar el punto pivote.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cuál es la respuesta en el bloque siguiente si falla la reserva de stock en lugar del pago dentro de `SagaPedido.java`?
 
@@ -452,12 +452,12 @@ Si la tabla `inbox_events(event_id PRIMARY KEY)` reside en el **mismo esquema Po
 
 > **Trampa común:** Deshabilitar deduplicación en código tras leer en blogs que Kafka soporta `isolation.level=read_committed`: el broker solo garantiza atomicidad Kafka->Kafka, no Kafka->Postgres/REST.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Inbox Table**: tabla relacional en el servicio consumidor con clave única sobre `eventId` que descarta mensajes reentregados en la misma transacción de actualización.
 - **Effectively-once**: resultado percibido equivalente a "una sola vez" obtenido sumando entrega *at-least-once* + consumidor idempotente.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué insertar el `eventId` en `inbox_events` dentro de la misma `@Transactional` del cambio de negocio es superior a marcar un booleano `Set` en memoria RAM?
 
@@ -503,12 +503,12 @@ Por el teorema CAP / PACELC, 2PC sacrifica disponibilidad y latencia bloqueando 
 
 > **Trampa común:** Buscar atomicidad distribuida instantánea "gratis" sobre múltiples microservicios en vez de modelar consistencia eventual, estados intermedios explícitos y compensaciones claras.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **2PC (Two-Phase Commit / XA)**: protocolo distribuido bloqueante de confirmación en dos fases (*prepare* y *commit*) gestionado por un coordinador central de transacciones.
 - **Coordinador Único de Fallo**: vulnerabilidad de 2PC si el coordinador cae tras responder *prepare*, dejando locks retenidos indeterminadamente hasta recuperación manual.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 En Tienda Aurora, si `Order` y `OrderOutboxEvent` viven en la misma instancia PostgreSQL de `orders-service`, ¿necesitas 2PC para guardar ambos atómicamente?
 

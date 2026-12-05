@@ -100,6 +100,12 @@ initializr dependencies=test -> 400
 <details>
 <summary>Capa 1: Versión esencial — Cómo registra y cablea el contenedor tus beans</summary>
 
+#### Objetivos
+Al finalizar este módulo podrás:
+- distinguir inversión de control (IoC) e inyección de dependencias por constructor frente a inyección por campo;
+- identificar cuándo Spring Boot envuelve un bean con proxy AOP y por qué `@Transactional` requiere invocación externa;
+- usar scopes, perfiles, apagado ordenado (`SIGTERM`) y Virtual Threads en Java moderno.
+
 `RepoMem` implementa `RepoEnvios` y se registra con `@Component`; `ServicioEnvios` recibe esa interfaz por constructor y se registra con `@Service`. `SpringApplication.run` construye un `ConfigurableApplicationContext`, crea los beans, resuelve el constructor, aplica `BeanPostProcessor` y aspectos, y expone el resultado por tipo.
 
 </details>
@@ -373,12 +379,12 @@ El sufijo `[AOP 42us]` no lo produce `RepoMem`: lo añade el aspecto del Tema 5.
 
 > **Trampa común:** Pensar que `@Service` crea objetos mágicamente por su cuenta. Solo marca la clase como candidata; la instancia final que recibes puede ser un proxy distinto si participa en `@Transactional`, `@Cacheable` o `@Aspect`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **IoC (Inversión de Control)**: principio donde el framework controla cuándo instanciar y conectar componentes en lugar de que tu clase use `new`.
 - **`ApplicationContext`**: contenedor central de Spring que gestiona definiciones de beans, resolución de dependencias, ciclo de vida y eventos.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué `ServicioEnvios` recibe la interfaz `RepoEnvios` en lugar de depender directamente de `RepoMem`?
 
@@ -472,12 +478,12 @@ $ ./mvnw -Dtest=ServicioEnviosSinContenedorTest test
 
 > **Trampa común:** Abusar de `@Autowired` en campos para ocultar que una clase tiene 9 dependencias (signo de que viola el principio de responsabilidad única y necesita refactorización).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Inyección por constructor**: mecanismo donde las dependencias obligatorias se reciben al instanciar la clase como parámetros inmutables (`final`).
 - **Ciclo de dependencias**: error en arranque (`BeanCurrentlyInCreationException`) cuando A necesita a B en su constructor y B necesita a A; suele resolverse rediseñando responsabilidades o extrayendo un tercer componente.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si ejecutas `new CampoInyectado().estado("A1")` en un test unitario JUnit puro sin `@SpringBootTest`, ¿qué excepción observas?
 
@@ -598,12 +604,12 @@ La autoconfiguración selecciona proxy CGLIB porque `spring.aop.proxy-target-cla
 
 > **Trampa común:** Inyectar un bean `@Scope("prototype")` directamente en el constructor de un bean singleton creyendo que cambiará en cada petición: solo se resuelve **una vez** al construir el singleton, por lo que ese singleton retendrá siempre la misma instancia prototype (salvo usar `ObjectProvider<T>` o `proxyMode`).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Singleton scope**: ámbito por defecto de un bean Spring (una instancia única compartida en el contexto).
 - **Autoconfiguración condicional**: registro automático de infraestructura sujeto a `@Conditional*` según clases presentes y propiedades activas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué nunca aparece `DESTROY ScopedServicio prototype` en la salida de cierre de `AuroraSb0Application` aunque el método lleve `@PreDestroy`?
 
@@ -786,12 +792,12 @@ DESTROY ServicioEnvios
 
 > **Trampa común:** Invocar `context.close()` dentro de un `CommandLineRunner` cuando existen tests `@SpringBootTest`: el caché de contexto de Spring Test queda en estado cerrado y provoca `LifecycleProcessor not initialized` en pruebas siguientes.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`@PostConstruct` / `@PreDestroy`**: callbacks estándar de Jakarta Annotations tras completar la inyección y antes de destruir un singleton.
 - **`SmartLifecycle`**: interfaz Spring que permite arranque automático ordenado (`start`/`stop` por `phase`) durante graceful shutdown.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si `BeanA` tiene `phase = 5` y `BeanB` tiene `phase = 50`, ¿cuál arranca primero y cuál se detiene primero?
 
@@ -1004,12 +1010,12 @@ Salida observada con `--debug` que explica el tipo de proxy:
 
 > **Trampa común:** Anotar clases o métodos `final` cuando usas proxy CGLIB, o invocar `@Transactional` / `@Async` / `@Cacheable` con `this.metodo()` dentro de la misma clase esperando que el aspecto se ejecute.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Proxy CGLIB / JDK Dynamic Proxy**: objeto envoltorio generado en runtime (por subclase o interfaz) para interceptar invocaciones entrantes.
 - **Autoinvocación (`self-invocation`)**: llamada interna `this.metodo()` que evita pasar por el proxy de Spring y anula aspectos como `@Transactional` o `@Cacheable`.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si `ServicioA.procesar()` llama internamente a `this.guardarTransaccional()`, ¿cómo corriges el diseño para que Spring aplique el proxy de `@Transactional`?
 
@@ -1137,12 +1143,12 @@ primary=EMAIL qualifier=SMS
 
 > **Trampa común:** Definir varios beans del mismo tipo sin `@Primary` ni `@Qualifier`, o incrustar lógica condicional pesada en strings SpEL donde el compilador no puede validar tipos ni refactorizaciones.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`@Primary` / `@Qualifier`**: anotaciones para marcar implementación preferida por defecto o seleccionar exactamente un bean por nombre.
 - **SpEL (`#{...}`)**: Spring Expression Language, lenguaje de evaluación de expresiones en tiempo de cableado o anotaciones de seguridad.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cuál es la diferencia práctica entre `@Value("${app.nombre}")` y `@Value("#{'${app.nombre}'.toUpperCase()}")`?
 
@@ -1331,13 +1337,13 @@ No se ejecutó GraalVM Native Image ni se compiló un ejecutable nativo: el ento
 
 > **Trampa común:** Migrar código con bloques `synchronized` largos sosteniendo llamadas de red sobre virtual threads antiguos (Java 21/23 podía pinear el carrier thread; Java 24+ con JEP 491 lo resuelve), o asumir que `ScopedValue` se propaga solo en hilos sueltos fuera de `StructuredTaskScope`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Virtual Thread**: hilo ligero administrado por la JVM sobre pocos carrier threads del SO, ideal para cargas intensivas en I/O bloqueante.
 - **`ScopedValue`**: contexto inmutable ligado a la duración de un bloque `run/call`, reemplazo seguro de `ThreadLocal`.
 - **Exhaustividad sellada**: garantía del compilador al combinar `sealed interface` con `switch` para cubrir todos los subtipos permitidos sin ramas ocultas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué falla `sinReenlace()` con `NoSuchElementException` en `ModernJavaDemo` cuando un virtual thread hijo intenta leer `REQUEST_ID.get()`?
 

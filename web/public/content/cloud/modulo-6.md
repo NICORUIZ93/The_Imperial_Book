@@ -9,15 +9,27 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a escribir la política real que necesita el rol de confirmar-entrega (Módulo 5): ni más ni menos de lo que esa función hace. Prerrequisitos: Módulo 5 completo.
+#### Objetivos
+Al finalizar este tema podrás: escribir la política real de mínimo privilegio que necesita el rol de `confirmar-entrega` (Módulo 5), concediendo ni más ni menos acciones y recursos de los que esa función ejecuta. Prerrequisitos: Módulo 5 completo.
+
+> **Problema real:** En incidentes reales de AWS, una función Lambda comprometida por una dependencia vulnerable o un log filtrado con un token STS permite al atacante leer o borrar tablas completas si el rol tenía `dynamodb:*` sobre `Resource: "*"`. Reducir el alcance a acciones y ARNs exactos convierte un incidente catastrófico en un evento contenido.
+
+> **Modelo mental:** IAM evalúa cada llamada a la API por denegación por defecto: nada está permitido a menos que un `Allow` explícito coincida con la terna `(Principal, Action, Resource)` y no exista un `Deny` explícito. Aplicar mínimo privilegio significa recortar esas ternas hasta que coincidan exactamente con las llamadas que tu código ejecuta en runtime.
+
+#### Glosario del tema
+- **Principio de mínimo privilegio:** Práctica de otorgar a una identidad únicamente las acciones específicas sobre los ARNs exactos necesarios para cumplir su tarea.
+- **Evaluación por denegación implícita:** Regla base de IAM donde toda acción no autorizada explícitamente por una política queda bloqueada automáticamente (`implicitDeny`).
+- **IAM Policy Simulator:** Herramienta (`simulate-custom-policy`) que evalúa políticas JSON antes de adjuntarlas a producción para verificar decisiones `allowed` o `implicitDeny`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Usar `"Action": "sqs:*"` o `"Resource": "*"` "para que funcione rápido" o olvidar incluir `sqs:DeleteMessage` junto a `sqs:ReceiveMessage` (lo que provoca que el mensaje vuelva a aparecer tras el `VisibilityTimeout` y se procese en bucle infinito).
+
 ```
 Sin mínimo privilegio:                  Con mínimo privilegio:
 ┌─────────────────────┐               ┌─────────────────────┐
@@ -46,6 +58,11 @@ POLICY_ARN=$(aws iam create-policy --policy-name RutaFlowMinimoPrivilegio --poli
 aws iam simulate-custom-policy --policy-input-list file://politica-minima.json --action-names dynamodb:PutItem --resource-arns arn:aws:dynamodb:us-east-1:000000000000:table/ShipmentEvents
 ```
 
+#### Ejercicio verificable 1
+Simula con `aws iam simulate-custom-policy` la acción `dynamodb:DeleteItem` (y también `sqs:SendMessage`) contra `politica-minima.json` sobre los ARNs de `ShipmentEvents` y `delivery-commands` para comprobar que el rol de `confirmar-entrega` no puede borrar registros ni inyectar mensajes arbitrarios.
+
+**Respuesta esperada:** En ambos casos, `EvaluationResults[].EvalDecision` debe devolver `implicitDeny` (ningún `allowed`), confirmando que `politica-minima.json` bloquea operaciones destructivas o fuera de alcance mientras mantiene `allowed` para `dynamodb:PutItem`.
+
 </details>
 
 ### Tema 2: Modelo de responsabilidad compartida · Avanzado · 30 min
@@ -53,15 +70,27 @@ aws iam simulate-custom-policy --policy-input-list file://politica-minima.json -
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a comprobar, con un error real provocado a propósito, qué parte de la seguridad de ShipmentEvents depende de AWS/Floci y qué parte depende exclusivamente de RutaFlow. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: comprobar, mediante un error real provocado a propósito, qué parte de la seguridad de `ShipmentEvents` depende de AWS/Floci y qué parte depende exclusivamente de la configuración de RutaFlow. Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Muchos equipos asumen que "estar en AWS o en una base gestionada como DynamoDB" protege sus datos contra borrados accidentales o filtraciones. Sin embargo, si un desarrollador adjunta una política con `dynamodb:*` y un script o atacante ejecuta `DeleteTable`, el proveedor cumple la orden autorizada y no asume culpa por una política mal configurada.
+
+> **Modelo mental:** La seguridad cloud es una frontera dividida: el proveedor protege la seguridad *de* la nube (hardware, red física, hipervisor, parches del motor administrado), mientras el cliente protege la seguridad *en* la nube (políticas IAM, clasificación de datos, cifrado en tránsito/reposo y gestión de secretos).
+
+#### Glosario del tema
+- **Seguridad de la nube:** Capa bajo control del proveedor cloud (centros de datos, aislamiento físico, disponibilidad de los planos de control y datos).
+- **Seguridad en la nube:** Capa bajo control del cliente (permisos IAM, reglas de red, políticas de buckets y protección contra borrado lógico).
+- **Wildcard (`*`):** Comodín en `Action` o `Resource` que expande permisos a todas las operaciones o recursos de una cuenta, ampliando drásticamente el radio de impacto.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Confiar en que un entorno administrado impedirá `DeleteTable` o la exposición pública de datos por defecto; si la política IAM del cliente autoriza `dynamodb:*` sobre `*`, la API aceptará la destrucción inmediata de la tabla sin confirmación adicional.
+
 ```
 ┌───────────────────────────────────────────────────┐
 │  RESPONSABILIDAD DEL CLIENTE                          │
@@ -89,6 +118,11 @@ aws iam simulate-custom-policy --policy-input-list file://politica-excesiva.json
   --action-names dynamodb:DeleteTable --resource-arns "arn:aws:dynamodb:us-east-1:000000000000:table/ShipmentEvents"
 ```
 
+#### Ejercicio verificable 2
+Ejecuta la simulación con `politica-excesiva.json` para `dynamodb:DeleteTable`, luego reemplaza el archivo por `politica-minima.json` del Tema 1 y repite exactamente el mismo comando `simulate-custom-policy` sobre `ShipmentEvents`.
+
+**Respuesta esperada:** Con `politica-excesiva.json`, la salida muestra `EvalDecision: allowed` (evidenciando el riesgo bajo responsabilidad del cliente); al simular con `politica-minima.json`, la decisión cambia a `implicitDeny`, demostrando cómo la configuración IAM del cliente bloquea el borrado accidental.
+
 </details>
 
 ### Tema 3: Usuarios, grupos y roles · Avanzado · 30 min
@@ -96,15 +130,27 @@ aws iam simulate-custom-policy --policy-input-list file://politica-excesiva.json
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear el rol real que confirmar-entrega debería usar, en vez de un usuario con claves fijas. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: crear el rol IAM real que `confirmar-entrega` debe asumir en lugar de depender de un usuario IAM con claves estáticas de larga duración. Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Incrustar `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` de un usuario IAM dentro de variables de entorno de una Lambda o en un repositorio Git provoca fugas persistentes que no caducan hasta que alguien las revoca manualmente. Un rol asumido vía STS entrega credenciales efímeras que rotan automáticamente cada pocas horas.
+
+> **Modelo mental:** Un Rol IAM tiene dos documentos distintos: la *trust policy* (quién tiene permiso de llamar a `sts:AssumeRole` para ponerse la insignia temporal) y la *permissions policy* (qué acciones puede hacer quien porte esa insignia). Sin credenciales fijas almacenadas en código, el servicio de cómputo solicita tokens temporales al arrancar.
+
+#### Glosario del tema
+- **Trust Policy (Política de confianza):** Documento JSON que define qué entidad (`Service`, cuenta o identidad federada) puede asumir un rol mediante `sts:AssumeRole`.
+- **STS (Security Token Service):** Servicio encargado de emitir credenciales temporales (`AccessKeyId`, `SecretAccessKey` y `SessionToken`) con tiempo de expiración limitado.
+- **IAM Group:** Contenedor lógico para asignar políticas uniformes a varios usuarios humanos (por ejemplo, `operadores` o `auditores`), evitando permisos individuales dispersos.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Confundir la política de confianza (`--assume-role-policy-document`) con la política de permisos: si intentas poner acciones de DynamoDB dentro de `trust-lambda.json`, `create-role` falla o el servicio Lambda no podrá asumir el rol porque falta `"Principal": {"Service": "lambda.amazonaws.com"}` con `"Action": "sts:AssumeRole"`.
+
 ```
 Usuario IAM                    Grupo IAM                    Rol IAM
 ┌───────────────┐             ┌───────────────┐           ┌───────────────┐
@@ -128,6 +174,11 @@ aws iam attach-role-policy --role-name RutaFlowConfirmarEntregaRole --policy-arn
 aws lambda update-function-configuration --function-name confirmar-entrega --role "$ROLE_ARN"
 ```
 
+#### Ejercicio verificable 3
+Inspecciona el rol recién creado con `aws iam get-role --role-name RutaFlowConfirmarEntregaRole` y lista sus políticas adjuntas con `aws iam list-attached-role-policies --role-name RutaFlowConfirmarEntregaRole` para comprobar que el trust policy y la política mínima quedaron vinculados correctamente.
+
+**Respuesta esperada:** `get-role` devuelve `AssumeRolePolicyDocument` con `"Service": "lambda.amazonaws.com"` y `"Action": "sts:AssumeRole"`, mientras `list-attached-role-policies` lista exactamente `RutaFlowMinimoPrivilegio` en `AttachedPolicies`.
+
 </details>
 
 ### Tema 4: Estructura de una política — acciones, recursos y condiciones · Avanzado · 30 min
@@ -135,15 +186,27 @@ aws lambda update-function-configuration --function-name confirmar-entrega --rol
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás leer una policy desde cero. Prerrequisitos: AWS CLI y Node.js; verifica node --version.
+#### Objetivos
+Al finalizar este tema podrás: leer, interpretar y evaluar desde cero la estructura de una política IAM (`Version`, `Statement`, `Effect`, `Action`, `Resource` y condiciones) distinguiendo cómo interactúan `Allow` y `Deny`. Prerrequisitos: AWS CLI y Node.js; verifica `node --version`.
+
+> **Problema real:** Al compartir un bucket S3 entre áreas (documentos públicos para clientes y nóminas o comprobantes internos en un prefijo privado), añadir un `Allow` amplio suele abrir accidentalmente carpetas confidenciales si no existe una regla de `Deny` explícita o una restricción por prefijo/condición.
+
+> **Modelo mental:** Cada evaluación de IAM sigue un orden estricto de tres pasos: 1) si hay algún `Deny` explícito aplicable, la petición se rechaza de inmediato y termina la evaluación; 2) si no hay `Deny`, busca al menos un `Allow` explícito; 3) si no encuentra ningún `Allow`, aplica `implicitDeny`. Por eso un `Deny` explícito siempre prevalece sobre cualquier `Allow`.
+
+#### Glosario del tema
+- **Statement:** Bloque individual dentro de una política IAM que agrupa `Effect` (`Allow` o `Deny`), `Action`, `Resource` y opcionalmente `Condition`.
+- **Explicit Deny:** Regla con `"Effect": "Deny"` que anula cualquier `Allow` presente en la misma política o en otras políticas adjuntas al principal.
+- **Condition:** Bloque opcional que restringe cuándo aplica un statement según contexto de la petición (por ejemplo, IP origen, prefijo S3 o uso de MFA).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Olvidar el sufijo `/*` al escribir el ARN de objetos S3 (`arn:aws:s3:::mi-bucket` en lugar de `arn:aws:s3:::mi-bucket/*`): el ARN sin barra apunta al bucket en sí (operaciones como `s3:ListBucket`), mientras que las operaciones sobre objetos como `s3:GetObject` requieren `/*` para coincidir con las claves internas.
+
 ```
 {
   "Version": "2012-10-17",
@@ -189,6 +252,11 @@ for objeto in publico/guia.pdf privado/nomina.pdf; do
 done
 ```
 
+#### Ejercicio verificable 4
+Agrega un tercer archivo de prueba `contratos/contrato-2026.pdf` al bucle `for` de simulación sobre `src/policy.json` y además simula la acción `s3:PutObject` sobre `arn:aws:s3:::mi-bucket/publico/guia.pdf`.
+
+**Respuesta esperada:** `publico/guia.pdf` y `contratos/contrato-2026.pdf` devuelven `allowed` para `s3:GetObject`; `privado/nomina.pdf` devuelve `explicitDeny` para `s3:GetObject`; y `s3:PutObject` sobre `publico/guia.pdf` devuelve `implicitDeny` porque la política solo autoriza lectura.
+
 </details>
 
 ### Tema 5: Buenas prácticas — roles sobre usuarios, políticas restrictivas, rotación de credenciales · Avanzado · 30 min
@@ -196,15 +264,27 @@ done
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a rotar de verdad las claves del usuario-de-prueba que creaste en el Tema 3, y a confirmar que la clave vieja queda inutilizable. Prerrequisitos: Tema 3 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: rotar de forma controlada las credenciales de acceso de `usuario-de-prueba`, desactivar y eliminar la clave anterior y confirmar que la clave vieja deja de tener acceso sin causar interrupción. Prerrequisitos: Tema 3 de este módulo.
+
+> **Problema real:** Cuando una empresa sospecha que una Access Key antigua estuvo expuesta en logs de CI/CD o laptops de excolaboradores, borrarla de golpe sin transición rompe integraciones activas, pero dejarla `Active` indefinidamente mantiene abierta la puerta a accesos no autorizados. La rotación en dos pasos (crear nueva, validar, desactivar vieja, eliminar) evita caídas y cierra la brecha.
+
+> **Modelo mental:** Cada usuario IAM soporta un máximo de dos Access Keys simultáneas precisamente para habilitar rotación sin downtime: coexisten brevemente la clave saliente y la entrante mientras actualizas tus consumidores, luego marcas la saliente como `Inactive` para verificar que nada falle y finalmente la eliminas con `delete-access-key`.
+
+#### Glosario del tema
+- **Rotación de credenciales:** Proceso periódico de emitir una nueva clave de acceso, migrar los clientes a ella, desactivar la anterior y finalmente borrarla.
+- **Estado `Inactive`:** Estado reversible de una Access Key IAM que bloquea todas las llamadas API firmadas con esa clave antes de proceder a su eliminación definitiva.
+- **MFA (Multi-Factor Authentication):** Segundo factor de verificación exigido a usuarios humanos (especialmente consola y cuenta root) para que una contraseña filtrada no sea suficiente.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Intentar crear una tercera Access Key sin haber eliminado una de las dos existentes: IAM impone un límite estricto de 2 Access Keys por usuario y rechazará la solicitud con `LimitExceeded`. Además, dejar claves en estado `Inactive` sin limpiarlas luego impide futuras rotaciones automáticas.
+
 ```
 ┌──────────────────────────────────────────────────────┐
 │           Defensa en profundidad de IAM                   │
@@ -224,5 +304,10 @@ NEW_KEY=$(aws iam create-access-key --user-name usuario-de-prueba --query 'Acces
 aws iam update-access-key --user-name usuario-de-prueba --access-key-id "$OLD_KEY" --status Inactive
 aws iam list-access-keys --user-name usuario-de-prueba
 ```
+
+#### Ejercicio verificable 5
+Tras comprobar que `$OLD_KEY` figura con `Status: Inactive` y `$NEW_KEY` con `Status: Active`, elimina definitivamente `$OLD_KEY` con `aws iam delete-access-key --user-name usuario-de-prueba --access-key-id "$OLD_KEY"` y vuelve a consultar `aws iam list-access-keys --user-name usuario-de-prueba`.
+
+**Respuesta esperada:** `list-access-keys` muestra únicamente una entrada en `AccessKeyMetadata`, correspondiente a `$NEW_KEY` con `"Status": "Active"`, dejando libre el segundo cupo para la siguiente rotación programada.
 
 </details>

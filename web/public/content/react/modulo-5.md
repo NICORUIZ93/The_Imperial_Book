@@ -11,10 +11,25 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a anidar /envios y /envios/:id bajo un layout compartido (LayoutEnvios, con la barra de filtros de zona) sin duplicar esa barra en cada vista. Prerrequisitos: Módulo 4 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Definir rutas anidadas con `createBrowserRouter` (`index: true` y `path: ':id'`) bajo un layout compartido (`LayoutEnvios`).
+- Insertar `<Outlet />` para renderizar la ruta hija activa manteniendo montado el layout padre y su estado local (`zona`).
+- Leer segmentos dinámicos de la URL en `DetalleEnvio` mediante `useParams()` y navegar sin recargar con `<Link>`.
+
+> **Problema real:** Un equipo repite la barra de filtro de zona dentro de `ListaEnvios` y de `DetalleEnvio` como rutas separadas. Cuando el operador filtra por «Sur» y entra a ver el detalle `/envios/RF-4471`, el componente de la barra se desmonta y remonta, perdiendo el filtro seleccionado y volviendo a «Norte».
+
+> **Modelo mental:** Las rutas anidadas reflejan la jerarquía visual de la página en el árbol de React: la ruta padre (`/envios`) permanece montada mientras el usuario navega entre sus hijas (`/envios` y `/envios/RF-4471`), y React Router solo intercambia el subárbol que se proyecta dentro de `<Outlet />`.
+
+#### Glosario del tema
+
+- **Outlet:** Marcador de posición en un componente de layout donde React Router renderiza el elemento de la ruta hija coincidente.
+- **Ruta index (`index: true`):** Ruta hija por defecto que se renderiza dentro del `<Outlet />` cuando la URL coincide exactamente con la ruta padre.
+- **Parámetro dinámico (`:id`):** Segmento variable de una ruta accesible dentro del componente mediante el hook `useParams()`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["Ruta padre: /envios<br/>LayoutEnvios"]
@@ -42,7 +57,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 const router = createBrowserRouter([
@@ -111,6 +126,14 @@ npm install react-router@8
 npm run dev
 ```
 
+> **Trampa común:** Olvidar colocar `<Outlet />` dentro de `LayoutEnvios` o escribir `<a href="/envios/RF-4471">` en vez de `<Link to="/envios/RF-4471">`: sin `<Outlet />` las rutas hijas nunca se muestran, y con `<a>` el navegador recarga toda la página y destruye el estado `zona` del layout.
+
+#### Ejercicio verificable 1
+
+En `LayoutEnvios`, si cambias el `<select>` de zona a «Sur» y luego haces clic en el `<Link to="/envios/RF-4471">`, ¿qué valor conserva el `<select>` y qué muestra `<Outlet />`?
+
+**Respuesta esperada:** El `<select>` conserva «Sur» porque `LayoutEnvios` no se desmonta al navegar entre rutas hijas, y `<Outlet />` pasa a renderizar `<DetalleEnvio />` mostrando «Detalle del envío RF-4471».
+
 </details>
 
 ### Tema 2: Loaders — datos antes de renderizar · Intermedio · 45 min
@@ -118,15 +141,30 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a cargar los datos de /envios/:id con un loader de React Router, en vez de un fetch dentro de un useEffect, para eliminar el parpadeo de "cargando...". Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Declarar una función `loader` (`cargarEnvio`) en una ruta para iniciar la carga de datos en cuanto cambia la URL, antes de montar el componente.
+- Consumir los datos precargados en `DetalleEnvio` mediante `useLoaderData()` eliminando el estado manual de carga inicial en `useEffect`.
+- Validar respuestas HTTP y `content-type` dentro del loader para lanzar errores explícitos cuando un recurso no existe.
+
+> **Problema real:** Un componente `DetalleEnvio` hace `fetch` dentro de `useEffect`, pero su padre también hace un `fetch` antes de renderizarlo (waterfall). El usuario ve una secuencia de spinners encadenados y parpadeos de «Cargando…» cada vez que entra a un envío, además de que si pide un ID inexistente Vite devuelve `index.html` y `respuesta.json()` falla con un críptico `Unexpected token '<'`.
+
+> **Modelo mental:** Con data routers, React Router desacopla la obtención de datos del montaje del componente: al hacer clic en un `<Link>`, el router ejecuta primero el `loader` de la ruta destino con `{ params }` y solo renderiza `DetalleEnvio` cuando los datos ya están listos para `useLoaderData()`.
+
+#### Glosario del tema
+
+- **Loader:** Función asíncrona asociada a una ruta que obtiene los datos necesarios antes de renderizar el componente de esa ruta.
+- **useLoaderData:** Hook de React Router que devuelve el resultado resuelto por el `loader` de la ruta actual.
+- **Waterfall de red:** Cadena secuencial de peticiones en la que un componente hijo no empieza a pedir sus datos hasta que el padre termina los suyos y se monta.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```jsx
 {
   path: '/tareas/:id',
@@ -191,6 +229,14 @@ export default function App() {
 npm run dev
 ```
 
+> **Trampa común:** No comprobar `respuesta.ok` ni el encabezado `content-type` en un proyecto Vite al servir archivos desde `public/`: para rutas inexistentes el servidor de desarrollo responde `200 OK` con `index.html`, causando un fallo confuso al intentar parsear HTML como JSON.
+
+#### Ejercicio verificable 2
+
+En `DetalleEnvio`, el código accede directamente a `envio.id`, `envio.estado` y `envio.direccion` sin comprobar `if (!envio)`. ¿Por qué es seguro hacerlo con `useLoaderData()` y qué ocurre si navegas a `/envios/RF-9999`?
+
+**Respuesta esperada:** Es seguro porque React Router espera a que `cargarEnvio` resuelva antes de montar `DetalleEnvio`, garantizando que `envio` ya tiene datos. Si navegas a `/envios/RF-9999`, `cargarEnvio` detecta que la respuesta no es JSON válido y lanza un `Error`, evitando renderizar `DetalleEnvio` con datos rotos (y activando el `errorElement` de React Router).
+
 </details>
 
 ### Tema 3: Rutas protegidas · Intermedio · 45 min
@@ -198,10 +244,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a proteger la ruta /admin de RutaFlow (solo para supervisores) y a explicar por qué esa protección mejora la experiencia de usuario pero no reemplaza la autorización del servidor. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Implementar un componente guardián (`RutaProtegida`) que lea el rol desde `SesionContext` y redirija con `<Navigate to="/" replace />` si el operador no tiene permisos.
+- Explicar el papel de la prop `replace` en `<Navigate>` para no atrapar al usuario en un bucle al pulsar el botón Atrás del navegador.
+- Distinguir la protección de rutas en el cliente (UX) de la autorización real que debe imponerse siempre en el servidor.
+
+> **Problema real:** Un equipo confía únicamente en `RutaProtegida` en React para restringir `/admin` a supervisores, sin validar el rol en los endpoints del backend. Cualquier usuario con rol `'conductor'` puede abrir la pestaña Network o ejecutar `curl` contra `DELETE /api/conductores/12` con su propio token y ejecutar acciones administrativas sin pasar por la UI.
+
+> **Modelo mental:** Una ruta protegida en React es un filtro de interfaz: decide si renderizar `children` o devolver `<Navigate to="/" replace />` para ofrecer una experiencia limpia. Como todo el código JavaScript y el estado de React corren en el navegador del usuario, el control de seguridad real pertenece siempre al servidor en cada petición.
+
+#### Glosario del tema
+
+- **Ruta protegida (guard):** Componente envoltorio (o `loader` con `redirect`) que verifica autenticación o rol antes de mostrar una vista privada.
+- **Navigate con `replace`:** Componente de redirección declarativa que sustituye la entrada actual del historial en vez de apilarla, evitando bucles con el botón Atrás.
+- **Autorización en servidor:** Verificación obligatoria en el backend de que el usuario autenticado posee permisos reales para leer o modificar el recurso solicitado.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph LR
     A["Usuario navega<br/>a /admin"]
@@ -224,7 +285,7 @@ graph LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 export default function Admin() {
@@ -287,5 +348,13 @@ export default function App() {
 npm install react-router@8
 npm run dev
 ```
+
+> **Trampa común:** Omitir `replace` en `<Navigate to="/" />`: si el usuario sin permisos entra a `/admin` y es redirigido a `/`, al pulsar «Atrás» el navegador vuelve a `/admin`, que lo vuelve a redirigir a `/`, dejándolo atrapado en el historial.
+
+#### Ejercicio verificable 3
+
+En `App`, con `operador = { nombre: 'Ana', rol: 'conductor' }`, ¿qué sucede cuando Ana hace clic en «Administración» (`/admin`), y por qué cambiar el rol en DevTools no debería darle acceso real a los datos de conductores?
+
+**Respuesta esperada:** `RutaProtegida` evalúa `operador.rol === 'supervisor'` como `false` y devuelve `<Navigate to="/" replace />`, redirigiendo a Ana a `/`. Aunque alguien alterara el estado de React en DevTools para forzar el render de `<Admin />`, las API del backend deben verificar el rol en la sesión o token del servidor y rechazar con `403 Forbidden`.
 
 </details>

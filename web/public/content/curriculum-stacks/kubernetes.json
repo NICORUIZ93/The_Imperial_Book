@@ -289,6 +289,88 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Diagnóstico sistemático de Pods (`Pending`, `CrashLoop`, `OOMKilled`)",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-diagnostico-sistematico-de-pods-pending-crashloop-oomkilled"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Alta disponibilidad real con `PodDisruptionBudget` y Topología",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-alta-disponibilidad-real-con-poddisruptionbudget-y-topologia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Microsegmentación de red con `NetworkPolicy` Zero Trust",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-microsegmentacion-de-red-con-networkpolicy-zero-trust"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Kustomize limpio (`base` y `overlays`) frente a duplicación YAML",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-kustomize-limpio-base-y-overlays-frente-a-duplicacion-yaml"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Operación GitOps Pull-based con Argo CD",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-operacion-gitops-pull-based-con-argo-cd"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Secretos seguros en GitOps con External Secrets Operator (ESO)",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-secretos-seguros-en-gitops-con-external-secrets-operator-eso"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

@@ -480,6 +480,7 @@ export class LessonViewerComponent implements OnDestroy {
     this.enhanceVerifiableExercises(container);
     this.enhanceTemplateBlocks(container);
     this.annotateModuleGlossary(container);
+    this.transformEditorialLayersToTabs(container);
     this.addTopicNavigation(Array.from(container.querySelectorAll<HTMLHeadingElement>('h3.topic-heading')), hasPractice);
     numberBookExhibits(container, this.module()?.id ?? 0);
     this.refreshBookStructure(container);
@@ -1032,7 +1033,101 @@ export class LessonViewerComponent implements OnDestroy {
     container.querySelectorAll('.editorial-layer-reading h4, .editorial-layer-build h4').forEach(h => {
       const el = h as HTMLElement;
       const t = el.textContent?.trim() ?? '';
-      if (t.startsWith('►')) el.classList.add('editorial-marker');
+      if (t.startsWith('►')) {
+        el.classList.add('editorial-marker');
+        el.textContent = t.replace(/^►\s*/, '');
+      }
+    });
+  }
+
+  /**
+   * Reemplaza los dos acordeones anidados (Capa 1 Lectura / Capa 2 Construcción)
+   * dentro de cada tema por una barra de pestañas interactiva limpia:
+   *   1. Teoría y Conceptos
+   *   2. Código y Laboratorio
+   *   3. Verificación (si existen ejercicios o checkpoints en Construcción)
+   */
+  private transformEditorialLayersToTabs(container: HTMLElement): void {
+    container.querySelectorAll<HTMLElement>('.topic-body').forEach((body, topicIdx) => {
+      const reading = body.querySelector<HTMLDetailsElement>(':scope > details.editorial-layer-reading');
+      const build = body.querySelector<HTMLDetailsElement>(':scope > details.editorial-layer-build');
+      if (!reading && !build) return;
+      if (body.querySelector(':scope > .topic-tabs-shell')) return;
+
+      const stripSummary = (layer: HTMLDetailsElement | null): HTMLElement => {
+        const panel = document.createElement('div');
+        if (!layer) return panel;
+        Array.from(layer.childNodes).forEach(node => {
+          if (node instanceof HTMLElement && node.tagName === 'SUMMARY') return;
+          panel.appendChild(node);
+        });
+        return panel;
+      };
+
+      const theoryPanel = stripSummary(reading);
+      const labPanel = stripSummary(build);
+
+      // Si Capa 2 contiene ejercicios verificables o checkpoints, se agrupan en pestaña Verificación.
+      const verifyNodes = Array.from(labPanel.querySelectorAll<HTMLElement>(':scope > .verifiable-exercise, :scope > .checkpoint'));
+      const verifyPanel = document.createElement('div');
+      verifyNodes.forEach(node => verifyPanel.appendChild(node));
+
+      const tabs: { id: string; label: string; badge?: string; panel: HTMLElement }[] = [];
+      if (theoryPanel.children.length > 0 || theoryPanel.textContent?.trim()) {
+        tabs.push({ id: 'teoria', label: 'Teoría y Conceptos', panel: theoryPanel });
+      }
+      if (labPanel.children.length > 0 || labPanel.textContent?.trim()) {
+        tabs.push({ id: 'lab', label: 'Código y Laboratorio', panel: labPanel });
+      }
+      if (verifyPanel.children.length > 0) {
+        tabs.push({ id: 'verificacion', label: 'Verificación', badge: String(verifyPanel.children.length), panel: verifyPanel });
+      }
+      if (!tabs.length) return;
+
+      const shell = document.createElement('div');
+      shell.className = 'topic-tabs-shell';
+
+      const bar = document.createElement('div');
+      bar.className = 'topic-tabs-bar';
+      bar.setAttribute('role', 'tablist');
+      bar.setAttribute('aria-label', 'Capas del tema');
+
+      tabs.forEach((tab, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'topic-tab-btn';
+        btn.dataset['topicTab'] = tab.id;
+        btn.id = `topic-${topicIdx}-tab-${tab.id}`;
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(i === 0));
+        btn.setAttribute('aria-controls', `topic-${topicIdx}-panel-${tab.id}`);
+        btn.innerHTML = tab.badge
+          ? `<span>${escapeHtml(tab.label)}</span><small>${escapeHtml(tab.badge)}</small>`
+          : `<span>${escapeHtml(tab.label)}</span>`;
+        bar.appendChild(btn);
+
+        tab.panel.className = 'topic-tab-panel';
+        tab.panel.dataset['tabPanel'] = tab.id;
+        tab.panel.id = `topic-${topicIdx}-panel-${tab.id}`;
+        tab.panel.setAttribute('role', 'tabpanel');
+        tab.panel.setAttribute('aria-labelledby', btn.id);
+        tab.panel.hidden = i !== 0;
+      });
+
+      const showAllBtn = document.createElement('button');
+      showAllBtn.type = 'button';
+      showAllBtn.className = 'topic-tab-all';
+      showAllBtn.dataset['topicShowAll'] = 'false';
+      showAllBtn.setAttribute('aria-pressed', 'false');
+      showAllBtn.textContent = 'Ver todo';
+      bar.appendChild(showAllBtn);
+
+      shell.appendChild(bar);
+      tabs.forEach(tab => shell.appendChild(tab.panel));
+
+      const anchor = reading ?? build!;
+      anchor.replaceWith(shell);
+      if (reading && build) build.remove();
     });
   }
 
@@ -1827,6 +1922,46 @@ export class LessonViewerComponent implements OnDestroy {
         const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
         destination.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
         this.router.navigate([], { relativeTo: this.route, fragment: id, replaceUrl: true });
+      }
+      return;
+    }
+    const tabBtn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-topic-tab]');
+    if (tabBtn) {
+      const shell = tabBtn.closest<HTMLElement>('.topic-tabs-shell');
+      const targetId = tabBtn.dataset['topicTab'];
+      if (shell && targetId) {
+        const showAll = shell.querySelector<HTMLButtonElement>('[data-topic-show-all]');
+        if (showAll) {
+          showAll.dataset['topicShowAll'] = 'false';
+          showAll.setAttribute('aria-pressed', 'false');
+          showAll.textContent = 'Ver todo';
+        }
+        shell.querySelectorAll<HTMLButtonElement>('[data-topic-tab]').forEach(btn => {
+          btn.setAttribute('aria-selected', String(btn.dataset['topicTab'] === targetId));
+        });
+        shell.querySelectorAll<HTMLElement>('.topic-tab-panel').forEach(panel => {
+          panel.hidden = panel.dataset['tabPanel'] !== targetId;
+        });
+      }
+      return;
+    }
+    const showAllBtn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-topic-show-all]');
+    if (showAllBtn) {
+      const shell = showAllBtn.closest<HTMLElement>('.topic-tabs-shell');
+      if (shell) {
+        const nextAll = showAllBtn.dataset['topicShowAll'] !== 'true';
+        showAllBtn.dataset['topicShowAll'] = String(nextAll);
+        showAllBtn.setAttribute('aria-pressed', String(nextAll));
+        showAllBtn.textContent = nextAll ? 'Modo pestañas' : 'Ver todo';
+        if (nextAll) {
+          shell.querySelectorAll<HTMLButtonElement>('[data-topic-tab]').forEach(btn => btn.setAttribute('aria-selected', 'false'));
+          shell.querySelectorAll<HTMLElement>('.topic-tab-panel').forEach(panel => { panel.hidden = false; });
+        } else {
+          const firstBtn = shell.querySelector<HTMLButtonElement>('[data-topic-tab]');
+          const firstId = firstBtn?.dataset['topicTab'];
+          shell.querySelectorAll<HTMLButtonElement>('[data-topic-tab]').forEach((btn, idx) => btn.setAttribute('aria-selected', String(idx === 0)));
+          shell.querySelectorAll<HTMLElement>('.topic-tab-panel').forEach(panel => { panel.hidden = panel.dataset['tabPanel'] !== firstId; });
+        }
       }
       return;
     }

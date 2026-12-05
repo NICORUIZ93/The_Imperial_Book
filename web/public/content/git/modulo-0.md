@@ -11,10 +11,23 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás elegir entre trunk-based development y GitFlow según el tamaño y madurez operativa de un equipo, explicando qué rol cumplen los feature flags en cada modelo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Comparar el flujo de integración continua de trunk-based development frente al modelo de ramas de larga vida de GitFlow.
+- Decidir qué estrategia adoptar según la frecuencia de despliegue, las ventanas de release y el uso de feature flags del equipo.
+- Simular la integración de una rama de corta vida sobre `main` conservando el contexto del cambio.
+
+> **Problema real:** Un equipo móvil y backend usa GitFlow con ramas `feature/` que duran tres semanas; al intentar fusionarlas en `develop` antes del corte de release, acumulan decenas de conflictos cruzados y bloquean los despliegues durante días (*merge hell*).
+
+> **Modelo mental:** El costo de integrar código crece de forma no lineal con el tiempo que una rama vive separada de la línea principal. Trunk-based reduce ese delta al mínimo integrando a diario detrás de feature flags que desacoplan **despliegue** (subir código a producción) de **lanzamiento** (activarlo al usuario).
+
+#### Glosario del tema
+- **Trunk (`main`):** Rama principal única donde todos los desarrolladores integran cambios pequeños con alta frecuencia y que debe mantenerse siempre desplegable.
+- **Feature flag:** Interruptor en configuración o código que permite fusionar e incluso desplegar funcionalidad incompleta de forma segura sin exponerla a usuarios finales.
+- **Rama `release/`:** Rama temporal de estabilización propia de GitFlow para congelar funcionalidades, aplicar correcciones finales y empaquetar una versión etiquetada.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     subgraph TRUNK["Trunk-based"]
@@ -30,7 +43,7 @@ flowchart LR
     end
 ```
 
-#### ► REGLA PRÁCTICA
+#### REGLA PRÁCTICA
 Si el equipo despliega varias veces al día con CI/CD y puede ocultar trabajo incompleto detrás de un feature flag, trunk-based es la opción natural; si el producto se libera en versiones programadas (apps móviles con revisión de tienda, software con soporte LTS), GitFlow da una rama `release/` estable donde congelar y parchear sin bloquear `develop`.
 
 </details>
@@ -38,7 +51,7 @@ Si el equipo despliega varias veces al día con CI/CD y puede ocultar trabajo in
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo1/branching/trunk-demo
@@ -51,6 +64,13 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
    git log --oneline --graph --all"
 ```
 
+> **Trampa común:** Adoptar trunk-based development eliminando ramas largas pero sin invertir en pruebas automatizadas ni feature flags: el resultado es un `main` roto continuamente que frena a todo el equipo.
+
+#### Ejercicio verificable 1
+Tu equipo desarrolla una aplicación móvil cuyas actualizaciones tardan 48 horas en revisión de tienda y además mantiene soporte para la versión anterior (`v1.4`). ¿Por qué GitFlow encaja mejor que trunk-based puro en este escenario y qué rama usarías para preparar `v1.5`?
+
+**Respuesta esperada:** Porque las tiendas impiden desplegar varias veces al día de forma inmediata y requieren congelar código mientras se valida la entrega; usaría una rama `release/1.5` derivada de `develop` para estabilizar bugs de esa versión sin detener el desarrollo continuo en `develop`.
+
 </details>
 
 ### Tema 2: Rebase interactivo vs merge · Básico · 20 min
@@ -58,10 +78,22 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás limpiar un historial de commits con git rebase -i y explicar por qué nunca debe reescribirse el historial de una rama ya compartida.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Compactar y reordenar commits locales desordenados (`WIP`, `fix`) mediante `git rebase -i` antes de abrir un pull request.
+- Distinguir cuándo es seguro reescribir historial y por qué hacerlo sobre ramas compartidas rompe el estado local de tus compañeros.
+
+> **Problema real:** Un ingeniero ejecuta `git rebase -i` sobre la rama compartida `release/2.1` después de que tres colegas ya descargaron y construyeron trabajo encima, y luego hace `git push --force`. Al día siguiente sus compañeros ejecutan `git pull`, duplican commits con hashes distintos y generan conflictos masivos.
+
+> **Modelo mental:** En Git un commit es inmutable y su hash SHA-1 depende de su contenido, mensaje y **commit padre**. Al hacer `rebase`, no "editas" commits existentes: creas commits nuevos con padres distintos y hashes nuevos, dejando huérfana la historia anterior que otros ya referencian.
+
+#### Glosario del tema
+- **Rebase interactivo (`git rebase -i`):** Modo que abre la lista de commits a reescribir para aplicar acciones como `pick`, `squash`, `fixup`, `reword` o `drop`.
+- **Squash:** Operación de rebase que fusiona un commit con su predecesor combinando ambos cambios y permitiendo editar un mensaje único limpio.
+- **Historial compartido:** Conjunto de commits que ya fueron publicados en un remoto y descargados por otros colaboradores o pipelines.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     subgraph Antes["Antes"]
@@ -74,7 +106,7 @@ flowchart LR
     end
 ```
 
-#### ► REGLA PRÁCTICA
+#### REGLA PRÁCTICA
 `git rebase -i` solo es seguro en commits que nadie más haya descargado todavía (tu rama local de feature antes del push, o justo después si nadie más la tocó); en cuanto la rama es compartida, usa merge o tendrás que forzar el push y reescribir el historial que otros ya tienen.
 
 </details>
@@ -82,7 +114,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo1/rebase
@@ -99,6 +131,13 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
   "GIT_SEQUENCE_EDITOR='sed -i 2,3s/^pick/squash/' GIT_EDITOR=true git rebase -i --root && git log --oneline"
 ```
 
+> **Trampa común:** Usar `git push --force` en lugar de `git push --force-with-lease` tras limpiar una rama de PR: `--force` sobrescribe a ciegas commits que un revisor o bot de CI haya añadido mientras hacías el rebase.
+
+#### Ejercicio verificable 2
+En el laboratorio de rebase anterior ejecutas `sed -i 2,3s/^pick/squash/` sobre los tres commits (`WIP`, `fix`, `fix de verdad`). ¿Por qué el commit resultante tiene un hash SHA-1 distinto al del commit `WIP` original?
+
+**Respuesta esperada:** Porque el commit resultante incorpora el árbol combinado de los tres commits y un nuevo mensaje/metadatos de rebase, y en Git cualquier cambio en el árbol, mensaje o padre produce un hash SHA-1 completamente nuevo.
+
 </details>
 
 ### Tema 3: Bisect para encontrar regresiones · Básico · 20 min
@@ -106,10 +145,22 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás usar git bisect para encontrar por búsqueda binaria el commit exacto que introdujo una regresión, incluyendo su automatización con bisect run.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Aislar el commit exacto que introdujo una regresión entre cientos de cambios usando búsqueda binaria con `git bisect`.
+- Automatizar la detección con `git bisect run` y un script de prueba que devuelva códigos de salida estándar.
+
+> **Problema real:** Tras desplegar el corte semanal con 180 commits, una consulta de facturación comienza a devolver totales erróneos; revisar manualmente decenas de PRs toma horas mientras el fallo sigue afectando clientes.
+
+> **Modelo mental:** En un rango lineal de $N$ commits donde `good` funciona y `bad` falla, `git bisect` parte el espacio de búsqueda por la mitad en cada iteración ($\log_2 N$ pasos): con 1.000 commits encuentra el culpable en como máximo 10 evaluaciones.
+
+#### Glosario del tema
+- **Regresión:** Fallo introducido en código que antes funcionaba correctamente, acotado entre un commit sano (`good`) y uno defectuoso (`bad`).
+- **`git bisect run`:** Subcomando que ejecuta un script en cada punto medio: código `0` marca el commit como `good`, distinto de `0` (excepto `125`) lo marca como `bad`.
+- **Código `125` en bisect:** Convención especial que indica a `git bisect` omitir el commit actual (por ejemplo, si no compila) y probar uno adyacente.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     G["good: v1.0"] --> M["punto medio"] --> B["bad: HEAD (bug presente)"]
@@ -120,7 +171,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo1/bisect
@@ -143,6 +194,13 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
   git bisect run ./test-bug.sh'
 ```
 
+> **Trampa común:** Olvidar ejecutar `git bisect reset` al terminar la investigación o modificar archivos rastreados sin limpiar antes de pasar al siguiente paso; dejas el repositorio en estado `HEAD` desacoplado (*detached HEAD*) y puedes perder orientación sobre tu rama.
+
+#### Ejercicio verificable 3
+Si tienes un historial con 128 commits entre la versión sana y `HEAD`, ¿cuántas ejecuciones aproximadas necesitará `git bisect run` para localizar el commit culpable, y qué código de salida debe devolver `test-bug.sh` cuando el commit SÍ contiene el bug?
+
+**Respuesta esperada:** Aproximadamente 7 ejecuciones ($\log_2 128 = 7$); el script debe devolver un código distinto de cero (por ejemplo `exit 1`) cuando el bug está presente para que Git marque ese commit como `bad`.
+
 </details>
 
 ### Tema 4: Hooks de Git y commits firmados · Básico · 20 min
@@ -150,10 +208,22 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás configurar un hook pre-commit que bloquea commits inválidos localmente, y explicar por qué los commits firmados dan una garantía de autoría más fuerte que el user.name configurado.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Configurar un hook `pre-commit` que intercepte secretos o código inválido antes de crear el commit local.
+- Explicar los límites de seguridad de los hooks locales frente a controles obligatorios en CI y el valor de los commits firmados criptográficamente.
+
+> **Problema real:** Un desarrollador sube accidentalmente una clave de acceso de AWS en `config.txt` porque olvidó validar el diff, o un atacante hace commit suplantando el `user.name` y `user.email` de un mantenedor en un repositorio sin verificación de firma.
+
+> **Modelo mental:** `.git/hooks/` vive en tu copia local y nunca se versiona ni se impone automáticamente al clonar; los hooks dan retroalimentación rápida al autor, pero la garantía real del equipo vive en las reglas de rama protegida y firma criptográfica verificadas en el servidor/CI.
+
+#### Glosario del tema
+- **Hook `pre-commit`:** Script ejecutable en `.git/hooks/pre-commit` que Git invoca tras preparar el staging y antes de crear el commit; si sale con código distinto de `0`, aborta el commit.
+- **Commit firmado (`git commit -S`):** Commit que adjunta una firma GPG o SSH verificable contra la clave pública del autor, impidiendo la suplantación trivial de `user.name`/`user.email`.
+- **`--no-verify`:** Bandera de `git commit` que salta los hooks locales del lado cliente, demostrando por qué nunca reemplazan a los checks de CI.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     L["hook local (opcional)"] --> LC{"¿pasa?"}
@@ -169,7 +239,7 @@ flowchart TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo1/hooks
@@ -188,6 +258,13 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
   git add . && git commit -qm "intento con secreto"; echo "codigo de salida: $?"'
 ```
 
+> **Trampa común:** Inspeccionar los archivos del directorio de trabajo (`grep SECRETO config.txt`) dentro de un `pre-commit` en lugar de usar `git diff --cached`: si alguien edita sin hacer `git add`, o hace staging parcial con `git add -p`, el hook evaluará lo que no se va a commitear.
+
+#### Ejercicio verificable 4
+Un compañero clona el repositorio donde configuraste `.git/hooks/pre-commit` y logra hacer commit de `SECRETO123` sin que el hook lo detenga. ¿Por qué ocurrió esto y cómo aseguras que nadie pueda saltarse esa comprobación antes de llegar a `main`?
+
+**Respuesta esperada:** Porque `.git/hooks/` no se rastrea ni se transfiere al clonar, y además puede omitirse con `git commit --no-verify`; para impedirlo de forma obligatoria hay que ejecutar el escáner de secretos en la CI y exigir su aprobación con protección de rama en `main`.
+
 </details>
 
 ### Tema 5: Monorepos vs polyrepos · Básico · 20 min
@@ -195,10 +272,22 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás argumentar cuándo un monorepo facilita cambios atómicos entre paquetes relacionados y cuándo un polyrepo da límites de ownership más claros.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Evaluar las ventajas y costos operativos de organizar múltiples servicios o librerías en un monorepo frente a un polyrepo.
+- Demostrar cómo un único commit en un monorepo actualiza de forma atómica una librería compartida y todos sus consumidores.
+
+> **Problema real:** Una organización con 12 microservicios en polyrepos cambia la firma de una función compartida en un paquete común: debe publicar versión nueva, abrir 12 pull requests en paralelo y coordinar el orden de despliegue para no romper producción a mitad de camino.
+
+> **Modelo mental:** Un monorepo optimiza la **atomicidad del cambio** (un commit actualiza proveedor y consumidores a la vez) a costa de requerir herramientas de CI selectivas por ruta (*affected targets*); un polyrepo optimiza el **aislamiento organizacional** (permisos, pipelines y ciclos de vida independientes) a costa de versionar explícitamente los contratos entre repositorios.
+
+#### Glosario del tema
+- **Cambio atómico:** Commit único que modifica simultáneamente una dependencia interna y todos los paquetes que la consumen, manteniendo todo el código consistente en cada punto del historial.
+- **Monorepo:** Estrategia de alojamiento donde múltiples proyectos o servicios coexisten en un solo repositorio Git.
+- **CODEOWNERS:** Archivo de metadatos que asigna responsables obligatorios de revisión por directorio dentro de un repositorio grande.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     subgraph Monorepo
@@ -210,7 +299,7 @@ flowchart LR
     end
 ```
 
-#### ► REGLA PRÁCTICA
+#### REGLA PRÁCTICA
 Si varios paquetes cambian juntos con frecuencia y necesitas que un mismo commit los actualice de forma atómica (como `paquete-a`/`paquete-b` compartiendo `tooling-compartido`), un monorepo evita el infierno de versiones cruzadas; si cada equipo necesita su propio pipeline de CI, su propio ritmo de release y fronteras de acceso claras, un polyrepo protege esos límites de ownership mejor que cualquier convención dentro de un único repo.
 
 </details>
@@ -218,7 +307,7 @@ Si varios paquetes cambian juntos con frecuencia y necesitas que un mismo commit
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo1/monorepo-demo
@@ -232,6 +321,13 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
   git add . && git commit -qm "monorepo inicial con tooling compartido" && git log --oneline --stat'
 ```
 
+> **Trampa común:** Migrar varios proyectos a un monorepo sin configurar filtros de ruta en el pipeline de CI: cualquier cambio en un `README.md` de `paquete-a` termina compilando y testeando los 20 servicios del repositorio en cada commit.
+
+#### Ejercicio verificable 5
+En el laboratorio creaste `tooling-compartido/formato.js` consumido por `paquete-a` y `paquete-b`. Si cambias el nombre de la función `formatear` a `formatearMoneda` y quieres evitar que `paquete-b` falle al integrarse, ¿qué ventaja ofrece esta estructura frente a tener tres repositorios separados?
+
+**Respuesta esperada:** Permite actualizar `tooling-compartido/formato.js`, `paquete-a/index.js` y `paquete-b/index.js` en un solo commit atómico validado por la misma ejecución de pruebas, sin publicar versiones intermedias ni coordinar tres PRs distintos.
+
 </details>
 
 ### Tema 6: git cherry-pick, git stash, git reset vs git revert · Básico · 20 min
@@ -239,10 +335,22 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás elegir entre cherry-pick, stash, reset y revert según si necesitas un cambio puntual, trabajo temporal, reescribir tu propio historial o deshacer algo de forma segura en una rama compartida.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Seleccionar con precisión entre `git cherry-pick`, `git stash`, `git reset` y `git revert` según el estado de publicación de la rama y el alcance del cambio.
+- Revertir un commit defectuoso ya publicado en `main` sin reescribir ni romper la historia compartida.
+
+> **Problema real:** Un cambio recién fusionado a `main` rompe el login en producción; un ingeniero nervioso ejecuta `git reset --hard HEAD~1` y fuerza el push en `main`, provocando que todos los pipelines activos y clones locales entren en divergencia.
+
+> **Modelo mental:** `reset` mueve el puntero de la rama hacia atrás en el grafo (reescribe historia); `revert` calcula el parche inverso de un commit específico y crea un nuevo commit hacia adelante (preserva historia). `cherry-pick` copia un parche puntual entre ramas, y `stash` guarda cambios sin commitear en una pila temporal local.
+
+#### Glosario del tema
+- **`git revert`:** Comando que crea un commit nuevo cuyo contenido deshace exactamente los cambios introducidos por un commit previo sin borrarlo del historial.
+- **`git reset --hard`:** Comando destructivo que mueve el puntero de rama, limpia el staging y sobrescribe el directorio de trabajo al estado del commit destino.
+- **`git cherry-pick`:** Operación que aplica el diff de un commit concreto de otra rama creando un nuevo commit en la rama actual.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     subgraph Reset["git reset --hard &lt;anterior&gt;"]
@@ -255,7 +363,7 @@ flowchart LR
     end
 ```
 
-#### ► REGLA PRÁCTICA
+#### REGLA PRÁCTICA
 La pregunta que decide es "¿la rama ya es compartida?": en tu propia rama local usa `reset` para reescribir libremente; en una rama que otros ya descargaron (como `main`), usa `revert`, que agrega un commit nuevo que deshace el anterior sin borrar historia que alguien más tiene. `cherry-pick` trae UN commit puntual de otra rama sin fusionar todo lo demás; `stash` guarda cambios sin terminar para volver a ellos después, sin crear un commit.
 
 </details>
@@ -263,7 +371,7 @@ La pregunta que decide es "¿la rama ya es compartida?": en tu propia rama local
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo1/reset-revert
@@ -276,6 +384,13 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
   git revert --no-edit HEAD && cat dato.txt && git log --oneline'
 ```
 
+> **Trampa común:** Si necesitas volver a incorporar una rama de feature cuyo commit de merge fue revertido con `git revert -m 1`, simplemente volver a hacer merge no reintroducirá los cambios porque el historial ya contiene los commits originales: debes revertir el commit de revert o hacer cherry-pick.
+
+#### Ejercicio verificable 6
+En el laboratorio ejecutaste `git revert --no-edit HEAD` después del commit `"v3 con error"`. ¿Cuántos commits muestra `git log --oneline` al finalizar y qué contiene `dato.txt`?
+
+**Respuesta esperada:** Muestra 4 commits (`v1`, `v2`, `v3 con error` y `Revert "v3 con error"`), y `dato.txt` contiene únicamente `v1` y `v2`.
+
 </details>
 
 ### Tema 7: git reflog, git worktree y git submodule · Básico · 20 min
@@ -283,10 +398,23 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás recuperar commits "perdidos" con git reflog, trabajar en paralelo sobre varias ramas con git worktree, e incluir un repositorio externo versionado con git submodule.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Rescatar commits que dejaron de ser alcanzables tras un `git reset --hard` o un rebase fallido consultando `git reflog`.
+- Trabajar en dos ramas simultáneamente en directorios separados con `git worktree` sin usar `stash` ni duplicar clones.
+- Comprender cómo `git submodule` fija un commit específico de un repositorio externo dentro del repositorio padre.
+
+> **Problema real:** Un desarrollador ejecuta `git reset --hard HEAD~2` por error antes de hacer push de un cambio crítico de todo el día y cree haber perdido su código para siempre, o intenta revisar un hotfix urgente mientras tiene cambios a medias en el mismo directorio.
+
+> **Modelo mental:** Git no borra de inmediato los objetos commit tras un `reset` o `rebase`; simplemente deja de apuntar a ellos desde una rama. Mientras el recolector de basura (`git gc`) no expire los objetos huérfanos, el registro local de movimientos de `HEAD` (`reflog`) conserva su hash exacto.
+
+#### Glosario del tema
+- **`git reflog`:** Registro exclusivamente local de cada desplazamiento de `HEAD` y de las referencias de ramas en tu máquina, útil para recuperar commits huérfanos.
+- **`git worktree`:** Funcionalidad que enlaza múltiples directorios de trabajo al mismo repositorio `.git`, cada uno posicionado en una rama diferente.
+- **`git submodule`:** Referencia en el árbol del repositorio que apunta a un commit SHA-1 exacto de otro repositorio Git externo.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     R["git reflog"]
@@ -301,7 +429,7 @@ flowchart TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo1/reflog
@@ -318,15 +446,41 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint s
   echo "--- recuperado: ---" && cat dato.txt'
 ```
 
+> **Trampa común:** Confiar en `git reflog` para recuperar cambios no commiteados (archivos modificados sin `git add`/`git commit` borrados con `git reset --hard`) o buscar en `reflog` desde otro ordenador: el reflog es estrictamente local y solo registra commits y movimientos de referencias.
+
+#### Ejercicio verificable 7
+Tras ejecutar `git reset --hard HEAD~1` en el laboratorio, el commit `"commit importante"` desaparece de `git log`. ¿Por qué el comando `git reset --hard "$HASH"` sí logra restaurarlo y qué condición debe cumplirse para que no falle?
+
+**Respuesta esperada:** Porque el objeto commit sigue existiendo en `.git/objects` y su hash quedó anotado en `git reflog`; la condición es que el cambio haya sido confirmado previamente con `git commit` en esa máquina local y aún no haya sido purgado por `git gc`.
+
 </details>
 
 ### Tema 8: Referencia rápida de Git: los tres árboles y los comandos por intención · Básico · 30 min
 
-## Motivación
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+- Explicar cómo fluyen los archivos entre los tres árboles de Git: directorio de trabajo, área de preparación (*staging*) y repositorio (`HEAD`).
+- Seleccionar el comando exacto según tu intención operativa sin memorizar listas desordenadas de flags.
+- Identificar qué comandos destruyen cambios no commiteados de manera irreversible.
+
+> **Problema real:** Un desarrollador que solo memoriza comandos sin entender los tres árboles ejecuta `git restore archivo.txt` pensando que solo lo sacará del staging (`git restore --staged`), perdiendo horas de edición local que nunca llegaron a un commit.
+
+> **Modelo mental:** Git gestiona tus archivos como transferencias entre tres instantáneas: lo que editas en disco (*working tree*), lo que empaquetas en el índice (*staging/index*) y lo que ya es inmutable en el grafo de commits (`HEAD`). Todo comando mueve diffs entre dos de estos tres lugares.
+
+#### Glosario del tema
+- **Directorio de trabajo (*working tree*):** Carpeta visible con los archivos que editas directamente en disco.
+- **Área de preparación (*staging / index*):** Instantánea intermedia donde acumulas exactamente los cambios que formarán parte del próximo commit.
+- **`HEAD`:** Puntero al commit actual (o a la rama activa) dentro del historial del repositorio.
+
+#### Motivación
 
 Las chuletas de Git que circulan en redes suelen listar 80 comandos sin decir para qué sirve cada uno, y a menudo con errores: «git bratus», «git cherry-pirk», `git rebase --shert`. Este tema ordena los comandos por **lo que quieres conseguir** y los explica con el modelo que hay debajo: los tres árboles.
 
-## Concepto
+#### CÓMO FUNCIONA
 
 Git maneja tus archivos en tres lugares, y casi todos los comandos mueven cambios entre ellos:
 
@@ -342,7 +496,19 @@ flowchart LR
 - **Área de preparación (*staging*):** lo que entrará en el próximo commit.
 - **Repositorio:** los commits confirmados; `HEAD` apunta al actual.
 
-## Comandos por intención
+#### Reglas y casos límite
+
+- **Antes de `reset --hard`, `clean -fd` o `restore`, mira `git status`.** Son los tres comandos que borran trabajo sin confirmación.
+- **`--force-with-lease` y no `--force`.** Si alguien subió commits a la rama mientras tanto, `--force-with-lease` se niega a sobrescribirlos.
+- **`revert` para lo publicado, `reset` para lo local.** Reescribir commits que otros ya descargaron les rompe sus copias.
+- **Fusión *fast-forward* o de tres vías.** Si tu rama no se movió desde que creaste la otra, `merge` solo avanza el puntero (*fast-forward*). Si ambas avanzaron, crea un commit de fusión (*three-way*).
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
 
 | Quiero… | Comando |
 |---|---|
@@ -368,15 +534,26 @@ flowchart LR
 | Marcar versiones | `git tag v1.2.0` · `git push origin v1.2.0` |
 | Empaquetar el código de una rama | `git archive --format=zip -o codigo.zip main` |
 
-## Reglas y casos límite
+Comprueba el flujo entre los tres árboles en un repositorio temporal:
 
-- **Antes de `reset --hard`, `clean -fd` o `restore`, mira `git status`.** Son los tres comandos que borran trabajo sin confirmación.
-- **`--force-with-lease` y no `--force`.** Si alguien subió commits a la rama mientras tanto, `--force-with-lease` se niega a sobrescribirlos.
-- **`revert` para lo publicado, `reset` para lo local.** Reescribir commits que otros ya descargaron les rompe sus copias.
-- **Fusión *fast-forward* o de tres vías.** Si tu rama no se movió desde que creaste la otra, `merge` solo avanza el puntero (*fast-forward*). Si ambas avanzaron, crea un commit de fusión (*three-way*).
+```bash
+mkdir -p academia-devops/src/modulo1/tres-arboles && cd academia-devops/src/modulo1/tres-arboles
+docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint sh alpine/git -c '
+  git init -q -b main && git config user.email demo@academia.dev && git config user.name demo
+  echo v1 > a.txt && git add a.txt && git commit -qm inicial
+  echo v2 >> a.txt && git add a.txt
+  echo "--- diff staged ---" && git diff --staged --stat
+  git restore --staged a.txt
+  echo "--- status tras restore --staged ---" && git status -s'
+```
 
-## Compruébalo
+> **Trampa común:** Usar `git commit -am "mensaje"` esperando incluir un archivo nuevo recién creado; la bandera `-a` solo prepara modificaciones de archivos ya rastreados y deja fuera los *untracked*.
 
+#### Ejercicio verificable 8
 1. Modificas `a.txt`, haces `git add a.txt` y te arrepientes. ¿Qué comando lo saca del staging sin perder la edición?
 2. ¿Qué diferencia hay entre `git stash pop` y `git stash apply` si hay un conflicto al aplicar?
+
+**Respuesta esperada:** 1) `git restore --staged a.txt` mueve el cambio fuera del índice conservando tu modificación en el directorio de trabajo. 2) `git stash apply` conserva siempre la entrada en la pila; `git stash pop` intenta aplicar y borrar la entrada, pero si ocurre un conflicto al aplicar, Git tampoco borra el stash para no perder tu trabajo.
+
+</details>
 

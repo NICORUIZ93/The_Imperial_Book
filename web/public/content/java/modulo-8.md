@@ -127,7 +127,7 @@ Jackson, cuántos archivos necesitas y cómo te aseguras de que tu compañero us
 - **Ejemplo:** `gradle wrapper` escribió `distributionUrl=https\://services.gradle.org/distributions/gradle-8.14.3-bin.zip`.
 - **Error típico:** ejecutar `gradle` (el instalado en tu máquina) en vez de `./gradlew`: cada persona construye con otra versión.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -737,7 +737,7 @@ Este tema usa **dependencia**, **classpath**, **plugin** y **repositorio Maven**
 - **Ejemplo:** con `testImplementation(platform("org.junit:junit-bom:5.13.4"))`, la línea `testImplementation("org.junit.jupiter:junit-jupiter")` no lleva versión y resuelve `-> 5.13.4`.
 - **Error típico:** fijar a mano versiones distintas de piezas de JUnit (`jupiter` 5.13 con `platform-launcher` de otra línea): fallan en runtime al descubrir pruebas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1336,7 +1336,7 @@ Este tema usa **coordenadas**, **repositorio Maven** y **classpath** (Tema 1) y 
 - **Ejemplo:** con `<module>api</module>` escrito antes que `<module>core</module>`, `Reactor Build Order` lista `core` y después `api`.
 - **Error típico:** ejecutar `mvn -pl api package` sin `-am`: Maven no construye `core` y busca su jar en el repositorio.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1904,7 +1904,7 @@ Este tema usa todo lo anterior del módulo: **coordenadas** y **wrapper** (Tema 
 - **Ejemplo:** con `-DincludeScope=runtime` copió a `core/target/deps/` los tres jars de Jackson y ninguno de JUnit.
 - **Error típico:** ejecutarlo como `mvn -pl api -am dependency:copy-dependencies`: falla con `Path com/aurora/core/1.0.0/core-1.0.0.jar NOT allowed from central`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

@@ -85,7 +85,7 @@ Sin ese mapa, el diseño se reduce a simular muchas ganancias y mirar los polos.
 - **Ejemplo:** \(1/(s(s+4))\) tiene dos ramas que salen de \(0\) y \(-4\) y se juntan en \(-2\).
 - **Error típico:** contar una sola rama cuando hay varios polos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina un mando de volumen con varios canales. Al girarlo, cada canal cambia de posición, pero no todos se mueven igual: algunos se acercan, otros se cruzan y otros se alejan. El lugar de las raíces es el mapa de esas posiciones para todos los valores del mando.
@@ -357,7 +357,7 @@ Cada regla tiene una razón. No son recetas sueltas: salen de la condición de f
 - **Ejemplo:** un tercer orden sin ceros tiene tres ramas y tres asíntotas.
 - **Error típico:** dibujar menos ramas que polos y perder el cruce del eje.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Dibujar el lugar a mano es como trazar un río con pocas referencias: se sabe dónde nace, por dónde pasa, dónde se divide y hacia dónde desemboca. Las reglas dan esas referencias sin necesidad de recorrer cada metro.
@@ -638,7 +638,7 @@ La ganancia de diseño se obtiene de la condición de magnitud en el punto elegi
 - **Ejemplo:** un cero en \(-1\) atrae la rama hacia la izquierda.
 - **Error típico:** insistir con \(K\) cuando el lugar no pasa por la zona.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Elegir \(K\) es como elegir el punto de una carretera donde detenerse. La carretera es el lugar; la especificación es una línea en el mapa. Si la carretera cruza la línea, hay un punto; si no, no hay ganancia que cumpla.

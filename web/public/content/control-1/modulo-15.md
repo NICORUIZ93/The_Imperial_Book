@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** \(G(s) = \frac{1}{(s+1)(s+3)}\) tiene polos en \(-1\) y \(-3\): ambos \(< 0\), es BIBO estable.
 - **Error típico:** Confundir estabilidad con rapidez: un polo en \(-0.01\) es estable aunque tarde minutos en asentarse.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 - Todos los polos con \(\operatorname{Re}(p_i) < 0\) → **estable**.
 - Algún polo con \(\operatorname{Re}(p_i) > 0\) o polo repetido sobre el eje \(j\omega\) → **inestable**.
@@ -94,7 +94,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** La primera columna de Routh es un detector de cruces: cada vez que cambias de signo al bajar de una fila a la siguiente en esa columna izquierda, hay exactamente un polo escondido en el lado derecho inestable.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Para \(s^3 + 6s^2 + 11s + 6 = 0\):
 - Fila \(s^3\): `1   11`
@@ -162,7 +162,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Una fila completa de ceros no es un error de cálculo: es una alarma que avisa que hay raíces simétricas (como \(\pm j\omega\)). El polinomio auxiliar \(A(s)\) de la fila de arriba guarda exactamente esas raíces simétricas, y su derivada desatasca la tabla para seguir contando.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 En \(s^3 + 2s^2 + 4s + 8\):
 - Fila \(s^3\): `1   4`
@@ -223,7 +223,7 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `ganancia crítica`, `rango estable`, `frecuencia de oscilación`
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Para \(s(s+1)(s+2) + K = s^3 + 3s^2 + 2s + K = 0\):
 - Fila \(s^3\): `1   2`

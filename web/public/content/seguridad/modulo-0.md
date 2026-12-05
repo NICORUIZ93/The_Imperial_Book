@@ -144,7 +144,7 @@ conjuntos (`Map`, `Set`, Módulo 2, Tema 1) para validarlo. Aquí no se redefine
 - **Ejemplo:** `Limites.java` imprime `F1 usuario -> API: cruza Internet/DMZ — OK`.
 - **Error típico:** confiar en algo porque «viene de dentro de la red»; un servicio interno comprometido cruza el mismo límite.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Primero dibujas el sistema como un **diagrama de flujo de datos**: quién habla con quién y por qué canal. Después
 marcas las **zonas** (Internet, DMZ, Aplicación, Datos) y los **límites de confianza** entre ellas. La DMZ es la zona
 intermedia donde vive lo que Internet puede tocar, como la API.
@@ -560,7 +560,7 @@ Este tema usa lo que ya conoces: **función hash** (Módulo 2, Tema 6), **excepc
 - **Ejemplo:** `Auditoria.java` imprime `tras borrar el evento 2: válida=false (corte en 3: prev no coincide)`.
 - **Error típico:** registrar solo los éxitos; los intentos denegados son la mejor pista de un ataque.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada petición pasa por tres preguntas, en este orden. ¿Quién eres? (autenticación). ¿Tu rol puede hacer esto?
 (autorización por rol). ¿Este recurso es tuyo? (autorización por objeto). Toda respuesta, positiva o negativa,
 deja una línea en el registro de auditoría.
@@ -1116,7 +1116,7 @@ Este tema usa lo que ya conoces: **hash criptográfico** y `MessageDigest.isEqua
 - **Ejemplo:** `SECRETOS` guarda `k-2026-10` y `k-2026-09`; un `kid` fuera de esa lista responde `kid desconocido: k-2025-01`.
 - **Error típico:** rotar la clave sin `kid`; el receptor no sabe con cuál verificar y rechaza todo durante el cambio.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada herramienta resuelve una pregunta distinta. Confundirlas es el error más caro de este tema.
 
 | Necesitas | Herramienta | Quién tiene la clave |
@@ -1742,7 +1742,7 @@ Este tema usa lo que ya conoces: SQL y JDBC (SQL, Módulo 0, Temas 1 y 2), **HTM
 - **Ejemplo:** `Incidente.java` mide `líneas con teléfono completo: 3 de 4` y `personas distintas expuestas: 2`.
 - **Error típico:** corregir el código y no medir el alcance: sin saber cuántas personas y qué fechas, no hay respuesta posible.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 La nota cruza el límite de confianza en cuanto llega al servidor. Desde ahí se aplican defensas en capas, cada una
 en su lugar. **Validar** al entrar reduce lo que llega. **Parametrizar** al consultar separa estructura y dato.
 **Codificar** al mostrar adapta el dato a cada contexto. **Minimizar, redactar y retener** al registrar protege a las
@@ -2227,7 +2227,7 @@ Este tema usa lo que ya conoces: **URL** y **DNS** (Módulo 3, Tema 1), **cabece
 - **Ejemplo:** cuando `Analizar.java` imprime `SOSPECHOSO`, el runbook de este tema ordena reportar, buscar a otros destinatarios y revocar sesiones.
 - **Error típico:** escribirlo durante el incidente, con prisa y sin saber quién tiene permiso para revocar sesiones.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Un correo sospechoso se analiza en tres capas, de lo que el lector no ve a lo que sí ve.
 
 1. **Autenticación:** la cabecera `Authentication-Results` dice si SPF, DKIM y DMARC pasaron y con qué dominios.

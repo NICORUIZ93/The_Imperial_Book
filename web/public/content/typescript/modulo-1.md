@@ -11,7 +11,18 @@ Cada tema comienza en una carpeta vacía y constituye un proyecto independiente.
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Validar entradas desconocidas en tiempo de ejecución en la frontera HTTP usando esquemas estrictos de `zod` en lugar de confiar en aserciones de tipo (`as`).
+- Configurar TypeScript en modo estricto (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) para proteger las invariantes internas del dominio.
+- Modelar resultados de aplicación como uniones discriminadas exhaustivas verificadas en compilación con `assertNever`.
+
+> **Problema real:** Un endpoint recibía `req.body as CreateEnvioInput` sin validación de runtime. Un cliente móvil antiguo envió `guia: 10045` (número en vez de texto) y un campo extra `admin: true`: TypeScript compiló sin errores, pero en producción el servicio lanzó un `TypeError` al invocar `.trim()` y respondió `500 Internal Server Error`.
+
+> **Modelo mental:** Los tipos de TypeScript desaparecen al compilar a JavaScript; solo garantizan seguridad **dentro** de tu código. En la frontera con la red todo llega como `unknown`: un parser de runtime actúa como aduana que convierte bytes sin confianza en un DTO válido o rechaza con `400` antes de tocar el dominio.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   Raw[Body recibido como unknown] --> Parse[Parser de runtime]
@@ -21,12 +32,18 @@ flowchart LR
   UseCase --> Result[Resultado de dominio]
 ```
 
+#### Glosario del tema
+
+- **Frontera de validación:** Punto de entrada (HTTP, cola, archivo) donde datos externos `unknown` se validan con un esquema de runtime antes de pasar a la lógica de negocio.
+- **Unión discriminada:** Tipo suma de TypeScript cuyos miembros comparten un campo literal (como `kind`) que permite al compilador acotar cada rama de un `switch`.
+- **Verificación de exhaustividad (`assertNever`):** Patrón que asigna el caso `default` al tipo `never` para que `tsc` falle en compilación si se añade una nueva variante y se olvida manejarla.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```text
 bytes/JSON -> unknown -> schema runtime -> DTO válido -> caso de uso
                          |
@@ -110,6 +127,13 @@ function assertNever(value: never): never {
 }
 ```
 
+> **Trampa común:** Usar `as CreateEnvioInput` para silenciar al compilador o dejar el esquema sin `.strict()`, permitiendo que propiedades inesperadas se cuelen hasta capas internas o sobrescriban campos al hacer spread (`{ ...input }`).
+
+#### Ejercicio verificable 1
+Si añades una cuarta variante `{ kind: "direccion-fuera-de-zona"; zona: string }` al tipo `CrearEnvioResultado` sin agregar su `case` en `toHttp`, ¿en qué momento se detecta el error y qué función lo hace posible?
+
+**Respuesta esperada:** Se detecta en tiempo de compilación al ejecutar `npm run typecheck` (`tsc --noEmit`), porque `assertNever(result)` exige un argumento de tipo `never` y el compilador rechaza recibir la variante no manejada.
+
 </details>
 
 ### Tema 2: Un contrato HTTP es comportamiento, no solo documentación · Avanzado · 45 min
@@ -117,7 +141,18 @@ function assertNever(value: never): never {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Probar un servidor HTTP real levantado en puerto efímero (`listen(0)`) verificando códigos de estado, cabeceras `Content-Type` y cuerpo JSON observable.
+- Devolver errores estructurados en formato Problem Details (`application/problem+json`) en lugar de cadenas planas o páginas HTML.
+- Expresar expectativas concretas de un consumidor (como `app-movil`) en casos ejecutables que fallen ante cambios incompatibles del proveedor.
+
+> **Problema real:** Un equipo cambió el formato de error `400` de JSON a texto plano y renombró `estado` a `status` en `POST /envios`. Las pruebas unitarias que mockeaban el controlador siguieron pasando en verde, pero la app móvil en producción crasheó al intentar parsear la respuesta real del servidor.
+
+> **Modelo mental:** Un contrato HTTP no es lo que dice un documento wiki, sino lo que un cliente real observa por la red: status, `Content-Type`, campos obligatorios y formato de error. Probar contra un servidor real en puerto efímero convierte esas promesas en una red de seguridad ejecutable.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   Consumer[Expectativas del consumidor] --> Request[Request de prueba]
@@ -127,12 +162,18 @@ flowchart LR
   Compare -->|cambio incompatible| Fail[Prueba falla antes de liberar]
 ```
 
+#### Glosario del tema
+
+- **Puerto efímero (`listen(0)`):** Mecanismo del sistema operativo que asigna un puerto TCP libre a cada servidor de pruebas para evitar colisiones entre ejecuciones paralelas.
+- **Problem Details (RFC 9457):** Estándar JSON (`application/problem+json`) con campos `type`, `title`, `status`, `detail` e `instance` para comunicar errores HTTP de forma uniforme.
+- **Contrato orientado al consumidor:** Conjunto de expectativas concretas que un cliente real exige del proveedor (códigos, cabeceras y campos mínimos), verificadas automáticamente contra la API.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir comportamiento-envios
 cd comportamiento-envios
@@ -305,6 +346,13 @@ test("el proveedor devuelve Problem Details en una entrada inválida", async () 
 }
 ```
 
+> **Trampa común:** Verificar solo `response.status` e ignorar el `Content-Type` o la estructura del cuerpo en respuestas de error (`400`, `404`, `409`). Si un proxy o framework devuelve HTML en vez de `application/problem+json`, el cliente falla al llamar a `response.json()`.
+
+#### Ejercicio verificable 2
+En el servidor de `src/server.js`, si se envía dos veces `POST /envios` con `{ "guia": "RF-100" }`, ¿qué código de estado HTTP y qué `Content-Type` devuelve la segunda petición?
+
+**Respuesta esperada:** Devuelve estado `409` con cabecera `Content-Type: application/problem+json; charset=utf-8` y un objeto Problem Details con `title: "Guía duplicada"`.
+
 </details>
 
 ### Tema 3: OpenAPI como contrato ejecutable · Avanzado · 45 min
@@ -312,7 +360,18 @@ test("el proveedor devuelve Problem Details en una entrada inválida", async () 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Definir un contrato OpenAPI 3.1 con esquemas estrictos (`additionalProperties: false`, formatos y enumeraciones) y validarlo con `redocly lint`.
+- Compilar los esquemas directamente desde `openapi.yaml` con Ajv para validar tráfico HTTP real del servidor en pruebas automatizadas.
+- Usar el contrato versionado junto con `npm run check` como compuerta de liberación que impide derivas entre documentación e implementación.
+
+> **Problema real:** La especificación OpenAPI seguía documentando el campo `trackingCode`, pero el backend empezó a devolver `codigoGuia` y añadió un estado `cancelled` fuera del `enum`. Como nadie validaba las respuestas reales contra el YAML en CI, el SDK generado para socios externos falló en producción el día del despliegue.
+
+> **Modelo mental:** Una especificación OpenAPI que no se ejecuta en pruebas es decoración que envejece el primer día. Al compilar sus esquemas con Ajv y validarlos contra respuestas reales del servidor, el documento se convierte en la única fuente de verdad verificable por máquina.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   Contract[OpenAPI versionado] --> Lint[Lint del documento]
@@ -324,12 +383,18 @@ flowchart LR
   Diff --> Gate
 ```
 
+#### Glosario del tema
+
+- **OpenAPI 3.1:** Estándar declarativo en YAML/JSON alineado con JSON Schema 2020-12 para describir rutas, parámetros, códigos de respuesta y esquemas de una API HTTP.
+- **Deriva de contrato (*contract drift*):** Divergencia silenciosa entre lo que describe la especificación OpenAPI y lo que realmente devuelve el servidor en ejecución.
+- **Ajv (`Ajv2020`):** Validador de JSON Schema de alto rendimiento que compila esquemas de OpenAPI en funciones ejecutables para comprobar payloads reales en pruebas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir openapi-entregas
 cd openapi-entregas
@@ -511,6 +576,13 @@ test("el 404 real cumple Problem", async () => {
 });
 ```
 
+> **Trampa común:** Omitir `additionalProperties: false` en los esquemas de OpenAPI o validar únicamente el camino feliz (`200`) olvidando el esquema `Problem` de errores (`404`/`400`), lo que deja pasar campos filtrados accidentalmente o respuestas de error incompatibles.
+
+#### Ejercicio verificable 3
+Si modificas `src/server.js` para devolver `{ ...delivery, debugSecret: "123" }` en el `200` de `GET /deliveries/{id}`, ¿qué prueba falla y qué restricción exacta de `src/openapi.yaml` dispara el rechazo?
+
+**Respuesta esperada:** Falla la prueba `"el 200 real cumple Delivery y su content type"` en `validateDelivery(body)` debido a `additionalProperties: false` declarado en `components.schemas.Delivery`.
+
 </details>
 
 ### Tema 4: Reintentar sin duplicar el efecto · Avanzado · 45 min
@@ -518,7 +590,18 @@ test("el 404 real cumple Problem", async () => {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Diseñar un esquema relacional en PostgreSQL que combina clave de idempotencia compuesta `(actor_id, operation, key)`, entidad de dominio y tabla `outbox` en una única transacción.
+- Distinguir mediante `request_hash` entre un reintento legítimo (que repite la respuesta guardada) y una reutilización indebida de la clave con otro payload (que devuelve `409`).
+- Garantizar la consistencia entre el efecto en base de datos y la publicación de eventos mediante `outbox` y `eventos_consumidos`.
+
+> **Problema real:** Un usuario tocó dos veces el botón de crear envío con mala cobertura móvil y la app reintentó un `POST /envios` tras un timeout de red. Sin clave de idempotencia transaccional, el servidor creó dos guías distintas, duplicó el cobro y despachó dos mensajeros a la misma dirección.
+
+> **Modelo mental:** Ante un timeout de red el cliente nunca sabe si el servidor ejecutó la operación o no. La clave de idempotencia convierte un `POST` no seguro en una operación repetible: el servidor guarda la reserva, el envío, la respuesta y el evento en la misma transacción; si vuelve la misma clave con el mismo `request_hash`, reproduce la respuesta guardada sin rehacer el trabajo.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
   Request[Request con clave estable] --> Reserve[Reservar actor, operación y clave]
@@ -529,12 +612,18 @@ flowchart TD
   Effect --> Commit[Commit antes de responder]
 ```
 
+#### Glosario del tema
+
+- **Clave de idempotencia (`Idempotency-Key`):** Identificador estable generado por el cliente por intención de operación, acotado por `(actor_id, operation, key)` para aislar actores y endpoints.
+- **Huella de petición (`request_hash`):** Hash determinista del payload que permite detectar si un cliente reutilizó una clave de idempotencia con parámetros distintos y rechazarlo con `409`.
+- **Replay de respuesta:** Devolución exacta del `response_status` y `response_body` almacenados cuando llega un reintento válido de una operación ya completada.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```text
 POST + actor A + operación crear + clave K + hash H
   -> transacción [reserva única + envío + respuesta + outbox E]
@@ -615,6 +704,13 @@ CREATE TABLE IF NOT EXISTS eventos_consumidos (
 );
 ```
 
+> **Trampa común:** Guardar la clave de idempotencia en memoria o en Redis fuera de la transacción de PostgreSQL, o no incluir `actor_id` y `operation` en la clave primaria. Lo primero rompe la atomicidad ante reinicios; lo segundo permite que dos clientes distintos colisionen al elegir la misma clave.
+
+#### Ejercicio verificable 4
+Según la tabla `idempotency_keys` del esquema SQL, ¿qué debe ocurrir cuando el mismo `actor_id` envía la misma `operation` y `key`, pero con un `request_hash` diferente al registrado originalmente?
+
+**Respuesta esperada:** El servidor debe detectar la discrepancia de `request_hash` y responder `409 Conflict` sin crear un nuevo envío ni devolver la respuesta de la petición original.
+
 </details>
 
 ### Tema 5: Webhooks verificables y recuperación por reconciliación · Avanzado · 45 min
@@ -622,7 +718,18 @@ CREATE TABLE IF NOT EXISTS eventos_consumidos (
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Verificar firmas HMAC-SHA256 sobre los bytes crudos (`rawBody`) usando comparación en tiempo constante (`timingSafeEqual`) para evitar ataques de temporización y manipulación.
+- Proteger un receptor de webhooks contra ataques de repetición combinando ventana de `timestamp` (±300 s) y deduplicación por `deliveryId`.
+- Implementar una rutina de reconciliación contra la fuente autoritativa para reparar eventos perdidos sin reprocesar los ya aplicados.
+
+> **Problema real:** Un receptor de webhooks de pagos parseaba primero el JSON con `express.json()` y luego verificaba la firma sobre `JSON.stringify(req.body)`: cualquier cambio de espacios rompía la firma y, al desactivar la verificación "temporalmente", un atacante inyectó notificaciones falsas de pago aprobado; además, durante un despliegue se perdieron 14 webhooks que nunca se recuperaron.
+
+> **Modelo mental:** Un webhook es una llamada entrante no confiable por Internet que puede falsificarse, repetirse o perderse. Por eso necesita dos defensas complementarias: verificación criptográfica + anti-replay sobre los bytes exactos en la entrada, y reconciliación periódica contra la fuente autoritativa como red de seguridad ante entregas perdidas.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   Bytes[Bytes crudos y headers] --> Verify[Verificar firma, versión y ventana]
@@ -633,12 +740,18 @@ flowchart LR
   Reconcile --> Repair[Reparar evento ausente]
 ```
 
+#### Glosario del tema
+
+- **HMAC sobre bytes crudos (`rawBody`):** Código de autenticación de mensaje calculado exactamente sobre los bytes recibidos por HTTP antes de cualquier parseo o reserialización JSON.
+- **Comparación en tiempo constante (`timingSafeEqual`):** Comparación criptográfica de buffers de igual longitud que evita filtrar bytes de la firma mediante diferencias de tiempo de respuesta.
+- **Reconciliación:** Proceso periódico que consulta la fuente autoritativa de eventos y aplica únicamente los identificadores ausentes en el conjunto de procesados para cerrar brechas por webhooks perdidos.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir webhooks-cobros
 cd webhooks-cobros
@@ -788,6 +901,13 @@ test("la reconciliación repara solo la fuente ausente", () => {
 npm test
 ```
 
+> **Trampa común:** Calcular el HMAC después de hacer `JSON.parse` y `JSON.stringify`, comparar firmas con `===` o llamar a `timingSafeEqual` sin comprobar antes que ambos buffers tengan la misma longitud (lo que lanza `RangeError` y convierte firmas malformadas en errores `500`).
+
+#### Ejercicio verificable 5
+En `verificar(...)`, si un atacante reenvía exactamente los mismos `rawBody`, `timestamp`, `signature` y `deliveryId` de un webhook válido que ya se procesó hace 10 segundos, ¿qué devuelve la función y por qué?
+
+**Respuesta esperada:** Devuelve `{ ok: false, reason: "replay" }`, porque aunque la firma HMAC y la ventana de tiempo siguen siendo válidas, `deliveryId` ya está registrado en el conjunto `procesados`.
+
 </details>
 
 ### Proyecto: API contractual con efectos recuperables
@@ -795,7 +915,7 @@ npm test
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```text
 rutaflow-confiable/
 ├── compose.yaml

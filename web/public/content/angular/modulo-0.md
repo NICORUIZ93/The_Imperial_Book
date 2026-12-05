@@ -37,7 +37,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `bootstrapApplication(App, appConfig).catch(err => console.error(err));`.
 - **Error típico:** Registrar proveedores HTTP o de rutas en el componente raíz cuando deberían vivir en `app.config.ts`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Cuando ejecutas `ng new`, Angular CLI construye un árbol mínimo de archivos pensado para empezar sin ceremonia. El punto de entrada `src/main.ts` llama a `bootstrapApplication(App, appConfig)`.
 
@@ -143,7 +143,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `<button [disabled]="cargando()">Guardar</button>`.
 - **Error típico:** Usar `disabled="{{ cargando() }}"` y esperar que `"false"` habilite el botón.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Angular distingue tres direcciones de datos en la plantilla:
 1. Del código a la vista como texto: `{{ titulo }}`.
@@ -243,7 +243,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `if (typeof payload === 'object' && payload !== null && 'id' in payload) { ... }`.
 - **Error típico:** Convertir `unknown` a otro tipo con `as` en vez de verificarlo con un type guard.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 En aplicaciones Angular con `strict: true` (el estándar moderno), `unknown` fuerza contratos claros en la frontera HTTP o `localStorage`, mientras que `never` detecta casos olvidados en tiempo de compilación:
 
@@ -331,7 +331,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Ejecutar `ng build` genera código ya compilado en `dist/` y elimina el compilador de Angular del paquete final.
 - **Error típico:** Ignorar advertencias de `strictTemplates` creyendo que solo importan los archivos `.ts`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR

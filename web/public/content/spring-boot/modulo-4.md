@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `Optional<Guia> findByCodigo(String codigo);`.
 - **Error típico:** Encadenar seis filtros y ordenamientos dentro del nombre de un método Java en vez de escribir una `@Query` clara.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 public interface GuiaRepository extends JpaRepository<Guia, Long> {
@@ -95,7 +95,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `@Query("select g from Guia g join fetch g.cliente")`.
 - **Error típico:** Cambiar relaciones globales a `EAGER` en las entidades en vez de definir planes de carga por consulta.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 sequenceDiagram
@@ -158,7 +158,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Si solo necesitas el código y destino de mil envíos para una tabla resumida, no cargues el expediente entero ni su grafo en memoria de Hibernate: pide una proyección directa de esas dos columnas en un `record`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 public record GuiaResumen(String codigo, String destino) {}
@@ -213,7 +213,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Cada script `V1__`, `V2__` de Flyway es un asiento contable fechado: nunca borras ni reescribes el recibo de ayer; si hoy necesitas una columna nueva, agregas un nuevo script `V2__agregar_destino.sql`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```sql
 -- src/main/resources/db/migration/V1__create_guia.sql
@@ -271,7 +271,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Relacional organiza información normalizada en tablas enlazadas (ideal para contabilidad, inventario e integridad estricta); documentos guarda una carpeta JSON autocontenida (ideal para catálogos heterogéneos con atributos variables por tipo de producto).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR

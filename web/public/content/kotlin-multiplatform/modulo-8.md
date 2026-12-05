@@ -9,10 +9,18 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a organizar el proyecto integrador completo en commonMain (dominio + datos), commonTest, androidApp e iosApp, documentando qué vive en cada capa. Prerrequisitos: Módulos 0-10 completados.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Estructurar el proyecto integrador KMP separando `dominio/` y `data/` en `commonMain`, pruebas con fakes en `commonTest`, y capas de presentación en `androidApp` e `iosApp`.
+- Delimitar con precisión qué responsabilidades pertenecen al núcleo compartido y cuáles deben permanecer en las apps nativas.
+- Verificar que la arquitectura completa compila y pasa sus pruebas comunes con `./gradlew :shared:allTests`.
+
+> **Problema real:** En una app KMP que crece sin fronteras claras, un desarrollador coloca referencias de `android.content.Context` o tipos de `UIKit` dentro de `dominio/`, o duplica reglas de validación dentro de los ViewModels de SwiftUI y Compose. A los pocos meses, un cambio menor en las tareas exige tocar tres módulos distintos y rompe la compilación de iOS.
+
+> **Modelo mental:** La arquitectura del proyecto integrador sigue una separación en capas concéntricas: `dominio/` contiene modelos y casos de uso puros sin dependencias de plataforma; `data/` implementa los repositorios combinando Ktor y SQLDelight; `commonTest/` valida esas reglas con fakes; y `androidApp` / `iosApp` son capas finas de UI que consumen `shared` sin reimplementar lógica de negocio.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     Dominio[dominio: modelos y casos de uso] --> Repo[data: TareaRepositoryImpl]
@@ -21,12 +29,18 @@ flowchart TD
     Repo --> IOS[iosApp: solo UI]
 ```
 
+#### Glosario del tema
+
+- **Capa `dominio/`:** Paquete en `commonMain` que agrupa entidades de negocio, interfaces de repositorio y casos de uso independientes de red, base de datos o UI.
+- **Capa `data/`:** Implementación concreta de los contratos del dominio en `commonMain` (como `TareaRepositoryImpl`) que coordina Ktor y SQLDelight.
+- **Capa de presentación nativa (`androidApp` / `iosApp`):** Módulos específicos de plataforma encargados únicamente del renderizado, navegación y ciclo de vida visual, delegando las reglas al módulo `shared`.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 shared/src/
   commonMain/kotlin/
@@ -51,6 +65,13 @@ iosApp/                <- UI SwiftUI consumiendo Shared.framework (Módulo 8)
 ./gradlew :shared:allTests
 ```
 
+> **Trampa común:** Permitir que los DTOs de red (`TareaDTO`) o las entidades generadas por SQLDelight se filtren directamente hacia `androidApp` e `iosApp`. Eso acopla las pantallas a la estructura del backend y de la base de datos local; expón siempre los modelos de `dominio/`.
+
+#### Ejercicio verificable 1
+En la estructura de carpetas del proyecto integrador, ¿en qué source set y paquete debe vivir `TareaRepositoryImpl` y por qué no debe colocarse dentro de `androidApp` ni de `iosApp`?
+
+**Respuesta esperada:** Debe vivir en `shared/src/commonMain/kotlin/data/` porque coordina Ktor y SQLDelight (ambos multiplataforma) para implementar `TareaRepository`; colocarlo en `androidApp` o `iosApp` obligaría a duplicar la lógica de red y caché local en dos lenguajes distintos.
+
 </details>
 
 ### Tema 2: Sincronización de datos remotos con caché local · Avanzado · 45 min
@@ -58,10 +79,18 @@ iosApp/                <- UI SwiftUI consumiendo Shared.framework (Módulo 8)
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a implementar un TareaRepositoryImpl que combine Ktor (datos remotos) y SQLDelight (caché local) con fallback automático cuando la red falla. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Implementar `TareaRepositoryImpl` combinando peticiones remotas con Ktor (`HttpClient`) y persistencia local con SQLDelight (`Database`).
+- Garantizar atomicidad al persistir lotes de tareas mediante `db.tareaQueries.transaction { ... }`.
+- Proveer degradación elegante *offline* devolviendo los datos de SQLDelight cuando la llamada HTTP falla.
+
+> **Problema real:** Un repartidor abre la lista de entregas dentro de un sótano sin cobertura móvil. Si el repositorio intenta llamar a `/tareas` sin fallback a caché local (o persiste registros uno por uno fuera de una transacción y la app se cierra a mitad del guardado), el usuario ve una pantalla de error vacía o una lista parcialmente corrupta.
+
+> **Modelo mental:** La base de datos local SQLDelight actúa como la fuente única de lectura para la UI (*single source of truth* local): cuando hay red, el repositorio descarga los datos remotos con Ktor, los actualiza atómicamente dentro de una transacción y luego lee el resultado consolidado desde SQLDelight; cuando la red falla, captura la excepción y lee directamente la última instantánea válida almacenada en caché.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     Llamada[obtenerTodas] --> Red{Petición a api.get funciona?}
@@ -70,12 +99,18 @@ flowchart TD
     Red -->|No, excepción| Leer
 ```
 
+#### Glosario del tema
+
+- **Transacción SQLDelight (`transaction { ... }`):** Bloque atómico que agrupa múltiples escrituras en SQLite para que se apliquen todas juntas o ninguna, acelerando además la inserción masiva.
+- **Fallback offline:** Estrategia de resiliencia que, ante un fallo de red o timeout, sirve los datos previamente persistidos en caché local en lugar de bloquear al usuario.
+- **DTO (`TareaDTO`):** Objeto de transferencia de datos que representa el esquema JSON de la API remota y se mapea antes de guardarse o exponerse al dominio.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```kotlin
 class TareaRepositoryImpl(
     private val api: HttpClient,
@@ -110,6 +145,13 @@ class TareaRepositoryImpl(
 ./gradlew :shared:allTests
 ```
 
+> **Trampa común:** Atrapar `catch (e: Exception)` sin relanzar `CancellationException`. En Kotlin Coroutines, tragarse `CancellationException` impide que la coroutine se cancele cuando el usuario abandona la pantalla y ejecuta innecesariamente una consulta a disco; en producción, verifica `if (e is CancellationException) throw e` antes de hacer fallback.
+
+#### Ejercicio verificable 2
+En `TareaRepositoryImpl.obtenerTodas()`, ¿por qué incluso en el camino exitoso (`api.get` responde bien) el método devuelve `db.tareaQueries.selectTodas().executeAsList()` en lugar de retornar directamente la lista `remotas`?
+
+**Respuesta esperada:** Para que SQLDelight sea la fuente única de verdad (*single source of truth*) con el orden, filtrado y mapeo al modelo de dominio `Tarea` consistentes tanto en modo online como en modo offline.
+
 </details>
 
 ### Tema 3: Cierre del track — la promesa realista de KMP · Avanzado · 45 min
@@ -117,10 +159,18 @@ class TareaRepositoryImpl(
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a auditar el proyecto integrador completo y documentar explícitamente qué se comparte (y por qué) frente a qué se mantuvo nativo por plataforma. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Auditar el proyecto integrador completo distinguiendo qué capas conviene compartir siempre (dominio, networking, persistencia) y cuáles admiten decisión por equipo.
+- Evaluar el trade-off entre mantener UI nativa en Android/iOS (Jetpack Compose + SwiftUI) o adoptar Compose Multiplatform para compartir también pantallas.
+- Documentar una decisión de arquitectura basada en evidencia y no en la premisa irreal de compartir el 100 % del código.
+
+> **Problema real:** Un equipo adopta KMP con la meta rígida de "compartir el 100 % de la app", forzando abstracciones frágiles para gestos nativos, navegación o widgets del sistema operativo. El costo de mantener esos puentes termina superando el tiempo ahorrado, cuando compartir el núcleo (dominio, red y persistencia) ya eliminaba la duplicación más propensa a bugs.
+
+> **Modelo mental:** La fortaleza de Kotlin Multiplatform es la compartición incremental y pragmática: compartir lógica de negocio, networking y persistencia elimina redundancia pura y divergencias entre plataformas; la capa de UI es una palanca opcional donde cada equipo elige entre máxima fidelidad nativa (Android/iOS) o máxima velocidad de entrega compartida (Compose Multiplatform).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     Shared[commonMain: dominio + networking + persistencia] --> A[androidApp nativo]
@@ -128,12 +178,18 @@ flowchart LR
     Shared -.opcional.-> CMP[Compose Multiplatform compartido]
 ```
 
+#### Glosario del tema
+
+- **Compartición incremental:** Capacidad de adoptar KMP empezando por un módulo de dominio/datos sin reescribir la UI existente de Android o iOS.
+- **Redundancia pura:** Código idéntico en reglas de negocio, serialización o caché que, si se escribe dos veces (Kotlin y Swift), duplica esfuerzo y genera bugs divergentes.
+- **Trade-off fidelidad vs. velocidad:** Decisión arquitectónica explícita entre UI nativa por plataforma (fidelidad total a guías de Apple/Google) y Compose Multiplatform (un único árbol de UI para ambas).
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 Compartido (redundancia pura si se duplicara): lógica de negocio, networking, persistencia
 Decisión de arquitectura del equipo: UI nativa (fidelidad) vs Compose Multiplatform (velocidad compartida)
@@ -147,5 +203,12 @@ Decisión de arquitectura del equipo: UI nativa (fidelidad) vs Compose Multiplat
 ```bash
 ./gradlew :shared:allTests
 ```
+
+> **Trampa común:** Tratar la elección entre UI nativa y Compose Multiplatform como un dogma binario para toda la aplicación. Muchas apps en producción comparten el núcleo KMP en toda la app y usan UI nativa en pantallas críticas de plataforma (mapas, cámara, pagos) mientras adoptan Compose Multiplatform en flujos de formularios o listados internos.
+
+#### Ejercicio verificable 3
+Según la auditoría del proyecto integrador, ¿qué tres capas representan redundancia pura si se duplican entre Android e iOS, y qué criterio guía la decisión sobre la capa de UI?
+
+**Respuesta esperada:** Las tres capas que representan redundancia pura son lógica de negocio (dominio), networking y persistencia; la capa de UI se decide según el trade-off del equipo entre fidelidad nativa (Jetpack Compose / SwiftUI) y velocidad de desarrollo compartida (Compose Multiplatform).
 
 </details>

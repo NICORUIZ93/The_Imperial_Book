@@ -11,10 +11,18 @@ Cada tema se practica por separado con su propia repetición progresiva y su pro
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás escribir una función suspend que combina dos llamadas asíncronas en paralelo, y explicar por qué cancelar el scope padre cancela automáticamente todas sus coroutines hijas.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Combinar múltiples funciones `suspend` en paralelo dentro de un bloque `coroutineScope` usando `async` y `await`.
+- Explicar cómo la concurrencia estructurada propaga la cancelación desde el scope padre hacia todas sus coroutines hijas.
+- Comprobar paralelismo real en `commonTest` usando `runTest` y la propiedad `currentTime` del reloj virtual.
+
+> **Problema real:** Una app multiplataforma carga el perfil de usuario y su historial de pedidos en dos peticiones independientes de 200 ms cada una. Al escribirlas una tras otra sin `async`, cada pantalla tarda 400 ms; además, si el usuario navega hacia atrás mientras cargan y las tareas se lanzaron fuera de un scope estructurado, las peticiones siguen abiertas desperdiciando batería y datos.
+
+> **Modelo mental:** En **concurrencia estructurada**, las coroutines forman un árbol de propiedad: `coroutineScope { ... }` crea un nodo padre que **espera** a que terminen todas las hijas (`async`) y **cancela en cascada** a todo el subárbol si el padre se cancela o alguna hija lanza una excepción. Así nunca quedan tareas huérfanas.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   A[coroutineScope] --> B["async obtenerUsuario()"]
@@ -24,12 +32,18 @@ flowchart LR
   A -->|cancelado| E[cancela B y C en cascada]
 ```
 
+#### Glosario del tema
+
+- **Concurrencia estructurada:** Principio que vincula el ciclo de vida de cada coroutine al ámbito (`CoroutineScope`) en el que fue lanzada, evitando fugas de recursos y propagando errores y cancelaciones.
+- **`async` y `Deferred<T>`:** Constructor de coroutine que inicia un cálculo concurrente y devuelve un `Deferred<T>` cuyo resultado se obtiene suspendiendo con `.await()`.
+- **`currentTime` (en `runTest`):** Reloj virtual de `kotlinx-coroutines-test` que avanza automáticamente en los `delay` sin esperar tiempo real de pared, permitiendo verificar si dos tareas corrieron en paralelo o en secuencia.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```kotlin
 suspend fun cargarPantalla() = coroutineScope {
     val usuario = async { obtenerUsuario() }
@@ -84,6 +98,13 @@ cd academia-kmp
 ./gradlew :shared:allTests
 ```
 
+> **Trampa común:** Lanzar coroutines con `GlobalScope.async` dentro de una función `suspend` para "salir del paso". `GlobalScope` rompe la concurrencia estructurada: si el usuario cierra la pantalla o el test termina, las tareas lanzadas en `GlobalScope` no se cancelan y filtran memoria o provocan fallos intermitentes.
+
+#### Ejercicio verificable 1
+Si modificas `cargarPantalla()` para llamar directamente a `Pair(obtenerUsuario(), obtenerPedidos())` sin `async`, ¿qué valor tendría `currentTime` en `ConcurrenciaEstructuradaTest` y por qué fallaría el test?
+
+**Respuesta esperada:** `currentTime` sería `400` ms en lugar de `200` ms, porque `obtenerPedidos()` no comenzaría hasta terminar los 200 ms de `obtenerUsuario()`, haciendo fallar `assertEquals(200, currentTime)`.
+
 </details>
 
 ### Tema 2: Flow, StateFlow y SharedFlow · Intermedio · 45 min
@@ -91,15 +112,29 @@ cd academia-kmp
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás elegir entre Flow, StateFlow y SharedFlow según si tu dato necesita un valor actual siempre consultable o representa un evento puntual de un solo uso.
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Distinguir entre un `Flow` frío (perezoso, ejecuta el bloque por cada colector) y los flujos calientes `StateFlow` y `SharedFlow`.
+- Elegir `StateFlow` para estado persistente de pantalla (siempre con valor actual) y `SharedFlow` para eventos puntuales de un solo uso (snackbars, navegación).
+- Verificar emisiones ordenadas y comportamiento de observadores tardíos con `toList()` y `first()` en `runTest`.
+
+> **Problema real:** Un equipo usa `StateFlow<String>` para emitir mensajes de error tipo *snackbar* (`"Error al guardar"`). Cuando el usuario rota el teléfono y la pantalla se vuelve a suscribir al `StateFlow`, el error reaparece en pantalla aunque ya había sido mostrado y descartado, porque `StateFlow` siempre reproduce su último valor a cada nuevo observador.
+
+> **Modelo mental:** **`Flow`** es una receta bajo demanda (flujo frío: no hace nada hasta que alguien llama a `collect`). **`StateFlow`** es una pizarra con el estado actual (siempre tiene un valor inicial y todo observador nuevo ve lo que está escrito ahora). **`SharedFlow`** es un megáfono de eventos (sin valor inicial por defecto: solo escuchan quienes estaban atentos en ese instante).
+
+#### Glosario del tema
+
+- **`Flow<T>` (flujo frío):** Secuencia asíncrona perezosa que comienza a emitir valores únicamente cuando un consumidor inicia la recolección (`collect`, `toList`, `first`).
+- **`StateFlow<T>`:** Flujo caliente que mantiene exactamente un estado actual consultable (`.value`), exige un valor inicial y fusiona emisiones consecutivas iguales (*conflation*).
+- **`SharedFlow<T>`:** Flujo caliente configurable (`replay`, `extraBufferCapacity`) diseñado para difundir eventos puntuales a cero, uno o múltiples suscriptores simultáneos.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── Flow ────────────┐   ┌── StateFlow ──────────────┐   ┌── SharedFlow ──────────────┐
 │ emite N valores,    │   │ SIEMPRE tiene un valor      │   │ SIN valor inicial,           │
@@ -166,6 +201,13 @@ cd academia-kmp
 val contadorTareas = MutableStateFlow____Int>(0)
 ```
 
+> **Trampa común:** Exponer directamente `MutableStateFlow` o `MutableSharedFlow` como propiedades públicas de un ViewModel o repositorio. Cualquier pantalla podría sobreescribir `.value` desde fuera; en producción mantén `_estado` como `private val` y expón `val estado: StateFlow<EstadoPantalla> = _estado.asStateFlow()`.
+
+#### Ejercicio verificable 2
+En el reto final `val contadorTareas = MutableStateFlow____Int>(0)`, ¿qué carácter completa el hueco, y qué diferencia hay entre exponer `estado` como `StateFlow` frente a `eventos` como `SharedFlow` para un observador que se suscribe después de emitirse un cambio?
+
+**Respuesta esperada:** El carácter es `<` (`MutableStateFlow<Int>(0)`). Un observador tardío de `StateFlow` recibe inmediatamente el valor actual (`EstadoPantalla.Exito`), mientras que un observador tardío de `SharedFlow` (con `replay = 0` por defecto) no recibe los eventos emitidos antes de su suscripción.
+
 </details>
 
 ### Tema 3: Manejo de errores y exclusión mutua · Intermedio · 45 min
@@ -173,15 +215,29 @@ val contadorTareas = MutableStateFlow____Int>(0)
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás capturar errores de una llamada suspend transformándolos en un estado explícito, y usar Mutex para proteger una variable compartida de una condición de carrera real entre coroutines concurrentes.
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Transformar excepciones de funciones `suspend` en estados de dominio explícitos (`EstadoUI.Error`) sin derribar la aplicación.
+- Reproducir una condición de carrera real entre coroutines concurrentes cuando comparten estado mutable sin protección.
+- Proteger secciones críticas que suspenden usando `Mutex.withLock` en lugar de bloqueos de hilo tradicionales (`synchronized`).
+
+> **Problema real:** Un carrito de compras compartido actualiza un contador de inventario desde múltiples coroutines en paralelo (`valor = valor + 1`). Bajo tráfico concurrente, dos coroutines leen el mismo valor antes de escribir, perdiendo actualizaciones silenciosamente; además, al envolver una llamada `suspend` con `catch (e: Exception)` sin cuidado, un desarrollador traga `CancellationException` e impide que la coroutine se cancele al cerrar la pantalla.
+
+> **Modelo mental:** Una operación como `valor = valor + 1` no es atómica: son tres pasos (*leer -> calcular -> escribir*), y si una coroutine suspende en medio, otra puede intercalarse y pisar el dato. **`Mutex.withLock`** actúa como una llave cooperativa compatible con coroutines: si otra coroutine tiene la llave, la que llega se **suspende** (sin bloquear el hilo) hasta que la llave queda libre.
+
+#### Glosario del tema
+
+- **Condición de carrera (*race condition*):** Defecto de concurrencia donde el resultado final depende del orden no determinista en que se intercalan lecturas y escrituras sobre un dato compartido.
+- **`Mutex` (`withLock`):** Primitiva de exclusión mutua de `kotlinx.coroutines.sync` que garantiza que solo una coroutine ejecute la sección crítica a la vez, suspendiendo (en vez de bloquear) a las demás.
+- **`CancellationException`:** Excepción especial que las coroutines usan para señalizar cancelación cooperativa; al atrapar `Exception` genérica en código de producción debe relanzarse si `e is CancellationException`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── SIN Mutex: 100 coroutines leen→esperan→escriben ──┐
 │  todas leen 0 antes de que cualquiera escriba → resultado final: 1 (perdido) │
@@ -287,6 +343,13 @@ class Contador {
 }
 ```
 
+> **Trampa común:** Atrapar `catch (e: Exception)` alrededor de una llamada `suspend` sin comprobar `if (e is CancellationException) throw e`. Si el scope se cancela mientras `obtenerUsuario` está suspendido, tragar la `CancellationException` impide la cancelación cooperativa y convierte una cancelación normal en un falso `EstadoUI.Error`.
+
+#### Ejercicio verificable 3
+En el reto final `mutex.____ { valor += 1 }`, ¿qué función completa el hueco, y por qué `ContadorSinProteger` termina con un valor menor a `100` en `ErroresYMutexTest`?
+
+**Respuesta esperada:** La función es `withLock` (`mutex.withLock { valor += 1 }`). `ContadorSinProteger` termina con un valor menor a `100` porque `yield()` cede el control después de leer `valor` y antes de escribir `leido + 1`, permitiendo que múltiples coroutines lean el mismo número y sobrescriban sus incrementos entre sí.
+
 </details>
 
 ### Tema 4: Dispatchers y withContext: en qué hilo corre tu código · Intermedio · 45 min
@@ -294,10 +357,18 @@ class Contador {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás elegir el Dispatcher apropiado para una operación (bloqueante de I/O, intensiva en CPU, o de UI), y usar withContext para cambiar de contexto sin bloquear el hilo principal.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Seleccionar el `Dispatcher` correcto según la naturaleza del trabajo: `Dispatchers.Main` (UI), `Dispatchers.IO` (disco, red, base de datos bloqueante) y `Dispatchers.Default` (cálculo intensivo de CPU).
+- Mover una operación bloqueante fuera del hilo llamador usando `withContext(Dispatchers.IO)` y devolver el resultado automáticamente al contexto original.
+- Demostrar en un test cómo una operación bloqueante sin `withContext` congela coroutines concurrentes en el mismo hilo, mientras que `withContext(Dispatchers.IO)` las deja avanzar.
+
+> **Problema real:** Una app lee y descifra un archivo grande de caché directamente desde una coroutine lanzada en `Dispatchers.Main`. Aunque la función lleva el modificador `suspend`, el trabajo interno bloquea el hilo principal durante 300 ms: las animaciones se traban (caen 18 cuadros) y, si supera los 5 segundos en Android, el sistema dispara un diálogo ANR (*Application Not Responding*).
+
+> **Modelo mental:** Marcar una función como `suspend` **no cambia automáticamente de hilo**; la función sigue corriendo en el hilo del llamador hasta que explícitamente cambias de contexto con **`withContext(...)`**. Piensa en los Dispatchers como carriles especializados: `Main` es el carril exclusivo de la UI (nunca lo bloquees), `IO` tiene un pool amplio pensado para hilos que esperan disco/red, y `Default` tiene tantos hilos como núcleos de CPU para cómputo puro.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   A[trabajo bloqueante ejecutado directo] --> B[hilo principal congelado durante el trabajo]
@@ -305,12 +376,18 @@ flowchart LR
   D --> E[withContext devuelve el control a Main al terminar]
 ```
 
+#### Glosario del tema
+
+- **`CoroutineDispatcher`:** Componente que decide en qué hilo o pool de hilos se ejecuta y reanuda una coroutine (`Main`, `IO`, `Default`).
+- **`withContext`:** Función `suspend` que cambia el contexto (por ejemplo, el `Dispatcher`) solo durante su bloque y retorna automáticamente al contexto del llamador al finalizar.
+- **Main-safety:** Convención de diseño según la cual toda función `suspend` debe ser segura para llamarse desde `Dispatchers.Main`, encapsulando internamente `withContext(Dispatchers.IO)` o `Dispatchers.Default` cuando realiza trabajo pesado o bloqueante.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 package com.academia.kmp
@@ -383,5 +460,12 @@ suspend fun obtenerTareasGuardadas(): List<Tarea> = withContext(Dispatchers.____
     consultaBloqueanteDeBaseDeDatos()
 }
 ```
+
+> **Trampa común:** Usar `Dispatchers.Default` para operaciones bloqueantes de disco o red (agotando los pocos hilos del pool de CPU e impidiendo cálculos paralelos), o inyectar `Dispatchers.IO` de forma fija en repositorios en lugar de recibirlo por constructor (`private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO`), lo que dificulta sustituirlo por un `TestDispatcher` en pruebas unitarias.
+
+#### Ejercicio verificable 4
+En el reto final `withContext(Dispatchers.____)`, ¿qué dispatcher completa el hueco para `consultaBloqueanteDeBaseDeDatos()`, y por qué en `bloquearElHiloPrincipalCongelaElTicker()` la variable `marcasDuranteElBloqueo` vale `0`?
+
+**Respuesta esperada:** El hueco se completa con `IO` (`Dispatchers.IO`). `marcasDuranteElBloqueo` vale `0` porque `runBlocking` usa un único hilo y el bucle bloqueante de `leerArchivoGrandeBloqueante()` monopoliza ese hilo durante 300 ms, impidiendo que la coroutine `ticker` reciba tiempo de CPU hasta que termina el bloqueo.
 
 </details>

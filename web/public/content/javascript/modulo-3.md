@@ -9,21 +9,36 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás crear objetos que delegan métodos, recorrer su cadena y distinguir propiedades propias, heredadas y sombreadas.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Crear objetos que delegan comportamiento mediante `Object.create` sin duplicar funciones en memoria.
+- Recorrer y verificar la cadena de prototipos usando `Object.getPrototypeOf` y `Object.hasOwn`.
+- Distinguir propiedades propias, propiedades heredadas y propiedades sombreadas (*shadowing*).
+
+> **Problema real:** Un algoritmo recorre propiedades de un objeto de configuración usando `for (const k in obj)` sin filtrar con `Object.hasOwn(obj, k)` y termina procesando métodos heredados del prototipo o colisionando con claves como `toString` o `constructor`.
+
+> **Modelo mental:** Cuando lees `guia.describir()`, el motor busca `'describir'` en las propiedades propias de `guia`; si no está, sigue el puntero oculto `[[Prototype]]` hacia `guiaProto`, luego a `Object.prototype`, hasta hallar la propiedad o llegar a `null` y devolver `undefined`. Escribir `guia.x = ...` siempre crea o modifica una propiedad propia en `guia`, sombreando cualquier propiedad homónima del prototipo.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     GUIA["guia (propiedades propias)"] --> PROTO["guiaProto (métodos compartidos)"] --> OBJECT["Object.prototype"] --> NULL["null"]
 ```
+
+#### Glosario del tema
+
+- **`[[Prototype]]`:** Enlace interno oculto que conecta un objeto con su objeto padre para delegar búsquedas de propiedades y métodos.
+- **`Object.hasOwn(obj, clave)`:** Método moderno (ES2022) que comprueba si una propiedad pertenece directamente al objeto y no a su prototipo.
+- **Shadowing (sombreado):** Definir una propiedad propia con el mismo nombre que una existente en el prototipo, ocultándola para esa instancia.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-prototipos
@@ -52,6 +67,14 @@ console.log(Object.getPrototypeOf(guia) === guiaProto);
 node src/prototipos.js
 ```
 
+> **Trampa común:** Usar `guia.hasOwnProperty('describir')` sobre objetos creados con `Object.create(null)`: esos objetos no heredan de `Object.prototype`, por lo que `hasOwnProperty` no existe y lanza `TypeError`; usa siempre `Object.hasOwn(guia, 'describir')`.
+
+#### Ejercicio verificable 1
+
+En `src/prototipos.js`, ¿qué imprimen `Object.hasOwn(guia, 'describir')` y `Object.hasOwn(guia, 'numero')` respectivamente, y qué ocurre si luego asignas `guia.describir = () => 'propia'`?
+
+**Respuesta esperada:** Imprimen `false` y `true` porque `describir` vive en `guiaProto` mientras `numero` es propia de `guia`; si asignas `guia.describir = () => 'propia'`, sombreas el método del prototipo sin modificar `guiaProto` y `Object.hasOwn(guia, 'describir')` pasa a ser `true`.
+
 </details>
 
 ### Tema 2: class, extends y super · Intermedio · 45 min
@@ -59,10 +82,19 @@ node src/prototipos.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás implementar una jerarquía pequeña con class, extends y super, y decidir cuándo composición representa mejor el dominio.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Definir clases ES6 con validaciones en `constructor`, métodos en prototipo y herencia con `extends`.
+- Invocar `super(...)` en subclases antes de usar `this` y extender métodos del padre con `super.metodo()`.
+- Evaluar cuándo conviene composición frente a jerarquías rígidas de herencia.
+
+> **Problema real:** Una subclase `EnvioExpress extends Envio` intenta leer o asignar `this.prioridad = prioridad` antes de llamar a `super(numero)` en el constructor y rompe en tiempo de ejecución con `ReferenceError: Must call super constructor in derived class before accessing 'this'`.
+
+> **Modelo mental:** En JavaScript, `class` es azúcar sintáctica sobre la herencia prototipal: los métodos de `EnvioExpress` se guardan en `EnvioExpress.prototype`, cuyo `[[Prototype]]` apunta a `Envio.prototype`. En constructores derivados, es el constructor padre (`super()`) quien reserva e inicializa el objeto `this` antes de que la subclase pueda tocarlo.
+
+#### CÓMO FUNCIONA
 ```mermaid
 classDiagram
     class Envio {
@@ -76,12 +108,18 @@ classDiagram
     Envio <|-- EnvioExpress
 ```
 
+#### Glosario del tema
+
+- **`class`:** Sintaxis declarativa que define una función constructora (no invocable sin `new`) y coloca sus métodos en su `prototype`.
+- **`super(...)`:** Llamada obligatoria al constructor de la clase padre en una subclase antes de acceder a `this`.
+- **Composición:** Patrón de ensamblar objetos con capacidades independientes (ej. una estrategia de tarifa) en lugar de heredar múltiples niveles de clases.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-clases
@@ -114,6 +152,14 @@ console.log(new EnvioExpress('RF-41', 'alta').describir());
 node src/clases.js
 ```
 
+> **Trampa común:** Extraer un método de clase (`const fn = envio.describir; fn()`) y esperar que funcione: las clases se ejecutan siempre en modo estricto, así que `this` será `undefined` salvo que se pase ligado con `.bind()` o se defina como campo flecha si es necesario.
+
+#### Ejercicio verificable 2
+
+En `src/clases.js`, ¿qué devuelve `Object.getPrototypeOf(EnvioExpress.prototype) === Envio.prototype` y qué error lanza `new EnvioExpress('', 'alta')`?
+
+**Respuesta esperada:** La comparación de prototipos devuelve `true`, y `new EnvioExpress('', 'alta')` lanza `TypeError: Número requerido` propagado desde `super('')` al constructor de `Envio`.
+
 </details>
 
 ### Tema 3: Getters, setters y propiedades computadas · Intermedio · 35 min
@@ -121,22 +167,37 @@ node src/clases.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás exponer valores derivados con getters, validar escrituras deliberadas y construir claves dinámicas sin duplicar estado.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Calcular estado derivado al instante mediante `get` evitando almacenar copias desincronizadas.
+- Validar escrituras deliberadas con `set` sin provocar recursión infinita sobre la misma propiedad.
+- Crear claves dinámicas de objeto mediante nombres de propiedad computados (`[clave]: valor`).
+
+> **Problema real:** Un formulario almacena tanto la lista `paquetes` como una propiedad separada `pesoTotal` que se actualiza manualmente; al editar o eliminar un paquete en otra ruta de código, `pesoTotal` queda desactualizado y muestra un total falso al usuario.
+
+> **Modelo mental:** Un *getter* (`get pesoTotal()`) y un *setter* (`set pesoTotal(v)`) se definen como descriptores de acceso en el prototipo de la clase: el consumidor los lee y asigna con sintaxis de propiedad normal (`manifiesto.pesoTotal`), pero el motor intercepta el acceso e invoca automáticamente la función correspondiente bajo demanda.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     INPUT["movimientos"] --> GETTER["get total: cálculo derivado"] --> VIEW["lectura como propiedad"]
     KEY["estado dinámico"] --> COMPUTED["{ [estado]: cantidad }"]
 ```
 
+#### Glosario del tema
+
+- **Getter (`get`):** Método descriptor que se ejecuta al leer una propiedad para calcular un valor derivado bajo demanda.
+- **Setter (`set`):** Método descriptor que intercepta una asignación (`obj.prop = x`) para validar o transformar el dato antes de guardarlo en un campo interno.
+- **Propiedad computada:** Expresión entre corchetes `{ [expresion]: valor }` evaluada dinámicamente para nombrar la clave de un objeto.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-propiedades
@@ -171,6 +232,14 @@ console.log(manifiesto.pesoTotal);
 node src/propiedades.js
 ```
 
+> **Trampa común:** Dentro de `set peso(valor)` escribir `this.peso = valor` en lugar de usar un campo respaldo privado (`this.#peso = valor`): esto vuelve a invocar el mismo *setter* en bucle hasta desbordar el *Call Stack*.
+
+#### Ejercicio verificable 3
+
+En `src/propiedades.js`, ¿por qué `manifiesto.pesoTotal` se lee sin paréntesis `()` y qué ocurre si intentas hacer `manifiesto.pesoTotal = 10` sin haber definido un `set pesoTotal`?
+
+**Respuesta esperada:** Se lee sin paréntesis porque `get pesoTotal()` es un descriptor de acceso; intentar asignarle un valor sin *setter* en modo estricto (clases/ESM) lanza `TypeError: Cannot set property pesoTotal of #<Manifiesto> which has only a getter`.
+
 </details>
 
 ### Tema 4: Encapsulación con campos privados (#campo) · Avanzado · 40 min
@@ -178,22 +247,37 @@ node src/propiedades.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás proteger una transición con #campo, exponer lectura controlada y diferenciar privacidad real de la convención _campo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Proteger invariantes de negocio mediante campos privados reales (`#campo`) en clases ES2022+.
+- Distinguir la privacidad garantizada por el motor (`#campo`) de simples convenciones de nombre (`_campo`).
+- Comprender los límites superficiales de `Object.freeze()` frente a objetos anidados mutables.
+
+> **Problema real:** Un módulo congela su configuración con `Object.freeze(config)` creyendo que es inmutable de forma profunda, pero un plugin muta `config.limites.porMinuto = 999` en tiempo de ejecución y desactiva el control de tasa sin lanzar ningún error.
+
+> **Modelo mental:** Los campos privados `#estado` no son propiedades comunes con nombre extraño; se almacenan en ranuras privadas (*PrivateElements*) asociadas exclusivamente al cuerpo léxico de la clase. Ningún código externo —ni `Object.keys`, ni `JSON.stringify`, ni un `Proxy` simple— puede leer o escribir `entrega.#estado`, lanzando un `SyntaxError` incluso antes de ejecutar si alguien intenta referenciar `#estado` desde fuera de la clase.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     CALLER["consumidor"] --> API["métodos públicos validados"] --> PRIVATE["#estado privado"]
     CALLER -. "acceso directo rechazado" .-> PRIVATE
 ```
 
+#### Glosario del tema
+
+- **Campo privado (`#campo`):** Miembro de clase cuyo acceso está restringido léxicamente al interior de la propia declaración `class` por la especificación del lenguaje.
+- **`Object.freeze(obj)`:** Método que impide agregar, borrar o reasignar propiedades propias de primer nivel de un objeto.
+- **Invariante de estado:** Regla de negocio que siempre debe cumplirse (por ejemplo, solo confirmar una entrega si está en `'EN_RUTA'`).
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```javascript
 const configuracion = Object.freeze({ reintentos: 3, limites: { porMinuto: 60 } });
 configuracion.reintentos = 10; // ignorado en modo no estricto, TypeError en modo estricto
@@ -234,6 +318,14 @@ console.log(entrega.estado);
 node src/encapsulacion.js
 ```
 
+> **Trampa común:** Intentar acceder dinámicamente a un campo privado con notación de corchetes (`this['#estado']`) o esperar que aparezca en `console.log(Object.keys(entrega))`: los campos `#` no forman parte de las propiedades con clave string del objeto.
+
+#### Ejercicio verificable 4
+
+En `src/encapsulacion.js`, ¿qué ocurre si llamas a `entrega.confirmar()` por segunda vez consecutiva y qué devuelve `Object.keys(entrega)`?
+
+**Respuesta esperada:** La segunda llamada lanza `Error: No se puede confirmar desde ENTREGADA` porque `#estado` ya cambió a `'ENTREGADA'`; `Object.keys(entrega)` devuelve `[]` porque `#estado` es un campo privado no enumerable y `estado` es un getter en el prototipo.
+
 </details>
 
 ### Tema 5: Symbol y objetos iterables propios · Avanzado · 30 min
@@ -241,10 +333,19 @@ node src/encapsulacion.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás crear claves únicas con Symbol, implementar el protocolo de iteración con Symbol.iterator y con generadores, y lograr que tus objetos funcionen con for...of, spread y desestructuración. Prerrequisitos: Tema 2 de este módulo (clases) y Módulo 6, Tema 5 (generad…
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Crear claves de propiedad garantizadas como únicas e invisibles para `Object.keys` y `JSON.stringify` usando `Symbol`.
+- Implementar el protocolo *Iterable* (`[Symbol.iterator]`) manualmente o mediante funciones generadoras (`*`).
+- Integrar estructuras personalizadas con `for...of`, operador *spread* (`[...]`) y desestructuración de arrays.
+
+> **Problema real:** Una librería de analítica adjunta metadatos internos en una propiedad `item._meta` directamente sobre los objetos del usuario; al serializar con `JSON.stringify(item)` o iterar con `Object.keys`, ese campo interno se filtra a la API y rompe contratos de validación en el backend.
+
+> **Modelo mental:** Un `Symbol()` crea una identidad primitiva única que nunca colisiona con claves string ni aparece en enumeraciones estándar (`for...in`, `Object.keys`, `JSON.stringify`). Los *well-known symbols* como `Symbol.iterator` actúan como contratos oficiales que el motor consulta cuando ejecutas `for...of` o `[...ruta]`, invocando el método para obtener un iterador con `.next() -> { value, done }`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
     participant F as for...of
@@ -258,12 +359,18 @@ sequenceDiagram
     I-->>F: done true
 ```
 
+#### Glosario del tema
+
+- **`Symbol`:** Tipo primitivo único e inmutable utilizado para claves de propiedad libres de colisiones y protocolos internos del lenguaje.
+- **Protocolo Iterable:** Contrato que cumple cualquier objeto con un método `[Symbol.iterator]()` que devuelve un objeto iterador.
+- **Generador (`function*`):** Función pausable que al invocarse devuelve automáticamente un objeto que es simultáneamente iterable e iterador.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir iterables && cd iterables
@@ -329,5 +436,13 @@ Pendientes: [ 'Usaquén', 'Suba' ]
 [ 'guia' ] {"guia":"G-1"} 98765
 false true
 ```
+
+> **Trampa común:** Reutilizar el mismo objeto iterador guardado en la instancia en lugar de crear uno nuevo con `let i = 0` dentro de cada llamada a `[Symbol.iterator]()`: el segundo `for...of` sobre la misma `Ruta` no recorrería ningún elemento porque `i` ya habría llegado al final.
+
+#### Ejercicio verificable 5
+
+En `iterables.js`, ¿por qué `Symbol('a') === Symbol('a')` imprime `false` mientras `Symbol.for('a') === Symbol.for('a')` imprime `true`, y por qué `JSON.stringify(envio)` omite `[ID_INTERNO]`?
+
+**Respuesta esperada:** `Symbol('a')` crea cada vez un símbolo local distinto cuya cadena `'a'` es solo una descripción, mientras `Symbol.for('a')` registra y reutiliza el símbolo desde el registro global de símbolos; `JSON.stringify` ignora por especificación todas las propiedades cuya clave sea un `Symbol`.
 
 </details>

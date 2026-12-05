@@ -14,10 +14,18 @@ El laboratorio usa Floci para SQS y DynamoDB local. Puedes completar los temas 1
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás definir un evento de integración con identidad, versión y campos mínimos, validarlo antes de publicarlo y distinguirlo de un comando con pruebas que fallen ante un nombre o un contrato incorrecto. Conocimiento previo: Módulo 19 y node --test.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Definir un evento de integración con identidad estable, versión de esquema y carga mínima orientada a hechos.
+- Validar el contrato de un evento en la frontera del consumidor antes de procesarlo.
+- Distinguir un evento de dominio/integración (hecho pasado inmutable) de un comando (intención que puede fallar) mediante pruebas automatizadas con `node --test`.
+
+> **Problema real:** Un servicio de entregas publicaba su objeto interno completo de base de datos bajo el nombre `ConfirmarEntrega`. Cuando el equipo renombró una columna interna y añadió campos de auditoría, el servicio de facturación empezó a emitir facturas duplicadas y falló al intentar interpretar un comando como si fuera un hecho confirmado.
+
+> **Modelo mental:** Un comando es una petición en imperativo dirigida a un único responsable que puede ser rechazada (`ConfirmarEntrega`); un evento es un hecho en pasado que ya ocurrió (`EntregaConfirmada`) y se difunde a cualquier consumidor interesado bajo un contrato público versionado e inmutable.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   D["Dominio<br/>EntregaConfirmada"] --> I["Evento de integración<br/>contrato público v1"]
@@ -28,12 +36,18 @@ flowchart LR
   C -. "puede rechazarse" .-> X["Error de negocio"]
 ```
 
+#### Glosario del tema
+
+- **Evento de dominio:** Registro inmutable en tiempo pasado de algo que ya ocurrió dentro de un contexto acotado (por ejemplo, `EntregaConfirmada`).
+- **Evento de integración:** Contrato público y versionado derivado de un evento de dominio que expone únicamente los datos mínimos necesarios para otros servicios.
+- **Identidad del evento (`eventId`):** Clave determinista o única que identifica de forma inequívoca una ocurrencia del hecho y permite deduplicar entregas repetidas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p arquitectura-moderna/modulo-20/tema-1-eventos/{src,test}
@@ -100,6 +114,13 @@ test('un comando no pasa la validación de evento', () => {
 node --test
 ```
 
+> **Trampa común:** Reutilizar el modelo de base de datos interno directamente como `payload` del evento o usar `eventType` en imperativo (`ConfirmarEntrega`). Acopla a todos los consumidores al esquema privado del productor y genera ambigüedad sobre si el hecho ya se confirmó.
+
+#### Ejercicio verificable 1
+Si un consumidor recibe un mensaje con `eventType: 'EntregaConfirmada'`, `schemaVersion: 2` y `payload: { envioId: 'RF-10', clienteId: 'C-4', pesoKg: 8.5 }`, ¿qué resultado produce `validarEvento(evento)` y por qué es preferible ese comportamiento frente a ignorar la versión?
+
+**Respuesta esperada:** Lanza `Error: Versión no soportada: 2`. Fallar explícitamente evita interpretar mal campos nuevos o renombrados de un contrato posterior y permite redirigir el mensaje a una cola de revisión o actualizar el consumidor de forma controlada.
+
 </details>
 
 ### Tema 2: Outbox transaccional: guardar el hecho y el mensaje juntos · Avanzado · 45 min
@@ -107,10 +128,18 @@ node --test
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás guardar un agregado y su evento en una transacción de DynamoDB, publicar el evento con un relay y demostrar que un fallo entre la escritura y la publicación no pierde el mensaje. Conocimiento previo: Tema 1, AWS SDK v3, Docker y node --test.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Persistir el cambio de estado de un agregado y su evento pendiente dentro de una misma transacción atómica en DynamoDB (`TransactWriteCommand`).
+- Implementar un proceso *relay* que lee los registros pendientes del outbox, los publica en SQS y actualiza su estado de forma segura.
+- Demostrar que una caída entre el commit de la base de datos y la publicación en la cola no pierde el evento.
+
+> **Problema real:** Un microservicio guardaba la entrega como `entregado` en la base de datos y en la línea siguiente llamaba a `sqs.send()`. Durante un pico de red la llamada a SQS devolvió timeout después de hacer commit en BD: el envío figuraba entregado para el cliente, pero nunca se disparó el cobro ni la factura.
+
+> **Modelo mental:** La base de datos y el broker de mensajes son dos sistemas distintos sin transacción distribuida barata. El patrón *outbox* convierte la publicación en una escritura local en la misma transacción que el agregado; luego un *relay* independiente reintenta la entrega al broker hasta lograrla.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   A["Agregado: entrega"] --> T["Transacción local"]
@@ -122,12 +151,18 @@ flowchart LR
   C --> E["Efecto externo"]
 ```
 
+#### Glosario del tema
+
+- **Patrón Outbox transaccional:** Técnica que guarda el cambio del agregado y el evento por publicar en la misma transacción local para garantizar atomicidad sin dos fases distribuidas.
+- **Relay (publicador):** Proceso en segundo plano que consulta los eventos pendientes en la tabla outbox, los envía al broker (SQS) y los marca como publicados.
+- **Escritura dual (dual write):** Antipatrón de actualizar la base de datos y publicar en un broker en dos operaciones independientes, expuesto a pérdidas silenciosas de mensajes si falla la segunda.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p arquitectura-moderna/modulo-20/tema-2-outbox/{src,scripts,test}
@@ -244,6 +279,13 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 }
 ```
 
+> **Trampa común:** Marcar el registro del outbox como `publicado` antes de confirmar la respuesta de `sqs.send()`, o suponer que el *relay* nunca publicará el mismo evento dos veces si falla justo entre `sqs.send()` y `UpdateCommand`. El outbox garantiza entrega *al menos una vez*, no *exactamente una vez*.
+
+#### Ejercicio verificable 2
+En la función `relay`, ¿qué ocurre si el proceso se cae inmediatamente después de `sqs.send(...)` y antes de ejecutar `UpdateCommand` para cambiar `estado` a `'publicado'`? ¿Cómo debe estar diseñado el consumidor para tolerarlo?
+
+**Respuesta esperada:** El ítem permanece con `estado = 'pendiente'` en `rutaflow_outbox`, por lo que la siguiente ejecución del relay volverá a enviarlo a SQS. El consumidor debe ser idempotente usando `eventId` para no aplicar el efecto dos veces.
+
 </details>
 
 ### Tema 3: Idempotencia y orden: consumidores que sobreviven a reintentos · Avanzado · 45 min
@@ -251,10 +293,18 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás procesar un mensaje dos veces y demostrar que el efecto se aplica una sola vez, con una escritura condicional y una prueba que distinga duplicado de error real. Conocimiento previo: Tema 2, DynamoDB y node --test.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Diseñar un consumidor idempotente que reserva el `eventId` antes de ejecutar un efecto externo y descarta entregas duplicadas sin repetir acciones.
+- Distinguir en código y pruebas entre un mensaje duplicado (que se confirma sin reejecutar) y un fallo transitorio del efecto (que libera la reserva para permitir reintento).
+- Comprender el papel de una escritura condicional (`attribute_not_exists`) como mecanismo de exclusión atómica en un inbox compartido.
+
+> **Problema real:** Al aumentar la latencia de la pasarela de pagos, el tiempo de procesamiento superó el *visibility timeout* de SQS. La cola volvió a entregar el mismo evento `EntregaConfirmada` a otra réplica del consumidor y se generaron dos cobros idénticos al cliente por el mismo envío.
+
+> **Modelo mental:** En mensajería distribuida, los duplicados y el desorden son normales, no excepciones. La idempotencia funciona como un registro de cheques cobrados (inbox): antes de pagar se anota el identificador de forma atómica; si ya figuraba, se responde éxito sin volver a pagar, y si el pago falla antes de completarse, se revierte la anotación para reintentar.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
   participant Q as SQS
@@ -271,12 +321,18 @@ sequenceDiagram
   end
 ```
 
+#### Glosario del tema
+
+- **Idempotencia:** Propiedad por la cual procesar el mismo mensaje una o varias veces produce exactamente el mismo estado final y el mismo efecto externo que procesarlo una sola vez.
+- **Inbox (tabla de deduplicación):** Almacén donde el consumidor registra atómicamente cada `eventId` recibido antes de ejecutar el efecto secundario.
+- **Entrega al menos una vez (*at-least-once*):** Garantía estándar de colas como SQS que asegura no perder mensajes a cambio de poder entregar copias repetidas ante timeouts o reintentos.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p arquitectura-moderna/modulo-20/tema-3-idempotencia/{src,test}
@@ -367,6 +423,13 @@ test('si el efecto falla, la clave se libera para reintentar', async () => {
 node --test
 ```
 
+> **Trampa común:** Comprobar si el `eventId` existe con un `GET` y luego insertar con un `PUT` separado sin condición, o no liberar la clave en el bloque `catch` cuando el efecto falla por un error transitorio. Lo primero abre una condición de carrera entre dos réplicas; lo segundo bloquea permanentemente el reintento de un mensaje legítimo.
+
+#### Ejercicio verificable 3
+En `procesar(mensaje, { almacen, efecto })`, si `efecto(mensaje)` lanza un error `'proveedor caído'` en el primer intento, ¿qué estado devuelve `almacen.estado(clave)` tras el fallo y qué sucede cuando llega el reintento con el mismo `eventId`?
+
+**Respuesta esperada:** El bloque `catch` invoca `almacen.liberar(clave)`, por lo que `almacen.estado(clave)` devuelve `undefined`. Al llegar el reintento, `almacen.reservar(clave)` vuelve a devolver `true` y el consumidor puede ejecutar el efecto nuevamente.
+
 </details>
 
 ### Tema 4: Sagas y compensaciones: procesos largos sin transacción distribuida · Avanzado · 45 min
@@ -374,10 +437,18 @@ node --test
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás implementar una saga orquestada con tres pasos, ejecutar una compensación cuando el segundo falla y demostrar que la compensación es idempotente. Conocimiento previo: Temas 1 a 3, funciones asíncronas y node --test.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Modelar un flujo distribuido de varios pasos como una saga orquestada donde cada acción declara explícitamente su acción compensatoria.
+- Ejecutar las compensaciones en orden inverso cuando falla un paso intermedio, dejando constancia auditable del progreso.
+- Verificar mediante pruebas automatizadas que los pasos no ejecutados no se compensan y que el fallo se propaga de forma controlada.
+
+> **Problema real:** Al confirmar una entrega, el servicio marcaba el paquete como entregado, reservaba cupo en bodega y luego emitía la factura. Cuando el servicio de facturación cayó durante una hora, cientos de envíos quedaron con cupo reservado y sin factura, bloqueando el inventario sin posibilidad de hacer un `ROLLBACK` SQL entre tres microservicios.
+
+> **Modelo mental:** Cuando un proceso cruza varios servicios independientes no existe un botón global de "deshacer" atómico. Una saga sustituye el rollback técnico por una secuencia de transacciones locales: si el paso k falla, el orquestador aplica acciones de negocio inversas (compensaciones) desde k−1 hasta el inicio, como emitir una nota de crédito en lugar de borrar una factura.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   S["Inicio"] --> A["Confirmar entrega"]
@@ -389,12 +460,18 @@ flowchart LR
   D --> F["Saga completada"]
 ```
 
+#### Glosario del tema
+
+- **Saga:** Secuencia de transacciones locales coordinadas donde cada paso actualiza un servicio y publica un evento o responde a un orquestador para activar el siguiente paso.
+- **Acción compensatoria:** Operación semántica inversa que deshace el efecto de negocio de un paso ya confirmado (por ejemplo, liberar una reserva o anular un cobro) cuando un paso posterior falla.
+- **Orquestación de saga:** Patrón donde un coordinador central decide qué paso ejecutar, registra el avance y dispara las compensaciones en orden inverso ante un fallo.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p arquitectura-moderna/modulo-20/tema-4-sagas/{src,test}
@@ -451,5 +528,12 @@ test('si la reserva falla, se compensa la confirmación', async () => {
 ```bash
 node --test
 ```
+
+> **Trampa común:** Compensar también el paso que falló o implementar compensaciones no idempotentes que fallan si el orquestador reintenta tras una caída de red. Además, olvidar persistir el estado de cada paso impide saber qué compensar si el propio orquestador se reinicia a mitad de la saga.
+
+#### Ejercicio verificable 4
+En una saga de tres pasos (`confirmar`, `reservar`, `facturar`), si `confirmar` y `reservar` completan correctamente pero `facturar` lanza un error, ¿en qué orden exacto ejecuta `ejecutarSaga` las compensaciones y qué ocurre con `facturar.compensar`?
+
+**Respuesta esperada:** Ejecuta primero `reservar.compensar` y luego `confirmar.compensar` (orden inverso al de `completados`), y nunca invoca `facturar.compensar` porque `facturar` no llegó a añadirse a `completados`.
 
 </details>

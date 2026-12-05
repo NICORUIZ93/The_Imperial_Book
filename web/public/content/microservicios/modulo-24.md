@@ -51,12 +51,12 @@ No lances tu app en Docker con `CMD ["npm", "start"]`: `npm` suele interceptar o
 
 > **Trampa común:** Ejecutar `CMD npm start` (shell form / wrapper npm) en contenedores Node o incluir `node_modules` locales en el contexto por olvidar `.dockerignore`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`npm ci --omit=dev`**: instalación determinista desde `package-lock.json` excluyendo herramientas de compilación y test (`devDependencies`).
 - **Exec form (`CMD ["node", ...]`)**: sintaxis JSON de Dockerfile que ejecuta Node directamente como proceso principal recibiendo señales `SIGTERM` del kernel sin shell intermedio.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué la sintaxis `CMD ["node", "dist/server.js"]` es preferible a `CMD ["npm", "run", "start"]` dentro de contenedores Kubernetes?
 
@@ -116,12 +116,12 @@ En contenedores Linux con poca RAM (`limits.memory: 256Mi`), Node 20+/24 detecta
 
 > **Trampa común:** Desplegar pods sin `requests`/`limits` ni `readinessProbe` distinta de `livenessProbe`: un fallo de Redis hará reiniciar todos tus pods en bucle.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Rolling Update**: reemplazo progresivo de pods viejos por nuevos esperando a que cada nuevo pod supere su `readinessProbe` antes de terminar los antiguos.
 - **`OOMKilled` (Out Of Memory Killed)**: terminación instantánea de un contenedor por el kernel Linux (`Exit 137`) al rebasar `limits.memory`.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si configuras `livenessProbe` consultando `SELECT 1` contra PostgreSQL, ¿qué peligro introduces en Kubernetes?
 
@@ -177,12 +177,12 @@ Antes de subir `maxReplicas` de 10 a 50 en Node.js, haz dos verificaciones:
 
 > **Trampa común:** Olvidar definir `resources.requests.cpu` en el Deployment del HPA (impide calcular porcentaje de uso) o escalar pods cuando el cuello de botella real está en locks de la base de datos.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Scale-out (Horizontal Scaling)**: añadir más instancias idénticas stateless para repartir carga entre ellas.
 - **CPU Throttling**: limitación artificial impuesta por Kubernetes cuando un pod alcanza su `limits.cpu`, disparando la latencia p99 del Event Loop Node.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué muchos equipos en Node.js eliminan `limits.cpu` (manteniendo `requests.cpu` y `limits.memory` estrictos) en cargas sensibles a latencia p99?
 
@@ -233,12 +233,12 @@ En vez de guardar `AWS_ACCESS_KEY_ID` estáticas que caducan o pueden filtrarse 
 
 > **Trampa común:** Usar `npm install` en CI en lugar de `npm ci` (muta `package-lock.json` y permite instalar versiones menores distintas no probadas) o dar acceso `secrets` a forks externos en `pull_request_target` inseguro.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`npm ci` (Clean Install)**: instalación estricta que exige coincidencia exacta con `package-lock.json` y borra `node_modules` previo.
 - **OIDC Federation (CI)**: intercambio de tokens efímeros entre GitHub Actions y nube sin almacenar credenciales estáticas de larga vida.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué `npm ci` es obligatorio en pipelines CI frente a `npm install`?
 
@@ -289,12 +289,12 @@ Durante un despliegue Canary o Blue-Green **v1 y v2 corren simultáneamente cont
 
 > **Trampa común:** Desplegar una migración SQL destructiva (`DROP COLUMN price`) antes o durante un rollout Canary donde pods `v1` todavía están sirviendo al 90% de usuarios.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Blue-Green Deployment**: estrategia con dos entornos completos paralelos donde el enrutador cambia de entorno sano instantáneamente tras smoke tests.
 - **Expand & Contract**: técnica de evolución incremental de esquemas SQL para permitir convivencia segura de versiones `v1` y `v2` durante rollouts.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si `v2` elimina una columna que `v1` sigue leyendo en `SELECT *`, ¿qué ocurre en la fase inicial del 10% Canary?
 
@@ -336,12 +336,12 @@ Como los manifiestos GitOps viven en Git, **jamás guardes `Secret` de Kubernete
 
 > **Trampa común:** Subir objetos `kind: Secret` con valores en simple Base64 a un repositorio GitOps creyendo que Base64 es cifrado.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Reconciliación continua (`Sync / Self-Heal`)**: bucle de control de ArgoCD/Flux que compara continuamente el clúster vivo con la rama declarada en Git.
 - **External Secrets Operator**: controlador Kubernetes que sincroniza secretos desde Vault/AWS/GCP hacia objetos `Secret` nativos sin almacenar credenciales en Git.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué Base64 en un `kind: Secret` estándar de Kubernetes no protege tus credenciales dentro de un repositorio Git?
 

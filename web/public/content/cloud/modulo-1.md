@@ -7,10 +7,14 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás almacenar un objeto desde cero. Prerrequisitos: Docker y AWS CLI; verifica aws --version.
+#### Objetivos
+Al finalizar este tema podrás: crear un bucket S3 con nomenclatura válida, almacenar un objeto desde cero y verificar su integridad local. Prerrequisitos: Docker y AWS CLI; verifica `aws --version`.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** En AWS real, los nombres de buckets S3 son globales entre todas las cuentas del mundo; usar nombres genéricos como `imagenes` o `backups` falla con `BucketAlreadyExists`, y subir objetos a un bucket inexistente o mal nombrado rompe pipelines de despliegue con `NoSuchBucket`.
+
+> **Modelo mental:** S3 no es un sistema de archivos jerárquico con carpetas reales, sino un almacén plano clave-valor distribuido: el bucket es el contenedor raíz global y la clave (`fotos/2024/viaje.jpg`) es el identificador único del objeto donde las `/` son solo un prefijo visual.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     B["Bucket: mi-bucket"]
@@ -20,12 +24,19 @@ flowchart LR
     B --> K4["backups/db.sql"] --> O4["objeto D"]
 ```
 
+#### Glosario del tema
+- **Bucket:** Contenedor lógico raíz de S3 cuyo nombre debe ser globalmente único, en minúsculas, sin espacios ni guiones bajos (`_`).
+- **Objeto:** Unidad básica almacenada en S3 compuesta por los bytes del archivo, su clave única y sus metadatos asociados.
+- **Prefijo:** Porción inicial de una clave separada por `/` (como `envio-4471/`) que simula carpetas para filtrar y organizar listados.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Nombrar un bucket con mayúsculas o guiones bajos (`Pruebas_Entrega`) o intentar `aws s3 cp` sin crear primero el bucket provoca `InvalidBucketName` o `NoSuchBucket`; además, olvidar `--endpoint-url` o `eval $(floci env)` envía la petición a AWS real.
+
 ```error-output
 An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist
 ```
@@ -61,6 +72,11 @@ aws s3 cp s3://pruebas-entrega/envio-4471/entrega-001.txt descargada.txt
 diff entrega-001.txt descargada.txt && echo "contenido idéntico"
 ```
 
+#### Ejercicio verificable 1
+Crea un bucket nuevo con nombre válido `evidencias-rutaflow-01`, sube el archivo `entrega-001.txt` bajo la clave `ruta-norte/entrega-001.txt`, descárgalo con otro nombre y comprueba que los bytes coinciden exactamente.
+
+**Respuesta esperada:** `aws s3 ls s3://evidencias-rutaflow-01/ruta-norte/` lista `entrega-001.txt` y `diff entrega-001.txt ...` termina con código de salida `0` imprimiendo `contenido idéntico`.
+
 </details>
 
 ### Tema 2: Claves y metadatos · Intermedio · 30 min
@@ -68,10 +84,14 @@ diff entrega-001.txt descargada.txt && echo "contenido idéntico"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás subir un objeto con metadatos reales y entender por qué el Content-Type importa. Prerrequisitos: Módulo 1 (floci start, eval $(floci env)).
+#### Objetivos
+Al finalizar este tema podrás: subir un objeto con metadatos del sistema y personalizados, inspeccionarlos sin descargar el cuerpo y comprender por qué el `Content-Type` determina cómo lo interpretan navegadores y clientes. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Subir imágenes, PDFs o paquetes CSS/JS a S3 sin fijar `--content-type` hace que queden registrados como `binary/octet-stream` o un tipo genérico; al abrirlos en el navegador del cliente, en lugar de mostrarse en pantalla se descargan como archivo desconocido.
+
+> **Modelo mental:** Cada objeto S3 viaja acompañado de un diccionario de cabeceras HTTP inmutables tras la subida: metadatos gestionados por el sistema (`Content-Type`, `ETag`, `Content-Length`) y metadatos de usuario con prefijo `x-amz-meta-*` consultables con una petición `HEAD`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     O["Objeto con clave &quot;facturas/2024/factura-001.pdf&quot;"]
@@ -85,12 +105,18 @@ flowchart TD
     CUS --> C2["x-amz-meta-categoria: factura"]
 ```
 
+#### Glosario del tema
+- **`Content-Type`:** Cabecera MIME (`image/jpeg`, `application/pdf`, `application/json`) que indica al cliente HTTP cómo interpretar los bytes del objeto.
+- **Metadatos `x-amz-meta-*`:** Pares clave-valor definidos por la aplicación al subir el objeto para adjuntar contexto de negocio (como ID de envío o conductor).
+- **`head-object`:** Operación de bajo costo que devuelve exclusivamente los metadatos del objeto sin transferir su contenido binario.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Intentar modificar los metadatos de un objeto existente sin volver a copiarlo/subirlo (`put-object` o `copy-object --metadata-directive REPLACE`), o buscar claves personalizadas esperando mayúsculas cuando S3 normaliza los nombres de metadatos a minúsculas (`envioid`).
 
 ```bash
 aws s3 mb s3://pruebas-entrega
@@ -105,6 +131,11 @@ aws s3 cp entrega-001.jpg s3://pruebas-entrega/envio-4471/entrega-001-sin-tipo.j
 aws s3api head-object --bucket pruebas-entrega --key envio-4471/entrega-001-sin-tipo.jpg
 ```
 
+#### Ejercicio verificable 2
+Sube un archivo JSON llamado `manifiesto.json` a `s3://pruebas-entrega/envio-4471/manifiesto.json` especificando `--content-type application/json` y el metadato `--metadata origen=bodega-norte`, y consulta sus cabeceras con `head-object`.
+
+**Respuesta esperada:** La salida JSON de `aws s3api head-object` muestra `"ContentType": "application/json"` y dentro de `"Metadata"` aparece `"origen": "bodega-norte"`.
+
 </details>
 
 ### Tema 3: Versionado y ciclo de vida · Intermedio · 30 min
@@ -112,10 +143,14 @@ aws s3api head-object --bucket pruebas-entrega --key envio-4471/entrega-001-sin-
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás activar versionado y recuperar una versión reemplazada por error. Prerrequisitos: Tema 2 completo (el bucket pruebas-entrega ya existe).
+#### Objetivos
+Al finalizar este tema podrás: activar el versionado en un bucket S3, listar el historial de versiones de una clave y recuperar una versión anterior reemplazada o marcada como eliminada por error. Prerrequisitos: Tema 2 completo (el bucket `pruebas-entrega` ya existe).
 
-#### ► LA ANALOGÍA
+> **Problema real:** Un script de despliegue o un operador sobrescribe por error un archivo de configuración o borra evidencias legales de entrega; sin versionado activo, la versión previa desaparece instantáneamente y no hay punto de restauración.
+
+> **Modelo mental:** Con versionado activo, cada clave se convierte en una pila cronológica de versiones inmutables con su `VersionId`: subir no destruye lo anterior sino que apila una versión nueva al frente, y borrar simplemente apila un marcador de borrado (`DeleteMarker`) que oculta las versiones previas hasta que lo retiras.
+
+#### LA ANALOGÍA
 Versionar es conservar cada edición con su propio identificador, no sobrescribir la historia.
 
 **Conceptos clave:** versionado, ID de versión, marcador de borrado (delete marker), reglas de ciclo de vida (lifecycle rules).
@@ -148,14 +183,20 @@ ejecutarlo por CLI: escribe en tu propio `template.yaml` el bucket `PruebasEntre
 `VersioningConfiguration: { Status: Enabled }`. Así, cualquier entorno desplegado desde esa
 plantilla nace con el versionado activo que acabás de probar a mano.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
+
+#### Glosario del tema
+- **`VersionId`:** Identificador único asignado por S3 a cada revisión guardada de una misma clave cuando el versionado está habilitado.
+- **Marcador de borrado (`DeleteMarker`):** Registro especial sin cuerpo que ocupa la posición más reciente tras un `delete-object`, haciendo que `get-object` sin `VersionId` responda `404`.
+- **Suspensión de versionado:** Estado que detiene la creación de nuevas versiones con ID (usa `null` para nuevas subidas), pero conserva intactas las versiones históricas ya existentes.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Asumir que ejecutar `aws s3 rm` sobre un bucket versionado libera espacio de almacenamiento y reduce la factura; en realidad crea un `DeleteMarker` y sigues pagando por todas las versiones anteriores hasta que una regla de ciclo de vida las expire definitivamente.
 
 ```bash
 aws s3api put-bucket-versioning --bucket pruebas-entrega --versioning-configuration Status=Enabled
@@ -172,6 +213,11 @@ aws s3api get-object --bucket pruebas-entrega --key envio-4471/entrega-001.jpg \
 cat recuperada.jpg
 ```
 
+#### Ejercicio verificable 3
+Elimina la clave `envio-4471/entrega-001.jpg` con `aws s3 rm s3://pruebas-entrega/envio-4471/entrega-001.jpg`, verifica con `list-object-versions` que apareció un `DeleteMarker` y vuelve a descargar la versión `correcta.jpg` usando su `VersionId`.
+
+**Respuesta esperada:** `list-object-versions` incluye la sección `"DeleteMarkers"` con `IsLatest: true`, y `get-object --version-id ...` recupera el archivo con el contenido exacto `foto-correcta-envio-4471`.
+
 </details>
 
 ### Tema 4: Transición entre capas de almacenamiento · Intermedio · 30 min
@@ -179,22 +225,32 @@ cat recuperada.jpg
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás configurar y verificar una regla de ciclo de vida real. Prerrequisitos: Tema 3 completo.
+#### Objetivos
+Al finalizar este tema podrás: configurar y verificar una regla de ciclo de vida en S3 para automatizar la transición de objetos hacia capas de almacenamiento más económicas según su antigüedad y prefijo. Prerrequisitos: Tema 3 completo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Conservar millones de fotografías de entregas o logs históricos indefinidamente en clase `Standard` dispara la factura mensual de almacenamiento cuando el 95 % de esos archivos deja de consultarse después del primer mes.
+
+> **Modelo mental:** Las reglas de ciclo de vida son políticas declarativas que S3 evalúa periódicamente por prefijo o etiqueta: a medida que un objeto envejece, el servicio cambia automáticamente su clase física (de acceso frecuente a infrecuente o archivo profundo) o lo expira sin tocar el código de tu aplicación.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     D0["Día 0\nStandard\n(rápido, caro)"] --> D30["Día 30\nAcceso infrecuente\n(más barato, algo más de coste por acceso)"]
     D30 --> D90["Día 90\nArchivo profundo\n(muy barato, recuperación en horas, no ms)"]
 ```
 
+#### Glosario del tema
+- **Clase de almacenamiento (`StorageClass`):** Nivel tarifario y de disponibilidad de S3 (`STANDARD`, `STANDARD_IA`, `GLACIER_IR`, `DEEP_ARCHIVE`) optimizado según frecuencia de lectura.
+- **Transición (`Transitions`):** Regla que mueve automáticamente un objeto a una clase más económica al cumplirse `Days` días desde su creación.
+- **Expiración (`Expiration`):** Acción de ciclo de vida que elimina definitivamente objetos o versiones antiguas (`NoncurrentVersionExpiration`) tras un umbral de días.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Mover objetos muy pequeños (< 128 KB) a `STANDARD_IA` o leer frecuentemente objetos en archivo profundo; en AWS real, `STANDARD_IA` cobra un mínimo de 128 KB por objeto y 30 días de retención, además de cargos por recuperación de datos.
 
 Crea el archivo `lifecycle.json`:
 
@@ -214,6 +270,11 @@ aws s3api put-bucket-lifecycle-configuration --bucket pruebas-entrega --lifecycl
 aws s3api get-bucket-lifecycle-configuration --bucket pruebas-entrega
 ```
 
+#### Ejercicio verificable 4
+Modifica `lifecycle.json` añadiendo dentro de la regla una expiración de versiones no actuales (`"NoncurrentVersionExpiration": { "NoncurrentDays": 90 }`), aplícala con `put-bucket-lifecycle-configuration` y léela de vuelta con `get-bucket-lifecycle-configuration`.
+
+**Respuesta esperada:** El JSON devuelto por `get-bucket-lifecycle-configuration` muestra `"Status": "Enabled"`, la transición a `"STANDARD_IA"` a los `30` días y `"NoncurrentDays": 90`.
+
 </details>
 
 ### Tema 5: Políticas de bucket, ACL y URLs pre-firmadas · Intermedio · 30 min
@@ -221,10 +282,14 @@ aws s3api get-bucket-lifecycle-configuration --bucket pruebas-entrega
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás generar una URL temporal para que un cliente vea su prueba de entrega sin exponer el bucket. Prerrequisitos: Tema 2 completo (objeto envio-4471/entrega-001.jpg existente).
+#### Objetivos
+Al finalizar este tema podrás: diferenciar políticas de bucket, ACLs y URLs pre-firmadas, y generar un enlace temporal firmado para compartir un objeto privado sin abrir el bucket al público. Prerrequisitos: Tema 2 completo (objeto `envio-4471/entrega-001.jpg` existente).
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Abrir un bucket completo como público (`public-read`) para que un usuario vea su foto de entrega expone los documentos de todos los clientes a cualquiera que adivine o enumere las claves, provocando brechas graves de privacidad.
+
+> **Modelo mental:** Una URL pre-firmada es un pase temporal criptográfico: tu backend o CLI usa sus credenciales IAM para firmar una petición específica (`GET` o `PUT` a una clave exacta) con fecha de expiración; quien recibe la URL puede usarla directamente contra S3 hasta que caduca, sin poseer credenciales AWS ni exponer el bucket.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A["Política de bucket\n(reglas JSON sobre el bucket completo,\nauditable, flexible)"]
@@ -232,12 +297,18 @@ flowchart LR
     C["URL pre-firmada\n(acceso temporal, sin credenciales,\nexpira en el tiempo)"]
 ```
 
+#### Glosario del tema
+- **Política de bucket (Bucket Policy):** Documento JSON basado en recursos que define qué identidades pueden ejecutar qué acciones sobre el bucket y sus prefijos.
+- **URL pre-firmada (`presign`):** Enlace HTTPS con firma SigV4 y parámetro `X-Amz-Expires` que delega temporalmente una operación puntual sobre un único objeto.
+- **Block Public Access:** Salvaguarda de S3 que bloquea políticas y ACLs públicas por defecto para evitar exposiciones accidentales de datos.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Configurar un tiempo de expiración (`--expires-in`) demasiado largo en URLs compartidas por correo o chat, o generar la URL con un rol temporal cuya propia sesión expira antes que la firma de la URL (haciendo que el enlace deje de funcionar prematuramente).
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -247,14 +318,19 @@ mkdir ejemplo && cd ejemplo && floci start
 aws s3 presign s3://pruebas-entrega/envio-4471/entrega-001.jpg --expires-in 120
 ```
 
+#### Ejercicio verificable 5
+Genera una URL pre-firmada con expiración de `60` segundos para `s3://pruebas-entrega/envio-4471/entrega-001.jpg`, guárdala en una variable `URL` y descárgala directamente usando `curl -i "$URL"` sin pasar credenciales AWS adicionales.
+
+**Respuesta esperada:** La URL generada contiene parámetros de firma (`X-Amz-Algorithm`, `X-Amz-Expires=60`, `X-Amz-Signature`) y `curl -i "$URL"` responde `HTTP/1.1 200 OK` devolviendo el contenido del objeto.
+
 </details>
 
-### Antes de escribir código: crea tu propio proyecto
+#### Antes de escribir código: crea tu propio proyecto
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
     actor Estudiante
@@ -290,7 +366,7 @@ s3-sdk-lab/                 # elige UNA de estas dos estructuras
 
 </details>
 
-### Opción A — JavaScript con AWS SDK v3
+#### Opción A — JavaScript con AWS SDK v3
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -344,7 +420,7 @@ Buckets:
 
 </details>
 
-### Opción B — Java con AWS SDK v2
+#### Opción B — Java con AWS SDK v2
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>

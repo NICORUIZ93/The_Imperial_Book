@@ -94,7 +94,7 @@ el Módulo 1, Tema 1. Aquí no se redefinen.
 - **Ejemplo:** `PruebaRegresion.java` falla con `AssertionError: se esperaba [RF-101] y llegó [RF-102]` antes de la corrección.
 - **Error típico:** escribir la prueba **después** de corregir; entonces nunca la viste fallar y no sabes si detecta el defecto.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Depurar es un experimento, no una búsqueda a ciegas. Partes de un **síntoma**, lo **reproduces** con pocos datos y
 aíslas la parte del código que lo produce. Luego escribes una **hipótesis**, diseñas un **experimento** que la pueda
 descartar y solo entonces conoces la **causa**. Antes de corregir, escribes la **prueba de regresión** y la ves fallar.
@@ -482,7 +482,7 @@ habla con ella por JDBC, la interfaz estándar de Java para bases de datos. Ambo
 - **Ejemplo:** con solo las pruebas unitarias, `ConteoJdbc` queda con `9` líneas sin visitar y `0` visitadas.
 - **Error típico:** perseguir el 100 % con pruebas sin comprobaciones, en vez de probar los casos que importan.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Un proyecto Gradle separa el código en `src/main/java` y las pruebas en `src/test/java`. `gradle test` compila los
 dos, busca en las pruebas los métodos con `@Test` y ejecuta cada uno en un objeto nuevo de su clase. Antes de cada
 uno corre los `@BeforeEach`, y después, los `@AfterEach`. Una comparación que falla marca **esa** prueba como
@@ -1157,7 +1157,7 @@ la otra. ¿Cómo guardas cada cambio con su motivo y cómo unes el trabajo de do
 - **Ejemplo:** `git revert --no-edit HEAD` responde `[main aeca9ef] Revert "Admitir el estado en_ruta"`.
 - **Error típico:** usar `git reset --hard` sobre commits que otros ya descargaron.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Un cambio viaja por tres lugares. Lo editas en la **carpeta de trabajo**; con `git add` lo pasas al **área de
 preparación**; con `git commit` queda en el **historial**. Las ramas son etiquetas que apuntan a commits, y `merge`
 junta dos historias en una.
@@ -1548,7 +1548,7 @@ Este tema usa **JUnit y Gradle** y `@TempDir` (Tema 2), **commit**, **rama** y *
 - **Ejemplo:** «¿Qué pasa si la ruta llega vacía? No veo prueba para ese caso».
 - **Error típico:** aprobar sin leer porque CI está en verde; CI no sabe si la regla de negocio es la correcta.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada push o pull request dispara el pipeline en una máquina limpia. Primero se instalan las dependencias declaradas;
 luego van las etapas baratas (lint y formato) y después las pruebas. Si todo pasa, una persona revisa el cambio y
 decide si se une. La máquina cuida lo mecánico; la persona, la intención.

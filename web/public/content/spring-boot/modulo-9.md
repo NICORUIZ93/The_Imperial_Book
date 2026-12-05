@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `@Async("mailExecutor") public CompletableFuture<Void> enviar(String to) { ... }`.
 - **Error típico:** Usar `@Async` sobre métodos `void` esperando que el caller HTTP capture la excepción en un `try/catch` normal.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -93,7 +93,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** El proxy de Spring es el guardia de seguridad en la **puerta de entrada** de la oficina: si llamas a alguien desde otra oficina entras por la puerta y el guardia aplica `@Async` o `@Transactional`; pero si caminas directo de tu escritorio al escritorio de al lado (`this.metodo()`), jamás pasas por la puerta.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 class Service {
@@ -162,7 +162,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** `MDC` es una libreta guardada en el bolsillo local de cada hilo (`ThreadLocal`); al delegar trabajo a un trabajador nuevo del pool, `TaskDecorator` fotocopia la libreta antes del salto y la limpia al terminar para no contaminar la siguiente tarea que reuse ese mismo hilo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 import java.util.concurrent.*;
@@ -244,7 +244,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Reintentar sin idempotencia es apretar tres veces el timbre de pago automático cuando la pantalla tardó 2 segundos en actualizarse: cada clic adicional repite la orden de cobro.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 - En **Spring Boot 3.x**, las políticas declarativas de resiliencia suelen apoyarse en **Resilience4j** (`@Retry`, `@CircuitBreaker`, `@Bulkhead`) o `spring-retry`.
 - En **Spring Framework 7**, el núcleo incorpora anotaciones nativas como `@Retryable` y `@ConcurrencyLimit`.

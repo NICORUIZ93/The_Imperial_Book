@@ -90,12 +90,12 @@ En Tienda Aurora justificamos los 4 servicios por ritmos distintos de escala/cri
 
 > **Trampa común:** Crear servicios diminutos sin ownership claro o compartir una base PostgreSQL única sin aislamiento de esquemas ni credenciales independientes.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Mapa de Contextos (Context Map)**: representación explícita de qué servicio publica eventos, qué APIs síncronas ofrece y qué datos posee de forma exclusiva.
 - **Sobre-fragmentación**: división prematura que multiplica latencias y coordinación superando las ganancias de autonomía.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si `notifications-service` necesita mostrar el nombre del producto en el email de confirmación, ¿debe abrir conexión JDBC contra `catalog_db`?
 
@@ -157,12 +157,12 @@ Protege todos los eventos Kafka/HTTP de Tienda Aurora con **Pact / Schema Regist
 
 > **Trampa común:** Confiar en "no habrá duplicados en pruebas locales" y diferir idempotencia, Outbox y DLQ para después del lanzamiento.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Punto Pivote (Saga)**: paso irreversible o decisivo (p. ej. captura de pago confirmada) tras el cual las acciones restantes solo se reintentan hasta completarse.
 - **Snapshot en Evento**: incluir los atributos clave necesarios dentro del payload del evento para evitar consultas síncronas de regreso al servicio emisor.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un cambio aditivo en `OrderCreated` (añadir campo opcional `discountCode` con default) mantiene funcionando sin caídas tanto a `billing-service` v1 como a `notifications-service` v2 durante un rollout?
 
@@ -212,12 +212,12 @@ Combina `readinessProbe` (`/actuator/health/readiness`), `server.shutdown=gracef
 
 > **Trampa común:** Acoplar `livenessProbe` al broker Kafka o Redis, provocando que toda la flota entre en `CrashLoopBackOff` durante cualquier mantenimiento breve del broker.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Production Readiness Review (PRR)**: auditoría técnica previa a producción que valida sondas, observabilidad, runbooks, seguridad, límites de recursos y rollback.
 - **Tolerant Reader**: patrón donde los consumidores extraen solo campos necesarios tolerando adiciones futuras sin fallar deserialización.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué en `CapstoneOpsExample` cuando falla el broker (`brokerUp = false`) `isAlive` sigue devolviendo `true` mientras `isReady` devuelve `false`?
 
@@ -271,12 +271,12 @@ public class CapstoneArbExample {
 
 > **Trampa común:** Reducir costes apagando pruebas, eliminando logs de errores o reduciendo réplicas de bases críticas a punto único de fallo para presentar un Excel bonito sin prueba de carga k6/Gatling detrás.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **ARB (Architecture Review Board)**: foro técnico encargado de revisar decisiones sistémicas de alto impacto validando riesgos, costes, seguridad y operabilidad.
 - **Restricción sobrevenida**: cambio realista en requisitos de negocio (presupuesto, residencia de datos EU/GDPR, picos 10x) usado para validar la adaptabilidad del diseño.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Ante la restricción sobrevenida *"los datos personales de facturación deben permanecer físicamente en la región UE mientras el catálogo es global"*, ¿qué cambio te facilita esa adaptación en Tienda Aurora?
 

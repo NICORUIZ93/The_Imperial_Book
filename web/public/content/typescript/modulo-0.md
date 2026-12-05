@@ -9,15 +9,26 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás instalar TypeScript, modelar una entrega con unión e interfaz y comprobar tipos sin generar archivos. Separarás el comando de creación del estado completo de una guía del proyecto.
+#### Objetivos
+Al finalizar este tema podrás:
+- Modelar entidades y comandos de entrada en TypeScript usando union types literales e `interface`.
+- Ejecutar el verificador de tipos `tsc --noEmit` para detectar errores de contrato en tiempo de compilación sin emitir archivos JavaScript.
+
+> **Problema real:** Un desarrollador escribió `"ENTREGADA "` con un espacio o `"CANCELADA"` en una función JavaScript y el error solo explotó en producción al consultar el panel de tracking; con un union type de TypeScript el compilador rechaza el valor inválido en el editor.
+
+> **Modelo mental:** Separar el comando de entrada (`CrearGuia`) de la entidad resultante (`Guia`) impide que quien crea una guía falsifique campos administrados por el sistema como `estado` o `creadaEn`, mientras el compilador valida la forma exacta en cada llamada.
+
+#### Glosario del tema
+- **`interface` / `type`**: Mecanismos de TypeScript para describir contratos de objetos, uniones y alias en tiempo de compilación (se borran al transpilar a JS).
+- **Literal union type**: Tipo restringido a un conjunto cerrado de valores exactos (`"CREADA" | "EN_RUTA" | "ENTREGADA"`).
+- **`tsc --noEmit`**: Modo del compilador de TypeScript que verifica tipos en todo el proyecto sin escribir archivos `.js` en disco.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 npm install --save-dev typescript
 npx tsc --init
@@ -65,15 +76,26 @@ npx tsc --noEmit
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás modelar eventos con una unión discriminada, reducir el tipo mediante switch y obligar al compilador a detectar variantes sin manejar. Describirás eventos de geolocalización y entrega del proyecto sin conversiones inseguras.
+#### Objetivos
+Al finalizar este tema podrás:
+- Modelar eventos heterogéneos mediante uniones discriminadas con un campo literal común (`tipo`).
+- Usar `switch` combinado con `assertNever(evento)` para forzar exhaustividad en tiempo de compilación y evitar conversiones inseguras (`as`).
+
+> **Problema real:** Se añadió un nuevo estado `INCIDENCIA_REPORTADA` en el backend, pero el `switch` que construía las notificaciones olvidó añadir ese `case` y devolvió `undefined`; el usuario recibió un mensaje en blanco sin ninguna alerta previa en build.
+
+> **Modelo mental:** Una unión discriminada etiqueta cada variante con una propiedad discriminante literal (`tipo`); al agotar todos los casos en un `switch`, el tipo restante se reduce a `never`, de modo que `assertNever` convierte cualquier caso olvidado en un error inmediato de compilación.
+
+#### Glosario del tema
+- **Discriminated union**: Unión de objetos que comparten una propiedad literal (`tipo` o `kind`) que permite a TypeScript distinguir qué campos existen en cada variante.
+- **Type narrowing**: Reducción automática del tipo de una variable dentro de una rama `if` o `switch` al inspeccionar su discriminante o usar un type guard.
+- **Exhaustiveness check (`never`)**: Patrón que asigna el caso `default` a una función que espera `never`, provocando error de compilación si aparece una nueva variante sin manejar.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-unions-ts
 cd ejemplo-unions-ts
@@ -115,11 +137,18 @@ npx tsc --noEmit
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás configurar un proyecto estricto, manejar índices posiblemente ausentes y convertir unknown en una guía validada en runtime. Establecerás la frontera confiable entre JSON externo y el dominio del proyecto.
+#### Objetivos
+Al finalizar este tema podrás:
+- Configurar `tsconfig.json` con `"strict": true` y `"noUncheckedIndexedAccess": true` para eliminar `any` implícitos y accesos inseguros por índice.
+- Implementar una función de validación en runtime que convierta datos `unknown` provenientes de JSON externo en entidades confiables del dominio.
 
-#### ► LA ANALOGÍA
-**Conceptos clave:** `strict`, `noImplicitAny`, `noUncheckedIndexedAccess`, límites de TypeScript en runtime.
+> **Problema real:** Un servicio tipaba el cuerpo JSON de una petición con `const body = req.body as Guia`; cuando un cliente envió `pesoKg: "10"` como string y omitió `creadaEn`, TypeScript compiló sin quejas y el cálculo aritmético produjo `NaN` en la base de datos.
+
+> **Modelo mental:** Los tipos de TypeScript desaparecen al compilar a JavaScript; `strict` blinda el interior de tu aplicación, pero toda frontera externa (HTTP, archivos, variables de entorno) debe entrar como `unknown` y pasar por un parser de runtime antes de convertirse en un tipo del dominio.
+
+> **Conceptos clave:** `strict`, `noImplicitAny`, `noUncheckedIndexedAccess`, límites de TypeScript en runtime.
+
+#### LA ANALOGÍA
 
 `tsconfig.json` configura el comportamiento del compilador de TypeScript para un proyecto, y la opción más importante de todas es `"strict": true`, que activa simultáneamente un conjunto completo de verificaciones más rigurosas (incluyendo `noImplicitAny`, `strictNullChecks`, y varias otras), en vez de tener que activarlas manualmente una por una. Adoptar `strict` desde el inicio de un proyecto nuevo es la práctica ampliamente recomendada por la comunidad de TypeScript, porque migrar un proyecto grande existente hacia el modo estricto después de haberlo desarrollado sin él suele revelar una cantidad considerable de errores de tipo previamente ocultos, un esfuerzo de corrección que crece proporcionalmente con el tamaño acumulado del proyecto.
 
@@ -133,19 +162,24 @@ Es fundamental entender un límite real e importante de TypeScript, incluso en s
 
 **¿Por qué es importante?** El modo estricto maximiza las garantías que TypeScript puede ofrecer en tiempo de compilación, pero entender que esas garantías no se extienden a datos externos verificados únicamente en tiempo de ejecución es esencial para diseñar aplicaciones robustas frente a APIs externas que puedan cambiar o comportarse de forma inesperada.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     SOURCE["Código fuente"] --> TSC["TypeScript strict"] --> JS["JavaScript"]
     API["JSON externo"] --> VALIDATE["validación runtime"] --> DOMAIN["Guia confiable"]
 ```
 
+#### Glosario del tema
+- **`strict: true`**: Bandera maestra de `tsconfig.json` que activa `strictNullChecks`, `noImplicitAny`, `strictFunctionTypes` y otras comprobaciones esenciales.
+- **`noUncheckedIndexedAccess`**: Opción que incluye `| undefined` al indexar arrays o diccionarios (`arr[0]`), obligando a comprobar existencia antes de operar.
+- **`unknown` + Type Guard (`valor is T`)**: Tipo seguro para datos no verificados que obliga a validar su forma en runtime antes de permitir acceder a sus propiedades.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-strict-ts
 cd ejemplo-strict-ts
@@ -212,6 +246,13 @@ npx tsc
 npm test -- src/api/parsear-guia.test.ts
 ```
 
+> **Trampa común:** Usar `JSON.parse(texto) as Guia` o desactivar `strictNullChecks` para "ir más rápido"; eso silencia al compilador en los puntos exactos donde los datos externos o ausentes causan `TypeError` en producción.
+
+#### Ejercicio verificable 3
+Si activas `"noUncheckedIndexedAccess": true` en `tsconfig.json` y tienes `const codigos: string[] = ["RF-1"]; const primero = codigos[0];`, ¿qué tipo infiere TypeScript para `primero` y qué ocurre si llamas `primero.toLowerCase()` directamente?
+
+**Respuesta esperada:** Infiere `string | undefined`, por lo que `primero.toLowerCase()` falla en compilación (`'primero' is possibly 'undefined'`) hasta que compruebes que no es `undefined`.
+
 </details>
 
 ### Tema 4: Generics · Avanzado · 40 min
@@ -219,15 +260,26 @@ npm test -- src/api/parsear-guia.test.ts
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás crear una abstracción genérica que preserve la relación entre entidad e identificador, usar inferencia y añadir restricciones solo cuando sean necesarias. Implementarás un repositorio en memoria tipado para guías del proyecto.
+#### Objetivos
+Al finalizar este tema podrás:
+- Diseñar interfaces y clases genéricas (`Repositorio<T, Id>`) que mantengan acoplado el tipo de cada entidad con el de su identificador.
+- Aplicar inferencia de tipos y restricciones con `extends` únicamente cuando la implementación necesite leer propiedades concretas de `T`.
+
+> **Problema real:** Un repositorio genérico usaba `Record<string, any>` para reutilizarse entre `Guia` y `Usuario`; alguien pasó un `Usuario` al método de guardar guías y el fallo de esquema no saltó hasta que el registro corrupto rompió el serializador.
+
+> **Modelo mental:** Los genéricos (`<T, Id>`) son parámetros de tipo que viajan en la firma: fijan una relación consistente entre entrada y salida en cada instancia (`RepositorioMemoria<Guia, string>`) sin duplicar código ni perder seguridad estática con `any`.
+
+#### Glosario del tema
+- **Parámetro de tipo (`<T, Id>`)**: Marcador simbólico en una interfaz, clase o función que se sustituye por un tipo concreto en el punto de uso.
+- **Restricción genérica (`T extends { id: string }`)**: Condición que exige que el tipo concreto pasado a `T` cumpla una forma mínima requerida por el algoritmo.
+- **Inferencia de tipo**: Capacidad del compilador para deducir los argumentos `<T>` automáticamente a partir de los valores pasados en la llamada.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-generics-ts
 cd ejemplo-generics-ts
@@ -267,10 +319,16 @@ npx tsc --noEmit
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás escribir decoradores de clase, método y campo con la sintaxis estándar de TypeScript 5, usar su objeto de contexto y explicar la diferencia con los decoradores experimentales que usan Angular y NestJS. Prerrequisito: temas «tsconfig esencial y modo strict» y «…
+#### Objetivos
+Al finalizar este tema podrás:
+- Escribir decoradores estándar de clase, método y campo de TypeScript 5 utilizando el objeto de contexto de la propuesta TC39.
+- Diferenciar los decoradores estándar de TypeScript 5 de la sintaxis heredada que requiere `"experimentalDecorators": true`.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Al copiar un ejemplo antiguo de NestJS/TypeORM con firma `(target, propertyKey, descriptor)` dentro de un proyecto TypeScript 5 moderno sin `experimentalDecorators`, el compilador arrojó errores de aridad crípticos porque el segundo parámetro en TS 5 es un `ClassMethodDecoratorContext`.
+
+> **Modelo mental:** Un decorador estándar de TS 5 es una función de orden superior que recibe la unidad decorada y un objeto `context` (`name`, `kind`, `addInitializer`), devolviendo opcionalmente un reemplazo o inicializador para aspectos transversales como logging o validación.
+
+#### LA ANALOGÍA
 Un **decorador** es una función que recibe la clase, el método o el campo que decora y un **objeto de contexto** (`ClassMethodDecoratorContext`, `ClassFieldDecoratorContext`…) con su nombre y tipo. Un decorador de método puede devolver una función que reemplaza al método; uno de campo puede devolver un inicializador que transforma el valor inicial; uno de clase puede registrar o reemplazar la clase. TypeScript 5 implementa la **propuesta estándar de TC39**. Los frameworks que usan `"experimentalDecorators": true` siguen la versión antigua, con otra firma y metadatos de reflexión: no se mezclan.
 
 **Analogía:** un decorador es un sello que se estampa en un documento: el documento es el mismo, pero el sello agrega una regla ("revisado", "registrar en el archivo").
@@ -294,14 +352,17 @@ flowchart LR
 Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track y compara el resultado con lo que esperabas.
 **Errores comunes:** activar `experimentalDecorators` y mezclar su firma antigua con la sintaxis estándar de TypeScript 5, produciendo errores de tipos confusos; esperar que un decorador de campo como `@positivo` se valide al compilar, cuando en realidad se ejecuta recién al crear cada instancia.
 
-#### ► CÓMO FUNCIONA
+#### Glosario del tema
+- **Decorador TC39 (TS 5)**: Sintaxis estándar de metaprogramación que recibe `(valor, context)` sin requerir banderas experimentales ni `reflect-metadata`.
+- **Decorator Context (`ClassMethodDecoratorContext`)**: Objeto proporcionado por el runtime con metadatos de la declaración decorada (`name`, `kind`, `static`, `private`, `addInitializer`).
+- **Preocupación transversal (cross-cutting concern)**: Comportamiento ortogonal al dominio (logging, métricas, validación inicial) encapsulado fuera del cuerpo del método.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ts-decoradores && cd ts-decoradores
@@ -377,6 +438,13 @@ npx tsc && node dist/decoradores.js
 Servicios registrados: [ 'Cotizador' ]
 ```
 
+> **Trampa común:** Asumir que un decorador de campo (`@positivo`) valida valores estáticamente en tiempo de compilación, o perder el `this` original al retornar una arrow function en lugar de `function (this: This, ...args)` en un decorador de método.
+
+#### Ejercicio verificable 5
+En el decorador `@registrar`, ¿por qué el wrapper devuelto usa `function (this: This, ...args: Args)` y `metodo.call(this, ...args)` en vez de una función flecha `(...args) => metodo(...args)`?
+
+**Respuesta esperada:** Porque las funciones flecha no tienen `this` dinámico; al invocar `cotizador.cotizar(...)`, `metodo` necesita conservar la instancia `cotizador` como `this` para poder leer `this.precioKilo` dentro de su cuerpo.
+
 </details>
 
 ### Tema 6: TypeScript avanzado: sobrecargas, tipos mapeados, condicionales y satisfies · Avanzado · 30 min
@@ -384,10 +452,16 @@ Servicios registrados: [ 'Cotizador' ]
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás declarar sobrecargas de funciones, derivar tipos con Omit, Pick y tipos mapeados, filtrar propiedades con tipos condicionales, construir nombres con tipos de plantilla y validar objetos con satisfies sin perder sus tipos literales. Prerrequisitos: Temas 1 a 4…
+#### Objetivos
+Al finalizar este tema podrás:
+- Declarar sobrecargas de funciones (`overloads`) que estrechan el tipo de retorno según el tipo del argumento de entrada.
+- Derivar tipos de manera segura con `Omit`, `Pick`, tipos mapeados, tipos condicionales, template literal types y el operador `satisfies`.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Un equipo anotó un mapa de tarifas como `const tarifas: Record<string, number> = { Bogotá: 5000, Medellín: 7000 }`; el compilador ensanchó las claves a `string` genérico y permitió escribir `tarifas.Bogota` (sin tilde) sin dar error, devolviendo `undefined` en runtime y cobrando `NaN`.
+
+> **Modelo mental:** En lugar de duplicar interfaces manualmente o ensanchar tipos con anotaciones `: Record<string, number>`, deriva vistas desde una fuente única de verdad (`Pick`, `Omit`, tipos mapeados) y valida diccionarios con `satisfies` para comprobar su forma conservando sus literales exactos.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     E[Envio] --> O[Omit costoInterno: EnvioPublico]
@@ -396,12 +470,17 @@ flowchart LR
     T[tarifas satisfies Record] --> K[keyof: Bogotá o Medellín]
 ```
 
+#### Glosario del tema
+- **`satisfies`**: Operador que verifica que una expresión cumple un tipo contrato sin ensanchar ni perder el tipo literal inferido de sus propiedades.
+- **Mapped / Conditional types**: Construcciones que transforman o filtran propiedades de un tipo existente (`{ [K in keyof T as ...]: ... }`).
+- **Template literal type**: Tipo construido por interpolación de literales (`al${Capitalize<Evento>}`) para generar nombres de eventos o rutas tipadas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ts-avanzado && cd ts-avanzado
@@ -475,6 +554,13 @@ BO-1: en ruta [ 'BO-2: en ruta', 'BO-3: en ruta' ]
 debe ser positivo [ 'guia', 'destino' ] 7000
 [ 'guia', 'kilos', 'destino' ] cerrar la guía
 ```
+
+> **Trampa común:** Olvidar que la firma de implementación de una función sobrecargada (`function buscar(entrada: string | string[])`) no es visible para quien llama a la función, o usar `: Record<string, number>` en lugar de `satisfies Record<string, number>` perdiendo el autocompletado de claves reales.
+
+#### Ejercicio verificable 6
+En el ejemplo de `tarifas`, si cambias `satisfies Record<string, number>` por una anotación explícita `const tarifas: Record<string, number> = { Bogotá: 5000, Medellín: 7000 }`, ¿qué le ocurre al tipo `CiudadConTarifa = keyof typeof tarifas` y a la línea `const ciudad: CiudadConTarifa = 'Cali'`?
+
+**Respuesta esperada:** `keyof typeof tarifas` se ensancha a `string | number` (o `string`) en vez de `'Bogotá' | 'Medellín'`, por lo que `const ciudad: CiudadConTarifa = 'Cali'` dejaría de fallar en compilación aunque `'Cali'` no exista en `tarifas`.
 
 </details>
 

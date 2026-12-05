@@ -11,10 +11,25 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear SesionContext para compartir el operador autenticado de RutaFlow con cualquier componente del árbol, sin pasarlo por props en cada nivel intermedio. Prerrequisitos: Módulo 3 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Crear un contexto (`SesionContext`) con `createContext` y exponer su valor mediante un `Provider` para compartir el operador autenticado.
+- Consumir el valor del contexto en componentes profundos (`BarraSuperior`) con `useContext` sin pasar props a través de niveles intermedios (`PanelEnvios`).
+- Identificar cuándo eliminar prop drilling con Context mejora la mantenibilidad del árbol de componentes.
+
+> **Problema real:** En RutaFlow, `operador` debe llegar desde `App` hasta `NombreOperador`, pasando por cuatro componentes intermedios (`Layout`, `PanelEnvios`, `BarraSuperior`, `MenuUsuario`) que no lo necesitan. Cada cambio en la firma de `operador` obliga a editar todos los niveles intermedios y acopla componentes que deberían ser independientes.
+
+> **Modelo mental:** Un Context es un canal de difusión descendente en el árbol de React: un `Provider` publica un valor y cualquier descendiente que invoque `useContext(SesionContext)` busca hacia arriba el `Provider` más cercano y se suscribe automáticamente a sus cambios, saltándose los componentes intermedios.
+
+#### Glosario del tema
+
+- **Prop drilling:** Práctica de pasar una prop manualmente a través de múltiples componentes intermedios que solo la reenvían sin usarla.
+- **Provider:** Componente asociado a un contexto que inyecta `value` a todo su subárbol y notifica a los consumidores cuando esa referencia cambia.
+- **useContext:** Hook que suscribe un componente al valor del `Provider` más cercano en el árbol (o al valor por defecto de `createContext` si no hay `Provider` encima).
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["App<br/>operador = Ana"]
@@ -43,7 +58,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 const ThemeContext = createContext({ tema: 'claro', setTema: () => {} });
@@ -97,6 +112,14 @@ function BarraSuperior() {
 npm run dev
 ```
 
+> **Trampa común:** Renderizar `BarraSuperior` fuera de `<SesionContext.Provider>` cuando el valor por defecto es `null` y desestructurar `const { operador } = useContext(SesionContext)`, lo que lanza `TypeError: Cannot destructure property 'operador' of 'null'`. Conviene envolver `useContext` en un custom hook que lance un error descriptivo si falta el Provider.
+
+#### Ejercicio verificable 1
+
+En el ejemplo de `SesionContext`, si renderizas `<BarraSuperior />` en una prueba unitaria sin envolverlo en `<SesionContext.Provider>`, ¿qué valor devuelve `useContext(SesionContext)` y qué ocurre en esa línea?
+
+**Respuesta esperada:** Devuelve `null` (el valor por defecto pasado a `createContext(null)`), y al intentar desestructurar `{ operador }` de `null` se lanza un `TypeError` en tiempo de render.
+
 </details>
 
 ### Tema 2: Cuándo Context es suficiente y cuándo no · Intermedio · 45 min
@@ -104,15 +127,30 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a medir cuántos componentes se re-renderizan cuando SesionContext cambia, y a decidir si ese costo es aceptable para el caso de RutaFlow. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Medir el impacto en re-renders cuando un `Provider` mezcla estado de baja frecuencia (`operador`) con estado de alta frecuencia (`filtroBusqueda`).
+- Explicar por qué todos los consumidores de un Context se re-renderizan cuando cambia el objeto `value`, aunque solo lean una propiedad que no cambió.
+- Decidir cuándo separar contextos o mover un estado fuera de Context para mantener fluida la interfaz.
+
+> **Problema real:** Un desarrollador agrega `filtroBusqueda` al mismo `SesionContext` donde vive `operador`. Cada vez que el usuario teclea una letra en `CampoBusqueda`, se crea un nuevo objeto `value={{ operador, filtroBusqueda, setFiltroBusqueda }}` y se re-renderizan `BarraSuperior` y todos los demás consumidores de sesión, degradando el rendimiento al escribir.
+
+> **Modelo mental:** Context no tiene suscripción selectiva por campo: React compara el `value` del `Provider` con `Object.is` y fuerza el re-render de **cada** componente que llamó a `useContext` sobre ese contexto, sin importar qué propiedad desestructuró. Por eso Context funciona muy bien para datos globales poco cambiantes y mal para estados de alta frecuencia compartidos en un mismo objeto.
+
+#### Glosario del tema
+
+- **Consumidor de contexto:** Todo componente que invoca `useContext(MiContext)` y queda suscrito a cualquier cambio de referencia en el `value` del `Provider`.
+- **Re-render en cascada:** Propagación de renders a múltiples componentes no relacionados que consumen un mismo contexto sobrecargado.
+- **Separación de contextos:** Técnica de dividir un contexto monolítico en contextos más pequeños según su frecuencia de cambio (por ejemplo, sesión por un lado y filtros o estado local por otro).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 Context apropiado: tema, idioma, usuario autenticado (cambia poco, se lee en muchos lugares)
 Context problemático: valor de un input en cada tecla (cambia mucho, re-renderiza TODOS los consumidores)
@@ -156,6 +194,14 @@ function CampoBusqueda() {
 npm run dev
 ```
 
+> **Trampa común:** Pensar que envolver `BarraSuperior` en `React.memo` evita que se re-renderice cuando cambia `filtroBusqueda` en `SesionContext`: `React.memo` solo omite renders por props iguales, nunca bloquea actualizaciones provenientes de un `useContext` al que el componente está suscrito.
+
+#### Ejercicio verificable 2
+
+En el ejemplo de `App`, `BarraSuperior` solo desestructura `{ operador }` de `SesionContext` y `operador` nunca cambia. Al escribir 5 letras en `CampoBusqueda`, ¿se imprime `'render de BarraSuperior'` 5 veces y por qué?
+
+**Respuesta esperada:** Sí, se imprime 5 veces: cada tecla llama a `setFiltroBusqueda`, re-renderiza `App` con un nuevo objeto `value={{ operador, filtroBusqueda, setFiltroBusqueda }}`, y `useContext` re-renderiza a todos los consumidores de `SesionContext` sin distinguir qué propiedad leen.
+
 </details>
 
 ### Tema 3: Componentes compuestos, render props y hooks personalizados · Avanzado · 45 min
@@ -163,10 +209,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a construir Pestanias/Pestanias.Panel (un componente compuesto) para organizar el panel de operador en pestañas ("Envíos activos", "Historial"), coordinadas internamente sin que quien lo usa gestione ese estado. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Construir un componente compuesto (`Pestanias` y `Pestanias.Panel`) que coordine su estado interno (`activa`) mediante un Context privado.
+- Ofrecer una API declarativa y flexible para quien consume el componente sin exponerle props de configuración rígidas ni gestión manual de estado.
+- Distinguir cuándo elegir componentes compuestos, render props o hooks personalizados para compartir lógica de UI.
+
+> **Problema real:** Un componente `<Pestanias tabs={[{ titulo, contenido }]} />` basado en un array rígido de props crece con decenas de opciones (`renderHeader`, `iconos`, `extraClass`) en cuanto cada pantalla necesita insertar un botón o un badge distinto entre las pestañas, volviéndose imposible de mantener.
+
+> **Modelo mental:** En el patrón de componentes compuestos, el componente padre (`Pestanias`) posee el estado y un Context interno, mientras los subcomponentes (`Pestanias.Panel`) se comunican implícitamente con él a través de ese Context. Quien usa el componente controla libremente el JSX y el orden, y la coordinación ocurre bajo el capó.
+
+#### Glosario del tema
+
+- **Componente compuesto (Compound Component):** Conjunto de componentes diseñados para trabajar juntos compartiendo estado implícito vía Context (como `<Pestanias>` y `<Pestanias.Panel>`).
+- **Render prop:** Patrón en el que un componente recibe una función como prop (o `children`) para delegar cómo renderizar ciertos datos calculados internamente.
+- **Custom hook:** Función cuyo nombre comienza por `use` que encapsula y reutiliza lógica con estado o efectos entre distintos componentes sin acoplar su marcado.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["Pestanias<br/>Context privado<br/>estado interno: activa"]
@@ -191,7 +252,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 import { createContext, useContext, useState } from 'react';
@@ -226,5 +287,13 @@ export default function App() {
 ```bash
 npm run dev
 ```
+
+> **Trampa común:** Usar `Pestanias.Panel` fuera de `<Pestanias>` sin validar el contexto: conviene añadir una comprobación `if (!ctx) throw new Error('Pestanias.Panel debe usarse dentro de <Pestanias>')` para dar un fallo claro en desarrollo.
+
+#### Ejercicio verificable 3
+
+En `Pestanias`, ¿qué pasaría si en `App` montaras dos grupos `<Pestanias>` independientes en la misma página y cambiaras a la pestaña «Historial» en el primero?
+
+**Respuesta esperada:** Solo cambiaría el primer grupo `<Pestanias>`, porque cada instancia de `<Pestanias>` crea su propio `useState(0)` y su propio `<PestaniasContext.Provider>`, aislando el estado activo de cada conjunto de pestañas.
 
 </details>

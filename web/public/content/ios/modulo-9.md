@@ -105,7 +105,7 @@ Este tema usa **los errores con `throws`** (Módulo 0) y **los paquetes de Swift
 - **Ejemplo:** el objetivo `Pruebas` de `RutaPruebas.xcodeproj`, con las pruebas del núcleo copiadas.
 - **Error típico:** hacer trabajo pesado o de red al arrancar la app: retrasa (o rompe) todas las pruebas alojadas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Antes de cerrar la caja del día, alguien cuenta los billetes con una lista de control: «el paquete de 1,2 kg cobró
@@ -626,7 +626,7 @@ Este tema usa **`async`/`await`, `Task` y la cancelación** (Módulo 4) y **las 
 - **Ejemplo:** `testAvisos` en `AsincronasTests.swift`.
 - **Error típico:** usar `wait(for:)` (síncrono) dentro de una prueba `async`; en Swift 6 se usa `await fulfillment(of:)`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un inspector de calidad no escribe un informe distinto para cada paquete que revisa. Usa una planilla con columnas
@@ -1208,7 +1208,7 @@ Este tema usa **los protocolos** (Módulo 0), **los actores y `Sendable`** (Mód
 - **Ejemplo:** `configuracion.protocolClasses = [ProtocoloFalso.self]` antes de crear `URLSession(configuration: configuracion)`.
 - **Error típico:** cambiar `protocolClasses` después de crear la sesión: la sesión copia la configuración al crearse y la petición sale a la red real.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En un simulacro de evacuación no se prende fuego al edificio. Se usa humo artificial, una alarma de prueba y una
@@ -1845,7 +1845,7 @@ Este tema usa **las pruebas alojadas** (Tema 1), **`@Observable`** (Módulo 2) y
 - **Ejemplo:** `xcodebuild build-for-testing -scheme RutaPruebas -destination "$DESTINO"` y luego `xcodebuild test-without-building` con los mismos argumentos.
 - **Error típico:** editar una prueba y ejecutar solo `test-without-building`: corre la versión anterior y el cambio no se ve.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una imprenta guarda una hoja aprobada de cada folleto. Cada tiraje nuevo se pone encima, a contraluz, y cualquier

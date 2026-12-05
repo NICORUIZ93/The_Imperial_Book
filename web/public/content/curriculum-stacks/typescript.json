@@ -138,6 +138,129 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Genéricos con restricciones, `keyof` y tipos indexados",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-genericos-con-restricciones-keyof-y-tipos-indexados"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Uniones discriminadas, tipos nominales (branded) y exhaustividad",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-uniones-discriminadas-tipos-nominales-branded-y-exhaustividad"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tipos mapeados, condicionales, `infer` y Template Literals",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-tipos-mapeados-condicionales-infer-y-template-literals"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Errores tipados con el patrón `Result<T, E>` frente a `throw`",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-errores-tipados-con-el-patron-result-t-e-frente-a-throw"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Concurrencia acotada, timeouts y cancelación con `AbortSignal`",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-concurrencia-acotada-timeouts-y-cancelacion-con-abortsignal"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Arquitectura modular, inversión de dependencias y fronteras limpias",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-arquitectura-modular-inversion-de-dependencias-y-fronteras-limpias"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Configuración de `tsconfig.json`, `Project References` y diagnóstico de lentitud",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-configuracion-de-tsconfig-json-project-references-y-diagnostico-de-lentitud"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas de tipos en CI con `expectTypeOf` y contratos evolutivos",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-pruebas-de-tipos-en-ci-con-expecttypeof-y-contratos-evolutivos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Empaquetado ESM moderno, mapas de exportación y migración gradual",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-empaquetado-esm-moderno-mapas-de-exportacion-y-migracion-gradual"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

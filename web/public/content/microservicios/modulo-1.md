@@ -74,12 +74,12 @@ console.log(toHttpError(new Error('invalid')).status, toHttpError(new Error('db 
 
 > **Trampa común:** Olvidar `return` tras `res.status(400).json(...)`, provocando que el código continúe debajo e intente responder de nuevo (`Cannot set headers after they are sent to the client`).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Middleware**: función en el pipeline HTTP que inspecciona o transforma `req`/`res`, finaliza la respuesta o delega con `next()`.
 - **`ERR_HTTP_HEADERS_SENT`**: error fatal lanzado en Node cuando se intenta modificar cabeceras o cuerpo tras haber enviado ya la respuesta al socket.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿En qué orden debe registrarse el middleware de 4 parámetros `(err, req, res, next)` en Express?
 
@@ -151,12 +151,12 @@ NestJS ejecuta cada etapa en orden estricto:
 
 > **Trampa común:** Instanciar servicios manualmente con `new OrdersService()` dentro de un controlador NestJS en vez de recibirlos por constructor, rompiendo el contenedor DI y bloqueando los tests con mocks/dobles.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Provider**: clase anotada con `@Injectable()` gestionada por el contenedor IoC de NestJS para servir lógica o adaptadores.
 - **Guard vs Pipe**: el Guard autoriza si la petición puede pasar (`401`/`403`); el Pipe valida y transforma datos de entrada (`400`).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué falla si inyectas `UsersService` en `OrdersModule` sin exportarlo desde `UsersModule`?
 
@@ -211,12 +211,12 @@ Sin `whitelist: true` (en `class-validator`) ni `.strict()` / selección explíc
 
 > **Trampa común:** Olvidar `forbidNonWhitelisted` / stripping en NestJS y hacer `repo.save(body)` confiando en el tipo TypeScript del controlador.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Schema-first (Zod)**: definición declarativa de reglas en runtime de la que además se infiere automáticamente el tipo TypeScript (`z.infer<typeof OrderSchema>`).
 - **`ValidationPipe` whitelist**: filtro que elimina cualquier propiedad entrante que no tenga decoradores declarados en el DTO.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un tipo `interface OrderInput { qty: number }` de TypeScript nunca impide que llegue `qty: "abc"` por HTTP?
 
@@ -263,12 +263,12 @@ Estandariza colecciones mediante sobres DTO uniformes (`{ items, nextCursor, lim
 
 > **Trampa común:** Usar desestructuración `{ ...user }` o `res.json(prismaUser)` porque "ahora mismo no hay campos secretos": basta que alguien añada `internalRiskScore` en BD meses después para filtrarlo en producción sin querer.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Proyección allowlist**: construir un nuevo objeto enumerando únicamente los atributos públicos permitidos.
 - **Desacoplamiento de contrato**: capacidad de renombrar columnas o migrar estructura de tablas sin alterar los campos JSON públicos.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Corrige esta función vulnerable: `app.get('/me', async (req, res) => res.json(await db.findUser(req.userId)))`.
 
@@ -322,12 +322,12 @@ Publica `/openapi.json` en entornos de integración para generar automáticament
 
 > **Trampa común:** Mantener manualmente un `swagger.yaml` separado del código en lugar de derivarlo de los DTOs/schemas reales o verificarlo automáticamente con tests HTTP.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Single Source of Truth**: derivar la especificación OpenAPI directamente desde los esquemas runtime (Zod / `@nestjs/swagger`) para evitar divergencias.
 - **OpenAPI 3.1**: versión actual compatible con JSON Schema completo para describir endpoints, esquemas y errores.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Qué ventaja clave aporta `@asteasolutions/zod-to-openapi` (o el plugin de `@nestjs/swagger`) frente a editar un YAML a mano?
 

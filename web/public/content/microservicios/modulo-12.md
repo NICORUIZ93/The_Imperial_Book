@@ -51,12 +51,12 @@ Si un servicio alberga varios subdominios claros (p. ej. un monolito modular en 
 
 > **Trampa común:** Importar `process.env.DATABASE_URL` o `express.Request` directamente dentro de funciones en `domain/`: vuelve imposibles los tests unitarios puros y esconde dependencias implícitas.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Separación de capas**: organización del código que obliga a depender desde detalles técnicos (`api`/`infra`) hacia el núcleo estable (`domain`).
 - **Configuración fail-fast**: lectura y validación central de todas las variables requeridas en `config/` antes de abrir el puerto HTTP.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si necesitas cambiar el driver de caché de memoria local a Redis, ¿qué única carpeta interna debería modificarse si aplicaste capas limpias?
 
@@ -106,12 +106,12 @@ Nunca empaquetes archivos `.env` dentro de imágenes Docker ni pongas claves pri
 
 > **Trampa común:** Leer `const secret = process.env.JWT_SECRET || 'dev-secret'` como fallback: si olvidas definir `JWT_SECRET` en producción, el servicio arranca firmando tokens JWT con el texto público `'dev-secret'`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`--env-file` / `dotenv`**: carga de pares clave/valor desde archivo local hacia `process.env` para desarrollo.
 - **`.env.example`**: plantilla versionada sin valores sensibles que sirve de contrato documental del entorno necesario.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué `const port = process.env.PORT || 'dev'` o un fallback inseguro de secreto `process.env.API_KEY ?? 'test'` es peligroso en producción?
 
@@ -168,12 +168,12 @@ console.log(pickRoundRobin('billing', 1));
 
 > **Trampa común:** Cachear indefinidamente la IP resuelta de un servicio al arrancar el servidor (`dns.lookup` único guardado en variable global).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Registro con Health Check**: comprobación periódica (`/health`) tras la cual el registro retira automáticamente nodos colgados del tráfico entrante.
 - **Endpoints (Kubernetes)**: lista dinámica de IPs activas y listas asociada a un `Service` lógico.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un health check pasivo ("el proceso responde TCP") es insuficiente frente a un `readiness` HTTP real antes de recibir tráfico en discovery?
 
@@ -221,12 +221,12 @@ Distingue dos cosas diferentes:
 
 > **Trampa común:** Permitir recarga en vivo sin fallback *Last Known Good* ni validación de tipos sobre cambios remotos en producción.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Configuration Drift**: divergencia progresiva entre entornos o réplicas cuando la configuración se edita manualmente por servidor en lugar de venir de fuente única versionada.
 - **Feature Flag**: conmutador runtime auditado para activar, segmentar o apagar capacidades de negocio sin nuevo despliegue de código.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si gestionas 20 réplicas en Kubernetes, ¿por qué conviene separar configuración estructural (ConfigMaps inmutables con rolling update) de feature flags de negocio en runtime?
 

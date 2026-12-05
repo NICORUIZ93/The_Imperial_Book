@@ -60,12 +60,12 @@ public class SecurityConfig {
 
 > **Trampa común:** Usar `permitAll()` en `/actuator/**` o configurar `.anyRequest().permitAll()` al final de reglas para "evitar problemas de rutas nuevas", dejando endpoints olvidados abiertos en producción.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`SecurityFilterChain`**: cadena ordenada de filtros Servlet que intercepta peticiones antes de llegar al `DispatcherServlet` para autenticar, autorizar y proteger cabeceras.
 - **Deny-by-default**: principio donde todo endpoint no autorizado explícitamente queda bloqueado (`.anyRequest().denyAll()`).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué es aceptable `.csrf(csrf -> csrf.disable())` en una API REST pura consumida mediante cabecera `Authorization: Bearer <jwt>` y jamás en aplicaciones basadas en cookies de sesión?
 
@@ -120,12 +120,12 @@ En Spring Security Resource Server, configurar `spring.security.oauth2.resources
 
 > **Trampa común:** Olvidar validar el claim **`aud` (audience)** aceptando cualquier token emitido por el IdP aunque pertenezca a otro cliente o microservicio distinto dentro de la misma organización.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **JWKS (JSON Web Key Set)**: endpoint JSON estándar del proveedor de identidad que publica claves públicas para verificar firmas JWT permitiendo rotación sin downtime.
 - **OAuth2 vs OIDC**: OAuth2 delega autorización (Access Token / scopes); OpenID Connect (OIDC) añade capa de identidad autenticada sobre OAuth2 (ID Token / UserInfo).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un microservice Backend actúa como *OAuth2 Resource Server* validando Access Tokens y jamás debe guardar secretos en el frontend SPA para pedir tokens?
 
@@ -178,12 +178,12 @@ En Spring Security añade `@EnableMethodSecurity` y protege métodos con `@PreAu
 
 > **Trampa común:** Validar solo `isAuthenticated()` o `@PreAuthorize("hasRole('USER')")` asumiendo que nadie cambiará un UUID o ID entero en la URL para leer registros de otro tenant.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **BOLA / IDOR (Broken Object Level Authorization)**: vulnerabilidad crítica al omitir comprobar si el usuario autenticado es realmente dueño o autorizado sobre el ID del objeto solicitado.
 - **mTLS (Mutual TLS)**: protocolo de autenticación bidireccional entre cliente y servidor base de arquitecturas Zero-Trust internas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo previenes errores BOLA en un entorno multi-tenant desde la capa de persistencia Spring Data JPA?
 
@@ -231,12 +231,12 @@ public class SupplyChainGate {
 
 > **Trampa común:** Borrar una contraseña comprometida haciendo un nuevo `git commit` encima sin rotar inmediatamente la credencial (sigue intacta para siempre en el historial `git log`).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **SBOM (Software Bill of Materials)**: inventario legible por máquina de todas las dependencias directas, transitivas y paquetes OS presentes en un artefacto o contenedor.
 - **CVE Scanning**: análisis automatizado del SBOM e imagen de contenedor frente a bases públicas de vulnerabilidades antes del despliegue.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si un commit ya enviado a GitHub contenía una clave de API privada, ¿basta con sobrescribir la línea en un segundo commit?
 

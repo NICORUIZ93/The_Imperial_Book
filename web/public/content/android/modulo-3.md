@@ -11,15 +11,40 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás exponer un estado de pantalla desde un ViewModel con StateFlow, garantizando que siempre haya un valor actual disponible.
+#### Objetivos
+Al finalizar este tema podrás:
+- Modelar los estados mutuamente excluyentes de una pantalla (`Cargando`, `Exito`, `Error`) usando una `sealed class` o `sealed interface` en Kotlin.
+- Exponer estado reactivo desde un `ViewModel` con el patrón de encapsulación `MutableStateFlow` privado + `StateFlow` público (`asStateFlow()`).
+- Explicar por qué `StateFlow` garantiza siempre un valor inicial y entrega el último estado inmediatamente a cualquier observador nuevo.
+
+> **Problema real:** Si una pantalla lee tres banderas booleanas separadas (`cargando`, `tieneError`, `datosCargados`), tarde o temprano ocurre un estado imposible como `cargando = true` y `tieneError = true` a la vez, o al rotar la pantalla la UI queda en blanco esperando una nueva emisión. `StateFlow` combinado con un tipo sellado elimina los estados inválidos y sobrevive a cambios de configuración dentro del `ViewModel`.
+
+> **Modelo mental:** Un `StateFlow` es como una pizarra con un único valor escrito en todo momento. Solo el `ViewModel` tiene el marcador (`MutableStateFlow`) para borrar y reescribir la pizarra; la UI solo puede mirarla (`StateFlow`) y siempre ve inmediatamente lo que está escrito hoy, aunque llegue tarde tras una rotación.
+
+#### Glosario del tema
+
+- **`StateFlow` / `MutableStateFlow`**:
+  - **Definición técnica:** Flujo caliente (*hot flow*) de `kotlinx.coroutines.flow` que mantiene un único valor actual observable, exige un valor inicial y aplica `distinctUntilChanged` automáticamente por igualdad estructural.
+  - **En palabras sencillas:** Una caja observable que siempre tiene un estado dentro y avisa a la UI cada vez que ese estado cambia por uno distinto.
+  - **Ejemplo:** `private val _estado = MutableStateFlow<EstadoUI>(EstadoUI.Cargando)` + `val estado: StateFlow<EstadoUI> = _estado.asStateFlow()`.
+  - **Error típico:** Exponer `_estado` como `MutableStateFlow` público, permitiendo que cualquier composable mute el estado directamente y rompa la arquitectura unidireccional.
+- **`sealed class` / `sealed interface`**:
+  - **Definición técnica:** Jerarquía cerrada de tipos cuyas subclases directas son conocidas en tiempo de compilación, permitiendo expresiones `when` exhaustivas sin rama `else`.
+  - **En palabras sencillas:** Una lista cerrada de estados posibles para tu pantalla, donde el compilador te avisa si olvidaste dibujar alguno.
+  - **Ejemplo:** `sealed class EstadoUI { object Cargando : EstadoUI(); data class Exito(val datos: List<String>) : EstadoUI(); data class Error(val mensaje: String?) : EstadoUI() }`.
+  - **Error típico:** Usar `List` mutable (`MutableList`) dentro de un `data class` en `StateFlow`: si mutas la misma instancia de lista in-place, `StateFlow` detecta que `nuevo == anterior` y no emite la actualización.
+- **`viewModelScope`**:
+  - **Definición técnica:** `CoroutineScope` vinculado al ciclo de vida del `ViewModel` (con `SupervisorJob` y `Dispatchers.Main.immediate`) que se cancela automáticamente en `onCleared()`.
+  - **En palabras sencillas:** El espacio seguro donde el `ViewModel` lanza tareas asíncronas sabiendo que se cancelarán solas cuando la pantalla se destruya definitivamente.
+  - **Ejemplo:** `fun cargar() = viewModelScope.launch { ... }`.
+  - **Error típico:** Usar `GlobalScope.launch` dentro de un `ViewModel`, generando fugas de memoria y corrutinas huérfanas que siguen ejecutándose tras cerrar la pantalla.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── ViewModel ──────────────────────────────┐
 │ private val _estado = MutableStateFlow(Cargando)  │
@@ -81,6 +106,20 @@ class TareasViewModelConEstado(private val repo: FuenteDeTareas) : ViewModel() {
 ./gradlew :app:compileDebugKotlin
 ```
 
+> **Trampa común:** Mutar una colección existente dentro de `StateFlow` (por ejemplo, `lista.add("Nueva")` y volver a asignar la misma referencia) o capturar `CancellationException` dentro de `catch (e: Exception)` sin relanzarla. Lo primero hace que `StateFlow` ignore la emisión por igualdad; lo segundo rompe la cancelación cooperativa de corrutinas cuando el `ViewModel` se limpia.
+
+#### Ejercicio verificable 1
+En `TareasViewModelConEstado`, ¿por qué `_estado` se declara `private` y se expone `val estado: StateFlow<EstadoUI> = _estado.asStateFlow()`, y qué recibe un nuevo colector que empieza a observar `estado` después de que `cargar()` ya terminó con éxito?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Encapsular `_estado` como `private` y exponerlo con `asStateFlow()` garantiza que solo el `ViewModel` pueda modificar el estado (la UI solo tiene permiso de lectura). Además, como `StateFlow` siempre conserva su último valor (`replay = 1`), un observador nuevo recibe de inmediato `EstadoUI.Exito(...)` sin necesidad de volver a llamar a `cargar()`.
+
+</details>
+
+**Respuesta esperada:** `asStateFlow()` impide que la UI mute el estado directamente, y cualquier observador nuevo recibe de forma inmediata el último valor almacenado (`EstadoUI.Exito(...)`) sin esperar una nueva emisión.
+
 </details>
 
 ### Tema 2: collectAsStateWithLifecycle y UDF · Intermedio · 40 min
@@ -88,10 +127,17 @@ class TareasViewModelConEstado(private val repo: FuenteDeTareas) : ViewModel() {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás observar un StateFlow desde Compose de forma consciente del ciclo de vida, y explicar el principio UDF que rige la dirección del flujo de datos.
+#### Objetivos
+Al finalizar este tema podrás:
+- Observar un `StateFlow` desde Jetpack Compose usando `collectAsStateWithLifecycle()` para pausar la recolección automáticamente cuando la UI pasa a segundo plano.
+- Aplicar el patrón Unidirectional Data Flow (UDF) separando el flujo descendente de estado del flujo ascendente de eventos de usuario.
+- Comparar el impacto en batería y recursos de `collectAsStateWithLifecycle()` frente a `collectAsState()`.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Si una pantalla recolecta un `Flow` continuo (por ejemplo, ubicación GPS, sockets o consultas reactivas de Room) usando `collectAsState()`, la recolección sigue activa incluso cuando el usuario minimiza la app, drenando batería y disparando trabajo innecesario en background. Además, si la UI modifica estado compartido por su cuenta, rastrear qué provocó un bug visual se vuelve casi imposible.
+
+> **Modelo mental:** UDF es un circuito cerrado de un solo sentido: el `ViewModel` empuja estado inmutable hacia abajo y la UI solo renderiza ese estado y envía intenciones (lambdas) hacia arriba. `collectAsStateWithLifecycle` actúa como un interruptor conectado al `LifecycleOwner`: enciende la escucha en `STARTED` y la apaga automáticamente en `STOPPED`.
+
+#### LA ANALOGÍA
 **Conceptos clave:** recolección consciente del ciclo de vida, flujo de datos en una única dirección.
 
 `collectAsStateWithLifecycle` pausa automáticamente la recolección cuando la Activity va a background (tras `onStop`, Módulo 1) y la reanuda al volver a foreground, ahorrando recursos que `collectAsState` (la versión simple, sin esa consciencia) desperdiciaría. UDF generaliza el state hoisting del Módulo 2 hacia la relación completa `ViewModel`↔UI: el estado fluye desde el `ViewModel` hacia la UI, y las intenciones del usuario fluyen en la dirección contraria, nunca al revés.
@@ -106,12 +152,30 @@ Al finalizar podrás observar un StateFlow desde Compose de forma consciente del
 └──────────────── la UI NUNCA modifica el estado directamente ─────────────────────┘
 ```
 
+#### Glosario del tema
+
+- **`collectAsStateWithLifecycle()`**:
+  - **Definición técnica:** Función composable de `androidx.lifecycle.compose` que convierte un `StateFlow` o `Flow` en un `State<T>` de Compose, recolectando solo mientras el `Lifecycle` está al menos en `Lifecycle.State.STARTED` (configurable mediante `minActiveState`).
+  - **En palabras sencillas:** La forma recomendada en Android de conectar un `Flow` con Compose para que deje de escuchar cuando la app está en segundo plano.
+  - **Ejemplo:** `val estado by viewModel.estado.collectAsStateWithLifecycle()`.
+  - **Error típico:** Usar `collectAsState()` en apps Android por costumbre, manteniendo flujos upstream activos cuando la `Activity` ya recibió `onStop()`.
+- **UDF (Unidirectional Data Flow)**:
+  - **Definición técnica:** Patrón arquitectónico donde el estado fluye exclusivamente desde el poseedor de estado (`ViewModel`) hacia la UI, y los eventos fluyen exclusivamente desde la UI hacia el poseedor de estado.
+  - **En palabras sencillas:** Los datos bajan, los clics suben; nunca al revés.
+  - **Ejemplo:** `PantallaTareas(estado = estado, onRecargar = viewModel::cargar)`.
+  - **Error típico:** Pasar el `ViewModel` completo hasta composables pequeños e invocar cambios de estado desde varios sitios sin una única fuente de verdad.
+- **Recomposición dirigida por `State<T>`**:
+  - **Definición técnica:** Mecanismo del runtime de Compose que suscribe automáticamente el alcance composable que lee `.value` (o el delegado `by`) y re-ejecuta únicamente ese alcance cuando el valor cambia.
+  - **En palabras sencillas:** Compose recuerda qué parte de la pantalla leyó el estado y solo redibuja esa parte cuando cambia.
+  - **Ejemplo:** `val estado by viewModel.estado.collectAsStateWithLifecycle()` seguido de `when (val actual = estado) { ... }`.
+  - **Error típico:** Hacer cast inseguro `(estado as EstadoUI.Exito)` sobre una propiedad delegada `by` en lugar de capturarla en una variable local `when (val actual = estado)`, lo que impide el smart cast de Kotlin y puede fallar si el valor cambia entre líneas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── Usuario hace click ──▶ ViewModel.accion() ──▶ actualiza StateFlow ──▶ Compose recompone ─┐
 │                                                                                                │
@@ -147,6 +211,20 @@ fun PantallaTareasUDF(viewModel: TareasViewModelConEstado) {
 ./gradlew :app:compileDebugKotlin
 ```
 
+> **Trampa común:** Llamar `viewModel.cargar()` directamente en el cuerpo del composable `PantallaTareasUDF` fuera de un `LaunchedEffect` o del `init` del `ViewModel`. Cada recomposición volvería a disparar la petición de red en bucle infinito.
+
+#### Ejercicio verificable 2
+¿Qué diferencia concreta ocurre cuando el usuario pulsa el botón Home (llevando la app a background tras `onStop`) si `PantallaTareasUDF` usa `collectAsStateWithLifecycle()` en lugar de `collectAsState()`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Con `collectAsStateWithLifecycle()`, la recolección del `StateFlow` se detiene automáticamente al caer el ciclo de vida por debajo de `STARTED` (tras `onStop`), liberando recursos upstream (como flujos `SharingStarted.WhileSubscribed` o queries reactivas) y se reanuda al volver a foreground. Con `collectAsState()`, la recolección permanece activa en segundo plano mientras el composable siga en la composición.
+
+</details>
+
+**Respuesta esperada:** `collectAsStateWithLifecycle()` pausa la recolección al pasar la app a background (`onStop`) y la reanuda al volver a foreground, mientras que `collectAsState()` sigue recolectando innecesariamente en background.
+
 </details>
 
 ### Tema 3: SharedFlow para eventos de un solo uso · Intermedio · 40 min
@@ -154,15 +232,40 @@ fun PantallaTareasUDF(viewModel: TareasViewModelConEstado) {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás explicar por qué un SharedFlow puede perder un evento de un solo uso (como mostrar un Snackbar) y modelarlo, como recomienda la guía oficial de eventos de UI, como estado que la UI consume y confirma, sin que se repita tras una rotación ni se pierda.
+#### Objetivos
+Al finalizar este tema podrás:
+- Explicar por qué un `SharedFlow` sin replay puede perder eventos de un solo uso (como mostrar un `Snackbar`) durante rotaciones o transiciones a segundo plano.
+- Modelar eventos de UI como propiedades del `UiState` que la UI consume mediante `LaunchedEffect` y confirma al `ViewModel` (`mensajeMostrado()`).
+- Usar `_estado.update { it.copy(...) }` para actualizar estado de manera atómica y segura frente a concurrencia.
+
+> **Problema real:** Un error clásico en Android es enviar un evento `"Tarea guardada"` por un `SharedFlow(replay = 0)` justo mientras la pantalla se está recreando por una rotación o volviendo de background: nadie está recolectando en ese milisegundo y el usuario jamás ve la confirmación. Y si se usa `replay = 1` sin limpieza, el `Snackbar` vuelve a aparecer cada vez que el usuario gira el teléfono.
+
+> **Modelo mental:** En la arquitectura oficial de Android, un mensaje puntual al usuario no es un "disparo al aire" (*fire-and-forget*), sino un estado temporal: *"existe un mensaje pendiente de mostrar"*. Permanece en el `StateFlow` hasta que la UI confirma explícitamente que ya lo mostró y el `ViewModel` lo limpia a `null`.
+
+#### Glosario del tema
+
+- **`SharedFlow` sin replay**:
+  - **Definición técnica:** Flujo caliente multicast (`MutableSharedFlow(replay = 0)`) que entrega emisiones únicamente a los colectores activos en el instante exacto de la emisión.
+  - **En palabras sencillas:** Un altavoz en vivo: si no estabas en la sala cuando hablaron, te perdiste el anuncio.
+  - **Ejemplo:** `private val _eventos = MutableSharedFlow<String>()` (riesgoso para eventos de UI que no deben perderse).
+  - **Error típico:** Usar `SharedFlow` para navegación o mensajes críticos de confirmación asumiendo garantía de entrega aunque la UI esté pausada por `collectAsStateWithLifecycle()`.
+- **Evento modelado como estado + confirmación**:
+  - **Definición técnica:** Patrón recomendado por Android Architecture Guidelines donde el evento se representa como campo nullable o cola de elementos con ID único en el `UiState`, y la UI invoca un callback de consumo tras procesarlo.
+  - **En palabras sencillas:** Dejar una nota pegada en la pizarra que solo se despega cuando la UI avisa "ya la leí y la mostré".
+  - **Ejemplo:** `mensajeUsuario: String? = null` + `LaunchedEffect(mensaje) { snackbarHostState.showSnackbar(mensaje); viewModel.mensajeMostrado() }`.
+  - **Error típico:** Olvidar llamar a `viewModel.mensajeMostrado()` después de `showSnackbar(mensaje)`, haciendo que el mismo `Snackbar` reaparezca tras cada rotación.
+- **`MutableStateFlow.update { ... }`**:
+  - **Definición técnica:** Función de extensión atómica basada en *compare-and-set* (CAS) que lee el estado actual, aplica la transformación y reintenta si otro hilo modificó el estado en paralelo.
+  - **En palabras sencillas:** La forma segura de actualizar un `data class` en `StateFlow` sin pisar cambios hechos al mismo tiempo por otra corrutina.
+  - **Ejemplo:** `_estado.update { it.copy(guardando = false, mensajeUsuario = "Tarea guardada") }`.
+  - **Error típico:** Escribir `_estado.value = _estado.value.copy(...)` desde dos corrutinas concurrentes, provocando condiciones de carrera donde una sobrescribe el cambio de la otra.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── StateFlow (estado persistente) ─────────────┐
 │ nuevo observador SIEMPRE recibe el valor actual     │
@@ -232,6 +335,20 @@ estado.mensajeUsuario?.let { mensaje ->
 }
 ```
 
+> **Trampa común:** Usar únicamente el texto `mensaje` como clave si pudieran producirse dos errores idénticos seguidos sin limpieza intermedia, o emitir el `Snackbar` directamente fuera de `LaunchedEffect`. En apps de producción, si dos eventos pueden tener el mismo texto, envuelve el mensaje en un `data class MensajeUi(val id: Long, val texto: String)` para que cada ocurrencia tenga clave única.
+
+#### Ejercicio verificable 3
+Si el usuario pulsa "Guardar", el `ViewModel` pone `mensajeUsuario = "Tarea guardada"` mientras el teléfono está rotando (la `Activity` se recrea durante 200 ms), ¿qué sucede con el `Snackbar` usando `EventosTareasViewModel` + `LaunchedEffect` + `mensajeMostrado()`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Como `mensajeUsuario` vive en el `StateFlow` del `ViewModel` (que sobrevive a la rotación), cuando la nueva `Activity` termina de crearse y comienza a recolectar `estado`, lee `"Tarea guardada"`, ejecuta el `LaunchedEffect`, muestra el `Snackbar` y solo entonces llama a `viewModel.mensajeMostrado()`, poniendo `mensajeUsuario = null`. El mensaje ni se pierde durante la rotación ni se repite en una rotación posterior.
+
+</details>
+
+**Respuesta esperada:** El `Snackbar` no se pierde durante la rotación porque sigue en el `StateFlow`; al recrearse la UI se muestra una única vez y `mensajeMostrado()` lo limpia a `null` para evitar repeticiones.
+
 </details>
 
 ### Tema 4: Restaurar un borrador tras recreación: remember no equivale a rememberSaveable · Intermedio · 40 min
@@ -239,15 +356,40 @@ estado.mensajeUsuario?.let { mensaje ->
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar distinguirás recomposición, recreación de Activity y restauración del estado de un campo. Prerrequisitos: Kotlin, estado Compose y ciclo de vida. Android Studio y emulador con rotación habilitada. El ejemplo independiente parte de un proyecto nuevo Empty Activity con…
+#### Objetivos
+Al finalizar este tema podrás:
+- Distinguir con precisión entre recomposición de Compose, recreación de `Activity` (cambio de configuración) y muerte del proceso del sistema (*process death*).
+- Elegir `rememberSaveable` en lugar de `remember` para preservar borradores de entrada de usuario que deben sobrevivir a rotaciones y restauración de estado.
+- Explicar qué tipos soporta `rememberSaveable` de fábrica (`Bundle`) y cuándo hace falta un `Saver` personalizado o persistencia real.
+
+> **Problema real:** Un usuario escribe una observación larga en un `OutlinedTextField`, gira el teléfono para leer mejor o cambia un momento a otra app y el sistema recrea la `Activity`. Si el campo usó `remember { mutableStateOf("") }`, todo el texto desaparece al instante —uno de los fallos de experiencia más frustrantes en Android.
+
+> **Modelo mental:** `remember` guarda el valor únicamente en la memoria de la composición actual (vive mientras la `Activity` no se recree). `rememberSaveable` añade una copia automática en el `SavedInstanceState` (`Bundle`) de Android, por lo que el valor sobrevive a rotaciones e incluso a que el sistema mate y recree el proceso en segundo plano.
+
+#### Glosario del tema
+
+- **`remember`**:
+  - **Definición técnica:** Función composable que almacena un objeto en la *Slot Table* de Compose entre recomposiciones y lo descarta cuando el composable abandona la composición o la `Activity` se recrea.
+  - **En palabras sencillas:** Memoria de corto plazo: recuerda el valor mientras redibujas la pantalla, pero lo olvida si giras el teléfono.
+  - **Ejemplo:** `var expandido by remember { mutableStateOf(false) }`.
+  - **Error típico:** Usar `remember` para campos de formulario, pestañas seleccionadas o texto escrito por el usuario que debe persistir tras rotar el dispositivo.
+- **`rememberSaveable`**:
+  - **Definición técnica:** Variante de `remember` integrada con `SaveableStateRegistry` que serializa y restaura automáticamente tipos compatibles con `Bundle` (primitivos, `String`, `Parcelable`) o tipos con un `Saver` personalizado.
+  - **En palabras sencillas:** Como `remember`, pero guardando una copia de seguridad en el bolsillo de Android antes de recrear la pantalla.
+  - **Ejemplo:** `var nota by rememberSaveable { mutableStateOf("") }`.
+  - **Error típico:** Intentar guardar un objeto grande o no serializable (como una lista de miles de registros o un `ViewModel`) dentro de `rememberSaveable`, provocando `IllegalArgumentException` o `TransactionTooLargeException`.
+- **Recreación de `Activity` vs. recomposición**:
+  - **Definición técnica:** La recomposición vuelve a ejecutar funciones `@Composable` dentro de la misma instancia de `Activity`; la recreación destruye la `Activity` (`onDestroy`) y crea una nueva (`onCreate`) ante cambios de configuración como rotación, idioma o modo oscuro.
+  - **En palabras sencillas:** Recomponer es repintar la habitación; recrear la `Activity` es demolerla y reconstruirla usando solo lo que guardaste en cajas (`Bundle` / `ViewModel`).
+  - **Ejemplo:** Rotar el emulador reinicia `remember`, conserva `rememberSaveable` y mantiene vivo el `ViewModel`.
+  - **Error típico:** Confiar en que `rememberSaveable` reemplaza a Room o DataStore: si el usuario cierra explícitamente la app desde recientes, el `Bundle` se descarta y los borradores no persistidos en disco se pierden.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```kotlin
 package com.example.restauracion
 
@@ -287,5 +429,19 @@ class MainActivity : ComponentActivity() {
 ```bash
 ./gradlew assembleDebug
 ```
+
+> **Trampa común:** Guardar objetos personalizados (`data class Borrador(...)`) en `rememberSaveable` sin anotarlos con `@Parcelize` (`Parcelable`) ni pasar un `Saver` (`mapSaver` / `listSaver`). La app compila sin errores pero crashea en tiempo de ejecución al intentar guardar el `Bundle` durante una rotación.
+
+#### Ejercicio verificable 4
+Si cambias `rememberSaveable { mutableStateOf("") }` por `remember { mutableStateOf("") }` en `MainActivity`, escribes `"Entregar en recepción"` en el `OutlinedTextField` y rotas el emulador a horizontal, ¿qué ocurre con el texto y por qué?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+El texto desaparece y el campo vuelve a quedar vacío (`""`). Al rotar el emulador, Android destruye y recrea `MainActivity`, descartando la composición anterior y todo lo almacenado únicamente en `remember`. En cambio, con `rememberSaveable`, el `String` se guarda en el `SavedInstanceState` (`Bundle`) y se restaura automáticamente en la nueva composición.
+
+</details>
+
+**Respuesta esperada:** El texto se borra y vuelve a `""` porque la rotación recrea la `Activity` y descarta el estado de `remember`, mientras que `rememberSaveable` lo conserva a través del `Bundle`.
 
 </details>

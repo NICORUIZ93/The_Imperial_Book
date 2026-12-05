@@ -19,10 +19,25 @@ Cada ejemplo reemplaza `src/App.tsx`. `npm run dev` lo sirve en `http://localhos
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a tipar las props de EnvioCard con una interface, incluyendo children: React.ReactNode para aceptar contenido adicional opcional dentro de la tarjeta. Prerrequisitos: Módulo 0 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Definir contratos de props claros con `interface` (`EnvioCardProps`, `TarjetaProps`), diferenciando props obligatorias y opcionales (`?`).
+- Tipar contenido compuesto con `children?: React.ReactNode` para aceptar texto, elementos JSX, fragmentos o `null`.
+- Verificar errores de contrato en tiempo de compilación con `npm run build` (`tsc -b`) antes de llegar al navegador.
+
+> **Problema real:** En JavaScript puro, un desarrollador renderizó `<EnvioCard direccion="Calle 10" />` olvidando la prop `guia`. La pantalla compiló sin avisos y en producción apareció una tarjeta sin identificador hasta que un cliente reportó el fallo.
+
+> **Modelo mental:** En React + TypeScript, la `interface` de props es el contrato público de un componente: `tsc` comprueba en cada punto de uso que todas las props requeridas estén presentes y con el tipo correcto, mientras `React.ReactNode` modela todo lo que React sabe renderizar dentro de `children`.
+
+#### Glosario del tema
+
+- **`React.ReactNode`:** Tipo unión de React que representa cualquier contenido renderizable (elementos JSX, strings, números, arrays, fragmentos, `boolean`, `null` o `undefined`).
+- **Prop opcional (`prop?: Tipo`):** Propiedad de una `interface` que el consumidor puede omitir al invocar el componente.
+- **Comprobación estática (`tsc -b`):** Análisis de tipos en compilación ejecutado por `npm run build` que detiene la publicación si un componente recibe props faltantes o incompatibles.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["EnvioCard se invoca<br/>const card = &lt;EnvioCard&gt;"]
@@ -48,7 +63,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```typescript
 interface TarjetaProps {
@@ -95,6 +110,14 @@ npm run build
 npm run dev
 ```
 
+> **Trampa común:** Tipar `children` como `JSX.Element` en lugar de `React.ReactNode`, lo que rechaza textos planos, múltiples elementos hijos o renderizado condicional (`{mostrar && <p>...</p>}`), o olvidar que `npm run dev` en Vite no falla por errores de tipos hasta correr `npm run build`.
+
+#### Ejercicio verificable 1
+
+En `EnvioCardProps`, ¿qué ocurre al ejecutar `npm run build` si renderizas `<EnvioCard guia="RF-4471" />` (sin `direccion` y sin hijos)?
+
+**Respuesta esperada:** `npm run build` (`tsc -b`) falla con un error de compilación indicando que falta la propiedad obligatoria `direccion` en `EnvioCardProps`. En cambio, omitir `children` es completamente válido porque está declarada como opcional (`children?: React.ReactNode`).
+
 </details>
 
 ### Tema 2: Hooks genéricos · Avanzado · 45 min
@@ -102,15 +125,30 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a escribir useLocalStorage<T> genérico y usarlo tanto para persistir el filtro de zona (string) como las columnas visibles de una tabla (un array), sin duplicar la implementación. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Implementar el hook genérico `useLocalStorage<T>(clave, valorInicial)` para reutilizar la misma lógica de persistencia con distintos tipos (`string`, `string[]`, uniones literales).
+- Devolver una tupla inmutable con `as const` para que TypeScript infiera el tipo exacto de `[valor, setValor]` al desestructurar.
+- Proteger `JSON.parse` dentro de un `try/catch` para evitar que datos corruptos en `localStorage` rompan el primer render.
+
+> **Problema real:** Un hook `useLocalStorage` devolvía `[valor, setValor]` sin `as const`. TypeScript infirió el retorno como `(T | Dispatch<SetStateAction<T>>)[]`, provocando errores de tipo cada vez que un componente intentaba invocar `setZona('norte')` porque el compilador creía que `setZona` podía ser un `string`.
+
+> **Modelo mental:** Un parámetro de tipo genérico `<T>` actúa como una variable de tipo que fluye desde `valorInicial` hacia `useState<T>` y el valor retornado. Combinado con `as const`, garantiza que la posición `0` de la tupla siempre tenga el tipo `T` y la posición `1` sea siempre su `Dispatch<SetStateAction<T>>`, sin perder seguridad de tipos al reutilizar el hook.
+
+#### Glosario del tema
+
+- **Parámetro de tipo genérico (`<T>`):** Marcador de tipo parametrizable en funciones o hooks que conserva el tipo concreto elegido por cada consumidor.
+- **Aserción de tupla (`as const`):** Modificador de TypeScript que estrecha un array literal `[valor, setValor]` a una tupla de longitud y tipos fijos por posición.
+- **Inicializador perezoso de `useState`:** Función pasada a `useState(() => ...)` que se ejecuta solo en el montaje inicial, evitando leer `localStorage` en cada re-render.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```tsx
 function useLocalStorage<T>(clave: string, valorInicial: T) {
   const [valor, setValor] = useState<T>(() => {
@@ -160,6 +198,14 @@ npm run build
 npm run dev
 ```
 
+> **Trampa común:** Omitir `as const` al retornar `[valor, setValor]`, o confiar ciegamente en `JSON.parse(guardado) as T` cuando el formato guardado en `localStorage` cambió tras un despliegue (en producción conviene validar el resultado con un esquema como Zod antes de aceptarlo como `T`).
+
+#### Ejercicio verificable 2
+
+En `App`, si llamas `setColumnas(123)` sobre `const [columnas, setColumnas] = useLocalStorage<string[]>('columnas', ['guia', 'estado'])`, ¿qué detecta TypeScript y qué pasaría si quitaras `as const` del `return` del hook?
+
+**Respuesta esperada:** TypeScript rechaza `setColumnas(123)` en compilación porque `setColumnas` espera `string[]` (o una función actualizadora que devuelva `string[]`), no un `number`. Si quitaras `as const`, TypeScript inferiría una unión `(string[] | Dispatch<SetStateAction<string[]>>)[]` y marcaría error incluso al intentar llamar `setColumnas([...columnas, 'direccion'])`.
+
 </details>
 
 ### Tema 3: Eventos tipados y componentes polimórficos · Avanzado · 40 min
@@ -167,10 +213,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a tipar el manejador de cambio del campo de búsqueda de guía con `React.ChangeEvent<HTMLInputElement>`, y a construir un Boton polimórfico que pueda renderizarse como `<button>` o como `<a>`. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Tipar manejadores de eventos sintéticos de React con su tipo de elemento DOM específico (`React.ChangeEvent<HTMLInputElement>`) para validar el acceso a `e.target.value`.
+- Construir un componente polimórfico `Boton<T extends React.ElementType = 'button'>` que adapta sus props válidas dinámicamente mediante `React.ComponentPropsWithoutRef<T>`.
+- Comprobar con `npm run build` que TypeScript acepta `href` cuando `as="a"` y rechaza props inválidas cuando el elemento por defecto es `'button'`.
+
+> **Problema real:** Un botón compartido aceptaba `as?: string` y `[key: string]: any` para poder renderizarse como `<a>` o `<button>`. Un desarrollador escribió `<Boton href="/envios/RF-4471">Ver detalle</Boton>` olvidando `as="a"`: el código compiló sin avisos y en producción el botón no navegaba a ningún sitio.
+
+> **Modelo mental:** Los eventos de React son genéricos sobre el elemento DOM que los dispara (`ChangeEvent<HTMLInputElement>`), y los componentes polimórficos usan un genérico `T extends React.ElementType` combinado con `ComponentPropsWithoutRef<T>` para proyectar exactamente los atributos HTML del elemento elegido en `as`.
+
+#### Glosario del tema
+
+- **`React.ChangeEvent<HTMLInputElement>`:** Tipo de evento sintético de cambio cuyo `target` está estrechado a `HTMLInputElement`, garantizando propiedades como `.value` o `.checked`.
+- **Componente polimórfico:** Componente reutilizable cuya etiqueta o componente subyacente se configura con una prop `as` sin perder el tipado estricto de sus atributos nativos.
+- **`React.ComponentPropsWithoutRef<T>`:** Tipo utilitario que extrae todas las props válidas del elemento HTML o componente React `T`, excluyendo `ref`.
+
+#### LA ANALOGÍA
 Tipar un evento con el tipo específico del elemento permite que TypeScript sepa qué propiedades existen en `e.target`; un componente polimórfico renderiza distintos elementos según una prop `as`, tipado dinámicamente según cuál se indique.
 **Conceptos clave:** `React.ChangeEvent<T>`, componentes que renderizan como elemento configurable.
 
@@ -196,7 +257,7 @@ function Boton<T extends React.ElementType = 'button'>({ as, ...props }: BotonPr
 }
 ```
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     A["Boton as=?"] -->|as no definido| B["Componente = 'button'"]
@@ -212,7 +273,7 @@ flowchart TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```tsx
 function manejarCambio(e: React.ChangeEvent<HTMLInputElement>) {
   console.log(e.target.value); // TypeScript sabe que .value existe
@@ -256,5 +317,13 @@ export default function App() {
 npm run build
 npm run dev
 ```
+
+> **Trampa común:** Tipar `as?: React.ElementType` sin parámetro genérico `<T extends React.ElementType = 'button'>` (lo que hace perder la inferencia de `href` o `onClick`), o usar `React.ChangeEvent` sin especificar `<HTMLInputElement>` ni `<HTMLSelectElement>`.
+
+#### Ejercicio verificable 3
+
+Con la definición de `Boton<T extends React.ElementType = 'button'>` en `App.tsx`, ¿qué sucede en `npm run build` si escribes `<Boton href="/envios/RF-4471">Ver detalle</Boton>` sin la prop `as="a"`?
+
+**Respuesta esperada:** `npm run build` falla con un error de tipos: al omitir `as`, el parámetro genérico `T` toma el valor por defecto `'button'`, y `React.ComponentPropsWithoutRef<'button'>` no incluye la propiedad `href`.
 
 </details>

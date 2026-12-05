@@ -9,10 +9,18 @@ La app integradora demuestra que el código común compila y funciona. Un produc
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a diseñar una facade TaskClient mínima en commonMain que exponga solo lo que Android e iOS necesitan consumir, sin filtrar tipos internos del dominio. Prerrequisitos: Módulo 11 completado.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Diseñar una fachada pública mínima (`TaskClient` y `TaskResult`) en `commonMain` con visibilidad explícita (`public` / `internal`).
+- Evitar filtrar dependencias internas (`HttpClient` de Ktor, queries de SQLDelight o repositorios concretos) a los consumidores Android e iOS.
+- Envolver el consumo del cliente compartido en SwiftUI mediante un `ObservableObject` que respete el ciclo de vida y cancele la observación en `deinit`.
+
+> **Problema real:** Un módulo `shared` exporta directamente clases de Ktor y entidades generadas por SQLDelight en su API pública. Cuando el equipo actualiza Ktor o refactoriza una tabla local, rompe la compilación de decenas de pantallas en `iosApp` y `androidApp`, convirtiendo cualquier cambio interno en un *breaking change* que requiere coordinar a ambos equipos.
+
+> **Modelo mental:** La frontera de `shared` debe comportarse como un SDK con superficie de ataque mínima: todo es `internal` por defecto y solo se expone una fachada deliberadamente pequeña (`TaskClient`) con tipos de resultado cerrados (`TaskResult`). Así, Android e iOS dependen de un contrato estable y las implementaciones internas (Ktor, SQLDelight, reintentos) pueden evolucionar libremente sin romper consumidores.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     Android[androidApp] --> Facade[TaskClient facade minima]
@@ -22,12 +30,18 @@ flowchart LR
     Facade -.nunca expone.-> SQL[SQLDelight interno]
 ```
 
+#### Glosario del tema
+
+- **Fachada (*Facade*):** Interfaz pública reducida (como `TaskClient`) que encapsula múltiples repositorios y detalles de infraestructura detrás de operaciones orientadas al consumidor.
+- **Superficie de API pública:** Conjunto total de clases, funciones y tipos visibles fuera del módulo `shared`; cuanto menor es, menor es el costo de mantener compatibilidad entre plataformas.
+- **Resultado modelado (`TaskResult`):** `sealed interface` que expresa explícitamente éxito y fallos de negocio (`Found`, `NotFound`, `Unauthorized`, `Unavailable`) sin filtrar excepciones internas de red o base de datos.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```swift
 final class TaskScreenModel: ObservableObject {
     private var observation: Cancellable?
@@ -69,6 +83,13 @@ public sealed interface TaskResult {
 ./gradlew :shared:allTests
 ```
 
+> **Trampa común:** Dejar la visibilidad por defecto (`public` en Kotlin) en clases auxiliares de `data/` o repositorios internos. Sin `explicitApi()` ni `internal` disciplinado, tipos internos acaban en `Shared.h` y algún desarrollador de iOS termina importándolos directamente, congelando detalles que debían ser privados.
+
+#### Ejercicio verificable 1
+¿Por qué `TaskClient` expone `TaskResult` (`Found`, `NotFound`, `Unauthorized`, `Unavailable`) en lugar de devolver `Task` y propagar directamente excepciones de `HttpClient` o SQLDelight hacia `iosApp`?
+
+**Respuesta esperada:** Porque modela los resultados esperables del contrato de forma explícita y desacoplada de Ktor y SQLDelight; así iOS y Android manejan cada escenario sin acoplarse a tipos internos de infraestructura ni sufrir crashes por excepciones no anotadas con `@Throws`.
+
 </details>
 
 ### Tema 2: Garbage collection no cierra sockets ni rompe ciclos externos · Avanzado · 45 min
@@ -76,10 +97,18 @@ public sealed interface TaskResult {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a implementar un TaskSubscription: AutoCloseable que cancele explícitamente su Job al cerrarse, evitando que una pantalla de iOS retenida indefinidamente siga consumiendo un Flow compartido. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Explicar cómo se forma un ciclo de retención entre ARC (Swift) y el GC de Kotlin/Native cuando un closure captura fuertemente un `ViewModel`.
+- Implementar un handle cancelable (`TaskSubscription : AutoCloseable`) que cancele explícitamente su `Job` de coroutine al invocarse `close()`.
+- Distinguir la liberación de memoria administrada por GC del cierre explícito de recursos externos (sockets, drivers SQLite y suscripciones de `Flow`).
+
+> **Problema real:** Un usuario navega diez veces entre la lista de tareas y el detalle en iOS. Cada pantalla abre una suscripción a `observeTasks()` con un closure que captura `self` fuertemente y nunca cancela el `Job` en `deinit`. Aunque las pantallas ya salieron de navegación, los 10 `ViewModel` y sus 10 coleccionadores de `Flow` siguen vivos en memoria consumiendo CPU, batería y conexiones de red.
+
+> **Modelo mental:** El recolector de basura (GC) de Kotlin/Native y el conteo de referencias (ARC) de Swift son dos gestores de memoria distintos que no pueden deshacer por sí solos un ciclo cerrado entre mundos (`Swift ViewModel -> wrapper Kotlin -> closure Swift -> Swift ViewModel`). Además, el GC solo libera RAM, nunca cierra deterministamente un socket ni detiene un `Job` activo: hace falta capturar `[weak self]` y devolver un handle `AutoCloseable` (`TaskSubscription`) cuyo `close()` se invoque en el ciclo de vida de la vista.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     SwiftVM[Swift ViewModel] -->|retiene| Wrapper[wrapper Kotlin]
@@ -88,12 +117,18 @@ flowchart LR
     Close[subscription.close en deinit] -.rompe el ciclo.-> Wrapper
 ```
 
+#### Glosario del tema
+
+- **Ciclo de retención entre runtimes (ARC ↔ GC):** Referencia circular que cruza Swift y Kotlin/Native, impidiendo que ARC reduzca el contador a cero y manteniendo vivos ambos objetos indefinidamente.
+- **Handle cancelable (`TaskSubscription`):** Objeto liviano que envuelve el `Job` de una coroutine e implementa `AutoCloseable` para que el consumidor cancele la recolección de forma explícita y determinista.
+- **Captura débil (`[weak self]`):** Lista de captura en closures de Swift que evita incrementar el contador de referencias del `ViewModel`, permitiendo que `deinit` se ejecute al cerrar la pantalla.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```text
 Swift ViewModel -> Kotlin client -> callback closure -> Swift ViewModel
        ARC                GC                  captura fuerte
@@ -120,6 +155,13 @@ public fun TaskClient.subscribe(
 ./gradlew :shared:allTests
 ```
 
+> **Trampa común:** Usar `[weak self]` en el closure de Swift pero olvidar invocar `subscription.close()` en `deinit` o `onDisappear`. Aunque el `ViewModel` se libere, el `Job` lanzado dentro del `CoroutineScope` compartido seguirá recolectando `observeTasks()` en segundo plano con un listener vacío, desperdiciando recursos.
+
+#### Ejercicio verificable 2
+¿Qué dos acciones coordinadas son necesarias en iOS al consumir `TaskClient.subscribe(...)` para garantizar tanto que el `ViewModel` se libere de memoria como que la coroutine en Kotlin deje de ejecutarse?
+
+**Respuesta esperada:** Primero, capturar `[weak self]` en el closure pasado como `listener` para evitar el ciclo de retención fuerte entre ARC y Kotlin/Native; segundo, invocar `subscription.close()` en el ciclo de vida (por ejemplo, `deinit`) para ejecutar `job.cancel()` y detener la recolección del `Flow`.
+
 </details>
 
 ### Tema 3: Un artefacto compatible necesita más que el mismo número de versión · Avanzado · 45 min
@@ -127,10 +169,18 @@ public fun TaskClient.subscribe(
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a activar la validación binaria del plugin de Kotlin (abiValidation) para que check falle ante cualquier cambio de API no aprobado explícitamente. Prerrequisitos: Tema 2 de este módulo; JDK 25 y Gradle 9.7+ para el ejemplo.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► LA ANALOGÍA
+- Diferenciar compatibilidad de fuente (*source*), binaria (*binary/ABI*) y conductual (*behavioral*) al evolucionar un módulo KMP publicado.
+- Activar `abiValidation()` en Gradle para generar y verificar dumps de API pública con `./gradlew :shared:checkKotlinAbi`.
+- Proteger datos persistidos y contratos serializados (`SQLDelight` migrations y `@SerialName` en `kotlinx.serialization`) frente a despliegues desfasados entre Android e iOS.
+
+> **Problema real:** Un equipo cambia el orden de dos parámetros `String` o añade un nuevo campo obligatorio sin valor por defecto en una `data class` pública de `shared` y publica una versión menor. Los binarios de Android ya compilados fallan en runtime con `NoSuchMethodError`, o los usuarios que actualizan desde dos versiones atrás sufren crashes al deserializar caché en disco que ya no coincide con el nuevo esquema.
+
+> **Modelo mental:** Publicar un artefacto KMP congela tres contratos distintos: la firma binaria que enlazan compiladores (verificada con `abiValidation`), el comportamiento observable en runtime y el formato de los datos que sobreviven en disco entre versiones. Mantener `internal` por defecto, revisar cada cambio en el dump ABI como código y probar migraciones desde versiones N-2 evita romper apps que no despliegan al mismo tiempo.
+
+#### LA ANALOGÍA
 La compatibilidad de fuente significa que el consumidor recompila; la binaria, que un binario ya compilado enlaza; la conductual, que obtiene el significado esperado — podés conservar la firma y romper el comportamiento cambiando orden, threading o un valor default. La analogía es mantener el mismo conector físico sin garantizar el mismo voltaje ni protocolo.
 
 **Conceptos clave:** source compatibility, binary compatibility, behavioral compatibility, API dump, KLib, ABI, semantic versioning, XCFramework, Maven publication, checksum, schema, migration, serialization y deprecation.
@@ -169,6 +219,7 @@ schemas N-2 -> migraciones -> datos actuales
 tag inmutable -> Maven targets + XCFramework -> apps de prueba -> publicar
 ```
 
+#### CÓMO FUNCIONA
 La configuración de `abiValidation` vive en `shared/build.gradle.kts`, y `./gradlew :shared:checkKotlinAbi` es el comando que la aplica en cada push:
 
 ```mermaid
@@ -181,14 +232,18 @@ flowchart TD
 
 Tu proyecto RutaFlow ilustra el mismo riesgo sin `abiValidation`: si el `SyncEngine` que creas en `shared/src/commonMain/kotlin/com/academia/kmp/SyncEngine.kt` cambiara el orden de los parámetros de `drain()` sin que ningún check lo detecte, un consumidor Android que todavía no recompiló contra la nueva versión podría enlazar en runtime contra una firma distinta a la que espera. **Cuándo no conviene** activar `abiValidation` desde el primer commit: en un módulo compartido que todavía no tiene ningún consumidor externo publicado (solo se consume por fuente, dentro del mismo build), el dump de API es puro overhead de mantenimiento sin ningún consumidor al que proteger — conviene activarlo recién cuando el artefacto se publica como dependencia binaria real, no antes.
 
-#### ► CÓMO FUNCIONA
+#### Glosario del tema
+
+- **ABI (Application Binary Interface):** Contrato binario de firmas de clases, métodos y campos que permite enlazar código ya compilado sin recompilar al consumidor.
+- **API dump:** Archivo de texto versionado en el repositorio que registra exactamente todas las declaraciones públicas del módulo para que CI detecte cambios no aprobados.
+- **Compatibilidad conductual (*behavioral compatibility*):** Garantía de que una función mantiene su semántica (orden, hilos, errores, valores por defecto), incluso cuando su firma binaria no cambia.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```kotlin
 kotlin {
     @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
@@ -227,6 +282,13 @@ kotlin {
 }
 ```
 
+> **Trampa común:** Ejecutar `updateKotlinAbi` mecánicamente cada vez que falla `checkKotlinAbi` sin revisar el diff del archivo dump en el Pull Request. Aprobar un cambio de firma en una `data class` pública (que altera `copy` y `componentN`) rompe la compatibilidad binaria de consumidores que todavía no recompilaron.
+
+#### Ejercicio verificable 3
+¿Por qué agregar una nueva propiedad a una `data class` pública en `shared` rompe la compatibilidad binaria aunque se le asigne un valor por defecto, y cómo ayuda `checkKotlinAbi` a detectarlo antes de publicar?
+
+**Respuesta esperada:** Porque el compilador de Kotlin cambia la firma del constructor primario y los métodos generados `copy` y `componentN` de la `data class`, rompiendo consumidores ya compilados; `checkKotlinAbi` compara la firma actual contra el dump ABI aprobado y hace fallar CI de forma explícita antes del release.
+
 </details>
 
 ### Tema 4: Un fallo compartido necesita símbolos y contexto de ambas plataformas · Avanzado · 45 min
@@ -234,15 +296,29 @@ kotlin {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a inyectar una interfaz Diagnostics en commonMain y provocar el mismo fallo compartido en ambas apps para confirmar que puede simbolizarse con mapping/dSYM en cada plataforma. Prerrequisitos: Tema 3 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Inyectar una interfaz de diagnóstico multiplataforma (`Diagnostics` y `DiagnosticEvent`) en `commonMain` para emitir eventos estructurados sin acoplar el dominio a un SDK concreto de telemetría.
+- Correlacionar un mismo fallo compartido en producción usando stack traces simbolizados con archivos `mapping` (Android) y `dSYM` (iOS) asociados al mismo *build ID*.
+- Evaluar métricas segmentadas por versión de SDK, app y sistema operativo para decidir si promover, detener o aplicar un *forward fix* en despliegues independientes.
+
+> **Problema real:** Tras publicar una versión de `shared`, aumenta la tasa de fallos de sincronización en iOS, pero los reportes llegan con direcciones de memoria sin simbolizar (`0x0000000104a2b...`) porque el pipeline no archivó los archivos `dSYM` del framework Kotlin/Native, y el código compartido no registra eventos estructurados ni `build ID`. El equipo no puede distinguir si el fallo es exclusivo de iOS o una regresión en `commonMain`.
+
+> **Modelo mental:** La observabilidad en KMP une dos mitades: telemetría estructurada emitida desde `commonMain` detrás de una interfaz inyectada (`Diagnostics`) y simbolización nativa específica de cada plataforma (`mapping.txt` de R8/ProGuard en Android y `dSYM` en iOS) etiquetada con el mismo *build ID*. Solo cruzando ambas señales se identifica rápido si una caída nace en código común o en un adaptador nativo.
+
+#### Glosario del tema
+
+- **`dSYM` (Debug Symbols):** Paquete de símbolos de depuración generado al compilar binarios Apple/Kotlin/Native que traduce direcciones de memoria en nombres de funciones y líneas legibles.
+- **Archivo `mapping` (R8/ProGuard):** Mapa de desofuscación de Android necesario para reconstruir stack traces legibles de código Kotlin minificado en builds de release.
+- **Forward fix:** Publicación rápida de una nueva versión correctiva hacia adelante en lugar de revertir binarios móviles ya distribuidos en las tiendas.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```kotlin
 public interface Diagnostics {
     public fun record(
@@ -275,6 +351,13 @@ public enum class DiagnosticEvent { SYNC_STARTED, SYNC_CONFLICT, SYNC_FAILED }
 ```bash
 ./gradlew :shared:allTests
 ```
+
+> **Trampa común:** Registrar datos personales (PII como correos, teléfonos o tokens) dentro de `attributes: Map<String, String>` o no subir los archivos `dSYM` y `mapping.txt` en cada build de CI. Lo primero expone información sensible en plataformas de crash reporting; lo segundo deja los crashes de producción ilegibles e imposibles de depurar.
+
+#### Ejercicio verificable 4
+¿Qué dos artefactos de simbolización distintos debes archivar por cada release de `shared` para poder leer el stack trace de un mismo crash ocurrido en `commonMain` tanto en Android como en iOS?
+
+**Respuesta esperada:** El archivo `mapping` (de R8/ProGuard) para simbolizar los stack traces de Android y los paquetes `dSYM` generados para el framework de Kotlin/Native para simbolizar los stack traces de iOS, ambos correlacionados por el mismo `build ID`.
 
 </details>
 

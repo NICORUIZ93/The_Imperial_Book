@@ -121,7 +121,7 @@ cualquier jar podría importarla. ¿Cómo publicas el catálogo y escondes `Toke
 - **Ejemplo:** `Fachada.cargar()` encuentra `SaludoAurora` y el programa imprime `hola desde ServiceLoader`.
 - **Error típico:** olvidar `uses`. Al ejecutar aparece `` java.util.ServiceConfigurationError: demo.api.Saludo: module demo.fachada does not declare `uses` `` (captura con JDK 25).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -664,7 +664,7 @@ completo para un programa que solo usa `java.base`. ¿Cómo migras por partes y 
 - **Ejemplo:** la imagen de Tienda Aurora ocupó `32M` con JDK 27 en macOS y `42M` con JDK 25 en Linux (captura con JDK 25).
 - **Error típico:** usar el runtime para otra aplicación que necesita `java.sql`: la imagen no lo contiene y la clase no se encuentra.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1045,7 +1045,7 @@ aplicación revienta en ejecución. ¿Qué permiso falta y cómo lo das sin abri
 - **Ejemplo:** `--add-opens com.aurora.jpms.core/com.aurora.jpms.core=com.aurora.jpms.app` hace que la versión sin `opens` imprima `reflexion=CAF-100:Cafe Aurora` (captura con JDK 25).
 - **Error típico:** usar `ALL-UNNAMED` como destino cuando la app corre como módulo con nombre: la excepción se repite igual (captura con JDK 25).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

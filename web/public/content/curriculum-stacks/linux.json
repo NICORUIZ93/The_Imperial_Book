@@ -182,6 +182,129 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Discos, particiones, inodos y volúmenes lógicos (LVM)",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-discos-particiones-inodos-y-volumenes-logicos-lvm"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pila de red Linux con `iproute2`, sockets con `ss` y resolución DNS",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-pila-de-red-linux-con-iproute2-sockets-con-ss-y-resolucion-dns"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Captura de paquetes con `tcpdump` y ajustes de kernel con `sysctl`",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-captura-de-paquetes-con-tcpdump-y-ajustes-de-kernel-con-sysctl"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Diagnóstico de CPU, *load average* y procesos con `vmstat` y `pidstat`",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-diagnostico-de-cpu-load-average-y-procesos-con-vmstat-y-pidstat"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Presión de memoria, page cache, swap y OOM Killer",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-presion-de-memoria-page-cache-swap-y-oom-killer"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Análisis de discos con `iostat`, descriptores (`lsof`) y logs con `journalctl`",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-analisis-de-discos-con-iostat-descriptores-lsof-y-logs-con-journalctl"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Bash de nivel producción: `getopts`, `trap`, `mktemp` y `flock`",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-bash-de-nivel-produccion-getopts-trap-mktemp-y-flock"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Aprovisionamiento inicial con `cloud-init`",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-aprovisionamiento-inicial-con-cloud-init"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Gestión de configuración idempotente con Ansible",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-gestion-de-configuracion-idempotente-con-ansible"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

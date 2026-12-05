@@ -125,7 +125,7 @@ redefinen: se aplican.
 - **Ejemplo:** la línea 57 de `Balanceador.java` la agrega con `ex.getRemoteAddress()`.
 - **Error típico:** limitar la tasa por IP en la instancia sin leer esta cabecera: todos los clientes parecen uno solo, el proxy (Tema 2).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El cliente solo conoce `127.0.0.1:8020`. El borde mantiene una lista de instancias y un conjunto de **sanas**. Para
 cada petición elige la siguiente instancia sana por turno, reenvía la ruta y copia la respuesta. Si la conexión es
 rechazada, la instancia sale del conjunto y, como `GET` es idempotente, el borde reintenta una vez en otra. En paralelo,
@@ -644,7 +644,7 @@ Módulo 2, Tema 6), **condición de carrera** (Fundamentos, Módulo 5, Tema 2) y
 - **Ejemplo:** `app-movil` y `panel-web` tienen cubos separados: el primero recibe `429` y el segundo `200` en el mismo instante.
 - **Error típico:** limitar solo por IP: detrás de una red corporativa cien personas salen con la misma IP y comparten el cupo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada cliente tiene su propio cubo en un mapa concurrente. Cuando llega una petición, el cubo calcula cuántas fichas se
 recargaron desde la última vez (segundos transcurridos × tasa, sin pasar de la capacidad). Si hay al menos una, la
 consume y la petición sigue. Si no, calcula cuánto falta para la próxima ficha, responde `429` y lo dice en
@@ -1104,7 +1104,7 @@ Tema 2), el **hash criptográfico** (Seguridad, Módulo 0, Tema 2) y la **consis
 - **Ejemplo:** con `public, max-age=60`, una CDN puede servir el catálogo 60 s sin tocar `ServidorCatalogo.java`.
 - **Error típico:** poner un TTL de un día a un recurso que cambia y no tener forma de purgarlo; por eso los archivos estáticos llevan la versión en el nombre (`app.3f2a1c.js`).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Hay dos niveles de caché en este tema. Dentro del servicio, **cache-aside**: la aplicación busca el precio en memoria;
 si falta o venció, lo lee de la base y lo guarda con su TTL. Para no saturar la base cuando muchas lecturas fallan a la
 vez, la primera crea una **carga en vuelo** y las demás la esperan. Fuera del servicio, **HTTP**: el servidor etiqueta
@@ -1712,7 +1712,7 @@ partición reparte **distintos** datos en cada nodo.
 - **Ejemplo:** agregar `n4` obliga a copiar 2484 SKU desde los otros tres nodos al nuevo.
 - **Error típico:** cambiar la fórmula del enrutador antes de copiar los datos: durante la copia, las lecturas no encuentran nada.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El enrutador convierte la clave en un número con un hash y decide el nodo. Con `hash mod N`, la decisión depende de
 *N*: si *N* cambia, casi todo cambia. Con **hash consistente**, cada nodo ocupa muchos puntos (nodos virtuales) en un
 círculo de valores; la clave va al primer punto que encuentra al avanzar. Un nodo nuevo solo «roba» los tramos que

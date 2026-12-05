@@ -7,10 +7,19 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás escribir flujos asíncronos legibles, distinguir dependencia de concurrencia y demostrar que await pausa una función, no el hilo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Escribir flujos asíncronos lineales con `async` / `await` sobre promesas existentes.
+- Distinguir operaciones secuenciales dependientes de operaciones independientes ejecutables en paralelo con `Promise.all`.
+- Demostrar empíricamente que `await` suspende únicamente la función `async` actual sin bloquear el hilo principal.
+
+> **Problema real:** Un cargador de perfil ejecuta `const usuario = await fetchUser(); const pedidos = await fetchOrders(); const alertas = await fetchAlerts();` en serie aunque ninguna petición dependa de la anterior, triplicando el tiempo de carga percibido por el usuario (*waterfall* innecesario).
+
+> **Modelo mental:** Una función `async` siempre devuelve una `Promise`. Al encontrar `await promesa`, el motor suspende la ejecución de **esa función** y guarda su continuación; el hilo queda libre para atender eventos, renders u otras funciones, y cuando la promesa se resuelve, la continuación se agenda como *microtask* en el *Event Loop*.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
     participant UI as Interfaz de la app
@@ -23,12 +32,18 @@ sequenceDiagram
     F-->>UI: Promise con la guía
 ```
 
+#### Glosario del tema
+
+- **`async`:** Modificador que convierte el retorno de una función en una `Promise` y habilita la palabra clave `await` en su cuerpo.
+- **`await`:** Operador que suspende la función `async` hasta que la promesa derecha se resuelve o rechaza, devolviendo el valor desenvuelto o lanzando el error.
+- **Waterfall asíncrono:** Cadena secuencial de `await` independientes que impide la concurrencia y suma innecesariamente sus latencias.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-async-await
@@ -62,6 +77,14 @@ console.timeEnd('paralelo');
 node src/consultas.js
 ```
 
+> **Trampa común:** Usar `array.forEach(async item => await procesar(item))`: `forEach` no espera promesas, dispara todas las iteraciones a la vez y continúa inmediatamente a la línea siguiente antes de que terminen. Usa `for...of` para ejecución secuencial o `Promise.all(array.map(...))` para concurrencia.
+
+#### Ejercicio verificable 1
+
+En `src/consultas.js`, ¿aproximadamente cuánto tarda `consultarSecuencial()` frente a `consultarEnParalelo()` y por qué `consultarEnParalelo()` no necesita `await` antes de `return Promise.all(...)`?
+
+**Respuesta esperada:** `consultarSecuencial()` tarda ~100 ms (50 ms + 50 ms) mientras `consultarEnParalelo()` tarda ~50 ms porque ambas promesas corren concurrentemente; no requiere `await` antes del `return` porque la función `async` ya devuelve la promesa de `Promise.all` (aunque dentro de un `try/catch` sí haría falta `return await` para capturar rechazos localmente).
+
 </details>
 
 ### Tema 2: try/catch en flujos asíncronos · Intermedio · 40 min
@@ -69,15 +92,30 @@ node src/consultas.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás convertir fallos de red, HTTP y datos en errores diferenciados, limpiar siempre el estado visual y conservar la causa técnica.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Capturar rechazos asíncronos con `try/catch/finally` asegurando la limpieza del estado de carga en la UI.
+- Verificar explícitamente `response.ok` tras `fetch()`, ya que los códigos HTTP 4xx y 5xx no rechazan la promesa.
+- Preservar la causa original de un fallo usando `{ cause }` y validar instancias reales con `Error.isError`.
+
+> **Problema real:** Un componente React muestra un spinner infinito porque `fetch('/api/usuarios')` responde HTTP `500`, `try` no comprueba `r.ok`, `r.json()` falla al parsear HTML de error o el manejador oculta el spinner solo al final del camino feliz omitiendo el bloque `finally`.
+
+> **Modelo mental:** Dentro de una función `async`, `await promesaRechazada` transforma el rechazo asíncrono en una excepción lanzada en ese punto exacto de la función, permitiendo que `try/catch/finally` funcione igual que con código síncrono. `fetch` solo rechaza por fallos de red o cancelación, nunca por respuestas HTTP válidas como 404 o 500.
+
+#### Glosario del tema
+
+- **`response.ok`:** Booleano de `Response` que es `true` únicamente para códigos de estado HTTP entre `200` y `299`.
+- **Bloque `finally`:** Sección garantizada de ejecución tras `try` o `catch`, ideal para restablecer indicadores de carga (`loading = false`).
+- **Encadenamiento de causa (`{ cause }`):** Opción estándar del constructor `Error(msg, { cause })` que conserva la excepción original sin perder contexto técnico.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```javascript
 function normalizarRechazo(valor) {
   if (!Error.isError(valor)) {
@@ -113,6 +151,14 @@ async function obtenerUsuarios() {
 node src/errores-asincronos.js
 ```
 
+> **Trampa común:** Escribir `return promesa` dentro de un bloque `try` sin `await`: la función retorna inmediatamente la promesa pendiente y sale del `try/catch`, por lo que un rechazo posterior nunca entrará en el `catch` ni esperará a `finally` correctamente. Usa `return await promesa` dentro de `try`.
+
+#### Ejercicio verificable 2
+
+En `obtenerUsuarios()`, si el servidor devuelve un estado HTTP `404` con cuerpo vacío, ¿qué línea dispara el paso al bloque `catch` y qué valor acaba devolviendo la función?
+
+**Respuesta esperada:** La línea `if (!r.ok) throw new Error(\`HTTP ${r.status}\`);` lanza `Error: HTTP 404`, el `catch` registra el fallo y devuelve `[]`, y el `finally` ejecuta `ocultarIndicadorDeCarga()`.
+
 </details>
 
 ### Tema 3: fetch API y AbortController · Intermedio · 35 min
@@ -120,15 +166,30 @@ node src/errores-asincronos.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás cancelar una petición obsoleta, distinguir cancelación intencional de error y evitar que una respuesta antigua sobrescriba la más reciente.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Cancelar peticiones `fetch` obsoletas en vuelo conectando un `AbortController` mediante `signal`.
+- Distinguir una cancelación intencional (`AbortError`) de un fallo real de red para no mostrar falsos mensajes de error al usuario.
+- Eliminar condiciones de carrera donde respuestas antiguas lentas sobrescriben búsquedas más recientes.
+
+> **Problema real:** Un usuario teclea rápido `"a"` y luego `"abc"` en un buscador: la respuesta de `"abc"` llega en 80 ms, pero la de `"a"` tarda 400 ms y al resolver al final sobrescribe la pantalla con resultados viejos de `"a"`.
+
+> **Modelo mental:** `AbortController` actúa como un interruptor remoto desacoplado: entregas su propiedad de solo lectura `controller.signal` a `fetch` (o `addEventListener`). Al invocar `controller.abort()`, el navegador marca la señal como abortada, corta la petición de red subyacente y rechaza la promesa con un error cuyo `name === 'AbortError'`.
+
+#### Glosario del tema
+
+- **`AbortController`:** Objeto controlador con un método `.abort()` que permite cancelar una o más operaciones asíncronas vinculadas a su `signal`.
+- **`AbortSignal`:** Token de solo lectura pasado en `{ signal }` a `fetch` u otras APIs para escuchar notificaciones de cancelación.
+- **Condición de carrera (race condition):** Bug en el que el orden no determinista de llegada de operaciones concurrentes produce un estado final incorrecto.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-fetch-abort
 cd ejemplo-fetch-abort
@@ -150,6 +211,14 @@ controlador.abort(); // cancela la petición anterior en curso
 node src/busqueda-cancelable.js
 ```
 
+> **Trampa común:** Reutilizar el mismo `AbortController` ya abortado para la siguiente búsqueda: una vez que `signal.aborted` es `true`, cualquier nuevo `fetch(..., { signal })` se rechaza al instante. Crea un `new AbortController()` nuevo por cada solicitud.
+
+#### Ejercicio verificable 3
+
+Si el usuario dispara una segunda búsqueda que llama a `controlador.abort()` mientras la primera petición sigue esperando al servidor, ¿qué imprime el bloque `.catch` y cómo evitas mostrar una alerta roja de error al usuario?
+
+**Respuesta esperada:** El `.catch` recibe un error con `error.name === 'AbortError'` e imprime `'petición cancelada'`; para no mostrar alerta en UI, retornas temprano cuando `error.name === 'AbortError'` antes de actualizar el estado de error.
+
 </details>
 
 ### Tema 4: Reintentos y timeouts manuales · Avanzado · 40 min
@@ -157,15 +226,30 @@ node src/busqueda-cancelable.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás aplicar timeout por intento, backoff exponencial con jitter y una política limitada de reintentos para operaciones idempotentes.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Implementar una política acotada de reintentos con espera progresiva (*backoff*) solo para operaciones seguras o idempotentes.
+- Limitar el tiempo máximo de espera de una promesa usando `Promise.race` (o `AbortSignal.timeout`).
+- Evitar tormentas de reintentos (*thundering herd*) cuando un backend está saturado aplicando *jitter* aleatorio.
+
+> **Problema real:** Una app reintenta automáticamente un `POST /pagos` sin idempotencia cuando la respuesta tarda más de 2 segundos, o reintenta sin espera cada 0 ms un servicio caído, generando cargos duplicados o tumbando por completo el servidor al recuperarse.
+
+> **Modelo mental:** La resiliencia combina tres salvaguardas: **timeout** (no esperar indefinidamente), **límite de intentos + backoff** (espaciar reintentos crecientemente con variación aleatoria/*jitter*), e **idempotencia** (reintentar solo lecturas `GET` o mutaciones con clave de idempotencia, nunca fallos definitivos de cliente como `400` o `404`).
+
+#### Glosario del tema
+
+- **Backoff exponencial:** Estrategia que incrementa el tiempo de espera entre intentos fallidos consecutivos para aliviar la carga del servidor.
+- **Jitter:** Variación aleatoria añadida al tiempo de backoff para evitar que miles de clientes reintenten exactamente en el mismo milisegundo.
+- **Idempotencia:** Propiedad de una operación que produce el mismo efecto si se ejecuta una vez o varias veces (ej. `GET`, `PUT` o `POST` con clave única).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-reintentos
 cd ejemplo-reintentos
@@ -195,6 +279,14 @@ function conTimeout(promesa, ms) {
 node src/resiliencia.js
 ```
 
+> **Trampa común:** Reintentar errores HTTP `400`, `401` o `404` igual que errores `503` o de red: una petición mal formada nunca tendrá éxito al reintentarse y solo desperdicia cuota y latencia; lanza de inmediato ante errores 4xx no recuperables.
+
+#### Ejercicio verificable 4
+
+En `fetchConReintentos(url, 3)`, ¿cuánto espera el bucle después del primer fallo y después del segundo fallo, y qué pasa si `conTimeout(promesa, 500)` vence antes de que `promesa` responda?
+
+**Respuesta esperada:** Espera `300 ms` tras el primer fallo (`i = 0`) y `600 ms` tras el segundo (`i = 1`); en `conTimeout`, la promesa del timer rechaza primero con `Error('timeout')` y `Promise.race` rechaza inmediatamente a los 500 ms.
+
 </details>
 
 ### Tema 5: Generadores — function*, yield y yield* · Avanzado · 45 min
@@ -202,15 +294,30 @@ node src/resiliencia.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás construir una secuencia perezosa con function*, detenerla con yield, reanudarla con .next() y componerla con yield*. La aplicarás al proyecto para recorrer entregas por lotes sin crear todas las páginas en memoria.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Crear secuencias bajo demanda (*lazy evaluation*) con funciones generadoras `function*` y `yield`.
+- Controlar manualmente el avance de un generador mediante `.next()` o consumirlo con `for...of`.
+- Delegar subsecuencias completas limpiamente mediante `yield*`.
+
+> **Problema real:** Un módulo de exportación carga en memoria un array gigante con 500 000 registros transformados de golpe antes de procesar el primer lote, disparando el consumo de RAM cuando el usuario o el consumidor solo necesitaba las primeras páginas.
+
+> **Modelo mental:** A diferencia de una función normal que corre hasta `return`, invocar una `function*` no ejecuta su cuerpo de inmediato: devuelve un objeto generador suspendido. Cada llamada a `.next()` reanuda la ejecución conservando sus variables locales en memoria hasta encontrar el siguiente `yield valor`, donde vuelve a pausarse devolviendo `{ value, done: false }`.
+
+#### Glosario del tema
+
+- **Evaluación perezosa (lazy evaluation):** Cálculo de valores uno a uno bajo demanda en lugar de construir toda la colección en memoria por adelantado.
+- **`yield`:** Palabra clave que pausa una función generadora y emite un valor al consumidor en la respuesta de `.next()`.
+- **`yield*`:** Expresión de delegación dentro de un generador que cede cada elemento de otro iterable o generador anidado.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-generadores
 cd ejemplo-generadores
@@ -247,6 +354,14 @@ console.log("Fin:", paginas.next());
 node src/generadores.js
 ```
 
+> **Trampa común:** Validar los argumentos al inicio de una `function*` esperando que `paginarEntregas(entregas, 0)` lance el `RangeError` en el acto: dentro de un generador, el cuerpo no corre hasta la primera llamada a `.next()`, así que la excepción se retrasa hasta entonces.
+
+#### Ejercicio verificable 5
+
+Al ejecutar `node src/generadores.js`, ¿qué objetos exactos imprimen la primera, segunda y tercera llamada a `paginas.next()`?
+
+**Respuesta esperada:** Primera: `{ value: [ { numero: 'RF-101', prioridad: true }, { numero: 'RF-102', prioridad: false } ], done: false }`; segunda: `{ value: [ { numero: 'RF-103', prioridad: false } ], done: false }`; tercera: `{ value: undefined, done: true }`.
+
 </details>
 
 ### Tema 6: Proxies y Reflect · Avanzado · 45 min
@@ -254,15 +369,30 @@ node src/generadores.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás interceptar lecturas y escrituras con Proxy, conservar la semántica del lenguaje mediante Reflect y decidir cuándo esta metaprogramación es adecuada. Protegerás el estado de una entrega del proyecto sin ocultar las reglas centrales del dominio.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Interceptar operaciones de lectura y escritura sobre un objeto mediante trampas (`get`, `set`) de `Proxy`.
+- Preservar el comportamiento estándar del lenguaje y herencia de `this` usando `Reflect.get` y `Reflect.set`.
+- Evaluar cuándo conviene usar `Proxy` (auditoría, reactividad, bordes) frente a métodos explícitos de dominio.
+
+> **Problema real:** Un trap `set(target, prop, val)` escribe directamente `target[prop] = val` y olvida retornar `true` (o ignora `receiver`); en modo estricto lanza `TypeError: 'set' on proxy: trap returned falsy`, o rompe *setters* heredados al enlazar mal `this`.
+
+> **Modelo mental:** Un `Proxy(target, handler)` envuelve un objeto destino interponiendo trampas sobre operaciones internas del motor (`[[Get]]`, `[[Set]]`, `[[HasProperty]]`). `Reflect` expone exactamente esas operaciones primitivas del motor como funciones, garantizando que el trap `set` devuelva el booleano requerido y pase el `receiver` correcto si el prototipo usa *getters* o *setters*.
+
+#### Glosario del tema
+
+- **Proxy:** Envoltorio transparente que intercepta operaciones fundamentales sobre un objeto objetivo (*target*) mediante funciones trampa (*traps*).
+- **Trap (trampa):** Método del objeto `handler` (`get`, `set`, `has`, `apply`) que se ejecuta en lugar de la operación nativa por defecto.
+- **`Reflect`:** Objeto estándar cuyos métodos reflejan las operaciones internas de JavaScript y retornan indicadores booleanos seguros para delegar desde un `Proxy`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-proxy
 cd ejemplo-proxy
@@ -301,6 +431,14 @@ console.log(`${entregaAuditada.numero}: ${entregaAuditada.estado}`);
 node src/proxy.js
 ```
 
+> **Trampa común:** Mutar `entrega.estado = 'INVALIDO'` directamente sobre el objeto original en lugar de sobre `entregaAuditada` creyendo que el proxy protege el objeto interno: el `Proxy` solo intercepta accesos realizados a través de la referencia envuelta.
+
+#### Ejercicio verificable 6
+
+En `src/proxy.js`, ¿qué ocurre si intentas ejecutar `entregaAuditada.estado = 'PERDIDA'` y por qué `set` utiliza `Reflect.set(target, propiedad, valor, receiver)` en vez de `target[propiedad] = valor`?
+
+**Respuesta esperada:** Lanza `TypeError: Estado no permitido: PERDIDA` antes de modificar `entrega`; se usa `Reflect.set(...)` porque devuelve automáticamente el booleano (`true`/`false`) que exige el contrato del trap `set` en modo estricto y preserva el `receiver` correcto ante prototipos con *setters*.
+
 </details>
 
 ### Tema 7: Streams web: leer una respuesta de fetch por partes · Avanzado · 45 min
@@ -308,10 +446,19 @@ node src/proxy.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa Node.js 22 o superior, que trae fetch y los streams web sin instalar nada. Crea la carpeta academia-labs/javascript/streams-web. El ejemplo levanta su propio servidor local, así que no necesitas internet.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Consumir `respuesta.body` como un `ReadableStream` progresivo mediante `for await...of` sin esperar a descargar toda la respuesta.
+- Encadenar transformaciones de bytes a líneas de texto con `TextDecoderStream` y `TransformStream`.
+- Gestionar fragmentos divididos arbitrariamente entre paquetes de red usando un acumulador (`resto`).
+
+> **Problema real:** Un cliente de streaming o IA asume que cada trozo (`chunk`) recibido de `fetch` equivale exactamente a una línea o mensaje completo; cuando la red divide un mensaje UTF-8 o una línea JSON a la mitad entre dos paquetes, el parser falla intermitentemente con caracteres corruptos o JSON truncado.
+
+> **Modelo mental:** Web Streams modela datos continuos con *backpressure* mediante tuberías: `ReadableStream` (fuente en `response.body`) -> `pipeThrough(TextDecoderStream)` (decodifica bytes UTF-8 respetando caracteres multibyte partidos entre trozos) -> `pipeThrough(TransformStream)` (acumula bytes parciales hasta detectar `\n` y emite líneas enteras) -> consumidor `for await`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     S["Servidor<br/>envía paradas"] -->|bytes en trozos| B["respuesta.body<br/>ReadableStream"]
@@ -320,12 +467,18 @@ flowchart LR
     T --> L["for await<br/>una línea por vez"]
 ```
 
+#### Glosario del tema
+
+- **`ReadableStream`:** Flujo estándar legible trozo a trozo expuesto por `response.body` en `fetch`.
+- **`TransformStream`:** Etapa intermedia con un lado escribible y otro legible que transforma trozos entrantes y emite unidades procesadas (`control.enqueue`).
+- **`TextDecoderStream`:** Transformador nativo que convierte `Uint8Array` en texto UTF-8 manejando con seguridad caracteres partidos entre fragmentos.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```js
 import { createServer } from 'node:http';
@@ -378,6 +531,14 @@ llegó: Bodega
 llegó: Calle 26
 llegó: Cliente
 ```
+
+> **Trampa común:** Olvidar el método `flush(control)` en el `TransformStream` cuando la última línea no termina con `\n`: ese último fragmento se quedaría atrapado en la variable `resto` y nunca se emitiría al cerrar el stream.
+
+#### Ejercicio verificable 7
+
+En `separarLineas()`, si el servidor enviara `'Bodega\nCalle '` en el primer paquete y `'26\nCliente'` (sin salto de línea final) en el segundo antes de cerrar con `res.end()`, ¿qué líneas emite `transform` y qué papel cumple `flush`?
+
+**Respuesta esperada:** El primer `transform` emite `'Bodega'` y guarda `'Calle '` en `resto`; el segundo `transform` emite `'Calle 26'` y guarda `'Cliente'` en `resto`; al cerrarse la respuesta, `flush` emite el remanente `'Cliente'`.
 
 </details>
 

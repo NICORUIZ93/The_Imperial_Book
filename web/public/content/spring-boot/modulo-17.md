@@ -49,12 +49,12 @@ ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
 
 > **Trampa común:** Usar `COPY target/*.jar /app.jar` por comodidad; cualquier cambio de una coma en Java invalida la capa de dependencias de 80 MB en cada build y multiplica tráfico en el registro OCI.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Fat / Uber JAR**: artefacto ejecutable autocontenido que agrupa clases de aplicación, dependencias Maven y el cargador de Spring Boot.
 - **`layertools`**: utilidad integrada en el JAR de Spring Boot (`-Djarmode=tools`) para inspeccionar y extraer capas ordenadas por estabilidad.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Compila este mini script Java para validar el orden lógico de capas y qué comando extrae el JAR empaquetado de tu proyecto.
 
@@ -101,12 +101,12 @@ El orden `dependencies -> spring-boot-loader -> snapshot-dependencies -> applica
 
 > **Trampa común:** Migrar un monolito pesado a Native Image sin medir primero: aumentas el tiempo de CI de 2 a 15 minutos, sufres errores de reflexión no registrada y pierdes optimizaciones JIT si el servicio corre 24/7 con tráfico alto estable.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **AOT (Ahead-Of-Time)**: análisis y generación de artefactos estáticos en tiempo de compilación antes de arrancar en producción.
 - **`RuntimeHints`**: contrato de Spring Framework 6+/7 para declarar reflexión, proxies JDK y recursos requeridos por ejecutables nativos.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cuándo justifica GraalVM Native Image su coste de build frente a una JVM tradicional?
 
@@ -152,12 +152,12 @@ Conservas compatibilidad total con reflexión, agentes de observabilidad y optim
 
 > **Trampa común:** Guardar un checkpoint CRaC con conexiones JDBC activas, secretos efímeros o generadores aleatorios ya sembrados sin implementar hooks de cierre y reapertura: las réplicas restauradas compartirán tokens o sockets rotos.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Project Leyden / AOT Cache**: caché estática de clases cargadas y perfiles JIT generada en entrenamiento para acelerar arranque y warmup sobre JVM estándar.
 - **CRaC**: mecanismo coordinado de checkpoint/restore de memoria de JVM que exige cerrar y reabrir descriptores de red y BD.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Ejecuta `StartupCheck.java` localmente para practicar la medición explícita de latencia en nanosegundos antes de comparar arranque real con y sin `-XX:AOTCache`.
 
@@ -219,13 +219,13 @@ Esto expone dos endpoints separados listos para Kubernetes:
 
 > **Trampa común:** Incluir el `DataSourceHealthIndicator` dentro del grupo `liveness`. Si PostgreSQL hace un failover de 10 segundos, Kubernetes reiniciará todos tus pods de Spring Boot en bucle (`CrashLoopBackOff`).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`livenessProbe`**: sonda que decide si Kubernetes reinicia el contenedor.
 - **`readinessProbe`**: sonda que decide si Kubernetes enruta o retira tráfico hacia el pod sin matarlo.
 - **`startupProbe`**: sonda inicial exclusiva para aplicaciones con arranque lento que protege al pod antes de activar liveness.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Ejecuta `ProbeState.java` para distinguir qué código debe emitirse cuando cae la base de datos frente a cuando falla el proceso interno.
 
@@ -296,12 +296,12 @@ Paketo Buildpacks detecta Java, descarga la JRE configurada, inyecta la capa `ap
 
 > **Trampa común:** Asumir que la JVM en contenedor ajustará todo mágicamente sin límites cgroups o mezclando `Dockerfile` manual con porcentajes hardcoded de `-Xmx4g` en pods con límite de 1 GB (OOMKilled).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **OCI Image (Open Container Initiative)**: formato abierto estándar de imágenes de contenedores compatible con Docker, containerd y Podman.
 - **Buildpacks (Paketo)**: conjunto modular de scripts que inspeccionan fuente/JAR y producen imágenes reproducibles y auditables (incluyendo SBOM).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué la generación con `spring-boot:build-image` aporta valor en equipos con decenas de microservicios frente a copiar un `Dockerfile` por repo?
 

@@ -431,7 +431,7 @@ las respuestas se detienen unos milisegundos. ¿Quién libera esos objetos, cuá
 - **Ejemplo:** `[0.018s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 18M->1M(32M) 0.310ms`.
 - **Error típico:** escribir mal la etiqueta. `-Xlog:gcc` impide arrancar: `Invalid tag 'gcc' in log selection.` y `Error: Could not create the Java Virtual Machine.` (captura con JDK 25).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -877,7 +877,7 @@ instalar un profiler externo y sin detener el servicio?
 - **Ejemplo:** `jcmd <pid> VM.version` imprime `OpenJDK 64-Bit Server VM version 25.0.5.1+2-1-24.04.1-Ubuntu` y `JDK 25.0.5.1` (captura con JDK 25).
 - **Error típico:** usar un pid que ya terminó: `java.io.IOException: non existent JVM pid: 999999` (captura con JDK 25).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1333,7 +1333,7 @@ haces una caché que no impida liberar memoria y cómo averiguas qué objeto la 
 - **Ejemplo:** la primera fila es `1:          8830       31849576  [B (java.base@25.0.5.1)`: unos 30 MB en `byte[]` (captura con JDK 25).
 - **Error típico:** ejecutarlo a menudo en producción: fuerza una recolección completa y pausa la aplicación.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1740,7 +1740,7 @@ C desde Java puro y cómo garantizas que la memoria nativa se libere, y solo una
 - **Ejemplo:** sin el flag aparece `WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module`; con él, solo `strlen=6`.
 - **Error típico:** usar `ALL-UNNAMED` cuando el código corre como módulo con nombre: hay que nombrar el módulo (Módulo 10).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

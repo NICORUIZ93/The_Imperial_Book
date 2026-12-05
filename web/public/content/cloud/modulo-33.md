@@ -22,15 +22,26 @@ Las fuentes principales son la [portada multi-nube](https://floci.io/), [Floci A
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar instalarás el entorno desde cero. Prerrequisitos: Docker y terminal; verifica docker --version.
+#### Objetivos
+Al finalizar este tema podrás: instalar `floci` desde cero en macOS, Linux o Windows, validar la disponibilidad del daemon de Docker y ejecutar el diagnóstico inicial del entorno (`floci doctor`). Prerrequisitos: Docker y terminal; verifica `docker --version`.
+
+> **Problema real:** Gran parte del tiempo perdido al montar laboratorios cloud locales se debe a diferencias de arquitectura (ARM64 vs x86_64), sockets de Docker inaccesibles o versiones desactualizadas de la CLI que impiden levantar los contenedores antes de escribir una sola línea de código.
+
+> **Modelo mental:** Floci separa el CLI de orquestación (`floci-cli` en el host) del motor de emulación que corre dentro de Docker; `floci doctor` verifica esa frontera host-contenedor (daemon, puertos disponibles y conectividad del socket) antes de arrancar servicios.
+
+#### Glosario del tema
+- **Docker Daemon:** Servicio en segundo plano que gestiona la descarga de imágenes, redes locales y ciclo de vida de los contenedores donde corre Floci.
+- **`floci doctor`:** Subcomando de pre-vuelo que comprueba requisitos del sistema operativo, permisos sobre el socket de Docker y puertos requeridos antes de iniciar el emulador.
+- **Socket de Docker:** Interfaz local (`/var/run/docker.sock` o pipe en Windows) mediante la cual la CLI de Floci solicita al motor de contenedores crear y administrar runtimes.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Instalar `floci` en Windows fuera de WSL2 o ejecutar `floci doctor` cuando Docker Desktop está cerrado, obteniendo errores de conexión al daemon que parecen fallos de instalación de Floci.
 ```bash
 mkdir floci-install && cd floci-install
 # guarda aquí el bloque «Practícalo tú» como tema-1-diagnostico.sh
@@ -44,6 +55,11 @@ floci version
 floci doctor
 ```
 
+#### Ejercicio verificable 1
+Ejecuta `bash tema-1-diagnostico.sh | tee install.md` y confirma que los tres comandos (`docker version`, `floci version` y `floci doctor`) terminan con código de salida `0` registrando la evidencia en `install.md`.
+
+**Respuesta esperada:** El archivo `install.md` muestra la versión del servidor Docker, la versión instalada de `floci` y un diagnóstico limpio de `floci doctor` sin advertencias bloqueantes de daemon o puertos ocupados.
+
 </details>
 
 ### Tema 2: Modelo mental de la plataforma · Avanzado · 45 min
@@ -51,10 +67,14 @@ floci doctor
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar explicarás la plataforma desde cero. Prerrequisitos: Docker y terminal; verifica docker --version.
+#### Objetivos
+Al finalizar este tema podrás: explicar la arquitectura interna de Floci distinguiendo entre el plano de control (gestión de recursos), el plano de datos (mensajería y almacenamiento), el runtime de Lambda y los motores reales en Docker (PostgreSQL, Redis, Kafka, OpenSearch). Prerrequisitos: Docker y terminal; verifica `docker --version`.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Tratar un emulador cloud como una caja negra monolítica confunde errores de protocolo HTTP/SigV4 con fallos de estado en el motor subyacente o con problemas de red hacia puertos multi-nube (`4566`, `4577`, `4588`).
+
+> **Modelo mental:** Floci actúa como un enrutador de protocolos cloud por puerto (`:4566` AWS, `:4577` Azure, `:4588` GCP) que traduce peticiones firmadas (como SigV4) hacia estado local en memoria/disco o hacia motores Docker reales para bases de datos, colas y ejecución de funciones.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   Client["AWS CLI o SDK"] -->|"SigV4 + protocolo AWS"| Floci["Floci :4566"]
@@ -66,12 +86,19 @@ flowchart LR
   Floci --> Search["OpenSearch"]
 ```
 
+#### Glosario del tema
+- **Plano de control:** Conjunto de operaciones de administración que crean, describen o eliminan infraestructura (por ejemplo `sqs:CreateQueue`).
+- **Plano de datos:** Operaciones de lectura y escritura sobre los recursos ya creados en tiempo de ejecución (como `sqs:SendMessage` y `ReceiveMessage`).
+- **Firma SigV4:** Mecanismo criptográfico de autenticación que los SDK y la CLI de AWS adjuntan en cabeceras HTTP para identificar región, servicio y fecha de la petición.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Olvidar cargar `eval "$(floci env)"` en la terminal actual antes de invocar el plano de control o de datos, provocando que `aws sqs create-queue` intente autenticarse contra AWS real con credenciales falsas.
 
 ```mermaid
 flowchart LR
@@ -95,6 +122,11 @@ aws sqs send-message --queue-url "$QUEUE_URL" --message-body "hola desde el plan
 aws sqs receive-message --queue-url "$QUEUE_URL" --query 'Messages[0].Body' --output text
 ```
 
+#### Ejercicio verificable 2
+Verifica que la cola `modelo-mental` existe en el plano de control ejecutando `aws sqs list-queues --queue-name-prefix modelo-mental` y envía un segundo mensaje comprobando que `ReceiveMessage` devuelve el nuevo cuerpo sin errores de firma.
+
+**Respuesta esperada:** `list-queues` incluye la URL local `http://localhost:4566/.../modelo-mental` y `receive-message` imprime en texto plano `"hola desde el plano de datos"` (y el cuerpo de tu segundo mensaje al consumirlo).
+
 </details>
 
 ### Tema 3: AWS CLI y SDK, Azure CLI y SDK, GCP CLI y SDK · Avanzado · 45 min
@@ -102,15 +134,26 @@ aws sqs receive-message --queue-url "$QUEUE_URL" --query 'Messages[0].Body' --ou
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a confirmar, en una sola sesión, que las tres CLI oficiales (AWS, Azure, GCP) apuntan de verdad a Floci y no a la nube real. Prerrequisitos: Módulo 0 completo.
+#### Objetivos
+Al finalizar este tema podrás: configurar y verificar en una misma sesión de terminal que las tres CLI oficiales (`aws`, `az` y `gcloud`) redirigen sus peticiones exclusivamente a los puertos locales de Floci (`4566`, `4577`, `4588`) y nunca a la nube pública. Prerrequisitos: Módulo 0 completo.
+
+> **Problema real:** Un desarrollador que cambia entre cuentas corporativas y laboratorios locales puede olvidar una variable de perfil (`AWS_PROFILE`) o una configuración activa de `gcloud`, ejecutando comandos destructivos o creando buckets con costo real en producción.
+
+> **Modelo mental:** Cada proveedor oficial tiene su propio mecanismo de redirección de endpoint: AWS CLI lee `AWS_ENDPOINT_URL`, Azure CLI usa la cadena de conexión con `BlobEndpoint=...` y GCP usa overrides explícitos (`STORAGE_EMULATOR_HOST` / `CLOUDSDK_API_ENDPOINT_OVERRIDES_*`); `floci env`, `floci az env` y `floci gcp env` emiten esas variables de entorno para la shell actual.
+
+#### Glosario del tema
+- **`AWS_ENDPOINT_URL`:** Variable estándar reconocida por AWS CLI v2 y SDKs modernos para desviar todas las llamadas de API desde `amazonaws.com` hacia un emulador local.
+- **Connection String (Azure):** Cadena clave-valor que encapsula cuenta, clave y endpoints explícitos (`BlobEndpoint`, `QueueEndpoint`) usados por `az storage` y los SDK de Azure.
+- **Override de endpoint (GCP):** Variable de configuración de `gcloud` que reemplaza la URL base de un servicio específico hacia un host de emulación local.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Ejecutar `eval "$(floci env)"` en una pestaña de terminal y luego abrir otra pestaña esperando que siga apuntando a Floci: las variables exportadas solo viven en el proceso de shell donde se ejecutó `eval`.
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
 ```
@@ -134,6 +177,11 @@ eval "$(floci gcp env)"
 echo "GCP storage -> $STORAGE_EMULATOR_HOST"
 ```
 
+#### Ejercicio verificable 3
+Ejecuta `bash tema-3-tres-clis.sh` y comprueba además con `env | grep -E 'AWS_ENDPOINT_URL|AZURE_STORAGE|STORAGE_EMULATOR_HOST'` que ninguna de las tres salidas apunta a dominios `.amazonaws.com`, `.core.windows.net` o `.googleapis.com`.
+
+**Respuesta esperada:** El script imprime las tres rutas locales (`http://localhost:4566`, `http://localhost:4577/...` en `BlobEndpoint` y `http://localhost:4588` en `STORAGE_EMULATOR_HOST`) confirmando el aislamiento local multi-nube.
+
 </details>
 
 ### Tema 4: Configuración avanzada y ciclo de vida · Avanzado · 45 min
@@ -141,15 +189,26 @@ echo "GCP storage -> $STORAGE_EMULATOR_HOST"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar administrarás configuración desde cero. Prerrequisitos: Docker y terminal; verifica docker --version.
+#### Objetivos
+Al finalizar este tema podrás: administrar la persistencia de datos de Floci entre reinicios mediante `--persist` y capturar o restaurar puntos de estado reproducibles con `floci snapshot save`. Prerrequisitos: Docker y terminal; verifica `docker --version`.
+
+> **Problema real:** Por defecto, detener un contenedor emulador borra todo su estado en memoria, obligando a recrear decenas de tablas, colas y secretos en cada arranque o impidiendo reproducir el estado exacto previo a una migración fallida.
+
+> **Modelo mental:** `--persist <ruta>` monta almacenamiento durable en el host para sobrevivir a ciclos `stop`/`start`, mientras que `floci snapshot save` congela una fotografía nombrada del estado para restaurar escenarios de prueba deterministas antes o después de un experimento.
+
+#### Glosario del tema
+- **Persistencia en host (`--persist`):** Mapeo de un directorio local dentro del contenedor de Floci para conservar metadatos y objetos entre reinicios.
+- **Snapshot de estado:** Copia nombrada del estado completo del emulador en un instante dado que permite volver rápidamente a una línea base conocida.
+- **Ciclo de vida efímero:** Modo de ejecución sin persistencia ideal para CI/CD donde cada suite de pruebas requiere un entorno limpio desde cero.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Iniciar primero sin `--persist` creando recursos y luego reiniciar esperando encontrarlos en `./data`, o pasar rutas relativas distintas al volver a ejecutar `floci start --persist`, montando un directorio vacío diferente.
 ```bash
 # archivo: tema-4-persistencia.sh — ejecutar con: bash tema-4-persistencia.sh
 floci start --persist ./data
@@ -166,6 +225,11 @@ eval "$(floci env)"
 bash tema-4-persistencia.sh | tee lifecycle.md
 ```
 
+#### Ejercicio verificable 4
+Tras ejecutar `tema-4-persistencia.sh`, crea un segundo bucket `s3://demo-temporal`, verifica su presencia con `aws s3 ls` y luego restaura el snapshot `antes-de-reiniciar` (o inspecciona `floci snapshot list`) para confirmar el manejo de instantáneas.
+
+**Respuesta esperada:** El archivo `lifecycle.md` registra `demo-persistente` presente tras el reinicio (`floci stop && floci start --persist ./data`) y `floci snapshot list` lista el snapshot `antes-de-reiniciar` guardado correctamente.
+
 </details>
 
 ### Tema 5: Automatización, UI y agentes · Avanzado · 45 min
@@ -173,10 +237,14 @@ bash tema-4-persistencia.sh | tee lifecycle.md
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a darle a un agente de programación un entorno local seguro para operar sobre RutaFlow, con un contrato verificable y sin credenciales reales. Prerrequisitos: Tema 3 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: entregar a un agente de programación un sandbox local aislado con variables `.env` seguras (`test`/`test` apuntando a `http://localhost:4566`) y un contrato de verificación previo que impide tocar infraestructura real. Prerrequisitos: Tema 3 de este módulo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Darle a un asistente o agente autónomo acceso a una shell con credenciales AWS reales puede terminar en recursos costosos creados sin control o en borrado accidental de buckets de staging o producción al probar scripts generados.
+
+> **Modelo mental:** La seguridad para agentes autónomos no se logra pidiéndoles "por favor no toques producción", sino construyendo un cerco técnico determinista: variables de entorno fijas con credenciales ficticias `test`, validación explícita `test "$AWS_ENDPOINT_URL" = "http://localhost:4566"` y criterios automáticos de éxito/fallo sobre el estado emulado.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
   actor Persona as "Estudiante"
@@ -191,12 +259,19 @@ sequenceDiagram
   Persona->>Repo: Revisa diff, seguridad y resultado
 ```
 
+#### Glosario del tema
+- **Sandbox local:** Entorno aislado y desechable donde código o agentes pueden crear, modificar y destruir recursos cloud emulados sin riesgo financiero ni operativo.
+- **Aserción de entorno:** Comprobación programática ejecutada al inicio de un script (`test "$AWS_ENDPOINT_URL" = ...`) que aborta la ejecución si el destino no es el emulador esperado.
+- **Contrato verificable:** Definición explícita de precondiciones y comandos de validación (`head-bucket`, tests unitarios) que determinan objetivamente si el cambio del agente funcionó.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Guardar archivos `.env` de laboratorio en la raíz sin incluirlos en `.gitignore` o combinar `AWS_PROFILE` de producción en la misma sesión donde se carga `floci env`, provocando ambigüedad en la resolución de credenciales del SDK.
 ```dotenv
 AWS_ENDPOINT_URL=http://localhost:4566
 AWS_DEFAULT_REGION=us-east-1
@@ -224,6 +299,11 @@ aws s3 mb s3://agente-seguro
 aws s3api head-bucket --bucket agente-seguro
 ```
 
+#### Ejercicio verificable 5
+Guarda el bloque `.env` anterior junto con un script que valide primero que `AWS_ACCESS_KEY_ID=test` y `AWS_ENDPOINT_URL=http://localhost:4566`, y luego ejecute `aws s3api head-bucket --bucket agente-seguro`.
+
+**Respuesta esperada:** La aserción de entorno pasa sin errores y `aws s3api head-bucket --bucket agente-seguro` finaliza con código de salida `0` y sin mensajes de error de acceso o región.
+
 </details>
 
 ### Tema 6: Servicios AWS incorporados en la documentación actual · Avanzado · 45 min
@@ -231,15 +311,26 @@ aws s3api head-bucket --bucket agente-seguro
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a probar un servicio AWS que ningún módulo anterior cubrió (AWS Batch), aplicando el mismo patrón crear→describir que ya usaste una docena de veces en este track. Prerrequisitos: Módulo 14 completo.
+#### Objetivos
+Al finalizar este tema podrás: operar un servicio AWS adicional soportado por Floci que no fue cubierto en módulos previos (AWS Batch), aplicando el patrón uniforme crear -> describir para validar su ciclo de vida local. Prerrequisitos: Módulo 14 completo.
+
+> **Problema real:** Cuando un proyecto necesita incorporar un servicio AWS nuevo (como AWS Batch para trabajos por lotes), los equipos suelen asumir que deben probar todo directamente en una cuenta cloud real, encareciendo y ralentizando las iteraciones tempranas de configuración.
+
+> **Modelo mental:** Todos los servicios del catálogo AWS en Floci comparten la misma disciplina de API orientada a recursos: un comando mutador (`create-compute-environment`) registra la definición en el plano de control local y un comando de lectura (`describe-compute-environments`) permite auditar su estado inmediatamente.
+
+#### Glosario del tema
+- **AWS Batch:** Servicio gestionado para ejecutar cargas de trabajo por lotes en contenedores escalando entornos de cómputo bajo demanda.
+- **Compute Environment:** Definición en AWS Batch que especifica si la capacidad de ejecución es administrada (`MANAGED`) o autogestionada y su estado operativo (`ENABLED`/`DISABLED`).
+- **Patrón crear-describir:** Flujo sistemático de verificación en IaC y CLI donde toda creación de recurso se comprueba inmediatamente con una consulta de estado estructurada (`--query`).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Asumir que crear un `compute-environment` en estado `ENABLED` basta para lanzar trabajos sin haber creado todavía una `job-queue` ni una `job-definition` asociadas.
 ```bash
 # archivo: tema-6-servicio-nuevo.sh — ejecutar con: bash tema-6-servicio-nuevo.sh
 aws batch create-compute-environment --compute-environment-name demo-batch \
@@ -255,6 +346,11 @@ aws batch describe-compute-environments --compute-environments demo-batch \
   --query 'computeEnvironments[0].state'
 ```
 
+#### Ejercicio verificable 6
+Ejecuta `bash tema-6-servicio-nuevo.sh` y luego consulta el campo `status` además de `state` con `aws batch describe-compute-environments --compute-environments demo-batch --query 'computeEnvironments[0].{Estado:state,Status:status,Tipo:type}'`.
+
+**Respuesta esperada:** La consulta devuelve un objeto JSON con `"Estado": "ENABLED"`, `"Tipo": "MANAGED"` y un `"Status"` válido (`"VALID"`), demostrando la respuesta del plano de control de AWS Batch en Floci.
+
 </details>
 
 ### Tema 7: Servicios Azure que completan el recorrido · Avanzado · 45 min
@@ -262,15 +358,26 @@ aws batch describe-compute-environments --compute-environments demo-batch \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a guardar y recuperar una evidencia real de entrega (RF-101) en Azure Blob Storage, confirmando que el ciclo completo funciona local. Prerrequisitos: Módulo 8 completo.
+#### Objetivos
+Al finalizar este tema podrás: crear contenedores, subir archivos JSON y verificar integridad binaria en Azure Blob Storage emulado localmente en Floci (`:4577`) usando la CLI oficial `az storage`. Prerrequisitos: Módulo 8 completo.
+
+> **Problema real:** Desarrollar funcionalidades multi-nube de almacenamiento de evidencias en Azure suele obligar a mantener suscripciones de desarrollo pagas o a usar emuladores separados incompatibles con el resto del stack local de AWS y GCP.
+
+> **Modelo mental:** Azure Blob Storage organiza los objetos en jerarquía Cuenta -> Contenedor (`evidencias`) -> Blob (`RF-101.json`); al exportar `floci az env`, la variable `AZURE_STORAGE_CONNECTION_STRING` apunta `az storage` al puerto `4577` de Floci manteniendo exactamente los mismos subcomandos y códigos de integridad que Azure real.
+
+#### Glosario del tema
+- **Azure Blob Storage:** Servicio de almacenamiento de objetos de Microsoft Azure optimizado para guardar archivos no estructurados, JSON e imágenes.
+- **Contenedor (Azure):** Agrupación lógica dentro de una cuenta de almacenamiento equivalente conceptualmente a un bucket en S3, donde residen los blobs.
+- **Integridad byte a byte (`cmp`):** Comprobación determinista que compara el archivo original subido contra el archivo descargado para garantizar que no hubo truncamiento ni alteración de codificación.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Ejecutar `az storage container create` sin pasar `--connection-string "$AZURE_STORAGE_CONNECTION_STRING"` o sin haber cargado `eval "$(floci az env)"`, lo que provoca que Azure CLI exija `az login` interactivo contra Entra ID real.
 ```bash
 mkdir azure-blob
 cd azure-blob
@@ -295,6 +402,11 @@ az storage blob download --container-name evidencias --name RF-101.json --file r
 cmp evidencia.json recuperada.json
 ```
 
+#### Ejercicio verificable 7
+Lista los blobs existentes dentro del contenedor `evidencias` con `az storage blob list --container-name evidencias --connection-string "$AZURE_STORAGE_CONNECTION_STRING" --query '[].name'` y verifica el código de salida de `cmp evidencia.json recuperada.json`.
+
+**Respuesta esperada:** `az storage blob list` incluye `"RF-101.json"` en el arreglo devuelto y `cmp evidencia.json recuperada.json` termina sin salida y con código de retorno `0`.
+
 </details>
 
 ### Tema 8: Servicios GCP que completan el recorrido · Avanzado · 45 min
@@ -302,10 +414,14 @@ cmp evidencia.json recuperada.json
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a guardar y recuperar el evento RF-102 en Cloud Storage con un proyecto local explícito, sin que gcloud intente autenticarse contra GCP real. Prerrequisitos: Módulo 8 completo.
+#### Objetivos
+Al finalizar este tema podrás: crear buckets y manipular objetos en Google Cloud Storage emulado localmente en Floci (`:4588`) mediante `gcloud storage`, configurando explícitamente el override de endpoint y el token local para evitar autenticaciones reales contra Google Cloud. Prerrequisitos: Módulo 8 completo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Aunque muchos SDK de GCP respetan `STORAGE_EMULATOR_HOST`, la CLI moderna `gcloud storage` lo ignora y exige OAuth2 contra Google si no se fijan explícitamente `CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE`, `CLOUDSDK_CORE_PROJECT` y `CLOUDSDK_AUTH_ACCESS_TOKEN`.
+
+> **Modelo mental:** Al trabajar con GCP emulado en Floci, el cliente SDK y la CLI `gcloud` tienen rutas de configuración distintas: `floci gcp env` prepara `STORAGE_EMULATOR_HOST` para aplicaciones, mientras que `CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE=http://localhost:4588/` redirige la CLI `gcloud storage` hacia el mismo puerto local.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   Mobile["Aplicación del repartidor"] -->|"evidencia.json"| Storage["Blob Storage o Cloud Storage"]
@@ -314,12 +430,19 @@ flowchart LR
   Worker --> Verify["Hash, metadatos y estado"]
 ```
 
+#### Glosario del tema
+- **Google Cloud Storage (GCS):** Servicio de almacenamiento de objetos de GCP donde los recursos globales se direccionan mediante URIs `gs://<bucket>/<ruta>`.
+- **`CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE`:** Variable de entorno de `gcloud` que sobrescribe la URL de API de Cloud Storage para apuntar a un servidor local.
+- **Proyecto local (`CLOUDSDK_CORE_PROJECT`):** Identificador lógico requerido por GCP para agrupar buckets y cuotas dentro de la sesión de trabajo emulada.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Exportar únicamente `eval "$(floci gcp env)"` sin `CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE` ni `CLOUDSDK_AUTH_ACCESS_TOKEN`, provocando que `gcloud storage buckets create` abra el navegador pidiendo login OAuth de Google o falle por falta de facturación en un proyecto real.
 ```bash
 export CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE=http://localhost:4588/   # gcloud ignora STORAGE_EMULATOR_HOST
 export CLOUDSDK_CORE_PROJECT=floci-local CLOUDSDK_AUTH_ACCESS_TOKEN=floci
@@ -345,6 +468,11 @@ gcloud storage cp gs://demo-local/eventos/RF-102.json recuperado.json
 cmp evento.json recuperado.json
 ```
 
+#### Ejercicio verificable 8
+Ejecuta `gcloud storage ls gs://demo-local/eventos/` y `gcloud storage cat gs://demo-local/eventos/RF-102.json` tras completar la subida y descarga en `gcp-storage`.
+
+**Respuesta esperada:** `gcloud storage ls` lista `gs://demo-local/eventos/RF-102.json`, `gcloud storage cat` imprime `{"envio":"RF-102","estado":"en-ruta"}` y `cmp evento.json recuperado.json` retorna código `0`.
+
 </details>
 
 ### Tema 9: floci-ui — explorador visual multi-nube · Avanzado · 45 min
@@ -352,13 +480,17 @@ cmp evento.json recuperado.json
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a conectar floci-ui (el panel oficial, un repositorio separado del propio Floci) al runtime local que ya tenés corriendo, crear un secreto en Secrets Manager desde CLI, y editarlo visualmente con el editor JSON clave-valor de la UI — confirmando que ambas vías op…
+#### Objetivos
+Al finalizar este tema podrás: desplegar `floci-ui` como interfaz visual complementaria conectada al runtime local de Floci (`4566`/`4577`/`4588`), crear un secreto mediante CLI en Secrets Manager y modificarlo desde el editor JSON clave-valor de la UI verificando que ambos comparten el mismo estado vivo. Prerrequisitos: Temas 1 a 3 de este módulo.
 
-#### ► LA IDEA EN UNA FRASE
+> **Problema real:** Depurar pipelines locales únicamente con comandos `aws ... list` y `describe` vuelve lento inspeccionar colas, secretos JSON o ítems DynamoDB cuando varios microservicios escriben datos simultáneamente.
+
+> **Modelo mental:** `floci-ui` es un cliente visual desacoplado (sin base de datos propia) que consulta las mismas APIs locales de Floci que usa la CLI, Terraform o tu SDK; cualquier cambio efectuado en la interfaz gráfica modifica el estado real en tiempo real y viceversa.
+
+#### LA IDEA EN UNA FRASE
 **Al finalizar vas a conectar floci-ui (el panel oficial, un repositorio separado del propio Floci) al runtime local que ya tenés corriendo, crear un secreto en Secrets Manager desde CLI, y editarlo visualmente con el editor JSON clave-valor de la UI — confirmando que ambas vías operan sobre el mismo estado real, no datos de muestra.**
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   CLI["AWS CLI / SDK / Terraform"] --> F["Floci (puerto 4566)"]
@@ -366,12 +498,19 @@ flowchart LR
   F --> E["Mismo estado real: buckets, tablas, secretos, colas"]
 ```
 
+#### Glosario del tema
+- **`floci-ui`:** Panel web independiente del núcleo de Floci que ofrece exploración visual y edición interactiva sobre los recursos emulados en ejecución.
+- **Secrets Manager:** Servicio AWS destinado a almacenar, rotar y auditar credenciales o claves de API en formato de cadena o JSON estructurado.
+- **Fuente única de verdad (Single Source of Truth):** Principio por el cual CLI, SDK y UI leen y escriben sobre el mismo almacén de estado sin copias caché divergentes.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Clonar `floci-ui` dentro del mismo directorio de trabajo de otro proyecto Git o levantar `docker compose up` antes de haber iniciado `floci start`, obteniendo una UI vacía incapaz de conectarse al puerto `4566`.
 
 ```bash
 # en una carpeta aparte, fuera de este repo
@@ -384,6 +523,11 @@ docker compose up
 aws secretsmanager create-secret --name rutaflow/api-key --secret-string '{"key":"valor-inicial"}'
 ```
 
+#### Ejercicio verificable 9
+Tras crear el secreto `rutaflow/api-key` por CLI, ábrelo en `floci-ui`, cambia el valor de `"key"` a `"valor-editado-ui"`, guarda y consulta de nuevo desde la terminal con `aws secretsmanager get-secret-value --secret-id rutaflow/api-key --query SecretString --output text`.
+
+**Respuesta esperada:** La CLI imprime `{"key":"valor-editado-ui"}`, confirmando de forma verificable que la edición en `floci-ui` actualizó el mismo estado consultado por AWS CLI.
+
 </details>
 
 ### Tema 10: Laboratorios oficiales reconstruidos en español · Avanzado · 45 min
@@ -391,15 +535,26 @@ aws secretsmanager create-secret --name rutaflow/api-key --secret-string '{"key"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar completarás un laboratorio desde cero. Prerrequisitos: Docker y terminal; verifica docker --version.
+#### Objetivos
+Al finalizar este tema podrás: ejecutar un laboratorio práctico completo estilo 101 en español creando un bucket, subiendo un manifiesto, generando una URL prefirmada de S3 con expiración corta (`30` segundos) y validando con `curl` su transición de acceso permitido a expirado, dejando el entorno limpio al finalizar. Prerrequisitos: Docker y terminal; verifica `docker --version`.
+
+> **Problema real:** Compartir objetos privados de S3 abriendo el bucket al público expone datos sensibles de clientes; sin embargo, generar URLs prefirmadas sin probar su tiempo real de expiración deja enlaces válidos más tiempo del necesario o falla por desfase de reloj.
+
+> **Modelo mental:** Una URL prefirmada (`presign`) delega temporalmente los permisos de quien la firma dentro de parámetros criptográficos en la query string (`X-Amz-Expires`), de modo que S3 permite un `GET` HTTP anónimo únicamente mientras la ventana temporal siga vigente.
+
+#### Glosario del tema
+- **URL prefirmada (Presigned URL):** Enlace HTTP temporal firmado con credenciales IAM que otorga acceso acotado de lectura o escritura a un objeto privado de S3 sin hacer público el bucket.
+- **`--expires-in`:** Parámetro de `aws s3 presign` que fija en segundos la validez exacta de la firma desde el momento de su generación.
+- **Limpieza idempotente (`rb --force`):** Eliminación completa de un bucket junto con todos sus objetos al concluir una prueba para no contaminar laboratorios posteriores.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Envolver un script de prueba sin bloque de limpieza o probar una URL prefirmada con `--expires-in 30` después de más de 30 segundos de pausa en terminal, confundiendo una expiración normal (`403`) con un error de conectividad en Floci.
 ```bash
 mkdir floci-lab && cd floci-lab
 eval "$(floci env)"
@@ -419,6 +574,11 @@ sleep 31
 curl -s -o /dev/null -w "%{http_code}\n" "$URL"
 ```
 
+#### Ejercicio verificable 10
+Ejecuta `bash tema-10-s3-101.sh | tee lab.md`, revisa los dos códigos HTTP registrados en `lab.md` y ejecuta al final `aws s3 rb s3://demo-101 --force` confirmando con `aws s3 ls` que el bucket fue eliminado.
+
+**Respuesta esperada:** El archivo `lab.md` muestra primero código `200` antes de los 30 segundos y código `403` tras el `sleep 31`, y `aws s3 ls` ya no lista `demo-101`.
+
 </details>
 
 ### Tema 11: Límites y transferencia a producción · Avanzado · 45 min
@@ -426,15 +586,26 @@ curl -s -o /dev/null -w "%{http_code}\n" "$URL"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás decidir qué validar en producción desde cero. Prerrequisitos: Docker y Node.js; verifica node --version.
+#### Objetivos
+Al finalizar este tema podrás: construir una matriz técnica de límites para decidir con rigor qué aspectos de una arquitectura se validan por completo en Floci (contratos SDK/CLI) y cuáles exigen validación obligatoria en una cuenta cloud real (latencia multi-región, SCPs organizacionales y facturación). Prerrequisitos: Docker y Node.js; verifica `node --version`.
+
+> **Problema real:** Confiar ciegamente en que "todo pasa en el emulador local, así que funcionará igual en producción" oculta fallos graves de permisos IAM reales, límites de cuotas de servicio, propagación DNS multi-región o costos ocultos de transferencia.
+
+> **Modelo mental:** Un emulador local valida la **sintaxis, contratos de API e integración funcional** rápida y gratuitamente; la cuenta cloud real valida la **física de red, políticas organizacionales (SCPs), límites de cuota y facturación real**. Ambos niveles se complementan, no se sustituyen.
+
+#### Glosario del tema
+- **Paridad funcional:** Grado en que un emulador reproduce exactamente las peticiones, validaciones y respuestas de la API real de un proveedor cloud.
+- **SCP (Service Control Policy):** Política organizacional de AWS Organizations que impone límites máximos de permisos sobre cuentas miembro completas, difícil de emular fielmente en local.
+- **Matriz de riesgo de transferencia:** Tabla de decisión que clasifica cada capacidad técnica según si queda cubierta localmente o requiere prueba en nube real y el impacto de omitirla.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Promover código a producción sin probar nunca políticas IAM restrictivas reales o límites de tamaño de payload/latencia en nube real, porque el emulador local suele ser más permisivo con credenciales `test` y latencias de `localhost`.
 ```bash
 mkdir floci-limits && cd floci-limits
 # guarda aquí el bloque «Practícalo tú» como tema-11-matriz-de-limites.sh
@@ -453,5 +624,10 @@ cat <<'EOF' > matriz-limites.md
 EOF
 cat matriz-limites.md
 ```
+
+#### Ejercicio verificable 11
+Amplía `tema-11-matriz-de-limites.sh` añadiendo dos filas propias de tu arquitectura RutaFlow (por ejemplo `Políticas IAM de mínimo privilegio` y `Flujo SQS + Lambda local`) y vuelve a ejecutar el script generando `matriz-limites.md`.
+
+**Respuesta esperada:** `cat matriz-limites.md` imprime la tabla Markdown completa con 6 filas de capacidades, indicando claramente para cada una si se valida localmente, si requiere nube real y su nivel de riesgo asociado.
 
 </details>

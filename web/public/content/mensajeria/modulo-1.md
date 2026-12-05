@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Enviar `OrderCreated` y `OrderCancelled` con la clave `"order-1"` los dirige siempre a la misma partición.
 - **Error típico:** Publicar eventos sin `key` (round-robin) cuando el orden causal por entidad sí importa.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -120,7 +120,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Reintentar 3 veces con backoff y luego publicar o enrutar por `x-dead-letter-exchange` a `pagos.dlq`.
 - **Error típico:** Usar `auto-ack=true` (se pierde el mensaje si el worker se cae a mitad) o reencolar (`requeue=true`) sin límite de reintentos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -218,7 +218,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Agregar el campo opcional `status` con valor por defecto `"CREATED"` mantiene compatibilidad backward.
 - **Error típico:** Borrar un campo obligatorio o cambiar un entero por string sin versionar el esquema/topic.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 import java.util.*;
@@ -306,7 +306,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Tabla `inbox_events(event_id PK, processed_at)` dentro de la misma transacción SQL que inserta la factura.
 - **Error típico:** Confiar en que el broker nunca enviará dos veces un mismo `eventId`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 import java.util.*;

@@ -7,15 +7,26 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás definir una API GraphQL desde cero. Prerrequisitos: Node.js y Docker; verifica node --version.
+#### Objetivos
+Al finalizar este tema podrás: definir, publicar y verificar por introspección una API GraphQL gestionada en AWS AppSync desde cero. Prerrequisitos: Node.js y Docker; verifica `node --version`.
+
+> **Problema real:** En aplicaciones web y móviles donde distintas pantallas requieren combinaciones específicas de campos sin over-fetching ni múltiples llamadas REST encadenadas, operar un servidor GraphQL propio obliga a mantener escalado, autenticación, validación de esquemas y caché por cuenta propia.
+
+> **Modelo mental:** AWS AppSync desacopla el **contrato tipado (Schema SDL)** de la **autenticación** (`API_KEY`, Cognito, IAM, OIDC) y de los **resolvers por campo**: primero registras la API y luego publicas el esquema de forma asíncrona esperando a que su estado pase a `SUCCESS` antes de exponer consultas.
+
+#### Glosario del tema
+- **Schema SDL (Schema Definition Language):** Lenguaje declarativo de GraphQL usado para definir tipos, `Query`, `Mutation` y argumentos aceptados por la API.
+- **API_KEY Authentication:** Modo de autenticación de AppSync basado en claves con fecha de expiración explícita, útil para pruebas locales y APIs públicas controladas.
+- **Introspection:** Capacidad nativa de GraphQL (y comando `get-introspection-schema`) para consultar el esquema publicado directamente desde la API viva.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Ejecutar comandos de creación de resolvers inmediatamente después de `start-schema-creation` sin validar que `get-schema-creation-status` haya alcanzado `SUCCESS`, o usar `file://` en lugar de `fileb://` en `--definition`, lo que falla al enviar el esquema como bytes en AWS CLI.
 ```bash
 # archivo: src/labs/modulo-27/tema-1-appsync-api.sh — ejecutar con: bash tema-1-appsync-api.sh
 API_ID=$(aws appsync create-graphql-api --name demo-api --authentication-type API_KEY --query 'graphqlApi.apiId' --output text)
@@ -44,6 +55,18 @@ aws appsync get-introspection-schema --api-id "$API_ID" --format SDL esquema-pub
 grep estadoEntrega esquema-publicado.graphql
 ```
 
+#### Ejercicio verificable 1
+Lista las APIs GraphQL registradas en tu entorno y descarga el esquema de introspección en formato `JSON` para confirmar que el campo `estadoEntrega` existe bajo `Query`.
+
+```bash
+API_ID=$(aws appsync list-graphql-apis --query "graphqlApis[?name=='demo-api-esquema'].apiId | [0]" --output text)
+aws appsync get-schema-creation-status --api-id "$API_ID"
+aws appsync get-introspection-schema --api-id "$API_ID" --format JSON introspection.json
+grep -o '"estadoEntrega"' introspection.json
+```
+
+**Respuesta esperada:** `get-schema-creation-status` devuelve `"status": "SUCCESS"` y `grep` imprime `"estadoEntrega"`, confirmando que el contrato GraphQL quedó publicado e inspeccionable.
+
 </details>
 
 ### Tema 2: Fuentes de datos y resolvers · Avanzado · 45 min
@@ -51,15 +74,26 @@ grep estadoEntrega esquema-publicado.graphql
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a conectar el campo estadoEntrega de demo-api (Tema 1) a un resolver local, antes de tener lista la tabla DynamoDB real detrás. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: conectar el campo `estadoEntrega` de `demo-api` (Tema 1) a un data source local de tipo `NONE` mediante un resolver, desacoplando el contrato GraphQL antes de tener lista la tabla DynamoDB real detrás. Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Los equipos de frontend suelen quedar bloqueados mientras backend termina las tablas DynamoDB o los microservicios, o acaban filtrando detalles físicos de almacenamiento en la API pública por falta de una capa de resolución intermedia.
+
+> **Modelo mental:** En AppSync, cada campo del esquema GraphQL es independiente de su almacenamiento: un **Resolver** enlaza un par `(TypeName, FieldName)` con un **Data Source** (`AMAZON_DYNAMODB`, `AWS_LAMBDA`, `HTTP` o `NONE` para transformaciones y respuestas locales sin origen externo).
+
+#### Glosario del tema
+- **Data Source (`NONE`):** Origen de datos de AppSync que no llama a ningún servicio externo y permite devolver respuestas directas o mocks desde el resolver.
+- **Resolver:** Pieza asociada a un campo (`Query.estadoEntrega`) que traduce la petición GraphQL al formato del data source y formatea la respuesta.
+- **API Key:** Credencial asociada a la API AppSync que debe enviarse en la cabecera `x-api-key` para autorizar consultas en modo `API_KEY`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Crear el resolver con un `--type-name` o `--field-name` que no respeta exactamente la capitalización del esquema SDL (`Query` / `estadoEntrega`), o reutilizar una API Key vencida (en AWS real caducan a los 7 días por defecto), provocando errores `401 Unauthorized`.
 ```bash
 # archivo: src/labs/modulo-27/tema-2-resolver-local.sh — ejecutar con: bash tema-2-resolver-local.sh
 # El apiId se recupera por nombre, no de la sesión de terminal del Tema 1.
@@ -77,6 +111,18 @@ aws appsync create-resolver --api-id "$API_ID" --type-name Query --field-name es
   --data-source-name origen-local
 ```
 
+#### Ejercicio verificable 2
+Verifica mediante CLI que el data source `origen-local`, el resolver sobre `Query.estadoEntrega` y la API Key creada quedaron correctamente enlazados a `demo-api`.
+
+```bash
+API_ID=$(aws appsync list-graphql-apis --query "graphqlApis[?name=='demo-api'].apiId | [0]" --output text)
+aws appsync list-data-sources --api-id "$API_ID" --query 'dataSources[].{Nombre:name,Tipo:type}'
+aws appsync list-resolvers --api-id "$API_ID" --type-name Query --query 'resolvers[].{Campo:fieldName,Origen:dataSourceName}'
+aws appsync list-api-keys --api-id "$API_ID" --query 'apiKeys[].{Id:id,Desc:description}'
+```
+
+**Respuesta esperada:** `list-data-sources` devuelve `Nombre: "origen-local"` con `Tipo: "NONE"`, `list-resolvers` muestra `Campo: "estadoEntrega"` vinculado a `Origen: "origen-local"`, y `list-api-keys` lista al menos una clave con descripción `"clave de prueba"`.
+
 </details>
 
 ### Tema 3: SES — identidades, envío y plantillas · Avanzado · 45 min
@@ -84,10 +130,14 @@ aws appsync create-resolver --api-id "$API_ID" --type-name Query --field-name es
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear la plantilla real que RutaFlow usa para notificar por correo cuando un paquete se marca entregado. Prerrequisitos: Módulo 20 (ya viste SMS vía Bedrock; esto es el equivalente por correo).
+#### Objetivos
+Al finalizar este tema podrás: crear y utilizar la plantilla transaccional real de Amazon SES con la que RutaFlow notifica por correo cuando un paquete se marca entregado. Prerrequisitos: Módulo 20 (ya viste SMS vía Bedrock; esto es el equivalente por correo).
 
-#### ► LA ANALOGÍA
+> **Problema real:** Enviar notificaciones transaccionales concatenando cadenas HTML dentro del código de negocio o usando servidores SMTP sin verificación de identidad provoca plantillas inconsistentes, errores de escape, fallos ante cambios de diseño y rechazos por falta de autorización del remitente.
+
+> **Modelo mental:** Amazon SES separa tres responsabilidades independientes: la **identidad verificada** (quién tiene permiso para enviar), la **plantilla almacenada** (estructura con marcadores `{{clave}}` versionada en el servicio) y la **llamada de envío** (`SendEmail` / `SendTemplatedEmail` compartiendo estado entre SES v1 y v2).
+
+#### LA ANALOGÍA
 Verificar una identidad es registrar quién puede enviar en nombre de ese remitente; una plantilla es un formato reutilizable con marcadores, no un string armado a mano en cada envío.
 
 **Conceptos clave:** `VerifyEmailIdentity`, `SendEmail`, plantilla de correo, SES v1 vs v2.
@@ -124,12 +174,19 @@ aws ses send-templated-email --source notificaciones@demo.example.com \
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Prepara una plantilla de aviso de entrega con datos de prueba. Verifica identidad remitente, destinatario y escape de variables antes de habilitar envíos desde el flujo operativo.
 
+#### Glosario del tema
+- **Identidad verificada:** Dirección de correo o dominio validado en SES (vía enlace o DNS en AWS; inmediato en Floci) autorizado como remitente (`Source` / `From`).
+- **Plantilla SES (`CreateTemplate`):** Recurso reutilizable con `SubjectPart`, `TextPart` y `HtmlPart` parametrizados mediante llaves dobles `{{variable}}`.
+- **SES v1 vs v2:** Dos superficies de API (Query XML v1 y REST JSON v2) que operan sobre el mismo estado interno de identidades, plantillas y mensajes.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Intentar enviar un correo desde una dirección `--source` que no ha sido verificada previamente con `verify-email-identity` (rechazado con `MessageRejected`), u omitir alguna clave referenciada como `{{variable}}` dentro de `--template-data`, lo que en AWS SES genera un fallo silencioso de renderizado (`Rendering Failure`) sin entregar el mensaje.
 ```bash
 # archivo: src/labs/modulo-27/tema-3-ses-plantilla.sh — ejecutar con: bash tema-3-ses-plantilla.sh
 aws ses verify-email-identity --email-address notificaciones@demo.example.com
@@ -147,6 +204,19 @@ aws ses send-templated-email --source notificaciones@demo.example.com \
   --template entrega-confirmada --template-data '{"guia":"RF-001","nombre":"Ana"}'
 ```
 
+#### Ejercicio verificable 3
+Lista las identidades y plantillas registradas en SES y envía un segundo correo usando la misma plantilla `entrega-confirmada` con los datos `{"guia":"RF-002","nombre":"Luis"}` para validar la parametrización.
+
+```bash
+aws ses list-identities --query 'Identities'
+aws ses list-templates --query 'TemplatesMetadata[].Name'
+aws ses send-templated-email --source notificaciones@demo.example.com \
+  --destination ToAddresses=success@simulator.amazonses.com \
+  --template entrega-confirmada --template-data '{"guia":"RF-002","nombre":"Luis"}'
+```
+
+**Respuesta esperada:** `list-identities` incluye `"notificaciones@demo.example.com"`, `list-templates` devuelve `["entrega-confirmada"]`, y `send-templated-email` devuelve un nuevo `"MessageId"` único distinto al del envío de Ana.
+
 </details>
 
 ### Tema 4: El simulador de buzones y el punto de inspección local · Avanzado · 45 min
@@ -154,15 +224,26 @@ aws ses send-templated-email --source notificaciones@demo.example.com \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a provocar a propósito un rebote de correo real para probar el manejador de rebotes de RutaFlow, sin depender de una dirección inválida real. Prerrequisitos: Tema 3 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: provocar a propósito un rebote de correo controlado usando el simulador oficial de buzones de SES y comprobar el evento capturado en el punto de inspección local de Floci para probar el manejador de rebotes de RutaFlow. Prerrequisitos: Tema 3 de este módulo.
+
+> **Problema real:** Probar manejadores de rebotes (`bounce`) y quejas (`complaint`) enviando correos de prueba a direcciones inventadas (`falso@gmail.com`) genera rebotes reales hacia dominios externos, deteriora la reputación de envío y puede provocar la suspensión de la cuenta SES si la tasa de rebote supera el 5 %.
+
+> **Modelo mental:** SES ofrece direcciones reservadas del **Mailbox Simulator** (`success@`, `bounce@`, `complaint@simulator.amazonses.com`) que simulan comportamientos de entrega sin dañar métricas ni enviar tráfico real, mientras que Floci expone el buzón de inspección local en `http://localhost:4566/_aws/ses` para verificar remitentes, destinatarios y cuerpos renderizados en pruebas.
+
+#### Glosario del tema
+- **Mailbox Simulator:** Conjunto de direcciones reservadas de Amazon SES (`@simulator.amazonses.com`) destinadas a probar entregas exitosas, rebotes duros, listas de supresión y quejas sin penalización de reputación.
+- **Bounce (Rebote):** Fallo de entrega devuelto por el servidor receptor; un hard bounce exige suprimir esa dirección para no seguir intentando envíos futuros.
+- **Endpoint de inspección (`_aws/ses`):** Ruta HTTP local de Floci (`http://localhost:4566/_aws/ses`) que expone en JSON todos los correos capturados para verificación en tests.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Probar alertas de rebote con direcciones reales inexistentes en lugar de `bounce@simulator.amazonses.com` (poniendo en riesgo la cuota y reputación de producción), o consultar `http://localhost:4566/_aws/ses` esperando ver correos enviados sin haber verificado antes el remitente `--from`.
 ```bash
 # archivo: src/labs/modulo-27/tema-4-simulador.sh — ejecutar con: bash tema-4-simulador.sh
 aws ses send-email --from notificaciones@demo.example.com \
@@ -181,6 +262,18 @@ aws ses send-email --from notificaciones@demo.example.com \
   --message "Subject={Data=Prueba rebote},Body={Text={Data=Hola}}"
 curl -s http://localhost:4566/_aws/ses | grep -o '"bounce@simulator.amazonses.com"'
 ```
+
+#### Ejercicio verificable 4
+Envía un segundo correo de prueba hacia la dirección simulada de queja (`complaint@simulator.amazonses.com`) y consulta `http://localhost:4566/_aws/ses` para confirmar que tanto `bounce` como `complaint` quedaron capturados en el punto de inspección local.
+
+```bash
+aws ses send-email --from notificaciones@demo.example.com \
+  --destination ToAddresses=complaint@simulator.amazonses.com \
+  --message "Subject={Data=Prueba queja},Body={Text={Data=Verificación de complaint}}"
+curl -s http://localhost:4566/_aws/ses | grep -Eo '"(bounce|complaint)@simulator\.amazonses\.com"' | sort -u
+```
+
+**Respuesta esperada:** El filtro sobre la respuesta JSON de `http://localhost:4566/_aws/ses` imprime ambas líneas: `"bounce@simulator.amazonses.com"` y `"complaint@simulator.amazonses.com"`.
 
 </details>
 

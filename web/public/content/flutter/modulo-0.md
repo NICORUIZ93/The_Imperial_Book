@@ -122,7 +122,7 @@ Módulo 1, Tema 1).
 - **Ejemplo:** `late String token;` leído antes de asignarlo.
 - **Error típico:** usar `late` para datos que de verdad pueden no llegar; para eso existe `T?`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en la planilla de un mensajero. Algunas casillas nunca quedan en blanco, como la dirección. Otras se llenan
@@ -550,7 +550,7 @@ Temas 6 y 7) y el **tipo anulable** (Tema 1).
 - **Ejemplo:** `class Furgon extends Vehiculo with Rastreable, Refrigerado`.
 - **Error típico:** crear jerarquías profundas de herencia para compartir un método; un mixin lo comparte sin forzar un «es un».
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una misma pieza se puede armar a partir de materiales distintos. Una caja de envío se arma desde un molde, desde
@@ -1044,7 +1044,7 @@ Este tema usa **función** (Fundamentos, Módulo 1, Tema 4), **excepción** (Fun
 - **Ejemplo:** `[for (final p in pendientes) '${p.guia}', if (urgente) '¡ruta urgente!']`.
 - **Error típico:** construir la lista con `add` en un bucle aparte cuando una sola expresión lo dice.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En una oficina de envíos, el empleado de ventanilla no se queda congelado mientras la bodega busca un paquete.
@@ -1429,7 +1429,7 @@ código** (Fundamentos, Módulo 4, Tema 4).
 - **Ejemplo:** `dart fix --apply --code=prefer_final_locals` cambia tres `var` por `final`.
 - **Error típico:** aplicar `dart fix --apply` sin mirar el `diff`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una empresa de envíos tiene un manual de despacho: toda caja lleva guía, peso y dirección. Un supervisor que revisa
@@ -1905,7 +1905,7 @@ Este tema usa **Future** y **async/await** (Tema 3) y el **bucle de eventos** (T
 - **Ejemplo:** después de cancelar el mapa, `ENTREGADO EN-2` solo llega a la notificación.
 - **Error típico:** cerrar el controlador para «apagar un oyente»: apaga a todos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una llamada telefónica para preguntar «¿ya llegó mi paquete?» da una sola respuesta. Un rastreo en vivo es distinto:
@@ -2220,7 +2220,7 @@ Este tema usa **clase abstracta** y **herencia** (Fundamentos, Módulo 1, Tema 7
 - **Ejemplo:** al agregar `Devuelto`, el analizador informa `non_exhaustive_switch_expression`.
 - **Error típico:** usar `if`/`else if` con `is` en lugar de `switch`: no hay comprobación de exhaustividad.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En una bodega, cada paquete pasa por estaciones: recepción, despacho, entrega o devolución. En cada estación se
@@ -2583,7 +2583,7 @@ Este tema usa la **clase** y el **constructor de fábrica** (Tema 2) y la **exce
 - **Ejemplo:** `cobrar(Centavos monto)` rechaza `Gramos` y rechaza un `int` suelto.
 - **Error típico:** usar `int` para todo y descubrir en producción que se cobró el peso.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un mensajero no puede rediseñar la báscula del almacén, pero sí pegarle una tabla de conversión al lado. La báscula

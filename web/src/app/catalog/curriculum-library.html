@@ -1,33 +1,34 @@
 <div class="curriculum-page">
   <header class="curriculum-topbar">
-    <a class="curriculum-brand" routerLink="/" aria-label="The Imperial Book, catálogo principal">
-      <span class="brand-mark"><lucide-icon [img]="icons.BookOpen" /></span>
-      <span><strong>The Imperial Book.</strong><small>Academia técnica en español</small></span>
-    </a>
-    <nav aria-label="Navegación principal">
-      <a routerLink="/">Cursos</a>
-      <a routerLink="/temario" aria-current="page">Temario</a>
-    </nav>
-    <div class="theme-switcher" role="group" aria-label="Tema de la aplicación">
-      <button type="button" [attr.aria-pressed]="themeService.theme() === 'light'" (click)="themeService.setTheme('light')">Claro</button>
-      <button type="button" [attr.aria-pressed]="themeService.theme() === 'sepia'" (click)="themeService.setTheme('sepia')">Sepia</button>
-      <button type="button" [attr.aria-pressed]="themeService.theme() === 'dark'" (click)="themeService.setTheme('dark')">Noche</button>
+    <div class="topbar-shell">
+      <a class="curriculum-brand" routerLink="/" aria-label="The Imperial Book, catálogo principal">
+        <span class="brand-mark"><lucide-icon [img]="icons.BookOpen" /></span>
+        <span><strong>The Imperial Book<span class="brand-dot">.</span></strong><small>Academia técnica en español</small></span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a routerLink="/">Cursos</a>
+        <a routerLink="/temario" aria-current="page">Temario</a>
+      </nav>
+      <div class="theme-switcher" role="group" aria-label="Tema de la aplicación">
+        <button type="button" [attr.aria-pressed]="themeService.theme() === 'light'" (click)="themeService.setTheme('light')">Claro</button>
+        <button type="button" [attr.aria-pressed]="themeService.theme() === 'sepia'" (click)="themeService.setTheme('sepia')">Sepia</button>
+        <button type="button" [attr.aria-pressed]="themeService.theme() === 'dark'" (click)="themeService.setTheme('dark')">Noche</button>
+      </div>
     </div>
   </header>
 
   <main id="main-content" class="curriculum-main">
     <section class="curriculum-hero" aria-labelledby="curriculum-title">
-      <p class="eyebrow">Temario · solo temas con lección</p>
+      <p class="eyebrow"><span class="eyebrow-dot"></span> Temario · solo temas con lección</p>
       <h1 id="curriculum-title">Todos los temas,<br /><span>cada uno con su lección.</span></h1>
       <p class="curriculum-intro">
-        Cada entrada de este temario abre una lección real de la academia: explicación, ejemplo,
-        práctica y proyecto. Las ideas de libros y cursos que todavía no tienen lección no se
-        publican como temas.
+        Cada entrada de este índice abre una lección real de la academia: explicación desde modelos mentales,
+        código ejecutable y práctica verificable.
       </p>
 
       <div *ngIf="catalog() as data" class="curriculum-stats" aria-label="Cobertura del temario">
-        <div><strong>{{ number(data.summary.currentTopics) }}</strong><span>temas con lección</span></div>
-        <div><strong>{{ number(data.stacks.length) }}</strong><span>rutas</span></div>
+        <div class="stat-pill"><strong>{{ number(data.summary.currentTopics) }}</strong><span>temas con lección</span></div>
+        <div class="stat-pill"><strong>{{ number(data.stacks.length) }}</strong><span>rutas publicadas</span></div>
       </div>
       <p *ngIf="library.catalogError()" class="curriculum-error" role="alert">
         {{ library.catalogError() }}
@@ -48,7 +49,6 @@
         <input type="search" placeholder="Busca Java, Flutter, fundamentos…" [value]="query()" (input)="updateQuery($event)" />
       </label>
 
-
       <p class="curriculum-error" *ngIf="!library.isLoadingCatalog() && !catalog() && !library.catalogError()" role="status">
         El índice todavía no está disponible.
       </p>
@@ -67,6 +67,5 @@
         <p *ngIf="!filteredStacks().length" class="empty-state">No encontramos esa ruta. Prueba otro término.</p>
       </div>
     </section>
-
   </main>
 </div>

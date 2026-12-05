@@ -800,7 +800,7 @@ sabe cuál manda. En otro, el build pasa en un portátil y falla en CI porque us
 - **Ejemplo:** `[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0` para `ImporteTest` en el Mac.
 - **Error típico:** usar una versión vieja sin proveedor de JUnit Platform: Maven imprime `Tests run: 0` y el build pasa.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1153,7 +1153,7 @@ trabajo puede saltarse sin arriesgar un resultado viejo, y cómo conviertes los 
 - **Ejemplo:** `warning: [cast] redundant cast to String` seguido de `error: warnings found and -Werror specified`.
 - **Error típico:** apagar el aviso con `@SuppressWarnings("all")` en vez de corregir el código.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1547,7 +1547,7 @@ método». Nadie lo notó en la revisión. Meses después, probar el dominio exi
 - **Ejemplo:** desde `domain`, `import com.aurora.build.app.App` produce `error: package com.aurora.build.app does not exist`.
 - **Error típico:** «arreglar» ese error agregando `domain -> app`: el resultado es un ciclo que Gradle rechaza.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1938,7 +1938,7 @@ se rompió?
 - **Ejemplo:** `verify(catalogo, never()).buscarPorSku(anyString())` en `noConsultaCatalogoConCantidadInvalida`.
 - **Error típico:** verificar `never()` con un argumento exacto (`"TET-002"`): pasaría aunque el código consultara otro SKU; usa `anyString()`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2301,7 +2301,7 @@ depender de un servidor compartido que otras pruebas ensucian?
 - **Ejemplo:** en `EstadoCompartido.java`, con base compartida el orden B da `catalogoVacio=FAILED`; con base por prueba, todo pasa.
 - **Error típico:** dar por estable una suite que pasa en un orden; JUnit no garantiza el orden de los métodos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2656,7 +2656,7 @@ sin pasarlos como parámetro por todos los métodos, y sin acoplar el dominio a 
 - **Ejemplo:** `<customFields>{"service":"tienda-aurora-build"}</customFields>` agrega `"service":"tienda-aurora-build"` a cada línea.
 - **Error típico:** escribir JSON a mano en el mensaje: el resultado es un texto con comillas escapadas, no campos consultables.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

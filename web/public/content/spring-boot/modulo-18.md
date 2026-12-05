@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Guía no encontrada");`.
 - **Error típico:** Cada controlador inventa un formato distinto (`{ error: ... }`, `{ msg: ... }`, texto plano).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -102,7 +102,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `spring.jpa.hibernate.ddl-auto=validate` combinado con `src/main/resources/db/migration/V1__guias.sql`.
 - **Error típico:** Dejar `spring.jpa.hibernate.ddl-auto=update` en producción confiando en que Hibernate modifique tablas con millones de filas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 @Service
@@ -171,7 +171,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `management.endpoints.web.exposure.include=health,metrics,prometheus`.
 - **Error típico:** Poner `management.endpoints.web.exposure.include=*` y olvidar proteger `/actuator/**` en `SecurityFilterChain`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Configura timeouts explícitos de conexión y lectura en `RestClient`, habilita probes `liveness` y `readiness` en Actuator e incluye un identificador de correlación en logs estructurados.
 
@@ -234,7 +234,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Empaquetar el `.jar`, levantar la app y ejecutar `POST /guias` → `201 Created` seguido de `GET /guias/{id}` → `200 OK`.
 - **Error típico:** Declarar «en mi IDE sí corre» sin haber probado el `.jar` empaquetado fuera del editor.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```bash
 ./mvnw -q package

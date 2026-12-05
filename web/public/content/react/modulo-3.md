@@ -11,10 +11,25 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a manejar el envío del formulario de registro de envíos con e.preventDefault(), confirmando que ese método funciona igual sin importar el navegador. Prerrequisitos: Módulo 2 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Manejar el envío de un `<form>` en React con `onSubmit` y `e.preventDefault()` para evitar la recarga completa de la página.
+- Extraer valores de campos no controlados usando `new FormData(e.currentTarget)` y reiniciar el formulario tras guardar la guía.
+- Explicar cómo `SyntheticEvent` normaliza los eventos nativos del navegador y la diferencia entre `e.target` y `e.currentTarget`.
+
+> **Problema real:** Un desarrollador maneja el envío del formulario con un `onClick` en el botón y olvida `e.preventDefault()` en `<form onSubmit>`. Cuando el operador pulsa Enter dentro del `<input>`, el navegador envía un GET nativo que recarga la página completa y borra todo el array `registrados` acumulado en memoria.
+
+> **Modelo mental:** React adjunta listeners delegados en la raíz de la aplicación y envuelve cada evento nativo en un `SyntheticEvent` con la misma interfaz en todos los navegadores. En un `<form onSubmit>`, `e.currentTarget` siempre apunta al `<form>` donde se registró el manejador, garantizando acceso seguro a `FormData` y `.reset()`.
+
+#### Glosario del tema
+
+- **SyntheticEvent:** Envoltorio multi-navegador que React pasa a los manejadores de eventos para ofrecer una API uniforme (`preventDefault`, `stopPropagation`, `currentTarget`).
+- **e.currentTarget vs e.target:** `currentTarget` es el elemento al que está asociado el manejador (`<form>`); `target` es el nodo más profundo donde se originó el evento.
+- **FormData:** API nativa del navegador que recopila los pares `name`/`value` de todos los campos de un `<form>` sin necesitar un `useState` por campo.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph LR
     A["Evento nativo<br/>del navegador"] -->|Envuelto| B["SyntheticEvent"]
@@ -35,7 +50,7 @@ graph LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 import { useState } from 'react';
@@ -66,6 +81,14 @@ export default function App() {
 npm run dev
 ```
 
+> **Trampa común:** Usar `e.target.reset()` en lugar de `e.currentTarget.reset()` o escuchar `onClick` en el botón en lugar de `onSubmit` en el `<form>`: si el usuario pulsa Enter o hace clic en un icono interno del botón, `e.target` no es el formulario y el flujo falla.
+
+#### Ejercicio verificable 1
+
+En `manejarSubmit`, si eliminaras la línea `e.preventDefault()` y enviaras la guía `RF-4471`, ¿qué ocurriría con el texto «Registrados en esta sesión»?
+
+**Respuesta esperada:** El navegador realizaría una recarga completa de la página al enviar el formulario de forma nativa, destruyendo el estado de React en memoria y reiniciando `registrados` a `[]` («ninguno»).
+
 </details>
 
 ### Tema 2: React Hook Form y el problema del re-render por tecla · Intermedio · 45 min
@@ -73,10 +96,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a medir cuántas veces se re-renderiza un formulario de registro de envíos con useState por campo, y a migrarlo a React Hook Form para eliminar ese costo. Prerrequisitos: Módulo 2 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Identificar el costo de re-render por cada pulsación de tecla en formularios extensos basados en múltiples `useState`.
+- Registrar campos no controlados con `useForm` y `register` de React Hook Form para eliminar renders innecesarios durante la escritura.
+- Validar campos y mostrar mensajes accesibles (`role="alert"`) usando `handleSubmit` y `formState.errors`.
+
+> **Problema real:** Un formulario de despacho con 18 campos controlados por `useState` se vuelve lento al escribir en dispositivos modestos porque cada tecla tecleada re-renderiza el formulario completo y sus listas auxiliares, generando decenas de renders por palabra.
+
+> **Modelo mental:** React Hook Form apoya el formulario en inputs no controlados conectados mediante `ref` (`{...register('destinatario')}`). El navegador gestiona las teclas directamente en el DOM sin disparar `setState`, y React solo vuelve a renderizar cuando cambia el estado de validación o se envía el formulario.
+
+#### Glosario del tema
+
+- **register:** Función de `useForm` que devuelve `ref`, `name`, `onChange` y `onBlur` para suscribir un input al registro interno de React Hook Form sin estado controlado.
+- **handleSubmit:** Envoltorio que ejecuta `preventDefault()`, valida todos los campos registrados y solo invoca tu callback con `datos` si no hay errores.
+- **formState.errors:** Objeto reactivo que contiene los errores de validación por nombre de campo y que React Hook Form observa de forma perezosa (Proxy).
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["Formulario con 10+ campos"]
@@ -99,7 +137,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 const { register, handleSubmit, formState: { errors } } = useForm();
@@ -143,6 +181,14 @@ npm install react-hook-form
 npm run dev
 ```
 
+> **Trampa común:** Llamar a `watch()` sin argumentos en el cuerpo del formulario para depurar valores: `watch()` suscribe todo el componente a cada pulsación de tecla y anula la ventaja de 0 re-renders de React Hook Form.
+
+#### Ejercicio verificable 2
+
+En `FormularioEnvio`, si escribes «Ana Gómez» (9 teclas) en el campo Destinatario sin pulsar aún «Registrar», ¿cuántas veces extra se imprime `console.log('render')` en la consola?
+
+**Respuesta esperada:** Ninguna (`0` re-renders adicionales mientras escribes). Solo se imprime en el montaje inicial y volvería a renderizar si al pulsar «Registrar» cambia `errors.destinatario`.
+
 </details>
 
 ### Tema 3: Validación con zod y formularios multi-paso · Intermedio · 30 min
@@ -150,15 +196,30 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a validar el formulario de registro de envíos con un schema de zod, y a dividirlo en dos pasos (datos del paquete, datos de entrega) sin perder información al retroceder. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Definir esquemas de validación declarativos con `zod` (`schemaPaquete`, `schemaEntrega`) y conectarlos a React Hook Form mediante `zodResolver`.
+- Dividir un registro complejo en pasos independientes (`PasoPaquete`, `PasoEntrega`) acumulando las respuestas parciales en el componente padre.
+- Preservar los valores introducidos al retroceder de paso pasando `defaultValues: valores` a cada subformulario.
+
+> **Problema real:** Un formulario multi-paso desmonta `PasoPaquete` al avanzar al paso 2 sin guardar ni restaurar sus valores. Cuando el operador pulsa «Volver» para corregir el peso, todos los campos del paso 1 aparecen en blanco y debe volver a escribirlos desde cero.
+
+> **Modelo mental:** Cada paso es un formulario independiente con su propio esquema de validación; el padre actúa como acumulador de la verdad (`datos`) y del índice actual (`paso`). Al desmontar y remontar un paso, `defaultValues: valores` hidrata el formulario con lo que ya se había guardado en el padre.
+
+#### Glosario del tema
+
+- **Schema de Zod:** Especificación declarativa de tipos y reglas de negocio (como `z.number().positive()`) que valida y parsea datos en tiempo de ejecución.
+- **zodResolver:** Adaptador de `@hookform/resolvers/zod` que traduce los fallos de un esquema Zod al formato `formState.errors` de React Hook Form.
+- **defaultValues:** Valores iniciales con los que `useForm` rellena los campos al montarse, imprescindible para no perder datos al navegar hacia atrás en un asistente multi-paso.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```jsx
 const schema = z.object({ email: z.email(), edad: z.number().min(18) });
 useForm({ resolver: zodResolver(schema) });
@@ -239,6 +300,14 @@ npm install react-hook-form zod@4 @hookform/resolvers
 npm run dev
 ```
 
+> **Trampa común:** Olvidar `{ valueAsNumber: true }` en `register('peso', { valueAsNumber: true })` cuando el esquema Zod espera `z.number()`: los `<input type="number">` entregan strings en el DOM y la validación de tipo número fallará siempre aunque el usuario escriba `2.5`.
+
+#### Ejercicio verificable 3
+
+En `PasoEntrega`, el botón «Volver» tiene `type="button"` en lugar de omitir el atributo `type`. ¿Qué ocurriría si se omitiera `type="button"` dentro de `<form>`?
+
+**Respuesta esperada:** Por defecto, un `<button>` dentro de un `<form>` es `type="submit"`, así que pulsar «Volver» dispararía la validación de `schemaEntrega` y `handleSubmit(alAvanzar)` en lugar de solo retroceder al paso 1.
+
 </details>
 
 ### Tema 4: Formularios con Actions: useActionState y useOptimistic · Avanzado · 45 min
@@ -246,10 +315,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa React 19 o superior. Parte del proyecto de Vite del módulo y trabaja en src/Notas.jsx. El «servidor» se simula con una función que tarda un segundo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Conectar una función asíncrona al atributo `<form action={enviar}>` con `useActionState` para gestionar estado de error y bandera `enviando` sin `useState` manuales.
+- Mostrar feedback inmediato antes de la respuesta del servidor usando `useOptimistic` en `Notas`.
+- Comprobar cómo React revierte automáticamente el estado optimista si la acción falla y devuelve un mensaje de error.
+
+> **Problema real:** Un mensajero en ruta con conexión lenta agrega la nota «portería cerrada» y la interfaz no muestra nada durante 1 segundo; pensando que el clic no funcionó, pulsa «Agregar» tres veces y duplica la nota en el servidor. Además, si se implementa un estado optimista manual con `useState`, olvidar revertirlo en el `catch` deja notas fantasma que nunca se guardaron.
+
+> **Modelo mental:** Una Form Action en React 19 envuelve el envío en una transición asíncrona: `useActionState` rastrea si la acción está pendiente (`enviando`) y recoge su valor de retorno (`error`), mientras que `useOptimistic` proyecta una capa temporal sobre `notas` que existe únicamente mientras la transición está en curso y desaparece sola al finalizar.
+
+#### Glosario del tema
+
+- **Form Action (`<form action={fn}>`):** Mecanismo de React 19 que ejecuta una función (síncrona o asíncrona) recibiendo directamente el `FormData`, reiniciando el formulario automáticamente al completarse.
+- **useActionState:** Hook que devuelve `[estado, accionEnvuelta, estaPendiente]` a partir de una función asíncrona y un estado inicial, eliminando el manejo manual de `loading` y `error`.
+- **useOptimistic:** Hook que mantiene un estado proyectado temporalmente durante una transición asíncrona y vuelve automáticamente al estado base (`notas`) cuando la transición termina.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
     participant U as Mensajero
@@ -267,7 +351,7 @@ sequenceDiagram
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 import { useActionState, useOptimistic, useState } from 'react';
@@ -320,5 +404,13 @@ npm run dev
 Al enviar «portería cerrada»: la nota aparece al instante con «(enviando…)», el botón dice «Enviando…» y, un segundo después, la nota queda sin la marca.
 Al enviar «error de prueba»: la nota aparece un segundo y desaparece, y se muestra «El servidor rechazó la nota».
 ```
+
+> **Trampa común:** Llamar a `agregarOptimista(texto)` fuera de una transición o de una Action (por ejemplo en un `onClick` normal sin `startTransition`): React emitirá una advertencia y el estado optimista se descartará de inmediato en vez de mantenerse hasta que resuelva la operación asíncrona.
+
+#### Ejercicio verificable 4
+
+En `Notas.jsx`, cuando el usuario envía «error de prueba», el bloque `catch (e)` solo hace `return e.message;` y no llama a ninguna función para borrar la nota optimista. ¿Por qué desaparece entonces de la lista?
+
+**Respuesta esperada:** Porque `useOptimistic` solo superpone la nota temporal mientras la Action de `useActionState` está en curso; al terminar la Action sin haber llamado a `setNotas`, `notasVisibles` vuelve automáticamente a reflejar el estado real `notas`, retirando la entrada temporal.
 
 </details>

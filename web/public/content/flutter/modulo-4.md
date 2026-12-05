@@ -153,7 +153,7 @@ Este tema usa **`StatefulWidget`** y **`setState`** (Módulo 1, Tema 4) y **`Bad
 - **Ejemplo:** `_ruta = [for (final e in _ruta) ...]` crea otra lista.
 - **Error típico:** modificar la lista en el lugar (`_ruta[1] = ...`) sin `setState`: el dato cambia y la pantalla no.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una bodega donde cada conductor anota en su libreta qué entregó. El supervisor quiere saber cuántas faltan,
@@ -568,7 +568,7 @@ Este tema usa **subir el estado** y **estado inmutable** (Tema 1) y **`ChangeNot
 - **Ejemplo:** `Ruta.pendientes` se calcula en la clase, no en el `build`.
 - **Error típico:** calcular reglas en el `build` y no poder probarlas sin pantalla.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina la oficina de despacho con un tablero de anuncios y una campana. Quien cambia algo en el tablero toca la
@@ -866,7 +866,7 @@ Este tema usa **`ChangeNotifier`** y **separación de lógica y presentación** 
 - **Ejemplo:** `GuiasVisibles` compara con `listEquals`.
 - **Error típico:** un provider derivado que devuelve una lista nueva en cada cálculo: todos sus oyentes se reconstruyen siempre.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Vuelve a la oficina de despacho. Con la campana del Tema 2, cada aviso hacía levantar a todos. Ahora piensa en un
@@ -1253,7 +1253,7 @@ las **pantallas de mensaje** del sistema de diseño (Módulo 2, Tema 6).
 - **Ejemplo:** `retry: (intento, error) => null` desactiva los reintentos en la prueba.
 - **Error típico:** probar el estado de error sin desactivarlos: la pantalla sigue cargando y la prueba no encuentra «Reintentar».
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando pides un domicilio, la aplicación no te muestra una pantalla en blanco mientras el restaurante confirma. Te dice
@@ -1746,7 +1746,7 @@ Este tema usa **`Notifier`**, **`ref.watch` y `ref.read`** (Tema 3), **`AsyncVal
 - **Ejemplo:** pasar de `AsyncLoading` a `AsyncData` muestra «Novedad enviada».
 - **Error típico:** mostrar el `SnackBar` dentro de `build`: aparece cada vez que la pantalla se reconstruye.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En una oficina de correos, el funcionario revisa la planilla antes de recibirla. Si el código postal está mal, te
@@ -2202,7 +2202,7 @@ Este tema usa **providers** y **`ProviderContainer`** (Tema 3), **`RepositorioEn
 - **Ejemplo:** tres cambios seguidos: `avisos antes de ceder el turno = []` y `avisos después = [4]`.
 - **Error típico:** probar un derivado justo después de cambiar el estado, sin `await`: el oyente todavía no recibió nada.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un simulador de vuelo usa la cabina real, con los mismos mandos y las mismas reglas. Lo que cambia es lo que está

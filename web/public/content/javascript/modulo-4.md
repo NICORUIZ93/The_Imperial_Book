@@ -9,21 +9,36 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás elegir el método de array según la intención y construir un pipeline que calcule la carga activa sin mutar entregas.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Seleccionar entre `map`, `filter`, `reduce`, `find`, `some` y `every` según la transformación o consulta requerida.
+- Encadenar pipelines funcionales sobre arrays sin mutar los datos de origen.
+- Evitar iteraciones completas innecesarias usando métodos con cortocircuito como `find` o `some`.
+
+> **Problema real:** Un listado en React utiliza `guias.sort(...)` o `guias.forEach(...)` mutando objetos en sitio antes de calcular un total derivado; la lista original queda alterada en un orden inesperado y los componentes que dependen de la referencia anterior dejan de detectar cambios.
+
+> **Modelo mental:** Los métodos declarativos de `Array.prototype` (`filter`, `map`, `reduce`) operan como etapas puras sobre una secuencia: `filter` selecciona subconjuntos manteniendo la estructura, `map` transforma 1 a 1 preservando la longitud, y `reduce` colapsa la colección en un único acumulador (número, objeto o nuevo array) sin modificar la entrada.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     RAW["guías recibidas"] --> FILTER["filter: solo EN_RUTA"] --> MAP["map: extraer peso"] --> REDUCE["reduce: sumar carga"]
 ```
+
+#### Glosario del tema
+
+- **Transformación (`map`):** Operación pura que devuelve un array nuevo de igual longitud aplicando una función a cada elemento.
+- **Reducción (`reduce`):** Operación que combina secuencialmente los elementos en un único valor acumulado a partir de un valor inicial explícito.
+- **Cortocircuito (`find` / `some`):** Métodos que detienen el recorrido en cuanto hallan el primer elemento que cumple el predicado.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-arrays
@@ -45,6 +60,14 @@ const cargaTotal = pesos.reduce((total, peso) => total + peso, 0);
 console.log({ activas: activas.length, pesos, cargaTotal });
 ```
 
+> **Trampa común:** Omitir el valor inicial `0` en `.reduce((total, peso) => total + peso)`: si el array `pesos` está vacío (por ejemplo, ninguna guía está en ruta), `reduce` sin valor inicial lanza `TypeError: Reduce of empty array with no initial value`.
+
+#### Ejercicio verificable 1
+
+En el ejemplo de `guias`, ¿qué imprime `console.log({ activas: activas.length, pesos, cargaTotal })` y qué método usarías en lugar de `filter(...)[0]` para detenerte al encontrar la primera guía en ruta?
+
+**Respuesta esperada:** Imprime `{ activas: 2, pesos: [ 2, 3 ], cargaTotal: 5 }`; para detener el recorrido en la primera coincidencia se usa `guias.find(guia => guia.estado === 'EN_RUTA')`.
+
 </details>
 
 ### Tema 2: Set y Map frente a Array y Object · Intermedio · 40 min
@@ -52,10 +75,19 @@ console.log({ activas: activas.length, pesos, cargaTotal });
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás escoger Array, Object, Set o Map según orden, duplicados, forma y claves dinámicas.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Elegir entre `Array`, `Object`, `Set` y `Map` según requisitos de orden, unicidad y claves dinámicas.
+- Eliminar duplicados y realizar operaciones de conjuntos (`difference`, `isDisjointFrom`) con `Set`.
+- Evitar colisiones con propiedades heredadas del prototipo usando `Map` para diccionarios dinámicos.
+
+> **Problema real:** Un contador de eventos agrupados por nombre de ruta usa un objeto plano `const conteo = {}` sin `Object.create(null)`; al llegar una clave `'constructor'` o `'toString'` desde datos de usuario, `conteo[clave] + 1` concatena código fuente de función o rompe el servicio.
+
+> **Modelo mental:** `Array` optimiza secuencias indexadas; `Object` modela registros con esquema fijo; `Set` mantiene una colección única indexada por igualdad `SameValueZero` con búsqueda \(O(1)\); y `Map` implementa un diccionario clave-valor donde cualquier tipo (incluso objetos) puede ser clave, sin cadena prototipal que contamine las búsquedas y preservando orden de inserción.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     NEED{"¿Qué representa el dato?"}
@@ -65,15 +97,21 @@ flowchart TD
     NEED -->|"claves dinámicas"| MAP["Map"]
 ```
 
-#### ► REGLA PRÁCTICA
+#### REGLA PRÁCTICA
 Si necesitas orden y puedes repetir valores, usa Array; si la forma de los campos es fija y conocida de antemano, usa Object; si solo te importa "¿ya existe esto?" sin duplicados, usa Set; si las claves se generan en tiempo de ejecución (IDs, códigos), usa Map en vez de Object — un Object con claves dinámicas puede chocar con propiedades heredadas del prototipo, un Map no.
+
+#### Glosario del tema
+
+- **`Set`:** Estructura iterable de valores únicos sin duplicados con comprobación rápida mediante `.has(valor)`.
+- **`Map`:** Diccionario ordenado de pares clave-valor que acepta claves de cualquier tipo y expone `.size`, `.get()` y `.set()`.
+- **SameValueZero:** Algoritmo de comparación usado por `Set` y `Map` donde `NaN` es igual a `NaN` y `+0` es igual a `-0`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```javascript
 const enRuta = new Set(['RF-101', 'RF-102', 'RF-103']);
 const conIncidencia = new Set(['RF-102', 'RF-104']);
@@ -98,6 +136,14 @@ const porCodigo = new Map([
 console.log([...unicos], porCodigo.get('RF-101'), porCodigo.has('RF-999'));
 ```
 
+> **Trampa común:** Intentar serializar un `Map` o `Set` directamente con `JSON.stringify(porCodigo)`: devuelve `"{}"` porque sus entradas internas no son propiedades enumerables del objeto; conviértelos antes con `Object.fromEntries(porCodigo)` o `[...unicos]`.
+
+#### Ejercicio verificable 2
+
+En el ejemplo de `Set` y `Map`, ¿qué devuelve `porCodigo.get('RF-999')` y qué ventaja tiene `enRuta.difference(conIncidencia)` frente a filtrar manualmente un array?
+
+**Respuesta esperada:** `porCodigo.get('RF-999')` devuelve `undefined` (y `porCodigo.has('RF-999')` devuelve `false`); `enRuta.difference(conIncidencia)` opera nativamente con búsqueda \(O(1)\) por elemento sin duplicados y devuelve directamente un nuevo `Set` con `'RF-101'` y `'RF-103'`.
+
 </details>
 
 ### Tema 3: Inmutabilidad y actualización de estructuras anidadas · Intermedio · 35 min
@@ -105,22 +151,37 @@ console.log([...unicos], porCodigo.get('RF-101'), porCodigo.has('RF-999'));
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás actualizar estructuras anidadas sin modificar versiones anteriores y decidir cuándo normalizar el estado.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Actualizar propiedades en estructuras anidadas copiando únicamente la ruta modificada (*structural sharing*).
+- Comparar referencias antes y después de una actualización inmutable para validar cambios en estado y UI.
+- Reconocer cuándo normalizar estructuras profundas en tablas planas indexadas por ID.
+
+> **Problema real:** Un reducer o manejador de estado hace `const next = { ...state }; next.destino.ciudad = 'Medellín'`; aunque `next !== state`, `next.destino === state.destino`, por lo que `state.destino.ciudad` también cambió y los selectores memorizados muestran datos inconsistentes o ignoran la actualización.
+
+> **Modelo mental:** La inmutabilidad mediante *structural sharing* no clona todo el árbol desde cero: solo crea nuevos objetos a lo largo de la rama desde la raíz hasta la propiedad modificada, reutilizando las referencias intactas del resto del árbol para mantener comparaciones por referencia (`===`) rápidas y seguras.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     OLD["estado anterior"] --> COPY["copia de cada nivel modificado"] --> NEW["estado nuevo"]
     OLD -. "permanece intacto" .-> CHECK["comparación y auditoría"]
 ```
 
+#### Glosario del tema
+
+- **Inmutabilidad:** Principio de no alterar un valor u objeto existente, generando en su lugar una nueva versión con los cambios aplicados.
+- **Structural sharing:** Reutilización de subobjetos no modificados entre la versión anterior y la nueva al actualizar un árbol de datos.
+- **Normalización:** Aplanar entidades anidadas en diccionarios por ID (`byId`) evitando duplicación y actualizaciones profundas costosas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-inmutabilidad
@@ -139,6 +200,14 @@ console.log(anterior.destino.ciudad, siguiente.destino.ciudad);
 console.log(anterior.destino === siguiente.destino);
 ```
 
+> **Trampa común:** Usar `{ ...anterior, destino: { ciudad: 'Medellín' } }` olvidando hacer `...anterior.destino` dentro del subobjeto: eso borra silenciosamente la propiedad `pais: 'CO'` del nuevo objeto `siguiente.destino`.
+
+#### Ejercicio verificable 3
+
+Al ejecutar el código de `anterior` y `siguiente`, ¿qué imprime `anterior.destino.ciudad`, `siguiente.destino.ciudad` y `anterior.destino === siguiente.destino`?
+
+**Respuesta esperada:** Imprime `'Bogotá'`, `'Medellín'` y `false`, demostrando que `anterior.destino` quedó intacto y `siguiente.destino` es una referencia distinta.
+
 </details>
 
 ### Tema 4: Métodos inmutables modernos · Intermedio · 35 min
@@ -146,10 +215,19 @@ console.log(anterior.destino === siguiente.destino);
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás ordenar, invertir, insertar y reemplazar elementos sin modificar el plan original, verificando compatibilidad del runtime.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Ordenar, invertir, insertar y reemplazar elementos en arrays sin mutarlos usando métodos ES2023 (`toSorted`, `toReversed`, `toSpliced`, `with`).
+- Sustituir el patrón manual `[...arr].sort(...)` por alternativas declarativas seguras por defecto.
+- Verificar la compatibilidad del entorno de ejecución (Node 20+ y navegadores modernos) antes de desplegar estos métodos.
+
+> **Problema real:** Un componente ordena una prop `paradas.sort()` directamente durante el renderizado; `Array.prototype.sort()` muta el array original en sitio, desordenando la vista padre y causando errores difíciles de reproducir entre renderizados en `StrictMode`.
+
+> **Modelo mental:** Los métodos clásicos `sort()`, `reverse()` y `splice()` mutan el array receptor y devuelven la misma referencia alterada. Sus equivalentes modernos de cambio por copia (`toSorted()`, `toReversed()`, `toSpliced()`, `with()`) asignan siempre un nuevo `Array` con los elementos transformados dejando el receptor original intacto.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     ORIGINAL["array original"] --> TOSORTED["toSorted"] --> SORTED["copia ordenada"]
@@ -157,12 +235,18 @@ flowchart LR
     ORIGINAL -. "sin cambios" .-> VERIFY["verificación"]
 ```
 
+#### Glosario del tema
+
+- **`toSorted()` / `toReversed()`:** Variantes inmutables de `sort()` y `reverse()` que devuelven un array nuevo sin modificar el original.
+- **`toSpliced(inicio, borrar, ...items)`:** Variante inmutable de `splice()` que devuelve un array nuevo con inserciones o eliminaciones aplicadas.
+- **`arr.with(indice, valor)`:** Método ES2023 que devuelve una copia del array reemplazando únicamente el elemento en `indice` (soporta índices negativos).
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-metodos-inmutables
@@ -185,6 +269,14 @@ console.log({ paradas, ordenadas, invertidas, sinCali, corregidas });
 node src/copias.js
 ```
 
+> **Trampa común:** Asumir que `toSorted()` sin comparador ordena números de menor a mayor: al igual que `sort()`, sin función `(a, b) => a - b` convierte los elementos a texto y ordena `'10'` antes que `'2'`.
+
+#### Ejercicio verificable 4
+
+En `src/copias.js`, después de ejecutar `ordenadas`, `invertidas`, `sinCali` y `corregidas`, ¿qué contiene el array `paradas` y qué devuelve `paradas.with(-1, 'Envigado')`?
+
+**Respuesta esperada:** `paradas` conserva intacto `['Bogotá', 'Cali', 'Medellín']`, y `paradas.with(-1, 'Envigado')` devuelve `['Bogotá', 'Cali', 'Envigado']` reemplazando el último elemento sin alterar `paradas`.
+
 </details>
 
 ### Tema 5: WeakMap y WeakSet · Avanzado · 35 min
@@ -192,10 +284,19 @@ node src/copias.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás asociar metadatos débiles a objetos y explicar por qué no se pueden enumerar ni usar como almacenamiento de negocio.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Asociar metadatos temporales a objetos mediante `WeakMap` y `WeakSet` sin impedir su recolección de basura.
+- Explicar por qué `WeakMap` y `WeakSet` prohíben claves primitivas y carecen de `.size` o iteración.
+- Evitar fugas de memoria (*memory leaks*) al cachéar resultados o marcar objetos efímeros del DOM o de negocio.
+
+> **Problema real:** Un módulo guarda un `Map` global `procesados.set(nodoDom, datos)` para asociar estado auxiliar a elementos dinámicos de una lista; cuando el usuario elimina filas del DOM, ese `Map` mantiene referencias fuertes a los nodos borrados e impide que el *Garbage Collector* libere la memoria jamás.
+
+> **Modelo mental:** Una referencia normal (`Map`, `Set`, array) mantiene vivo el objeto mientras la colección exista. En un `WeakMap` o `WeakSet`, la referencia hacia la clave es débil (*weak reference*): el *Garbage Collector* la ignora al contar accesibilidad, de modo que cuando ningún otro lugar del programa apunta al objeto clave, su entrada desaparece automáticamente. Como la recolección ocurre de manera no determinista, el motor prohíbe iterar o consultar `.size` para no exponer estados inconsistentes de memoria.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     OBJECT["objeto de vida corta"] --> APP["referencia de la aplicación"]
@@ -204,12 +305,18 @@ flowchart LR
     WEAK -. "no impide liberar" .-> GC
 ```
 
+#### Glosario del tema
+
+- **Referencia débil:** Enlace que permite acceder a un objeto mientras esté vivo en el resto del programa, pero no evita que el *Garbage Collector* lo libere.
+- **`WeakMap`:** Diccionario de claves estrictamente objeto (o `Symbol` no registrado) cuyos metadatos se liberan automáticamente al destruirse la clave.
+- **No enumerable:** Propiedad de `WeakMap` y `WeakSet` que impide usar `for...of`, `.keys()` o `.size` porque su contenido depende del momento de recolección.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-weak
@@ -225,5 +332,13 @@ diagnosticos.set(guia, { revisado: true });
 console.log(diagnosticos.get(guia));
 console.log(diagnosticos.has(guia));
 ```
+
+> **Trampa común:** Intentar usar un string `'RF-101'` como clave en `diagnosticos.set('RF-101', true)` esperando cachear por ID de texto: `WeakMap` lanza inmediatamente `TypeError: Invalid value used as weak map key` porque los primitivos no tienen ciclo de vida de recolección por referencia.
+
+#### Ejercicio verificable 5
+
+¿Por qué `diagnosticos` no dispone de `diagnosticos.size` ni `[...diagnosticos]` y qué ocurre con la entrada `{ revisado: true }` si luego reasignamos `guia = null` (suponiendo `let guia`)?
+
+**Respuesta esperada:** No expone `.size` ni iteración porque dependería de cuándo ejecute el *Garbage Collector*, introduciendo comportamiento no determinista; si ninguna otra referencia apunta al objeto `{ codigo: 'RF-101' }`, el recolector podrá liberar tanto el objeto como su entrada asociada `{ revisado: true }` en `diagnosticos`.
 
 </details>

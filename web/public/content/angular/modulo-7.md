@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `httpTesting.expectOne('/api/usuarios').flush([{ id: 1, nombre: 'Ana' }]);`.
 - **Error típico:** Olvidar `httpTesting.verify()` al final de cada test y dejar peticiones pendientes sin comprobar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 En Angular moderno, `provideHttpClient()` registra `FetchBackend` por defecto sin requerir configuración extra para SSR. Cada llamada como `this.http.get<Usuario[]>('/api/usuarios')` devuelve un `Observable` frío que dispara la petición solo al suscribirse (o al enlazarlo con `toSignal()`).
 
@@ -111,7 +111,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `const authReq = req.clone({ setHeaders: { Authorization: 'Bearer ' + token } });`.
 - **Error típico:** Intentar mutar `req.headers.set(...)` sin reasignar o sin llamar `req.clone()`, porque `HttpRequest` es inmutable.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -187,7 +187,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))`.
 - **Error típico:** Silenciar errores HTTP sin volver a emitir `throwError(() => err)` o un modelo de error uniforme.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR

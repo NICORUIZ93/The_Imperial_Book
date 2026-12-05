@@ -90,7 +90,7 @@ Idempotente significa que procesar el mismo mensaje dos veces produce el mismo r
 - **Ejemplo:** la API responde 202 y el worker procesa minutos después.
 - **Error típico:** creer que el desacople elimina la necesidad de versionar el mensaje.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una fila del banco. El cajero (productor) entrega fichas numeradas; los empleados (consumidores) atienden una ficha cada vez. Si un empleado se distrae y pierde la ficha, el cliente vuelve a la fila con la misma ficha: eso es la reentrega. Si el empleado anotó dos veces la operación, el cliente sale con el doble de lo pedido: eso es falta de idempotencia.
@@ -367,7 +367,7 @@ Ambos problemas se entienden mejor con un modelo ejecutable. El ejemplo de este 
 - **Ejemplo:** JSON inválido que el consumidor no puede parsear.
 - **Error típico:** reintentarlo para siempre y bloquear la cola.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un exchange es una central de correos. El sobre trae una dirección (la routing key) y la central decide en qué casilleros (colas) depositarlo según las reglas contratadas (bindings). En un edificio con casilleros por nombre exacto, es direct. Con reglas por calle y número, es topic. Con un tablón donde todos reciben copia, es fanout.
@@ -706,7 +706,7 @@ Este tema usa un broker embebido para mostrar la transacción y discute el dise�
 - **Ejemplo:** `ActiveMQConnectionFactory("vm://lab")`.
 - **Error típico:** usar clases del broker en el código que debería depender solo de JMS.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una sesión transaccional es como una bandeja de trámites. El empleado toma un trámite, lo procesa y lo deja en la bandeja de salida. Al final del día, o se firma toda la bandeja (commit) o se devuelve todo al inicio (rollback). Nada sale a medias.
@@ -1012,7 +1012,7 @@ El tema enseña a escribir la función, probarla con el test binder y reconocer 
 - **Ejemplo:** `spring.cloud.stream.bindings.procesar-in-0.group=workers`.
 - **Error típico:** desplegar dos instancias sin grupo y duplicar el procesamiento.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una impresora y su cable. La impresora (la función) hace el trabajo; el cable (el binder) la conecta a la corriente o a la computadora. Si cambias de computadora, no reemplazas la impresora: cambias el cable.

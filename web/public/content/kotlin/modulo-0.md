@@ -68,10 +68,18 @@ flowchart LR
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás ubicar dónde vive el código, los recursos y la configuración de build de cualquier proyecto Android, y explicar por qué esa separación existe.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Ubicar con precisión dónde viven el código Kotlin (`src/main/java`), los recursos (`res/`), el manifiesto (`AndroidManifest.xml`) y la configuración de compilación (`build.gradle.kts`).
+- Explicar por qué Android separa el código fuente compilado de los recursos estáticos y los metadatos de build.
+- Compilar y ejecutar las pruebas locales del proyecto desde terminal con el Gradle Wrapper (`./gradlew`).
+
+> **Problema real:** Un desarrollador nuevo coloca lógica de negocio con reglas de batería directamente dentro de un archivo de recursos o modifica `build.gradle.kts` del nivel raíz en vez del módulo `app/`, rompiendo el sync de Gradle y sin entender por qué `./gradlew assembleDebug` no encuentra sus dependencias.
+
+> **Modelo mental:** Un proyecto Android sigue una separación estricta por responsabilidad: **`app/src/main/java/`** contiene lógica y pantallas en Kotlin, **`app/src/main/res/`** guarda activos que Android resuelve según el dispositivo (textos, iconos, colores), **`AndroidManifest.xml`** es el contrato con el sistema operativo y **`app/build.gradle.kts`** es la receta que le dice a Gradle cómo compilar y empaquetar todo en un APK/AAB.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     APP["app/"]
@@ -92,12 +100,18 @@ flowchart TD
     RES --> DRAWABLE
 ```
 
+#### Glosario del tema
+
+- **Gradle Wrapper (`./gradlew`):** Script versionado dentro del repositorio que descarga y ejecuta la versión exacta de Gradle del proyecto, garantizando builds reproducibles en cualquier máquina y CI.
+- **Source set (`src/main`, `src/test`):** Convención de directorios que separa el código de producción (`main`) de las pruebas unitarias locales (`test`) y de las pruebas instrumentadas en dispositivo (`androidTest`).
+- **Módulo `app`:** Módulo principal de aplicación Android configurado con el plugin `com.android.application`, responsable de producir el paquete instalable (APK o AAB).
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-android
@@ -135,6 +149,13 @@ fun locationPolicy(activity: RouteActivity, batteryPercent: Int): LocationPolicy
 }
 ```
 
+> **Trampa común:** Editar archivos dentro de `app/build/` (código generado) o ejecutar un `gradle` instalado globalmente en lugar de `./gradlew`. Los archivos bajo `build/` se borran en cada `./gradlew clean`, y usar un Gradle global con versión distinta suele romper el plugin de Android Gradle (AGP).
+
+#### Ejercicio verificable 1
+En la función `locationPolicy(RouteActivity.DRIVING, batteryPercent = 15)`, ¿qué `LocationPolicy` devuelve y por qué no devuelve el intervalo de `5_000` ms?
+
+**Respuesta esperada:** Devuelve `LocationPolicy(intervalMs = 120_000, minDistanceMeters = 100f)` porque la expresión `when` evalúa las ramas en orden y la regla de ahorro de energía (`batteryPercent < 20`) tiene prioridad sobre la actividad `DRIVING`.
+
 </details>
 
 ### Tema 2: Recursos externalizados · Básico · 45 min
@@ -142,10 +163,18 @@ fun locationPolicy(activity: RouteActivity, batteryPercent: Int): LocationPolicy
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás externalizar un texto a strings.xml y explicar cómo Android resuelve automáticamente variantes por idioma, tema y densidad de pantalla.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Externalizar textos de interfaz en `res/values/strings.xml` y ofrecer traducciones alternativas en carpetas cualificadas como `res/values-en/strings.xml`.
+- Explicar el mecanismo de resolución y *fallback* automático que usa Android para elegir recursos según idioma, modo oscuro y densidad de pantalla.
+- Validar sintaxis XML y detectar claves sin traducir desde la línea de comandos antes de compilar.
+
+> **Problema real:** Una aplicación comercial escribe todos los textos literales directamente en los `@Composable` (`Text("Bienvenido")`). Cuando la empresa expande el producto a usuarios de habla inglesa, el equipo debe rastrear cientos de archivos Kotlin a mano, olvidando mensajes de error que siguen apareciendo en español en teléfonos configurados en inglés.
+
+> **Modelo mental:** Los directorios bajo `res/` forman un sistema de capas con **calificadores de configuración** (`-en`, `-night`, `-xhdpi`). Tu código siempre pide un identificador simbólico (`R.string.titulo_bienvenida`) y Android selecciona en tiempo de ejecución el archivo más específico que coincide con el dispositivo, cayendo automáticamente al directorio base (`res/values/`) si falta alguna clave.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     DEFAULT["res/values/strings.xml (por defecto)<br/>string name='titulo' → Bienvenido"]
@@ -160,12 +189,18 @@ flowchart TD
     SEL --> XHDPI
 ```
 
+#### Glosario del tema
+
+- **Calificador de recursos (*resource qualifier*):** Sufijo en el nombre de una carpeta de `res/` (como `-en`, `-es`, `-night`, `-sw600dp`) que indica bajo qué configuración del dispositivo debe usarse ese recurso.
+- **Clase `R`:** Clase generada automáticamente por el compilador de recursos de Android (AAPT2) que mapea cada archivo y clave XML a una constante entera verificada en tiempo de compilación.
+- **Fallback a `values/`:** Regla por la cual Android recurre al recurso definido en la carpeta base sin calificadores cuando la variante específica del dispositivo no define esa clave.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 test -f settings.gradle.kts || cd academia-android   # entra solo si aún no estás en la raíz
@@ -209,6 +244,13 @@ echo "claves compartidas:";     comm -12 <(claves $es) <(claves $en)
 Una clave que aparece en «solo en español» se mostrará en español aunque el teléfono esté en inglés: Android
 recurre a `values/` cuando no encuentra la traducción.
 
+> **Trampa común:** Definir una clave solo en `values-en/strings.xml` sin incluirla en el archivo base `values/strings.xml`. Si un usuario abre la app en un teléfono configurado en francés o español, Android no encuentra respaldo en `values/` y la aplicación falla en tiempo de compilación (Lint) o con `Resources.NotFoundException` en ejecución.
+
+#### Ejercicio verificable 2
+Si una clave `app_name` aparece listada bajo `claves solo en español:` al ejecutar el script de `comm`, ¿qué texto verá un usuario cuyo teléfono está configurado en inglés?
+
+**Respuesta esperada:** Verá el texto definido en `res/values/strings.xml` (español), porque al no existir `app_name` en `res/values-en/strings.xml`, Android aplica el *fallback* automático hacia el directorio base `values/`.
+
 </details>
 
 ### Tema 3: AndroidManifest.xml y módulos Gradle · Básico · 45 min
@@ -216,10 +258,18 @@ recurre a `values/` cuando no encuentra la traducción.
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás declarar un componente y un permiso en el manifiesto, y dividir un proyecto en módulos Gradle con una dependencia explícita entre ellos.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Interpretar cómo `AndroidManifest.xml` declara el punto de entrada (`MAIN`/`LAUNCHER`), componentes y permisos al sistema operativo antes de instalar la app.
+- Crear un módulo Gradle independiente de Kotlin puro (`:core`), registrarlo en `settings.gradle.kts` y conectarlo desde `:app`.
+- Centralizar versiones y librerías en el catálogo de versiones (`gradle/libs.versions.toml`) para evitar conflictos de dependencias entre módulos.
+
+> **Problema real:** Un proyecto Android crece hasta superar 300 archivos dentro de un único módulo `:app`. Cada cambio de una línea recompila todo el proyecto (tardando más de 2 minutos) y la lógica de negocio acaba acoplada a `Context` de Android, impidiendo ejecutar pruebas unitarias rápidas en JVM sin emulador.
+
+> **Modelo mental:** **`AndroidManifest.xml`** es la cédula de identidad de la app ante Android (qué pantallas exporta y qué permisos pide). Los **módulos Gradle** son cajas con fronteras de compilación explícitas: poner la lógica pura en `:core` (plugin `kotlin-jvm`) garantiza que no pueda importar clases de Android por accidente y permite que Gradle compile en paralelo y cachee cada módulo por separado.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     MANIFEST["AndroidManifest.xml"]
@@ -236,12 +286,18 @@ flowchart TD
     MANIFEST -->|"leído por el SO antes de instalar"| SO
 ```
 
+#### Glosario del tema
+
+- **`AndroidManifest.xml`:** Archivo XML obligatorio que declara el paquete de la aplicación, sus componentes (`Activity`, `Service`, `BroadcastReceiver`), permisos solicitados y capacidades de hardware requeridas.
+- **`settings.gradle.kts`:** Archivo raíz de Gradle que define qué subproyectos (`include(":app")`, `include(":core")`) forman parte del build multimódulo y desde qué repositorios resolver plugins y librerías.
+- **Version Catalog (`libs.versions.toml`):** Archivo centralizado en `gradle/` donde se declaran versiones, librerías y plugins una sola vez para referenciarlos con autocompletado y seguridad de tipos en todos los módulos.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```mermaid
 flowchart TD
@@ -353,6 +409,13 @@ google-services = { id = "com.google.gms.google-services", version.ref = "google
 secrets = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version = "2.0.1" }
 ```
 
+> **Trampa común:** Crear la carpeta `core/` y su `build.gradle.kts`, pero olvidar agregar `include(":core")` en `settings.gradle.kts` o la línea `implementation(project(":core"))` en `app/build.gradle.kts`. En ese caso Gradle ignora el módulo o falla con *Unresolved reference* al intentar importar `formatearBienvenida` desde `:app`.
+
+#### Ejercicio verificable 3
+¿Por qué el módulo `:core` usa el plugin `kotlin-jvm` en lugar del plugin de librería Android (`com.android.library`), y qué comando de Gradle confirma que `:app` realmente resolvió la dependencia hacia `:core`?
+
+**Respuesta esperada:** Usa `kotlin-jvm` porque `:core` contiene lógica pura sin dependencias del SDK de Android, lo que acelera compilación y pruebas en JVM. Se confirma ejecutando `./gradlew :app:dependencies --configuration debugRuntimeClasspath | grep "project :core"`.
+
 </details>
 
 ### Tema 4: Kotlin esencial para Android — lo que usarás en cada pantalla · Básico · 45 min
@@ -360,8 +423,22 @@ secrets = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugi
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás modelar una tarea inmutable, transformar una colección y representar la ausencia de datos sin producir un NullPointerException. No se promete «dominar Kotlin» en un tema: aquí construirás la base que después reutilizan Compose, ViewModel, Room y Retrofit. Prer…
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Modelar entidades inmutables con `data class` y estados de pantalla mutuamente excluyentes con `sealed interface`.
+- Manejar valores opcionales con seguridad de nulos (`?`, `?.`, `?:`) evitando `NullPointerException` en tiempo de ejecución.
+- Transformar colecciones de forma declarativa combinando `filter` y `map` sobre tipos inmutables.
+
+> **Problema real:** Una pantalla de tareas modela su estado con tres variables sueltas (`isLoading: Boolean`, `error: String?`, `tareas: List<Tarea>?`). Al recibir un error de red, alguien olvida poner `isLoading = false` y la UI muestra simultáneamente un spinner infinito y un mensaje de error, además de estrellarse con `NullPointerException` al hacer `.uppercase()` sobre un campo `asignado` nulo.
+
+> **Modelo mental:** En Android con Compose, el compilador es tu primera línea de defensa contra estados imposibles. Una **`data class`** con `val` representa una instantánea inmutable de datos; una **`sealed interface`** convierte estados excluyentes (`Cargando`, `Lista`, `Error`) en un tipo cerrado donde `when` te obliga a manejar todos los casos; y los tipos **nullable (`String?`)** hacen explícita la ausencia de valor en la firma.
+
+#### Glosario del tema
+
+- **`data class`:** Clase diseñada para almacenar datos inmutables; genera automáticamente `equals`, `hashCode`, `toString`, `copy` y funciones `componentN`.
+- **`sealed interface`:** Interfaz cuya jerarquía de implementaciones está restringida al mismo paquete y módulo, permitiendo que `when` sea exhaustivo sin necesidad de rama `else`.
+- **Operadores `?.` y `?:`:** El *safe call* (`?.`) evalúa una propiedad o método solo si el receptor no es `null`; el operador Elvis (`?:`) proporciona un valor alternativo cuando el lado izquierdo resulta `null`.
 
 </details>
 
@@ -371,7 +448,7 @@ Al finalizar podrás modelar una tarea inmutable, transformar una colección y r
 #### Objetivo observable
 Al finalizar podrás modelar una tarea inmutable, transformar una colección y representar la ausencia de datos sin producir un `NullPointerException`. No se promete «dominar Kotlin» en un tema: aquí construirás la base que después reutilizan Compose, ViewModel, Room y Retrofit. **Prerrequisitos:** Temas 1–3 y el proyecto `academia-android` compilando.
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 // Modelado inmutable, null-safety y transformaciones en Kotlin puro
@@ -415,6 +492,13 @@ Revisar Compose (ANA)
 Subir build (SIN ASIGNAR)
 ```
 
+> **Trampa común:** Usar `!!` (por ejemplo, `it.asignado!!.uppercase()`) para silenciar un error del compilador en lugar de manejar el nulo con `?.` y `?:`. Cuando el backend devuelva una tarea sin asignar (`null`), la app crasheará en producción con `NullPointerException`.
+
+#### Ejercicio verificable 4
+Si añades una nueva variante `data object Vacio : EstadoCarga` a `EstadoCarga` sin modificar `resumenPendientes`, ¿qué sucede al compilar y qué devolvería `resumenPendientes` para `Tarea("2", "Subir build", null, false)`?
+
+**Respuesta esperada:** El proyecto **no compila** porque `when (estado)` sobre una `sealed interface` exige cubrir la nueva rama `EstadoCarga.Vacio`. Para `Tarea("2", "Subir build", null, false)`, `it.asignado?.uppercase()` produce `null` y el operador Elvis `?:` devuelve `"SIN ASIGNAR"`, generando `"Subir build (SIN ASIGNAR)"`.
+
 </details>
 
 ### Tema 5: Lambdas y funciones de orden superior en Kotlin — contratos, captura y receptores · Básico · 45 min
@@ -422,15 +506,29 @@ Subir build (SIN ASIGNAR)
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás leer y escribir tipos función, explicar cómo el contexto determina parámetros y retorno, distinguir una lambda de una conversión SAM, razonar sobre captura y receptores, elegir una referencia callable y diagnosticar retornos o sobrecargas ambiguas. Prerrequisi…
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Leer y escribir tipos función como `(Envio) -> Boolean` y aprovechar la inferencia de tipos del contexto (`it`, lambda final).
+- Distinguir cuándo usar un tipo función, una interfaz funcional SAM (`fun interface`), una referencia callable (`::normalizar`) o una lambda con receptor (`RutaBuilder.() -> Unit`).
+- Comprender cómo las lambdas capturan variables del entorno (*closures*) y validar todos estos contratos con pruebas unitarias en JUnit.
+
+> **Problema real:** Un desarrollador intenta entender código de Jetpack Compose (`Button(onClick = { ... }) { Text("Enviar") }`) y `LazyColumn { items(...) { ... } }`, pero al no distinguir lambdas finales, tipos con receptor ni referencias `::`, termina escribiendo wrappers verbosos o sufriendo errores crípticos de sobrecarga ambigua cuando mezcla lambdas y `fun interface`.
+
+> **Modelo mental:** En Kotlin, las funciones son valores con tipo propio (`(Entrada) -> Salida`). Si añades un receptor (`Receptor.() -> Salida`), el cuerpo de la lambda se ejecuta *como si fuera un método dentro de `Receptor`*, permitiendo DSLs limpios como los de Compose y Gradle. Las **referencias callable (`::funcion`)** reutilizan una función existente sin envolverla en otra lambda, y una **`fun interface`** da nombre semántico de dominio a un contrato de un solo método.
+
+#### Glosario del tema
+
+- **Función de orden superior:** Función que recibe otra función como parámetro o devuelve una función como resultado.
+- **SAM (`fun interface`):** Interfaz con un único método abstracto (*Single Abstract Method*) que puede instanciarse directamente con una lambda, aportando nombre explícito al contrato.
+- **Lambda con receptor (`T.() -> R`):** Tipo función cuya ejecución tiene una instancia de `T` como `this` implícito dentro del bloque, base de los builders tipo DSL en Kotlin.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```kotlin
 package com.academia.lambdas
 
@@ -478,6 +576,13 @@ class LambdasTest {
 ./gradlew :app:testDebugUnitTest --tests com.academia.lambdas.LambdasTest
 ```
 
+> **Trampa común:** Escribir `return` sin etiqueta dentro de una lambda que no es `inline` (por ejemplo, dentro de `ReglaEnvio { if (it.peso < 0) return false; ... }`). En lambdas normales un `return` simple no compila porque intentaría salir de la función externa; debes usar una expresión final o un retorno etiquetado como `return@ReglaEnvio false`.
+
+#### Ejercicio verificable 5
+En `LambdasTest`, ¿qué variable captura la lambda `ligera` desde su entorno externo y por qué dentro de `ruta { paso("validar") }` se puede llamar a `paso(...)` sin escribir un objeto delante?
+
+**Respuesta esperada:** `ligera` captura la variable local `maximo` (`25`). Dentro de `ruta { ... }` se puede invocar `paso(...)` sin prefijo porque el parámetro `configurar` tiene tipo con receptor `RutaBuilder.() -> Unit`, lo que convierte a la instancia de `RutaBuilder` en el `this` implícito del bloque.
+
 </details>
 
 ### Tema 6: Coroutines — asincronía sin bloquear la UI · Básico · 45 min
@@ -485,15 +590,29 @@ class LambdasTest {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás distinguir suspensión de bloqueo, ejecutar dos operaciones con concurrencia estructurada, cancelar trabajo cooperativamente y decidir qué dispatcher corresponde. Prerrequisitos: Tema 4 y su suite verde.
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Distinguir entre *suspender* una coroutine (liberando el hilo para otros trabajos) y *bloquear* un hilo (congelando la UI).
+- Ejecutar dos operaciones `suspend` en paralelo usando `coroutineScope` y `async`/`await` con concurrencia estructurada.
+- Probar código asíncrono de forma determinista y sin esperas reales usando `runTest` y el reloj virtual (`testScheduler.currentTime`).
+
+> **Problema real:** Una pantalla de detalle de envío llama primero a `repository.detalle(id)` (1 s) y después a `repository.eventos(id)` (1 s) de forma secuencial, duplicando el tiempo de carga a 2 segundos. Peor aún, si el usuario sale de la pantalla a mitad de carga y la petición se lanzó en `GlobalScope`, la coroutine sigue viva consumiendo red y memoria e intenta actualizar una pantalla ya destruida.
+
+> **Modelo mental:** Una **coroutine** es un cálculo suspendible ligero que no secuestra el hilo del sistema operativo cuando espera I/O. Con **concurrencia estructurada (`coroutineScope`)**, toda coroutine hija nace dentro de un ámbito padre: el padre no termina hasta que todas las hijas completan, y si una hija falla o el padre se cancela, las demás se cancelan automáticamente sin fugas.
+
+#### Glosario del tema
+
+- **Función `suspend`:** Función que puede pausar su ejecución en puntos de suspensión (como `delay` o llamadas de red) sin bloquear el hilo subyacente y reanudarse luego.
+- **`coroutineScope` y `async`/`await`:** Constructores de concurrencia estructurada que permiten lanzar tareas hijas concurrentes (`async`), esperar sus resultados (`await`) y propagar cancelaciones y errores de forma segura.
+- **`runTest` y `testScheduler`:** Utilidades de `kotlinx-coroutines-test` que ejecutan pruebas de coroutines con tiempo virtual, saltando llamadas a `delay` instantáneamente mientras registran el tiempo lógico transcurrido.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
 grep -q 'kotlinx-coroutines-test' app/build.gradle.kts || \
@@ -558,5 +677,12 @@ class CargarResumenTest {
 ```bash
 ./gradlew :app:testDebugUnitTest --tests com.academia.envios.CargarResumenTest
 ```
+
+> **Trampa común:** Escribir `val detalle = async { repository.detalle(id) }.await()` seguido de `val eventos = async { repository.eventos(id) }.await()`. Llamar a `.await()` inmediatamente antes de iniciar el segundo `async` vuelve la ejecución completamente secuencial y hace que `testScheduler.currentTime` suba a `2_000L` en lugar de `1_000L`.
+
+#### Ejercicio verificable 6
+En `CargarResumenTest`, ambas funciones del repositorio tienen `delay(1_000)`, pero el test afirma `assertEquals(1_000L, testScheduler.currentTime)`. ¿Qué demuestra exactamente esa aserción y qué pasaría con `eventos` si `detalle(id)` lanzara una excepción a los 200 ms?
+
+**Respuesta esperada:** Demuestra que ambos `async` se ejecutaron en paralelo (tiempo total = máximo de ambos, 1 000 ms, y no la suma de 2 000 ms). Si `detalle(id)` falla a los 200 ms, `coroutineScope` cancela automáticamente la coroutine hermana `eventos` y propaga la excepción sin dejar trabajo huérfano.
 
 </details>

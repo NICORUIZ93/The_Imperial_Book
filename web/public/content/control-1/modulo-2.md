@@ -70,7 +70,7 @@ El precio es que hay que aprender a ir y volver entre los dos dominios. El benef
 - **Ejemplo:** una exponencial decreciente en \(t\) es un polo negativo en \(s\).
 - **Error típico:** mezclar operaciones de un dominio con resultados del otro sin transformar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una señal del tiempo es una película: muestra qué pasa en cada instante. La transformada la resume en una función de \(s\), que dice cómo se compone esa película a partir de exponenciales y oscilaciones.
@@ -321,7 +321,7 @@ El riesgo es usar la tabla como recetario sin entender qué entrada corresponde 
 - **Ejemplo:** \(1/(s+4)^2\) tiene un polo doble en \(s=-4\).
 - **Error típico:** contar un polo doble como dos polos simples en posiciones distintas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 La tabla es un diccionario de ida y vuelta. A la izquierda están las señales del tiempo; a la derecha, su expresión en \(s\). Para transformar, buscas la forma que más se parece a tu señal. Para invertir, buscas la expresión de \(s\) y lees la señal.
@@ -570,7 +570,7 @@ El reto es aplicarlas en el orden correcto y no inventar propiedades que no exis
 - **Ejemplo:** \((s+3)/((s+1)(s+2))=2/(s+1)-1/(s+2)\).
 - **Error típico:** olvidar el término correspondiente a un polo repetido.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Las propiedades son atajos. En lugar de volver a la integral, se reconoce la operación que se hizo en el tiempo y se aplica su efecto en \(s\). Sumar es sumar; multiplicar por una exponencial es desplazar; retrasar es multiplicar por \(e^{-sT}\).
@@ -841,7 +841,7 @@ El peligro es usarlos sin comprobar sus condiciones. Aplicados a un sistema ines
 - **Ejemplo:** en \(10/(s(s+2))\), el régimen permanente es \(5\).
 - **Error típico:** hablar de régimen permanente en un sistema que no se asienta.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 El valor inicial y el final son dos fotos: el primer instante y el último. Los teoremas dicen que esas fotos se pueden leer en \(s\) sin revelar toda la película.

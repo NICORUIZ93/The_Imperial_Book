@@ -130,12 +130,12 @@ public class CacheDecisionExample {
 
 > **Trampa común:** Dejar `@Cacheable` usando serialización binaria JDK (`Serializable`) en vez de JSON: un cambio mínimo en la clase DTO rompe la lectura de todas las claves vivas en Redis tras un deploy (`InvalidClassException`).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`TTL` (Time To Live)**: tiempo de vida tras el cual Redis expira automáticamente una entrada para limitar obsolescencia.
 - **LRU (`allkeys-lru`)**: algoritmo de desalojo que expulsa primero las claves menos recientemente usadas cuando Redis alcanza `maxmemory`.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 En Tienda Aurora, ¿por qué el caché `prices` tiene `TTL = 30s` mientras `products` (descripción/título) usa `5 minutos`, y cuándo no deberías cachear `stock`?
 
@@ -175,12 +175,12 @@ Usa **Cache-Aside** con `@Cacheable`/`@CacheEvict` para catálogos e informació
 
 > **Trampa común:** Cachear ciegamente toda entidad de escritura frecuente con Write-Through pagando doble latencia de red en caché y PostgreSQL sobre claves que rara vez vuelven a leerse.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Cache-Aside**: estrategia donde la aplicación consulta caché explícitamente en lectura y actualiza/invalida por separado al escribir en BD.
 - **Write-Behind (Write-Back)**: estrategia donde la caché confirma la escritura al cliente y persiste en disco/BD de manera diferida en lote.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué Cache-Aside con `@CacheEvict` (borrar caché al escribir) suele ser más seguro que `@CachePut` ante actualizaciones concurrentes?
 
@@ -218,12 +218,12 @@ Si dos escrituras concurrentes `T1` y `T2` escriben en DB en orden `T1 -> T2` pe
 
 > **Trampa común:** Implementar un lock en Redis haciendo `DEL key` al terminar sin comprobar el identificador propietario (`owner token`): si tu operación tardó más que el TTL del lock, acabarás borrando el lock activo de otra réplica.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`SET NX EX`**: instrucción atómica de Redis para crear una clave solo si no existía (`NX`) asignando simultáneamente expiración en segundos (`EX`).
 - **Fencing Token**: número monótonamente creciente emitido junto al lock y validado en el recurso destino para rechazar escrituras tardías de procesos zombis.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un lock distribuido sin `TTL` (`EX`) provoca caídas totales en Kubernetes?
 
@@ -303,12 +303,12 @@ public class StampedeExample {
 
 > **Trampa común:** Olvidar el problema de **Cache Penetration** (`unless = "#result == null"` ciego ante consultas maliciosas por millones de `productId` inexistentes): cada ID falso provoca un MISS garantizado que golpea PostgreSQL sin freno.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Cache Stampede (Thundering Herd)**: avalancha simultánea de consultas hacia la BD en el instante en que expira una clave muy popular.
 - **TTL Jitter**: componente aleatorio sumado al TTL fijo de claves similares para dispersar sus momentos de expiración.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo proteges PostgreSQL si alguien lanza 500 req/s pidiendo `GET /products/no-existe-123` sin usar caché?
 

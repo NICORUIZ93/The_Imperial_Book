@@ -43,12 +43,12 @@ En Mongoose, define tipos estrictos (`required: true`, `min: 1`), desactiva camp
 
 > **Trampa común:** Tratar MongoDB como cajón de sastre sin esquema ni índices: tarde o temprano las lecturas escanean la colección entera (`COLLSCAN`) y los campos inconsistentes provocan caídas en serialización.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **BSON**: formato binario JSON enriquecido usado internamente por MongoDB con tipos como `ObjectId`, fechas e ints exactos.
 - **`.lean()` (Mongoose)**: modificador de consulta que omite hidratar métodos y estado de documento ODM para acelerar lecturas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cuándo conviene embeber subdocumentos en MongoDB frente a referenciar otra colección?
 
@@ -91,12 +91,12 @@ En **Prisma**, carga relaciones en bloque usando `include: { items: true }` (o `
 
 > **Trampa común:** Crear un `new PrismaClient()` o `new Sequelize()` dentro de cada request handler o usar `SELECT` sin límite ni paginación bajo tráfico creciente.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **N+1 Queries**: ejecutar 1 consulta principal seguida de N consultas individuales por cada fila relacionada dentro de un bucle o carga diferida.
 - **Migración declarativa (`prisma migrate`)**: historial SQL versionado que evoluciona el esquema de forma reproducible entre desarrollo, CI y producción.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué debes reutilizar una única instancia singleton de `PrismaClient` (o `Pool` de `pg`) a lo largo de la vida de un servidor Express/NestJS?
 
@@ -146,12 +146,12 @@ En monolitos en transición basta al principio separar **schemas lógicos** dist
 
 > **Trampa común:** Compartir tablas SQL o librerías de modelos ORM comunes entre cinco microservicios: obtienes lo peor de dos mundos (**monolito distribuido** con acoplamiento en esquema más latencia de red).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`database-per-service`**: principio arquitectónico donde cada microservicio es dueño exclusivo de su esquema de datos y su ciclo de migraciones.
 - **Monolito distribuido**: antipatrón donde múltiples servicios se despliegan por separado pero siguen acoplados mediante tablas compartidas o llamadas síncronas encadenadas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si `shipping-service` necesita mostrar en una pantalla la dirección del cliente junto al estado del envío, ¿cuál es la solución correcta respetando `database-per-service`?
 
@@ -223,12 +223,12 @@ En `pg`, usa siempre `try { await client.query('BEGIN'); ... await client.query(
 
 > **Trampa común:** Olvidar `client.release()` en el bloque `finally` al usar un `Pool` manual de `pg`, fugando conexiones ante cualquier excepción hasta colgar todo el microservicio.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Connection Pool**: conjunto reutilizable de conexiones TCP autenticadas para evitar el coste de handshake TLS/SQL en cada petición.
 - **PgBouncer**: proxy ligero de pooling para PostgreSQL que multiplexa miles de conexiones de aplicación sobre decenas de conexiones reales de servidor.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Tienes PostgreSQL configurado con `max_connections = 100` (y reservas 20 para administración/migraciones). Si tu servicio corre con hasta 8 réplicas en Kubernetes, ¿qué `poolMax` máximo debe configurar cada réplica en Node.js?
 

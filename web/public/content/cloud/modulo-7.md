@@ -7,15 +7,27 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a portar la foto de prueba de entrega del bucket pruebas-entrega (Módulo 2, S3) a un contenedor Blob Storage, para comparar el mismo caso real en otro proveedor. Prerrequisitos: Módulo 2, floci-az corriendo (Módulo 0).
+#### Objetivos
+Al finalizar este tema podrás: portar la foto de prueba de entrega desde el bucket `pruebas-entrega` (Módulo 2, S3) hacia un contenedor de Azure Blob Storage usando `floci-az`, comparando ambos modelos de almacenamiento de objetos. Prerrequisitos: Módulo 2, `floci-az` corriendo (Módulo 0).
+
+> **Problema real:** Equipos que operan en entornos multi-cloud o migran workloads entre AWS y Azure suelen fallar al asumir que los conceptos de S3 se mapean 1:1 sin jerarquía de cuentas: en Azure, antes de crear contenedores o blobs, todo vive dentro de una Storage Account autenticada mediante Connection String o SAS/Entra ID.
+
+> **Modelo mental:** Mientras en AWS S3 el bucket es un espacio de nombres plano y global asociado a tu cuenta, en Azure Blob Storage la jerarquía es `Storage Account -> Container -> Blob`. `floci-az` emula localmente esa jerarquía en el puerto `4577` exponiendo `AZURE_STORAGE_CONNECTION_STRING` para que el CLI oficial `az` funcione sin tocar la nube real.
+
+#### Glosario del tema
+- **Storage Account:** Recurso raíz en Azure que agrupa servicios de almacenamiento (Blob, Queue, Table y File) y provee el endpoint y clave en la cadena de conexión.
+- **Container (Azure Blob):** Unidad lógica equivalente a un bucket de S3 donde se organizan los blobs binarios o de texto.
+- **Connection String:** Cadena estructurada (`AccountName`, `AccountKey`, `BlobEndpoint`) utilizada por `az storage` y los SDKs de Azure para autenticar peticiones contra el emulador o servicio real.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Ejecutar `az storage container create` sin haber evaluado `eval "$(floci az env)"` en la terminal actual; sin `AZURE_STORAGE_CONNECTION_STRING` apuntando al puerto `4577`, el CLI intenta autenticarse contra Azure real o falla pidiendo `--account-name` y sesión activa de `az login`.
+
 ```
 AWS                    Azure (floci-az)
 ┌──────────────┐      ┌──────────────────┐
@@ -39,6 +51,11 @@ az storage blob download --container-name pruebas-entrega --name envio-4471/entr
 diff entrega-001.jpg descargada-azure.jpg
 ```
 
+#### Ejercicio verificable 1
+Lista los blobs almacenados dentro del contenedor `pruebas-entrega` usando `az storage blob list --container-name pruebas-entrega --connection-string "$AZURE_STORAGE_CONNECTION_STRING" --output table` y verifica la integridad entre `entrega-001.jpg` y `descargada-azure.jpg`.
+
+**Respuesta esperada:** `az storage blob list` muestra el objeto `envio-4471/entrega-001.jpg` con su tamaño en bytes, y `diff entrega-001.jpg descargada-azure.jpg` termina con código de salida `0` (sin diferencias).
+
 </details>
 
 ### Tema 2: floci-gcp — Cloud Storage, Pub/Sub, Firestore, Cloud Functions · Avanzado · 45 min
@@ -46,15 +63,27 @@ diff entrega-001.jpg descargada-azure.jpg
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a modelar el mismo "confirmar entrega" de DeliveryCommands (Módulo 3, SQS) como un topic Pub/Sub real en GCP. Prerrequisitos: Módulo 3, floci-gcp corriendo (Módulo 0).
+#### Objetivos
+Al finalizar este tema podrás: modelar el mismo comando "confirmar entrega" de `DeliveryCommands` (Módulo 3, SQS) como un topic y suscripción de Google Cloud Pub/Sub usando `floci-gcp`. Prerrequisitos: Módulo 3, `floci-gcp` corriendo (Módulo 0).
+
+> **Problema real:** Al migrar mensajería de AWS SQS hacia GCP Pub/Sub, muchos desarrolladores publican mensajes en el topic esperando que queden guardados para leerlos luego y descubren que se perdieron: en Pub/Sub, si un mensaje se publica antes de crear la suscripción, no se almacena para futuros suscriptores.
+
+> **Modelo mental:** A diferencia de SQS (donde produces y consumes directamente sobre una cola), Pub/Sub separa el canal de entrada (**Topic**, donde publican los productores) de los buzones de salida (**Subscriptions**, donde cada consumidor lee una copia independiente del flujo). Solo los mensajes publicados *después* de existir la suscripción se encolan en ella.
+
+#### Glosario del tema
+- **Pub/Sub Topic:** Recurso nombrado donde los publicadores envían mensajes sin conocer cuántos ni qué consumidores los leerán.
+- **Subscription:** Entidad vinculada a un Topic que retiene y entrega copias de los mensajes publicados a un consumidor específico (modelo Pull o Push).
+- **Ack (`--auto-ack`):** Confirmación al broker de que el suscriptor procesó el mensaje correctamente para que no sea reentregado tras vencer el `ackDeadline`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Publicar el mensaje con `gcloud pubsub topics publish` antes de ejecutar `gcloud pubsub subscriptions create`, u olvidar `export PUBSUB_EMULATOR_HOST=localhost:4588`: en el primer caso el mensaje se descarta porque no había suscriptores registrados; en el segundo, `gcloud` intenta conectarse a los servidores reales de Google Cloud y falla por falta de credenciales o proyecto.
+
 ```
 AWS                    GCP (floci-gcp)
 ┌──────────────┐      ┌──────────────────┐
@@ -78,6 +107,11 @@ gcloud pubsub topics publish delivery-commands --message '{"shipmentId":"env-447
 gcloud pubsub subscriptions pull delivery-commands-sub --auto-ack --project floci-local
 ```
 
+#### Ejercicio verificable 2
+Crea una segunda suscripción `delivery-commands-audit` sobre el mismo topic `delivery-commands`, publica un nuevo mensaje `{"shipmentId":"env-4472","recipientPin":"119900"}` y ejecuta `pull` en ambas suscripciones (`delivery-commands-sub` y `delivery-commands-audit`).
+
+**Respuesta esperada:** Ambas suscripciones devuelven el mensaje `{"shipmentId":"env-4472","recipientPin":"119900"}` de manera independiente, demostrando la entrega fan-out nativa de Pub/Sub frente al consumo competidor de una cola SQS única.
+
 </details>
 
 ### Tema 3: Comparativa AWS vs Azure vs GCP por categoría de servicio · Avanzado · 45 min
@@ -85,10 +119,19 @@ gcloud pubsub subscriptions pull delivery-commands-sub --auto-ack --project floc
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a comprobar en vivo una diferencia real (no solo de nombre) entre SQS y Pub/Sub, usando el mismo comando de RutaFlow de los Temas 1-2. Prerrequisitos: Temas 1-2 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: comprobar en vivo una diferencia arquitectónica real —no solo de nombres— entre SQS y GCP Pub/Sub usando los mismos flujos de RutaFlow construidos en los Temas 1 y 2. Prerrequisitos: Temas 1-2 de este módulo.
 
-#### ► REGLA PRÁCTICA
+> **Problema real:** Las tablas de "equivalencias multi-cloud" suelen inducir errores costosos de diseño: sustituir SQS por Pub/Sub pensando que ambos garantizan cola punto-a-punto o asumir que DynamoDB y Firestore comparten el mismo modelo de particionamiento provoca mensajes duplicados o consultas imposibles al portar un sistema.
+
+> **Modelo mental:** La equivalencia entre proveedores es alta en almacenamiento de objetos (S3 / Blob / Cloud Storage) y funciones serverless, pero diverge en mensajería y bases NoSQL: Pub/Sub combina publicación/suscripción con ordenamiento opcional por `ordering-key`, mientras SQS es una cola pura donde un solo consumidor retira cada mensaje (a menos que se combine con SNS).
+
+#### Glosario del tema
+- **Fan-out nativo:** Capacidad de un servicio de mensajería para replicar cada mensaje entrante hacia múltiples suscripciones independientes sin componente intermedio adicional.
+- **Ordering key:** Clave en GCP Pub/Sub (`--ordering-key`) que garantiza entrega en orden para mensajes que comparten el mismo identificador (como un `shipmentId`).
+- **Modelo multi-modelo vs clave-valor:** Diferencia entre bases NoSQL como Cosmos DB (múltiples APIs/modelos), DynamoDB (clave de partición/orden explícita) y Firestore (colecciones y documentos jerárquicos).
+
+#### REGLA PRÁCTICA
 No asumas que un servicio "equivalente" en otra nube se comporta igual: S3/Blob Storage/Cloud Storage son casi intercambiables, pero SQS es una cola simple mientras que Pub/Sub hace fan-out nativo a varios suscriptores — verifica siempre el comportamiento real, no solo el nombre de la categoría.
 
 </details>
@@ -96,7 +139,10 @@ No asumas que un servicio "equivalente" en otra nube se comporta igual: S3/Blob 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Usar `--ordering-key` al publicar en una suscripción creada sin ordenamiento habilitado (`--enable-message-ordering`), o asumir que `ordering-key` ordena globalmente todo el topic: el orden se garantiza únicamente por clave y requiere que la suscripción esté configurada explícitamente para respetarlo.
+
 ```
 Categoría          AWS              Azure               GCP
 ────────────────────────────────────────────────────────────────
@@ -123,6 +169,11 @@ export PUBSUB_EMULATOR_HOST=localhost:4588
 ```bash
 gcloud pubsub topics publish delivery-commands --message '{"shipmentId":"env-5002","sequence":1}' --ordering-key env-5002 --project floci-local
 ```
+
+#### Ejercicio verificable 3
+Publica dos mensajes consecutivos con `--ordering-key env-5002` (`sequence:1` y `sequence:2`) en `delivery-commands`, y haz `pull` sobre `delivery-commands-sub` para verificar cómo llegan los mensajes y si contienen el atributo `ORDERING_KEY`.
+
+**Respuesta esperada:** `gcloud pubsub subscriptions pull delivery-commands-sub --auto-ack --project floci-local --limit=2` muestra ambos mensajes preservando el valor `env-5002` en la columna `ORDERING_KEY` y los payloads con `sequence:1` y `sequence:2`.
 
 </details>
 

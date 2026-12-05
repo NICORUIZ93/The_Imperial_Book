@@ -4,10 +4,48 @@
 
 ### Tema 1: Dockerfile multi-stage para Node · Avanzado · 45 min
 
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Construir un `Dockerfile` multi-stage que compile TypeScript en una etapa `build` y copie únicamente el artefacto `dist/` a la imagen `production`.
+- Reducir tamaño y superficie de ataque instalando solo dependencias de producción (`npm ci --omit=dev`) y ejecutando como usuario no-root (`USER node`).
+- Optimizar la caché de capas de Docker copiando `package.json` y `package-lock.json` antes del código fuente.
+
+> **Problema real:** Empaquetar una API Node/TypeScript en una sola etapa de Docker incluye compiladores (`typescript`), `devDependencies`, código fuente y ejecuta el proceso como `root`, generando imágenes enormes y lentas de desplegar con una superficie de ataque innecesaria.
+
+> **Modelo mental:** Un `Dockerfile` multi-stage separa el taller de fabricación (`AS build`, con herramientas de compilación) de la caja de envío (`AS production`, solo runtime, `dist/` y dependencias de producción bajo `USER node`), aprovechando la caché de capas al copiar lockfiles antes de `src/`.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  S1["Etapa 1: build (npm ci + tsc)"] --> Dist["Artefacto /app/dist"]
+  S2["Etapa 2: production (npm ci --omit=dev)"] --> Final[Imagen final liviana]
+  Dist -->|COPY --from=build| Final
+  Final --> Run["USER node + CMD node dist/server.js"]
+```
+
+#### Glosario del tema
+
+- **Build multi-stage (`FROM ... AS ...`)**
+  - **Definición técnica:** Capacidad de Docker para declarar múltiples instrucciones `FROM` en un mismo `Dockerfile`, transfiriendo selectivamente archivos de etapas previas con `COPY --from=<etapa>` y descartando el resto.
+  - **En palabras sencillas:** Usar un contenedor temporal para compilar y copiar solo el resultado limpio a una imagen final mucho más pequeña.
+  - **Ejemplo:** `COPY --from=build /app/dist ./dist` dentro de `FROM node:24-alpine AS production`.
+  - **Error típico:** Hacer `COPY . .` en la etapa de producción sin `.dockerignore`, copiando `node_modules` locales, `.env` y `.git` dentro de la imagen.
+
+- **Ejecución no-root (`USER node`)**
+  - **Definición técnica:** Directiva del `Dockerfile` que cambia el UID/GID del proceso principal del contenedor del usuario `root` (UID 0) al usuario sin privilegios `node` incluido en la imagen oficial.
+  - **En palabras sencillas:** Arrancar Node sin permisos de administrador dentro del contenedor para limitar el daño si alguien compromete la app.
+  - **Ejemplo:** Colocar `USER node` antes de `CMD ["node", "dist/server.js"]`.
+  - **Error típico:** Omitir `USER node` y además usar `CMD npm start` en lugar de `CMD ["node", "dist/server.js"]`, lo que impide que `SIGTERM` llegue limpiamente al proceso Node.
+
+</details>
+
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir api-multistage
 cd api-multistage
@@ -79,6 +117,20 @@ EXPOSE 3000
 CMD ["node", "dist/server.js"]
 ```
 
+> **Trampa común:** Escuchar en `"127.0.0.1"` dentro del contenedor en lugar de `"0.0.0.0"`, o usar la forma shell `CMD node dist/server.js` en vez de la forma exec `CMD ["node", "dist/server.js"]`. Escuchar en `127.0.0.1` impide alcanzar la API desde fuera del contenedor, y la forma shell envuelve Node en `/bin/sh` dificultando la entrega de `SIGTERM`.
+
+#### Ejercicio verificable 1
+En el `Dockerfile` multi-stage anterior, ¿por qué se copian `package.json` y `package-lock.json` antes de `COPY src ./src`, y por qué `typescript` no aparece en la imagen final?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Copiar los manifiestos y correr `npm ci` antes de copiar `src/` permite que Docker reutilice la capa cacheada de `node_modules` cada vez que solo cambias código en `src/`. Además, `typescript` vive en `devDependencies`, por lo que `npm ci --omit=dev` en la etapa `production` no lo instala y solo se copia `/app/dist` desde la etapa `build`.
+
+</details>
+
+**Respuesta esperada:** Copiar los lockfiles antes de `src/` aprovecha la caché de capas de Docker al modificar código, y `typescript` queda fuera de la imagen final porque la etapa `production` ejecuta `npm ci --omit=dev` y solo copia `dist/`.
+
 </details>
 
 ### Tema 2: Variables de entorno por ambiente y healthchecks · Avanzado · 45 min
@@ -86,7 +138,17 @@ CMD ["node", "dist/server.js"]
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### Objetivos
+Al finalizar este tema podrás:
+- Validar variables de entorno obligatorias y sus rangos al arrancar el proceso (*fail-fast*) antes de abrir el puerto HTTP.
+- Separar explícitamente un endpoint de vida (`/live`) de uno de disponibilidad (`/ready`) para orquestadores y balanceadores.
+- Configurar una instrucción `HEALTHCHECK` en Docker usando `fetch` nativo de Node.js sin instalar `curl` en la imagen Alpine.
+
+> **Problema real:** Un contenedor despliega sin `DATABASE_URL` o con `PORT` inválido y solo falla horas después al recibir la primera petición real, o un orquestador envía tráfico al servicio antes de que termine de conectar con sus dependencias provocando errores `500` en cada despliegue.
+
+> **Modelo mental:** Valida toda la configuración al arrancar para fallar rápido y ruidoso (*fail-fast*). Luego separa dos preguntas distintas: `/live` responde "¿el proceso sigue vivo y sin bloqueo?" y `/ready` responde "¿estoy listo para recibir tráfico con mis dependencias arriba?".
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
   Start[Inicio] --> Config{Configuración válida}
@@ -97,12 +159,26 @@ flowchart TD
   Ready -->|sí| Serving["GET /ready devuelve 200"]
 ```
 
+#### Glosario del tema
+
+- **Liveness (`/live`) vs Readiness (`/ready`)**
+  - **Definición técnica:** Dos sondas HTTP diferenciadas: *liveness* indica si el proceso debe reiniciarse por estar colgado, mientras *readiness* indica si el balanceador puede enrutarle tráfico nuevo o debe sacarlo temporalmente del pool (`503`).
+  - **En palabras sencillas:** `/live` pregunta "¿sigues respirando?" y `/ready` pregunta "¿ya puedes atender clientes?".
+  - **Ejemplo:** Durante los primeros `STARTUP_DELAY_MS`, `/live` devuelve `200` y `/ready` devuelve `503` (`not-ready`).
+  - **Error típico:** Hacer que `/live` falle cuando cae PostgreSQL; eso provoca que Kubernetes reinicie en bucle todos los pods de la API aunque el problema sea de la base de datos.
+
+- **Validación *fail-fast* de configuración**
+  - **Definición técnica:** Verificación síncrona al inicio del proceso de todas las variables de entorno requeridas, tipos y rangos antes de invocar `server.listen`.
+  - **En palabras sencillas:** Comprobar al encender el servidor que tienes todas las llaves necesarias y abortar al instante si falta alguna.
+  - **Ejemplo:** `if (!process.env.DATABASE_URL) { throw new Error("DATABASE_URL es obligatoria"); }`.
+  - **Error típico:** Hornear secretos o archivos `.env` con credenciales reales dentro de la imagen Docker en vez de inyectarlos por ambiente al arrancar el contenedor.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir configuracion-salud
 cd configuracion-salud
@@ -186,14 +262,67 @@ HEALTHCHECK --interval=5s --timeout=2s --start-period=5s --retries=3 CMD node -e
 CMD ["node", "src/server.js"]
 ```
 
+> **Trampa común:** Copiar `.env` dentro de la imagen Docker (`COPY .env ./`). Una imagen debe ser inmutable y reutilizable entre staging y producción; las variables se inyectan en tiempo de ejecución (`--env-file`, secretos de Kubernetes o variables del proveedor).
+
+#### Ejercicio verificable 2
+Si arrancas `src/server.js` con `DATABASE_URL=postgres://localhost/entregas_local`, `STARTUP_DELAY_MS=1500` y `DEPENDENCY_STATE=down`, ¿qué códigos HTTP devuelven `GET /live` y `GET /ready` pasados 2 segundos?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`GET /live` devuelve `200` (`{ "status": "live" }`) porque el proceso arrancó con configuración válida y está respondiendo. `GET /ready` devuelve `503` (`{ "status": "not-ready" }`) porque tras `STARTUP_DELAY_MS`, `ready` se evalúa como `process.env.DEPENDENCY_STATE === "up"`, que es `false`.
+
+</details>
+
+**Respuesta esperada:** `GET /live` responde `200` y `GET /ready` responde `503` (`not-ready`) porque la dependencia está marcada como `down`.
+
 </details>
 
 ### Tema 3: PM2, contenedores y zero-downtime deploys · Avanzado · 45 min
 
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Configurar PM2 en modo `cluster` con `wait_ready: true` para esperar la señal `process.send("ready")` antes de rotar instancias.
+- Combinar `SIGTERM` y `server.close(...)` para completar peticiones en curso durante un `reload` sin caída del servicio.
+- Medir continuidad real durante un despliegue mediante un script sondeador continuo que contabiliza códigos HTTP y errores de red.
+
+> **Problema real:** Al reiniciar un servidor Node con `restart` brusco para subir una nueva versión, los usuarios reciben errores `502 Bad Gateway` o `ECONNRESET` durante varios segundos mientras el proceso viejo muere y el nuevo todavía está cargando módulos.
+
+> **Modelo mental:** Un despliegue *zero-downtime* reemplaza instancias de una en una (rolling reload): primero arranca la nueva instancia, espera a que esté lista (`process.send("ready")` o sonda `/ready` en Kubernetes), desvía el tráfico nuevo hacia ella y solo entonces envía `SIGTERM` a la instancia anterior para drenar conexiones activas.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  V1[Instancia v1 atendiendo] --> StartV2[Arrancar instancia v2]
+  StartV2 --> Ready{"v2 emite ready / 200 en /ready"}
+  Ready -->|sí| Switch[Enrutar tráfico nuevo a v2]
+  Switch --> Term["Enviar SIGTERM a v1 (server.close)"]
+  Term --> Done[v1 drena y sale sin cortes]
+```
+
+#### Glosario del tema
+
+- **`pm2 reload` vs `pm2 restart`**
+  - **Definición técnica:** `restart` mata y vuelve a arrancar procesos provocando una ventana de indisponibilidad, mientras `reload` (en modo `cluster`) levanta workers nuevos esperando `ready` antes de detener los anteriores.
+  - **En palabras sencillas:** `restart` apaga la luz y la vuelve a prender; `reload` cambia el bombillo uno por uno sin dejar la habitación a oscuras.
+  - **Ejemplo:** Configurar `exec_mode: "cluster"`, `instances: 2`, `wait_ready: true` y `process.send("ready")` en `server.listen`.
+  - **Error típico:** Usar PM2 dentro de un contenedor Kubernetes con `instances: "max"` en lugar de dejar que Kubernetes gestione las réplicas y el rolling update con sondas `/ready`.
+
+- **Sonda de disponibilidad continua (Canary / Probe script)**
+  - **Definición técnica:** Cliente que consulta periódicamente el endpoint durante una ventana de despliegue registrando cada código HTTP o excepción para comprobar si hubo cero errores (`error:*` o `5xx`).
+  - **En palabras sencillas:** Un medidor automático que golpea la API cada 100 ms mientras despliegas para demostrar con números que no se cayó ninguna petición.
+  - **Ejemplo:** El script con `AbortSignal.timeout(1000)` que imprime `{ "200:v1": ..., "200:v2": ... }`.
+  - **Error típico:** Declarar "zero-downtime" tras hacer un solo `curl` manual después del despliegue, sin medir tráfico sostenido durante la transición.
+
+</details>
+
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir procesos-despliegue
 cd procesos-despliegue
@@ -296,14 +425,65 @@ curl http://127.0.0.1:3000/
 curl -i http://127.0.0.1:3000/ready
 ```
 
+> **Trampa común:** Activar `wait_ready: true` en `ecosystem.config.cjs` y olvidar llamar `if (process.send) process.send("ready")` en el callback de `server.listen`. PM2 quedará esperando hasta agotar `listen_timeout` (5000 ms) por cada worker antes de considerarlo arrancado.
+
+#### Ejercicio verificable 3
+Si ejecutas el script sondeador durante 15 segundos mientras lanzas un `npx pm2 reload ecosystem.config.cjs --update-env` cambiando `VERSION` de `v1` a `v2`, ¿qué claves esperas ver en el objeto final `counts` para confirmar un despliegue sin caídas?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+En un despliegue *zero-downtime* exitoso, el mapa final solo contiene respuestas exitosas `"200:v1"` y `"200:v2"` (sin ninguna clave `"error:*"` ni códigos `5xx`), demostrando que el tráfico pasó de `v1` a `v2` sin rechazar conexiones.
+
+</details>
+
+**Respuesta esperada:** Únicamente claves `"200:v1"` y `"200:v2"`, con cero ocurrencias de `"error:*"` o estados `5xx`.
+
 </details>
 
 ### Tema 4: Nginx como reverse proxy y serverless · Avanzado · 45 min
 
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Configurar Nginx como *reverse proxy* balanceando peticiones entre múltiples backends Node.js (`upstream node_backends`).
+- Propagar cabeceras de contexto de borde (`Host`, `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Request-ID`) y configurar timeouts acotados (`proxy_connect_timeout`, `proxy_read_timeout`).
+- Contrastar cuándo conviene un despliegue siempre encendido detrás de reverse proxy frente a funciones *serverless* bajo demanda.
+
+> **Problema real:** Exponer un único proceso Node directamente a internet obliga a la aplicación a gestionar TLS, balanceo entre réplicas, compresión, timeouts de clientes lentos y trazabilidad de borde; por otro lado, pagar servidores 24/7 para tareas esporádicas desperdicia recursos que encajan mejor en serverless.
+
+> **Modelo mental:** Nginx actúa como portero y distribuidor delante de tus contenedores Node: termina conexiones externas, reparte carga entre `backend-a` y `backend-b`, inyecta `$request_id` y `$remote_addr` reales y corta conexiones colgadas mediante timeouts; mientras tanto, *serverless* elimina la gestión de servidores persistentes a cambio de arranques en frío (*cold starts*) y límites de duración.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  Client[Cliente HTTP :8080] --> Nginx[Nginx Reverse Proxy]
+  Nginx -->|X-Request-ID + X-Forwarded-For| A[backend-a:3000]
+  Nginx -->|X-Request-ID + X-Forwarded-For| B[backend-b:3000]
+```
+
+#### Glosario del tema
+
+- **Reverse proxy (`proxy_pass` + `upstream`)**
+  - **Definición técnica:** Servidor intermediario situado delante de uno o más backends que recibe solicitudes de clientes, las reenvía al pool `upstream` según políticas de balanceo y devuelve la respuesta al cliente ocultando la topología interna.
+  - **En palabras sencillas:** La recepción del edificio que atiende a todos los visitantes por una sola puerta y los reparte entre varias oficinas internas.
+  - **Ejemplo:** `upstream node_backends { server backend-a:3000; server backend-b:3000; }` con `proxy_pass http://node_backends;`.
+  - **Error típico:** Usar `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for` en un borde expuesto sin sanitizar cabeceras previas, permitiendo que clientes falsifiquen su IP origen.
+
+- **Cold start (Arranque en frío en Serverless)**
+  - **Definición técnica:** Latencia adicional en la primera invocación de una función *serverless* mientras el proveedor inicializa el contenedor, el runtime de Node.js y los módulos importados.
+  - **En palabras sencillas:** El tiempo extra que tarda una función dormida en despertarse la primera vez que alguien la llama.
+  - **Ejemplo:** Una función que procesa webhooks esporádicos paga un *cold start* ocasional pero cuesta cero cuando no hay tráfico.
+  - **Error típico:** Migrar una API de baja latencia constante y conexiones persistentes (como WebSockets o pools pesados de PostgreSQL) a funciones serverless sin evaluar *cold starts* ni agotamiento de conexiones a BD.
+
+</details>
+
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir proxy-y-funcion
 cd proxy-y-funcion
@@ -370,5 +550,19 @@ docker run -d --name backend-b --network proxy-lab --user node -e INSTANCE=B -v 
 ```bash
 docker run --rm --name proxy --network proxy-lab -p 8080:8080 -v "$PWD/nginx.conf:/etc/nginx/nginx.conf:ro" nginx:alpine
 ```
+
+> **Trampa común:** Omitir `proxy_connect_timeout` y `proxy_read_timeout` en Nginx. Con los valores por defecto altos (60 s), un backend bloqueado retiene conexiones abiertas en el proxy y degrada el servicio completo en cascada en lugar de fallar rápido.
+
+#### Ejercicio verificable 4
+Tras levantar `backend-a`, `backend-b` y `proxy` en `proxy-lab`, realizas dos peticiones seguidas a `http://127.0.0.1:8080/`. ¿Qué cambia en los campos `instance` y `requestId` del JSON devuelto entre la primera y la segunda respuesta?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Nginx balancea en *round-robin* sobre `node_backends`, por lo que `instance` alterna entre `"A"` y `"B"`. Además, como `nginx.conf` inyecta `proxy_set_header X-Request-ID $request_id;`, cada petición recibe un `requestId` hexadecimal único generado por Nginx (nunca `null`) junto con `clientAddress` procedente de `$remote_addr`.
+
+</details>
+
+**Respuesta esperada:** `instance` alterna entre `"A"` y `"B"` por el balanceo de Nginx, y cada respuesta incluye un `requestId` distinto inyectado por la directiva `X-Request-ID $request_id`.
 
 </details>

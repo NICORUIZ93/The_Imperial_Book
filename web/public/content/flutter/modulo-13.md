@@ -105,7 +105,7 @@ entorno** (Módulo 11).
 - **Ejemplo:** `reporte 2 · plataforma · 1.3.0+12 (prod)`.
 - **Error típico:** reportes sin versión: no se sabe si el error ya se corrigió.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -611,7 +611,7 @@ Este tema usa **el reportador del Tema 1**, **la versión del Módulo 11** y **e
 - **Ejemplo:** `o.tracesSampleRate = 1.0` aquí; 0.1 sería una de cada diez.
 - **Error típico:** dejar 1.0 en producción con miles de personas usuarias.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1063,7 +1063,7 @@ contraste** (Módulo 10, Tema 2).
 - **Ejemplo:** «continuar sin mejoras» en gris claro con 1,7:1 de contraste.
 - **Error típico:** medir «cuántos aceptaron» con un aviso así y creer que ese número significa algo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1616,7 +1616,7 @@ entornos** (Módulo 11, Tema 2).
 - **Ejemplo:** el tercer cliente acepta al impostor.
 - **Error típico:** dejarlo en el código «solo para desarrollo» y que llegue a producción.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

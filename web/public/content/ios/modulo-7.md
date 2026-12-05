@@ -217,7 +217,7 @@ Este tema usa **los closures que escapan** (Módulo 0, Tema 4) y **los errores c
 - **Ejemplo:** `tryMap { try leerGuia($0) }` con `EN-44X1` termina la cadena.
 - **Error típico:** poner `catch` al final de la cadena del lector y descubrir que, tras el primer error, la cadena terminó igual (reemplazada por el `Just`).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en las alertas de tu banco por mensaje de texto. Te inscribes una vez y, desde entonces, cada movimiento te
@@ -689,7 +689,7 @@ Este tema usa **los publicadores y `sink`** (Tema 1) y **la búsqueda del catál
 - **Ejemplo:** `.map { servidor($0, …) }.switchToLatest()`.
 - **Error típico:** usar `flatMap` para búsquedas y mostrar resultados de una consulta vieja.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando le dictas una dirección a alguien, esa persona no corre a buscarla con cada sílaba. Espera a que hagas una
@@ -1047,7 +1047,7 @@ Este tema usa **los operadores del buscador** (Tema 2), **los ciclos de retenci�
 - **Ejemplo:** `escaneos.sink { escaneo in self.ultima = escaneo.guia }`.
 - **Error típico:** `[weak self]` seguido de `guard let self` **antes** del `for await`: `self` vuelve a ser fuerte durante todo el ciclo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina dos personas que se toman de la mano para no perderse. Ninguna puede irse mientras la otra no suelte. Si
@@ -1703,7 +1703,7 @@ Este tema usa **los operadores del buscador** (Tema 2), **`AsyncStream` y `for a
 - **Ejemplo:** con el paquete, `teclas.debounce(for: .milliseconds(300))`.
 - **Error típico:** copiar implementaciones de internet sin pruebas de cancelación.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una misma receta se puede preparar en dos cocinas. Una tiene todos los electrodomésticos: licuadora, batidora,

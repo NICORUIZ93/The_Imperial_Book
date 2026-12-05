@@ -11,10 +11,31 @@ Cada tema se practica por separado con su propia repetición progresiva y su pro
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás configurar un HttpClient con deserialización JSON automática, y explicar por qué el mismo cliente funciona en Android e iOS sin que el código lo note.
+#### Objetivos
+Al finalizar este tema podrás:
+- configurar un `HttpClient` compartido en `commonMain` con el plugin `ContentNegotiation` y `json()`;
+- explicar cómo se inyecta el motor nativo (`OkHttp` en Android, `Darwin` en iOS, `MockEngine` en tests) bajo la misma API;
+- verificar deserialización JSON real en `commonTest` usando `MockEngine` y `runTest`.
 
-#### ► CÓMO FUNCIONA
+**Conceptos clave:** `HttpClient`, `HttpClientEngine`, `ContentNegotiation`, `MockEngine`
+
+> **Problema real:** Duplicar Retrofit/OkHttp en Android y `URLSession`/`Codable` en iOS provoca que cualquier cambio en cabeceras, timeouts o campos JSON rompa una plataforma mientras la otra sigue funcionando.
+
+> **Modelo mental:** `HttpClient` en `commonMain` es el tablero de conducción único del automóvil; el `HttpClientEngine` que pasas por parámetro es el motor debajo del capó (`OkHttp` en Android, `Darwin` en iOS o `MockEngine` en pruebas), de modo que el código de negocio maneja siempre los mismos pedales sin saber qué motor ejecuta los sockets nativos.
+
+#### Glosario del tema
+
+**`HttpClientEngine`**
+- **Definición técnica:** Implementación específica de plataforma en Ktor encargada de abrir conexiones TCP/TLS y ejecutar peticiones HTTP nativas.
+- **En palabras sencillas:** El adaptador de red nativo que Ktor usa por debajo según el sistema operativo.
+- **Ejemplo:** `OkHttp` en Android y `Darwin` (sobre `NSURLSession`) en iOS.
+
+**`ContentNegotiation`**
+- **Definición técnica:** Plugin de Ktor Client que serializa cuerpos salientes y deserializa respuestas entrantes según el `Content-Type` configurado.
+- **En palabras sencillas:** El traductor automático entre JSON de red y `data class` de Kotlin.
+- **Ejemplo:** `install(ContentNegotiation) { json() }`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   A["HttpClient (commonMain)"] --> B["motor OkHttp (Android)"]
@@ -28,7 +49,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 package com.academia.kmp
@@ -96,6 +117,20 @@ fun crearClienteJson(engine: HttpClientEngine): HttpClient = HttpClient(engine) 
 }
 ```
 
+> **Trampa común:** Instanciar un `HttpClient` nuevo dentro de cada llamada `suspend` sin cerrarlo (`close()`) ni compartirlo como `single`, lo que filtra pools de conexiones y memoria nativa especialmente en `Darwin` (iOS).
+
+#### Ejercicio verificable 1
+Avanzado. ¿Qué clase de Ktor inyectas en `crearClienteJson(engine)` dentro de `commonTest` para inspeccionar URLs y devolver respuestas JSON controladas sin tocar internet?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`MockEngine`, porque implementa `HttpClientEngine` en código multiplataforma puro y permite interceptar la petición real generada por `HttpClient` devolviendo un `respond(...)` determinista.
+
+</details>
+
+**Respuesta esperada:** MockEngine
+
 </details>
 
 ### Tema 2: Manejo de errores de red con un tipo explícito · Avanzado · 30 min
@@ -103,15 +138,36 @@ fun crearClienteJson(engine: HttpClientEngine): HttpClient = HttpClient(engine) 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás modelar el resultado de una llamada de red como Resultado.Exito/Resultado.Error, y confirmar contra un servidor real apagado que el error se captura sin propagar una excepción sin control.
+#### Objetivos
+Al finalizar este tema podrás:
+- capturar fallos de conectividad o deserialización en el cliente Ktor y transformarlos en `Resultado.Error`;
+- comprobar con pruebas que un fallo de conexión devuelve un valor `Resultado.Error` controlado en lugar de propagar una excepción;
+- definir la frontera entre fallos recuperables de red y cancelación de coroutines.
+
+**Conceptos clave:** `Resultado.Exito`, `Resultado.Error`, `captura en frontera`, `conectividad`
+
+> **Problema real:** Si una llamada Ktor falla por pérdida de señal en el metro y lanza una excepción sin capturar hasta Swift, la app iOS crashea o deja el spinner girando infinitamente.
+
+> **Modelo mental:** La capa de networking actúa como aduana de errores: las excepciones técnicas de sockets o timeouts no cruzan hacia la UI ni hacia Swift; se convierten en la frontera en un objeto `Resultado.Error` inmutable que el ViewModel sabe mostrar como mensaje reintentable.
+
+#### Glosario del tema
+
+**captura en frontera de red**
+- **Definición técnica:** Bloque `try/catch` en el cliente o repositorio que traduce excepciones de I/O y HTTP a un tipo de dominio sellado (`Resultado`).
+- **En palabras sencillas:** Convertir caídas de red en datos manejables antes de salir del módulo compartido.
+- **Ejemplo:** `catch (e: Exception) { Resultado.Error(e.message ?: "Error de red") }`.
+
+**`HttpStatusCode` vs excepción**
+- **Definición técnica:** Por defecto Ktor no siempre lanza excepción ante códigos 4xx/5xx salvo que `expectSuccess = true` esté habilitado; conviene validar el código explícitamente.
+- **En palabras sencillas:** Un servidor que responde 500 sí contestó por red; debes decidir cómo convertirlo también en `Resultado.Error`.
+- **Ejemplo:** Verificar `response.status` o activar `expectSuccess = true`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── obtenerTareasSeguro(): Resultado<List<TareaDTO>> ──┐
 │  servidor responde  -> Resultado.Exito(datos)           │
@@ -191,6 +247,20 @@ suspend fun obtenerPerfilSeguro(): Resultado<Perfil> = try {
 }
 ```
 
+> **Trampa común:** Usar `java.net.ConnectException` en `commonTest` cuando el módulo compila también pruebas en iOS/Native, ya que `java.net.*` solo existe en JVM/Android; en `commonTest` conviene lanzar `kotlinx.io.IOException` o una excepción común de Kotlin.
+
+#### Ejercicio verificable 2
+Avanzado. En `obtenerTareasSeguro(client)`, si el servidor está apagado o rechaza la conexión, ¿qué subtipo exacto de `Resultado` debe retornar la función en lugar de lanzar hacia el llamador?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`Resultado.Error`, encapsulando el mensaje descriptivo del fallo para que la capa superior lo maneje explícitamente sin crash.
+
+</details>
+
+**Respuesta esperada:** Resultado.Error
+
 </details>
 
 ### Tema 3: Interceptores y autenticación · Avanzado · 30 min
@@ -198,10 +268,31 @@ suspend fun obtenerPerfilSeguro(): Resultado<Perfil> = try {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás configurar un interceptor que agregue un header a cada petición saliente automáticamente, y confirmar contra un servidor real que el header llega en cada llamada sin repetirlo manualmente.
+#### Objetivos
+Al finalizar este tema podrás:
+- configurar el plugin `Auth` de Ktor con proveedor `bearer` en `commonMain`;
+- centralizar la inyección de cabeceras `Authorization` para todas las peticiones salientes sin repetir código en cada endpoint;
+- verificar en pruebas que el interceptor adjunta el token esperado en múltiples rutas.
 
-#### ► CÓMO FUNCIONA
+**Conceptos clave:** `Auth`, `bearer`, `BearerTokens`, `interceptor`
+
+> **Problema real:** Cada función de red pasa manualmente `headers { append("Authorization", "Bearer $token") }`; al olvidar una ruta o necesitar refrescar el token expirado, la mitad de las pantallas devuelve `401 Unauthorized`.
+
+> **Modelo mental:** Un plugin interceptor de Ktor (`install(Auth)`) se coloca en el peaje de salida único de `HttpClient`: todo request que sale hacia la red pasa obligatoriamente por esa garita donde se adjuntan los credenciales y, si vuelve un `401`, se renuevan en un solo lugar.
+
+#### Glosario del tema
+
+**plugin `Auth`**
+- **Definición técnica:** Módulo oficial de Ktor Client (`io.ktor:ktor-client-auth`) que intercepta peticiones para inyectar credenciales y gestionar `refreshTokens` ante respuestas 401.
+- **En palabras sencillas:** El portero automático que firma todas tus peticiones HTTP con el token vigente.
+- **Ejemplo:** `install(Auth) { bearer { loadTokens { ... } } }`.
+
+**`BearerTokens`**
+- **Definición técnica:** Contenedor inmutable de Ktor que almacena el par `accessToken` y `refreshToken` para autenticación Bearer.
+- **En palabras sencillas:** El par de llaves (llave corta de acceso + llave maestra de renovación) que usa el interceptor.
+- **Ejemplo:** `BearerTokens("token-abc123", "refresh-xyz")`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   A[llamada 1: GET /tareas] --> B[interceptor agrega Authorization]
@@ -214,7 +305,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 package com.academia.kmp
@@ -284,6 +375,20 @@ val client = HttpClient {
 }
 ```
 
+> **Trampa común:** No implementar `refreshTokens` o mantener tokens cacheados en memoria dentro de `Auth` después de un cierre de sesión (`logout`), haciendo que el cliente siga enviando el token del usuario anterior tras cambiar de cuenta.
+
+#### Ejercicio verificable 3
+Avanzado. Cuando configuras `install(Auth) { bearer { loadTokens { BearerTokens("abc", "xyz") } } }`, ¿qué cabecera HTTP envía automáticamente Ktor en cada petición?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+La cabecera `Authorization` con valor `Bearer abc`, sin necesidad de añadirla manualmente en cada llamada `client.get(...)`.
+
+</details>
+
+**Respuesta esperada:** Authorization: Bearer abc
+
 </details>
 
 ### Tema 4: Reintentos con backoff exponencial · Avanzado · 30 min
@@ -291,18 +396,39 @@ val client = HttpClient {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás implementar un mecanismo de reintentos con backoff exponencial para peticiones que fallan temporalmente, y confirmar contra un servidor real que se recupera tras varios intentos que el mecanismo efectivamente logra una respuesta exitosa.
+#### Objetivos
+Al finalizar este tema podrás:
+- implementar un bucle de reintentos con *backoff* exponencial (`50ms`, `100ms`, `200ms`...) en funciones `suspend`;
+- distinguir errores transitorios reintentables (503, timeouts) de fallos permanentes (400, 401);
+- validar la secuencia de intentos y tiempos virtuales acumulados mediante `runTest` y `currentTime`.
+
+**Conceptos clave:** `backoff exponencial`, `delay`, `tiempo virtual`, `fallo transitorio`
+
+> **Problema real:** Un backend sufre una micro-interrupción de 100 ms; si todos los clientes móviles reintentan en bucle inmediato (`while(true)`) sin espera creciente, generan una tormenta de tráfico que tumba el servidor por completo.
+
+> **Modelo mental:** El backoff exponencial duplica el tiempo de pausa después de cada tropiezo (`50 ms -> 100 ms -> 200 ms`): si fue un parpadeo breve se recupera pronto, y si el servidor está saturado le das cada vez más aire para respirar antes de propagar el fallo al usuario en el último intento.
+
+#### Glosario del tema
+
+**backoff exponencial**
+- **Definición técnica:** Estrategia de reintento que multiplica el intervalo de espera por un factor constante (habitualmente 2) tras cada fallo consecutivo.
+- **En palabras sencillas:** Esperar cada vez el doble antes de volver a intentar una petición fallida.
+- **Ejemplo:** `esperaMs *= 2` tras `delay(esperaMs)`.
+
+**`currentTime` en `runTest`**
+- **Definición técnica:** Propiedad del `TestScope` de `kotlinx-coroutines-test` que reporta los milisegundos avanzados en el despachador de tiempo virtual.
+- **En palabras sencillas:** El cronómetro simulado que confirma cuánto habría esperado la app sin perder tiempo real en el test.
+- **Ejemplo:** `assertEquals(50L + 100L, currentTime)`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌─ intento 1 (falla) ─┐espera 0.05s┌─ intento 2 (falla) ─┐espera 0.10s┌─ intento 3 (éxito) ─┐
-└────────────────────┘───────────►└────────────────────┘───────────►└────────────────────┘
+└────────────────────┘───────────>└────────────────────┘───────────>└────────────────────┘
 ```
 
 ```kotlin
@@ -387,6 +513,20 @@ suspend fun <T> conReintentos(maxIntentos: Int, bloque: suspend () -> T): T {
 }
 ```
 
+> **Trampa común:** Reintentar ciegamente ante cualquier `Exception` incluyendo `CancellationException` o códigos `400 Bad Request` / `401 Unauthorized`, desperdiciando batería y retrasando errores que jamás se resolverán reintentando.
+
+#### Ejercicio verificable 4
+Avanzado. Si `esperaMs` inicia en `50L` y se duplica en cada fallo (`esperaMs *= 2`), y la petición falla los 2 primeros intentos antes de tener éxito en el tercero, ¿cuántos milisegundos virtuales totales acumula `currentTime`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`150` ms (`50` ms después del primer fallo + `100` ms después del segundo fallo). El tercer intento tiene éxito sin esperar otra pausa.
+
+</details>
+
+**Respuesta esperada:** 150
+
 </details>
 
 ### Tema 5: kotlinx.serialization — JSON compartido entre plataformas · Avanzado · 30 min
@@ -394,15 +534,36 @@ suspend fun <T> conReintentos(maxIntentos: Int, bloque: suspend () -> T): T {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás serializar y deserializar modelos entre JSON y objetos Kotlin con kotlinx.serialization en el módulo común, de forma que Android e iOS compartan el mismo mapeo. Prerrequisitos: Temas 1-2 de este módulo (Ktor Client y manejo de errores).
+#### Objetivos
+Al finalizar este tema podrás:
+- anotar DTOs compartidos con `@Serializable` en `commonMain` para eliminar duplicación entre Moshi/Gson y `Codable`;
+- mapear nombres JSON de backend (`snake_case`) a propiedades Kotlin idiomáticas mediante `@SerialName`;
+- configurar instancias `Json` tolerantes a evolución de esquema (`ignoreUnknownKeys`) en aplicaciones en producción.
+
+**Conceptos clave:** `@Serializable`, `@SerialName`, `Json.decodeFromString`, `Json.encodeToString`
+
+> **Problema real:** El backend añade un nuevo campo opcional en el JSON de envíos (`"eta_minutos": 12`) o usa `recipient_pin` en *snake_case*, y la app móvil vieja falla al deserializar porque su parser estricto rechaza claves desconocidas.
+
+> **Modelo mental:** `kotlinx.serialization` genera el código de lectura/escritura JSON durante la compilación mediante un plugin del compilador Kotlin (sin reflexión en runtime); por eso funciona idénticamente en JVM, Android y Kotlin/Native (iOS) manteniendo nombres idiomáticos en Kotlin con `@SerialName`.
+
+#### Glosario del tema
+
+**`@Serializable`**
+- **Definición técnica:** Anotación del compilador de `kotlinx.serialization` que genera en compilación el `KSerializer<T>` para la clase.
+- **En palabras sencillas:** La marca que enseña a Kotlin a convertir esa clase a JSON y viceversa sin reflexión.
+- **Ejemplo:** `@Serializable data class Envio(...)`.
+
+**`@SerialName`**
+- **Definición técnica:** Anotación que desacopla el nombre de la clave en el formato serializado respecto al identificador de la propiedad Kotlin.
+- **En palabras sencillas:** El alias JSON para que `recipient_pin` en el servidor sea `pin` en tu código Kotlin.
+- **Ejemplo:** `@SerialName("recipient_pin") val pin: String? = null`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```kotlin
 import kotlinx.serialization.*
 import kotlinx.serialization.json.Json
@@ -426,5 +587,19 @@ fun main() {
 ```bash
 ./gradlew :shared:allTests
 ```
+
+> **Trampa común:** Usar la instancia por defecto `Json` en producción sin `ignoreUnknownKeys = true`: en cuanto el servidor agrega un campo nuevo no contemplado por versiones antiguas de la app, `decodeFromString` lanza `SerializationException` y rompe la pantalla.
+
+#### Ejercicio verificable 5
+Avanzado. En `data class Envio(val guia: String, @SerialName("recipient_pin") val pin: String? = null)`, ¿qué clave buscará `Json.decodeFromString<Envio>` dentro del texto JSON?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Buscará `"recipient_pin"`, porque `@SerialName` sobrescribe el nombre de la propiedad Kotlin `pin` durante la serialización y deserialización.
+
+</details>
+
+**Respuesta esperada:** recipient_pin
 
 </details>

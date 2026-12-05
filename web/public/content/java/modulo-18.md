@@ -184,7 +184,7 @@ mirar nada más. ¿Cómo llamas a un servicio HTTP desde Java sin quedarte colga
 - **Ejemplo:** `SocketsDemo.demo()` (Paso 3) imprime `TCP=p->P/server=P,UDP=q`.
 - **Error típico:** creer que HTTP es «otra cosa»: el `HttpClient` del JDK 25 viaja sobre TCP, y un servidor caído aparece como `ConnectException`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -844,7 +844,7 @@ puede listar todas. El servidor no guarda sesiones: cada petición debe traer la
 - **Ejemplo:** con el reloj en `4_102_444_801` (año 2100), `verificar` devuelve `401 token expirado`.
 - **Error típico:** emitir tokens sin `exp` o con validez de meses: un token robado sirve todo ese tiempo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1517,7 +1517,7 @@ herramienta del JDK resuelve cada necesidad sin escribir un algoritmo propio?
 - **Ejemplo:** `random.nextBytes(clave)` llena 32 bytes para una clave AES-256.
 - **Error típico:** generar claves con `new Random()` o con `Math.random()`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

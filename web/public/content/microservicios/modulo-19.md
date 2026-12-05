@@ -59,12 +59,12 @@ console.log('linked-parent:', finished.parentId === root.spanId, finished.status
 
 > **Trampa común:** Llamar `sdk.start()` al final del archivo `index.ts` después de `import express from 'express'`: en JavaScript ESM los módulos importados estáticamente ya quedan enlazados antes de ejecutar código, perdiendo la auto-instrumentación HTTP.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Span**: unidad nombrada de trabajo cronometrada con `startTime`, `duration`, atributos clave/valor y enlace `parentSpanId`.
 - **OTLP (OpenTelemetry Protocol)**: protocolo binario/HTTP estándar (puertos `4317` gRPC / `4318` HTTP) para exportar señales hacia OTel Collector.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué falla silenciosamente la auto-instrumentación HTTP de OpenTelemetry en Node si colocas `sdk.start()` después de `import express`?
 
@@ -118,12 +118,12 @@ Si un consumidor KafkaJS lee **lotes de 50 mensajes** de golpe para hacer un bul
 
 > **Trampa común:** Meter `traceId` en el cuerpo de negocio JSON en vez de cabeceras de transporte del mensaje o olvidar convertir Buffers de cabeceras KafkaJS (`headerVal.toString('utf8')`) antes de extraer contexto.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`propagation.inject` / `extract`**: primitivas estándar de la API OpenTelemetry para serializar y restaurar contexto distribuido W3C en mapas de cabeceras agnósticos al protocolo.
 - **Span Link**: relación en OpenTelemetry que conecta un único span de procesamiento batch con múltiples trazas productoras independientes.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué al leer `headers.traceparent` en KafkaJS es habitual que falle `propagation.extract` si no normalizas tipos primero?
 
@@ -179,12 +179,12 @@ Escribir logs sincronizados/pesados en el Event Loop bloquea las siguientes peti
 
 > **Trampa común:** Habilitar `pino-pretty` (colores bonitos en texto multilínea) en producción: degrada rendimiento en Node y rompe el parsing JSON de Loki/Elasticsearch.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Pino**: logger JSON de bajísima sobrecarga diseñado para microservicios Node.js orientados a streaming de stdout.
 - **`redact` paths**: configuración declarativa en Pino para censurar automáticamente campos secretos antes de serializar cualquier entrada de log.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué los microservicios Node en Docker/Kubernetes escriben sus logs JSON a `stdout`/`stderr` en lugar de rotar archivos `.log` en disco dentro del contenedor?
 
@@ -232,12 +232,12 @@ Etiquetas válidas (decenas de valores acotados): `cluster`, `namespace`, `servi
 
 > **Trampa común:** Indexar identificadores dinámicos por petición como etiquetas de stream en Loki (`stream explosion`), multiplicando miles de veces los archivos chunk e índices.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **LogQL**: lenguaje de consultas de Grafana Loki para seleccionar streams por etiquetas estáticas y filtrar/extraer campos JSON al vuelo (`| json`).
 - **Stream Cardinality**: número total de combinaciones únicas de labels activas enviadas simultáneamente a un sistema de logs.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 En LogQL sobre Grafana Loki, ¿dónde debes buscar un `userId = "u-9921"` que sufrió un error en `orders`?
 
@@ -293,12 +293,12 @@ Activa `collectDefaultMetrics()` en `prom-client` para exponer gratis en `/metri
 
 > **Trampa común:** Usar `req.url` como etiqueta `path` en métricas Express/Fastify: un bot escaneando 100.000 URLs falsas `404` creará 100.000 series temporales y colapsará tu instancia Node y Prometheus.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Event Loop Lag**: retraso medido entre el instante en que un timer debería dispararse y cuando el Event Loop queda libre para atenderlo; indicador directo de código síncrono bloqueante o presión GC.
 - **`collectDefaultMetrics()`**: helper oficial de `prom-client` que instrumenta automáticamente memoria, Garbage Collector y Event Loop de Node.js.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un microservicio Node corriendo en una máquina de 4 vCPU puede sufrir graves timeouts HTTP marcando un `25%` de CPU total del contenedor?
 

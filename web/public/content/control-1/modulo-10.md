@@ -92,7 +92,7 @@ La idea tiene un costo y un premio. El costo es pasar de una ecuación de orden 
 - **Ejemplo:** los valores propios de \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\) son \(-1\) y \(-2\).
 - **Error típico:** confundir el valor propio con el vector propio; el primero es un número, el segundo una dirección.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina un carrito con un resorte. Si sabes dónde está pero no a qué velocidad va, no puedes decir dónde estará dentro de un segundo. En cambio, con posición y velocidad en un instante, y con la fuerza que aplicarás después, el futuro queda determinado. Esa pareja es el estado.
@@ -406,7 +406,7 @@ También hay un asunto delicado: la fórmula puede producir cancelaciones entre 
 - **Ejemplo:** si un estado inestable no es observable, \(G(s)\) puede parecer estable.
 - **Error típico:** concluir que el sistema es estable solo porque \(G(s)\) no muestra el polo cancelado.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 La ecuación de estado es un sistema de ecuaciones diferenciales de primer orden. Laplace lo convierte en un sistema algebraico: cada derivada se vuelve una multiplicación por \(s\). Despejar el vector de estados es entonces resolver un sistema lineal, y eso se hace invirtiendo una matriz.

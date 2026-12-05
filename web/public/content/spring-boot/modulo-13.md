@@ -80,7 +80,7 @@ El riesgo aparece cuando se mezcla el modelo con código bloqueante: un `subscri
 - **Ejemplo:** `BaseSubscriber` que llama a `request(3)`.
 - **Error típico:** asumir que un `Flux` infinito se puede consumir sin límite.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una línea de ensamblaje. Al principio no hay nada en movimiento: solo están las estaciones y la cinta. Cuando llega un pedido (la suscripción), la cinta arranca y las piezas pasan por cada estación. Cada estación hace su trabajo y entrega lo que produce a la siguiente.
@@ -378,7 +378,7 @@ El problema de diseño es elegir entre `zip` y `flatMap`. `zip` combina resultad
 - **Ejemplo:** `inestable.retry(2)` intenta hasta tres veces en total.
 - **Error típico:** reintentar errores 4xx, que no se arreglan repitiendo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Hacer llamadas HTTP es como encargar piezas a varios proveedores. Si las piezas son independientes, conviene pedirlas a la vez: el tiempo total es el del proveedor más lento, no la suma. Si una pieza depende de otra, hay que esperar la primera para saber qué pedir.
@@ -725,7 +725,7 @@ Además, persistir en reactivo exige cambiar de tecnología: R2DBC en lugar de J
 - **Ejemplo:** alta concurrencia de E/S con stack reactivo justifica WebFlux; un CRUD simple, no.
 - **Error típico:** decidir por benchmark ajeno sin medir el propio caso.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina un restaurante. En el modelo clásico, cada mesa tiene un mesero que se queda esperando hasta que la cocina entrega el plato. Si hay cien mesas, hacen falta cien meseros, y la mayoría está esperando. En el modelo reactivo, un mesero atiende muchas mesas: toma el pedido, lo deja en la cocina y sigue con otra mesa; cuando el plato está listo, vuelve.
@@ -1097,7 +1097,7 @@ El problema práctico es verificarlo. Un test que solo comprueba valores no dete
 - **Ejemplo:** `Flux.interval` emite según el reloj, sin importar la demanda.
 - **Error típico:** consumir un productor rápido sin estrategia de descarte y acumular memoria.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en una cinta transportadora que entrega cajas a un operario. Si la cinta va más rápido de lo que el operario puede empacar, las cajas se acumulan. La solución no es ampliar el depósito hasta el infinito: es que el operario avise cuántas cajas puede recibir.

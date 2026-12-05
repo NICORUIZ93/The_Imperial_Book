@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Para \(z = 3 + j4\), \(|z| = \sqrt{9 + 16} = 5\) y \(\theta \approx 53.13^\circ\).
 - **Error típico:** Calcular \(\arctan(4 / -3)\) y olvidar sumar \(180^\circ\) cuando el punto está en el segundo cuadrante.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ![Plano complejo con los puntos -3+4j, 2+1j y -3-4j](content/figures/control-1/plano-complejo.svg)
 
@@ -93,7 +93,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Sumar en forma rectangular es sumar desplazamientos horizontales y verticales por separado. Multiplicar o dividir es mucho más limpio en forma polar porque solo multiplicas (o divides) largos y sumas (o restas) ángulos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Para dividir \(\frac{1 + 2j}{3 - 4j}\), multiplicas arriba y abajo por el conjugado del denominador \((3 + 4j)\):
 \[\frac{(1 + 2j)(3 + 4j)}{(3 - 4j)(3 + 4j)} = \frac{3 + 4j + 6j + 8j^2}{9 + 16} = \frac{-5 + 10j}{25} = -\frac{1}{5} + \frac{2}{5}j\]
@@ -158,7 +158,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** En sistemas físicos reales, los polos complejos nunca viajan solos: siempre aparecen en parejas simétricas respecto al eje horizontal (\(s = -\sigma \pm j\omega_d\)), donde \(\sigma\) marca qué tan rápido se apaga la vibración y \(\omega_d\) marca qué tan rápido oscila.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Si los polos están en \(-\sigma \pm j\omega_d\):
 \[(s + \sigma - j\omega_d)(s + \sigma + j\omega_d) = (s + \sigma)^2 + \omega_d^2 = s^2 + 2\sigma s + (\sigma^2 + \omega_d^2)\]
@@ -222,7 +222,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** La fórmula de Euler convierte cada multiplicación en rotación pura: cuando multiplicas por \(r\angle\theta\), estiras la señal \(r\) veces y la adelantas \(\theta\) grados; cuando divides por un polo \(r\angle\theta\), la reduces \(1/r\) y la atrasas \(-\theta\) grados.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Para \(G(j\omega) = \frac{10}{2 + j2}\) en \(\omega = 2\):
 - Numerador: \(10\angle 0^\circ\).

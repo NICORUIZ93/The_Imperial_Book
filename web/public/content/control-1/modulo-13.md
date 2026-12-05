@@ -85,7 +85,7 @@ Por eso la aproximación no se acepta por costumbre. Se construye, se simula y s
 - **Ejemplo:** \(e^{-t}\) en un sistema con polos \(-1\) y \(-20\).
 - **Error típico:** confundir el modo más lento con el más importante en todo instante.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina una orquesta. Todos los instrumentos suenan al inicio, pero los que tocan notas cortas se apagan pronto. Al final solo se oye el instrumento que sostiene la nota larga. En un sistema pasa algo parecido: todos los modos arrancan juntos, pero los rápidos se extinguen y el lento queda.
@@ -346,7 +346,7 @@ También hay ceros que no se comportan como un adelanto puro: los que están en 
 - **Ejemplo:** la curva que sube, se pasa y se asienta.
 - **Error típico:** evaluar el sobrepico en una simulación demasiado corta.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un cero es una resta anticipada. El sistema compara la señal con una versión futura y reacciona antes de que el cambio ocurra. Por eso la respuesta sube más rápido: el cero empuja al sistema a actuar sobre la tendencia, no solo sobre el valor actual.
@@ -602,7 +602,7 @@ El cero inestable no se puede cancelar con un controlador estable. Cancelarlo ex
 - **Ejemplo:** una cinta transportadora que tarda \(10\) s en llevar material al sensor.
 - **Error típico:** aproximar un retardo grande con un cero de fase no mínima sin revisar el rango.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina que empujas un carrito con un péndulo invertido encima. Al empujar hacia adelante, la masa superior primero se inclina hacia atrás. La respuesta visible va en contra de la entrada antes de seguirla. Ese es el efecto de un cero de fase no mínima.

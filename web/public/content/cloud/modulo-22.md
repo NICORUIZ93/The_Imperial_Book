@@ -7,15 +7,32 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a decidir, con el caso real del panel de seguimiento de RutaFlow, cuándo cachear la posición de un repartidor ayuda y cuándo no. Prerrequisitos: Módulo 17 completo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Evaluar cuándo un caché en memoria reduce latencia y carga en base de datos frente a escenarios donde introduce datos obsoletos o complejidad innecesaria.
+- Implementar el patrón *cache-aside* (`GET` → miss → `SET` con expiración `EX`) usando `redis-cli` contra el endpoint de ElastiCache.
+- Elegir TTLs cortos coherentes con la frescura requerida por el dominio (por ejemplo, 10 s para posición GPS de repartidores frente a 60 s para perfiles).
+
+Prerrequisitos: Módulo 17 completo.
+
+> **Problema real:** Un equipo cachea las tarifas y el estado de entrega sin TTL (`EX`) ni invalidación al actualizar la base de datos; cuando un pedido se cancela o cambia de tarifa, el panel sigue mostrando el estado antiguo durante horas y dispara reclamos de clientes.
+
+> **Modelo mental:** Un caché en memoria es una copia rápida, volátil y temporal delante de la fuente de verdad: solo rinde beneficio cuando un dato se lee muchas más veces de las que cambia y puedes tolerar un desfase acotado por su TTL.
+
+#### Glosario del tema
+
+- **Cache-aside (Lazy Loading):** Patrón donde la aplicación consulta primero el caché; ante un *miss*, lee de la fuente autoritativa y escribe el resultado en caché con un TTL.
+- **TTL (`EX`):** Tiempo de vida en segundos tras el cual una clave expira automáticamente en memoria, acotando la obsolescencia de los datos.
+- **Cache hit vs cache miss:** Acierto cuando la clave existe vigente en memoria (respuesta en submilisegundos) frente a fallo que obliga a consultar la base de datos.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-23/tema-1-cache-aside.sh — ejecutar con: bash tema-1-cache-aside.sh
 PUERTO=$(aws elasticache describe-replication-groups --replication-group-id demo-cache \
@@ -37,6 +54,14 @@ redis-cli -h localhost -p "$PUERTO" get posicion:c-891 || \
 redis-cli -h localhost -p "$PUERTO" get posicion:c-891
 ```
 
+> **Trampa común:** Guardar claves en Redis/Valkey sin especificar `EX` (TTL) asumiendo que se limpiarán solas, o tratar el caché como almacenamiento principal de datos que no pueden perderse si el nodo se reinicia.
+
+#### Ejercicio verificable 1
+
+En el panel de seguimiento de RutaFlow, ¿por qué `posicion:c-891` usa `EX 10` mientras `usuario:1` usa `EX 60`, y qué pasaría si omitieras el `EX` al cachear posiciones GPS?
+
+**Respuesta esperada:** La posición de un repartidor cambia constantemente y tolera pocos segundos de desfase (`EX 10`), mientras que el perfil de un usuario cambia muy rara vez (`EX 60`). Sin `EX`, la memoria acumularía claves obsoletas indefinidamente y el mapa podría mostrar ubicaciones desactualizadas de repartidores que ya terminaron turno.
+
 </details>
 
 ### Tema 2: Arquitectura de ElastiCache en Floci — contenedores reales, no simulación · Avanzado · 40 min
@@ -44,10 +69,21 @@ redis-cli -h localhost -p "$PUERTO" get posicion:c-891
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear demo-cache y confirmar que es un servidor Valkey real, no una simulación del protocolo. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Crear el grupo de replicación `demo-cache` con `aws elasticache create-replication-group`.
+- Confirmar mediante `docker ps` que Floci lanza un contenedor real `valkey/valkey:8` accesible por protocolo RESP nativo.
+- Distinguir qué comportamientos de Redis/Valkey se validan con fidelidad total en local frente a latencia de red multi-AZ en AWS real.
+
+Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Un equipo desarrolla contra un mock en memoria de Redis que no implementa correctamente expiraciones ni comandos atómicos como `SET NX EX`; las pruebas unitarias pasan, pero en producción los locks distribuidos fallan y procesan pedidos duplicados.
+
+> **Modelo mental:** En Floci, ElastiCache no imita el protocolo Redis en código: aprovisiona un contenedor Docker real de Valkey (`valkey/valkey:8`) y abre un proxy TCP hacia él, de modo que `redis-cli` y cualquier SDK hablan RESP genuino contra el mismo motor de producción.
+
+#### LA ANALOGÍA
 Valkey es un almacén en memoria real; el proxy TCP de Floci conecta tu cliente Redis normal con ese mismo servidor, sin ninguna traducción intermedia.
 
 **Conceptos clave:** contenedor Valkey/Redis real, proxy TCP, `CreateReplicationGroup`.
@@ -82,12 +118,18 @@ docker ps | grep valkey
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Conecta el cliente de caché del proyecto al servicio local y verifica escritura, lectura y expiración. Reinicia el contenedor y registra qué persiste realmente en la configuración usada.
 
+#### Glosario del tema
+
+- **Valkey:** Motor de almacenamiento en memoria open-source compatible con el protocolo Redis (RESP) que Floci ejecuta en contenedores `valkey/valkey:8`.
+- **Protocolo RESP (REdis Serialization Protocol):** Protocolo binario/texto sobre TCP que utilizan `redis-cli` y los clientes estándar para comunicarse con Redis y Valkey.
+- **Replication Group:** Recurso de ElastiCache que agrupa uno o más nodos de caché bajo un endpoint primario gestionado por la API de AWS.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-23/tema-2-contenedor-real.sh — ejecutar con: bash tema-2-contenedor-real.sh
 aws elasticache create-replication-group \
@@ -100,6 +142,14 @@ aws elasticache create-replication-group --replication-group-id demo-cache --rep
 docker ps | grep valkey
 ```
 
+> **Trampa común:** Asumir que los tiempos de respuesta medidos contra un contenedor Valkey local (sin saltos de red ni replicación multi-AZ) representan la latencia de producción, o olvidar que sin persistencia configurada un reinicio del contenedor vacía las claves en memoria.
+
+#### Ejercicio verificable 2
+
+¿Cómo compruebas de forma inequívoca que `demo-cache` en Floci corre un servidor Valkey real y no una emulación parcial del protocolo?
+
+**Respuesta esperada:** Verificando con `docker ps | grep valkey` que existe un contenedor `valkey/valkey:8` activo y ejecutando `docker exec -it <container-id> valkey-cli info server` para inspeccionar `redis_version` y los metadatos del motor real.
+
 </details>
 
 ### Tema 3: Creación de clústeres y conexión con clientes estándar · Avanzado · 40 min
@@ -107,10 +157,21 @@ docker ps | grep valkey
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a resolver dinámicamente el puerto real de demo-cache (Tema 2), en vez de asumir el 6379 de siempre. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Consultar dinámicamente el puerto asignado a `demo-cache` con `describe-replication-groups` (`PrimaryEndpoint.Port`).
+- Verificar conectividad real extremo a extremo usando `redis-cli -h localhost -p "$PUERTO" ping`.
+- Explicar el ciclo de vida de puertos y datos en memoria al crear y eliminar clústeres con `DeleteReplicationGroup`.
+
+Prerrequisitos: Tema 2 de este módulo.
+
+> **Problema real:** Un microservicio hardcodea `localhost:6379` en su configuración de pruebas; cuando el pipeline levanta dos clústeres de caché en paralelo, el segundo recibe el puerto `6380` y las pruebas escriben silenciosamente contra el clúster del primer servicio contaminando sus datos.
+
+> **Modelo mental:** Cada clúster recibe un endpoint dinámico asignado por el plano de control; tu aplicación nunca debe adivinar el puerto `6379`, sino descubrir `PrimaryEndpoint.Address` y `PrimaryEndpoint.Port` desde `DescribeReplicationGroups` o inyectarlos por configuración.
+
+#### LA ANALOGÍA
 Crear el clúster instala la flota; `describe-replication-groups` es preguntarle a recepción "¿en qué habitación me hospedé?" en vez de asumir que siempre es la misma.
 
 **Conceptos clave:** `CreateReplicationGroup`, `DescribeReplicationGroups`, puerto de conexión dinámico.
@@ -125,12 +186,18 @@ Eliminar el clúster (`DeleteReplicationGroup`) detiene y elimina el contenedor 
 
 **Cuándo no usarlo:** no hardcodees `6379` en tu aplicación pensando que siempre será ese puerto; en Floci, con varios clústeres activos, ya viste que no lo es.
 
+#### Glosario del tema
+
+- **`PrimaryEndpoint.Port`:** Puerto TCP asignado dinámicamente al nodo primario de un grupo de replicación (en Floci dentro del rango `6379–6399`).
+- **Descubrimiento de endpoints:** Práctica de consultar el host y puerto desde la API del servicio (`DescribeReplicationGroups`) en lugar de fijarlos en el código fuente.
+- **`DeleteReplicationGroup`:** Operación que detiene y elimina el contenedor Valkey subyacente, descartando los datos en memoria y liberando el puerto asignado.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
 ```
@@ -148,6 +215,14 @@ PUERTO=$(aws elasticache describe-replication-groups --replication-group-id demo
 redis-cli -h localhost -p "$PUERTO" ping
 ```
 
+> **Trampa común:** Dejar la variable `PUERTO` vacía cuando `demo-cache` aún no fue creado (o tiene otro nombre), haciendo que `redis-cli -p ""` falle con un error de argumento poco evidente en vez de validar que `PUERTO` sea un número válido.
+
+#### Ejercicio verificable 3
+
+¿Qué salida esperas de `redis-cli -h localhost -p "$PUERTO" ping` cuando `demo-cache` está sano, y qué ocurre con las claves almacenadas y con ese puerto si ejecutas `delete-replication-group`?
+
+**Respuesta esperada:** `redis-cli ... ping` responde `PONG`, confirmando conectividad RESP real. Al ejecutar `delete-replication-group`, el contenedor Valkey se detiene y elimina, todos los datos en memoria desaparecen y el puerto queda libre para futuros clústeres.
+
 </details>
 
 ### Tema 4: Autenticación IAM para el plano de datos de ElastiCache · Avanzado · 40 min
@@ -155,10 +230,21 @@ redis-cli -h localhost -p "$PUERTO" ping
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear un usuario ElastiCache con permisos limitados solo a las claves de posición GPS, en vez de una contraseña fija compartida. Prerrequisitos: Tema 3 de este módulo, Módulo 7.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Crear usuarios de ElastiCache con autenticación habilitada (`--no-no-password-required`) y cadenas RBAC (`--access-string`) de mínimo privilegio.
+- Limitar el alcance de un usuario como `lector-posiciones` únicamente a lecturas (`+get`) sobre el prefijo `~posicion:*`.
+- Distinguir entre permisos del plano de control IAM (crear o describir clústeres) y autorización del plano de datos con tokens temporales IAM.
+
+Prerrequisitos: Tema 3 de este módulo, Módulo 7.
+
+> **Problema real:** Un servicio de solo lectura comparte la contraseña maestra global de Redis (`AUTH`) con todo el clúster; un bug en un script de limpieza ejecuta `FLUSHALL` usando esa misma credencial y vacía la caché de sesiones y tarifas de toda la plataforma.
+
+> **Modelo mental:** En ElastiCache con RBAC e IAM, la identidad temporal reemplaza la contraseña fija y la `access-string` actúa como una política granular en el motor: define con precisión qué prefijos de claves (`~posicion:*`) y qué comandos (`+get`) puede ejecutar cada servicio.
+
+#### LA ANALOGÍA
 La cadena de acceso (access string) es un pase firmado con permisos y vencimiento: dice exactamente qué claves y comandos puede usar quien lo porta, nada más.
 
 **Conceptos clave:** usuario ElastiCache, cadena de acceso (access string), `ValidateIamAuthToken`.
@@ -195,12 +281,18 @@ aws elasticache describe-users --query "Users[?UserId=='alice']"
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Documenta la obtención y renovación de credenciales del cliente de caché. Prueba expiración en un entorno compatible y evita confundir permisos para crear el clúster con autorización para leer sus datos.
 
+#### Glosario del tema
+
+- **Access String (RBAC de Redis):** Regla compacta (como `"on ~posicion:* +get"`) que activa el usuario, restringe los patrones de claves accesibles (`~...`) y lista los comandos permitidos (`+...`).
+- **Autenticación IAM en ElastiCache:** Mecanismo que sustituye contraseñas estáticas por tokens firmados temporales vinculados a identidades IAM, validados con `ValidateIamAuthToken`.
+- **`--no-no-password-required`:** Bandera de AWS CLI que exige autenticación obligatoria al usuario creado, evitando cuentas abiertas sin credencial.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 # archivo: src/labs/modulo-23/tema-4-usuario-iam.sh — ejecutar con: bash tema-4-usuario-iam.sh
 aws elasticache create-user --user-id alice --user-name alice --engine redis \
@@ -213,6 +305,14 @@ aws elasticache create-user --user-id lector-posiciones --user-name lector-posic
   --access-string "on ~posicion:* +get" --no-no-password-required
 aws elasticache describe-users --query "Users[?UserId=='lector-posiciones']"
 ```
+
+> **Trampa común:** Confundir `--no-password-required` con `--no-no-password-required` y crear accidentalmente un usuario sin autenticación, o conceder `"on ~* +@all"` a microservicios que solo necesitan leer un prefijo de claves.
+
+#### Ejercicio verificable 4
+
+Compara las cadenas `"on ~* +@all"` (`alice`) y `"on ~posicion:* +get"` (`lector-posiciones`): ¿qué operación puede hacer `alice` que `lector-posiciones` tiene prohibida, y qué ventaja aporta usar tokens IAM en lugar de una contraseña fija en `.env`?
+
+**Respuesta esperada:** `lector-posiciones` solo puede ejecutar `GET` sobre claves que empiecen por `posicion:*`, por lo que no puede escribir (`SET`), borrar (`DEL`) ni leer claves de otros prefijos como `usuario:*`; `alice` tiene acceso total. Usar tokens IAM elimina secretos estáticos de larga duración que podrían filtrarse en repositorios o archivos `.env`.
 
 </details>
 

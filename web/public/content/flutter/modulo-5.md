@@ -201,7 +201,7 @@ Este tema usa **`Future`, `async` y `await`** (Módulo 0, Tema 3) y **las excepc
 - **Ejemplo:** el puerto 9 da `Connection refused`.
 - **Error típico:** mostrar ese texto en la pantalla.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando llamas por teléfono a una bodega para preguntar por un paquete, pueden pasar cuatro cosas. Te contestan y te
@@ -526,7 +526,7 @@ Este tema usa **patrones** y **`switch` de expresión** (Módulo 0, Tema 6) y **
 - **Ejemplo:** `throw FormatException('entrega con forma inesperada', json)`.
 - **Error típico:** atrapar todas las excepciones de la conversión y seguir con una lista vacía: la app muestra «no hay entregas» cuando el problema son los datos.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En una bodega, los paquetes llegan con etiquetas escritas a mano por muchos remitentes. Antes de entrar al sistema,
@@ -905,7 +905,7 @@ exhaustivo** (Módulo 0, Tema 6) y **el repositorio como interfaz** (Módulo 4, 
 - **Ejemplo:** `RepositorioRemoto.entregas()`.
 - **Error típico:** devolver `Response` de `dio` desde el repositorio.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una empresa de mensajería no repite en cada viaje a qué ciudad ir, cuánto esperar en una portería y qué formulario
@@ -1307,7 +1307,7 @@ Tema 4).
 - **Ejemplo:** `NoAutorizado` ofrece «Ingresar»; `DatosInvalidos`, ninguna.
 - **Error típico:** «Reintentar» en todos los mensajes, incluso donde siempre fallará.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En un aeropuerto, el tablero no dice «error» cuando un vuelo no sale. Dice «retrasado», «cancelado» o «cambio de
@@ -1726,7 +1726,7 @@ Este tema usa **interceptores** y **`traducir`** (Tema 3), **`redirect` y la ses
 - **Ejemplo:** `AlmacenTokens` es la interfaz; aquí se usa `AlmacenEnMemoria` para ejecutar en la consola.
 - **Error típico:** guardar los tokens en `shared_preferences`, que no está cifrado.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En un edificio de oficinas, la recepción te pide la cédula una vez y te entrega una credencial de visitante que vence

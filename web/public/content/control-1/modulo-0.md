@@ -83,7 +83,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Un circuito RC serie tiene \(G(s) = \frac{1}{RCs + 1}\).
 - **Error típico:** Intentar usar función de transferencia con condiciones iniciales distintas de cero sin transformar término a término la ecuación diferencial.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Cada módulo combina tres niveles de comprobación para no memorizar a ciegas:
 1. **Intuición física y modelo mental:** entender qué hace físicamente un polo, un cero o una retroalimentación negativa.

@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `.authorizeHttpRequests(auth -> auth.requestMatchers("/public/**").permitAll().anyRequest().authenticated())`.
 - **Error típico:** Copiar `.anyRequest().permitAll()` durante pruebas locales y olvidarlo al pasar a producción.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -98,7 +98,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Un JWT tiene tres partes separadas por puntos (`header.payload.firma`): el payload es visible para cualquiera, solo la **firma criptográfica verificada** contra las llaves del emisor (`issuer` / JWKS) garantiza que nadie alteró los permisos ni venció el plazo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 http.oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
@@ -152,7 +152,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** **CORS** es la lista de invitados permitidos que el navegador consulta antes de entregar datos de tu API a otra web. **CSRF** evita que otra web maliciosa aproveche tus **cookies automáticas** para enviar órdenes en tu nombre sin que lo notes.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart TD
@@ -206,7 +206,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Sin validación SSRF, conviertes tu propio servidor en un proxy interno que obedece órdenes hacia la red privada detrás del firewall.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 import java.net.URI;
@@ -275,7 +275,7 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `BCrypt`, `Bearer token`, `redacción de logs`, `HTTPS`
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 sequenceDiagram

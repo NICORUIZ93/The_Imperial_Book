@@ -9,10 +9,18 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a configurar un pipeline de CI que compile y pruebe el módulo shared contra el target Android y el target iOS en cada push, usando un runner macOS específicamente para iOS. Prerrequisitos: JDK 25 y el Gradle Wrapper del proyecto (módulo 0, «Antes de comenzar»), y…
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Diseñar un workflow de GitHub Actions que separe tests comunes, build de Android y compilación/tests de iOS en jobs encadenados con `needs`.
+- Asignar runners adecuados a cada target (`ubuntu-latest` para JVM/Android y `macos-latest` para compilar y probar Kotlin/Native de iOS).
+- Verificar qué tareas ejecuta `:shared:allTests` en Linux frente a las tareas explícitas requeridas en macOS (`iosSimulatorArm64Test` y `linkDebugFrameworkIosArm64`).
+
+> **Problema real:** Un equipo configura únicamente `./gradlew :shared:allTests` en un runner `ubuntu-latest` creyendo que protege ambas plataformas. Durante semanas los PRs pasan en verde en Linux, pero un `actual` roto en `iosMain` nunca se compila hasta que un desarrollador intenta abrir Xcode antes del release, bloqueando la entrega.
+
+> **Modelo mental:** En CI para KMP, el sistema operativo del runner determina qué targets se pueden compilar y ejecutar: Linux es económico y rápido para `commonTest` sobre JVM y para `androidApp`, pero compilar binarios Apple (`iosArm64`, `iosSimulatorArm64`) exige el toolchain de Xcode en un runner macOS. Encadenar los jobs con `needs: test-common` evita gastar minutos caros de macOS si la lógica compartida ya falló en Linux.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     Push[push a main] --> TC[Job test-common: gradlew shared:allTests]
@@ -22,12 +30,18 @@ flowchart TD
     BI --> Verde
 ```
 
+#### Glosario del tema
+
+- **Runner macOS (`macos-latest`):** Agente de CI con macOS y Xcode preinstalados, indispensable para compilar y enlazar targets Apple de Kotlin/Native y ejecutar tests en simulador iOS.
+- **Dependencia de jobs (`needs`):** Directiva de GitHub Actions que bloquea la ejecución de jobs dependientes (`build-android`, `build-ios`) hasta que el job previo (`test-common`) termine con éxito.
+- **Pinning por SHA de Actions:** Práctica de fijar cada Action a un commit SHA inmutable (por ejemplo, `@3d3c42...`) para evitar cambios inesperados o ataques de cadena de suministro en CI.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```yaml
 name: CI
@@ -75,6 +89,13 @@ jobs:
 ./gradlew :shared:allTests
 ```
 
+> **Trampa común:** Pensar que `:shared:allTests` en un runner `ubuntu-latest` ejecuta los tests de iOS. Gradle omite silenciosamente las tareas de targets Apple cuando no corre sobre macOS; si no existe un job dedicado en `macos-latest`, el código `iosMain` y `iosTest` queda sin verificar en CI.
+
+#### Ejercicio verificable 1
+En el pipeline YAML anterior, ¿por qué `build-ios` declara `needs: test-common` en lugar de ejecutarse en paralelo desde el inicio del push?
+
+**Respuesta esperada:** Para fallar rápido y ahorrar minutos de runner macOS (más costosos y lentos): si un test en `commonTest` falla en `ubuntu-latest`, `build-ios` ni siquiera se inicia.
+
 </details>
 
 ### Tema 2: Fastlane · Avanzado · 45 min
@@ -82,10 +103,18 @@ jobs:
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a automatizar con Fastlane la secuencia de build y subida a TestFlight de la app iOS en un único comando. Prerrequisitos: Tema 1 de este módulo; Xcode y Fastlane instalados (fastlane --version).
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Definir un *lane* de Fastlane (`fastlane/Fastfile`) que incremente el número de build, compile y firme `MiApp.ipa` y lo suba a TestFlight en un único comando.
+- Distinguir cada etapa de entrega continua en iOS (`increment_build_number`, `build_app`, `upload_to_testflight`).
+- Integrar la verificación previa del módulo compartido (`./gradlew :shared:allTests`) antes de disparar una distribución beta.
+
+> **Problema real:** Antes de cada cierre de sprint, un desarrollador archiva la app manualmente en Xcode, elige el perfil de firma equivocado o olvida incrementar `CFBundleVersion`, y App Store Connect rechaza el binario tras 20 minutos de subida con un error de versión duplicada.
+
+> **Modelo mental:** Fastlane codifica la receta exacta de empaquetado y entrega en un archivo versionado (`Fastfile`), eliminando pasos manuales en la interfaz de Xcode. Cada acción del *lane* (`increment_build_number` -> `build_app` -> `upload_to_testflight`) transforma un estado en el siguiente de forma repetible tanto en la máquina local como en un runner macOS de CI.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
     participant Dev as fastlane beta
@@ -98,12 +127,18 @@ sequenceDiagram
     TF-->>Dev: build visible para testers
 ```
 
+#### Glosario del tema
+
+- **`Fastfile`:** Archivo de configuración en Ruby dentro de `fastlane/` que define los flujos automatizados (*lanes*) de compilación, firma y despliegue.
+- **Lane (`lane :beta`):** Secuencia nombrada de acciones de Fastlane invocable desde terminal o CI con `fastlane beta`.
+- **`CFBundleVersion` (build number):** Identificador incremental de compilación exigido por App Store Connect/TestFlight para aceptar una nueva subida dentro de la misma versión comercial.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```ruby
 # fastlane/Fastfile
 lane :beta do
@@ -125,6 +160,13 @@ end
 ./gradlew :shared:allTests
 ```
 
+> **Trampa común:** Ejecutar `upload_to_testflight` sin incrementar previamente el número de build o sin haber compilado la versión actualizada del framework KMP en el esquema de Xcode. App Store Connect rechazará el binario si repite build number, o distribuirá a testers un `.ipa` enlazado contra un `Shared.framework` desactualizado.
+
+#### Ejercicio verificable 2
+¿Qué fallo operativo en TestFlight previene agregar `increment_build_number` antes de `build_app(scheme: "MiApp")` en la segunda versión del `Fastfile`?
+
+**Respuesta esperada:** Previene que App Store Connect rechace la subida del `.ipa` por tener el mismo número de build (`CFBundleVersion`) que una compilación ya cargada anteriormente para esa versión de la app.
+
 </details>
 
 ### Tema 3: Versionado compartido · Avanzado · 45 min
@@ -132,15 +174,29 @@ end
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a centralizar el número de versión del módulo compartido en un único archivo leído por los pipelines de build de Android y de iOS. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Centralizar la versión del módulo compartido en un único archivo `version.properties` consumido por los builds de Android e iOS.
+- Leer dinámicamente `sharedVersion` desde `shared/build.gradle.kts` para eliminar versiones duplicadas y desincronizadas.
+- Trazar con exactitud qué versión del núcleo KMP corre en cada release de Android e iOS ante un incidente en producción.
+
+> **Problema real:** Soporte reporta un error de cálculo en iOS `2.3.0`, pero en Android `2.3.0` el fallo no se reproduce. Tras revisar los repositorios, el equipo descubre que cada app declaraba a mano su propia versión de `shared` y que iOS seguía compilando contra una copia antigua del núcleo compartido sin que ningún archivo central lo evidenciara.
+
+> **Modelo mental:** Un archivo único de versión (`version.properties`) actúa como la fuente única de verdad (*single source of truth*) para el artefacto compartido. Tanto Gradle en Android como el pipeline que genera el framework de iOS leen ese mismo valor, garantizando trazabilidad inequívoca entre la versión reportada por la app y el código de `commonMain` empaquetado dentro.
+
+#### Glosario del tema
+
+- **Fuente única de verdad (*Single Source of Truth*):** Archivo central (`version.properties`) donde se declara una sola vez la versión del módulo compartido para que todos los pipelines la lean sin duplicarla.
+- **Trazabilidad de artefacto:** Capacidad de relacionar un crash o reporte de producción en Android o iOS con el commit y la versión exacta de `shared` compilada en ese binario.
+- **Versionado semántico (`MAJOR.MINOR.PATCH`):** Convención numérica (como `2.3.1`) que comunica si un cambio en `shared` corrige errores, añade funcionalidad compatible o rompe contratos.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 Archivo de versión compartido → leído por el pipeline de build de Android y de iOS
 Evita: "¿qué versión del módulo compartido corre esta versión específica de cada app?"
@@ -161,5 +217,12 @@ val sharedVersion = file("../version.properties").readLines()
     .first { it.startsWith("sharedVersion=") }.substringAfter("=")
 version = sharedVersion
 ```
+
+> **Trampa común:** Dejar espacios en blanco al final de `sharedVersion=2.3.1 ` en `version.properties` y no aplicar `.trim()` al leerlo en Gradle, o mantener todavía una cadena de versión hardcodeada en el `Info.plist` de iOS o en el `build.gradle.kts` de `androidApp` que ignora el archivo central.
+
+#### Ejercicio verificable 3
+Si actualizas `version.properties` de `sharedVersion=2.3.1` a `sharedVersion=2.4.0`, ¿en qué archivo de Gradle se refleja automáticamente ese cambio según la configuración anterior y qué pregunta operativa resuelve?
+
+**Respuesta esperada:** Se refleja automáticamente en `shared/build.gradle.kts` al asignar `version = sharedVersion`, lo que alimenta a los builds de Android e iOS desde una sola fuente y responde con certeza a qué versión exacta del módulo compartido corre cada versión de ambas apps.
 
 </details>

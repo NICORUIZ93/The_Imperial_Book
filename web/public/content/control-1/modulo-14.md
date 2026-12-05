@@ -85,7 +85,7 @@ Calcular ese error por simulación es posible, pero lento y poco informativo. El
 - **Ejemplo:** un sistema tipo 1 siguiendo una rampa con error \(1/K_v\).
 - **Error típico:** suponer que régimen permanente significa salida constante.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en un termostato. Si la habitación está a \(18\) °C y pides \(20\) °C, el calefactor se enciende. Cuando la temperatura llega a \(19{,}8\), el error es \(0{,}2\) y el calefactor sigue aportando, pero menos. Si el sistema pierde calor, se estabiliza en un punto donde el aporte compensa la pérdida: allí queda un error permanente.
@@ -379,7 +379,7 @@ El problema aparece cuando la ganancia necesaria para cumplir el error es tan al
 - **Ejemplo:** un tipo 1 con \(K_v=4\) sigue una rampa unitaria con error \(0{,}25\).
 - **Error típico:** exigir error cero ante rampa a un sistema tipo 0.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cada integrador es una memoria que acumula el error. Si el lazo tiene uno, puede producir una salida constante con error cero: el integrador guarda el valor necesario. Si tiene dos, puede seguir una rampa con error cero, porque acumula dos veces.

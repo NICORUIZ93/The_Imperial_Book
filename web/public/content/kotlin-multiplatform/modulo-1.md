@@ -11,10 +11,29 @@ Cada tema se practica por separado con su propia repetición progresiva y su pro
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás declarar un modelo de dominio en commonMain y un caso de uso que depende de una interfaz (no de una implementación concreta), y explicar por qué esa dependencia hacia la interfaz permite testear el caso de uso de forma aislada.
+#### Objetivos
+Al finalizar este tema podrás:
+- definir modelos de dominio puros (`data class`) en `commonMain` sin dependencias de red, base de datos o UI;
+- escribir casos de uso que dependan exclusivamente de interfaces de repositorio;
+- verificar un caso de uso en `commonTest` sustituyendo infraestructura real por fakes deterministas.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Un equipo acopla la validación de tareas directamente a Room en Android y a CoreData en iOS; cualquier regla nueva de filtrado o prioridad debe implementarse dos veces y no puede probarse sin levantar el emulador o simulador.
+
+> **Modelo mental:** El dominio es el contrato central del negocio: las entidades (`Tarea`) y los casos de uso (`ObtenerTareasPendientesUseCase`) solo conocen interfaces de puerto (`TareaRepository`), de modo que Android, iOS y los tests enchufan distintos adaptadores detrás del mismo enchufe sin que el dominio cambie una línea.
+
+#### Glosario del tema
+
+**modelo de dominio**
+- **Definición técnica:** Tipo inmutable en `commonMain` (como `data class`) que representa conceptos del negocio sin anotaciones ni acoplamiento a frameworks de persistencia o serialización.
+- **En palabras sencillas:** La definición pura de los datos esenciales que entienden todas las plataformas por igual.
+- **Ejemplo:** `data class Tarea(val id: String, val titulo: String, val completada: Boolean)`.
+
+**caso de uso (UseCase)**
+- **Definición técnica:** Clase cohesiva que encapsula una operación concreta de negocio delegando el acceso a datos en una interfaz inyectada por constructor.
+- **En palabras sencillas:** Un verbo ejecutable del negocio que coordina reglas sin saber de dónde vienen los datos.
+- **Ejemplo:** `ObtenerTareasPendientesUseCase(repositorio)` filtra tareas con `!it.completada`.
+
+#### LA ANALOGÍA
 **Conceptos clave:** `data class` compartida en `commonMain`, caso de uso dependiente de interfaz (no de implementación).
 
 `data class Tarea(val id: String, val titulo: String, val completada: Boolean)` en `commonMain` representa una entidad central sin ninguna dependencia hacia persistencia, red o UI de ninguna plataforma específica. `class ObtenerTareasPendientesUseCase(private val repositorio: TareaRepository) { suspend operator fun invoke(): List<Tarea> = repositorio.obtenerTodas().filter { !it.completada } }` encapsula lógica de negocio dependiendo explícitamente de la INTERFAZ `TareaRepository`, no de ninguna implementación concreta — el mismo principio de inversión de dependencias visto para Spring (Módulo 0 del track Spring Boot), aquí manual, sin framework de IoC automático.
@@ -30,14 +49,15 @@ flowchart LR
   B -.->|implementación fake| D[FakeTareaRepository]
 ```
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
+El caso de uso recibe `TareaRepository` por constructor y expone `suspend operator fun invoke()`; en producción Koin o el ensamblador inyecta la implementación con red/SQLDelight, y en `commonTest` se inyecta `RepositorioEnMemoria` o `RepositorioConLatencia` para comprobar la misma salida con `runTest`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 package com.academia.kmp
@@ -108,6 +128,20 @@ class GuardarTareaUseCase(private val repositorio: ____) {
 }
 ```
 
+> **Trampa común:** Añadir anotaciones de serialización o SQL directamente sobre el modelo de dominio o hacer que el caso de uso instancie `HttpClient` dentro de su cuerpo, lo que acopla las pruebas unitarias a la red y rompe la inversión de dependencias.
+
+#### Ejercicio verificable 1
+Avanzado. En `ObtenerTareasPendientesUseCase(private val repositorio: TareaRepository)`, ¿por qué conviene pasar `TareaRepository` (la interfaz) y no `TareaRepositoryImpl` en el constructor?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque depender de la interfaz aplica inversión de dependencias: el caso de uso queda desacoplado de red y base de datos reales y puede probarse en `commonTest` con un repositorio en memoria rápido y determinista.
+
+</details>
+
+**Respuesta esperada:** Para desacoplar la lógica de negocio de la infraestructura y permitir tests con fakes
+
 </details>
 
 ### Tema 2: Repositorios con interfaz común · Avanzado · 35 min
@@ -115,15 +149,36 @@ class GuardarTareaUseCase(private val repositorio: ____) {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás definir una interfaz de repositorio en commonMain con al menos dos implementaciones, y explicar por qué esto permite testear la lógica de negocio sin infraestructura real.
+#### Objetivos
+Al finalizar este tema podrás:
+- diseñar interfaces de repositorio en `commonMain` que abstraigan el origen de los datos;
+- implementar un repositorio de producción y un `FakeTareaRepository` en memoria bajo el mismo contrato;
+- probar operaciones asíncronas CRUD en `commonTest` sin depender de SQLite ni servidores reales.
+
+**Conceptos clave:** `repositorio`, `interfaz común`, `Fake`, `inversión de dependencias`
+
+> **Problema real:** Si la pantalla de tareas llama directamente a queries SQLDelight o clientes Ktor, cada prueba de UI o dominio requiere levantar bases de datos locales y servidores HTTP, haciendo los tests lentos y frágiles.
+
+> **Modelo mental:** La interfaz `TareaRepository` actúa como frontera arquitectónica: hacia arriba el dominio pide «obtenerTodas» y «guardar» en términos del negocio; hacia abajo, producción combina API + caché SQLDelight mientras que los tests conectan una lista mutable en RAM que cumple exactamente el mismo contrato.
+
+#### Glosario del tema
+
+**contrato de repositorio**
+- **Definición técnica:** `interface` en `commonMain` que expone operaciones de lectura y escritura en términos de modelos de dominio y funciones `suspend`.
+- **En palabras sencillas:** La fachada de datos que oculta si la información viene de la nube, de disco o de memoria.
+- **Ejemplo:** `interface TareaRepository { suspend fun obtenerTodas(): List<Tarea> }`.
+
+**repositorio Fake**
+- **Definición técnica:** Implementación real y funcional del contrato en memoria (sin librerías de mocking dinámico) usada en pruebas multiplataforma.
+- **En palabras sencillas:** Un sustituto liviano y escrito a mano que funciona de verdad en Android, iOS y JVM.
+- **Ejemplo:** `FakeTareaRepository` respaldado por `mutableListOf<Tarea>()`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── interface TareaRepository ─────────────────────────────┐
 │  suspend fun obtenerTodas(): List<Tarea>                    │
@@ -189,6 +244,20 @@ class FakeTareaRepository : ____ {
 }
 ```
 
+> **Trampa común:** Devolver directamente la referencia interna `datos` (`MutableList`) desde `obtenerTodas()` en el Fake sin copiarla con `.toList()`, permitiendo que mutaciones posteriores alteren listas ya capturadas por un test o estado de UI.
+
+#### Ejercicio verificable 2
+Avanzado. En `FakeTareaRepository`, ¿qué tipo debe ir después de los dos puntos (`class FakeTareaRepository : ____`) para que sea intercambiable con `TareaRepositoryImpl` en los casos de uso?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`TareaRepository`, que es la interfaz común compartida en `commonMain` de la cual heredan tanto la implementación real como el fake de pruebas.
+
+</details>
+
+**Respuesta esperada:** TareaRepository
+
 </details>
 
 ### Tema 3: Inyección de dependencias multiplataforma con Koin · Avanzado · 35 min
@@ -196,10 +265,29 @@ class FakeTareaRepository : ____ {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás distinguir entre una dependencia single (una única instancia compartida) y una factory (nueva instancia cada vez), y configurar Koin para resolver la cadena completa de dependencias una sola vez para todas las plataformas.
+#### Objetivos
+Al finalizar este tema podrás:
+- distinguir el ciclo de vida `single` (instancia única compartida) frente a `factory` (nueva instancia por solicitud) en Koin;
+- declarar módulos de inyección de dependencias compartidos en `commonMain` mediante `module { }`;
+- verificar el grafo de Koin en `commonTest` usando `KoinTest`, `startKoin` y `stopKoin`.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Si creas una instancia nueva de `HttpClient` y de la base de datos en cada pantalla de Android e iOS, agotas descriptores de archivos y pools de conexiones; por el contrario, reutilizar un caso de uso con estado mutable compartido entre pantallas genera fugas de datos entre flujos.
+
+> **Modelo mental:** Koin es un registro de recetas compartido en `commonMain` sin generación de código ni reflexión JVM: cuando anotas `single`, la receta se cocina una sola vez y todos reciben la misma referencia; cuando anotas `factory`, la receta se prepara desde cero cada vez que alguien ejecuta `get()` o `inject()`.
+
+#### Glosario del tema
+
+**`single`**
+- **Definición técnica:** Definición de Koin que crea y almacena en caché una única instancia de la dependencia durante el ciclo de vida del contenedor.
+- **En palabras sencillas:** Un singleton gestionado por el grafo de dependencias, ideal para repositorios, clientes HTTP o drivers DB.
+- **Ejemplo:** `single<TareaRepository> { FakeTareaRepository() }`.
+
+**`factory`**
+- **Definición técnica:** Definición de Koin que invoca la lambda constructora cada vez que se solicita la dependencia.
+- **En palabras sencillas:** Un molde que entrega un objeto nuevo en cada inyección.
+- **Ejemplo:** `factory { ObtenerTareasPendientesUseCase(get()) }`.
+
+#### LA ANALOGÍA
 **Conceptos clave:** `single` (instancia única compartida), `factory` (nueva instancia por solicitud), módulo de Koin en `commonMain`.
 
 `val sharedModule = module { single<TareaRepository> { TareaRepositoryImpl(get(), get()) }; factory { ObtenerTareasPendientesUseCase(get()) } }` configura Koin (un framework de DI ligero, sin generación de código en compilación) para resolver automáticamente la cadena de dependencias: `TareaRepository` se resuelve como una única instancia compartida (`single`), mientras `ObtenerTareasPendientesUseCase` se crea nueva cada vez que se solicita (`factory`). Koin funciona idénticamente en `commonMain` para todas las plataformas, sin un framework de DI distinto por plataforma.
@@ -216,14 +304,15 @@ flowchart LR
   D -->|instancia NUEVA| F[segunda solicitud]
 ```
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
+Dentro de `module { }`, la función `get()` resuelve automáticamente el parámetro del constructor buscando una definición registrada del tipo requerido; al ejecutarse en Kotlin/Native (iOS) sin reflexión de JVM, el grafo se valida tanto en `commonTest` como al arrancar la app nativa.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 package com.academia.kmp
@@ -291,6 +380,20 @@ val sharedModule = module {
 }
 ```
 
+> **Trampa común:** Olvidar invocar `stopKoin()` en `@AfterTest` cuando pruebas varios módulos en la misma suite de `commonTest`, provocando una `KoinAppAlreadyStartedException` en el segundo test, o dejar `single<TareaRepositoryImpl>` sin tipar la interfaz (`single<TareaRepository>`), haciendo que `get<TareaRepository>()` falle en runtime.
+
+#### Ejercicio verificable 3
+Avanzado. Si quieres que dos llamadas a `inject()` para `TareaRepository` devuelvan exactamente la misma instancia en memoria (`assertSame`), ¿qué palabra clave de Koin usas al registrarlo en `module { }`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`single` (por ejemplo `single<TareaRepository> { ... }`), porque mantiene una única instancia compartida dentro del contenedor de Koin, a diferencia de `factory`.
+
+</details>
+
+**Respuesta esperada:** single
+
 </details>
 
 ### Tema 4: Modelado de errores de dominio con un tipo Result explícito · Avanzado · 35 min
@@ -298,15 +401,36 @@ val sharedModule = module {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás modelar el resultado de una operación que puede fallar con un tipo explícito (Exito/Error), y explicar por qué esto obliga al llamador a manejar el caso de error sin depender de excepciones no documentadas en la firma.
+#### Objetivos
+Al finalizar este tema podrás:
+- modelar resultados fallidos previsibles en la firma mediante una `sealed class` `Resultado<out T>`;
+- forzar al código consumidor en Android e iOS a gestionar éxito y error con `when` exhaustivo;
+- distinguir errores esperables de negocio/red (modelados como valores) frente a fallos de programación irrecuperables.
+
+**Conceptos clave:** `sealed class`, `Resultado<out T>`, `when exhaustivo`, `Nothing`
+
+> **Problema real:** Una función `suspend fun guardarTarea(): Tarea` en Kotlin lanza excepciones no declaradas hacia Swift; en iOS las excepciones Kotlin no marcadas con `@Throws` terminan la app con un aborto nativo sin que el código Swift pueda atraparlas.
+
+> **Modelo mental:** En lugar de lanzar una granada invisible (`throw`) que atraviesa fronteras de lenguaje sin aviso, `Resultado<out T>` envuelve la respuesta en una caja cerrada con dos etiquetas explícitas (`Exito` o `Error`): el compilador obliga a abrir la caja con un `when` que cubra ambos casos antes de permitir acceder a `Tarea`.
+
+#### Glosario del tema
+
+**`sealed class Resultado<out T>`**
+- **Definición técnica:** Jerarquía cerrada de tipos en el mismo paquete/módulo que restringe todas sus subclases conocidas en tiempo de compilación, permitiendo covariancia en `T`.
+- **En palabras sencillas:** Un tipo suma seguro que solo puede ser `Exito(datos)` o `Error(mensaje)`.
+- **Ejemplo:** `data class Error(val mensaje: String) : Resultado<Nothing>()`.
+
+**`when` exhaustivo**
+- **Definición técnica:** Expresión `when` usada como valor o sobre una jerarquía sellada que el compilador exige cubrir en todas sus ramas sin necesitar `else`.
+- **En palabras sencillas:** Verificación automática de que no olvidaste manejar ningún estado posible.
+- **Ejemplo:** `when (resultado) { is Resultado.Exito -> ...; is Resultado.Error -> ... }`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── fun guardarTarea(): Resultado<Tarea> ──────────────┐
 │  el tipo de retorno YA declara que puede fallar         │
@@ -391,6 +515,20 @@ fun eliminarTarea(id: String): ____<Unit> {
 }
 ```
 
+> **Trampa común:** Envolver un `try { ... } catch (e: Exception)` genérico sin propagar o re-lanzar `CancellationException` en coroutines, rompiendo la cancelación estructurada cuando el usuario navega fuera de una pantalla en Android o iOS.
+
+#### Ejercicio verificable 4
+Avanzado. ¿Por qué `Resultado.Error` hereda de `Resultado<Nothing>` en `sealed class Resultado<out T>`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque `Nothing` es subtipo de todos los tipos en Kotlin y `out T` hace que `Resultado` sea covariante; así una única clase `Resultado.Error` sirve como valor de retorno válido para `Resultado<Tarea>`, `Resultado<List<Tarea>>` o `Resultado<Unit>`.
+
+</details>
+
+**Respuesta esperada:** Porque Nothing es subtipo de todo tipo y con out T permite reutilizar Error para cualquier Resultado<T>
+
 </details>
 
 ### Tema 5: Tiempo determinista: probar vencimientos sin dormir ni consultar el reloj global · Avanzado · 35 min
@@ -398,15 +536,36 @@ fun eliminarTarea(id: String): ____<Unit> {
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar comprobarás el vencimiento de una oferta de entrega con un reloj sustituible. Prerrequisitos: interfaces, lambdas, Long y funciones de Kotlin. Kotlin/JVM y JDK para el ejemplo independiente; en KMP puedes colocar el contrato en commonMain y sus pruebas en commonTest.
+#### Objetivos
+Al finalizar este tema podrás:
+- desacoplar la lógica dependiente del reloj (`vencida()`) inyectando un proveedor de tiempo `() -> Long`;
+- escribir pruebas deterministas de condiciones de frontera (antes, justo en el límite y después) sin `Thread.sleep` ni `delay`;
+- aplicar el mismo patrón de reloj sustituible en `commonMain` y `commonTest` para reglas de expiración de sesiones o caché.
+
+**Conceptos clave:** `inyección de reloj`, `tiempo determinista`, `condición de frontera`, `lambda () -> Long`
+
+> **Problema real:** Un test de expiración de token espera 30 segundos reales con `delay` para comprobar si venció, o falla aleatoriamente en CI cuando el runner está lento y el reloj del sistema avanza unos milisegundos de más.
+
+> **Modelo mental:** Consultar `System.currentTimeMillis()` o `Clock.System.now()` directamente dentro del dominio es acoplar el negocio a una variable global invisible; inyectar `ahoraMs: () -> Long` convierte el paso del tiempo en un parámetro controlable que avanzas instantáneamente en tus pruebas al milisegundo exacto.
+
+#### Glosario del tema
+
+**reloj sustituible**
+- **Definición técnica:** Abstracción (interfaz o función `() -> Long`) pasada por constructor que provee marcas temporales sin acoplarse al reloj del sistema operativo.
+- **En palabras sencillas:** Un «reloj de mentira» para tests que puedes adelantar o congelar a voluntad.
+- **Ejemplo:** `Oferta(31_000L) { reloj }`.
+
+**condición de frontera**
+- **Definición técnica:** Evaluación de un predicado en los valores exactos alrededor del umbral de cambio de estado ($L-1$, $L$, $L+1$).
+- **En palabras sencillas:** Comprobar qué pasa justo un milisegundo antes de vencer y en el milisegundo exacto del vencimiento.
+- **Ejemplo:** Probar `reloj = 30_999L` (vigente) y `reloj = 31_000L` (vencida).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir reloj-kotlin
 cd reloj-kotlin
@@ -435,5 +594,19 @@ fun main() {
 kotlinc Vencimiento.kt -include-runtime -d vencimiento.jar
 java -jar vencimiento.jar
 ```
+
+> **Trampa común:** Usar `>` en lugar de `>=` en `ahoraMs() >= venceEnMs` sin probar el milisegundo exacto del límite, o mezclar unidades (segundos Unix contra milisegundos) al comparar marcas temporales provenientes de backend e iOS/Android.
+
+#### Ejercicio verificable 5
+Avanzado. En `class Oferta(private val venceEnMs: Long, private val ahoraMs: () -> Long)` con `fun vencida() = ahoraMs() >= venceEnMs`, si `venceEnMs = 31_000L` y el reloj marca `30_999L`, ¿qué devuelve `vencida()`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`false`, porque `30_999L >= 31_000L` es falso; la oferta vence exactamente a partir de `31_000L`.
+
+</details>
+
+**Respuesta esperada:** false
 
 </details>

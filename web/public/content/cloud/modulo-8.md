@@ -7,10 +7,14 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear los tres recursos base del proyecto (tabla, bucket, cola) y a comprobar en vivo por qué un archivo no pertenece dentro de un item de DynamoDB. Prerrequisitos: Módulos 2-7 completos.
+#### Objetivos
+Al finalizar este tema podrás: crear los tres recursos base de infraestructura del proyecto integrador (tabla DynamoDB, bucket S3 y cola SQS) y justificar por qué los archivos binarios no pertenecen dentro de un ítem de DynamoDB. Prerrequisitos: Módulos 2-7 completos.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Guardar facturas PDF o fotografías en Base64 dentro de DynamoDB agota rápidamente el límite estricto de 400 KB por ítem, dispara los costos de lectura/escritura (RCU/WCU) y hace lentas las consultas de listados. Separar metadatos estructurados en DynamoDB y binarios en S3 mantiene la base ágil y barata.
+
+> **Modelo mental:** Cada servicio en la arquitectura cumple un rol especializado según la naturaleza del dato y el tiempo de respuesta: API Gateway + Lambda resuelven HTTP síncrono, DynamoDB indexa estado y claves de consulta rápida, S3 guarda objetos pesados duraderos y SQS desacopla tareas lentas fuera del hilo de respuesta al usuario.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     C["Cliente (curl/app)"] <-->|HTTP| AG["API Gateway (integración proxy)"]
@@ -20,12 +24,19 @@ flowchart LR
     L -->|lee/escribe| SQS["SQS (proceso en segundo plano)"]
 ```
 
+#### Glosario del tema
+- **GSI (Global Secondary Index):** Índice secundario en DynamoDB (como `estado-fecha`) con su propia clave de partición y ordenación para consultar atributos distintos a la clave primaria sin hacer `Scan`.
+- **Integración proxy (API Gateway):** Modo en que API Gateway reenvía la petición HTTP completa a Lambda y devuelve exactamente el código de estado, headers y cuerpo que la función retorna.
+- **Referencia de objeto (`adjunto_key`):** Cadena guardada en base de datos que apunta a la ruta del archivo en S3 en lugar de almacenar el contenido binario directamente.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Crear la tabla `Tareas` olvidando definir en `--attribute-definitions` los atributos usados en el GSI (`estado` y `fecha_creacion`), o declarar atributos extra que no forman parte de ninguna clave o índice: DynamoDB rechaza la creación con `ValidationException` si sobran o faltan definiciones de clave.
 
 ```bash
 aws dynamodb create-table --table-name Tareas \
@@ -36,6 +47,11 @@ aws s3 mb s3://adjuntos-tareas
 aws sqs create-queue --queue-name procesar-adjunto
 ```
 
+#### Ejercicio verificable 1
+Verifica que los tres recursos base existen y están listos ejecutando `aws dynamodb describe-table --table-name Tareas --query 'Table.[TableStatus,GlobalSecondaryIndexes[0].IndexName]' --output text`, `aws s3 ls` y `aws sqs list-queues`.
+
+**Respuesta esperada:** `describe-table` devuelve `ACTIVE	estado-fecha`, `aws s3 ls` incluye `adjuntos-tareas` y `aws sqs list-queues` lista la URL terminada en `/procesar-adjunto`.
+
 </details>
 
 ### Tema 2: CRUD de tareas sobre DynamoDB expuesto por Lambda · Avanzado · 45 min
@@ -43,10 +59,14 @@ aws sqs create-queue --queue-name procesar-adjunto
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a ejecutar el CRUD completo de Tareas con los cuatro comandos DynamoDB del Módulo 4, y a validar una regla de negocio antes de escribir nada. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: ejecutar el ciclo CRUD completo sobre la tabla `Tareas` en DynamoDB, validando transiciones de estado y consultas indexadas sin recurrir a escaneos completos. Prerrequisitos: Tema 1 de este módulo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Muchas APIs construidas sobre DynamoDB usan `Scan` para listar tareas por estado (`pendiente`, `en_progreso`); en producción con cientos de miles de filas, `Scan` lee toda la tabla, consume cuota masiva y degrada la latencia. Usar `Query` sobre el GSI `estado-fecha` mantiene la lectura constante y predecible.
+
+> **Modelo mental:** En DynamoDB no diseñas consultas SQL libres sino patrones de acceso precalculados: `GetItem` va directo a la partición por clave primaria `id`, mientras `Query` sobre el GSI `estado-fecha` agrupa todos los ítems de un estado ordenados cronológicamente por `fecha_creacion`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     subgraph Crear["Crear tarea"]
@@ -66,12 +86,19 @@ flowchart LR
     end
 ```
 
+#### Glosario del tema
+- **Operación `Query` vs `Scan`:** `Query` lee únicamente los ítems que coinciden con una clave de partición específica; `Scan` recorre cada ítem de toda la tabla.
+- **UpdateExpression:** Cláusula declarativa (`SET estado = :e`) que modifica atributos concretos de un ítem sin sobrescribir ni reenviar el documento completo.
+- **ExpressionAttributeValues:** Mapa de marcadores (`:e`) que separa valores dinámicos de la expresión de actualización para evitar conflictos con palabras reservadas de DynamoDB.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Usar `put-item` para actualizar solo el `estado` de una tarea o usar palabras reservadas como `status` o `date` sin alias en `--expression-attribute-names`: `put-item` reemplaza el ítem completo borrando campos previos como `titulo` o `adjunto_key`, y las palabras reservadas sin `#alias` lanzan `ValidationException`.
 
 ```bash
 aws dynamodb put-item --table-name Tareas --item \
@@ -81,6 +108,11 @@ aws dynamodb update-item --table-name Tareas --key '{"id":{"S":"t-001"}}' \
 aws dynamodb get-item --table-name Tareas --key '{"id":{"S":"t-001"}}'
 ```
 
+#### Ejercicio verificable 2
+Consulta las tareas en estado `en_progreso` usando `aws dynamodb query --table-name Tareas --index-name estado-fecha --key-condition-expression "estado = :e" --expression-attribute-values '{":e":{"S":"en_progreso"}}'` y luego prueba actualizar una tarea inexistente con `--condition-expression "attribute_exists(id)"`.
+
+**Respuesta esperada:** El comando `query` sobre el GSI `estado-fecha` retorna `Count: 1` con el ítem `t-001` en `en_progreso` sin hacer `Scan`; y ejecutar `update-item` con `attribute_exists(id)` sobre un `id` inexistente (`t-999`) falla con `ConditionalCheckFailedException`, validando la regla de negocio.
+
 </details>
 
 ### Tema 3: Archivos adjuntos en S3 y procesamiento en segundo plano con SQS · Avanzado · 45 min
@@ -88,10 +120,14 @@ aws dynamodb get-item --table-name Tareas --key '{"id":{"S":"t-001"}}'
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a adjuntar un archivo real a la tarea t-001 y a encolar su procesamiento en segundo plano, sin bloquear ninguna respuesta. Prerrequisitos: Temas 1-2 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: adjuntar un archivo real en S3 vinculado a la tarea `t-001` y encolar su procesamiento en segundo plano mediante SQS, manteniendo la respuesta HTTP síncrona rápida y desacoplada. Prerrequisitos: Temas 1-2 de este módulo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Si el endpoint `POST /tareas` espera a generar miniaturas, extraer texto OCR de un PDF o escanear virus antes de responder al cliente, las peticiones superan el timeout de 29 segundos de API Gateway y el usuario reintenta creando registros duplicados.
+
+> **Modelo mental:** El flujo se divide en dos tiempos: un *camino crítico síncrono* que persiste el registro, guarda el binario en S3, deja un ticket liviano en SQS y responde `201 Created` en milisegundos; y un *camino asíncrono* donde un worker toma el ticket de SQS, procesa el archivo pesado y actualiza el estado en DynamoDB.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     P["POST /tareas (con archivo adjunto)"] --> L["Lambda #quot;crear-tarea#quot;"]
@@ -103,12 +139,19 @@ flowchart TD
     L2 --> D5["procesa el adjunto, actualiza el item en DynamoDB"]
 ```
 
+#### Glosario del tema
+- **Desacoplamiento asíncrono:** Patrón donde el productor publica un trabajo en una cola y responde al usuario de inmediato sin esperar a que el consumidor termine el procesamiento.
+- **Event Source Mapping:** Integración mediante la cual AWS Lambda sondea continuamente una cola SQS e invoca la función worker cuando llegan lotes de mensajes.
+- **Idempotencia en workers:** Propiedad por la cual procesar el mismo mensaje SQS más de una vez (por entrega at-least-once) produce el mismo resultado final sin duplicar efectos.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Guardar en el mensaje SQS el archivo completo codificado en Base64 en vez de su referencia (`tarea_id` y clave S3), o enviar el mensaje a SQS antes de confirmar que el objeto S3 y el ítem DynamoDB existen: los mensajes SQS tienen un límite de 256 KB y el worker fallaría con `NoSuchKey` si lee antes de que termine la subida.
 
 ```bash
 aws s3 cp entrega-001.jpg s3://adjuntos-tareas/t-001/factura.jpg
@@ -118,6 +161,11 @@ QUEUE_URL=$(aws sqs get-queue-url --queue-name procesar-adjunto --query QueueUrl
 aws sqs send-message --queue-url "$QUEUE_URL" --message-body '{"tarea_id":"t-001","accion":"procesar_adjunto"}'
 ```
 
+#### Ejercicio verificable 3
+Verifica el estado completo del flujo asíncrono antes de que el worker lo consuma: inspecciona `adjunto_key` en DynamoDB (`get-item`), confirma la presencia del objeto en `s3://adjuntos-tareas/t-001/factura.jpg` con `aws s3 ls` y lee el mensaje de `procesar-adjunto` con `aws sqs receive-message --queue-url "$QUEUE_URL"`.
+
+**Respuesta esperada:** `get-item` incluye `"adjunto_key":{"S":"t-001/factura.jpg"}`, `aws s3 ls s3://adjuntos-tareas/t-001/` lista `factura.jpg`, y `receive-message` entrega exactamente el JSON `{"tarea_id":"t-001","accion":"procesar_adjunto"}` junto a su `ReceiptHandle`.
+
 </details>
 
 ### Tema 4: API Gateway e IAM de mínimo privilegio para el proyecto · Avanzado · 45 min
@@ -125,10 +173,14 @@ aws sqs send-message --queue-url "$QUEUE_URL" --message-body '{"tarea_id":"t-001
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a escribir las dos políticas de mínimo privilegio exactas que necesita este proyecto — una por función Lambda — y a comprobar con el simulador que ninguna se puede confundir con la otra. Prerrequisitos: Módulo 7, Temas 1-3 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: definir las dos políticas IAM de mínimo privilegio exactas para el proyecto —una para la Lambda CRUD y otra para el worker de adjuntos— y demostrar con el simulador que sus responsabilidades no se cruzan. Prerrequisitos: Módulo 7, Temas 1-3 de este módulo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Reutilizar un mismo rol IAM "para todas las Lambdas del proyecto" rompe la segregación de funciones: si la API pública sufre una vulnerabilidad, el atacante no solo crea tareas sino que también lee archivos adjuntos confidenciales de S3 o drena mensajes de la cola interna de procesamiento.
+
+> **Modelo mental:** Cada función Lambda representa un microservicio con superficie de ataque distinta: el rol CRUD escribe/lee tareas, sube objetos nuevos (`s3:PutObject`) y envía tickets (`sqs:SendMessage`), mientras el rol worker solo descarga el adjunto (`s3:GetObject`), lee/borra de la cola y actualiza el resultado en DynamoDB.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     subgraph R1["Rol #quot;lambda-crud-tareas#quot;"]
@@ -143,12 +195,19 @@ flowchart TD
     end
 ```
 
+#### Glosario del tema
+- **Segregación de roles por función:** Práctica de crear un rol IAM dedicado por cada Lambda en lugar de compartir un rol general entre todo el backend.
+- **ARN de índice en DynamoDB:** Recurso adicional (`arn:aws:dynamodb:...:table/Tareas/index/*`) necesario cuando una política autoriza `dynamodb:Query` sobre un GSI.
+- **Simulación cruzada:** Prueba con `simulate-custom-policy` donde se verifica explícitamente que las acciones exclusivas de un rol dan `implicitDeny` en el otro.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Autorizar `dynamodb:Query` únicamente sobre `arn:aws:dynamodb:...:table/Tareas` sin añadir `.../table/Tareas/index/*`: en AWS real, consultar el GSI `estado-fecha` falla con `AccessDeniedException` aunque `Query` esté permitido sobre la tabla base.
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
@@ -169,6 +228,11 @@ aws iam simulate-custom-policy --policy-input-list file://policy-crud.json \
   --action-names sqs:ReceiveMessage --resource-arns arn:aws:sqs:us-east-1:000000000000:procesar-adjunto
 ```
 
+#### Ejercicio verificable 4
+Crea también `policy-worker.json` con los permisos exactos del rol `lambda-procesar-adjunto` (`s3:GetObject`, `dynamodb:UpdateItem`, `sqs:ReceiveMessage`, `sqs:DeleteMessage`) y simula `s3:PutObject` contra `policy-worker.json` y `s3:GetObject` contra `policy-crud.json`.
+
+**Respuesta esperada:** Ambas simulaciones cruzadas devuelven `EvalDecision: implicitDeny`, comprobando que la Lambda CRUD no puede leer adjuntos ni consumir la cola y el worker no puede sobrescribir objetos nuevos ni borrar ítems.
+
 </details>
 
 ### Tema 5: Documentación de la API y guía de despliegue · Avanzado · 45 min
@@ -176,10 +240,14 @@ aws iam simulate-custom-policy --policy-input-list file://policy-crud.json \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás documentar y desplegar desde cero. Prerrequisitos: Node.js y Docker; verifica node --version.
+#### Objetivos
+Al finalizar este tema podrás: documentar los contratos de la API y automatizar un script de despliegue idempotente con comprobaciones previas y limpieza controlada. Prerrequisitos: Node.js y Docker; verifica `node --version`.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Un proyecto que "solo corre en la máquina del autor" porque los recursos se crearon con comandos sueltos sin orden ni documentación falla en evaluaciones técnicas, onboarding de nuevos compañeros y pipelines de CI/CD. Automatizar el orden de creación y fallar rápido ante variables faltantes garantiza reproducibilidad.
+
+> **Modelo mental:** Un despliegue reproducible tiene tres fases explícitas: **pre-flight** (validar variables de entorno como `AWS_ENDPOINT_URL` y modo estricto `set -euo pipefail`), **aprovisionamiento ordenado** (crear dependencias y esperar estado `ACTIVE` con `wait`) y **verificación + contrato** (comprobar salud final y documentar cómo consumir y limpiar recursos).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     T["Documentación esperada del proyecto"]
@@ -187,12 +255,19 @@ flowchart TD
     T --> S2["2. Guía de despliegue (paso a paso): orden de creación de recursos, comandos exactos, verificación final"]
 ```
 
+#### Glosario del tema
+- **Modo estricto Bash (`set -euo pipefail`):** Conjunto de opciones que detiene el script ante cualquier error de comando (`-e`), variable indefinida (`-u`) o fallo en tuberías (`-o pipefail`).
+- **Expansión con guardia (`:?`):** Sintaxis `${VAR:?mensaje}` que aborta inmediatamente el script con un mensaje claro si una variable crítica como `AWS_ENDPOINT_URL` no está definida.
+- **Comando `wait` del CLI:** Subcomando bloqueante (`aws dynamodb wait table-exists`) que sondea el recurso hasta que alcanza estado operativo antes de continuar con el siguiente paso.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+
+> **Trampa común:** Ejecutar comandos dependientes justo después de `create-table` sin usar `aws dynamodb wait table-exists`, o ejecutar el script sin `eval "$(floci env)"`: en el primer caso, insertar ítems falla porque la tabla sigue en estado `CREATING`; en el segundo, los comandos intentan apuntar a AWS real sin credenciales.
 
 ```bash
 mkdir -p ejemplo-documentado/scripts && cd ejemplo-documentado
@@ -226,6 +301,11 @@ Crea el archivo `README.md`:
 ```bash
 bash scripts/desplegar.sh
 ```
+
+#### Ejercicio verificable 5
+Ejecuta `scripts/desplegar.sh` primero en una subshell limpia sin `AWS_ENDPOINT_URL` (`env -u AWS_ENDPOINT_URL bash scripts/desplegar.sh`) para validar la guardia de pre-flight, y luego ejecútalo tras `eval "$(floci env)"` verificando la salida completa.
+
+**Respuesta esperada:** Sin `AWS_ENDPOINT_URL`, el script aborta en la línea 3 con el mensaje `define el endpoint con eval "$(floci env)" antes de desplegar`; con el entorno cargado, imprime los tres pasos `1/3 preparación`, `2/3 creación: tabla Tareas` y `3/3 comprobación: ACTIVE`.
 
 </details>
 

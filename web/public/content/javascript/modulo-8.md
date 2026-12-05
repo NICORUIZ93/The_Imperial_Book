@@ -4,10 +4,33 @@
 
 ### Tema 1: Selección y manipulación del DOM · Intermedio · 45 min
 
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Seleccionar nodos del DOM con `querySelector`, validar su existencia y construir listas dinámicas usando `DocumentFragment` para agrupar inserciones.
+- Renderizar datos externos de forma segura con `textContent` en lugar de `innerHTML`, neutralizando payloads de inyección HTML/XSS.
+- Reemplazar el contenido de un contenedor en una sola operación con `replaceChildren()` sin duplicar elementos en re-renderizados.
+
+> **Problema real:** Una lista de entregas construida concatenando cadenas en `innerHTML` ejecuta un ataque XSS cuando el número de guía contiene `<img src=x onerror=alert(1)>`, y además provoca múltiples recálculos de layout al insertar cada `<li>` uno por uno directamente en el documento vivo.
+
+> **Modelo mental:** El DOM es un árbol vivo conectado al motor de renderizado del navegador: cada mutación directa puede disparar cálculos de estilo y layout (*reflow*); construir los nodos dentro de un `DocumentFragment` desconectado y volcarlos de una sola vez con `replaceChildren()` reduce el trabajo del navegador, mientras que `textContent` asigna nodos de texto puros sin invocar al parser HTML.
+
+#### Glosario del tema
+
+- **DocumentFragment:** Contenedor ligero en memoria fuera del árbol activo del documento que permite ensamblar múltiples nodos antes de insertarlos en una única operación.
+- **`textContent`:** Propiedad que lee o escribe texto plano en un nodo sin interpretar etiquetas HTML, previniendo inyección de scripts.
+- **`replaceChildren()`:** Método del DOM que elimina los hijos existentes de un contenedor e inserta los nuevos nodos en una sola llamada atómica.
+
+</details>
+
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-dom
 cd ejemplo-dom
@@ -72,6 +95,14 @@ renderGuias(lista, guias);
 npm run dev
 ```
 
+> **Trampa común:** Usar `innerHTML` para insertar datos que provienen de una API o de un usuario confiando en que "solo serán códigos alfanuméricos"; en cuanto llega un valor como `<img src=x onerror=alert(1)>`, el navegador parsea la etiqueta y ejecuta JavaScript arbitrario.
+
+#### Ejercicio verificable 1
+
+En el ejemplo de `src/main.js`, la tercera guía tiene `numero: "<img src=x onerror=alert(1)>"`. ¿Qué se muestra en pantalla al ejecutar `renderGuias(lista, guias)` y por qué no se dispara `alert(1)`?
+
+**Respuesta esperada:** Se muestra literalmente el texto `<img src=x onerror=alert(1)> — REVISAR` dentro del `<li>` y no se ejecuta ningún script, porque `numero.textContent = guia.numero` inserta caracteres literales sin pasar por el parser HTML del navegador.
+
 </details>
 
 ### Tema 2: Delegación de eventos · Intermedio · 40 min
@@ -79,10 +110,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás manejar acciones de una colección dinámica con un solo listener, localizar la fila correcta con closest y descartar clics irrelevantes. Permitirás cambiar el estado de una entrega del proyecto sin acoplar comportamiento a cada nodo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Delegar clics de múltiples botones dinámicos a un único listener en el contenedor padre aprovechando el burbujeo (*event bubbling*).
+- Localizar con seguridad el botón accionado y su fila contenedora mediante `event.target.closest(...)` comprobando pertenencia con `lista.contains(boton)`.
+- Devolver una función de limpieza (`removeEventListener`) para evitar listeners huérfanos al desmontar la vista.
+
+> **Problema real:** Una tabla de entregas registra un `addEventListener("click")` individual en cada botón al renderizar; cuando se añaden nuevas filas con `insertAdjacentHTML` los nuevos botones no responden, y al re-renderizar la lista quedan decenas de listeners retenidos en memoria.
+
+> **Modelo mental:** Cuando el usuario hace clic en un elemento (o en un `<span>`/icono dentro de un botón), el evento nace en `event.target` y sube por sus ancestros hasta `document` (*bubbling*); un único listener en el `<ul>` intercepta todos los clics —incluso de filas creadas después— y usa `closest()` para encontrar el ancestro interactivo exacto.
+
+#### Glosario del tema
+
+- **Event bubbling (burbujeo):** Fase de propagación en la que un evento DOM asciende desde el nodo origen (`event.target`) hacia sus ancestros hasta la raíz.
+- **Delegación de eventos:** Patrón que adjunta un solo listener a un contenedor padre estable para gestionar eventos de múltiples hijos presentes y futuros.
+- **`Element.closest(selector)`:** Método que recorre el propio elemento y sus ancestros hacia arriba devolviendo la primera coincidencia con el selector CSS o `null`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart BT
     BUTTON["botón dentro de una guía"] --> LI["li[data-numero]"] --> LIST["ul: único listener"]
@@ -93,7 +139,7 @@ flowchart BT
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-eventos-dom
 cd ejemplo-eventos-dom
@@ -139,6 +185,14 @@ lista.insertAdjacentHTML(
 npm run dev
 ```
 
+> **Trampa común:** Comparar `event.target.matches("button[data-action]")` en lugar de usar `event.target.closest("button[data-action]")`; si el botón contiene un `<span>` o un icono SVG interno, el clic sobre el icono hace que `event.target` sea el icono y la acción se ignora silenciosamente.
+
+#### Ejercicio verificable 2
+
+En `delegarAcciones`, ¿para qué sirve la comprobación `!lista.contains(boton)` después de `event.target.closest("button[data-action]")`?
+
+**Respuesta esperada:** Garantiza que el botón encontrado esté realmente dentro de la lista que administra ese listener y no en un ancestro exterior (en caso de que `lista` estuviera anidada dentro de otro botón o componente con `data-action`).
+
 </details>
 
 ### Tema 3: Formularios y validación nativa · Intermedio · 40 min
@@ -146,15 +200,30 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás construir un formulario accesible, combinar restricciones HTML con mensajes específicos, extraer datos con FormData y explicar por qué el servidor debe validar otra vez. Crearás entregas del proyecto sin dejar al usuario adivinar qué dato falló.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Declarar restricciones de entrada con HTML nativo (`required`, `pattern`, `type="number"`, `min`, `step`) y asociar ayuda contextual con `aria-describedby`.
+- Personalizar los mensajes de error con la Constraint Validation API (`setCustomValidity`, `reportValidity`) sin bloquear permanentemente el campo.
+- Extraer valores tipados con `FormData` y justificar por qué la validación en cliente mejora la UX pero nunca sustituye la validación en el servidor.
+
+> **Problema real:** Un formulario define `setCustomValidity("Formato inválido")` al detectar un error, pero olvida limpiarlo en el evento `input`; aunque el usuario corrija el código a `RF-200`, el navegador sigue bloqueando el envío como si el campo continuara inválido.
+
+> **Modelo mental:** Cada control de formulario mantiene un estado interno `ValidityState` evaluado por el navegador; llamar a `setCustomValidity(mensaje)` marca `customError = true` hasta que se restablezca con cadena vacía `""`, y `new FormData(formulario)` captura en un mapa todos los controles con atributo `name` como strings (que deben convertirse explícitamente, como `Number(...)` para valores numéricos).
+
+#### Glosario del tema
+
+- **Constraint Validation API:** Interfaz nativa del navegador (`reportValidity`, `setCustomValidity`, `ValidityState`) para validar formularios y mostrar mensajes accesibles.
+- **`FormData`:** Estructura que recopila los pares clave-valor de un `<form>` a partir del atributo `name` de cada control.
+- **Validación en doble frontera:** Principio de seguridad donde el cliente valida para dar retroalimentación inmediata y el servidor vuelve a validar porque el cliente siempre es manipulable.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```html
 <form id="nueva-guia">
   <label for="numero">Número de guía</label>
@@ -199,6 +268,14 @@ export function prepararFormulario(formulario, alCrear) {
 npm run dev
 ```
 
+> **Trampa común:** Olvidar el atributo `name` en un `<input>` y luego intentar leerlo con `new FormData(formulario).get("peso")`: `FormData` ignora cualquier campo sin `name` y devuelve `null`, provocando que `Number(null)` se convierta silenciosamente en `0`.
+
+#### Ejercicio verificable 3
+
+¿Qué ocurre si eliminas la línea `numero.addEventListener("input", () => numero.setCustomValidity(""));` en `prepararFormulario` y el usuario envía primero un código vacío y luego escribe `RF-200`?
+
+**Respuesta esperada:** El formulario nunca permitirá el envío aunque `RF-200` cumpla `pattern="RF-[0-9]+"`, porque el mensaje personalizado asignado en el evento `invalid` mantiene el campo marcado como inválido hasta que se limpie explícitamente con `setCustomValidity("")`.
+
 </details>
 
 ### Tema 4: Formularios accesibles: validar, anunciar y conservar la entrada · Intermedio · 40 min
@@ -206,15 +283,30 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar implementarás un formulario que muestra un estado comprensible sin borrar lo escrito cuando hay un error. Prerrequisitos: HTML semántico, funciones, eventos y propiedades del DOM. Usa una carpeta vacía; es un ejemplo independiente que funciona sin paquetes.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Implementar validación personalizada con `novalidate` y `event.preventDefault()` que conserve intacto el texto escrito por el usuario cuando ocurre un error.
+- Comunicar estados de validación a tecnologías de asistencia mediante `aria-invalid`, `aria-describedby` y una región viva `role="status"`.
+- Devolver el foco al campo erróneo (`input.focus()`) para que la corrección con teclado sea inmediata.
+
+> **Problema real:** Al enviar un formulario con un código mal escrito, la página se recarga o limpia el campo borrando lo que el usuario tecleó, y el mensaje de error aparece solo en color rojo sin anunciarse a lectores de pantalla ni mover el foco al control que requiere corrección.
+
+> **Modelo mental:** Desactivar los globos nativos con `novalidate` transfiere al código la responsabilidad completa de accesibilidad: `preventDefault()` conserva el estado del DOM y del input, `aria-invalid="true"` marca semánticamente el error en el árbol de accesibilidad, `role="status"` anuncia cambios de `textContent` sin interrumpir abruptamente al usuario y `focus()` sitúa el cursor donde debe corregirse.
+
+#### Glosario del tema
+
+- **`role="status"`:** Región viva implícita (`aria-live="polite"`) que hace que los lectores de pantalla anuncien actualizaciones de texto cuando terminan de hablar.
+- **`aria-invalid`:** Atributo ARIA que indica a las tecnologías de asistencia que el valor actual de un campo no supera la validación.
+- **`novalidate`:** Atributo de `<form>` que desactiva las burbujas de validación nativas del navegador para controlar la presentación y el anuncio de errores con JavaScript.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir formulario-accesible
 cd formulario-accesible
@@ -258,6 +350,14 @@ npx --yes http-server -p 8000 -c-1
 
 Abre `http://localhost:8000`. `-c-1` desactiva la caché para que cada recarga traiga tus cambios.
 
+> **Trampa común:** Insertar dinámicamente el elemento `<p role="status">` en el mismo instante en que se asigna su texto de error; muchos lectores de pantalla solo anuncian cambios en regiones vivas que ya existían en el DOM antes de actualizar su `textContent`.
+
+#### Ejercicio verificable 4
+
+En `formulario.js`, si el usuario escribe `"  ENV-42  "` con espacios al principio y al final y pulsa "Comprobar formato", ¿qué valor toma `aria-invalid` en `#codigo` y por qué?
+
+**Respuesta esperada:** Toma `"false"` (válido), porque `input.value.trim()` elimina los espacios extremos antes de evaluar `/^ENV-\d+$/`, permitiendo tolerar espacios accidentales al pegar el código sin rechazar al usuario.
+
 </details>
 
 ### Tema 5: Web APIs — localStorage e IntersectionObserver · Avanzado · 40 min
@@ -265,10 +365,25 @@ Abre `http://localhost:8000`. `-c-1` desactiva la caché para que cada recarga t
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás persistir una preferencia no sensible, recuperarte de datos dañados y cargar páginas cuando un sentinela se acerque al viewport. Aplicarás ambas APIs a la lista de entregas del proyecto sin bloquear el hilo con eventos scroll continuos.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Persistir preferencias no sensibles en `localStorage` con serialización JSON y recuperación segura frente a datos corruptos o versiones antiguas.
+- Implementar carga paginada bajo demanda con `IntersectionObserver`, `rootMargin` y un bloqueo de reentrada (`cargando`) sin usar listeners de `scroll`.
+- Desconectar el observador (`disconnect()`) cuando ya no quedan páginas o al desmontar el componente.
+
+> **Problema real:** Una aplicación falla con pantalla en blanco al arrancar porque un despliegue anterior guardó un texto plano en `localStorage` que hace fallar `JSON.parse()`, mientras que un scroll infinito basado en el evento `scroll` dispara decenas de peticiones duplicadas por segundo al llegar al final de la lista.
+
+> **Modelo mental:** `localStorage` es un almacenamiento síncrono clave-valor de strings que debe tratarse como entrada no confiable (protegida con `try/catch` y lista blanca de valores); `IntersectionObserver` delega el cálculo de intersección al motor de composición del navegador y entrega notificaciones asíncronas solo cuando el sentinela cruza el margen configurado (`rootMargin`), evitando lecturas costosas de geometría en el hilo principal.
+
+#### Glosario del tema
+
+- **`localStorage`:** Almacenamiento persistente por origen en el navegador que guarda pares clave-valor como strings entre recargas y sesiones.
+- **`IntersectionObserver`:** Web API asíncrona que notifica cuando un elemento observado entra o sale del viewport o de un contenedor raíz con un margen opcional (`rootMargin`).
+- **Sentinela:** Elemento vacío colocado al final de una lista para detectar de forma económica cuándo el usuario se acerca al final y solicitar la siguiente página.
+
+#### LA ANALOGÍA
 **Conceptos clave:** persistencia simple del lado del cliente, observación eficiente de visibilidad.
 
 `localStorage` proporciona una forma simple de persistir datos como strings en el navegador del usuario, sobreviviendo entre recargas de página e incluso entre sesiones completas del navegador (a diferencia de `sessionStorage`, que se limpia al cerrar la pestaña), útil para casos como recordar preferencias del usuario o guardar un borrador de formulario sin necesidad de un servidor. Es importante recordar que `localStorage` solo almacena strings: guardar objetos requiere serializarlos explícitamente con `JSON.stringify()` antes de guardar, y deserializarlos con `JSON.parse()` al leer, y que su capacidad es limitada (típicamente unos pocos megabytes según el navegador), inapropiado para almacenar volúmenes grandes de datos.
@@ -288,7 +403,7 @@ Ambas APIs —`localStorage` e `IntersectionObserver`— ilustran un principio r
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-web-apis
 cd ejemplo-web-apis
@@ -337,6 +452,14 @@ export function observarSiguientePagina(sentinela, cargarPagina) {
 npm run dev
 ```
 
+> **Trampa común:** Omitir la bandera de guardia (`cargando`) dentro del callback de `IntersectionObserver` o no restablecerla en `finally`: si el sentinela permanece visible mientras la petición sigue pendiente, o si `cargarPagina()` rechaza con error, se disparan cargas duplicadas o el scroll infinito queda bloqueado para siempre.
+
+#### Ejercicio verificable 5
+
+En `prepararPreferencias(select)`, ¿qué ocurre si alguien edita manualmente en DevTools la clave `app:filtro` en `localStorage` y guarda el valor `"{mal-json"` antes de recargar la página?
+
+**Respuesta esperada:** `JSON.parse` lanza un `SyntaxError` capturado por el `catch`, se registra una advertencia en consola, se elimina la clave corrupta con `localStorage.removeItem(CLAVE)` y el selector se restablece de forma segura a `"TODAS"`.
+
 </details>
 
 ### Tema 6: ResizeObserver y MutationObserver · Avanzado · 40 min
@@ -344,10 +467,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás reaccionar al tamaño real de un contenedor y a inserciones realizadas por código externo, limitar el alcance observado y liberar ambos observers. Harás que el tablero de la aplicación se adapte sin sondeo ni listeners globales innecesarios.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Adaptar el layout de un componente según su ancho real usando `ResizeObserver` y variables CSS (`--columnas`) en lugar de escuchar el evento global `window.resize`.
+- Detectar inserciones de nodos externos con `MutationObserver` acotando estrictamente la observación a `{ childList: true }`.
+- Devolver una función `destruir()` que desconecte ambos observadores al retirar la vista.
+
+> **Problema real:** Un panel lateral colapsable cambia el ancho del tablero de entregas sin redimensionar la ventana del navegador, dejando las columnas apretadas porque el código escuchaba `window.resize`; simultáneamente, un `MutationObserver` mal configurado con `{ subtree: true, attributes: true }` provoca bucles infinitos al reaccionar a sus propios cambios de atributos.
+
+> **Modelo mental:** `ResizeObserver` observa la caja de contenido de un nodo concreto y entrega su `contentRect` en cada cambio real de tamaño, independientemente de qué lo causó; `MutationObserver` acumula en microtasks los `MutationRecord` producidos por cambios en el árbol DOM, por lo que limitar sus opciones al mínimo necesario (`childList: true`) evita trabajo superfluo y ciclos de retroalimentación.
+
+#### Glosario del tema
+
+- **`ResizeObserver`:** API del navegador que notifica cambios de dimensiones de elementos específicos a partir de `entry.contentRect`.
+- **`MutationObserver`:** API asíncrona que observa cambios estructurales (hijos, atributos o texto) en un nodo del DOM.
+- **Desconexión (`disconnect()`):** Método que detiene todas las observaciones activas y libera las referencias retenidas por el observer.
+
+#### LA ANALOGÍA
 **Conceptos clave:** observación de cambios de tamaño y de cambios en el árbol del DOM.
 
 `ResizeObserver` notifica de forma eficiente cuándo el tamaño de un elemento observado cambia, ya sea por una acción directa del usuario (redimensionar la ventana del navegador) o indirectamente por cambios de layout provocados por otro contenido de la página (como una imagen que termina de cargar y empuja el tamaño de un contenedor adyacente). Antes de esta API, detectar cambios de tamaño de un elemento específico (no de toda la ventana) requería trucos indirectos y menos confiables, como escuchar el evento `resize` global de la ventana y recalcular manualmente el tamaño de cada elemento de interés, un enfoque que además no capturaba cambios de tamaño provocados por causas distintas al redimensionamiento de la ventana completa.
@@ -367,7 +505,7 @@ Es importante desconectar estos observadores explícitamente (`observer.disconne
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-observers
 cd ejemplo-observers
@@ -405,6 +543,14 @@ export function observarPanel(panel, lista) {
 npm run dev
 ```
 
+> **Trampa común:** Activar `{ subtree: true, attributes: true, childList: true }` por defecto en `MutationObserver` cuando solo necesitas detectar hijos directos: cada cambio de clase o estilo en cualquier descendiente dispara el callback, degradando la fluidez de la página.
+
+#### Ejercicio verificable 6
+
+En `observarPanel(panel, lista)`, si otro script cambia un atributo `class` de un `<li>` existente dentro de `lista` sin añadir ni quitar nodos, ¿se ejecutará el callback de `mutaciones`? ¿Por qué?
+
+**Respuesta esperada:** No se ejecutará, porque `mutaciones.observe(lista, { childList: true })` únicamente observa adiciones y eliminaciones de hijos directos de `lista`, ignorando cambios de atributos y mutaciones en descendientes más profundos.
+
 </details>
 
 ### Tema 7: requestAnimationFrame y requestIdleCallback · Avanzado · 40 min
@@ -412,10 +558,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás animar un marcador según tiempo transcurrido, cancelar el ciclo, respetar movimiento reducido y reservar tareas prescindibles para períodos ociosos con fallback. Visualizarás el avance de una entrega del proyecto sin ligar velocidad al número de frames.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Animar transformaciones en JavaScript sincronizadas con el repintado mediante `requestAnimationFrame` y cálculo de progreso basado en `timestamp`.
+- Respetar la preferencia del sistema `prefers-reduced-motion: reduce` y devolver una función de cancelación con `cancelAnimationFrame`.
+- Planificar tareas no urgentes con `requestIdleCallback` incorporando un fallback seguro para navegadores que no lo implementan (como Safari).
+
+> **Problema real:** Una barra de progreso animada incrementando `x += 4` en cada frame corre al doble de velocidad en monitores de 120 Hz que en pantallas de 60 Hz, ignora a usuarios sensibles al movimiento y falla con `TypeError` en Safari al invocar `requestIdleCallback` sin comprobar soporte.
+
+> **Modelo mental:** El navegador ejecuta `requestAnimationFrame` justo antes de la fase de estilo, layout y pintado de cada frame entregando un `DOMHighResTimeStamp` monótono: derivar el progreso de `(timestamp - inicio) / duracionMs` desacopla la duración real de la tasa de refresco; por su parte, `requestIdleCallback` aprovecha el tiempo sobrante al final del frame para tareas diferibles sin competir con la interacción del usuario.
+
+#### Glosario del tema
+
+- **`requestAnimationFrame` (rAF):** API que agenda un callback justo antes del próximo repintado del navegador, recibiendo un `timestamp` de alta precisión.
+- **`requestIdleCallback`:** API que programa trabajo de baja prioridad en ventanas ociosas del hilo principal, con opción de `timeout` máximo.
+- **`prefers-reduced-motion`:** Media query del sistema operativo que indica que el usuario prefiere reducir o eliminar animaciones continuas.
+
+#### LA ANALOGÍA
 **Conceptos clave:** sincronización con el ciclo de renderizado, trabajo de baja prioridad en tiempo ocioso.
 
 `requestAnimationFrame(callback)` programa la ejecución de `callback` justo antes de que el navegador realice el siguiente repintado visual de la página, típicamente sincronizado con la frecuencia de actualización de la pantalla del usuario (comúnmente 60 veces por segundo). Esto lo hace la herramienta correcta para cualquier animación programada directamente en JavaScript (en vez de usar animaciones CSS, que suelen ser preferibles cuando son suficientes para el efecto deseado): usar `setTimeout` con un intervalo fijo para animaciones produce resultados visualmente inconsistentes, porque no está sincronizado con el ciclo real de repintado del navegador y puede disparar la actualización en momentos que no coinciden con cuándo el navegador realmente va a repintar la pantalla, mientras que `requestAnimationFrame` garantiza que cada actualización de la animación ocurra exactamente en sincronía con un repintado real, evitando tanto actualizaciones desperdiciadas (que ocurren pero nunca se muestran porque el navegador aún no repintó) como saltos visuales perceptibles.
@@ -435,7 +596,7 @@ Ambas APIs, junto con los observadores del Tema 6, forman parte de un conjunto m
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-animacion
 cd ejemplo-animacion
@@ -474,6 +635,14 @@ export function cuandoHayaTiempo(tarea) {
 ```bash
 npm run dev
 ```
+
+> **Trampa común:** Animar propiedades de geometría como `left` o `width` dentro de `requestAnimationFrame` en vez de `transform`, o calcular el avance sumando píxeles fijos por frame; lo primero fuerza recalcular layout en cada frame y lo segundo hace que la duración varíe según los Hz de la pantalla.
+
+#### Ejercicio verificable 7
+
+En `animarMarcador(elemento, destinoPx, duracionMs = 800)`, ¿qué sucede si el usuario tiene activada la preferencia de movimiento reducido en su sistema operativo?
+
+**Respuesta esperada:** La comprobación `matchMedia("(prefers-reduced-motion: reduce)").matches` devuelve `true`, coloca inmediatamente el marcador en su posición final `translateX(${destinoPx}px)` sin iniciar ningún bucle `requestAnimationFrame` y retorna una función de cancelación vacía `() => {}`.
 
 </details>
 

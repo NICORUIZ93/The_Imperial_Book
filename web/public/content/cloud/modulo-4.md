@@ -7,10 +7,21 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a desplegar la función confirmar-entrega del proyecto integrador RutaFlow y a medir con números reales la diferencia entre su primera invocación y las siguientes. Prerrequisitos: Módulo 1 (floci start, eval $(floci env)).
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Desplegar la función `confirmar-entrega` del proyecto integrador RutaFlow empaquetada correctamente en formato ZIP.
+- Medir con `time` la diferencia real entre una primera invocación (cold start) y las invocaciones subsecuentes (warm start).
+- Evaluar cuándo serverless con Lambda es ventajoso frente a servidores dedicados y cuándo conviene elegir runtimes compilados o concurrencia aprovisionada.
+
+*Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).*
+
+> **Problema real:** Un equipo de RutaFlow evalúa mover `api-rastreo` —un endpoint síncrono que los clientes consultan en vivo esperando respuestas menores a 100 ms— a Lambda en Node.js sin concurrencia aprovisionada. En horas valle, cada primera petición sufre un cold start de varios cientos de milisegundos, degradando la experiencia percibida.
+
+> **Modelo mental:** Serverless es como pedir un taxi bajo demanda en lugar de alquilar un coche las 24 horas: solo pagas por el tiempo exacto de viaje, pero el primer viaje después de un rato sin coches cerca tiene una pequeña espera de arranque (cold start) mientras llega el vehículo.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     RuntimeChoice["Runtime elegido"]
@@ -18,15 +29,21 @@ flowchart LR
     RuntimeChoice -->|"Cold start aceptable<br/>Eventos asíncrono"| NodeJS["Node.js (sin provisioned)"]
 ```
 
-#### ► CUÁNDO NO USAR ESTO
+#### CUÁNDO NO USAR ESTO
 Escenario: RutaFlow considera cambiar confirmar-entrega de Node.js a Go para reducir cold start en una nueva función: "api-rastreo" que usuarios llaman directamente (esperan &lt;100ms).
+
+#### Glosario del tema
+
+- **Serverless (FaaS):** Modelo de ejecución donde el proveedor aprovisiona, escala y cobra el cómputo únicamente durante la ejecución de cada función, sin capacidad reservada 24/7.
+- **Cold start:** Latencia adicional de la primera invocación cuando Lambda debe inicializar un entorno de ejecución nuevo, cargar el runtime y evaluar el código fuera del handler.
+- **Provisioned Concurrency:** Configuración que mantiene entornos de ejecución pre-inicializados para eliminar cold starts en rutas críticas sensibles a latencia, a cambio de un coste fijo base.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```error-output
 {
   "errorMessage": "index.handler is undefined or not exported",
@@ -70,6 +87,14 @@ flowchart LR
     B["Serverless (Lambda)\nSin capacidad reservada\nSe aprovisiona por invocación,\ncoste solo mientras se ejecuta"]
 ```
 
+> **Trampa común:** Comprimir la carpeta contenedora en lugar del archivo `index.js` en la raíz del ZIP, o subir un ZIP vacío. `create-function` acepta el archivo sin validar el export y el fallo `Runtime.HandlerNotFound` solo aparece hasta el primer `invoke`.
+
+#### Ejercicio verificable 1
+
+Si `aws lambda create-function` termina con éxito para `confirmar-entrega`, pero al ejecutar `aws lambda invoke` aparece `Runtime.HandlerNotFound` con `index.handler is undefined or not exported`, ¿cuál es la causa más probable y cómo la verificas en el ZIP?
+
+**Respuesta esperada:** El archivo `index.js` no está en la raíz del ZIP (o el ZIP está vacío, o no exporta `handler` como `exports.handler`). Se verifica listando el contenido del paquete con `unzip -l funcion.zip` para confirmar que `index.js` aparece en la raíz y exporta `handler`.
+
 </details>
 
 ### Tema 2: Estructura de una función Lambda · Avanzado · 25 min
@@ -77,15 +102,32 @@ flowchart LR
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a hacer que confirmar-entrega reciba y valide un comando real de entrega con el contrato shipmentId + recipientPin que escribirás en tu propio handler. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Implementar el handler `exports.handler = async (event) => { ... }` de `confirmar-entrega` para validar el contrato `shipmentId` + `recipientPin` (6 dígitos).
+- Distinguir la función de `event` (datos de negocio de la invocación) frente a `context` (metadatos de ejecución) y el carácter efímero de la memoria en Lambda.
+- Validar localmente la lógica del handler con pruebas unitarias en Jest antes de empaquetar y desplegar con `update-function-code`.
+
+*Prerrequisitos: Tema 1 de este módulo.*
+
+> **Problema real:** Un desarrollador guarda en una variable global en memoria un mapa de entregas recién confirmadas asumiendo que sobrevivirá entre peticiones. Cuando Lambda escala a múltiples instancias o recicla el contenedor, las invocaciones siguientes pierden ese estado de forma aleatoria y producen errores difíciles de reproducir.
+
+> **Modelo mental:** Una función Lambda es una función pura con efecto controlado: recibe un `event`, consulta metadatos en `context` si los necesita y devuelve un resultado; cualquier estado que deba sobrevivir más allá de esa ejecución debe persistirse fuera (DynamoDB, S3, RDS).
+
+#### Glosario del tema
+
+- **Handler:** Punto de entrada exportado (ej. `index.handler`) que el runtime de Lambda invoca cada vez que llega una petición o evento.
+- **Event:** Objeto JSON deserializado que contiene los datos de negocio específicos de la invocación actual (por ejemplo, `shipmentId` y `recipientPin`).
+- **Ejecución sin estado (stateless):** Principio por el cual una función Lambda no debe depender de variables en memoria local entre invocaciones, ya que los entornos pueden crearse, escalarse o destruirse en cualquier momento.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 npm init -y
 npm install --save-dev jest
@@ -192,6 +234,14 @@ aws lambda invoke --function-name confirmar-entrega --payload '{"shipmentId":"en
   --cli-binary-format raw-in-base64-out salida.json && cat salida.json
 ```
 
+> **Trampa común:** Olvidar re-empaquetar `funcion.zip` y ejecutar `aws lambda update-function-code` después de editar `index.js`, o pasar `--payload` sin `--cli-binary-format raw-in-base64-out` en AWS CLI v2. En el primer caso pruebas código viejo; en el segundo, el CLI rechaza el JSON plano.
+
+#### Ejercicio verificable 2
+
+¿Qué devuelve `confirmar-entrega` cuando se invoca con `{"shipmentId":"env-4471","recipientPin":"1234"}` frente a `{"shipmentId":"env-4471","recipientPin":"837201"}`, y por qué las pruebas con Jest ahorran tiempo antes de ejecutar `update-function-code`?
+
+**Respuesta esperada:** Con `"1234"` lanza un `TypeError` (`{"errorType":"TypeError","errorMessage":"comando de entrega inválido"}`) porque el PIN no cumple `/^\d{6}$/`; con `"837201"` devuelve `{"shipmentId":"env-4471","status":"delivered"}`. Ejecutar Jest valida los cuatro casos en milisegundos sin necesidad de comprimir el ZIP ni redesplegar la Lambda en cada cambio.
+
 </details>
 
 ### Tema 3: Runtimes — Node.js, Python, Java, Go · Avanzado · 25 min
@@ -199,15 +249,32 @@ aws lambda invoke --function-name confirmar-entrega --payload '{"shipmentId":"en
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a comprobar en vivo qué pasa cuando el código de confirmar-entrega necesita una dependencia que el runtime de Node.js no trae incluida, y aprenderás a empaquetar correctamente con dependencias REALES del proyecto integrador. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Explicar cómo el runtime de Lambda traduce eventos entrantes al lenguaje elegido y ejecuta tu handler.
+- Integrar una dependencia real (`@aws-sdk/client-dynamodb`) en `confirmar-entrega` para persistir entregas en la tabla `ShipmentEvents`.
+- Empaquetar correctamente `index.js` junto con `node_modules/` en el ZIP de despliegue y diferenciar errores de cliente (4xx) frente a fallos de infraestructura (5xx).
+
+*Prerrequisitos: Tema 2 de este módulo.*
+
+> **Problema real:** Un desarrollador prueba su handler en local donde `@aws-sdk/client-dynamodb` está instalado globalmente o en un directorio padre, pero al desplegar solo comprime `index.js` sin `node_modules/`. Al llegar tráfico en producción, todas las invocaciones explotan con `Cannot find module '@aws-sdk/client-dynamodb'`.
+
+> **Modelo mental:** El runtime de Lambda te da el intérprete del lenguaje (Node.js, Python, Java, Go) y el puente de eventos, pero tu ZIP es la maleta autocontenida que debe llevar tu código y cualquier librería externa que necesite para correr en un contenedor aislado.
+
+#### Glosario del tema
+
+- **Runtime de Lambda:** Entorno de ejecución gestionado específico de un lenguaje y versión (ej. `nodejs24.x`, `python3.12`) que recibe eventos, invoca tu handler y serializa la respuesta.
+- **Deployment package (ZIP):** Archivo comprimido autocontenido que incluye el código del handler y sus dependencias (`node_modules/` en Node.js) en la estructura esperada por el runtime.
+- **Inicialización fuera del handler:** Patrón recomendado de instanciar clientes SDK (como `DynamoDBClient`) fuera de `exports.handler` para reutilizar conexiones TCP entre invocaciones cálidas.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 Tu código (handler + dependencias)
           │
@@ -280,6 +347,14 @@ aws lambda invoke --function-name confirmar-entrega \
   --cli-binary-format raw-in-base64-out salida.json && cat salida.json
 ```
 
+> **Trampa común:** Incluir `devDependencies` pesadas (como `jest` y todo su árbol) en `node_modules/` dentro del ZIP de producción, lo que dispara el tamaño del paquete y alarga los cold starts. Usa `npm ci --omit=dev` o un bundler antes de comprimir para producción.
+
+#### Ejercicio verificable 3
+
+En el `index.js` con `DynamoDBClient`, ¿por qué el `client` se instancia fuera de `exports.handler`, y qué ocurre en el bloque `catch` si la tabla `ShipmentEvents` no existe (`ResourceNotFoundException`) frente a un fallo de red inesperado?
+
+**Respuesta esperada:** Instanciar `DynamoDBClient` fuera del handler permite reutilizar el cliente y sus conexiones entre invocaciones cálidas, reduciendo latencia. Si la tabla no existe (`ResourceNotFoundException`), el `catch` captura el error y devuelve `{ statusCode: 400, errorType: 'ClientError', ... }`; ante un fallo de red o infraestructura distinto, `throw error` lo re-lanza para que Lambda lo marque como fallo 5xx y permita reintentos.
+
 </details>
 
 ### Tema 4: Payload de entrada y respuesta · Avanzado · 25 min
@@ -287,15 +362,32 @@ aws lambda invoke --function-name confirmar-entrega \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a envolver confirmar-entrega en el formato de respuesta que va a exigir API Gateway en el Módulo 6, siempre dentro del proyecto integrador RutaFlow. Prerrequisitos: Temas 2-3 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Adaptar la salida de `confirmar-entrega` al contrato HTTP proxy que exige API Gateway (`statusCode` + `body` serializado como string JSON).
+- Separar errores de validación del cliente (`400` con lista detallada de campos) de errores internos del servidor (`500` con respuesta genérica y trazas completas solo en logs).
+- Verificar con `aws lambda invoke` que el payload devuelto cumple exactamente la estructura esperada por API Gateway.
+
+*Prerrequisitos: Temas 2-3 de este módulo.*
+
+> **Problema real:** Tras conectar `confirmar-entrega` detrás de API Gateway, todas las peticiones empiezan a responder `502 Bad Gateway` porque la Lambda devolvía un objeto plano `{ shipmentId, status }` o un `body` como objeto JavaScript sin `JSON.stringify`, violando el contrato de integración proxy.
+
+> **Modelo mental:** En una invocación directa, tu Lambda devuelve cualquier JSON libre; detrás de API Gateway en modo proxy, tu Lambda debe devolver un sobre HTTP estructurado (`statusCode`, `headers` opcional y `body` siempre como cadena de texto) para que el gateway sepa exactamente qué código HTTP y cuerpo enviar al cliente.
+
+#### Glosario del tema
+
+- **Integración proxy (API Gateway):** Modo en el que API Gateway pasa la petición HTTP completa en `event` y espera que la Lambda devuelva `{ statusCode, headers, body }` donde `body` es un string.
+- **Error 4xx vs. 5xx:** Convención HTTP donde `400` indica un problema en los datos enviados por el cliente (no debe reintentarse igual) y `500` indica un fallo interno del servidor (sin exponer stack traces al exterior).
+- **Serialización de `body`:** Conversión explícita del objeto de respuesta a cadena JSON mediante `JSON.stringify(...)` requerida por el contrato de respuesta HTTP de API Gateway.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```javascript
 exports.handler = async (event) => {
   const errors = [];
@@ -387,6 +479,14 @@ aws lambda invoke --function-name confirmar-entrega --payload '{"shipmentId":"en
   --cli-binary-format raw-in-base64-out salida.json && cat salida.json
 ```
 
+> **Trampa común:** Devolver `body: { shipmentId: ... }` como objeto literal en vez de `JSON.stringify(...)`, o devolver `error.stack` en la respuesta `500`. Lo primero provoca `502 Bad Gateway` en API Gateway; lo segundo filtra rutas internas y detalles de infraestructura a clientes externos.
+
+#### Ejercicio verificable 4
+
+Si invocas el handler con `{"shipmentId":"env-4471"}` (sin `recipientPin`), ¿qué `statusCode` y qué estructura en `body` devuelve la función, y por qué no deberías devolver un `500` en ese caso?
+
+**Respuesta esperada:** Devuelve `statusCode: 400` y un `body` serializado con `JSON.stringify` indicando que `recipientPin` es requerido (o `{"error":"comando inválido"}` en la versión compacta). No debe devolverse `500` porque el fallo proviene de datos incompletos enviados por el cliente, no de una avería interna del servidor.
+
 </details>
 
 ### Tema 5: Versionado y alias · Avanzado · 25 min
@@ -394,15 +494,32 @@ aws lambda invoke --function-name confirmar-entrega --payload '{"shipmentId":"en
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a publicar una versión fija de confirmar-entrega y a mover un alias produccion entre versiones, simulando un rollback real en el proyecto integrador. Prerrequisitos: Temas 1-4 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Publicar versiones inmutables de `confirmar-entrega` a partir de `$LATEST` mediante `aws lambda publish-version`.
+- Crear y apuntar alias estables (`produccion`, `canary`) hacia versiones numeradas para desacoplar a los invocadores del número de versión.
+- Configurar tráfico ponderado (canary) o ejecutar un rollback instantáneo redirigiendo el alias sin modificar código ni reempaquetar ZIPs.
+
+*Prerrequisitos: Temas 1-4 de este módulo.*
+
+> **Problema real:** Un equipo apunta API Gateway directamente a `$LATEST` en producción. Cuando alguien sube un cambio en pruebas con `update-function-code`, el nuevo código entra inmediatamente a todos los usuarios sin validación; al detectar un bug crítico, el equipo tarda minutos buscando el ZIP anterior para revertirlo.
+
+> **Modelo mental:** `$LATEST` es tu borrador editable; cada versión publicada (`1`, `2`, `3`) es una copia sellada e inmutable en archivo; un alias (`produccion`) es un letrero móvil que apunta a una versión sellada y te permite cambiar de versión o hacer rollback en un segundo.
+
+#### Glosario del tema
+
+- **`$LATEST`:** Puntero mutable que siempre refleja el último código y configuración subidos a una función Lambda; no debe usarse como destino directo de producción.
+- **Versión publicada:** Instantánea numerada (`1`, `2`, ...) e inmutable del código y configuración de una Lambda en el momento de ejecutar `publish-version`.
+- **Alias (y routing ponderado):** Puntero con nombre (ej. `produccion` o `canary`) hacia una versión publicada, que opcionalmente reparte un porcentaje de tráfico (`AdditionalVersionWeight`) hacia una segunda versión para despliegues progresivos.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 aws lambda publish-version --function-name confirmar-entrega
 # Devuelve: "Version": "2"
@@ -432,6 +549,14 @@ aws lambda invoke --function-name confirmar-entrega:produccion \
   --cli-binary-format raw-in-base64-out salida.json && cat salida.json
 ```
 
+> **Trampa común:** Actualizar `$LATEST` con `update-function-code` y asumir que el alias `produccion` ya ejecuta el código nuevo. Un alias apunta a una versión inmutable (por ejemplo, `1`); para que `produccion` reciba los cambios debes publicar una nueva versión y luego mover el alias con `update-alias`.
+
+#### Ejercicio verificable 5
+
+Si el alias `canary` apunta a la versión `1` con `AdditionalVersionWeight={"2"=0.10}` y detectas errores en la versión `2`, ¿qué porcentaje de tráfico estaba yendo a la versión `2` y qué comando conceptual necesitas para revertir el 100 % del tráfico a la versión `1`?
+
+**Respuesta esperada:** El 10 % del tráfico iba a la versión `2` y el 90 % restante a la versión `1`. Para revertir el 100 % a la versión `1` de forma instantánea, actualizas el alias con `aws lambda update-alias` apuntando `--function-version 1` y limpiando `--routing-config AdditionalVersionWeights={}`, sin necesidad de reempaquetar código.
+
 </details>
 
 ### Tema 6: Integración con S3, DynamoDB Streams y API Gateway · Avanzado · 25 min
@@ -439,15 +564,32 @@ aws lambda invoke --function-name confirmar-entrega:produccion \
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a cerrar el ciclo completo del proyecto integrador RutaFlow: conectar DeliveryCommands (Módulo 3) para que dispare confirmar-entrega automáticamente, sin que nadie la invoque a mano. Prerrequisitos: Módulo 3 completo, Temas 1-5 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Distinguir los modelos de invocación síncrona (API Gateway), asíncrona (S3) y basada en sondeo / event source mapping (SQS y DynamoDB Streams).
+- Conectar la cola `DeliveryCommands` con `confirmar-entrega` mediante `create-event-source-mapping` para procesar entregas automáticamente sin invocación manual.
+- Configurar `ReportBatchItemFailures` y una Dead Letter Queue (`DeliveryCommands-DLQ`) para aislar mensajes envenenados sin perder el resto del lote.
+
+*Prerrequisitos: Módulo 3 completo, Temas 1-5 de este módulo.*
+
+> **Problema real:** En un lote de 5 mensajes enviados desde `DeliveryCommands`, el tercer mensaje tiene un JSON corrupto que hace fallar `confirmar-entrega`. Sin `ReportBatchItemFailures` ni DLQ, Lambda reintenta los 5 mensajes completos una y otra vez, reprocesando entregas ya confirmadas hasta que el lote completo caduca.
+
+> **Modelo mental:** Un event source mapping es un recolector automático que vigila la cola SQS o el stream de DynamoDB, agrupa registros en lotes (`--batch-size`) y se los entrega a tu Lambda; la DLQ es la bandeja de cuarentena donde terminan únicamente los mensajes que fallan repetidamente.
+
+#### Glosario del tema
+
+- **Event Source Mapping:** Recurso gestionado de Lambda que lee continuamente registros de fuentes basadas en sondeo (como SQS o DynamoDB Streams) e invoca tu función con lotes de eventos.
+- **ReportBatchItemFailures:** Modo de respuesta en event source mappings que permite a la Lambda reportar solo los IDs de mensajes fallidos dentro de un lote, confirmando los exitosos.
+- **Dead Letter Queue (DLQ):** Cola secundaria donde se redirigen mensajes que no pudieron procesarse tras agotar sus reintentos, preservándolos para diagnóstico sin bloquear la cola principal.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 aws sqs create-queue --queue-name DeliveryCommands-DLQ
 # Obtén DLQ ARN, configura el mapping:
@@ -477,6 +619,14 @@ aws dynamodb query --table-name ShipmentEvents --key-condition-expression "shipm
   --expression-attribute-values '{":id":{"S":"env-4471"}}'
 ```
 
+> **Trampa común:** Esperar que `event.shipmentId` venga en la raíz del evento cuando la Lambda es disparada por SQS. En un trigger de SQS, Lambda recibe `{ Records: [ { body: "{\"shipmentId\":...}" } ] }`, por lo que el handler debe iterar `event.Records` y hacer `JSON.parse(record.body)`.
+
+#### Ejercicio verificable 6
+
+¿Qué diferencia operativa existe entre invocar `confirmar-entrega` desde API Gateway frente a conectarla a `DeliveryCommands` (SQS) con `--batch-size 5`, y por qué conviene habilitar `ReportBatchItemFailures` en este último caso?
+
+**Respuesta esperada:** API Gateway invoca la Lambda de forma síncrona esperando una respuesta HTTP (`statusCode`/`body`) por cada petición individual, mientras SQS usa un event source mapping que agrupa hasta 5 mensajes en `event.Records` de manera asíncrona. Habilitar `ReportBatchItemFailures` evita que un solo mensaje inválido obligue a reintentar los otros 4 mensajes válidos del mismo lote.
+
 </details>
 
 ### Tema 7: Deprecaciones en la nube: encontrar a tiempo runtimes y versiones que dejan de tener soporte · Avanzado · 35 min
@@ -484,10 +634,21 @@ aws dynamodb query --table-name ShipmentEvents --key-condition-expression "shipm
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Necesitas `jq` 1.6 o superior (`brew install jq` o `apt install jq`). Crea academia-labs/cloud/deprecaciones. En una cuenta real, el inventario sale de aws lambda list-functions y el calendario de la tabla oficial de runtimes de Lambda.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Cruzar un inventario de funciones Lambda (`inventario.json`) contra un calendario de fin de soporte (`calendario.json`) usando `jq`.
+- Clasificar automáticamente cada función por nivel de urgencia (`DESCONOCIDO`, `VENCIDO`, ventana de aviso `<= 180 días` y `ok`).
+- Integrar una auditoría reproducible de deprecaciones para planificar migraciones de runtime antes de que AWS bloquee actualizaciones de funciones obsoletas.
+
+*Prerrequisitos: Necesitas `jq` 1.6 o superior (`brew install jq` o `apt install jq`). Crea `academia-labs/cloud/deprecaciones`. En una cuenta real, el inventario sale de `aws lambda list-functions` y el calendario de la tabla oficial de runtimes de Lambda.*
+
+> **Problema real:** Un equipo intenta desplegar un parche de seguridad urgente en `cotizar-envio`, pero AWS rechaza `update-function-code` porque el runtime `nodejs18.x` superó su fecha de bloqueo de actualizaciones. Lo que debía ser un hotfix de 10 minutos se convierte en una migración de emergencia bajo presión.
+
+> **Modelo mental:** Controlar deprecaciones en la nube es como llevar el vencimiento de pasaportes de todo un equipo: no esperas al día del vuelo para revisarlos; cruzas periódicamente tu inventario contra el calendario oficial y disparas una alerta con seis meses de margen.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     I["inventario de funciones"] --> C["cruce con el calendario oficial"]
@@ -496,12 +657,18 @@ flowchart LR
     C --> O["ok"]
 ```
 
+#### Glosario del tema
+
+- **Deprecación de runtime:** Proceso escalonado en AWS Lambda donde un runtime deja de recibir parches de seguridad y posteriormente bloquea la creación y actualización de funciones que lo usan.
+- **Ventana de aviso (`AVISO_DIAS`):** Margen preventivo (por ejemplo, 180 días) antes de la fecha de fin de soporte para planificar, probar y migrar funciones sin urgencias.
+- **Inventario automatizado:** Extracción periódica de metadatos reales (`aws lambda list-functions`) para detectar drift de versiones sin depender de hojas de cálculo manuales.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```json
 {
@@ -576,6 +743,14 @@ notificar-cliente  nodejs22.x   vence en 163 días: planear migración
 procesar-foto      python3.12   ok hasta 2028-10-31
 liquidar           java21       ok hasta 2029-06-30
 ```
+
+> **Trampa común:** Ignorar runtimes que no aparecen en `calendario.json` en lugar de marcarlos con máxima prioridad (`0: DESCONOCIDO`). Si un equipo adopta un runtime nuevo o antiguo que no está en tu tabla local y el script lo trata como `ok`, las funciones quedan fuera de radar hasta que vencen.
+
+#### Ejercicio verificable 7
+
+Según la salida de `./deprecaciones.sh` con `HOY=2026-11-18` y `AVISO_DIAS=180`, ¿por qué `notificar-cliente` (`nodejs22.x`) aparece con aviso de migración mientras `procesar-foto` (`python3.12`) aparece como `ok`, y en qué posición saldría una función con runtime `ruby3.2` que no esté en `calendario.json`?
+
+**Respuesta esperada:** `notificar-cliente` vence en `163` días (`2027-04-30`), que es menor o igual a `AVISO_DIAS=180`, por lo que entra en prioridad `2` ("planear migración"), mientras `python3.12` vence en `2028-10-31` (más de 180 días, prioridad `3`). Una función con `ruby3.2` ausente en `calendario.json` recibiría prioridad `0` (`DESCONOCIDO: agrégalo al calendario`) y aparecería al principio de la lista, incluso antes que las vencidas.
 
 </details>
 

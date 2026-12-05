@@ -54,4 +54,15 @@ export const KOTLIN_MODULES: CourseModule[] = [
     ['¿Qué garantiza la "concurrencia estructurada" que un callback o thread manual no garantiza?', '¿Cuándo usarías StateFlow en vez de un Flow normal para representar estado de UI?'],
     ['Kotlin Coroutines'],
     'Función suspendida que combina dos fuentes de datos con manejo de errores estructurado.'),
+  m(4, 'Kotlin avanzado: Serialización tipada, Testing de Coroutines, Ktor y DSLs', 'Serialización, Testing y DSLs', 'Experto', '4 h', '#7f52ff',
+    'Deserializa contratos JSON polimórficos sin reflexión mediante kotlinx.serialization, prueba Flow/coroutines determinísticamente con runTest y construye DSLs seguros con @DslMarker.',
+    ['kotlinx.serialization polimórfico sin reflexión e ignoreUnknownKeys', 'Testing determinista de Coroutines y Flow con runTest y TestDispatcher', 'DSLs declarativos con lambdas con receptor y protección @DslMarker'],
+    [
+      'Modela una sealed interface @Serializable tolerando campos nuevos desconocidos del backend',
+      'Reemplaza esperas reales en tests por runTest + StandardTestDispatcher sin flakiness',
+      'Diseña un mini-DSL anotado con @DslMarker bloqueando anidamientos inválidos en compilación',
+    ],
+    ['¿Por qué kotlinx.serialization supera a Gson al trabajar con tipos no nulos y R8?', '¿Qué ventaja aporta StandardTestDispatcher dentro de runTest?'],
+    ['Kotlin', 'kotlinx.serialization', 'Coroutines Test', 'Ktor'],
+    'Suite tipada con serialización polimórfica, tests deterministas <100 ms y DSL protegido con @DslMarker.'),
 ];

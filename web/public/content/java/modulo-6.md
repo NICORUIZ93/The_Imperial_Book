@@ -101,7 +101,7 @@ cuando un archivo no existe, el error debe decir cuál faltó. ¿Con qué herram
 - **Ejemplo:** `Files.readString(Path.of("data/inexistente.txt"))` termina con `NoSuchFileException: data/inexistente.txt`.
 - **Error típico:** capturar `Exception` y mostrar «error de archivo», perdiendo la ruta que lo explica.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -613,7 +613,7 @@ texto. Las fechas de los pedidos también deben viajar sin perder su significado
 - **Ejemplo:** renombrar `precio` a `valor` en el record rompe la lectura de todos los `catalogo.json` antiguos.
 - **Error típico:** serializar objetos de dominio con campos internos que nunca debieron salir del programa.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1013,7 +1013,7 @@ de la aplicación, donde no hay una carpeta `src/main/resources`. ¿Cómo se lee
 - **Ejemplo:** `cargador.getResourceAsStream("data/plantilla-nota.txt")`.
 - **Error típico:** con `ClassLoader`, empezar el nombre con `/`: devuelve `null`. La barra inicial solo vale con `Clase.class.getResourceAsStream`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

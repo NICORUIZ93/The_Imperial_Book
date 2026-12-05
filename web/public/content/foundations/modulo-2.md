@@ -125,7 +125,7 @@ cliente. ¿Dónde conviene guardar los envíos para encontrarlos por guía sin e
 - **Ejemplo:** `porGuia.get("RF-999")` devuelve `null` porque esa guía no existe.
 - **Error típico:** usar el resultado sin comprobarlo: `porGuia.get("RF-999").destino()` termina con `NullPointerException`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Antes de elegir, escribe la operación que tu programa hará miles de veces. Si importan el orden o la posición,
 usa una lista. Si buscas por un identificador, usa un mapa. Si solo preguntas «¿está o no está?», usa un
 conjunto. Si varios datos siempre viajan juntos y no cambian, usa un record.
@@ -382,7 +382,7 @@ estructura respeta cada una?
 - **Ejemplo:** `long inicio = System.nanoTime(); ... double segundos = (System.nanoTime() - inicio) / 1e9;`.
 - **Error típico:** medir una sola vez algo que dura microsegundos; el ruido del sistema y el compilador JIT de Java dominan y la cifra engaña.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Una pila y una cola guardan lo mismo; cambia **por dónde sale** el siguiente elemento. En la pila sale el más
 reciente. En la cola sale el más antiguo.
 
@@ -649,7 +649,7 @@ lento. ¿Se puede aprovechar que el arreglo está ordenado? ¿Y qué pasa si alg
 - **Ejemplo:** `assert !estaEntre(valores, objetivo, 0, n - 1) || estaEntre(valores, objetivo, izquierda, derecha);`.
 - **Error típico:** escribir `derecha = medio` en vez de `medio - 1`: el rango puede no achicarse y el bucle no termina.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 La búsqueda lineal no necesita nada del arreglo. Por eso, en el peor caso, compara todos los elementos.
 
 La búsqueda binaria aprovecha el orden. Mira el elemento del centro. Si es el objetivo, termina. Si es menor,
@@ -1052,7 +1052,7 @@ programa cuando crecen sus datos?
 - **Ejemplo:** `if (n <= 1) return 1;` en el factorial.
 - **Error típico:** un caso base que nunca se alcanza, como `n == 0` cuando `n` baja de 2 en 2 desde un impar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 **Paso 1: contar.** Toma un método que suma pesos y guarda el mayor. Cuenta cada operación elemental. Antes
 del bucle hay 2 asignaciones. En cada vuelta hay una suma y una comparación: 2 por elemento. En el peor caso,
 cada peso supera al anterior y se suma una asignación más en `n - 1` vueltas. Total: `T(n) = 2 + 2n + (n - 1) = 3n + 1`.
@@ -1612,7 +1612,7 @@ descartando mitades?
 - **Ejemplo:** el recorrido en orden del árbol del tema da `[20, 30, 40, 50, 60, 70, 80]`.
 - **Error típico:** visitar el nodo antes que su subárbol izquierdo: el resultado ya no sale ordenado.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Para **insertar**, empieza en la raíz y compara. Si el valor es menor, baja a la izquierda; si es mayor, a la
 derecha. Repite hasta encontrar un lugar vacío (`null`) y ahí crea el nodo.
 
@@ -1948,7 +1948,7 @@ búsqueda binaria necesitaba unas 10 comparaciones con 1000 guías. El mapa pare
 - **Ejemplo:** `String`, `Integer` y los `record` ya traen `equals` y `hashCode` correctos y no cambian: son buenas claves.
 - **Error típico:** usar como clave una lista y luego modificarla: `get` devuelve `null` aunque el par siga en la tabla.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Una tabla hash hace tres pasos para guardar o buscar:
 1. Calcula el hash de la clave: un número entero.
 2. Lo reduce a una posición con el resto de la división: `hash % capacidad`. Con 8 cubetas, el resto va de 0 a 7.
@@ -2299,7 +2299,7 @@ tramos hasta la ciudad E? Un árbol no sirve: aquí hay varios caminos hacia el 
 - **Ejemplo:** `Deposito → B → D → E`, con 3 tramos.
 - **Error típico:** usar DFS para buscarlo: DFS encuentra **un** camino, no necesariamente el más corto.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Los dos recorridos comparten un esqueleto: sacar un vértice pendiente, visitarlo y agregar sus vecinos no vistos.
 La diferencia es la estructura de pendientes, que ya conoces del Tema 2.
 
@@ -2605,7 +2605,7 @@ cuatro cajas. Pero 4 + 4 son solo dos. ¿Cómo encontrar siempre el mínimo sin 
 - **Ejemplo:** para 8 kg toma 5 y luego tres de 1: cuatro cajas.
 - **Error típico:** suponer que es óptimo sin buscar un contraejemplo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Mira `fib(5) = fib(4) + fib(3)`. A su vez, `fib(4) = fib(3) + fib(2)`. `fib(3)` ya aparece dos veces, y cada
 una vuelve a pedir `fib(2)` y `fib(1)`. El árbol de llamadas se duplica en cada nivel: el costo crece cerca de
 `O(2ⁿ)`.

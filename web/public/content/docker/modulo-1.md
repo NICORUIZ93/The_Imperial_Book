@@ -9,10 +9,22 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás configurar un healthcheck y depends_on: condition: service_healthy para que un servicio espere disponibilidad real, no solo el arranque del proceso de otro.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Definir un `healthcheck` real dentro de `compose.yaml` que valide la disponibilidad operativa del servicio y no solo que el proceso haya arrancado.
+- Orquestar el arranque secuencial de servicios dependientes con `depends_on: condition: service_healthy`.
+
+> **Problema real:** Una API arranca con `depends_on: [db]` simple; Docker inicia `postgres`, el contenedor aparece como `running` en 100 ms, pero la base de datos aún tarda 3 segundos en inicializar su almacenamiento e inicia la escucha TCP después. La API falla al conectar en el arranque y entra en bucle de reinicios.
+
+> **Modelo mental:** En Compose, `depends_on` sin condición solo ordena el inicio de contenedores (*started*), no su disponibilidad lógica. Al añadir `healthcheck` con un comando real (`pg_isready`) y `condition: service_healthy`, Compose ejecuta una máquina de estados (`starting` -> `healthy`) y retiene a los consumidores hasta recibir éxito real.
+
+#### Glosario del tema
+- **`healthcheck`:** Sonda periódica ejecutada por el motor de contenedores dentro del servicio (`test`, `interval`, `retries`) para evaluar su salud funcional.
+- **`condition: service_healthy`:** Regla en `depends_on` que bloquea el arranque del servicio dependiente hasta que la dependencia supera su `healthcheck`.
+- **`CMD-SHELL`:** Formato de instrucción en `healthcheck.test` que ejecuta la sonda a través de `/bin/sh -c`, permitiendo usar variables o redirecciones.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     subgraph SinHC["Sin healthcheck"]
@@ -32,7 +44,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo3/healthcheck && cd academia-devops/src/modulo3/healthcheck
@@ -64,6 +76,13 @@ docker compose logs app
 docker compose ps
 ```
 
+> **Trampa común:** Definir un `healthcheck` con un `curl http://localhost` que solo verifica una ruta estática o que usa una herramienta (`curl`) que no está instalada dentro de una imagen mínima como `alpine` o `distroless`, dejando el contenedor atascado en estado `unhealthy` para siempre.
+
+#### Ejercicio verificable 1
+En el `compose.yaml` de este tema, ¿qué sucede con el arranque del servicio `app` si `db` falla 10 veces seguidas la ejecución de `pg_isready -U postgres` cada 2 segundos?
+
+**Respuesta esperada:** El servicio `db` pasa de estado `starting` a `unhealthy` tras los 10 reintentos, y Docker Compose cancela el arranque de `app` reportando que la dependencia no alcanzó el estado `healthy`.
+
 </details>
 
 ### Tema 2: Variables de entorno y .env · Básico · 30 min
@@ -71,10 +90,23 @@ docker compose ps
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás externalizar configuración sensible en .env, versionando solo una plantilla .env.example, sin exponer secretos reales en el repositorio.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Separar secretos y parámetros de entorno fuera de `compose.yaml` usando interpolación desde `.env`.
+- Versionar únicamente una plantilla `.env.example` segura protegiendo el archivo `.env` real con `.gitignore`.
+- Verificar los valores efectivos resueltos por Compose mediante `docker compose config`.
+
+> **Problema real:** Un desarrollador coloca `POSTGRES_PASSWORD=prod_pass_99` directamente en `compose.yaml` o sube el archivo `.env` al repositorio público de GitHub; minutos después bots automatizados extraen la credencial del historial Git.
+
+> **Modelo mental:** Docker Compose lee automáticamente el archivo `.env` del directorio del proyecto para interpolar `${VARIABLE:-default}` dentro de `compose.yaml` **en el cliente antes de crear los contenedores**. El código y la plantilla de nombres van a Git; los valores reales se inyectan en cada entorno de ejecución.
+
+#### Glosario del tema
+- **Interpolación de variables (`${VAR:-default}`):** Sintaxis que sustituye `VAR` desde el entorno o `.env` y aplica `default` si no está definida o está vacía.
+- **`.env.example`:** Plantilla versionada que documenta las claves obligatorias del proyecto con valores vacíos o de ejemplo sin exponer secretos.
+- **`docker compose config`:** Subcomando que valida la sintaxis de `compose.yaml` y muestra el manifiesto final con todas las variables ya resueltas.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     E1[".env.example (SÍ se versiona)<br/>POSTGRES_PASSWORD="]
@@ -86,7 +118,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo3/env-demo && cd academia-devops/src/modulo3/env-demo
@@ -112,6 +144,13 @@ docker compose config | grep POSTGRES_PASSWORD
 mv .env.bak .env
 ```
 
+> **Trampa común:** Confundir el archivo `.env` usado por Compose para interpolar variables dentro de `compose.yaml` con `env_file:` que inyecta variables directamente en el entorno interno del contenedor; además, olvidar que las variables ya definidas en tu shell del host tienen prioridad sobre `.env`.
+
+#### Ejercicio verificable 2
+En el laboratorio mueves temporalmente `.env` a `.env.bak` y ejecutas `docker compose config | grep POSTGRES_PASSWORD`. ¿Qué valor muestra antes y después de mover `.env`?
+
+**Respuesta esperada:** Con `.env` presente muestra `POSTGRES_PASSWORD: desarrollo123`; sin `.env` aplica el valor de respaldo de la expresión `${POSTGRES_PASSWORD:-sin-configurar}` y muestra `POSTGRES_PASSWORD: sin-configurar`.
+
 </details>
 
 ### Tema 3: Redes y descubrimiento por nombre de servicio · Básico · 30 min
@@ -119,10 +158,22 @@ mv .env.bak .env
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás explicar por qué un servicio de Compose alcanza a otro por su nombre, y por qué dos proyectos Compose distintos están aislados entre sí por defecto.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Explicar el funcionamiento del DNS interno de Docker Compose para resolver contenedores por su nombre de servicio.
+- Comprender el aislamiento automático de redes por proyecto (`<proyecto>_default`) cuando dos stacks coexisten en el mismo host.
+
+> **Problema real:** Un desarrollador levanta dos proyectos distintos en el mismo equipo, ambos con un servicio llamado `db`; asume que ambos comparten base de datos o teme colisiones de puertos internos, sin notar que uno está leyendo una instancia completamente distinta o que no logra comunicarse entre proyectos.
+
+> **Modelo mental:** Cada proyecto Compose crea su propia red bridge dedicada (`<nombre-carpeta>_default`). Dentro de esa red, el servidor DNS embebido de Docker (`127.0.0.11`) resuelve el nombre de cada servicio (`db`, `cache`) a la IP privada del contenedor en esa red, aislando el tráfico respecto a otros proyectos salvo que se declare una red `external: true`.
+
+#### Glosario del tema
+- **Red por defecto del proyecto:** Red bridge creada automáticamente por Compose para aislar los servicios declarados en un mismo proyecto.
+- **Descubrimiento de servicios por DNS:** Mecanismo mediante el cual el DNS interno de Docker traduce nombres de servicio (`db`) a la IP actual del contenedor sin usar IPs fijas.
+- **Red externa (`external: true`):** Red preexistente declarada en `compose.yaml` para comunicar intencionalmente servicios pertenecientes a proyectos Compose separados.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     subgraph P1["Proyecto &quot;app-principal&quot; (red: app-principal_default)"]
@@ -141,7 +192,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo3/proyecto-a academia-devops/src/modulo3/proyecto-b
@@ -167,6 +218,13 @@ cd ../proyecto-b && docker compose up -d db
 cd ../proyecto-a && docker compose run --rm cliente
 ```
 
+> **Trampa común:** Configurar la URL de conexión dentro de una aplicación apuntando a `localhost:5432` cuando Postgres corre en otro servicio llamado `db`: dentro del contenedor `app`, `localhost` es el propio contenedor `app`, no la red de Compose ni el host; debes usar `db:5432`.
+
+#### Ejercicio verificable 3
+Si tanto `proyecto-a` como `proyecto-b` tienen un servicio llamado `db` corriendo al mismo tiempo, ¿a qué contenedor responde el comando `ping -c 2 db` ejecutado desde `cliente` dentro de `proyecto-a` y por qué no hay conflicto de nombres?
+
+**Respuesta esperada:** Responde únicamente al `db` de `proyecto-a`, porque Compose asigna a cada proyecto su propia red aislada (`proyecto-a_default` vs `proyecto-b_default`) y el DNS interno solo resuelve nombres dentro de la red compartida por cada proyecto.
+
 </details>
 
 ### Tema 4: Perfiles para distintos entornos · Básico · 30 min
@@ -174,10 +232,22 @@ cd ../proyecto-a && docker compose run --rm cliente
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás usar profiles para que servicios opcionales (herramientas de administración, generadores de datos) solo se levanten cuando se activan explícitamente.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+- Segmentar servicios opcionales (administración, semillas de datos, depuración) usando `profiles` en `compose.yaml`.
+- Controlar qué servicios se levantan por defecto frente a los activados explícitamente con `--profile` o `COMPOSE_PROFILES`.
+
+> **Problema real:** Un repositorio tiene un único `compose.yaml` con 9 servicios incluyendo pgAdmin, Mailhog, un generador de datos de prueba y Grafana; los desarrolladores que solo quieren correr el backend consumen 8 GB de RAM innecesarios cada vez que ejecutan `docker compose up`.
+
+> **Modelo mental:** Los servicios sin `profiles` pertenecen al conjunto base y arrancan siempre. Todo servicio etiquetado con `profiles: ["debug"]` queda excluido del ciclo de vida normal hasta que el usuario o entorno solicita ese perfil de forma explícita, manteniendo una única fuente de verdad sin duplicar archivos Compose.
+
+#### Glosario del tema
+- **`profiles`:** Atributo de servicio en Compose que condiciona su creación y arranque a la activación de al menos uno de los perfiles listados.
+- **`--profile <nombre>`:** Bandera CLI de `docker compose` (equivalente a la variable `COMPOSE_PROFILES`) que habilita un grupo de servicios opcionales.
+- **`docker compose ps --services`:** Subcomando útil para inspeccionar los nombres lógicos de los servicios activos o definidos en el proyecto.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     C["docker-compose.yml"]
@@ -192,7 +262,7 @@ flowchart TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p academia-devops/src/modulo3/perfiles && cd academia-devops/src/modulo3/perfiles
@@ -220,5 +290,12 @@ docker compose ps --services
 docker compose --profile debug up -d
 docker compose ps --services
 ```
+
+> **Trampa común:** Ejecutar `docker compose down` esperando detener también los servicios opcionales que levantaste antes con `--profile debug`, sin pasar `--profile debug` al comando `down` (o usar `COMPOSE_PROFILES`): en versiones y flujos sin el perfil activo, algunos subcomandos ignoran los servicios perfilados si no especificas el perfil.
+
+#### Ejercicio verificable 4
+En el `compose.yaml` de este tema, ¿qué servicios aparecen activos al ejecutar `docker compose up -d` sin banderas adicionales, y cuál se añade al pasar `--profile debug`?
+
+**Respuesta esperada:** Sin banderas solo arranca `app` (que no tiene `profiles` asignado); al añadir `--profile debug` arranca también `admin-db`.
 
 </details>

@@ -9,10 +9,25 @@ Una aplicación no está terminada cuando muestra datos. En producción recibe e
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás identificar una frontera de confianza, renderizar texto sin interpretarlo, permitir únicamente URLs HTTPS y explicar el papel limitado de CSP, CORS y CSRF. Endurecerás el seguimiento público del proyecto con una prueba de regresión XSS.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Identificar fronteras de confianza en el navegador (URL, API, storage) y validar estructura y tipos antes de tocar el DOM.
+- Renderizar texto no confiable mediante `textContent` y restringir enlaces dinámicos a una *allowlist* de protocolos (`https:`) usando `new URL()`.
+- Explicar el papel complementario de CSP, CORS y CSRF y proteger el seguimiento público con una prueba de regresión XSS.
+
+> **Problema real:** Un enlace de ayuda proveniente de una API o parámetro de URL contiene `javascript:alert(document.cookie)` y se asigna directamente a `enlace.href`; aunque el texto se pintó con `textContent`, hacer clic en el enlace ejecuta XSS en el origen de la aplicación.
+
+> **Modelo mental:** Todo dato que cruza una frontera hacia el DOM puede terminar en un *sink* ejecutable (`innerHTML`, `href`, `src`): el navegador nunca interpreta texto asignado a `textContent`, mientras que `new URL(valor, base)` normaliza la dirección permitiendo aplicar una *allowlist* estricta (`url.protocol === "https:"`) mucho más segura que buscar subcadenas prohibidas.
+
+#### Glosario del tema
+
+- **XSS (Cross-Site Scripting):** Vulnerabilidad que permite inyectar y ejecutar JavaScript arbitrario en el contexto de seguridad de la aplicación víctima.
+- **Allowlist de protocolo:** Validación que acepta únicamente esquemas explícitamente permitidos (como `https:`) y rechaza todo lo demás (`javascript:`, `data:`, `vbscript:`).
+- **CSP (Content Security Policy):** Cabecera HTTP de defensa en profundidad que restringe desde qué orígenes puede cargarse o ejecutarse código en la página.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     INPUT["URL / API / storage"] --> VALIDATE["validar estructura"]
@@ -27,7 +42,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```javascript
 const title = document.createElement('h2');
 title.textContent = product.name;
@@ -72,6 +87,14 @@ export function renderSeguimiento(raiz, entrada) {
 npm test -- src/seguridad/render-seguimiento.test.js
 ```
 
+> **Trampa común:** Validar una URL con `valor.startsWith("https://")` o bloquear solo `"javascript:"` en vez de parsearla con `new URL()`: espacios iniciales, mayúsculas (`JaVaScRiPt:`) o caracteres de control eluden fácilmente comprobaciones ingenuas de cadenas.
+
+#### Ejercicio verificable 1
+
+En `renderSeguimiento(raiz, entrada)`, ¿qué ocurre si `entrada.helpUrl` vale `"javascript:alert(1)"` o `"http://ejemplo.com/ayuda"`?
+
+**Respuesta esperada:** `urlHttps` parsea el valor con `new URL(valor, base)` y, al comprobar que `url.protocol !== "https:"`, lanza inmediatamente un `TypeError("Solo se permiten enlaces HTTPS")` antes de modificar el DOM con `raiz.replaceChildren(...)`.
+
 </details>
 
 ### Tema 2: Memoria administrada no significa memoria infinita · Avanzado · 40 min
@@ -79,10 +102,25 @@ npm test -- src/seguridad/render-seguimiento.test.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás explicar reachability, diseñar montaje/desmontaje simétricos y confirmar una fuga mediante snapshots comparables. Eliminarás listeners y suscripciones retenidos al navegar en la aplicación.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Explicar el modelo de *reachability* del recolector de basura de V8 y por qué un objeto DOM desconectado sigue ocupando memoria si un listener global lo retiene.
+- Diseñar parejas simétricas de montaje y desmontaje (`mountSearch` → `unmount`) usando `AbortController` para retirar listeners y `unsubscribe()` para liberar suscripciones.
+- Confirmar la ausencia de fugas comparando snapshots del heap en DevTools tras ciclos repetidos de montar y desmontar.
+
+> **Problema real:** Una SPA abierta durante toda una jornada laboral consume cientos de megabytes extra tras unas pocas horas porque cada visita a la vista de búsqueda registra un `window.addEventListener("keydown", ...)` que captura `root` en su closure y nunca se elimina al cambiar de ruta.
+
+> **Modelo mental:** El recolector de basura (GC) de V8 marca todo objeto alcanzable desde raíces globales (`window`, pila activa, temporizadores, listeners registrados): mientras `window` conserve una referencia a `onKeydown` y ese closure capture `root`, ni la vista ni su subárbol DOM pueden liberarse aunque ya se hayan quitado del documento; llamar a `controller.abort()` y `unsubscribe()` corta esos bordes del grafo de retención.
+
+#### Glosario del tema
+
+- **Reachability (alcanzabilidad):** Criterio del GC según el cual un objeto permanece en memoria mientras exista al menos un camino de referencias desde una raíz global hasta él.
+- **Detached DOM node:** Nodo eliminado del árbol visible del documento que sigue retenido en memoria por una referencia JavaScript (como un closure o listener).
+- **Retenedor (*retainer*):** Objeto o registro (por ejemplo `window` o un `Set` de suscriptores) que impide que el GC libere otro objeto.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     ROOT["window: raíz"] --> LISTENER["listener"] --> CLOSURE["closure"] --> VIEW["vista removida"]
@@ -94,7 +132,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-lifecycle
@@ -127,6 +165,14 @@ npm test -- src/lifecycle/mount-search.test.js
 npm run dev
 ```
 
+> **Trampa común:** Pasar una función anónima nueva a `removeEventListener` (que nunca coincide con la referencia original) u olvidar que `root.replaceChildren()` por sí solo no elimina listeners adjuntos a `window` ni suscripciones del `store`.
+
+#### Ejercicio verificable 2
+
+En `mountSearch(root, store, render)`, si eliminas `controller.abort()` de `unmount()` pero mantienes `root.replaceChildren()`, ¿por qué sigue existiendo una fuga de memoria y qué ocurre cuando el usuario pulsa la tecla `/` después de desmontar la vista?
+
+**Respuesta esperada:** `window` mantiene vivo el listener `onKeydown`, cuyo closure retiene la referencia a `root` impidiendo que el GC la libere; además, cada pulsación de `/` sigue ejecutando `onKeydown` innecesariamente (acumulando una ejecución extra por cada vez que la vista se montó).
+
 </details>
 
 ### Tema 3: Errores útiles sin convertir usuarios en sensores involuntarios · Avanzado · 40 min
@@ -134,10 +180,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás distinguir fallo operacional de defecto, propagar cause, redactar telemetría mediante allowlist y evitar recursión si el reporter falla. Registrarás errores correlacionables del proyecto sin cuerpos, tokens ni direcciones.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Distinguir fallos operacionales recuperables (red caída, timeout) de defectos de programación y propagar contexto usando `new Error(..., { cause })`.
+- Filtrar eventos de telemetría con una *allowlist* estricta (`camposPermitidos`) para correlacionar incidentes con `traceId` sin filtrar PII, tokens ni cuerpos HTTP.
+- Evitar bucles infinitos de reporte usando una guardia de reentrada (`reportando`) y absorción silenciosa de errores dentro del propio reporter.
+
+> **Problema real:** Un fallo en el endpoint de telemetría dispara un error no capturado que vuelve a invocar al reporter de errores en bucle infinito saturando la red del cliente, mientras los logs enviados incluyen el objeto `headers` completo con el token `Authorization` y la dirección del destinatario.
+
+> **Modelo mental:** La observabilidad en producción sigue dos reglas de aislamiento: primero, construir el payload por *allowlist* explícita (`camposPermitidos`) para que ningún campo sensible nuevo se filtre por accidente; segundo, tratar el canal de telemetría como *best-effort* (`keepalive: true`, guardia `reportando` y `catch` que devuelve `undefined`) para que un fallo al reportar jamás rompa la recuperación de la UI.
+
+#### Glosario del tema
+
+- **Fallo operacional:** Error esperado en tiempo de ejecución (caída de red, HTTP 503, disco lleno) que la aplicación debe manejar y mostrar con recuperación clara.
+- **Allowlist de telemetría:** Lista cerrada de campos no sensibles permitidos en el evento enviado, descartando cualquier otra propiedad por defecto.
+- **`keepalive: true`:** Opción de `fetch` que permite completar una petición corta de telemetría incluso si el usuario cierra o abandona la pestaña en ese instante.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     FAILURE["fallo"] --> RECOVER{"¿la capa puede recuperar?"}
@@ -150,7 +211,7 @@ flowchart TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-errores-privacidad
@@ -190,6 +251,14 @@ export async function reportarError(datos, enviar = fetch) {
 npm test -- src/observabilidad/reportar-error.test.js
 ```
 
+> **Trampa común:** Usar una *denylist* (intentar borrar `password` o `token` de un objeto grande antes de enviarlo) en lugar de una *allowlist*: en cuanto el dominio añade un campo nuevo como `direccionEntrega` o `telefono`, la *denylist* lo filtra automáticamente a los logs de terceros.
+
+#### Ejercicio verificable 3
+
+En `reportarError(datos, enviar = fetch)`, si alguien pasa `{ tipo: "HTTP_500", traceId: "tr-9", token: "secret-123", direccion: "Calle 10" }` y `enviar` rechaza la promesa con un error de red, ¿qué campos intenta enviar y qué devuelve finalmente la función?
+
+**Respuesta esperada:** Solo construye y envía `{ tipo: "HTTP_500", traceId: "tr-9" }` (descartando `token` y `direccion` por no estar en `camposPermitidos`), captura el rechazo en `catch`, devuelve `undefined` sin propagar el error y restablece `reportando = false` en `finally`.
+
 </details>
 
 ### Tema 4: Compatibilidad, idioma y tiempo son requisitos de datos · Avanzado · 40 min
@@ -197,10 +266,25 @@ npm test -- src/observabilidad/reportar-error.test.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás detectar capacidades, ofrecer fallback, formatear cantidad/moneda/instante según locale y respetar zona y movimiento reducido. Presentarás el seguimiento en Colombia y Estados Unidos sin cambiar el dato original.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Aplicar detección de capacidades (`"IntersectionObserver" in globalThis`) y mejora progresiva ofreciendo un fallback funcional cuando una API moderna no está presente.
+- Formatear monedas e instantes UTC según `locale` y `timeZone` explícitos con `Intl.NumberFormat` e `Intl.DateTimeFormat` sin alterar el dato original.
+- Explicar por qué moneda, zona horaria, segmentación Unicode y `prefers-reduced-motion` forman parte de los requisitos de datos y compatibilidad.
+
+> **Problema real:** Una aplicación concatena `"$" + entrega.costo` y llama a `new Date(iso).toLocaleString()` sin `timeZone`: un usuario en Estados Unidos ve pesos colombianos con signo `$` pareciendo dólares, y un operador que viaja de zona horaria ve horas de entrega desplazadas respecto a la ciudad de destino.
+
+> **Modelo mental:** Los datos del dominio almacenan valores canónicos independientes de la presentación (instante UTC ISO-8601, monto numérico + código ISO de moneda); la capa de presentación usa la API `Intl` (respaldada por tablas ICU del motor) para proyectar esos mismos datos según `{ locale, timeZone }`, mientras que la detección de capacidades (`in globalThis`) verifica la existencia real de la API en vez de adivinar por *user-agent*.
+
+#### Glosario del tema
+
+- **Feature detection:** Comprobación directa en tiempo de ejecución de si una API existe (`"IntersectionObserver" in globalThis`) antes de utilizarla.
+- **API `Intl`:** Conjunto estándar de internacionalización en JavaScript (`NumberFormat`, `DateTimeFormat`, `Collator`, `Segmenter`) basado en reglas lingüísticas y regionales.
+- **Instante UTC frente a fecha civil:** Un instante identifica un punto único en la línea temporal global; una fecha civil expresa día y hora local de calendario que requiere una zona horaria IANA para interpretarse sin ambigüedad.
+
+#### LA ANALOGÍA
 **Conceptos clave:** feature detection, progressive enhancement, polyfill, transpilation, browserslist, capability, locale, Intl, Unicode, zona horaria, instante, fecha civil, accesibilidad y reduced motion.
 
 Detecta capacidades, no nombres de navegador. `if ('IntersectionObserver' in window)` expresa la dependencia; analizar user-agent es frágil. Diseña una función básica que opere con HTML y navegación normal y mejora cuando JavaScript o una API está disponible. Un polyfill implementa una API ausente; transpilar cambia sintaxis. Ninguno corrige APIs ni comportamientos que no se incluyeron deliberadamente.
@@ -225,14 +309,14 @@ flowchart LR
     DATA["instante + zona / cantidad + moneda / texto + locale"] --> INTL["Intl"] --> PRESENT["presentación local"]
 ```
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-locale-time
@@ -271,6 +355,14 @@ export function observarConFallback(elemento, alVisible) {
 ```bash
 npm test -- src/i18n/formatear-seguimiento.test.js
 ```
+
+> **Trampa común:** Omitir `timeZone` en `Intl.DateTimeFormat` asumiendo que todos los usuarios y servidores de CI comparten la misma zona horaria: el test pasa en la máquina local pero falla en CI (que suele correr en UTC) o muestra fechas del día anterior a usuarios en otras regiones.
+
+#### Ejercicio verificable 4
+
+En `observarConFallback(elemento, alVisible)`, ¿qué sucede cuando se ejecuta en un entorno antiguo o de pruebas donde `IntersectionObserver` no existe en `globalThis`?
+
+**Respuesta esperada:** La comprobación `!("IntersectionObserver" in globalThis)` entra en la rama de fallback, invoca `alVisible()` de inmediato para que la funcionalidad base siga disponible y devuelve una función de limpieza vacía `() => {}` preservando el mismo contrato de retorno.
 
 </details>
 

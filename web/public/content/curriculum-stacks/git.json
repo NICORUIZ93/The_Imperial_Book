@@ -97,6 +97,126 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Conflictos de fusión con contexto `zdiff3`",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-conflictos-de-fusion-con-contexto-zdiff3"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pull Requests pequeños y preparación atómica con `git add -p`",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-pull-requests-pequenos-y-preparacion-atomica-con-git-add-p"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "`git reset` vs `git revert` vs `git restore` y rescate con `reflog`",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-git-reset-vs-git-revert-vs-git-restore-y-rescate-con-reflog"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Búsqueda binaria automatizada de bugs con `git bisect`",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-busqueda-binaria-automatizada-de-bugs-con-git-bisect"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Hooks versionados con `core.hooksPath` y firma de commits SSH",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-hooks-versionados-con-core-hookspath-y-firma-de-commits-ssh"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Respuesta correcta ante un secreto filtrado en Git",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-respuesta-correcta-ante-un-secreto-filtrado-en-git"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 2,
+   "topics": [
+    {
+     "title": "Trabajo paralelo sin stashes con `git worktree`",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-trabajo-paralelo-sin-stashes-con-git-worktree"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Clonado parcial (`--filter=blob:none`) y `sparse-checkout`",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-clonado-parcial-filter-blob-none-y-sparse-checkout"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

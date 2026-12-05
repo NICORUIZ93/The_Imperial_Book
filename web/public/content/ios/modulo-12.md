@@ -133,7 +133,7 @@ Este tema usa **MVVM e inyección por inicializador** (Módulo 8), **`struct`, `
 - **Ejemplo:** `Composicion.modelo(escena:)` en el Tema 4.
 - **Error típico:** crear `ClienteAPI(...)` dentro de una vista: ya no se puede probar esa vista sin red.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -577,7 +577,7 @@ Este tema usa **`URLSession` con `async`/`await`** y **errores tipados** (Módul
 - **Ejemplo:** `servidor-reparto 8242 normal` en Linux; dentro de una prueba en el simulador (Tema 4).
 - **Error típico:** probar la capa de datos solo con el servidor real del equipo, que nunca falla cuando uno quiere.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1536,7 +1536,7 @@ Este tema usa **`@Observable`** (Módulo 2), **`@MainActor` y `Task`** (Módulo 
 - **Ejemplo:** dos `Task` que marcan `EN-4471` a la vez: el servidor recibe una sola petición.
 - **Error típico:** desactivar el botón en la vista pero dejar que el modelo acepte la segunda llamada.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2029,7 +2029,7 @@ y 10) y **las pruebas alojadas en la app** (Módulo 9).
 - **Ejemplo:** `pantallaContraElServidorEmbebido` carga, marca, fotografía, apaga el servidor y vuelve a cargar.
 - **Error típico:** probar la integración solo con fuentes falsas y descubrir en producción que el JSON real no coincide.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

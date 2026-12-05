@@ -9,13 +9,40 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con TestBed real, que un input() signal se asigna desde una prueba con fixture.componentRef.setInput(...) o, al crear el componente, con bindings: [inputBinding(...)] —nunca escribiéndolo directamente—, reproduciendo el error real que ocurre al inte…
+#### Objetivos
+Al finalizar este tema podrás:
+- montar un componente standalone aislado usando `TestBed.configureTestingModule` y `TestBed.createComponent`;
+- pasar entradas a un `input()` signal correctamente mediante `fixture.componentRef.setInput(...)` o `bindings: [inputBinding(...)]`;
+- sincronizar el DOM en pruebas asíncronas con `await fixture.whenStable()` y comprobar por qué intentar mutar un input signal con `.set()` falla en ejecución.
 
-#### ► LA IDEA EN UNA FRASE
+> **Problema real:** Al migrar un componente a `input.required<string>()`, una suite de pruebas heredada intenta asignar `fixture.componentInstance.titulo = 'Hola'` o `.set('Hola')`. La prueba falla en runtime o no dispara el enlace real de Angular, dejando sin verificar qué renderiza realmente la plantilla.
+
+> **Modelo mental:** `TestBed` es un escenario mínimo donde Angular instancia un componente standalone y su plantilla real sin cargar el resto de la aplicación. Los `input()` signals son puertos de entrada de solo lectura para el componente: desde un test debes alimentarlos por fuera igual que haría un componente padre en producción —actualizando el binding con `fixture.componentRef.setInput(...)` o enlazándolo con `inputBinding('titulo', miSignal)` al crear la instancia— y esperar a `await fixture.whenStable()` para leer el DOM resultante.
+
+#### Glosario del tema
+
+**fixture.componentRef.setInput()**
+- **Definición técnica:** Método oficial de `ComponentRef` que asigna o actualiza dinámicamente el valor de un `@Input` o `input()` signal en un componente montado con `TestBed`, activando la propagación normal de cambios.
+- **En palabras sencillas:** La forma correcta de cambiar desde un test el valor de entrada de un componente como si se lo pasara su padre en la plantilla.
+- **Ejemplo:** `fixture.componentRef.setInput('titulo', 'Hola mundo');`.
+- **Error típico:** Intentar escribir `fixture.componentInstance.titulo.set('Hola')`: los `input()` signals son de solo lectura y no exponen `.set()` en runtime.
+
+**inputBinding()**
+- **Definición técnica:** Helper de `@angular/core` que vincula un input del componente creado con `TestBed.createComponent(Comp, { bindings: [...] })` a un `signal` o valor reactivo controlado por la prueba.
+- **En palabras sencillas:** Conecta un signal de tu test directamente al atributo de entrada del componente desde el momento en que nace.
+- **Ejemplo:** `TestBed.createComponent(Tarjeta, { bindings: [inputBinding('titulo', titulo)] });`.
+- **Error típico:** Olvidar llamar `await fixture.whenStable()` después de actualizar el signal enlazado antes de inspeccionar `fixture.nativeElement.textContent`.
+
+**fixture.whenStable()**
+- **Definición técnica:** Método del `ComponentFixture` que devuelve una promesa resuelta cuando terminan la detección de cambios pendiente y las tareas asíncronas vinculadas al entorno de prueba (imprescindible en modo zoneless).
+- **En palabras sencillas:** Esperar a que Angular termine de reflejar en el HTML los cambios de estado o inputs que acabas de provocar.
+- **Ejemplo:** `titulo.set('Cambiado'); await fixture.whenStable();`.
+- **Error típico:** Hacer `expect(fixture.nativeElement.textContent)` inmediatamente después de `setInput` o `titulo.set(...)` sin esperar el ciclo de actualización.
+
+#### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con TestBed real, que un input() signal se asigna desde una prueba con fixture.componentRef.setInput(...) o, al crear el componente, con bindings: [inputBinding(...)] —nunca escribiéndolo directamente—, reproduciendo el error real que ocurre al intentar el atajo incorrecto.**
 
-#### ► LA ANALOGÍA
+#### LA ANALOGÍA
 **Conceptos clave:** `TestBed.configureTestingModule`, `createComponent`, `componentRef.setInput`.
 
 `TestBed` es el entorno de pruebas de Angular que permite crear una instancia real y renderizada de un componente dentro de un entorno controlado y aislado para pruebas, sin necesidad de arrancar la aplicación completa. `TestBed.configureTestingModule({ imports: [Tarjeta] })` declara qué componente (u otras dependencias) estarán disponibles en ese entorno de prueba específico; al tratarse de un componente standalone (Módulo 0), simplemente se importa directamente, sin necesidad de declarar un `NgModule` de pruebas dedicado como se requería en versiones anteriores de Angular.
@@ -56,7 +83,7 @@ describe('Tarjeta', () => {
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌──────────────┐   setInput('titulo','Hola')   ┌──────────────────┐
 │ fixture         │ ──────────────────────────────▶│ componentRef       │
@@ -142,6 +169,20 @@ describe('formas soportadas de asignar un input signal en un test', () => {
 npx ng test --watch=false
 ```
 
+> **Trampa común:** Crear un componente con `input.required()` mediante `TestBed.createComponent(Tarjeta)` sin pasar `bindings: [inputBinding(...)]` ni llamar enseguida a `fixture.componentRef.setInput(...)` antes de estabilizar la vista provoca el error `NG0950` al leer `titulo()` en la plantilla sin valor inicial.
+
+#### Ejercicio verificable 1
+Intermedio. ¿Qué método de `ComponentRef` permite asignar un valor a `titulo = input.required<string>()` después de crear el fixture sin mutar la instancia directamente?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`fixture.componentRef.setInput('titulo', '...')` utiliza el mecanismo oficial de enlace de Angular para propagar el valor hacia el `input()` signal, mientras que llamar `.set()` sobre `componentInstance.titulo` lanza un error porque los inputs son señales de solo lectura.
+
+</details>
+
+**Respuesta esperada:** fixture.componentRef.setInput
+
 </details>
 
 ### Tema 2: Angular Testing Library · Avanzado · 40 min
@@ -149,13 +190,34 @@ npx ng test --watch=false
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con dos pruebas equivalentes (una por selector CSS interno y otra por rol/texto), que solo la prueba orientada al usuario sobrevive a un refactor puramente cosmético del componente — la garantía concreta que justifica preferir Angular Testing Librar…
+#### Objetivos
+Al finalizar este tema podrás:
+- renderizar componentes standalone con inputs y outputs declarativos usando `render()` de `@testing-library/angular`;
+- consultar elementos por rol ARIA y nombre accesible (`screen.getByRole`) en lugar de clases CSS internas frágiles;
+- simular interacciones realistas de usuario con `userEvent.click(...)` comprobando la resistencia de la prueba frente a refactors cosméticos.
 
-#### ► LA IDEA EN UNA FRASE
+> **Problema real:** Un diseñador cambia `.boton-interno-v1` por clases utilitarias de CSS sin modificar la funcionalidad de la pantalla. Al instante fallan cuarenta pruebas unitarias porque todas buscaban elementos con `querySelector('.boton-interno-v1')` en vez de consultar el botón tal como lo ve el usuario.
+
+> **Modelo mental:** Angular Testing Library envuelve a `TestBed` para obligarte a probar la interfaz como un usuario real y no como un inspector del código fuente. Si el botón sigue teniendo rol `button` y nombre accesible `"Confirmar entrega"`, `screen.getByRole('button', { name: /confirmar entrega/i })` seguirá encontrándolo aunque cambies todas las clases CSS o reorganices los `<div>` internos; además, una prueba que falla con `getByRole` suele delatar un fallo real de accesibilidad.
+
+#### Glosario del tema
+
+**Consultas por rol (`screen.getByRole`)**
+- **Definición técnica:** Método de consulta accesible que localiza un elemento del DOM por su rol semántico ARIA implícito o explícito (como `button`, `heading`, `textbox`) y su nombre accesible (`name`).
+- **En palabras sencillas:** Buscar en pantalla "el botón que dice Confirmar entrega", igual que lo hace una persona o un lector de pantalla.
+- **Ejemplo:** `screen.getByRole('button', { name: /confirmar entrega/i })`.
+- **Error típico:** Recaer en `data-testid` o selectores CSS `.clase-interna` para botones y campos de formulario que ya tienen un rol y etiqueta accesibles claros.
+
+**userEvent**
+- **Definición técnica:** Utilidad de `@testing-library/user-event` que simula secuencias completas de eventos del navegador (foco, puntero, teclado, clic) de manera asíncrona al interactuar con un control.
+- **En palabras sencillas:** Simula un clic o escritura real de persona en lugar de disparar un evento sintético aislado.
+- **Ejemplo:** `await userEvent.click(screen.getByRole('button', { name: /confirmar entrega/i }));`.
+- **Error típico:** Olvidar el `await` delante de `userEvent.click(...)`, provocando que el `expect` se ejecute antes de completarse la interacción.
+
+#### LA IDEA EN UNA FRASE
 **Al finalizar podrás confirmar, con dos pruebas equivalentes (una por selector CSS interno y otra por rol/texto), que solo la prueba orientada al usuario sobrevive a un refactor puramente cosmético del componente — la garantía concreta que justifica preferir Angular Testing Library.**
 
-#### ► LA ANALOGÍA
+#### LA ANALOGÍA
 **Conceptos clave:** consultas orientadas al usuario, `render`, `screen`, `userEvent`.
 
 Angular Testing Library es una capa sobre `TestBed` que promueve un estilo de prueba centrado deliberadamente en cómo un usuario real interactúa con la interfaz, en vez de en detalles internos de implementación: en lugar de acceder a elementos del DOM mediante selectores CSS internos (`fixture.nativeElement.querySelector('.boton-interno')`, que se rompe si el nombre de una clase CSS cambia por razones puramente visuales sin afectar el comportamiento real), se consulta el DOM por texto visible o por rol semántico de accesibilidad (`screen.getByRole('button', { name: /ver más/i })`), exactamente la misma información que un usuario (o una tecnología asistiva como un lector de pantalla) usaría para identificar ese elemento.
@@ -197,7 +259,7 @@ it('emite el evento al hacer click', async () => {
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌───────────────────────────┐   renombrar .boton-interno   ┌────────┐
 │ query por selector CSS       │ ─────────────────────────────▶│ ROTA    │
@@ -273,6 +335,20 @@ describe('prueba orientada al usuario con Testing Library (robusta)', () => {
 npx ng test --watch=false
 ```
 
+> **Trampa común:** Usar un `<div (click)="confirmar.emit()">Confirmar</div>` en lugar de un `<button>` nativo rompe simultáneamente la accesibilidad por teclado y las consultas `getByRole('button')` en Testing Library.
+
+#### Ejercicio verificable 2
+Básico. Si renombramos `class="boton-interno-v1"` a `class="btn-primario"` en `BotonEntrega`, ¿cuál de los dos bloques `describe` en `boton-entrega.spec.ts` sigue pasando sin modificar la prueba?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+El segundo bloque (`prueba orientada al usuario con Testing Library (robusta)`) sigue pasando porque consulta el botón por su rol semántico `button` y texto accesible `/confirmar entrega/i`, completamente independiente de las clases CSS internas. El primero falla porque `querySelector('.boton-interno-v1')` devuelve `null`.
+
+</details>
+
+**Respuesta esperada:** El bloque que usa Testing Library (screen.getByRole)
+
 </details>
 
 ### Tema 3: Mockear HttpClient y el builder predeterminado basado en Vitest · Avanzado · 40 min
@@ -280,10 +356,35 @@ npx ng test --watch=false
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con HttpTestingController real, tanto una respuesta exitosa como un error 500 simulados, verificando en código que un servicio maneja ambos casos sin ninguna dependencia de un backend real.
+#### Objetivos
+Al finalizar este tema podrás:
+- configurar `provideHttpClient()` junto con `provideHttpClientTesting()` en `TestBed` para interceptar peticiones HTTP en memoria;
+- simular tanto respuestas exitosas (`req.flush([...])`) como errores HTTP (`req.flush(null, { status: 500, statusText: 'Error' })`) sin red ni backend real;
+- comprender por qué `@angular/build:unit-test` adopta Vitest + jsdom como ejecutor predeterminado moderno frente a Karma/Jasmine.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Las pruebas unitarias de un servicio de usuarios fallan en CI de forma intermitente porque apuntan a un entorno de staging caído o tardan varios minutos en levantar Chrome con Karma cada vez que un desarrollador guarda un archivo.
+
+> **Modelo mental:** `provideHttpClientTesting()` reemplaza el transporte de red por un buzón controlable (`HttpTestingController`) dentro de `TestBed`: tus servicios siguen usando `HttpClient` real, pero cada petición queda retenida en memoria hasta que tu prueba verifica su URL/método (`expectOne`) e inyecta la respuesta o error deseado (`flush`), cerrando con `verify()` para asegurar que no sobraron llamadas inesperadas. Todo ello corre en milisegundos sobre Vitest y jsdom gracias a `@angular/build:unit-test`.
+
+#### Glosario del tema
+
+**provideHttpClientTesting()**
+- **Definición técnica:** Función proveedora de `@angular/common/http/testing` que sustituye el backend HTTP real en `TestBed` por un backend de pruebas inspeccionable vía `HttpTestingController`.
+- **En palabras sencillas:** El enchufe de pruebas que desvía todas las llamadas de `HttpClient` hacia un simulador en memoria dentro del test.
+- **Ejemplo:** `TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });`.
+- **Error típico:** Registrar `provideHttpClientTesting()` sin incluir primero `provideHttpClient()`, lo que deja a `HttpClient` sin configurar.
+
+**@angular/build:unit-test (Vitest)**
+- **Definición técnica:** Builder oficial de Angular CLI que ejecuta pruebas unitarias por defecto con Vitest sobre jsdom en lugar de Karma + Jasmine.
+- **En palabras sencillas:** El motor moderno y rápido que corre tus `.spec.ts` en Node con DOM simulado sin abrir un navegador Chrome completo en cada corrida.
+- **Ejemplo:** `npx ng test --watch=false` ejecutando pruebas con `vi.fn()` y `expect(...).toEqual(...)`.
+- **Error típico:** Usar sintaxis global heredada de Jasmine (`jasmine.createSpyObj`) en un proyecto nuevo configurado con Vitest en vez de `vi.fn()` / `vi.spyOn()`.
+
+#### CÓMO FUNCIONA
+
+En cada prueba, el servicio invoca `http.get('/api/usuarios')` y se suscribe. La petición queda en cola dentro de `HttpTestingController`; `httpMock.expectOne('/api/usuarios')` afirma que hubo exactamente una petición a esa ruta y entrega el `TestRequest`, permitiéndote probar la rama exitosa con `req.flush([...])` o la rama de fallo con `req.flush(null, { status: 500, statusText: 'Error' })`, rematando en `afterEach(() => httpMock.verify())`.
+
+#### LA ANALOGÍA
 **Conceptos clave:** `HttpTestingController`, aislamiento de pruebas del backend real, migración de Karma a Vitest.
 
 `HttpTestingController` es el mecanismo de Angular para interceptar peticiones HTTP realizadas durante una prueba sin que lleguen a un servidor real: `httpMock.expectOne('/api/usuarios')` verifica que exactamente una petición a esa URL fue realizada por el código bajo prueba, devolviendo un objeto `req` sobre el que se puede llamar `req.flush([{ id: 1, nombre: 'Ana' }])` para simular la respuesta exacta del servidor que la prueba necesita, permitiendo probar cómo el servicio o componente maneja esa respuesta específica (incluyendo casos de error simulados con `req.flush(null, { status: 500, statusText: 'Error' })`) sin ninguna dependencia de un backend real disponible ni de datos reales impredecibles.
@@ -327,6 +428,25 @@ Al finalizar podrás confirmar, con `HttpTestingController` real, tanto una resp
 
 **Conocimiento previo:** Módulo 7 de este track (`HttpTestingController`); Temas 1-2 de este módulo.
 
+#### Implementación paso a paso
+1. Configura el `TestBed` del servicio con `providers: [provideHttpClient(), provideHttpClientTesting()]` e inyecta tanto tu servicio como `HttpTestingController`.
+2. En el caso exitoso, llama a `servicio.cargarUsuarios().subscribe(...)`, captura la petición con `const req = httpMock.expectOne('/api/usuarios')`, responde con `req.flush([{ id: 1, nombre: 'Ana' }])` y comprueba los datos recibidos.
+3. En el caso de error, repite el flujo y responde con `req.flush(null, { status: 500, statusText: 'Error' })` para validar cómo el servicio captura o propaga el fallo, ejecutando `httpMock.verify()` en `afterEach`.
+
+> **Trampa común:** Llamar a `httpMock.expectOne(...)` antes de suscribirse al `Observable` devuelto por el servicio: como `HttpClient` devuelve Observables fríos, ninguna petición existe todavía hasta que ocurre `.subscribe()` (o `toSignal()`), provocando que `expectOne` falle por 0 peticiones encontradas.
+
+#### Ejercicio verificable 3
+Intermedio. ¿Qué llamada sobre `TestRequest` (`req`) simula una falla de servidor HTTP 500 en una prueba con `HttpTestingController`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`req.flush(null, { status: 500, statusText: 'Error' })` completa la petición interceptada emitiendo un `HttpErrorResponse` con código 500 hacia el suscriptor del servicio, permitiendo probar el manejo de errores sin levantar ningún servidor.
+
+</details>
+
+**Respuesta esperada:** req.flush(null, { status: 500, statusText: 'Error' })
+
 </details>
 
 ### Tema 4: Angular Material y CDK: componentes accesibles probados con harnesses · Avanzado · 40 min
@@ -334,10 +454,31 @@ Al finalizar podrás confirmar, con `HttpTestingController` real, tanto una resp
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás construir una tabla con Angular Material, anunciar cambios a lectores de pantalla con el CDK y probar el componente con *component harnesses* en lugar de selectores de CSS. Prerrequisitos: Temas 1 y 2 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás:
+- construir una tabla accesible con `mat-table`, botones y chips de Angular Material;
+- anunciar actualizaciones dinámicas de estado a lectores de pantalla usando `LiveAnnouncer` de `@angular/cdk/a11y`;
+- probar componentes de Material mediante *component harnesses* (`TestbedHarnessEnvironment`, `MatTableHarness`, `MatButtonHarness`) sin acoplar los tests a clases CSS internas de la librería.
 
-#### ► LA ANALOGÍA
+> **Problema real:** Un equipo prueba una tabla de Material consultando `.mat-mdc-row` y `.mdc-button__label` en sus `.spec.ts`. Al actualizar a la siguiente versión mayor de Angular Material, los nombres internos de las clases DOM cambian y se rompen cincuenta pruebas aunque la tabla siga funcionando perfectamente.
+
+> **Modelo mental:** Angular CDK aporta los cimientos accesibles sin estilo visual (`LiveAnnouncer`, overlays, foco), Angular Material añade encima la estética y ergonomía Material Design, y los **harnesses** actúan como un contrato oficial de pruebas por encima de su HTML interno: tu test pide `MatTableHarness` y `MatButtonHarness` como un usuario interactúa con filas y botones, mientras el equipo de Material mantiene los harnesses alineados con cada actualización de la librería.
+
+#### Glosario del tema
+
+**Component Harness (`TestbedHarnessEnvironment`)**
+- **Definición técnica:** Abstracción de prueba proporcionada por `@angular/cdk/testing` y `@angular/material/*/testing` que encapsula la estructura DOM interna de un componente UI detrás de una API asíncrona estable.
+- **En palabras sencillas:** Un mando a distancia oficial para probar tablas, botones o diálogos de Material en tests sin tocar sus etiquetas o clases CSS privadas.
+- **Ejemplo:** `const loader = TestbedHarnessEnvironment.loader(fixture); const tabla = await loader.getHarness(MatTableHarness);`.
+- **Error típico:** Mezclar `querySelector('.mat-mdc-cell')` dentro de un test con harnesses o olvidar el `await` en los métodos de harness (todos son asíncronos).
+
+**LiveAnnouncer (`@angular/cdk/a11y`)**
+- **Definición técnica:** Servicio de accesibilidad del Angular CDK que gestiona una región `aria-live` oculta para leer mensajes dinámicos en tecnologías asistivas sin mover el foco del usuario.
+- **En palabras sencillas:** Un locutor invisible que avisa a las personas que usan lector de pantalla cuando algo importante cambió en la página (como marcar una entrega).
+- **Ejemplo:** `this.anunciador.announce('Envío BO-1 entregado. Quedan 1 en ruta');`.
+- **Error típico:** Actualizar contadores visuales silenciosamente asumiendo que el usuario vidente o un rol ARIA estático de la tabla comunica la acción recién completada.
+
+#### LA ANALOGÍA
 **Angular Material** ofrece componentes que siguen Material Design y las pautas de accesibilidad (roles ARIA, foco, teclado). Debajo está el **CDK** (Component Dev Kit): utilidades sin estilo como `LiveAnnouncer` (anuncia texto a lectores de pantalla), `FocusTrap` u *overlays*, que sirven aunque uses otro diseño. Los **harnesses** (`MatTableHarness`, `MatButtonHarness`) son APIs de prueba que interactúan con el componente como lo haría una persona, sin depender de su HTML interno.
 
 **Analogía:** Material es una cocina modular que ya viene con enchufes e instalaciones en regla; el harness es el inspector que prueba que los interruptores funcionan sin abrir las paredes.
@@ -363,14 +504,15 @@ flowchart LR
 Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track y compara el resultado con lo que esperabas.
 **Errores comunes:** probar un `mat-table` consultando clases CSS internas de Material en vez de un harness (`MatTableHarness`), lo que rompe la prueba en cada actualización de versión; omitir `LiveAnnouncer` al anunciar un cambio de estado y asumir que el rol ARIA del componente ya lo cubre.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
+`TestbedHarnessEnvironment.loader(fixture)` crea un `HarnessLoader` ligado al `fixture` de `TestBed`. Desde allí, `loader.getHarness(...)` localiza las instancias reales de `MatTableHarness`, `MatButtonHarness` y `MatChipHarness`, ejecutando acciones (`await boton.click()`) y leyendo el estado visible (`await tabla.getCellTextByColumnName()`, `await boton.isDisabled()`) con sincronización automática de la detección de cambios.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir angular-material && cd angular-material
@@ -478,5 +620,19 @@ npx ng test --watch=false
  Test Files  1 passed (1)
       Tests  1 passed (1)
 ```
+
+> **Trampa común:** Olvidar el `await` al invocar `loader.getHarness(...)`, `boton.click()` o `tabla.getCellTextByColumnName()`, haciendo que el test compare una `Promise` pendiente contra un arreglo o booleano y falle de forma confusa.
+
+#### Ejercicio verificable 4
+Intermedio. En el test `Tablero con Angular Material`, ¿qué clase del CDK se usa para obtener el `loader` a partir del `fixture` y solicitar luego `MatTableHarness` y `MatButtonHarness`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`TestbedHarnessEnvironment.loader(fixture)` (importado de `@angular/cdk/testing/testbed`) crea el `HarnessLoader` conectado al ciclo de detección de cambios del `fixture`, permitiendo localizar y operar los harnesses de Angular Material de forma segura.
+
+</details>
+
+**Respuesta esperada:** TestbedHarnessEnvironment
 
 </details>

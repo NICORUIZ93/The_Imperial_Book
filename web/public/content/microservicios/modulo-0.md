@@ -152,12 +152,12 @@ javac MvcValidationExample.java && java MvcValidationExample
 
 > **Trampa común:** Delegar la validación al frontend o meter lógica compleja de negocio y llamadas JPA dentro del `@RestController`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`DispatcherServlet`**: controlador frontal único de Spring MVC que recibe todas las peticiones HTTP y coordina conversores, validación y controladores.
 - **Controlador delgado**: capa HTTP limitada a validar formato, invocar el caso de uso y mapear el resultado al status HTTP apropiado.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si `OrderRequest` tiene `@NotBlank String sku` y `@Positive int qty`, ¿qué ocurre cuando alguien envía `{"sku": " ", "qty": -3}` con `@Valid` en el parámetro?
 
@@ -208,12 +208,12 @@ Spring Boot habilita por defecto `spring.jpa.open-in-view=true`, manteniendo abi
 
 > **Trampa común:** Exponer entidades JPA directamente en respuestas HTTP esperando ahorrar mappers: acopla tu contrato público a tus tablas SQL y habilita vulnerabilidades de mass assignment en `POST`/`PUT`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **DTO (`record`)**: objeto de transporte inmutable con el subconjunto exacto de campos del contrato HTTP.
 - **`open-in-view`**: ajuste de Spring Boot que conviene desactivar (`false`) en microservicios para exigir carga explícita dentro de la transacción de servicio.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Qué falla al serializar una entidad `@Entity Order` con una relación `@OneToMany(fetch = FetchType.LAZY) List<OrderLine> lines` si `spring.jpa.open-in-view=false`?
 
@@ -267,12 +267,12 @@ En Spring Framework 6+/7 basta devolver `org.springframework.http.ProblemDetail`
 
 > **Trampa común:** Devolver HTTP `200 OK` con un cuerpo JSON `{"success":false}` o propagar mensajes crudos de `SQLException` hacia el cliente.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **RFC 9457 (`application/problem+json`)**: estándar web para describir errores HTTP legibles tanto por máquinas como por humanos.
 - **`@RestControllerAdvice`**: componente global que intercepta excepciones lanzadas desde cualquier `@RestController`.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué los errores `500 Internal Server Error` no deben incluir `ex.getMessage()` cuando la causa fue un fallo interno de base de datos?
 
@@ -338,12 +338,12 @@ Sin `@Transactional` quedan filas huérfanas (`orphan-state=2`). En Spring, `@Tr
 
 > **Trampa común:** Combinar `JOIN FETCH` sobre una colección `@OneToMany` junto con `Pageable`: Hibernate carga la tabla entera a memoria RAM en producción para cortar la página allí.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Problema N+1**: anti-patrón donde tras 1 query principal de N filas el ORM dispara N queries extra dentro de un bucle al acceder a asociaciones lazy.
 - **Dirty checking**: mecanismo de Hibernate que rastrea cambios en entidades gestionadas y emite `UPDATE` automático en flush.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo detectas automáticamente regresiones de consultas N+1 durante las pruebas de integración en CI?
 
@@ -394,12 +394,12 @@ Haz que tu `OrderRepository extends JpaRepository<Order, UUID>, JpaSpecification
 
 > **Trampa común:** Concatenar nombres de columna dinámicos en `Sort.by(userInput)` sin validar contra una lista blanca de campos permitidos: aunque el `WHERE` esté parametrizado, una columna arbitraria permite errores `500` o ataques boolean-based en `ORDER BY`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`Specification<T>`**: abstracción componible sobre JPA Criteria API en Spring Data JPA para construir filtros dinámicos seguros.
 - **Allowlist de ordenamiento**: validación previa de parámetros `sort=` contra campos permitidos de respuesta antes de construir `Sort`.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué `Specification` protege frente a SQL Injection en filtros dinámicos frente a concatenar JPQL con `+`?
 
@@ -459,12 +459,12 @@ public class MigrationExample {
 
 > **Trampa común:** Usar `spring.jpa.hibernate.ddl-auto=update` en producción o editar migraciones `V*__*.sql` ya fusionadas en `main`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Flyway / `flyway_schema_history`**: herramienta y tabla de auditoría que registra versiones y checksums SHA/CRC de cada migración aplicada.
 - **Expand & Contract**: patrón de evolución de esquema retrocompatible para despliegues sin tiempo de inactividad.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo corriges el error si olvidaste un índice en `V1__init.sql` después de que `V1` ya se aplicó en staging?
 
@@ -512,12 +512,12 @@ PostgreSQL ejecuta migraciones DDL dentro de transacciones reales (si falla la s
 
 > **Trampa común:** Asumir portabilidad mágica de JPA/Hibernate y descubrir que las consultas nativas o comportamientos de bloqueos y timezone difieren gravemente cuando cambias de H2 a PostgreSQL.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **ADR (Architecture Decision Record)**: documento breve que registra contexto, alternativas evaluadas y consecuencias de elegir tecnología clave.
 - **DDL Transaccional**: capacidad del motor SQL para revertir cambios estructurales (`CREATE`/`ALTER`) ante fallo en mitad de una migración.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué una migración Flyway fallida a mitad suele ser mucho más fácil de recuperar en PostgreSQL que en MySQL?
 

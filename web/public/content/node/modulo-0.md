@@ -57,19 +57,48 @@ Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escri
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### Objetivos
+
+Al finalizar este tema podrás:
+- Distinguir las responsabilidades de V8 (ejecución de JavaScript), libuv (Event Loop y delegación de I/O) y el sistema operativo dentro del runtime de Node.js.
+- Explicar por qué una operación de lectura de disco con `node:fs/promises` no bloquea el hilo principal mientras espera al sistema operativo.
+- Medir el tiempo de ejecución real de operaciones asíncronas con `performance.now()` para observar concurrencia en un solo hilo.
+
+> **Problema real:** Un servicio backend que atiende cientos de peticiones HTTP simultáneas queda completamente congelado si un desarrollador asume que Node.js ejecuta cada petición en su propio hilo y coloca cálculos síncronos pesados o lecturas bloqueantes en el camino de respuesta.
+
+> **Modelo mental:** Node.js no es solo el motor V8 corriendo fuera del navegador; es un director de orquesta de un solo hilo JavaScript acoplado a `libuv`, que delega red, archivos y temporizadores al sistema operativo o a su *thread pool* y reanuda tu código solo cuando los datos están listos.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     V8["V8: ejecuta JavaScript"] -->|"solicita I/O"| LIBUV["libuv: Event Loop y sistema operativo"]
     LIBUV -->|"notifica finalización"| QUEUE["continuación pendiente"] --> V8
 ```
 
+#### Glosario del tema
+
+- **V8**
+  - **Definición técnica:** Motor de JavaScript y WebAssembly de código abierto escrito en C++ que compila código JS a código máquina nativo (JIT) y gestiona el *call stack* y el *heap* de memoria.
+  - **En palabras sencillas:** Es el cerebro que entiende y ejecuta línea por línea tu código JavaScript, pero no sabe hablar directamente con discos ni tarjetas de red.
+  - **Ejemplo:** Evaluar `JSON.parse(contenido)` y sumar duraciones con `performance.now()` ocurre dentro de V8.
+  - **Error típico:** Creer que V8 proporciona `fs`, `http` o `setTimeout`, cuando en realidad son APIs expuestas por Node.js sobre `libuv`.
+- **libuv**
+  - **Definición técnica:** Biblioteca multiplataforma en C que implementa el Event Loop, la abstracción de I/O asíncrono sobre mecanismos del kernel (`epoll`, `kqueue`, `IOCP`) y un *thread pool* interno para tareas bloqueantes como acceso a archivos o DNS.
+  - **En palabras sencillas:** Es el asistente que gestiona las esperas de disco y red en segundo plano para que V8 siga atendiendo otras tareas.
+  - **Ejemplo:** Cuando llamas a `readFile(...)`, `libuv` delega la lectura al *thread pool* y notifica al Event Loop al terminar.
+  - **Error típico:** Pensar que Node.js no usa ningún hilo adicional nunca; sí usa hilos internos en `libuv` (por defecto 4 en `UV_THREADPOOL_SIZE`), aunque tu código JS corra en un único hilo principal.
+- **I/O no bloqueante**
+  - **Definición técnica:** Modelo de entrada/salida donde la llamada inicia la operación y retorna el control inmediatamente al hilo llamador sin esperar a que el dispositivo físico responda.
+  - **En palabras sencillas:** Pides el archivo y, en vez de quedarte mirando el disco, sigues trabajando hasta que te avisen que ya llegó.
+  - **Ejemplo:** `const lecturaPendiente = readFile(...)` devuelve una `Promise` al instante y permite que `console.log("1. ...")` se ejecute antes de leer el disco.
+  - **Error típico:** Confundir concurrencia no bloqueante con paralelismo de CPU; un bucle `while` infinito igual congelará todo el servidor.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-node-io
@@ -105,6 +134,21 @@ node src/runtime/io.js
 node src/runtime/lecturas.js
 ```
 
+> **Trampa común:** Ejecutar `await readFile(...)` dentro de un bucle `for` secuencial cuando varias lecturas son independientes entre sí, convirtiendo un flujo que podría correr en paralelo en `libuv` con `Promise.all` en una espera innecesariamente lenta.
+
+#### Ejercicio verificable 1
+
+Si en `src/runtime/io.js` colocas `await` directamente delante de `readFile(...)` antes del primer `console.log("1. V8 sigue disponible...")`, ¿en qué orden aparecerán las líneas `1.`, `2.` y `3.` en la consola y qué indica eso sobre la suspensión de la función asíncrona?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Al escribir `const contenido = await readFile(...)` antes del primer `console.log`, la ejecución del módulo se suspende en ese `await` hasta que `libuv` completa la lectura del archivo y la promesa se resuelve. Sin embargo, el orden en consola seguirá siendo `1.`, `2.`, `3.`, pero el mensaje `1.` **ya no** se imprimirá mientras la lectura está en curso sino después de que haya terminado, perdiendo la evidencia de que V8 estuvo libre durante el I/O.
+
+</details>
+
+**Respuesta esperada:** El orden visible sigue siendo `1.`, `2.`, `3.`, pero `1.` se imprime recién al finalizar la lectura del disco porque `await` pausa la continuación del bloque actual hasta que la promesa se resuelve.
+
 </details>
 
 ### Tema 2: process, global y módulos core · Básico · 45 min
@@ -112,7 +156,18 @@ node src/runtime/lecturas.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### Objetivos
+
+Al finalizar este tema podrás:
+- Leer y validar variables de entorno (`process.env`) y argumentos de línea de comandos (`process.argv`) convirtiéndolos a tipos seguros al arranque.
+- Importar módulos internos de Node.js con el prefijo explícito `node:` (`node:os`, `node:path`) para evitar colisiones con paquetes de terceros.
+- Construir un objeto de configuración inmutable (`Object.freeze`) que falle rápido (*fail-fast*) cuando falte o sea inválido un parámetro operativo.
+
+> **Problema real:** Un servicio arranca en producción con `PORT="abc"` o sin `NODE_ENV` definido, y solo falla horas después en un endpoint crítico o escucha en un puerto inesperado porque el código leía `process.env` disperso por toda la aplicación sin validar.
+
+> **Modelo mental:** `process` es el puente entre el sistema operativo y tu aplicación: todo lo que entra por `process.env` y `process.argv` llega como texto sin garantías, por lo que debe pasar por una aduana única de validación al arrancar antes de tocar el dominio.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   process["process"] --> argumentos["argv: argumentos del CLI"]
@@ -124,12 +179,30 @@ flowchart LR
   config --> servicio["servicio usa valores explícitos"]
 ```
 
+#### Glosario del tema
+
+- **process.env**
+  - **Definición técnica:** Objeto expuesto por Node.js que refleja las variables de entorno del proceso actual; todas sus propiedades son cadenas de texto (`string`) o `undefined`.
+  - **En palabras sencillas:** Es el buzón de configuración que el sistema operativo o contenedor le pasa a tu servidor al iniciarlo.
+  - **Ejemplo:** `Number(process.env.PORT ?? 3000)` convierte la cadena `"4000"` en el entero `4000`.
+  - **Error típico:** Evaluar `if (process.env.DEBUG)` esperando un booleano: si `DEBUG="false"`, la cadena no vacía es *truthy* y activa el modo depuración por accidente.
+- **Prefijo `node:` (módulos core)**
+  - **Definición técnica:** Esquema URI estándar de Node.js para resolver módulos nativos integrados en el binario del runtime sin consultar `node_modules`.
+  - **En palabras sencillas:** Es la etiqueta explícita que le dice a Node "usa tu módulo oficial interno, no un paquete descargado de npm".
+  - **Ejemplo:** `import path from "node:path";` y `import os from "node:os";`.
+  - **Error típico:** Omitir el prefijo `node:` en módulos nuevos como `node:test`, que **exigen** el prefijo obligatorio y lanzan `ERR_MODULE_NOT_FOUND` sin él.
+- **Fail-fast (fallo temprano)**
+  - **Definición técnica:** Principio de diseño donde el proceso valida sus precondiciones y configuración durante la inicialización y aborta inmediatamente con código de salida distinto de cero si algo es inválido.
+  - **En palabras sencillas:** Mejor caerse en el segundo 0 con un mensaje claro que funcionar mal en silencio en producción.
+  - **Ejemplo:** Lanzar `new Error("PORT debe ser un entero entre 1 y 65535")` si `PORT=99999`.
+  - **Error típico:** Usar valores por defecto silenciosos para secretos o conexiones críticas (`process.env.DB_URL ?? "localhost"`), ocultando despliegues mal configurados.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-config-node
@@ -190,6 +263,21 @@ PORT=4000 NODE_ENV=development node src/cli/diagnostico.js --region=co
 $env:PORT=4000; $env:NODE_ENV="development"; node src/cli/diagnostico.js --region=co
 ```
 
+> **Trampa común:** Guardar estado compartido en `globalThis` (como conexiones o configuración mutable) en lugar de exportarlo desde módulos explícitos; esto oculta dependencias, rompe el aislamiento entre pruebas y provoca fugas de memoria difíciles de rastrear.
+
+#### Ejercicio verificable 2
+
+Si ejecutas `PORT=0 NODE_ENV=staging node src/cli/diagnostico.js`, ¿qué función de `src/config/entorno.js` lanza el error primero y por qué `process.env.PORT` no usa el valor por defecto `3000`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`leerPuerto(process.env.PORT)` se evalúa antes que `leerModo(process.env.NODE_ENV)` al construir el objeto `config`. Como `process.env.PORT` es la cadena `"0"` (que no es `null` ni `undefined`), el operador `??` conserva `"0"`, `Number("0")` produce `0`, y la validación `puerto < 1` dispara `Error: PORT debe ser un entero entre 1 y 65535` antes de llegar a `leerModo`.
+
+</details>
+
+**Respuesta esperada:** Falla primero `leerPuerto` con `"PORT debe ser un entero entre 1 y 65535"`, porque `"0"` no es `nullish` para el operador `??` y por tanto no activa el respaldo `3000`.
+
 </details>
 
 ### Tema 3: Fases del Event Loop de Node · Básico · 45 min
@@ -197,19 +285,48 @@ $env:PORT=4000; $env:NODE_ENV="development"; node src/cli/diagnostico.js --regio
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### Objetivos
+
+Al finalizar este tema podrás:
+- Trazar el orden exacto de ejecución entre código síncrono, `process.nextTick`, microtareas de `Promise`, `setTimeout` y `setImmediate`.
+- Explicar por qué dentro de un callback de I/O (`fase poll`) `setImmediate` siempre se ejecuta antes que `setTimeout(..., 0)`.
+- Identificar el riesgo de inanición (*starvation*) del Event Loop al encadenar `process.nextTick` recursivamente.
+
+> **Problema real:** Un equipo intenta diferir trabajo pesado usando `process.nextTick` en un bucle recursivo o asume un orden fijo entre `setTimeout(fn, 0)` y `setImmediate(fn)` en el nivel superior, provocando que las peticiones HTTP nunca lleguen a la fase `poll` o que las pruebas fallen de forma intermitente según la carga de la CPU.
+
+> **Modelo mental:** El Event Loop gira en un circuito ordenado de fases (`timers` → `pending` → `poll` → `check` → `close`), y entre cada paso vacía por completo dos colas prioritarias VIP: primero `process.nextTick` y después las microtareas de `Promise`.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     TIMER["timers"] --> PENDING["pending callbacks"] --> POLL["poll: I/O"] --> CHECK["check: setImmediate"] --> CLOSE["close callbacks"] --> TIMER
     TICK["nextTick"] -. "antes de continuar" .-> TIMER
 ```
 
+#### Glosario del tema
+
+- **Fase `poll` y fase `check`**
+  - **Definición técnica:** `poll` recupera eventos de I/O completados y ejecuta sus callbacks; inmediatamente después, `check` ejecuta los callbacks registrados con `setImmediate`.
+  - **En palabras sencillas:** `poll` atiende lo que acaba de llegar del disco o la red, y `check` es la parada inmediata siguiente antes de dar otra vuelta al reloj de temporizadores.
+  - **Ejemplo:** Dentro del callback de `readFile(...)`, `setImmediate` corre primero porque la siguiente fase tras `poll` es `check`, mientras `setTimeout(..., 0)` espera a la siguiente vuelta en `timers`.
+  - **Error típico:** Suponer que `setTimeout(fn, 0)` siempre gana a `setImmediate(fn)` en el nivel superior del script; allí el orden depende de si el reloj del proceso superó el umbral de 1 ms al arrancar.
+- **Cola `process.nextTick`**
+  - **Definición técnica:** Cola interna de Node.js que se drena íntegramente al terminar la operación actual de JavaScript, incluso antes que la cola de microtareas de V8 (`Promise.then`) y antes de avanzar a la siguiente fase del Event Loop.
+  - **En palabras sencillas:** Es una fila con prioridad absoluta que se cuela delante de todo lo demás antes de que el bucle dé un solo paso.
+  - **Ejemplo:** En `fases.js`, `process.nextTick` imprime `2.` antes que `Promise.resolve().then(...)` (`3.`).
+  - **Error típico:** Llamar `process.nextTick` recursivamente sin condición de corte: impide para siempre que el Event Loop avance a `poll` y congela toda la red y el disco.
+- **Microtarea (`Promise`)**
+  - **Definición técnica:** Continuación encolada por promesas resueltas o `queueMicrotask` que V8 ejecuta después de `process.nextTick` y antes de ceder el control a la siguiente fase de `libuv`.
+  - **En palabras sencillas:** Es el trabajo pendiente que despierta justo al resolverse un `await` o `.then()`.
+  - **Ejemplo:** `Promise.resolve().then(() => console.log("8. Promise dentro de I/O"))` se ejecuta antes de `setImmediate` (`9.`) y `setTimeout` (`10.`).
+  - **Error típico:** Creer que un `Promise.resolve().then(...)` cede turno a nuevas peticiones HTTP; al ser microtarea, se vacía antes de volver a `poll`.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-event-loop
@@ -241,6 +358,21 @@ readFile(new URL("../../package.json", import.meta.url), () => {
 node src/runtime/fases.js
 ```
 
+> **Trampa común:** Usar `process.nextTick` para trocear trabajo intensivo de CPU con la intención de "dejar respirar al servidor"; como `nextTick` se vacía por completo antes de avanzar de fase, bloquea `poll` exactamente igual que un bucle síncrono. Para ceder turno al I/O usa `setImmediate`.
+
+#### Ejercicio verificable 3
+
+Al ejecutar `node src/runtime/fases.js`, ¿por qué el orden entre `9. immediate después de I/O` y `10. timer después de I/O` es determinista (siempre `9` antes que `10`), a diferencia de los mensajes `4/5` del nivel superior?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+El callback de `readFile` se ejecuta dentro de la fase **`poll`**. Una vez terminan el código síncrono del callback, `process.nextTick` (`7.`) y la microtarea de `Promise` (`8.`), el Event Loop avanza obligatoriamente a la fase **`check`**, donde ejecuta `setImmediate` (`9.`). Solo después de completar `check` y `close` inicia una nueva iteración en la fase **`timers`**, ejecutando `setTimeout(..., 0)` (`10.`). En el nivel superior, en cambio, ambos se registran antes de entrar al ciclo y compiten contra el reloj inicial de 1 ms.
+
+</details>
+
+**Respuesta esperada:** Porque el callback de `readFile` corre en la fase `poll`, cuya fase siguiente en el ciclo es siempre `check` (`setImmediate`) antes de dar la vuelta hacia `timers` (`setTimeout`).
+
 </details>
 
 ### Tema 4: Event-driven architecture y non-blocking I/O · Básico · 45 min
@@ -248,7 +380,18 @@ node src/runtime/fases.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### Objetivos
+
+Al finalizar este tema podrás:
+- Desacoplar productores y consumidores de eventos internos de dominio usando `EventEmitter` de `node:events`.
+- Configurar `{ captureRejections: true }` y un listener explícito de `"error"` para evitar que un fallo en un listener asíncrono derribe el proceso.
+- Registrar y desuscribir listeners con la misma referencia de función (`on` / `off`) para prevenir fugas de memoria (*memory leaks*).
+
+> **Problema real:** En una API de logística, cada cambio de estado de una entrega dispara auditoría, notificaciones y métricas; si los listeners se registran en cada petición sin removerse o si un listener `async` rechaza una promesa sin manejo de error, el servidor acumula miles de listeners en memoria o se cae con una excepción no capturada.
+
+> **Modelo mental:** `EventEmitter` ejecuta sus listeners **de forma síncrona** en el orden en que fueron registrados; lo asíncrono no es `emit()`, sino el I/O que cada listener inicia dentro de su cuerpo. Por eso `emit()` vuelve al instante mientras las escrituras en disco o red siguen en curso.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
   participant C as Caso de uso
@@ -265,12 +408,30 @@ sequenceDiagram
   L->>B: rechazo capturado como error
 ```
 
+#### Glosario del tema
+
+- **EventEmitter**
+  - **Definición técnica:** Clase base del módulo `node:events` que implementa el patrón publicador/suscriptor en memoria dentro de un proceso Node.js, y de la que heredan streams, sockets y servidores HTTP.
+  - **En palabras sencillas:** Es un megáfono interno al que distintas partes de tu backend se suscriben para reaccionar cuando ocurre un hecho del negocio.
+  - **Ejemplo:** `bus.emit("entrega.actualizada", { guia: "RF-100", estado: "en-ruta" })` avisa al listener de auditoría.
+  - **Error típico:** Pensar que `bus.emit(...)` es asíncrono y esperar que el archivo ya esté escrito en la línea siguiente.
+- **captureRejections**
+  - **Definición técnica:** Opción del constructor `new EventEmitter({ captureRejections: true })` que redirige cualquier promesa rechazada devuelta por un listener hacia el evento `"error"` del emisor.
+  - **En palabras sencillas:** Es una red de seguridad que atrapa errores de listeners `async` y los canaliza al manejador de errores del bus.
+  - **Ejemplo:** Si `appendFile("auditoria.log", ...)` falla por falta de permisos, el rechazo llega a `bus.on("error", ...)`.
+  - **Error típico:** Activar `captureRejections: true` pero olvidar registrar `bus.on("error", ...)`, lo que provoca que Node lance una excepción no capturada y cierre el proceso.
+- **Fuga de listeners (Listener leak)**
+  - **Definición técnica:** Acumulación progresiva de funciones suscritas a un `EventEmitter` de larga vida que nunca se eliminan con `off()` o `removeListener()`, reteniendo en memoria sus *closures*.
+  - **En palabras sencillas:** Suscribir una función nueva en cada petición sin darla de baja al terminar, hasta llenar la RAM.
+  - **Ejemplo:** Devolver `() => bus.off("entrega.actualizada", auditar)` permite limpiar exactamente la suscripción registrada.
+  - **Error típico:** Llamar `bus.off("evento", () => ...)` pasando una función anónima nueva; como no es la misma referencia en memoria, el listener original nunca se elimina.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```js
 import { EventEmitter } from "node:events";
 const emisor = new EventEmitter();
@@ -328,6 +489,21 @@ npm init -y
 npm pkg set type=module
 mkdir -p src/runtime src/config src/cli src/eventos
 ```
+
+> **Trampa común:** Emitir un evento `"error"` en un `EventEmitter` que no tiene ningún listener registrado para `"error"`; a diferencia de cualquier otro nombre de evento, Node.js trata `"error"` sin listener como una excepción fatal que termina el proceso.
+
+#### Ejercicio verificable 4
+
+En `src/eventos/bus-entregas.js`, después de ejecutar `desconectar()`, `bus.listenerCount("entrega.actualizada")` devuelve `0`. ¿Se cancela la escritura de `appendFile("auditoria.log", ...)` que ya se había disparado en el `emit` anterior?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+No se cancela. `desconectar()` solo elimina el listener `auditar` para **futuros** eventos `"entrega.actualizada"`. La llamada a `appendFile(...)` ya se había iniciado en `libuv` durante el `emit` síncrono anterior y continuará hasta completarse (o rechazarse hacia `bus.on("error", ...)`).
+
+</details>
+
+**Respuesta esperada:** No; `off()` impide futuras invocaciones del listener, pero la operación de I/O `appendFile` ya iniciada en `libuv` sigue su curso hasta terminar o fallar.
 
 </details>
 

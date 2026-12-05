@@ -497,7 +497,7 @@ tu repositorio. ¿Qué partes puedes cambiar sin avisar y cuáles ya pertenecen 
 - **Ejemplo:** `normalizar(String)` es `private` y `formatear(String)` es de paquete; `javap -public` no muestra ninguno de los dos.
 - **Error típico:** volver `public` un método «solo para usarlo en otro paquete»; desde ese día es contrato.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -888,7 +888,7 @@ Tu proyecto compila y todos tus tests pasan. ¿Qué le pasa a logística el lune
 - **Ejemplo:** `javap -c` de `Vitrina` muestra `ldc ... // String campo  = v1`: el valor ya está pegado al texto.
 - **Error típico:** publicar la versión de la librería como `public static final String VERSION = "1.0"`: los clientes congelados la siguen viendo en `1.0`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1364,7 +1364,7 @@ de otros equipos que no recompilarán este mes. ¿Cómo agregas y retiras sin ro
 - **Ejemplo:** `Rastreable.super.etiqueta() + "+" + Asegurable.super.etiqueta()` imprime `rastreable+asegurable`.
 - **Error típico:** agregar un `default` a una interfaz publicada sin buscar choques: rompe la fuente de quien implementaba otra interfaz con ese nombre.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1907,7 +1907,7 @@ segundo, y qué otras sorpresas esconde el borrado de tipos en una API pública?
 - **Ejemplo:** `<T extends CharSequence> T primero(List<T>)` borra a `(Ljava/util/List;)Ljava/lang/CharSequence;`.
 - **Error típico:** «endurecer» un genérico en una versión menor: los clientes recompilan, pero los congelados reciben `NoSuchMethodError`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2337,7 +2337,7 @@ porque se recompilan con la versión nueva. ¿Cómo haces que el build detecte l
 - **Ejemplo:** `CompararApi` termina con `código de salida: 1` ante `largo`; Gradle o la CI detienen el pipeline.
 - **Error típico:** imprimir las rupturas y salir con `0`: el pipeline sigue verde y nadie lee el log.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

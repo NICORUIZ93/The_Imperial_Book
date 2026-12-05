@@ -11,10 +11,25 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a reemplazar el useState+useEffect de PanelEnvios (Módulo 2) por useQuery, eliminando el manejo manual de loading/error/cache. Prerrequisitos: Módulo 5 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Sustituir el patrón manual `useState` + `useEffect` por `useQuery` con `QueryClientProvider` para gestionar carga, errores y caché de servidor.
+- Compartir y deduplicar peticiones entre múltiples componentes (`Panel de envíos` y `Resumen de zona`) usando la misma `queryKey: ['envios', zona]`.
+- Controlar la frescura de los datos en caché con `staleTime` y verificar en la pestaña Network que no se duplican llamadas HTTP.
+
+> **Problema real:** Dos widgets en la misma pantalla (`Panel de envíos` y `Resumen de zona`) hacen `fetch('/envios-norte.json')` cada uno en su propio `useEffect`. Al abrir la página salen dos peticiones HTTP idénticas, al cambiar de pestaña y volver se dispara un tercer `fetch` con parpadeo de «Cargando…», y si una falla cada widget muestra un estado distinto.
+
+> **Modelo mental:** TanStack Query mantiene una caché indexada por `queryKey` fuera del árbol de componentes (`const client = new QueryClient()`). Cuando varios componentes llaman a `useQuery` con la misma `queryKey`, se suscriben a la misma entrada de caché: solo sale una petición de red y ambos reciben el mismo estado (`isPending`, `isError`, `data`).
+
+#### Glosario del tema
+
+- **queryKey:** Array serializable (como `['envios', zona]`) que identifica de forma única una entrada en la caché; cambiar cualquier elemento del array dispara una nueva consulta.
+- **Deduplicación de peticiones:** Mecanismo por el cual múltiples componentes montados simultáneamente con la misma `queryKey` comparten una única petición de red en vuelo.
+- **staleTime:** Tiempo en milisegundos durante el cual los datos en caché se consideran frescos y no se vuelven a pedir al servidor al remontar componentes.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["PanelEnvios<br/>useQuery['envios', 'norte']"]
@@ -42,7 +57,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 const { data, isLoading, error } = useQuery({
@@ -97,6 +112,14 @@ export default function App() {
 npm run dev
 ```
 
+> **Trampa común:** Crear `const client = new QueryClient()` dentro del cuerpo de `App` en lugar de fuera del componente (o en un `useState`): en cada re-render de `App` se instanciaría un `QueryClient` vacío, borrando toda la caché y repitiendo todas las peticiones.
+
+#### Ejercicio verificable 1
+
+En `App`, se montan dos instancias de `<Panel>` con la misma `zona="norte"` y `staleTime: 60_000`. ¿Cuántas peticiones HTTP a `/envios-norte.json` aparecen en la pestaña Network al cargar la página, y cuántas al cambiar a «Sur» y volver a «Norte» 5 segundos después?
+
+**Respuesta esperada:** Al cargar la página sale solo **1** petición a `/envios-norte.json` (deduplicada entre ambos paneles). Al cambiar a «Sur» sale 1 petición a `/envios-sur.json`, y al volver a «Norte» 5 segundos después salen **0** peticiones nuevas porque los datos siguen frescos dentro del `staleTime` de 60 segundos.
+
 </details>
 
 ### Tema 2: Mutations e invalidación · Avanzado · 45 min
@@ -104,10 +127,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear una mutación que registre un nuevo envío y, al completarse, invalide la query de la lista para que PanelEnvios la muestre sin recargar la página. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Ejecutar operaciones de escritura (`crearEnvio`) con `useMutation` aprovechando su estado `isPending` para evitar envíos duplicados.
+- Invalidar entradas de caché tras una mutación exitosa usando `queryClient.invalidateQueries({ queryKey: ['envios'] })` en `onSuccess`.
+- Explicar cómo funciona la invalidación por prefijo de `queryKey` cuando conviven varias listas filtradas por zona.
+
+> **Problema real:** Un operador registra un envío nuevo mediante `POST /api/envios`, recibe `201 Created`, pero `PanelEnvios` sigue mostrando la lista antigua hasta que el usuario pulsa F5 porque nada avisó a la caché de que los datos del servidor cambiaron.
+
+> **Modelo mental:** Mientras `useQuery` declara cómo **leer** estado de servidor, `useMutation` modela **escribir** cambios imperativos en el servidor. Al completarse la escritura en `onSuccess`, `invalidateQueries` marca las queries coincidentes como obsoletas y TanStack Query refetchea automáticamente todas las que están activas en pantalla.
+
+#### Glosario del tema
+
+- **useMutation:** Hook para operaciones con efectos secundarios en el servidor (`POST`, `PUT`, `DELETE`) que expone `mutate`, `isPending`, `isError` y callbacks de ciclo de vida (`onSuccess`, `onError`).
+- **Invalidación por prefijo:** Comportamiento por defecto de `invalidateQueries({ queryKey: ['envios'] })` que invalida cualquier query cuya clave comience con `'envios'` (como `['envios', 'norte']` y `['envios', 'sur']`).
+- **Refetch automático:** Nueva ejecución en segundo plano de las queries activas marcadas como obsoletas para resincronizar la UI con la fuente real del servidor.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["Usuario: Crear envío nuevo"]
@@ -140,7 +178,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 const queryClient = useQueryClient();
@@ -214,6 +252,14 @@ npm install @tanstack/react-query@5
 npm run dev
 ```
 
+> **Trampa común:** Usar `invalidateQueries({ queryKey: ['envios'] })` olvidando que por defecto invalida por prefijo y dispara refetch tanto de `['envios', 'norte']` como de `['envios', 'sur']` aunque solo hayas creado un envío en `'norte'`; si quieres acotar el refetch, pasa `queryKey: ['envios', nuevoEnvio.zona]`.
+
+#### Ejercicio verificable 2
+
+En `BotonRegistrar`, `onSuccess` llama a `queryClient.invalidateQueries({ queryKey: ['envios'] })`. Si en pantalla están montados `<PanelEnvios zona="norte" />` y `<PanelEnvios zona="sur" />`, ¿qué paneles vuelven a ejecutar `obtenerEnvios` tras pulsar el botón y cómo limitarías el refetch solo a la zona afectada?
+
+**Respuesta esperada:** Ambos paneles (`norte` y `sur`) vuelven a ejecutar `obtenerEnvios` porque `['envios']` coincide por prefijo con `['envios', 'norte']` y `['envios', 'sur']`. Para refrescar solo `'norte'`, habría que pasar `queryKey: ['envios', envioCreado.zona]` usando el primer argumento de `onSuccess(envioCreado)`.
+
 </details>
 
 ### Tema 3: Optimistic updates · Avanzado · 45 min
@@ -221,10 +267,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a hacer que marcar un envío como "entregado" se refleje instantáneamente en PanelEnvios, antes de que el servidor confirme, revirtiendo si la confirmación falla. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Aplicar una actualización optimista en caché dentro de `onMutate` (`cancelQueries`, `getQueryData`, `setQueryData`) para reflejar «entregado» al instante.
+- Revertir la caché al snapshot anterior en `onError` usando el `contexto` devuelto por `onMutate` cuando el servidor rechaza la operación.
+- Reconciliar siempre con la verdad del servidor en `onSettled` mediante `invalidateQueries`.
+
+> **Problema real:** Un operador marca `RF-4472` como entregado y la UI actualiza la caché optimísticamente, pero sin llamar a `cancelQueries` ni guardar un snapshot. Primero, un refetch en curso llega 200 ms después y pisa el cambio optimista; segundo, cuando el servidor rechaza la mutación («Otro operador ya entregó RF-4472»), la pantalla se queda mintiendo con «entregado» porque no hubo rollback en `onError`.
+
+> **Modelo mental:** Una actualización optimista es una apuesta reversible sobre la caché local: 1) `cancelQueries` detiene refetches en vuelo que podrían pisar tu apuesta; 2) guardas `anterior` y aplicas el cambio con `setQueryData`; 3) si falla, `onError` restaura `contexto.anterior`; 4) `onSettled` invalida para converger con el servidor tanto en éxito como en error.
+
+#### Glosario del tema
+
+- **Actualización optimista:** Técnica de reflejar en la UI el resultado esperado de una mutación antes de recibir la confirmación del servidor para eliminar latencia percibida.
+- **Snapshot de rollback:** Copia previa de los datos de caché (`queryClient.getQueryData`) devuelta desde `onMutate` para restaurar la UI si la mutación falla.
+- **onSettled:** Callback de `useMutation` que se ejecuta al finalizar la mutación sin importar si tuvo éxito o error, ideal para invalidar y resincronizar con el servidor.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
     participant U as Usuario
@@ -248,7 +309,7 @@ sequenceDiagram
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```jsx
 useMutation({
   mutationFn: actualizarTarea,
@@ -332,5 +393,13 @@ export default function App() {
 npm install @tanstack/react-query@5
 npm run dev
 ```
+
+> **Trampa común:** Mutar el array `old` en sitio dentro de `setQueryData` (por ejemplo `old.find(...).estado = 'entregado'; return old;`): eso contamina también la referencia guardada en `anterior` (rompiendo el rollback) y puede impedir que React detecte el cambio. Devuelve siempre copias nuevas con `.map()` y `{ ...e }`.
+
+#### Ejercicio verificable 3
+
+En `PanelEnvios`, ¿qué observa el usuario exactamente durante los 1500 ms posteriores a pulsar «Marcar entregado» en `RF-4472` y qué ocurre justo después de esos 1500 ms?
+
+**Respuesta esperada:** Al instante, `RF-4472` pasa a mostrar `entregado` y su botón se deshabilita gracias a `onMutate`. A los 1500 ms, `marcarEntregado` lanza el error, `onError` restaura `contexto.anterior` devolviendo `RF-4472` a `en ruta` (con el botón habilitado de nuevo), y `onSettled` invalida `['envios']` para resincronizar con el servidor.
 
 </details>

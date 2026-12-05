@@ -47,12 +47,12 @@ Un Runbook útil a las 3 AM no es una tesis: cabe en media pantalla con 4 bloque
 
 > **Trampa común:** Configurar alertas PagerDuty/Slack sin enlace a dashboard ni Runbook, o enviar avisos informativos a canales críticos nocturnos provocando *alert fatigue*.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **SLI / SLO**: métrica cuantitativa observada (*Service Level Indicator*, ej. % respuestas < 300 ms) frente al umbral objetivo acordado (*Service Level Objective*).
 - **Runbook**: guía operativa concisa paso a paso enlazada a una alerta para diagnosticar y mitigar incidentes sin improvisar bajo estrés.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué una alerta de página inmediata requiere demostrar impacto directo hacia usuarios (latencia o errores) mientras un aviso de disco al 80% o saturación tendencial debe ir a ticket diario sin despertar de madrugada?
 
@@ -100,12 +100,12 @@ Si la conclusión de tu postmortem es "recordar a la gente que revise mejor los 
 
 > **Trampa común:** Cerrar un postmortem diciendo "error humano" sin automatizar ningún mecanismo que haga ese error imposible o inocuo en el futuro.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Postmortem Blameless**: revisión retrospectiva objetiva sin culpabilización personal enfocada en entender fallos sistémicos y fortalecer defensas técnicas.
 - **Near Miss**: incidente potencial o degradación contenida antes de afectar clientes que merece investigarse igual que un outage real para prevenir futuras caídas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si un despliegue accidental sin revisar rompió producción el viernes por error manual en consola, ¿cuál es una acción correctiva sistémica real frente a "pedir más cuidado"?
 
@@ -157,12 +157,12 @@ console.log(auditRelease({
 
 > **Trampa común:** Usar `FROM node:latest` o `:24` flotante sin digest ni lockfile `package-lock.json` estricto: un build el martes funciona y otro el miércoles rompe o inyecta regresiones externas sin cambiar código propio.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Image Digest Pinning**: referenciar imágenes OCI por su hash criptográfico SHA256 inmutable evitando mutaciones silenciosas en tags flotantes.
 - **Supply Chain Security**: conjunto de controles (`npm ci`, lockfiles, SBOM, firma Cosign, escaneo CVE) sobre dependencias y pipeline de entrega.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué herramientas como **Renovate** ayudan simultáneamente a mantener seguridad alta (`CVEs`) y reproducibilidad estricta al fijar digests SHA256?
 
@@ -210,12 +210,12 @@ Antes de borrar un endpoint antiguo o campo legado, instrumenta una métrica (`d
 
 > **Trampa común:** Renombrar o cambiar el tipo de un campo JSON directamente en producción sin fase aditiva ni observabilidad de consumidores activos.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Cambio Aditivo**: evolución retrocompatible que agrega campos nuevos manteniendo intactos los existentes durante la transición.
 - **Sunset Window**: plazo comunicado formalmente mediante cabecera HTTP `Sunset` y changelog durante el cual coexisten versión antigua y nueva antes del retiro definitivo.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué instrumentar tráfico por `User-Agent` / `client-version` sobre rutas marcadas `Deprecation` es esencial antes de apagar la `v1` de una API?
 

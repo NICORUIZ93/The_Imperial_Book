@@ -124,7 +124,7 @@ integración** como contrato (Módulo 3, Tema 2, de este curso) y el **código d
 - **Ejemplo:** el cambio a `pesoKg` debería publicarse como `GET /v2/envios/{id}` y retirar `/v1` cuando Facturación migre.
 - **Error típico:** crear una versión nueva por cada cambio, incluso compatible: los consumidores no saben a cuál ir.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada consumidor guarda en su repositorio un archivo con los campos que lee y sus tipos, y se lo entrega al proveedor.
 El pipeline del proveedor, antes de desplegar, arranca el servicio con el código nuevo y ejecuta **todos** los
 contratos contra él. Si uno falla, el despliegue se detiene y el mensaje dice qué consumidor se rompe y por qué. Un
@@ -480,7 +480,7 @@ Este tema usa el **timeout** y el **resultado desconocido** (Módulo 1, Tema 1),
 - **Ejemplo:** el agregado `Envio` (Módulo 3) es el modelo de escritura; la copia local de Facturación es un modelo de lectura.
 - **Error típico:** aplicar CQRS a todo el sistema: solo vale la pena donde las lecturas y las escrituras tienen necesidades muy distintas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Hay dos formas de leer datos de otro servicio. **Preguntarle en el momento** (composición): el dato está al día,
 pero dependes de que el otro responda rápido; las llamadas van en paralelo y el dato complementario tiene un timeout
 corto y un plan B. **Guardar una copia** (proyección): la consulta es local y rápida, pero el dato puede estar
@@ -848,7 +848,7 @@ el **commit en dos fases** (Módulo 1, Tema 5) y la **transacción por agregado*
 - **Ejemplo:** en este tema el registro es la salida en pantalla; el Ejercicio verificable 3 lo pasa a una tabla.
 - **Error típico:** guardar el estado de la saga solo en memoria: si el orquestador se reinicia, la compra queda cobrada y sin envío.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El orquestador tiene la lista de pasos, cada uno con su compensación. Ejecuta los pasos en orden; cada uno es una
 transacción local en su servicio. Si un paso falla con un rechazo de negocio o un error técnico, ejecuta las
 compensaciones de los pasos **ya confirmados**, en orden inverso. El paso que falló no se compensa: su transacción local
@@ -1295,7 +1295,7 @@ Este tema usa el **registro estructurado** y el **ID de correlación** (Módulo 
 - **Ejemplo:** en serie, pedidos tarda 175 ms (10 + 31 + 121 y el resto en red); en paralelo, 140 ms: ahí solo pesa pagos.
 - **Error típico:** optimizar el servicio que más se queja en lugar del que está en la ruta crítica.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El cliente envía `traceparent` con un trace-id y su span-id. Pedidos lo lee, crea su span (mismo trace-id, span-id
 nuevo, padre = el del cliente) y llama a Inventario y a Pagos con un `traceparent` cuyo padre es **su** span-id. Cada
 uno hace lo mismo. Al terminar, cada servicio escribe su span en un archivo, que en producción sería un colector como

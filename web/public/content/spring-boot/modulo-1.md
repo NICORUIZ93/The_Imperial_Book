@@ -127,13 +127,13 @@ Inspecciona siempre el classpath efectivo con `./mvnw dependency:tree` antes de 
 
 > **Trampa común:** Añadir dependencias con `<version>` fija a mano sin consultar el BOM. Rompe la alineación transitiva y provoca errores sutiles de binarios entre módulos de Spring.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **BOM (Bill of Materials)**: manifiesto Maven que fija versiones compatibles para todo el ecosistema Spring.
 - **Starter**: dependencia agregadora sin lógica de negocio que habilita una capacidad técnica y su autoconfiguración.
 - **Maven Wrapper (`./mvnw`)**: script que descarga y ejecuta la versión exacta de Maven declarada en `.mvn/wrapper`.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Implementa un proyecto mínimo o inspecciona `./mvnw dependency:tree` para comprobar qué módulo aporta el servidor embebido y qué artefacto sustituye a Logback si decides usar Log4j2.
 
@@ -213,13 +213,13 @@ Si falta `academia.banner` al arrancar, la aplicación falla rápido con diagnó
 
 > **Trampa común:** Coexistir `application.properties` y `application.yml` en `src/main/resources` editando la misma clave en `.yml`: Spring carga `.properties` por encima de `.yml` y tu cambio en `.yml` queda ignorado silenciosamente.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`Environment`**: abstracción central de Spring que unifica `PropertySources` (archivos, entorno, CLI) y perfiles activos.
 - **`@ConfigurationProperties`**: enlace fuertemente tipado de un prefijo de propiedades hacia un `record` o clase Java validable en arranque.
 - **Relaxed binding**: conversión automática entre estilos (`SERVER_PORT`, `server.port`, `server-port`).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Simula la resolución de precedencia en Java puro y verifica qué fuente gana cuando están presentes `CLI`, `ENV` y `YAML`.
 
@@ -303,13 +303,13 @@ Regla de oro de dependencias: `api -> application -> dominio <- infra`. Ninguna 
 
 > **Trampa común:** Escribir `spring.profiles.active=dev` dentro del propio `application.yml` empacado en el JAR y olvidarlo en producción. El perfil activo debe inyectarlo el entorno de despliegue.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`@Profile`**: condición que registra un bean solo cuando el perfil indicado está activo (o ausente con `!prod`).
 - **Capa de aplicación**: orquesta transacciones y coordina repositorios sin mezclar protocolos HTTP.
 - **Inversión de dependencias en capas**: el dominio define interfaces (puertos) y `infra` las implementa (adaptadores).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Comprueba un `SpringBootTest` que valide con `@ActiveProfiles("test")` o `MockEnvironment` que un bean condicional cambia entre `dev` y `prod`.
 

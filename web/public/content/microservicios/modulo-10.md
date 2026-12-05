@@ -73,12 +73,12 @@ En Spring Cloud clásico se resuelve `lb://inventory-service` vía Eureka/Consul
 
 > **Trampa común:** Mantener servidores Eureka/Consul manuales dentro de Kubernetes sin aprovechar el descubrimiento nativo por Services/Endpoints ni sincronizar sus health checks.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Service Discovery**: resolución dinámica de un nombre lógico de servicio hacia las direcciones IP activas y sanas en ese instante.
 - **Deregistro ordenado (Graceful Deregistration)**: retirada previa de un pod del directorio/balanceador antes de cerrar su puerto HTTP durante un deploy.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un pod que acaba de arrancar pero aún no pasa su `readinessProbe` jamás debería figurar como candidato en Service Discovery?
 
@@ -149,12 +149,12 @@ spring:
 
 > **Trampa común:** Convertir el API Gateway o el BFF en un monolito acoplado agregando validaciones de dominio o llamadas secuenciales pesadas en la capa de entrada, volviéndolo un cuello de botella único de despliegue.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Spring Cloud Gateway**: router reactivo no bloqueante sobre Netty/WebFlux para aplicar predicados y filtros transversales en el borde de microservicios Java.
 - **Trust Boundary en borde**: frontera de seguridad donde el Gateway valida tokens externos (OAuth2/JWT) antes de propagar identidades verificadas al interior del clúster.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un cambio en las reglas de cálculo de descuentos jamás debería obligar a redesplegar tu API Gateway?
 

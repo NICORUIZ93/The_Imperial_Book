@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** Con \(G_2\) y \(H\) en lazo interno negativo, su equivalente es \(\frac{G_2}{1 + G_2 H}\).
 - **Error típico:** Poner siempre \(1 + GH\) en el denominador sin mirar el signo \(+\) o \(-\) en el punto de suma.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -104,7 +104,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** En un diagrama de bloques las cajas son las operaciones y las flechas son señales; en un grafo de flujo le das la vuelta: cada punto (nodo) es una variable señal y cada flecha lleva impresa su ganancia.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Cada nodo suma todas las señales que entran hacia él ponderadas por la ganancia de cada flecha entrante:
 - \(x_2 = 3x_1 - x_3\)
@@ -167,7 +167,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** La regla de Mason es la regla de Cramer visual: \(\Delta\) cuenta 1 menos la suma de todos los bucles, más los productos de bucles que no comparten ningún nodo, y cada \(\Delta_k\) repite esa cuenta ignorando los bucles que tocan la ruta \(P_k\).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 \[T(s) = \frac{1}{\Delta} \sum_{k} P_k \Delta_k \qquad \Delta = 1 - \sum_i L_i + \sum_{i,j \text{ no tocan}} L_i L_j - \cdots\]
 
@@ -235,7 +235,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Como el sistema es lineal, la salida total es la suma exacta de dos efectos independientes: qué hace el volante ante tu orden \(R(s)\) (con viento cero) más qué desvía la ráfaga de viento \(D(s)\) (con volante fijo en cero).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 \[Y(s) = \left.\frac{Y(s)}{R(s)}\right|_{D=0} R(s) + \left.\frac{Y(s)}{D(s)}\right|_{R=0} D(s)\]
 Al aumentar la ganancia \(K\) delante del punto donde entra la perturbación, el denominador \(s + 1 + K\) reduce el error causado por \(D(s)\).

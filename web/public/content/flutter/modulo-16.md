@@ -116,7 +116,7 @@ Este tema usa **`MethodChannel`** (Módulo 7, Tema 1) como punto de comparación
 - **Ejemplo:** `'EN-4471'.toNativeUtf8()` reserva 8 bytes; `malloc.free` los libera.
 - **Error típico:** declarar `Int32` donde C usa `double`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -811,7 +811,7 @@ Este tema usa **el `.h` del Tema 1**, **las compilaciones de release** (Módulo 
 - **Ejemplo:** `libraries: ['m']` agrega `-lm` para `sin`, `cos` y `asin`.
 - **Error típico:** olvidar una biblioteca del sistema y obtener `undefined symbol` al cargar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1400,7 +1400,7 @@ Este tema usa **los bindings y el *hook* del Tema 2**, **`try`/`finally`** (Mód
 - **Ejemplo:** `RutaNativa`, con `externalSize` para que el GC sepa cuánta memoria nativa cuelga de cada objeto.
 - **Error típico:** liberar a mano y no llamar a `detach`: el finalizador libera otra vez el mismo puntero.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -2002,7 +2002,7 @@ Este tema usa **medir los cuadros** (Módulo 8, Tema 3), **isolates** (Módulo 8
 - **Ejemplo:** `Cannot invoke native callback outside an isolate.`
 - **Error típico:** usarlo para avisos de progreso desde un hilo de trabajo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

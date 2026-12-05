@@ -11,10 +11,25 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear un store de Zustand para el filtro de zona de RutaFlow (useFiltroStore), compartido entre BarraFiltro y PanelEnvios sin ningún Provider. Prerrequisitos: Módulo 6 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Crear un store global minimalista con `create` de Zustand (`useFiltroStore`) que agrupe estado y acciones sin necesidad de `<Provider>`.
+- Suscribir componentes (`BarraFiltro`, `PanelEnvios`) únicamente a la porción de estado que necesitan mediante selectores (`state => state.zona`).
+- Comparar el rendimiento de suscripción selectiva de Zustand frente a un Context API compartido.
+
+> **Problema real:** Un componente consume el store haciendo `const { zona } = useFiltroStore()` sin selector. Aunque ese componente solo muestra `zona`, cada vez que otra parte de la app actualiza un contador o notificación en el mismo store, el componente se re-renderiza innecesariamente porque está suscrito al objeto completo del store.
+
+> **Modelo mental:** Un store de Zustand vive fuera del árbol de React y expone un hook basado en `useSyncExternalStore`. Cuando pasas un selector (`state => state.zona`), Zustand compara el valor seleccionado anterior con el nuevo y solo re-renderiza ese componente si su porción específica cambió.
+
+#### Glosario del tema
+
+- **Store:** Contenedor externo al árbol de componentes que mantiene estado compartido y funciones (`set`, `get`) para actualizarlo.
+- **Selector:** Función (`state => state.zona`) pasada al hook del store que extrae un subconjunto mínimo del estado para lograr re-renders selectivos.
+- **Sin Provider:** Característica de Zustand donde cualquier componente puede importar y usar el hook del store directamente sin envolver la aplicación en proveedores de contexto.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["Estado global necesario"]
@@ -36,7 +51,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 const useCarrito = create((set, get) => ({
@@ -92,6 +107,14 @@ npm install zustand
 npm run dev
 ```
 
+> **Trampa común:** Devolver un objeto literal nuevo dentro de un selector (`useFiltroStore(state => ({ zona: state.zona, setZona: state.setZona }))`) sin `useShallow`: en cada cambio del store se crea un objeto con nueva referencia, causando re-renders infinitos o innecesarios. Prefiere llamadas separadas por valor primitivo o usa `useShallow`.
+
+#### Ejercicio verificable 1
+
+En `BarraFiltro`, el código usa dos llamadas separadas a `useFiltroStore` (`state => state.zona` y `state => state.setZona`) en lugar de `const { zona, setZona } = useFiltroStore()`. Si mañana agregas un campo `busqueda` al store, ¿qué ventaja tiene mantener selectores individuales?
+
+**Respuesta esperada:** Cuando cambie `busqueda`, `BarraFiltro` y `PanelEnvios` no se re-renderizarán porque sus selectores solo observan `zona` y `setZona` (que no cambiaron); sin selector, ambos se re-renderizarían ante cualquier cambio en el store.
+
 </details>
 
 ### Tema 2: Redux Toolkit — slices y ceremonia · Intermedio · 45 min
@@ -99,15 +122,30 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a reimplementar el store de filtro de zona del Tema 1 con Redux Toolkit, para comparar directamente la cantidad de código y ceremonia frente a Zustand. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Definir un slice con `createSlice` (`filtroSlice`), configurar el store con `configureStore` y conectarlo a React mediante `<Provider>`.
+- Leer y actualizar estado global desde `BarraFiltro` y `PanelEnvios` usando `useSelector` y `useDispatch`.
+- Evaluar el equilibrio entre la estructura y trazabilidad de Redux Toolkit (acciones tipadas, DevTools, middleware) y la menor ceremonia de Zustand.
+
+> **Problema real:** Un equipo adopta Redux Toolkit para un único filtro de zona en una app pequeña y termina manteniendo archivos de slices, actions, store y `<Provider>` por cada pequeño estado de UI; a la inversa, en un equipo grande con flujos complejos y auditoría de acciones, omitir una arquitectura predecible con acciones nombradas dificulta rastrear qué evento mutó el estado en Redux DevTools.
+
+> **Modelo mental:** Redux Toolkit organiza el estado global en un único árbol dividido en *slices* (porciones por dominio). Los componentes nunca modifican el estado directamente: despachan objetos de acción (`dispatch(setZona('norte'))`) que el reducer procesa de forma predecible usando Immer por debajo para producir un nuevo estado inmutable.
+
+#### Glosario del tema
+
+- **Slice:** Módulo creado con `createSlice` que agrupa el nombre, el `initialState`, los reducers y los action creators de un dominio específico.
+- **Immer:** Librería integrada en Redux Toolkit que permite escribir sintaxis aparentemente mutable (`state.zona = action.payload`) dentro de los reducers mientras genera actualizaciones inmutables seguras.
+- **useDispatch / useSelector:** Hooks de `react-redux` para enviar acciones al store y suscribirse selectivamente a una porción del estado global.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```jsx
 const carritoSlice = createSlice({
   name: 'carrito',
@@ -164,6 +202,14 @@ npm install @reduxjs/toolkit react-redux
 npm run dev
 ```
 
+> **Trampa común:** Escribir en un reducer de `createSlice` tanto una mutación directa (`state.zona = action.payload`) como un `return` de un nuevo objeto en la misma rama: Immer lanza un error porque cada reducer debe o mutar el borrador `state` o devolver un estado nuevo, nunca ambas cosas a la vez.
+
+#### Ejercicio verificable 2
+
+En `filtroSlice`, la línea `setZona: (state, action) => { state.zona = action.payload; }` parece mutar `state` directamente, lo cual en React y Redux clásico rompería la detección de cambios. ¿Por qué funciona correctamente dentro de `createSlice`?
+
+**Respuesta esperada:** Porque `createSlice` envuelve automáticamente los reducers con Immer, que intercepta las asignaciones sobre un proxy borrador (`draft`) y produce un objeto de estado nuevo e inmutable para que `useSelector` detecte el cambio.
+
 </details>
 
 ### Tema 3: Estado de servidor vs estado de cliente, y cuándo no necesitas nada de esto · Avanzado · 45 min
@@ -171,10 +217,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a clasificar cada pieza de estado del panel de RutaFlow (lista de envíos, filtro de zona, modal de confirmación abierto) según si pertenece a TanStack Query, a Zustand, o a un simple useState local. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
 
-#### ► REGLA PRÁCTICA
+Al finalizar este tema podrás:
+
+- Clasificar cada dato de una aplicación React según su naturaleza: estado de servidor (TanStack Query), estado global de cliente (Zustand/Context) o estado local de UI (`useState`).
+- Diagnosticar los problemas ocultos de copiar respuestas de API dentro de un store de cliente como `useFiltroStore`.
+- Evitar la sobre-ingeniería manteniendo en `useState` local todo estado que solo concierne a un componente o su subárbol inmediato.
+
+> **Problema real:** Un equipo guarda la lista `envios` proveniente de la API dentro de `useFiltroStore` en Zustand. Al poco tiempo aparecen datos desactualizados cuando otro operador entrega un paquete, no hay deduplicación ni revalidación al volver a la pestaña, y el equipo termina reimplementando manualmente caché, `isLoading`, `error` y timeouts que TanStack Query ya resolvía.
+
+> **Modelo mental:** El estado de servidor es una **caché local de datos ajenos** que pueden cambiar sin que tu navegador lo sepa (necesita frescura, invalidación y reintentos); el estado de cliente es **propiedad exclusiva del navegador** (tema, filtros globales, modal abierto). Usar la herramienta adecuada para cada categoría evita duplicar fuentes de verdad.
+
+#### Glosario del tema
+
+- **Estado de servidor:** Datos persistidos remotamente de los que el cliente solo mantiene una copia temporal susceptible de quedar obsoleta (requiere caché e invalidación).
+- **Estado global de cliente:** Estado puramente de UI compartido por ramas lejanas del árbol sin respaldo en servidor (como el filtro de zona activo o el tema visual).
+- **Estado local de UI:** Estado efímero que solo afecta a un componente (como si un modal o menú desplegable está abierto) y pertenece a `useState`.
+
+#### REGLA PRÁCTICA
 Si el dato vive en un servidor remoto y necesita cache/revalidación (la lista de envíos), usa TanStack Query; si es estado de UI compartido entre componentes lejanos sin servidor detrás (un filtro global), usa Zustand; si solo un componente lo necesita (un modal abierto), usa `useState` local.
 
 </details>
@@ -182,7 +243,7 @@ Si el dato vive en un servidor remoto y necesita cache/revalidación (la lista d
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 Estado de servidor (API, cache, expiración) → TanStack Query
 Estado de cliente puro (modal abierto, tema) → Zustand / Context / useState local
@@ -217,6 +278,14 @@ npm install zustand
 npm run dev
 ```
 
+> **Trampa común:** Subir un estado puramente local (como `modalConfirmacionAbierto`) a un store global de Zustand «por si acaso»: eso acopla un componente sencillo al store global y hace que el modal se quede abierto si el usuario navega a otra pantalla y regresa sin resetearlo manualmente.
+
+#### Ejercicio verificable 3
+
+En el panel de RutaFlow tienes tres datos: (1) la lista de envíos devuelta por `/api/envios`, (2) la zona seleccionada que leen tanto `BarraFiltro` en la cabecera como `PanelEnvios`, y (3) si el modal de confirmación de un envío concreto está abierto. ¿Dónde debe vivir cada uno?
+
+**Respuesta esperada:** (1) La lista de envíos en **TanStack Query** (estado de servidor con caché e invalidación); (2) la zona seleccionada en **Zustand** o Context (estado global de cliente compartido entre ramas); y (3) el modal abierto en **`useState` local** dentro del componente que lo muestra.
+
 </details>
 
 ### Tema 4: Jotai y XState como alternativas · Avanzado · 40 min
@@ -224,10 +293,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a modelar con XState el ciclo de vida de una confirmación de entrega (inactivo → confirmando → éxito/error), rechazando explícitamente transiciones inválidas que un useReducer simple no impediría. Prerrequisitos: Tema 3 de este módulo.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Modelar un flujo estricto de confirmación de entrega (`inactivo`, `confirmando`, `exito`, `error`) como una máquina de estados finitos con `createMachine` y `useMachine` de XState.
+- Comprobar cómo XState ignora estructuralmente transiciones inválidas (como recibir `EXITO` estando en `inactivo`).
+- Construir estado atómico y átomos derivados con `atom`, `useAtom` y `useAtomValue` de Jotai como alternativa descentralizada a un store único.
+
+> **Problema real:** En un flujo de confirmación implementado con `useReducer`, un doble clic o una respuesta tardía despacha `EXITO` cuando la UI ya volvió a `inactivo` o `CONFIRMAR` cuando ya está en `confirmando`, disparando dos peticiones simultáneas de entrega porque el reducer acepta cualquier acción en cualquier estado.
+
+> **Modelo mental:** Jotai descompone el estado global en piezas mínimas (átomos) que se componen de abajo hacia arriba con dependencias reactivas automáticas. XState, en cambio, restringe el espacio de estados a un grafo explícito: cada estado declara exactamente qué eventos acepta y a qué estado transita, haciendo imposibles los estados inválidos por diseño.
+
+#### Glosario del tema
+
+- **Máquina de estados finitos (FSM):** Modelo matemático con un conjunto finito de estados y transiciones explícitas disparadas por eventos, donde estar en exactamente un estado a la vez garantiza reglas estrictas de flujo.
+- **Átomo (Jotai):** Unidad mínima e independiente de estado global (`atom(valor)`) a la que los componentes se suscriben de forma granular sin selectores manuales.
+- **Átomo derivado:** Átomo de solo lectura (`atom(get => ...)`) cuyo valor se recalcula automáticamente cuando cambian los átomos de los que depende.
+
+#### LA ANALOGÍA
 XState modela estado como una máquina de estados finitos con transiciones explícitamente definidas; un estado solo puede alcanzarse desde las transiciones que la máquina efectivamente declara, rechazando cualquier otra.
 **Conceptos clave:** modelo atómico frente a store centralizado, máquinas de estado explícitas.
 
@@ -260,14 +344,14 @@ stateDiagram-v2
 
 ---
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 import { createMachine } from 'xstate';
@@ -331,5 +415,13 @@ export default function App() {
   );
 }
 ```
+
+> **Trampa común:** Crear un `atom(...)` o `createMachine(...)` dentro del cuerpo de un componente funcional en lugar de a nivel de módulo: en cada render se crea una instancia nueva del átomo o la máquina, reiniciando su estado y rompiendo la compartición entre componentes.
+
+#### Ejercicio verificable 4
+
+En `maquinaConfirmacion`, si la aplicación acaba de cargar (`estado.value === 'inactivo'`) y el usuario pulsa los botones `EXITO` y luego `ERROR`, ¿qué ocurre con `estado.value` y cuál es el único botón que puede sacar a la máquina de `'inactivo'`?
+
+**Respuesta esperada:** `estado.value` permanece en `'inactivo'` porque ese estado solo declara la transición `CONFIRMAR: 'confirmando'` e ignora `EXITO` y `ERROR`; únicamente pulsar `CONFIRMAR` hace transicionar la máquina a `'confirmando'`.
 
 </details>

@@ -112,7 +112,7 @@ valores asociados** (Módulo 0, Tema 3).
 - **Ejemplo:** el ejemplo de error de este tema la usa para empujar una `Parada`.
 - **Error típico:** usarla por defecto cuando todas las pantallas caben en un solo `enum`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en un tablero de recorridos colgado en la bodega. No muestra pantallas: muestra una lista de paradas, «guía
@@ -915,7 +915,7 @@ Este tema usa **el navegador y la pila** (Tema 1), **enlaces** (Módulo 2, Tema 
 - **Ejemplo:** «¿Cerrar la ruta?» en Ajustes, con «Cerrar y enviar resumen».
 - **Error típico:** usar una alerta con cuatro botones en vez de un diálogo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en la recepción de una bodega. Cuando llega un formulario de novedad, la recepcionista lo pone encima del
@@ -1309,7 +1309,7 @@ Este tema usa **el navegador y la pila** (Tema 1) y **el entorno** (Módulo 2, T
 - **Ejemplo:** `.badge(nav.paradas.filter { !$0.fallida }.count)` en la pestaña Ruta.
 - **Error típico:** calcular el número en otro lugar y olvidar actualizarlo; aquí se lee del modelo y se actualiza solo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en un archivador con separadores: rutas, novedades, configuración. Puedes estar a mitad de un expediente en el
@@ -1668,7 +1668,7 @@ Este tema usa **el navegador** (Temas 1 a 3), **`Codable`** (Módulo 0, Tema 3) 
 - **Ejemplo:** `[{"envio":{"guia":"EN-4472"}},{"firma":{"guia":"EN-4472"}}]`.
 - **Error típico:** guardar objetos enteros en vez de identificadores y restaurar datos desactualizados.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en la dirección de una casa: ciudad, barrio, calle, número. Con ella, un mensajero llega a la puerta exacta sin

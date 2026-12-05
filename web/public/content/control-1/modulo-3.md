@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** \(\frac{6}{s(s+3)} = \frac{2}{s} - \frac{2}{s+3} \implies y(t) = (2 - 2e^{-3t})u(t)\).
 - **Error típico:** Aplicar fracciones parciales cuando grado(N) ≥ grado(D) sin dividir primero.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 1. Plantea \(\frac{N(s)}{(s+a)(s+b)} = \frac{A}{s+a} + \frac{B}{s+b}\).
 2. Tapa \((s+a)\) en el denominador izquierdo y evalúa en \(s = -a\) para obtener \(A\).
@@ -93,7 +93,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Un polo doble en \((s+1)^2\) necesita dos escalones en la descomposición — uno para \((s+1)^1\) y otro para \((s+1)^2\) — igual que una escalera de dos pisos no puede saltarse el primer peldaño.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Para \(Y(s) = \frac{1}{s(s+1)^2}\):
 \[\frac{1}{s(s+1)^2} = \frac{A}{s} + \frac{B}{s+1} + \frac{C}{(s+1)^2}\]
@@ -159,7 +159,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Completar el cuadrado centra la parábola en \(-\sigma\) para que el desplazamiento en frecuencia \(s \to s+\sigma\) corresponda exactamente a multiplicar por \(e^{-\sigma t}\) en el tiempo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 1. Escribe \(s^2 + 2s + 37 = (s + 1)^2 + 36 = (s + 1)^2 + 6^2\).
 2. Ajusta el numerador alrededor de \((s + 1)\): \(s + 5 = (s + 1) + 4 = (s + 1) + \frac{4}{6}\cdot 6\).
@@ -222,7 +222,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** En Laplace, la derivada \(\dot{y}(t)\) aporta \(-y(0^-)\) al numerador como una inyección inicial de energía que se suma naturalmente a la entrada externa.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Para \(\dot{y}(t) + 2y(t) = 4\) con \(y(0)=0\):
 \[sY(s) - y(0) + 2Y(s) = \frac{4}{s} \implies Y(s) = \frac{4}{s(s+2)} = \frac{2}{s} - \frac{2}{s+2} \implies y(t) = 2(1 - e^{-2t})\]

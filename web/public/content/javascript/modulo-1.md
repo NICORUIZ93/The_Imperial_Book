@@ -9,22 +9,37 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás elegir entre if, switch, tablas de funciones y bucles para expresar reglas sin ramas ocultas.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Elegir entre `if`, `switch`, tablas de búsqueda (*lookup tables*) y bucles `for...of` para modelar transiciones de estado.
+- Evitar accesos inseguros sobre estados desconocidos usando encadenamiento opcional (`?.`) y errores explícitos.
+- Eliminar ramas anidadas difíciles de mantener mediante retorno temprano (*early return*).
+
+> **Problema real:** Un `switch` de máquina de estados olvida una sentencia `break` en el caso `'asignado'` y deja caer la ejecución hacia `'en-ruta'` (*fall-through*), marcando pedidos recién asignados como despachados en producción.
+
+> **Modelo mental:** En una tabla de objetos (`transiciones[estado]?.[accion]`), el motor resuelve la regla en tiempo constante \(O(1)\) mediante búsqueda de propiedad en lugar de evaluar cadenas secuenciales de condiciones `if/else if`, haciendo explícito en los datos qué transiciones existen.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     ACTION["tipo de acción"] --> LOOKUP["tabla de handlers"] --> HANDLER["función seleccionada"]
     LOOKUP -->|"clave ausente"| ERROR["error de dominio"]
 ```
 
+#### Glosario del tema
+
+- **Lookup table (tabla de búsqueda):** Objeto o `Map` que mapea claves de entrada a valores o funciones sin cascadas de `if`.
+- **Early return:** Patrón de validar casos inválidos al principio de una función y salir inmediatamente con `return` o `throw`.
+- **Encadenamiento opcional (`?.`):** Operador que detiene la evaluación y devuelve `undefined` si el operando izquierdo es `null` o `undefined`.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-estados
@@ -58,6 +73,14 @@ for (const accion of ['asignar', 'iniciar', 'entregar']) {
 node src/estados.js
 ```
 
+> **Trampa común:** Usar `for...in` para recorrer un array de acciones en lugar de `for...of`: `for...in` itera sobre los nombres de índice como strings e incluye propiedades enumerables heredadas o agregadas al array.
+
+#### Ejercicio verificable 1
+
+Si agregas `'cancelar'` después de `'entregar'` en el array de `src/estados.js`, ¿qué ocurre en `aplicar(estado, accion)` y por qué?
+
+**Respuesta esperada:** Lanza `Error: Transición inválida: entregado -> cancelar` porque `transiciones['entregado']` es `undefined`, `transiciones['entregado']?.['cancelar']` evalúa a `undefined` y la guarda `if (!siguiente)` interrumpe la ejecución.
+
 </details>
 
 ### Tema 2: Tres formas de escribir una función · Básico · 35 min
@@ -65,10 +88,19 @@ node src/estados.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás elegir declaración, expresión o función flecha según hoisting y this.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Diferenciar *function declarations*, *function expressions* y *arrow functions* por su comportamiento de *hoisting* y enlace de `this`.
+- Elegir funciones flecha para *callbacks* cortos y transformaciones sin `this` propio.
+- Evitar errores de referencia al invocar expresiones de función antes de su inicialización.
+
+> **Problema real:** Un módulo refactoriza un manejador de evento de método tradicional a *arrow function* o viceversa sin notar el cambio de `this`; al dispararse el evento o llamarse antes de la línea donde se declara una `const`, la app falla con `TypeError: Cannot access '...' before initialization`.
+
+> **Modelo mental:** Durante la fase de creación del contexto, el motor eleva completamente las *function declarations* con su cuerpo ya inicializado; en cambio, las expresiones asignadas a `const` o `let` quedan en la *Temporal Dead Zone* hasta que la ejecución alcanza la línea de asignación, y las *arrow functions* no crean su propio `this` sino que capturan el del entorno léxico donde nacieron.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
     CALL["momento de invocación"] --> DECL["declaration: disponible por hoisting"]
@@ -76,12 +108,18 @@ flowchart TD
     CALL --> ARROW["arrow: this léxico y disponible tras asignación"]
 ```
 
+#### Glosario del tema
+
+- **Function declaration:** Sentencia `function nombre() {}` elevada completamente al inicio de su alcance antes de ejecutar código.
+- **Arrow function:** Expresión compacta `(...) => ...` sin `this`, `arguments` ni capacidad constructora con `new`.
+- **Retorno implícito:** En una función flecha sin llaves `{}` se devuelve automáticamente el resultado de su única expresión.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-funciones
@@ -107,6 +145,14 @@ console.log(presentar({ guia: 'RF-1', pesoKg: 2.5 }));
 node src/funciones.js
 ```
 
+> **Trampa común:** Escribir una función flecha con retorno implícito de objeto literal sin paréntesis (`x => { id: x }`): JavaScript interpreta las llaves como el cuerpo de la función y devuelve `undefined`; envuélvelo siempre como `x => ({ id: x })`.
+
+#### Ejercicio verificable 2
+
+En `src/funciones.js`, ¿qué ocurre si mueves `console.log(presentar({ guia: 'RF-1', pesoKg: 2.5 }))` a la línea 1 del archivo, y qué pasaría si en su lugar llamaras solo a `calcularTarifa(2.5)` en la línea 1?
+
+**Respuesta esperada:** Llamar a `presentar(...)` en la línea 1 lanza `ReferenceError: Cannot access 'presentar' before initialization` porque es una `const` con función flecha en TDZ; en cambio, `calcularTarifa(2.5)` sí funciona en la línea 1 gracias al hoisting de las declaraciones `function`.
+
 </details>
 
 ### Tema 3: Parámetros por defecto y rest/spread · Intermedio · 35 min
@@ -114,22 +160,37 @@ node src/funciones.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás definir valores opcionales, recolectar argumentos con rest y expandir arrays u objetos con spread sin confundir copia superficial con clonación profunda.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Definir valores por defecto en parámetros y entender que solo se activan con `undefined`.
+- Recolectar argumentos variables en un array real con el operador *rest* (`...`).
+- Expandir arrays y clonar propiedades de primer nivel con *spread* sin confundirlo con una copia profunda.
+
+> **Problema real:** Un desarrollador clona un pedido complejo con `const copia = { ...pedido }` y modifica `copia.cliente.direccion`; sin saberlo, muta el objeto original en caché porque el operador *spread* solo copia referencias en los niveles anidados.
+
+> **Modelo mental:** Aunque comparten la sintaxis `...`, *rest* y *spread* operan en sentidos opuestos: *rest* aparece en el lado receptor (parámetros o desestructuración) para empaquetar elementos sueltos en un array u objeto nuevo, mientras que *spread* aparece en el lado emisor (llamadas o literales) para desempaquetar valores y crear copias superficiales (*shallow copy*).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     VALUES["valores separados"] -->|"rest recolecta"| ARRAY["array"]
     ARRAY -->|"spread expande"| VALUES2["valores separados"]
 ```
 
+#### Glosario del tema
+
+- **Parámetro rest (`...args`):** Último parámetro de una función que agrupa todos los argumentos sobrantes en una instancia real de `Array`.
+- **Operador spread (`...iterable`):** Sintaxis que expande los elementos de un iterable o propiedades enumerables propias de un objeto en un nuevo contenedor.
+- **Copia superficial (shallow copy):** Duplicado de primer nivel donde las referencias a objetos o arrays internos siguen compartiéndose con el original.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-parametros
@@ -158,6 +219,14 @@ console.log(envioActualizado);
 node src/parametros.js
 ```
 
+> **Trampa común:** Pasar `null` esperando que active el valor por defecto `moneda = 'COP'`: los parámetros por defecto en JS solo se aplican cuando el argumento es `undefined` (o se omite), por lo que pasar `null` conservará `null`.
+
+#### Ejercicio verificable 3
+
+¿Qué devuelve `calcularTotal(null, 500, 300)` y qué necesitas usar en su lugar para clonar un objeto con subobjetos anidados sin compartir referencias?
+
+**Respuesta esperada:** `calcularTotal(null, 500, 300)` devuelve `{ moneda: null, total: 800 }` porque `null` no dispara el valor por defecto; para clonar niveles anidados sin compartir referencias se usa `structuredClone(objeto)` (o copia explícita en cada nivel).
+
 </details>
 
 ### Tema 4: Desestructuración, valores por defecto y rest · Intermedio · 40 min
@@ -165,10 +234,19 @@ node src/parametros.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás extraer valores de objetos y arrays con desestructuración, renombrar, dar valores por defecto, usar rest para copiar sin ciertos campos y diseñar funciones con parámetros de opciones. Prerrequisito: Tema 2 de este módulo (parámetros por defecto y rest/spread).
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Extraer propiedades anidadas, renombrar variables y asignar respaldos mediante desestructuración.
+- Excluir campos sensibles al clonar un objeto combinando desestructuración con *rest*.
+- Diseñar firmas de funciones con objeto de opciones desestructurado y respaldo `= {}`.
+
+> **Problema real:** Una función `function cotizar({ kilos, ciudad = 'Bogotá' })` se invoca sin argumentos `cotizar()` en un caso borde y tumba el render con `TypeError: Cannot destructure property 'kilos' of 'undefined'` porque faltó `= {}` en el parámetro.
+
+> **Modelo mental:** La desestructuración es coincidencia de patrones (*pattern matching*) aplicada sobre propiedades o iteradores: a la izquierda del `=` se describe la forma esperada y los nombres locales de destino, mientras a la derecha vive la estructura fuente. Si la expresión fuente es `null` o `undefined`, la extracción falla antes de evaluar valores por defecto internos.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     E[objeto entrega] --> G[guia]
@@ -178,12 +256,18 @@ flowchart LR
     E --> R["...publica sin guia"]
 ```
 
+#### Glosario del tema
+
+- **Desestructuración:** Sintaxis declarativa que extrae valores de arrays u objetos directamente a variables locales según su posición o clave.
+- **Renombrado (`origen: alias`):** Asignación del valor de una propiedad a una variable con nombre distinto para evitar colisiones.
+- **Objeto de opciones:** Patrón donde una función recibe un único objeto `{ a, b = 1 } = {}` evitando depender del orden de argumentos posicionales.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir desestructuracion && cd desestructuracion
@@ -240,6 +324,14 @@ Norte: 12
 Sur: 7
 ```
 
+> **Trampa común:** Olvidar que `const { destino: { ciudad } } = entrega` solo crea la variable `ciudad`, no `destino`; si necesitas ambas variables en el mismo scope debes escribir `{ destino, destino: { ciudad } }`.
+
+#### Ejercicio verificable 4
+
+¿Por qué `const { guia: _oculta, ...publica } = entrega` no muta el objeto `entrega` original y qué ocurre si llamas a `cotizar()` sin argumentos?
+
+**Respuesta esperada:** `...publica` crea un objeto nuevo con las propiedades restantes sin alterar `entrega`; además, `cotizar()` no lanza error al desestructurar gracias al respaldo `= {}`, aunque calculará `NaN` porque `kilos` será `undefined` en la multiplicación.
+
 </details>
 
 ### Tema 5: Funciones de orden superior · Intermedio · 40 min
@@ -247,21 +339,36 @@ Sur: 7
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás recibir y devolver funciones para componer reglas pequeñas, y separar reglas puras de controles temporales como debounce.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Diseñar funciones que reciban otras funciones como argumentos o devuelvan nuevas funciones configuradas.
+- Componer pipelines legibles encadenando transformaciones pequeñas con `pipe`.
+- Separar reglas puras de negocio de envoltorios con estado o temporización como `debounce`.
+
+> **Problema real:** Un buscador de guías dispara una petición HTTP en cada pulsación de tecla sin *debounce* y mezcla la lógica de validación dentro del listener del DOM, generando condiciones de carrera y código imposible de probar de forma aislada.
+
+> **Modelo mental:** En JavaScript las funciones son ciudadanos de primera clase (*first-class citizens*): son objetos invocables que pueden guardarse en variables, pasarse como datos y combinarse en tuberías donde la salida de una etapa alimenta exactamente la entrada de la siguiente.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     X["entrada"] --> F["validar"] --> G["calcular"] --> H["formatear"] --> RESULT["resultado"]
 ```
+
+#### Glosario del tema
+
+- **Función de orden superior (HOF):** Función que toma al menos una función como parámetro o devuelve otra función como resultado.
+- **Composición (`pipe`):** Encadenamiento secuencial de funciones unarias puras de izquierda a derecha.
+- **Función pura:** Función que siempre produce el mismo resultado para las mismas entradas sin causar efectos secundarios observables.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-composicion
@@ -292,6 +399,14 @@ console.log(calcularTarifa(2.5).toFixed(2));
 node src/composicion.js
 ```
 
+> **Trampa común:** Pasar funciones de múltiples parámetros dentro de `pipe` sin adaptarlas a una sola entrada, o mutar el objeto recibido en un paso intermedio rompiendo la trazabilidad de la tubería.
+
+#### Ejercicio verificable 5
+
+En `src/composicion.js`, ¿qué valor imprime `calcularTarifa(2.5).toFixed(2)` y qué ocurre si invocas `calcularTarifa(-1)`?
+
+**Respuesta esperada:** `calcularTarifa(2.5).toFixed(2)` imprime `'20.35'` (`2.5 * 7.4 * 1.1 = 20.35`); `calcularTarifa(-1)` lanza `TypeError: El peso debe ser positivo` en el primer paso (`validarPeso`) y detiene la tubería antes de ejecutar `calcularBase`.
+
 </details>
 
 ### Tema 6: IIFE y el objeto arguments · Intermedio · 35 min
@@ -299,22 +414,37 @@ node src/composicion.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás leer una IIFE y arguments en código legado, explicar sus límites y migrarlos a módulos ESM y parámetros rest.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Leer e interpretar expresiones de función invocadas inmediatamente (IIFE) en código heredado.
+- Explicar las limitaciones de `arguments` frente a parámetros *rest* (`...args`).
+- Migrar módulos envueltos en IIFE hacia módulos ES (`import`/`export`) con alcance nativo de archivo.
+
+> **Problema real:** Un script legado refactoriza un método con `arguments` hacia una *arrow function* manteniendo el cuerpo intacto; en ejecución falla leyendo el `arguments` del entorno padre o con `ReferenceError` porque las funciones flecha no poseen objeto `arguments` propio.
+
+> **Modelo mental:** Antes de ES6, JavaScript no tenía módulos nativos ni alcance de bloque para `var`, así que los desarrolladores envolvían todo el archivo en una IIFE `(function () { ... })()` para aislar variables del objeto global `window`. Hoy cada archivo ESM crea su propio ámbito de módulo automáticamente.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     GLOBAL["scope global"] --> IIFE["IIFE: scope temporal privado"]
     MODULE["ES module: scope de archivo"] --> EXPORTS["exports explícitos"]
 ```
 
+#### Glosario del tema
+
+- **IIFE:** *Immediately Invoked Function Expression*, función anónima o nombrada que se ejecuta en el instante en que se evalúa para aislar variables.
+- **arguments:** Objeto *array-like* disponible en funciones tradicionales que contiene los argumentos recibidos, pero carece de `.map()` o `.reduce()`.
+- **Array-like:** Objeto con propiedad `.length` e índices numéricos que necesita `Array.from(...)` o spread para usar métodos de `Array`.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-legado
@@ -343,5 +473,13 @@ console.log(tarifas.consultas());
 ```bash
 node src/legado.cjs
 ```
+
+> **Trampa común:** Intentar invocar `arguments.reduce(...)` directamente sin convertirlo antes con `Array.from(arguments)` o `[...arguments]`, lo que produce `TypeError: arguments.reduce is not a function`.
+
+#### Ejercicio verificable 6
+
+¿Cómo reescribirías la función `total` de `src/legado.cjs` usando sintaxis moderna sin `arguments`, y por qué en un archivo `.mjs` ya no hace falta envolver `let consultas = 0` en una IIFE?
+
+**Respuesta esperada:** Se reescribe como `total(...cargos) { consultas += 1; return cargos.reduce((suma, cargo) => suma + cargo, 0); }`; en un módulo ES (`.mjs`) cada archivo tiene su propio ámbito aislado, por lo que `let consultas = 0` ya es privado si no se exporta.
 
 </details>

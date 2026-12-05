@@ -7,15 +7,30 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás resolver rutas estáticas y con parámetro, navegar sin recarga, responder a atrás/adelante y respetar enlaces modificados. Construirás el router accesible de la SPA del proyecto.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Implementar una función pura `resolverRuta(pathname)` capaz de distinguir rutas estáticas, parámetros codificados (`decodeURIComponent`) y rutas no encontradas, verificándola con Vitest.
+- Construir un router de SPA con `history.pushState`, evento `popstate` y delegación de clics en `a[data-link]` que respete teclas modificadoras (`Cmd`/`Ctrl`/clic central).
+- Exponer un método `destroy()` que retire los listeners globales de `window` y `document`.
+
+> **Problema real:** Un router casero intercepta todos los clics en enlaces sin verificar `metaKey`/`ctrlKey`/`button !== 0`, rompiendo la posibilidad de abrir páginas en una pestaña nueva, y falla con 404 o no decodifica `%2D` cuando el usuario navega con los botones Atrás/Adelante del navegador.
+
+> **Modelo mental:** La History API cambia la URL visible sin solicitar un nuevo documento HTML al servidor: `history.pushState` apila una entrada nueva (sin disparar `popstate`, por eso el router llama a `renderActual()`), mientras que los botones Atrás/Adelante del navegador sí disparan `popstate` para que la aplicación vuelva a derivar la vista a partir de `location.pathname`.
+
+#### Glosario del tema
+
+- **History API (`pushState` / `popstate`):** Interfaz del navegador para manipular la pila del historial de sesión y reaccionar a navegaciones sin recargar la página.
+- **Ruta parametrizada:** Patrón de URL (como `/guias/:numero`) que captura segmentos dinámicos y los decodifica con `decodeURIComponent`.
+- **Navegación modificada:** Clic con botón central o teclas `Ctrl`/`Cmd`/`Shift`/`Alt` que el router debe ignorar para preservar el comportamiento nativo del navegador.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-history-router
 cd ejemplo-history-router
@@ -112,6 +127,14 @@ npm test -- src/router.test.js
 npm run dev
 ```
 
+> **Trampa común:** Olvidar configurar fallback a `index.html` en el servidor de producción o llamar a `history.pushState` esperando que dispare `popstate` automáticamente: `pushState` nunca emite `popstate`, y una recarga directa en `/guias/RF-101` devolverá 404 si el servidor estático no redirige rutas desconocidas a `index.html`.
+
+#### Ejercicio verificable 1
+
+En `crearRouter`, ¿por qué la condición de `alClick` comprueba `evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey` antes de llamar a `evento.preventDefault()`?
+
+**Respuesta esperada:** Para interceptar únicamente el clic izquierdo normal; si el usuario pulsa `Cmd`/`Ctrl` + clic o el botón central para abrir el enlace en una pestaña o ventana nueva, el router hace `return` y deja que el navegador ejecute su comportamiento nativo.
+
 </details>
 
 ### Tema 2: Estado de aplicación con un store propio · Avanzado · 45 min
@@ -119,10 +142,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás crear un store con lectura, actualización funcional, suscripción y cleanup, verificando inmutabilidad y orden de notificación. Centralizarás filtro y carga de guías del proyecto.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Implementar un store mínimo (`getState`, `setState`, `subscribe`) que acepte tanto objetos parciales como actualizaciones funcionales `(estado) => ...`.
+- Garantizar inmutabilidad superficial en cada cambio usando `Object.freeze({ ...estado, ...parcial })` para producir referencias nuevas y predecibles.
+- Verificar con Vitest el orden de notificaciones, la creación de nuevas referencias y la limpieza efectiva tras invocar `unsubscribe()`.
+
+> **Problema real:** Dos componentes mutan directamente propiedades de un objeto global compartido (`estado.filtro = "EN_RUTA"`): una vista no se entera del cambio porque no hubo notificación y los tests se contaminan entre sí al compartir referencias mutables.
+
+> **Modelo mental:** El store encapsula el estado dentro de un closure privado y expone un flujo unidireccional: `setState` nunca muta el objeto anterior sino que produce una instantánea congelada nueva (`Object.freeze`) y notifica a cada suscriptor registrado en un `Set`, devolviendo una función de desuscripción que elimina el callback en $O(1)$.
+
+#### Glosario del tema
+
+- **Store:** Contenedor centralizado de estado con API explícita de lectura (`getState`), escritura (`setState`) y observación (`subscribe`).
+- **Actualización funcional:** Patrón `setState((estado) => ...)` que deriva el siguiente estado a partir del estado más reciente, evitando condiciones de carrera con valores obsoletos.
+- **Inmutabilidad por referencia:** Creación de un nuevo objeto en cada actualización (`store.getState() !== anterior`) que permite detectar cambios comparando referencias.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
     participant A as Acción
@@ -139,7 +177,7 @@ sequenceDiagram
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-store
 cd ejemplo-store
@@ -202,6 +240,14 @@ describe("crearStore", () => {
 npm test -- test/store.test.js
 ```
 
+> **Trampa común:** Congelar el estado con `Object.freeze` en `setState` pero mutar una propiedad anidada (como un array dentro del estado con `.push()`): `Object.freeze` es superficial (*shallow*), por lo que cualquier colección anidada debe copiarse también de forma inmutable al actualizarla.
+
+#### Ejercicio verificable 2
+
+En el test `crearStore`, tras llamar a `desuscribirLista()` y ejecutar `store.setState((estado) => ({ filtro: `${estado.filtro}-URGENTE` }))`, ¿por qué `cabecera` acumula 2 llamadas y `lista` permanece en 1?
+
+**Respuesta esperada:** Porque `subscribe(lista)` devolvió `() => listeners.delete(lista)`; al invocar `desuscribirLista()`, el callback `lista` se eliminó del `Set` interno, de modo que la segunda notificación solo invocó a `cabecera` con el nuevo estado `{ filtro: "EN_RUTA-URGENTE" }`.
+
 </details>
 
 ### Tema 3: Consumo de una API real con manejo de errores · Avanzado · 45 min
@@ -209,15 +255,30 @@ npm test -- test/store.test.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás modelar una operación remota como estados mutuamente excluyentes, validar JSON y cancelar al abandonar la vista. Conectarás el cliente de guías del proyecto al store sin dejar pantallas ambiguas.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Modelar el estado remoto como una unión discriminada de estados mutuamente excluyentes (`idle`, `loading`, `success`, `error`) en lugar de booleanos sueltos contradictorios.
+- Validar la frontera de red comprobando `respuesta.ok`, la estructura del JSON (`Array.isArray`) y cada elemento mediante `parsearGuia`.
+- Manejar cancelaciones con `AbortController` ignorando `AbortError` sin sobrescribir la UI con un falso mensaje de error, y cubrir los tres caminos con pruebas unitarias inyectando `fetchImpl`.
+
+> **Problema real:** Una pantalla usa dos booleanos independientes (`cargando: true` y `error: "Falló"` simultáneamente) mostrando un spinner junto a un mensaje de error, y además considera válida una respuesta HTTP 500 porque `fetch` no rechaza ante códigos 4xx/5xx.
+
+> **Modelo mental:** `fetch` solo rechaza por fallos de red o cancelación (`AbortError`), nunca por estatus HTTP 4xx/5xx; por eso el cliente debe validar tres fronteras en cadena (`respuesta.ok` → forma del JSON → contrato de cada entidad) y publicar un único objeto discriminado `{ tipo: ... }` para que estados imposibles sean irrepresentables.
+
+#### Glosario del tema
+
+- **Estados mutuamente excluyentes:** Modelado mediante un campo discriminador (`tipo: "loading" | "success" | "error"`) que impide combinaciones inválidas de banderas booleanas.
+- **Inyección de dependencias (`fetchImpl`):** Parámetro opcional con valor por defecto `fetch` que permite probar el cliente con respuestas simuladas (`new Response(...)`) sin acceder a la red.
+- **`AbortError`:** `DOMException` lanzada por `fetch` cuando se cancela la señal de un `AbortController`, indicando cancelación intencional y no un fallo que deba mostrarse al usuario.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-api-client
 cd ejemplo-api-client
@@ -299,6 +360,14 @@ describe("cargarGuias", () => {
 npm test -- test/cargar.test.js
 ```
 
+> **Trampa común:** Tratar el `AbortError` dentro del `catch` como un error normal y ejecutar `store.setState({ remoto: { tipo: "error", ... } })`: al cancelar una petición cuando el usuario cambia de ruta, se contaminaría el estado global con un error falso de la vista abandonada.
+
+#### Ejercicio verificable 3
+
+En `cargarGuias`, ¿por qué el test `"trata un HTTP 500 como error aunque el cuerpo sea JSON"` pasa a pesar de que `responder(500, [])` devuelve una promesa resuelta con un array JSON válido?
+
+**Respuesta esperada:** Porque `cargarGuias` verifica explícitamente `if (!respuesta.ok) throw new Error(\`HTTP ${respuesta.status}\`)` antes de leer el cuerpo; al ser `500`, `respuesta.ok` es `false`, entra al `catch` y registra la transición `["loading", "error"]`.
+
 </details>
 
 ### Tema 4: Conectando todo — el patrón completo de una SPA · Avanzado · 45 min
@@ -306,10 +375,25 @@ npm test -- test/cargar.test.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás ensamblar dependencias en un composition root, montar una vista por ruta y ejecutar su destroy antes de cambiar. Entregarás una SPA funcional en desarrollo y producción.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Ensamblar router, store, vistas y cliente de API en un *composition root* (`crearAplicacion`) sin dependencias globales ocultas.
+- Garantizar el ciclo de vida limpio de cada vista ejecutando `vistaActual.destroy()` y `raiz.replaceChildren()` antes de montar la ruta siguiente.
+- Gestionar el foco accesible al cambiar de ruta (`titulo.tabIndex = -1; titulo.focus()`) y cancelar tanto la suscripción al store como el `fetch` activo al abandonar `/guias`.
+
+> **Problema real:** Al navegar repetidamente entre `/guias` y `/`, cada visita deja una suscripción viva en el store y una petición `fetch` sin cancelar; tras diez cambios de ruta, una sola actualización del store ejecuta diez callbacks sobre nodos DOM desconectados y la respuesta tardía de `/guias` pisa el estado actual.
+
+> **Modelo mental:** En una SPA sin framework, la navegación es un ciclo explícito de *desmontar → limpiar contenedor → montar*: el *composition root* posee la referencia a `vistaActual` y exige que toda vista devuelva `{ destroy() }`, asegurando simetría perfecta entre los recursos adquiridos al entrar (`subscribe`, `AbortController`) y los liberados al salir.
+
+#### Glosario del tema
+
+- **Composition root:** Punto único de entrada (`crearAplicacion`) donde se instancian e inyectan todas las dependencias de la aplicación.
+- **Ciclo de vida de vista (`destroy()`):** Contrato de limpieza que toda vista expone para cancelar peticiones en curso, desuscribirse del store y liberar listeners antes de desmontarse.
+- **Gestión de foco en SPA:** Movimiento explícito del foco al `<h1>` de la nueva vista (`tabIndex = -1`) para que usuarios de teclado y lectores de pantalla sepan que la pantalla cambió.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     ROUTER["URL y router"] --> VIEW["vista activa"] --> ACTION["acción del usuario"] --> API["caso de uso / API"] --> STORE["store inmutable"] --> VIEW
@@ -320,7 +404,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo-spa-completa
@@ -432,6 +516,14 @@ export function crearAplicacion(raiz, dependencias) {
   return { destroy() { vistaActual.destroy(); router.destroy(); } };
 }
 ```
+
+> **Trampa común:** Llamar a `cliente.cargarGuias(store, ...)` antes de suscribir la vista al store (`store.subscribe(pintar)`): la transición síncrona `{ tipo: "loading" }` ocurre antes de registrar `pintar`, por lo que el usuario nunca ve el indicador `"Cargando…"`.
+
+#### Ejercicio verificable 4
+
+En `crearVistaGuias`, ¿qué dos recursos se liberan dentro de `destroy()` y qué problema ocurriría si olvidaras `controlador.abort()` al navegar rápidamente desde `/guias` hacia `/`?
+
+**Respuesta esperada:** Se liberan la petición HTTP en curso (`controlador.abort()`) y la suscripción al store (`desuscribir()`); sin `controlador.abort()`, la petición seguiría descargando datos innecesarios y al completarse actualizaría el store en segundo plano pese a haber abandonado la vista.
 
 </details>
 

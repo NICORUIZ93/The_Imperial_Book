@@ -121,7 +121,7 @@ Este tema usa **paquete**, **interfaz** y **visibilidad** `public` (Fundamentos,
 - **Ejemplo:** si Facturación se volviera microservicio, `entregas.confirmadas()` pasaría a ser una llamada HTTP o un evento.
 - **Error típico:** separar en microservicios para «ordenar» el código: el desorden viaja con él y ahora además hay red.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada módulo declara en `module-info.java` qué exporta y qué requiere. El compilador arma el grafo de módulos y lo
 revisa antes de compilar una sola clase: si un módulo importa un paquete que otro no exporta, o si hay un ciclo, la
 compilación falla. Así el límite deja de ser una convención y pasa a ser una regla que nadie puede saltarse sin
@@ -543,7 +543,7 @@ Tema 5), `BigDecimal` y `RoundingMode` (Fundamentos, Módulo 1, Tema 5) y `java.
 - **Ejemplo:** Transportista → (capa anticorrupción) → Operaciones → (`EntregaConfirmada`) → Facturación.
 - **Error típico:** no dibujarlo: las relaciones existen igual, pero nadie sabe cuál se rompe cuando un contexto cambia su contrato.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada contexto tiene su modelo con su vocabulario y nadie más lo modifica. Entre ellos solo viaja un **hecho**
 publicado, inmutable y mínimo. El receptor lo **traduce** a su propio modelo con sus propias reglas. Cuando el emisor
 es un sistema externo que no controlas, la traducción se concentra en una **capa anticorrupción** que valida, convierte
@@ -957,7 +957,7 @@ Tema 1) y la **inmutabilidad profunda** del Módulo 0, Tema 5, de este curso.
 - **Ejemplo:** `ABIERTO → DESPACHADO → ENTREGADO`; cada método comprueba el estado de origen.
 - **Error típico:** un `setEstado(String)` que acepta cualquier transición, incluida `ENTREGADO → ABIERTO`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 La raíz del agregado guarda su estado en campos privados. Cada cambio entra por un método con nombre del negocio
 (`agregar`, `despachar`, `confirmarEntrega`) que primero comprueba las invariantes y después cambia el estado. Si una
 regla no se cumple, lanza una excepción y **no cambia nada**. Cuando el cambio ocurre, registra un evento de dominio en
@@ -1370,7 +1370,7 @@ Este tema usa el **agregado** y los **eventos de dominio** del Tema 3, **transac
 - **Ejemplo:** el `PaqueteAgregado` de `P3` de Luis no se publica con control de versión, porque su transacción se deshizo.
 - **Error típico:** publicar dentro de la transacción: Facturación recibe el aviso de un cambio que después se deshizo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El repositorio lee el agregado y su número de versión. El caso de uso le pide al agregado el cambio; el agregado valida
 sus reglas sobre la copia. Al guardar, el `UPDATE` solo afecta la fila si la versión de la base sigue siendo la que se
 leyó. Si otra persona guardó antes, la condición no se cumple, afecta cero filas y el repositorio deshace la

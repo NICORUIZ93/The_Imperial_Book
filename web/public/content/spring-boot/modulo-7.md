@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `@ConfigurationProperties(prefix = "academia.client") public record ClientProps(String baseUrl, Duration timeout) {}`.
 - **Error típico:** Mezclar `@Value` sin defaults con `@ConfigurationProperties` para el mismo prefijo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 @ConfigurationProperties(prefix = "academia.client")
@@ -85,7 +85,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Fail-fast es la revisión previa al despegue de un avión: si falta combustible o falla un sensor, prefieres abortar en pista antes de despegar que descubrirlo a 10.000 metros de altura.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 public class DemoFail {
@@ -159,7 +159,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** `@RestControllerAdvice` es el traductor oficial en la puerta de salida para errores HTTP en vivo; `FailureAnalyzer` es el técnico que imprime `DESCRIPTION` + `ACTION` legible en consola cuando el motor ni siquiera pudo arrancar.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 Cuando ocurre un fallo de puerto ocupado o bean faltante al arrancar, `FailureAnalyzer` resume:
 - **DESCRIPTION:** Qué falló exactamente (ej. puerto `8080` ya en uso).
@@ -220,7 +220,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `Counter.builder("guias.creadas").tag("tipo", "express").register(meterRegistry).increment();` (baja cardinalidad).
 - **Error típico:** Etiquetar métricas de Prometheus con IDs únicos de usuario, petición o timestamps.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart TD
@@ -274,7 +274,7 @@ Al terminar este tema podrás:
 
 **Conceptos clave:** `logging estructurado`, `JSON logs`, `PII masking`, `niveles`
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 En desarrollo necesitas texto conciso para leer en pantalla; en producción necesitas JSON estructurado (`timestamp`, `level`, `logger`, `traceId`, `message`) para filtrar en segundos desde Grafana Loki / OpenSearch / CloudWatch.
 

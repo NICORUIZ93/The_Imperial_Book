@@ -129,7 +129,7 @@ Este tema usa **prueba unitaria**, **caso límite** y **fixture** (Fundamentos, 
 - **Ejemplo:** el modelo `MiniRunner` del Problema resuelto 1.2 imprime `instancia #1`, `#2` y `#3`, una por prueba.
 - **Error típico:** guardar estado en un campo `static` «para no repetir»: las pruebas pasan o fallan según el orden.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -658,7 +658,7 @@ Este tema usa **doble de prueba**, **prueba unitaria** y **prueba de integració
 - **Ejemplo:** `@ExtendWith(MockitoExtension.class)` sobre `class PedidoServiceTest`.
 - **Error típico:** declararla en una clase y copiar los `@Mock` a otra que no la tiene: allí todos los campos quedan en `null`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1151,7 +1151,7 @@ y `@Test`, aserción y `assertThrows` (Tema 1 de este módulo).
 - **Ejemplo:** `BRANCH missed 4 covered 10` (71 %) mientras `LINE missed 0 covered 26` (100 %).
 - **Error típico:** celebrar el 100 % de líneas: la línea `if (unidades <= 0)` se ejecuta siempre, pero su rama `throw` nunca.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
@@ -1519,7 +1519,7 @@ Este tema usa **caso límite** (Fundamentos, Módulo 1, Tema 1), **JUnit Platfor
 - **Ejemplo:** el modelo `PropiedadAMano` encontró la falla con `subtotal=979.122` y la redujo a `subtotal=489.561`.
 - **Error típico:** depurar con el contraejemplo original en vez del reducido: tiene ruido que no explica la falla.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 

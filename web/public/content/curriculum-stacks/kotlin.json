@@ -242,6 +242,47 @@
      "courseSources": []
     }
    ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "`kotlinx.serialization`, contratos polimórficos y valores por defecto",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-kotlinx-serialization-contratos-polimorficos-y-valores-por-defecto"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Testing determinista de Coroutines y `Flow` con `runTest`",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-testing-determinista-de-coroutines-y-flow-con-runtest"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "DSLs seguros en compilación con `@DslMarker` y Ktor idiomático",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-dsls-seguros-en-compilacion-con-dslmarker-y-ktor-idiomatico"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
   }
  ],
  "books": [],

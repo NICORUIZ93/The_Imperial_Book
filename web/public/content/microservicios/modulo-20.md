@@ -65,12 +65,12 @@ console.log('dlq-count:', b.dlq.length);
 
 > **Trampa común:** Usar `channel.nack(msg, false, true)` (`requeue = true`) cuando falla el código de negocio o el JSON es inválido: crea un bucle cerrado instantáneo al 100% de CPU.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Publisher Confirms**: confirmación asíncrona del broker RabbitMQ al emisor indicando que aceptó y persistió el mensaje en sus colas.
 - **DLX / DLQ (Dead Letter Exchange/Queue)**: ruta y cola auxiliar donde aterrizan mensajes rechazados sin `requeue` o tras vencer su número máximo de entregas (`x-delivery-limit`).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un consumidor `amqplib` con `prefetch(10)` es mucho más estable ante picos de cola que sin límite de prefetch?
 
@@ -124,12 +124,12 @@ Si reclamaste `SET NX EX` en Redis, empezaste a procesar en PostgreSQL y la llam
 
 > **Trampa común:** Guardar claves de deduplicación en Redis **sin TTL (`EX`)** llenando toda la RAM con meses de eventos antiguos, o dedup en `new Set()` local de memoria que no comparte nada entre réplicas.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Check-then-act race**: condición de carrera al consultar un estado y actuar en operaciones separadas no atómicas.
 - **`SET ... NX EX` vs Tabla Inbox SQL**: mecanismos atómicos de deduplicación en caché o en transacción relacional compartida con el estado de negocio.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si tu consumidor falla a mitad después de marcar el evento en Redis con `SET NX EX 86400`, ¿qué ocurre cuando RabbitMQ reintente el mensaje 5 segundos después?
 
@@ -180,12 +180,12 @@ Nunca ejecutes Sagas de larga duración enteras en memoria RAM con `try/catch` e
 
 > **Trampa común:** Implementar Sagas puramente en memoria HTTP o emitir bucles circulares de eventos entre servicios coreografiados difíciles de depurar.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **NestJS CQRS (`@Saga()`)**: patrón reactivo con RxJS donde eventos entrantes emiten nuevos comandos desacoplados hacia `CommandBus`.
 - **Timeout de Saga**: temporizador persistente que fuerza cancelación/compensación si un participante externo nunca responde evento de éxito ni fallo.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué necesitas persistir el estado de una Saga (`STARTED -> RESERVED -> COMPENSATING -> FAILED`) en BD cuando dura varios segundos o involucra colas?
 
@@ -235,12 +235,12 @@ Ciertas acciones externas no se deshacen borrando filas: un cobro capturado requ
 
 > **Trampa común:** Hacer `UPDATE stock SET qty = qty + $amount` directamente dentro del handler de compensación sin comprobar si esa reserva concreta seguía en estado `RESERVED`.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Transición atómica condicionada (`WHERE status = 'RESERVED'`)**: actualización SQL optimista que garantiza en el motor que una compensación o captura surte efecto como máximo una vez.
 - **Acción contrapartida**: registro inverso explícito (reembolso, nota de crédito, liberación) en lugar de `DELETE` sobre registros históricos.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué `UPDATE products SET stock = stock + 1` al recibir un evento `OrderCancelled` es inseguro sin comprobar tabla de reservas?
 
@@ -296,12 +296,12 @@ console.log(currentState, 'stream-events:', stream.length);
 
 > **Trampa común:** Modificar con `UPDATE` eventos antiguos guardados en el Event Store o aplicar Event Sourcing completo en todo el sistema añadiendo complejidad masiva innecesaria.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Event Store (Stream Append-Only)**: almacenamiento ordenado por versión optimista que persiste secuencias inmutables de eventos de dominio por agregado.
 - **Snapshot**: punto de control materializado cada $N$ eventos para evitar reproducir miles de eventos antiguos al hidratar agregados con vida larga.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo corriges el precio erróneo registrado en un evento histórico dentro de un Event Store inmutable sin hacer `UPDATE` al registro pasado?
 
@@ -354,12 +354,12 @@ console.log(readView.get('o1'));
 
 > **Trampa común:** Ejecutar `await post('/orders')` y acto seguido en milisegundos `await get('/orders-dashboard')` fallando un test E2E o mostrando vista desactualizada sin gestionar la ventana eventual.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Proyección materializada**: modelo de lectura persistido y desnormalizado derivado de flujos de eventos para acelerar consultas complejas sin joins pesados.
 - **Read-Your-Writes**: expectativa UX donde un usuario ve inmediatamente reflejados sus propios cambios aunque las réplicas de lectura globales sean eventualmente consistentes.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué una proyección bien diseñada debe ser reconstruible completamente desde cero y tolerar recibir eventos reordenados o duplicados?
 
@@ -413,12 +413,12 @@ Escala CQRS en niveles graduales:
 
 > **Trampa común:** Confundir CQRS con Event Sourcing obligatorio (puedes usar CQRS perfectamente con tablas PostgreSQL normales) o implementarlo en servicios triviales por moda.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **CQRS**: separación explícita de rutas, DTOs y modelos internos entre operaciones de escritura que mutan estado (*Commands*) y operaciones de lectura (*Queries*).
 - **Complejidad accidental**: esfuerzo técnico y superficie de bugs añadidos por elegir arquitecturas pesadas que superan las necesidades reales del problema.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cuál es la forma más simple y pragmática de aplicar CQRS dentro de un microservicio Node/PostgreSQL existente sin añadir Kafka ni EventStoreDB?
 

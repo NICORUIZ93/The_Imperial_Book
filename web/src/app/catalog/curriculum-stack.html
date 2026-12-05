@@ -1,17 +1,19 @@
 <div class="curriculum-page">
   <header class="curriculum-topbar">
-    <a class="curriculum-brand" routerLink="/" aria-label="The Imperial Book, catálogo principal">
-      <span class="brand-mark"><lucide-icon [img]="icons.BookOpen" /></span>
-      <span><strong>The Imperial Book.</strong><small>Academia técnica en español</small></span>
-    </a>
-    <nav aria-label="Navegación principal">
-      <a routerLink="/">Cursos</a>
-      <a routerLink="/temario" aria-current="page">Temario</a>
-    </nav>
-    <div class="theme-switcher" role="group" aria-label="Tema de la aplicación">
-      <button type="button" [attr.aria-pressed]="themeService.theme() === 'light'" (click)="themeService.setTheme('light')">Claro</button>
-      <button type="button" [attr.aria-pressed]="themeService.theme() === 'sepia'" (click)="themeService.setTheme('sepia')">Sepia</button>
-      <button type="button" [attr.aria-pressed]="themeService.theme() === 'dark'" (click)="themeService.setTheme('dark')">Noche</button>
+    <div class="topbar-shell">
+      <a class="curriculum-brand" routerLink="/" aria-label="The Imperial Book, catálogo principal">
+        <span class="brand-mark"><lucide-icon [img]="icons.BookOpen" /></span>
+        <span><strong>The Imperial Book<span class="brand-dot">.</span></strong><small>Academia técnica en español</small></span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a routerLink="/">Cursos</a>
+        <a routerLink="/temario" aria-current="page">Temario</a>
+      </nav>
+      <div class="theme-switcher" role="group" aria-label="Tema de la aplicación">
+        <button type="button" [attr.aria-pressed]="themeService.theme() === 'light'" (click)="themeService.setTheme('light')">Claro</button>
+        <button type="button" [attr.aria-pressed]="themeService.theme() === 'sepia'" (click)="themeService.setTheme('sepia')">Sepia</button>
+        <button type="button" [attr.aria-pressed]="themeService.theme() === 'dark'" (click)="themeService.setTheme('dark')">Noche</button>
+      </div>
     </div>
   </header>
 
@@ -20,18 +22,16 @@
 
     <ng-container *ngIf="summary() as stackSummary; else unavailable">
       <section class="stack-detail-hero" aria-labelledby="stack-title">
-        <p class="eyebrow">Temario de la ruta</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Temario de la ruta</p>
         <h1 id="stack-title">{{ stackName() }}</h1>
         <p class="curriculum-intro">
-          Cada tema abre su lección. Cuando un tema tiene referencias bibliográficas, se muestran
-          debajo del título.
+          Cada entrada abre directamente la lección correspondiente dentro del módulo y tema indicado.
         </p>
         <div class="curriculum-stats" aria-label="Cobertura de esta ruta">
-          <div><strong>{{ number(stackSummary.currentTopicCount) }}</strong><span>temas con lección</span></div>
-          <div><strong>{{ number(stackSummary.moduleCount) }}</strong><span>módulos</span></div>
+          <div class="stat-pill"><strong>{{ number(stackSummary.currentTopicCount) }}</strong><span>temas con lección</span></div>
+          <div class="stat-pill"><strong>{{ number(stackSummary.moduleCount) }}</strong><span>módulos</span></div>
         </div>
       </section>
-
 
       <ng-container *ngIf="stack() as loadedStack">
         <section *ngIf="loadedStack.courses.length" class="course-source-section" aria-labelledby="course-source-title">
@@ -109,7 +109,7 @@
                     </li>
                   </ul>
                 </details>
-                              </div>
+              </div>
             </div>
           </li>
         </ol>

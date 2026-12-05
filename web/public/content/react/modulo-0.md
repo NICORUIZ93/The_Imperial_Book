@@ -10,7 +10,7 @@ React se estudia en el navegador, pero sus herramientas se ejecutan con Node.js.
 | macOS | `brew install node git` después de instalar Homebrew | Los mismos tres comandos en Terminal |
 | Ubuntu/Debian | Git con `apt`; Node LTS con `nvm` o NodeSource; VS Code desde su sitio oficial | Los mismos comandos en la terminal de VS Code |
 
-### Crea tu primera aplicación
+#### Crea tu primera aplicación
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -25,12 +25,12 @@ npm run dev
 
 </details>
 
-### Prepara las pruebas (una sola vez)
+#### Prepara las pruebas (una sola vez)
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     E0["Fundamentos<br/>módulos 0–2"]
@@ -83,10 +83,25 @@ afterEach(cleanup)
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás crear un componente React desde cero. Prerrequisitos: Node.js LTS, npm y un editor. Verifica node --version y npm --version.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Explicar cómo JSX se compila a llamadas de `React.createElement` que producen objetos descriptores de elementos.
+- Crear un componente funcional (`DeliveryCard`) que reciba `props` desestructuradas y renderice marcado semántico.
+- Verificar el renderizado de un componente con React Testing Library y Vitest comprobando roles y textos en el DOM.
+
+> **Problema real:** Un desarrollador escribe un componente en minúscula (`function deliveryCard()`) y lo invoca como `<deliveryCard guia="RF-4471" />`. React no arroja error de sintaxis, pero trata la etiqueta como un elemento HTML nativo desconocido y nunca ejecuta la función del componente, dejando la tarjeta vacía en pantalla.
+
+> **Modelo mental:** JSX no es HTML ni un motor de plantillas; es azúcar sintáctica que el compilador traduce a llamadas `React.createElement(type, props, ...children)`. Esas llamadas solo construyen objetos planos en memoria que describen la UI deseada; React luego reconcilia esos objetos con el DOM real.
+
+#### Glosario del tema
+
+- **Elemento React:** Objeto plano inmutable (`{ type, props, key }`) devuelto por `createElement` que describe qué debe aparecer en pantalla, sin ser todavía un nodo DOM.
+- **Prop:** Dato de entrada de solo lectura que un componente padre pasa a un hijo como atributo JSX y que llega agrupado en el primer parámetro del componente.
+- **Compilación JSX:** Transformación en tiempo de compilación (Babel/Vite) que convierte etiquetas JSX en llamadas a funciones JavaScript válidas antes de llegar al navegador.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["JSX: &lt;Boton texto='Enviar' onClick={...} /&gt;"] -->|Babel/Compilador| B["React.createElement<br/>Boton,<br/>props,<br/>children"]
@@ -104,7 +119,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 function Boton({ texto, onClick }) {
@@ -164,6 +179,14 @@ npm test
 npm run dev
 ```
 
+> **Trampa común:** Usar `class` en lugar de `className` o intentar devolver dos elementos hermanos sin envolverlos (por ejemplo `<h2>` y `<p>` sueltos), lo que produce un error de compilación porque `createElement` solo puede devolver una raíz por expresión.
+
+#### Ejercicio verificable 1
+
+En el ejemplo de `DeliveryCard`, ¿qué devolvería `React.createElement` si olvidaras la mayúscula inicial y escribieras `<deliveryCard guia="RF-4471" direccion="Calle 10 # 5-20" />`?
+
+**Respuesta esperada:** El compilador pasaría el string `'deliveryCard'` como primer argumento de `React.createElement('deliveryCard', ...)` en lugar de la referencia a la función `DeliveryCard`, por lo que React crearía un nodo HTML desconocido `<deliverycard>` sin ejecutar el componente ni renderizar el `<h2>` ni el `<p>`.
+
 </details>
 
 ### Tema 2: Listas con key estable · Básico · 45 min
@@ -171,10 +194,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a renderizar una lista de envíos (EnvioCard) con .map(), usando el id de cada envío como key en vez de su posición en el array. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Renderizar colecciones dinámicas de componentes (`EnvioCard`) con `.map()` asignando un identificador único y estable en `key`.
+- Diagnosticar por qué usar el índice del array como `key` corrompe el estado local de nodos DOM como `<input>` al reordenar o eliminar elementos.
+- Comprobar en vivo con `ListaEnvios` cómo una `key={envio.id}` preserva la nota escrita por el operador cuando un envío cambia de posición.
+
+> **Problema real:** En un panel de despachos, el operador escribe una nota en el `<input>` del envío `RF-4471` y luego hace clic en «Mover el último al principio». Si la lista usa `key={indice}`, la nota se queda pegada visualmente al nuevo primer envío (`RF-4473`) porque React reutiliza el mismo nodo `<input>` de la posición 0 en vez de mover el de `RF-4471`.
+
+> **Modelo mental:** Durante la reconciliación de una lista, React empareja cada elemento del árbol anterior con el nuevo usando su `key`, no su contenido. Si la `key` deriva de la identidad del dato (`envio.id`), React sabe que el nodo se desplazó y mueve su instancia DOM y su estado junto con él.
+
+#### Glosario del tema
+
+- **Key:** Identificador único entre hermanos que permite al reconciliador rastrear qué elementos de una lista se insertaron, movieron o eliminaron entre renders.
+- **Reconciliación de listas:** Algoritmo mediante el cual React compara el array de elementos del render anterior con el nuevo para minimizar mutaciones en el DOM.
+- **Estado no controlado del DOM:** Valores que guarda directamente el navegador en el nodo HTML (como el texto de un `<input>` sin `value`), que se conservan mientras React reutilice la misma instancia de nodo.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["Array inicial:<br/>envio1, envio2, envio3"] -->|Reordenar| B["Array después:<br/>envio3, envio1, envio2"]
@@ -199,7 +237,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 {tareas.map(tarea => <li key={tarea.id}>{tarea.titulo}</li>)}
@@ -251,6 +289,14 @@ export default function App() {
 npm run dev
 ```
 
+> **Trampa común:** Generar la `key` dentro del render con `Math.random()` o `crypto.randomUUID()`: en cada render todas las claves cambian, forzando a React a desmontar y volver a montar todos los nodos de la lista, perdiendo foco y estado en cada actualización.
+
+#### Ejercicio verificable 2
+
+En `ListaEnvios`, si escribes «Entregar en portería» en la nota de `RF-4471` y pulsas «Mover el último al principio», ¿qué ocurre con esa nota al usar `key={envio.id}` frente a usar `key={index}`?
+
+**Respuesta esperada:** Con `key={envio.id}`, la nota «Entregar en portería» se desplaza a la segunda fila junto con `RF-4471`. Con `key={index}`, la nota permanece en la primera fila y queda asociada erróneamente a `RF-4473`.
+
 </details>
 
 ### Tema 3: Composición sobre herencia, y Fragments · Básico · 45 min
@@ -258,10 +304,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a construir un componente Tarjeta genérico que use children, y a envolver su contenido en un Fragment en vez de un `<div>` extra sin propósito. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Diseñar contenedores reutilizables (`Tarjeta`) que deleguen su contenido interno mediante la prop `children` en lugar de usar herencia de clases.
+- Agrupar elementos hermanos sin añadir nodos `<div>` innecesarios al DOM utilizando Fragments (`<>...</>`).
+- Componer componentes especializados (`EnvioCard`) combinando un envoltorio genérico con contenido específico del dominio.
+
+> **Problema real:** Un equipo crea una tabla de envíos donde un componente `ColumnasEnvio` devuelve `<div><td>...</td><td>...</td></div>` porque JSX exige un único padre. El `<div>` extra dentro de `<tr>` produce HTML inválido, rompe el layout de columnas y genera advertencias de hidratación en consola.
+
+> **Modelo mental:** En React los componentes se especializan componiendo piezas como cajas encajables: el componente padre pasa JSX arbitrario a través de `props.children` y el contenedor decide dónde renderizarlo. Un Fragment (`<>...</>`) actúa como un agrupador lógico en el árbol de React que desaparece al llegar al DOM real.
+
+#### Glosario del tema
+
+- **Prop `children`:** Prop especial que contiene todo lo que se coloca entre las etiquetas de apertura y cierre de un componente JSX.
+- **Composición:** Patrón de diseño en el que componentes complejos se construyen combinando componentes más simples y agnósticos de su contenido.
+- **Fragment (`<>...</>`):** Contenedor sin representación en el DOM que permite devolver múltiples elementos hermanos desde un componente sin contaminar el HTML resultante.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["Herencia<br/>TarjetaEspecial extends Tarjeta<br/>duplica lógica, rígido"]
@@ -286,7 +347,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 function Tarjeta({ children }) {
@@ -322,6 +383,14 @@ export default function App() {
 npm run dev
 ```
 
+> **Trampa común:** Usar la sintaxis abreviada `<>...</>` cuando necesitas pasar una `key` dentro de un `.map()`. La forma corta no acepta atributos; en ese caso debes importar `Fragment` de `'react'` y escribir `<Fragment key={envio.id}>...</Fragment>`.
+
+#### Ejercicio verificable 3
+
+Al inspeccionar el DOM generado por `EnvioCard` en el ejemplo de este tema, ¿cuántos elementos `<div>` aparecen dentro de `<div className="tarjeta">`?
+
+**Respuesta esperada:** Ninguno (`0`). El Fragment `<>...</>` agrupa los dos `<p>` para satisfacer la regla de raíz única de JSX, pero no crea ningún nodo en el DOM, de modo que `<div className="tarjeta">` contiene directamente los dos `<p>`.
+
 </details>
 
 ### Tema 4: Renderizado condicional y estilos · Básico · 45 min
@@ -329,10 +398,25 @@ npm run dev
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a mostrar un Spinner mientras EnvioCard carga, y a elegir entre && y el operador ternario según si existe una sola alternativa o dos. Prerrequisitos: Tema 3 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Renderizar elementos opcionales como `<Spinner />` usando evaluación en cortocircuito (`&&`) cuando solo existe una rama visible.
+- Elegir el operador ternario (`condicion ? A : B`) cuando existen dos representaciones alternativas excluyentes en la interfaz.
+- Evitar la filtración accidental de valores falsy numéricos (como `0`) al escribir expresiones condicionales en JSX.
+
+> **Problema real:** Un desarrollador escribe `{envios.length && <ListaEnvios envios={envios} />}` para ocultar la lista cuando está vacía. Cuando `envios` tiene 0 elementos, JavaScript evalúa `0 && ...` como `0` y React renderiza literalmente el dígito `0` en la interfaz en lugar de no mostrar nada.
+
+> **Modelo mental:** Dentro de llaves `{...}`, JSX acepta cualquier expresión de JavaScript. React ignora `false`, `null`, `undefined` y `true`, pero sí renderiza números (incluido `0`) y cadenas no vacías. Por eso el lado izquierdo de `&&` debe ser siempre un booleano explícito.
+
+#### Glosario del tema
+
+- **Cortocircuito lógico (`&&`):** Operador que devuelve el segundo operando solo si el primero es truthy; útil en JSX para renderizar «esto o nada» siempre que la condición sea estrictamente booleana.
+- **Operador ternario (`? :`):** Expresión condicional de dos ramas que garantiza elegir exactamente uno de dos bloques JSX según una condición.
+- **Renderizado condicional:** Técnica de incluir o sustituir nodos del árbol JSX en función de las props o el estado actuales durante la fase de render.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["Estado: cargando"] -->|true| B["Mostrar Spinner"]
@@ -358,7 +442,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 function Spinner() {
@@ -387,5 +471,13 @@ export default function App() {
 ```bash
 npm run dev
 ```
+
+> **Trampa común:** Evaluar directamente una longitud numérica o un contador con `&&` (como `{pendientes && <Badge />}` cuando `pendientes` es `0`). Convierte siempre la condición a booleano explícito (`{pendientes > 0 && <Badge />}`) para evitar que se pinte un `0` suelto en el DOM.
+
+#### Ejercicio verificable 4
+
+En `App`, se renderizan `<EnvioCard envio={null} cargando={true} />` y `<EnvioCard envio={{ id: 1, direccion: 'Calle Principal 123' }} cargando={false} />`. ¿Qué elementos `<p>` aparecen en el DOM para la primera tarjeta y cuáles para la segunda?
+
+**Respuesta esperada:** La primera tarjeta renderiza dos `<p>`: `<p role="status">Cargando envío…</p>` (por `cargando && <Spinner />`) y `<p>Sin datos todavía</p>` (por la rama falsa del ternario). La segunda tarjeta renderiza un único `<p>`: `<p>Calle Principal 123</p>`.
 
 </details>

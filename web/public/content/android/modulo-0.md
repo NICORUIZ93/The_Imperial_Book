@@ -11,10 +11,37 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás predecir en qué callback específico del ciclo de vida es seguro iniciar o liberar un recurso costoso, y explicar por qué el estado simple se pierde al rotar.
+#### Objetivos
+Al finalizar este tema podrás:
+- identificar los callbacks principales del ciclo de vida de `ComponentActivity` (`onCreate`, `onStart`, `onResume`, `onPause`, `onStop`, `onDestroy`) y su orden exacto de invocación;
+- decidir en qué callback inicializar vistas/listeners o liberar recursos costosos (cámara, sensores, listeners) sin provocar fugas de memoria;
+- explicar por qué una propiedad simple dentro de una `Activity` se pierde al rotar la pantalla debido a la destrucción y recreación de la instancia.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Un usuario llena un formulario o mantiene un contador en una variable `var contador = 0` dentro de `MainActivity`, gira el teléfono para leer mejor y el valor vuelve a `0` de inmediato porque Android destruye la `Activity` actual y crea una nueva con el cambio de configuración.
+
+> **Modelo mental:** Una `Activity` no es una caja permanente que guarda datos para siempre: es una ventana temporal que el sistema operativo crea, muestra, oculta y destruye cada vez que cambia la configuración (rotación, idioma, modo oscuro) o cuando necesita liberar memoria.
+
+#### Glosario del tema
+
+**ComponentActivity**
+- **Definición técnica:** Clase base de AndroidX (`androidx.activity.ComponentActivity`) que integra soporte moderno para Jetpack Compose (`setContent`), `LifecycleOwner`, `ViewModelStoreOwner` y `SavedStateRegistryOwner`.
+- **En palabras sencillas:** El contenedor principal de una pantalla Android moderna que conecta tu UI con los avisos del sistema operativo.
+- **Ejemplo:** `class MainActivity : ComponentActivity()` sobrescribiendo `onCreate` para registrar la interfaz y observar logs de ciclo de vida.
+- **Error típico:** Guardar estado de negocio mutable directamente como propiedades de la `Activity` asumiendo que la misma instancia vivirá mientras la pantalla esté abierta.
+
+**Cambio de configuración (Configuration Change)**
+- **Definición técnica:** Evento del sistema (rotación, redimensionado de ventana, cambio de tema oscuro o idioma) que provoca por defecto la destrucción de la `Activity` (`onPause` → `onStop` → `onDestroy`) y la creación de una nueva instancia (`onCreate` → `onStart` → `onResume`).
+- **En palabras sencillas:** Un reinicio rápido de la pantalla para que Android vuelva a cargar los recursos y diseños adaptados a la nueva orientación o tamaño.
+- **Ejemplo:** Girar el emulador de vertical a horizontal mientras observas `CicloDeVida` en `logcat` y ver aparecer `onDestroy` seguido inmediatamente de `onCreate`.
+- **Error típico:** Bloquear la orientación vertical en el `AndroidManifest.xml` para "ocultar" el problema en lugar de separar el estado de la `Activity`.
+
+**onCreate / onDestroy**
+- **Definición técnica:** Callbacks simétricos que marcan la creación inicial de la instancia de `Activity` (donde se infla la UI) y su destrucción final antes de quedar elegible para recolección de basura.
+- **En palabras sencillas:** El arranque y el apagado completo de esa instancia específica de la pantalla.
+- **Ejemplo:** Registrar `Log.d(ETIQUETA, "onCreate")` tras `super.onCreate(savedInstanceState)` y comprobar en `onDestroy` si `isFinishing` es falso (rotación) o verdadero (cierre real).
+- **Error típico:** Ejecutar trabajo pesado o abrir conexiones de red sin cancelar en `onCreate` y olvidar liberarlas en el callback simétrico correspondiente (`onStop` o `onDestroy`).
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A["onCreate"] --> B["onStart"] --> C["onResume"] --> D["(en pantalla)"] --> E["onPause"] --> F["onStop"] --> G["onDestroy"]
@@ -26,7 +53,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
@@ -69,6 +96,20 @@ grep -c "override fun on" app/src/main/java/com/academia/android/MainActivity.kt
 adb logcat -s CicloDeVida:D
 ```
 
+> **Trampa común:** Asumir que `onDestroy()` solo se ejecuta cuando el usuario cierra la app con el botón Atrás. En Android, cada rotación de pantalla también dispara `onPause` → `onStop` → `onDestroy` sobre la instancia saliente, por lo que cualquier propiedad en memoria dentro de `MainActivity` desaparece al instante si no se delega a `ViewModel` o `SavedStateHandle`.
+
+#### Ejercicio verificable 1
+Básico. Al girar el dispositivo de vertical a horizontal mientras `MainActivity` está en primer plano, ¿qué secuencia exacta de callbacks registra `adb logcat -s CicloDeVida:D` entre la instancia saliente y la nueva?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+El sistema primero detiene y destruye la instancia anterior (`onPause` → `onStop` → `onDestroy`) para poder recrear la `Activity` con la nueva configuración (`onCreate` → `onStart` → `onResume`). Por eso cualquier variable local o propiedad simple de `MainActivity` se reinicia tras girar el dispositivo.
+
+</details>
+
+**Respuesta esperada:** onPause, onStop, onDestroy, onCreate, onStart, onResume
+
 </details>
 
 ### Tema 2: ViewModel sobrevive a la rotación · Básico · 45 min
@@ -76,15 +117,45 @@ adb logcat -s CicloDeVida:D
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás mover un estado a un ViewModel y confirmar que sobrevive a una rotación de pantalla, a diferencia del estado simple del Tema 1.
+#### Objetivos
+Al finalizar este tema podrás:
+- encapsular el estado de pantalla dentro de un `ViewModel` usando `MutableStateFlow` privado y `StateFlow` público de solo lectura;
+- explicar el papel de `ViewModelStore` para conservar la misma instancia de `ViewModel` entre rotaciones de pantalla;
+- distinguir entre un cambio de configuración (donde el `ViewModel` sobrevive) y la muerte del proceso por el sistema (donde también se destruye).
+
+> **Problema real:** El usuario marca tres filtros o suma puntos en una pantalla, gira el móvil para continuar y, aunque la `Activity` se recrea desde cero, la app debe seguir mostrando exactamente la misma instancia de estado sin repetir peticiones de red ni reiniciar el contador.
+
+> **Modelo mental:** Si la `Activity` es una tienda temporal que se desmonta y vuelve a montar al rotar, el `ViewModel` es la bodega contigua (`ViewModelStore`): sobrevive mientras la pantalla siga activa en la pila, pero si el sistema operativo cierra todo el edificio (muerte de proceso), la bodega también desaparece.
+
+#### Glosario del tema
+
+**ViewModel**
+- **Definición técnica:** Componente de Android Jetpack Architecture (`androidx.lifecycle.ViewModel`) diseñado para almacenar y gestionar datos relacionados con la UI de forma consciente del ciclo de vida, sobreviviendo a cambios de configuración.
+- **En palabras sencillas:** Un contenedor de estado que vive fuera de la `Activity` para que tus datos no se borren cada vez que el usuario gira la pantalla.
+- **Ejemplo:** `class TareasViewModel : ViewModel()` exponiendo `val contador = _contador.asStateFlow()`.
+- **Error típico:** Guardar una referencia directa a `Context`, `Activity` o una `View` dentro del `ViewModel`, provocando memory leaks cuando la `Activity` vieja se destruye.
+
+**ViewModelStore**
+- **Definición técnica:** Almacén interno retenido por el framework entre instancias recreadas de una `Activity` o `NavBackStackEntry` durante un cambio de configuración, indexado por clave de clase.
+- **En palabras sencillas:** El casillero seguro donde Android guarda tu `ViewModel` mientras destruye la `Activity` vieja y construye la nueva.
+- **Ejemplo:** Al llamar `ViewModelProvider(this)[TareasViewModel::class.java]` antes y después de rotar, `System.identityHashCode(vm)` imprime exactamente el mismo identificador.
+- **Error típico:** Instanciar el `ViewModel` manualmente con `TareasViewModel()` dentro de `onCreate`, lo cual evita el `ViewModelStore` y crea un objeto nuevo en cada rotación.
+
+**MutableStateFlow / asStateFlow()**
+- **Definición técnica:** Flujo observable caliente con estado (`MutableStateFlow` para escritura interna y `StateFlow` inmutable vía `asStateFlow()` para exposición pública) que siempre mantiene un último valor.
+- **En palabras sencillas:** Una caja reactiva que solo el `ViewModel` puede modificar por dentro, mientras la pantalla únicamente puede leer su valor actual.
+- **Ejemplo:** `private val _contador = MutableStateFlow(0)` junto con `val contador = _contador.asStateFlow()`.
+- **Error típico:** Exponer `MutableStateFlow` como `public` para que la UI escriba directamente `_contador.value++`, rompiendo el encapsulamiento y dificultando depurar quién cambió el estado.
+
+#### CÓMO FUNCIONA
+Cuando ocurre una rotación, Android conserva el `ViewModelStore` asociado a la `Activity` mientras reemplaza la instancia visual. Al pedir `TareasViewModel` mediante `ViewModelProvider` (o `viewModel()` en Compose), recibes exactamente la misma referencia en memoria, conservando `_contador` intacto hasta que la `Activity` finaliza de verdad (`onCleared()`) o el sistema mata el proceso.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── Rotación ────────────────────────────────────────────┐
 │ Activity destruida → recreada → ViewModelStore PRESERVADO   │
@@ -130,6 +201,20 @@ vm.incrementar()
 Log.d(ETIQUETA, "ViewModel ${System.identityHashCode(vm)} contador=${vm.contador.value}")
 ```
 
+> **Trampa común:** Crear el `ViewModel` con `val vm = TareasViewModel()` en lugar de solicitarlo a `ViewModelProvider` (o `by viewModels()` / `viewModel()`). Instanciarlo a mano omite el `ViewModelStore`, destruye el estado en cada rotación y nunca llama a `onCleared()` al cerrar la pantalla.
+
+#### Ejercicio verificable 2
+Básico. Si `MainActivity` obtiene `TareasViewModel` mediante `ViewModelProvider(this)[TareasViewModel::class.java]`, ¿qué ocurre con `System.identityHashCode(vm)` y con `vm.contador.value` tras girar la pantalla, frente a lo que ocurre si el sistema mata el proceso en segundo plano?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Tras una rotación, el `ViewModelStore` se preserva: `ViewModelProvider` devuelve exactamente la misma instancia de `TareasViewModel` (mismo `identityHashCode`) y `contador.value` conserva su valor. En cambio, ante una muerte de proceso (`process death`), la memoria completa de la app se destruye junto con el `ViewModelStore`, por lo que al volver se crea un `TareasViewModel` nuevo desde `0` salvo que uses `SavedStateHandle`.
+
+</details>
+
+**Respuesta esperada:** En rotación se conserva la misma instancia y contador; en muerte de proceso se destruye todo el ViewModelStore.
+
 </details>
 
 ### Tema 3: SavedStateHandle · Básico · 45 min
@@ -137,15 +222,39 @@ Log.d(ETIQUETA, "ViewModel ${System.identityHashCode(vm)} contador=${vm.contador
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás usar SavedStateHandle para persistir un valor que sobreviva incluso a la muerte del proceso, no solo a la rotación.
+#### Objetivos
+Al finalizar este tema podrás:
+- recibir `SavedStateHandle` en el constructor de un `ViewModel` para leer y escribir estado clave-valor serializable;
+- diferenciar qué tipo de datos debe persistirse en `SavedStateHandle` (filtros, IDs seleccionados, borradores pequeños) frente a datos completos en base de datos;
+- verificar la supervivencia real del estado ante muerte de proceso simulada con `adb shell am kill`.
+
+> **Problema real:** Un usuario busca `"urgente"` en el filtro de tareas, cambia momentáneamente a WhatsApp o Cámara y Android mata el proceso de tu app para liberar RAM. Al volver desde Recientes, un `ViewModel` normal arranca vacío y pierde el filtro que el usuario acababa de escribir.
+
+> **Modelo mental:** `SavedStateHandle` es la libreta de bolsillo que el `ViewModel` entrega al sistema operativo antes de quedarse sin memoria: cuando Android mata el proceso y luego recrea tu app al volver a ella, te devuelve esa libreta intacta para que reconstruyas el punto exacto donde estaba el usuario.
+
+#### Glosario del tema
+
+**SavedStateHandle**
+- **Definición técnica:** Mapa clave-valor (`androidx.lifecycle.SavedStateHandle`) inyectado por `ViewModelProvider` que se serializa automáticamente dentro del `Bundle` de estado guardado de la `Activity` o destino de navegación.
+- **En palabras sencillas:** Un pequeño diccionario dentro del `ViewModel` que Android guarda en disco temporalmente si mata tu app en segundo plano.
+- **Ejemplo:** `savedStateHandle["filtro"] = value` y lectura con `savedStateHandle["filtro"] ?: ""`.
+- **Error típico:** Intentar guardar listas gigantes o modelos complejos sin `Parcelable`/`Serializable` dentro de `SavedStateHandle`, superando el límite de tamaño de `Bundle` (`TransactionTooLargeException`).
+
+**Muerte de proceso (Process Death)**
+- **Definición técnica:** Terminación del proceso Linux de la aplicación por parte del Low Memory Killer de Android cuando está en segundo plano y el sistema necesita RAM para la app activa.
+- **En palabras sencillas:** El sistema cierra tu aplicación por detrás mientras el usuario usa otra app, pero recuerda en qué pantalla estaba para reabrirla luego.
+- **Ejemplo:** Enviar la app a segundo plano con Home y ejecutar `adb shell am kill com.academia.android` antes de volver desde el selector de apps recientes.
+- **Error típico:** Probar solo la rotación de pantalla durante desarrollo y asumir que el `ViewModel` basta para no perder nunca el estado de la UI.
+
+#### CÓMO FUNCIONA
+Cada escritura en `savedStateHandle["filtro"] = value` registra el valor en un mapa respaldado por el `SavedStateRegistry`. Cuando la app pasa a segundo plano (`onStop`), Android serializa ese `Bundle` en memoria del sistema. Si el proceso muere y el usuario regresa desde Recientes, el `ViewModel` nuevo recibe un `SavedStateHandle` precargado con `"filtro"`, restaurando el valor sin depender del `ViewModelStore` anterior.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── ViewModel normal ───────────────────────────────┐
 │ sobrevive rotación,  NO sobrevive muerte de proceso    │
@@ -188,5 +297,19 @@ class TareasConFiltroViewModel(
 ```bash
 adb shell am kill com.academia.android
 ```
+
+> **Trampa común:** Guardar objetos pesados (como catálogos completos de productos o bitmaps) en `SavedStateHandle`. El `Bundle` subyacente comparte un búfer de transacción Binder limitado (~1 MB en total por proceso); guarda únicamente claves ligeras como IDs, pestaña activa o texto de filtro y recarga los datos pesados desde Room o red.
+
+#### Ejercicio verificable 3
+Básico. ¿Qué diferencia práctica existe entre almacenar `filtro` como propiedad privada normal en `TareasViewModel` versus leerlo y escribirlo mediante `savedStateHandle["filtro"]` tras ejecutar `adb shell am kill com.academia.android`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Una propiedad normal en el `ViewModel` solo vive en memoria dentro del `ViewModelStore`, por lo que sobrevive a la rotación pero se pierde por completo cuando `am kill` termina el proceso. En cambio, los valores escritos en `SavedStateHandle` se serializan en el `Bundle` del sistema y regresan restaurados cuando el usuario reabre la app desde Recientes.
+
+</details>
+
+**Respuesta esperada:** Con SavedStateHandle el filtro sobrevive a la muerte del proceso; con una propiedad normal en ViewModel se pierde.
 
 </details>

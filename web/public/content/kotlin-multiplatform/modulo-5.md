@@ -9,10 +9,18 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a identificar la estructura que debe tener el framework Shared para que Swift lo importe sin puentes manuales, y a verificarla con un script antes de abrir Xcode. Prerrequisitos: el apartado «Antes de comenzar» del módulo 0 y, para generar el binario real, JDK 25…
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► CÓMO FUNCIONA
+- Identificar la estructura mínima de un bundle `Shared.framework` (`Info.plist`, `Modules/module.modulemap` y `Headers/Shared.h`) que Xcode exige para compilar `import Shared` sin puentes manuales.
+- Distinguir qué símbolos de Kotlin (`public` frente a `internal`) y qué arquitecturas (`iosSimulatorArm64` e `iosArm64`) compila Kotlin/Native en el framework.
+- Validar la integridad de un framework generado mediante un script automatizado con `plutil` antes de integrarlo en Xcode.
+
+> **Problema real:** Un equipo actualiza la configuración de Gradle en `shared`, genera `Shared.framework` y al abrir Xcode la compilación de Swift falla con `No such module 'Shared'` o no encuentra una clase recién añadida. Sin verificar `Info.plist` (`CFBundlePackageType = FMWK`), el `module.modulemap` y las cabeceras exportadas, el equipo pierde horas depurando cachés de DerivedData cuando el fallo estaba en el empaquetado del framework.
+
+> **Modelo mental:** Swift no lee código fuente ni bytecode de Kotlin directamente: consume un módulo Objective-C estándar descrito por un contrato de tres piezas (`Info.plist` identifica el bundle como `FMWK`, `module.modulemap` declara el *umbrella header* y `Shared.h` expone las declaraciones `@interface` de las clases públicas). Todo símbolo marcado como `internal` en `commonMain` se queda fuera de `Shared.h` y es invisible para Swift.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     KT["commonMain (Kotlin)"] --> NAT["Kotlin/Native"]
@@ -24,12 +32,18 @@ flowchart LR
     KT -. "internal no se exporta" .-> SWIFT
 ```
 
+#### Glosario del tema
+
+- **Umbrella header (`Shared.h`):** Cabecera Objective-C principal declarada en `module.modulemap` que agrupa todas las declaraciones públicas que Kotlin/Native expone hacia Swift.
+- **`module.modulemap`:** Archivo de metadatos de Clang dentro de `Modules/` que indica al compilador de Swift cómo importar las cabeceras C/Objective-C del framework como un módulo nombrado.
+- **`CFBundlePackageType` (`FMWK`):** Clave obligatoria en `Info.plist` que identifica al directorio como un framework Apple válido para Xcode y el enlazador dinámico/estático.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir ejemplo && cd ejemplo
@@ -105,6 +119,13 @@ cabeceras exportadas: 1
 Agrega una cabecera que el `module.modulemap` no nombra (`echo '@interface Extra' > Shared.framework/Headers/Extra.h`)
 y vuelve a ejecutar: `fallo: cabecera no exportada: Extra.h`. Swift no vería esa clase.
 
+> **Trampa común:** Asumir que cualquier clase escrita en `commonMain` o cualquier archivo `.h` colocado en `Headers/` será visible automáticamente en Swift. Si la clase es `internal` en Kotlin o la cabecera no está referenciada en el `module.modulemap`, el compilador de Swift no la importará y lanzará errores de símbolo no encontrado en Xcode.
+
+#### Ejercicio verificable 1
+Si añades un archivo `Headers/Extra.h` dentro de `Shared.framework` sin registrarlo ni importarlo en `Modules/module.modulemap`, ¿qué reporta `./verificar_framework.sh` y qué ocurre al intentar usar esa clase desde Swift?
+
+**Respuesta esperada:** El script termina con código de error `1` e imprime `fallo: cabecera no exportada: Extra.h`, porque `module.modulemap` no referencia `Extra.h`; en Xcode, Swift no podrá ver ni instanciar las declaraciones definidas en esa cabecera.
+
 </details>
 
 ### Tema 2: Mapeo de tipos Kotlin ↔ Swift · Avanzado · 40 min
@@ -112,15 +133,29 @@ y vuelve a ejecutar: `fallo: cabecera no exportada: Extra.h`. Swift no vería es
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a exponer una sealed class de Kotlin hacia Swift y vas a confirmar que Swift NO verifica automáticamente la exhaustividad de un switch sobre ella, a diferencia de un when en Kotlin. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Identificar cómo Kotlin/Native traduce clases, propiedades y `sealed class` de Kotlin a tipos Objective-C importados en Swift.
+- Comprobar por qué un `switch` en Swift sobre una `sealed class` de Kotlin requiere rama `default:` y no garantiza exhaustividad en tiempo de compilación.
+- Ejecutar la suite de pruebas de `shared` para verificar el contrato de tipos antes de consumirlo en la capa Swift.
+
+> **Problema real:** Un desarrollador añade una nueva subclase `ResultadoSinConexion` a una `sealed class Resultado` en `commonMain`. En Android, el compilador de Kotlin detiene el build porque el `when` dejó de ser exhaustivo; en iOS, el `switch` de Swift sigue compilando sin advertencias porque cae silenciosamente en `default: break`, dejando la pantalla en blanco en producción cuando el usuario pierde conexión.
+
+> **Modelo mental:** Debido a que Kotlin/Native interoperaba históricamente a través de Objective-C (que no tiene tipos suma ni `enum` con valores asociados), una `sealed class` de Kotlin llega a Swift como una jerarquía abierta de clases que heredan de `NSObject`. Para el compilador de Swift, cualquier clase puede tener subclases desconocidas en tiempo de compilación, por lo que exige una cláusula `default:` y pierde la comprobación de exhaustividad que sí existe en Kotlin.
+
+#### Glosario del tema
+
+- **Puente Objective-C:** Capa intermedia de cabeceras generadas por Kotlin/Native mediante la cual Swift importa tipos Kotlin, restringiendo el mapeo a construcciones representables en Objective-C.
+- **Exhaustividad en compilación:** Garantía del compilador (presente en `when` sobre `sealed class` en Kotlin) de que todos los subtipos posibles están contemplados; se pierde al cruzar a Swift como clases Objective-C.
+- **Prefijo de módulo (`Shared...`):** Prefijo que Kotlin/Native antepone a los nombres de clases en la cabecera generada (como `SharedUsuario`) para evitar colisiones en el espacio de nombres plano de Objective-C.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```swift
 import Shared
 let usuario = SharedUsuario(nombre: "Ana", edad: 28)
@@ -139,6 +174,13 @@ default: break
 ./gradlew :shared:allTests
 ```
 
+> **Trampa común:** Dejar un `default: break` silencioso en un `switch` de Swift sobre una `sealed class` de Kotlin. Cuando se agrega una nueva rama en `commonMain`, iOS no falla al compilar y oculta estados nuevos en producción; conviene mapear la jerarquía a un `enum` nativo de Swift en la frontera o registrar/fallar explícitamente en `default:` durante desarrollo y tests.
+
+#### Ejercicio verificable 2
+Si agregas una tercera subclase `ResultadoCargando` a la `sealed class Resultado` en Kotlin sin modificar el `switch` de Swift mostrado arriba, ¿fallará la compilación de Swift en Xcode o compilará sin errores? Justifica tu respuesta.
+
+**Respuesta esperada:** Compilará sin errores porque Kotlin/Native exporta la `sealed class` como una jerarquía de clases Objective-C, no como un `enum` de Swift; el `switch` ya tiene `default: break`, por lo que `ResultadoCargando` caerá silenciosamente en `default` sin aviso del compilador.
+
 </details>
 
 ### Tema 3: Coroutines desde Swift, y distribución del framework · Avanzado · 40 min
@@ -146,10 +188,18 @@ default: break
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a invocar una función suspend de Kotlin desde Swift mediante el callback que Kotlin/Native genera automáticamente, y vas a decidir entre CocoaPods y Swift Package Manager para distribuir el framework. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► LA ANALOGÍA
+- Invocar funciones `suspend` de Kotlin desde Swift manejando tanto callbacks generados por Kotlin/Native como su adaptación a `async throws` con `withCheckedThrowingContinuation`.
+- Declarar `@Throws` en Kotlin para propagar excepciones de negocio controladas hacia Swift sin provocar cierres abruptos de la aplicación.
+- Evaluar por qué Swift Package Manager (SPM) reemplaza a CocoaPods como mecanismo recomendado de distribución del framework KMP.
+
+> **Problema real:** Una función `suspend` en Kotlin lanza `TareasException` cuando el servidor responde `503`, pero el autor olvidó anotarla con `@Throws(TareasException::class)`. Al ejecutarse desde iOS, Kotlin/Native no convierte la excepción en un `NSError` para el callback de Swift sino que aborta el proceso nativo con un crash inmediato, o bien un adaptador con `withCheckedThrowingContinuation` olvida llamar a `continuation.resume` en la rama de error y deja la tarea colgada indefinidamente.
+
+> **Modelo mental:** Las funciones `suspend` de Kotlin se exportan a Objective-C/Swift como métodos con un *completion handler* `(Resultado?, Error?) -> Void` (y en Swift 5.5+ también como puente `async`). Solo las excepciones declaradas en `@Throws` cruzan esa frontera como `Error` capturable en Swift; cualquier otra excepción se trata como fallo irrecuperable. En distribución, SPM integra el binario XCFramework de forma nativa en Xcode sin dependencias de Ruby/CocoaPods.
+
+#### LA ANALOGÍA
 Kotlin/Native exporta funciones suspend mediante completion handlers; desde Swift 5.5 también pueden importarse como funciones async. Para recibir errores de negocio en Swift, la función Kotlin debe declarar las excepciones con `@Throws`. La analogía: traducir "esperá aquí hasta que el resultado esté listo" hacia "cuando el resultado esté listo, ejecutá esta acción específica" — mismo efecto final, sintaxis distinta según las capacidades del idioma destino.
 
 **Conceptos clave:** funciones suspend expuestas como callback, CocoaPods frente a SPM.
@@ -180,12 +230,18 @@ sharedRepository.obtenerTareas { tareas, error in
 **Transferencia al proyecto integrador «Núcleo móvil compartido»:** Adapta la consulta suspend para el consumidor Swift y cubre éxito, error y cancelación. Una prueba iOS debe terminar también en el camino de error, sin dejar una continuación pendiente.
 Como **siguiente** paso, lleva lo aprendido al próximo tema y conéctalo con el proyecto integrador del track.
 
+#### Glosario del tema
+
+- **`@Throws`:** Anotación de Kotlin/Native que declara explícitamente qué excepciones Kotlin deben traducirse a `NSError`/`Error` en Objective-C y Swift en lugar de terminar la app.
+- **`withCheckedThrowingContinuation`:** Primitiva de Swift Concurrency que envuelve una API basada en callbacks en una función `async throws`, verificando en tiempo de ejecución que la continuación se reanude exactamente una vez.
+- **Swift Package Manager (SPM):** Gestor de paquetes oficial integrado en Xcode que distribuye el `XCFramework` compartido sin requerir CocoaPods.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```swift
 sharedRepository.obtenerTareas { tareas, error in
     if let tareas = tareas { mostrar(tareas) }
@@ -247,6 +303,13 @@ import Shared
 }
 ```
 
+> **Trampa común:** Omitir la rama `else` en `withCheckedThrowingContinuation` o llamar a `continuation.resume(...)` más de una vez. Si `tareas` y `error` llegan ambos como `nil`, la continuación nunca se reanuda y la `Task` de Swift se cuelga con fuga de memoria; si se reanuda dos veces, Swift detiene la app con un error fatal.
+
+#### Ejercicio verificable 3
+¿Qué sucede en `contratoDeExitoYError()` si eliminas `@Throws(TareasException::class)` de `obtenerTareas(simularFallo: Boolean)` en Kotlin y ejecutas la llamada con `simularFallo: true` desde Swift?
+
+**Respuesta esperada:** La excepción `TareasException` no se convierte en un `Error` capturable por el bloque `catch` de Swift; en su lugar, Kotlin/Native termina el proceso con un fallo no capturado (*uncaught Kotlin exception*) y el test aborta antes de evaluar el `#expect` del `catch`.
+
 </details>
 
 ### Tema 4: Compose Multiplatform dentro de SwiftUI y vistas UIKit dentro de Compose · Avanzado · 45 min
@@ -254,10 +317,18 @@ import Shared
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Usa un proyecto KMP con Compose Multiplatform y la app iosApp de SwiftUI que genera el asistente. Necesitas macOS con Xcode.
+#### Objetivos
+Al finalizar este tema podrás:
 
-#### ► LA ANALOGÍA
+- Incrustar una pantalla escrita en Compose Multiplatform dentro de una jerarquía SwiftUI usando `ComposeUIViewController` y `UIViewControllerRepresentable`.
+- Integrar vistas nativas de UIKit (como `MKMapView`) dentro de un árbol de Compose Multiplatform mediante `UIKitView(factory, update)`.
+- Evaluar los límites de rendimiento y coordinación de gestos y teclado al anidar ambos sistemas de renderizado en iOS.
+
+> **Problema real:** Un equipo migra una pantalla a Compose Multiplatform dentro de una app SwiftUI existente, pero necesita mantener `MKMapView` de MapKit para mostrar rutas de entrega. Si intenta recrear la vista nativa en cada recomposición o anida decenas de `UIKitView` dentro de un `LazyColumn`, la app sufre tirones de scroll, pérdida de estado del mapa y conflictos entre el gesto de arrastre del mapa y el desplazamiento de Compose.
+
+> **Modelo mental:** En iOS, UIKit actúa como el puente universal entre SwiftUI y Compose Multiplatform: `ComposeUIViewController` empaqueta un lienzo Skiko/Compose dentro de un `UIViewController` estándar que SwiftUI hospeda con `UIViewControllerRepresentable`. En sentido inverso, `UIKitView` reserva una región del árbol de Compose para una `UIView` nativa real, separando su creación única (`factory`) de las actualizaciones de estado (`update`).
+
+#### LA ANALOGÍA
 **Conceptos clave:** `ComposeUIViewController`, `UIViewControllerRepresentable`, `UIKitView`, `MKMapView`, ciclo de vida, `iosMain`.
 
 **Compose dentro de SwiftUI:**
@@ -275,6 +346,7 @@ Las dos direcciones se pueden anidar: una pantalla de Compose dentro de SwiftUI 
 
 **Límite de uso:** cada salto entre sistemas tiene un costo de rendimiento y de gestos (el scroll anidado puede comportarse distinto). No anides muchas vistas UIKit en una lista de Compose.
 
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TB
     S["SwiftUI: ContentView"] --> R["ResumenView: UIViewControllerRepresentable"]
@@ -282,14 +354,20 @@ flowchart TB
     C --> U["UIKitView: MKMapView"]
 ```
 
-#### ► CÓMO FUNCIONA
+La jerarquía resultante combina tres capas coordinadas en un mismo árbol de ventanas de iOS: SwiftUI controla la barra de navegación nativa (`NavigationStack`), `ComposeUIViewController` dibuja el contenido compartido de Compose y `UIKitView` delega el área del mapa directamente a `MKMapView`.
+
+#### Glosario del tema
+
+- **`ComposeUIViewController`:** Constructor de `iosMain` que envuelve una jerarquía `@Composable` dentro de un `UIViewController` nativo de UIKit.
+- **`UIViewControllerRepresentable`:** Protocolo de SwiftUI que permite incrustar y gestionar el ciclo de vida de un `UIViewController` dentro de una vista SwiftUI.
+- **`UIKitView`:** Composable de interoperabilidad en Compose Multiplatform para iOS que instancia una `UIView` nativa en `factory` y sincroniza sus propiedades en `update`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```kotlin
 package co.rutaflow.ios
@@ -356,5 +434,12 @@ open iosApp/iosApp.xcodeproj   # ejecuta con ⌘R en un simulador
 La app de SwiftUI muestra la barra de navegación nativa «Resumen», el texto «Te quedan 3 entregas» dibujado por Compose y debajo un mapa de MapKit centrado en Bogotá.
 El mapa responde a gestos de zoom y arrastre como cualquier mapa nativo.
 ```
+
+> **Trampa común:** Olvidar `.ignoresSafeArea(.keyboard)` en la vista SwiftUI que envuelve a `ComposeUIViewController` o realizar trabajo pesado dentro del bloque `update` de `UIKitView`. Sin `.ignoresSafeArea(.keyboard)`, SwiftUI y Compose ajustan ambos los márgenes del teclado provocando un doble desplazamiento; y ejecutar lógica costosa en `update` bloquea el hilo principal en cada recomposición.
+
+#### Ejercicio verificable 4
+En `UIKitView(factory = { MKMapView() }, update = { mapa -> ... })`, ¿cuál es la responsabilidad exacta de `factory` frente a `update`, y qué pasaría si pusieras la creación de `MKMapView()` fuera de `factory`?
+
+**Respuesta esperada:** `factory` se ejecuta una sola vez para instanciar y configurar inicialmente la vista nativa `MKMapView`, mientras que `update` se invoca cada vez que cambia el estado leído por Compose para sincronizar esa misma instancia (como centrar la región en Bogotá). Si se instanciara `MKMapView` en cada recomposición fuera de `factory`, se perdería el estado interno del mapa (zoom y posición del usuario) y se degradaría el rendimiento.
 
 </details>

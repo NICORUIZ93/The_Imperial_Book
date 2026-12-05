@@ -61,12 +61,12 @@ Guarda tus diagramas C4 (Nivel 1 Contexto de negocio y Nivel 2 Contenedores depl
 
 > **Trampa común:** Redactar ADRs omitiendo las **consecuencias negativas y el costo asumido**, haciendo parecer cada tecnología como una bala de plata sin trade-offs.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **ADR (Architecture Decision Record)**: documento breve inmutable bajo control de versiones que justifica decisiones clave de diseño.
 - **Modelo C4**: sistema de 4 niveles de abstracción visual progresiva (Context, Containers, Components, Code).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si un equipo decide hoy migrar una caché interna desde Redis a PostgreSQL `UNLOGGED` / Caffeine tras medir costes reales, ¿debería editar y borrar el antiguo `ADR-0002-use-redis-for-cache.md`?
 
@@ -114,12 +114,12 @@ public class FitnessExample {
 
 > **Trampa común:** Guardar reglas arquitectónicas exclusivamente en presentaciones de bienvenida que nadie recuerda tres sprints después.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Fitness Function**: evaluación automatizada continua que mide y protege características clave no funcionales (acoplamiento, latencia, tamaño, seguridad).
 - **ATAM ligero**: taller breve estructurado sobre escenarios reales de fallo/carga para descubrir puntos sensibles (*sensitivity points*) y trade-offs antes de codificar.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué combinar **ATAM ligero** (revisión humana de escenarios de fallo/escala) con **Fitness Functions en CI** evita tanta deuda técnica temprana?
 
@@ -173,12 +173,12 @@ public class FinOpsExample {
 
 > **Trampa común:** Pedir `2 vCPU / 4 GB RAM` "por si acaso" en 20 microservicios internos de baja carga cuyo uso real medio no supera el 8%.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Right-Sizing**: ajuste periódico de capacidad asignada (CPU, RAM, instancias SQL) al consumo real observado p95/p99 más margen seguro de ráfagas.
 - **Observability Tax**: porcentaje creciente del presupuesto de nube consumido en ingestar, indexar y almacenar logs, métricas y trazas.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si activas `sampling = 100%` en OpenTelemetry sobre un endpoint de catálogo con 3.000 req/s (`99.9%` exitosas en 10 ms), ¿qué impacto económico y técnico generas?
 
@@ -224,12 +224,12 @@ Si entregas demasiados microservicios diminutos a un único equipo Stream-Aligne
 
 > **Trampa común:** Mantener un equipo "DBA / Deploy" separado que actúa como cuello de botella de tickets para aprobar cada migración o despliegue de todos los demás equipos.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Stream-Aligned Team**: equipo autónomo multidisciplinar dueño de principio a fin de un flujo de valor de negocio (código, despliegue, SLO y operación).
 - **Golden Path (Platform Engineering)**: plantilla opinada e infra de autoservicio ofrecida por el equipo plataforma para acelerar equipos de producto sin fricción.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo reduce un **Platform Team** el riesgo de errores en seguridad y observabilidad sin convertirse en cuello de botella que despliega código por otros?
 

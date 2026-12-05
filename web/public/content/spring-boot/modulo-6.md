@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `@WebMvcTest(GuiaController.class)` con `MockMvc`.
 - **Error típico:** Anotar cada test de controlador con `@SpringBootTest` y mocks por todas partes.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
@@ -99,7 +99,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Probar SQL complejo de PostgreSQL dentro de H2 es practicar fútbol sala para un partido oficial en césped natural bajo lluvia: sirve para calentar, pero los comportamientos de dialecto reales exigen el motor real dentro de Testcontainers.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 @Testcontainers
@@ -157,7 +157,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Reserva el ensayo general completo (`@SpringBootTest` + puerto aleatorio) para 2 o 3 recorridos críticos de negocio, compartiendo un mismo contenedor limpio entre pruebas.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -217,7 +217,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Floci es un simulador de vuelo en cabina local: el SDK de AWS habla exactamente los mismos comandos HTTP de producción contra `localhost:4566`, dejando solo permisos IAM y latencias reales para un smoke selectivo en staging.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 S3Client s3 = S3Client.builder()

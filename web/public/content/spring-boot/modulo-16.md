@@ -30,7 +30,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** `spring-boot-starter-oauth2-client` redirige al login de Keycloak y valida el ID Token recibido.
 - **Error típico:** Confundir Access Token con ID Token o usar OAuth2 sin validación estricta de `issuer` y `audience`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 - **OAuth2 Client (`oauth2Login()`):** gestiona el flujo Authorization Code + PKCE contra tu IdP y establece la sesión del usuario.
 - **Resource Server (`oauth2ResourceServer()`):** recibe el **Access Token** Bearer y valida firma, `exp` y `scope` / roles.
@@ -83,7 +83,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Pedir solo «¿tienes entrada al museo?» (`authenticated()`) en la puerta general no basta si existen bóvedas privadas: `@PreAuthorize` pone un control junto a la caja fuerte verificando que la llave coincide con el dueño exacto del recurso `#id`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```java
 @PreAuthorize("hasRole('ADMIN') or @authz.esDueno(#id, authentication)")
@@ -138,7 +138,7 @@ Al terminar este tema podrás:
 
 > **Modelo mental:** Guardar secretos en un repositorio «privado» es como esconder la llave debajo del tapete porque la calle es tranquila: en cuanto alguien entra una vez, todas las puertas quedan abiertas. Los secretos se inyectan al arrancar desde un gestor aislado (Vault / AWS Secrets Manager / variables de entorno cifradas) y se rotan sin cambiar código.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 - **SAML 2.0:** valida firma XML de las *assertions*, metadatos del IdP, ventanas temporales (`clock skew`) y audiencia exacta.
 - **Hardening de secretos:** cero secretos en `.yml` o historial Git, TLS obligatorio en tránsito, rotación periódica y restricción de endpoints operativos (`/actuator/**`).
@@ -198,7 +198,7 @@ Al terminar este tema podrás:
 - **Ejemplo:** El navegador envía la tarjeta al SDK de Stripe/Wompi/Mercado Pago; tu backend recibe `tok_...` y últimos 4 dígitos (`****1111`).
 - **Error típico:** Enviar la tarjeta primero a tu backend REST «para reenviarla a la pasarela» o guardar hashes como sustituto de tokens aleatorios.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ```mermaid
 sequenceDiagram

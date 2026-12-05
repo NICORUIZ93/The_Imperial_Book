@@ -57,4 +57,15 @@ export const CICD_MODULES: CourseModule[] = [
     ['¿Por qué un código de estado 201 no es suficiente para confirmar que un endpoint funciona correctamente?', '¿Qué diferencia real de costo operativo hay entre Jenkins (Módulo 16) y GitHub Actions (Módulo 4)?'],
     ['Postman', 'Newman', 'Jenkins'],
     'Colección Postman con aserciones reales, ejecutada por Newman dentro de un pipeline Jenkins que bloquea el build si una prueba falla.'),
+  m(4, 'Entornos efímeros, Supply Chain (SLSA/Cosign), monorepos y métricas DORA', 'Supply Chain y DORA', 'Experto', '4 h', '#475569',
+    'Acelera CI en monorepos con matrices dinámicas, despliega y destruye preview environments por PR, protege la cadena de suministro con OIDC y SLSA, y mide DORA.',
+    ['Pipelines incrementales en monorepos y entornos efímeros con cleanup al cerrar PR', 'Seguridad Supply Chain: federación OIDC (id-token: write), pinned SHAs y SLSA', 'Medición real de las 4 métricas DORA (Deployment Frequency, Lead Time, CFR, MTTR)'],
+    [
+      'Configura creación y destrucción automática de entorno efímero en eventos de Pull Request',
+      'Reemplaza secretos cloud estáticos por federación OIDC y acciones fijadas por commit SHA',
+      'Calcula Lead Time for Changes y Change Failure Rate a partir de eventos de despliegue',
+    ],
+    ['¿Qué ocurre si olvidas el job de cleanup en pull_request closed?', '¿Por qué debes fijar GitHub Actions externas por SHA en lugar de usar @v4?'],
+    ['GitHub Actions', 'OIDC', 'SLSA', 'DORA'],
+    'Pipeline de monorepo con entornos efímeros, federación OIDC segura y reporte DORA automático.'),
 ];

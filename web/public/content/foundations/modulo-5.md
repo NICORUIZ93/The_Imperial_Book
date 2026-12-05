@@ -105,7 +105,7 @@ en el Módulo 0, Tema 5. Aquí no se redefinen.
 - **Ejemplo:** `ps -o pid,ppid,stat,etime,command -p "$PID"` mostró el estado `Sl` (dormido, con varios hilos) y como padre el PID de la terminal.
 - **Error típico:** usar un PID viejo: `kill -TERM 999999` responde `bash: kill: (999999) - No such process`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 El sistema operativo tiene dos zonas. En la zona de usuario viven los procesos: tu programa, la terminal, el shell.
 En la zona del núcleo vive el único código que toca el hardware. La frontera entre ambas son las llamadas al sistema.
 
@@ -491,7 +491,7 @@ medir (Módulo 2, Tema 4) y el ***shutdown hook*** con `volatile` del Tema 1. Aq
 - **Ejemplo:** `candado.lock()` con `unlock()` en un `finally` deja `lugares disponibles: 0 (esperado: 0)` en `CarreraLock.java`.
 - **Error típico:** liberar un cerrojo que el hilo no tiene: `unlock()` lanza `IllegalMonitorStateException`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Restar un lugar parece una sola operación, pero son tres: **leer** el valor, **calcular** el nuevo y **escribirlo**.
 Si un hilo pierde la CPU entre leer y escribir, otro hilo lee el mismo valor viejo. Las dos escrituras guardan el
 mismo resultado y una reserva se pierde.
@@ -1029,7 +1029,7 @@ Este tema usa **proceso** y **PID** (Módulo 0, Tema 1), **ruta** (Módulo 0, Te
 - **Ejemplo:** `lsof -nP -iTCP:8765 -sTCP:LISTEN` mostró `jwebserve 9027 estudiante ... TCP 127.0.0.1:8765 (LISTEN)`.
 - **Error típico:** arrancar un segundo servidor en un puerto ocupado: `java.net.BindException: Address already in use`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Cada vez que un proceso toca un archivo, el núcleo compara el UID del proceso con el dueño del archivo. Si coinciden,
 usa los permisos del dueño; si el proceso pertenece al grupo, los del grupo; si no, los de los demás. Cuando un
 servicio no responde, se recorre la cadena desde afuera hacia adentro.
@@ -1352,7 +1352,7 @@ Este tema usa **núcleo**, **señal** y el código de salida 128 + N (Tema 1), y
 - **Ejemplo:** con `--memory 64m` y `-Xmx300m`, reservar 100 MB terminó con código `137` y `OOMKilled=true`.
 - **Error típico:** poner un límite menor que lo que la aplicación necesita para arrancar y ver reinicios sin mensaje de error.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Docker no inventa un sistema operativo nuevo. Pide al núcleo del equipo tres cosas para un proceso normal.
 
 1. **Un sistema de archivos propio:** las capas de la imagen apiladas, más una capa de escritura para ese contenedor.
@@ -1756,7 +1756,7 @@ Este tema usa **hilo**, **cerrojo**, **sección crítica** y **condición de car
 - **Ejemplo:** en `Inanicion.java`, el escritor esperó `0.95 s`, casi todo el tiempo que hubo lectores.
 - **Error típico:** confundirla con lentitud general: el resto del sistema responde bien y solo una operación tarda.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 Un interbloqueo necesita cuatro condiciones a la vez: exclusión mutua (un cerrojo lo tiene uno solo), retener y
 esperar (tienes uno y pides otro), no expropiación (nadie te lo quita) y espera circular. Rompe cualquiera y
 desaparece. La más fácil de romper en código es la espera circular: si todos piden los recursos en el mismo orden,

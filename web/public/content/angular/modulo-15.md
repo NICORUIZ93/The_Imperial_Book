@@ -11,10 +11,25 @@ Este módulo reúne cuatro técnicas que no aparecen antes en el curso, cada una
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, contando invocaciones reales con un spy, que un computed() memoiza su resultado y solo se recalcula cuando su dependencia real cambia, no en cada lectura.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Comprobar mediante un espía (`vi.fn`) que `computed()` memoiza su valor y no reejecuta su función mientras sus señales fuente no cambien.
+- Verificar que `computed()` solo recalcula de forma perezosa cuando una dependencia real cambia y vuelve a ser leída.
+- Probar un `effect()` fuera de un componente usando `TestBed.runInInjectionContext()` y `TestBed.tick()` para vaciar la cola de efectos.
+
+> **Problema real:** Un test unitario de un servicio con `effect()` falla con `NG0203` al llamarlo sin contexto de inyección, o pasa en falso porque el desarrollador modifica un `signal` y hace el `expect(...)` sin llamar antes a `TestBed.tick()`, leyendo un array vacío antes de que el efecto se ejecute.
+
+> **Modelo mental:** Los signals de Angular son *pull-based* para `computed()` (solo recalculan cuando alguien los lee y alguna dependencia fue marcada como sucia) y *scheduled* para `effect()` (se registran en un contexto de inyección y se ejecutan cuando Angular vacía los efectos con `TestBed.tick()` o detección de cambios).
+
+#### Glosario del tema
+
+- **Evaluación perezosa (*lazy*) y memoización:** Estrategia de `computed()` por la cual solo ejecuta su cálculo al ser leído y reutiliza el resultado cacheado hasta que cambie alguna señal leída en su interior.
+- **`TestBed.tick()`:** Método de testing de Angular que ejecuta la detección de cambios pendiente y vacía la cola de `effect()` registrados en el entorno de pruebas.
+- **Espía (`vi.fn`):** Función instrumentada de Vitest que registra cuántas veces y con qué argumentos fue invocada una función real.
+
+#### LA ANALOGÍA
 **Conceptos clave:** memoización de `computed()`, `effect()` dentro de un contexto de inyección, `TestBed.runInInjectionContext`.
 
 `computed(() => ...)` solo reevalúa su función cuando alguna de las señales que lee internamente cambió desde la última evaluación; leerlo repetidamente sin que sus dependencias cambien devuelve el valor cacheado sin re-ejecutar la función. `effect()` necesita un contexto de inyección de Angular para registrarse correctamente; en un test sin componente, `TestBed.runInInjectionContext(() => effect(...))` provee ese contexto.
@@ -32,14 +47,14 @@ flowchart LR
   C -->|siguiente lectura| E3[reejecuta: dependencia cambió]
 ```
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p src/app
@@ -101,6 +116,14 @@ npx ng test --watch=false
 expect(calculo).____(1);
 ```
 
+> **Trampa común:** Olvidar llamar a `TestBed.tick()` después de `contador.set(5)` al testear un `effect()`: los efectos en Angular se ejecutan de forma diferida en el ciclo de sincronización, no síncronamente dentro de `.set()`, por lo que `valoresObservados` aún no contendrá el `5` sin el `tick()`.
+
+#### Ejercicio verificable 1
+
+En `carrito.signals.spec.ts`, si en el segundo test ejecutas `precio.set(15)` pero NO vuelves a leer `doble()`, ¿cuántas veces habrá sido invocada la función espía `calculo` y qué método completa el hueco `expect(calculo).____(1)`?
+
+**Respuesta esperada:** `calculo` solo habrá sido invocada `1` vez (la lectura inicial `doble()`), porque `computed()` es perezoso y no recalcula hasta que alguien vuelve a leerlo; el hueco se completa con `toHaveBeenCalledTimes`.
+
 </details>
 
 ### Tema 2: Cypress y Playwright · Avanzado · 45 min
@@ -108,15 +131,30 @@ expect(calculo).____(1);
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás escribir un test E2E real con Playwright que navega la aplicación, localiza elementos por rol accesible (no por selector CSS frágil) y confirma un flujo de usuario completo, y explicarás por qué esa elección de selector importa.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Escribir un test E2E con Playwright que navega a una ruta real y verifica un flujo completo de usuario.
+- Localizar elementos mediante roles accesibles (`getByRole('button', { name: ... })` y `getByRole('status')`) en lugar de selectores CSS frágiles.
+- Aprovechar el *auto-waiting* integrado de las aserciones web-first (`await expect(boton).toBeVisible()`) para evitar `sleep` arbitrarios y tests inestables.
+
+> **Problema real:** Una suite E2E se rompe en cada sprint porque los tests buscan `.btn-confirm-3 > span` y usan `waitForTimeout(2000)`; en cuanto diseño cambia una clase CSS o el servidor tarda 2.1 segundos en CI, decenas de pruebas fallan aunque la funcionalidad siga intacta para el usuario.
+
+> **Modelo mental:** Un test E2E de Playwright interactúa con la aplicación desde el mismo contrato que un usuario real y un lector de pantalla: roles ARIA y nombres accesibles. Además, cada locator y aserción `await expect(...)` reintenta automáticamente hasta que el DOM alcanza el estado esperado o expira el timeout, eliminando condiciones de carrera.
+
+#### Glosario del tema
+
+- **Locator por rol (`getByRole`):** Estrategia de búsqueda de Playwright basada en el rol ARIA y nombre accesible del elemento, resistente a refactors de CSS y validación implícita de accesibilidad.
+- ***Auto-waiting*:** Mecanismo de Playwright que espera automáticamente a que un elemento esté visible, estable y habilitado antes de hacer clic o evaluar aserciones.
+- **Región de estado (`role="status"`):** Contenedor semántico con `aria-live="polite"` usado para anunciar confirmaciones («Entrega confirmada») sin robar el foco del usuario.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```
 ┌── Selector CSS frágil ────────────┐  .btn-confirm-3 — se rompe con refactors de estilo
 └──────────────────────────┘
@@ -155,6 +193,14 @@ npx playwright test e2e/confirmar-entrega.spec.ts
 const boton = page.____('button', { name: 'Confirmar entrega' });
 ```
 
+> **Trampa común:** Usar `await page.waitForTimeout(3000)` antes de comprobar el mensaje de confirmación o buscar elementos con `page.locator('.btn-primary')`: los tiempos fijos vuelven lenta y frágil la suite en CI, y las clases visuales acoplan el test al estilo en lugar del comportamiento.
+
+#### Ejercicio verificable 2
+
+En `e2e/confirmar-entrega.spec.ts`, ¿qué método completa `page.____('button', { name: 'Confirmar entrega' })` y qué doble ventaja aporta localizar el mensaje final con `page.getByRole('status')` en lugar de `page.locator('.toast')`?
+
+**Respuesta esperada:** El método es `getByRole`. Usar `page.getByRole('status')` evita que el test se rompa si cambia la clase CSS `.toast` y, al mismo tiempo, verifica que la confirmación usa una región accesible anunciable por lectores de pantalla.
+
 </details>
 
 ### Tema 3: Animaciones accesibles · Avanzado · 45 min
@@ -162,10 +208,25 @@ const boton = page.____('button', { name: 'Confirmar entrega' });
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con un test real que simula la preferencia prefers-reduced-motion del sistema operativo, que una animación respeta esa preferencia reduciendo su duración a un valor mínimo en vez de ignorarla.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Consultar `window.matchMedia('(prefers-reduced-motion: reduce)')` de forma segura para SSR (comprobando `typeof window !== 'undefined'`).
+- Derivar la duración de una transición CSS mediante un `computed()` que reduce la duración a `1` ms cuando el usuario prefiere movimiento reducido.
+- Testear ambas ramas de la preferencia del sistema operativo sin depender de la configuración real del navegador en CI.
+
+> **Problema real:** Una notificación deslizante con `transition-duration: 300ms` ignora la preferencia de accesibilidad del sistema operativo (causando mareo a usuarios con sensibilidad vestibular) o lanza `ReferenceError: window is not defined` durante el renderizado en servidor (SSR) al acceder directamente a `window.matchMedia`.
+
+> **Modelo mental:** La preferencia `prefers-reduced-motion: reduce` es una señal del entorno del usuario que debe alimentar el estado reactivo de la animación. Al leerla detrás de una guarda de entorno (`typeof window !== 'undefined'`) y derivar `duracionMs` con `computed()`, el componente degrada con gracia en SSR, respeta la accesibilidad en el navegador y sigue siendo 100 % determinista en tests unitarios.
+
+#### Glosario del tema
+
+- **`prefers-reduced-motion: reduce`:** Media query estándar del sistema operativo y navegador que indica que el usuario solicita minimizar animaciones y transiciones.
+- **`window.matchMedia`:** API del DOM que evalúa una media query CSS desde JavaScript y devuelve un `MediaQueryList` con la propiedad booleana `.matches`.
+- **Guarda SSR (`typeof window !== 'undefined'`):** Comprobación defensiva que evita fallos al ejecutar código que toca APIs exclusivas del navegador en entornos de servidor Node.js.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
   M["matchMedia('prefers-reduced-motion: reduce')"] --> D{"¿matches === true?"}
@@ -178,7 +239,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p src/app
@@ -245,6 +306,14 @@ npx ng test --watch=false
 window.matchMedia('____').matches
 ```
 
+> **Trampa común:** Usar `0ms` en lugar de `1ms` cuando tu código depende del evento `transitionend` para desmontar un elemento del DOM: con `0ms` el navegador no dispara `transitionend` y el nodo puede quedar huérfano; usar `1ms` elimina el movimiento perceptible manteniendo intacto el ciclo de eventos CSS.
+
+#### Ejercicio verificable 3
+
+En `NotificacionAnimadaComponent`, ¿qué cadena completa el hueco `window.matchMedia('____').matches` y qué valor devuelve `duracionMs()` cuando el componente se instancia en un entorno SSR donde `window` es `undefined`?
+
+**Respuesta esperada:** La cadena es `'(prefers-reduced-motion: reduce)'`. En SSR (`typeof window === 'undefined'`), `prefiereMovimientoReducido` se inicializa en `false`, por lo que `duracionMs()` devuelve `300` sin lanzar `ReferenceError`.
+
 </details>
 
 ### Tema 4: SSR y TransferState · Avanzado · 45 min
@@ -252,10 +321,25 @@ window.matchMedia('____').matches
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con un test real de TransferState, que un dato calculado "en el servidor" se transfiere al cliente sin que este necesite repetir la petición HTTP original.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Crear claves tipadas con `makeStateKey<T>('...')` para serializar datos obtenidos en el servidor SSR dentro del HTML inicial.
+- Leer datos transferidos mediante `TransferState.get(key, defaultValue)` y comprobar su presencia con `hasKey(key)` sin repetir la petición HTTP en el cliente.
+- Verificar en tests unitarios tanto la recuperación de un valor transferido como el retorno seguro del valor por defecto cuando la clave no existe.
+
+> **Problema real:** Una página SSR consulta la lista de entregas en el servidor y envía el HTML ya renderizado, pero al hidratarse en el navegador el servicio vuelve a ejecutar la misma petición HTTP, provocando un parpadeo de carga innecesario y duplicando el tráfico hacia el backend.
+
+> **Modelo mental:** `TransferState` es un mapa clave-valor compartido entre servidor y cliente a través de una etiqueta `<script id="ng-state" type="application/json">` incrustada en el HTML. Lo que el servidor guarda con `state.set(KEY, datos)` viaja serializado junto al documento y queda disponible de inmediato para `state.get(KEY, default)` durante la hidratación.
+
+#### Glosario del tema
+
+- **`TransferState`:** Servicio de `@angular/core` que transfiere datos serializables en JSON desde el renderizado en servidor (SSR) hacia la aplicación hidratada en el cliente.
+- **`makeStateKey<T>`:** Función fábrica que crea una clave tipada única para leer y escribir entradas en `TransferState` con seguridad de tipos.
+- **Doble fetch en hidratación:** Antipatron en SSR donde el cliente repite al arrancar una petición HTTP que el servidor ya había resuelto segundos antes.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
   participant SV as Servidor (SSR)
@@ -272,7 +356,7 @@ sequenceDiagram
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```bash
 mkdir -p src/app
@@ -319,5 +403,13 @@ npx ng test --watch=false
 ```ts
 const entregas = state.____(ENTREGAS_KEY, [] as string[]);
 ```
+
+> **Trampa común:** Guardar en `TransferState` objetos no serializables en JSON (como instancias de `Date`, `Map`, `Set` o funciones) o olvidar limpiar la clave con `state.remove(ENTREGAS_KEY)` cuando el usuario navega a otra vista que sí debe refrescar los datos: los tipos no JSON se corrompen al serializar y una clave vieja puede servir datos desactualizados en navegaciones posteriores.
+
+#### Ejercicio verificable 4
+
+En `entregas-transfer-state.spec.ts`, ¿qué método completa `state.____(ENTREGAS_KEY, [] as string[])` y qué devuelve exactamente cuando se consulta `CLAVE_INEXISTENTE` con `['valor-por-defecto']`?
+
+**Respuesta esperada:** El método es `get` (`state.get(ENTREGAS_KEY, [] as string[])`). Cuando la clave nunca fue guardada con `set`, `state.get(...)` no lanza error ni devuelve `undefined`, sino que retorna exactamente el valor por defecto pasado como segundo argumento (`['valor-por-defecto']`).
 
 </details>

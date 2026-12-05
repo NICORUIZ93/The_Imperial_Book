@@ -7,15 +7,26 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear el contenedor de API REST que, en los siguientes Temas, va a exponer confirmar-entrega (Módulo 5) como endpoint HTTP. Prerrequisitos: Módulo 5 completo.
+#### Objetivos
+Al finalizar este tema podrás: diferenciar APIs REST, HTTP y WebSocket en API Gateway y crear el contenedor inicial de la API REST para exponer `confirmar-entrega` como endpoint HTTP. Prerrequisitos: Módulo 5 completo.
+
+> **Problema real:** Elegir una API REST completa cuando solo necesitas un proxy HTTP ligero hacia Lambda o intentar hacer streaming bidireccional sobre REST en lugar de WebSocket dispara costos innecesarios o obliga a implementar *polling* ineficiente desde el cliente.
+
+> **Modelo mental:** API Gateway funciona como la puerta de entrada gestionada frente a tus backends: termina conexiones TLS, enruta peticiones por método y ruta, aplica límites de tráfico (*throttling*) y traduce peticiones web en eventos hacia Lambda u otros servicios.
+
+#### Glosario del tema
+- **REST API (v1):** Modalidad completa de API Gateway con soporte para modelos de validación JSON Schema, plantillas VTL, llaves de API y caché por stage.
+- **HTTP API (v2):** Alternativa optimizada más económica y de menor latencia para integraciones proxy directas con Lambda o backends HTTP con autenticación JWT/OIDC.
+- **WebSocket API:** Canal bidireccional persistente basado en rutas de conexión (`$connect`, `$disconnect`, `$default`) para chats o notificaciones en tiempo real.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Confundir los comandos de `aws apigateway` (para REST API v1) con `aws apigatewayv2` (para HTTP y WebSocket APIs); los IDs generados no son intercambiables entre ambos CLI subcommands.
+
 ```
 ┌─────────────┐        ┌───────────────────────┐        ┌──────────────┐
 │  Cliente HTTP  │ ────▶ │      API Gateway         │ ────▶ │   Lambda        │
@@ -32,6 +43,11 @@ ROOT_ID=$(aws apigateway get-resources --rest-api-id "$API_ID" --query 'items[0]
 echo "API_ID=$API_ID ROOT_ID=$ROOT_ID"
 ```
 
+#### Ejercicio verificable 1
+Lista las APIs REST registradas con `aws apigateway get-rest-apis --query "items[?id=='$API_ID'].{id:id,name:name}"` para confirmar el `API_ID` y el `ROOT_ID` obtenidos.
+
+**Respuesta esperada:** La CLI devuelve un JSON con el `id` coincidente con `$API_ID` y `"name": "API RutaFlow"`, y `ROOT_ID` corresponde al recurso raíz `/`.
+
 </details>
 
 ### Tema 2: Recursos, métodos y stages · Avanzado · 35 min
@@ -39,15 +55,26 @@ echo "API_ID=$API_ID ROOT_ID=$ROOT_ID"
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a crear el recurso /entregas con el único método que necesita: POST. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: estructurar recursos y métodos HTTP en API Gateway, crear el recurso `/entregas` con su método `POST` y comprender por qué API Gateway necesita permiso explícito en la política de recursos de Lambda para invocarla. Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Configurar una integración entre API Gateway y Lambda olvidando agregar el permiso `lambda:InvokeFunction` para el principal `apigateway.amazonaws.com` hace que cada llamada HTTP del cliente falle con `500` o `403` por falta de autorización entre servicios.
+
+> **Modelo mental:** Una API REST se organiza como un árbol de rutas (recursos padre e hijo a partir de `ROOT_ID`) donde cada nodo soporta métodos HTTP (`GET`, `POST`, `PUT`, `DELETE`) y cada ruta desplegada exige tanto enrutamiento en API Gateway como permiso de invocación otorgado en el lado de la función Lambda.
+
+#### Glosario del tema
+- **Recurso (`create-resource`):** Segmento de ruta URL (por ejemplo `/entregas` o `{id}`) anidado bajo el recurso raíz `/` u otro recurso padre.
+- **Método (`put-method`):** Verbo HTTP (`POST`, `GET`, etc.) habilitado sobre un recurso junto con su tipo de autorización (`NONE`, `AWS_IAM`, `COGNITO_USER_POOLS`).
+- **Política basada en recursos (`add-permission`):** Regla adjunta directamente a la función Lambda que autoriza a un servicio específico (`apigateway.amazonaws.com`) y `source-arn` a invocarla.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Olvidar el método `OPTIONS` y las cabeceras `Access-Control-Allow-*` cuando un frontend web en navegador llama al endpoint (fallo CORS preflight), o definir mal el `source-arn` en `add-permission` bloqueando la invocación en otro stage o método.
+
 ```error-output
 User: arn:aws:apigateway:us-east-1:000000000000:invoke-api is not authorized to perform: lambda:InvokeFunction on resource: arn:aws:lambda:us-east-1:000000000000:function:confirmar-entrega
 ```
@@ -94,6 +121,11 @@ ENTREGAS_ID=$(aws apigateway create-resource --rest-api-id "$API_ID" --parent-id
 aws apigateway put-method --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST --authorization-type NONE
 ```
 
+#### Ejercicio verificable 2
+Inspecciona los recursos registrados en tu API con `aws apigateway get-resources --rest-api-id "$API_ID"` y verifica que `/entregas` tiene configurado `POST` con `aws apigateway get-method --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST`.
+
+**Respuesta esperada:** `get-resources` lista `/` y `/entregas` con su `id` coincidiendo con `$ENTREGAS_ID`, y `get-method` muestra `"httpMethod": "POST"` y `"authorizationType": "NONE"`.
+
 </details>
 
 ### Tema 3: Integración con Lambda (proxy) · Avanzado · 35 min
@@ -105,10 +137,14 @@ aws apigateway put-method --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" -
 
 *Figura animada. La función solo existe, y se cobra, mientras atiende la petición.*
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a conectar POST /entregas con la función confirmar-entrega del Módulo 5 mediante integración proxy, y a otorgar el permiso que esa conexión necesita de verdad. Prerrequisitos: Tema 2 de este módulo, Módulo 5 completo.
+#### Objetivos
+Al finalizar este tema podrás: conectar el método `POST /entregas` con `confirmar-entrega` mediante integración `AWS_PROXY` y otorgar el permiso `lambda:InvokeFunction` necesario en la política de la función. Prerrequisitos: Tema 2 de este módulo, Módulo 5 completo.
 
-#### ► CÓMO FUNCIONA
+> **Problema real:** Usar integración no-proxy (`AWS`) sin plantillas VTL o devolver un payload sin `statusCode` en integración `AWS_PROXY` rompe la respuesta HTTP con `502 Bad Gateway`, dificultando leer cabeceras, query params y cuerpo original desde Lambda.
+
+> **Modelo mental:** En `AWS_PROXY`, API Gateway actúa como un túnel transparente: empaqueta toda la petición HTTP (método, ruta, cabeceras, query string y `body` en bruto) dentro del `event` de Lambda, y espera exactamente `{ statusCode, headers, body }` de regreso para construir la respuesta HTTP al cliente.
+
+#### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
   participant Cliente
@@ -124,12 +160,19 @@ sequenceDiagram
   APIGW-->>Cliente: respuesta HTTP 200
 ```
 
+#### Glosario del tema
+- **Integración `AWS_PROXY`:** Modo donde API Gateway reenvía el request HTTP íntegro a Lambda sin transformaciones VTL y delega en Lambda el código de estado y cabeceras de respuesta.
+- **`integration-http-method POST`:** Método HTTP interno que API Gateway usa siempre al invocar el endpoint Invoke de AWS Lambda, sin importar si la ruta pública es `GET`, `PUT` o `POST`.
+- **URI de invocación de Lambda:** Dirección ARN interna con formato `arn:aws:apigateway:<region>:lambda:path/2015-03-31/functions/<lambda-arn>/invocations`.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Configurar `--integration-http-method GET` en una ruta pública `GET` hacia Lambda; la API de invocación de AWS Lambda siempre exige `POST`, así que cualquier otro valor falla al desplegar o invocar la integración.
+
 ```
 Integración PROXY (AWS_PROXY):                Integración NO PROXY (AWS):
 Petición HTTP completa                         Petición HTTP
@@ -152,6 +195,11 @@ aws lambda add-permission --function-name confirmar-entrega --statement-id apigw
   --source-arn "arn:aws:execute-api:us-east-1:000000000000:$API_ID/*/POST/entregas"
 ```
 
+#### Ejercicio verificable 3
+Verifica la integración configurada con `aws apigateway get-integration --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST` y confirma con `aws lambda get-policy --function-name confirmar-entrega` que el permiso `apigw-entregas` quedó registrado.
+
+**Respuesta esperada:** `get-integration` muestra `"type": "AWS_PROXY"` y `"httpMethod": "POST"`, y `get-policy` incluye la sentencia `"Sid": "apigw-entregas"` para `apigateway.amazonaws.com`.
+
 </details>
 
 ### Tema 4: Mapeo de entrada/salida y validación con modelos · Avanzado · 35 min
@@ -159,15 +207,26 @@ aws lambda add-permission --function-name confirmar-entrega --statement-id apigw
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a rechazar un comando de entrega malformado en API Gateway mismo, antes de que confirmar-entrega siquiera se invoque. Prerrequisitos: Tema 3 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: definir un modelo JSON Schema en API Gateway, asociar un validador de cuerpo (`RequestValidator`) al método `POST /entregas` y rechazar peticiones malformadas en el borde antes de invocar y facturar Lambda. Prerrequisitos: Tema 3 de este módulo.
+
+> **Problema real:** Si un bug en un cliente o un escáner automatizado envía millones de peticiones sin campos obligatorios, dejar que todas lleguen hasta Lambda genera invocaciones inútiles, consumo de memoria y sobrecarga en logs y facturación.
+
+> **Modelo mental:** Los Modelos y `RequestValidator` convierten a API Gateway en un guardia de frontera: evalúa el esquema JSON declarado *antes* de llamar a la integración; si el cuerpo no cumple, responde `400 Bad Request` inmediatamente sin despertar la función Lambda.
+
+#### Glosario del tema
+- **Modelo (`create-model`):** Contrato JSON Schema Draft 04 asociado a un `Content-Type` que describe propiedades obligatorias y tipos permitidos del payload.
+- **`RequestValidator`:** Componente de API Gateway que habilita la validación automática del cuerpo (`--validate-request-body`) y/o parámetros de ruta y query antes de la integración.
+- **`--patch-operations`:** Sintaxis JSON Patch (`op=replace,path=...`) usada para enlazar el `requestValidatorId` y los `requestModels` sobre un método existente.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Crear el modelo y el `RequestValidator` pero olvidar asociar ambos al método (`requestModels` + `requestValidatorId`) o no volver a ejecutar `create-deployment` después del cambio, haciendo que la API siga aceptando cuerpos inválidos.
+
 ```
 Petición POST /tareas con cuerpo malformado
       │
@@ -189,6 +248,11 @@ aws apigateway update-method --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID
   --patch-operations op=replace,path=/requestValidatorId,value="$(aws apigateway create-request-validator --rest-api-id "$API_ID" --name validar-body --validate-request-body --query id --output text)"
 ```
 
+#### Ejercicio verificable 4
+Vincula el modelo `EntregaModel` al método `POST` mediante `--patch-operations op=replace,path=/requestModels/application~1json,value=EntregaModel`, redespliega la API y verifica con `get-method` que `requestValidatorId` y `requestModels` están presentes.
+
+**Respuesta esperada:** `aws apigateway get-method` muestra el `requestValidatorId` asignado y `"requestModels": { "application/json": "EntregaModel" }`.
+
 </details>
 
 ### Tema 5: Despliegue y variables de stage · Avanzado · 35 min
@@ -196,15 +260,26 @@ aws apigateway update-method --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a publicar POST /entregas en un stage real y a probar el endpoint completo de punta a punta. Prerrequisitos: Temas 1-4 de este módulo.
+#### Objetivos
+Al finalizar este tema podrás: publicar una instantánea de tu API REST en un stage (`dev`), configurar variables de stage (como `lambdaAlias=produccion`) y verificar el flujo HTTP completo de extremo a extremo contra Floci. Prerrequisitos: Temas 1-4 de este módulo.
+
+> **Problema real:** Modificar rutas, validadores o integraciones en API Gateway y probar inmediatamente la URL publicada produce frustración porque el tráfico sigue viendo la versión anterior hasta que se crea un nuevo `Deployment` asociado al stage.
+
+> **Modelo mental:** Un stage (`dev`, `prod`) es un entorno publicado que apunta a una instantánea inmutable (`Deployment`) de la configuración de la API; sus *Stage Variables* funcionan como variables de entorno por etapa (por ejemplo para apuntar al alias de Lambda correspondiente) sin duplicar la definición de rutas.
+
+#### Glosario del tema
+- **Deployment (`create-deployment`):** Instantánea compilada de recursos, métodos e integraciones en un momento dado para hacerlos accesibles por red.
+- **Stage (`dev`, `prod`):** Entorno nombrado con URL propia y métricas/límites independientes que apunta a un `Deployment` específico.
+- **Variables de stage:** Pares clave-valor asociados al stage (`stageVariables.lambdaAlias`) que permiten parametrizar integraciones por entorno.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
+> **Trampa común:** Editar un método o modelo y olvidar ejecutar `aws apigateway create-deployment --stage-name dev` de nuevo; en REST APIs los cambios quedan en borrador y nunca llegan al endpoint publicado sin un nuevo despliegue explícito.
+
 ```
 Configuración actual (recursos, métodos, integraciones)
         │
@@ -226,6 +301,11 @@ aws apigateway update-stage --rest-api-id "$API_ID" --stage-name dev \
 curl -X POST "http://localhost:4566/restapis/$API_ID/dev/_user_request_/entregas" \
   -d '{"shipmentId":"env-4471","recipientPin":"837201"}'
 ```
+
+#### Ejercicio verificable 5
+Ejecuta `aws apigateway get-stage --rest-api-id "$API_ID" --stage-name dev` para comprobar la variable de stage y lanza dos peticiones `curl -i -X POST` con `-H "Content-Type: application/json"`: una válida y otra sin `recipientPin`.
+
+**Respuesta esperada:** `get-stage` muestra `"variables": { "lambdaAlias": "produccion" }`, la petición válida responde HTTP `200` con `status: "delivered"` y la petición sin `recipientPin` responde HTTP `400`.
 
 </details>
 

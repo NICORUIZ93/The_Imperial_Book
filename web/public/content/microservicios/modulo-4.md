@@ -52,12 +52,12 @@ En Node.js 24 el runner integrado `node --test` (y con Jest `npx jest`) descubre
 
 > **Trampa común:** Alcanzar 100% de cobertura en Jest mockeando completamente Prisma/HTTP sin probar jamás una petición ni una consulta SQL real.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`node:test` / Jest**: ejecutores de pruebas unitarias con soporte de aserciones, timers falsos y reporting de cobertura.
 - **Caso borde**: entrada límite (cero, negativo, string vacío, fecha bisiesta) donde fallan la mayoría de los cálculos reales.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Qué dos casos límite mínimos debería validar siempre una prueba unitaria de `applyDiscount(amount, percent)`?
 
@@ -119,12 +119,12 @@ Separa `createApp()` (configuración de rutas, middlewares, error handlers) de `
 
 > **Trampa común:** Ejecutar `app.listen(3000)` como efecto secundario al importar el módulo principal, provocando colisiones de puerto en CI y procesos colgados al acabar los tests.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Supertest**: librería Node.js sobre `superagent` que inyecta peticiones HTTP contra una app Express/Koa/NestJS administrando el ciclo del socket automáticamente.
 - **Handle abierto**: timer, socket o pool activo que impide salir limpiamente a Node.js al finalizar las aserciones.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si Jest muestra el aviso `Jest did not exit one second after the test run has completed`, ¿qué olvidaste cerrar probablemente en tus pruebas?
 
@@ -174,12 +174,12 @@ No uses Pact para probar lógica interna ni secuencias complejas de negocio de d
 
 > **Trampa común:** Asertar igualdad rígida sobre fechas o IDs generados (`"2026-12-05..."`) en contratos en vez de matchers estructurales de formato (`Matchers.iso8601DateTime()` / `Matchers.uuid()`).
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Matcher de Pact**: regla declarativa por tipo/patrón (`integer`, `string`, `iso8601`) que evita fragilidad por valores aleatorios en contratos.
 - **Consumer-Driven Contract**: mecanismo donde el cliente define qué necesita y el servidor demuestra en cada commit que no lo rompe.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué falla un contrato en Node.js cuando el proveedor añade un campo opcional nuevo si escribiste mal el test del consumidor?
 
@@ -234,12 +234,12 @@ const connectionString = container.getConnectionUri();
 
 > **Trampa común:** Dejar el timeout por defecto de Jest (5 segundos) en pruebas Testcontainers: la primera descarga o arranque de PostgreSQL tarda unos segundos extra y fallará por timeout falsamente.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **`@testcontainers/postgresql`**: paquete oficial para controlar contenedores PostgreSQL efímeros mediante la API Node de Testcontainers.
 - **Aislamiento entre tests**: garantía de que los registros creados por un caso de prueba no contaminan las aserciones de pruebas posteriores.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Cómo garantizas que 30 pruebas de integración en Node contra un mismo PostgreSQL Testcontainer no fallen al correr por datos residuales entre tests?
 

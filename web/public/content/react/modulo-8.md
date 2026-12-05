@@ -11,10 +11,25 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a testear el botón "Confirmar entrega" de RutaFlow consultándolo por su rol accesible, en vez de por una clase CSS. Prerrequisitos: Módulo 3 completo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Consultar elementos interactivos de `DetalleEnvio` mediante `screen.getByRole` y su nombre accesible en lugar de depender de clases CSS como `.btn-primary`.
+- Simular interacciones reales del usuario con `userEvent.click` y verificar cambios visibles en el DOM con `toBeInTheDocument`.
+- Detectar problemas de accesibilidad (botones construidos con `<div>` o sin texto accesible) automáticamente desde tus pruebas unitarias.
+
+> **Problema real:** Un equipo refactorizó los estilos de RutaFlow migrando `.btn-primary` a clases utilitarias; la pantalla seguía funcionando perfecto para los operadores, pero 40 tests basados en `querySelector('.btn-primary')` fallaron en CI mientras otro test con un `<div onClick>` roto para teclado pasaba en verde.
+
+> **Modelo mental:** Testing Library trata el árbol renderizado igual que un usuario y un lector de pantalla: si una prueba encuentra un control por su rol ARIA y su nombre visible (`getByRole('button', { name: /confirmar entrega/i })`), valida al mismo tiempo la funcionalidad y la semántica accesible, desacoplándose de detalles internos de implementación o CSS.
+
+#### Glosario del tema
+
+- **Rol accesible (ARIA role):** Categoría semántica que expone el navegador a tecnologías de asistencia (por ejemplo, `button`, `heading`, `textbox`), derivada de etiquetas HTML nativas o atributos `role`.
+- **Nombre accesible (`name`):** Texto visible, `aria-label` o `<label>` asociado que identifica un elemento para el usuario y permite distinguirlo en `getByRole`.
+- **`userEvent`:** Utilidad de Testing Library que despacha la secuencia realista de eventos del navegador (foco, puntero, teclado y clic), a diferencia de `fireEvent` que solo dispara un evento aislado.
+
+#### CÓMO FUNCIONA
 ```mermaid
 graph TD
     A["Test: ¿Funciona el botón?"]
@@ -40,7 +55,7 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 
 ```jsx
 render(<Formulario />);
@@ -84,6 +99,14 @@ it('confirma la entrega buscando el botón por su rol', async () => {
 npm test
 ```
 
+> **Trampa común:** Usar `getByTestId` o `container.querySelector('.btn-primary')` como primera opción, u olvidar `await` delante de `userEvent.click(boton)`: sin `await`, la aserción corre antes de que React procese el clic y actualice el estado `confirmada`.
+
+#### Ejercicio verificable 1
+
+En `DetalleEnvio`, si alguien cambia `<button className="btn-primary" onClick={() => setConfirmada(true)}>Confirmar entrega</button>` por `<div className="btn-primary" onClick={() => setConfirmada(true)}>Confirmar entrega</div>`, ¿qué sucede al ejecutar el test actual con `npm test` y por qué es deseable?
+
+**Respuesta esperada:** El test falla en `screen.getByRole('button', { name: /confirmar entrega/i })` porque un `<div>` no tiene rol `button`. Esto es deseable: el test detecta una regresión real de accesibilidad (el control dejó de ser enfocable y activable por teclado) en lugar de pasar en falso por conservar la clase `.btn-primary`.
+
 </details>
 
 ### Tema 2: Mock Service Worker (MSW) · Intermedio · 45 min
@@ -91,15 +114,30 @@ npm test
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a interceptar con MSW la llamada real que confirmarEntrega hace a /api/envios/:id/confirmar, para testear el flujo completo sin un backend real corriendo. Prerrequisitos: Tema 1 de este módulo.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Interceptar peticiones `fetch` reales a `/api/envios/:id/confirmar` en Node/jsdom mediante `setupServer` y `http.post` de MSW v3.
+- Limpiar manejadores sobreescritos entre pruebas con `afterEach(() => server.resetHandlers())` y detectar llamadas no contempladas con `onUnhandledFrame: 'error'`.
+- Esperar actualizaciones asíncronas del DOM tras una respuesta HTTP usando `await screen.findByText`.
+
+> **Problema real:** Un test de `DetalleEnvio` reemplazaba `global.fetch = vi.fn(...)` devolviendo `{ estado: 'entregado' }` directamente, sin simular `respuesta.ok` ni el método HTTP `POST`. El test pasaba siempre, pero en producción el componente fallaba con un `405 Method Not Allowed` porque el código hacía `GET` en lugar de `POST`.
+
+> **Modelo mental:** MSW no sustituye la función `fetch` dentro de tu código ni acopla el test a una librería HTTP; intercepta la petición real en la capa de red de Node, permitiendo que el componente ejecute exactamente el mismo flujo (`fetch`, comprobación de `respuesta.ok`, `respuesta.json()` y manejo de errores) que correrá en producción.
+
+#### Glosario del tema
+
+- **Handler de MSW (`http.post` / `http.get`):** Definición declarativa de una ruta y método HTTP que devuelve una `HttpResponse` simulada cuando el componente realiza esa petición.
+- **Ciclo de vida del servidor (`listen` / `resetHandlers` / `close`):** Hooks de Vitest (`beforeAll`, `afterEach`, `afterAll`) que garantizan que los mocks de red estén activos, aislados por test y cerrados al terminar.
+- **Query asíncrona (`findBy*`):** Combinación de `getBy*` + `waitFor` que espera a que un elemento aparezca en el DOM tras resolverse una operación asíncrona como `fetch`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```js
 const server = setupServer(
   http.get('/api/usuarios', () => HttpResponse.json([{ id: 1, nombre: 'Ana' }]))
@@ -167,6 +205,14 @@ it('muestra la confirmación que responde el servidor', async () => {
 npm test
 ```
 
+> **Trampa común:** Usar `screen.getByText('Entrega confirmada: entregado')` (síncrono) justo después del clic o sobrescribir un handler con `server.use(...)` para probar un error 500 sin tener `server.resetHandlers()` en `afterEach`, contaminando los tests siguientes.
+
+#### Ejercicio verificable 2
+
+¿Cómo probarías el bloque `catch` de `DetalleEnvio` (cuando el backend devuelve HTTP 500) en un segundo `it(...)` sin afectar al primer test?
+
+**Respuesta esperada:** Dentro de ese test se llama `server.use(http.post('/api/envios/:id/confirmar', () => new HttpResponse(null, { status: 500 })))`, se hace clic en el botón y se verifica `expect(await screen.findByRole('status')).toHaveTextContent('No pudimos confirmar la entrega. Intenta de nuevo.')`. Al finalizar el test, `afterEach(() => server.resetHandlers())` restaura el handler exitoso original.
+
 </details>
 
 ### Tema 3: Testing de hooks personalizados · Avanzado · 45 min
@@ -174,10 +220,25 @@ npm test
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar vas a testear useFiltroZona (un hook personalizado que envuelve el store de Zustand del Módulo 7) con renderHook, sin necesidad de un componente visual. Prerrequisitos: Tema 2 de este módulo.
+#### Objetivos
 
-#### ► CÓMO FUNCIONA
+Al finalizar este tema podrás:
+
+- Invocar y verificar un hook personalizado (`useFiltroZona`) de forma aislada con `renderHook` sin montar un componente de interfaz ficticio.
+- Envolver actualizaciones de estado en `act(...)` para asegurar que React y el store de Zustand apliquen los cambios antes de leer `result.current`.
+- Comprobar lógica propia de transformación dentro del hook (como recortar espacios y convertir la zona a minúsculas) de manera determinista.
+
+> **Problema real:** Un test de `useFiltroZona` leía `const { zona, setZona } = result.current` al inicio, llamaba `setZona('NORTE')` sin `act` y comprobaba `expect(zona).toBe('norte')`. La aserción fallaba porque `zona` era una constante primitiva capturada del render inicial y nunca se actualizó tras el re-render del hook.
+
+> **Modelo mental:** Los hooks solo pueden ejecutarse dentro del ciclo de render de un componente React; `renderHook` crea un componente anfitrión invisible y actualiza `result.current` en cada re-render. Al envolver cada mutación en `act(...)`, obligas a React a vaciar la cola de actualizaciones y efectos antes de evaluar las expectativas.
+
+#### Glosario del tema
+
+- **`renderHook`:** Utilidad de `@testing-library/react` que monta un componente contenedor interno para ejecutar un hook y expone `{ result, rerender, unmount }`.
+- **`result.current`:** Referencia mutable que apunta siempre al valor devuelto por el último render completado del hook; debe consultarse tras cada `act`, no desestructurarse de antemano.
+- **`act(...)`:** Envoltorio que sincroniza las actualizaciones de estado y efectos de React durante una prueba para evitar aserciones sobre estados intermedios o advertencias en consola.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
     A[renderHook invoca el hook] --> B[result.current expone el valor actual]
@@ -193,7 +254,7 @@ flowchart LR
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```jsx
 const { result } = renderHook(() => useContador());
 act(() => result.current.incrementar());
@@ -236,5 +297,13 @@ it('normaliza la zona a minúsculas', () => {
 ```bash
 npm test
 ```
+
+> **Trampa común:** Olvidar que un store global de Zustand (`useFiltroStore`) conserva su estado entre tests del mismo archivo: si un test deja `zona` en `'norte'`, el siguiente test no arrancará en `'todas'` a menos que se reinicie el store en `beforeEach`.
+
+#### Ejercicio verificable 3
+
+Si llamas `act(() => result.current.setZona('  Sur  '))` en `useFiltroZona`, ¿qué valor tendrá `result.current.zona` y qué pasaría si hubieras guardado `const { zona } = result.current` antes del `act`?
+
+**Respuesta esperada:** `result.current.zona` será `'sur'` porque `setZona` aplica `.trim().toLowerCase()` antes de llamar a `guardarZona`. Si se hubiera desestructurado `const { zona } = result.current` antes del `act`, la variable `zona` seguiría valiendo `'todas'` (la cadena capturada del primer render) y la aserción fallaría aunque el store sí se haya actualizado.
 
 </details>

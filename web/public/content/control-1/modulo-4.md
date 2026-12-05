@@ -89,7 +89,7 @@ Esa ecuación sirve para calcular una respuesta concreta, pero no para comparar 
 - **Ejemplo:** para \(G(s)=1/(s+4)\), la respuesta al impulso es \(e^{-4t}\).
 - **Error típico:** olvidar las condiciones iniciales nulas; con ellas, la respuesta al impulso es exactamente \(\mathcal{L}^{-1}\{G(s)\}\).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina que el sistema es una caja con una entrada y una salida. Si golpeas la entrada con una señal, la caja responde según su propia dinámica. La función de transferencia guarda esa dinámica en una sola expresión.

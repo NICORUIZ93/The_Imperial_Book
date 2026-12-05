@@ -175,7 +175,7 @@ Este tema usa **clase**, **constructor `const`** y **parámetros con nombre** (M
 - **Ejemplo:** `expect(find.text('Hoy tienes 5 entregas'), findsOneWidget)`.
 - **Error típico:** probar solo con los ojos en el emulador: el siguiente cambio puede romper la pantalla sin que nadie lo note.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Piensa en el plano de una bodega. No describe cada ladrillo: dice «aquí va la oficina, dentro un escritorio, encima
@@ -544,7 +544,7 @@ Módulo 3, Tema 4) como comparación.
 - **Ejemplo:** las tres etiquetas de la tarjeta van en un `Wrap`; la tercera bajó de línea en el pantallazo.
 - **Error típico:** poner etiquetas en un `Row`: en un teléfono angosto desbordan.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una guía de envío impresa no pone todos los datos en el mismo tamaño ni en una sola columna. El destinatario va
@@ -1008,7 +1008,7 @@ Módulo 3, Tema 4) como comparación.
 - **Ejemplo:** `Text(..., maxLines: 1, overflow: TextOverflow.ellipsis)` dentro de un `Expanded`.
 - **Error típico:** poner `ellipsis` y no ver ningún efecto, porque falta el `Expanded`.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 En un tablero de corcho pegas primero un cartel de fondo, luego una foto y al final una nota adhesiva. Lo último que
@@ -1450,7 +1450,7 @@ suscripciones** (Módulo 0, Tema 5).
 - **Ejemplo:** `onPressed: completa ? () {} : null`.
 - **Error típico:** dejar el botón activo y mostrar un error al tocarlo; es mejor deshabilitarlo y explicar con el contador.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Un supervisor de bodega recibe cada mañana una lista impresa de paquetes. Mientras cargan el vehículo, marca con un
@@ -1899,7 +1899,7 @@ Este tema usa el **`StatefulWidget`** y **`setState`** (Tema 4) y la **iteració
 - **Ejemplo:** al quitar la primera parada, sin key el `State` del puesto 2 queda con la estrella aunque ahora ese puesto muestre otra guía.
 - **Error típico:** creer que el `State` pertenece al dato; pertenece al elemento, y el elemento se asigna por posición si no hay key.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Imagina una fila de casilleros numerados en la bodega. Cada mañana alguien pega en ellos las etiquetas de las
@@ -2296,7 +2296,7 @@ Este tema usa el **árbol de widgets** (Tema 1), el **objeto `State`** (Tema 4) 
 - **Ejemplo:** `Row: restricciones BoxConstraints(w=768.0, h=568.0)`: la raíz de la prueba obliga a la fila a medir 768 × 568.
 - **Error típico:** fijar `width` en un hijo que recibe una restricción estricta y no ver ningún cambio (Módulo 2).
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Una obra tiene tres cosas distintas. Los **planos** dicen cómo debe quedar cada pieza. El **edificio** es lo que
@@ -2646,7 +2646,7 @@ Este tema usa el **`StatefulWidget`** y **`setState`** (Tema 4) y las **keys** (
 - **Ejemplo:** en la fila compiten el toque del `InkWell` y el arrastre del `Dismissible`; al moverse en horizontal, gana el arrastre.
 - **Error típico:** anidar dos detectores del mismo gesto y esperar que los dos reaccionen; gana el más profundo.
 
-#### ► CÓMO FUNCIONA
+#### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 Cuando alguien levanta la mano en una reunión, al principio no sabes qué quiere. Puede pedir la palabra, saludar o

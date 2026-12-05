@@ -7,15 +7,30 @@
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás instalar Vitest, escribir pruebas con Arrange–Act–Assert, verificar resultados y errores y leer un fallo sin modificar primero la expectativa. Protegerás la creación de guías del proyecto mediante un contrato ejecutable.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Instalar y configurar Vitest escribiendo pruebas unitarias claras bajo el patrón *Arrange–Act–Assert* (AAA).
+- Verificar tanto valores devueltos como excepciones esperadas pasando un *callback* a `expect(() => ...)`.
+- Interpretar la salida de un fallo en consola para diagnosticar el código antes de ajustar expectativas.
+
+> **Problema real:** Un desarrollador escribe `expect(crearGuia(' ')).toThrow(TypeError)` invocando la función directamente antes de que `expect` pueda interceptar el error; el test explota antes de llegar a la aserción o en otros casos pasa falsamente sin probar el contrato.
+
+> **Modelo mental:** Una prueba unitaria aísla una unidad pura de lógica ejecutándola en memoria en milisegundos. Bajo AAA, primero preparas entradas (*Arrange*), luego ejecutas la función (*Act*) y finalmente comparas contra el contrato esperado (*Assert*). Para comprobar excepciones, `expect` necesita recibir una función envoltorio para invocarla dentro de su propio bloque `try/catch`.
+
+#### Glosario del tema
+
+- **Arrange–Act–Assert (AAA):** Estructura estándar de tres fases para organizar cada caso de prueba de forma legible e independiente.
+- **`.toEqual` vs. `.toBe`:** `.toEqual` compara igualdad profunda de propiedades en objetos/arrays, mientras `.toBe` compara identidad referencial estricta (`Object.is`).
+- **Aserción de excepción (`.toThrow`):** Verificación que ejecuta una función envoltorio y confirma que lanza el tipo o mensaje de error esperado.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-vitest
 cd ejemplo-vitest
@@ -55,6 +70,14 @@ describe("crearGuia", () => {
 npm test
 ```
 
+> **Trampa común:** Usar `.toBe({ numero, estado: 'CREADA' })` al comparar un objeto recién retornado: fallará aunque sus propiedades sean idénticas porque son dos referencias distintas en memoria; usa `.toEqual(...)`.
+
+#### Ejercicio verificable 1
+
+En `crearGuia.test.js`, ¿por qué el segundo test escribe `expect(() => crearGuia(" ")).toThrow(TypeError)` en lugar de `expect(crearGuia(" ")).toThrow(TypeError)`?
+
+**Respuesta esperada:** Porque si llamas a `crearGuia(" ")` directamente, la excepción `TypeError` se lanza antes de invocar a `expect(...)` y aborta el test sin que Vitest pueda capturarla y verificarla.
+
 </details>
 
 ### Tema 2: ESLint, Prettier y cobertura de código · Intermedio · 35 min
@@ -62,15 +85,30 @@ npm test
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás distinguir análisis estático, formato y cobertura, configurar comandos reproducibles y usar un reporte para encontrar una rama sin prueba. Convertirás calidad del proyecto en un contrato ejecutable sin perseguir un porcentaje vacío.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Diferenciar las responsabilidades de *linting* (ESLint), formateo (Prettier) y reporte de cobertura (`v8`).
+- Configurar scripts reproducibles de verificación automática (`lint`, `format:check`, `test:coverage`, `verify`).
+- Usar reportes de cobertura de ramas para detectar caminos condicionales sin pruebas, sin obsesionarse con un 100 % artificial.
+
+> **Problema real:** Un equipo mantiene un 95 % de cobertura de líneas mediante tests superficiales sin aserciones reales, mientras una rama `else` de error crítico nunca fue ejercitada y falla en producción tras un refactor que `eqeqeq` tampoco detectó por falta de linter en CI.
+
+> **Modelo mental:** ESLint analiza el AST buscando errores lógicos y malas prácticas (variables muertas, `==`); Prettier reescribe únicamente formato visual determinista; y la cobertura mide qué sentencias o ramas del grafo de control ejecutaron las pruebas. Combinados en un script `verify`, forman la puerta de calidad previa al despliegue.
+
+#### Glosario del tema
+
+- **Análisis estático (linter):** Inspección automática del código fuente sin ejecutarlo para detectar errores potenciales y violaciones de reglas.
+- **Cobertura de ramas (branch coverage):** Porcentaje de caminos condicionales (`if/else`, ternarios, `?.`) efectivamente recorridos durante la ejecución de la suite.
+- **Formato determinista:** Reescritura automática de estilo (indentación, comillas, saltos) aplicada por Prettier para eliminar discusiones en revisiones de código.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 npm install --save-dev eslint @eslint/js prettier @vitest/coverage-v8
 ```
@@ -113,6 +151,14 @@ npm run format:check
 npm run test:coverage
 ```
 
+> **Trampa común:** Ejecutar `prettier --write .` dentro del script de CI (`verify`) en lugar de `prettier --check .`: `--write` modifica archivos en la máquina de CI y pasa en verde ocultando que el código subido al repositorio estaba sin formatear.
+
+#### Ejercicio verificable 2
+
+En la configuración de ESLint de este tema, ¿por qué se declara `globals: { document: "readonly", fetch: "readonly" }` y qué comando del `package.json` falla primero si dejaste una variable declarada sin usar?
+
+**Respuesta esperada:** Se declaran para indicar a ESLint que `document` y `fetch` existen en el entorno del navegador sin lanzar falsos errores de `no-undef`; el comando que falla primero en `npm run verify` es `npm run lint` por la regla `"no-unused-vars": "error"`.
+
 </details>
 
 ### Tema 3: Mocks, spies y fakes · Avanzado · 40 min
@@ -120,10 +166,19 @@ npm run test:coverage
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás elegir entre spy, mock y fake, controlar temporizadores con Vitest y limpiar el entorno después de cada caso. Verificarás que el filtro del proyecto colapsa entradas rápidas sin esperar 300 ms reales.
+#### Objetivos
 
-#### ► LA ANALOGÍA
+Al finalizar este tema podrás:
+
+- Elegir entre *spy*, *mock* y *fake* según el nivel de aislamiento requerido por una prueba.
+- Controlar el paso del tiempo de manera determinista con `vi.useFakeTimers()` y `vi.advanceTimersByTime()`.
+- Restaurar relojes y dobles de prueba en `afterEach` para evitar contaminación entre tests.
+
+> **Problema real:** Una suite usa `vi.useFakeTimers()` en un test de `debounce` y olvida restaurar `vi.useRealTimers()` al terminar; los tests posteriores de `async/await` con tiempos reales se quedan colgados esperando un reloj congelado hasta agotar el timeout de Vitest.
+
+> **Modelo mental:** Los dobles de prueba reemplazan fronteras lentas o no deterministas (tiempo, red, aleatoriedad) para que la lógica pura bajo prueba siga ejecutándose en milisegundos. `vi.useFakeTimers()` intercepta `setTimeout`/`Date.now` en memoria, permitiendo adelantar exactamente el reloj virtual sin esperar tiempo real del sistema operativo.
+
+#### LA ANALOGÍA
 **Conceptos clave:** aislar la unidad bajo prueba, `vi.fn()`, fake timers.
 
 Un spy (espía) observa las invocaciones de una función real (o de un método de un objeto) sin alterar su comportamiento subyacente, permitiendo verificar después si fue invocada, cuántas veces, y con qué argumentos exactos, sin necesidad de modificar el código bajo prueba para exponer esa información de otra forma. Un mock reemplaza completamente la implementación real de una función o dependencia por una versión controlada y predecible, útil cuando la dependencia real es costosa, lenta, no determinista, o simplemente inapropiada de ejecutar realmente durante una prueba unitaria (una llamada de red real, una escritura real a una base de datos). Un fake es una implementación alternativa simplificada pero funcionalmente equivalente de una dependencia (por ejemplo, una base de datos en memoria en vez de una conexión real), útil cuando se necesita un comportamiento más elaborado que un simple mock estático, pero sin la complejidad y el coste de la dependencia real completa.
@@ -138,12 +193,18 @@ Usar mocks y spies con moderación es importante: sobre-mockear una prueba (reem
 
 **¿Por qué es importante?** Mocks, spies y fakes permiten aislar la unidad de código realmente bajo prueba de sus dependencias externas costosas o no deterministas, haciendo las pruebas rápidas, deterministas y enfocadas exclusivamente en verificar el comportamiento específico que interesa en cada caso.
 
+#### Glosario del tema
+
+- **Spy (`vi.spyOn`):** Envoltorio que registra llamadas, argumentos y retornos de una función manteniendo (por defecto) su implementación original.
+- **Mock (`vi.fn`):** Doble programable que sustituye una dependencia para controlar exactamente qué devuelve y verificar cómo fue invocada.
+- **Fake timers:** Sustitución virtual de los temporizadores del runtime que permite avanzar el reloj de forma instantánea y determinista en pruebas.
+
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-mocks
 cd ejemplo-mocks
@@ -184,6 +245,14 @@ describe("filtro de guías", () => {
 npm test -- src/ui/filtro-guias.test.js
 ```
 
+> **Trampa común:** Activar `vi.useFakeTimers()` después de instanciar o programar el primer `setTimeout`, o usar `vi.clearAllMocks()` creyendo que restaura la implementación original espiada con `vi.spyOn` (solo borra el historial de llamadas; para restaurar usa `vi.restoreAllMocks()`).
+
+#### Ejercicio verificable 3
+
+En el test de `filtro-guias`, ¿cuántas veces se llama a `buscar` antes de `vi.advanceTimersByTime(300)` y con qué argumento exacto se llama después?
+
+**Respuesta esperada:** Antes de avanzar el reloj se llama `0` veces porque cada nueva pulsación reinicia el temporizador de `debounce`; tras avanzar `300 ms` se llama exactamente `1` vez con el argumento `'EN_RUTA'`.
+
 </details>
 
 ### Tema 4: Mockear fetch · Avanzado · 45 min
@@ -191,15 +260,30 @@ npm test -- src/ui/filtro-guias.test.js
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás probar éxito, error HTTP y fallo de red sin tráfico real, crear una respuesta simulada compatible y restaurar fetch después de cada caso. Asegurarás el cliente de entregas del proyecto en milisegundos.
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Probar clientes HTTP basados en `fetch` cubriendo éxito (`200`), errores HTTP (`404`/`500`) y fallos de red sin tráfico real.
+- Construir respuestas simuladas compatibles con el contrato usado por tu código (`ok`, `status`, `json()`).
+- Inyectar `fetchImpl = fetch` o espiar `globalThis.fetch` restaurando el entorno después de cada caso.
+
+> **Problema real:** Un mock de `fetch` devuelve `{ ok: true, json: () => respuesta }` de forma síncrona o sin `status`, ocultando que el código en producción olvidó un `await` delante de `respuesta.json()` o lee `respuesta.status` en el manejador de error.
+
+> **Modelo mental:** Para probar un adaptador HTTP de forma fiable necesitas reproducir el contrato mínimo real de `Response`: `ok`, `status` y métodos asíncronos como `json: async () => ...`. Además, aceptar `fetchImpl = fetch` como parámetro opcional permite pasar un doble limpio por test sin mutar globales, y `vi.spyOn(globalThis, 'fetch')` con `vi.restoreAllMocks()` garantiza aislamiento si se intercepta el global.
+
+#### Glosario del tema
+
+- **`mockResolvedValue`:** Método de Vitest/Jest que configura un mock para devolver una `Promise` resuelta con el objeto indicado.
+- **Inyección de dependencias (`fetchImpl = fetch`):** Parámetro con valor por defecto que facilita sustituir el cliente HTTP en pruebas sin parchear `globalThis`.
+- **Contrato mínimo de `Response`:** Subconjunto de propiedades (`ok`, `status`, `json`) que el código consumidor realmente invoca sobre el resultado de `fetch`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Implementación paso a paso
 ```bash
 mkdir ejemplo-fetch-mock
 cd ejemplo-fetch-mock
@@ -246,6 +330,14 @@ describe("obtenerGuia", () => {
 ```bash
 npm test -- src/api/cliente-guias.test.js
 ```
+
+> **Trampa común:** Usar `mockRejectedValue` para simular un HTTP 404: `fetch` real NO rechaza ante un 404, sino que resuelve con `{ ok: false, status: 404 }`; `mockRejectedValue` solo debe usarse para simular cortes de red o `AbortError`.
+
+#### Ejercicio verificable 4
+
+En `obtenerGuia`, ¿por qué la llamada a `encodeURIComponent(numero)` es importante y qué probarías si quisieras verificar un corte de conexión usando `vi.spyOn(globalThis, "fetch")`?
+
+**Respuesta esperada:** `encodeURIComponent(numero)` evita que caracteres especiales como `/` o `?` rompan la ruta de la URL; para simular un corte de red usarías `.mockRejectedValueOnce(new TypeError('Failed to fetch'))` y verificarías `await expect(obtenerGuia('RF-101')).rejects.toThrow('Failed to fetch')`.
 
 </details>
 

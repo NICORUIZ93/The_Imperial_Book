@@ -46,12 +46,12 @@ Cuando tu contexto `orders` consume eventos o APIs de otro contexto o de un ERP 
 
 > **Trampa común:** Crear microservicios por capas técnicas (BFF, servicio CRUD genérico de tabla) o compartir un mismo paquete npm con modelos ORM acoplados entre todos los repos.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Bounded Context**: frontera lógica donde un modelo de dominio tiene lenguaje ubicuo y reglas consistentes sin ambigüedad.
 - **Anti-Corruption Layer (ACL)**: capa adaptadora que aísla tu dominio del modelo conceptual externo.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué el término `Cliente` tiene atributos distintos en el contexto `Catalog/Checkout` frente al contexto `Support`?
 
@@ -109,12 +109,12 @@ console.log('published:', db.published.length, 'flag:', db.outbox[0].published);
 
 > **Trampa común:** Abrir `prisma.$transaction(...)` e invocar `await producer.send(...)` dentro del callback esperando que un fallo de red deshaga el broker o bloqueando la conexión PostgreSQL mientras Kafka responde.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Dual Write**: escritura independiente en BD y broker fuera de una frontera atómica única, propensa a pérdidas o mensajes fantasma.
 - **Relay / CDC**: componente encargado de leer eventos pendientes confirmados en `outbox` y emitirlos al broker de mensajería.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué un consumidor Node que lee eventos provenientes de un Outbox + Kafka debe ser obligatoriamente idempotente?
 
@@ -162,12 +162,12 @@ En toda saga distingue: pasos **compensables** (pueden revertirse: reservar inve
 
 > **Trampa común:** Intentar coordinar múltiples microservicios REST usando un bloque `try/catch` en memoria sin persistir el progreso de la saga: si el proceso Node se reinicia entre pasos, nadie recuerda qué compensar.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Saga**: secuencia de transacciones locales coordinadas por eventos o un orquestador donde cada paso antes del pivote tiene una acción compensatoria semántica.
 - **Idempotency Key**: identificador único enviado por el cliente/orquestador para asegurar que múltiples reintentos producen exactamente un único cambio de estado.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Por qué una acción compensatoria como "reembolsar cargo" no es un rollback SQL mágico sino una nueva operación de negocio?
 
@@ -214,12 +214,12 @@ console.log(detectArchitectureSmells({ sharedDb: true, syncChain: 5, coordinated
 
 > **Trampa común:** Fragmentar entidades muy acopladas en servicios diminutos ("nanoservicios") midiendo el éxito arquitectónico por "número de repositorios" en lugar de tiempo de entrega e independencia de equipo.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Lockstep Deploy**: síntoma donde dos o más microservicios deben desplegarse obligatoriamente juntos porque comparten esquema o contratos frágiles.
 - **Chatty Sync Chain**: cadena larga de llamadas HTTP síncronas entre servicios donde las probabilidades de fallo y latencia p99 se multiplican en cascada.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si un cambio de regla fiscal obliga siempre a abrir PRs coordinadas en `service-a` y `service-b`, ¿qué te está diciendo la arquitectura?
 
@@ -270,12 +270,12 @@ Un Strangler Fig incompleto deja el 80% migrado y el 20% viejo encendido eternam
 
 > **Trampa común:** Migrar capacidades nuevas y nunca apagar las rutas legadas antiguas, duplicando bases de datos, monitoreo y deuda operativa.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **Métricas DORA**: cuatro indicadores empíricos (Deployment Frequency, Lead Time for Changes, Change Failure Rate, MTTR) que miden el desempeño real de entrega de software.
 - **MTTR (Mean Time To Restore)**: tiempo medio desde que se detecta un incidente en producción hasta restaurar el servicio sano.
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 Si al migrar a microservicios sube tu frecuencia de despliegue pero tu `Change Failure Rate` se dispara del 5% al 35%, ¿qué falla normalmente?
 
@@ -328,12 +328,12 @@ En ecosistemas Node/TypeScript, configura **`dependency-cruiser`** (`.dependency
 
 > **Trampa común:** Escribir ADRs sin enumerar consecuencias negativas ni alternativas descartadas, o dejar reglas arquitectónicas sin automatización en pipeline CI.
 
-### Glosario del tema
+#### Glosario del tema
 
 - **ADR (Architecture Decision Record)**: documento breve versionado en Git (`docs/adr/0001-*.md`) que captura contexto, decisión, alternativas y consecuencias.
 - **Fitness Function**: prueba automatizada que evalúa objetivamente si el sistema mantiene una propiedad arquitectónica clave (dependencias, latencia p95, tamaño).
 
-### Ejercicio verificable
+#### Ejercicio verificable
 
 ¿Qué herramienta equivalente a ArchUnit permite bloquear en CI que `domain/` importe `express` o cree ciclos en proyectos TypeScript/Node?
 
