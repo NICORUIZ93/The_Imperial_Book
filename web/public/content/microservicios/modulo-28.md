@@ -1,278 +1,262 @@
-# Módulo 28 · Anti-patrones y evolución de Tienda Aurora
+# Módulo 28 · Anti-patrones arquitectónicos y evolución en Tienda Aurora
 
-Migrar a microservicios es fácil de empezar y difícil de sostener. Este módulo cubre anti-patrones, monolito distribuido, sobre-descomposición, sagas innecesarias, Strangler Fig y métricas DORA, usando Tienda Aurora como caso de estudio.
+Migrar a microservicios es fácil de anunciar y muy difícil de sostener sin erosión progresiva. Este módulo diagnostica los fallos organizativos y técnicos más destructivos tras la extracción: caer en un **monolito distribuido** (20 repositorios acoplados en esquema y releases), usar **Sagas pesadas donde basta una transacción ACID local**, ejecutar reescrituras "big bang" en vez de **Strangler Fig con coexistencia de datos**, y medir evolución real mediante el tablero equilibrado de las **métricas DORA** junto a un pago constante de deuda técnica.
 
-**Entorno de referencia verificado (2026-11-22):** JDK 27.0.1.0.2, Gradle 9.8.2. Examples de detección de smells, decisión local-vs-saga, routing de migración y DORA ejecutados con Java puro.
+## Objetivos del módulo
 
-## Proyecto desde cero: tienda-aurora-evolution
+- Detectar tempranamente señales cuantitativas de **monolito distribuido** y saber cuándo consolidar servicios en vez de seguir partiendo.
+- Evitar **sagas innecesarias** dentro de una misma base de datos y romper cadenas síncronas largas con acoplamiento temporal.
+- Ejecutar migraciones **Strangler Fig** paso a paso con backfill, reconciliación por checksums y reversión rápida garantizada.
+- Evaluar mejoras reales equilibrando las cuatro **métricas DORA** (frecuencia y lead time junto con tasa de fallos y MTTR).
 
-### Prerrequisitos
-
-```bash
-java -version    # JDK 25+
-gradle --version # Gradle 9.x
-```
-
-### Estructura del proyecto
+## Proyecto base: `tienda-aurora-evolution`
 
 ```text
 tienda-aurora-evolution/
-├── build.gradle.kts
-├── settings.gradle.kts
-├── src/
-│   ├── main/
-│   │   ├── java/com/aurora/evolution/
-│   │   │   ├── EvolutionApplication.java
-│   │   │   └── analysis/
-│   │   │       ├── SmellDetector.java
-│   │   │       └── DoraMetrics.java
-│   │   └── resources/
-│   │       └── application.yml
-│   └── test/
-│       └── java/com/aurora/evolution/
-│           └── EvolutionExampleTest.java
-└── docs/
-    └── adr/
-        └── 0010-migration-strategy.md
+├── build.gradle.kts        # Java 25, Spring Boot 3.5.0
+├── docs/adr/0010-migration-strategy.md
+└── src/main/java/com/aurora/evolution/analysis/
+    ├── SmellDetector.java
+    └── DoraMetrics.java
 ```
 
-### build.gradle.kts
-
-```kotlin
-plugins {
-    java
-    id("org.springframework.boot") version "3.5.0"
-    id("io.spring.dependency-management") version "1.1.7"
-}
-
-group = "com.aurora"
-version = "1.0.0"
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-}
-
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.boot:spring-boot-starter-actuator")
-
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
-```
-
-### settings.gradle.kts
-
-```kotlin
-rootProject.name = "tienda-aurora-evolution"
-```
-
-### application.yml
-
-```yaml
-spring:
-  application:
-    name: evolution-service
-
-server:
-  port: 8080
-```
+## Aprende construyendo
 
 ### Tema 1: Monolito distribuido y sobre-descomposición · Avanzado · 120 min
 
-## Monolito distribuido: cuando la división no da autonomía
+> **Problema real:** Un sistema presume de tener "20 microservicios", pero cualquier cambio menor exige coordinar PRs en 8 repositorios a la vez, comparten tablas en PostgreSQL y una compra atraviesa 7 saltos HTTP en cadena con latencia impredecible.
 
-El sistema de Tienda Aurora tiene 20 "microservicios", pero un cambio de esquema obliga a desplegar 8 servicios juntos y la base de datos es compartida. Los PRs coordinados son la norma. La latencia de un checkout cruza 7 hops. El equipo tiene más repos que antes y menos autonomía.
+> **Modelo mental:** Un **monolito distribuido** suma todos los inconvenientes de la distribución (red, timeouts, trazas complejas) manteniendo el acoplamiento rígido de un monolito mal estructurado. El éxito no se mide en cantidad de repositorios ni servicios, sino en **autonomía real de despliegue con coste operativo acotado**.
 
-Un monolito distribuido es como una casa con paredes de papel: parece que hay habitaciones separadas, pero todo se oye y se siente. La sobre-descomposición es como dividir una pizza en 100 porciones: más piezas, más bordes, más desorden. El microservicio no es el objetivo; la autonomía con costo aceptable lo es.
+<details>
+<summary>Capa 1: Versión esencial — Detector objetivo de anti-patrones</summary>
 
 ```java
 public class DistributedMonolithExample {
-    static int smells(boolean sharedDb, boolean lockstepDeploy, int syncChain, boolean diffuseOwnership) {
-        int s = 0;
-        if (sharedDb) s++;
-        if (lockstepDeploy) s++;
-        if (syncChain > 3) s++;
-        if (diffuseOwnership) s++;
-        return s;
-    }
+  static int countSmells(boolean sharedDb, boolean lockstepDeploy, int syncChainHops, boolean diffuseOwnership) {
+    int smells = 0;
+    if (sharedDb) smells++;
+    if (lockstepDeploy) smells++;
+    if (syncChainHops > 3) smells++;
+    if (diffuseOwnership) smells++;
+    return smells;
+  }
 
-    public static void main(String[] args) {
-        System.out.println("smells-critical=" + smells(true, true, 5, true));
-        System.out.println("smells-clean=" + smells(false, false, 1, false));
-    }
+  public static void main(String[] args) {
+    System.out.println("critical=" + countSmells(true, true, 5, true));
+    System.out.println("clean=" + countSmells(false, false, 1, false));
+  }
 }
 ```
 
-```bash
-javac DistributedMonolithExample.java
-java DistributedMonolithExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Fusionar servicios como señal de madurez</summary>
 
-```text
-smells-critical=4
-smells-clean=0
-```
+Si dos microservicios (`orders-validator` y `orders-core`) se despliegan casi siempre en pareja, leen entidades mutuamente y pertenecen al mismo equipo de 5 personas, **recombinarlos** dentro de un mismo despliegue modular (con fronteras Spring Modulith claras) reduce latencia de red, simplifica debugging y dispara productividad en semanas.
 
-El error más común es muchos repos con baja autonomía. El síntoma son PRs coordinados para un cambio simple. La causa es acoplamiento por DB o contratos implícitos. La corrección es database-per-service, contratos explícitos, Bounded Contexts y, a veces, recomponer un servicio.
+</details>
+
+> **Trampa común:** Negarse a consolidar dos servicios mal trazados por "miedo a retroceder al monolito", perpetuando latencias multiplicativas y despliegues bloqueados (*lockstep deployments*).
+
+### Glosario del tema
+
+- **Sobre-descomposición**: fraccionamiento artificial por entidad o capa técnica generando demasiados microservicios diminutos con alta sobrecarga de red y coordinación.
+- **Lockstep Deploy**: necesidad recurrente de desplegar simultáneamente múltiples servicios para evitar roturas por contratos frágiles o tablas compartidas.
+
+### Ejercicio verificable
+
+¿Cuál es la causa raíz habitual cuando un cambio en una sola regla fiscal exige abrir Pull Requests simultáneos en 4 microservicios?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+O bien los límites se trazaron por capa técnica en vez de Bounded Context de negocio, o existe fuga de lógica de dominio compartida/tablas comunes obligando acoplamiento en cadena entre servicios.
+
+</details>
+
+---
 
 ### Tema 2: Sagas innecesarias y acoplamiento temporal · Avanzado · 120 min
 
-## Sagas innecesarias y acoplamiento temporal
+> **Problema real:** Un equipo implementa una Saga asíncrona con compensaciones, cola y estados intermedios para actualizar `orders` y `order_audit` que ya residen en la misma base de datos del mismo microservicio, multiplicando complejidad y bugs sin necesidad alguna.
 
-Un equipo de Tienda Aurora usa saga con compensaciones para actualizar dos tablas dentro del mismo servicio y misma base de datos. La complejidad se triplicó: estados intermedios, compensaciones, idempotencia, observabilidad. Todo para un problema que una transacción local resolvía.
+> **Modelo mental:** Una Saga compleja con compensaciones solo existe para resolver consistencia entre **fronteras independientes con bases separadas**. Si ambas tablas viven bajo la propiedad de un único servicio y motor SQL, usa **una transacción ACID local** simple y veloz; reserva las Sagas para procesos genuinamente distribuidos.
 
-Una saga innecesaria es como usar un convoy de camiones para mover una caja dentro de la misma habitación. La transacción local es recoger la caja y ponerla en el estante. La saga solo tiene sentido cuando el objeto debe cruzar fronteras (otro servicio, otra DB). El acoplamiento temporal es como una cadena de favores: si uno no está disponible, todos se bloquean.
+<details>
+<summary>Capa 1: Versión esencial — Criterio de necesidad Saga vs ACID local</summary>
 
 ```java
 public class SagaNecessityExample {
-    static String choose(boolean crossesServiceBoundary, boolean singleDatabase) {
-        if (singleDatabase && !crossesServiceBoundary) return "local-transaction";
-        if (crossesServiceBoundary) return "evaluate-saga";
-        return "local-transaction";
-    }
+  static String choose(boolean crossesServiceBoundary, boolean singleDatabase) {
+    if (singleDatabase && !crossesServiceBoundary) return "local-acid-transaction";
+    if (crossesServiceBoundary) return "evaluate-outbox-or-saga";
+    return "local-acid-transaction";
+  }
 
-    static boolean temporalCoupling(int syncHops) { return syncHops > 3; }
+  static boolean hasTemporalCoupling(int syncHops) { return syncHops > 3; }
 
-    public static void main(String[] args) {
-        System.out.println("same-service=" + choose(false, true));
-        System.out.println("cross-boundary=" + choose(true, false));
-        System.out.println("temporal-coupling=" + temporalCoupling(5));
-    }
+  public static void main(String[] args) {
+    System.out.println("same-service=" + choose(false, true));
+    System.out.println("cross-boundary=" + choose(true, false));
+    System.out.println("high-sync-hops=" + hasTemporalCoupling(5));
+  }
 }
 ```
 
-```bash
-javac SagaNecessityExample.java
-java SagaNecessityExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Romper el acoplamiento temporal síncrono</summary>
 
-```text
-same-service=local-transaction
-cross-boundary=evaluate-saga
-temporal-coupling=true
-```
+Si al confirmar compra necesitas avisar a 4 servicios distintos síncronamente vía HTTP (`temporal coupling`), tu disponibilidad conjunta cae en picado. Pasa los pasos diferibles a **eventos Outbox** tras el commit local y deja en línea síncrona únicamente aquello sin lo cual el usuario no puede recibir respuesta segura.
 
-El error más común es saga innecesaria. El síntoma son bugs de compensación en flujos simples. La causa es saga aplicada sin necesidad. La corrección es preferir transacción local y límites de agregado claros.
+</details>
 
-### Tema 3: Strangler Fig y coexistencia de datos · Avanzado · 120 min
+> **Trampa común:** Copiar plantillas complejas de Saga/CQRS/Event Sourcing para flujos simples que caben en una única transacción `@Transactional`.
 
-## Strangler Fig: migración sin big bang
+### Glosario del tema
 
-El monolito legacy de facturación de Tienda Aurora tiene 8 años. Reescribirlo desde cero en 6 meses suena tentador. A los 4 meses, el nuevo sistema no cubre casos borde, el viejo sigue recibiendo cambios y nadie sabe cuál es la fuente de verdad. El big bang falla.
+- **Acoplamiento temporal**: dependencia crítica donde la indisponibilidad instantánea de un receptor hace fallar al instante la transacción del emisor.
+- **Sobrecarga de Saga**: coste operativo en compensaciones, idempotencia y ausencia de aislamiento intermedio aceptable únicamente cuando cruza múltiples servicios.
 
-Strangler Fig es como renovar un edificio por pisos mientras la gente sigue viviendo ahí. No demueles todo; rediriges una capacidad a la parte nueva, verificas que funciona y recién después cierras la vieja.
+### Ejercicio verificable
+
+¿Cuándo conviene reemplazar una llamada REST síncrona interna por una proyección local alimentada por eventos?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Cuando el servicio llamador consulta repetidamente datos de catálogo/clientes de otro dominio tolerando cientos de milisegundos de eventualidad: proyectar una copia de lectura local elimina por completo el acoplamiento temporal y protege el servicio ante caídas del dueño original.
+
+</details>
+
+---
+
+### Tema 3: Strangler Fig y coexistencia segura de datos · Avanzado · 120 min
+
+> **Problema real:** Un equipo lanza un reemplazo completo tras 6 meses aislado para sustituir un módulo legado de facturación; al activar tráfico fallan casos fiscales ocultos que el monolito manejaba hace años y no hay marcha atrás porque la base ya divergió.
+
+> **Modelo mental:** **Strangler Fig** evita reescrituras "big bang" migrando **una sola capacidad por iteración** en paralelo detrás de una pasarela (**Feature Flag + Backfill + Reconciliación CDC + Rollback instantáneo**), apagando el módulo heredado únicamente tras validar paridad al 100% en producción real.
+
+<details>
+<summary>Capa 1: Versión esencial — Control de enrutamiento y criterios de cutover</summary>
 
 ```java
 import java.util.*;
 
 public class StranglerExample {
-    static String route(String capability, Set<String> migrated) {
-        return migrated.contains(capability) ? "new" : "legacy";
-    }
+  static String route(String capability, Set<String> migrated) {
+    return migrated.contains(capability) ? "new-service" : "legacy-monolith";
+  }
 
-    static boolean safeCutover(boolean backfillDone, boolean checksumsMatch, boolean rollbackReady) {
-        return backfillDone && checksumsMatch && rollbackReady;
-    }
+  static boolean safeCutover(boolean backfillDone, boolean checksumsMatch, boolean rollbackReady) {
+    return backfillDone && checksumsMatch && rollbackReady;
+  }
 
-    public static void main(String[] args) {
-        Set<String> migrated = new HashSet<>(Set.of("catalog"));
-        System.out.println("catalog=" + route("catalog", migrated));
-        System.out.println("billing=" + route("billing", migrated));
-        System.out.println("cutover-safe=" + safeCutover(true, true, true));
-        System.out.println("cutover-unsafe=" + safeCutover(true, false, true));
-    }
+  public static void main(String[] args) {
+    Set<String> migrated = Set.of("catalog");
+    System.out.println("catalog=" + route("catalog", migrated));
+    System.out.println("billing=" + route("billing", migrated));
+    System.out.println("safe=" + safeCutover(true, true, true));
+  }
 }
 ```
 
-```bash
-javac StranglerExample.java
-java StranglerExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Estrategia de lectura en sombra (*Dark Launching*)</summary>
 
-```text
-catalog=new
-billing=legacy
-cutover-safe=true
-cutover-unsafe=false
-```
+Antes de servir respuestas de la nueva implementación a clientes reales, duplica peticiones idempotentes de lectura (*shadow reads* o *scientist pattern*), compara automáticamente diffs entre respuesta legada y nueva en logs sin impactar al usuario, y corrige discrepancias sutiles hasta lograr paridad del 99.99%.
 
-El error más común es rollback imposible. El síntoma es caída masiva tras migración. La causa es big bang sin ruta incremental. La corrección es Strangler Fig, feature flags, backfill, reconciliación y rollback plan.
+</details>
 
-### Tema 4: Métricas DORA y deuda técnica · Intermedio · 90 min
+> **Trampa común:** Migrar tráfico escribiendo datos nuevos únicamente en el servicio nuevo sin sincronización inversa hacia el legado antes de estar listos para retirar definitivamente la tabla heredada (impide volver atrás si hay fallo).
 
-## DORA y deuda técnica: medir si la migración mejoró
+### Glosario del tema
 
-Tras migrar Tienda Aurora a microservicios, el equipo despliega más (DF sube), pero también rompe más (CFR sube). El MTTR empeora porque hay más servicios que diagnosticar. Nadie mide si la migración mejoró realmente la entrega. La deuda técnica se acumula porque "funciona" y nadie la prioriza.
+- **Dark Launching / Shadow Reads**: técnica de validación silenciosa en producción enviando copias de peticiones reales al nuevo servicio para comparar paridad sin afectar respuestas del usuario.
+- **Reconciliación por Checksum**: verificación automática que compara sumas/conteos críticos entre tabla origen legada y nueva proyección migrada.
 
-DORA metrics son como el tablero de un hospital: deployment frequency es cuántas operaciones se hacen, lead time es cuánto tarda una desde que se agenda, change failure rate es cuántas salen mal, MTTR es cuánto tarda en recuperarse. Si solo miras "cuántas operaciones", puedes celebrar mientras la mortalidad sube.
+### Ejercicio verificable
+
+¿Por qué el patrón Strangler Fig prohíbe apagar el sistema legado antes de demostrar paridad de datos (`checksumsMatch`) y plan probado de rollback?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque en sistemas con años de reglas históricas siempre existen casos borde documentados solo en comportamiento vivo; conservar rollback instantáneo mientras validas paridad real convierte un potencial desastre de negocio en un ajuste reversible sin downtime.
+
+</details>
+
+---
+
+### Tema 4: Métricas DORA y gestión real de Deuda Técnica · Intermedio · 90 min
+
+> **Problema real:** Tras pasar a microservicios el equipo despliega más veces a la semana (*Deployment Frequency* sube), pero los incidentes con clientes (**Change Failure Rate**) pasan del 5% al 28% y resolver cada caída (**MTTR**) tarda 4 veces más.
+
+> **Modelo mental:** Las **cuatro métricas DORA** forman dos parejas inseparables: **Velocidad** (*Deployment Frequency* + *Lead Time for Changes*) y **Estabilidad** (*Change Failure Rate* + *MTTR*). Mejorar velocidad destrozando estabilidad empeora la entrega; medir ambas antes y después demuestra si cada cambio arquitectónico realmente ayudó.
+
+<details>
+<summary>Capa 1: Versión esencial — Evaluación equilibrada DORA antes/después</summary>
 
 ```java
 public class DoraExample {
-    record DoraMetrics(double changeFailRate, int mttrHours, double deployFreqPerWeek) {}
+  record DoraMetrics(double changeFailRate, int mttrHours, double deployFreqPerWeek) {}
 
-    static boolean healthy(DoraMetrics m) {
-        return m.changeFailRate() < 0.15 && m.mttrHours() < 24;
-    }
+  static boolean healthy(DoraMetrics m) {
+    return m.changeFailRate() < 0.15 && m.mttrHours() < 24;
+  }
 
-    static String assessment(DoraMetrics before, DoraMetrics after) {
-        if (after.deployFreqPerWeek() > before.deployFreqPerWeek()
-            && after.changeFailRate() < before.changeFailRate()
-            && after.mttrHours() < before.mttrHours()) return "improved";
-        if (after.deployFreqPerWeek() > before.deployFreqPerWeek()
-            && (after.changeFailRate() >= before.changeFailRate()
-                || after.mttrHours() >= before.mttrHours())) return "worse-or-mixed";
-        return "neutral";
-    }
+  static String assessment(DoraMetrics before, DoraMetrics after) {
+    if (after.deployFreqPerWeek() > before.deployFreqPerWeek()
+        && after.changeFailRate() < before.changeFailRate()
+        && after.mttrHours() < before.mttrHours()) return "improved";
+    if (after.deployFreqPerWeek() > before.deployFreqPerWeek()
+        && (after.changeFailRate() >= before.changeFailRate()
+            || after.mttrHours() >= before.mttrHours())) return "degraded-stability";
+    return "neutral";
+  }
 
-    public static void main(String[] args) {
-        System.out.println("healthy-good=" + healthy(new DoraMetrics(0.1, 2, 10)));
-        System.out.println("healthy-bad=" + healthy(new DoraMetrics(0.3, 30, 15)));
-        DoraMetrics before = new DoraMetrics(0.2, 12, 2);
-        DoraMetrics after = new DoraMetrics(0.08, 4, 8);
-        System.out.println("assessment=" + assessment(before, after));
-    }
+  public static void main(String[] args) {
+    var before = new DoraMetrics(0.20, 12, 2);
+    var after = new DoraMetrics(0.08, 4, 8);
+    System.out.println("healthy=" + healthy(after) + ", assessment=" + assessment(before, after));
+  }
 }
 ```
 
-```bash
-javac DoraExample.java
-java DoraExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Pagar deuda técnica con presupuesto fijo</summary>
 
-```text
-healthy-good=true
-healthy-bad=false
-assessment=improved
-```
+Asigna de forma explícita capacidad continua por ciclo/sprint (p. ej. 15–20% del esfuerzo de ingeniería) a reducir deuda con mayor fricción DORA (tests lentos, acoplamientos de despliegue, actualizaciones de Spring/JDK) en vez de esperar míticos "sprints exclusivos de refactorización" que siempre se cancelan ante urgencias comerciales.
 
-DORA metrics miden si la evolución mejoró la entrega. La deuda técnica necesita dueño y plan. Sin medición, la migración es un acto de fe. El error más común es medir solo velocidad: más despliegues, más incidentes. La causa es ignorar CFR/MTTR. La corrección es balancear las 4 métricas y pagar deuda técnica.
+</details>
 
-## Cierre
+> **Trampa común:** Usar las métricas DORA para evaluar o sancionar rendimiento individual de desarrolladores en lugar de diagnosticar cuellos de botella del sistema y pipeline CI/CD del equipo.
 
-Evolucionar a microservicios requiere podar complejidad. El éxito se mide en autonomía, estabilidad y delivery, no en cantidad de servicios. Tienda Aurora se evalúa con DORA antes y después de cada extracción de servicio, y la deuda técnica tiene dueño y plan. Gradle coordina el build multi-módulo con dependencias por servicio.
+### Glosario del tema
 
-## Checklist
+- **Lead Time for Changes**: tiempo transcurrido desde el commit aprobado hasta que el cambio opera sano en producción.
+- **Change Failure Rate (CFR)**: porcentaje de despliegues en producción que provocan degradación y requieren rollback o hotfix inmediato.
 
-- Detecto monolito distribuido.
-- Evito sagas innecesarias.
-- Migro incrementalmente con Strangler Fig.
-- Mido DORA antes/después.
-- La deuda técnica tiene dueño y plan.
+### Ejercicio verificable
+
+Si tu `Lead Time` cayó a 2 horas tras automatizar CI/CD pero tu `Change Failure Rate` subió de 4% a 25%, ¿qué prioridad técnica debería tomar el equipo antes de añadir nuevas features?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Invertir en calidad automatizada de integración: contract tests (Pact), slices WebMVC, migraciones retrocompatibles y Canary con rollback automático para recuperar estabilidad (`< 10–15%`) sin sacrificar velocidad lograda.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+Evolucionar arquitecturas en producción requiere pragmatismo medible: detecta monolitos distribuidos y consolida límites mal partidos, reserva Sagas para fronteras reales entre bases separadas, migra sistemas heredados paso a paso vía Strangler Fig y valida cada transformación equilibrando velocidad y estabilidad en el tablero DORA.

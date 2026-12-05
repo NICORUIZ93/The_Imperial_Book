@@ -1,35 +1,29 @@
-# Módulo 1 · Express/NestJS para microservicios
+# Módulo 1 · Express y NestJS para microservicios en Node.js
 
-Un microservicio Node expone contratos HTTP: recibe input no confiable, valida, ejecuta reglas, llama dependencias y responde con códigos y cuerpos predecibles. Este módulo cubre dos estilos comunes: Express (minimalista y explícito) y NestJS (estructurado y opinado), más validación, DTOs y documentación OpenAPI.
+Un microservicio en Node.js expone contratos HTTP claros sobre carga concurrente dirigida por eventos: valida datos externos en tiempo de ejecución (porque TypeScript se borra al compilar), estructura rutas, middlewares y guards transversales, encapsula respuestas en DTOs seguros y publica contratos vivos con OpenAPI/Swagger.
 
-**Entorno de referencia verificado (2026-05-22):** Node.js v24.18.0. Los ejemplos mínimos usan Node estándar para enseñar el contrato. Express, NestJS, Zod, class-validator y Swagger requieren dependencias; se marcan con **Nota de verificación** y comandos de instalación.
+## Objetivos del módulo
+
+- Dominar el ciclo petición-respuesta en Express: routing, middleware ordenado (`next()`) y manejador centralizado de errores.
+- Estructurar servicios mantenibles en NestJS separando Controllers, Providers con inyección de dependencias, Guards e Interceptors.
+- Validar toda entrada externa en runtime con **Zod** o **`class-validator`**, evitando confiar únicamente en tipos TypeScript.
+- Desacoplar DTOs internos/externos y alinear la especificación OpenAPI con el código real.
 
 ## Aprende construyendo
 
-### Tema 1: Express: routing, middleware, error handling · Intermedio · 150 min
+### Tema 1: Express: routing, middleware y error handling · Intermedio · 150 min
 
-Caso guía: exponer `GET /health` y `POST /orders` con validación y manejo de errores consistente.
+> **Problema real:** Un middleware olvida llamar a `next()` cuando el token está expirado o un handler llama a `res.end()` dos veces: algunas peticiones quedan colgadas hasta timeout en producción y otras tumban el proceso con `ERR_HTTP_HEADERS_SENT`.
 
-#### Routing
+> **Modelo mental:** Express procesa cada petición como una cinta transportadora lineal de middleware (`(req, res, next)`). Cada estación o bien responde una sola vez y termina (`return`), o pasa el testigo a la siguiente estación (`next()`), o entrega un error al final de la cinta (`next(err)`).
 
-**Definición formal.** Routing es la asociación entre un método HTTP + ruta y un handler que produce una respuesta. En Express se declara con `app.get/post/put/delete(path, handler)`.
+<details>
+<summary>Capa 1: Versión esencial — Servidor HTTP, correlación y manejo de errores en Node 24</summary>
 
-**Para qué sirve.** Definir la superficie pública del servicio con contratos claros.
-
-**Cuándo usarlo / cuándo no.** Úsalo para endpoints HTTP. No metas reglas de negocio complejas directamente en el router; delega a servicios.
-
-**Contrato mínimo.** Un handler recibe `(req, res, next)`. Debe responder una vez. Códigos deben reflejar semántica HTTP.
-
-**Ejemplo mínimo enfocado (ejecutable, Node HTTP para contrato; nota Express).**
-
-```bash
-mkdir -p nm1-routing
-cd nm1-routing
-```
-
-Crea el archivo `server.mjs`:
+Prueba el comportamiento base en Node sin dependencias externas:
 
 ```js
+// server.mjs
 import http from 'node:http';
 
 const server = http.createServer((req, res) => {
@@ -45,131 +39,79 @@ const server = http.createServer((req, res) => {
 server.listen(0, '127.0.0.1', async () => {
   const { port } = server.address();
   const r = await fetch(`http://127.0.0.1:${port}/health`);
-  console.log(r.status);
-  console.log(await r.text());
+  console.log(r.status, await r.text());
   server.close();
 });
 ```
 
-```bash
-node server.mjs
-```
-
-**Caso de uso real.** Endpoint de health para readiness/liveness y endpoints de negocio versionados.
-
-**Error común.** Responder dos veces. **Síntoma.** `ERR_HTTP_HEADERS_SENT`. **Causa.** handler llama `res.end()` y luego otro middleware también responde. **Corrección.** retornar tras responder; flujo de control único.
-
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `200` y `{"ok":true}`. **Nota de verificación:** Express equivalente requiere `npm i express` y `app.get('/health', ...)`.
-
-#### Middleware
-
-**Definición formal.** Middleware es una función en la cadena de procesamiento que puede inspeccionar/modificar request/response, terminar la respuesta o delegar con `next()`.
-
-**Para qué sirve.** Cross-cutting concerns: logging, auth, parsing, request id, rate limit.
-
-**Cuándo usarlo / cuándo no.** Úsalo para concerns transversales. No ocultes lógica de negocio crítica en middleware opaco; evita orden frágil.
-
-**Ejemplo mínimo enfocado (ejecutable).**
-
-```bash
-mkdir -p nm1-mw
-cd nm1-mw
-```
-
-Crea el archivo `mw.mjs`:
-
 ```js
+// mw-and-err.mjs
 function withRequestId(req, _res, next) {
   req.requestId = 'req-1';
-  next(req);
+  next();
 }
 
-function handler(req) {
-  return { requestId: req.requestId, ok: true };
-}
-
-const req = {};
-withRequestId(req, {}, handler);
-console.log(handler(req).requestId);
-```
-
-```bash
-node mw.mjs
-```
-
-**Caso de uso real.** Inyectar `requestId` para correlación de logs y trazas.
-
-**Error común.** Olvidar `next()`. **Síntoma.** request colgada hasta timeout. **Causa.** cadena interrumpida sin respuesta. **Corrección.** siempre responder o llamar `next()`; tests de timeout.
-
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `req-1`.
-
-#### Error handling
-
-**Definición formal.** Manejo centralizado de errores: capturar excepciones/rechazos, mapearlos a respuestas HTTP seguras y registrar contexto.
-
-**Para qué sirve.** Evitar 500 opacos, fugas de stack traces y respuestas inconsistentes.
-
-**Cuándo usarlo / cuándo no.** Siempre en APIs. No expongas detalles internos al cliente; sí registra causa internamente.
-
-**Ejemplo mínimo enfocado (ejecutable).**
-
-```bash
-mkdir -p nm1-err
-cd nm1-err
-```
-
-Crea el archivo `err.mjs`:
-
-```js
 function toHttpError(err) {
   if (err.message === 'invalid') return { status: 400, body: { error: 'bad_request' } };
   return { status: 500, body: { error: 'internal' } };
 }
 
-console.log(toHttpError(new Error('invalid')).status);
-console.log(toHttpError(new Error('db down')).status);
+const req = {};
+withRequestId(req, {}, () => console.log('trace:', req.requestId));
+console.log(toHttpError(new Error('invalid')).status, toHttpError(new Error('db down')).status);
 ```
 
-```bash
-node err.mjs
-```
+</details>
 
-**Caso de uso real.** Middleware de error Express con 4xx para validación y 5xx para fallos inesperados.
+<details>
+<summary>Capa 2: Profundización profesional — Express 5, async errors y anti-fugas</summary>
 
-**Error común.** Enviar stack trace al cliente. **Síntoma.** fuga de rutas, versiones, SQL. **Causa.** serializar error crudo. **Corrección.** mapear a contrato seguro; log interno con correlation id.
+1. **Errores asíncronos**: en Express 4 una promesa rechazada dentro de `async (req, res)` no llegaba al middleware de error sin `try/catch` o `express-async-errors`; **Express 5** captura promesas rechazadas automáticamente y las reenvía al error handler `app.use((err, req, res, next) => ...)`.
+2. **Nunca envíes `err.stack` en producción**: registra `err.stack` + `req.requestId` en tu logger JSON estructurado y devuelve al cliente un status semántico seguro con el `requestId`.
+3. Mantén tus routers livianos: extrae validación y acceso a BD a servicios para poder probar reglas sin levantar HTTP.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `400`, `500`. **Nota:** en Express real se usa `app.use((err, req, res, next) => ...)`.
+</details>
 
-### Tema 2: NestJS: módulos, controllers, providers, interceptors, guards · Avanzado · 180 min
+> **Trampa común:** Olvidar `return` tras `res.status(400).json(...)`, provocando que el código continúe debajo e intente responder de nuevo (`Cannot set headers after they are sent to the client`).
 
-Caso guía: estructurar un servicio de órdenes con reglas transversales claras.
+### Glosario del tema
 
-#### Módulos, controllers y providers
+- **Middleware**: función en el pipeline HTTP que inspecciona o transforma `req`/`res`, finaliza la respuesta o delega con `next()`.
+- **`ERR_HTTP_HEADERS_SENT`**: error fatal lanzado en Node cuando se intenta modificar cabeceras o cuerpo tras haber enviado ya la respuesta al socket.
 
-**Definición formal.** En NestJS, un módulo agrupa providers/controllers; un controller define rutas HTTP; un provider es una clase inyectable con lógica/reutilización. La DI resuelve dependencias por tokens.
+### Ejercicio verificable
 
-**Para qué sirve.** Escalar estructura, testear con dobles y separar transporte de negocio.
+¿En qué orden debe registrarse el middleware de 4 parámetros `(err, req, res, next)` en Express?
 
-**Cuándo usarlo / cuándo no.** Úsalo cuando el servicio crece, hay equipo o necesitas convenciones fuertes. No lo uses para scripts pequeños donde Express/simple handler basta.
+<details>
+<summary>Ver solución comentada</summary>
+
+**Al final**, después de todos los `app.use(...)` y rutas (`app.get/post...`). Express reconoce la firma exacta de 4 argumentos como manejador global de errores y solo entra cuando una ruta anterior lanza error o invoca `next(err)`.
+
+</details>
+
+---
+
+### Tema 2: NestJS: módulos, controllers, providers, guards e interceptors · Avanzado · 180 min
+
+> **Problema real:** Un proyecto Node con Express crece a 40 endpoints y cada desarrollador organiza dependencias, autenticación y logs a su manera, convirtiendo cualquier cambio transversal en un campo minado.
+
+> **Modelo mental:** NestJS aporta arquitectura estándar inspirada en Angular/Spring: **Módulos** encapsulan dominios, **Controllers** reciben HTTP, **Providers** encapsulan negocio inyectable por constructor, **Guards** deciden autorización antes de entrar y los **Interceptors** miden o transforman alrededor del handler.
 
 ```mermaid
 flowchart LR
-  Req[HTTP Request] --> C[Controller]
-  C --> S[Service/Provider]
-  S --> R[Repository]
-  R --> DB[(DB)]
+  Req[HTTP Request] --> G[Guard Auth/Roles]
+  G --> I1[Interceptor Antes]
+  I1 --> C[Controller]
+  C --> S[Provider / Service]
+  S --> I2[Interceptor Despues]
 ```
 
-**Ejemplo mínimo enfocado (contrato conceptual ejecutable con Node).**
-
-```bash
-mkdir -p nm1-di
-cd nm1-di
-```
-
-Crea el archivo `di.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Inyección de dependencias y Guard limpio</summary>
 
 ```js
+// di-and-guard.mjs
 class OrdersRepo {
   save(order) { return { id: 1, ...order }; }
 }
@@ -182,219 +124,222 @@ class OrdersController {
   post(body) { return this.service.create(body); }
 }
 
+function authGuard(req) { return req.headers?.authorization === 'Bearer ok'; }
+
 const controller = new OrdersController(new OrdersService(new OrdersRepo()));
-console.log(controller.post({ sku: 'A1' }).id);
-```
-
-```bash
-node di.mjs
-```
-
-**Caso de uso real.** `OrdersModule` con `OrdersController`, `OrdersService`, `OrdersRepository`.
-
-**Error común.** Instanciar dependencias dentro del controller. **Síntoma.** tests difíciles, acoplamiento. **Causa.** sin DI. **Corrección.** inyectar providers.
-
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `1`. **Nota de verificación:** NestJS real requiere `@nestjs/common`, `@nestjs/core`, decoradores y bootstrap; no se ejecuta aquí sin instalar dependencias.
-
-#### Guards e interceptors
-
-**Definición formal.** Un guard decide si una request puede continuar (autorización/autenticación). Un interceptor envuelve la ejecución del handler para transformar entrada/salida, medir tiempo o manejar cross-cutting behavior.
-
-**Para qué sirve.** Separar autorización y observabilidad/transforms del handler.
-
-**Cuándo usarlo / cuándo no.** Guards para permisos; interceptors para logging/timing/mapeo de respuesta. No pongas lógica de negocio central en interceptors ocultos.
-
-**Ejemplo mínimo enfocado (ejecutable).**
-
-```bash
-mkdir -p nm1-guard
-cd nm1-guard
-```
-
-Crea el archivo `guard.mjs`:
-
-```js
-function guard(req) { return req.headers.authorization === 'Bearer ok'; }
-function handler() { return { status: 200 }; }
-
-function run(req) {
-  if (!guard(req)) return { status: 403 };
-  return handler();
+function dispatch(req) {
+  if (!authGuard(req)) return { status: 403 };
+  return { status: 201, data: controller.post({ sku: 'A1' }) };
 }
 
-console.log(run({ headers: {} }).status);
-console.log(run({ headers: { authorization: 'Bearer ok' } }).status);
+console.log(dispatch({ headers: {} }).status);
+console.log(dispatch({ headers: { authorization: 'Bearer ok' } }));
 ```
 
-```bash
-node guard.mjs
-```
+</details>
 
-**Caso de uso real.** Guard JWT + interceptor que añade `durationMs` en logs.
+<details>
+<summary>Capa 2: Profundización profesional — Orden del ciclo de vida en NestJS</summary>
 
-**Error común.** Autorizar solo en frontend. **Síntoma.** acceso no autorizado vía curl/API directa. **Causa.** falta control backend. **Corrección.** guard/policy en backend.
+NestJS ejecuta cada etapa en orden estricto:
+**Middleware -> Guards -> Interceptors (antes) -> Pipes (validación/transformación) -> Handler -> Interceptors (después) -> Exception Filters**.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `403`, `200`.
+- Usa **Guards** para permisos (`CanActivate`), nunca lógica de negocio compleja ni oculta en **Interceptors**.
+- Exporta solo los providers públicos desde cada `@Module({ exports: [...] })` para mantener fronteras limpias entre dominios.
 
-### Tema 3: Validación con Zod o class-validator · Intermedio · 120 min
+</details>
 
-Caso guía: rechazar un `POST /orders` con `qty` negativa antes de tocar la DB.
+> **Trampa común:** Instanciar servicios manualmente con `new OrdersService()` dentro de un controlador NestJS en vez de recibirlos por constructor, rompiendo el contenedor DI y bloqueando los tests con mocks/dobles.
 
-#### Validación de input
+### Glosario del tema
 
-**Definición formal.** Validación es verificar que datos externos cumplen forma, tipo, rangos y reglas antes de usarlos. Zod es schema-first runtime; class-validator usa decoradores sobre clases DTO.
+- **Provider**: clase anotada con `@Injectable()` gestionada por el contenedor IoC de NestJS para servir lógica o adaptadores.
+- **Guard vs Pipe**: el Guard autoriza si la petición puede pasar (`401`/`403`); el Pipe valida y transforma datos de entrada (`400`).
 
-**Para qué sirve.** Proteger invariantes y dar errores 400 claros.
+### Ejercicio verificable
 
-**Cuándo usarlo / cuándo no.** Siempre en bordes externos. No confíes en TypeScript para runtime; TS se borra al compilar.
+¿Por qué falla si inyectas `UsersService` en `OrdersModule` sin exportarlo desde `UsersModule`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Los módulos de NestJS encapsulan sus providers por defecto: otro módulo solo puede inyectar `UsersService` si `UsersModule` lo incluye en su arreglo `exports: [UsersService]` y `OrdersModule` importa `UsersModule`.
+
+</details>
+
+---
+
+### Tema 3: Validación en runtime con Zod o `class-validator` · Intermedio · 120 min
+
+> **Problema real:** Un endpoint en TypeScript recibe `body: CreateOrderDto`; el equipo confía en los tipos estáticos TS (`qty: number`) y un cliente envía `{"qty": -5}` o `"qty": "hack"`, colándose hasta PostgreSQL porque TypeScript desaparece al compilar a JavaScript.
+
+> **Modelo mental:** TypeScript solo protege al programador antes de compilar; en producción solo existe JavaScript. Necesitas un guardia en runtime (**Zod** schema-first o **`class-validator`** + `ValidationPipe`) que inspeccione los bytes JSON entrantes y rechace lo inválido con `400 Bad Request`.
 
 ```mermaid
 flowchart LR
-  I[Input externo] --> V{Valido?}
-  V -- no --> E[400 + error claro]
-  V -- si --> B[Logica/DB]
+  I[Input JSON externo] --> V{Validador Runtime?}
+  V -- Invalido --> E[400 Bad Request]
+  V -- Valido --> B[Logica / Persistencia]
 ```
 
-**Ejemplo mínimo enfocado (ejecutable con Zod vía npx).**
-
-```bash
-mkdir -p nm1-zod
-cd nm1-zod
-npm init -y >/dev/null
-npm i zod >/dev/null
-```
-
-Crea el archivo `validate.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Esquemas Zod y pipes</summary>
 
 ```js
+// Con Zod (`npm i zod`):
 import { z } from 'zod';
 
-const Order = z.object({
+const OrderSchema = z.object({
   sku: z.string().min(1),
-  qty: z.number().int().positive()
+  qty: z.number().int().positive(),
 });
 
-const bad = Order.safeParse({ sku: '', qty: -1 });
-console.log(bad.success);
-console.log(Order.safeParse({ sku: 'A1', qty: 2 }).success);
+console.log(OrderSchema.safeParse({ sku: '', qty: -1 }).success); // false
+console.log(OrderSchema.safeParse({ sku: 'A1', qty: 2 }).success); // true
 ```
 
-```bash
-node validate.mjs
-```
+En **NestJS con `class-validator`**, activa `app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))`.
 
-**Caso de uso real.** Validar body, query params y headers antes de service layer.
+</details>
 
-**Error común.** Validar solo en cliente. **Síntoma.** datos corruptos ingresan por API. **Causa.** cliente no confiable. **Corrección.** validar en backend; devolver 400 con campos.
+<details>
+<summary>Capa 2: Profundización profesional — `whitelist` contra propiedades inyectadas</summary>
 
-**Verificación (Node 24.18.0, zod instalado por npm, 2026-05-22).** Salida: `false`, `true`. **Nota de verificación:** si no hay red para instalar zod, la validación manual equivalente es `typeof sku === 'string' && qty > 0`.
+Sin `whitelist: true` (en `class-validator`) ni `.strict()` / selección explícita (en Zod, que por defecto descarta claves desconocidas con `.strip()`), un usuario puede mandar `{"role": "ADMIN", "isVerified": true}` junto al registro normal. Limpiar o rechazar claves no declaradas cierra esta brecha de raíz.
 
-#### class-validator
+</details>
 
-**Definición formal.** Librería que valida instancias de clases mediante decoradores (`@IsInt()`, `@Min()`, etc.), común en NestJS.
+> **Trampa común:** Olvidar `forbidNonWhitelisted` / stripping en NestJS y hacer `repo.save(body)` confiando en el tipo TypeScript del controlador.
 
-**Cuándo usarlo.** En proyectos NestJS con DTOs class-based y ValidationPipe.
+### Glosario del tema
 
-**Nota de verificación.** Requiere `class-validator` y `class-transformer`; en NestJS se integra con `ValidationPipe`. No se ejecuta aquí sin dependencias.
+- **Schema-first (Zod)**: definición declarativa de reglas en runtime de la que además se infiere automáticamente el tipo TypeScript (`z.infer<typeof OrderSchema>`).
+- **`ValidationPipe` whitelist**: filtro que elimina cualquier propiedad entrante que no tenga decoradores declarados en el DTO.
 
-### Tema 4: DTOs · Básico · 60 min
+### Ejercicio verificable
 
-Caso guía: separar el JSON que entra por HTTP de la entidad interna.
+¿Por qué un tipo `interface OrderInput { qty: number }` de TypeScript nunca impide que llegue `qty: "abc"` por HTTP?
 
-#### Data Transfer Object
+<details>
+<summary>Ver solución comentada</summary>
 
-**Definición formal.** Un DTO es un objeto diseñado para transportar datos entre capas/procesos. Define forma, tipos y validaciones del contrato de entrada/salida.
+Porque las interfaces y anotaciones de tipo TypeScript se eliminan por completo durante la compilación a JavaScript; el motor Node.js ejecuta código sin comprobación de tipos si no agregas validación runtime explícita (Zod/`class-validator`).
 
-**Para qué sirve.** Evitar acoplar API a entidades de persistencia, controlar exposición de campos y versionar contratos.
+</details>
 
-**Cuándo usarlo / cuándo no.** Úsalo en bordes HTTP/mensajería. No expongas entidades ORM directamente; no metas lógica de negocio compleja en DTOs.
+---
 
-**Ejemplo mínimo enfocado (ejecutable).**
+### Tema 4: DTOs de entrada/salida en microservicios Node · Básico · 60 min
 
-```bash
-mkdir -p nm1-dto
-cd nm1-dto
-```
+> **Problema real:** Un `GET /users/1` devuelve el documento directo recuperado de Prisma/Mongoose incluyendo `passwordHash`, tokens de reset y metadatos internos `_v`.
 
-Crea el archivo `dto.mjs`:
+> **Modelo mental:** Nunca devuelvas el objeto crudo de base de datos al serializer JSON. Proyecta siempre a un DTO explícito de entrada y un DTO explícito de salida ("allowlist de campos", jamás confiar en acordarse de hacer `delete user.password`).
+
+<details>
+<summary>Capa 1: Versión esencial — Proyección explícita segura</summary>
 
 ```js
+// dto.mjs
 function toCreateOrderDto(body) {
-  return { sku: String(body.sku), qty: Number(body.qty) };
+  return { sku: String(body.sku).trim(), qty: Number(body.qty) };
 }
 
 function toOrderResponse(entity) {
-  return { id: entity.id, sku: entity.sku }; // no expone campos internos
+  return { id: entity.id, sku: entity.sku };
 }
 
-console.log(toCreateOrderDto({ sku: 'A1', qty: '2' }).qty);
+console.log(toCreateOrderDto({ sku: ' A1 ', qty: '2' }));
 console.log(toOrderResponse({ id: 1, sku: 'A1', dbVersion: 7 }).dbVersion === undefined);
 ```
 
-```bash
-node dto.mjs
-```
+</details>
 
-**Caso de uso real.** `CreateOrderRequest`, `OrderResponse`, `OrderEntity` separados.
+<details>
+<summary>Capa 2: Profundización profesional — Respuestas paginadas uniformes</summary>
 
-**Error común.** Devolver entidad con campos internos/sensibles. **Síntoma.** fuga de `passwordHash`, `internalNotes`, versión DB. **Causa.** serializar entidad directamente. **Corrección.** DTO de salida explícito.
+Estandariza colecciones mediante sobres DTO uniformes (`{ items, nextCursor, limit }`) y evita exponer secuencias enteras internas o flags privados cuando el esquema de BD evolucione en el futuro.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `2`, `true`.
+</details>
 
-### Tema 5: OpenAPI/Swagger · Intermedio · 90 min
+> **Trampa común:** Usar desestructuración `{ ...user }` o `res.json(prismaUser)` porque "ahora mismo no hay campos secretos": basta que alguien añada `internalRiskScore` en BD meses después para filtrarlo en producción sin querer.
 
-Caso guía: publicar el contrato de `POST /orders` para frontend y consumidores.
+### Glosario del tema
 
-#### OpenAPI
+- **Proyección allowlist**: construir un nuevo objeto enumerando únicamente los atributos públicos permitidos.
+- **Desacoplamiento de contrato**: capacidad de renombrar columnas o migrar estructura de tablas sin alterar los campos JSON públicos.
 
-**Definición formal.** OpenAPI es una especificación estándar para describir APIs HTTP: rutas, parámetros, cuerpos, respuestas, esquemas y seguridad.
+### Ejercicio verificable
 
-**Para qué sirve.** Documentar contrato, generar clientes/servidores, validar requests/responses y habilitar revisiones de compatibilidad.
+Corrige esta función vulnerable: `app.get('/me', async (req, res) => res.json(await db.findUser(req.userId)))`.
 
-**Cuándo usarlo / cuándo no.** Úsalo en APIs mantenidas o consumidas por otros equipos. No lo dejes desactualizado; peor que no tenerlo es tenerlo mentiroso.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Ejemplo mínimo enfocado (ejecutable: generar spec JSON).**
+Proyecta explícitamente en la consulta o en el mapper: `const user = await db.findUser(req.userId); res.json({ id: user.id, name: user.name, email: user.email });` (o usa `select: { id: true, name: true, email: true }` directamente en Prisma).
 
-```bash
-mkdir -p nm1-openapi
-cd nm1-openapi
-```
+</details>
 
-Crea el archivo `spec.mjs`:
+---
+
+### Tema 5: OpenAPI y Swagger alineados en Node.js · Intermedio · 90 min
+
+> **Problema real:** El archivo YAML escrito a mano en el repositorio indica que `POST /orders` devuelve `422 Unprocessable Entity`, mientras el middleware Zod real responde `400 Bad Request`, rompiendo la lógica de errores del frontend.
+
+> **Modelo mental:** Un contrato OpenAPI desincronizado es peor que no tener documentación porque genera falsa confianza. Genera el esquema automáticamente desde tus schemas Zod/NestJS o valida las respuestas reales contra el esquema dentro de tu suite de tests.
+
+<details>
+<summary>Capa 1: Versión esencial — Contrato OpenAPI estructurado</summary>
 
 ```js
+// spec.mjs
 const spec = {
-  openapi: '3.0.3',
+  openapi: '3.1.0',
   info: { title: 'Orders API', version: '1.0.0' },
   paths: {
     '/orders': {
       post: {
-        responses: { '201': { description: 'Created' }, '400': { description: 'Bad request' } }
-      }
-    }
-  }
+        responses: {
+          201: { description: 'Created' },
+          400: { description: 'Bad Request' },
+        },
+      },
+    },
+  },
 };
 console.log(spec.paths['/orders'].post.responses['201'].description);
 ```
 
-```bash
-node spec.mjs
-```
+En NestJS usa `@nestjs/swagger` con plugin CLI habilitado; en Express/Fastify usa `@asteasolutions/zod-to-openapi` o `fastify-type-provider-zod` para que el mismo esquema Zod que valida en runtime genere OpenAPI.
 
-**Caso de uso real.** Swagger UI en `/docs`, validación de contrato en CI, generación de cliente TypeScript.
+</details>
 
-**Error común.** Documentar una respuesta que el código no produce. **Síntoma.** consumidor confía en 422 pero API devuelve 400. **Causa.** spec manual desalineada. **Corrección.** generar spec desde código/anotaciones o validar spec contra tests.
+<details>
+<summary>Capa 2: Profundización profesional — Generación de SDK cliente</summary>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `Created`. **Nota de verificación:** Swagger UI con Express/NestJS requiere `swagger-ui-express` o `@nestjs/swagger`.
+Publica `/openapi.json` en entornos de integración para generar automáticamente tipos TypeScript y clientes HTTP tipados hacia tus servicios consumidores o frontends (`openapi-typescript`), reduciendo errores manuales de escritura.
 
-## Cierre
+</details>
 
-Express te da control explícito; NestJS te da estructura y DI. En ambos, el contrato sano es el mismo: routing claro, middleware/guards con responsabilidad acotada, validación runtime en el borde, DTOs para separar capas y OpenAPI como contrato visible.
+> **Trampa común:** Mantener manualmente un `swagger.yaml` separado del código en lugar de derivarlo de los DTOs/schemas reales o verificarlo automáticamente con tests HTTP.
 
-## Checklist
+### Glosario del tema
 
-- Puedo explicar routing, middleware y error handler.
-- Distingo controller/provider/guard/interceptor en NestJS.
-- Valido input en runtime, no solo con TypeScript.
-- Uso DTOs para no exponer entidades.
-- Mantengo OpenAPI alineado con comportamiento real.
+- **Single Source of Truth**: derivar la especificación OpenAPI directamente desde los esquemas runtime (Zod / `@nestjs/swagger`) para evitar divergencias.
+- **OpenAPI 3.1**: versión actual compatible con JSON Schema completo para describir endpoints, esquemas y errores.
+
+### Ejercicio verificable
+
+¿Qué ventaja clave aporta `@asteasolutions/zod-to-openapi` (o el plugin de `@nestjs/swagger`) frente a editar un YAML a mano?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Unifica validación en runtime, tipos TypeScript estáticos y documentación OpenAPI a partir de una única definición; si añades un campo obligatorio al esquema, cambian automáticamente los tres a la vez.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+Un microservicio Node.js sólido combina un flujo limpio de routing/middlewares (o módulos/guards/interceptors en NestJS), validación runtime estricta con Zod o `class-validator`, proyección segura a DTOs de respuesta y contratos OpenAPI derivados de una única fuente de verdad.

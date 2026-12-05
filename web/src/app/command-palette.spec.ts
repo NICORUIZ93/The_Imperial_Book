@@ -85,4 +85,21 @@ describe('paleta de búsqueda (specs/025 C2)', () => {
     await fixture.whenStable();
     expect(host.querySelector<HTMLInputElement>('input')?.value).toBe('');
   });
+
+  it('encuentra cursos y temas ignorando acentos y diacríticos', async () => {
+    const service = TestBed.inject(CommandPaletteService);
+    const host = fixture.nativeElement as HTMLElement;
+    service.open();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = host.querySelector<HTMLInputElement>('input')!;
+    input.value = 'calculo';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const results = host.querySelectorAll('.palette-result');
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0]?.textContent).toContain('Cálculo');
+  });
 });

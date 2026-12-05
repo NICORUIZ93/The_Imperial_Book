@@ -11,13 +11,7 @@ El controlador decide cuánta acción aplicar según el error. Aquí verás qué
 
 ## Aprende construyendo
 
-
 ### Tema 1: La idea de las acciones P, I y D: presente, pasado y tendencia · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -39,11 +33,6 @@ python3 verificacion.py
 </details>
 
 ### Tema 2: Error en estado estacionario · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -97,11 +86,6 @@ python3 verificacion.py
 
 ### Tema 4: Ventajas y desventajas (punto 4 del Parcial 1) · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -124,11 +108,6 @@ python3 verificacion.py
 </details>
 
 ### Tema 5: Sintonía de Ziegler-Nichols · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

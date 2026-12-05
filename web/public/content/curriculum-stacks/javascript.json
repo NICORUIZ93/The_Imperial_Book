@@ -406,7 +406,7 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 7,
    "topics": [
     {
      "title": "async/await sobre promesas",
@@ -484,17 +484,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Comprueba lo construido",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 8,
-      "fragment": "comprueba-lo-construido"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -502,7 +491,7 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 9,
+   "topicCount": 8,
    "topics": [
     {
      "title": "ESM frente a CommonJS",
@@ -591,17 +580,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Comprueba lo construido",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 9,
-      "fragment": "comprueba-lo-construido"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -609,7 +587,7 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 7,
    "topics": [
     {
      "title": "Selección y manipulación del DOM",
@@ -687,17 +665,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Comprueba lo construido",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 8,
-      "fragment": "comprueba-lo-construido"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -705,7 +672,7 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Unit testing con Vitest",
@@ -750,17 +717,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Comprueba lo construido",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 5,
-      "fragment": "comprueba-lo-construido"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -768,7 +724,7 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Debounce y throttle",
@@ -824,17 +780,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Comprueba lo construido",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 6,
-      "fragment": "comprueba-lo-construido"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -842,7 +787,7 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Routing manual con History API",
@@ -887,17 +832,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Comprueba lo construido",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 5,
-      "fragment": "comprueba-lo-construido"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -905,7 +839,7 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Datos no confiables y seguridad en el navegador",
@@ -947,50 +881,6 @@
       "module": "12",
       "order": 4,
       "fragment": "tema-4-compatibilidad-idioma-y-tiempo-son-requisitos-de-datos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "ECMAScript vivo, propuestas y fechas modernas",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 5,
-      "fragment": "ecmascript-vivo-propuestas-y-fechas-modernas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Proyecto de endurecimiento de la SPA",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 6,
-      "fragment": "proyecto-de-endurecimiento-de-la-spa"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Comprueba lo construido",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 7,
-      "fragment": "comprueba-lo-construido"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Método de estudio y proyecto de ampliación",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 8,
-      "fragment": "metodo-de-estudio-y-proyecto-de-ampliacion"
      },
      "sources": [],
      "courseSources": []
@@ -1173,5 +1063,5 @@
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

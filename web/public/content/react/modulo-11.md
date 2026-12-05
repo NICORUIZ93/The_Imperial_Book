@@ -168,7 +168,7 @@ npm run dev
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### ► DE QUÉ TRATA
-Al finalizar vas a tipar el manejador de cambio del campo de búsqueda de guía con React.ChangeEvent<HTMLInputElement>, y a construir un Boton polimórfico que pueda renderizarse como <button> o como <a>. Prerrequisitos: Tema 2 de este módulo.
+Al finalizar vas a tipar el manejador de cambio del campo de búsqueda de guía con `React.ChangeEvent<HTMLInputElement>`, y a construir un Boton polimórfico que pueda renderizarse como `<button>` o como `<a>`. Prerrequisitos: Tema 2 de este módulo.
 
 #### ► LA ANALOGÍA
 Tipar un evento con el tipo específico del elemento permite que TypeScript sepa qué propiedades existen en `e.target`; un componente polimórfico renderiza distintos elementos según una prop `as`, tipado dinámicamente según cuál se indique.

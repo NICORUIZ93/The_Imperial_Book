@@ -1,8 +1,6 @@
 # Módulo 2: Fundamentos de Docker y contenedores
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Virtualización vs contenedores · Básico · 25 min
 
@@ -283,11 +281,6 @@ docker compose run --rm lector
 
 ### Laboratorio 1.1 — Comandos esenciales con una imagen de prueba
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -298,11 +291,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### Laboratorio 1.2 — Instalar floci-cli y levantar Floci
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -312,11 +300,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 1.3 — Probar la AWS CLI contra Floci
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -341,11 +324,6 @@ export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-e
 </details>
 
 ### Laboratorio 1.4 — Usar StackPort y Floci UI
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

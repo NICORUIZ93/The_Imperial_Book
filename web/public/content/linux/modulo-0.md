@@ -2,18 +2,11 @@
 
 > **Requisitos de este curso:** [Fundamentos](/curso/foundations). Lo que esos cursos enseñan aquí se usa sin volver a explicarlo; si algo no te suena, vuelve a su capítulo antes de seguir.
 
-
 ## Antes de comenzar: construye un laboratorio seguro
 
 DevOps trabaja intensamente con Linux, incluso si tu computador usa Windows o macOS. Necesitas Git, VS Code, Docker y una shell compatible. Practicaremos en local para no generar costos ni modificar servidores reales.
 
-
 ### Windows
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -24,11 +17,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### macOS
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

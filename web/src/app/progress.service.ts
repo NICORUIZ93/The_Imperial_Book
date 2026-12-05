@@ -37,14 +37,23 @@ export class ProgressService {
     return this.migrateLegacyCloudProgress();
   }
 
+  private safeWriteStorage(key: string, value: string): boolean {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   /** Traduce el progreso si algún curso renumeró módulos desde la última visita (specs/020). */
   private applyPendingRenumberings(state: ProgressState): ProgressState {
     const latest = latestRenumberingVersion();
     const applied = Number(localStorage.getItem(RENUMBERING_VERSION_KEY) ?? '0') || 0;
     if (applied >= latest) return state;
     const translated = applyRenumberings(state, applied);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(translated));
-    localStorage.setItem(RENUMBERING_VERSION_KEY, String(latest));
+    this.safeWriteStorage(STORAGE_KEY, JSON.stringify(translated));
+    this.safeWriteStorage(RENUMBERING_VERSION_KEY, String(latest));
     return translated;
   }
 
@@ -61,7 +70,7 @@ export class ProgressService {
           completedTopics: [],
         },
       };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      this.safeWriteStorage(STORAGE_KEY, JSON.stringify(migrated));
       return migrated;
     } catch {
       return {};
@@ -69,9 +78,9 @@ export class ProgressService {
   }
 
   private persist(): void {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state()));
+    this.safeWriteStorage(STORAGE_KEY, JSON.stringify(this.state()));
     // Lo que se guarda ya está en la numeración vigente.
-    localStorage.setItem(RENUMBERING_VERSION_KEY, String(latestRenumberingVersion()));
+    this.safeWriteStorage(RENUMBERING_VERSION_KEY, String(latestRenumberingVersion()));
   }
 
   exportProgress(): string {
@@ -97,9 +106,13 @@ export class ProgressService {
     }
 
     const fromVersion = Number((parsed as { renumberingVersion?: unknown }).renumberingVersion ?? 0) || 0;
-    const progress = applyRenumberings(this.validateBackup(parsed), fromVersion);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-    localStorage.setItem(RENUMBERING_VERSION_KEY, String(latestRenumberingVersion()));
+    const rawProgress = this.validateRawBackupStructure(parsed);
+    const migrated = applyRenumberings(rawProgress, fromVersion);
+    const progress = this.validateMigratedTracks(migrated);
+    if (!this.safeWriteStorage(STORAGE_KEY, JSON.stringify(progress))) {
+      throw new Error('No hay espacio disponible en el navegador para guardar la copia.');
+    }
+    this.safeWriteStorage(RENUMBERING_VERSION_KEY, String(latestRenumberingVersion()));
     this.state.set(progress);
   }
 
@@ -110,7 +123,8 @@ export class ProgressService {
     return !!match && Number.isSafeInteger(Number(match[1])) && Number(match[1]) < totalModules;
   }
 
-  private validateBackup(value: unknown): ProgressState {    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+  private validateRawBackupStructure(value: unknown): ProgressState {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
       throw new Error('La copia no tiene un formato reconocido.');
     }
     const backup = value as Record<string, unknown>;
@@ -128,13 +142,11 @@ export class ProgressService {
 
     const tracks: ProgressState = {};
     const entries = Object.entries(backup['tracks']);
-    const modulesByTrack = new Map(TRACKS.map(track => [track.id, track.modules.length]));
     if (entries.length > 100) {
       throw new Error('La copia contiene demasiadas rutas.');
     }
     for (const [trackId, progress] of entries) {
-      const totalModules = modulesByTrack.get(trackId);
-      if (!totalModules || !progress || typeof progress !== 'object' || Array.isArray(progress)) {
+      if (!progress || typeof progress !== 'object' || Array.isArray(progress)) {
         throw new Error('La copia contiene datos de ruta inválidos.');
       }
       const track = progress as Record<string, unknown>;
@@ -144,16 +156,16 @@ export class ProgressService {
       const topics = track['completedTopics'] ?? [];
       if (
         !Array.isArray(modules) ||
-        modules.length > totalModules ||
-        !modules.every(id => Number.isSafeInteger(id) && id >= 0 && id < totalModules) ||
+        modules.length > 1000 ||
+        !modules.every(id => Number.isSafeInteger(id) && id >= 0) ||
         new Set(modules).size !== modules.length ||
         !Array.isArray(exercises) ||
         exercises.length > 10_000 ||
-        !exercises.every(key => this.isValidTopicKey(key, totalModules)) ||
+        !exercises.every(key => typeof key === 'string' && /^\d+:.{1,200}$/.test(key)) ||
         new Set(exercises).size !== exercises.length ||
         !Array.isArray(topics) ||
         topics.length > 10_000 ||
-        !topics.every(key => this.isValidTopicKey(key, totalModules)) ||
+        !topics.every(key => typeof key === 'string' && /^\d+:.{1,200}$/.test(key)) ||
         new Set(topics).size !== topics.length
       ) {
         throw new Error(`La copia contiene progreso inválido para la ruta "${trackId}".`);
@@ -163,6 +175,33 @@ export class ProgressService {
         completedExercises: exercises,
         completedTopics: topics,
       };
+    }
+    return tracks;
+  }
+
+  private validateMigratedTracks(state: ProgressState): ProgressState {
+    const tracks: ProgressState = {};
+    const modulesByTrack = new Map(TRACKS.map(track => [track.id, track.modules.length]));
+    for (const [trackId, progress] of Object.entries(state)) {
+      // Módulos retirados durante una reestructuración (ej. __retirados_v5__) y shells vacíos tras migrar se descartan.
+      if (trackId.startsWith('__retirados')) continue;
+      const totalModules = modulesByTrack.get(trackId);
+      const isEmpty = progress.completedModules.length === 0
+        && progress.completedExercises.length === 0
+        && progress.completedTopics.length === 0;
+      if (!totalModules) {
+        if (isEmpty) continue;
+        throw new Error('La copia contiene datos de ruta inválidos.');
+      }
+      if (
+        progress.completedModules.length > totalModules ||
+        !progress.completedModules.every(id => Number.isSafeInteger(id) && id >= 0 && id < totalModules) ||
+        !progress.completedExercises.every(key => this.isValidTopicKey(key, totalModules)) ||
+        !progress.completedTopics.every(key => this.isValidTopicKey(key, totalModules))
+      ) {
+        throw new Error(`La copia contiene progreso inválido para la ruta "${trackId}".`);
+      }
+      tracks[trackId] = progress;
     }
     return tracks;
   }

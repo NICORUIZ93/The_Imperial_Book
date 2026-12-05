@@ -1,8 +1,6 @@
 # Módulo 20: Cómputo elástico con EC2 y Auto Scaling
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: El modelo de ejecución de EC2 — instancias que son contenedores Docker reales · Avanzado · 30 min
 
@@ -93,7 +91,6 @@ Los grupos de seguridad se crean, almacenan y devuelven correctamente vía `Crea
 **Analogía:** el mapeo de AMI a imagen Docker es como pedir "una copia de Ubuntu 22.04" en un catálogo y que siempre te entreguen exactamente esa versión, sin importar qué código de catálogo internacional escribas si no lo reconocen: por defecto te dan la opción más segura y común.
 
 **¿Por qué es importante?** Saber que los grupos de seguridad no filtran tráfico realmente en Floci evita que confundas "mi laboratorio funcionó a pesar de reglas restrictivas" con "mis reglas de seguridad son correctas": esa validación real solo la obtienes contra AWS de verdad.
-
 
 </details>
 
@@ -199,7 +196,6 @@ aws autoscaling create-auto-scaling-group \
 
 **Cómo crece tu proyecto:** `demo-asg` es el grupo que mantiene siempre disponible al menos un nodo de reparto activo para el proyecto integrador, incluso si uno falla.
 
-
 </details>
 
 <details>
@@ -269,7 +265,6 @@ aws autoscaling describe-scaling-activities --auto-scaling-group-name demo-asg
 ---
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Aumenta la demanda simulada de procesamiento y observa las decisiones de capacidad. Documenta umbral, enfriamiento y capacidad máxima; al bajar la carga, comprueba que las tareas en curso no se pierden.
-
 
 </details>
 
@@ -343,11 +338,6 @@ aws ec2 describe-security-groups --group-ids "$SG"
 
 ### Laboratorio 21.1 — Lanzar una instancia EC2 con acceso SSH e IMDS
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -357,11 +347,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 21.2 — Auto Scaling Group con reconciliador en vivo
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

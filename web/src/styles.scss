@@ -1,39 +1,35 @@
-// Identidad "code-first": estética de editor de código. El modo oscuro es el
-// predeterminado (fondo azul-noche profundo, superficies en capas, acento
-// menta de terminal y un violeta de apoyo). El modo claro es la versión diurna
-// de la misma paleta. Cuerpo de lectura en serif editorial (Source Serif 4),
-// interfaz y títulos en Inter, código en Fira Mono.
-//
-// El modo oscuro va primero a propósito: es la cara de la marca.
+// Sistema de diseño unificado · 3 temas editoriales (Noche, Claro, Sepia)
+// Lectura larga en Source Serif 4, interfaz en Inter y código en Fira Mono.
+
 :root,
 :root[data-theme='dark'] {
-  --bg: #0b0f17;
-  --bg-elevated: #121825;
-  --bg-subtle: #0e131e;
-  --bg-instrument: #070a11;
-  --text: #e6edf3;
-  --text-secondary: #9aa7b8;
-  --text-faint: #697588;
-  --accent: #3ddc97;
-  --accent-hover: #6ff0b6;
-  --accent-soft: rgba(61, 220, 151, .12);
-  --accent-2: #7c9bff;
+  --bg: #0a0f18;
+  --bg-elevated: #111827;
+  --bg-subtle: #161f30;
+  --bg-instrument: #060911;
+  --text: #eef2f7;
+  --text-secondary: #9fb0c4;
+  --text-faint: #6c7c93;
+  --accent: #34d399;
+  --accent-hover: #6ee7b7;
+  --accent-soft: rgba(52, 211, 153, .13);
+  --accent-2: #818cf8;
   --success: #4ade80;
   --success-soft: rgba(74, 222, 128, .12);
   --warning: #fbbf24;
   --warning-soft: rgba(251, 191, 36, .12);
   --error: #fb7185;
   --error-soft: rgba(251, 113, 133, .12);
-  --border: #1e2636;
-  --border-strong: #30405a;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
-  --shadow-md: 0 16px 40px -22px rgba(0, 0, 0, .85), 0 2px 10px rgba(0, 0, 0, .4);
-  --shadow-lg: 0 34px 80px -30px rgba(0, 0, 0, .9);
-  --glow: 0 0 0 1px rgba(61, 220, 151, .4), 0 0 24px -6px rgba(61, 220, 151, .35);
-  --transition: .2s ease;
-  --code-bg: #0a0e16;
-  --code-text: #d7e2ef;
-  --grad: #3ddc97;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .45);
+  --shadow-md: 0 14px 36px -18px rgba(0, 0, 0, .85), 0 2px 8px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 32px 72px -28px rgba(0, 0, 0, .92);
+  --glow: 0 0 0 1px rgba(52, 211, 153, .42), 0 0 24px -6px rgba(52, 211, 153, .35);
+  --transition: .18s ease;
+  --code-bg: #080c14;
+  --code-text: #dce6f2;
+  --grad: #34d399;
   --font-display: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -42,33 +38,68 @@
 }
 
 :root[data-theme='light'] {
-  --bg: #f4f6fa;
+  --bg: #f8fafc;
   --bg-elevated: #ffffff;
-  --bg-subtle: #eaeef4;
-  --bg-instrument: #0b0f17;
-  --text: #0d1b2a;
-  --text-secondary: #4b586b;
-  --text-faint: #8893a4;
-  --accent: #0d9b6c;
-  --accent-hover: #0a7d57;
-  --accent-soft: rgba(13, 155, 108, .1);
-  --accent-2: #4f6bed;
+  --bg-subtle: #f1f5f9;
+  --bg-instrument: #0f172a;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-faint: #64748b;
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-soft: rgba(5, 150, 105, .11);
+  --accent-2: #4f46e5;
   --success: #15803d;
   --success-soft: rgba(21, 128, 61, .1);
   --warning: #b45309;
   --warning-soft: rgba(180, 83, 9, .1);
   --error: #dc2626;
   --error-soft: rgba(220, 38, 38, .08);
-  --border: #dde3ec;
-  --border-strong: #c3ccd9;
-  --shadow-sm: 0 1px 2px rgba(13, 27, 42, .06), 0 1px 3px rgba(13, 27, 42, .04);
-  --shadow-md: 0 12px 32px -18px rgba(13, 27, 42, .28), 0 2px 8px rgba(13, 27, 42, .05);
-  --shadow-lg: 0 28px 70px -32px rgba(13, 27, 42, .32);
-  --glow: 0 0 0 4px rgba(13, 155, 108, .14);
-  --transition: .2s ease;
-  --code-bg: #0b0f17;
-  --code-text: #d7e2ef;
-  --grad: #0d9b6c;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05), 0 1px 3px rgba(15, 23, 42, .04);
+  --shadow-md: 0 12px 30px -16px rgba(15, 23, 42, .18), 0 2px 8px rgba(15, 23, 42, .05);
+  --shadow-lg: 0 28px 64px -28px rgba(15, 23, 42, .24);
+  --glow: 0 0 0 4px rgba(5, 150, 105, .14);
+  --transition: .18s ease;
+  --code-bg: #0b1120;
+  --code-text: #e2e8f0;
+  --grad: #059669;
+  --font-display: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Fira Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-reading: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+}
+
+:root[data-theme='sepia'] {
+  --bg: #f4ecd8;
+  --bg-elevated: #faf4e6;
+  --bg-subtle: #ebe1c8;
+  --bg-instrument: #2c2114;
+  --text: #3e2f1c;
+  --text-secondary: #6e5a40;
+  --text-faint: #8c775c;
+  --accent: #92400e;
+  --accent-hover: #78350f;
+  --accent-soft: rgba(146, 64, 14, .12);
+  --accent-2: #4f46e5;
+  --success: #15803d;
+  --success-soft: rgba(21, 128, 61, .1);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, .12);
+  --error: #b91c1c;
+  --error-soft: rgba(185, 28, 28, .08);
+  --border: #dfd3b9;
+  --border-strong: #c8b897;
+  --shadow-sm: 0 1px 2px rgba(62, 47, 28, .06), 0 1px 3px rgba(62, 47, 28, .04);
+  --shadow-md: 0 12px 32px -18px rgba(62, 47, 28, .24), 0 2px 8px rgba(62, 47, 28, .05);
+  --shadow-lg: 0 28px 64px -28px rgba(62, 47, 28, .28);
+  --glow: 0 0 0 4px rgba(146, 64, 14, .14);
+  --transition: .18s ease;
+  --code-bg: #231a10;
+  --code-text: #f4ecd8;
+  --grad: #92400e;
   --font-display: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -83,7 +114,8 @@
   font-synthesis: none;
   color-scheme: dark;
 }
-:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='light'],
+:root[data-theme='sepia'] { color-scheme: light; }
 
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: auto; overflow-x: clip; }
@@ -95,22 +127,22 @@ body {
   background: var(--bg);
   font-size: 16px;
   line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
   transition: background var(--transition), color var(--transition);
 }
 
-// Titulares: sans negra, como las aperturas del manual. Sin condensar ni colorear.
 h1, h2, h3, h4, .serif {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -.01em;
+  letter-spacing: -.015em;
   color: var(--text);
 }
 code, kbd, samp, pre, .mono { font-family: var(--font-mono); }
 
-button, input, textarea { font: inherit; letter-spacing: 0; }
+button, input, textarea, select { font: inherit; letter-spacing: 0; }
 button { cursor: pointer; }
-button, a, input, summary, textarea { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 3px; }
+button, a, input, summary, textarea, select { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 75%, transparent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
@@ -123,7 +155,7 @@ td, th { overflow-wrap:normal; word-break:normal; }
 img, video, svg { max-width: 100%; height: auto; display: block; }
 .skip-link {
   position: fixed; z-index: 1000; top: 12px; left: 12px; padding: 10px 14px;
-  border-radius: 0; color: var(--bg-elevated); background: var(--text); font-weight: 700;
+  border-radius: 8px; color: var(--bg-elevated); background: var(--text); font-weight: 700;
   transform: translateY(-160%); transition: transform var(--transition);
 }
 .skip-link:focus { transform: translateY(0); }
@@ -132,4 +164,31 @@ img, video, svg { max-width: 100%; height: auto; display: block; }
   position: absolute !important; width: 1px !important; height: 1px !important;
   padding: 0 !important; margin: -1px !important; overflow: hidden !important;
   clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important;
+}
+
+// Selector global de 3 temas reutilizable en topbars
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  gap: 2px;
+}
+.theme-switcher button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 600 11.5px/1 var(--font-sans);
+  transition: background var(--transition), color var(--transition);
+}
+.theme-switcher button:hover { color: var(--text); }
+.theme-switcher button[aria-pressed='true'] {
+  background: var(--bg-elevated);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
 }

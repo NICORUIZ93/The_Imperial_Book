@@ -175,4 +175,70 @@ Al finalizar podrás confirmar, con `HttpTestingController` real (la utilidad of
 
 **Conocimiento previo:** Módulo 7 de este track (HttpClient); Temas 1-2 de este módulo.
 
+#### Código y verificación
+
+```ts
+// src/app/tareas/tareas.store.ts
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+
+export interface Tarea {
+  id: number;
+  titulo: string;
+  hecha: boolean;
+}
+
+@Injectable({ providedIn: 'root' })
+export class TareasStore {
+  private readonly http = inject(HttpClient);
+  private readonly items = signal<Tarea[]>([]);
+  readonly cargando = signal(false);
+
+  readonly tareas = this.items.asReadonly();
+  readonly pendientes = computed(() => this.items().filter((t) => !t.hecha));
+
+  cargar(): void {
+    this.cargando.set(true);
+    this.http.get<Tarea[]>('/api/tareas').subscribe({
+      next: (data) => {
+        this.items.set(data);
+        this.cargando.set(false);
+      },
+      error: () => this.cargando.set(false),
+    });
+  }
+}
+```
+
+```ts
+// src/app/tareas/tareas.store.spec.ts
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { TareasStore } from './tareas.store';
+
+describe('TareasStore', () => {
+  it('carga tareas por HTTP GET y deriva pendientes con computed()', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const store = TestBed.inject(TareasStore);
+    const httpMock = TestBed.inject(HttpTestingController);
+
+    store.cargar();
+    const req = httpMock.expectOne('/api/tareas');
+    expect(req.request.method).toBe('GET');
+
+    req.flush([
+      { id: 1, titulo: 'Configurar CI', hecha: true },
+      { id: 2, titulo: 'Validar pruebas', hecha: false },
+    ]);
+
+    expect(store.pendientes().length).toBe(1);
+    expect(store.pendientes()[0].id).toBe(2);
+    httpMock.verify();
+  });
+});
+```
+
 </details>

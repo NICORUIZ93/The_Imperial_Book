@@ -1,5 +1,5 @@
 <div class="palette-scrim" *ngIf="paletteService.isOpen()" (click)="close()">
-  <div class="palette" role="dialog" aria-modal="true" aria-labelledby="palette-title" (click)="$event.stopPropagation()">
+  <div #paletteDialog class="palette" role="dialog" aria-modal="true" aria-labelledby="palette-title" (click)="$event.stopPropagation()">
     <h2 id="palette-title" class="visually-hidden">Buscar cursos, módulos y temas</h2>
     <div class="palette-input">
       <lucide-icon [img]="icons.Search" />

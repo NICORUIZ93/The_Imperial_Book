@@ -1,194 +1,237 @@
-# Módulo 30 · Proyecto final: capstone Node microservicios
+# Módulo 30 · Capstone final: plataforma de microservicios en Node.js
 
-El capstone integra todo el track: diseño, contratos, idempotencia, observabilidad, resiliencia, seguridad, entrega y defensa técnica. No se evalúa “que funcione en feliz camino”, sino la capacidad de justificar decisiones y operar bajo restricciones reales.
+El proyecto final integra todo el recorrido avanzado en Node.js sobre **RutaFlow** (`orders`, `catalog`, `billing`, `notifications`): pasar de prototipos en Express/NestJS a una arquitectura productiva coherente y defendible ante un **ARB**. En este capstone combinas límites claros por Bounded Context, contratos e idempotencia ante entregas duplicadas, observabilidad W3C con resiliencia y seguridad, y optimización cuantitativa de latencia, error rate y coste bajo restricciones cambiantes.
 
-**Entorno de referencia verificado (2026-05-22):** Node.js v24.18.0. Los artefactos de verificación del capstone (contratos, idempotencia, smoke checks, ADR) se pueden ejecutar con Node. Brokers/K8s/observabilidad completa requieren infraestructura; se exigen notas honestas cuando falten.
+## Objetivos del módulo
+
+- Definir límites claros para `orders`, `catalog`, `billing` y `notifications` documentando ADRs, contexto C4 y ownership de datos exclusivo.
+- Garantizar tolerancia a duplicados y entregas **at-least-once** combinando `Idempotency-Key`, Outbox SQL y consumidores idempotentes.
+- Integrar controles productivos transversales: sondas `readiness`/`liveness` diferenciadas, Circuit Breaker + timeouts (`AbortSignal.timeout`), JWT criptográfico y trazabilidad OpenTelemetry.
+- Justificar recortes de costo (**-30%**) y adaptaciones regionales/regulatorias ante el comité **ARB** apoyado en pruebas de carga y métricas DORA/SLO.
 
 ## Aprende construyendo
 
-### Tema 1: Alcance y arquitectura del sistema · Avanzado · 240 min
+### Tema 1: Alcance arquitectónico y Bounded Contexts en `RutaFlow` · Avanzado · 240 min
 
-Caso guía: RutaFlow con `orders`, `catalog`, `billing` y `notifications`.
+> **Problema real:** Para demostrar experiencia técnica, un equipo divide una app Node en 12 microservicios minúsculos conectados síncronamente: los cambios simples tocan 4 repositorios a la vez y la coordinación consume más horas que el desarrollo.
 
-#### Diseño de capstone
+> **Modelo mental:** Divide únicamente donde existan límites claros de negocio, datos y escalado independiente (`orders`, `catalog`, `billing`, `notifications`), dibujando explícitamente en `arch.mjs` y diagramas C4 qué flujos son síncronos en pantalla vs eventos asíncronos desacoplados.
 
-**Definición formal.** Un capstone arquitectónico es un sistema integrador que demuestra diseño, implementación, operación y defensa de decisiones bajo trade-offs.
-
-**Para qué sirve.** Convertir conocimiento aislado en criterio operativo.
-
-**Cuándo usarlo / cuándo no.** Úsalo al final del track. No lo uses como demo sin evidencia.
-
-**Contrato mínimo.** Contexto, bounded contexts, contratos, datos por servicio, SLOs, riesgos, plan de verificación.
-
-**Ejemplo mínimo enfocado (ejecutable: definición de arquitectura).**
-
-```bash
-mkdir -p nm12-cap
-cd nm12-cap
-```
-
-Crea el archivo `arch.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Definición verificable de fronteras del sistema</summary>
 
 ```js
-const system = {
-  services: ['orders', 'catalog', 'billing', 'notifications'],
-  async: ['OrderCreated', 'PaymentCaptured'],
-  sync: ['GET /catalog/items/:id'],
+// arch.mjs
+const rutaFlowSystem = {
+  services: [
+    { name: 'catalog', db: 'catalog_db', owner: 'team-catalog' },
+    { name: 'orders', db: 'orders_db', owner: 'team-orders' },
+    { name: 'billing', db: 'billing_db', owner: 'team-billing' },
+    { name: 'notifications', db: 'notifications_db', owner: 'team-comms' },
+  ],
+  asyncEvents: ['OrderCreated', 'PaymentCaptured', 'OrderCancelled'],
+  syncContracts: ['GET /catalog/items/:id', 'POST /orders'],
 };
-console.log(system.services.length);
-console.log(system.async.includes('OrderCreated'));
+
+const uniqueDbs = new Set(rutaFlowSystem.services.map(s => s.db)).size;
+console.log('services:', rutaFlowSystem.services.length, 'isolated-dbs:', uniqueDbs === rutaFlowSystem.services.length);
 ```
 
-```bash
-node arch.mjs
-```
+</details>
 
-**Caso de uso real.** Diagrama C4 y ADRs del sistema.
+<details>
+<summary>Capa 2: Profundización profesional — ADRs e invariantes de CI desde el día 1</summary>
 
-**Error común.** Demasiados servicios para el alcance.
+Cada servicio del capstone mantiene su propio `Dockerfile` multi-stage, migraciones propias y reglas **`dependency-cruiser`** bloqueando dependencias circulares o imports desde `domain/` hacia infraestructura. Las decisiones clave viven versionadas en `docs/adr/`.
 
-**Síntoma.** coordinación domina el trabajo. **Causa.** sobre-descomposición. **Corrección.** empezar con pocos contextos claros. **Señal observable.** cambios simples tocan 4+ repos.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `4`, `true`.
+> **Trampa común:** Diseñar arquitectura de microservicios sin esquema de propiedad de datos (*database-per-service*) o multiplicando servicios sin equipos independientes que los operen.
 
-### Tema 2: Contratos, idempotencia y mensajería · Avanzado · 240 min
+### Glosario del tema
 
-Caso guía: evitar doble cobro y doble notificación.
+- **Context Map de RutaFlow**: especificación de qué contextos emiten eventos de dominio, qué endpoints síncronos exponen y qué base de datos pertenece a cada servicio.
+- **Autonomía de despliegue**: capacidad de liberar una nueva versión de `billing` sin coordinar reinicios ni migraciones en `orders` o `catalog`.
 
-#### Contrato e idempotencia
+### Ejercicio verificable
 
-**Definición formal.** El contrato define estructura y semántica de mensajes/APIs. Idempotencia garantiza que reintentos/duplicados no generan efectos adicionales.
+¿Por qué `POST /orders` consulta `GET /catalog/items/:id` síncronamente con timeout/caché en lugar de esperar una respuesta de ida y vuelta por Kafka solo para mostrar el precio inicial?
 
-**Para qué sirve.** Operar seguro en at-least-once.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Siempre en consumidores y comandos críticos.
+Porque validar precio/disponibilidad inicial para confirmar el checkout necesita respuesta inmediata dentro de la experiencia del usuario (`sync` acotado con Redis/timeout), mientras que cobrar, facturar y notificar por correo ocurren asíncronamente desacoplados del navegador.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm12-idem
-cd nm12-idem
-```
+---
 
-Crea el archivo `consumer.mjs`:
+### Tema 2: Contratos evolutivos, Idempotencia y Mensajería · Avanzado · 240 min
+
+> **Problema real:** Un timeout en pasarela o rebalanceo KafkaJS entrega dos veces `OrderCreated`: `billing` intenta cobrar dos veces y `notifications` envía correos duplicados; además un cambio en el JSON de evento rompe al consumidor sin tests de contrato.
+
+> **Modelo mental:** Todo mensaje o comando crítico en Node.js exige **contrato validado (Zod / Pact)** + **Deduplicación atómica (`SET NX EX` o clave única SQL en Inbox)** + **Outbox transaccional** al publicar desde `orders`, desviando payloads irrecuperables hacia una **DLQ** observable.
+
+<details>
+<summary>Capa 1: Versión esencial — Consumidor Node con validación e idempotencia</summary>
 
 ```js
+// consumer.mjs
 const processed = new Set();
-function consume(event) {
-  if (!event.id || !event.type) return { status: 'invalid' };
-  if (processed.has(event.id)) return { status: 'duplicate' };
+
+function consumeOrderEvent(event) {
+  if (!event?.id || !event?.type) return { status: 'dlq-invalid' };
+  if (processed.has(event.id)) return { status: 'duplicate-ignored' };
   processed.add(event.id);
-  return { status: 'processed' };
+  return { status: 'processed', orderId: event.orderId };
 }
-console.log(consume({ id: 'e1', type: 'OrderCreated' }).status);
-console.log(consume({ id: 'e1', type: 'OrderCreated' }).status);
-console.log(consume({ type: 'OrderCreated' }).status);
+
+console.log(consumeOrderEvent({ id: 'e1', type: 'OrderCreated', orderId: 'o1' }));
+console.log(consumeOrderEvent({ id: 'e1', type: 'OrderCreated', orderId: 'o1' }));
+console.log(consumeOrderEvent({ type: 'OrderCreated' }));
 ```
 
-```bash
-node consumer.mjs
-```
+</details>
 
-**Caso de uso real.** `eventId` en Redis/DB con TTL o constraint único.
+<details>
+<summary>Capa 2: Profundización profesional — Convivencia cero-downtime entre versiones</summary>
 
-**Error común.** Idempotencia solo “si hay tiempo”.
+Aplica cambios aditivos en eventos y APIs (`status` + `state` temporalmente en transición), valida expectativas entre consumidor `orders` y proveedor `catalog` mediante **Pact**, y relega a una Saga persistente únicamente los flujos distribuidos que requieren compensación semántica real (`RefundPayment` / `ReleaseStock`).
 
-**Síntoma.** efectos duplicados en incidentes. **Causa.** asumir exactly-once. **Corrección.** dedup/constraints/outbox. **Señal observable.** doble cobro/notificación en retries.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `processed`, `duplicate`, `invalid`.
+> **Trampa común:** Posponer Outbox, `Idempotency-Key` y DLQ "hasta después del MVP": el primer incidente real con duplicación financiera cuesta más de corregir que haberlo diseñado limpio desde el inicio.
 
-### Tema 3: Observabilidad, resiliencia y seguridad · Avanzado · 180 min
+### Glosario del tema
 
-Caso guía: detectar picos 5xx y contener dependencia caída.
+- **Dead Letter Queue (DLQ)**: cola de aislamiento donde aterrizan eventos malformados o que agotan reintentos para investigación sin atascar al resto de mensajes sanos.
+- **Tolerant Reader**: consumidor que valida únicamente los campos mínimos requeridos ignorando adiciones futuras opcionales.
 
-#### Controles operativos
+### Ejercicio verificable
 
-**Definición formal.** Observabilidad, resiliencia y seguridad son controles transversales: medir, degradar y proteger.
+¿Qué diferencia práctica existe entre ignorar silenciosamente un evento duplicado (`duplicate-ignored`) y mandarlo a la `DLQ` (`dlq-invalid`)?
 
-**Para qué sirve.** Mantener el sistema operable bajo fallo y abuso.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Siempre antes de producción.
+Un duplicado con `eventId` ya procesado es un comportamiento normal de entrega *at-least-once*: se confirma ACK y se ignora sin error ni alarma. Un evento sin `id`, esquema corrupto o error de negocio permanente no debe reintentarse ni descartarse en silencio: va a la DLQ con alerta para inspeccionar su origen.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm12-ops
-cd nm12-ops
-```
+---
 
-Crea el archivo `ops.mjs`:
+### Tema 3: Operabilidad: Observabilidad, Resiliencia y Seguridad · Avanzado · 180 min
+
+> **Problema real:** RutaFlow corre perfecto en `docker compose up` local, pero en Kubernetes un deploy corta peticiones con `502`, una caída temporal de PostgreSQL hace reiniciar todos los pods en bucle y una traza muere al cruzar de HTTP hacia RabbitMQ.
+
+> **Modelo mental:** Tres escudos combinados aseguran operación 24/7: **Resiliencia** (`AbortSignal.timeout`, Circuit Breaker con fallback degradado para catálogo, `SIGTERM` graceful shutdown), **Seguridad** (JWT verificado criptográficamente, `BOLA`/ownership en datos, Helmet/CORS estricto, secretos en Vault/Secret Manager) y **Observabilidad** (Pino JSON con redacción, OpenTelemetry + propagación `traceparent` W3C en colas y métricas `prom-client` incl. Event Loop Lag).
+
+<details>
+<summary>Capa 1: Versión esencial — Verificación de probes separadas y auth</summary>
 
 ```js
-function health({ db, broker }) { return db && broker ? 200 : 503; }
-function allowAuth(header) { return header === 'Bearer valid'; }
-console.log(health({ db: true, broker: true }));
-console.log(health({ db: true, broker: false }));
-console.log(allowAuth('Bearer valid'));
-console.log(allowAuth('Bearer bad'));
+// ops.mjs
+function readinessStatus({ dbUp, brokerUp }) { return dbUp && brokerUp ? 200 : 503; }
+function livenessStatus({ eventLoopResponsive }) { return eventLoopResponsive ? 200 : 500; }
+function authorizeOrderAccess(user, orderOwnerId) {
+  return Boolean(user) && (user.role === 'ADMIN' || user.id === orderOwnerId);
+}
+
+console.log('ready-broker-down:', readinessStatus({ dbUp: true, brokerUp: false }));
+console.log('live-broker-down:', livenessStatus({ eventLoopResponsive: true }));
+console.log('idor-blocked:', authorizeOrderAccess({ id: 'u1', role: 'USER' }, 'u2'));
 ```
 
-```bash
-node ops.mjs
-```
+</details>
 
-**Caso de uso real.** Readiness probe, circuit breaker, JWT validation.
+<details>
+<summary>Capa 2: Profundización profesional — Orden del shutdown en Node + K8s</summary>
 
-**Error común.** Liveness depende de dependencias externas.
+Al recibir `SIGTERM`: marca `readiness` como `503` (o deja que el Endpoint controller retire el pod tras un breve margen), deja de aceptar nuevas conexiones con `server.close()`, termina las peticiones en vuelo y cierra ordenadamente pools de PostgreSQL, Redis y consumidores Kafka/AMQP.
 
-**Síntoma.** reinicios en cascada. **Causa.** probe mal definido. **Corrección.** separar liveness/readiness. **Señal observable.** restart count sube durante outage externo.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `200`, `503`, `true`, `false`.
+> **Trampa común:** Mezclar dependencias externas en el `livenessProbe` o imprimir cabeceras `Authorization` / contraseñas en los logs JSON de Pino al depurar errores `401`.
 
-### Tema 4: Prueba de carga, restricción sobrevenida y defensa ARB · Experto · 240 min
+### Glosario del tema
 
-Caso guía: el comité impone “reducir costo 30%” o “agregar región EU”.
+- **Event Loop Health**: vigilancia explícita de retardos del hilo principal JavaScript (`nodejs_eventloop_lag_seconds`) para distinguir saturación síncrona de caídas de red.
+- **Graceful Shutdown ordenado**: secuencia inversa en `SIGTERM` -> retirar tráfico -> drenar HTTP -> cerrar consumidores broker -> cerrar pool SQL.
 
-#### Defensa arquitectónica
+### Ejercicio verificable
 
-**Definición formal.** Una defensa ARB (Architecture Review Board) expone contexto, decisiones, trade-offs, evidencia y respuesta a restricciones sobrevenidas.
+¿Por qué en Node.js al llegar `SIGTERM` debes cerrar primero los consumidores de colas / servidor HTTP y **al final** el pool de PostgreSQL y cliente Redis?
 
-**Para qué sirve.** Demostrar criterio, no solo implementación.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsalo al cerrar el capstone. No defiendas sin métricas/evidencia.
+Porque las peticiones HTTP o mensajes de cola que todavía están a mitad de procesarse en vuelo necesitan escribir su confirmación final en PostgreSQL/Redis antes de cerrarse; si apagas las bases primero, abortarás trabajos activos dejando datos inconsistentes.
 
-**Contrato mínimo.** ADRs, SLOs, resultados de smoke/load, riesgos, plan de rollback, respuesta a restricción.
+</details>
 
-**Ejemplo mínimo enfocado (ejecutable: evaluación de restricción).**
+---
 
-```bash
-mkdir -p nm12-arb
-cd nm12-arb
-```
+### Tema 4: Pruebas de carga, restricción sobrevenida y defensa ARB · Experto · 240 min
 
-Crea el archivo `arb.mjs`:
+> **Problema real:** El comité técnico plantea justo antes de producción: *"Debemos reducir la factura de cómputo/telemetría en un 30% manteniendo `p95 < 300 ms` y `error rate < 1%`, y aislar datos personales en región EU"*.
+
+> **Modelo mental:** El ingeniero sénior defiende con números de prueba de carga (**k6 / Autocannon**), métricas reales antes/después y trade-offs escritos en ADRs: aplica **Redis Cache-Aside** para absorber lecturas sin escalar BD, **Load Leveling** por colas para aplanar picos, recorta el **Observability Tax** con Tail Sampling y baja cardinalidad, y separa el Bounded Context `billing` hacia infraestructura regional UE gracias a `database-per-service`.
+
+<details>
+<summary>Capa 1: Versión esencial — Evaluador cuantitativo de criterios ARB</summary>
 
 ```js
-function evaluateConstraint({ p95Ms, errorRate, costDelta }) {
-  return { latencyOk: p95Ms < 300, errorsOk: errorRate < 0.01, costOk: costDelta <= 0 };
+// arb.mjs
+function evaluateArb({ p95Ms, errorRate, costDelta }) {
+  const latencyOk = p95Ms < 300;
+  const errorsOk = errorRate < 0.01;
+  const costOk = costDelta <= -0.30;
+  return {
+    approved: latencyOk && errorsOk && costOk,
+    latencyOk,
+    errorsOk,
+    costOk,
+  };
 }
-console.log(evaluateConstraint({ p95Ms: 180, errorRate: 0.002, costDelta: -0.1 }));
+
+console.log(evaluateArb({ p95Ms: 185, errorRate: 0.002, costDelta: -0.32 }));
+console.log(evaluateArb({ p95Ms: 360, errorRate: 0.002, costDelta: -0.35 }));
 ```
 
-```bash
-node arb.mjs
-```
+</details>
 
-**Caso de uso real.** Gatling/k6 para carga; ADR para restricción; dashboard para p95/error/costo.
+<details>
+<summary>Capa 2: Profundización profesional — Estructura de defensa ante un ARB</summary>
 
-**Error común.** Defender con opiniones.
+Prepara siempre cinco evidencias objetivas:
+1. **Diagrama C4 actualizado + límites de datos** (`arch.mjs` + `dependency-cruiser` en verde).
+2. **Resultados baseline vs optimizado** bajo k6 (`p50`, `p95`, `p99`, `req/s`, consumo RAM/CPU).
+3. **Desglose FinOps** (qué ahorra cada medida sin romper el Error Budget).
+4. **Plan de fallo y rollback** (cómo degradas elegante y cómo reviertes en < 2 min con ArgoCD/Canary).
+5. **ADRs firmados** documentando explícitamente qué riesgos remanentes acepta el negocio.
 
-**Síntoma.** decisión rechazada o frágil. **Causa.** sin evidencia. **Corrección.** métricas, trade-offs, alternativas descartadas. **Señal observable.** no hay números en la defensa.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `{ latencyOk: true, errorsOk: true, costOk: true }`. **Nota de verificación:** pruebas de carga reales (k6/Gatling) y ARB son actividades de entorno/equipo; se entrega criterio y artefactos verificables.
+> **Trampa común:** Defender decisiones ante un ARB diciendo *"creo que aguanta bastante"* sin benchmarks p95 medidos ni estrategia explícita ante degradación de dependencias o recortes de presupuesto.
 
-## Cierre
+### Glosario del tema
 
-El capstone Node demuestra madurez: contratos claros, idempotencia, observabilidad, resiliencia, seguridad y entrega segura. El resultado no es “microservicios por moda”, sino un sistema defendible con evidencia.
+- **Test de carga (k6 / Autocannon)**: simulación controlada de usuarios y rampas de tráfico recurrentes para descubrir cuellos de botella (pool SQL, Event Loop lag, p99) antes que el tráfico real.
+- **Trade-off explícito**: balance consciente y documentado en ADR donde cada ventaja obtenida (latencia, coste, autonomía) enumera exactamente qué complejidad o limitación asume a cambio.
 
-## Checklist
+### Ejercicio verificable
 
-- Bounded contexts y ownership de datos definidos.
-- Contratos versionados e idempotencia implementada.
-- Logs/métricas/traces correlacionables.
-- Probes, CI y estrategia de despliegue.
-- ADRs y defensa ante restricción con evidencia.
+Durante una prueba de carga k6 en RutaFlow descubres que los pods de `orders` tienen solo 20% de CPU usada pero el `p95` salta de 60 ms a 1.800 ms bajo 400 req/s: ¿qué dos métricas debes revisar inmediatamente antes de subir réplicas?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Primero **`nodejs_eventloop_lag_seconds`** (para comprobar si algún parsing/validación/JSON pesado congela el hilo JS en un único núcleo) y segundo **latencia y cola de espera del pool PostgreSQL (`pg.Pool` waitingCount / slow queries)**, ya que añadir réplicas Node cuando el cuello está en locks SQL solo agravará la latencia.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+Con este capstone cierras el dominio completo de microservicios modernos en Node.js: diseño estricto por Bounded Contexts y `database-per-service`, mensajería resiliente con Outbox, Sagas e idempotencia real, observabilidad OpenTelemetry + Pino + `prom-client`, seguridad multicapa y defensa técnica cuantitativa basada en métricas SLO, FinOps y ADRs.

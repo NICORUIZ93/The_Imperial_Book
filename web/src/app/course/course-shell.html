@@ -1,18 +1,23 @@
 <div class="shell" *ngIf="track() as t; else missing" [class.overview-mode]="isOverview()" [class.book-shell]="bookReading()" [style.--track-color]="t.color">
   <header class="shell-topbar">
     <button #openSidebarButton class="icon-button mobile-only" [class.overview-only-hidden]="isOverview()" title="Abrir índice" aria-label="Abrir índice del curso" [attr.aria-expanded]="sidebarOpen()" (click)="sidebarOpen.set(true)"><lucide-icon [img]="icons.Menu" /></button>
-    <a class="back-link" routerLink="/catalogo"><lucide-icon [img]="icons.ArrowLeft" /><span>Catálogo</span></a>
-    <span class="shell-track-logo" *ngIf="trackLogo() as logo" aria-hidden="true" [style.background]="t.color"><img [src]="logo" alt="" /></span>
+    <a class="back-link" routerLink="/"><lucide-icon [img]="icons.ArrowLeft" /><span>Catálogo</span></a>
+    <span class="shell-track-logo" *ngIf="trackLogo() as logo" aria-hidden="true"><img [src]="logo" alt="" /></span>
     <div class="shell-title">
-      <strong>{{ t.shortName }}</strong>
+      <div class="shell-title-row">
+        <strong>{{ t.shortName }}</strong>
+        <span class="shell-progress-text">{{ percent() }}%</span>
+      </div>
       <div class="shell-progress" role="progressbar" aria-label="Progreso del track" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="percent()"><span [style.width.%]="percent()"></span></div>
     </div>
     <button class="search-trigger" aria-label="Buscar cursos, módulos y temas" (click)="paletteService.open()">
       <lucide-icon [img]="icons.Search" /><span>Buscar</span><kbd>{{ paletteService.shortcutLabel }}</kbd>
     </button>
-    <button class="icon-button theme-toggle" (click)="themeService.toggle()" [attr.aria-label]="themeService.isDark() ? 'Activar modo claro' : 'Activar modo oscuro'" [title]="themeService.isDark() ? 'Modo claro' : 'Modo oscuro'">
-      <lucide-icon [img]="themeService.isDark() ? icons.Sun : icons.Moon" />
-    </button>
+    <div class="theme-switcher shell-themes" role="group" aria-label="Tema de la aplicación">
+      <button type="button" [attr.aria-pressed]="themeService.theme() === 'light'" (click)="themeService.setTheme('light')">Claro</button>
+      <button type="button" [attr.aria-pressed]="themeService.theme() === 'sepia'" (click)="themeService.setTheme('sepia')">Sepia</button>
+      <button type="button" [attr.aria-pressed]="themeService.theme() === 'dark'" (click)="themeService.setTheme('dark')">Noche</button>
+    </div>
   </header>
 
   <div class="shell-body">
@@ -21,6 +26,7 @@
         <strong>Índice del curso</strong>
         <button class="icon-button" aria-label="Cerrar índice del curso" (click)="closeSidebar()"><lucide-icon [img]="icons.X" /></button>
       </div>
+      <a class="overview-shortcut" [routerLink]="['/curso', t.id, 'overview']">Mapa completo de la ruta →</a>
       <p class="official-source" *ngIf="officialPath() as path">
         Guía oficial: <a [href]="path.sourceUrl" target="_blank" rel="noopener noreferrer">{{ path.source }} ↗</a>
       </p>

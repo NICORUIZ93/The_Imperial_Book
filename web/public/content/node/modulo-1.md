@@ -1,15 +1,8 @@
 # Módulo 1: Módulos, npm/pnpm y gestión de dependencias
 
-
 ## Aprende construyendo
 
-
 ### Tema 1: package.json y semver · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -67,11 +60,6 @@ npm start
 </details>
 
 ### Tema 2: Lockfiles e instalación reproducible · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -178,11 +166,6 @@ export default function saludo(nombre) {
 </details>
 
 ### Tema 4: Scripts de ciclo de vida · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -387,11 +370,6 @@ console.log('Medellín 1 kg =', cotizar('Medellín', 1));
 
 ### 1. Inicializa el workspace y sus hooks
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -435,11 +413,6 @@ if (major < 22) {
 
 ### 2. Crea el dominio compartido
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -469,11 +442,6 @@ export function crearGuia(numero) {
 </details>
 
 ### 3. Crea la API consumidora y clasifica dependencias
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -510,11 +478,6 @@ npm pkg get dependencies devDependencies --workspace @academia/api
 
 ### 4. Comprueba el enlace y modifica un rango
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -532,11 +495,6 @@ npm install express --workspace @academia/api
 
 ### 5. Verifica la instalación reproducible
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -551,11 +509,6 @@ diff -u package-lock.referencia.json package-lock.json
 
 ### 6. Comprueba el límite de los scripts automáticos
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -569,11 +522,6 @@ npm run start --workspace @academia/api
 </details>
 
 ### Verificación y entrega
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

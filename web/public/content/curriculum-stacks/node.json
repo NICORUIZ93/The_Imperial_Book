@@ -6,7 +6,7 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Node no es \"JavaScript en el servidor\" sin más",
@@ -51,17 +51,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 0: runtime observable de entregas",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "proyecto-0-runtime-observable-de-entregas"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -69,7 +58,7 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 13,
+   "topicCount": 6,
    "topics": [
     {
      "title": "package.json y semver",
@@ -133,83 +122,6 @@
       "module": "1",
       "order": 6,
       "fragment": "tema-6-publicar-y-versionar-un-paquete-npm-publico-o-privado"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "1. Inicializa el workspace y sus hooks",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 7,
-      "fragment": "1-inicializa-el-workspace-y-sus-hooks"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "2. Crea el dominio compartido",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 8,
-      "fragment": "2-crea-el-dominio-compartido"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "3. Crea la API consumidora y clasifica dependencias",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 9,
-      "fragment": "3-crea-la-api-consumidora-y-clasifica-dependencias"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "4. Comprueba el enlace y modifica un rango",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 10,
-      "fragment": "4-comprueba-el-enlace-y-modifica-un-rango"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "5. Verifica la instalación reproducible",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 11,
-      "fragment": "5-verifica-la-instalacion-reproducible"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "6. Comprueba el límite de los scripts automáticos",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 12,
-      "fragment": "6-comprueba-el-limite-de-los-scripts-automaticos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Verificación y entrega",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 13,
-      "fragment": "verificacion-y-entrega"
      },
      "sources": [],
      "courseSources": []
@@ -294,7 +206,7 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 7,
    "topics": [
     {
      "title": "El modelo request/response",
@@ -372,17 +284,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 3: API HTTP nativa de tareas",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 8,
-      "fragment": "proyecto-3-api-http-nativa-de-tareas"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -390,7 +291,7 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Middleware — orden de ejecución y next()",
@@ -457,17 +358,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 4: API operativa de entregas",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 7,
-      "fragment": "proyecto-4-api-operativa-de-entregas"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -527,7 +417,7 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Hashing de contraseñas",
@@ -594,17 +484,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 6: API operativa de entregas",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 7,
-      "fragment": "proyecto-6-api-operativa-de-entregas"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -612,7 +491,7 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 14,
+   "topicCount": 7,
    "topics": [
     {
      "title": "node:test — test runner nativo sin dependencias",
@@ -690,83 +569,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto y configuración",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 8,
-      "fragment": "proyecto-y-configuracion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Aplicación y persistencia",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 9,
-      "fragment": "aplicacion-y-persistencia"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Integración HTTP con PostgreSQL efímero",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 10,
-      "fragment": "integracion-http-con-postgresql-efimero"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Prueba del servicio externo sin red",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 11,
-      "fragment": "prueba-del-servicio-externo-sin-red"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Prueba nativa y comprobación de descubrimiento",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 12,
-      "fragment": "prueba-nativa-y-comprobacion-de-descubrimiento"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejecución, fallo diagnosticado y CI",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 13,
-      "fragment": "ejecucion-fallo-diagnosticado-y-ci"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ejercicio independiente y salida",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 14,
-      "fragment": "ejercicio-independiente-y-salida"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -774,7 +576,7 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 11,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Worker Threads para trabajo CPU-bound",
@@ -827,72 +629,6 @@
       "module": "8",
       "order": 5,
       "fragment": "tema-5-pm2-memory-leaks-y-heap-snapshots"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "1. Crea el proyecto y Redis",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 6,
-      "fragment": "1-crea-el-proyecto-y-redis"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "2. Implementa el cálculo CPU-bound",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 7,
-      "fragment": "2-implementa-el-calculo-cpu-bound"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "3. Implementa cluster, límite de Workers y productor",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 8,
-      "fragment": "3-implementa-cluster-limite-de-workers-y-productor"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "4. Implementa el consumidor con reintento y cierre",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 9,
-      "fragment": "4-implementa-el-consumidor-con-reintento-y-cierre"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "5. Ejecuta y observa",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 10,
-      "fragment": "5-ejecuta-y-observa"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "6. Verificación y cierre",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 11,
-      "fragment": "6-verificacion-y-cierre"
      },
      "sources": [],
      "courseSources": []
@@ -1103,7 +839,7 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Arquitectura por capas",
@@ -1170,22 +906,11 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 12: API operativa de entregas",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 7,
-      "fragment": "proyecto-12-api-operativa-de-entregas"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   }
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

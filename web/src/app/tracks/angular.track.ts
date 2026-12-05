@@ -2,7 +2,7 @@ import { CourseModule, createModule as m } from '../course-module.model';
 
 export const ANGULAR_MODULES: CourseModule[] = [
   m(0, 'Fundamentos y Angular CLI', 'Fundamentos', 'Fundamentos', '2 h', '#dd0031',
-    'Arranca con Angular 22 (la versión activa, zoneless y con Vitest) y entiende qué genera realmente el CLI antes de tocar código.',['El CLI ya no genera NgModules', 'Interpolación y property binding', 'TypeScript a fondo — unknown, any, never y utility types', 'Compilador AOT frente a JIT'],
+    'Arranca con Angular moderno (standalone, signals y Vitest) y entiende qué genera realmente el CLI antes de tocar código.',['El CLI ya no genera NgModules', 'Interpolación y property binding', 'TypeScript a fondo — unknown, any, never y utility types', 'Compilador AOT frente a JIT'],
     [
       'Crea un proyecto con ng new mi-app y recorre la estructura generada: src/app, angular.json, tsconfig',
       'Genera un componente con ng generate component tarjeta y observa que NO se crea ningún NgModule',

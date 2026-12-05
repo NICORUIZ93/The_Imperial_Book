@@ -1,8 +1,6 @@
 # Módulo 5: Formularios reactivos y template-driven
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Reactive Forms — FormGroup y FormControl · Intermedio · 45 min
 
@@ -402,11 +400,6 @@ describe('ngModel sincroniza el input del DOM con la propiedad del componente', 
 </details>
 
 ### Tema 5: Signal Forms: formularios basados en signals (Angular 22) · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

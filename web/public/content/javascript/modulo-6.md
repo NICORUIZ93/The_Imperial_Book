@@ -1,8 +1,6 @@
 # Módulo 6: Asincronía II — async/await y fetch
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: async/await sobre promesas · Intermedio · 45 min
 
@@ -391,11 +389,6 @@ llegó: Cliente
 </details>
 
 ### Comprueba lo construido
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

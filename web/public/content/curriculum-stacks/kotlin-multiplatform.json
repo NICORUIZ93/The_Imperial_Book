@@ -551,7 +551,7 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 4,
    "topics": [
     {
      "title": "La mejor frontera compartida es deliberadamente pequeña",
@@ -593,39 +593,6 @@
       "module": "9",
       "order": 4,
       "fragment": "tema-4-un-fallo-compartido-necesita-simbolos-y-contexto-de-ambas-plataformas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Kotlin 2.4 y estado real de cada target",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 5,
-      "fragment": "kotlin-2-4-y-estado-real-de-cada-target"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Proyecto: SDK compartido estable y operable",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 6,
-      "fragment": "proyecto-sdk-compartido-estable-y-operable"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Método de estudio y proyecto de ampliación",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 7,
-      "fragment": "metodo-de-estudio-y-proyecto-de-ampliacion"
      },
      "sources": [],
      "courseSources": []
@@ -709,5 +676,5 @@
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

@@ -1,149 +1,323 @@
 # Módulo 7: Configuración, observabilidad y operación
 
-En producción, una app no solo debe funcionar: debe arrancar con config válida, exponer salud, emitir métricas/logs útiles y fallar con diagnósticos accionables. Este módulo cubre configuración tipada, fail-fast, error handling, Actuator, Micrometer, probes y logging.
-
-**Entorno de referencia verificado (2026-05-22):** JDK 27.0.1.0.2, Maven 3.10.0, Spring Boot 3.5.0.
+> En producción un servicio no solo responde endpoints: debe validar su configuración al arrancar (*fail-fast*), unificar respuestas de error sin filtrar trazas internas, exponer probes sanas de liveness/readiness en Actuator, emitir métricas útiles en Micrometer y registrar logs estructurados JSON.
 
 ## Aprende construyendo
 
-### Tema 1: @ConfigurationProperties tipado · Intermedio · 30 min
+### Tema 1: Configuración tipada con @ConfigurationProperties · Intermedio · 30 min
 
-Caso guía: configurar timeout y URL de un servicio externo sin usar `@Value` disperso.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### `@ConfigurationProperties`
+#### Objetivos
+Al terminar este tema podrás:
+- agrupar configuraciones relacionadas usando Java `record` + `@ConfigurationProperties`;
+- validar tipos y valores requeridos desde el arranque con `@Validated` y `@NotBlank`;
+- reemplazar `@Value("${...}")` dispersos que dificultan pruebas unitarias y mantenimiento.
 
-**Definición formal.** Mecanismo de binding tipado que mapea propiedades con prefijo a una clase Java.
+**Conceptos clave:** `@ConfigurationProperties`, `Java record`, `@Validated`, `binding tipado`
 
-**Ejemplo mínimo.**
+> **Problema real:** Quince clases distintas usan `@Value("${api.timeout}")`. Un desarrollador cambia el nombre a `academia.client.timeout` y la aplicación compila, arranca y explota dos horas después al ejecutar una rama poco usada.
+
+> **Modelo mental:** `@Value` disperso es anotar teléfonos en post-its pegados por toda la oficina; `@ConfigurationProperties` es reunir toda la agenda de un módulo en una sola ficha tipada y verificada al abrir la puerta.
+
+#### Glosario del tema
+
+**@ConfigurationProperties**
+- **Definición técnica:** Anotación de Spring Boot que enlaza propiedades jerárquicas (`application.yml` / variables de entorno) hacia campos tipados e inmutables en un bean o `record`.
+- **En palabras sencillas:** Agrupar ajustes relacionados del sistema en un objeto Java con tipos reales (`Duration`, `URI`, `int`) en lugar de leer strings sueltos.
+- **Dónde se rompe la comparación:** Olvidar registrar `@ConfigurationPropertiesScan` o `@EnableConfigurationProperties` hace que el bean no se cree y falle la inyección en arranque.
+- **Ejemplo:** `@ConfigurationProperties(prefix = "academia.client") public record ClientProps(String baseUrl, Duration timeout) {}`.
+- **Error típico:** Mezclar `@Value` sin defaults con `@ConfigurationProperties` para el mismo prefijo.
+
+#### ► CÓMO FUNCIONA
 
 ```java
 @ConfigurationProperties(prefix = "academia.client")
 public record ClientProps(String baseUrl, Duration timeout) {}
 ```
 
-**Error común.** `@Value("${...}")` por todos lados. Corrección: propiedades agrupadas y tipadas, validables.
+Spring Boot convierte automáticamente cadenas como `5s` o `500ms` a `java.time.Duration` y enlaza variables de entorno (`ACADEMIA_CLIENT_BASE_URL`).
 
-**Nota de verificación.** Requiere app Boot con `@EnableConfigurationProperties` o scan; boot 3.5.x estándar.
+> **Trampa común:** Añadir `@NotBlank` en un `record` de propiedades sin anotarlo con `@Validated` hace que Spring ignore las anotaciones de Bean Validation al arrancar.
 
-### Tema 2: Fallar rápido al arranque · Intermedio · 30 min
+#### Checkpoint 1.1
+¿Qué tipo de `java.time` enlaza Spring Boot automáticamente cuando escribes `academia.client.timeout=5s`?
 
-Caso guía: falta `ACADEMIA_DB_URL`; mejor fallar al iniciar que fallar en la primera request.
+Respuesta: `java.time.Duration`.
 
-#### Fail-fast
+</details>
 
-**Definición formal.** Validar configuración crítica en arranque y abortar si es inválida.
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-**Ejemplo mínimo (Java puro ejecutable).**
+#### Paso 1 · Reemplaza propiedades sueltas por un `record` tipado
+Activa `@ConfigurationPropertiesScan` en la clase principal y valida que la propiedad `Duration` y `URI` se inyecten por constructor.
 
-```bash
-mkdir -p java-sb7-fail
-cd java-sb7-fail
-```
+#### Ejercicio verificable 1
+Intermedio. ¿Qué anotación de Spring Boot agrupa un bloque completo de propiedades bajo un prefijo común en una clase o `record`?
 
-Crea el archivo `DemoFail.java`:
+<details>
+<summary>Ver solución comentada</summary>
+
+`@ConfigurationProperties(prefix = "...")` enlaza propiedades externas de forma tipada y centralizada.
+
+</details>
+
+**Respuesta esperada:** @ConfigurationProperties
+
+</details>
+
+### Tema 2: Fallar rápido al arranque (Fail-fast) · Intermedio · 30 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- detectar errores de configuración faltante o inválida antes de recibir el primer usuario;
+- usar validaciones explícitas en arranque para abortar despliegues rotos en segundos;
+- comprobar el comportamiento *fail-fast* con una demostración mínima en Java.
+
+**Conceptos clave:** `fail-fast`, `validación de arranque`, `despliegue seguro`
+
+> **Problema real:** Se despliega un contenedor nuevo en producción sin la variable `PAYMENT_API_KEY`. El servicio dice «arrancado OK», recibe tráfico real durante media hora y todos los cobros fallan hasta que un cliente llama por teléfono.
+
+> **Modelo mental:** Fail-fast es la revisión previa al despegue de un avión: si falta combustible o falla un sensor, prefieres abortar en pista antes de despegar que descubrirlo a 10.000 metros de altura.
+
+#### ► CÓMO FUNCIONA
 
 ```java
 public class DemoFail {
-  static String required(String v){ if(v==null||v.isBlank()) throw new IllegalStateException("missing"); return v; }
-  public static void main(String[] args){ System.out.println(required("ok")); try{ required(""); } catch(Exception e){ System.out.println("fail-fast"); } }
+  static String required(String v) {
+    if (v == null || v.isBlank()) throw new IllegalStateException("missing");
+    return v;
+  }
+
+  public static void main(String[] args) {
+    System.out.println(required("ok"));
+    try {
+      required("");
+    } catch (Exception e) {
+      System.out.println("fail-fast");
+    }
+  }
 }
 ```
 
+> **Trampa común:** Poner valores por defecto falsos como `"changeme"` o `"http://localhost"` en credenciales productivas esconde errores de despliegue y rompe el principio *fail-fast*.
+
+#### Checkpoint 2.1
+¿Por qué es preferible que el proceso aborte al arrancar si falta una variable crítica de entorno?
+
+Respuesta: Porque Kubernetes / el orquestador detiene el despliegue defectuoso de inmediato conservando intacta la versión anterior sana, en lugar de servir errores a usuarios reales.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Paso 1 · Ejecuta el ejemplo en Java puro
 ```bash
 javac DemoFail.java
 java DemoFail
 ```
 
-**Verificación (JDK 27, 2026-05-22).** `ok`, `fail-fast`.
+```text
+ok
+fail-fast
+```
 
-### Tema 3: Manejo global de excepciones consistente entre entornos · Intermedio · 30 min
+#### Ejercicio verificable 2
+Intermedio. ¿Cómo se conoce al principio de diseño según el cual un servicio valida sus requisitos al iniciar y aborta de inmediato si algo falta en vez de fallar luego con tráfico real?
 
-Caso guía: mismo error shape en dev/stage/prod, sin stack trace al cliente.
+<details>
+<summary>Ver solución comentada</summary>
 
-#### Consistencia de errores
+**Fail-fast** evita despliegues silenciosamente rotos detectando configuraciones inválidas en el segundo cero del arranque.
 
-**Definición formal.** Política uniforme de mapeo de excepciones a HTTP status + body estructurado.
+</details>
 
-**Error común.** Mensajes internos distintos por entorno o stack traces expuestos. Corrección: `ProblemDetail`/body propio, logs internos con correlation id.
+**Respuesta esperada:** fail-fast
 
-### Tema 4: FailureAnalyzer: errores de arranque que explican la causa y la solución · Avanzado · 35 min
+</details>
 
-Caso guía: puerto ocupado; Boot muestra análisis legible en vez de stack trace críptico.
+### Tema 3: Manejo global de errores y FailureAnalyzer · Intermedio · 45 min
 
-#### `FailureAnalyzer`
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-**Definición formal.** Componente de Spring Boot que traduce ciertos fallos de arranque en descripción, acción recomendada y causa.
+#### Objetivos
+Al terminar este tema podrás:
+- unificar respuestas de error HTTP con el mismo contrato entre `dev`, `stage` y `prod`;
+- interpretar el reporte de `FailureAnalyzer` que imprime Spring Boot ante fallos de arranque;
+- proteger detalles internos del servidor evitando `stacktrace` en respuestas al cliente.
 
-**Error común.** Ignorar el “ACTION:” de Boot. Corrección: leer el analyzer; suele indicar la causa real.
+**Conceptos clave:** `ProblemDetail`, `@RestControllerAdvice`, `FailureAnalyzer`
 
-**Nota de verificación.** Se observa al provocar fallo de arranque en app Boot.
+> **Problema real:** En desarrollo un endpoint falla devolviendo un JSON largo de Spring con trazas internas, mientras que en producción otra excepción devuelve una página HTML blanca, rompiendo el cliente frontend.
 
-### Tema 5: Actuator y health checks personalizados · Avanzado · 30 min
+> **Modelo mental:** `@RestControllerAdvice` es el traductor oficial en la puerta de salida para errores HTTP en vivo; `FailureAnalyzer` es el técnico que imprime `DESCRIPTION` + `ACTION` legible en consola cuando el motor ni siquiera pudo arrancar.
 
-Caso guía: Kubernetes necesita saber si la app está viva y lista.
+#### ► CÓMO FUNCIONA
 
-#### Actuator
+Cuando ocurre un fallo de puerto ocupado o bean faltante al arrancar, `FailureAnalyzer` resume:
+- **DESCRIPTION:** Qué falló exactamente (ej. puerto `8080` ya en uso).
+- **ACTION:** Qué debes cambiar para corregirlo.
 
-**Definición formal.** Módulo de Spring Boot que expone endpoints operativos (`health`, `info`, `metrics`, etc.).
+> **Trampa común:** Ignorar la sección `ACTION:` en los logs de arranque de Spring Boot y mirar solo las últimas líneas del stack trace hace perder mucho tiempo depurando.
 
-**Ejemplo mínimo.** Dependencia `spring-boot-starter-actuator`, exponer `management.endpoints.web.exposure.include=health,info`.
+#### Checkpoint 3.1
+¿Qué sección de la consola de Spring Boot muestra la recomendación concreta cuando actúa un `FailureAnalyzer`?
 
-**Error común.** Exponer actuator sin seguridad en público. Corrección: exponer mínimo, asegurar, separar puerto/red en entornos sensibles.
+Respuesta: La sección `ACTION:` impresa tras `APPLICATION FAILED TO START`.
 
-### Tema 6: Contar operaciones de negocio con Micrometer · Avanzado · 30 min
+</details>
 
-Caso guía: contar guías creadas y medir latencia.
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Micrometer
+#### Paso 1 · Provoca y lee un `FailureAnalyzer` en local
+Arranca dos copias de tu app en el puerto `8080` para observar cómo Spring Boot traduce el error de socket en un mensaje claro con `DESCRIPTION` y `ACTION`.
 
-**Definición formal.** Fachada de métricas para Java; Spring Boot Actuator la integra para exponer contadores, timers, gauges.
+#### Ejercicio verificable 3
+Intermedio. ¿Qué componente interno de Spring Boot transforma excepciones frecuentes de arranque (como puerto ocupado o bean no encontrado) en mensajes con `DESCRIPTION` y `ACTION`?
 
-**Ejemplo mínimo.**
+<details>
+<summary>Ver solución comentada</summary>
+
+`FailureAnalyzer` intercepta excepciones de arranque conocidas para explicar causa y solución accionable en consola.
+
+</details>
+
+**Respuesta esperada:** FailureAnalyzer
+
+</details>
+
+### Tema 4: Actuator, Micrometer y sondas liveness/readiness · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- distinguir **Liveness** (¿reiniciar contenedor?) de **Readiness** (¿quitar temporalmente del balanceador?);
+- instrumentar contadores y timers de negocio con **Micrometer** evitando cardinalidad alta;
+- exponer endpoints operativos seguros en `spring-boot-starter-actuator`.
+
+**Conceptos clave:** `liveness`, `readiness`, `Micrometer`, `cardinalidad`
+
+> **Problema real:** Un equipo conecta su chequeo de base de datos a la sonda de **liveness**. Cuando PostgreSQL tarda 10 segundos en failover, Kubernetes piensa que todos los pods están muertos, los reinicia todos en bucle y empeora la caída.
+
+> **Modelo mental:** **Readiness** es el cartel «Temporalmente no aceptamos clientes» mientras reparas la tubería externa; **Liveness** es reiniciar el proceso entero solo si está congelado internamente y no puede recuperarse jamás por sí solo.
+
+#### Glosario del tema
+
+**cardinalidad en métricas**
+- **Definición técnica:** Cantidad de combinaciones únicas de valores posibles en las etiquetas (*tags*) de una métrica temporal.
+- **En palabras sencillas:** Cuántas series separadas obligas a guardar en memoria por cada etiqueta que agregas a un contador.
+- **Dónde se rompe la comparación:** Poner `userId` o `orderId` como tag en Micrometer crea millones de series distintas y colapsa Prometheus y la memoria de la JVM.
+- **Ejemplo:** `Counter.builder("guias.creadas").tag("tipo", "express").register(meterRegistry).increment();` (baja cardinalidad).
+- **Error típico:** Etiquetar métricas de Prometheus con IDs únicos de usuario, petición o timestamps.
+
+#### ► CÓMO FUNCIONA
+
+```mermaid
+flowchart TD
+  L["Liveness falla (proceso bloqueado)"] --> R["Reinicia el contenedor"]
+  RD["Readiness falla (DB caída temporal)"] --> NR["Balanceador corta tráfico sin reiniciar"]
+```
 
 ```java
 Counter.builder("guias.creadas").register(meterRegistry).increment();
 ```
 
-**Error común.** Métricas con cardinalidad alta en tags (userId, orderId). Corrección: tags de baja cardinalidad.
+> **Trampa común:** Nunca pongas dependencias externas (base de datos, Redis, APIs de terceros) dentro del indicador `liveness`; pertenecen a `readiness`.
 
-### Tema 7: Liveness y readiness sin reinicios en cadena · Avanzado · 25 min
+#### Checkpoint 4.1
+Si la base de datos se reinicia durante 8 segundos, ¿cuál de las dos sondas (`liveness` o `readiness`) debería pasar a `DOWN`?
 
-Caso guía: app viva pero DB no disponible; debe salir de readiness, no reiniciarse infinitamente.
+Respuesta: `readiness` (para pausar tráfico entrante sin matar ni reiniciar tus contenedores en cascada).
 
-#### Probes
+</details>
 
-**Definición formal.** Liveness: el proceso debe reiniciarse si está irrecuperable. Readiness: puede recibir tráfico.
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-```mermaid
-flowchart TD
-  L[Liveness falla] --> R[Restart container]
-  RD[Readiness falla] --> NR[No enviar tráfico]
+#### Paso 1 · Habilita sondas separadas y métrica segura
+Configura `management.endpoint.health.probes.enabled=true` y usa únicamente tags de pocos valores fijos en `Counter.builder(...)`.
+
+#### Ejercicio verificable 4
+Avanzado. ¿Qué sonda de Kubernetes indica simplemente si el contenedor debe dejar de recibir tráfico temporalmente sin ser reiniciado?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+**Readiness** retira la instancia del balanceador mientras se recupera una dependencia o termina el calentamiento, sin destruir el contenedor.
+
+</details>
+
+**Respuesta esperada:** readiness
+
+</details>
+
+### Tema 5: Logging estructurado en producción · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- diferenciar formato legible para terminal local frente a logs JSON parseables en producción;
+- ajustar niveles dinámicos por paquete (`logging.level.com.academia=DEBUG`);
+- redactar campos sensibles (`PII`, tokens, contraseñas) antes de emitir líneas de log.
+
+**Conceptos clave:** `logging estructurado`, `JSON logs`, `PII masking`, `niveles`
+
+#### ► CÓMO FUNCIONA
+
+En desarrollo necesitas texto conciso para leer en pantalla; en producción necesitas JSON estructurado (`timestamp`, `level`, `logger`, `traceId`, `message`) para filtrar en segundos desde Grafana Loki / OpenSearch / CloudWatch.
+
+```properties
+logging.level.com.academia=INFO
+logging.structured.format.console=ecs
 ```
 
-**Error común.** Poner dependencia externa en liveness. Corrección: dependencias externas suelen afectar readiness.
+**Requisito del entorno:** El soporte nativo `logging.structured.format` depende de la versión exacta de Spring Boot (`3.4+`); verifica el formato generado en tu proyecto al activar JSON.
 
-### Tema 8: Logging en Spring Boot: niveles, grupos y logs estructurados en JSON · Avanzado · 40 min
+> **Trampa común:** Volcar el DTO completo de un request en logs de error puede registrar contraseñas, tokens JWT o documentos de identidad en archivos persistentes.
 
-Caso guía: en prod necesitas JSON parseable; en dev, texto legible.
+#### Checkpoint 5.1
+¿Por qué en producción se prefiere emitir logs en JSON de una línea por evento en lugar de bloques multilínea de texto libre?
 
-#### Logging estructurado
+Respuesta: Porque permite indexar y filtrar exactamente por `traceId`, `level` o `status` en herramientas centralizadas sin regex frágiles y sin partir stack traces en eventos separados.
 
-**Definición formal.** Logs con campos consistentes (timestamp, level, logger, message, traceId, etc.), habitualmente JSON en producción.
+</details>
 
-**Ejemplo mínimo.** Configurar nivel: `logging.level.com.academia=DEBUG`. Estructurado: usar encoder/logback config o soporte Boot para structured logging según versión.
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-**Error común.** Loguear secretos/PII. Corrección: masking, campos seleccionados, revisión.
+#### Paso 1 · Revisa niveles y redacción
+Deja `INFO` como nivel base en producción y verifica que ningún `toString()` de modelos con secretos o PII aparezca en mensajes de log.
 
-**Nota de verificación.** Boot 3.5.x soporta structured logging con configuración; verificar formato exacto por versión.
+#### Resumen
+- Configura con `@ConfigurationProperties` y valida al arrancar (*fail-fast*).
+- Lee `FailureAnalyzer` al fallar el arranque y unifica errores HTTP con `ProblemDetail`.
+- Separa `liveness`/`readiness`, vigila cardinalidad en Micrometer y emite JSON estructurado sin secretos.
 
-## Cierre
+#### Ejercicio verificable 5
+Avanzado. ¿Qué problema grave provoca incluir identificadores únicos por usuario (`userId`, `orderId`) como tags de una métrica en Micrometer/Prometheus?
 
-La operación es parte del diseño. Config tipada, fail-fast, métricas, probes y logs hacen el sistema observable y operable.
+<details>
+<summary>Ver solución comentada</summary>
 
-## Checklist
+Dispara **cardinalidad alta**, multiplicando series temporales en memoria hasta degradar o tumbar tanto la aplicación como el servidor de métricas.
 
-- Configuro con `@ConfigurationProperties`.
-- Falla rápido ante config inválida.
-- Expongo Actuator con seguridad.
-- Uso métricas de baja cardinalidad.
-- Distingo liveness/readiness.
+</details>
+
+**Respuesta esperada:** cardinalidad alta
+
+#### En el trabajo
+Diseñar configuración tipada, sondas limpias y métricas de baja cardinalidad desde el inicio convierte despliegues de alto tráfico en operaciones predecibles y fáciles de diagnosticar.
+
+</details>

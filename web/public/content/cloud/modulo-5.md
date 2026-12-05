@@ -1,8 +1,6 @@
 # Módulo 5: APIs con API Gateway
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Qué es API Gateway y tipos de API — REST, HTTP, WebSocket · Avanzado · 35 min
 
@@ -247,11 +245,6 @@ curl -X POST "http://localhost:4566/restapis/$API_ID/dev/_user_request_/entregas
 </details>
 
 ### Laboratorio 6.1 — Construir y desplegar el endpoint
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

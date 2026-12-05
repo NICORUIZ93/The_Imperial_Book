@@ -11,11 +11,12 @@ Sistemas mecánicos, motores, hornos y tanques se describen con las mismas ecuac
 
 ## Aprende construyendo
 
-
 ### Tema 1: Mecánico de traslación · Avanzado · 40 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+Toda masa \(m\) desplazándose linealmente obedece la segunda ley de Newton: la suma de fuerzas (aplicada, amortiguamiento \(b\dot x\) y resorte \(kx\)) iguala a \(m\ddot x\), produciendo exactamente la misma ecuación de segundo orden que un circuito RLC serie.
 
 </details>
 
@@ -44,8 +45,10 @@ python3 verificacion.py
 
 ### Tema 2: Mecánico de rotación · Avanzado · 40 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+En rotación sustituyes fuerza por par (\(\tau\)), masa por momento de inercia (\(J\)), desplazamiento lineal por ángulo (\(\theta\)), amortiguador por fricción viscosa (\(B\dot\theta\)) y resorte por rigidez torsional (\(K\theta\)).
 
 </details>
 
@@ -70,8 +73,10 @@ python3 verificacion.py
 
 ### Tema 3: Motor DC (electromecánico) · Avanzado · 40 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+Un motor DC acopla dos mundos: la malla eléctrica de armadura (\(R, L\), fuerza contraelectromotriz \(e_b = K_b\omega\)) genera un par electromagnético (\(T_m = K_t i_a\)) que acelera el eje mecánico (\(J, B\)).
 
 </details>
 
@@ -98,8 +103,10 @@ python3 verificacion.py
 
 ### Tema 4: Sistemas térmicos e hidráulicos · Avanzado · 40 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+Tanques hidráulicos y hornos térmicos almacenan energía/masa en una capacitancia (\(A\) o \(C_t\)) y pierden flujo a través de una resistencia (\(R\) o \(R_t\)), dando lugar a sistemas de primer orden con constante de tiempo \(\tau = RC\).
 
 </details>
 
@@ -125,8 +132,10 @@ python3 verificacion.py
 
 ### Tema 5: Analogías entre sistemas eléctricos, mecánicos y térmicos · Avanzado · 40 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+Independientemente de si el sistema almacena energía cinética (\(m, J\)), magnética (\(L\)) o potencial/eléctrica (\(k, C\)), las ecuaciones dinámicas y criterios de \(\omega_n\) y \(\zeta\) son idénticos: dominar la forma canónica resuelve todos los dominios a la vez.
 
 </details>
 

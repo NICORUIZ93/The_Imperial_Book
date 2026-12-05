@@ -11,13 +11,7 @@ Con impedancias en Laplace, un circuito se resuelve como si solo tuviera resiste
 
 ## Aprende construyendo
 
-
 ### Tema 1: Impedancias de resistencia, bobina y condensador en s · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -40,11 +34,6 @@ python3 verificacion.py
 </details>
 
 ### Tema 2: Circuitos pasivos: divisor de voltaje · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

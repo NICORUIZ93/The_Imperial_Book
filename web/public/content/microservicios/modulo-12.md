@@ -1,178 +1,244 @@
-# Módulo 12 · Config y service discovery en Node
+# Módulo 12 · Configuración portable y Service Discovery en Node.js
 
-Un microservicio Node debe poder cambiar de entorno sin cambiar código: puertos, URLs, credenciales y flags salen de configuración. Además, en sistemas dinámicos, los servicios necesitan descubrirse sin IPs hardcodeadas. Este módulo cubre estructura, dotenv, Consul y configuración centralizada.
+Un microservicio Node.js preparado para producción cambia de entorno (desarrollo, staging, producción) sin editar una sola línea de código fuente: puertos, URLs de bases de datos, timeouts y secretos se inyectan y validan estrictamente en arranque, mientras las ubicaciones dinámicas de servicios se resuelven mediante Service Discovery o DNS de plataforma sin IPs hardcodeadas.
 
-**Entorno de referencia verificado (2026-05-22):** Node.js v24.18.0. dotenv se puede ejecutar si se instala; Consul/config server requieren infraestructura externa, con **Nota de verificación** honesta.
+## Objetivos del módulo
+
+- Organizar proyectos Node.js por responsabilidades limpias (`api`, `app`, `domain`, `infra`, `config`) sin convertirse en carpetas vacías ni espagueti en `index.js`.
+- Cargar y validar variables de entorno al inicio (esquema Zod + `dotenv` local, separando secretos en producción).
+- Resolver direcciones efímeras mediante **Service Discovery** (Consul / Kubernetes DNS) respetando health checks y TTL.
+- Aplicar configuración centralizada con esquema validado y rollouts seguros evitando caídas por typos en caliente.
 
 ## Aprende construyendo
 
-### Tema 1: Estructura de carpetas escalable · Intermedio · 90 min
+### Tema 1: Estructura de proyecto escalable en Node.js · Intermedio · 90 min
 
-Caso guía: evitar que `index.js` crezca con rutas, DB, reglas y config mezcladas.
+> **Problema real:** Todo empieza en `index.js` con 150 líneas; al año el archivo supera 3.000 líneas mezclando rutas Express, consultas SQL, lógica fiscal y lectura suelta de `process.env`.
 
-#### Separación por responsabilidades
-
-**Definición formal.** Una estructura escalable organiza código por límites de responsabilidad (transporte, aplicación, dominio, infraestructura, config) para reducir acoplamiento y facilitar tests.
-
-**Para qué sirve.** Mantener cambios localizados y onboarding simple.
-
-**Cuándo usarlo / cuándo no.** Úsalo desde que el servicio tiene más de un endpoint/regla. No sobre-diseñes con docenas de carpetas vacías en un PoC.
+> **Modelo mental:** Organiza cada microservicio en cinco capas claras (`api -> app -> domain <- infra` + `config`), de modo que las reglas de negocio en `domain` jamás dependan de Express, Fastify ni de los drivers concretos de base de datos.
 
 ```mermaid
 flowchart TD
-  A[src/] --> B[api/]
-  A --> C[app/]
-  A --> D[domain/]
-  A --> E[infra/]
-  A --> F[config/]
+  A[src/] --> B[api/: HTTP y validacion]
+  A --> C[app/: Casos de uso]
+  A --> D[domain/: Reglas puras]
+  A --> E[infra/: DB, HTTP, Brokers]
+  A --> F[config/: Env validado]
 ```
 
-**Ejemplo mínimo enfocado (ejecutable).**
+<details>
+<summary>Capa 1: Versión esencial — Responsabilidades por carpeta</summary>
 
 ```bash
 mkdir -p nm4-structure/src/{api,app,domain,infra,config}
-cd nm4-structure
-find src -maxdepth 2 -type d | sort
+find nm4-structure/src -maxdepth 2 -type d | sort
 ```
 
-**Caso de uso real.** `api` valida HTTP, `app` orquesta casos de uso, `domain` reglas, `infra` DB/clientes.
+- `api/`: controladores HTTP, middlewares y esquemas Zod/DTO de frontera.
+- `app/`: orquestación de casos de uso, transacciones y puertos.
+- `domain/`: entidades, políticas e invariantes testables sin red ni BD.
+- `infra/`: implementaciones concretas de PostgreSQL/Prisma, Redis, Kafka y clientes externos.
+- `config/`: lectura y validación estricta de variables de entorno al arrancar.
 
-**Error común.** “Carpetas por tipo técnico” sin límites de dominio en sistemas grandes. **Síntoma.** cambios cruzan muchas carpetas. **Causa.** acoplamiento. **Corrección.** combinar por módulo/dominio cuando crece.
+</details>
 
-**Verificación (Node 24.18.0/entorno shell, 2026-05-22).** Salida lista directorios `src/api`, `src/app`, etc.
+<details>
+<summary>Capa 2: Profundización profesional — Cuándo agrupar por feature/módulo</summary>
 
-### Tema 2: dotenv · Básico · 60 min
+Si un servicio alberga varios subdominios claros (p. ej. un monolito modular en Node), estructura primero por **módulo de negocio** (`modules/orders/{api,domain,infra}`) y solo al final separa infraestructura compartida; evita obligar a navegar 15 carpetas globales separadas para tocar una sola regla de pedido.
 
-Caso guía: configurar puerto y URL de DB sin hardcodear.
+</details>
 
-#### Variables de entorno y `.env`
+> **Trampa común:** Importar `process.env.DATABASE_URL` o `express.Request` directamente dentro de funciones en `domain/`: vuelve imposibles los tests unitarios puros y esconde dependencias implícitas.
 
-**Definición formal.** `dotenv` carga pares clave/valor desde un archivo `.env` a `process.env` (normalmente en desarrollo).
+### Glosario del tema
 
-**Para qué sirve.** Facilitar configuración local sin commitear secretos.
+- **Separación de capas**: organización del código que obliga a depender desde detalles técnicos (`api`/`infra`) hacia el núcleo estable (`domain`).
+- **Configuración fail-fast**: lectura y validación central de todas las variables requeridas en `config/` antes de abrir el puerto HTTP.
 
-**Cuándo usarlo / cuándo no.** Úsalo en dev/local. No dependas de `.env` como mecanismo de secretos en producción; usa secret manager/plataforma. No commitees `.env`.
+### Ejercicio verificable
 
-**Ejemplo mínimo enfocado (ejecutable).**
+Si necesitas cambiar el driver de caché de memoria local a Redis, ¿qué única carpeta interna debería modificarse si aplicaste capas limpias?
 
-```bash
-mkdir -p nm4-dotenv
-cd nm4-dotenv
-npm init -y >/dev/null
-npm i dotenv >/dev/null
-```
+<details>
+<summary>Ver solución comentada</summary>
 
-Crea el archivo `.env`:
+Exclusivamente `infra/` (y el registro/inyección en arranque junto con `config/` si añade URL Redis). Los archivos dentro de `domain/` y `app/` dependen de una interfaz/puerto de caché y no cambian ni una línea.
 
-```env
-PORT=3001
-```
+</details>
 
-Crea el archivo `app.mjs`:
+---
+
+### Tema 2: Variables de entorno con `dotenv` y validación en arranque · Básico · 60 min
+
+> **Problema real:** Un microservicio arranca "sano" en producción sin `PAYMENT_WEBHOOK_SECRET`; pasa el health check y tres horas después explota silenciosamente al recibir el primer cobro real, o peor: alguien sube por accidente el `.env` con claves AWS a GitHub.
+
+> **Modelo mental:** Los archivos `.env` + `dotenv` son solo una comodidad de **desarrollo local** ignorada en `.gitignore`. En producción las variables vienen del sistema operativo/orquestador y se validan con **Zod** en la línea 1 del arranque (o falla rápido antes de escuchar tráfico).
+
+<details>
+<summary>Capa 1: Versión esencial — Carga local `.env` y validación fail-fast</summary>
 
 ```js
-import 'dotenv/config';
-console.log(process.env.PORT);
+// config.mjs (ejemplo con Zod)
+import { z } from 'zod';
+
+const EnvSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  DATABASE_URL: z.string().url(),
+});
+
+export function loadConfig(rawEnv = process.env) {
+  return EnvSchema.parse(rawEnv); // Lanza ZodError en el segundo 0 si falta algo
+}
 ```
 
-```bash
-node app.mjs
-```
+Recuerda: añade `.env` al `.gitignore`, mantén un **`.env.example`** sin secretos reales documentando qué claves espera el servicio, y en Node 20.6+/24 incluso dispones del flag nativo `node --env-file=.env app.mjs`.
 
-**Caso de uso real.** `DATABASE_URL`, `LOG_LEVEL`, `OTEL_EXPORTER_OTLP_ENDPOINT`.
+</details>
 
-**Error común.** Commitear `.env` con secretos. **Síntoma.** credenciales filtradas. **Causa.** mala higiene de repo. **Corrección.** `.gitignore`, `.env.example`, secret manager.
+<details>
+<summary>Capa 2: Profundización profesional — Gestión de secretos en producción</summary>
 
-**Verificación (Node 24.18.0, dotenv instalado, 2026-05-22).** Salida: `3001`.
+Nunca empaquetes archivos `.env` dentro de imágenes Docker ni pongas claves privadas en variables visibles en logs de despliegue sin máscara. En nube usa secret managers reales (AWS Secrets Manager, GCP Secret Manager, Vault, Kubernetes Secrets cifrados en reposo / External Secrets Operator).
 
-### Tema 3: Service Discovery con Consul · Intermedio · 90 min
+</details>
 
-Caso guía: `orders` necesita llamar `billing` sin saber IP fija.
+> **Trampa común:** Leer `const secret = process.env.JWT_SECRET || 'dev-secret'` como fallback: si olvidas definir `JWT_SECRET` en producción, el servicio arranca firmando tokens JWT con el texto público `'dev-secret'`.
 
-#### Descubrimiento de servicios
+### Glosario del tema
 
-**Definición formal.** Service discovery es el mecanismo por el cual servicios registran su ubicación y otros los consultan dinámicamente. Consul es una herramienta que provee catálogo, health checks y KV.
+- **`--env-file` / `dotenv`**: carga de pares clave/valor desde archivo local hacia `process.env` para desarrollo.
+- **`.env.example`**: plantilla versionada sin valores sensibles que sirve de contrato documental del entorno necesario.
 
-**Para qué sirve.** Evitar IPs hardcodeadas en entornos dinámicos (contenedores, autoscaling).
+### Ejercicio verificable
 
-**Cuándo usarlo / cuándo no.** Úsalo cuando hay instancias efímeras o múltiples servicios. No lo necesitas en un monolito o dos servicios fijos en dev simple.
+¿Por qué `const port = process.env.PORT || 'dev'` o un fallback inseguro de secreto `process.env.API_KEY ?? 'test'` es peligroso en producción?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Enmascara configuraciones faltantes en el despliegue: en vez de detener inmediatamente el contenedor durante el rollout permitiendo que Kubernetes aborte el despliegue roto, deja corriendo un servicio vulnerable o defectuoso aceptando tráfico real.
+
+</details>
+
+---
+
+### Tema 3: Service Discovery con Consul / DNS dinámico · Intermedio · 90 min
+
+> **Problema real:** Configuraste `BILLING_URL=http://10.0.0.2:3000` al arrancar; durante un pico el autoescalador crea nuevas instancias en `.4` y `.5` y destruye la `.2`, dejando a `orders` enviando tráfico al vacío.
+
+> **Modelo mental:** Service Discovery (Consul, etcd o Kubernetes DNS) mantiene actualizado un directorio vivo de instancias sanas tras health checks activos. Los clientes consultan periódicamente con TTL breve o resolución DNS sin retener IPs obsoletas.
 
 ```mermaid
 flowchart LR
-  B[Billing] -->|register| C[Consul]
-  O[Orders] -->|lookup billing| C
-  O -->|HTTP/gRPC| B
+  B[Billing Instance] -->|Register + Health| C[Consul / Registry]
+  O[Orders Service] -->|Lookup billing| C
+  O -->|HTTP / gRPC| B
 ```
 
-**Ejemplo mínimo enfocado (ejecutable: lógica de lookup).**
-
-```bash
-mkdir -p nm4-discovery
-cd nm4-discovery
-```
-
-Crea el archivo `lookup.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Simulación de lookup y selección balanceada</summary>
 
 ```js
-const catalog = { billing: ['http://10.0.0.2:3000', 'http://10.0.0.3:3000'] };
-function pick(name) { return catalog[name][0]; }
-console.log(pick('billing'));
+// lookup.mjs
+const catalog = {
+  billing: ['http://10.0.0.2:3000', 'http://10.0.0.3:3000'],
+};
+
+function pickRoundRobin(name, counter) {
+  const instances = catalog[name] ?? [];
+  if (instances.length === 0) throw new Error(`No healthy instances for ${name}`);
+  return instances[counter % instances.length];
+}
+
+console.log(pickRoundRobin('billing', 0));
+console.log(pickRoundRobin('billing', 1));
 ```
 
-```bash
-node lookup.mjs
-```
+</details>
 
-**Caso de uso real.** Consul DNS/API o Kubernetes Service discovery.
+<details>
+<summary>Capa 2: Profundización profesional — Consul DNS vs Kubernetes Services</summary>
 
-**Error común.** Cachear ubicación para siempre. **Síntoma.** llamadas a instancias muertas. **Causa.** no refrescar catálogo/health. **Corrección.** TTL, health checks, DNS SRV o client-side balancing.
+- En infraestructura basada en VMs o Nomad, **Consul** aporta registro dinámico + KV + health checks HTTP/TCP cada pocos segundos.
+- En **Kubernetes**, `http://billing-service:3000` ya integra descubrimiento L4/DNS mediante Endpoints actualizados automáticamente por las sondas `readinessProbe`, evitando tener que añadir SDKs de Consul dentro de cada microservicio Node.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `http://10.0.0.2:3000`. **Nota de verificación:** Consul real requiere agente/server Consul y registro con health check.
+</details>
 
-### Tema 4: Configuración centralizada · Intermedio · 90 min
+> **Trampa común:** Cachear indefinidamente la IP resuelta de un servicio al arrancar el servidor (`dns.lookup` único guardado en variable global).
 
-Caso guía: cambiar un timeout en 20 instancias sin redeploy manual archivo por archivo.
+### Glosario del tema
 
-#### Config server / config centralizada
+- **Registro con Health Check**: comprobación periódica (`/health`) tras la cual el registro retira automáticamente nodos colgados del tráfico entrante.
+- **Endpoints (Kubernetes)**: lista dinámica de IPs activas y listas asociada a un `Service` lógico.
 
-**Definición formal.** Configuración centralizada es un sistema donde la configuración se gestiona en un servicio/fuente común y los servicios la leen dinámicamente o al iniciar, con control de versiones y auditoría.
+### Ejercicio verificable
 
-**Para qué sirve.** Consistencia, auditoría, cambios controlados y reducción de drift.
+¿Por qué un health check pasivo ("el proceso responde TCP") es insuficiente frente a un `readiness` HTTP real antes de recibir tráfico en discovery?
 
-**Cuándo usarlo / cuándo no.** Úsalo en flotas medianas/grandes. No centralices secretos inseguros; no hagas hot-reload de config crítica sin validación.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Ejemplo mínimo enfocado (ejecutable).**
+Un proceso Node puede estar vivo aceptando conexiones TCP mientras aún no conecta a su pool PostgreSQL o está en drenado de apagado (`SIGTERM`). Solo un `readiness` real confirma capacidad de atender peticiones sanas.
 
-```bash
-mkdir -p nm4-config
-cd nm4-config
-```
+</details>
 
-Crea el archivo `config.mjs`:
+---
+
+### Tema 4: Configuración centralizada sin fallos por hot-reload · Intermedio · 90 min
+
+> **Problema real:** Cambias dinámicamente un timeout en caliente en el Config Server sin validar el esquema; un typo (`"timeoutMs": "500O"` con letra O) tumba al instante las 20 réplicas vivas en producción simultáneamente.
+
+> **Modelo mental:** La configuración centralizada aporta un único historial auditable y versionado (Consul KV, AWS AppConfig, ConfigMaps), pero los cambios deben **validarse contra esquema (Zod) antes de aplicarse** y desplegarse progresivamente (Canary), nunca mutar en vivo a ciegas en toda la flota a la vez.
+
+<details>
+<summary>Capa 1: Versión esencial — Lectura y validación defensiva en runtime</summary>
 
 ```js
-const central = { timeoutMs: 5000, featureX: true };
-function readConfig() { return { ...central }; }
-console.log(readConfig().timeoutMs);
+// central-config.mjs
+function applyRemoteConfig(current, incoming) {
+  if (typeof incoming.timeoutMs !== 'number' || incoming.timeoutMs <= 0) {
+    throw new Error('Invalid config rejected; keeping last known good');
+  }
+  return { ...current, ...incoming };
+}
+
+let activeCfg = { timeoutMs: 5000, featureNewCheckout: false };
+console.log(applyRemoteConfig(activeCfg, { timeoutMs: 2500 }));
 ```
 
-```bash
-node config.mjs
-```
+</details>
 
-**Caso de uso real.** Spring Cloud Config, Consul KV, AWS AppConfig, Parameter Store.
+<details>
+<summary>Capa 2: Profundización profesional — Config inmutable vs Feature Flags</summary>
 
-**Error común.** Cambiar config en caliente sin validar. **Síntoma.** outage masivo por typo. **Causa.** falta validación/rollout. **Corrección.** schema de config, canary, auditoría, rollback.
+Distingue dos cosas diferentes:
+1. **Parámetros estructurales** (conexiones BD, URLs, límites de pool): trata el cambio como configuración **inmutable** acompañada de rollout normal de pods en Kubernetes.
+2. **Interruptores rápidos de producto (Feature Flags / Percentajes)**: usa plataformas específicas (OpenFeature, Unleash, LaunchDarkly, AppConfig) con rollback instantáneo y separación de blast radius sin reiniciar procesos.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `5000`. **Nota de verificación:** herramientas reales requieren infraestructura y credenciales; validar con entorno de staging.
+</details>
 
-## Cierre
+> **Trampa común:** Permitir recarga en vivo sin fallback *Last Known Good* ni validación de tipos sobre cambios remotos en producción.
 
-La configuración y el discovery son parte del contrato operativo del microservicio. Código limpio sin config portable ni discovery se vuelve frágil al escalar.
+### Glosario del tema
 
-## Checklist
+- **Configuration Drift**: divergencia progresiva entre entornos o réplicas cuando la configuración se edita manualmente por servidor en lugar de venir de fuente única versionada.
+- **Feature Flag**: conmutador runtime auditado para activar, segmentar o apagar capacidades de negocio sin nuevo despliegue de código.
 
-- Separo config por entorno y no hardcodeo secretos.
-- Tengo estructura de carpetas con responsabilidades claras.
-- Entiendo cuándo usar dotenv vs secret manager/config central.
-- Puedo explicar service discovery y sus riesgos de stale cache.
+### Ejercicio verificable
+
+Si gestionas 20 réplicas en Kubernetes, ¿por qué conviene separar configuración estructural (ConfigMaps inmutables con rolling update) de feature flags de negocio en runtime?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque cambiar URLs o tamaños de pool requiere validar arranque limpio (`readiness`) por etapas en rolling update, mientras que apagar una funcionalidad defectuosa al 1% de usuarios necesita efecto inmediato (< 1 s) vía Feature Flag sin esperar reinicios de contenedores.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+La portabilidad y estabilidad de un microservicio Node.js nacen antes de recibir el primer request: separación limpia de capas, variables `.env` estrictas solo en desarrollo y validadas con Zod al arrancar en cualquier entorno, discovery conectado a salud real y cambios de configuración centralizada validados con rollback garantizado.

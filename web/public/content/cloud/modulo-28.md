@@ -1,8 +1,6 @@
 # Módulo 28: FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Cost Explorer — costos sintetizados a partir de tu estado real · Avanzado · 35 min
 
@@ -46,7 +44,6 @@ En el comando, `--time-period` es la bandera que acota el rango de fechas a anal
 **Cómo crece tu proyecto:** este reporte te permite estimar, mientras desarrollas, cuánto costaría en AWS real la infraestructura que el proyecto va acumulando módulo a módulo.
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Genera el reporte local de costes del entorno de entregas y relaciona sus filas con recursos creados. Etiquétalo como estimación sintetizada: no es una factura ni predice el gasto real.
-
 
 </details>
 
@@ -152,7 +149,6 @@ aws s3 ls s3://demo-facturacion/focus/ --recursive
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Exporta el coste de laboratorio y valida columnas, moneda y periodo antes de agregarlo. Una fila con unidad distinta debe detectarse en vez de sumarse silenciosamente al total.
 
-
 </details>
 
 <details>
@@ -218,7 +214,6 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=dem
 **Cuándo no usarlo:** no confíes en `tag-resources` para validar que el recurso existe realmente; acepta ARNs arbitrarios sin verificar el servicio referenciado.
 
 **Cómo crece tu proyecto:** esta etiqueta común permite auditar de un vistazo todos los recursos que pertenecen al proyecto integrador, sin importar el servicio.
-
 
 </details>
 
@@ -292,7 +287,6 @@ AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Asume el rol de prueba del consumidor y registra identidad y expiración sin imprimir el secreto. Comprueba aislamiento entre cuentas del laboratorio y documenta la validación adicional requerida en producción.
 
-
 </details>
 
 <details>
@@ -320,11 +314,6 @@ AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
 
 ### Laboratorio 29.1 — Costo sintetizado y exportación FOCUS
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -334,11 +323,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 29.2 — Descubrimiento centralizado por etiqueta
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

@@ -58,103 +58,48 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 9,
+   "topicCount": 4,
    "topics": [
-    {
-     "title": "Prerrequisitos",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 1,
-      "fragment": "prerrequisitos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Estructura del proyecto",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 2,
-      "fragment": "estructura-del-proyecto"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "build.gradle.kts (raíz)",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 3,
-      "fragment": "build-gradle-kts-raiz"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "settings.gradle.kts",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 4,
-      "fragment": "settings-gradle-kts"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "docker-compose.yml (Kafka + Schema Registry)",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 5,
-      "fragment": "docker-compose-yml-kafka-schema-registry"
-     },
-     "sources": [],
-     "courseSources": []
-    },
     {
      "title": "Kafka, particiones y consumer groups",
      "status": "actual",
      "current": {
       "module": "1",
-      "order": 6,
+      "order": 1,
       "fragment": "tema-1-kafka-particiones-y-consumer-groups"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "RabbitMQ, acks y DLQ",
+     "title": "RabbitMQ, acks y DLQ para mensajes venenosos",
      "status": "actual",
      "current": {
       "module": "1",
-      "order": 7,
-      "fragment": "tema-2-rabbitmq-acks-y-dlq"
+      "order": 2,
+      "fragment": "tema-2-rabbitmq-acks-y-dlq-para-mensajes-venenosos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Schema Registry y evolución",
+     "title": "Schema Registry y evolución de esquemas",
      "status": "actual",
      "current": {
       "module": "1",
-      "order": 8,
-      "fragment": "tema-3-schema-registry-y-evolucion"
+      "order": 3,
+      "fragment": "tema-3-schema-registry-y-evolucion-de-esquemas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Idempotencia en consumidores",
+     "title": "Idempotencia en consumidores ante redeliveries",
      "status": "actual",
      "current": {
       "module": "1",
-      "order": 9,
-      "fragment": "tema-4-idempotencia-en-consumidores"
+      "order": 4,
+      "fragment": "tema-4-idempotencia-en-consumidores-ante-redeliveries"
      },
      "sources": [],
      "courseSources": []
@@ -164,5 +109,5 @@
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

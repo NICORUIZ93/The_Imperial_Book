@@ -1,8 +1,6 @@
 # Módulo 2: Sistema de archivos y streams
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: fs/promises frente a callbacks · Intermedio · 45 min
 
@@ -167,11 +165,6 @@ Response.arrayBuffer: 11 bytes
 </details>
 
 ### Tema 3: Streams básicos: Readable, Writable y Transform · Intermedio · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

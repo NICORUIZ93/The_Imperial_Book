@@ -2,13 +2,7 @@
 
 ## Aprende construyendo
 
-
 ### Tema 1: Dockerfile multi-stage para Node · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -196,11 +190,6 @@ CMD ["node", "src/server.js"]
 
 ### Tema 3: PM2, contenedores y zero-downtime deploys · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -310,11 +299,6 @@ curl -i http://127.0.0.1:3000/ready
 </details>
 
 ### Tema 4: Nginx como reverse proxy y serverless · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

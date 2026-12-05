@@ -2,11 +2,16 @@
 
 ## Aprende construyendo
 
-
 ### Tema 1: Worker Threads para trabajo CPU-bound · Intermedio · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Problema real:** Un cálculo intensivo en memoria congela el hilo único del Event Loop de Node.js impidiendo que las demás peticiones HTTP reciban respuesta durante segundos.
+
+> **Modelo mental:** **Worker Threads (`node:worker_threads`)** ejecutan JavaScript pesado en hilos paralelos separados con canales de mensaje, dejando libre al Event Loop principal para aceptar I/O de red sin bloqueos.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- El hilo principal de Node atiende miles de peticiones de red siempre que **no bloquees la CPU**; delega cálculos síncronos largos o cifrado pesado a `Worker` dedicados (o pools como Piscina) escuchando `message` y `error` y acotando siempre entradas.
 
 </details>
 
@@ -71,8 +76,12 @@ node src/calcular.js
 
 ### Tema 2: Cluster module y balanceo entre procesos · Intermedio · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** Un proceso Node solo aprovecha un núcleo CPU; **`node:cluster`** o múltiples réplicas de contenedor detrás de Kubernetes escalan horizontalmente aprovechando `os.availableParallelism()` sin compartir estado mutado en RAM local.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Arranca tantos workers como núcleos necesites (`cluster.fork()` en host físico o réplicas de contenedor 1:1 en Kubernetes) externalizando siempre cachés, sesiones y locks hacia Redis o PostgreSQL.
 
 </details>
 
@@ -138,8 +147,12 @@ kill -TERM PID_IMPRESO_POR_TU_PRIMARIO
 
 ### Tema 3: Redis para caché, idempotencia y Pub/Sub · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** Redis actúa como almacenamiento compartido en memoria para tres patrones distintos en Node: **Cache-Aside con TTL (`EX`)** contra lecturas lentas, **Idempotencia atómica (`NX EX`)** contra doble procesamiento, y **Pub/Sub efímero** entre instancias cuando no necesitas persistencia de cola.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Usa `redis.set(key, val, { NX: true, EX: ttl })` para reclamar operaciones únicas sin condición de carrera y recuerda que Pub/Sub estándar entrega en vivo sin almacenar mensajes si no hay suscriptores conectados.
 
 </details>
 
@@ -233,8 +246,12 @@ await publisher.quit();
 
 ### Tema 4: Colas de trabajo con BullMQ · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** Para trabajos diferibles o picos de tráfico (emails, PDFs, miniaturas), encola con **BullMQ sobre Redis**: persiste cada `jobId`, aplica reintentos con `exponential` backoff e idempotencia en el `Worker` sin frenar el servidor HTTP.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Desacopla productores HTTP de workers pesados con `Queue` + `Worker` en `bullmq`, fija `jobId` únicos para evitar encolados repetidos, limita `concurrency` y captura eventos `failed` y `error`.
 
 </details>
 
@@ -355,8 +372,12 @@ Fuente: [arquitectura de Immich](https://docs.immich.app/developer/architecture)
 
 ### Tema 5: PM2, memory leaks y heap snapshots · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** Un proceso Node long-running crece hasta `OOMKilled` cuando colecciones globales o listeners quedan retenidos sin techo ni limpieza; compara **Heap Snapshots** espaciados bajo carga para identificar qué *retainer* impide al GC liberar memoria.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Nunca acumules datos históricos ni cachés ilimitadas en `Map`/`Array` globales; fija cotas máximas (LRU + TTL), elimina listeners al finalizar streams/sockets y diagnostica crecimiento sostenido comparando heap snapshots en producción/staging.
 
 </details>
 
@@ -414,11 +435,6 @@ module.exports = {
 
 ### 1. Crea el proyecto y Redis
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -445,11 +461,6 @@ docker run --name redis-laboratorio-despachos -p 127.0.0.1:6379:6379 -d redis:7.
 
 ### 2. Implementa el cálculo CPU-bound
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -467,11 +478,6 @@ parentPort.postMessage({ guia: workerData.guia, puntuacion });
 </details>
 
 ### 3. Implementa cluster, límite de Workers y productor
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -568,11 +574,6 @@ if (cluster.isPrimary) {
 
 ### 4. Implementa el consumidor con reintento y cierre
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -610,11 +611,6 @@ process.on("SIGTERM", cerrar);
 
 ### 5. Ejecuta y observa
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -641,11 +637,6 @@ time curl -s 'http://127.0.0.1:3000/etiqueta?guia=RF-202'
 </details>
 
 ### 6. Verificación y cierre
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

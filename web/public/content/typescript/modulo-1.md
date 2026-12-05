@@ -6,7 +6,6 @@ Una API puede compilar, pasar pruebas y aun romper consumidores o duplicar cobro
 
 Cada tema comienza en una carpeta vacía y constituye un proyecto independiente. Escribe manualmente todos los archivos indicados: no copies ni abras ejemplos de la academia y no reutilices archivos de otros temas. Las pruebas de concurrencia son locales y acotadas; no necesitan credenciales reales, servicios externos, CI ni despliegues.
 
-
 ### Tema 1: Tipos estáticos dentro, datos desconocidos en la frontera · Avanzado · 45 min
 
 <details open>
@@ -802,11 +801,6 @@ flowchart LR
 </details>
 
 ### Proyecto: API contractual con efectos recuperables
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

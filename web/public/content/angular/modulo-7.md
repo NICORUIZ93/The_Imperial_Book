@@ -1,63 +1,87 @@
 # Módulo 7: HttpClient e interceptores
 
+> Aprende a consumir APIs REST en Angular con tipado seguro, integrar respuestas con signals sin suscripciones colgadas, centralizar autenticación y manejo de errores mediante interceptores funcionales y probar todo sin red usando `HttpTestingController`.
 
 ## Aprende construyendo
 
-
-### Tema 1: HttpClient (fetch por defecto) y peticiones tipadas · Intermedio · 40 min
+### Tema 1: HttpClient y peticiones tipadas con signals · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con HttpTestingController real (sin ningún servidor HTTP real levantado), que un servicio con HttpClient realiza exactamente la petición esperada y procesa correctamente la respuesta tipada del servidor.
+#### Objetivos
+Al terminar este tema podrás:
+- configurar `provideHttpClient()` usando el transporte `fetch` moderno por defecto;
+- tipar respuestas HTTP con interfaces TypeScript e integrarlas con `toSignal()`;
+- verificar peticiones salientes en memoria usando `HttpTestingController` sin levantar servidor real.
 
-#### ► LA ANALOGÍA
-**Conceptos clave:** `provideHttpClient()`, backend `fetch` por defecto, peticiones tipadas, integración con signals.
+**Conceptos clave:** `HttpClient`, `provideHttpClient`, `FetchBackend`, `HttpTestingController`
 
-`HttpClient` es el servicio inyectable de Angular para realizar peticiones HTTP, devolviendo Observables (Módulo 6) por cada petición realizada, que se resuelven una única vez con la respuesta del servidor (o se rechazan con un error) y luego se completan automáticamente. En Angular 22, `HttpClient` usa por defecto la API `fetch()` nativa como transporte (`FetchBackend`), en vez de `XMLHttpRequest`, lo que encaja con Server-Side Rendering (Módulo 11), donde `fetch` existe sin polyfills. Por eso `withFetch()` ya no hace falta: la propia definición de tipos de Angular 22 lo marca `@deprecated`, con la nota «`withFetch` is not required anymore. `FetchBackend` is the default `HttpBackend`». Lo verás en tutoriales y proyectos anteriores; en código nuevo, `provideHttpClient()` basta, y solo hace falta declararlo para **configurarlo** con funciones como `withInterceptors()` (Tema 2).
+> **Problema real:** Un servicio hace llamadas `fetch` dispersas sin tipado ni cancelación automática, y cada componente repite flags `cargando` y `error`. Al cambiar el nombre de un campo JSON, fallan pantallas en producción sin aviso previo.
 
-Tipar las respuestas HTTP con interfaces TypeScript (`interface Usuario { id: number; nombre: string; }`, y luego `this.http.get<Usuario[]>('/api/usuarios')`) no valida en tiempo de ejecución que la respuesta real del servidor efectivamente tenga esa forma (TypeScript se borra completamente al compilar, Módulo 0), pero sí proporciona autocompletado y verificación de tipos en tiempo de compilación sobre cómo el código consume esa respuesta, capturando errores comunes como acceder a una propiedad mal escrita o asumir un tipo incorrecto para un campo, exactamente en el momento de escribir el código, no en producción.
+> **Modelo mental:** `HttpClient` es un servicio de mensajería tipado: declaras en `app.config.ts` la oficina central (`provideHttpClient()`) y cada método pide un sobre concreto (`get<Usuario[]>`) que luego puedes transformar directamente en un `signal` reactivo.
 
-Combinar `HttpClient` con `toSignal()` (Módulo 6) convierte directamente el Observable de una petición HTTP en un signal legible de forma síncrona en plantillas y `computed()`, unificando el modelo de datos de la aplicación bajo signals incluso cuando el origen de esos datos es una petición asíncrona de red, evitando la necesidad de gestionar manualmente un estado de "cargando/cargado/error" con propiedades sueltas del componente.
+#### Glosario del tema
 
-**Analogía:** `HttpClient` es como un mensajero especializado que sabe exactamente cómo pedir información a un servidor remoto y traer la respuesta de vuelta; tipar la respuesta es como pedirle al mensajero que traiga la información en un formato específico y conocido de antemano, para que quien la reciba sepa exactamente qué esperar sin tener que inspeccionarla manualmente.
+**HttpTestingController**
+- **Definición técnica:** Utilidad oficial de `@angular/common/http/testing` que intercepta peticiones reales de `HttpClient` en pruebas unitarias sin abrir sockets de red.
+- **En palabras sencillas:** Un mostrador de pruebas que captura tus peticiones HTTP, comprueba URL/método/cabeceras y responde al instante con datos simulados.
+- **Dónde se rompe la comparación:** No valida que tu interfaz TypeScript coincida con el backend real en producción; solo prueba cómo tu código cliente reacciona ante la forma esperada.
+- **Ejemplo:** `httpTesting.expectOne('/api/usuarios').flush([{ id: 1, nombre: 'Ana' }]);`.
+- **Error típico:** Olvidar `httpTesting.verify()` al final de cada test y dejar peticiones pendientes sin comprobar.
 
-**Diagrama — HttpTestingController intercepta antes de la red:**
+#### ► CÓMO FUNCIONA
 
+En Angular moderno, `provideHttpClient()` registra `FetchBackend` por defecto sin requerir configuración extra para SSR. Cada llamada como `this.http.get<Usuario[]>('/api/usuarios')` devuelve un `Observable` frío que dispara la petición solo al suscribirse (o al enlazarlo con `toSignal()`).
+
+```mermaid
+flowchart LR
+  S["UsuariosService (inject HttpClient)"] -->|"get&lt;Usuario[]&gt;"| T["HttpTestingController / FetchBackend"]
+  T -->|"flush(datos) / Respuesta HTTP"| R["Signal / Observable tipado"]
 ```
-┌────────────────┐   http.get('/api/usuarios')   ┌──────────────────────┐
-│ UsuariosService │ ──────────────────────────────▶│ HttpTestingController │
-└────────────────┘                                 │  (nunca sale a red)   │
-                                                     └──────────────────────┘
-                                                              │ peticion.flush([...])
-                                                              ▼
-                                                     ┌──────────────────────┐
-                                                     │ respuesta simulada    │
-                                                     │ entregada al servicio │
-                                                     └──────────────────────┘
-```
-
-**Código del ejemplo:**
 
 ```ts
-// app.config.ts (Angular 22: fetch ya es el transporte por defecto)
-providers: [provideHttpClient()]
+// app.config.ts
+export const appConfig: ApplicationConfig = {
+  providers: [provideHttpClient()],
+};
 
-interface Usuario { id: number; nombre: string; }
-private http = inject(HttpClient);
-usuarios = toSignal(this.http.get<Usuario[]>('/api/usuarios'), { initialValue: [] });
+// usuarios.service.ts
+export interface Usuario { id: number; nombre: string; }
+
+@Injectable({ providedIn: 'root' })
+export class UsuariosService {
+  private readonly http = inject(HttpClient);
+  readonly usuarios = toSignal(this.http.get<Usuario[]>('/api/usuarios'), { initialValue: [] });
+}
 ```
+
+> **Trampa común:** Tipar `http.get<Usuario[]>()` no valida datos en tiempo de ejecución porque TypeScript desaparece al compilar. Para respuestas críticas externas, valida campos obligatorios antes de operar.
+
+#### Checkpoint 1.1
+¿Qué función registras en `app.config.ts` para habilitar `HttpClient` con transporte `fetch` moderno?
+
+Respuesta: `provideHttpClient()` dentro del arreglo `providers` de `ApplicationConfig`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Objetivo observable
-Al finalizar podrás confirmar, con `HttpTestingController` real (sin ningún servidor HTTP real levantado), que un servicio con `HttpClient` realiza exactamente la petición esperada y procesa correctamente la respuesta tipada del servidor.
+#### Paso 1 · Prueba el servicio sin red
+Configura `provideHttpClient()` junto con `provideHttpClientTesting()` en tu prueba unitaria, dispara la lectura del servicio y usa `httpTesting.expectOne('/api/usuarios').flush([...])` seguido de `httpTesting.verify()`.
 
-**Conocimiento previo:** Módulo 3 de este track (inyección de dependencias); Módulo 6 (Observables, `toSignal`).
+#### Ejercicio verificable 1
+Intermedio. ¿Qué controlador de `@angular/common/http/testing` intercepta peticiones de `HttpClient` en pruebas unitarias sin realizar tráfico real?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`HttpTestingController` permite inspeccionar qué peticiones se emitieron (`expectOne`, `match`), simular respuestas (`flush`) o errores de red (`error`), y asegurar con `verify()` que no quedaron peticiones inesperadas.
+
+</details>
+
+**Respuesta esperada:** HttpTestingController
 
 </details>
 
@@ -66,37 +90,158 @@ Al finalizar podrás confirmar, con `HttpTestingController` real (sin ningún se
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con HttpTestingController real, que un interceptor funcional agrega efectivamente el header Authorization a la petición saliente antes de que llegue a su destino.
+#### Objetivos
+Al terminar este tema podrás:
+- escribir un interceptor funcional con firma `HttpInterceptorFn` sin clases boilerplate;
+- clonar peticiones HTTP inmutables (`req.clone()`) para añadir el encabezado `Authorization`;
+- probar con `HttpTestingController` que la cabecera viaja únicamente en rutas autorizadas.
+
+**Conceptos clave:** `HttpInterceptorFn`, `req.clone()`, `Authorization`, `inmutabilidad`
+
+> **Problema real:** Veinte servicios distintos copian `headers: { Authorization: ... }` a mano en cada petición. Cuando cambia el esquema de token o hace falta refrescar sesión ante un `401`, hay que editar cuarenta archivos.
+
+> **Modelo mental:** Un interceptor es una garita de control en la salida de la autopista: cada petición (`HttpRequest`) es un sobre sellado que no se puede tachar a mano, así que la garita hace una copia (`req.clone()`) con el sello `Authorization` y la deja continuar (`next(authReq)`).
+
+#### Glosario del tema
+
+**HttpInterceptorFn**
+- **Definición técnica:** Función tipada `(req, next) => Observable<HttpEvent<unknown>>` que intercepta peticiones salientes y respuestas entrantes de `HttpClient`.
+- **En palabras sencillas:** Un filtro de paso obligatorio por el que cruzan todas las llamadas HTTP de la app para añadir cabeceras o capturar errores en un solo sitio.
+- **Dónde se rompe la comparación:** Si el interceptor añade un token de tu API a dominios de terceros externos, filtras credenciales; filtra por URL antes de clonar.
+- **Ejemplo:** `const authReq = req.clone({ setHeaders: { Authorization: 'Bearer ' + token } });`.
+- **Error típico:** Intentar mutar `req.headers.set(...)` sin reasignar o sin llamar `req.clone()`, porque `HttpRequest` es inmutable.
+
+#### ► CÓMO FUNCIONA
+
+```mermaid
+flowchart LR
+  C["Servicio llama http.get('/api/perfil')"] --> I["authInterceptor(req, next)"]
+  I -->|"req.clone({ setHeaders })"| N["next(authReq)"]
+  N --> S["Backend recibe Authorization"]
+```
+
+```ts
+import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  if (!req.url.startsWith('/api/')) return next(req);
+  const token = inject(AuthTokenStore).token();
+  if (!token) return next(req);
+  return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
+};
+```
+
+> **Trampa común:** Nunca envíes el encabezado `Authorization` a URLs externas arbitrarias; restringe el interceptor a los prefijos propios de tu API (`/api/` o tu dominio).
+
+#### Checkpoint 2.1
+¿Por qué dentro de un `HttpInterceptorFn` debemos llamar a `req.clone(...)` en vez de modificar `req.headers` directamente?
+
+Respuesta: Porque `HttpRequest` es inmutable; `req.clone()` crea una nueva instancia segura para el pipeline y evita mutaciones compartidas ante reintentos.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Objetivo observable
-Al finalizar podrás confirmar, con `HttpTestingController` real, que un interceptor funcional agrega efectivamente el header `Authorization` a la petición saliente antes de que llegue a su destino.
+#### Paso 1 · Verifica la cabecera con HttpTestingController
+Registra `provideHttpClient(withInterceptors([authInterceptor]))` en tu test, llama `/api/perfil` y verifica `expect(testReq.request.headers.get('Authorization')).toBe('Bearer ...')`.
 
-**Conocimiento previo:** Tema 1 de este módulo; Módulo 4 de este track (`inject()` en funciones, similar a los guards).
+#### Ejercicio verificable 2
+Intermedio. ¿Qué método de `HttpRequest` crea una copia modificada con nuevos encabezados en un interceptor funcional?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`req.clone(...)` genera un nuevo `HttpRequest` con las propiedades sobrescritas (`setHeaders`, `setParams`, `url`) respetando la inmutabilidad del flujo HTTP.
 
 </details>
 
-### Tema 3: Registro de interceptores y centralización del manejo de errores · Intermedio · 40 min
+**Respuesta esperada:** req.clone()
+
+</details>
+
+### Tema 3: Orden de interceptores y manejo centralizado de errores · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### ► DE QUÉ TRATA
-Al finalizar podrás confirmar, con dos interceptores instrumentados y HttpTestingController, que withInterceptors los ejecuta EXACTAMENTE en el orden declarado en el array, tal como la teoría de este tema afirma.
+#### Objetivos
+Al terminar este tema podrás:
+- registrar múltiples interceptores en orden determinista mediante `withInterceptors([a, b])`;
+- entender la ordenación bidireccional (petición en orden directo, respuesta/error en orden inverso);
+- centralizar la captura de fallos `401`/`503` con `catchError` y re-lanzar errores tipados hacia la UI.
+
+**Conceptos clave:** `withInterceptors`, `catchError`, `HttpErrorResponse`, `pipeline`
+
+> **Problema real:** Un equipo registra el interceptor de logging antes que el de autenticación y descubre que en los logs aparece el error sin saber qué usuario lanzó la petición ni en qué orden se ejecutaron las transformaciones de respuesta.
+
+> **Modelo mental:** `withInterceptors([A, B])` es una cebolla de dos capas: al salir hacia la red entras primero por A y luego por B; al volver con la respuesta o el error sales primero por B y luego por A.
+
+#### Glosario del tema
+
+**withInterceptors**
+- **Definición técnica:** Función de configuración para `provideHttpClient()` que encadena un arreglo ordenado de `HttpInterceptorFn` sobre todas las peticiones de `HttpClient`.
+- **En palabras sencillas:** La lista ordenada de filtros que atraviesa cada petición al salir y cada respuesta al regresar.
+- **Dónde se rompe la comparación:** Si un interceptor captura el error con `catchError` y retorna `EMPTY` sin avisar, los componentes quedan cargando para siempre creyendo que no hubo fallo.
+- **Ejemplo:** `provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))`.
+- **Error típico:** Silenciar errores HTTP sin volver a emitir `throwError(() => err)` o un modelo de error uniforme.
+
+#### ► CÓMO FUNCIONA
+
+```mermaid
+flowchart LR
+  A["1. authInterceptor (req)"] --> B["2. errorInterceptor (req)"]
+  B --> S["Red / Servidor"]
+  S --> B2["3. errorInterceptor (res / catchError)"]
+  B2 --> A2["4. authInterceptor (res)"]
+```
+
+```ts
+export const errorInterceptor: HttpInterceptorFn = (req, next) =>
+  next(req).pipe(
+    catchError((err: HttpErrorResponse) => {
+      const mensaje = err.status === 0
+        ? 'Sin conexión con el servidor'
+        : `Error HTTP ${err.status}`;
+      return throwError(() => new Error(mensaje));
+    }),
+  );
+```
+
+> **Trampa común:** No uses interceptores para mostrar `alert()` directamente desde lógica de red; transforma el error en un contrato claro y deja que la capa de UI decida cómo presentarlo.
+
+#### Checkpoint 3.1
+Con `withInterceptors([primero, segundo])`, ¿qué interceptor procesa primero la **respuesta** cuando vuelve del servidor?
+
+Respuesta: `segundo` procesa la respuesta antes que `primero` (orden LIFO en el retorno).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Objetivo observable
-Al finalizar podrás confirmar, con dos interceptores instrumentados y `HttpTestingController`, que `withInterceptors` los ejecuta EXACTAMENTE en el orden declarado en el array, tal como la teoría de este tema afirma.
+#### Paso 1 · Registra la cadena completa en `app.config.ts`
+Configura `provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))` y verifica con dos interceptores espía en test unitario el orden `[ 'auth-req', 'err-req', 'err-res', 'auth-res' ]`.
 
-**Conocimiento previo:** Temas 1-2 de este módulo.
+#### Resumen
+- `provideHttpClient()` usa `fetch` por defecto en Angular moderno.
+- `HttpInterceptorFn` + `req.clone()` centraliza cabeceras sin duplicar código.
+- `withInterceptors([...])` garantiza orden predecible en peticiones, respuestas y errores.
+
+#### Ejercicio verificable 3
+Intermedio. ¿Qué función pasas dentro de `provideHttpClient(...)` para registrar interceptores funcionales en un orden específico?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`withInterceptors([interceptorA, interceptorB])` configura la cadena funcional de interceptores dentro de `provideHttpClient(...)`.
+
+</details>
+
+**Respuesta esperada:** withInterceptors
+
+#### En el trabajo
+Centralizar autenticación, encabezados de correlación (`X-Request-Id`) y traducción de `HttpErrorResponse` en interceptores probados con `HttpTestingController` elimina código repetido y evita regresiones silenciosas en cada pantalla.
 
 </details>

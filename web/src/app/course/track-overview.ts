@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ArrowRight, BookOpen, Check, Clock3, LucideAngularModule, Play, Target } from 'lucide-angular';
@@ -13,6 +13,7 @@ import { TopicIndexService } from '../topic-index.service';
 import { TRACK_PREREQUISITES } from '../learning-paths';
 
 type ModuleStatus = 'next' | 'in-progress' | 'done' | 'available';
+type StackFilter = 'all' | 'spring' | 'node';
 
 interface ModuleGroup {
   level: CourseModule['level'];
@@ -42,6 +43,11 @@ export class TrackOverviewComponent {
   readonly prerequisites = computed(() => (TRACK_PREREQUISITES[this.trackId()] ?? [])
     .map(id => findTrack(id))
     .filter((track): track is NonNullable<typeof track> => Boolean(track)));
+  readonly stackFilter = signal<StackFilter>('all');
+  readonly hasDualStack = computed(() => {
+    const modules = this.track()?.modules ?? [];
+    return modules.some(m => m.title.startsWith('Ruta Spring')) && modules.some(m => m.title.startsWith('Ruta Node'));
+  });
   readonly percent = computed(() => {
     const track = this.track();
     return track ? this.progressService.percentComplete(track.id, track.modules.length) : 0;
@@ -53,11 +59,26 @@ export class TrackOverviewComponent {
   readonly groups = computed<ModuleGroup[]>(() => {
     const track = this.track();
     if (!track) return [];
+    const filter = this.stackFilter();
+    const visible = track.modules.filter(module => {
+      if (!this.hasDualStack() || filter === 'all') return true;
+      return filter === 'spring' ? module.title.startsWith('Ruta Spring') : module.title.startsWith('Ruta Node');
+    });
     const order: CourseModule['level'][] = ['Fundamentos', 'Aplicación', 'Integración', 'Experto'];
     return order
-      .map(level => ({ level, modules: track.modules.filter(module => module.level === level).sort((a, b) => a.id - b.id) }))
+      .map(level => ({ level, modules: visible.filter(module => module.level === level).sort((a, b) => a.id - b.id) }))
       .filter(group => group.modules.length > 0);
   });
+
+  setStackFilter(filter: StackFilter): void {
+    this.stackFilter.set(filter);
+  }
+
+  stackLabel(module: CourseModule): 'Spring Boot' | 'Node.js' | null {
+    if (module.title.startsWith('Ruta Spring')) return 'Spring Boot';
+    if (module.title.startsWith('Ruta Node')) return 'Node.js';
+    return null;
+  }
 
   topicCount(moduleId: number): number {
     return this.topicIndex.topics(this.trackId(), moduleId).length;

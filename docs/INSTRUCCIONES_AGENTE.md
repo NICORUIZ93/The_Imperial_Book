@@ -5,7 +5,7 @@ Estas instrucciones son para cualquier agente o IA que continúe el trabajo. Lé
 ## Qué debes entregar
 
 Un archivo `web/public/content/<curso>/modulo-<N>.md` donde **cada** `### Tema …` cumple la plantilla de
-[`PLANTILLA_CURSO.md`](PLANTILLA_CURSO.md) y pasa `python3 scripts/audit_template.py --detalle <curso>`.
+[`PLANTILLA_CURSO.md`](PLANTILLA_CURSO.md).
 
 ## Antes de escribir
 
@@ -53,8 +53,8 @@ Un archivo `web/public/content/<curso>/modulo-<N>.md` donde **cada** `### Tema �
 ## Cómo trabajar sin pisar a otros
 
 - Edita **solo** el archivo de tu módulo.
-- No ejecutes `scripts/build_web_topic_index.py`, no hagas `git add`, `commit` ni `push`: eso lo hace quien coordina.
-- Puedes ejecutar `python3 scripts/audit_template.py --detalle <curso>` (solo lee).
+- No hagas `git add`, `commit` ni `push`: eso lo hace quien coordina.
+- Si cambias títulos o el número de temas, avisa para regenerar `web/public/content/topic-index.json`.
 - Escribe y edita con scripts de Python que lean y escriban el archivo; nunca reconstruyas el archivo copiando su
   contenido desde una salida de herramienta (puede venir cortada).
 

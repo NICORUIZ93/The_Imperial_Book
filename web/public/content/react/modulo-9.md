@@ -1,10 +1,8 @@
 # Módulo 9: Performance en React
 
-
 ## Aprende construyendo
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `mi-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
-
 
 ### Tema 1: Medir antes de optimizar · Intermedio · 40 min
 
@@ -281,11 +279,6 @@ npm run dev
 </details>
 
 ### Tema 5: Suspense y React.lazy: carga diferida de componentes y rutas · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

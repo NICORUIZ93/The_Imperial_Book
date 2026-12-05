@@ -1,48 +1,72 @@
-# Módulo 15: Arquitectura, DDD, C4 y Modulith
+# Módulo 15: Arquitectura hexagonal, C4, ADR y Spring Modulith
 
-Cuando un sistema crece, el problema deja de ser “cómo escribir un controller” y pasa a ser “dónde poner la lógica y cómo evitar que todo dependa de todo”. Este módulo cubre arquitectura hexagonal, Clean, C4, ADR y Spring Modulith.
-
-**Entorno de referencia verificado (2026-05-22):** JDK 27.0.1.0.2, Spring Boot 3.5.0, Spring Modulith (verificar versión del proyecto).
+> Cuando un sistema crece, el reto deja de ser «cómo crear un controller» y pasa a ser **cómo proteger las reglas de negocio frente a cambios de framework o base de datos** y **cómo evitar que todo dependa de todo** mediante arquitectura hexagonal, diagramas C4, ADRs y verificación automática con Spring Modulith.
 
 ## Aprende construyendo
 
 ### Tema 1: Arquitectura hexagonal: puertos con tipos del dominio · Avanzado · 60 min
 
-## Motivación
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-Un servicio de alquiler de vehículos tiene la regla «un vehículo no se puede reservar dos veces en fechas que se cruzan». Si esa regla vive en un controller o en un repositorio de Spring Data, probarla exige levantar Spring y una base de datos, y cambiar de base de datos obliga a tocarla. La arquitectura hexagonal existe para que la regla no dependa de nada de eso.
+#### Objetivos
+Al terminar este tema podrás:
+- separar el **dominio y casos de uso** (centro) de los **adaptadores** HTTP o JPA (borde);
+- diseñar **puertos** expresados exclusivamente con tipos propios del dominio, sin `@Entity` ni `Pageable`;
+- probar casos de uso complejos en milisegundos con Java puro sin arrancar Spring ni base de datos.
 
-## Concepto
+**Conceptos clave:** `arquitectura hexagonal`, `puertos y adaptadores`, `inversión de dependencias`, `dominio puro`
 
-En la **arquitectura hexagonal** (o de *puertos y adaptadores*) el código se divide en dos zonas:
+> **Problema real:** La regla crítica «un vehículo no puede reservarse dos veces en fechas que se cruzan» vive mezclada dentro de un controller con `@RequestBody` y un `JpaRepository`. Probar esa regla obliga a levantar Spring completo y cambiar de motor SQL obliga a tocar lógica de negocio.
 
-- **El dominio y los casos de uso**, en el centro: entidades, reglas y operaciones del negocio. No importan Spring, JPA ni HTTP.
-- **Los adaptadores**, alrededor: un controller REST, un repositorio JPA, un consumidor de Kafka.
+> **Modelo mental:** La **arquitectura hexagonal** coloca tus reglas de negocio dentro de un salón blindado: nadie entra directo desde la calle; el mundo exterior habla por puertas estándar (**puertos** que define el propio negocio), y tú puedes enchufar hoy una base en memoria para tests rápidos y mañana un adaptador JPA real sin tocar ni una coma dentro del salón.
 
-Entre ambas zonas están los **puertos**: interfaces que **define el dominio**. Un *puerto de entrada* es lo que el mundo puede pedirle a la aplicación (un caso de uso); un *puerto de salida* es lo que la aplicación necesita del mundo (guardar, consultar, publicar). Las dependencias apuntan siempre hacia el centro: el adaptador JPA conoce el dominio, nunca al revés.
+#### Glosario del tema
 
-La prueba de fuego está en la firma de los puertos de salida:
+**puerto (arquitectura hexagonal)**
+- **Definición técnica:** Interfaz definida por la capa de dominio o aplicación que expresa qué necesita hacer el negocio (puerto de salida) o qué ofrece (puerto de entrada) usando únicamente tipos del dominio.
+- **En palabras sencillas:** El enchufe diseñado por la lógica de negocio al que luego se conecta cualquier base de datos o framework externo mediante un adaptador.
+- **Dónde se rompe la comparación:** Si tu interfaz `ReservaRepository` devuelve `Page<ReservaEntity>`, el dominio ya quedó atado a Spring Data y JPA.
+- **Ejemplo:** `List<Reserva> deVehiculo(Vehiculo vehiculo);` en vez de recibir entidades JPA.
+- **Error típico:** Crear carpetas `domain/`, `application/`, `infrastructure/` mientras el código de `domain/` sigue importando `@Entity`, `HttpStatus` o `Spring Data`.
+
+#### ► CÓMO FUNCIONA
+
+```mermaid
+flowchart LR
+  HTTP["Controller REST (Adaptador entrada)"] --> UC["ReservarVehiculo (Caso de uso)"]
+  UC --> P[("Puerto ReservaRepository (Dominio)")]
+  P -. "implementa" .- MEM["Adaptador en memoria · Tests rápidos"]
+  P -. "implementa" .- JPA["Adaptador JPA · Producción"]
+```
 
 ```java
-// ✗ Puerto atado al framework: el dominio depende de Spring Data y de una entidad JPA
-public interface ReservaRepository {
-    Page<ReservaEntity> buscar(Pageable pageable);
+// ✗ Puerto atado al framework
+public interface ReservaRepositoryAcoplado {
+  Page<ReservaEntity> buscar(Pageable pageable);
 }
 
-// ✓ Puerto con tipos del dominio: habla el idioma del negocio
+// ✓ Puerto con tipos del dominio
 public interface ReservaRepository {
-    List<Reserva> deVehiculo(Vehiculo vehiculo);
-    void guardar(Reserva reserva);
+  List<Reserva> deVehiculo(Vehiculo vehiculo);
+  void guardar(Reserva reserva);
 }
 ```
 
-Si tu dominio sabe que existe Spring, no tienes arquitectura hexagonal: tienes carpetas con nombres bonitos.
+> **Trampa común:** No apliques arquitectura hexagonal completa sobre CRUDs triviales sin invariantes ni reglas; úsala donde existan reglas de negocio ricas que deban durar años y probarse sin infraestructura.
 
-## Ejemplo mínimo
+#### Checkpoint 1.1
+En arquitectura hexagonal, ¿quién define la interfaz `ReservaRepository`: el módulo de infraestructura JPA o el dominio/aplicación?
 
-Dominio, puerto, caso de uso y un adaptador en memoria, en un solo archivo para poder ejecutarlo sin Spring:
+Respuesta: El **dominio** (o aplicación), usando únicamente tipos del dominio; el adaptador JPA implementa esa interfaz hacia afuera (inversión de dependencias).
 
-**Archivo:** `ReservasHexagonal.java`
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Paso 1 · Ejecuta el dominio aislado en un archivo Java
+Guarda y ejecuta `ReservasHexagonal.java` sin Spring ni base de datos:
 
 ```java
 import java.time.LocalDate;
@@ -50,204 +74,202 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ReservasHexagonal {
+  record Vehiculo(String placa) {}
 
-    // ───────── Dominio: no importa nada de Spring ni de JPA ─────────
-
-    record Vehiculo(String placa) {}
-
-    record Periodo(LocalDate desde, LocalDate hasta) {
-        Periodo {
-            if (hasta.isBefore(desde)) throw new IllegalArgumentException("el periodo termina antes de empezar");
-        }
-        boolean seCruzaCon(Periodo otro) {
-            return !hasta.isBefore(otro.desde) && !otro.hasta.isBefore(desde);
-        }
+  record Periodo(LocalDate desde, LocalDate hasta) {
+    Periodo {
+      if (hasta.isBefore(desde)) throw new IllegalArgumentException("el periodo termina antes de empezar");
     }
-
-    record Reserva(Vehiculo vehiculo, Periodo periodo) {}
-
-    /** Puerto de salida: lo define el dominio y habla con tipos del dominio. */
-    interface ReservaRepository {
-        List<Reserva> deVehiculo(Vehiculo vehiculo);
-        void guardar(Reserva reserva);
+    boolean seCruzaCon(Periodo otro) {
+      return !hasta.isBefore(otro.desde) && !otro.hasta.isBefore(desde);
     }
+  }
 
-    /** Caso de uso: la regla de negocio vive aquí, no en el controller ni en el repositorio. */
-    static class ReservarVehiculo {
-        private final ReservaRepository reservas;
+  record Reserva(Vehiculo vehiculo, Periodo periodo) {}
 
-        ReservarVehiculo(ReservaRepository reservas) { this.reservas = reservas; }
+  interface ReservaRepository {
+    List<Reserva> deVehiculo(Vehiculo vehiculo);
+    void guardar(Reserva reserva);
+  }
 
-        Reserva ejecutar(Vehiculo vehiculo, Periodo periodo) {
-            boolean ocupado = reservas.deVehiculo(vehiculo).stream()
-                    .anyMatch(r -> r.periodo().seCruzaCon(periodo));
-            if (ocupado) throw new IllegalStateException(vehiculo.placa() + " ya está reservado en esas fechas");
-            Reserva nueva = new Reserva(vehiculo, periodo);
-            reservas.guardar(nueva);
-            return nueva;
-        }
+  static class ReservarVehiculo {
+    private final ReservaRepository reservas;
+    ReservarVehiculo(ReservaRepository reservas) { this.reservas = reservas; }
+
+    Reserva ejecutar(Vehiculo vehiculo, Periodo periodo) {
+      boolean ocupado = reservas.deVehiculo(vehiculo).stream()
+        .anyMatch(r -> r.periodo().seCruzaCon(periodo));
+      if (ocupado) throw new IllegalStateException(vehiculo.placa() + " ya está reservado en esas fechas");
+      Reserva nueva = new Reserva(vehiculo, periodo);
+      reservas.guardar(nueva);
+      return nueva;
     }
+  }
 
-    // ───────── Adaptador de salida: una implementación del puerto ─────────
-
-    static class ReservaRepositoryEnMemoria implements ReservaRepository {
-        private final List<Reserva> datos = new ArrayList<>();
-        public List<Reserva> deVehiculo(Vehiculo v) {
-            return datos.stream().filter(r -> r.vehiculo().equals(v)).toList();
-        }
-        public void guardar(Reserva r) { datos.add(r); }
+  static class ReservaRepositoryEnMemoria implements ReservaRepository {
+    private final List<Reserva> datos = new ArrayList<>();
+    public List<Reserva> deVehiculo(Vehiculo v) {
+      return datos.stream().filter(r -> r.vehiculo().equals(v)).toList();
     }
+    public void guardar(Reserva r) { datos.add(r); }
+  }
 
-    // ───────── Prueba del caso de uso sin levantar Spring ─────────
-
-    public static void main(String[] args) {
-        var casoDeUso = new ReservarVehiculo(new ReservaRepositoryEnMemoria());
-        var taxi = new Vehiculo("ABC-123");
-
-        casoDeUso.ejecutar(taxi, new Periodo(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 5)));
-        System.out.println("reserva 1-5 dic: aceptada");
-
-        try {
-            casoDeUso.ejecutar(taxi, new Periodo(LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 8)));
-        } catch (IllegalStateException e) {
-            System.out.println("reserva 4-8 dic: rechazada → " + e.getMessage());
-        }
-
-        casoDeUso.ejecutar(taxi, new Periodo(LocalDate.of(2026, 12, 6), LocalDate.of(2026, 12, 9)));
-        System.out.println("reserva 6-9 dic: aceptada");
+  public static void main(String[] args) {
+    var casoDeUso = new ReservarVehiculo(new ReservaRepositoryEnMemoria());
+    var taxi = new Vehiculo("ABC-123");
+    casoDeUso.ejecutar(taxi, new Periodo(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 5)));
+    System.out.println("reserva 1-5 dic: aceptada");
+    try {
+      casoDeUso.ejecutar(taxi, new Periodo(LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 8)));
+    } catch (IllegalStateException e) {
+      System.out.println("reserva 4-8 dic: rechazada -> " + e.getMessage());
     }
+    casoDeUso.ejecutar(taxi, new Periodo(LocalDate.of(2026, 12, 6), LocalDate.of(2026, 12, 9)));
+    System.out.println("reserva 6-9 dic: aceptada");
+  }
 }
+```
+
+```bash
+java ReservasHexagonal.java
 ```
 
 ```text
-$ java ReservasHexagonal.java
 reserva 1-5 dic: aceptada
-reserva 4-8 dic: rechazada → ABC-123 ya está reservado en esas fechas
+reserva 4-8 dic: rechazada -> ABC-123 ya está reservado en esas fechas
 reserva 6-9 dic: aceptada
 ```
 
-La regla se probó en milisegundos sin base de datos: el caso de uso solo conoce el puerto, y aquí lo cumple una lista en memoria.
+#### Ejercicio verificable 1
+Avanzado. En arquitectura hexagonal, ¿hacia qué zona deben apuntar siempre las dependencias de compilación entre adaptadores y dominio?
 
-## Cómo funciona por dentro
+<details>
+<summary>Ver solución comentada</summary>
 
-En la aplicación real se añade un adaptador JPA que implementa el **mismo puerto**. Traduce entre la entidad de persistencia y el objeto del dominio, y es el único sitio donde aparecen `@Entity`, `JpaRepository` o `Pageable`:
+Las dependencias apuntan siempre **hacia el centro (el dominio)**: la infraestructura/adaptadores conocen el dominio e implementan sus puertos, nunca al revés.
+
+</details>
+
+**Respuesta esperada:** dominio
+
+</details>
+
+### Tema 2: C4 y ADR: documentar estructura y decisiones · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- comunicar un sistema en los 4 niveles de zoom del modelo **C4** (Contexto, Contenedores, Componentes, Código);
+- redactar **ADR** (*Architecture Decision Records*) breves junto al código para registrar contexto, decisión, alternativas y consecuencias;
+- mantener el historial inmutable reemplazando decisiones pasadas sin borrar el porqué original.
+
+**Conceptos clave:** `modelo C4`, `ADR`, `decisiones inmutables`
+
+> **Problema real:** Un año después del despliegue, un ingeniero nuevo pregunta por qué el sistema usa Kafka en vez de HTTP directo o RabbitMQ. Como nadie lo documentó, vuelven a debatir semanas enteras o cambian la pieza rompiendo requisitos ocultos.
+
+> **Modelo mental:** **C4** es el mapa con zoom (país → ciudad → barrio → edificio) que muestra *cómo es* el sistema; un **ADR** es la bitácora del arquitecto que explica *por qué* se construyó así y qué alternativas se descartaron.
+
+#### ► CÓMO FUNCIONA
+
+| Nivel C4 | Qué muestra | Ejemplo |
+|---|---|---|
+| 1. Contexto | Usuarios y sistemas externos | Cliente → Tienda → Pasarela pagos |
+| 2. Contenedores | Apps, workers y bases desplegables | API Spring, PostgreSQL, Kafka |
+| 3. Componentes | Módulos internos de un contenedor | Controller, Caso de uso, Repositorio |
+| 4. Código | Clases concretas | Generado por IDE si hace falta |
+
+> **Trampa común:** Nunca borres ni edites el contenido de un ADR histórico aceptado para contradecirlo; crea un nuevo ADR (`0012-...`) marcando el anterior como reemplazado (*superseded*).
+
+#### Checkpoint 2.1
+En el modelo C4, ¿qué nivel muestra las aplicaciones desplegables por separado (API, frontend, PostgreSQL, Kafka) y cómo se comunican?
+
+Respuesta: El nivel 2 (**Contenedores**).
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Paso 1 · Escribe un ADR de 1 página en `docs/adr/`
+Documenta una decisión real con las 4 secciones: Contexto, Decisión, Alternativas consideradas y Consecuencias (+/-).
+
+#### Ejercicio verificable 2
+Avanzado. ¿Qué nivel del modelo C4 representa los procesos desplegables independientes (API, worker, base de datos, broker)?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+El nivel 2 de **Contenedores** muestra las unidades desplegables y almacenes de datos que componen el sistema y sus protocolos de comunicación.
+
+</details>
+
+**Respuesta esperada:** Contenedores
+
+</details>
+
+### Tema 3: Spring Modulith y verificación de fronteras · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- organizar un monolito modular en módulos de negocio claros (`pedido`, `inventario`, `envio`);
+- hacer cumplir las fronteras de acceso entre módulos mediante pruebas automatizadas de **Spring Modulith** (`ApplicationModules.of(...).verify()`);
+- comunicar módulos sin acoplar tablas mediante eventos internos de aplicación.
+
+**Conceptos clave:** `Spring Modulith`, `monolito modular`, `ApplicationModules.verify()`
+
+> **Problema real:** Un equipo organiza paquetes `pedido/`, `inventario/`, `envio/`, pero cualquiera inyecta `InventarioRepository` directamente dentro de `PedidoService`. En seis meses tienen un «monolito espagueti» imposible de separar.
+
+> **Modelo mental:** Los nombres de carpetas solos son carteles de «prohibido el paso» sin candado; **Spring Modulith** pone guardias en los tests de CI (`verify()`) que hacen fallar el build si un módulo importa clases internas de otro módulo sin pasar por su API pública.
+
+#### ► CÓMO FUNCIONA
 
 ```java
-// Esquema del adaptador de salida (requiere Spring Data JPA; no está en el archivo ejecutable)
-@Component
-class ReservaRepositoryJpa implements ReservaRepository {
-    private final ReservaJpaRepository jpa;          // interfaz de Spring Data
-
-    ReservaRepositoryJpa(ReservaJpaRepository jpa) { this.jpa = jpa; }
-
-    public List<Reserva> deVehiculo(Vehiculo v) {
-        return jpa.findByPlaca(v.placa()).stream().map(ReservaEntity::aDominio).toList();
-    }
-
-    public void guardar(Reserva r) { jpa.save(ReservaEntity.desdeDominio(r)); }
+@Test
+void verificaFronterasModulares() {
+  ApplicationModules.of(TiendaApplication.class).verify();
 }
 ```
 
-Spring inyecta `ReservaRepositoryJpa` donde el caso de uso pide un `ReservaRepository`. El caso de uso no cambia ni una línea.
+**Requisito del entorno:** Requiere añadir la dependencia `spring-modulith-starter-core` y `spring-modulith-starter-test` para ejecutar `ApplicationModules.verify()` en tu suite JUnit.
 
-```mermaid
-flowchart LR
-  HTTP[Controller REST] --> UC[ReservarVehiculo]
-  UC --> P[(Puerto ReservaRepository)]
-  P -.implementa.- MEM[Adaptador en memoria · pruebas]
-  P -.implementa.- JPA[Adaptador JPA · producción]
-```
+> **Trampa común:** Dividir en paquetes por capa técnica (`controllers/`, `services/`, `repositories/`) en vez de por módulo de dominio (`pedido/`, `inventario/`) impide encapsular fronteras con Modulith.
 
-## Reglas y casos límite
+#### Checkpoint 3.1
+¿Qué ejecuta `ApplicationModules.of(App.class).verify()` en una prueba automatizada de Spring Modulith?
 
-- **Los puertos devuelven tipos del dominio**, nunca entidades JPA, `Page` ni DTOs de HTTP.
-- **El caso de uso no lleva anotaciones de infraestructura.** Si necesitas `@Transactional`, ponla en un adaptador o en una capa de aplicación fina, no en las entidades del dominio.
-- **No todo proyecto lo necesita.** Un CRUD sin reglas de negocio gana poco con puertos y paga más clases. Aplícalo donde hay reglas que proteger.
+Respuesta: Analiza los paquetes de tu app, comprueba que no existan ciclos ni accesos ilegales a tipos internos de otros módulos y falla el test si alguien rompe la frontera.
 
-## Compruébalo
+</details>
 
-1. Escribe un segundo adaptador, `ReservaRepositoryQueFalla`, cuyo `guardar` lance una excepción. ¿Qué parte del código tuviste que cambiar para probarlo?
-2. ¿Por qué `Periodo` valida sus fechas en el constructor del record y no en el controller?
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-### Tema 2: C4 y ADR: documentar el sistema y sus decisiones · Avanzado · 45 min
+#### Paso 1 · Diseña paquetes por dominio
+Reestructura paquetes raíz por capacidad de negocio (`com.tienda.pedido`, `com.tienda.inventario`) exponiendo solo eventos o fachadas públicas en la raíz de cada módulo y dejando los repositorios/entidades encapsulados.
 
-## Motivación
+#### Resumen
+- La arquitectura hexagonal protege las reglas críticas usando puertos con tipos del dominio.
+- C4 muestra la estructura a 4 niveles de zoom y los ADR conservan el *porqué* inmutable.
+- Spring Modulith convierte las fronteras del monolito modular en reglas verificadas por pruebas automáticas.
 
-Dentro de un año alguien preguntará por qué Tienda Aurora usa Kafka y no RabbitMQ. Si la respuesta solo existe en un chat o en la memoria de quien se fue, la decisión se vuelve a discutir desde cero o se revierte sin entender el motivo. Un diagrama muestra *cómo* es el sistema; no explica *por qué* es así.
+#### Ejercicio verificable 3
+Avanzado. ¿Qué método principal de `ApplicationModules` en Spring Modulith ejecutas dentro de un test JUnit para comprobar que ningún módulo viola las fronteras o crea ciclos?
 
-## Concepto
+<details>
+<summary>Ver solución comentada</summary>
 
-El **modelo C4** describe un sistema con cuatro niveles de zoom, como un mapa:
+`ApplicationModules.of(App.class).verify()` inspecciona los límites de cada módulo en bytecode y falla el build ante dependencias prohibidas o cíclicas.
 
-| Nivel | Qué muestra | Ejemplo en Tienda Aurora |
-|---|---|---|
-| 1. Contexto | El sistema y quién lo usa, con los sistemas externos | Cliente → Tienda Aurora → pasarela de pagos |
-| 2. Contenedores | Aplicaciones y almacenes que se despliegan por separado | App web, API de pedidos, worker de envíos, PostgreSQL, Kafka |
-| 3. Componentes | Piezas dentro de un contenedor | Controller, caso de uso `CrearPedido`, repositorio |
-| 4. Código | Clases y relaciones | Normalmente lo genera el IDE; rara vez se dibuja a mano |
+</details>
 
-Un **ADR** (*Architecture Decision Record*) es un archivo corto y versionado junto al código que registra una decisión importante. Tiene cuatro secciones: **contexto** (qué problema había), **decisión** (qué se eligió), **alternativas** (qué más se consideró y por qué no) y **consecuencias** (qué se gana y qué se paga).
+**Respuesta esperada:** verify()
 
-Regla práctica: dibuja el sistema con C4 y, por cada decisión que alguien podría no entender dentro de un año, escribe un ADR.
+#### En el trabajo
+Empezar con un monolito modular limpio respaldado por hexagonal en zonas ricas en reglas, C4 + ADR y verificación automática de fronteras suele dar mucha mayor velocidad y menor coste operativo que saltar prematuramente a decenas de microservicios.
 
-## Ejemplo mínimo
-
-**Archivo:** `docs/adr/0007-mensajeria-con-kafka.md`
-
-```markdown
-# ADR 0007 · Mensajería entre servicios con Kafka
-
-- Estado: aceptada (2026-11-24)
-
-## Contexto
-Pedidos, inventario y envíos deben reaccionar a los mismos eventos.
-Necesitamos reprocesar eventos pasados al desplegar un servicio nuevo
-y conservar el orden por pedido.
-
-## Decisión
-Usar Apache Kafka, con un topic por tipo de evento y el id del pedido
-como clave de partición.
-
-## Alternativas
-- RabbitMQ: más simple de operar, pero los mensajes se borran al
-  consumirse y no permite releer el historial.
-- Llamadas HTTP síncronas: acoplan la disponibilidad de los servicios.
-
-## Consecuencias
-+ Reprocesamiento y orden por pedido.
-- Más operación (brokers, retención, monitoreo) y curva de aprendizaje.
-```
-
-## Reglas y casos límite
-
-- **Un ADR no se edita, se reemplaza.** Si la decisión cambia, se escribe un ADR nuevo con estado «reemplaza a 0007» y el viejo pasa a «reemplazada».
-- **Pocas decisiones, bien escritas.** No hace falta un ADR para el nombre de una variable; sí para el broker, la base de datos o el estilo de arquitectura.
-- **El diagrama C4 vive con el código.** Herramientas como Structurizr o Mermaid permiten versionarlo como texto.
-
-## Compruébalo
-
-1. Dibuja el nivel 2 (contenedores) de Tienda Aurora con los servicios del curso.
-2. Escribe el ADR de una decisión que ya tomaste en este curso, por ejemplo usar un circuit breaker en pedidos (módulo 7).
-
-### Tema 3: Spring Modulith y fronteras de módulos · Avanzado · 45 min
-
-Caso guía: separar módulos `pedido`, `inventario`, `envio` dentro de un monolito.
-
-#### Spring Modulith
-
-**Definición formal.** Herramienta para estructurar y verificar módulos lógicos dentro de una app Spring Boot, con eventos y pruebas de arquitectura.
-
-**Error común.** Paquetes “modulares” sin reglas de dependencia. Corrección: verificar fronteras con tests Modulith.
-
-**Nota de verificación.** Requiere dependencia Spring Modulith; lab ejecutable.
-
-## Cierre
-
-La arquitectura controla el cambio. Los límites claros valen más que capas dibujadas sin enforcement.
-
-## Checklist
-
-- Separo dominio de infraestructura.
-- Documento decisiones con ADR.
-- Uso C4 para comunicar niveles.
-- Verifico fronteras con Modulith/tests.
+</details>

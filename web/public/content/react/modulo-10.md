@@ -85,6 +85,55 @@ Al finalizar vas a marcar BotonConfirmarEntrega con "use client" porque usa useS
 #### Objetivo observable
 Al finalizar vas a marcar `BotonConfirmarEntrega` con `"use client"` porque usa `useState`, mientras `PaginaEnvio` (su padre) permanece como Server Component. Prerrequisitos: Tema 1 de este módulo.
 
+#### Código y verificación
+
+```tsx
+// src/components/BotonConfirmarEntrega.tsx
+"use client";
+
+import { useState } from "react";
+
+interface Props {
+  envioId: string;
+}
+
+export function BotonConfirmarEntrega({ envioId }: Props) {
+  const [confirmado, setConfirmado] = useState(false);
+
+  return (
+    <button
+      type="button"
+      onClick={() => setConfirmado(true)}
+      disabled={confirmado}
+    >
+      {confirmado ? `Entrega ${envioId} confirmada` : "Confirmar entrega"}
+    </button>
+  );
+}
+```
+
+```tsx
+// src/app/envios/[id]/page.tsx — Server Component por defecto (cero JS innecesario)
+import { BotonConfirmarEntrega } from "@/components/BotonConfirmarEntrega";
+
+export default async function PaginaEnvio({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  // Consulta directa en servidor sin exponer credenciales ni enviar este código al navegador
+  const envio = { id, destino: "Madrid Centro" };
+
+  return (
+    <main>
+      <h1>Envío {envio.id} — {envio.destino}</h1>
+      <BotonConfirmarEntrega envioId={envio.id} />
+    </main>
+  );
+}
+```
+
+```bash
+npm run build
+```
+
 </details>
 
 ### Tema 3: Streaming con Suspense en el servidor · Avanzado · 40 min

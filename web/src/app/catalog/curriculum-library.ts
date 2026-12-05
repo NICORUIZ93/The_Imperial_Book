@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ArrowLeft, ArrowRight, BookOpen, LucideAngularModule, Search } from 'lucide-angular';
 import { map } from 'rxjs';
 import { findTrack } from '../course-data';
+import { ThemeService } from '../theme.service';
 import {
   CurriculumCatalog,
   CurriculumStackSummary,
@@ -62,6 +63,7 @@ export function topicRoute(stackId: string, topic: CurriculumTopic): string[] | 
 export class CurriculumLibraryComponent {
   readonly icons = { ArrowRight, BookOpen, Search };
   readonly library = inject(CurriculumLibraryService);
+  readonly themeService = inject(ThemeService);
   readonly query = signal('');
   readonly scope = signal<'all' | 'current' | 'proposed'>('all');
   readonly catalog = this.library.catalog;
@@ -113,6 +115,7 @@ interface DisplayTopic {
 export class CurriculumStackComponent {
   readonly icons = { ArrowLeft, ArrowRight, BookOpen, Search };
   readonly library = inject(CurriculumLibraryService);
+  readonly themeService = inject(ThemeService);
   private readonly route = inject(ActivatedRoute);
   readonly stackId = toSignal(
     this.route.paramMap.pipe(map(params => params.get('stackId') ?? '')),

@@ -1,51 +1,51 @@
-# Módulo 12: Spring Batch
+# Módulo 12: Spring Batch para procesamiento masivo confiable
 
-Spring Batch procesa grandes volúmenes de datos de forma confiable, reanudable y observable. No es un `for` grande: es un sistema de jobs, steps, chunks, checkpoints, retries, skips e idempotencia. El objetivo es terminar correctamente, o fallar de forma controlada y retomable.
-
-**Entorno de referencia verificado (2026-05-22):** JDK 27.0.1.0.2, Maven 3.10.0, Spring Boot 3.5.0. Spring Batch requiere dependencias y contexto Spring; los smokes de este módulo validan la lógica de chunking/retry/idempotencia en Java puro, y la ejecución completa de un job Spring Batch queda con nota de verificación honesta.
+> Aprende a procesar millones de registros de forma reanudable, transaccional y observable sin agotar la memoria: arquitectura `Job` / `Step` / `Chunk`, manejo resiliente con `Retry` + `Skip` + idempotencia y operación limpia mediante `JobParameters` y locks de ejecución.
 
 ## Aprende construyendo
 
-### Tema 1: Jobs, steps y chunk processing · Avanzado · 45 min
+### Tema 1: Jobs, steps y procesamiento por chunks · Avanzado · 45 min
 
-Caso guía: importar 1 millón de registros CSV a base de datos sin cargar todo en memoria y sin perder progreso si el proceso cae a mitad.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### Definición formal
+#### Objetivos
+Al terminar este tema podrás:
+- diferenciar **Job**, **Step**, `ItemReader`, `ItemProcessor` e `ItemWriter`;
+- explicar cómo el procesamiento por bloques (**chunks**) equilibra memoria, tamaño de transacción y puntos de reanudación (*checkpoints*);
+- verificar la partición en chunks con Java puro y planificar pruebas `JobLauncherTestUtils`.
 
-- **Job:** unidad completa de procesamiento batch. Tiene nombre, parámetros y ejecuciones.
-- **Step:** fase de un job. Puede ser tasklet simple o chunk-oriented.
-- **Chunk processing:** patrón donde el step lee ítems uno a uno, los procesa y los escribe en grupos (chunks). El commit de transacción ocurre por chunk.
-- **ItemReader/ItemProcessor/ItemWriter:** contratos de lectura, transformación y escritura.
+**Conceptos clave:** `Job`, `Step`, `chunk processing`, `ItemReader/Processor/Writer`, `checkpoint`
 
-#### Contrato / internals
+> **Problema real:** Un proceso nocturno carga 1 millón de filas de un CSV en una `List` entera en memoria y falla en la fila 850.000 por `OutOfMemoryError` — o deja la mitad insertada sin saber desde qué registro retomar.
 
-- El reader entrega ítems hasta agotar la fuente.
-- El processor transforma/valida; puede devolver `null` para filtrar.
-- El writer recibe una lista del tamaño del chunk.
-- Cada chunk exitoso hace commit; el checkpoint permite reiniciar desde el último commit.
-- Tamaño de chunk: demasiado grande aumenta memoria/tiempo de transacción; demasiado pequeño aumenta overhead de commits.
+> **Modelo mental:** Procesar por **chunks** es descargar un barco contenedor de mil cajas en palets de 100: lees caja por caja, validas cada una, y solo al completar un palet entero firmas el recibo (`commit` / checkpoint). Si se va la luz en la caja 340, solo repites desde la 301.
+
+#### Glosario del tema
+
+**chunk processing**
+- **Definición técnica:** Modelo de ejecución por pasos donde Spring Batch lee elementos uno a uno (`ItemReader`), los transforma (`ItemProcessor`) y acumula hasta `chunkSize` elementos antes de invocar a `ItemWriter` dentro de una única transacción con checkpoint persistido.
+- **En palabras sencillas:** Agrupar registros de N en N para procesarlos en streaming y guardar progreso confirmado tras cada lote.
+- **Dónde se rompe la comparación:** Elegir un chunk gigante (50.000) bloquea tablas mucho tiempo y sube la memoria; uno diminuto (1) multiplica commits lentos.
+- **Ejemplo:** `Chunk<PagoCsv, PagoEntity>` de tamaño `500` para importar pagos nocturnos.
+- **Error típico:** Hacer `SELECT *` completo a memoria en el reader en vez de usar streaming (`JdbcCursorItemReader` o paginación ordenada).
+
+#### ► CÓMO FUNCIONA
 
 ```mermaid
 flowchart LR
-  R[ItemReader] --> P[ItemProcessor]
-  P --> W[ItemWriter]
-  W --> C[Commit por chunk]
+  R["ItemReader (1 a 1)"] --> P["ItemProcessor (filtra o transforma)"]
+  P --> W["ItemWriter (lote de N ítems)"]
+  W --> C["Commit + Checkpoint por chunk"]
   C --> R
 ```
 
-#### Cuándo usarlo / cuándo no
-
-**Úsalo** para procesos masivos, ETL, importaciones, conciliaciones, facturación batch, donde necesitas reanudación y control transaccional. **No lo uses** para requests HTTP interactivos ni para volúmenes pequeños donde un script simple sea más claro.
-
-#### Ejemplo mínimo ejecutable
-
-Crea el archivo `ChunkSmoke.java`:
-
 ```java
 import java.util.*;
+
 public class ChunkSmoke {
   public static void main(String[] args) {
-    List<Integer> input = List.of(1,2,3,4,5);
+    List<Integer> input = List.of(1, 2, 3, 4, 5);
     int chunkSize = 2;
     List<List<Integer>> chunks = new ArrayList<>();
     for (int i = 0; i < input.size(); i += chunkSize) {
@@ -58,12 +58,23 @@ public class ChunkSmoke {
 }
 ```
 
+> **Trampa común:** En `ItemProcessor`, devolver `null` NO significa error: le indica a Spring Batch que ese registro se filtra intencionadamente y no debe llegar al `ItemWriter`.
+
+#### Checkpoint 1.1
+Si un `Step` con `chunkSize = 500` falla en el ítem `1.230`, ¿hasta qué punto confirmó ya el progreso en base de datos?
+
+Respuesta: Hasta el ítem `1.000` (el segundo commit completo); al reanudar, el `Step` retoma desde el último checkpoint exitoso.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Paso 1 · Ejecuta el cálculo de chunks en Java
 ```bash
 javac ChunkSmoke.java
 java ChunkSmoke
 ```
-
-Salida esperada:
 
 ```text
 3
@@ -71,54 +82,44 @@ Salida esperada:
 [5]
 ```
 
-#### Caso real
+**Requisito del entorno:** Para probar un `Job` Spring Batch completo en contexto real usa `spring-boot-starter-batch` + `@SpringBatchTest` (`JobLauncherTestUtils`).
 
-Un job nocturno lee un CSV de pagos, valida formato, enriquece con cuenta interna y escribe en tabla `payments_imported`. Con chunk de 500, cada commit persiste 500 registros y el job puede reiniciar cerca del último checkpoint.
+#### Ejercicio verificable 1
+Avanzado. En un `Step` orientado a chunks de Spring Batch, ¿qué valor debe devolver `ItemProcessor.process(item)` para descartar un registro válido sin lanzar excepción?
 
-#### Error común
+<details>
+<summary>Ver solución comentada</summary>
 
-**Síntoma.** `OutOfMemoryError` o transacciones muy largas. **Causa.** cargar toda la entrada en memoria o chunk excesivo. **Corrección.** usar reader streaming y ajustar chunk size por medición. **Señal observable.** heap alto, commits lentos, locks largos en DB.
+Devolver `null` en `ItemProcessor` filtra ese registro para que no pase al `ItemWriter`, aumentando el contador de elementos filtrados sin fallar el paso.
 
-#### Verificación
+</details>
 
-Smoke Java ejecutado localmente (2026-05-22, JDK 27.0.1.0.2): `3`, `[1, 2]`, `[5]`.
+**Respuesta esperada:** null
 
-**Nota de verificación:** no se ejecutó un `Job` Spring Batch real en esta sesión. Verificación propuesta:
+</details>
 
-```bash
-./mvnw -Dtest=*Batch* test
-```
+### Tema 2: Reintentos, skip e idempotencia en batch · Avanzado · 45 min
 
-Resultado esperado: job completa con `COMPLETED`, contadores de read/write coherentes y commits por chunk.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-### Tema 2: Reintentos, skip y idempotencia en batch · Avanzado · 45 min
+#### Objetivos
+Al terminar este tema podrás:
+- combinar **retry** para fallos transitorios (timeout/lock) con **skip** auditado para datos malformados;
+- fijar un umbral `skipLimit` para detener el job si todo el archivo vino corrupto;
+- garantizar que reejecutar o reanudar el batch sea **idempotente** mediante claves naturales o *UPSERT*.
 
-Caso guía: durante la importación, algunos registros fallan por timeout transitorio a un servicio externo; otros fallan por formato inválido. Los transitorios deben reintentar; los inválidos deben registrarse y saltarse sin tumbar todo el job.
+**Conceptos clave:** `faultTolerant`, `retryLimit`, `skipLimit`, `escritura idempotente`
 
-#### Definición formal
+> **Problema real:** Un archivo CSV de 100.000 facturas trae la línea 500 con una fecha corrupta y cae todo el lote nocturno; o peor aún, al relanzarlo manualmente al día siguiente duplica las 499 facturas ya insertadas antes del fallo.
 
-- **Retry:** volver a intentar el procesamiento de un ítem/chunk ante error transitorio.
-- **Skip:** omitir un ítem que falla bajo una política definida, registrando la causa.
-- **Idempotencia:** reejecutar el job o reprocesar un ítem no genera duplicados ni efectos inconsistentes.
+> **Modelo mental:** `Retry` es volver a tocar la puerta cuando no contestaron por ruido momentáneo; `Skip` es apartar una ficha ilegible a la bandeja de incidencias con nota explicativa (si hay más de 100 fichas malas, paras la línea); e `Idempotencia` asegura que volver a pasar la misma factura nunca cobre dos veces.
 
-#### Contrato / internals
-
-- Retry aplica a errores recuperables (timeout, lock temporal, disponibilidad).
-- Skip aplica a errores no recuperables por ítem (validación/formato).
-- Todo skip debe quedar auditado: identificador, causa, timestamp, job execution.
-- Idempotencia se logra con claves naturales, upserts, tabla de estado, o deduplicación por ID de negocio.
-- Reanudación sin idempotencia puede duplicar efectos externos o inserts.
-
-#### Cuándo usarlo / cuándo no
-
-**Usa retry** para fallos transitorios con backoff y límite. **Usa skip** para datos inválidos aislados, con umbral máximo. **No uses skip** silencioso en datos financieros/críticos sin auditoría y decisión de negocio.
-
-#### Ejemplo mínimo ejecutable
-
-Crea el archivo `BatchRetrySkip.java`:
+#### ► CÓMO FUNCIONA
 
 ```java
 import java.util.*;
+
 public class BatchRetrySkip {
   enum Kind { OK, TRANSIENT, INVALID }
   record Item(String id, Kind kind) {}
@@ -133,8 +134,7 @@ public class BatchRetrySkip {
         attempts++;
         if (i.kind == Kind.OK) { written++; done = true; }
         else if (i.kind == Kind.TRANSIENT && attempts == 2) { written++; done = true; }
-        else if (i.kind == Kind.TRANSIENT) { /* retry */ }
-        else { skipped++; done = true; }
+        else if (i.kind != Kind.TRANSIENT) { skipped++; done = true; }
       }
       if (!done) skipped++;
     }
@@ -153,63 +153,68 @@ public class BatchRetrySkip {
 }
 ```
 
+> **Trampa común:** Nunca uses `skip` silencioso sin un `SkipListener` que guarde el ID del registro y el motivo del rechazo en tabla o log auditado.
+
+#### Checkpoint 2.1
+¿Para qué tipo de error usas `retry` frente a `skip`?
+
+Respuesta: `retry` para errores recuperables/transitorios (timeout, deadlocks breves); `skip` para errores permanentes de datos en un ítem específico (formato inválido), siempre bajo límite y auditoría.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Paso 1 · Ejecuta la simulación de retry y skip
 ```bash
 javac BatchRetrySkip.java
 java BatchRetrySkip
 ```
-
-Salida esperada:
 
 ```text
 2
 1
 ```
 
-#### Caso real
+#### Ejercicio verificable 2
+Avanzado. ¿Qué componente de Spring Batch registras para auditar el ítem exacto y la excepción cada vez que un registro es omitido (`skip`)?
 
-Un ítem con timeout a API externa se reintenta con backoff y termina OK. Un registro con RUT inválido se envía a tabla de rechazos con causa y el job continúa. El umbral de skip es 100; si se supera, el job falla.
+<details>
+<summary>Ver solución comentada</summary>
 
-#### Error común
+`SkipListener` permite capturar exactamente qué registro falló en lectura, procesamiento o escritura para enviarlo a una tabla de rechazos o alerta operativa.
 
-**Síntoma.** reejecutar el job duplica filas. **Causa.** writer no idempotente y no hay clave natural/dedup. **Corrección.** usar `UPSERT`/clave única o tabla de control por ID de negocio. **Señal observable.** conteos de filas mayores en segunda ejecución con misma entrada.
+</details>
 
-#### Verificación
+**Respuesta esperada:** SkipListener
 
-Smoke Java ejecutado localmente (2026-05-22, JDK 27.0.1.0.2): `2`, `1`.
+</details>
 
-**Nota de verificación:** no se ejecutó Spring Batch con `RetryTemplate`/skip policy real. Verificación propuesta: job de prueba con `faultTolerant().retry(...).skip(...).skipLimit(...)` y assertions sobre `StepExecution`.
+### Tema 3: Scheduling, JobParameters e instancias reanudables · Avanzado · 40 min
 
-### Tema 3: Scheduling, parámetros y operación · Avanzado · 40 min
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-Caso guía: el job de conciliación se ejecuta cada noche con fecha de corte. Operaciones necesita reejecutarlo manualmente para una fecha específica sin afectar otras ejecuciones.
+#### Objetivos
+Al terminar este tema podrás:
+- distinguir **JobInstance** (identificada por nombre + parámetros identificadores) de **JobExecution** (cada intento de corrida);
+- entender por qué relanzar los mismos `JobParameters` sobre un job ya `COMPLETED` es rechazado y cómo usar `run.id` o `JobParametersIncrementer`;
+- evitar ejecuciones cron duplicadas en clústeres multi-réplica mediante locks distribuidos (`ShedLock`).
 
-#### Definición formal
+**Conceptos clave:** `JobInstance`, `JobExecution`, `JobParameters`, `ShedLock`
 
-- **JobParameters:** parámetros que identifican/configuran una ejecución de job. Pueden hacer única la instancia del job.
-- **Scheduling:** disparo del job por calendario (cron/fixed delay) o por evento.
-- **JobInstance/JobExecution:** instancia lógica identificada por job+parámetros; ejecución concreta con estado, tiempos y contadores.
+> **Problema real:** Despliegas 3 réplicas de tu servicio con `@Scheduled(cron = "0 0 2 * * *")`. A las 2:00 AM, las tres réplicas arrancan el batch de facturación al mismo tiempo o lanzan excepciones de `JobInstanceAlreadyCompleteException`.
 
-#### Contrato / internals
+> **Modelo mental:** `JobInstance` es «Conciliación del 2026-05-22»; cada vez que intentas correrla creas una `JobExecution` (intento 1 fallido, intento 2 completado). Una vez completada esa instancia, Spring Batch protege los datos prohibiendo repetir exactamente los mismos parámetros salvo que explícitamente cambies `run.id`.
 
-- Parámetros identificadores afectan la identidad del `JobInstance`; no identificadores solo configuran.
-- Reejecutar la misma instancia completada puede ser rechazado según configuración; usar `run.id` u otro parámetro cuando se necesita nueva ejecución.
-- Scheduling en múltiples instancias requiere lock (ShedLock/DB) para evitar ejecuciones duplicadas.
-- Operación debe exponer métricas: duración, read/write/skip, estado, último éxito.
-
-#### Cuándo usarlo / cuándo no
-
-**Úsalo** para ventanas batch claras, con parámetros de corte y observabilidad. **No** uses cron sin idempotencia/lock en clúster; no mezcles lógica de negocio con parámetros ambiguos.
-
-#### Ejemplo mínimo ejecutable
-
-Crea el archivo `JobParams.java`:
+#### ► CÓMO FUNCIONA
 
 ```java
-import java.util.*;
 public class JobParams {
   static String jobKey(String date, String runId) {
     return "reconcile|" + date + "|" + runId;
   }
+
   public static void main(String[] args) {
     System.out.println(jobKey("2026-05-22", "1"));
     System.out.println(jobKey("2026-05-22", "2"));
@@ -217,40 +222,47 @@ public class JobParams {
 }
 ```
 
+> **Trampa común:** Usar `@Scheduled` en múltiples contenedores sin bloqueo distribuido (como **ShedLock**) provoca carreras simultáneas entre nodos intentando ejecutar el mismo trabajo al mismo segundo.
+
+#### Checkpoint 3.1
+Si un `Job` falló a mitad (`FAILED`) y corriges el archivo o bug externo, ¿debes cambiar los parámetros identificadores para que retome desde el último checkpoint?
+
+Respuesta: No; debes pasar **los mismos** `JobParameters` identificadores para que Spring Batch recupere la misma `JobInstance` y reanude desde su último checkpoint.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Paso 1 · Prueba llaves únicas por ejecución en Java
 ```bash
 javac JobParams.java
 java JobParams
 ```
-
-Salida esperada:
 
 ```text
 reconcile|2026-05-22|1
 reconcile|2026-05-22|2
 ```
 
-#### Caso real
+#### Resumen
+- Procesamiento por chunks da transacciones acotadas y checkpoints reanudables.
+- Combina retry (transitorios) + skip auditado (inválidos) + escritura idempotente.
+- Controla identidad con `JobParameters` y protege crons en clúster con locks tipo ShedLock.
 
-`reconcileJob` recibe `cutoffDate=2026-05-22` y `run.id=manual-001`. El scheduler nocturno usa `run.id` basado en fecha; operaciones puede relanzar con otro `run.id` tras corregir datos.
+#### Ejercicio verificable 3
+Avanzado. ¿Qué librería ligera habitual en Spring protege métodos `@Scheduled` para que solo una réplica ejecute un job cron a la vez mediante lock en base de datos?
 
-#### Error común
+<details>
+<summary>Ver solución comentada</summary>
 
-**Síntoma.** “A job instance already exists and is complete...” al relanzar. **Causa.** mismos parámetros identificadores en un `JobInstance` ya completado. **Corrección.** definir estrategia: nuevo `run.id` para nueva ejecución, o `JobOperator.restart` cuando aplica a ejecución fallida. **Señal observable.** excepción de instancia de job al disparar manualmente.
+**ShedLock** asegura ejecución exclusiva en clúster guardando un registro temporal de bloqueo en SQL, Redis o MongoDB.
 
-#### Verificación
+</details>
 
-Smoke Java ejecutado localmente (2026-05-22, JDK 27.0.1.0.2): `reconcile|2026-05-22|1`, `reconcile|2026-05-22|2`.
+**Respuesta esperada:** ShedLock
 
-**Nota de verificación:** no se ejecutó scheduler Spring Batch real. Verificación propuesta: test con `JobLauncherTestUtils` pasando `JobParameters` y validando `JobExecution`/reinicio.
+#### En el trabajo
+Un pipeline batch operable combina chunks calibrados, tablas de rechazos auditadas, escrituras idempotentes y métricas claras de duración, leídos, escritos y omitidos en cada ejecución.
 
-## Cierre
-
-Spring Batch es útil cuando el volumen, la reanudación y la auditabilidad importan. Un batch bien diseñado es chunked, idempotente, observable y operable: puede fallar sin corromper datos y puede reanudarse con evidencia.
-
-## Checklist
-
-- Job/step/chunk definidos según volumen y transacción.
-- Retry para transitorios, skip auditado para inválidos.
-- Idempotencia verificada en reejecución.
-- JobParameters claros para operación/restart.
-- Métricas y logs de ejecución disponibles.
+</details>

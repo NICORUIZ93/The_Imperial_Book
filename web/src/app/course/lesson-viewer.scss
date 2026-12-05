@@ -8,7 +8,7 @@
 
 :host { display:block; padding:32px clamp(18px,3vw,44px) 72px; }
 
-.reading-progress { position:fixed; top:$th; left:$sw; right:0; z-index:19; height:3px; background:transparent; }
+.reading-progress { position:fixed; top:64px; left:286px; right:0; z-index:19; height:3px; background:transparent; }
 .reading-progress span { display:block; height:100%; background:var(--accent); box-shadow:0 0 10px -1px color-mix(in srgb,var(--accent) 70%,transparent); transition:width .12s linear; }
 
 .lesson-layout { display:grid; grid-template-columns:minmax(0,780px); justify-content:center; max-width:1030px; margin:0 auto; }
@@ -56,8 +56,23 @@
 .project-milestones li.current small { color:$ink; font-weight:700; }
 .project-current-step { margin-bottom:0 !important; padding-top:12px; border-top:1px solid $bd; }
 
-.focus-toggle { min-height:34px; margin-left:auto; padding:0 10px; border:1px solid $bd2; border-radius:0; color:$i3; background:transparent; font:600 11px/1 var(--font-sans); transition:border-color .18s ease,color .18s ease; }
-.focus-toggle:hover, .focus-toggle[aria-pressed='true'] { border-color:$ink; color:$ink; background:transparent; }
+.reading-toolbar {
+  position:sticky; top:70px; z-index:14; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;
+  margin-top:16px; padding:8px 12px; border:1px solid $bd; border-radius:12px;
+  background:color-mix(in srgb, var(--bg-elevated) 94%, transparent); backdrop-filter:blur(10px);
+}
+.toolbar-progress { color:$p; font:700 11px/1 $mono; margin-right:4px; }
+.font-size-value { display:inline-flex; align-items:center; padding:0 6px; border-right:1px solid $bd; color:$mu; font:600 10.5px/1 $mono; }
+.focus-toggle { min-height:30px; padding:0 10px; border:1px solid $bd2; border-radius:8px; color:$i3; background:transparent; font:600 11px/1 var(--font-sans); transition:border-color .18s ease,color .18s ease; }
+.book-mode-toggle { margin-left:auto; }
+.focus-toggle:hover, .focus-toggle[aria-pressed='true'] { border-color:$p; color:$p; background:$pl; }
+.reading-controls { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.font-size-group, .theme-pill-group { display:inline-flex; border:1px solid $bd2; border-radius:6px; overflow:hidden; }
+.reading-chip { min-height:28px; padding:0 8px; border:0; border-right:1px solid $bd; background:transparent; color:$i3; font:600 11px/1 var(--font-sans); cursor:pointer; }
+.reading-chip:last-child { border-right:0; }
+.reading-chip:hover:not(:disabled) { color:$ink; background:$bg2; }
+.reading-chip[aria-pressed='true'] { color:var(--accent); background:$pl; }
+.reading-chip:disabled { opacity:.4; cursor:default; }
 .focus-mode { grid-template-columns:minmax(0,780px); justify-content:center; max-width:780px; }
 .focus-mode .lesson-hero { margin-bottom:32px; }
 
@@ -111,7 +126,7 @@
 .lesson-error strong { display:block; margin-bottom:6px; font-size:16px; }
 .lesson-error p { color:$i3; }
 .lesson-error button { min-height:40px; padding:0 12px; border:1px solid $ink; border-radius:0; color:$ink; background:$wh; font-weight:700; }
-.lesson-markdown { color:$ink; font:400 17px/1.75 var(--font-reading); }
+.lesson-markdown { max-width:70ch; margin-inline:auto; color:$ink; font:400 var(--lesson-font-size,17px)/1.75 var(--font-reading); }
 .lesson-markdown ::ng-deep :where(p, ul, ol, pre, blockquote, table):first-child { margin-top:0; }
 .lesson-markdown ::ng-deep h2 { position:relative; margin:52px 0 18px; padding:0 0 12px 16px; border:0; border-bottom:1px solid $bd; color:$ink; font:700 25px/1.3 var(--font-sans); letter-spacing:-.01em; text-transform:none; scroll-margin-top:90px; }
 .lesson-markdown ::ng-deep h2::before { content:''; position:absolute; left:0; top:4px; bottom:16px; width:3px; border-radius:2px; background:var(--accent); }
@@ -189,7 +204,8 @@
 .lesson-markdown ::ng-deep .topic-step-navigation a span { color:$mu; font:400 10.5px/1.2 var(--font-sans); }
 .lesson-markdown ::ng-deep .topic-step-navigation a small { max-width:240px; overflow:hidden; color:$ink; font:600 11.5px/1.35 var(--font-sans); text-overflow:ellipsis; white-space:nowrap; }
 .lesson-markdown ::ng-deep .topic-step-navigation a:hover { border:0; background:none; color:var(--accent); }
-.lesson-markdown ::ng-deep .technical-term { position:relative; display:inline-block; border-bottom:1px dotted $bd2; cursor:help; }
+.lesson-markdown ::ng-deep .technical-term { position:relative; display:inline-block; border-bottom:1.5px dotted var(--accent); cursor:help; }
+.lesson-markdown ::ng-deep .inline-glossary-term { font-weight:500; color:$ink; }
 .lesson-markdown ::ng-deep .technical-term::after { content:attr(data-definition); position:absolute; z-index:8; left:50%; bottom:calc(100% + 9px); width:min(300px,75vw); padding:10px 12px; border:1px solid $bd2; border-radius:0; background:$ink; color:$wh; box-shadow:none; font:400 11.5px/1.5 var(--font-sans); opacity:0; pointer-events:none; transform:translate(-50%,5px); transition:opacity .16s ease,transform .16s ease; }
 .lesson-markdown ::ng-deep .technical-term:hover::after,
 .lesson-markdown ::ng-deep .technical-term:focus-visible::after { opacity:1; transform:translate(-50%,0); }
@@ -200,6 +216,27 @@
 .lesson-markdown ::ng-deep .exercise-controls { display:grid; gap:8px; margin-top:14px; }
 .lesson-markdown ::ng-deep .exercise-controls label { color:$ink; font:700 12px/1.3 var(--font-sans); }
 .lesson-markdown ::ng-deep .exercise-controls > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px; }
+.lesson-markdown ::ng-deep .exercise-controls > .exercise-self-actions { display:flex; flex-wrap:wrap; gap:9px; }
+
+// Nuevos bloques pedagógicos de cero a máster
+.lesson-markdown ::ng-deep .callout-problem { border-left:3px solid var(--accent); padding:14px 18px; background:$bg2; border-radius:0 10px 10px 0; font-style:normal; }
+.lesson-markdown ::ng-deep .callout-problem .callout-label { color:var(--accent); font:700 11px/1.3 var(--font-sans); letter-spacing:.06em; text-transform:uppercase; margin-bottom:6px; }
+.lesson-markdown ::ng-deep .callout-mental { border-left:3px solid var(--accent-2); padding:14px 18px; background:$bg2; border-radius:0 10px 10px 0; font-style:normal; }
+.lesson-markdown ::ng-deep .callout-mental .callout-label { color:var(--accent-2); font:700 11px/1.3 var(--font-sans); letter-spacing:.06em; text-transform:uppercase; margin-bottom:6px; }
+.lesson-markdown ::ng-deep .callout-trap { border:1px solid color-mix(in srgb,var(--warning) 45%,transparent); border-left:3px solid var(--warning); padding:14px 18px; background:var(--warning-soft); border-radius:8px; font-style:normal; }
+.lesson-markdown ::ng-deep .callout-trap .callout-label { color:var(--warning); font:700 11px/1.3 var(--font-sans); letter-spacing:.06em; text-transform:uppercase; margin-bottom:6px; }
+
+.lesson-markdown ::ng-deep .practical-challenge-solution { margin:16px 0; border:1px solid $bd2; border-radius:10px; background:$bg2; padding:12px 16px; }
+.lesson-markdown ::ng-deep .practical-challenge-solution > summary { cursor:pointer; font:700 12.5px/1.4 var(--font-sans); color:var(--accent); }
+.lesson-markdown ::ng-deep .practical-challenge-solution[open] > summary { margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid $bd; }
+
+.lesson-markdown ::ng-deep .lazy-video-card { margin:20px 0; padding:14px 16px; border:1px solid $bd2; border-radius:10px; background:$bg2; display:grid; gap:10px; }
+.lesson-markdown ::ng-deep .lazy-video-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; font:600 12.5px/1.3 var(--font-sans); }
+.lesson-markdown ::ng-deep .lazy-video-range { padding:3px 9px; border-radius:999px; background:$pl; color:var(--accent); font:600 11px/1.3 var(--font-mono); }
+.lesson-markdown ::ng-deep .lazy-video-load { justify-self:start; min-height:34px; padding:0 12px; border:1px solid $bd2; border-radius:8px; background:$wh; color:$ink; font:600 12px/1 var(--font-sans); cursor:pointer; }
+.lesson-markdown ::ng-deep .lazy-video-load:hover { border-color:var(--accent); color:var(--accent); }
+.lesson-markdown ::ng-deep .lazy-video-frame-wrap { aspect-ratio:16/9; width:100%; overflow:hidden; border-radius:8px; border:1px solid $bd; }
+.lesson-markdown ::ng-deep .lazy-video-frame-wrap iframe { width:100%; height:100%; border:0; }
 .lesson-markdown ::ng-deep .exercise-controls input { min-height:40px; padding:0 0 4px; border:0; border-bottom:1px solid $ink; border-radius:0; color:$ink; background:none; font:400 15px/1.4 var(--font-reading); }
 .lesson-markdown ::ng-deep .exercise-controls input:focus-visible { outline:none; border-bottom-width:2px; }
 .lesson-markdown ::ng-deep .exercise-controls button { min-height:40px; padding:0 12px; border:1px solid $ink; border-radius:0; color:$ink; background:none; font:700 11.5px/1 var(--font-sans); }
@@ -431,7 +468,7 @@
 .lesson-markdown ::ng-deep .topic-focus-link { display:inline-block; margin-top:8px; color:$mu; font:400 11px/1.2 var(--font-sans); letter-spacing:0; text-transform:none; text-decoration:underline; text-underline-offset:3px; }
 .lesson-markdown ::ng-deep .topic-focus-link:hover { color:var(--accent); }
 
-@media (max-width:860px) { .reading-progress { left:0; top:72px; } }
+@media (max-width:860px) { .reading-progress { left:0; top:64px; } .book-mode-toggle { margin-left:0; } }
 
 @media (max-width:640px) {
   :host { padding:18px 10px 56px; }
@@ -448,7 +485,7 @@
   .floci-study-loop li { padding:14px 0; border-bottom:1px solid $bd; }
   .floci-study-loop li:last-child { border-bottom:0; }
   .build-method { display:grid; grid-template-columns:1fr; gap:0; }
-  .lesson-markdown { font-size:16px; line-height:1.78; }
+  .lesson-markdown { font-size:var(--lesson-font-size,16px); line-height:1.75; }
   .lesson-markdown ::ng-deep h2 { margin-top:42px; font-size:20px; }
   .lesson-markdown ::ng-deep h3 { margin-top:32px; font-size:18px; }
   .lesson-markdown ::ng-deep h3.topic-heading { padding:0 0 14px; }
@@ -540,8 +577,7 @@
 .lesson-markdown ::ng-deep .term-card-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px 26px; }
 .lesson-markdown ::ng-deep .term-card-col small { display:block; margin-bottom:4px; font:700 11px/1.3 var(--font-sans); letter-spacing:.08em; text-transform:uppercase; }
 .lesson-markdown ::ng-deep .term-card-tech small { color:$p; }
-.lesson-markdown ::ng-deep .term-card-plain small { color:#a14b00; }
-:host-context([data-theme='dark']) .lesson-markdown ::ng-deep .term-card-plain small { color:#f0b072; }
+.lesson-markdown ::ng-deep .term-card-plain small { color:var(--warning); }
 .lesson-markdown ::ng-deep .term-card-col p { margin:0; font-size:15px; line-height:1.6; }
 .lesson-markdown ::ng-deep .term-card-extra { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px 26px; margin-top:12px; color:$i3; font-size:14px; line-height:1.55; }
 .lesson-markdown ::ng-deep .term-card-extra p { margin:0; }

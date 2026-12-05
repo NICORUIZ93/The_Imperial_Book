@@ -2,9 +2,7 @@
 
 Una aplicación no está terminada cuando muestra datos. En producción recibe entradas hostiles, permanece abierta durante horas, corre en dispositivos diferentes y debe explicar qué falló sin filtrar información privada. En este módulo endurecerás la SPA del módulo 12 mediante evidencia reproducible.
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Datos no confiables y seguridad en el navegador · Avanzado · 45 min
 
@@ -303,11 +301,6 @@ npm test -- src/i18n/formatear-seguimiento.test.js
 
 ### ECMAScript vivo, propuestas y fechas modernas
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -317,11 +310,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Proyecto de endurecimiento de la SPA
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -333,11 +321,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### Comprueba lo construido
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -347,11 +330,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Método de estudio y proyecto de ampliación
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

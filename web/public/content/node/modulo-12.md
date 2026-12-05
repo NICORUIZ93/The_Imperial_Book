@@ -6,11 +6,16 @@ Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escri
 
 Los laboratorios permiten comprobar mecanismos concretos en local. **Una demostración que responde correctamente no es por ello una API productiva.** Esa afirmación exige evidencia adicional de seguridad, capacidad, recuperación, observabilidad y operación, además de revisión humana.
 
-
 ### Tema 1: Arquitectura por capas · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Problema real:** Mezclar rutas HTTP, reglas de negocio y consultas SQL en el mismo archivo vuelve imposible probar los casos de uso aislados o cambiar de PostgreSQL a memoria en tests rápidos.
+
+> **Modelo mental:** Separa las dependencias de fuera hacia dentro (`http -> application -> dominio <- infrastructure`) inyectando puertos de repositorio al caso de uso desde el punto de montaje `server.js`.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Define puertos explícitos en `application/`, reglas puras testables en milisegundos sin HTTP ni BD, adaptadores intercambiables en `infrastructure/` y composición en el arranque `server.js`.
 
 </details>
 
@@ -146,8 +151,12 @@ export function crearServidorHttp({ crearEntrega }) {
 
 ### Tema 2: Posiciones espaciales y Socket.IO con orden recuperable · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** Un stream en tiempo real con Socket.IO requiere validar coordenadas y autorizar la sala en frontera, asignar un **número secuencial monotónico persistido en BD** y permitir recuperar eventos perdidos al reconectar desde la última secuencia vista.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Valida latitud/longitud antes de guardar geometrías (`ST_MakePoint` PostGIS), autoriza pertenencia a cada sala en handshake/join, y respalda cada mensaje emitido con secuencia recuperable en caso de desconexión móvil.
 
 </details>
 
@@ -381,8 +390,12 @@ socket.on("connect_error", (error) => {
 
 ### Tema 3: Archivos y notificaciones push sin convertirlos en autorización · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** Subir evidencias de usuario pasa siempre por **validación binaria real** (magic bytes y dimensiones, jamás confiar solo en `Content-Type` ni extensión), cuarentena previa al escaneo y **reautorización por propietario (`identity.subject`)** en cada operación; los push son meros avisos no autoritativos.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Comprueba tamaño máximo antes de tocar disco, verifica firma binaria real (ej. cabecera PNG), guarda en área aislada (`QUARANTINED`) con UUID aleatorio sin nombre cliente y exige estado `AVAILABLE` + control de ownership al consultar o confirmar.
 
 </details>
 
@@ -624,8 +637,12 @@ node src/demo.js
 
 ### Tema 4: Uniendo cada módulo del track · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** La integración del proyecto combina pruebas HTTP Supertest/node:test, correlación end-to-end por `correlationId`, verificación JWT con `jose`, logging JSON redactado con **Pino**, consultas parametrizadas vía Prisma/PostgreSQL y apagado ordenado al recibir `SIGTERM`/`SIGINT`.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Conecta los pilares aprendidos en un pipeline único trazable: frontera validada -> JWT verificado -> caso de uso desacoplado -> PostgreSQL migrado -> logs Pino correlacionados -> graceful shutdown completo.
 
 </details>
 
@@ -884,8 +901,12 @@ process.on("SIGINT", apagar);
 
 ### Tema 5: Qué le falta a esta API para producción real · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** Que un endpoint devuelva `200 OK` en localhost no equivale a estar listo para producción: hace falta **evidencia auditada** de autorización BOLA, límites de caudal, backups probados con restore, migraciones reversibles, rotación de secretos, alertas por SLO, carga medida y runbooks ensayados.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Evalúa el paso a producción con una matriz binaria objetiva: cada control marcado como cumplido exige evidencia real verificada antes de liberar tráfico usuario.
 
 </details>
 
@@ -1008,8 +1029,12 @@ node src/readiness.js
 
 ### Tema 6: Próximos pasos — microservicios, colas de mensajes y TypeScript · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** Añade complejidad arquitectónica (extraer un servicio, migrar a colas asíncronas o adoptar TypeScript estricto) únicamente cuando tengas **restricción real medida** que el monolito bien estructurado ya no resuelve.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Usa criterios explícitos y medibles (latencia HTTP bloqueada por jobs de > 2 s, picos de tráfico o ritmos distintos de equipo) antes de saltar a sistemas distribuidos o colas adicionales.
 
 </details>
 
@@ -1113,11 +1138,6 @@ node src/evaluar.js
 </details>
 
 ### Proyecto 12: API operativa de entregas
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

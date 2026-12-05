@@ -1,10 +1,8 @@
 # Módulo 1: Estado local y el ciclo de render
 
-
 ## Aprende construyendo
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `mi-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
-
 
 ### Tema 1: useState y actualizaciones funcionales · Básico · 45 min
 
@@ -250,11 +248,6 @@ Clic en «Sumar 3 (bien)» después: la pantalla muestra «Paradas: 4».
 </details>
 
 ### Tema 6: Compartir estado: levantar el estado al padre común · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

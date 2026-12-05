@@ -2,13 +2,7 @@
 
 ## Aprende construyendo
 
-
 ### Tema 1: Logging estructurado · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -84,11 +78,6 @@ LOG_LEVEL=error npm start
 
 ### Tema 2: Correlation ID por request · Intermedio · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -162,11 +151,6 @@ curl -s -H "x-request-id: $(node -e 'process.stdout.write("A".repeat(5000))')" h
 </details>
 
 ### Tema 3: REST, GraphQL y gRPC · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -435,11 +419,6 @@ node contexto.mjs
 </details>
 
 ### Tema 6: Métricas Prometheus y trazas distribuidas con OpenTelemetry · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

@@ -4,13 +4,7 @@
 
 Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escribe manualmente todos los archivos indicados; no copies archivos prefabricados ni reutilices el código de otro tema. `npm init -y` crea el `package.json` de cada proyecto y `npm install` reconstruye las dependencias a partir de ese manifiesto.
 
-
 ### Tema 1: Middleware — orden de ejecución y next() · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -75,11 +69,6 @@ curl -i http://127.0.0.1:3004/privado/mensaje -H "x-demo-token: aprender"
 </details>
 
 ### Tema 2: Routers anidados · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -157,11 +146,6 @@ curl -i http://127.0.0.1:3005/api/tareas/1
 </details>
 
 ### Tema 3: Validación de entrada con Zod y manejo centralizado de errores · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -334,11 +318,6 @@ node fastify-api/src/server.js
 
 ### Tema 5: WebSocket — comunicación en tiempo real bidireccional · Intermedio · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -387,11 +366,6 @@ node cliente.js
 </details>
 
 ### Tema 6: Subida de archivos — multipart y validación segura · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -466,11 +440,6 @@ curl -F "foto=@falso.txt;type=text/plain" http://localhost:3000/entregas/RF-4471
 </details>
 
 ### Proyecto 4: API operativa de entregas
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

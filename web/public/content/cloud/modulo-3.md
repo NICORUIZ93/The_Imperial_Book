@@ -1,8 +1,6 @@
 # Módulo 3: Bases de datos NoSQL con DynamoDB
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Qué es NoSQL y cuándo usarlo · Intermedio · 30 min
 
@@ -363,11 +361,6 @@ aws dynamodb query --table-name ShipmentEvents \
 
 ### Laboratorio 4.1 — CRUD completo
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -377,11 +370,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 4.2 — Query vs Scan
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

@@ -1,6 +1,5 @@
 # Módulo 0: JSX, componentes y props
 
-
 ## Antes de comenzar: instala el entorno
 
 React se estudia en el navegador, pero sus herramientas se ejecutan con Node.js. Instala **Node.js LTS**, **Git**, **Visual Studio Code** y un navegador moderno (Chrome, Edge o Firefox). No necesitas instalar React globalmente.
@@ -11,13 +10,7 @@ React se estudia en el navegador, pero sus herramientas se ejecutan con Node.js.
 | macOS | `brew install node git` después de instalar Homebrew | Los mismos tres comandos en Terminal |
 | Ubuntu/Debian | Git con `apt`; Node LTS con `nvm` o NodeSource; VS Code desde su sitio oficial | Los mismos comandos en la terminal de VS Code |
 
-
 ### Crea tu primera aplicación
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -295,7 +288,7 @@ npm run dev
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### ► DE QUÉ TRATA
-Al finalizar vas a construir un componente Tarjeta genérico que use children, y a envolver su contenido en un Fragment en vez de un <div> extra sin propósito. Prerrequisitos: Tema 2 de este módulo.
+Al finalizar vas a construir un componente Tarjeta genérico que use children, y a envolver su contenido en un Fragment en vez de un `<div>` extra sin propósito. Prerrequisitos: Tema 2 de este módulo.
 
 #### ► CÓMO FUNCIONA
 ```mermaid

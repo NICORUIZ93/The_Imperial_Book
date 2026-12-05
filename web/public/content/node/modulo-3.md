@@ -4,13 +4,7 @@
 
 Cada tema comienza en una carpeta vacía y usa únicamente Node.js LTS y `curl`. Escribe manualmente los archivos indicados; no necesitas Express, código prefabricado de la academia ni archivos de otros temas.
 
-
 ### Tema 1: El modelo request/response · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -54,11 +48,6 @@ curl -i http://127.0.0.1:3000/
 </details>
 
 ### Tema 2: Routing manual · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -127,11 +116,6 @@ curl -i http://127.0.0.1:3001/tareas
 </details>
 
 ### Tema 3: Parsing de body y headers · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -202,11 +186,6 @@ curl -i -X POST http://127.0.0.1:3002/eco -H "Content-Type: application/json" -d
 
 ### Tema 4: Códigos de estado y content negotiation · Intermedio · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -260,11 +239,6 @@ curl -i -H "Accept: text/plain" http://127.0.0.1:3003/producto
 </details>
 
 ### Tema 5: Paginación por cursor y límites de entrada comprobables · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -473,11 +447,6 @@ respuesta: HTTP/2.0 sobre TLSv1.3
 </details>
 
 ### Proyecto 3: API HTTP nativa de tareas
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

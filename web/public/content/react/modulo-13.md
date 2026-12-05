@@ -2,11 +2,9 @@
 
 Una SPA puede aprobar el flujo feliz y aun desaparecer ante un error de render, perder foco al navegar, ejecutar HTML hostil o hidratar con información distinta a la del servidor. Este módulo convierte el proyecto final en una interfaz que falla de forma contenida, recupera con intención y conserva sus garantías entre cliente y servidor.
 
-
 ## Aprende construyendo
 
 **Servidor del módulo:** los temas 1 y 2 se ejecutan en `mi-react` (`npm run dev`, `http://localhost:5173`; `npm test` usa el Vitest configurado en el módulo 0). Los temas 3 y 4 necesitan servidor y se ejecutan en el proyecto Next.js `app` del módulo 10 (`http://localhost:3000`).
-
 
 ### Tema 1: Diseñar estados de carga, error y recuperación · Avanzado · 45 min
 
@@ -262,7 +260,6 @@ texto -> escape React; HTML permitido -> sanitizador -> sink auditado
 CSP/Trusted Types cubren DOM completo
 ```
 
-
 **Límites y decisión de uso:** Renderizar en servidor no vuelve confiables entradas ni oculta automáticamente secretos. Revalida sesión y autorización en cada operación y limita los datos enviados al cliente; un control de navegación no sustituye ese límite.
 
 **¿Por qué es importante?** Mezclar render de servidor/cliente mueve datos y acciones a través de fronteras invisibles en JSX; un supuesto equivocado sobre quién verifica qué filtra datos o autoriza por interfaz en vez de por permiso real.
@@ -509,11 +506,6 @@ Después del codemod y de React 19: npm test pasa y npm run build termina sin er
 
 ### React 19.2, Compiler y seguridad de Server Components
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -524,11 +516,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### Proyecto: auditoría resiliente de la SPA y su versión Next.js
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -538,11 +525,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Método de estudio y proyecto de ampliación
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

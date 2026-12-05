@@ -1,8 +1,6 @@
 # Módulo 21: Balanceo de carga, CDN y DNS — ELB, CloudFront, Route53 y ACM
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: ELB v2 — balanceadores, grupos objetivo y reglas · Avanzado · 35 min
 
@@ -51,7 +49,6 @@ aws elbv2 create-rule --listener-arn "$LISTENER_ARN" --priority 10 \
 **Cómo crece tu proyecto:** este ALB es el punto de entrada que balanceará tráfico hacia los nodos de reparto en cuanto tengas más de una instancia activa.
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Enruta seguimiento y operaciones a grupos objetivo distintos. Retira una instancia del grupo de prueba y confirma mediante peticiones que el tráfico se dirige únicamente a destinos saludables.
-
 
 </details>
 
@@ -163,7 +160,6 @@ aws cloudfront create-invalidation --distribution-id "$DIST_ID" \
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Distribuye solo recursos públicos del seguimiento mediante el borde. Comprueba que una evidencia privada no se vuelve accesible al reutilizar la misma política de caché o de origen.
 
-
 </details>
 
 <details>
@@ -231,7 +227,6 @@ aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID"
 **Cómo crece tu proyecto:** la zona raíz `demo.example.com` contiene nombres separados: `fotos.demo.example.com` apunta a CloudFront y `api.demo.example.com` al ALB. Un CNAME no puede ocupar el vértice de la zona.
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Crea la zona alojada del seguimiento y publica los subdominios de sus servicios como registros separados. Intenta borrar el `SOA` del vértice y conserva el rechazo como prueba de que ese registro lo gestiona el servicio, no tú.
-
 
 </details>
 
@@ -311,7 +306,6 @@ aws route53 list-resource-record-sets --hosted-zone-id "$ZONE_ID" --query "Resou
 ---
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Dibuja el recorrido DNS, TLS, distribución y balanceador del seguimiento. Provoca un fallo en una capa y conserva la prueba que lo distingue de un error de aplicación.
-
 
 </details>
 
@@ -449,11 +443,6 @@ En CloudWatch, la métrica limite-por-ip muestra las peticiones bloqueadas.
 
 ### Laboratorio 22.1 — Application Load Balancer con enrutamiento por ruta
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -463,11 +452,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 22.2 — Certificado, distribución CDN y zona DNS
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

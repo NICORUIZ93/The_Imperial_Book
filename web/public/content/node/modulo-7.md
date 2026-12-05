@@ -2,7 +2,6 @@
 
 ## Aprende construyendo
 
-
 ### Tema 1: node:test — test runner nativo sin dependencias · Intermedio · 40 min
 
 <details open>
@@ -195,11 +194,6 @@ node --test --experimental-test-coverage --test-reporter=spec tarifa.test.mjs
 </details>
 
 ### Tema 4: Vitest y Supertest — pruebas de integración HTTP reales · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -476,11 +470,6 @@ jobs:
 
 ### Tema 7: Alternativas de testing y debugging · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -536,11 +525,6 @@ console.log({ a, b, resultado });
 
 ### Proyecto y configuración
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -582,11 +566,6 @@ export default defineConfig({
 </details>
 
 ### Aplicación y persistencia
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -690,11 +669,6 @@ export async function notificarEntrega(cliente, entrega) {
 
 ### Integración HTTP con PostgreSQL efímero
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -780,11 +754,6 @@ describe("API de entregas", () => {
 
 ### Prueba del servicio externo sin red
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -826,11 +795,6 @@ describe("notificarEntrega", () => {
 </details>
 
 ### Prueba nativa y comprobación de descubrimiento
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -894,11 +858,6 @@ if (descubiertas === 0) {
 
 ### Ejecución, fallo diagnosticado y CI
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -932,11 +891,6 @@ jobs:
 </details>
 
 ### Ejercicio independiente y salida
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

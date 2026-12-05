@@ -78,7 +78,7 @@
 
 // Cuerpo de la página: el texto manda. El manual compone a bandera (sin
 // justificar) para que los identificadores largos no abran huecos.
-.lesson-layout.book-reading .lesson-markdown { color:$ink; font:400 17.5px/1.72 var(--font-reading); }
+.lesson-layout.book-reading .lesson-markdown { max-width:70ch; margin-inline:auto; color:$ink; font:400 var(--lesson-font-size,17px)/1.75 var(--font-reading); }
 .lesson-layout.book-reading .lesson-markdown ::ng-deep p { margin:0 0 16px; text-align:left; hyphens:none; }
 .lesson-layout.book-reading .lesson-markdown ::ng-deep h2 { margin:52px 0 16px; padding:0; border:0; color:$ink; font:700 24px/1.3 var(--font-sans); letter-spacing:.01em; text-transform:uppercase; }
 .lesson-layout.book-reading .lesson-markdown ::ng-deep h3 { margin:40px 0 14px; color:$ink; font:700 20px/1.32 var(--font-sans); letter-spacing:-.01em; }
@@ -445,7 +445,7 @@
   .lesson-layout.book-reading .chapter-topic-strip { margin-top:30px; padding:16px; }
   .chapter-topic-strip-heading { align-items:flex-start; flex-direction:column; gap:8px; }
   .lesson-layout.book-reading .chapter-topic-strip-list a { min-height:54px; font-size:13px; }
-  .lesson-layout.book-reading .lesson-markdown { max-width:none; font-size:16px; line-height:1.72; }
+  .lesson-layout.book-reading .lesson-markdown { max-width:70ch; font-size:var(--lesson-font-size,16px); line-height:1.75; }
   .lesson-layout.book-reading .lesson-markdown ::ng-deep h2 { margin-top:44px; font-size:23px; }
   .lesson-layout.book-reading .lesson-markdown ::ng-deep h3 { font-size:19px; }
   .lesson-layout.book-reading .lesson-markdown ::ng-deep .step-body { padding-left:0; }
@@ -485,3 +485,11 @@
   .book-chapter-opener h1 { font-size:34px; }
   .lesson-layout.book-reading .chapter-topic-strip { padding:18px; }
 }
+
+// Bloques pedagógicos modernos y barra sticky dentro del modo libro
+.lesson-layout.book-reading .reading-toolbar { margin-top: 18px; top: 52px; }
+.lesson-layout.book-reading .lesson-markdown ::ng-deep .callout-problem { border-left:3px solid var(--accent); padding:14px 18px; background:$bg2; border-radius:0 10px 10px 0; font-style:normal; }
+.lesson-layout.book-reading .lesson-markdown ::ng-deep .callout-mental { border-left:3px solid var(--accent-2); padding:14px 18px; background:$bg2; border-radius:0 10px 10px 0; font-style:normal; }
+.lesson-layout.book-reading .lesson-markdown ::ng-deep .callout-trap { border:1px solid color-mix(in srgb,var(--warning) 45%,transparent); border-left:3px solid var(--warning); padding:14px 18px; background:var(--warning-soft); border-radius:8px; font-style:normal; }
+.lesson-layout.book-reading .lesson-markdown ::ng-deep .practical-challenge-solution { margin:16px 0; border:1px solid $bd2; border-radius:10px; background:$bg2; padding:12px 16px; }
+.lesson-layout.book-reading .lesson-markdown ::ng-deep .lazy-video-card { margin:20px 0; padding:14px 16px; border:1px solid $bd2; border-radius:10px; background:$bg2; display:grid; gap:10px; }

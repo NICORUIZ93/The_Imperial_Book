@@ -68,7 +68,7 @@ Cuando aplique, incluir:
 ## 5) Verificación y flujo de trabajo
 
 - No marcar hecho sin verificación ejecutada.
-- Tras cambios de contenido: `python3 scripts/build_web_topic_index.py` y `./scripts/validate.sh`.
+- Tras cambios de contenido: el índice `web/public/content/topic-index.json` refleja los temas y fragmentos nuevos, y la app compila (`npm run build`).
 - Ejecutar compilación/ejecución de ejemplos cuando sea posible.
 - No pisar trabajo concurrente; revisar `git status/diff` antes de commitear.
 - Commits pequeños por módulo/lote, con mensaje claro; push tras verificar.

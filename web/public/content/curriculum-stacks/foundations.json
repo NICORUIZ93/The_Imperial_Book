@@ -6,25 +6,14 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
-    {
-     "title": "Instala y comprueba",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 1,
-      "fragment": "instala-y-comprueba"
-     },
-     "sources": [],
-     "courseSources": []
-    },
     {
      "title": "Computador, sistema operativo, programa y proceso",
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 2,
+      "order": 1,
       "fragment": "tema-1-computador-sistema-operativo-programa-y-proceso"
      },
      "sources": [],
@@ -35,7 +24,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 3,
+      "order": 2,
       "fragment": "tema-2-del-archivo-fuente-al-programa-en-ejecucion"
      },
      "sources": [],
@@ -46,7 +35,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 4,
+      "order": 3,
       "fragment": "tema-3-archivos-carpetas-y-rutas-sin-perderse"
      },
      "sources": [],
@@ -57,7 +46,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 5,
+      "order": 4,
       "fragment": "tema-4-como-leer-un-comando-antes-de-ejecutarlo"
      },
      "sources": [],
@@ -68,7 +57,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 6,
+      "order": 5,
       "fragment": "tema-5-primer-programa-primer-error-y-primera-evidencia"
      },
      "sources": [],
@@ -79,7 +68,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 7,
+      "order": 6,
       "fragment": "tema-6-vs-code-comandos-y-atajos-comprobables"
      },
      "sources": [],
@@ -91,7 +80,7 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 7,
    "topics": [
     {
      "title": "Del problema al algoritmo y a los casos de prueba",
@@ -169,17 +158,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 1: calculadora de presupuesto desde carpeta vacía",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 8,
-      "fragment": "proyecto-1-calculadora-de-presupuesto-desde-carpeta-vacia"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -187,7 +165,7 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 9,
+   "topicCount": 8,
    "topics": [
     {
      "title": "Elegir estructuras según las operaciones",
@@ -276,17 +254,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 2: gestor de inventario con análisis de rendimiento",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 9,
-      "fragment": "proyecto-2-gestor-de-inventario-con-analisis-de-rendimiento"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -294,7 +261,7 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "De una URL al servidor: red, DNS, IP y puertos",
@@ -341,22 +308,11 @@
      "courseSources": []
     },
     {
-     "title": "Proyecto 3: sitio profesional accesible desde carpeta vacía",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 5,
-      "fragment": "proyecto-3-sitio-profesional-accesible-desde-carpeta-vacia"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
      "title": "Proyecto integrador — sitio de seguimiento accesible",
      "status": "actual",
      "current": {
       "module": "3",
-      "order": 6,
+      "order": 5,
       "fragment": "tema-5-proyecto-integrador-sitio-de-seguimiento-accesible"
      },
      "sources": [],
@@ -368,7 +324,7 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Depurar con evidencia, no con cambios aleatorios",
@@ -413,17 +369,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 5: convertir el inventario en un repositorio confiable",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 5,
-      "fragment": "proyecto-5-convertir-el-inventario-en-un-repositorio-confiable"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -431,7 +376,7 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "El sistema operativo como administrador y frontera",
@@ -487,17 +432,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 8 — Inventario operable en un contenedor",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 6,
-      "fragment": "proyecto-8-inventario-operable-en-un-contenedor"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -505,7 +439,7 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Lógica para especificar antes de programar",
@@ -550,17 +484,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 9: cuaderno de propiedades, grafos y evidencia",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 5,
-      "fragment": "proyecto-9-cuaderno-de-propiedades-grafos-y-evidencia"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -568,7 +491,7 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Sistemas, arquitectura y sistemas operativos",
@@ -635,17 +558,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 11: portafolio de orientación",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 7,
-      "fragment": "proyecto-11-portafolio-de-orientacion"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -653,7 +565,7 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Ordenamientos: insertion, merge y quick sort",
@@ -709,17 +621,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 12: planificador de entregas de RutaFlow",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 6,
-      "fragment": "proyecto-12-planificador-de-entregas-de-rutaflow"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -727,7 +628,7 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 9,
+   "topicCount": 8,
    "topics": [
     {
      "title": "Decorator: agregar comportamiento sin heredar",
@@ -816,17 +717,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 13: núcleo de envíos con patrones",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 9,
-      "fragment": "proyecto-13-nucleo-de-envios-con-patrones"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -834,7 +724,7 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Nombres que revelan intención y funciones pequeñas",
@@ -879,22 +769,11 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 14: rescate de código heredado",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 5,
-      "fragment": "proyecto-14-rescate-de-codigo-heredado"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   }
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

@@ -11,13 +11,7 @@ Es el tema más preguntado de los dos parciales. Un RLC, una masa con resorte o 
 
 ## Aprende construyendo
 
-
 ### Tema 1: Forma estándar de segundo orden: K, ωn y ζ · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -43,11 +37,6 @@ python3 verificacion.py
 </details>
 
 ### Tema 2: Simulador: mueve ζ y ωn · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -110,11 +99,6 @@ python3 verificacion.py
 
 ### Tema 4: Fórmulas del caso subamortiguado · Intermedio · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -140,11 +124,6 @@ python3 verificacion.py
 </details>
 
 ### Tema 5: De las especificaciones a la función de transferencia · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

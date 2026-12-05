@@ -1,8 +1,6 @@
 # Módulo 29: Transferencia de archivos gestionada con Transfer Family
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Qué resuelve Transfer Family · Avanzado · 30 min
 
@@ -141,11 +139,6 @@ aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.{Estado:St
 </details>
 
 ### Laboratorio 30.1 — Servidor, usuario y clave SSH
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

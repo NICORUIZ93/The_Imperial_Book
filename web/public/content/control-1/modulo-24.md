@@ -14,7 +14,6 @@ En el módulo 19 diseñaste adelantos y atrasos con el lugar de las raíces, a p
 
 ## Aprende construyendo
 
-
 ### Tema 1: Compensador de adelanto por margen de fase · Avanzado · 40 min
 
 <details open>
@@ -79,11 +78,6 @@ con compensador: Mp = 19.8 % ts = 0.63 s
 
 ### Tema 2: Compensador de atraso por margen de fase · Avanzado · 35 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -131,11 +125,6 @@ for nombre, L in (("adelanto", adelanto), ("atraso", atraso)):
 </details>
 
 ### Tema 3: Atraso-adelanto y sensibilidad · Avanzado · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

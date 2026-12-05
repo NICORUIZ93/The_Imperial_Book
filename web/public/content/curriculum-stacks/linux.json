@@ -6,47 +6,14 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 14,
+   "topicCount": 11,
    "topics": [
-    {
-     "title": "Windows",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 1,
-      "fragment": "windows"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "macOS",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 2,
-      "fragment": "macos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Linux (Ubuntu/Debian)",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 3,
-      "fragment": "linux-ubuntu-debian"
-     },
-     "sources": [],
-     "courseSources": []
-    },
     {
      "title": "Sistema de archivos y permisos (chmod/chown)",
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 4,
+      "order": 1,
       "fragment": "tema-1-sistema-de-archivos-y-permisos-chmod-chown"
      },
      "sources": [],
@@ -57,7 +24,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 5,
+      "order": 2,
       "fragment": "tema-2-procesos-senales-y-jobs-en-segundo-plano"
      },
      "sources": [],
@@ -68,7 +35,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 6,
+      "order": 3,
       "fragment": "tema-3-pipes-redireccion-y-filtros-grep-awk-sed"
      },
      "sources": [],
@@ -79,7 +46,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 7,
+      "order": 4,
       "fragment": "tema-4-variables-de-entorno-y-scripts-bash-robustos-set-euo-pipefail"
      },
      "sources": [],
@@ -90,7 +57,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 8,
+      "order": 5,
       "fragment": "tema-5-cron-y-tareas-programadas"
      },
      "sources": [],
@@ -101,7 +68,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 9,
+      "order": 6,
       "fragment": "tema-6-hardening-basico-ssh-sin-contrasena-firewalls-selinux-apparmor"
      },
      "sources": [],
@@ -112,7 +79,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 10,
+      "order": 7,
       "fragment": "tema-7-redes-modelo-osi-tcp-ip-dns-y-balanceadores-de-carga"
      },
      "sources": [],
@@ -123,7 +90,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 11,
+      "order": 8,
       "fragment": "tema-8-cultura-devops-y-el-ciclo-plan-code-build-test-release-deploy-operate-monitor"
      },
      "sources": [],
@@ -134,7 +101,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 12,
+      "order": 9,
       "fragment": "tema-9-nginx-y-proxies-desde-cero"
      },
      "sources": [],
@@ -145,7 +112,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 13,
+      "order": 10,
       "fragment": "tema-10-usuarios-grupos-permisos-compartidos-y-sudo-con-minimo-privilegio"
      },
      "sources": [],
@@ -156,7 +123,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 14,
+      "order": 11,
       "fragment": "tema-11-systemd-servicios-timers-y-logs-con-journalctl"
      },
      "sources": [],
@@ -219,5 +186,5 @@
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

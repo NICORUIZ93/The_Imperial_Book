@@ -187,7 +187,7 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 9,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Virtualización vs contenedores",
@@ -243,55 +243,11 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 1.1 — Comandos esenciales con una imagen de prueba",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 6,
-      "fragment": "laboratorio-1-1-comandos-esenciales-con-una-imagen-de-prueba"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 1.2 — Instalar floci-cli y levantar Floci",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 7,
-      "fragment": "laboratorio-1-2-instalar-floci-cli-y-levantar-floci"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 1.3 — Probar la AWS CLI contra Floci",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 8,
-      "fragment": "laboratorio-1-3-probar-la-aws-cli-contra-floci"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 1.4 — Usar StackPort y Floci UI",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 9,
-      "fragment": "laboratorio-1-4-usar-stackport-y-floci-ui"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   }
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

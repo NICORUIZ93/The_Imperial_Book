@@ -2,9 +2,7 @@
 
 Una colección de servicios funcionales todavía puede fallar como sistema. La arquitectura experta hace explícitas las fronteras de red y gobierno, conecta disponibilidad con necesidades del negocio y demuestra recuperación mediante experimentos. El objetivo no es dibujar nubes redundantes, sino justificar y verificar qué ocurre cuando una zona, una identidad o un conjunto de datos deja de estar disponible.
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Una red segura empieza por flujos, no por subredes · Avanzado · 45 min
 
@@ -381,11 +379,6 @@ salida: 1
 
 ### Nube de evolución continua y vigilancia de retiros
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -395,11 +388,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Método de estudio y proyecto de ampliación
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

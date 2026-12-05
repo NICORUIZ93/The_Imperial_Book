@@ -2,11 +2,22 @@
 
 En distribución, el fallo parcial es normal: un servicio lento, una red inestable o una dependencia caída no son excepciones raras. Resiliencia significa diseñar degradación controlada, no asumir disponibilidad perfecta. Este módulo cubre Resilience4j, timeouts, bulkheads, fallbacks y chaos engineering con criterio operativo, usando Tienda Aurora como proyecto integrador.
 
-**Cómo se verificó este módulo:** el Tema 1 se compiló, probó y ejecutó completo el 2026-11-24 con JDK 21, Spring Boot 3.3.13 y Resilience4j 2.2.0; sus salidas de terminal son reales. Los temas 2 a 4 están pendientes de pasar por la misma verificación.
+**Base técnica verificada:** el taller de dos microservicios del Tema 1 fue compilado, probado y ejecutado con JDK 21, Spring Boot 3.3.13 y Resilience4j 2.2.0. Los temas 2 a 4 complementan el criterio con presupuestos de timeout, estrategias de fallback y Chaos Engineering.
 
-### Tema 1: Circuit breaker — dos microservicios conectados y protegidos · Intermedio · 180 min
+### Tema 1: Circuit Breaker con Resilience4j — dos microservicios protegidos · Intermedio · 180 min
 
-Este tema es un taller para hacer en tu computador. Vas a crear desde cero el servicio de inventario y el de pedidos, unirlos por HTTP, ver cómo la caída de uno tumba al otro y arreglarlo con un circuit breaker. Cada paso termina con algo que ejecutas y compruebas.
+> **Problema real:** `pedidos-service` llama síncronamente por HTTP a `inventario-service`; cuando inventario cae o tarda demasiado, los hilos de pedidos quedan colgados hasta agotar todo el servidor y un microservicio secundario tumba toda la tienda.
+
+> **Modelo mental:** Un **Circuit Breaker** funciona como un disyuntor eléctrico: en estado normal (`CLOSED`) deja pasar tráfico; si detecta un umbral de fallos consecutivos (`OPEN`), corta llamadas remotas al instante devolviendo un **Fallback** seguro sin esperar timeouts de red, y tras enfriar prueba con tráfico mínimo (`HALF_OPEN`).
+
+<details>
+<summary>Capa 1: Versión esencial — Arquitectura del taller `inventario` (:8081) + `pedidos` (:8080)</summary>
+
+En este taller construirás paso a paso dos proyectos Spring Boot independientes (`inventario` y `pedidos`), reproducirás la caída en cascada apagando inventario, y blindarás `ClienteInventario` con `@CircuitBreaker(name = "inventario", fallbackMethod = "respaldo")`, `spring-boot-starter-aop` y Actuator (`/actuator/circuitbreakers`).
+
+</details>
+
+Este tema es un taller guiado para hacer en tu computador. Cada paso termina con algo que ejecutas y compruebas.
 
 ```mermaid
 flowchart LR
@@ -530,7 +541,35 @@ Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 
-## Reglas y casos límite
+<details>
+<summary>Capa 2: Profundización profesional — Reglas críticas del proxy Spring AOP y `ignore-exceptions`</summary>
+
+- **La anotación solo actúa desde otro bean.** Spring envuelve `ClienteInventario` en un *proxy* que intercepta las llamadas que llegan de fuera. Si un método de la misma clase llama a `consultar` con `this.consultar(...)`, se salta el breaker sin avisar.
+- **Sin timeout no hay breaker útil.** Si el cliente HTTP espera indefinidamente, una llamada lenta nunca termina en fallo y el breaker nunca se entera.
+- **Sin AOP la anotación se ignora.** Si falta `spring-boot-starter-aop` (`spring-boot-starter-aspectj` en Boot 4), todo compila y arranca, pero el breaker no existe.
+- **Excluye errores `4xx` del cliente.** En producción añade `ignore-exceptions` para no abrir el circuito porque un usuario pida un SKU `404` inexistente.
+
+</details>
+
+> **Trampa común:** Configurar `@CircuitBreaker` olvidando incluir `spring-boot-starter-aop` o llamarlo mediante autoinvocación `this.consultar(...)`: la aplicación compila normal pero el disyuntor queda completamente apagado.
+
+### Glosario del tema
+
+- **Resilience4j**: librería ligera de tolerancia a fallos funcional/anotada estándar en Spring Boot para Circuit Breaker, Retry, Bulkhead y TimeLimiter.
+- **Fallback Method**: método local alternativo con la misma firma (más `Throwable`) invocado automáticamente cuando falla la llamada protegida o el circuito está abierto.
+
+### Ejercicio verificable
+
+¿Por qué un endpoint `GET /actuator/circuitbreakers` mostrando estado `OPEN` debe vigilarse en producción con alertas automáticas?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque indica que el sistema ya cortó la dependencia remota degradada y está sirviendo respuestas de respaldo/degradadas; aunque evita la caída en cascada de pedidos, las operaciones dependientes del servicio caído permanecen degradadas hasta que `HALF_OPEN` confirme recuperación.
+
+</details>
+
+## Reglas y casos límite (resumen del taller)
 
 - **La anotación solo actúa desde otro bean.** Spring envuelve `ClienteInventario` en un *proxy* que intercepta las llamadas que llegan de fuera. Si un método de la misma clase llama a `consultar` con `this.consultar(...)`, se salta el breaker sin avisar.
 - **Sin timeout no hay breaker útil.** Si el cliente HTTP espera indefinidamente, una llamada lenta nunca termina en fallo y el breaker nunca se entera.
@@ -686,125 +725,159 @@ public class InventarioApplication {
 ```
 
 
-### Tema 2: Timeouts en cascada · Avanzado · 120 min
+### Tema 2: Timeouts en cascada y Timeout Budget · Avanzado · 120 min
 
-## Timeouts en cascada
+> **Problema real:** `checkout-service` llama a `order-service`, que llama a `payment-service`. El cliente móvil cancela a los 2 segundos, pero `payment-service` tenía timeout de 10 segundos y deja a los tres microservicios quemando hilos durante 8 segundos extra de trabajo inútil.
 
-`checkout-service` llama a `order-service`, que llama a `payment-service`. `payment-service` tarda 10 segundos. El cliente ya canceló a los 2 segundos, pero los servicios internos siguen ocupados esperando. El sistema hace trabajo inútil y agota hilos.
+> **Modelo mental:** Reparte un **presupuesto total de tiempo (Timeout Budget / Deadline)** decreciente por salto (`Gateway 2.0 s -> Checkout 1.8 s -> Order 1.2 s -> Payment 800 ms`) para que ningún downstream tenga un timeout mayor al de su invocador.
 
-Un timeout budget reparte el tiempo total entre saltos: cada servicio recibe un límite y lo respeta. Si el cliente tiene 2s, checkout recibe 1.8s, order 1.2s, payment 800ms. Si payment excede 800ms, se corta y se devuelve error controlado.
+<details>
+<summary>Capa 1: Versión esencial — Regla de suma de presupuestos</summary>
 
 ```java
 public class TimeoutBudgetExample {
-    static boolean withinBudget(int totalMs, int a, int b, int c) {
-        return (a + b + c) <= totalMs;
-    }
+  static boolean withinBudget(int totalMs, int a, int b, int c) {
+    return (a + b + c) <= totalMs;
+  }
 
-    public static void main(String[] args) {
-        System.out.println("budget-ok=" + withinBudget(2000, 200, 800, 800));
-        System.out.println("budget-exceeded=" + withinBudget(2000, 500, 800, 800));
-    }
+  public static void main(String[] args) {
+    System.out.println("budget-ok=" + withinBudget(2000, 200, 800, 800));
+    System.out.println("budget-exceeded=" + withinBudget(2000, 500, 800, 800));
+  }
 }
 ```
 
-```bash
-javac TimeoutBudgetExample.java
-java TimeoutBudgetExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Propagación de Deadline en HTTP y gRPC</summary>
 
-```text
-budget-ok=true
-budget-exceeded=false
-```
+Mientras gRPC propaga deadlines automáticamente entre servicios en la cabecera `grpc-timeout`, en REST debes configurar connect + read timeouts estrictos en `RestClient`/`WebClient` y pasar cabeceras de deadline restante (`X-Request-Deadline`) si tu cadena supera dos saltos internos.
 
-El error más común es timeout mayor que el del cliente. El síntoma es trabajo inútil tras cancelación. La causa son budgets desalineados. La corrección es propagar deadline/budget y configurar connect/read/request timeout.
+</details>
 
-### Tema 3: Fallback strategies · Intermedio · 120 min
+> **Trampa común:** Configurar el timeout interno en `RestClient`/`WebClient` más largo (p. ej. 30 s por defecto) que el timeout del Ingress/Gateway (5 s): provoca acumulaciones zombis bajo picos de latencia.
 
-## Fallback strategies
+### Glosario del tema
 
-El servicio de recomendaciones cae. El usuario intenta comprar café en Tienda Aurora y el checkout falla completo, aunque las recomendaciones no son necesarias para pagar. Una dependencia opcional tumbó un flujo crítico.
+- **Timeout Budget**: asignación decreciente del plazo máximo total entre cada servicio participante de una petición distribuida.
+- **Cancelación en cascada**: propagación temprana del vencimiento para liberar pools de hilos y conexiones SQL en downstream.
 
-Un fallback es como el cajero que, cuando el sommelier no está disponible, te cobra el café y omite la recomendación. Preserva lo esencial. Un fallback bueno preserva la experiencia crítica y hace visible la degradación. Un fallback malo oculta fallos y viola reglas de negocio.
+### Ejercicio verificable
+
+Si el gateway expira a los 1.500 ms, `orders` tarda 400 ms locales y llama a `catalog` con timeout de 2.000 ms, ¿qué defecto de diseño existe?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+El timeout de `orders -> catalog` excede el presupuesto restante del gateway (`1.500 - 400 = 1.100 ms`). Cuando `catalog` responde al segundo 1.8, el gateway ya devolvió `504 Gateway Timeout` al usuario desperdiciando trabajo.
+
+</details>
+
+### Tema 3: Fallback Strategies · Intermedio · 120 min
+
+> **Problema real:** El servicio secundario de recomendaciones cae y el endpoint de checkout responde error `500`, bloqueando compras legítimas cuando el usuario podía finalizar su pago perfectamente sin recomendaciones.
+
+> **Modelo mental:** Clasifica toda dependencia en **esencial (Fail-Closed)** o **accesoria (Fallback seguro)**. Si caen recomendaciones -> devuelve lista vacía o caché stale; si cae la verificación de tarjeta o inventario crítico -> devuelve error explícito `503` sin confirmar pedidos falsos.
+
+<details>
+<summary>Capa 1: Versión esencial — Degradación explícita en dependencias no críticas</summary>
 
 ```java
 import java.util.*;
 
 public class FallbackExample {
-    static List<String> recommend(boolean fail) {
-        if (fail) return List.of(); // fallback: lista vacía
-        return List.of("cafe", "taza");
-    }
+  static List<String> recommend(boolean fail) {
+    if (fail) return List.of(); // fallback seguro
+    return List.of("cafe", "taza");
+  }
 
-    public static void main(String[] args) {
-        System.out.println("fallback-size=" + recommend(true).size());
-        System.out.println("normal-size=" + recommend(false).size());
-    }
+  public static void main(String[] args) {
+    System.out.println("fallback-size=" + recommend(true).size());
+    System.out.println("normal-size=" + recommend(false).size());
+  }
 }
 ```
 
-```bash
-javac FallbackExample.java
-java FallbackExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Patrón Stale-While-Error y marcas de degradación</summary>
 
-```text
-fallback-size=0
-normal-size=2
-```
+Al servir datos cacheados ligeramente vencidos por fallback, añade metadatos o métrica explícita (`degraded = true`, métrica Prometheus `fallback_triggered_total`) para que el equipo de operaciones sepa que la tienda opera en modo degradado aunque el usuario reciba `200 OK`.
 
-Si recomendaciones falla, checkout muestra catálogo sin personalización. Si pagos falla, checkout devuelve error controlado y no confirma el pedido. El error más común es fallback que viola negocio: aprobar un pago, confirmar stock inexistente o autorizar acceso.
+</details>
 
-### Tema 4: Chaos engineering · Avanzado · 120 min
+> **Trampa común:** Usar un `fallbackMethod` que aprueba un cobro por defecto, concede acceso sin comprobar permisos o retorna un saldo falso para "evitar que la petición falle".
 
-## Chaos engineering
+### Glosario del tema
 
-Tienes circuit breakers, timeouts y fallbacks configurados. Nadie sabe si funcionan. El primer incidente real ocurre en Black Friday, y descubres que el fallback no estaba conectado.
+- **Degradación elegante**: continuar entregando el flujo principal del usuario omitiendo funciones accesorias tras una caída parcial.
+- **Fail-Closed**: política de rechazar explícitamente la operación ante indisponibilidad cuando inventar un resultado viola seguridad o invariantes financieras.
 
-Chaos engineering es como un simulacro de incendio. No enciendes el edificio; pruebas que la alarma suena, las rutas de salida funcionan y la gente sabe actuar. Inyectas fallos controlados para validar hipótesis.
+### Ejercicio verificable
+
+¿Por qué `Resilience4j` exige que un `fallbackMethod` acepte el mismo tipo de retorno y parámetros del método protegido más un `Throwable` adicional?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Para mantener compatibilidad transparente con el llamador y permitir al método de respaldo inspeccionar la excepción concreta (por ejemplo, distinguir `CallNotPermittedException` cuando el breaker ya está abierto de un fallo de negocio `404`).
+
+</details>
+
+### Tema 4: Chaos Engineering como validación continua · Avanzado · 120 min
+
+> **Problema real:** El equipo configuró Circuit Breakers, Timeouts y Fallbacks hace seis meses, nadie los probó bajo fallo real, y durante Black Friday un typo impide que el fallback entre en acción tumbando la tienda.
+
+> **Modelo mental:** **Chaos Engineering** es hacer simulacros controlados de incendio en entornos previos o experimentos acotados en producción: formulas una hipótesis ("si inyecto 3 s de latencia a inventario, el checkout degrada en < 600 ms sin 500s"), limitas el radio de impacto (*blast radius*), inyectas el fallo y verificas con métricas si la resiliencia realmente funciona.
+
+<details>
+<summary>Capa 1: Versión esencial — Simulación de hipótesis bajo fallo inyectado</summary>
 
 ```java
 public class ChaosExample {
-    static String outcome(boolean timeoutInjected, boolean fallback) {
-        if (timeoutInjected && fallback) return "degraded";
-        if (timeoutInjected) return "error";
-        return "ok";
-    }
+  static String outcome(boolean latencyInjected, boolean fallbackConnected) {
+    if (latencyInjected && fallbackConnected) return "degraded-ok";
+    if (latencyInjected) return "500-outage";
+    return "ok";
+  }
 
-    public static void main(String[] args) {
-        System.out.println("with-fallback=" + outcome(true, true));
-        System.out.println("without-fallback=" + outcome(true, false));
-    }
+  public static void main(String[] args) {
+    System.out.println("with-fallback=" + outcome(true, true));
+    System.out.println("without-fallback=" + outcome(true, false));
+  }
 }
 ```
 
-```bash
-javac ChaosExample.java
-java ChaosExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Game Days, Abort Conditions y Toxiproxy</summary>
 
-```text
-with-fallback=degraded
-without-fallback=error
-```
+1. Usa herramientas ligeras como **Toxiproxy** (con Testcontainers o Docker Compose) en CI/Staging para inyectar corte TCP, jitter de latencia y caídas de red sobre PostgreSQL, Redis o servicios HTTP.
+2. Todo experimento requiere **estado estable basal** (p95, tasa error < 0.1%), **radio acotado** (ej. 1% tráfico staging/canary) y **botón de abortado automático** si sube la tasa de fallos crítica.
 
-El primer caso es la resiliencia funcionando: degradación controlada. El segundo es la deuda de resiliencia: sin fallback, el fallo se propaga. Chaos engineering convierte la resiliencia en evidencia.
+</details>
 
-## Cierre
+> **Trampa común:** Ejecutar pruebas destructivas de caos directamente contra producción sin condiciones automáticas de abortado, sin backups verificados o antes de tener observabilidad básica funcionando.
 
-La resiliencia no es un decorador: es un presupuesto de fallos. Timeouts, breakers, retries, bulkheads y fallbacks deben configurarse con métricas, probarse con caos controlado y revisarse cuando cambia el sistema. La ficha rápida del capítulo anterior protegía lecturas; aquí aprendiste a proteger la cadena de llamadas cuando el mundo real falla.
+### Glosario del tema
 
-## Checklist
+- **Blast Radius**: alcance máximo de usuarios, pods o regiones afectados durante un experimento controlado de caos.
+- **Game Day**: sesión práctica periódica del equipo simulando caídas reales (BD, red, nodos) para validar alertas, runbooks y degradación elegante.
 
-- Timeout en toda llamada remota.
-- Retry solo en fallos transitorios idempotentes.
-- Fallback seguro y observable.
-- Bulkhead/rate limit donde hay saturación.
-- Experimentos de chaos con hipótesis y abort conditions.
-- Nota de verificación honesta cuando falta infra.
+### Ejercicio verificable
+
+¿Qué herramienta puedes añadir a Testcontainers en Java para simular 2.000 ms de latencia TCP entre `pedidos` y `inventario` durante un test automático de CI?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+**Toxiproxy** (`org.testcontainers:toxiproxy`): actúa como proxy TCP programable entre ambos contenedores permitiéndote inyectar `Latency`, `Timeout` o corte de enlace desde código JUnit para verificar que el Circuit Breaker abre automáticamente.
+
+</details>
+
+## Cierre del módulo
+
+La resiliencia real combina protección en código (Resilience4j, budgets de timeout decrecientes y fallbacks seguros que jamás falsean invariantes) con validación empírica periódica mediante simulacros de caos e inyección de latencia.

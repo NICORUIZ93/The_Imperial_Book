@@ -14,13 +14,7 @@ Los módulos anteriores diseñaban «de afuera hacia adentro»: eliges un compen
 
 ## Aprende construyendo
 
-
 ### Tema 1: Igualación de modelos · Avanzado · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -87,11 +81,6 @@ de la perturbacion a la salida: s/((s - 1)*(s + 4))
 </details>
 
 ### Tema 2: Ubicación de polos con la ecuación diofántica · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

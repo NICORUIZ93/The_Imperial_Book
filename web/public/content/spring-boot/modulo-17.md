@@ -1,166 +1,165 @@
-# Módulo 17: Empaquetado y despliegue
+# Módulo 17: Empaquetado, contenedores y arranque en producción
 
-Empaquetar un servicio Spring Boot para producción no es solo generar un JAR. Debes decidir formato de artefacto, estrategia de arranque, configuración por entorno, secretos, sondas de salud y compatibilidad operativa. Este módulo cubre las opciones reales con trade-offs medibles.
+Llevar un servicio Spring Boot a producción exige decisiones de empaquetado y tiempo de ejecución con impacto directo en coste de nube, velocidad de despliegue, seguridad y estabilidad en Kubernetes: optimizar capas OCI con `layertools` o Buildpacks, evaluar el trade-off real entre JVM estándar, AOT Cache (Project Leyden / JDK 25), CRaC y GraalVM Native Image, y configurar sondas separadas de `liveness`, `readiness` y `startup`.
 
-**Entorno de referencia verificado (2026-05-22):** JDK 27.0.1.0.2, Maven 3.10.0, Docker 29.9.3, Spring Boot 3.5.0.
+## Objetivos del módulo
+
+- Acelerar despliegues Docker aprovechando capas de Spring Boot (`layertools`) o Cloud Native Buildpacks (`spring-boot:build-image`).
+- Decidir con métricas objetivas (arranque, RSS, p95 y compatibilidad) entre JVM tradicional, AOT Cache, CRaC y GraalVM Native Image.
+- Configurar probes `liveness`, `readiness` y `startup` en Actuator y Kubernetes sin provocar cascadas de reinicios.
 
 ## Aprende construyendo
 
-### Tema 1: Fat JAR vs capas de Docker · Intermedio · 45 min
+### Tema 1: Fat JAR vs imágenes Docker por capas · Intermedio · 45 min
 
-Caso guía: el mismo servicio se despliega 20 veces al día; cada build Docker tarda demasiado porque invalida capas por copiar un JAR monolítico.
+> **Problema real:** Cambias una sola línea en un controlador, y tu pipeline CI tarda 5 minutos subiendo 90 MB enteros de imagen Docker en cada deploy porque copió un JAR monolítico en una sola capa.
 
-#### Definición formal
+> **Modelo mental:** Un fat JAR lo mete todo en una sola maleta pesada que debes facturar entera aunque cambies un calcetín. Extraer capas con `layertools` ordena tus artefactos en cajones separados de menor a mayor frecuencia de cambio: las dependencias apenas cambian y Docker las reutiliza desde caché.
 
-Un **fat/uber JAR** de Spring Boot contiene la aplicación y sus dependencias en un solo artefacto ejecutable. El empaquetado por **capas** separa dependencias, loader, recursos y clases de aplicación para que un Dockerfile/Buildpack reutilice capas que cambian poco.
+<details>
+<summary>Capa 1: Versión esencial — Extracción de capas en Dockerfile multi-stage</summary>
 
-#### Contrato / internals
+`spring-boot-maven-plugin` incluye metadatos de capas (`dependencies`, `spring-boot-loader`, `snapshot-dependencies`, `application`). Un `Dockerfile` profesional las extrae y copia en ese exacto orden:
 
-- `spring-boot-maven-plugin` genera el JAR ejecutable.
-- `layertools` permite extraer capas: `dependencies`, `spring-boot-loader`, `snapshot-dependencies`, `application`.
-- Contrato operativo: la capa de dependencias cambia menos que la de código; ponerla antes en Docker mejora cache.
-- Límite: la ganancia depende de estabilidad de dependencias y orden de capas.
+```dockerfile
+FROM eclipse-temurin:25-jre AS builder
+WORKDIR /app
+COPY target/app.jar app.jar
+RUN java -Djarmode=tools -jar app.jar extract --layers --destination extracted
 
-#### Cuándo usarlo / cuándo no
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=builder /app/extracted/dependencies/ ./
+COPY --from=builder /app/extracted/spring-boot-loader/ ./
+COPY --from=builder /app/extracted/snapshot-dependencies/ ./
+COPY --from=builder /app/extracted/application/ ./
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+```
 
-**Úsalo** cuando despliegas frecuentemente en contenedores. **No lo sobreoptimices** si el despliegue es esporádico o el tiempo dominante está en tests/CI externos.
+</details>
 
-#### Regla práctica
+<details>
+<summary>Capa 2: Profundización profesional — Seguridad no-root, CDS y caché de capas</summary>
 
-Ordena las capas del Dockerfile de la más estable a la menos estable: dependencias primero (cambian poco), código de aplicación al final (cambia en cada commit). Un `COPY target/app.jar` monolítico invalida toda la imagen con cualquier cambio de una línea; las capas solo ayudan si el Dockerfile realmente las copia por separado y en ese orden.
+1. **Usuario sin privilegios**: corre el proceso final con `USER 1001` no-root para limitar impacto si existiera vulnerabilidad RCE.
+2. **En Spring Boot 3.3+ / 4.x**, `JarLauncher` cambió su paquete histórico a `org.springframework.boot.loader.launch.JarLauncher` (antes `...loader.JarLauncher`), un fallo habitual al copiar Dockerfiles antiguos.
+3. **Class Data Sharing (CDS / AOT)**: puedes pre-generar archivos de entrenamiento con `-XX:ArchiveClassesAtExit` o AOT cache en la fase builder para ahorrar cientos de milisegundos en cada arranque.
 
-#### Ejemplo mínimo ejecutable
+</details>
 
-Crea el archivo `App.java`:
+> **Trampa común:** Usar `COPY target/*.jar /app.jar` por comodidad; cualquier cambio de una coma en Java invalida la capa de dependencias de 80 MB en cada build y multiplica tráfico en el registro OCI.
+
+### Glosario del tema
+
+- **Fat / Uber JAR**: artefacto ejecutable autocontenido que agrupa clases de aplicación, dependencias Maven y el cargador de Spring Boot.
+- **`layertools`**: utilidad integrada en el JAR de Spring Boot (`-Djarmode=tools`) para inspeccionar y extraer capas ordenadas por estabilidad.
+
+### Ejercicio verificable
+
+Compila este mini script Java para validar el orden lógico de capas y qué comando extrae el JAR empaquetado de tu proyecto.
 
 ```java
-public class App {
+public class LayerPlan {
   public static void main(String[] args) {
-    System.out.println("layers=dependencies,loader,app");
+    String[] orderedLayers = {"dependencies", "spring-boot-loader", "snapshot-dependencies", "application"};
+    System.out.println(String.join(" -> ", orderedLayers));
   }
 }
 ```
 
-Comandos:
+<details>
+<summary>Ver solución comentada</summary>
+
+El orden `dependencies -> spring-boot-loader -> snapshot-dependencies -> application` coloca lo más estable arriba (caché duradera) y el código propio al final (cambia en cada commit). En tu proyecto real ejecutas `./mvnw -q -DskipTests package` seguido de `java -Djarmode=tools -jar target/app.jar extract --layers`.
+
+</details>
+
+---
+
+### Tema 2: GraalVM Native Image · Avanzado · 60 min
+
+> **Problema real:** Un servicio serverless o función escalada desde cero tarda 4 segundos en responder bajo JVM estándar y consume 380 MB RSS por réplica, disparando costes y timeouts en picos repentinos.
+
+> **Modelo mental:** GraalVM Native Image reemplaza al intérprete y JIT en ejecución por una compilación **ahead-of-time (AOT)** a binario nativo de máquina: arrancas en milisegundos con mucha menos RAM inicial, a cambio de compilaciones largas y una lista cerrada de lo que usa reflexión.
+
+<details>
+<summary>Capa 1: Versión esencial — Cómo funciona Spring Boot AOT + Native</summary>
+
+- **En build time**: `spring-boot-maven-plugin` ejecuta procesamiento AOT (`process-aot`) para reemplazar escaneo de classpath y proxys dinámicos por código Java estático explícito, y GraalVM `native-image` compila el universo alcanzable a ejecutable nativo (`./mvnw -Pnative native:compile`).
+- **Ganancia típica**: arranque en decenas de milisegundos (`~50–150 ms`) y consumo inicial RSS drásticamente menor.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Trade-offs reales y `RuntimeHints`</summary>
+
+1. **Throughput pico vs arranque**: la JVM con JIT perfilando código caliente (C2 compiler) suele alcanzar mayor throughput sostenido y menor latencia p99 en cargas estables largas que un binario nativo sin Profile-Guided Optimization (PGO).
+2. **Reflexión y recursos**: librerías externas que cargan clases con `Class.forName` o leen ficheros de classpath sin registrar fallarán en nativo salvo que registres `RuntimeHints` (`RuntimeHintsRegistrar`) o uses el tracing agent de GraalVM en tests.
+3. **Pruebas obligatorias**: añade pruebas sobre el binario nativo compilado en CI (`./mvnw -Pnative test`), nunca asumas que pasar tests en JVM garantiza que el binario nativo funcione.
+
+</details>
+
+> **Trampa común:** Migrar un monolito pesado a Native Image sin medir primero: aumentas el tiempo de CI de 2 a 15 minutos, sufres errores de reflexión no registrada y pierdes optimizaciones JIT si el servicio corre 24/7 con tráfico alto estable.
+
+### Glosario del tema
+
+- **AOT (Ahead-Of-Time)**: análisis y generación de artefactos estáticos en tiempo de compilación antes de arrancar en producción.
+- **`RuntimeHints`**: contrato de Spring Framework 6+/7 para declarar reflexión, proxies JDK y recursos requeridos por ejecutables nativos.
+
+### Ejercicio verificable
+
+¿Cuándo justifica GraalVM Native Image su coste de build frente a una JVM tradicional?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Se justifica principalmente en escalado a cero (scale-to-zero / serverless), CLIs, workers efímeros o entornos muy restringidos en RAM por pod. Para servicios backend 24/7 con alto tráfico sostenido, JVM + AOT Cache suele rendir mejor y con menor fricción operativa.
+
+</details>
+
+---
+
+### Tema 3: AOT Cache (Project Leyden / JDK 25) y CRaC · Avanzado · 60 min
+
+> **Problema real:** Necesitas reducir el tiempo de arranque a la mitad para mejorar el autoescalado, pero tus librerías heredadas usan reflexión dinámica incompatible con GraalVM Native Image.
+
+> **Modelo mental:** Mientras Native Image congela y recorta toda la JVM, **Project Leyden (AOT Cache en JDK 24/25)** y **CRaC** conservan toda la potencia del JIT estándar: Leyden precalcula clases y perfiles de métodos entre arranques (`JEP 483/514/515`), y CRaC toma una "foto congelada" del proceso ya calentado para restaurarlo al instante.
+
+<details>
+<summary>Capa 1: Versión esencial — AOT Cache en JDK 25 sin cambiar tu código</summary>
+
+Java 25 (JEP 514 y JEP 515) integra la caché AOT directamente con bandera CLI ergonómica:
 
 ```bash
-javac App.java
-java App
+# Paso 1: Entrenamiento breve en CI para generar app.aot (carga y warmup inicial)
+java -XX:AOTCacheOutput=app.aot -Dspring.context.exit=onRefresh -jar target/app.jar
+
+# Paso 2: Producción arranca leyendo el caché AOT con la misma JVM estándar
+java -XX:AOTCache=app.aot -jar target/app.jar
 ```
 
-Salida esperada:
+Conservas compatibilidad total con reflexión, agentes de observabilidad y optimización JIT C2 completa.
 
-```text
-layers=dependencies,loader,app
-```
+</details>
 
-Para un proyecto Spring Boot real:
+<details>
+<summary>Capa 2: Profundización profesional — CRaC (Coordinated Restore at Checkpoint)</summary>
 
-```bash
-mvn -q -DskipTests package
-java -Djarmode=tools -jar target/app.jar extract --layers --destination target/layers
-ls target/layers
-```
+- **CRaC** congela la memoria del proceso tras arrancar e inicializar caches/pools, restaurando desde checkpoint en decenas de milisegundos.
+- Exige gestionar el ciclo de vida de recursos abiertos mediante `SmartLifecycle` / `org.crac.Resource` (`beforeCheckpoint` cierra sockets y pools Hikari; `afterRestore` los reabre con credenciales vigentes), además de soporte del kernel en Linux (`CAP_CHECKPOINT_RESTORE`).
 
-#### Caso real
+</details>
 
-En CI, copiar primero dependencias y luego código hace que un cambio en un controlador no invalide la capa de dependencias Maven.
+> **Trampa común:** Guardar un checkpoint CRaC con conexiones JDBC activas, secretos efímeros o generadores aleatorios ya sembrados sin implementar hooks de cierre y reapertura: las réplicas restauradas compartirán tokens o sockets rotos.
 
-#### Error común
+### Glosario del tema
 
-**Síntoma.** Cada build Docker descarga/reconstruye todo. **Causa.** `COPY target/app.jar /app.jar` en una sola capa. **Corrección.** extraer capas y ordenarlas por estabilidad. **Señal observable.** logs de Docker muestran cache miss en capa de dependencias ante cambios mínimos.
+- **Project Leyden / AOT Cache**: caché estática de clases cargadas y perfiles JIT generada en entrenamiento para acelerar arranque y warmup sobre JVM estándar.
+- **CRaC**: mecanismo coordinado de checkpoint/restore de memoria de JVM que exige cerrar y reabrir descriptores de red y BD.
 
-#### Verificación
+### Ejercicio verificable
 
-Ejecutado el ejemplo mínimo Java en JDK local (esperado: `layers=dependencies,loader,app`). **Nota de verificación:** la extracción `layertools` requiere un JAR Spring Boot empaquetado; se verificó la forma del comando, no se construyó un proyecto Boot completo en este paso.
-
-### Tema 2: GraalVM native image · Avanzado · 60 min
-
-Caso guía: una función o servicio en Kubernetes necesita arrancar en milisegundos y reducir RSS, pero usa reflexión y librerías que pueden no ser compatibles.
-
-#### Definición formal
-
-GraalVM Native Image compila una aplicación Java ahead-of-time a un ejecutable nativo específico de plataforma. Elimina la JVM tradicional en runtime, pero exige alcanzar un conjunto cerrado de clases/reflexión/recursos en build time.
-
-#### Contrato / internals
-
-- Entrada: bytecode + configuración de reachability (reflexión, recursos, proxies, JNI).
-- Spring Boot soporta AOT processing para generar hints/metadatos.
-- Contrato: más arranque rápido y menor memoria inicial suelen venir con build más lento, menor throughput pico en algunos casos y restricciones de dynamic features.
-- Límite: librerías con reflexión dinámica no declarada pueden fallar en runtime nativo.
-
-#### Cuándo usarlo / cuándo no
-
-**Úsalo** cuando cold start/RSS son críticos y el stack es compatible. **No lo uses** por defecto si el servicio depende fuertemente de dynamic classloading/reflexión no controlada o si el costo de build/diagnóstico supera el beneficio.
-
-#### Ejemplo mínimo ejecutable
-
-Crea `HelloNative.java`:
-
-```java
-public class HelloNative {
-  public static void main(String[] args) {
-    System.out.println("native-ready-check=" + (args.length >= 0));
-  }
-}
-```
-
-Comandos:
-
-```bash
-javac HelloNative.java
-java HelloNative
-```
-
-Salida esperada:
-
-```text
-native-ready-check=true
-```
-
-Comandos de referencia para Spring Boot (no ejecutados aquí):
-
-```bash
-mvn -Pnative -DskipTests native:compile
-./target/app
-```
-
-#### Caso real
-
-Un API de baja latencia en autoscaling escala de 0 a N réplicas; native reduce tiempo de readiness, pero el pipeline CI necesita cache y tiempo extra de build.
-
-#### Error común
-
-**Síntoma.** funciona en JVM y falla como native. **Causa.** metadata de reflexión/recursos faltante. **Corrección.** ejecutar con agent, agregar hints, mantener tests sobre binario nativo. **Señal observable.** `ClassNotFoundException`, `MissingReflectionRegistrationError` o recurso no encontrado solo en native.
-
-#### Verificación
-
-Smoke Java ejecutado localmente. **Nota de verificación:** compilación native no ejecutada (requiere GraalVM/toolchain nativa y configuración del proyecto). La verificación real debe comparar arranque, RSS, p95 y errores funcionales entre JVM y native.
-
-### Tema 3: AOT, Leyden y CRaC: arranque rápido con trade-offs · Avanzado · 60 min
-
-Caso guía: necesitas arranque rápido, pero native image es demasiado restrictivo para tu stack. Quieres evaluar AOT cache, Leyden o CRaC.
-
-#### Definición formal
-
-- **AOT en Spring**: procesa la aplicación en build time para generar código/configuración que reduce trabajo en runtime.
-- **Project Leyden / AOT cache**: en JDK 25, JEP 514 mejora ergonomía de command-line AOT y JEP 515 agrega method profiling AOT; el objetivo es mejorar arranque/warmup con menos fricción.
-- **CRaC (Coordinated Restore at Checkpoint)**: captura el estado de una JVM en checkpoint y lo restaura, reduciendo tiempo de arranque.
-
-#### Contrato / internals
-
-- AOT cache/JEP 514-515: optimiza arranque/warmup; no elimina la JVM.
-- CRaC: requiere que recursos (sockets, archivos, conexiones, estado sensible) se cierren/restauren correctamente.
-- Spring soporta hooks/contexto para CRaC en escenarios compatibles.
-- Trade-off: menos restricciones que native en algunos casos, pero más sensibilidad operativa al estado/restauración.
-
-#### Cuándo usarlo / cuándo no
-
-**Usa AOT/Leyden** cuando quieres mejor arranque/warmup con JVM estándar. **Usa CRaC** cuando el entorno controla checkpoint/restore y puedes gestionar ciclo de vida de recursos. **No uses CRaC** si no controlas el runtime o hay recursos no restaurables.
-
-#### Ejemplo mínimo ejecutable
-
-Crea `StartupCheck.java`:
+Ejecuta `StartupCheck.java` localmente para practicar la medición explícita de latencia en nanosegundos antes de comparar arranque real con y sin `-XX:AOTCache`.
 
 ```java
 public class StartupCheck {
@@ -169,92 +168,28 @@ public class StartupCheck {
     int sum = 0;
     for (int i = 0; i < 1000; i++) sum += i;
     long ms = (System.nanoTime() - t0) / 1_000_000;
-    System.out.println("sum=" + sum);
-    System.out.println("ms>=0=" + (ms >= 0));
+    System.out.println("sum=" + sum + " ms>=0=" + (ms >= 0));
   }
 }
 ```
 
-Comandos:
+<details>
+<summary>Ver solución comentada</summary>
 
-```bash
-javac StartupCheck.java
-java StartupCheck
-```
+Para evaluar mejoras reales de arranque no midas suposiciones: compara tiempos reales `Started ... in X seconds`, memoria RSS y p95 de las primeras 100 peticiones bajo el mismo tráfico sintético con y sin `app.aot` en tu JVM JDK 25.
 
-Salida esperada (valor de ms puede variar):
+</details>
 
-```text
-sum=499500
-ms>=0=true
-```
+---
 
-#### Caso real
+### Tema 4: Health checks separados para Kubernetes (`liveness`, `readiness`, `startup`) · Intermedio · 45 min
 
-Un servicio con autoscaling en Kubernetes puede usar AOT/native/CRaC según su perfil: native para binario pequeño, CRaC para arranque casi instantáneo donde el checkpoint es viable, JVM+AOT cache para compatibilidad.
+> **Problema real:** La base de datos sufre un microcorte de 8 segundos; Kubernetes detecta que tu `/actuator/health` devuelve `503`, asume que el pod está roto y reinicia los 20 pods a la vez, colapsando todo el clúster cuando la DB vuelve.
 
-#### Error común
+> **Modelo mental:** **`liveness`** pregunta "¿estoy vivo o me quedé bloqueado en deadlock y hace falta reiniciarme?". **`readiness`** pregunta "¿estoy en condiciones de recibir tráfico ahora mismo (o debo salir temporalmente del balanceador hasta que vuelva la DB)?". Mezclarlas convierte un hipo externo en un apocalipsis de reinicios.
 
-**Síntoma.** checkpoint se restaura pero la app falla al atender tráfico. **Causa.** conexiones/sockets/estado no reabiertos o no aptos para restore. **Corrección.** implementar hooks de lifecycle, validar recursos externos tras restore. **Señal observable.** errores de conexión o estado stale justo después de restore.
-
-#### Verificación
-
-Smoke Java ejecutado localmente. **Nota de verificación (2026-05-22):** no se ejecutó CRaC ni AOT cache JDK 25 dedicado en esta sesión. JEP 514 y JEP 515 figuran como entregadas en JDK 25 (OpenJDK). Verificación real: medir tiempo de arranque, warmup, RSS y corrección funcional antes/después.
-
-### Tema 4: Health checks para Kubernetes · Intermedio · 45 min
-
-Caso guía: Kubernetes reinicia pods sanos porque la sonda apunta al endpoint equivocado, o mantiene pods vivos que no pueden atender tráfico.
-
-#### Definición formal
-
-Las sondas de Kubernetes verifican estado del contenedor: **liveness** (si debe reiniciarse), **readiness** (si puede recibir tráfico) y **startup** (si ya terminó de arrancar). Spring Boot Actuator expone health groups para mapear estos conceptos.
-
-#### Contrato / internals
-
-- Actuator: `/actuator/health/liveness`, `/actuator/health/readiness`.
-- Readiness debe reflejar dependencias necesarias para servir tráfico.
-- Liveness no debe depender de dependencias externas transitorias, o provocar reinicios en cascada.
-- Contrato: devolver 200/UP solo cuando la condición correspondiente es verdadera.
-
-#### Cuándo usarlo / cuándo no
-
-**Úsalo** siempre en Kubernetes/servicios gestionados. **No uses** el mismo check para liveness y readiness sin criterio; evita acoplar liveness a DB remota salvo justificación.
-
-#### Ejemplo mínimo ejecutable
-
-Crea `Probe.java`:
-
-```java
-public class Probe {
-  static String health(boolean dbUp, boolean appUp) {
-    if (!appUp) return "LIVENESS_DOWN";
-    if (!dbUp) return "READINESS_DOWN";
-    return "UP";
-  }
-  public static void main(String[] args) {
-    System.out.println(health(true, true));
-    System.out.println(health(false, true));
-    System.out.println(health(true, false));
-  }
-}
-```
-
-Comandos:
-
-```bash
-javac Probe.java
-java Probe
-```
-
-Salida esperada:
-
-```text
-UP
-READINESS_DOWN
-LIVENESS_DOWN
-```
-
-Configuración Spring Boot típica:
+<details>
+<summary>Capa 1: Versión esencial — Actuator probes habilitadas correctamente</summary>
 
 ```yaml
 management:
@@ -268,90 +203,117 @@ management:
         include: health,info,prometheus
 ```
 
-#### Caso real
+Esto expone dos endpoints separados listos para Kubernetes:
+- `/actuator/health/liveness` (`livenessState`: solo estado interno del proceso, **sin** PostgreSQL ni Redis).
+- `/actuator/health/readiness` (`readinessState`: puede incluir dependencias críticas o flags de drenado en `graceful shutdown`).
 
-Si la DB cae temporalmente, readiness pasa a DOWN y Kubernetes deja de enviar tráfico; liveness sigue UP para no reiniciar pods innecesariamente.
+</details>
 
-#### Error común
+<details>
+<summary>Capa 2: Profundización profesional — `startupProbe` y Graceful Shutdown</summary>
 
-**Síntoma.** reinicios en bucle. **Causa.** liveness depende de DB externa. **Corrección.** separar liveness/readiness y usar startup probe para arranques lentos. **Señal observable.** eventos `Liveness probe failed` durante caída de dependencia externa.
+- Si tu servicio tarda 35 segundos en migrar esquema o calentar caché al iniciar, usa **`startupProbe`** en Kubernetes para que `livenessProbe` no lo mate a los 15 segundos durante un despliegue lento.
+- Combina `server.shutdown: graceful` con `spring.lifecycle.timeout-per-shutdown-phase: 25s` y un `preStop` breve (`sleep 5`) si el balanceador tarda un par de segundos en propagar la retirada del pod de `Endpoints`.
 
-#### Verificación
+</details>
 
-Smoke Java ejecutado localmente. **Nota de verificación:** endpoints Actuator/Kubernetes no desplegados en esta sesión; validar en cluster con `kubectl describe pod` y eventos de probes.
+> **Trampa común:** Incluir el `DataSourceHealthIndicator` dentro del grupo `liveness`. Si PostgreSQL hace un failover de 10 segundos, Kubernetes reiniciará todos tus pods de Spring Boot en bucle (`CrashLoopBackOff`).
 
-### Tema 5: Imágenes OCI con Buildpacks: spring-boot:build-image sin Dockerfile · Intermedio · 45 min
+### Glosario del tema
 
-Caso guía: quieres una imagen OCI reproducible sin mantener un Dockerfile complejo.
+- **`livenessProbe`**: sonda que decide si Kubernetes reinicia el contenedor.
+- **`readinessProbe`**: sonda que decide si Kubernetes enruta o retira tráfico hacia el pod sin matarlo.
+- **`startupProbe`**: sonda inicial exclusiva para aplicaciones con arranque lento que protege al pod antes de activar liveness.
 
-#### Definición formal
+### Ejercicio verificable
 
-Cloud Native Buildpacks generan imágenes OCI desde el código fuente/artefacto usando builders y buildpacks. Spring Boot integra esto con `spring-boot:build-image` (Maven/Gradle), que produce una imagen con capas y metadata sensible para apps Java.
-
-#### Contrato / internals
-
-- Entrada: artefacto Spring Boot y configuración del plugin.
-- Salida: imagen OCI con capas, JVM/runtime configurado por buildpack.
-- Contrato: no requiere Dockerfile, pero sí requiere daemon/contenedor compatible para construir.
-- Límites: personalización profunda puede requerir bindings, buildpacks custom o Dockerfile.
-
-#### Cuándo usarlo / cuándo no
-
-**Úsalo** para estandarizar imágenes y reducir mantenimiento de Dockerfiles. **No lo uses** si necesitas control total de cada capa/paquete del sistema que el buildpack no expone fácilmente.
-
-#### Ejemplo mínimo ejecutable
-
-Crea `BuildPlan.java`:
+Ejecuta `ProbeState.java` para distinguir qué código debe emitirse cuando cae la base de datos frente a cuando falla el proceso interno.
 
 ```java
-public class BuildPlan {
+public class ProbeState {
+  static String health(boolean dbUp, boolean appUp) {
+    if (!appUp) return "LIVENESS_DOWN";
+    if (!dbUp) return "READINESS_DOWN";
+    return "UP";
+  }
+
   public static void main(String[] args) {
-    String source = "jar";
-    String output = "oci-image";
-    System.out.println(source + "->" + output);
+    System.out.println(health(true, true));
+    System.out.println(health(false, true));
+    System.out.println(health(true, false));
   }
 }
 ```
 
-Comandos:
+<details>
+<summary>Ver solución comentada</summary>
+
+Imprime `UP`, `READINESS_DOWN`, `LIVENESS_DOWN`. Cuando `dbUp == false` pero la aplicación está sana, solo cae `readiness` para cortar tráfico entrante sin reiniciar el pod ni disparar el tráfico de arranque contra la DB convaleciente.
+
+</details>
+
+---
+
+### Tema 5: Imágenes OCI con Buildpacks (`spring-boot:build-image`) · Intermedio · 45 min
+
+> **Problema real:** Cada microservicio de la empresa mantiene su propio `Dockerfile` artesanal: unos usan Alpine viejo con bugs DNS, otros corren como `root` y otros olvidan actualizar certificados JDK.
+
+> **Modelo mental:** Cloud Native Buildpacks son una línea de montaje estandarizada: entregas tu código y Maven (`./mvnw spring-boot:build-image`) ensambla una imagen OCI segura, sin root, con capas exactas y calculador automático de memoria JVM según los límites del contenedor.
+
+<details>
+<summary>Capa 1: Versión esencial — Generar imagen OCI sin Dockerfile</summary>
 
 ```bash
-javac BuildPlan.java
-java BuildPlan
+./mvnw -DskipTests spring-boot:build-image \
+  -Dspring-boot.build-image.imageName=ghcr.io/aurora/envios:1.4.0
 ```
 
-Salida esperada:
+Paketo Buildpacks detecta Java, descarga la JRE configurada, inyecta la capa `application` en orden óptimo e instala `memory-calculator` para ajustar `-Xmx` / metaspace automáticamente al `limits.memory` de Kubernetes.
 
-```text
-jar->oci-image
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Personalización en `pom.xml` y Trade-offs</summary>
+
+```xml
+<plugin>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-maven-plugin</artifactId>
+  <configuration>
+    <image>
+      <builder>paketobuildpacks/builder-jammy-base:latest</builder>
+      <env>
+        <BP_JVM_VERSION>25</BP_JVM_VERSION>
+      </env>
+    </image>
+  </configuration>
+</plugin>
 ```
 
-Comando Spring Boot real:
+**Cuándo usar Dockerfile en vez de Buildpacks**: cuando necesitas paquetes nativos custom del sistema operativo (`ffmpeg`, `wkhtmltopdf`) o políticas corporativas específicas no cubiertas por buildpacks aprobados.
 
-```bash
-mvn -DskipTests spring-boot:build-image
-```
+</details>
 
-#### Caso real
+> **Trampa común:** Asumir que la JVM en contenedor ajustará todo mágicamente sin límites cgroups o mezclando `Dockerfile` manual con porcentajes hardcoded de `-Xmx4g` en pods con límite de 1 GB (OOMKilled).
 
-Un equipo de plataforma define builders aprobados; los servicios generan imágenes consistentes con certificados y JVM settings sin Dockerfile por repo.
+### Glosario del tema
 
-#### Error común
+- **OCI Image (Open Container Initiative)**: formato abierto estándar de imágenes de contenedores compatible con Docker, containerd y Podman.
+- **Buildpacks (Paketo)**: conjunto modular de scripts que inspeccionan fuente/JAR y producen imágenes reproducibles y auditables (incluyendo SBOM).
 
-**Síntoma.** build falla en CI. **Causa.** no hay Docker daemon o builder inaccesible. **Corrección.** configurar entorno de build OCI o usar alternativa compatible con CI. **Señal observable.** error de conexión a Docker/buildpack builder.
+### Ejercicio verificable
 
-#### Verificación
+¿Por qué la generación con `spring-boot:build-image` aporta valor en equipos con decenas de microservicios frente a copiar un `Dockerfile` por repo?
 
-Smoke Java ejecutado localmente. **Nota de verificación:** no se ejecutó `spring-boot:build-image` porque requiere entorno de build de imágenes y tiempo adicional; verificar con Docker disponible y `docker images` mostrando la imagen generada.
+<details>
+<summary>Ver solución comentada</summary>
 
-## Cierre
+Centraliza actualizaciones de base OS/JRE, configuración automática de memoria según cgroups, usuario no-root, capas óptimas y emisión de SBOM en el builder corporativo sin tener que editar manualmente 50 Dockerfiles cuando sale un parche CVE del sistema operativo o del JDK.
 
-Empaquetar y desplegar bien es reducir riesgo: artefactos reproducibles, arranque medido, probes correctas y trade-offs explícitos entre JVM, AOT, CRaC y native.
+</details>
 
-## Checklist
+---
 
-- Elijo fat JAR/capas/native/AOT por evidencia, no moda.
-- Separo liveness/readiness/startup.
-- Mido arranque, RSS, p95 y compatibilidad.
-- Externalizo config y secretos.
-- Documento notas de verificación cuando no hay infra.
+## Cierre del módulo
+
+Un empaquetado de nivel profesional combina imágenes OCI por capas o Buildpacks reproducibles, elección medida entre JVM + AOT Cache, CRaC o Native Image según carga real, y sondas `liveness`/`readiness`/`startup` separadas junto con graceful shutdown.

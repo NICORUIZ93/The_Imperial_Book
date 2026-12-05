@@ -1,314 +1,294 @@
-# Módulo 29 · Capstone: Tienda Aurora en producción
+# Módulo 29 · Capstone: Tienda Aurora en producción (Java / Spring Boot)
 
-El capstone cierra el track: diseño, implementación, operación y defensa. El objetivo es demostrar criterio arquitectónico con evidencia, no solo código funcionando. Tienda Aurora evoluciona desde monolito modular hasta sistema distribuido operado en producción.
+Este capstone consolida todo el recorrido de microservicios Java sobre **Tienda Aurora**: pasar de decisiones aisladas a un sistema coherente, verificable y defendible ante un **Architecture Review Board (ARB)**. Trabajarás cuatro ejes integrados bajo restricciones productivas reales: trazar límites con **Bounded Contexts** y **database-per-service**, proteger consistencia multi-servicio mediante **Outbox + Sagas + Idempotencia**, operar producción con **observabilidad, seguridad y despliegue declarativo**, y defender recortes de coste (**-30%**) protegiendo **SLOs (`p95 < 300 ms`, `error < 1%`)** con evidencia cuantitativa.
 
-**Entorno de referencia verificado (2026-11-22):** JDK 27.0.1.0.2, Gradle 9.8.2. Los smokes son ejecutables con Java; infraestructura completa (Kafka/Keycloak/K8s/Gatling) queda con nota de verificación honesta.
+## Objetivos del módulo
 
-## Proyecto desde cero: tienda-aurora-capstone
+- Diseñar el mapa de servicios (`catalog`, `orders`, `billing`, `notifications`) con propiedad de datos exclusiva y cero dependencias compartidas.
+- Blindar flujos críticos frente a reintentos y entregas repetidas mediante **Transactional Outbox**, **Inbox idempotente** y **Sagas compensables**.
+- Integrar controles productivos transversales: **readiness/liveness**, trazas W3C **`traceparent`**, seguridad JWT + RBAC/Ownership y rollouts seguros.
+- Sustentar decisiones y respuestas ante restricciones sobrevenidas frente al comité **ARB** apoyado en **ADRs**, pruebas de carga y métricas concretas.
 
-### Prerrequisitos
-
-```bash
-java -version    # JDK 25+
-gradle --version # Gradle 9.x
-docker --version  # Docker 24+
-```
-
-### Estructura del proyecto
+## Arquitectura base del Capstone (`tienda-aurora-capstone`)
 
 ```text
 tienda-aurora-capstone/
-├── build.gradle.kts
-├── settings.gradle.kts
-├── docker-compose.yml
-├── catalog-service/
-│   ├── build.gradle.kts
-│   └── src/main/java/com/aurora/catalog/
-│       ├── CatalogApplication.java
-│       └── service/ProductService.java
-├── orders-service/
-│   ├── build.gradle.kts
-│   └── src/main/java/com/aurora/orders/
-│       ├── OrdersApplication.java
-│       └── service/OrderService.java
-├── billing-service/
-│   ├── build.gradle.kts
-│   └── src/main/java/com/aurora/billing/
-│       ├── BillingApplication.java
-│       └── service/PaymentService.java
-└── notifications-service/
-    ├── build.gradle.kts
-    └── src/main/java/com/aurora/notifications/
-        ├── NotificationsApplication.java
-        └── service/NotificationService.java
+├── settings.gradle.kts        # catalog-service, orders-service, billing-service, notifications-service
+├── build.gradle.kts           # Java 25, Spring Boot 3.5.0, Actuator
+└── docker-compose.yml         # postgres:16, redis:7-alpine, apache/kafka:3.9.0 (KRaft)
 ```
-
-### build.gradle.kts (raíz)
-
-```kotlin
-plugins {
-    java
-    id("org.springframework.boot") version "3.5.0" apply false
-    id("io.spring.dependency-management") version "1.1.7" apply false
-}
-
-subprojects {
-    apply(plugin = "java")
-    java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
-    repositories { mavenCentral() }
-    dependencies {
-        implementation("org.springframework.boot:spring-boot-starter-web")
-        implementation("org.springframework.boot:spring-boot-starter-actuator")
-        testImplementation("org.springframework.boot:spring-boot-starter-test")
-    }
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
-```
-
-### settings.gradle.kts
-
-```kotlin
-rootProject.name = "tienda-aurora-capstone"
-include("catalog-service", "orders-service", "billing-service", "notifications-service")
-```
-
-### docker-compose.yml
 
 ```yaml
+# Extracto docker-compose.yml (Kafka KRaft sin ZooKeeper)
 services:
   postgres:
     image: postgres:16
-    environment:
-      POSTGRES_DB: aurora
-      POSTGRES_USER: aurora
-      POSTGRES_PASSWORD: aurora
-    ports:
-      - "5432:5432"
-
+    environment: { POSTGRES_DB: aurora, POSTGRES_USER: aurora, POSTGRES_PASSWORD: aurora }
+    ports: ["5432:5432"]
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
-
+    ports: ["6379:6379"]
   kafka:
-    image: confluentinc/cp-kafka:7.6.0
-    ports:
-      - "9092:9092"
+    image: apache/kafka:3.9.0
+    ports: ["9092:9092"]
     environment:
-      KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-
-  zookeeper:
-    image: confluentinc/cp-zookeeper:7.6.0
-    ports:
-      - "2181:2181"
-    environment:
-      ZOOKEEPER_CLIENT_PORT: 2181
 ```
 
-### Tema 1: Diseño del sistema y límites · Experto · 360 min
+## Aprende construyendo
 
-## Diseño del sistema y límites
+### Tema 1: Diseño de límites y propiedad de datos (`database-per-service`) · Experto · 360 min
 
-El equipo empieza el capstone creando repos, pipelines y clusters antes de definir qué servicios existen y por qué. Tres semanas después, un cambio de requisito obliga a reestructurar 4 servicios porque los límites eran arbitrarios. El diseño llegó después de la infraestructura.
+> **Problema real:** El proyecto arranca creando 10 repositorios y pipelines CI antes de validar límites de negocio; a las tres semanas cualquier funcionalidad cruza 4 servicios y dos equipos compiten modificando la misma tabla SQL compartida.
 
-Diseñar límites es como dibujar el plano de una casa antes de construir. Si empiezas por los cimientos sin plano, cada habitación queda mal ubicada. Los bounded contexts son las habitaciones: cada una tiene una función clara, puertas definidas y un dueño.
+> **Modelo mental:** Traza primero los **Bounded Contexts** mínimos necesarios (`catalog`, `orders`, `billing`, `notifications`) con regla inquebrantable de **un esquema/BD privado por servicio** y un equipo responsable end-to-end de cada código, despliegue y guardia (*Stream-Aligned Ownership*).
+
+<details>
+<summary>Capa 1: Versión esencial — Verificación programática del diseño de servicios</summary>
 
 ```java
 import java.util.*;
 
 public class CapstoneDesignExample {
-    record Service(String name, String owner, String db) {}
+  record ServiceSpec(String name, String ownerTeam, String dbSchema) {}
 
-    static boolean validDesign(List<Service> services) {
-        Set<String> dbs = new HashSet<>();
-        for (Service s : services) dbs.add(s.db());
-        if (dbs.size() != services.size()) return false;
-        return services.stream().allMatch(s -> !s.owner().isBlank());
+  static boolean validDesign(List<ServiceSpec> services) {
+    Set<String> dbs = new HashSet<>();
+    for (ServiceSpec s : services) {
+      if (s.ownerTeam().isBlank() || !dbs.add(s.dbSchema())) return false;
     }
+    return true;
+  }
 
-    public static void main(String[] args) {
-        List<Service> services = List.of(
-            new Service("orders", "team-orders", "orders_db"),
-            new Service("catalog", "team-catalog", "catalog_db"),
-            new Service("billing", "team-billing", "billing_db"),
-            new Service("notifications", "team-notifications", "notifications_db")
-        );
-        System.out.println("services=" + services.size());
-        System.out.println("valid-design=" + validDesign(services));
-        System.out.println("no-shared-db=" + !services.stream().map(Service::db).toList().contains("shared-db"));
-    }
+  public static void main(String[] args) {
+    List<ServiceSpec> specs = List.of(
+        new ServiceSpec("orders-service", "team-orders", "orders_db"),
+        new ServiceSpec("catalog-service", "team-catalog", "catalog_db"),
+        new ServiceSpec("billing-service", "team-billing", "billing_db"),
+        new ServiceSpec("notifications-service", "team-notifications", "notifications_db")
+    );
+    System.out.println("services=" + specs.size() + ", valid-design=" + validDesign(specs));
+  }
 }
 ```
 
-```bash
-javac CapstoneDesignExample.java
-java CapstoneDesignExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Qué queda fuera para no sobre-fragmentar</summary>
 
-```text
-services=4
-valid-design=true
-no-shared-db=true
-```
+En Tienda Aurora justificamos los 4 servicios por ritmos distintos de escala/criticidad: `catalog` escala en lecturas con Redis; `orders` coordina ciclo del pedido y outbox; `billing` aísla cumplimiento financiero y PCI/auditoría; `notifications` absorbe reintentos SMTP/push lentos sin frenar ventas. No agregues microservicios menores ("email-template-service") sin frontera ni carga real.
 
-El error más común es sobre-descomposición: 12 servicios para un MVP pequeño. La causa es dividir sin frontera real. La corrección es pocos contextos claros, extraer solo cuando haya frontera real.
+</details>
 
-### Tema 2: Contratos, idempotencia y saga/outbox · Experto · 360 min
+> **Trampa común:** Crear servicios diminutos sin ownership claro o compartir una base PostgreSQL única sin aislamiento de esquemas ni credenciales independientes.
 
-## Contratos, idempotencia y saga/outbox
+### Glosario del tema
 
-El capstone tiene 4 servicios y 3 flujos críticos. En el primer test de integración, un reintento de red duplica el cobro y el email se envía dos veces. El equipo asume que "el broker entrega una vez". No fue así.
+- **Mapa de Contextos (Context Map)**: representación explícita de qué servicio publica eventos, qué APIs síncronas ofrece y qué datos posee de forma exclusiva.
+- **Sobre-fragmentación**: división prematura que multiplica latencias y coordinación superando las ganancias de autonomía.
 
-Los contratos son como los planos eléctricos del edificio: cada servicio sabe qué cable conectar. La idempotencia es como el número de ticket: aunque te atiendan dos veces, el trámite se procesa una. El outbox es el buzón de salida del pedido. La saga es el plan de contingencia cuando un paso falla.
+### Ejercicio verificable
+
+Si `notifications-service` necesita mostrar el nombre del producto en el email de confirmación, ¿debe abrir conexión JDBC contra `catalog_db`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+**Jamás.** El evento `OrderCreated` / `OrderConfirmed` emitido desde `orders` lleva un snapshot con los ítems y títulos comprados en ese momento (además captura el nombre histórico exacto en la fecha de compra aunque mañana se edite en el catálogo).
+
+</details>
+
+---
+
+### Tema 2: Contratos, Idempotencia, Outbox y Sagas en Checkout · Experto · 360 min
+
+> **Problema real:** Bajo un microcorte de red durante el checkout, el cliente móvil reintenta `POST /orders` y Kafka entrega dos veces `OrderCreated` tras un rebalanceo: el usuario recibe dos cobros y dos correos de bienvenida.
+
+> **Modelo mental:** Garantiza cero duplicados combinando tres eslabones: **`Idempotency-Key`** en la puerta HTTP `POST /orders`, **Transactional Outbox** para emitir eventos atómicamente con el pedido en `orders_db`, y **consumidores idempotentes (Inbox SQL)** más **compensaciones idempotentes de Saga** en `billing` y stock.
+
+<details>
+<summary>Capa 1: Versión esencial — Flujo idempotente multi-paso</summary>
 
 ```java
 import java.util.*;
 
 public class CapstoneFlowExample {
-    record Event(String eventId, String orderId) {}
+  record Event(String eventId, String orderId) {}
 
-    static class IdempotentProcessor {
-        private final Set<String> seen = new HashSet<>();
-        private final List<String> effects = new ArrayList<>();
+  static class IdempotentProcessor {
+    private final Set<String> inbox = new HashSet<>();
+    private final List<String> effects = new ArrayList<>();
 
-        String process(Event e, String effect) {
-            if (!seen.add(e.eventId())) return "duplicate-ignored";
-            effects.add(effect + ":" + e.orderId());
-            return "processed";
-        }
-
-        int effectCount() { return effects.size(); }
+    String process(Event e, String action) {
+      if (!inbox.add(e.eventId())) return "duplicate-ignored";
+      effects.add(action + ":" + e.orderId());
+      return "processed";
     }
 
-    public static void main(String[] args) {
-        IdempotentProcessor p = new IdempotentProcessor();
-        Event e = new Event("evt-1", "ord-1");
-        System.out.println("first=" + p.process(e, "charge"));
-        System.out.println("retry=" + p.process(e, "charge"));
-        System.out.println("effects=" + p.effectCount());
-    }
+    int effectCount() { return effects.size(); }
+  }
+
+  public static void main(String[] args) {
+    IdempotentProcessor p = new IdempotentProcessor();
+    Event e = new Event("evt-101", "ord-55");
+    System.out.println("first=" + p.process(e, "charge"));
+    System.out.println("retry=" + p.process(e, "charge"));
+    System.out.println("effects=" + p.effectCount());
+  }
 }
 ```
 
-```bash
-javac CapstoneFlowExample.java
-java CapstoneFlowExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Compatibilidad de contratos en evolución</summary>
 
-```text
-first=processed
-retry=duplicate-ignored
-effects=1
-```
+Protege todos los eventos Kafka/HTTP de Tienda Aurora con **Pact / Schema Registry (`BACKWARD` o `FULL`)**, manteniendo las notificaciones y envío de recibo **siempre después del punto pivote de pago confirmado** (nunca envíes emails si aún puede fallar el cobro y revertirse la orden).
 
-El error más común es doble cobro o doble email. La causa son retries/redelivery sin idempotencia. La corrección es outbox, dedup, idempotency keys y compensaciones.
+</details>
 
-### Tema 3: Observabilidad, seguridad y despliegue · Experto · 240 min
+> **Trampa común:** Confiar en "no habrá duplicados en pruebas locales" y diferir idempotencia, Outbox y DLQ para después del lanzamiento.
 
-## Observabilidad, seguridad y despliegue
+### Glosario del tema
 
-El capstone "funciona en local". En producción, un deploy causa downtime porque no hay readiness probe. Un incidente ocurre y nadie puede reconstruir la request porque no hay traceId. Un endpoint admin está expuesto sin auth. El sistema funcional no es operable.
+- **Punto Pivote (Saga)**: paso irreversible o decisivo (p. ej. captura de pago confirmada) tras el cual las acciones restantes solo se reintentan hasta completarse.
+- **Snapshot en Evento**: incluir los atributos clave necesarios dentro del payload del evento para evitar consultas síncronas de regreso al servicio emisor.
 
-La operación productiva es como el sistema de soporte vital de un hospital: no es la cirugía (el código), pero sin él el paciente no sobrevive. Observabilidad es el monitor, seguridad es el control de acceso, despliegue es la anestesia que permite operar sin dolor.
+### Ejercicio verificable
+
+¿Por qué un cambio aditivo en `OrderCreated` (añadir campo opcional `discountCode` con default) mantiene funcionando sin caídas tanto a `billing-service` v1 como a `notifications-service` v2 durante un rollout?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque los consumidores antiguos ignoran campos extra desconocidos (Tolerant Reader / backward-forward compatible), permitiendo despliegues independientes entre servicios sin *lockstep deployment*.
+
+</details>
+
+---
+
+### Tema 3: Operabilidad productiva: Observabilidad, Seguridad y Entrega · Experto · 240 min
+
+> **Problema real:** Una aplicación pasa los tests locales, pero en producción un deploy produce errores `503`, una caída no puede rastrearse entre 4 servicios porque faltan `traceId`, y un endpoint interno acepta modificaciones sin validar propiedad del usuario.
+
+> **Modelo mental:** Un servicio no está "terminado" hasta superar la lista de operabilidad en producción: **`readiness`/`liveness` separadas + Graceful Shutdown**, **OAuth2/JWT + comprobación de ownership contra BOLA**, **W3C `traceparent` + logs JSON + métricas RED p99**, **Circuit Breaker con fallback en llamadas síncronas a catálogo** y despliegue progresivo vía **GitOps**.
+
+<details>
+<summary>Capa 1: Versión esencial — Puerta mínima de readiness y autorización</summary>
 
 ```java
 public class CapstoneOpsExample {
-    static boolean ready(boolean db, boolean broker, boolean cache) {
-        return db && broker && cache;
-    }
+  static boolean isReady(boolean dbUp, boolean brokerUp) { return dbUp && brokerUp; }
+  static boolean isAlive(boolean processHealthy) { return processHealthy; } // sin depender de externos
 
-    static boolean authorized(String role, String action) {
-        if ("ADMIN".equals(role)) return true;
-        return "USER".equals(role) && "read".equals(action);
-    }
+  static boolean authorized(String role, String resourceOwner, String currentUser, String action) {
+    if ("ADMIN".equals(role)) return true;
+    return "USER".equals(role) && resourceOwner.equals(currentUser) && "read".equals(action);
+  }
 
-    public static void main(String[] args) {
-        System.out.println("ready-all-up=" + ready(true, true, true));
-        System.out.println("ready-broker-down=" + ready(true, false, true));
-        System.out.println("user-delete=" + authorized("USER", "delete"));
-    }
+  public static void main(String[] args) {
+    System.out.println("alive=" + isAlive(true) + ", ready=" + isReady(true, false));
+    System.out.println("idor-blocked=" + authorized("USER", "u1", "u2", "read"));
+  }
 }
 ```
 
-```bash
-javac CapstoneOpsExample.java
-java CapstoneOpsExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Drenaje sin 502 en rollouts</summary>
 
-```text
-ready-all-up=true
-ready-broker-down=false
-user-delete=false
-```
+Combina `readinessProbe` (`/actuator/health/readiness`), `server.shutdown=graceful` (`25s`), límites de memoria JVM (`-XX:MaxRAMPercentage=75`) e imagen multi-stage `USER 1000` sin root para lograr cero errores `502`/`503` durante escalados HPA o despliegues Canary diarios.
 
-El error más común es downtime en deploy. El síntoma es 503 en rollout. La causa son probes mal definidas o sin graceful shutdown. La corrección es readiness/liveness separadas, graceful shutdown, canary.
+</details>
 
-### Tema 4: Carga, restricción sobrevenida y defensa ARB · Experto · 240 min
+> **Trampa común:** Acoplar `livenessProbe` al broker Kafka o Redis, provocando que toda la flota entre en `CrashLoopBackOff` durante cualquier mantenimiento breve del broker.
 
-## Carga, restricción sobrevenida y defensa ARB
+### Glosario del tema
 
-El ARB pide "reduce costo 30% sin romper p95 < 300ms ni error rate < 1%". El equipo no tiene métricas, no tiene load test y no tiene ADR. La defensa se convierte en opinión. El ARB rechaza.
+- **Production Readiness Review (PRR)**: auditoría técnica previa a producción que valida sondas, observabilidad, runbooks, seguridad, límites de recursos y rollback.
+- **Tolerant Reader**: patrón donde los consumidores extraen solo campos necesarios tolerando adiciones futuras sin fallar deserialización.
 
-La defensa ARB es como un juicio: necesitas evidencia, no opiniones. p95 es el testigo experto, el error rate es el informe de daños, el costo es el presupuesto. Sin números, la defensa es "creo que funciona". Con números, es "aquí está la evidencia".
+### Ejercicio verificable
+
+¿Por qué en `CapstoneOpsExample` cuando falla el broker (`brokerUp = false`) `isAlive` sigue devolviendo `true` mientras `isReady` devuelve `false`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Para que Kubernetes saque temporalmente al pod del balanceador sin enviarle nuevas peticiones (`readiness=false`), pero **no lo mate ni reinicie en bucle (`liveness=true`)**, permitiéndole recuperarse al instante en cuanto vuelva Kafka.
+
+</details>
+
+---
+
+### Tema 4: Prueba de carga, restricción sobrevenida y defensa ARB · Experto · 240 min
+
+> **Problema real:** El comité de arquitectura (**ARB**) impone dos semanas antes de lanzar: *"Recorta el gasto mensual un 30% y soporta pico 5x sin romper `p95 < 300 ms` ni `error rate < 1%`"*. Un equipo sin cifras ni ADRs improvisa opiniones y su arquitectura es rechazada.
+
+> **Modelo mental:** Una defensa **ARB** ganadora presenta **datos reproducibles y trade-offs honestos**: baseline de k6/Gatling, palancas concretas para bajar el 30% de gasto (p. ej. **Right-Sizing de réplicas/BD, Redis caché para absorber lecturas 5x de catálogo, Tail Sampling de trazas para bajar el Observability Tax**), impacto medido y plan de rollback.
+
+<details>
+<summary>Capa 1: Versión esencial — Evaluador automático de cumplimiento ARB</summary>
 
 ```java
 public class CapstoneArbExample {
-    record Constraints(int p95Ms, double errorRate, double costDelta) {}
+  record Constraints(int p95Ms, double errorRate, double costDelta) {}
 
-    static boolean pass(Constraints c) {
-        return c.p95Ms() < 300 && c.errorRate() < 0.01 && c.costDelta() <= 0;
-    }
+  static String evaluateArb(Constraints c) {
+    if (c.p95Ms() >= 300) return "FAIL: p95 exceeded";
+    if (c.errorRate() >= 0.01) return "FAIL: error budget exceeded";
+    if (c.costDelta() > -0.30) return "FAIL: cost target (-30%) not met";
+    return "APPROVED";
+  }
 
-    static String defense(Constraints c) {
-        if (pass(c)) return "approved";
-        if (c.p95Ms() >= 300) return "fail: p95 too high";
-        if (c.errorRate() >= 0.01) return "fail: error rate too high";
-        return "fail: cost not reduced";
-    }
-
-    public static void main(String[] args) {
-        System.out.println(defense(new Constraints(180, 0.002, -0.1)));
-        System.out.println(defense(new Constraints(400, 0.002, -0.1)));
-        System.out.println(defense(new Constraints(180, 0.02, -0.1)));
-    }
+  public static void main(String[] args) {
+    System.out.println(evaluateArb(new Constraints(185, 0.002, -0.32)));
+    System.out.println(evaluateArb(new Constraints(420, 0.002, -0.35)));
+  }
 }
 ```
 
-```bash
-javac CapstoneArbExample.java
-java CapstoneArbExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Cómo recortar 30% sin sacrificar disponibilidad</summary>
 
-```text
-approved
-fail: p95 too high
-fail: error rate too high
-```
+1. **Redis Cache-Aside en `catalog`** evita multiplicar instancias caras de PostgreSQL ante lecturas 5x.
+2. **Tail-Based Sampling (OTel Collector) + baja cardinalidad**: recorta 60–75% del coste de almacenamiento de telemetría conservando el 100% de errores.
+3. **Right-Sizing + Consolidación pragmática**: fusionar `notifications` como worker ligero o ajustar CPU/RAM al consumo real p95 elimina recursos ociosos.
+4. Todo cambio crítico queda registrado en un **ADR** explícito indicando riesgos remanentes y métricas de seguimiento.
 
-El error más común es claims sin métricas. El síntoma es rechazo en ARB. La causa es sin números ni trade-offs. La corrección es llevar p95/error/costo, trazas, alternativas y riesgos.
+</details>
 
-## Cierre
+> **Trampa común:** Reducir costes apagando pruebas, eliminando logs de errores o reduciendo réplicas de bases críticas a punto único de fallo para presentar un Excel bonito sin prueba de carga k6/Gatling detrás.
 
-El capstone Spring demuestra que puedes diseñar, operar y defender un sistema distribuido con evidencia. Microservicios es un medio, no el objetivo. Tienda Aurora se diseña con bounded contexts, se implementa con contratos y idempotencia, se opera con observabilidad y seguridad, y se defiende con métricas y ADRs. Gradle coordina el build multi-módulo con dependencias por servicio.
+### Glosario del tema
 
-## Checklist
+- **ARB (Architecture Review Board)**: foro técnico encargado de revisar decisiones sistémicas de alto impacto validando riesgos, costes, seguridad y operabilidad.
+- **Restricción sobrevenida**: cambio realista en requisitos de negocio (presupuesto, residencia de datos EU/GDPR, picos 10x) usado para validar la adaptabilidad del diseño.
 
-- Límites y ownership claros.
-- Contratos, idempotencia y saga/outbox.
-- Observabilidad, seguridad y entrega.
-- ADR y defensa con métricas.
-- Verificación honesta de lo ejecutado vs no ejecutado.
+### Ejercicio verificable
+
+Ante la restricción sobrevenida *"los datos personales de facturación deben permanecer físicamente en la región UE mientras el catálogo es global"*, ¿qué cambio te facilita esa adaptación en Tienda Aurora?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Gracias a **`database-per-service`**, `billing-service` y `billing_db` ya están aislados y pueden desplegarse exclusivamente en un clúster/región EU (con sus backups y Vault locales), mientras `catalog` replica catálogos públicos globales sin PII con impacto mínimo en el resto de servicios.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+El capstone de Tienda Aurora en Java demuestra ingeniería integral de microservicios: límites por Bounded Context, consistencia fiable por Outbox/Sagas/Idempotencia, observabilidad y seguridad de extremo a extremo, entrega declarativa reproducible y decisiones económicas y técnicas defendibles con números reales ante cualquier ARB.

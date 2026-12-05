@@ -2,9 +2,7 @@
 
 La app integradora demuestra que el código común compila y funciona. Un producto multiplataforma añade otra responsabilidad: una decisión en `commonMain` se convierte en API para equipos, compiladores y runtimes diferentes. Este módulo enseña a compartir solo lo estable, mantener la frontera consumible y actualizar Android/iOS sin obligarlos a desplegar simultáneamente.
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: La mejor frontera compartida es deliberadamente pequeña · Avanzado · 45 min
 
@@ -314,11 +312,6 @@ public enum class DiagnosticEvent { SYNC_STARTED, SYNC_CONFLICT, SYNC_FAILED }
 
 ### Kotlin 2.4 y estado real de cada target
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -329,11 +322,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### Proyecto: SDK compartido estable y operable
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -343,11 +331,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Método de estudio y proyecto de ampliación
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

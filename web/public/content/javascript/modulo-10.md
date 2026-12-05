@@ -1,8 +1,6 @@
 # Módulo 10: Patrones avanzados y rendimiento
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Debounce y throttle · Intermedio · 40 min
 
@@ -300,11 +298,6 @@ npm run preview
 </details>
 
 ### Comprueba lo construido
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

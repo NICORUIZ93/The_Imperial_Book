@@ -1,8 +1,6 @@
 # Módulo 9: Testing y calidad de código
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Unit testing con Vitest · Intermedio · 40 min
 
@@ -252,11 +250,6 @@ npm test -- src/api/cliente-guias.test.js
 </details>
 
 ### Comprueba lo construido
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

@@ -4,6 +4,9 @@
       <div class="overview-kicker"><lucide-icon [img]="icons.BookOpen" /> Mapa de la ruta <span>· {{ t.modules.length }} módulos</span></div>
       <h1>{{ t.name }}</h1>
       <p class="overview-tagline">{{ t.tagline }}</p>
+      <p class="overview-expansion-note" *ngIf="t.modules.length < 6">
+        Esta ruta está en fase de expansión hacia nivel profesional máster (actualmente {{ t.modules.length }} módulos verificados).
+      </p>
       <div class="overview-actions">
         <a class="primary-action" [routerLink]="['/curso', t.id, nextModuleId()]">
           <lucide-icon [img]="icons.Play" />
@@ -17,6 +20,14 @@
         <div><dt>{{ percent() }}%</dt><dd>marcado en este navegador</dd></div>
       </dl>
     </header>
+
+    <section class="mastery-ladder" *ngIf="groups().length > 1" aria-label="Progresión de cero a máster">
+      <div class="ladder-step" *ngFor="let group of groups()">
+        <small>{{ levelLabel(group.level) }}</small>
+        <strong>{{ group.modules.length }} {{ group.modules.length === 1 ? 'módulo' : 'módulos' }}</strong>
+        <span>{{ moduleHours(group.modules) }}</span>
+      </div>
+    </section>
 
     <section class="orientation-grid" aria-label="Orientación de la ruta">
       <article class="orientation-card outcome-card">
@@ -47,9 +58,13 @@
     <section class="module-section" id="module-list" aria-labelledby="module-list-title">
       <div class="section-heading">
         <div><span class="section-kicker">Secuencia de estudio</span><h2 id="module-list-title">Módulos de esta ruta</h2></div>
-        <span class="section-note">Una etapa a la vez</span>
+        <div class="overview-stack-filter" *ngIf="hasDualStack()" role="group" aria-label="Filtrar ruta por tecnología">
+          <button type="button" [class.active]="stackFilter() === 'all'" (click)="setStackFilter('all')">Todos ({{ track()?.modules?.length }})</button>
+          <button type="button" [class.active]="stackFilter() === 'spring'" (click)="setStackFilter('spring')">Ruta Spring</button>
+          <button type="button" [class.active]="stackFilter() === 'node'" (click)="setStackFilter('node')">Ruta Node</button>
+        </div>
+        <span class="section-note" *ngIf="!hasDualStack()">De cero a máster, un paso a la vez</span>
       </div>
-      <p class="section-note">Los niveles describen la progresión prevista; no son una evaluación ni una certificación de dominio.</p>
       <div class="module-groups">
         <section class="module-group" *ngFor="let group of groups()">
           <div class="group-heading"><span>{{ levelLabel(group.level) }}</span><small>{{ group.modules.length }} {{ group.modules.length === 1 ? 'módulo' : 'módulos' }} · {{ moduleHours(group.modules) }}</small></div>
@@ -57,7 +72,11 @@
             <li *ngFor="let module of group.modules" class="module-row" [class.is-next]="status(module.id) === 'next'" [class.is-done]="status(module.id) === 'done'">
               <div class="module-number" aria-hidden="true">{{ module.id.toString().padStart(2, '0') }}</div>
               <div class="module-main">
-                <div class="module-title-line"><h3>{{ module.shortTitle }}</h3><span class="module-status" [class]="'status-' + status(module.id)"><lucide-icon [img]="status(module.id) === 'done' ? icons.Check : icons.Play" />{{ statusLabel(module.id) }}</span></div>
+                <div class="module-title-line">
+                  <h3>{{ module.shortTitle }}</h3>
+                  <span class="module-stack-tag" *ngIf="stackLabel(module) as stack" [class.spring]="stack === 'Spring Boot'" [class.node]="stack === 'Node.js'">{{ stack }}</span>
+                  <span class="module-status" [class]="'status-' + status(module.id)"><lucide-icon [img]="status(module.id) === 'done' ? icons.Check : icons.Play" />{{ statusLabel(module.id) }}</span>
+                </div>
                 <p>{{ module.description }}</p>
                 <div class="module-meta"><span>{{ topicCount(module.id) || '—' }} temas</span><span>{{ module.duration }}</span><span>{{ levelLabel(module.level) }}</span></div>
               </div>
@@ -76,5 +95,5 @@
 </ng-container>
 
 <ng-template #missing>
-  <div class="overview-missing"><p>No encontramos esta ruta.</p><a routerLink="/catalogo">Volver al catálogo</a></div>
+  <div class="overview-missing"><p>No encontramos esta ruta.</p><a routerLink="/">Volver al catálogo</a></div>
 </ng-template>

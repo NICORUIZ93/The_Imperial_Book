@@ -1,8 +1,6 @@
 # Módulo 23: CI/CD nativo de AWS con CodeBuild y CodeDeploy
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: CodeBuild — compilaciones reales dentro de contenedores Docker · Avanzado · 40 min
 
@@ -175,7 +173,6 @@ aws deploy list-deployment-configs --query "deploymentConfigsList" --output text
 
 **Cómo crece tu proyecto:** `demo-app` es la aplicación CodeDeploy que gestionará todos los despliegues canary de las funciones Lambda del proyecto integrador.
 
-
 </details>
 
 <details>
@@ -245,7 +242,6 @@ aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
 **Cómo crece tu proyecto:** este es el despliegue exacto que promueve una nueva versión del servicio de seguimiento sin interrumpir a los repartidores que ya están usando la versión anterior.
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Publica dos versiones de la función de confirmación y usa un alias para seleccionar tráfico. Envía peticiones identificables, observa la versión ejecutada y practica volver a la anterior.
-
 
 </details>
 
@@ -323,7 +319,6 @@ aws deploy create-deployment-group --application-name demo-app-ecs --deployment-
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Prepara dos revisiones del servicio de seguimiento con grupos objetivo separados. Cambia el listener en laboratorio y demuestra que puedes restaurar el destino anterior sin reconstruir la imagen.
 
-
 </details>
 
 <details>
@@ -355,11 +350,6 @@ aws deploy create-deployment --application-name demo-app --deployment-group-name
 
 ### Laboratorio 24.1 — Compilación real con CodeBuild
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -369,11 +359,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 24.2 — Despliegue canary de Lambda con CodeDeploy
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

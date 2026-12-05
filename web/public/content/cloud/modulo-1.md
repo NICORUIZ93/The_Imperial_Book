@@ -1,8 +1,6 @@
 # Módulo 1: Almacenamiento en la nube con S3
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Objetos, buckets y su nomenclatura · Intermedio · 30 min
 
@@ -344,11 +342,6 @@ sequenceDiagram
 
 ### Opción A — JavaScript con AWS SDK v3
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -485,11 +478,6 @@ La salida es la misma que la de la opción A. `creationDate()` es un `Instant`, 
 
 ### Provoca un fallo útil antes de continuar
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -500,11 +488,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### Parte 1 — Operaciones CRUD básicas
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -514,11 +497,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Parte 2 — Versionado
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

@@ -1,226 +1,266 @@
 # Módulo 19 · Observabilidad en Node.js
 
-Un microservicio sin observabilidad es una caja negra: falla, pero no puedes explicar dónde, por qué ni cuánto impacto tiene. Observabilidad combina **logs, métricas y traces** para responder preguntas nuevas sin redesplegar código a ciegas. En Node, además, hay que observar el event loop y propagar contexto entre HTTP y mensajería.
+Un microservicio Node.js sin observabilidad es una caja negra ante fallos distribuidos. Este módulo implementa telemetría moderna conectando **OpenTelemetry SDK (`@opentelemetry/sdk-node`)** con sus límites de cardinalidad, propagación explícita del estándar **W3C `traceparent`** sobre colas AMQP/Kafka (donde la red no lo hace sola), logging JSON ultrarrápido con **Pino/Winston**, almacenamiento económico en **Grafana Loki vs ELK** y métricas RED/USE con **`prom-client`**, vigilando además bloqueos del Event Loop.
 
-**Entorno de referencia verificado (2026-05-22):** Node.js v24.18.0. Los ejemplos de correlación, logs estructurados y métricas se ejecutan con Node. OpenTelemetry SDK/exporters, Prometheus server, Grafana, Loki/ELK requieren dependencias/infra; se incluyen con **Nota de verificación** honesta.
+## Objetivos del módulo
+
+- Instrumentar trazas y spans en Node.js con **OpenTelemetry** cuidando atributos de baja cardinalidad.
+- Inyectar y extraer manualmente o mediante wrappers la cabecera W3C **`traceparent`** en productores y consumidores RabbitMQ/Kafka.
+- Emitir logs JSON estructurados con **Pino** incluyendo `traceId` y reglas estrictas de **redacción** de secretos/PII.
+- Diseñar etiquetas indexadas económicas para **Grafana Loki / ELK** y métricas **`prom-client`** (incluyendo saturación del Event Loop).
 
 ## Aprende construyendo
 
-### Tema 1: OpenTelemetry para Node · Avanzado · 150 min
+### Tema 1: OpenTelemetry SDK para Node.js · Avanzado · 150 min
 
-Caso guía: una request entra por HTTP, llama a inventory y publica un evento; necesitas ver el recorrido completo.
+> **Problema real:** Una petición entra al BFF Node, llama a `inventory` y falla tras 4 segundos; nadie sabe si tardó la red, un parser interno o una query SQL — o peor: el desarrollador mete `userId` y `url` completa en atributos indexados disparando la factura del colector.
 
-#### Trazas y spans
+> **Modelo mental:** OpenTelemetry envuelve peticiones HTTP, PostgreSQL y Redis en **Spans** anidados bajo un único **`traceId`**. Inicializa el SDK **antes de importar `express`, `http` o `pg`** (usando `--import ./tracing.mjs` en Node 24) para que el parcheo de instrumentación funcione correctamente.
 
-**Definición formal.** Una traza representa una transacción distribuida; está compuesta por spans. Cada span tiene nombre, tiempo de inicio/fin, atributos, estado y contexto padre-hijo. OpenTelemetry (OTel) es un estándar/vendor-neutral para instrumentar traces, métricas y logs.
-
-**Para qué sirve.** Explicar latencia end-to-end y localizar el salto donde ocurre el fallo.
-
-**Cuándo usarlo / cuándo no.** Úsalo en sistemas con múltiples servicios/saltos. No lo uses como reemplazo de logs/métricas; no instrumentes todo con alta cardinalidad en atributos.
-
-**Contrato mínimo.** Nombre de span, kind, status, atributos de bajo cardinalidad, propagación de contexto, exportador/collector.
-
-**Ejemplo mínimo enfocado (ejecutable: modelo de span y contexto).**
-
-```bash
-mkdir -p nm8-otel
-cd nm8-otel
-```
-
-Crea el archivo `trace.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Modelo de Trace, Span padre/hijo y cardinalidad</summary>
 
 ```js
+// trace.mjs
 import { randomUUID } from 'node:crypto';
+
 function startSpan(name, parent) {
-  return { traceId: parent?.traceId ?? randomUUID(), spanId: randomUUID(), parentId: parent?.spanId, name, start: Date.now(), attrs: {} };
+  return {
+    traceId: parent?.traceId ?? randomUUID(),
+    spanId: randomUUID(),
+    parentId: parent?.spanId ?? null,
+    name,
+    start: performance.now(),
+    attrs: {},
+  };
 }
+
 function endSpan(span, ok = true) {
-  return { ...span, durationMs: Date.now() - span.start, status: ok ? 'OK' : 'ERROR' };
+  return { ...span, durationMs: +(performance.now() - span.start).toFixed(2), status: ok ? 'OK' : 'ERROR' };
 }
+
 const root = startSpan('POST /orders');
 const child = startSpan('inventory.reserve', root);
-const ended = endSpan(child, true);
-console.log(root.traceId === child.traceId);
-console.log(ended.parentId === root.spanId);
-console.log(ended.status);
+const finished = endSpan(child, true);
+
+console.log('same-trace:', root.traceId === finished.traceId);
+console.log('linked-parent:', finished.parentId === root.spanId, finished.status);
 ```
 
-```bash
-node trace.mjs
-```
+</details>
 
-**Caso de uso real.** OTel Node SDK auto-instrumenta HTTP/Express; spans manuales cubren lógica de negocio.
+<details>
+<summary>Capa 2: Profundización profesional — Orden de carga ESM (`--import`) en Node 24</summary>
 
-**Error común.** Alta cardinalidad en atributos.
+1. En proyectos ESM modernos de Node.js, carga `opentelemetry/sdk-node` mediante **`node --import ./telemetry.mjs dist/server.js`** antes del entrypoint para asegurar intercepción de módulos HTTP/Express/Undici.
+2. **Regla de cardinalidad**: en spans y métricas usa nombres parametrizados (`/orders/:id`), jamás URLs con IDs ni emails en métricas/labels de Prometheus/Loki.
 
-**Síntoma.** backend de observabilidad caro/lento, índices explotados. **Causa.** usar `userId`, `orderId` crudo o URL completa como atributo indexado sin control. **Corrección.** atributos de baja cardinalidad (`route`, `status_code`, `service`); IDs en logs/trazas muestreadas con criterio. **Señal observable.** facturas/almacenamiento de observabilidad crecen desproporcionadamente.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `true`, `OK`. **Nota de verificación:** OTel real requiere `npm i @opentelemetry/sdk-node @opentelemetry/auto-instrumentations-node @opentelemetry/exporter-trace-otlp-http` y un collector/Jaeger; no se ejecutó exportación real por no haber collector en el entorno.
+> **Trampa común:** Llamar `sdk.start()` al final del archivo `index.ts` después de `import express from 'express'`: en JavaScript ESM los módulos importados estáticamente ya quedan enlazados antes de ejecutar código, perdiendo la auto-instrumentación HTTP.
 
-### Tema 2: Propagación de traceparent en AMQP/Kafka · Avanzado · 120 min
+### Glosario del tema
 
-Caso guía: el servicio publica un evento en RabbitMQ/Kafka y el consumidor debe continuar la traza.
+- **Span**: unidad nombrada de trabajo cronometrada con `startTime`, `duration`, atributos clave/valor y enlace `parentSpanId`.
+- **OTLP (OpenTelemetry Protocol)**: protocolo binario/HTTP estándar (puertos `4317` gRPC / `4318` HTTP) para exportar señales hacia OTel Collector.
 
-#### Propagación de contexto
+### Ejercicio verificable
 
-**Definición formal.** La propagación de contexto transmite identificadores de traza entre procesos. W3C Trace Context define headers como `traceparent` y `tracestate`. En mensajería, se propagan en headers/metadata del mensaje.
+¿Por qué falla silenciosamente la auto-instrumentación HTTP de OpenTelemetry en Node si colocas `sdk.start()` después de `import express`?
 
-**Para qué sirve.** Conectar productor y consumidor en la misma traza distribuida.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsalo siempre que haya async messaging entre servicios observados. No asumas que el broker propaga contexto automáticamente; debes inyectar/extraer.
+Porque la auto-instrumentación envuelve las librerías HTTP/Express en el instante en que se cargan; en módulos ESM es obligatorio inicializar el registro/hook OTel previamente usando el flag `--import ./instrumentation.mjs`.
 
-**Contrato mínimo.** Formato W3C, inyectar al publicar, extraer al consumir, crear span hijo con parent extraído.
+</details>
 
-**Ejemplo mínimo enfocado (ejecutable).**
+---
 
-```bash
-mkdir -p nm8-prop
-cd nm8-prop
-```
+### Tema 2: Propagación de `traceparent` sobre Kafka y RabbitMQ · Avanzado · 120 min
 
-Crea el archivo `propagate.mjs`:
+> **Problema real:** Las trazas distribuidas se ven perfectas entre Gateway -> Orders por HTTP, pero cuando Orders publica `OrderCreated` en Kafka/RabbitMQ el servicio de Facturación genera un **`traceId` completamente nuevo** rompiendo el historial de extremo a extremo.
+
+> **Modelo mental:** A diferencia de HTTP donde las cabeceras viajan automáticamente si instrumentas `fetch`, los mensajes en brokers asíncronos cruzan colas en forma de objetos de evento. El productor debe **inyectar** el `traceparent` activo W3C dentro de `msg.headers` y el consumidor debe **extraerlo** para iniciar su span hijo vinculado al `traceId` original.
+
+<details>
+<summary>Capa 1: Versión esencial — Inyectar y extraer `traceparent` W3C en Node</summary>
 
 ```js
-function inject(traceId, spanId) {
-  return `00-${traceId}-${spanId}-01`; // version-traceId-parentId-flags
+// propagate.mjs
+function injectTraceparent(traceId, spanId) {
+  return `00-${traceId}-${spanId}-01`; // version-traceId-parentSpanId-sampledFlag
 }
-function extract(traceparent) {
-  const [version, traceId, spanId, flags] = traceparent.split('-');
-  return { version, traceId, spanId, flags };
+
+function extractTraceparent(traceparent) {
+  const [version, traceId, parentSpanId, flags] = traceparent.split('-');
+  return { version, traceId, parentSpanId, flags };
 }
-const header = inject('4bf92f3577b34da6a3ce929d0e0e4736', '00f067aa0ba902b7');
-const msg = { headers: { traceparent: header }, body: { orderId: 'o1' } };
-const ctx = extract(msg.headers.traceparent);
-console.log(ctx.traceId === '4bf92f3577b34da6a3ce929d0e0e4736');
-console.log(ctx.spanId === '00f067aa0ba902b7');
+
+const header = injectTraceparent('4bf92f3577b34da6a3ce929d0e0e4736', '00f067aa0ba902b7');
+const kafkaMsg = { headers: { traceparent: header }, value: JSON.stringify({ orderId: 'o1' }) };
+const extracted = extractTraceparent(kafkaMsg.headers.traceparent);
+
+console.log('traceId-ok:', extracted.traceId === '4bf92f3577b34da6a3ce929d0e0e4736');
+console.log('parentSpan-ok:', extracted.parentSpanId === '00f067aa0ba902b7');
 ```
 
-```bash
-node propagate.mjs
-```
+En aplicaciones Node con `@opentelemetry/api`, usa directamente `propagation.inject(context.active(), message.headers)` al publicar y `const parentCtx = propagation.extract(ROOT_CONTEXT, message.headers)` antes de envolver el procesamiento en `context.with(parentCtx, ...)`.
 
-**Caso de uso real.** Kafka headers o AMQP properties llevan `traceparent`; consumidor crea span `process OrderCreated` como hijo.
+</details>
 
-**Error común.** No propagar contexto en mensajes.
+<details>
+<summary>Capa 2: Profundización profesional — Link vs Child en procesamiento batch</summary>
 
-**Síntoma.** traza se corta en el productor; consumidor aparece como traza nueva. **Causa.** no inyectar/extractar headers. **Corrección.** instrumentación OTel messaging o propagación manual W3C. **Señal observable.** dos traceIds distintos para el mismo flujo de negocio.
+Si un consumidor KafkaJS lee **lotes de 50 mensajes** de golpe para hacer un bulk insert, en lugar de escoger el `traceId` de un solo mensaje usa **OpenTelemetry Span Links** (`links: msgs.map(m => extractContext(m.headers))`) en el span del lote para mantener trazabilidad exacta hacia los 50 productores originales.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `true`.
+</details>
 
-### Tema 3: Pino/Winston · Intermedio · 90 min
+> **Trampa común:** Meter `traceId` en el cuerpo de negocio JSON en vez de cabeceras de transporte del mensaje o olvidar convertir Buffers de cabeceras KafkaJS (`headerVal.toString('utf8')`) antes de extraer contexto.
 
-Caso guía: ante un error 500, necesitas encontrar el request, usuario, servicio y traza en segundos.
+### Glosario del tema
 
-#### Logging estructurado
+- **`propagation.inject` / `extract`**: primitivas estándar de la API OpenTelemetry para serializar y restaurar contexto distribuido W3C en mapas de cabeceras agnósticos al protocolo.
+- **Span Link**: relación en OpenTelemetry que conecta un único span de procesamiento batch con múltiples trazas productoras independientes.
 
-**Definición formal.** Logging estructurado emite logs como objetos con campos consistentes (JSON), en lugar de texto libre. Pino y Winston son loggers Node; Pino prioriza rendimiento y JSON.
+### Ejercicio verificable
 
-**Para qué sirve.** Buscar, filtrar y correlacionar logs en agregadores (Loki/ELK).
+¿Por qué al leer `headers.traceparent` en KafkaJS es habitual que falle `propagation.extract` si no normalizas tipos primero?
 
-**Cuándo usarlo / cuándo no.** Úsalo en producción y sistemas distribuidos. No uses `console.log` con strings concatenados como estrategia principal; no loguees secretos/PII.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Contrato mínimo.** timestamp, level, service, env, msg, requestId/traceId, error stack; redacción de campos sensibles.
+Porque `kafkajs` entrega los valores de `message.headers` como **`Buffer`** binarios en lugar de strings planos; hay que convertir explícitamente `Buffer.isBuffer(val) ? val.toString('utf8') : val` antes de pasarlo al extractor W3C.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm8-log
-cd nm8-log
-```
+---
 
-Crea el archivo `log.mjs`:
+### Tema 3: Logging estructurado de alto rendimiento con Pino / Winston · Intermedio · 90 min
+
+> **Problema real:** Los logs se imprimen con `console.log("Error en pedido " + id)` en varias líneas que se intercalan cuando llegan 100 peticiones concurrentes, mientras un bug imprime cabeceras `Authorization` completas exponiendo tokens JWT de usuarios.
+
+> **Modelo mental:** Emite siempre **un objeto JSON por evento hacia stdout** (sin archivos locales manuales rotados por Node: la plataforma recoge stdout) usando **Pino** (bajo overhead sobre el Event Loop), enriquecido automáticamente con `traceId` / `requestId` y **redacción estricta (`redact`)** de campos sensibles.
+
+<details>
+<summary>Capa 1: Versión esencial — Logger JSON seguro y redacción obligatoria</summary>
 
 ```js
+// log.mjs
+const SENSITIVE_KEYS = new Set(['password', 'authorization', 'token']);
+
 function log(level, msg, fields = {}) {
-  const entry = { ts: new Date().toISOString(), level, service: 'orders', ...fields, msg };
-  console.log(JSON.stringify(entry));
+  const safeFields = Object.fromEntries(
+    Object.entries(fields).map(([k, v]) => [k, SENSITIVE_KEYS.has(k.toLowerCase()) ? '[REDACTED]' : v])
+  );
+  console.log(JSON.stringify({
+    ts: new Date().toISOString(),
+    level,
+    service: 'orders',
+    ...safeFields,
+    msg,
+  }));
 }
+
 log('info', 'order.created', { orderId: 'o1', traceId: 't1' });
-log('error', 'db.timeout', { traceId: 't1', err: { code: 'ETIMEDOUT' } });
+log('error', 'auth.failed', { traceId: 't1', authorization: 'Bearer secreto123' });
 ```
 
-```bash
-node log.mjs
-```
+En **Pino** real configura `redact: ['req.headers.authorization', '*.password', '*.token']` y `pino-http` para inyectar `req.id` automáticamente.
 
-**Caso de uso real.** Pino con `pino-http` agrega requestId; logs van a stdout y Loki/ELK los ingesta.
+</details>
 
-**Error común.** Loguear PII o secretos.
+<details>
+<summary>Capa 2: Profundización profesional — Por qué Pino supera a `console.log` bajo carga</summary>
 
-**Síntoma.** incidente de seguridad/compliance. **Causa.** serializar body completo o headers de auth. **Corrección.** redacción/allowlist de campos, revisión de logs, políticas de retención. **Señal observable.** hallazgos en auditoría DLP/seguridad.
+Escribir logs sincronizados/pesados en el Event Loop bloquea las siguientes peticiones HTTP en Node. **Pino** delega el formateo rápido JSON y puede enviar logs de forma asíncrona mediante worker transports sin robar milisegundos preciosos al hilo único principal. Además combina con `@opentelemetry/instrumentation-pino` para inyectar `trace_id` y `span_id` automáticamente sin pasarlo a mano en cada línea.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: dos líneas JSON con `level`, `service`, `traceId`. **Nota de verificación:** Pino real `npm i pino`; Winston `npm i winston`.
+</details>
 
-### Tema 4: ELK o Grafana Loki · Intermedio · 90 min
+> **Trampa común:** Habilitar `pino-pretty` (colores bonitos en texto multilínea) en producción: degrada rendimiento en Node y rompe el parsing JSON de Loki/Elasticsearch.
 
-Caso guía: centralizar logs de 20 réplicas.
+### Glosario del tema
 
-#### Agregación de logs
+- **Pino**: logger JSON de bajísima sobrecarga diseñado para microservicios Node.js orientados a streaming de stdout.
+- **`redact` paths**: configuración declarativa en Pino para censurar automáticamente campos secretos antes de serializar cualquier entrada de log.
 
-**Definición formal.** Un stack de agregación recolecta, indexa/almacena y permite consultar logs. ELK (Elasticsearch, Logstash, Kibana) indexa contenido; Grafana Loki indexa etiquetas y almacena líneas comprimidas, optimizando costo.
+### Ejercicio verificable
 
-**Para qué sirve.** Buscar logs por servicio, traceId, nivel o ventana temporal sin entrar a cada contenedor.
+¿Por qué los microservicios Node en Docker/Kubernetes escriben sus logs JSON a `stdout`/`stderr` en lugar de rotar archivos `.log` en disco dentro del contenedor?
 
-**Cuándo usarlo / cuándo no.** Úsalo cuando hay múltiples instancias/servicios. No envíes logs no estructurados si puedes evitarlo; no indexes campos de alta cardinalidad sin necesidad.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Contrato mínimo.** Labels/tags consistentes, retención, control de cardinalidad, acceso RBAC.
+Los contenedores son efímeros; si el pod muere o se reescala se pierden los logs en disco local, y llenar el disco del contenedor puede provocar evicción del pod. Emitir a `stdout` permite a FluentBit / Grafana Alloy / CloudWatch recolectar en tiempo real de forma desacoplada.
 
-**Ejemplo mínimo enfocado (ejecutable: query por label).**
+</details>
 
-```bash
-mkdir -p nm8-loki
-cd nm8-loki
-```
+---
 
-Crea el archivo `labels.mjs`:
+### Tema 4: Centralización económica: Grafana Loki vs ELK · Intermedio · 90 min
+
+> **Problema real:** Al activar agregación de logs centralizada en 30 microservicios, el equipo configura **Grafana Loki** poniendo `traceId` y `userId` como *stream labels*: el índice explota a millones de streams diminutos y Loki cae o bloquea ingesta.
+
+> **Modelo mental:** **ELK (Elasticsearch)** indexa *todas las palabras dentro del texto/JSON* (búsquedas flexibles, pero costoso en RAM/disco). **Grafana Loki** solo indexa **etiquetas estructurales de bajísima cardinalidad** (`{service="orders", env="prod", level="error"}`) guardando los bloques JSON comprimidos; filtras primero por etiqueta y luego haces parsing rápido dentro del contenido (`| json | traceId="t1"`).
+
+<details>
+<summary>Capa 1: Versión esencial — Consulta por etiquetas estables + filtro JSON</summary>
 
 ```js
-const logs = [
-  { labels: { service: 'orders', level: 'error' }, msg: 'timeout' },
-  { labels: { service: 'orders', level: 'info' }, msg: 'created' },
-  { labels: { service: 'billing', level: 'error' }, msg: 'declined' },
+// labels.mjs
+const logStreams = [
+  { labels: { service: 'orders', level: 'error' }, line: { traceId: 't1', msg: 'db timeout' } },
+  { labels: { service: 'orders', level: 'info' }, line: { traceId: 't2', msg: 'created' } },
+  { labels: { service: 'billing', level: 'error' }, line: { traceId: 't3', msg: 'declined' } },
 ];
-const result = logs.filter(l => l.labels.service === 'orders' && l.labels.level === 'error');
-console.log(result.length);
-console.log(result[0].msg);
+
+// Simula LogQL: {service="orders", level="error"} | json | traceId="t1"
+const matched = logStreams.filter(
+  s => s.labels.service === 'orders' && s.labels.level === 'error' && s.line.traceId === 't1'
+);
+console.log(matched.length, matched[0].line.msg);
 ```
 
-```bash
-node labels.mjs
-```
+</details>
 
-**Caso de uso real.** Loki + Promtail/Alloy recolecta stdout de Kubernetes; Grafana consulta `{service="orders", level="error"}`.
+<details>
+<summary>Capa 2: Profundización profesional — Regla de oro para labels en Loki</summary>
 
-**Error común.** Usar labels de alta cardinalidad.
+Etiquetas válidas (decenas de valores acotados): `cluster`, `namespace`, `service`, `env`, `level`. Etiquetas **prohibidas** en Loki: `userId`, `ip`, `traceId`, `orderId`, `url`: esas siempre permanecen **dentro del JSON del cuerpo del log**, consultables rápidamente con LogQL (`| json | orderId="o1"`).
 
-**Síntoma.** Loki lento/caro o rechaza streams. **Causa.** poner `userId` o `requestId` como label. **Corrección.** labels de baja cardinalidad; IDs en el contenido JSON. **Señal observable.** aumento de streams/chunks y errores de ingesta.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `1`, `timeout`. **Nota de verificación:** ELK/Loki requieren infraestructura; no levantados en esta ejecución.
+> **Trampa común:** Indexar identificadores dinámicos por petición como etiquetas de stream en Loki (`stream explosion`), multiplicando miles de veces los archivos chunk e índices.
 
-### Tema 5: Prometheus client · Intermedio · 120 min
+### Glosario del tema
 
-Caso guía: alertar cuando el p99 o la tasa de errores sube.
+- **LogQL**: lenguaje de consultas de Grafana Loki para seleccionar streams por etiquetas estáticas y filtrar/extraer campos JSON al vuelo (`| json`).
+- **Stream Cardinality**: número total de combinaciones únicas de labels activas enviadas simultáneamente a un sistema de logs.
 
-#### Métricas RED/USE
+### Ejercicio verificable
 
-**Definición formal.** Las métricas son series numéricas agregables en el tiempo. RED (Rate, Errors, Duration) aplica a servicios; USE (Utilization, Saturation, Errors) a recursos. Prometheus recolecta métricas por scrape y `prom-client` expone métricas en Node.
+En LogQL sobre Grafana Loki, ¿dónde debes buscar un `userId = "u-9921"` que sufrió un error en `orders`?
 
-**Para qué sirve.** Detectar síntomas, capacity planning y alertas.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsalo para señales agregadas. No uses métricas para detalles por request individual; no pongas labels de alta cardinalidad.
+Primero seleccionas el stream de baja cardinalidad `{service="orders", level="error"}` y después aplicas filtro en pipeline sobre el JSON del cuerpo: `| json | userId="u-9921"`.
 
-**Contrato mínimo.** Nombre, tipo (counter/gauge/histogram), labels bajos en cardinalidad, endpoint `/metrics`.
+</details>
 
-**Ejemplo mínimo enfocado (ejecutable).**
+---
 
-```bash
-mkdir -p nm8-metrics
-cd nm8-metrics
-```
+### Tema 5: Métricas con `prom-client` y salud del Event Loop · Intermedio · 120 min
 
-Crea el archivo `metrics.mjs`:
+> **Problema real:** Un microservicio Node deja de responder a nuevos usuarios durante 4 segundos cada minuto aunque su CPU marca solo 25% en un host de 4 núcleos (`1 núcleo al 100%` ejecutando un parsing JSON gigante bloquea todo el Event Loop sin métricas visibles).
+
+> **Modelo mental:** En Node.js monitorizar únicamente uso global de CPU engaña porque JavaScript corre en un solo hilo: necesitas métricas **RED** (`prom-client` `Histogram` + `Counter` con rutas parametrizadas) combinadas con **Event Loop Lag** (`collectDefaultMetrics` -> `nodejs_eventloop_lag_p99_seconds`) para detectar bloqueos síncronos en segundos.
+
+<details>
+<summary>Capa 1: Versión esencial — Counter / Histogram limpios con `prom-client`</summary>
 
 ```js
+// metrics.mjs
 class Counter {
   constructor() { this.values = new Map(); }
   inc(labels = {}, n = 1) {
@@ -229,34 +269,48 @@ class Counter {
   }
   get(labels = {}) { return this.values.get(JSON.stringify(labels)) || 0; }
 }
+
 const httpRequests = new Counter();
-httpRequests.inc({ route: '/orders', status: '200' });
-httpRequests.inc({ route: '/orders', status: '500' });
-httpRequests.inc({ route: '/orders', status: '200' });
-console.log(httpRequests.get({ route: '/orders', status: '200' }));
-console.log(httpRequests.get({ route: '/orders', status: '500' }));
+httpRequests.inc({ route: '/orders/:id', status: '200' });
+httpRequests.inc({ route: '/orders/:id', status: '500' });
+httpRequests.inc({ route: '/orders/:id', status: '200' });
+
+console.log('200:', httpRequests.get({ route: '/orders/:id', status: '200' }));
+console.log('500:', httpRequests.get({ route: '/orders/:id', status: '500' }));
 ```
 
-```bash
-node metrics.mjs
-```
+Activa `collectDefaultMetrics()` en `prom-client` para exponer gratis en `/metrics` métricas vitales de runtime V8/libuv (`process_resident_memory_bytes`, `nodejs_heap_size_used_bytes`, `nodejs_eventloop_lag_seconds` y handles activos).
 
-**Caso de uso real.** `prom-client` histogram para latencia, counter para errores, gauge para conexiones activas.
+</details>
 
-**Error común.** Cardinalidad alta en labels.
+<details>
+<summary>Capa 2: Profundización profesional — Proteger `/metrics` y normalizar rutas</summary>
 
-**Síntoma.** Prometheus OOM/lento. **Causa.** labels como `userId`, `path` con IDs. **Corrección.** usar `route` normalizada, limitar labels, revisar métricas. **Señal observable.** crecimiento de series activas.
+1. Asegúrate de usar `req.route?.path` (`'/orders/:id'`) en lugar de `req.originalUrl` (`'/orders/83910'`) para evitar explosión de series Prometheus en rutas dinámicas (y usa etiqueta `'/unmatched'` para `404` evitando escaneos aleatorios de bots).
+2. Sirve `/metrics` únicamente dentro de la red interna o puerto de administración separado para no filtrar topología ni tráfico a Internet.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `2`, `1`. **Nota de verificación:** Prometheus real requiere `npm i prom-client` y servidor Prometheus/Grafana.
+</details>
 
-## Cierre
+> **Trampa común:** Usar `req.url` como etiqueta `path` en métricas Express/Fastify: un bot escaneando 100.000 URLs falsas `404` creará 100.000 series temporales y colapsará tu instancia Node y Prometheus.
 
-Observabilidad no es “poner logs”. Es diseñar señales correlacionables: traces para recorrido, métricas para síntomas, logs estructurados para detalle. En Node, propaga contexto por HTTP y mensajería y cuida cardinalidad.
+### Glosario del tema
 
-## Checklist
+- **Event Loop Lag**: retraso medido entre el instante en que un timer debería dispararse y cuando el Event Loop queda libre para atenderlo; indicador directo de código síncrono bloqueante o presión GC.
+- **`collectDefaultMetrics()`**: helper oficial de `prom-client` que instrumenta automáticamente memoria, Garbage Collector y Event Loop de Node.js.
 
-- Emito logs JSON con `traceId/requestId`.
-- Propago `traceparent` en HTTP y mensajería.
-- Mido RED con labels de baja cardinalidad.
-- No logueo secretos/PII.
-- Tengo ruta de verificación o nota honesta para OTel/Prometheus/Loki.
+### Ejercicio verificable
+
+¿Por qué un microservicio Node corriendo en una máquina de 4 vCPU puede sufrir graves timeouts HTTP marcando un `25%` de CPU total del contenedor?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque el hilo único del Event Loop solo puede saturar **1 vCPU completo (`100% / 4 = 25%`)**. Si alguien ejecuta hashing síncrono, compresión pesada sin `Worker` o regex catastrófico (ReDoS), el único núcleo que atiende el Event Loop queda al 100% bloqueando todas las conexiones mientras los otros 3 vCPUs están ociosos.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+La observabilidad completa en Node.js enlaza OpenTelemetry inicializado antes de los imports HTTP (`--import`), propagación manual/OTel de `traceparent` entre colas Kafka/AMQP, logging JSON rápido y redactado con Pino hacia Loki/ELK sin labels de alta cardinalidad, y métricas `prom-client` que miden tanto latencia p99 HTTP como Event Loop Lag.

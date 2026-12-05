@@ -1,155 +1,88 @@
 # Módulo 6 · Arquitectura y límites de servicio en Tienda Aurora
 
-Dividir un sistema en microservicios sin criterio crea un monolito distribuido: más latencia, más fallos, más coordinación y menos autonomía. Este módulo enseña a decidir límites con evidencia, usando Tienda Aurora como caso de estudio. Los temas son: monolito modular vs microservicios, DDD táctico, Spring Modulith, Strangler Fig y database-per-service.
+Dividir un sistema en microservicios antes de tener claros sus límites de negocio produce un **monolito distribuido**: más latencia de red, trazas fragmentadas, fallos parciales y despliegues bloqueados entre equipos. Este módulo enseña a decidir cuándo empezar como **monolito modular**, cómo trazar **Bounded Contexts** y **Aggregates** con DDD, validar límites en código con **Spring Modulith**, migrar gradualmente sistemas legados con **Strangler Fig** y blindar la autonomía mediante **database-per-service**.
 
-**Entorno de referencia verificado (2026-11-22):** JDK 27.0.1.0.2, Gradle 9.8.2. Los smokes ejecutan modelos de decisión, invariantes de agregados, reglas de dependencia modular, routing de migración y ownership de datos en Java puro. Spring Modulith real requiere dependencias Spring; se incluyen notas de verificación honestas.
+## Objetivos del módulo
 
-## Proyecto desde cero: tienda-aurora-architecture
+- Evaluar objetivamente con evidencia operativa cuándo quedarse en monolito modular vs extraer un microservicio.
+- Modelar **Bounded Contexts**, **Aggregates** pequeños y **Domain Events** en Java sin filtrar estado interno.
+- Proteger fronteras internas en un monolito modular mediante verificación automatizada en CI (**Spring Modulith**).
+- Planificar migraciones incrementales reversibles (**Strangler Fig**) y aislar datos bajo **database-per-service**.
 
-### Prerrequisitos
+## Aprende construyendo
 
-```bash
-java -version    # JDK 25+
-gradle --version # Gradle 9.x
-```
+### Tema 1: Monolito modular vs microservicios con evidencia · Intermedio · 120 min
 
-### Estructura del proyecto
+> **Problema real:** Un equipo de 6 desarrolladores separa un producto joven en 9 microservicios por moda; tres meses después cualquier feature simple exige coordinar PRs en 4 repositorios a la vez y el tiempo de entrega cae a la mitad.
 
-```text
-tienda-aurora-architecture/
-├── build.gradle.kts
-├── settings.gradle.kts
-├── src/
-│   ├── main/
-│   │   ├── java/com/aurora/architecture/
-│   │   │   ├── ArchitectureApplication.java
-│   │   │   ├── domain/
-│   │   │   │   ├── Order.java
-│   │   │   │   ├── OrderCreated.java
-│   │   │   │   └── OrderAggregate.java
-│   │   │   └── decision/
-│   │   │       └── ArchitectureDecision.java
-│   │   └── resources/
-│   │       └── application.yml
-│   └── test/
-│       └── java/com/aurora/architecture/
-│           └── ArchitectureTest.java
-└── docker-compose.yml
-```
+> **Modelo mental:** Un **monolito modular** es un único edificio con oficinas independientes bien insonorizadas y puertas controladas; los microservicios son campus separados con autovías y peajes entre edificios. No construyas autovías de red si todavía trabajáis seis personas en una sola planta sin cuello de botella de despliegue.
 
-### build.gradle.kts
-
-```kotlin
-plugins {
-    java
-    id("org.springframework.boot") version "3.5.0"
-    id("io.spring.dependency-management") version "1.1.7"
-}
-
-group = "com.aurora"
-version = "1.0.0"
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-}
-
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.modulith:spring-modulith-starter-core:1.3.0")
-
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("org.springframework.modulith:spring-modulith-starter-test:1.3.0")
-    testImplementation("com.tngtech.archunit:archunit-junit5:1.3.0")
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
-```
-
-### settings.gradle.kts
-
-```kotlin
-rootProject.name = "tienda-aurora-architecture"
-```
-
-### application.yml
-
-```yaml
-spring:
-  application:
-    name: architecture-service
-
-server:
-  port: 8080
-```
-
-### Tema 1: Monolito modular vs microservicios · Intermedio · 120 min
-
-## Monolito modular vs microservicios: decidir con evidencia
-
-El equipo de Tienda Aurora tiene 6 personas y un solo producto. Alguien propone "pasarnos a microservicios" porque es lo moderno. Tres meses después hay 9 repos, despliegues coordinados, trazas rotas y un bug que cruza 4 servicios. El tiempo de entrega subió y los incidentes también. El problema no fue la tecnología: fue dividir antes de tener límites claros.
-
-Un monolito modular es como una casa con habitaciones bien separadas: una sola puerta de entrada, pero paredes claras. Los microservicios son edificios separados con calles entre ellos. Las calles dan autonomía, pero también tráfico, semáforos y accidentes. No construyes calles dentro de tu sala por estética.
-
-La decisión de extraer un microservicio debe basarse en evidencia, no en moda. Las señales son: límites claros y estables, capacidad de despliegue independiente, equipos autónomos con ownership end-to-end, necesidad de escalado distinto, y dolor de coordinación alto. Si faltan estas señales, el monolito modular es la opción más responsable.
+<details>
+<summary>Capa 1: Versión esencial — Las 5 señales de extracción justificada</summary>
 
 ```java
 package com.aurora.architecture.decision;
 
 public class ArchitectureDecision {
-    record Signals(boolean clearBoundary, boolean independentDeploy, boolean teamReady,
-                   boolean differentScaling, int coordinationPain) {}
+  record Signals(boolean clearBoundary, boolean independentDeploy, boolean teamReady,
+                 boolean differentScaling, int coordinationPain) {}
 
-    static String choose(Signals s) {
-        int score = 0;
-        if (s.clearBoundary()) score++;
-        if (s.independentDeploy()) score++;
-        if (s.teamReady()) score++;
-        if (s.differentScaling()) score++;
-        if (s.coordinationPain() >= 7) score++;
-        return score >= 4 ? "microservice-candidate" : "modular-monolith";
-    }
+  static String choose(Signals s) {
+    int score = 0;
+    if (s.clearBoundary()) score++;
+    if (s.independentDeploy()) score++;
+    if (s.teamReady()) score++;
+    if (s.differentScaling()) score++;
+    if (s.coordinationPain() >= 7) score++;
+    return score >= 4 ? "microservice-candidate" : "modular-monolith";
+  }
 
-    public static void main(String[] args) {
-        System.out.println("case-1=" + choose(new Signals(true, true, true, true, 8)));
-        System.out.println("case-2=" + choose(new Signals(true, false, true, false, 3)));
-    }
+  public static void main(String[] args) {
+    System.out.println("case-1=" + choose(new Signals(true, true, true, true, 8)));
+    System.out.println("case-2=" + choose(new Signals(true, false, true, false, 3)));
+  }
 }
 ```
 
-```bash
-# Compilar y ejecutar
-javac -d out src/main/java/com/aurora/architecture/decision/ArchitectureDecision.java
-java -cp out com.aurora.architecture.decision.ArchitectureDecision
-```
+Extrae un microservicio solo cuando existan límites estables, equipos con ownership end-to-end, necesidades reales de escalado independiente o aislamiento regulatorio (como `billing`), no por inercia tecnológica.
 
-Salida esperada:
+</details>
 
-```text
-case-1=microservice-candidate
-case-2=modular-monolith
-```
+<details>
+<summary>Capa 2: Profundización profesional — Costes ocultos de la distribución temprana</summary>
 
-El primer caso tiene límites claros, equipos listos y alto dolor de coordinación: candidato a microservicio. El segundo tiene buen límite pero sin despliegue independiente ni escalado distinto: monolito modular. Tienda Aurora mantiene catálogo y pedidos en un monolito modular. Extrae billing cuando el dominio regula facturación, tiene otro ritmo de cambio y necesita escalado independiente.
+Al pasar una llamada en memoria (`nanosegundos`) a HTTP/Kafka (`milisegundos`), adquieres automáticamente: contratos versionados, reintentos, idempotencia, distributed tracing, serialización backward-compatible, outbox y monitorización por servicio. Si tus límites de dominio aún cambian cada semana, refactorizar entre repositorios distribuidos cuesta 10x más que dentro de un monolito modular.
 
-**Regla práctica:** empieza siempre con un monolito modular. Extrae un microservicio solo cuando puedas señalar evidencia concreta en al menos 4 de las 5 señales (límite claro, despliegue independiente, equipo con ownership end-to-end, escalado distinto, dolor de coordinación medido), no porque "microservicios es lo moderno". Si no puedes nombrar la evidencia, no has justificado la extracción.
+</details>
 
-El error más común es extraer microservicios prematuramente. El síntoma es más incidentes y despliegues coordinados. La causa es límites inmaduros y costo distribuido subestimado. La corrección es empezar modular, medir coordinación y extraer por evidencia.
+> **Trampa común:** Elegir microservicios en fase inicial "para escalar algún día" mientras los equipos despliegan juntos en releases coordinados cada viernes.
 
-### Tema 2: DDD: bounded contexts, aggregates y domain events · Avanzado · 180 min
+### Glosario del tema
 
-## DDD: bounded contexts, aggregates y domain events
+- **Monolito modular**: arquitectura de despliegue único estructurada internamente en módulos aislados con APIs públicas estrictas y sin ciclos entre ellos.
+- **Regla de los 4/5**: umbral de evidencia práctica (límite claro, despliegue autónomo, equipo listo, escalado distinto y dolor real de coordinación) antes de dividir procesos.
 
-En el monolito, la clase `Order` hace de todo: calcula impuestos, reserva stock, cobra, envía email y guarda auditoría. Cualquier cambio en pagos rompe pedidos. Dos equipos tocan el mismo modelo con significados distintos de "cliente" y "estado".
+### Ejercicio verificable
 
-Un bounded context es una frontera lingüística: la palabra "cuenta" significa algo distinto en contabilidad y en soporte técnico. Un aggregate es una pequeña fortaleza: dentro de ella las reglas se cumplen en cada transacción. Un domain event es un anuncio público: "algo importante pasó", sin exponer las tripas internas.
+¿Por qué Tienda Aurora extrae `billing` como servicio independiente antes que dividir `catalogo` y `pedidos`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque facturación tiene requisitos regulatorios, ciclo de auditoría, criticidad de despliegue y ritmo de cambio diferenciados, mientras catálogo y pedidos evolucionan de la mano bajo el mismo equipo de producto.
+
+</details>
+
+---
+
+### Tema 2: DDD táctico: Bounded Contexts, Aggregates y Domain Events · Avanzado · 180 min
+
+> **Problema real:** Una única entidad gigante `Order` concentra cálculos fiscales, stock, pagos y notificaciones; cuando pagos cambia un campo, se rompen las pruebas de logística porque dos equipos leen el mismo modelo con significados opuestos.
+
+> **Modelo mental:** Un **Bounded Context** acota dónde un término significa exactamente lo mismo ("Pedido" en Checkout vs "Envío" en Logística). Dentro, un **Aggregate** protege sus reglas invariantes como una caja fuerte atómica, y emite **Domain Events** para contarle al resto qué ocurrió sin exponer sus tablas.
+
+<details>
+<summary>Capa 1: Versión esencial — Aggregate protegiendo invariantes</summary>
 
 ```java
 package com.aurora.architecture.domain;
@@ -157,74 +90,67 @@ package com.aurora.architecture.domain;
 import java.util.*;
 
 public class OrderAggregate {
-    public record OrderCreated(String orderId) {}
-    public record OrderPaid(String orderId) {}
+  public record OrderCreated(String orderId) {}
+  public record OrderPaid(String orderId) {}
 
-    private final String id;
-    private String status = "NEW";
-    private final List<Object> events = new ArrayList<>();
+  private final String id;
+  private String status = "NEW";
+  private final List<Object> events = new ArrayList<>();
 
-    public OrderAggregate(String id) {
-        this.id = id;
-        events.add(new OrderCreated(id));
-    }
+  public OrderAggregate(String id) {
+    this.id = id;
+    events.add(new OrderCreated(id));
+  }
 
-    public void pay() {
-        if (!"NEW".equals(status)) throw new IllegalStateException("invalid-transition");
-        status = "PAID";
-        events.add(new OrderPaid(id));
-    }
+  public void pay() {
+    if (!"NEW".equals(status)) throw new IllegalStateException("invalid-transition");
+    status = "PAID";
+    events.add(new OrderPaid(id));
+  }
 
-    public String status() { return status; }
-    public List<Object> events() { return List.copyOf(events); }
+  public String status() { return status; }
+  public List<Object> events() { return List.copyOf(events); }
 }
 ```
 
-```java
-package com.aurora.architecture;
+</details>
 
-import com.aurora.architecture.domain.OrderAggregate;
+<details>
+<summary>Capa 2: Profundización profesional — Regla de Aggregates pequeños</summary>
 
-public class DddExample {
-    public static void main(String[] args) {
-        OrderAggregate order = new OrderAggregate("o1");
-        order.pay();
-        System.out.println("status=" + order.status());
-        System.out.println("events=" + order.events().size());
-        try { order.pay(); } catch (IllegalStateException e) {
-            System.out.println("second-pay=" + e.getMessage());
-        }
-    }
-}
-```
+1. Un aggregate debe abarcar **el límite mínimo de datos necesarios para validar una invariante en la misma transacción** (`Order` + sus `OrderLine`, nunca `Order` arrastrando listas enteras de `Reviews` o `CustomerHistory`).
+2. Referencia otros aggregates externos siempre por su **ID** (`UUID customerId`) en vez de enlazar objetos JPA entre contextos.
 
-```bash
-# Compilar
-javac -d out src/main/java/com/aurora/architecture/domain/OrderAggregate.java
-javac -cp out -d out src/main/java/com/aurora/architecture/DddExample.java
-# Ejecutar
-java -cp out com.aurora.architecture.DddExample
-```
+</details>
 
-Salida esperada:
+> **Trampa común:** Diseñar aggregates gigantes ("Dios") con diez colecciones hijas cargadas en bloque: provoca contención de bloqueos optimistas en base de datos y transacciones largas innecesarias.
 
-```text
-status=PAID
-events=2
-second-pay=invalid-transition
-```
+### Glosario del tema
 
-El aggregate protege la invariante de transición de estado. El evento `OrderPaid` comunica un hecho; no permite que otro contexto modifique tablas internas de Orders. El segundo `pay()` lanza `invalid-transition` porque el estado ya no es `NEW`.
+- **Bounded Context**: frontera explícita lingüística y de modelo dentro de la cual los términos y reglas de negocio tienen un único significado preciso.
+- **Aggregate Root**: entidad puerta de entrada responsable de garantizar todas las reglas invariantes antes de cambiar estado.
 
-El error más común es crear aggregates gigantes. El síntoma es contención, transacciones largas y merges dolorosos. La causa es meter invariantes no relacionadas en la misma raíz. La corrección es aggregates pequeños con consistencia eventual entre ellos.
+### Ejercicio verificable
 
-### Tema 3: Spring Modulith · Avanzado · 120 min
+En `OrderAggregate`, ¿por qué llamando dos veces seguidas a `order.pay()` debe lanzarse `IllegalStateException("invalid-transition")` en lugar de emitir dos eventos `OrderPaid`?
 
-## Spring Modulith: validar fronteras antes de extraer
+<details>
+<summary>Ver solución comentada</summary>
 
-El monolito modular "en teoría" tiene módulos, pero en la práctica cualquier paquete importa cualquier clase interna. Cuando intentas extraer `billing`, descubres 47 dependencias ocultas. El límite existía en el diagrama, no en el código.
+Porque el aggregate encapsula la máquina de estados del dominio (`NEW -> PAID`) e impide transiciones inválidas o cobros dobles sin depender de que el controlador recuerde comprobar el estado.
 
-Spring Modulith es como poner puertas con tarjeta en una oficina. No basta con decir "esta área es de finanzas"; el sistema debe impedir que cualquiera entre por la puerta trasera. Los tests de módulos son el guardia que verifica las puertas.
+</details>
+
+---
+
+### Tema 3: Spring Modulith: validar fronteras antes de extraer · Avanzado · 120 min
+
+> **Problema real:** Un equipo jura tener un "monolito modular", pero al intentar separar el paquete `billing` descubre 47 `import` directos hacia clases internas de `orders` y tablas compartidas en SQL.
+
+> **Modelo mental:** Spring Modulith convierte las carpetas de módulos en oficinas con tarjeta de acceso: solo se puede importar el paquete raíz público (API/eventos) de otro módulo, prohibiendo acceso a `.internal` — y un test JUnit falla al instante si alguien salta esa barrera.
+
+<details>
+<summary>Capa 1: Versión esencial — API pública vs paquetes internos</summary>
 
 ```java
 package com.aurora.architecture;
@@ -232,139 +158,172 @@ package com.aurora.architecture;
 import java.util.*;
 
 public class ModulithBoundaryExample {
-    record Dependency(String from, String to) {}
+  record Dependency(String from, String to) {}
 
-    static boolean allowed(Dependency dep) {
-        if (dep.from().equals("orders") && dep.to().equals("billing.internal")) return false;
-        return true;
-    }
+  static boolean allowed(Dependency dep) {
+    if (dep.from().equals("orders") && dep.to().contains(".internal")) return false;
+    return true;
+  }
 
-    public static void main(String[] args) {
-        List<Dependency> deps = List.of(
-            new Dependency("orders", "billing.api"),
-            new Dependency("orders", "billing.internal")
-        );
-        for (Dependency dep : deps) {
-            System.out.println(dep.to() + "=" + allowed(dep));
-        }
-    }
+  public static void main(String[] args) {
+    System.out.println("api=" + allowed(new Dependency("orders", "billing.api")));
+    System.out.println("internal=" + allowed(new Dependency("orders", "billing.internal")));
+  }
 }
 ```
 
-```bash
-javac -d out src/main/java/com/aurora/architecture/ModulithBoundaryExample.java
-java -cp out com.aurora.architecture.ModulithBoundaryExample
-```
+En tu suite de test Spring Boot basta añadir:
+`ApplicationModules.of(AuroraApplication.class).verify();`
 
-Salida esperada:
+</details>
 
-```text
-billing.api=true
-billing.internal=false
-```
+<details>
+<summary>Capa 2: Profundización profesional — Eventos internos con outbox integrado en Spring Modulith</summary>
 
-La regla importante es permitir API pública y prohibir internals. En Spring Modulith real, el test es `ApplicationModules.of(AuroraApplication.class).verify()`.
+Spring Modulith incluye además un **Event Publication Registry** persistente en tabla SQL: cuando `orders` emite `OrderPaidEvent` dentro de su transacción y `billing` tiene un `@ApplicationModuleListener`, Modulith guarda el evento atómicamente y reintenta si falla el listener — preparándote para extraer ese módulo a un microservicio externo con esfuerzo mínimo el día que haga falta.
 
-**Nota de verificación:** no se ejecutó Spring Modulith real. Verificación propuesta: proyecto Spring Boot con dependencia `spring-modulith` y test `ApplicationModules.verify()`.
+</details>
 
-### Tema 4: Strangler Fig · Intermedio · 120 min
+> **Trampa común:** Declarar "módulos independientes" por carpeta visual dejando todas las clases `public` sin `verify()` automático en CI.
 
-## Strangler Fig: migración sin big bang
+### Glosario del tema
 
-El monolito de facturación de Tienda Aurora tiene 8 años. Reescribirlo desde cero en 6 meses suena tentador. A los 4 meses, el nuevo sistema no cubre casos borde, el viejo sigue recibiendo cambios y nadie sabe cuál es la fuente de verdad. El big bang falla.
+- **Spring Modulith**: proyecto oficial de Spring para estructurar, verificar y documentar módulos de dominio dentro de una sola aplicación Boot.
+- **Contrato de paquete interno (`.internal`)**: subpaquetes ocultos cuyas clases solo pueden usarse dentro de su propio módulo.
 
-Strangler Fig es como renovar un edificio por pisos mientras la gente sigue viviendo ahí. No demueles todo; rediriges una capacidad a la parte nueva, verificas que funciona y recién después cierras la vieja.
+### Ejercicio verificable
+
+¿Qué paso previo hace que extraer un módulo a microservicio separado sea trivial cuando usas Spring Modulith?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Tener verificado en CI que los módulos solo interactúan mediante APIs explícitas y eventos (`@ApplicationModuleListener`) sin joins ni llamadas a subpaquetes `.internal`: basta cambiar el bus de eventos interno por Kafka/RabbitMQ y el adaptador HTTP en frontera.
+
+</details>
+
+---
+
+### Tema 4: Strangler Fig: migración sin Big Bang · Intermedio · 120 min
+
+> **Problema real:** El equipo decide congelar funcionalidades durante 8 meses para reescribir un monolito heredado entero desde cero; a mitad de camino las reglas de negocio cambiaron tanto que el nuevo sistema sale incompleto, falla en datos reales y nadie sabe cómo volver atrás.
+
+> **Modelo mental:** El patrón **Strangler Fig** (higuera estranguladora) reemplaza un edificio piso por piso mientras los inquilinos siguen trabajando en él: un proxy o API Gateway desvía ruta a ruta (`catalog`, luego `search`, luego `checkout`) hacia los nuevos servicios tras reconciliar datos, manteniendo rollback instantáneo por feature flag.
+
+<details>
+<summary>Capa 1: Versión esencial — Desvío por capacidad y criterios de cutover seguro</summary>
 
 ```java
 import java.util.*;
 
 public class StranglerExample {
-    static String route(String capability, Set<String> migrated) {
-        return migrated.contains(capability) ? "new" : "legacy";
-    }
+  static String route(String capability, Set<String> migrated) {
+    return migrated.contains(capability) ? "new" : "legacy";
+  }
 
-    static boolean safeCutover(boolean backfillDone, boolean checksumsMatch, boolean rollbackReady) {
-        return backfillDone && checksumsMatch && rollbackReady;
-    }
+  static boolean safeCutover(boolean backfillDone, boolean checksumsMatch, boolean rollbackReady) {
+    return backfillDone && checksumsMatch && rollbackReady;
+  }
 
-    public static void main(String[] args) {
-        Set<String> migrated = new HashSet<>(Set.of("catalog"));
-        System.out.println("catalog=" + route("catalog", migrated));
-        System.out.println("billing=" + route("billing", migrated));
-        System.out.println("cutover-safe=" + safeCutover(true, true, true));
-        System.out.println("cutover-unsafe=" + safeCutover(true, false, true));
-    }
+  public static void main(String[] args) {
+    Set<String> migrated = Set.of("catalog");
+    System.out.println("catalog=" + route("catalog", migrated));
+    System.out.println("billing=" + route("billing", migrated));
+    System.out.println("safe=" + safeCutover(true, true, true));
+  }
 }
 ```
 
-```bash
-javac -d out src/main/java/com/aurora/architecture/StranglerExample.java
-java -cp out com.aurora.architecture.StranglerExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Shadow reads, dual writes controlados y rollback</summary>
 
-```text
-catalog=new
-billing=legacy
-cutover-safe=true
-cutover-unsafe=false
-```
+1. **Backfill + CDC**: sincroniza primero los datos históricos y eventos nuevos hacia la nueva BD antes de mover el tráfico real.
+2. **Shadow Traffic / Canary**: envía copias en lectura al nuevo servicio y compara resultados sin exponerlos al cliente (reconciliación silenciosa).
+3. **Cutover reversible**: sube tráfico gradualmente (5% -> 25% -> 100%) por gateway/feature flag manteniendo la capacidad de revertir al monolito si suben errores `5xx`.
 
-El error más común es rollback imposible. El síntoma es caída masiva tras migración. La causa es big bang sin ruta incremental. La corrección es Strangler Fig, feature flags, backfill, reconciliación y rollback plan.
+</details>
 
-### Tema 5: Database-per-service · Avanzado · 120 min
+> **Trampa común:** Apagar el sistema antiguo antes de validar paridad de datos (checksums) y sin mecanismo de reversión inmediata en la pasarela.
 
-## Database-per-service: autonomía real
+### Glosario del tema
 
-`orders-service` y `billing-service` comparten la misma base de datos. Un cambio de columna para billing rompe queries de orders en producción. Nadie puede desplegar de forma independiente porque el esquema es un punto de acoplamiento global.
+- **Strangler Fig**: estrategia de reemplazo progresivo interceptando tráfico en borde para migrar capacidad por capacidad sin reescrituras "big bang".
+- **Backfill**: carga y verificación inicial de datos históricos hacia el almacenamiento de un servicio nuevo antes de asumir tráfico activo.
 
-Database-per-service es como tener tu propio cuaderno. Puedes escribir en tu cuaderno sin pedir permiso al equipo de al lado. Si necesitas información del otro, le preguntas o lees un aviso publicado, pero no le arrancas páginas a su cuaderno.
+### Ejercicio verificable
+
+¿Por qué `safeCutover` debe verificar siempre `rollbackReady` antes de dirigir tráfico al nuevo servicio?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque ante errores no detectados en producción real (latencia, casos límite de datos viejos) debes poder devolver el 100% del enrutamiento al sistema legado en segundos con un simple cambio de bandera o ruta, evitando horas de caída.
+
+</details>
+
+---
+
+### Tema 5: Database-per-service: autonomía real · Avanzado · 120 min
+
+> **Problema real:** Dos microservicios distintos hacen `JOIN` sobre la misma tabla SQL; cada vez que uno quiere desplegar una migración de columna, bloquea al otro servicio y obliga a coordinar despliegues nocturnos conjuntos.
+
+> **Modelo mental:** Cada microservicio posee su propia base de datos privada. Si `billing` necesita datos de `orders`, los recibe por API síncrona (con caché/timeout) o los replica de forma eventualmente consistente mediante eventos de dominio (`OrderCreated`), nunca conectándose a la base de datos de `orders`.
+
+<details>
+<summary>Capa 1: Versión esencial — Regla de escritura exclusiva y estrategia de lectura</summary>
 
 ```java
-import java.util.*;
-
 public class DatabaseOwnershipExample {
-    static boolean canWrite(String service, String tableOwner) {
-        return service.equals(tableOwner);
-    }
+  static boolean canWrite(String service, String tableOwner) {
+    return service.equals(tableOwner);
+  }
 
-    static String readStrategy(String consumer, String owner) {
-        return consumer.equals(owner) ? "LOCAL_QUERY" : "API_OR_EVENT_PROJECTION";
-    }
+  static String readStrategy(String consumer, String owner) {
+    return consumer.equals(owner) ? "LOCAL_QUERY" : "API_OR_EVENT_PROJECTION";
+  }
 
-    public static void main(String[] args) {
-        System.out.println("orders-writes-orders=" + canWrite("orders", "orders"));
-        System.out.println("billing-writes-orders=" + canWrite("billing", "orders"));
-        System.out.println("billing-reads-orders=" + readStrategy("billing", "orders"));
-    }
+  public static void main(String[] args) {
+    System.out.println("orders-writes=" + canWrite("orders", "orders"));
+    System.out.println("billing-writes-orders=" + canWrite("billing", "orders"));
+    System.out.println("billing-reads-orders=" + readStrategy("billing", "orders"));
+  }
 }
 ```
 
-```bash
-javac -d out src/main/java/com/aurora/architecture/DatabaseOwnershipExample.java
-java -cp out com.aurora.architecture.DatabaseOwnershipExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Trade-off real: adiós joins y ACID cross-service</summary>
 
-```text
-orders-writes-orders=true
-billing-writes-orders=false
-billing-reads-orders=API_OR_EVENT_PROJECTION
-```
+Adoptar `database-per-service` tiene un precio explícito que debes aceptar conscientemente: desaparecen los joins SQL globales y las llaves foráneas entre dominios. Los reemplazas por:
+- **Proyecciones locales / CQRS** alimentadas por eventos idempotentes.
+- **API Composition** en el BFF / Gateway para agregaciones de lectura ligera.
+- **Sagas + Outbox** cuando una operación requiere consistencia entre múltiples servicios.
 
-Escribir directo en tablas ajenas rompe autonomía. Leer datos ajenos se hace por API o proyección alimentada por eventos, aceptando consistencia eventual. El costo de database-per-service es complejidad: ya no hay joins cross-service ni transacciones ACID simples entre servicios.
+</details>
 
-## Cierre
+> **Trampa común:** Dividir el código en 5 repositorios manteniendo una única instancia PostgreSQL donde todos leen las mismas tablas: creaste un **monolito distribuido**.
 
-Los límites correctos son la decisión arquitectónica más cara de revertir. Monolito modular cuando no hay evidencia; DDD para dominios complejos; Spring Modulith para validar fronteras antes de extraer; Strangler Fig para migrar sin big bang; database-per-service para proteger la autonomía una vez que la división es real. Microservicios no son un objetivo; son un trade-off que se justifica con evidencia. Tienda Aurora se diseña con bounded contexts, se implementa con contratos y idempotencia, y se defiende con métricas y ADRs.
+### Glosario del tema
 
-## Checklist
+- **Eventual Consistency**: garantía de que tras propagarse eventos asíncronos entre servicios sus vistas locales convergen al mismo estado aunque no sean atómicas al milisegundo.
+- **Read Model (Proyección)**: tabla local optimizada en un servicio consumidor construida a partir de eventos emitidos por el servicio dueño.
 
-- Decisión modular vs microservicio basada en evidencia.
-- Bounded contexts y aggregates con invariantes claras.
-- Fronteras de módulo verificadas en CI.
-- Migración incremental con source of truth y rollback.
-- Sin acceso cross-service directo a base de datos.
-- Verificación honesta cuando falta infraestructura.
+### Ejercicio verificable
+
+¿Por qué un microservicio dueño de la tabla `orders` jamás debe conceder credenciales SQL de escritura ni lectura a otro microservicio?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque expone detalles internos de implementación (esquema, índices, ciclos de migración) convirtiéndolos en contrato implícito irrompible y destruyendo la capacidad de desplegar y escalar cada servicio con independencia.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+Elegir la arquitectura de Tienda Aurora es gestionar trade-offs con disciplina: empieza modular salvo evidencia clara de extracción, traza agregados pequeños en bounded contexts claros, blinda fronteras en CI con Spring Modulith, migra sistemas heredados paso a paso vía Strangler Fig y protege la independencia operativa con `database-per-service`.

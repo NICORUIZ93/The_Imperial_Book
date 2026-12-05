@@ -6,7 +6,7 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 7,
    "topics": [
     {
      "title": "Del mundo real al modelo relacional",
@@ -84,22 +84,11 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 4: migrar el inventario CSV a SQLite",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 8,
-      "fragment": "proyecto-4-migrar-el-inventario-csv-a-sqlite"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   }
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

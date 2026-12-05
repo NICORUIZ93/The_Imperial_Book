@@ -2,9 +2,7 @@
 
 > **Requisitos de este curso:** [JavaScript](/curso/javascript). Lo que esos cursos enseñan aquí se usa sin volver a explicarlo; si algo no te suena, vuelve a su capítulo antes de seguir.
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Tipos básicos, interfaces y type aliases · Intermedio · 40 min
 
@@ -501,11 +499,6 @@ debe ser positivo [ 'guia', 'destino' ] 7000
 </details>
 
 ### Comprueba lo construido
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

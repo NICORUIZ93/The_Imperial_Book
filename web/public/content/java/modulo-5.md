@@ -3805,7 +3805,7 @@ threadlocal-reutilizado=req-threadlocal scoped-dentro=req-scoped scoped-fuera=si
 
 `./gradlew -q test` (3 pruebas) terminó sin fallos. `run` produce `executor CAF-100 14.90 stock=8`, `future MOL-200 79.90 stock=3` y `structured PED-900 req-7f3a`.
 
-**Nota honesta:** el valor inseguro de `race` cambia en cada corrida (`989` y `996` en las dos ejecuciones mostradas); no es un número canónico. Lo relevante es que `seguro` siempre entrega `1000`. Los tiempos de `medirLote` también dependen de la carga de la máquina.
+**Comportamiento no determinista:** el valor inseguro de `race` cambia en cada corrida (`989` y `996` en las dos ejecuciones mostradas); no es un número canónico. Lo relevante es que `seguro` siempre entrega `1000`. Los tiempos de `medirLote` también dependen de la carga de la máquina.
 
 **Segunda verificación (2026-11-24):** Linux x86_64, OpenJDK 25.0.5.1, Gradle 8.14.3 instalado (sin wrapper y sin red, con toolchain 25). La compilación con `-Xlint:all,-preview -Werror --enable-preview` pasó. Las pruebas no se ejecutaron porque JUnit no se pudo descargar.
 

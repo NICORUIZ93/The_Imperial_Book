@@ -6,7 +6,7 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Activos, amenazas, riesgos y límites de confianza",
@@ -62,17 +62,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 6: inventario endurecido",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "proyecto-6-inventario-endurecido"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -80,7 +69,7 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Dependencias vulnerables: análisis de composición y la puerta del pipeline",
@@ -147,22 +136,11 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 18: el pipeline seguro del inventario",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 7,
-      "fragment": "proyecto-18-el-pipeline-seguro-del-inventario"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   }
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

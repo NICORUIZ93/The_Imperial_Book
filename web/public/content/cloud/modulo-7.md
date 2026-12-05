@@ -1,8 +1,6 @@
 # Módulo 7: Azure y GCP con Floci
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: floci-az — Blob Storage, Queue Storage, Table Storage, Cosmos DB, Functions · Avanzado · 45 min
 
@@ -130,11 +128,6 @@ gcloud pubsub topics publish delivery-commands --message '{"shipmentId":"env-500
 
 ### Laboratorio 8.1 — Azure: Blob Storage y Queue Storage
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -144,11 +137,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 8.2 — GCP: Cloud Storage y Pub/Sub
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

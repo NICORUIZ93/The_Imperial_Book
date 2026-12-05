@@ -80,25 +80,14 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
-    {
-     "title": "Paso 0 · Crea el proyecto `academia-kmp`",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 1,
-      "fragment": "paso-0-crea-el-proyecto-academia-kmp"
-     },
-     "sources": [],
-     "courseSources": []
-    },
     {
      "title": "Null safety real",
      "status": "actual",
      "current": {
       "module": "1",
-      "order": 2,
+      "order": 1,
       "fragment": "tema-1-null-safety-real"
      },
      "sources": [],
@@ -109,7 +98,7 @@
      "status": "actual",
      "current": {
       "module": "1",
-      "order": 3,
+      "order": 2,
       "fragment": "tema-2-data-class-y-funciones-de-extension"
      },
      "sources": [],
@@ -120,7 +109,7 @@
      "status": "actual",
      "current": {
       "module": "1",
-      "order": 4,
+      "order": 3,
       "fragment": "tema-3-when-como-expresion"
      },
      "sources": [],
@@ -131,7 +120,7 @@
      "status": "actual",
      "current": {
       "module": "1",
-      "order": 5,
+      "order": 4,
       "fragment": "tema-4-destructuring-declarations-y-rangos"
      },
      "sources": [],
@@ -257,5 +246,5 @@
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

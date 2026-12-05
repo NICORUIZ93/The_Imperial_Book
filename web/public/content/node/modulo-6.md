@@ -6,13 +6,7 @@ Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escri
 
 Los ejemplos son laboratorios locales. Las claves de firma y de sesión se leen de variables de entorno, sin valores de respaldo en el código; fuera del laboratorio, usa un mecanismo de gestión de secretos del entorno. No imprimas contraseñas, hashes, tokens ni cookies en logs reales.
 
-
 ### Tema 1: Hashing de contraseñas · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -81,11 +75,6 @@ node src/password.js
 
 ### Tema 2: JWT — access y refresh tokens · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -141,11 +130,6 @@ $env:JWT_SECRET="clave-local-de-laboratorio-con-mas-de-32-bytes"; node src/token
 </details>
 
 ### Tema 3: Middleware de autenticación y control de roles · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -268,11 +252,6 @@ JWT_SECRET='clave-local-de-laboratorio-con-mas-de-32-bytes' node src/server.js
 </details>
 
 ### Tema 4: OAuth 2.0 y Passport.js · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -640,11 +619,6 @@ curl -s -i http://127.0.0.1:3000/api/usuarios \
 </details>
 
 ### Proyecto 6: API operativa de entregas
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

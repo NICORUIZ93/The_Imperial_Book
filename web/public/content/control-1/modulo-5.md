@@ -10,7 +10,6 @@ Qué es un sistema de control, cuáles son sus partes y cómo combinar bloques p
 
 ## Aprende construyendo
 
-
 ### Tema 1: ¿Qué es un sistema de control? · Básico · 45 min
 
 <details open>
@@ -99,11 +98,6 @@ if __name__ == "__main__":
 
 ### Tema 2: Los elementos de un lazo de control · Básico · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -129,11 +123,6 @@ python3 verificacion.py
 </details>
 
 ### Tema 3: Álgebra de bloques · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

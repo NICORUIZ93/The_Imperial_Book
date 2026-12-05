@@ -2,9 +2,7 @@
 
 Una app móvil se ejecuta en un dispositivo que puede perderse, restaurarse, quedarse días sin red o recibir intents de otras aplicaciones. El APK puede inspeccionarse y la versión instalada puede permanecer meses. Este módulo endurece el proyecto final considerando esas condiciones en lugar de asumir un dispositivo confiable y siempre conectado.
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: El sistema operativo conecta tu app con entradas externas · Avanzado · 45 min
 
@@ -245,11 +243,6 @@ class FileRepository(
 
 ### Android 17: privacidad, compatibilidad y dispositivos grandes
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -260,11 +253,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### Proyecto: app resistente a dispositivo, red y release
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -274,11 +262,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Método de estudio y proyecto de ampliación
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

@@ -79,6 +79,67 @@ Al finalizar vas a agregarle a ConfirmarEntregaFlow (Tema 1) manejo explícito d
 #### Objetivo observable
 Al finalizar vas a agregarle a `ConfirmarEntregaFlow` (Tema 1) manejo explícito de errores: reintentar si DynamoDB está ocupado, y una rama de error que no oculte la causa. Prerrequisitos: Tema 1 de este módulo.
 
+#### Código y verificación
+
+```json
+{
+  "StartAt": "ValidarPin",
+  "States": {
+    "ValidarPin": {
+      "Type": "Choice",
+      "Choices": [
+        { "Variable": "$.pinValido", "BooleanEquals": true, "Next": "GuardarEvento" }
+      ],
+      "Default": "PinInvalido"
+    },
+    "GuardarEvento": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:putItem",
+      "Parameters": {
+        "TableName": "ShipmentEvents",
+        "Item": { "shipmentId": { "S.$": "$.shipmentId" }, "estado": { "S": "entregado" } }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": ["DynamoDB.ProvisionedThroughputExceededException", "States.Timeout"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.errorInfo",
+          "Next": "RegistrarFalloEntrega"
+        }
+      ],
+      "End": true
+    },
+    "PinInvalido": {
+      "Type": "Fail",
+      "Error": "InvalidRecipientPin",
+      "Cause": "El PIN proporcionado no coincide"
+    },
+    "RegistrarFalloEntrega": {
+      "Type": "Fail",
+      "Error": "DeliveryPersistenceFailed",
+      "Cause": "Fallo al guardar evento tras agotarse los reintentos"
+    }
+  }
+}
+```
+
+```bash
+aws stepfunctions update-state-machine \
+  --state-machine-arn arn:aws:states:us-east-1:000000000000:stateMachine:ConfirmarEntregaFlow \
+  --definition file://maquina-confirmar-resiliente.json
+
+aws stepfunctions start-execution \
+  --state-machine-arn arn:aws:states:us-east-1:000000000000:stateMachine:ConfirmarEntregaFlow \
+  --input '{"shipmentId":"env-7001","pinValido":false}'
+```
+
 </details>
 
 ### Tema 3: Express vs Standard, y cuándo EventBridge Pipes es suficiente · Avanzado · 45 min

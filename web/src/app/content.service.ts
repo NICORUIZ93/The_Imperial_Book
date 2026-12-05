@@ -5,6 +5,10 @@ import { marked } from 'marked';
 // mermaid.run() (ver lesson-viewer.ts) busca <pre class="mermaid">, así que se
 // reempaqueta la etiqueta después del parseo en vez de escribir un renderer custom.
 const MERMAID_BLOCK = /<pre><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/g;
+// Las lecciones referencian figuras como `content/figures/...` (ruta relativa).
+// Desde rutas como /curso/java/0 el navegador las resolvería mal, así que se
+// normalizan a rutas absolutas servidas desde /public.
+const CONTENT_FIGURE_ATTR = /(<(?:img|source|a)\b[^>]*(?:src|href)=["'])content\/figures\//g;
 
 // ```anatomy\nnombre-de-figura\n``` referencia una figura isométrica interactiva
 // (skill "Anatomy") servida como HTML standalone en content/figures/<nombre>/.
@@ -57,21 +61,44 @@ marked.use({
 
 @Injectable({ providedIn: 'root' })
 export class ContentService {
+  private static readonly MAX_CACHED_LESSONS = 40;
+  private readonly lessonCache = new Map<string, string>();
+
   /** Una lección registrada debe existir. Propagar el error evita presentar como
    * contenido válido una descarga fallida o un Markdown ausente. */
   async loadLessonHtml(trackId: string, moduleId: number): Promise<string> {
+    const cacheKey = `${trackId}:${moduleId}`;
+    const cached = this.lessonCache.get(cacheKey);
+    if (cached !== undefined) {
+      // Renueva posición LRU en el Map.
+      this.lessonCache.delete(cacheKey);
+      this.lessonCache.set(cacheKey, cached);
+      return cached;
+    }
+
     const contentUrl = new URL(`content/${trackId}/modulo-${moduleId}.md`, document.baseURI);
     const response = await fetch(contentUrl);
     if (!response.ok) throw new Error(`No se pudo cargar ${contentUrl.pathname} (${response.status}).`);
     const raw = await response.text();
     const withoutRepeatedTitle = raw.replace(/^#{1,2}\s+[^\n]*\n+/, '');
-    const html = marked.parse(withoutRepeatedTitle, { async: false }) as string;
-    return html
+    const html = (marked.parse(withoutRepeatedTitle, { async: false }) as string)
       .replace(MERMAID_BLOCK, '<pre class="mermaid">$1</pre>')
       .replace(ANATOMY_BLOCK, (match, figureName) => {
         const slug = figureName.trim();
         if (!slugPattern.test(slug)) return match;
         return `<div class="anatomy-figure ${ANATOMY_SLUG_CLASS_PREFIX}${slug}"></div>`;
-      });
+      })
+      .replace(CONTENT_FIGURE_ATTR, '$1/content/figures/');
+
+    if (this.lessonCache.size >= ContentService.MAX_CACHED_LESSONS) {
+      const oldestKey = this.lessonCache.keys().next().value;
+      if (oldestKey !== undefined) this.lessonCache.delete(oldestKey);
+    }
+    this.lessonCache.set(cacheKey, html);
+    return html;
+  }
+
+  clearCache(): void {
+    this.lessonCache.clear();
   }
 }

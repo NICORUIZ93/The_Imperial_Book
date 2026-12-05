@@ -7,9 +7,9 @@ import { map } from 'rxjs';
 import { Title } from '@angular/platform-browser';
 import { findTrack } from '../course-data';
 import { courseLevelLabel } from '../course-module.model';
-import { ANATOMY_SLUG_CLASS_PREFIX, ContentService } from '../content.service';
+import { ContentService } from '../content.service';
 import { ProgressService } from '../progress.service';
-import { ThemeService } from '../theme.service';
+import { ThemeService, type Theme } from '../theme.service';
 import { TRACK_GUIDES } from '../track-guides';
 import { projectFor } from '../learning-activities';
 import { glossaryFor } from '../technical-glossary';
@@ -17,20 +17,9 @@ import { TopicIndexService, type IndexedTopic } from '../topic-index.service';
 import { BookModeService } from './book-mode.service';
 import { TopicTitle } from '../topic-title';
 import { escapeHtml, highlightCodeLine } from './code-highlight';
-import { clipSentence, normalizeExerciseAnswer, pageFromParam, scrollBehaviorFor, cleanTopicTitle, type BookPageKind } from './lesson-text';
-
-let mermaidInitialized = false;
-
-/** La hoja de estilos de KaTeX (y sus fuentes) se copia a /katex en el build y
- * solo se carga cuando una lección tiene fórmulas, para no inflar el bundle inicial. */
-function ensureKatexStylesheet(): void {
-  if (document.getElementById('katex-stylesheet')) return;
-  const link = document.createElement('link');
-  link.id = 'katex-stylesheet';
-  link.rel = 'stylesheet';
-  link.href = new URL('katex/katex.min.css', document.baseURI).href;
-  document.head.appendChild(link);
-}
+import { animateFlowDiagrams, numberBookExhibits, prepareAnatomyFigures, prepareAnimatedFigures, prepareArchifyVisuals, prepareLazyVideos, prepareMermaidDiagrams } from './lesson-diagrams';
+import { renderMathInContainer } from './lesson-math';
+import { clipSentence, isExactMatchExercise, normalizeExerciseAnswer, pageFromParam, scrollBehaviorFor, cleanTopicTitle, slugify, slugSource, splitExerciseAnswers, TOPIC_META, type BookPageKind } from './lesson-text';
 
 
 const TRACK_OFFICIAL_SOURCES: Record<string, { label: string; url: string }> = {
@@ -94,34 +83,12 @@ const CLOUD_MODULE_SOURCES: Record<number, { label: string; url: string }> = {
   34: { label: 'Floci AWS oficial', url: 'https://floci.io/aws/' },
 };
 
-const TOPIC_META = /\s+·\s+(?:Básico|Intermedio|Avanzado|Experto)\s+·\s+\d+(?:[–-]\d+)?\s*(?:min|h(?:\s+\d+\s*min)?)\s*$/i;
 // El objetivo puede abrir el párrafo o seguir a los prerrequisitos dentro del
 // mismo párrafo; en ambos casos empieza una oración después de un punto.
 const TOPIC_OBJECTIVE = /(^|[.!?]\s+)(?:Al finalizar\s+(?:vas a|podrás)|Al terminar\s+podrás|Objetivo(?:\s+del\s+tema)?)\b/i;
 // Variante escrita en futuro ("Al finalizar construirás…"). Se reconoce solo en
 // el Paso 1, donde el primer párrafo es el objetivo por construcción.
 const TOPIC_OBJECTIVE_FUTURE = /^Al finalizar\s+/i;
-
-function slugSource(text: string): string {
-  return text.replace(TOPIC_META, '');
-}
-
-function slugify(text: string, seen: Set<string>): string {
-  const base = text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'seccion';
-  let slug = base;
-  let i = 2;
-  while (seen.has(slug)) {
-    slug = `${base}-${i}`;
-    i += 1;
-  }
-  seen.add(slug);
-  return slug;
-}
 
 // escapeHtml y el resaltado de sintaxis viven en ./code-highlight (extraído
 // para poder cubrirlo con tests). Se reimporta aquí para no cambiar el resto.
@@ -288,9 +255,10 @@ export class LessonViewerComponent implements OnDestroy {
   readonly diagramError = signal<string | null>(null);
   private readonly lessonContent = viewChild<ElementRef<HTMLElement>>('lessonContent');
   private readonly injector = inject(Injector);
-  private readonly themeService = inject(ThemeService);
+  readonly themeService = inject(ThemeService);
   private readonly titleService = inject(Title);
 
+  readonly fontSize = signal<number>(this.loadFontSize());
   readonly readingProgress = signal(0);
   /** Reduce la carga visual cuando el estudiante quiere leer un único tema. */
   readonly focusMode = signal(false);
@@ -433,9 +401,27 @@ export class LessonViewerComponent implements OnDestroy {
         this.applyBookPage(container, true);
       }, { injector: this.injector });
     });
+
+    // Al cambiar de tema (claro, sepia u oscuro), sincroniza figuras animadas,
+    // iframes anatómicos y diagramas Mermaid ya renderizados.
+    effect(() => {
+      const theme = this.themeService.theme();
+      const isDark = theme === 'dark';
+      if (!this.lessonHtml() || this.lastRenderedTheme === null || this.lastRenderedTheme === theme) return;
+      this.lastRenderedTheme = theme;
+      afterNextRender(() => {
+        const container = this.lessonContent()?.nativeElement;
+        if (!container) return;
+        prepareAnatomyFigures(container, isDark);
+        prepareAnimatedFigures(container, isDark);
+        void this.renderMermaidDiagrams(container, theme, true);
+      }, { injector: this.injector });
+    });
   }
 
   private bookWasActive = false;
+  private lastRenderedTheme: Theme | null = null;
+  private lastMermaidTheme: Theme | null = null;
 
   retryLesson(): void {
     const trackId = this.trackId();
@@ -478,63 +464,24 @@ export class LessonViewerComponent implements OnDestroy {
     if (!container) return;
 
     this.diagramError.set(null);
-    const diagrams = container.querySelectorAll<HTMLElement>('pre.mermaid');
-    if (diagrams.length) {
-      const { default: mermaid } = await import('mermaid');
-      if (!this.lessonContent()?.nativeElement.isConnected) return;
-      this.prepareMermaidDiagrams(container);
-      if (!mermaidInitialized) {
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: 'strict',
-          fontFamily: 'Inter, "Helvetica Neue", Arial, sans-serif',
-          flowchart: { htmlLabels: true, curve: 'basis', padding: 10, nodeSpacing: 28, rankSpacing: 34 },
-          sequence: { diagramMarginX: 24, diagramMarginY: 18, actorMargin: 48 },
-          theme: 'base',
-          themeVariables: {
-            // Diagramas a tinta, como los del libro: cajas blancas con trazo
-            // oscuro, flechas finas y el rojo solo como acento secundario.
-            primaryColor: this.themeService.isDark() ? '#192940' : '#ffffff',
-            primaryTextColor: this.themeService.isDark() ? '#e6edf8' : '#17253b',
-            primaryBorderColor: this.themeService.isDark() ? '#b5c3d8' : '#17253b',
-            lineColor: this.themeService.isDark() ? '#b5c3d8' : '#52627a',
-            secondaryColor: this.themeService.isDark() ? '#1f3655' : '#e9f0ff',
-            tertiaryColor: this.themeService.isDark() ? '#121f32' : '#edf2f8',
-            fontSize: '12px',
-          },
-        });
-        mermaidInitialized = true;
-      }
-      try {
-        await mermaid.run({ nodes: Array.from(diagrams) });
-        if (container.querySelector('[transform*="NaN"], [transform*="undefined"]')) {
-          throw new Error('Un diagrama produjo coordenadas no válidas.');
-        }
-      } catch (error) {
-        const detail = error instanceof Error
-          ? error.message
-          : typeof error === 'string'
-            ? error
-            : typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string'
-              ? error.message
-              : String(error);
-        this.diagramError.set(`No se pudo renderizar un diagrama: ${detail}`);
-      }
-      this.attachDiagramZoom(container);
-      this.animateFlowDiagrams(container);
-    }
+    const theme = this.themeService.theme();
+    const isDark = theme === 'dark';
+    this.lastRenderedTheme = theme;
+    await this.renderMermaidDiagrams(container, theme, false);
 
-    await this.renderMath(container);
-    this.prepareAnatomyFigures(container);
-    this.prepareAnimatedFigures(container);
-    this.prepareArchifyVisuals(container);
+    await renderMathInContainer(container);
+    prepareAnatomyFigures(container, isDark);
+    prepareAnimatedFigures(container, isDark);
+    prepareArchifyVisuals(container);
+    prepareLazyVideos(container);
     this.enhanceEducationalContent(container);
     const hasPractice = this.markChapterPractice(container);
     this.applyTopicFocus(container);
     this.enhanceVerifiableExercises(container);
     this.enhanceTemplateBlocks(container);
+    this.annotateModuleGlossary(container);
     this.addTopicNavigation(Array.from(container.querySelectorAll<HTMLHeadingElement>('h3.topic-heading')), hasPractice);
-    this.numberBookExhibits(container);
+    numberBookExhibits(container, this.module()?.id ?? 0);
     this.refreshBookStructure(container);
     this.applyInitialBookPage(container);
     const fragment = this.requestedFragment();
@@ -544,45 +491,57 @@ export class LessonViewerComponent implements OnDestroy {
     this.updateReadingProgress();
   }
 
-  /** Renderiza las fórmulas TeX marcadas por content.service.ts. KaTeX se carga
-   * solo cuando la lección tiene fórmulas; si una expresión falla, se muestra el
-   * TeX original en rojo (throwOnError: false) en lugar de romper la lección. */
-  private async renderMath(container: HTMLElement): Promise<void> {
-    const nodes = Array.from(container.querySelectorAll<HTMLElement>('.math:not(.math-rendered)'));
-    if (!nodes.length) return;
-    ensureKatexStylesheet();
-    const { default: katex } = await import('katex');
-    for (const node of nodes) {
-      const tex = node.textContent ?? '';
-      katex.render(tex, node, {
-        displayMode: node.classList.contains('math-display'),
-        throwOnError: false,
-        strict: false,
-        output: 'htmlAndMathml',
-      });
-      node.classList.add('math-rendered');
-    }
-  }
-
-  private prepareMermaidDiagrams(container: HTMLElement): void {
-    container.querySelectorAll<HTMLElement>('pre.mermaid').forEach((diagram, index) => {
-      if (diagram.parentElement?.classList.contains('visual-diagram')) return;
-      let previous: Element | null = diagram.previousElementSibling;
-      while (previous && previous.tagName !== 'H3' && previous.tagName !== 'H2') previous = previous.previousElementSibling;
-      const context = diagram.closest('.topic-card')?.querySelector('.topic-heading')?.textContent?.trim()
-        ?? previous?.textContent?.trim()
-        ?? `Diagrama ${index + 1}`;
-      const figure = document.createElement('figure');
-      figure.className = 'visual-diagram';
-      figure.setAttribute('aria-label', `Diagrama técnico: ${context}`);
-      const caption = document.createElement('figcaption');
-      caption.innerHTML = `<span aria-hidden="true">◇</span><div><small>Diagrama</small><strong>${escapeHtml(context.replace(/^Tema\s+\d+\s*:\s*/i, ''))}</strong></div>`;
-      diagram.parentNode?.insertBefore(figure, diagram);
-      figure.append(caption, diagram);
-      diagram.setAttribute('role', 'img');
-      diagram.setAttribute('aria-label', `Relaciones y flujo de ${context}`);
-      diagram.tabIndex = 0;
+  private async renderMermaidDiagrams(container: HTMLElement, theme: Theme, rerender: boolean): Promise<void> {
+    const diagrams = container.querySelectorAll<HTMLElement>('pre.mermaid');
+    if (!diagrams.length) return;
+    diagrams.forEach(pre => {
+      if (!pre.dataset['mermaidSource']) {
+        pre.dataset['mermaidSource'] = pre.textContent ?? '';
+      } else if (rerender) {
+        pre.removeAttribute('data-processed');
+        pre.textContent = pre.dataset['mermaidSource'];
+      }
     });
+    if (rerender) {
+      container.querySelectorAll('.diagram-motion-toggle').forEach(btn => btn.remove());
+    }
+    const { default: mermaid } = await import('mermaid');
+    if (!this.lessonContent()?.nativeElement.isConnected) return;
+    prepareMermaidDiagrams(container);
+    if (this.lastMermaidTheme !== theme) {
+      const vars = theme === 'dark'
+        ? { primaryColor: '#192940', primaryTextColor: '#e6edf8', primaryBorderColor: '#b5c3d8', lineColor: '#b5c3d8', secondaryColor: '#1f3655', tertiaryColor: '#121f32' }
+        : theme === 'sepia'
+          ? { primaryColor: '#faf4e6', primaryTextColor: '#3e2f1c', primaryBorderColor: '#92400e', lineColor: '#8c775c', secondaryColor: '#ebe1c8', tertiaryColor: '#f4ecd8' }
+          : { primaryColor: '#ffffff', primaryTextColor: '#0f172a', primaryBorderColor: '#334155', lineColor: '#475569', secondaryColor: '#e9f0ff', tertiaryColor: '#f1f5f9' };
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        fontFamily: 'Inter, "Helvetica Neue", Arial, sans-serif',
+        flowchart: { htmlLabels: true, curve: 'basis', padding: 10, nodeSpacing: 28, rankSpacing: 34 },
+        sequence: { diagramMarginX: 24, diagramMarginY: 18, actorMargin: 48 },
+        theme: 'base',
+        themeVariables: { ...vars, fontSize: '12px' },
+      });
+      this.lastMermaidTheme = theme;
+    }
+    try {
+      await mermaid.run({ nodes: Array.from(diagrams) });
+      if (container.querySelector('[transform*="NaN"], [transform*="undefined"]')) {
+        throw new Error('Un diagrama produjo coordenadas no válidas.');
+      }
+    } catch (error) {
+      const detail = error instanceof Error
+        ? error.message
+        : typeof error === 'string'
+          ? error
+          : typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string'
+            ? error.message
+            : String(error);
+      this.diagramError.set(`No se pudo renderizar un diagrama: ${detail}`);
+    }
+    this.attachDiagramZoom(container);
+    animateFlowDiagrams(container);
   }
 
   private attachDiagramZoom(container: HTMLElement): void {
@@ -607,62 +566,6 @@ export class LessonViewerComponent implements OnDestroy {
           this.openDiagram(figure, title, button);
         });
       }
-    });
-  }
-
-  /**
-   * Flechas animadas (técnica de Dashmotion, https://github.com/csthink/dashmotion):
-   * en diagramas de flujo y de estados, el trazo discontinuo avanza en el sentido
-   * de la ejecución y un punto recorre cada conexión como una petición en vuelo.
-   * Con «reducir movimiento» activo no se anima nada y queda el diagrama estático.
-   */
-  private animateFlowDiagrams(container: HTMLElement): void {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const svgNs = 'http://www.w3.org/2000/svg';
-    container.querySelectorAll<HTMLElement>('.visual-diagram').forEach((figure, figureIndex) => {
-      const svg = figure.querySelector<SVGSVGElement>('pre.mermaid svg');
-      if (!svg || svg.dataset['flowAnimated'] === 'true') return;
-      const edges = Array.from(svg.querySelectorAll<SVGPathElement>('path.flowchart-link, g.edgePaths path, path.transition'))
-        .filter((edge, index, all) => all.indexOf(edge) === index);
-      if (!edges.length) return;
-      svg.dataset['flowAnimated'] = 'true';
-      svg.classList.add('flow-animated');
-      edges.forEach((edge, edgeIndex) => {
-        edge.classList.add('flow-edge');
-        const length = typeof edge.getTotalLength === 'function' ? edge.getTotalLength() : 0;
-        if (!length || !edge.parentNode) return;
-        if (!edge.id) edge.id = `flow-edge-${figureIndex}-${edgeIndex}`;
-        const dot = document.createElementNS(svgNs, 'circle');
-        dot.setAttribute('r', '3');
-        dot.setAttribute('class', 'flow-dot');
-        const motion = document.createElementNS(svgNs, 'animateMotion');
-        motion.setAttribute('dur', `${Math.min(4, Math.max(1.4, length / 70)).toFixed(2)}s`);
-        motion.setAttribute('begin', `${((edgeIndex % 6) * 0.25).toFixed(2)}s`);
-        motion.setAttribute('repeatCount', 'indefinite');
-        const path = document.createElementNS(svgNs, 'mpath');
-        path.setAttribute('href', `#${edge.id}`);
-        motion.append(path);
-        dot.append(motion);
-        edge.parentNode.insertBefore(dot, edge.nextSibling);
-      });
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'diagram-motion-toggle';
-      const sync = (paused: boolean) => {
-        toggle.textContent = paused ? 'Animar' : 'Pausar';
-        toggle.setAttribute('aria-pressed', String(paused));
-        toggle.setAttribute('aria-label', paused ? 'Reanudar la animación del diagrama' : 'Pausar la animación del diagrama');
-      };
-      sync(false);
-      toggle.addEventListener('click', event => {
-        event.stopPropagation();
-        const paused = !svg.classList.contains('flow-paused');
-        svg.classList.toggle('flow-paused', paused);
-        if (paused) svg.pauseAnimations?.(); else svg.unpauseAnimations?.();
-        sync(paused);
-      });
-      const zoom = figure.querySelector('.diagram-zoom-open');
-      (zoom?.parentElement ?? figure.querySelector('figcaption') ?? figure).insertBefore(toggle, zoom ?? null);
     });
   }
 
@@ -728,89 +631,6 @@ export class LessonViewerComponent implements OnDestroy {
     const trigger = this.diagramTrigger;
     this.diagramTrigger = null;
     trigger?.focus();
-  }
-
-  // Un <div class="anatomy-figure" data-figure="..."> es un marcador que dejó
-  // content.service.ts (ver ANATOMY_BLOCK): acá, no en el Markdown, se crea el
-  // <iframe> real vía DOM API. [innerHTML] sanitiza <iframe>/<script>, así que
-  // inyectarlo aquí (fuera del binding) es lo que permite que la figura
-  // interactiva (skill Anatomy) conserve su JS en vivo, en vez de quedar
-  // reducida a una imagen estática.
-  /**
-   * Figuras animadas (SVG en bucle hechos con animdiagram,
-   * https://github.com/praveenvijayan/animdiagram): cada una tiene variante
-   * oscura (`x.svg`) y clara (`x-light.svg`); se elige según el tema activo.
-   */
-  private prepareAnimatedFigures(container: HTMLElement): void {
-    const light = !this.themeService.isDark();
-    container.querySelectorAll<HTMLImageElement>('img[src*="figures/animados/"]').forEach(img => {
-      img.classList.add('animated-figure');
-      img.loading = 'lazy';
-      const src = img.getAttribute('src') ?? '';
-      if (light && !src.endsWith('-light.svg')) img.setAttribute('src', src.replace(/\.svg$/, '-light.svg'));
-    });
-  }
-
-  private prepareAnatomyFigures(container: HTMLElement): void {
-    container.querySelectorAll<HTMLElement>('.anatomy-figure').forEach(marker => {
-      if (marker.childElementCount > 0) return;
-      const slugClass = Array.from(marker.classList).find(cls => cls.startsWith(ANATOMY_SLUG_CLASS_PREFIX));
-      const slug = slugClass ? slugClass.slice(ANATOMY_SLUG_CLASS_PREFIX.length) : '';
-      if (!slug) return;
-      const theme = this.themeService.isDark() ? '' : '-light';
-      const iframe = document.createElement('iframe');
-      iframe.src = `content/figures/${slug}/figure${theme}.html`;
-      iframe.className = 'anatomy-figure-frame';
-      iframe.loading = 'lazy';
-      iframe.title = `Figura interactiva: ${slug.replace(/-/g, ' ')}`;
-      iframe.setAttribute('sandbox', 'allow-scripts');
-      iframe.setAttribute('scrolling', 'no');
-      marker.replaceChildren(iframe);
-    });
-  }
-
-  private prepareArchifyVisuals(container: HTMLElement): void {
-    container.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(link => {
-      const paragraph = link.closest('p');
-      if (!paragraph || paragraph.querySelectorAll('a').length !== 1) return;
-
-      const visualUrl = new URL(link.href);
-      if (visualUrl.origin !== window.location.origin
-        || !/^\/visuals\/temas\/[a-z0-9-]+\/[a-z0-9-]+\.html$/i.test(visualUrl.pathname)) return;
-
-      const title = link.textContent?.trim();
-      if (!title) return;
-
-      const figure = document.createElement('figure');
-      figure.className = 'archify-visual';
-      figure.setAttribute('aria-label', `Diagrama interactivo: ${title}`);
-
-      const caption = document.createElement('figcaption');
-      const icon = document.createElement('span');
-      icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = '◇';
-      const heading = document.createElement('div');
-      const label = document.createElement('small');
-      label.textContent = 'Diagrama interactivo';
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      const strong = document.createElement('strong');
-      strong.textContent = title;
-      link.replaceChildren(strong);
-      heading.append(label, link);
-      caption.append(icon, heading);
-
-      const frame = document.createElement('iframe');
-      visualUrl.searchParams.set('embed', '1');
-      frame.src = visualUrl.toString();
-      frame.className = 'archify-visual-frame';
-      frame.loading = 'lazy';
-      frame.title = `Diagrama interactivo: ${title}`;
-      frame.setAttribute('sandbox', 'allow-scripts');
-
-      figure.append(caption, frame);
-      paragraph.replaceWith(figure);
-    });
   }
 
   /** Una ficha (specs/018) abre siempre por su punto 1: eso la distingue de una sección suelta. */
@@ -1127,18 +947,20 @@ export class LessonViewerComponent implements OnDestroy {
     });
 
     const callouts: Record<string, string> = {
-      'Error común.': 'error', 'Buena práctica.': 'good', 'Prevenir errores.': 'prevent',
-      'Rendimiento.': 'performance', 'Ingeniería de software.': 'engineering',
+      'Error común': 'error', 'Buena práctica': 'good', 'Prevenir errores': 'prevent',
+      'Rendimiento': 'performance', 'Ingeniería de software': 'engineering',
+      'Problema real': 'problem', 'Modelo mental': 'mental', 'Trampa común': 'trap',
     };
     container.querySelectorAll<HTMLQuoteElement>('blockquote').forEach(quote => {
       const strong = quote.querySelector(':scope > p:first-child > strong:first-child');
-      const key = strong?.textContent?.trim() ?? '';
+      const rawKey = strong?.textContent?.trim() ?? '';
+      const key = rawKey.replace(/[.:]+$/, '');
       const kind = callouts[key];
       if (!kind || !strong) return;
       quote.classList.add('callout', `callout-${kind}`);
       const head = document.createElement('div');
       head.className = 'callout-label';
-      head.textContent = key.replace(/\.$/, '');
+      head.textContent = key;
       strong.remove();
       const first = quote.querySelector(':scope > p:first-child');
       if (first?.firstChild?.nodeType === Node.TEXT_NODE) first.firstChild.textContent = (first.firstChild.textContent ?? '').replace(/^\s+/, '');
@@ -1199,8 +1021,11 @@ export class LessonViewerComponent implements OnDestroy {
       if (text.includes('capa 1') && text.includes('lectura')) {
         details.classList.add('editorial-layer', 'editorial-layer-reading');
         details.open = true;
-      } else if (text.includes('capa 2') && text.includes('construcción') || text.includes('construccion')) {
+      } else if ((text.includes('capa 2') && text.includes('construcción')) || text.includes('construccion')) {
         details.classList.add('editorial-layer', 'editorial-layer-build');
+        details.open = false;
+      } else if (text.includes('solución comentada') || text.includes('solucion comentada')) {
+        details.classList.add('practical-challenge-solution');
         details.open = false;
       }
     });
@@ -1281,14 +1106,25 @@ export class LessonViewerComponent implements OnDestroy {
         card.appendChild(node);
         node = next;
       }
-      answerParagraph.hidden = true;
       const completed = this.progressService.isExerciseComplete(this.trackId(), this.moduleId(), exerciseId);
+      const exactMatch = isExactMatchExercise(splitExerciseAnswers(answerText));
       const controls = document.createElement('div');
       controls.className = 'exercise-controls';
-      controls.innerHTML = `
+      if (exactMatch) {
+        answerParagraph.hidden = true;
+        controls.innerHTML = `
         <label for="answer-${escapeHtml(exerciseId)}">Tu respuesta</label>
         <div><input id="answer-${escapeHtml(exerciseId)}" type="text" autocomplete="off" spellcheck="false" ${completed ? 'disabled' : ''}><button type="button" data-verify-exercise ${completed ? 'disabled' : ''}>${completed ? 'Completado' : 'Verificar'}</button></div>
         <p class="exercise-feedback ${completed ? 'correct' : ''}" role="status" aria-live="polite">${completed ? 'Correcto. Esta práctica ya quedó guardada.' : 'Escribe la salida o concepto solicitado y compruébalo.'}</p>`;
+      } else {
+        answerParagraph.hidden = !completed;
+        controls.innerHTML = `
+        <div class="exercise-self-actions">
+          ${completed ? '' : '<button type="button" class="checkpoint-reveal" data-reveal-exercise>Mostrar solución esperada</button>'}
+          <button type="button" data-complete-exercise ${completed ? 'disabled' : ''}>${completed ? 'Completado' : 'Marcar como practicado'}</button>
+        </div>
+        <p class="exercise-feedback ${completed ? 'correct' : ''}" role="status" aria-live="polite">${completed ? 'Práctica verificada por ti y guardada.' : 'Resuélvelo en tu entorno y compara tu resultado con la solución esperada.'}</p>`;
+      }
       card.appendChild(controls);
     });
   }
@@ -1619,33 +1455,6 @@ export class LessonViewerComponent implements OnDestroy {
     });
   }
 
-  /**
-   * Numeración editorial "Figura N.M" / "Listado N.M" sobre lo que ya existe:
-   * diagramas y bloques de código. No crea figuras ni códigos nuevos.
-   */
-  private numberBookExhibits(container: HTMLElement): void {
-    const chapter = this.module()?.id ?? 0;
-    let figureCount = 0;
-    container.querySelectorAll<HTMLElement>('figure').forEach(figure => {
-      const label = figure.querySelector<HTMLElement>('figcaption small');
-      if (!label || label.dataset['numbered'] === 'true') return;
-      figureCount += 1;
-      label.dataset['numbered'] = 'true';
-      label.textContent = `Figura ${chapter}.${figureCount} · ${label.textContent?.trim() ?? 'Diagrama'}`;
-    });
-    let listingCount = 0;
-    container.querySelectorAll<HTMLElement>('.code-example-bar').forEach(bar => {
-      if (bar.querySelector('.code-example-number')) return;
-      const label = bar.querySelector<HTMLElement>('.code-example-label');
-      if (!label) return;
-      listingCount += 1;
-      const number = document.createElement('span');
-      number.className = 'code-example-number';
-      number.textContent = `Listado ${chapter}.${listingCount}`;
-      bar.insertBefore(number, label);
-    });
-  }
-
   private decorateTopicSteps(card: HTMLElement): void {
     const steps = Array.from(card.querySelectorAll<HTMLElement>('.session-steps > li'));
     steps.forEach(step => {
@@ -1659,7 +1468,9 @@ export class LessonViewerComponent implements OnDestroy {
     const stepParagraphs = Array.from(card.querySelectorAll<HTMLParagraphElement>(
       '.session-steps li[data-step="1"] .step-body p',
     ));
-    const bodyParagraphs = Array.from(card.querySelectorAll<HTMLParagraphElement>('.topic-body > p'));
+    const bodyParagraphs = Array.from(card.querySelectorAll<HTMLParagraphElement>(
+      '.topic-body > p, .topic-body .editorial-layer-reading > p',
+    ));
     const candidates = [...stepParagraphs, ...bodyParagraphs];
     let source: HTMLParagraphElement | undefined;
     let leadIndex = 0;
@@ -1818,6 +1629,65 @@ export class LessonViewerComponent implements OnDestroy {
     });
   }
 
+  /** Resalta en prosa la primera aparición de términos definidos en `Glosario del tema`. */
+  private annotateModuleGlossary(container: HTMLElement): void {
+    const entries: Array<{ term: string; definition: string }> = [];
+    container.querySelectorAll<HTMLElement>('.term-card').forEach(card => {
+      const term = card.querySelector('.term-card-name')?.textContent?.trim() ?? '';
+      const plain = card.querySelector('.term-card-plain p')?.textContent?.trim()
+        || card.querySelector('.term-card-tech p')?.textContent?.trim()
+        || '';
+      if (term.length >= 4 && plain) entries.push({ term, definition: plain });
+    });
+    if (!entries.length) return;
+
+    entries.sort((a, b) => b.term.length - a.term.length);
+    const seenTerms = new Set<string>();
+    const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const candidateParagraphs = Array.from(container.querySelectorAll<HTMLParagraphElement>('.topic-body p'))
+      .filter(p => !p.closest('.term-card, .checkpoint-answer, .verifiable-exercise, .practical-challenge-solution, blockquote.callout'));
+
+    for (const entry of entries) {
+      const key = entry.term.toLowerCase();
+      if (seenTerms.has(key)) continue;
+      const pattern = new RegExp(`\\b(${escapeRe(entry.term)})\\b`, 'i');
+      for (const p of candidateParagraphs) {
+        const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        let matched = false;
+        let textNode = walker.nextNode() as Text | null;
+        while (textNode) {
+          const parentEl = textNode.parentElement;
+          if (parentEl && !parentEl.closest('code, a, strong, button, .technical-term')) {
+            const val = textNode.nodeValue ?? '';
+            const m = pattern.exec(val);
+            if (m && m.index !== undefined) {
+              const before = val.slice(0, m.index);
+              const exact = m[0];
+              const after = val.slice(m.index + exact.length);
+              const badge = document.createElement('span');
+              badge.className = 'technical-term inline-glossary-term';
+              badge.tabIndex = 0;
+              badge.setAttribute('role', 'definition');
+              badge.setAttribute('aria-label', `${entry.term}: ${entry.definition}`);
+              badge.dataset['definition'] = entry.definition;
+              badge.textContent = exact;
+              const frag = document.createDocumentFragment();
+              if (before) frag.appendChild(document.createTextNode(before));
+              frag.appendChild(badge);
+              if (after) frag.appendChild(document.createTextNode(after));
+              textNode.parentNode?.replaceChild(frag, textNode);
+              seenTerms.add(key);
+              matched = true;
+              break;
+            }
+          }
+          textNode = walker.nextNode() as Text | null;
+        }
+        if (matched) break;
+      }
+    }
+  }
+
   private addTopicTroubleshooting(body: HTMLElement): void {
     // No inventamos explicaciones para rellenar huecos: si el autor no escribió
     // la sección, la lección debe mostrar esa deuda editorial en la auditoría,
@@ -1842,12 +1712,38 @@ export class LessonViewerComponent implements OnDestroy {
       revealButton.remove();
       return;
     }
+    const revealExerciseButton = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-reveal-exercise]');
+    if (revealExerciseButton) {
+      const card = revealExerciseButton.closest<HTMLElement>('.verifiable-exercise');
+      const answer = card ? Array.from(card.querySelectorAll('p')).find(p => /^Respuesta esperada:/i.test(p.textContent?.trim() ?? '')) : null;
+      if (answer) answer.hidden = false;
+      revealExerciseButton.remove();
+      return;
+    }
+    const completeExerciseButton = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-complete-exercise]');
+    if (completeExerciseButton) {
+      const card = completeExerciseButton.closest<HTMLElement>('.verifiable-exercise');
+      const answer = card ? Array.from(card.querySelectorAll('p')).find(p => /^Respuesta esperada:/i.test(p.textContent?.trim() ?? '')) : null;
+      if (answer) answer.hidden = false;
+      card?.querySelector('[data-reveal-exercise]')?.remove();
+      const feedback = card?.querySelector<HTMLElement>('.exercise-feedback');
+      if (feedback) {
+        feedback.classList.add('correct');
+        feedback.textContent = 'Práctica verificada por ti y guardada.';
+      }
+      if (card) {
+        this.progressService.completeExercise(this.trackId(), this.moduleId(), card.dataset['exerciseId'] ?? 'ejercicio');
+      }
+      completeExerciseButton.disabled = true;
+      completeExerciseButton.textContent = 'Completado';
+      return;
+    }
     const verifyButton = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-verify-exercise]');
     if (verifyButton) {
       const card = verifyButton.closest<HTMLElement>('.verifiable-exercise');
       const input = card?.querySelector<HTMLInputElement>('input');
       const feedback = card?.querySelector<HTMLElement>('.exercise-feedback');
-      const accepted = (card?.dataset['answers'] ?? '').split('|').map(answer => this.normalizeExerciseAnswer(answer));
+      const accepted = splitExerciseAnswers(card?.dataset['answers'] ?? '').map(answer => this.normalizeExerciseAnswer(answer));
       const response = this.normalizeExerciseAnswer(input?.value ?? '');
       const correct = Boolean(response) && accepted.includes(response);
       if (feedback) {
@@ -1919,7 +1815,8 @@ export class LessonViewerComponent implements OnDestroy {
           return;
         }
       }
-      const destination = id ? document.getElementById(id) : null;
+      const container = this.lessonContent()?.nativeElement;
+      const destination = id && container ? container.querySelector<HTMLElement>(`#${CSS.escape(id)}`) : null;
       const card = destination?.closest<HTMLElement>('.topic-card');
       if (destination && card) {
         card.classList.add('expanded');
@@ -1983,6 +1880,26 @@ export class LessonViewerComponent implements OnDestroy {
     return scrollBehaviorFor(reduced);
   }
 
+
+  private loadFontSize(): number {
+    try {
+      const saved = Number(localStorage.getItem('imperial-book-font-size'));
+      if (Number.isFinite(saved) && saved >= 15 && saved <= 22) return saved;
+    } catch {
+      // localStorage no disponible: se ignora
+    }
+    return 17;
+  }
+
+  stepFontSize(delta: number): void {
+    const next = Math.min(22, Math.max(15, this.fontSize() + delta));
+    this.fontSize.set(next);
+    try {
+      localStorage.setItem('imperial-book-font-size', String(next));
+    } catch {
+      // localStorage no disponible: se ignora
+    }
+  }
 
   toggleComplete(): void {
     this.progressService.toggleModuleComplete(this.trackId(), this.moduleId());

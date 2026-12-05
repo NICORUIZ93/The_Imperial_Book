@@ -1,6 +1,6 @@
 # Módulo 0: Cómo estudiar Control 1
 
-Este curso va desde los números complejos hasta el diseño en frecuencia, en espacio de estados y por el método algebraico. Cada fórmula viene con su demostración paso a paso, y cada tema con ejemplos resueltos que empiezan muy simples y llegan a nivel parcial. Está pensado para Control 1 de Ingeniería en la Universidad Distrital.
+Este curso va desde los números complejos hasta el diseño en frecuencia, en espacio de estados y por el método algebraico. Cada fórmula viene con su demostración paso a paso, y cada tema con ejemplos resueltos que empiezan muy simples y llegan a nivel parcial. Está pensado para Control 1 de Ingeniería.
 
 **Al terminar este módulo sabrás:**
 
@@ -57,18 +57,52 @@ flowchart LR
 
 ## Aprende construyendo
 
-
 ### Tema 1: Cómo está armado cada capítulo · Básico · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- seguir el orden correcto entre dominio del tiempo, Laplace, lugar de las raíces y respuesta en frecuencia;
+- verificar tus cálculos a mano contrastando resultados con Python (`sympy`, `scipy`, `control`);
+- identificar qué prerrequisitos debes repasar antes de entrar en compensadores y observadores.
+
+**Conceptos clave:** `función de transferencia`, `plano s`, `Bode`, `espacio de estados`
+
+> **Problema real:** Un estudiante memoriza fórmulas aisladas de overshoot y margen de fase la noche anterior al examen, pero en el primer ejercicio cambia la topología del lazo y no sabe de dónde salió cada término ni cómo verificar si su respuesta tiene sentido físico.
+
+> **Modelo mental:** Control 1 es como aprender a conducir un automóvil en montaña: primero entiendes las variables físicas (posición y velocidad en el tiempo), luego el tablero simplificado (plano `s` y Laplace) y al final ajustas los controles (PID, compensadores, estados) para que el auto responda rápido sin salirse de la curva.
+
+#### Glosario del tema
+
+**función de transferencia**
+- **Definición técnica:** Cociente algebraico \(G(s) = Y(s)/U(s)\) entre la transformada de Laplace de la salida y la de la entrada con condiciones iniciales nulas.
+- **En palabras sencillas:** Una regla matemática que resume cómo transforma un sistema cualquier señal de entrada en una señal de salida.
+- **Dónde se rompe la comparación:** Solo aplica de forma exacta a sistemas lineales e invariantes en el tiempo (LTI) alrededor de un punto de operación; para sistemas no lineales primero debes linealizar (Módulo 9).
+- **Ejemplo:** Un circuito RC serie tiene \(G(s) = \frac{1}{RCs + 1}\).
+- **Error típico:** Intentar usar función de transferencia con condiciones iniciales distintas de cero sin transformar término a término la ecuación diferencial.
+
+#### ► CÓMO FUNCIONA
+
+Cada módulo combina tres niveles de comprobación para no memorizar a ciegas:
+1. **Intuición física y modelo mental:** entender qué hace físicamente un polo, un cero o una retroalimentación negativa.
+2. **Derivación paso a paso:** deducir la ecuación a mano en Capa 1 antes de usar atajos.
+3. **Verificación simbólica y numérica:** confirmar con Python (`sympy` / `python-control`) en Capa 2 que polos, ganancia y gráficas coinciden con tu resultado manual.
+
+> **Trampa común:** No saltes directamente al Módulo 19 (Compensadores) o al 23 (Nyquist) sin dominar polos en el plano `s` (Módulo 16) y Bode (Módulo 20): el ángulo de fase solo tiene sentido cuando sabes leer los polos en frecuencia.
+
+#### Checkpoint 1.1
+¿Qué módulo debes estudiar justo antes del criterio de Nyquist (Módulo 23) y los compensadores en frecuencia (Módulo 24)?
+
+Respuesta: El Módulo 20 (Respuesta en frecuencia y diagramas de Bode).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Código y verificación
+#### Paso 1 · Prepara el entorno de verificación en Python
 ```python
 # academia-labs/control-1/verificacion.py
 import control
@@ -87,5 +121,24 @@ source .venv/bin/activate
 python3 -m pip install sympy scipy matplotlib control
 python3 verificacion.py
 ```
+
+#### Resumen
+- La ruta sigue una progresión estricta: complejos/Laplace → modelado → respuesta temporal → estabilidad → Bode/Nyquist → compensadores y estados.
+- Cada cálculo a mano se contrasta en Python para detectar errores de signo al instante.
+
+#### Ejercicio verificable 1
+Básico. ¿Qué módulo de esta ruta enseña linealización de sistemas no lineales alrededor de un punto de equilibrio?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+El **Módulo 9** (etapa Experto) cubre la linealización mediante expansión de Taylor alrededor del punto de equilibrio antes de aplicar herramientas LTI.
+
+</details>
+
+**Respuesta esperada:** Módulo 9
+
+#### En el trabajo
+En ingeniería de control real (robótica, aeroespacial, electrónica de potencia), validar analíticamente la estabilidad antes de simular en código evita destruir actuadores físicos o saturar plantas reales.
 
 </details>

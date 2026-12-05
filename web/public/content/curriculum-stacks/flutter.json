@@ -176,7 +176,7 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Restricciones: cómo decide Flutter el tamaño de cada caja",
@@ -243,17 +243,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 19: la pantalla de entrega en tres tamaños",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 7,
-      "fragment": "proyecto-19-la-pantalla-de-entrega-en-tres-tamanos"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -261,7 +250,7 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Navigator: abrir una pantalla, pasar datos y recibir un resultado",
@@ -328,17 +317,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 20: el recorrido completo del conductor",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 7,
-      "fragment": "proyecto-20-el-recorrido-completo-del-conductor"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -346,7 +324,7 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
      "title": "setState y sus límites: el estado en el ancestro común",
@@ -413,17 +391,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 21: la ruta del día con estado completo",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 7,
-      "fragment": "proyecto-21-la-ruta-del-dia-con-estado-completo"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -431,7 +398,7 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "package:http: pedir, revisar y poner un límite de tiempo",
@@ -487,17 +454,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 22: la ruta del día desde el servidor",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 6,
-      "fragment": "proyecto-22-la-ruta-del-dia-desde-el-servidor"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -505,7 +461,7 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Preferencias: shared_preferences y la pantalla de ajustes",
@@ -561,17 +517,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 23: la ruta que funciona sin red",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 6,
-      "fragment": "proyecto-23-la-ruta-que-funciona-sin-red"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -579,7 +524,7 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "MethodChannel: preguntarle algo al código nativo",
@@ -635,17 +580,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 24: la evidencia de entrega completa",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 6,
-      "fragment": "proyecto-24-la-evidencia-de-entrega-completa"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -653,7 +587,7 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Animaciones implícitas: cambia el valor y Flutter anima",
@@ -709,17 +643,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 25: la ruta animada y fluida",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 6,
-      "fragment": "proyecto-25-la-ruta-animada-y-fluida"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -727,7 +650,7 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Pruebas unitarias: reglas, casos límite y fallos que se entienden",
@@ -783,17 +706,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 26: la red de pruebas de la ruta",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 6,
-      "fragment": "proyecto-26-la-red-de-pruebas-de-la-ruta"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -801,7 +713,7 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "El tema de la app: un color semilla, dos modos y colores propios",
@@ -846,17 +758,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 27: el sistema de diseño accesible de la ruta",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 5,
-      "fragment": "proyecto-27-el-sistema-de-diseno-accesible-de-la-ruta"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -864,7 +765,7 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Modos de compilación, versión y ofuscación",
@@ -909,17 +810,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 28: la línea de publicación de la ruta",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 5,
-      "fragment": "proyecto-28-la-linea-de-publicacion-de-la-ruta"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -927,7 +817,7 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Capas y reglas de dependencia, comprobadas con una prueba",
@@ -972,17 +862,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 29: la app de la ruta, completa y por capas",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 5,
-      "fragment": "proyecto-29-la-app-de-la-ruta-completa-y-por-capas"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -990,7 +869,7 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Captura global de errores: las tres salidas y un reporte con contexto",
@@ -1035,17 +914,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 30: la app de la ruta, lista para producción",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 5,
-      "fragment": "proyecto-30-la-app-de-la-ruta-lista-para-produccion"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -1053,7 +921,7 @@
    "id": "14",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "El mapa con `flutter_map`: teselas, capas y atribución",
@@ -1098,17 +966,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 31: el seguimiento en vivo de un envío",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 5,
-      "fragment": "proyecto-31-el-seguimiento-en-vivo-de-un-envio"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -1116,7 +973,7 @@
    "id": "15",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Internacionalización: ARB, plurales, género, fechas, dinero y derecha a izquierda",
@@ -1161,17 +1018,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 32: la app de la ruta, internacional, vigilada, al día y con asistente",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 5,
-      "fragment": "proyecto-32-la-app-de-la-ruta-internacional-vigilada-al-dia-y-con-asistente"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -1179,7 +1025,7 @@
    "id": "16",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Cuándo usar FFI y el primer binding a mano",
@@ -1224,17 +1070,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 33: la biblioteca nativa de la ruta, empaquetada, segura y fluida",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 5,
-      "fragment": "proyecto-33-la-biblioteca-nativa-de-la-ruta-empaquetada-segura-y-fluida"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -1242,7 +1077,7 @@
    "id": "17",
    "kind": "current",
    "title": null,
-   "topicCount": 27,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Generación de código con `build_runner` y `json_serializable` (y qué pasó con las macros)",
@@ -1287,259 +1122,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "[x] 0/10 points: Provide a valid `pubspec.yaml`",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 5,
-      "fragment": "x-0-10-points-provide-a-valid-pubspec-yaml"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 5/5 points: Provide a valid `README.md`",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 6,
-      "fragment": "5-5-points-provide-a-valid-readme-md"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[x] 0/5 points: Provide a valid `CHANGELOG.md`",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 7,
-      "fragment": "x-0-5-points-provide-a-valid-changelog-md"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[x] 0/10 points: Use an OSI-approved license",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 8,
-      "fragment": "x-0-10-points-use-an-osi-approved-license"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 10/10 points: 20% or more of the public API has dartdoc comments",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 9,
-      "fragment": "10-10-points-20-or-more-of-the-public-api-has-dartdoc-comments"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 10/10 points: Package has an example",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 10,
-      "fragment": "10-10-points-package-has-an-example"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 20/20 points: Supports 6 of 6 possible platforms (**iOS**, **Android**, **Web**, **Windows**, **macOS**, **Linux**)",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 11,
-      "fragment": "20-20-points-supports-6-of-6-possible-platforms-ios-android-web-windows-macos-linux"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[~] 40/50 points: code has no errors, warnings, lints, or formatting issues",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 12,
-      "fragment": "40-50-points-code-has-no-errors-warnings-lints-or-formatting-issues"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 10/10 points: All of the package dependencies are supported in the latest version",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 13,
-      "fragment": "10-10-points-all-of-the-package-dependencies-are-supported-in-the-latest-version"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 10/10 points: Package supports latest stable Dart and Flutter SDKs",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 14,
-      "fragment": "10-10-points-package-supports-latest-stable-dart-and-flutter-sdks"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 20/20 points: Compatible with dependency constraint lower bounds",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 15,
-      "fragment": "20-20-points-compatible-with-dependency-constraint-lower-bounds"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[~] 10/10 points: Provide a valid `pubspec.yaml`",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 16,
-      "fragment": "10-10-points-provide-a-valid-pubspec-yaml"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 5/5 points: Provide a valid `README.md`",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 17,
-      "fragment": "5-5-points-provide-a-valid-readme-md-2"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 5/5 points: Provide a valid `CHANGELOG.md`",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 18,
-      "fragment": "5-5-points-provide-a-valid-changelog-md"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 10/10 points: Use an OSI-approved license",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 19,
-      "fragment": "10-10-points-use-an-osi-approved-license"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 10/10 points: 20% or more of the public API has dartdoc comments",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 20,
-      "fragment": "10-10-points-20-or-more-of-the-public-api-has-dartdoc-comments-2"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 10/10 points: Package has an example",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 21,
-      "fragment": "10-10-points-package-has-an-example-2"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 20/20 points: Supports 6 of 6 possible platforms (**iOS**, **Android**, **Web**, **Windows**, **macOS**, **Linux**)",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 22,
-      "fragment": "20-20-points-supports-6-of-6-possible-platforms-ios-android-web-windows-macos-linux-2"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 50/50 points: code has no errors, warnings, lints, or formatting issues",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 23,
-      "fragment": "50-50-points-code-has-no-errors-warnings-lints-or-formatting-issues"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 10/10 points: All of the package dependencies are supported in the latest version",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 24,
-      "fragment": "10-10-points-all-of-the-package-dependencies-are-supported-in-the-latest-version-2"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 10/10 points: Package supports latest stable Dart and Flutter SDKs",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 25,
-      "fragment": "10-10-points-package-supports-latest-stable-dart-and-flutter-sdks-2"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "[*] 20/20 points: Compatible with dependency constraint lower bounds",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 26,
-      "fragment": "20-20-points-compatible-with-dependency-constraint-lower-bounds-2"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Proyecto 34: un kit de herramientas para el equipo de reparto",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 27,
-      "fragment": "proyecto-34-un-kit-de-herramientas-para-el-equipo-de-reparto"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -1547,7 +1129,7 @@
    "id": "18",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Catálogo y flujo de compra con `in_app_purchase`",
@@ -1592,17 +1174,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 35: la app de reparto vende envíos exprés, etiquetas y el Plan Pro",
-     "status": "actual",
-     "current": {
-      "module": "18",
-      "order": 5,
-      "fragment": "proyecto-35-la-app-de-reparto-vende-envios-expres-etiquetas-y-el-plan-pro"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -1610,7 +1181,7 @@
    "id": "19",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "AdMob con `google_mobile_ads`: App ID, IDs de prueba y lo que llega al APK",
@@ -1655,22 +1226,11 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 36: la app de seguimiento, monetizada con respeto",
-     "status": "actual",
-     "current": {
-      "module": "19",
-      "order": 5,
-      "fragment": "proyecto-36-la-app-de-seguimiento-monetizada-con-respeto"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   }
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

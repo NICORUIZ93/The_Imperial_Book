@@ -6,7 +6,7 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 7,
    "topics": [
     {
      "title": "Requisitos, stakeholders y criterios verificables",
@@ -84,17 +84,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 7: inventario modular con especificación, ADR y plan de mantenimiento",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 8,
-      "fragment": "proyecto-7-inventario-modular-con-especificacion-adr-y-plan-de-mantenimiento"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -102,7 +91,7 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 7,
    "topics": [
     {
      "title": "La red convierte el resultado en una incertidumbre",
@@ -160,22 +149,11 @@
      "courseSources": []
     },
     {
-     "title": "Proyecto 10: inventario distribuido mínimo y observable",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 6,
-      "fragment": "proyecto-10-inventario-distribuido-minimo-y-observable"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
      "title": "Latencia y throughput: medir concurrencia sin confundirla con capacidad ilimitada",
      "status": "actual",
      "current": {
       "module": "1",
-      "order": 7,
+      "order": 6,
       "fragment": "tema-6-latencia-y-throughput-medir-concurrencia-sin-confundirla-con-capacidad-ilimitada"
      },
      "sources": [],
@@ -186,7 +164,7 @@
      "status": "actual",
      "current": {
       "module": "1",
-      "order": 8,
+      "order": 7,
       "fragment": "tema-7-diseno-de-sistemas-de-requisitos-a-estimacion-de-capacidad-y-cuello-de-botella"
      },
      "sources": [],
@@ -198,7 +176,7 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "El borde: proxy inverso, balanceo de carga y chequeos de salud",
@@ -243,17 +221,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 15: el borde del inventario",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 5,
-      "fragment": "proyecto-15-el-borde-del-inventario"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -261,7 +228,7 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Límites y monolito modular: cuándo un microservicio no es la respuesta",
@@ -306,17 +273,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 16: el contexto de devoluciones",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 5,
-      "fragment": "proyecto-16-el-contexto-de-devoluciones"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -324,7 +280,7 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Contratos entre servicios: pruebas guiadas por el consumidor y cambios compatibles",
@@ -369,22 +325,11 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 17: la compra que cruza tres servicios",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 5,
-      "fragment": "proyecto-17-la-compra-que-cruza-tres-servicios"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   }
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

@@ -1,8 +1,6 @@
 # Módulo 25: Streaming e integración avanzada — Firehose y EventBridge Pipes
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Amazon Data Firehose — entrega gestionada sin consumidores propios · Avanzado · 40 min
 
@@ -81,7 +79,6 @@ aws kinesis describe-stream --stream-name demo-stream --query 'StreamDescription
 **Cómo crece tu proyecto:** El proyecto usa Kinesis Data Streams para el tracking GPS en tiempo real (Módulo 17) y Firehose en paralelo para el histórico de entregas — la misma combinación que describe este tema.
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Compara el consumo interactivo de posiciones con su archivo analítico. Justifica quién controla lectura, reintentos y retención en cada alternativa y comprueba un lote de eventos con identificadores conocidos.
-
 
 </details>
 
@@ -181,11 +178,6 @@ aws stepfunctions list-state-machines --query 'stateMachines[].name'
 
 ### Laboratorio 26.1 — Entrega automática con Firehose
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -195,11 +187,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 26.2 — Pipe de SQS a Lambda sin código intermedio
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

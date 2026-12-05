@@ -6,7 +6,7 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Tipos básicos, interfaces y type aliases",
@@ -73,17 +73,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Comprueba lo construido",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 7,
-      "fragment": "comprueba-lo-construido"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -91,7 +80,7 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Tipos estáticos dentro, datos desconocidos en la frontera",
@@ -147,22 +136,11 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto: API contractual con efectos recuperables",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 6,
-      "fragment": "proyecto-api-contractual-con-efectos-recuperables"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   }
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

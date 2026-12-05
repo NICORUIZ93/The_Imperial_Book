@@ -2,7 +2,7 @@
 
 Cuando un proceso de negocio cruza servicios y bases de datos, no hay transacción ACID global simple. Tienda Aurora necesita crear un pedido que reserve stock, cobre el pago y notifique al cliente. Si el pago falla después de reservar, hay que compensar. Este módulo cubre outbox, CDC, sagas, idempotencia real y por qué 2PC suele ser una mala elección en microservicios.
 
-**Entorno de referencia verificado (2026-11-22):** JDK 27.0.1.0.2, Gradle 9.8.2. Examples de outbox, saga, idempotencia y decisión 2PC ejecutados con Java puro. Debezium/Kafka Connect/Temporal requieren infraestructura; se incluyen notas de verificación honestas.
+**Objetivos del módulo:** implementar **Transactional Outbox + Debezium CDC** sin escrituras duales, orquestar **Sagas con compensaciones idempotentes**, distinguir la ilusión del `exactly-once` de broker frente a la idempotencia real en aplicación y entender por qué evitar **2PC/XA** en microservicios.
 
 ## Proyecto desde cero: tienda-aurora-consistency
 
@@ -83,30 +83,28 @@ services:
       - "5432:5432"
 
   kafka:
-    image: confluentinc/cp-kafka:7.6.0
+    image: apache/kafka:3.9.0
     ports:
       - "9092:9092"
     environment:
-      KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-
-  zookeeper:
-    image: confluentinc/cp-zookeeper:7.6.0
-    ports:
-      - "2181:2181"
-    environment:
-      ZOOKEEPER_CLIENT_PORT: 2181
 ```
 
-### Tema 1: Outbox y CDC con Debezium · Avanzado · 150 min
+### Tema 1: Transactional Outbox y CDC con Debezium · Avanzado · 150 min
 
-## Outbox y CDC: publicar eventos sin dual write
+> **Problema real:** Al crear un pedido, `orders-service` ejecuta `INSERT INTO orders` y justo después llama a `kafka.send(...)`. Si Kafka falla tras el commit SQL, el pedido existe sin evento; si `send` ocurre antes y PostgreSQL hace rollback, propagaste un evento fantasma.
 
-Al crear un pedido en Tienda Aurora, `orders-service` debe guardar el estado en PostgreSQL y publicar `OrderCreated` a Kafka. El equipo hace dual write: primero `INSERT orders`, luego `kafka.send()`. Un día Kafka está lento: el INSERT commita, el send falla. El pedido existe, pero nadie se entera. Al día siguiente, el send se reintenta y publica un evento fantasma de un pedido que ya fue cancelado. Inconsistencia en ambas direcciones.
+> **Modelo mental:** Guarda la entidad de negocio y una fila `outbox_events` **juntas dentro de la misma transacción ACID local de PostgreSQL**. Un relay o **Debezium CDC** (leyendo el Write-Ahead Log) publica posteriormente hacia Kafka con garantía de entrega al menos una vez.
 
-El outbox es como dejar una nota en la misma bandeja de salida del pedido: si el pedido se guardó, la nota también se guardó, porque están en la misma transacción. Un relay (CDC/Debezium) lee esa bandeja y la envía al broker. Si el broker falla, la nota sigue en la bandeja para reintentar. El consumidor debe ser idempotente porque el relay puede reenviar.
+<details>
+<summary>Capa 1: Versión esencial — Flujo atómico Outbox + Relay</summary>
 
 ```java
 import java.util.*;
@@ -155,17 +153,44 @@ outbox-after-relay=0
 published=[OrderCreated:o1]
 ```
 
-El error más común es dual write sin outbox. El síntoma es pedido creado pero evento no publicado. La causa es dos sistemas sin transacción compartida. La corrección es outbox transaccional + relay/CDC.
+El error más común es hacer dual write fuera de transacción o asumir que Outbox elimina duplicados:
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Debezium CDC vs Polling y limpieza</summary>
+
+- Con **Debezium** leyendo el WAL PostgreSQL (`logical replication`), evitas sobrecargar `outbox_events` con `SELECT` repetidos cada segundo y obtienes latencia de milisegundos.
+- Si implementas polling propio, usa `SELECT ... FOR UPDATE SKIP LOCKED` y rota/purga filas antiguas o particiones por fecha para que la tabla outbox no degrade por bloat MVCC.
+
+</details>
+
+> **Trampa común:** Hacer `kafkaTemplate.send(...).get()` bloqueante dentro de un `@Transactional`: retienes conexiones Hikari abiertas mientras la red hacia Kafka puede tardar segundos o fallar tras ya haber hecho commit o antes de completarlo.
+
+### Glosario del tema
+
+- **CDC (Change Data Capture)**: lectura continua de cambios confirmados directamente desde el log de transacciones de base de datos (WAL en PostgreSQL) mediante Debezium.
+- **Dual Write**: escritura paralela no atómica hacia BD y broker capaz de dejar ambos sistemas divergentes ante fallos parciales.
+
+### Ejercicio verificable
+
+¿Por qué un conector Debezium CDC sobre tabla Outbox sigue requiriendo consumidores idempotentes en Kafka?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque ante reinicios de Kafka Connect antes de hacer commit del LSN/offset leído, Debezium reenviará los últimos registros del WAL hacia Kafka (**at-least-once**); cada consumidor necesita deduplicar por `eventId`.
+
+</details>
 
 ### Tema 2: Sagas orquestadas y coreografiadas · Avanzado · 120 min
 
-## Motivación
+> **Problema real:** Un checkout distribuye pasos en `pedidos`, `inventario` y `pagos`. Al rechazarse la tarjeta después de reservar stock, sin coordinación inversa las unidades quedan bloqueadas eternamente como falsos agotados.
 
-Comprar en Tienda Aurora toca tres servicios: pedidos crea el pedido, inventario reserva la unidad y pagos cobra la tarjeta. Cada uno tiene su propia base de datos, así que no existe una transacción que abarque los tres. Si la tarjeta se rechaza después de reservar, la unidad queda apartada para un pedido que nunca se pagará, y el cliente siguiente ve «agotado» aunque hay stock.
+> **Modelo mental:** Una **Saga** sustituye la imposible transacción ACID global entre microservicios por una serie de **transacciones locales** acompañadas de **acciones compensatorias** ejecutadas en orden inverso ante un fallo irrecuperable.
 
-## Concepto
-
-Una **saga** es una secuencia de **transacciones locales**, una por servicio, que juntas forman una sola operación de negocio. Cada paso confirma su cambio en su propia base de datos y tiene definida una **compensación**: una acción de negocio que contrarresta su efecto. Si un paso falla y no puede recuperarse, la saga ejecuta las compensaciones de los pasos ya hechos **en orden inverso**.
+<details>
+<summary>Capa 1: Versión esencial — Orquestación vs Coreografía y `SagaPedido.java` completo</summary>
 
 Compensar no es retroceder el tiempo. Cancelar un pedido no lo borra: lo deja en estado `CANCELADO`, y durante la saga otros pueden ver estados intermedios (un pedido `PENDIENTE` con stock reservado). Por eso una saga ofrece **consistencia eventual**, no la atomicidad de una transacción ACID.
 
@@ -335,6 +360,34 @@ sequenceDiagram
 
 La tabla de la saga es lo que permite sobrevivir a caídas: si el orquestador se reinicia a mitad, lee el último estado guardado y continúa o compensa.
 
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Reglas críticas y casos límite de Sagas</summary>
+
+- **Aislamiento ausente (`lack of isolation`)**: mientras una saga está en curso, otros clientes leen cambios ya confirmados localmente (`PENDIENTE` / stock descontado). Maneja estados explícitos (`RESERVADO_PENDIENTE_PAGO`) o reservas temporales con TTL (leases).
+- **Pasos no compensables**: envía emails o notificaciones al final después de cruzar el punto de no retorno (*pivot transaction*).
+
+</details>
+
+> **Trampa común:** Programar compensaciones que no toleran reintentos idempotentes o guardar la máquina de estados de la saga solo en variables en RAM del orquestador sin persistencia SQL.
+
+### Glosario del tema
+
+- **Orquestación vs Coreografía**: modelo con coordinador central con estado propio frente a modelo descentralizado donde cada servicio escucha y reacciona a eventos.
+- **Compensación en orden inverso**: ejecución semántica contraria ($T_n^{-1} \dots T_1^{-1}$) cuando falla un paso intermedio antes de alcanzar el punto pivote.
+
+### Ejercicio verificable
+
+¿Cuál es la respuesta en el bloque siguiente si falla la reserva de stock en lugar del pago dentro de `SagaPedido.java`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Solo se compensa el paso previo ejecutado (`cancelar(pedido)` en orden inverso). Como ni el cobro ni la reserva llegaron a confirmarse exitosamente en `hechos`, no se ejecuta `reembolsar` ni `liberar`.
+
+</details>
+
 ## Reglas y casos límite
 
 - **Toda compensación debe ser idempotente.** Con mensajería «al menos una vez», el mismo comando puede llegar dos veces. Usa el id del pedido como clave, como hace `liberar`.
@@ -350,105 +403,122 @@ La tabla de la saga es lo que permite sobrevivir a caídas: si el orquestador se
 2. Quita la comprobación `if (sku != null)` de `liberar` y repite la compensación duplicada. ¿Qué número muestra el stock y por qué es un error de negocio?
 3. ¿Coreografía u orquestación para una transferencia con débito, crédito, antifraude y notificación? Justifícalo con la tabla del Concepto.
 
-### Tema 3: Idempotencia real y exactly-once práctico · Avanzado · 120 min
+### Tema 3: Idempotencia real y el mito del `exactly-once` · Avanzado · 120 min
 
-## Idempotencia real y exactly-once
+> **Problema real:** Un equipo activa transacciones `exactly-once` en su consumidor Kafka asumiendo cero cobros duplicados, pero ante un reinicio parcial entre escritura PostgreSQL y pasarela HTTP el usuario sufre dos cargos en su tarjeta.
 
-El equipo afirma "usamos exactly-once de Kafka, así que no hay duplicados". En producción, un consumer se reinicia a mitad del procesamiento y el mismo evento se vuelve a entregar. El pago se aplica dos veces. La garantía del broker no cubrió el efecto en la base de datos ni en la pasarela externa.
+> **Modelo mental:** En arquitecturas heterogéneas (Kafka + PostgreSQL + Stripe/SMTP), la entrega efectiva siempre es **at-least-once**. Solo logras **efecto efectivo único** combinando idempotencia por clave estable (`eventId` en tabla `inbox_events`) en el consumidor dentro de la transacción SQL local.
 
-Exactly-once end-to-end es como prometer que un paquete llega una sola vez en un sistema de correos imperfecto. La solución práctica no es "un correo perfecto", sino "el destinatario firma un recibo y no procesa el mismo paquete dos veces". Ese recibo es el dedup store.
+<details>
+<summary>Capa 1: Versión esencial — Patrón Dedup / Inbox Ledger en Java</summary>
 
 ```java
 import java.util.*;
 
 public class ExactlyOnceExample {
-    record PaymentEvent(String eventId, String orderId, int amount) {}
+  record PaymentEvent(String eventId, String orderId, int amount) {}
 
-    static class PaymentProcessor {
-        private final Set<String> dedup = new HashSet<>();
-        private final List<String> ledger = new ArrayList<>();
+  static class PaymentProcessor {
+    private final Set<String> dedup = new HashSet<>();
+    private final List<String> ledger = new ArrayList<>();
 
-        String process(PaymentEvent e) {
-            if (!dedup.add(e.eventId())) return "duplicate-ignored";
-            ledger.add("charge:" + e.orderId() + ":" + e.amount());
-            return "applied";
-        }
-
-        int ledgerSize() { return ledger.size(); }
+    String process(PaymentEvent e) {
+      if (!dedup.add(e.eventId())) return "duplicate-ignored";
+      ledger.add("charge:" + e.orderId() + ":" + e.amount());
+      return "applied";
     }
 
-    public static void main(String[] args) {
-        PaymentProcessor p = new PaymentProcessor();
-        PaymentEvent e = new PaymentEvent("evt-1", "ord-1", 100);
-        System.out.println("first=" + p.process(e));
-        System.out.println("retry=" + p.process(e));
-        System.out.println("ledger-size=" + p.ledgerSize());
-    }
+    int ledgerSize() { return ledger.size(); }
+  }
+
+  public static void main(String[] args) {
+    PaymentProcessor p = new PaymentProcessor();
+    PaymentEvent e = new PaymentEvent("evt-1", "ord-1", 100);
+    System.out.println("first=" + p.process(e));
+    System.out.println("retry=" + p.process(e));
+    System.out.println("ledger-size=" + p.ledgerSize());
+  }
 }
 ```
 
-```bash
-javac ExactlyOnceExample.java
-java ExactlyOnceExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Por qué el Inbox vive en la misma BD del negocio</summary>
 
-```text
-first=applied
-retry=duplicate-ignored
-ledger-size=1
-```
+Si la tabla `inbox_events(event_id PRIMARY KEY)` reside en el **mismo esquema PostgreSQL** que `ledger`/`orders`, insertar `event_id` y aplicar la mutación comparten una única transacción ACID atómica: nunca hay ventana donde aplicas el cobro pero fallas al registrar deduplicación.
 
-Exactly-once end-to-end es un objetivo, no una garantía mágica. La práctica es at-least-once + idempotencia + dedup + transacciones locales. El error más común es asumir exactly-once del broker: doble cargo o reserva.
+</details>
 
-### Tema 4: Por qué evitar 2PC · Avanzado · 90 min
+> **Trampa común:** Deshabilitar deduplicación en código tras leer en blogs que Kafka soporta `isolation.level=read_committed`: el broker solo garantiza atomicidad Kafka->Kafka, no Kafka->Postgres/REST.
 
-## Por qué evitar 2PC
+### Glosario del tema
 
-El equipo propone XA/2PC para "garantizar consistencia" entre la DB de orders y Kafka. En el primer load test, la latencia se triplica y los locks duran segundos. Cuando el coordinator falla, los recursos quedan bloqueados y nadie puede procesar nuevas órdenes.
+- **Inbox Table**: tabla relacional en el servicio consumidor con clave única sobre `eventId` que descarta mensajes reentregados en la misma transacción de actualización.
+- **Effectively-once**: resultado percibido equivalente a "una sola vez" obtenido sumando entrega *at-least-once* + consumidor idempotente.
 
-2PC es como una votación donde todos deben levantar la mano antes de que el presidente diga "aprobado". Si alguien no responde, todos quedan con la mano levantada esperando. En microservicios, esa espera bloquea recursos, aumenta latencia y crea un punto único de falla.
+### Ejercicio verificable
+
+¿Por qué insertar el `eventId` en `inbox_events` dentro de la misma `@Transactional` del cambio de negocio es superior a marcar un booleano `Set` en memoria RAM?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Primero, sobrevive a reinicios y escala horizontal entre múltiples pods compartiendo PostgreSQL; segundo, si la actualización de negocio hace rollback por cualquier excepción SQL, la inserción en `inbox_events` también revierte permitiendo un reintento válido posterior.
+
+</details>
+
+### Tema 4: Por qué evitar 2PC (Two-Phase Commit) en microservicios · Avanzado · 90 min
+
+> **Problema real:** Para mantener consistencia síncrona estricta entre tres microservicios remotos, un equipo configura transacciones distribuidas XA / 2PC: la latencia p99 se triplica por locks largos de red y cuando el coordinador cae todos los servicios quedan bloqueados esperando sin poder procesar nuevas ventas.
+
+> **Modelo mental:** **2PC** es una votación unánime donde cada participante mantiene bloqueadas sus filas de base de datos durante el tráfico de red del protocolo (`prepare -> commit`). Escala fatal en sistemas distribuidos modernos y reduce drásticamente la disponibilidad; sustitúyelo por **transacciones locales ACID** dentro de cada servicio unidas por **Outbox + Sagas**.
+
+<details>
+<summary>Capa 1: Versión esencial — Árbol de decisión 2PC vs Outbox/Saga</summary>
 
 ```java
 public class TwoPcDecisionExample {
-    static String choose(boolean sameDatabase, boolean needsGlobalAtomicity) {
-        if (sameDatabase) return "local-transaction";
-        if (needsGlobalAtomicity) return "evaluate-2pc-with-caution";
-        return "outbox-or-saga";
-    }
+  static String choose(boolean sameDatabase, boolean strictSynchronousLockNeeded) {
+    if (sameDatabase) return "local-acid-transaction";
+    if (strictSynchronousLockNeeded) return "evaluate-2pc-with-caution";
+    return "outbox-or-saga";
+  }
 
-    public static void main(String[] args) {
-        System.out.println("same-db=" + choose(true, true));
-        System.out.println("cross-system=" + choose(false, false));
-        System.out.println("needs-atomicity=" + choose(false, true));
-    }
+  public static void main(String[] args) {
+    System.out.println("same-db=" + choose(true, true));
+    System.out.println("cross-service=" + choose(false, false));
+  }
 }
 ```
 
-```bash
-javac TwoPcDecisionExample.java
-java TwoPcDecisionExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Coste CAP y bloqueos en XA</summary>
 
-```text
-same-db=local-transaction
-cross-system=outbox-or-saga
-needs-atomicity=evaluate-2pc-with-caution
-```
+Por el teorema CAP / PACELC, 2PC sacrifica disponibilidad y latencia bloqueando recursos locales ante particiones o lentitud de red, además de ser incompatible con múltiples sistemas heterogéneos modernos (APIs REST externas, Redis, Kafka). Reservar transacciones ACID al alcance de **un único Bounded Context / PostgreSQL** y enlazar contextos por eventos asíncronos es el estándar industrial.
 
-2PC busca atomicidad global a costa de latencia, locks y disponibilidad. En microservicios, outbox + saga + idempotencia suelen ser el trade-off correcto.
+</details>
 
-## Cierre
+> **Trampa común:** Buscar atomicidad distribuida instantánea "gratis" sobre múltiples microservicios en vez de modelar consistencia eventual, estados intermedios explícitos y compensaciones claras.
 
-La consistencia distribuida se diseña: outbox para publicar confiablemente, sagas para procesos largos, idempotencia para duplicados. 2PC rara vez es el trade-off correcto en microservicios. Para Tienda Aurora, esto significa que cuando un pedido se confirma, el stock se reserva, el pago se procesa y la notificación se envía, todo con compensaciones si algo falla, sin bloquear el sistema entero. Gradle coordina el build multi-módulo con dependencias por servicio.
+### Glosario del tema
 
-## Checklist
+- **2PC (Two-Phase Commit / XA)**: protocolo distribuido bloqueante de confirmación en dos fases (*prepare* y *commit*) gestionado por un coordinador central de transacciones.
+- **Coordinador Único de Fallo**: vulnerabilidad de 2PC si el coordinador cae tras responder *prepare*, dejando locks retenidos indeterminadamente hasta recuperación manual.
 
-- Outbox/CDC para DB+broker.
-- Sagas con compensaciones idempotentes.
-- Consumidores idempotentes con dedup persistente.
-- Evito 2PC por defecto.
-- Verificación honesta ante falta de infraestructura distribuida.
+### Ejercicio verificable
+
+En Tienda Aurora, si `Order` y `OrderOutboxEvent` viven en la misma instancia PostgreSQL de `orders-service`, ¿necesitas 2PC para guardar ambos atómicamente?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+**No.** Al estar ambas tablas dentro de la misma base de datos PostgreSQL de `orders-service`, una única **transacción local ACID estándar** (`@Transactional`) guarda pedido y evento en un solo `COMMIT` rápido sin coordinador XA externo.
+
+</details>
+
+## Cierre del módulo
+
+La consistencia distribuida profesional en microservicios evita la fragilidad de bloqueos globales 2PC: usa transacciones ACID locales dentro de cada servicio, enlaza eventos entre servicios mediante **Transactional Outbox + Debezium CDC**, coordina flujos multi-paso mediante **Sagas persistentes** e impide efectos duplicados combinando entrega *at-least-once* con consumidores idempotentes (**Inbox**).

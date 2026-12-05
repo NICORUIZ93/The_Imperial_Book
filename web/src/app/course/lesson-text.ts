@@ -4,6 +4,72 @@
 
 export type BookPageKind = 'front' | 'topic' | 'back';
 
+export const TOPIC_META =
+  /\s+·\s+(?:Básico|Intermedio|Avanzado|Experto|Fundamentos|Aplicación|Integración)\s+·\s+\d+(?:[–-]\d+)?\s*(?:min|h(?:\s+\d+\s*min)?)\s*$/i;
+
+export function slugSource(text: string): string {
+  return text.replace(TOPIC_META, '');
+}
+
+export function slugify(text: string, seen: Set<string>): string {
+  const base = text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'seccion';
+  let slug = base;
+  let i = 2;
+  while (seen.has(slug)) {
+    slug = `${base}-${i}`;
+    i += 1;
+  }
+  seen.add(slug);
+  return slug;
+}
+
+/** Divide respuestas alternativas separadas por `|` ignorando los `|` dentro de código o TeX. */
+export function splitExerciseAnswers(raw: string): string[] {
+  const parts: string[] = [];
+  let current = '';
+  let inBackticks = false;
+  let inMath = false;
+
+  for (let i = 0; i < raw.length; i += 1) {
+    const ch = raw[i];
+    if (ch === '`') {
+      inBackticks = !inBackticks;
+      current += ch;
+      continue;
+    }
+    if (!inBackticks && ch === '\\' && raw[i + 1] === '(') {
+      inMath = true;
+      current += '\\(';
+      i += 1;
+      continue;
+    }
+    if (!inBackticks && inMath && ch === '\\' && raw[i + 1] === ')') {
+      inMath = false;
+      current += '\\)';
+      i += 1;
+      continue;
+    }
+    if (ch === '|' && !inBackticks && !inMath) {
+      parts.push(current.trim());
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  parts.push(current.trim());
+  return parts.filter(Boolean);
+}
+
+/** Determina si el ejercicio admite comparación exacta en un campo corto de una línea. */
+export function isExactMatchExercise(answers: string[]): boolean {
+  return answers.some(answer => answer.length > 0 && answer.length <= 80 && !/[.!?]\s+\S/.test(answer));
+}
+
 /** Normaliza la respuesta de un ejercicio para compararla sin ruido:
  *  sin acentos, en minúsculas, sin comillas y con espacios colapsados. */
 export function normalizeExerciseAnswer(value: string): string {
@@ -50,5 +116,38 @@ export function scrollBehaviorFor(prefersReducedMotion: boolean): ScrollBehavior
 
 /** Limpia el título de un tema quitando el prefijo "Tema N:" si lo hubiera. */
 export function cleanTopicTitle(text: string): string {
-  return text.replace(/^Tema(?:\s+\d+)?\s*:\s*/i, '').trim() || 'Tema';
+  return slugSource(text)
+    .replace(/^Tema(?:\s+(?:complementario|suplementario))?(?:\s+\d+)?\s*:\s*/i, '')
+    .trim() || 'Tema';
+}
+
+export interface LazyYouTubeInfo {
+  videoId: string;
+  range: string;
+}
+
+/** Reconoce enlaces `[Video apoyo (mm:ss - mm:ss)](url)` hacia YouTube para carga diferida. */
+export function parseYouTubeEmbed(href: string, text: string): LazyYouTubeInfo | null {
+  const labelMatch = /^Video\s+apoyo\s*\(([^)]+)\)\s*$/i.exec(text.trim());
+  if (!labelMatch) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(href);
+  } catch {
+    return null;
+  }
+  const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+  let videoId = '';
+  if (host === 'youtu.be') {
+    videoId = parsed.pathname.replace(/^\/+/, '').split('/')[0] ?? '';
+  } else if (host === 'youtube.com' || host === 'youtube-nocookie.com' || host === 'm.youtube.com') {
+    if (parsed.pathname === '/watch') {
+      videoId = parsed.searchParams.get('v') ?? '';
+    } else {
+      const seg = /^\/(?:embed|shorts)\/([A-Za-z0-9_-]{6,})/.exec(parsed.pathname);
+      videoId = seg?.[1] ?? '';
+    }
+  }
+  if (!/^[A-Za-z0-9_-]{6,32}$/.test(videoId)) return null;
+  return { videoId, range: labelMatch[1].trim() };
 }

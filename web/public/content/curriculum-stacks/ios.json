@@ -6,7 +6,7 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Opcionales: datos que pueden faltar, sin forzar nada",
@@ -62,17 +62,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 37: la libreta de la ruta del día",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "proyecto-37-la-libreta-de-la-ruta-del-dia"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -80,7 +69,7 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "El protocolo View y la composición",
@@ -125,17 +114,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 38: la pantalla «Ruta de hoy», maquetada y comprobada",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 5,
-      "fragment": "proyecto-38-la-pantalla-ruta-de-hoy-maquetada-y-comprobada"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -143,7 +121,7 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "@State: el estado que pertenece a una vista",
@@ -188,17 +166,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 39: el tablero de carga con el estado bien repartido",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 5,
-      "fragment": "proyecto-39-el-tablero-de-carga-con-el-estado-bien-repartido"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -206,7 +173,7 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "NavigationStack con un camino tipado",
@@ -251,17 +218,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 40: la navegación completa de la app de reparto",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 5,
-      "fragment": "proyecto-40-la-navegacion-completa-de-la-app-de-reparto"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -269,7 +225,7 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "`async`/`await` y `Task`: esperar sin bloquear",
@@ -325,17 +281,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 41: el tablero de la ruta en vivo",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 6,
-      "fragment": "proyecto-41-el-tablero-de-la-ruta-en-vivo"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -343,7 +288,7 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Una petición GET con async/await y Codable",
@@ -388,17 +333,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 42: la ruta del día desde el servidor",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 5,
-      "fragment": "proyecto-42-la-ruta-del-dia-desde-el-servidor"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -406,7 +340,7 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "@Model, ModelContainer y ModelContext",
@@ -451,17 +385,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 43: la ruta del día guardada en el teléfono",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 5,
-      "fragment": "proyecto-43-la-ruta-del-dia-guardada-en-el-telefono"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -469,7 +392,7 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Publicadores, suscriptores y cancelables",
@@ -514,17 +437,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 44: el buscador de envíos, en Combine y en `async`/`await`",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 5,
-      "fragment": "proyecto-44-el-buscador-de-envios-en-combine-y-en-async-await"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -532,7 +444,7 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "El view model @Observable, probado sin vista",
@@ -577,17 +489,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 45: la app de la ruta, por capas",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 5,
-      "fragment": "proyecto-45-la-app-de-la-ruta-por-capas"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -595,7 +496,7 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Swift Testing y XCTest: la misma regla en los dos marcos",
@@ -640,17 +541,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 46: la app de la ruta, con red de seguridad",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 5,
-      "fragment": "proyecto-46-la-app-de-la-ruta-con-red-de-seguridad"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -658,7 +548,7 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Medir antes de optimizar: reloj, `measure` y signposts",
@@ -703,17 +593,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 47: la ruta, rápida y para todas las personas",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 5,
-      "fragment": "proyecto-47-la-ruta-rapida-y-para-todas-las-personas"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -721,7 +600,7 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Versiones, número de compilación y entornos con `.xcconfig`",
@@ -766,17 +645,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 48: La app de reparto, lista para la App Store",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 5,
-      "fragment": "proyecto-48-la-app-de-reparto-lista-para-la-app-store"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -784,7 +652,7 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Arquitectura por capas: el dominio en un paquete Swift",
@@ -829,17 +697,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 49: La app de reparto completa, por capas",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 5,
-      "fragment": "proyecto-49-la-app-de-reparto-completa-por-capas"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -847,7 +704,7 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Secretos en el llavero (Keychain)",
@@ -892,17 +749,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 50: La app de reparto, lista para la calle",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 5,
-      "fragment": "proyecto-50-la-app-de-reparto-lista-para-la-calle"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -910,7 +756,7 @@
    "id": "14",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Animaciones: resortes, fotogramas clave y cómo probarlas",
@@ -955,22 +801,11 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Proyecto 51: la entrega, animada, con etiquetas y con UIKit integrado",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 5,
-      "fragment": "proyecto-51-la-entrega-animada-con-etiquetas-y-con-uikit-integrado"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   }
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

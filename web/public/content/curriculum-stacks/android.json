@@ -542,7 +542,7 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 5,
    "topics": [
     {
      "title": "El sistema operativo conecta tu app con entradas externas",
@@ -589,44 +589,11 @@
      "courseSources": []
     },
     {
-     "title": "Android 17: privacidad, compatibilidad y dispositivos grandes",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 5,
-      "fragment": "android-17-privacidad-compatibilidad-y-dispositivos-grandes"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Proyecto: app resistente a dispositivo, red y release",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 6,
-      "fragment": "proyecto-app-resistente-a-dispositivo-red-y-release"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Método de estudio y proyecto de ampliación",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 7,
-      "fragment": "metodo-de-estudio-y-proyecto-de-ampliacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
      "title": "Del dispositivo al diagnóstico: SoC, memoria, límites térmicos y arranque verificado",
      "status": "actual",
      "current": {
       "module": "12",
-      "order": 8,
+      "order": 5,
       "fragment": "tema-5-del-dispositivo-al-diagnostico-soc-memoria-limites-termicos-y-arranque-verificado"
      },
      "sources": [],
@@ -712,7 +679,7 @@
    "id": "14",
    "kind": "current",
    "title": null,
-   "topicCount": 10,
+   "topicCount": 9,
    "topics": [
     {
      "title": "Intents implícitos y Activity Result API",
@@ -809,17 +776,6 @@
       "module": "14",
       "order": 9,
       "fragment": "tema-9-bluetooth-le-buscar-y-leer-una-bascula-del-vehiculo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Proyecto 15: la app del repartidor se integra con el sistema",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 10,
-      "fragment": "proyecto-15-la-app-del-repartidor-se-integra-con-el-sistema"
      },
      "sources": [],
      "courseSources": []
@@ -1040,5 +996,5 @@
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

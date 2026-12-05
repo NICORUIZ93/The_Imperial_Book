@@ -1,43 +1,32 @@
-# Módulo 3 · Testing de microservicios de Tienda Aurora
+# Módulo 3 · Testing profesional de microservicios Java en Tienda Aurora
 
-Los microservicios fallan en las fronteras: contratos, datos, red, configuración y arquitectura. El testing no busca "100% cobertura"; busca confianza con feedback rápido. Este módulo cubre pirámide de tests, dobles, integración realista, contratos, arquitectura y calidad estática, usando Tienda Aurora como proyecto integrador.
+Los microservicios fallan casi siempre en sus fronteras: serialización JSON, dialectos SQL reales, contratos HTTP cambiantes entre equipos, dependencias arquitectónicas rotas o integraciones cloud mal configuradas. El objetivo del testing profesional no es perseguir un "95% de cobertura" con mocks falsos que ocultan fallos, sino combinar tests unitarios ultrarrápidos, slice tests WebMVC, bases de datos reales efímeras con **Testcontainers**, pruebas de contrato (**Pact**), reglas ejecutables (**ArchUnit**), quality gates y emuladores cloud (**Floci**).
 
-**Entorno de referencia verificado (2026-05-22):** JDK 27.0.1.0.2. Los smokes ejecutan reglas de decisión, dobles, contratos, invariantes arquitectónicas, gates y configuración cloud-like en Java puro. JUnit/Mockito/MockMvc/Testcontainers/Pact/ArchUnit/SonarQube requieren dependencias o infraestructura; se incluyen notas de verificación honestas.
+## Objetivos del módulo
 
-### Tema 1: JUnit 5, Mockito y MockMvc · Intermedio · 180 min
+- Balancear la pirámide de pruebas separando lógica pura (JUnit 5), slice HTTP (`@WebMvcTest` + `MockMvc`) e integración real.
+- Reemplazar bases de datos falsas en memoria (H2) por **Testcontainers** con PostgreSQL real.
+- Prevenir rupturas silenciosas entre equipos con **Contract Testing (Pact)**.
+- Hacer cumplir fronteras limpias en CI con **ArchUnit**, calidad estática y emulación local de servicios AWS mediante **Floci**.
 
-## Proyecto desde cero: tienda-aurora-testing
-
-### Prerrequisitos
-
-```bash
-java -version    # JDK 25+
-gradle --version # Gradle 9.x
-docker --version  # Docker 24+ (para Testcontainers)
-```
-
-### Estructura del proyecto
+## Proyecto base: `tienda-aurora-testing`
 
 ```text
 tienda-aurora-testing/
 ├── build.gradle.kts
 ├── settings.gradle.kts
-├── src/
-│   ├── main/
-│   │   └── java/com/aurora/testing/
-│   │       └── TestingApplication.java
-│   └── test/
-│       └── java/com/aurora/testing/
-│           ├── unit/TaxServiceTest.java
-│           ├── slice/OrderControllerTest.java
-│           ├── integration/OrderRepositoryIT.java
-│           └── architecture/ArchitectureTest.java
-└── docker-compose.yml
+├── docker-compose.yml
+└── src/
+    ├── main/java/com/aurora/testing/TestingApplication.java
+    └── test/java/com/aurora/testing/
+        ├── unit/TaxServiceTest.java
+        ├── slice/OrderControllerTest.java
+        ├── integration/OrderRepositoryIT.java
+        └── architecture/ArchitectureTest.java
 ```
 
-### build.gradle.kts
-
 ```kotlin
+// build.gradle.kts
 plugins {
     java
     id("org.springframework.boot") version "3.5.0"
@@ -47,15 +36,8 @@ plugins {
 group = "com.aurora"
 version = "1.0.0"
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-}
-
-repositories {
-    mavenCentral()
-}
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+repositories { mavenCentral() }
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
@@ -69,280 +51,356 @@ dependencies {
     testImplementation("com.tngtech.archunit:archunit-junit5:1.3.0")
 }
 
-tasks.test {
-    useJUnitPlatform()
-}
+tasks.test { useJUnitPlatform() }
 ```
 
-### settings.gradle.kts
+## Aprende construyendo
 
-```kotlin
-rootProject.name = "tienda-aurora-testing"
-```
+### Tema 1: JUnit 5, Mockito y `MockMvc` sin autoengaño · Intermedio · 180 min
 
-### docker-compose.yml
+> **Problema real:** El equipo presume de un 90% de cobertura en CI, pero un cambio en JSON o una ruta HTTP rompe producción porque cada test mockeó repositorios, validadores y mappers sin ejercitar ni reglas reales ni deserialización HTTP.
 
-```yaml
-services:
-  postgres:
-    image: postgres:16
-    environment:
-      POSTGRES_DB: aurora
-      POSTGRES_USER: aurora
-      POSTGRES_PASSWORD: aurora
-    ports:
-      - "5432:5432"
-```
+> **Modelo mental:** Probar lógica de dominio es revisar el motor sobre el banco de pruebas (rápido, sin levantar Spring ni Tomcat); `@WebMvcTest` + `MockMvc` verifica la carrocería web (rutas, `@Valid`, JSON, códigos HTTP) mockeando únicamente el puerto del servicio; la persistencia se prueba contra BD real.
 
-## JUnit, Mockito y MockMvc: tests que dan confianza
-
-El equipo tiene "90% de cobertura" y aun así un deploy rompe producción. Los tests mockean el repositorio, el cliente HTTP y el servicio de pagos; verifican que los mocks se llamen con ciertos argumentos, pero nunca verifican una regla de negocio real ni un contrato de datos. La cobertura es alta, la confianza es cero.
-
-Un unit test es como revisar el motor del auto en el taller: rápido, aislado y útil. Un integration test es como sacar el auto a la calle. Si solo revisas en el taller, no sabes si las ruedas tocan bien el pavimento. Mockear todo convierte el taller en un simulador sin contacto con la realidad.
+<details>
+<summary>Capa 1: Versión esencial — Tests unitarios rápidos con dobles de frontera</summary>
 
 ```java
 public class TaxAndPriceExample {
-    interface TaxProvider { double rate(); }
+  interface TaxProvider { double rate(); }
 
-    static class PriceService {
-        private final TaxProvider tax;
-        PriceService(TaxProvider tax) { this.tax = tax; }
-        double total(double base) { return base * (1 + tax.rate()); }
-    }
+  static class PriceService {
+    private final TaxProvider tax;
+    PriceService(TaxProvider tax) { this.tax = tax; }
+    double total(double base) { return base * (1 + tax.rate()); }
+  }
 
-    public static void main(String[] args) {
-        TaxProvider stub = () -> 0.21;
-        PriceService service = new PriceService(stub);
-        System.out.println("total-with-tax=" + service.total(100));
-        System.out.println("tax-rate=" + stub.rate());
-    }
+  public static void main(String[] args) {
+    TaxProvider stub = () -> 0.21;
+    PriceService service = new PriceService(stub);
+    System.out.println("total-with-tax=" + service.total(100));
+  }
 }
 ```
 
-```bash
-javac TaxAndPriceExample.java
-java TaxAndPriceExample
-```
+Un test JUnit 5 sin anotaciones `@SpringBootTest` corre en milisegundos. Reserva Mockito para sustituir pasarelas externas o reloj (`Clock`), nunca para simular el propio dominio bajo prueba ni verificaciones acopladas a llamadas internas (`verify(repo, times(1))` excesivo).
 
-Salida esperada:
+</details>
 
-```text
-total-with-tax=121.0
-tax-rate=0.21
-```
+<details>
+<summary>Capa 2: Profundización profesional — `@WebMvcTest` + `MockMvcTester`</summary>
 
-En Spring Boot, `@WebMvcTest` + `MockMvc` prueba la capa web sin levantar HTTP real. `Mockito` crea dobles para fronteras externas (clock, gateway, payment). El error más común es mockear todo: tests verdes pero producción falla. La causa es dobles que no representan contratos reales. La corrección es dobles en fronteras, integración para DB/HTTP reales.
+En Spring Boot 3.4+, `MockMvcTester` ofrece aserciones fluidas integradas con AssertJ sobre respuestas HTTP (`assertThat(mvc.post().uri("/orders")...).hasStatus(400)`) verificando `@Valid`, `@RestControllerAdvice` y Jackson sin arrancar JPA ni Tomcat completo.
 
-### Tema 2: Testcontainers · Intermedio · 180 min
+</details>
 
-## Testcontainers: integración realista
+> **Trampa común:** Usar `@SpringBootTest` + `@MockitoBean` en 80 pruebas unitarias simples: la suite tarda 10 minutos, reinicia contextos múltiples veces y sigue sin probar consultas SQL reales.
 
-El equipo usa H2 para tests porque "es rápido". En producción PostgreSQL falla por un tipo JSON, un índice o un lock. El test pasó, el deploy falló. La causa fue confiar en una base distinta a la de producción.
+### Glosario del tema
 
-Testcontainers es como pedir el plato real en vez de una foto. El contenedor efímero levanta PostgreSQL real, se destruye al final y cada test empieza limpio. Es más lento que H2, pero prueba el contrato real de la base.
+- **Slice Test (`@WebMvcTest` / `@DataJpaTest`)**: test de Spring Boot que carga exclusivamente una capa técnica concreta para equilibrar velocidad y realismo.
+- **Stub vs Mock**: un stub devuelve datos fijos preparados para probar estado resultante; un mock verifica interacciones específicas hacia dependencias externas.
+
+### Ejercicio verificable
+
+¿Por qué un test de controlador debe probar tanto el camino `201 Created` como el rechazo `400 Bad Request` con JSON inválido?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque gran parte de los bugs web ocurren en deserialización Jackson (`Instant`, enums), anotaciones Bean Validation faltantes (`@Valid`) y formato `ProblemDetail` emitido por `@RestControllerAdvice`.
+
+</details>
+
+---
+
+### Tema 2: Integración realista con Testcontainers · Intermedio · 180 min
+
+> **Problema real:** Todo pasa sobre base H2 en memoria durante el pipeline CI; al desplegar en producción contra PostgreSQL, falla una migración Flyway por sintaxis `JSONB` / `ILIKE` / `FOR UPDATE SKIP LOCKED`.
+
+> **Modelo mental:** Testcontainers levanta una instancia real y efímera de PostgreSQL o Redis en Docker durante las pruebas de integración (`@ServiceConnection`), validando tus SQL, índices y migraciones Flyway contra el motor exacto de producción.
+
+<details>
+<summary>Capa 1: Versión esencial — Estrategia de contenedores por riesgo</summary>
 
 ```java
 public class TestcontainersDecisionExample {
-    static String strategy(String dependency) {
-        return switch (dependency) {
-            case "unit-pure-logic" -> "NO_CONTAINER";
-            case "postgres-repository" -> "TESTCONTAINERS_POSTGRES";
-            case "redis-cache" -> "TESTCONTAINERS_REDIS";
-            case "cloud-s3" -> "FLOCI_OR_LOCALSTACK";
-            default -> "EVALUATE";
-        };
-    }
+  static String strategy(String dependency) {
+    return switch (dependency) {
+      case "unit-pure-logic" -> "NO_CONTAINER";
+      case "postgres-repository" -> "TESTCONTAINERS_POSTGRES";
+      case "redis-cache" -> "TESTCONTAINERS_REDIS";
+      case "cloud-s3" -> "FLOCI_EMULATOR";
+      default -> "EVALUATE";
+    };
+  }
 
-    public static void main(String[] args) {
-        System.out.println("postgres=" + strategy("postgres-repository"));
-        System.out.println("pure-logic=" + strategy("unit-pure-logic"));
-    }
+  public static void main(String[] args) {
+    System.out.println("postgres=" + strategy("postgres-repository"));
+    System.out.println("pure-logic=" + strategy("unit-pure-logic"));
+  }
 }
 ```
 
-```bash
-javac TestcontainersDecisionExample.java
-java TestcontainersDecisionExample
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — `@ServiceConnection` y contenedor compartido</summary>
+
+Desde Spring Boot 3.1+ ya no necesitas boilerplate `@DynamicPropertySource` para registrar URL/usuario/contraseña de Testcontainers: basta anotar el campo `@Container @ServiceConnection static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");`. Decláralo como singleton o clase base compartida si tienes múltiples tests `IT` para arrancarlo una sola vez por build en vez de reiniciar Postgres 20 veces.
+
+</details>
+
+> **Trampa común:** Enmascarar incompatibilidades SQL configurando `MODE=PostgreSQL` en H2 y creer que ya equivale al motor de producción.
+
+### Glosario del tema
+
+- **Testcontainers**: librería que gestiona contenedores Docker desechables directamente desde el ciclo de vida de JUnit 5.
+- **`@ServiceConnection`**: anotación de Spring Boot que inyecta automáticamente host, puerto y credenciales del contenedor en los starters correspondientes.
+
+### Ejercicio verificable
+
+¿Cómo evitas que levantar contenedores Testcontainers ralentice los builds locales en cada guardado?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Separando sufijos (`*Test.java` unitarios instantáneos vs `*IT.java` de integración), compartiendo una instancia singleton de contenedor entre clases `IT` y/o activando reutilización en desarrollo local si procede.
+
+</details>
+
+---
+
+### Tema 3: Contract Testing consumer-driven con Pact · Avanzado · 180 min
+
+> **Problema real:** `catalog-service` renombra `price` a `unitPrice`. Todas las pruebas unitarias de catálogo (con su mock) y todas las pruebas de pedidos (con su mock de catálogo) pasan en verde... pero los clientes dejan de ver precios en producción.
+
+> **Modelo mental:** Pact invierte la carga de pruebas sin requerir entornos end-to-end frágiles: el consumidor escribe expectativas mínimas ("necesito `id` y `price` numérico"), las publica en un **Pact Broker**, y el CI del proveedor verifica esas expectativas reales contra su controlador antes de poder desplegar.
+
+```mermaid
+flowchart LR
+  C[Consumer Test] -->|Genera contrato| PACT[Pact JSON / Broker]
+  PACT -->|Verifica en CI| P[Provider Test]
 ```
 
-Salida esperada:
-
-```text
-postgres=TESTCONTAINERS_POSTGRES
-pure-logic=NO_CONTAINER
-```
-
-El error más común es usar H2 para todo. El síntoma es falla en prod por dialecto. La causa son diferencias H2/Postgres. La corrección es Testcontainers con DB real. No asumas H2 compatible con PostgreSQL.
-
-### Tema 3: Contract Testing con Pact · Avanzado · 180 min
-
-## Contract Testing con Pact: contratos entre servicios
-
-`orders-service` consume `catalog-service`. El equipo de catalog cambia el campo `price` a `unitPrice` y despliega. `orders` deja de mapear precios y cobra mal. Los tests de ambos servicios pasaron porque cada uno probó contra su propio mock, no contra el contrato real.
-
-Un contract test es como un acuerdo firmado entre dos equipos: el consumidor dice "yo espero estos campos" y el proveedor se compromete a cumplirlo. Si alguien cambia el contrato, el CI lo detecta antes del deploy.
+<details>
+<summary>Capa 1: Versión esencial — Validación de contrato mínimo evolutivo</summary>
 
 ```java
 import java.util.*;
 
 public class ContractShapeExample {
-    static boolean providerSatisfiesConsumer(Map<String, Object> providerResponse) {
-        return providerResponse.containsKey("id")
-            && providerResponse.containsKey("price")
-            && providerResponse.get("price") instanceof Number;
-    }
+  static boolean providerSatisfiesConsumer(Map<String, Object> providerResponse) {
+    return providerResponse.containsKey("id")
+        && providerResponse.containsKey("price")
+        && providerResponse.get("price") instanceof Number;
+  }
 
-    static boolean compatibleEvolution(Map<String, Object> oldResp, Map<String, Object> newResp) {
-        return providerSatisfiesConsumer(newResp)
-            && oldResp.keySet().stream().allMatch(newResp::containsKey);
-    }
-
-    public static void main(String[] args) {
-        Map<String, Object> oldResp = Map.of("id", "p1", "price", 10);
-        Map<String, Object> newResp = Map.of("id", "p1", "price", 10, "currency", "USD");
-        Map<String, Object> broken = Map.of("id", "p1", "unitPrice", 10);
-
-        System.out.println("old-valid=" + providerSatisfiesConsumer(oldResp));
-        System.out.println("broken-valid=" + providerSatisfiesConsumer(broken));
-        System.out.println("evolution-compatible=" + compatibleEvolution(oldResp, newResp));
-    }
+  public static void main(String[] args) {
+    System.out.println("valid=" + providerSatisfiesConsumer(Map.of("id", "p1", "price", 10, "currency", "USD")));
+    System.out.println("broken=" + providerSatisfiesConsumer(Map.of("id", "p1", "unitPrice", 10)));
+  }
 }
 ```
 
-```bash
-javac ContractShapeExample.java
-java ContractShapeExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Regla `can-i-deploy` y contratos mínimos</summary>
 
-```text
-old-valid=true
-broken-valid=false
-evolution-compatible=true
-```
+- El consumidor **solo debe asertar los campos y tipos que realmente usa** (e ignorar campos adicionales), permitiendo que el proveedor evolucione de forma aditiva sin romper falsamente contratos.
+- En el pipeline de despliegue consulta al Pact Broker (`can-i-deploy`) para garantizar que la versión que quieres desplegar es compatible con las versiones actualmente vivas en producción de todos sus consumidores.
 
-El error más común es contratos sobre-especificados. El síntoma son fallos por campos irrelevantes. La causa es verificar más de lo que el consumidor usa. La corrección es contrato mínimo basado en uso real.
+</details>
 
-### Tema 4: ArchUnit · Intermedio · 120 min
+> **Trampa común:** Validar igualdad exacta del cuerpo JSON completo en un contract test o exigir que el proveedor devuelva datos literales en lugar de coincidencias por tipo (`like(10.5)`).
 
-## ArchUnit: reglas de arquitectura ejecutables
+### Glosario del tema
 
-El equipo define "domain no depende de web" en una wiki. Con el tiempo, alguien importa `spring-web` en un aggregate. Nadie se da cuenta hasta que un refactor rompe la arquitectura. La regla era humana, no ejecutable.
+- **Consumer-Driven Contract (CDC)**: práctica donde cada consumidor define explícitamente el subconjunto de respuestas/eventos que exige al proveedor.
+- **Pact Broker**: repositorio centralizado que versiona contratos pact y evalúa matrices de compatibilidad (`can-i-deploy`).
 
-ArchUnit convierte una regla arquitectónica en un test que falla el build. Es como poner una alarma en la puerta: si alguien intenta entrar por la puerta prohibida, la alarma suena en CI, no en producción.
+### Ejercicio verificable
+
+¿Por qué Pact reemplaza gran parte de los tests E2E entre docenas de microservicios?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque verifica compatibilidad de contratos HTTP y eventos de mensajería ejecutando cada servicio de forma aislada y determinista en segundos contra el Pact file, eliminando entornos compartidos inestables y lentos.
+
+</details>
+
+---
+
+### Tema 4: Reglas de arquitectura ejecutables con ArchUnit · Intermedio · 120 min
+
+> **Problema real:** El documento de arquitectura prohíbe que `domain` dependa de `spring-web` o `jakarta.persistence`, pero bajo la presión de una entrega alguien añade `@RestController` o un DTO HTTP dentro de una entidad de dominio y nadie lo detecta en code review.
+
+> **Modelo mental:** ArchUnit convierte las reglas arquitectónicas de tu Wiki en pruebas JUnit normales: si alguien cruza una frontera prohibida o crea ciclos entre paquetes, el build falla en rojo automáticamente en 500 milisegundos.
+
+<details>
+<summary>Capa 1: Versión esencial — Reglas de capas y dependencias</summary>
 
 ```java
 public class ArchRuleExample {
-    static boolean allowed(String fromPackage, String toPackage) {
-        if (fromPackage.contains("domain") && toPackage.startsWith("spring")) return false;
-        if (fromPackage.contains("domain") && toPackage.contains("web")) return false;
-        return true;
-    }
+  static boolean allowed(String fromPackage, String toPackage) {
+    if (fromPackage.contains("domain") && toPackage.startsWith("org.springframework")) return false;
+    return true;
+  }
 
-    public static void main(String[] args) {
-        System.out.println("domain->util=" + allowed("com.aurora.domain", "java.util"));
-        System.out.println("domain->web=" + allowed("com.aurora.domain", "org.springframework.web"));
-    }
+  public static void main(String[] args) {
+    System.out.println("domain->util=" + allowed("com.aurora.domain", "java.util"));
+    System.out.println("domain->spring=" + allowed("com.aurora.domain", "org.springframework.web"));
+  }
 }
 ```
 
-```bash
-javac ArchRuleExample.java
-java ArchRuleExample
+Ejemplo real con ArchUnit `@AnalyzeClasses(packages = "com.aurora")`:
+
+```java
+@ArchTest
+static final ArchRule dominioLimpio =
+    noClasses().that().resideInAPackage("..domain..")
+        .should().dependOnClassesThat().resideInAnyPackage("..controller..", "..infra..", "org.springframework.web..");
 ```
 
-Salida esperada:
+</details>
 
-```text
-domain->util=true
-domain->web=false
-```
+<details>
+<summary>Capa 2: Profundización profesional — Prevenir ciclos y verificar anotaciones</summary>
 
-El error más común es reglas solo en documentación. El síntoma es erosión arquitectónica gradual. La causa es sin enforcement automático. La corrección es ArchUnit en CI con reglas clave.
+Añade reglas para prohibir inyección por campo (`GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION`), prevenir dependencias cíclicas entre módulos verticales (`slices().matching("com.aurora.(*)..").should().beFreeOfCycles()`) y exigir que toda clase en `..controller..` termine en `Controller`.
 
-### Tema 5: SonarQube · Intermedio · 120 min
+</details>
 
-## SonarQube: calidad estática en CI
+> **Trampa común:** Dejar la arquitectura limpia únicamente en diagramas estáticos de Confluence que nadie consulta seis meses después.
 
-El equipo acumula deuda técnica: métodos de 300 líneas, complejidad ciclomática alta, duplicación y vulnerabilidades conocidas. Nadie las arregla porque "funciona". Cuando un bug crítico aparece, la causa es código que nadie quería tocar.
+### Glosario del tema
 
-SonarQube es como el inspector de calidad de una fábrica. No construye el producto, pero detecta defectos antes de que salgan. El quality gate es la línea de rechazo: si el producto no cumple estándares, no sale.
+- **ArchUnit**: librería Java que analiza bytecode compilado como pruebas unitarias JUnit para verificar capas, dependencias, ciclos y convenciones.
+- **Erosión arquitectónica**: degradación progresiva del diseño cuando la presión de entregas introduce acoplamientos atajo no bloqueados en CI.
+
+### Ejercicio verificable
+
+¿Cómo impides en toda la base de código que nuevos desarrolladores introduzcan `@Autowired` sobre atributos privados?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Agregando una prueba `@ArchTest static final ArchRule noFieldInjection = GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION;` en el suite de arquitectura que corre en cada PR.
+
+</details>
+
+---
+
+### Tema 5: Calidad estática y Quality Gates con SonarQube · Intermedio · 120 min
+
+> **Problema real:** Métodos gigantes de 400 líneas, excepciones tragadas (`catch (Exception ignored) {}`) y secretos pegados en código pasan sin alarma hasta que un bug grave aparece meses después en un módulo que nadie se atreve a tocar.
+
+> **Modelo mental:** El análisis estático (SonarQube / SpotBugs / ErrorProne / Checkstyle) automatiza las revisiones mecánicas repetitivas, aplicando el estándar **Clean as You Code** (el Quality Gate exige cero deuda y alta cobertura sobre el *código nuevo* introducido en cada PR).
+
+<details>
+<summary>Capa 1: Versión esencial — Quality Gate orientado a código nuevo</summary>
 
 ```java
 public class QualityGateExample {
-    static boolean gate(boolean testsPass, int criticalBugs, double newCoverage) {
-        return testsPass && criticalBugs == 0 && newCoverage >= 80.0;
-    }
+  static boolean gate(boolean testsPass, int criticalIssuesInNewCode, double newCodeCoverage) {
+    return testsPass && criticalIssuesInNewCode == 0 && newCodeCoverage >= 80.0;
+  }
 
-    public static void main(String[] args) {
-        System.out.println("gate-ok=" + gate(true, 0, 85.0));
-        System.out.println("gate-fail-bug=" + gate(true, 1, 90.0));
-    }
+  public static void main(String[] args) {
+    System.out.println("ok=" + gate(true, 0, 85.0));
+    System.out.println("fail-issue=" + gate(true, 1, 90.0));
+  }
 }
 ```
 
-```bash
-javac QualityGateExample.java
-java QualityGateExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Separar estilo vs semántica real</summary>
 
-```text
-gate-ok=true
-gate-fail-bug=false
-```
+Combina reglas automáticas de formato en build (Spotless / Checkstyle) para ahorrar discusiones de llaves/espacios en PRs, junto con análisis semántico SAST y detección de secretos (`gitleaks` / SonarQube security hotspots) bloqueantes solo ante hallazgos con valor real, evitando saturar al equipo con falsos positivos triviales.
 
-El error más común es ignorar quality gate. El síntoma es deuda crece sin control. La causa es no bloquear merges. La corrección es gate razonable y gradual, revisión de hallazgos.
+</details>
 
-### Tema 6: Floci para emular dependencias cloud en tests/CI · Avanzado · 120 min
+> **Trampa común:** Exigir 80% de cobertura global inmediata en un proyecto heredado gigante (bloquea todo) en vez de exigir la puerta de calidad estricta sobre **New Code** en cada Pull Request.
 
-## Floci: emular cloud en tests/CI
+### Glosario del tema
 
-Un microservicio de Tienda Aurora usa S3 y SQS de AWS. En CI no hay cuenta cloud ni credenciales seguras. El equipo usa mocks de SDK, pero nunca valida serialización, permisos básicos ni wiring real. En producción, una diferencia de API o configuración causa fallos.
+- **Quality Gate**: conjunto de umbrales binarios (bugs, vulnerabilidades, duplicación, cobertura en código nuevo) que aprueban o bloquean el merge en CI.
+- **Clean as You Code**: metodología que enfoca los quality gates en garantizar calidad en todo código nuevo o modificado sin paralizar entregas sobre código legado.
 
-Floci es como un decorado de estudio: parece AWS para las llamadas que importan en tests, pero no es AWS real. Sirve para validar integración local sin costo ni credenciales reales. El error es confundir el decorado con el set real.
+### Ejercicio verificable
+
+¿Qué riesgo conlleva obligar arbitrariamente un 90% de cobertura por porcentaje puro en un PR sin revisión humana?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Fomenta tests "teatro" que invocan getters/setters y mocks sin aserciones significativas solo para pintar líneas en verde mientras las ramas de error y borde siguen sin probarse.
+
+</details>
+
+---
+
+### Tema 6: Emulación local de nube en CI con Floci · Avanzado · 120 min
+
+> **Problema real:** Tus microservicios suben facturas a S3 o envían mensajes a SQS/SNS de AWS, pero en CI no existe acceso ni credenciales cloud. Al usar mocks simples de SDK en memoria, en producción explota por nombres de cola, serialización o políticas de endpoint mal configuradas.
+
+> **Modelo mental:** Un emulador local compatible con API AWS (como **Floci**) actúa como escenario de pruebas sin coste: te permite validar configuración real de SDK v2 (`endpointOverride`), serialización, creación de buckets/colas y flujos completos sin salir de localhost/Docker, reservando un smoke acotado en entorno sandbox real para IAM y límites cloud reales.
+
+<details>
+<summary>Capa 1: Versión esencial — Override explícito de endpoint por entorno</summary>
 
 ```java
 public class FlociConfigExample {
-    record ClientCfg(String endpoint, String creds, String region) {}
+  record ClientCfg(String endpoint, String creds, String region) {}
 
-    static ClientCfg cfg(boolean emulator) {
-        if (emulator) return new ClientCfg("http://localhost:4566", "test/test", "us-east-1");
-        return new ClientCfg("https://s3.amazonaws.com", "iam-role", "us-east-1");
-    }
+  static ClientCfg cfg(boolean useEmulator) {
+    if (useEmulator) return new ClientCfg("http://localhost:4566", "test/test", "us-east-1");
+    return new ClientCfg("https://s3.amazonaws.com", "iam-role-default-chain", "us-east-1");
+  }
 
-    public static void main(String[] args) {
-        System.out.println("emulator=" + cfg(true));
-        System.out.println("cloud-creds=" + cfg(false).creds());
-    }
+  public static void main(String[] args) {
+    System.out.println("emulator=" + cfg(true));
+    System.out.println("prod=" + cfg(false).creds());
+  }
 }
 ```
 
-```bash
-javac FlociConfigExample.java
-java FlociConfigExample
-```
+Nunca metas condicionales `if (local)` dentro del código de dominio: inyecta `aws.endpoint` opcionalmente vía configuración (`application-test.yml` / Spring Cloud AWS) para que en producción use el chain IAM estándar por defecto.
 
-Salida esperada:
+</details>
 
-```text
-emulator=ClientCfg[endpoint=http://localhost:4566, creds=test/test, region=us-east-1]
-cloud-creds=iam-role
-```
+<details>
+<summary>Capa 2: Profundización profesional — Alcance realista del emulador frente a AWS real</summary>
 
-El error más común es asumir paridad total. El síntoma es test pasa en CI, falla en AWS. La causa es emulador no cubre IAM/cuotas/latencia/features. La corrección es emulador para feedback rápido + smoke selectivo en cloud real.
+Los emuladores locales validan integración de código cliente, formatos XML/JSON, rutas S3 y mensajería SQS/SNS. **No simulan** cuotas reales de cuenta, políticas IAM granulares de organización ni latencia real entre zonas de disponibilidad: valida esos aspectos con tests de humo controlados en una cuenta sandbox aislada antes de producción.
 
-## Cierre
+</details>
 
-Testing en microservicios es economía de confianza: rápido en unit/slice, realista en integración, contractual en fronteras, arquitectónico en CI y con quality gates que bloquean deuda nueva. Tienda Aurora se prueba con Testcontainers para DB, Pact para contratos, ArchUnit para arquitectura y SonarQube para calidad estática. Gradle coordina el build multi-módulo con dependencias por servicio.
+> **Trampa común:** Hardcodear credenciales ficticias `"test"/"test"` o `pathStyleAccessEnabled(true)` dentro del bean principal de producción por conveniencia del test local.
 
-## Checklist
+### Glosario del tema
 
-- Distingues unit, slice, integration, contract, e2e.
-- No mockeas lo que necesitas validar como integración.
-- Contratos versionados para servicios independientes.
-- Reglas de arquitectura en CI.
-- Quality gate con señal útil.
-- Emulador para feedback rápido, cloud real para riesgos críticos.
+- **`endpointOverride`**: configuración del SDK AWS para apuntar llamadas de clientes S3/SQS hacia un emulador local en vez de AWS público.
+- **IAM Role / Default Credentials Chain**: mecanismo recomendado en nube para autenticar aplicaciones sin claves estáticas hardcodeadas.
+
+### Ejercicio verificable
+
+¿Qué diferencia crítica sigue existiendo aunque tus pruebas pasen al 100% contra Floci u otro emulador local?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Permisos reales IAM (principio de menor privilegio), políticas de bucket/KMS, cuotas concurrentes y tiempos reales de red hacia AWS siguen requiriendo verificación periódica en un entorno staging/sandbox cloud real.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+Testing profesional en microservicios significa invertir cada tipo de prueba donde mayor señal aporta: unitarios instantáneos sobre lógica de dominio, slices WebMVC sobre fronteras HTTP, Testcontainers para motor SQL/cache reales, Pact contra rupturas entre equipos, ArchUnit para proteger límites estructurales y Floci en CI para dependencias cloud.

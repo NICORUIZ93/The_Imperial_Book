@@ -3,8 +3,13 @@
     <span>Buscar en este track</span>
     <input id="topic-search" type="search" aria-label="Buscar temas del track" placeholder="Ej. mapas, seguridad, Riverpod…" [value]="topicQuery()" (input)="updateQuery($event)" />
   </label>
+  <div class="stack-filter" *ngIf="hasDualStack()" role="group" aria-label="Filtrar por stack">
+    <button type="button" [class.active]="stackFilter() === 'all'" (click)="setStackFilter('all')">Todos</button>
+    <button type="button" [class.active]="stackFilter() === 'spring'" (click)="setStackFilter('spring')">Spring</button>
+    <button type="button" [class.active]="stackFilter() === 'node'" (click)="setStackFilter('node')">Node</button>
+  </div>
   <p class="topic-search-empty" *ngIf="topicQuery() && !hasSearchMatches()" role="status" aria-live="polite">No hay temas que coincidan con «{{ topicQuery() }}».</p>
-  <div class="lesson-index-group" *ngFor="let group of groups()">
+  <div class="lesson-index-group" *ngFor="let group of groups()" [hidden]="!hasVisibleModules(group)">
     <span class="lesson-index-level">{{ levelLabel(group.level) }}</span>
     <div class="module-entry" *ngFor="let module of group.modules" [hidden]="!moduleMatches(module)">
       <a
@@ -18,6 +23,7 @@
         <span class="sr-only">{{ status(module.id) === 'done' ? 'Completado' : status(module.id) === 'current' ? 'Módulo actual' : 'Pendiente' }}</span>
         <span class="lesson-index-number">{{ module.id.toString().padStart(2, '0') }}</span>
         <span class="lesson-index-title">{{ module.shortTitle }}</span>
+        <span class="stack-mini" *ngIf="stackLabel(module) as stack" [class.spring]="stack === 'Spring'" [class.node]="stack === 'Node'">{{ stack }}</span>
         <span class="topic-count">{{ topicIndex.topics(trackId, module.id).length }}</span>
       </a>
       <div class="module-topics" *ngIf="topicQuery().length > 0">

@@ -1,211 +1,257 @@
-# Módulo 4 · Testing en Node.js
+# Módulo 4 · Testing profesional en Node.js
 
-Testing en microservicios Node no es solo “tener Jest”: es elegir el nivel correcto para cada riesgo. Unit tests dan velocidad, Supertest verifica el contrato HTTP, Pact verifica contratos entre servicios y Testcontainers acerca la integración a una dependencia real.
+Probar un microservicio en Node.js exige equilibrio entre velocidad y confianza: pruebas unitarias rápidas con **Jest** (o `node:test` nativo en Node 24) para reglas puras de dominio, **Supertest** para verificar middlewares, validación y códigos HTTP sin levantar puertos manuales, **Contract Testing (Pact)** contra rupturas entre equipos y **Testcontainers** para validar queries reales contra PostgreSQL o Redis en lugar de simular el SQL en memoria.
 
-**Entorno de referencia verificado (2026-05-22):** Node.js v24.18.0. Ejemplos ejecutan con Node estándar. Jest, Supertest, Pact y Testcontainers requieren dependencias; se incluyen comandos y **Nota de verificación**.
+## Objetivos del módulo
+
+- Diseñar pruebas unitarias aisladas y rápidas para reglas de negocio evitando abusar de mocks sobre la lógica propia.
+- Verificar contratos HTTP completos (rutas, headers, payloads inválidos `400`, status `201`) mediante Supertest o `fetch` contra puertos efímeros cerrando siempre recursos.
+- Proteger integraciones entre servicios Node.js independientes usando Pact consumer-driven contracts.
+- Validar consultas reales, índices y migraciones levantando PostgreSQL efímero con Testcontainers for Node.
 
 ## Aprende construyendo
 
-### Tema 1: Jest · Intermedio · 120 min
+### Tema 1: Pruebas unitarias con Jest / `node:test` · Intermedio · 120 min
 
-Caso guía: probar una regla de cálculo sin levantar servidor ni DB.
+> **Problema real:** Un desarrollador mockea la función de impuestos, el formateador y el repositorio para probar una función de facturación de 10 líneas; el test simplemente repite lo que hace el mock y pasa verde incluso con la fórmula de cálculo rota.
 
-#### Test runner y aserciones
+> **Modelo mental:** Reserva los tests unitarios para funciones puras, políticas y casos de borde (cero, negativos, redondeos, desbordamientos) donde el código real se ejecuta tal cual en menos de un milisegundo.
 
-**Definición formal.** Jest es un framework de testing para JavaScript/TypeScript con runner, aserciones, mocks y cobertura.
-
-**Para qué sirve.** Feedback rápido en lógica pura y unidades aisladas.
-
-**Cuándo usarlo / cuándo no.** Úsalo para reglas de negocio, utilidades y adaptadores con dobles. No lo uses como único nivel para APIs o integración DB.
-
-**Ejemplo mínimo enfocado (ejecutable con Node como test simple).**
-
-```bash
-mkdir -p nm3-jest-like
-cd nm3-jest-like
-```
-
-Crea el archivo `calc.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Aserciones puras y casos de borde en Node 24</summary>
 
 ```js
+// calc.mjs
 export function total(qty, price) {
-  if (qty <= 0) throw new Error('qty');
+  if (!Number.isInteger(qty) || qty <= 0) throw new Error('qty must be positive integer');
   return qty * price;
 }
 ```
 
-Crea el archivo `calc.test.mjs`:
-
 ```js
+// calc.test.mjs
 import assert from 'node:assert/strict';
 import { total } from './calc.mjs';
 
 assert.equal(total(2, 10), 20);
-assert.throws(() => total(0, 10), /qty/);
+assert.throws(() => total(0, 10), /positive/);
 console.log('ok');
 ```
 
-```bash
-node calc.test.mjs
-```
+En Node.js 24 el runner integrado `node --test` (y con Jest `npx jest`) descubre automáticamente `*.test.mjs` sin configuración pesada cuando solo necesitas lógica pura y mocks puntuales.
 
-**Caso de uso real.** Cálculo de impuestos, reglas de elegibilidad, mapeo DTO.
+</details>
 
-**Error común.** Mockear todo. **Síntoma.** tests verdes, producción rota. **Causa.** no se prueba integración real. **Corrección.** pirámide balanceada.
+<details>
+<summary>Capa 2: Profundización profesional — Pirámide equilibrada y mutación</summary>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `ok`. **Nota:** Jest real: `npm i -D jest` y `npx jest`.
+- **Regla práctica**: nunca hagas mock de lo que estás intentando validar ni de estructuras simples de datos. Simula únicamente dependencias con efectos externos (reloj del sistema `Date.now`, clientes HTTP externos, random UUID).
+- Cuida el tiempo del suite unitario: debe ejecutarse completo en < 2 segundos para mantener el flujo TDD en cada guardado.
 
-### Tema 2: Supertest · Intermedio · 90 min
+</details>
 
-Caso guía: probar `GET /health` sin abrir puerto manualmente en el test.
+> **Trampa común:** Alcanzar 100% de cobertura en Jest mockeando completamente Prisma/HTTP sin probar jamás una petición ni una consulta SQL real.
 
-#### Test HTTP de integración de capa web
+### Glosario del tema
 
-**Definición formal.** Supertest es una librería para probar servidores HTTP Node (especialmente Express) haciendo requests y aserciones sobre status/body/headers.
+- **`node:test` / Jest**: ejecutores de pruebas unitarias con soporte de aserciones, timers falsos y reporting de cobertura.
+- **Caso borde**: entrada límite (cero, negativo, string vacío, fecha bisiesta) donde fallan la mayoría de los cálculos reales.
 
-**Para qué sirve.** Verificar contrato HTTP, middleware, validación y códigos de error.
+### Ejercicio verificable
 
-**Cuándo usarlo / cuándo no.** Úsalo para capa web/API. No lo uses para probar lógica pura que no necesita HTTP.
+¿Qué dos casos límite mínimos debería validar siempre una prueba unitaria de `applyDiscount(amount, percent)`?
 
-**Ejemplo mínimo enfocado (ejecutable con Node fetch).**
+<details>
+<summary>Ver solución comentada</summary>
 
-```bash
-mkdir -p nm3-http
-cd nm3-http
-```
+Al menos `percent < 0` o `percent > 100` (debe rechazar con error explícito), `amount <= 0` y redondeo monetario exacto en decimales (preferiblemente trabajando internamente en centavos enteros antes que `float`).
 
-Crea el archivo `app.mjs`:
+</details>
 
-```js
-import http from 'node:http';
-export function createServer() {
-  return http.createServer((req, res) => {
-    if (req.url === '/health') {
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ ok: true }));
-      return;
-    }
-    res.writeHead(404).end();
-  });
-}
-```
+---
 
-Crea el archivo `app.test.mjs`:
+### Tema 2: Pruebas de integración HTTP con Supertest · Intermedio · 90 min
+
+> **Problema real:** Los tests HTTP arrancan el servidor fijo en el puerto `3000`, chocan cuando corren en paralelo (`EADDRINUSE`) y dejan handles abiertos que congelan el pipeline CI hasta agotar los 10 minutos de timeout.
+
+> **Modelo mental:** Importa tu instancia `app` de Express/NestJS **sin llamar a `app.listen(3000)` dentro del código exportado**. Supertest (o `server.listen(0)` en Node) enlaza un puerto efímero libre asignado por el sistema operativo, ejecuta la petición y cierra ordenadamente al terminar.
+
+<details>
+<summary>Capa 1: Versión esencial — Servidor efímero en puerto `0` y cierre limpio</summary>
 
 ```js
+// app.test.mjs
 import assert from 'node:assert/strict';
-import { createServer } from './app.mjs';
+import http from 'node:http';
 
-const server = createServer();
+const server = http.createServer((req, res) => {
+  if (req.url === '/health') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+    return;
+  }
+  res.writeHead(404).end();
+});
+
 server.listen(0, '127.0.0.1', async () => {
-  const { port } = server.address();
-  const r = await fetch(`http://127.0.0.1:${port}/health`);
-  assert.equal(r.status, 200);
-  const body = await r.json();
-  assert.equal(body.ok, true);
-  console.log('ok');
-  server.close();
+  try {
+    const { port } = server.address();
+    const r = await fetch(`http://127.0.0.1:${port}/health`);
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { ok: true });
+    console.log('ok');
+  } finally {
+    server.close();
+  }
 });
 ```
 
-```bash
-node app.test.mjs
-```
+Con Supertest (`npm i -D supertest`): `await request(app).post('/orders').send({ sku: '' }).expect(400)`.
 
-**Caso de uso real.** Verificar 400 ante payload inválido y 201 ante creación.
+</details>
 
-**Error común.** No cerrar servidor. **Síntoma.** test cuelga, CI timeout. **Causa.** handles abiertos. **Corrección.** `close()`/`afterAll`.
+<details>
+<summary>Capa 2: Profundización profesional — Separar `app.js` de `server.js`</summary>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `ok`. **Nota:** Supertest real: `npm i -D supertest`.
+Separa `createApp()` (configuración de rutas, middlewares, error handlers) de `server.ts` (donde llamas `listen()`). Así Supertest y Jest pueden cargar `app` limpiamente en paralelo sin colisiones de puertos ni timers colgantes (`afterAll(() => pool.end())`).
 
-### Tema 3: Contract Testing con Pact · Avanzado · 120 min
+</details>
 
-Caso guía: frontend espera `id` string, backend cambia a number.
+> **Trampa común:** Ejecutar `app.listen(3000)` como efecto secundario al importar el módulo principal, provocando colisiones de puerto en CI y procesos colgados al acabar los tests.
 
-#### Contrato consumer-driven
+### Glosario del tema
 
-**Definición formal.** Contract testing verifica que provider y consumer cumplen un contrato compartido. En Pact, el consumer genera expectativas y el provider las verifica.
+- **Supertest**: librería Node.js sobre `superagent` que inyecta peticiones HTTP contra una app Express/Koa/NestJS administrando el ciclo del socket automáticamente.
+- **Handle abierto**: timer, socket o pool activo que impide salir limpiamente a Node.js al finalizar las aserciones.
 
-**Para qué sirve.** Detectar rupturas de integración antes de desplegar.
+### Ejercicio verificable
 
-**Cuándo usarlo / cuándo no.** Úsalo entre servicios/equipos con despliegue independiente. No reemplaza tests unitarios ni e2e selectivos.
+Si Jest muestra el aviso `Jest did not exit one second after the test run has completed`, ¿qué olvidaste cerrar probablemente en tus pruebas?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Un recurso abierto en background: conexiones de PostgreSQL/Prisma (`await prisma.$disconnect()`), clientes Redis, servidores HTTP iniciados a mano sin `server.close()` o intervalos `setInterval` sin `clearInterval`.
+
+</details>
+
+---
+
+### Tema 3: Contract Testing con Pact en Node.js · Avanzado · 120 min
+
+> **Problema real:** El BFF en Node.js espera `{ id: "102" }` como string; el microservicio proveedor en Java cambia `id` a número entero `102` y rompe silenciosamente las comparaciones estrictas `===` en JavaScript.
+
+> **Modelo mental:** Pact genera un archivo JSON de contrato desde el test del consumidor Node (`@pact-foundation/pact`) especificando exactamente forma y tipo esperado (`Matchers.string('102')`), que el proveedor verifica automáticamente contra su código en su propio pipeline CI.
 
 ```mermaid
 flowchart LR
-  C[Consumer test] --> PACT[Pact file]
-  PACT --> V[Provider verification]
+  C[Consumer Node Test] --> PACT[Archivo Pact JSON]
+  PACT --> V[Verificacion en Provider CI]
 ```
 
-**Ejemplo mínimo enfocado (ejecutable: contrato JSON).**
-
-```bash
-mkdir -p nm3-pact
-cd nm3-pact
-```
-
-Crea el archivo `contract.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Verificar forma y tipo en frontera</summary>
 
 ```js
-const contract = { request: { path: '/orders/1' }, response: { status: 200, body: { id: '1' } } };
-const actual = { id: '1' };
-console.log(typeof actual.id === typeof contract.response.body.id);
+// contract.mjs
+const expectedShape = { path: '/orders/1', status: 200, body: { id: '1' } };
+const providerResponse = { id: '1', createdAt: '2026-12-05T10:00:00Z' };
+
+const matches =
+  typeof providerResponse.id === typeof expectedShape.body.id;
+
+console.log('contract-valid:', matches); // true incluso con campos aditivos
 ```
 
-```bash
-node contract.mjs
-```
+</details>
 
-**Caso de uso real.** Consumer publica pact; provider CI falla si rompe campo requerido.
+<details>
+<summary>Capa 2: Profundización profesional — Evitar pruebas E2E acopladas</summary>
 
-**Error común.** Usar Pact como E2E completo. **Síntoma.** suite lenta y frágil. **Causa.** mal nivel de test. **Corrección.** contracts para forma/semántica, pocos E2E.
+No uses Pact para probar lógica interna ni secuencias complejas de negocio de diez pasos; limítalo a asegurar la forma y reglas de serialización/deserialización de peticiones REST y mensajes Kafka/RabbitMQ entre productor y consumidor reales.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`. **Nota:** Pact real requiere `@pact-foundation/pact`.
+</details>
 
-### Tema 4: Testcontainers para Node · Avanzado · 120 min
+> **Trampa común:** Asertar igualdad rígida sobre fechas o IDs generados (`"2026-12-05..."`) en contratos en vez de matchers estructurales de formato (`Matchers.iso8601DateTime()` / `Matchers.uuid()`).
 
-Caso guía: probar repositorio contra Postgres real, no contra mock.
+### Glosario del tema
 
-#### Dependencias efímeras reales
+- **Matcher de Pact**: regla declarativa por tipo/patrón (`integer`, `string`, `iso8601`) que evita fragilidad por valores aleatorios en contratos.
+- **Consumer-Driven Contract**: mecanismo donde el cliente define qué necesita y el servidor demuestra en cada commit que no lo rompe.
 
-**Definición formal.** Testcontainers levanta contenedores Docker efímeros para tests de integración, proporcionando dependencias reales aisladas.
+### Ejercicio verificable
 
-**Para qué sirve.** Aumentar confianza en queries, migraciones, drivers y configuración.
+¿Por qué falla un contrato en Node.js cuando el proveedor añade un campo opcional nuevo si escribiste mal el test del consumidor?
 
-**Cuándo usarlo / cuándo no.** Úsalo para integración DB/broker. No lo uses para cada unit test; es más lento.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Ejemplo mínimo enfocado (ejecutable: decisión de nivel).**
+Si el consumidor compara `assert.deepEqual(res.body, { id: '1' })` (estricto de propiedades), cualquier campo nuevo agregado por el proveedor rompe el test aunque el consumidor real lo ignore sin problemas (violación del Principio de Robustez de Postel). Los contratos deben comprobar presencia y tipo de los campos consumidos, no ausencia de campos extras.
 
-```bash
-mkdir -p nm3-tc
-cd nm3-tc
-```
+</details>
 
-Crea el archivo `level.mjs`:
+---
+
+### Tema 4: Testcontainers para Node.js · Avanzado · 120 min
+
+> **Problema real:** Al simular consultas con arrays en memoria dentro de tests unitarios en Node, jamás descubres que tu índice único compuesto en PostgreSQL permite duplicados con `NULL` o que tu migración Prisma tiene un sintaxis SQL inválido.
+
+> **Modelo mental:** Con `@testcontainers/postgresql`, tu suite de integración levanta un contenedor Docker real y desechable de PostgreSQL en segundos, aplica todas las migraciones (`prisma migrate deploy`) y valida tus consultas SQL y transacciones reales en un entorno limpio.
+
+<details>
+<summary>Capa 1: Versión esencial — Matriz de decisión y configuración Node</summary>
 
 ```js
-function testLevel(needsRealDb) { return needsRealDb ? 'testcontainers' : 'unit'; }
+// level.mjs
+function testLevel(needsRealDb) {
+  return needsRealDb ? 'testcontainers-postgres' : 'unit-pure';
+}
 console.log(testLevel(true));
 console.log(testLevel(false));
 ```
 
-```bash
-node level.mjs
+Ejemplo básico en Vitest / Jest con `npm i -D testcontainers @testcontainers/postgresql`:
+
+```js
+import { PostgreSqlContainer } from '@testcontainers/postgresql';
+
+// en beforeAll con timeout generoso (60_000 ms) para pull/arranque inicial:
+const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+const connectionString = container.getConnectionUri();
+// Aplicar migraciones sobre connectionString y probar repositorios reales...
+// en afterAll: await container.stop();
 ```
 
-**Caso de uso real.** Test de migración Flyway/Prisma contra Postgres real en CI.
+</details>
 
-**Error común.** Hacer integración sin limpiar estado. **Síntoma.** tests flaky. **Causa.** datos compartidos. **Corrección.** contenedor efímero, transacción/cleanup.
+<details>
+<summary>Capa 2: Profundización profesional — Aislamiento y velocidad en suites Node</summary>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `testcontainers`, `unit`. **Nota de verificación:** Testcontainers real requiere Docker daemon y `npm i -D testcontainers @testcontainers/postgresql`.
+1. Arranca el contenedor PostgreSQL una sola vez en un `globalSetup` o suite padre en lugar de crear un contenedor por cada archivo `.test.js`.
+2. Aísla cada test truncando tablas (`TRUNCATE ... RESTART IDENTITY CASCADE`) o ejecutando cada prueba dentro de una transacción que hace `ROLLBACK` al terminar.
 
-## Cierre
+</details>
 
-La pirámide de testing en Node equilibra velocidad y confianza: unit para reglas, HTTP para contrato web, Pact para contratos entre servicios y Testcontainers para integración realista.
+> **Trampa común:** Dejar el timeout por defecto de Jest (5 segundos) en pruebas Testcontainers: la primera descarga o arranque de PostgreSQL tarda unos segundos extra y fallará por timeout falsamente.
 
-## Checklist
+### Glosario del tema
 
-- Elijo nivel de test por riesgo.
-- Pruebo errores y no solo happy path.
-- Cierro recursos en tests HTTP.
-- Uso contratos para evitar rupturas entre equipos.
-- Uso dependencias reales efímeras cuando el mock miente.
+- **`@testcontainers/postgresql`**: paquete oficial para controlar contenedores PostgreSQL efímeros mediante la API Node de Testcontainers.
+- **Aislamiento entre tests**: garantía de que los registros creados por un caso de prueba no contaminan las aserciones de pruebas posteriores.
+
+### Ejercicio verificable
+
+¿Cómo garantizas que 30 pruebas de integración en Node contra un mismo PostgreSQL Testcontainer no fallen al correr por datos residuales entre tests?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Limpiando tablas explícitamente en `beforeEach` (`TRUNCATE orders, outbox RESTART IDENTITY CASCADE`) o generando identificadores/tenants únicos por test mientras cada suite cierra sus clientes al terminar (`afterAll`).
+
+</details>
+
+---
+
+## Cierre del módulo
+
+Un pipeline de testing fiable en Node.js combina ejecución instantánea en lógica pura con Jest/`node:test`, cobertura de borde HTTP mediante Supertest en puertos efímeros, contratos Pact para integraciones desacopladas y Testcontainers con motores reales allí donde el mock oculta bugs de SQL o migraciones.

@@ -3,7 +3,7 @@
   <div class="lesson-layout" [class.focus-mode="focusMode()"] [class.book-reading]="bookActive()">
     <article class="lesson">
       <nav class="book-pagebar" *ngIf="bookActive()" aria-label="Páginas del capítulo">
-        <a class="book-home" routerLink="/catalogo">Catálogo</a>
+        <a class="book-home" routerLink="/">Catálogo</a>
         <span class="book-running-head"><strong>{{ m.shortTitle }}</strong></span>
         <div class="book-pager">
           <button type="button" class="book-pager-button" [disabled]="!bookHasPrevious()" aria-keyshortcuts="ArrowLeft" aria-label="Página anterior" (click)="previousBookPage()">←</button>
@@ -35,6 +35,21 @@
         <div class="lesson-meta">
           <span><lucide-icon [img]="icons.Clock3" /> {{ m.duration }}</span>
           <a *ngIf="officialSource() as source" [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
+        </div>
+        <div class="reading-toolbar" role="region" aria-label="Barra de lectura">
+          <span class="toolbar-progress">{{ readingProgress() | number:'1.0-0' }}% leído</span>
+          <div class="reading-controls" aria-label="Controles de lectura">
+            <div class="font-size-group" role="group" aria-label="Tamaño de letra">
+              <button type="button" class="reading-chip" [disabled]="fontSize() <= 15" (click)="stepFontSize(-1)" aria-label="Reducir tamaño de letra">A-</button>
+              <span class="font-size-value">{{ fontSize() }}px</span>
+              <button type="button" class="reading-chip" [disabled]="fontSize() >= 22" (click)="stepFontSize(1)" aria-label="Aumentar tamaño de letra">A+</button>
+            </div>
+            <div class="theme-pill-group" role="group" aria-label="Tema de lectura">
+              <button type="button" class="reading-chip" [attr.aria-pressed]="themeService.theme() === 'light'" (click)="themeService.setTheme('light')">Claro</button>
+              <button type="button" class="reading-chip" [attr.aria-pressed]="themeService.theme() === 'sepia'" (click)="themeService.setTheme('sepia')">Sepia</button>
+              <button type="button" class="reading-chip" [attr.aria-pressed]="themeService.theme() === 'dark'" (click)="themeService.setTheme('dark')">Noche</button>
+            </div>
+          </div>
           <button type="button" class="focus-toggle book-mode-toggle" [attr.aria-pressed]="bookMode()" (click)="toggleBookMode()">
             {{ bookMode() ? 'Ver capítulo completo' : 'Leer como libro' }}
           </button>
@@ -121,7 +136,7 @@
 
       <section class="lesson-panel">
         <div *ngIf="lessonLoading()" class="lesson-skeleton" role="status" aria-live="polite">Cargando lección…</div>
-        <div *ngIf="!lessonLoading() && lessonHtml() as html" #lessonContent class="lesson-markdown" [innerHTML]="html" (click)="copyCode($event)"></div>
+        <div *ngIf="!lessonLoading() && lessonHtml() as html" #lessonContent class="lesson-markdown" [style.--lesson-font-size.px]="fontSize()" [innerHTML]="html" (click)="copyCode($event)"></div>
         <div *ngIf="!lessonLoading() && lessonError() as error" class="lesson-error" role="alert">
           <strong>No pudimos abrir esta lección</strong>
           <p>{{ error }} Tu progreso está seguro.</p>

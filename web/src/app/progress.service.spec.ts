@@ -127,4 +127,41 @@ describe('ProgressService', () => {
       .toThrowError('La copia contiene progreso inválido para la ruta "java".');
     expect(service.isTopicComplete('java', 1, 'tema-2')).toBe(true);
   });
+
+  it('keeps in-memory progress and surfaces a clear error on import if localStorage throws', () => {
+    const service = TestBed.inject(ProgressService);
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    };
+    try {
+      expect(() => service.toggleModuleComplete('java', 0)).not.toThrow();
+      expect(service.isModuleComplete('java', 0)).toBe(true);
+
+      const backup = service.exportProgress();
+      expect(() => service.importProgress(backup))
+        .toThrowError('No hay espacio disponible en el navegador para guardar la copia.');
+    } finally {
+      Storage.prototype.setItem = originalSetItem;
+    }
+  });
+
+  it('migrates backups exported before v5 renumbering (e.g. devops, spring-microservices)', () => {
+    const service = TestBed.inject(ProgressService);
+    const legacyBackup = JSON.stringify({
+      format: 'academia-floci-progress',
+      version: 1,
+      renumberingVersion: 4,
+      exportedAt: new Date().toISOString(),
+      tracks: {
+        devops: { completedModules: [0], completedExercises: ['0:ejercicio-1'] },
+        'spring-microservices': { completedModules: [0, 1], completedExercises: [] },
+      },
+    });
+
+    service.importProgress(legacyBackup);
+    expect(service.isModuleComplete('linux', 0)).toBe(true);
+    expect(service.isExerciseComplete('linux', 0, 'ejercicio-1')).toBe(true);
+    expect(service.isModuleComplete('microservicios', 0)).toBe(true);
+  });
 });

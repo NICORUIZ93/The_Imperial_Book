@@ -4,11 +4,17 @@
 
 Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escribe manualmente los archivos fuente y de configuración indicados; no copies proyectos prefabricados ni reutilices archivos o bases de datos de otros temas. `npm init -y` crea el `package.json`, que después editas para declarar ESM. Las migraciones y el cliente de Prisma sí se generan con sus comandos, pero siempre a partir del schema que escribiste en este tema.
 
-
 ### Tema 1: PostgreSQL desde Node con el driver puro · Intermedio · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Problema real:** Concatenar variables de usuario dentro de consultas SQL (`"WHERE email = '" + email + "'"`) abre brechas críticas de SQL Injection y agota conexiones si creas clientes nuevos en cada petición.
+
+> **Modelo mental:** El driver `pg` mantiene un pool compartido y separa los datos de la sintaxis SQL mediante placeholders posicionales (`$1, $2`), enviando texto SQL y parámetros por separado al motor PostgreSQL.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Usa siempre **`pool.query(sql, [param1, param2])`** con parámetros `$1, $2`, jamás interpolación `${...}` en strings SQL.
+- Crea **un único `new pg.Pool(...)`** por proceso Node.js reutilizable en toda la aplicación y ciérralo al apagar (`SIGTERM`).
 
 </details>
 
@@ -70,8 +76,12 @@ DATABASE_URL=postgresql://academia:academia_local@127.0.0.1:5433/ejemplo_pg
 
 ### Tema 2: Prisma — schema, migraciones y queries tipadas · Intermedio · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** Prisma compila un schema declarativo en tipos TypeScript exactos y migraciones SQL versionadas (`prisma migrate`), manteniendo siempre un singleton `PrismaClient` y vigilando las relaciones cargadas para evitar consultas N+1.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Define modelos e índices en `schema.prisma`, aplica migraciones reproducibles en CI/producción con `npx prisma migrate deploy` (nunca `db push` en prod) y reutiliza un solo `PrismaClient`.
 
 </details>
 
@@ -143,8 +153,12 @@ model Tarea {
 
 ### Tema 3: Pool de conexiones y transacciones · Intermedio · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** En operaciones compuestas (`descontar stock` + `crear pedido`), `BEGIN ... COMMIT ... ROLLBACK` sobre una **misma conexión del pool** (`try / catch / finally { client.release() }`) impide estados a medias y protege frente a condiciones de carrera usando `WHERE stock >= $1` atómico en SQL.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Toma explícitamente una conexión (`await pool.connect()`), inicia `BEGIN`, usa actualizaciones condicionadas atómicas (`WHERE stock >= $1`), confirma `COMMIT` o ejecuta `ROLLBACK`, y libera siempre la conexión en **`finally { client.release(); }`**.
 
 </details>
 
@@ -260,8 +274,12 @@ node src/crear-pedido.js
 
 ### Tema 4: MongoDB con Mongoose y otras alternativas de ORM · Intermedio · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+> **Modelo mental:** Las bases documentales exigen validación en frontera igual que las relacionales; Mongoose impone esquemas en aplicación, `.lean()` acelera lecturas masivas sin hidratar instancias ODM, y debes elegir índices conscientes para evitar `COLLSCAN`.
+
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+- Define tipos, `required` e índices explícitos en tus `mongoose.Schema`, proyecta documentos planos con `.lean()` en consultas de solo lectura y evita referencias sin índices en colecciones grandes.
 
 </details>
 

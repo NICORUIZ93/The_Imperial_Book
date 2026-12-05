@@ -1,82 +1,24 @@
-# Módulo 2: API REST con Spring MVC
+# Módulo 2: APIs REST profesionales con Spring MVC
 
-Una API REST no es solo “poner @RestController”. Es un contrato: recursos, métodos HTTP, códigos de estado, validación, errores consistentes, DTOs, paginación y documentación.
+Una API REST en producción es mucho más que anotar clases con `@RestController`. Es un contrato explícito y evolutivo entre servicios o clientes: DTOs inmutables desacoplados del modelo de base de datos, validación declarativa en la frontera, errores estandarizados con RFC 9457 (`ProblemDetail`) o cuerpo uniforme, paginación acotada contra abusos, serialización JSON determinista con Jackson 3 (`JsonMapper`) y versionado compatible.
 
-## Proyecto verificado
+## Objetivos del módulo
 
-Directorio: `~/labs/aurora-sb2`.
-
-```text
-~/labs/aurora-sb2/
-├── pom.xml
-├── mvnw
-├── src/main/java/com/aurora/aurora_sb2/
-│   ├── ApiExceptionHandler.java
-│   ├── AuroraSb2Application.java
-│   ├── DemoApiController.java
-│   ├── GuiaRequest.java
-│   └── GuiaResponse.java
-└── src/test/java/com/aurora/aurora_sb2/
-    ├── AuroraSb2ApplicationTests.java
-    └── DemoApiTest.java
-```
-
-## Prerrequisitos y entorno observado
-
-```bash
-java -version
-./mvnw -version
-```
-
-```text
-openjdk version "27.0.1.0.2" 2026-10-21
-OpenJDK Runtime Environment Temurin-27.0.1.0.2+1 (build 27.0.1.0.2+1)
-OpenJDK 64-Bit Server VM Temurin-27.0.1.0.2+1 (build 27.0.1.0.2+1, mixed mode, sharing)
-```
-
-```text
-Apache Maven 3.10.1 (3afd8084b5629f80b97750906a719879ed4cd283)
-Maven home: /Users/nicolasruiz/.m2/wrapper/dists/apache-maven-3.10.1/987df3ef
-Java version: 27.0.1.0.2, vendor: Eclipse Adoptium, runtime: /Users/nicolasruiz/Library/Java/JavaVirtualMachines/temurin-27.jdk/Contents/Home
-Default locale: es_CO, platform encoding: UTF-8, time zone: America/Bogota
-OS name: "mac os x", version: "27.2", arch: "aarch64", family: "mac"
-```
-
-El proyecto declara `java.version=25`, usa Spring Boot 4.2.0 y `spring-boot-starter-webmvc` + `spring-boot-starter-validation`.
-
-## Bootstrap verificado desde start.spring.io
-
-```bash
-curl -fsSL -o /tmp/aurora-sb2.zip -G 'https://start.spring.io/starter.zip' \
-  -d type=maven-project -d language=java -d javaVersion=25 -d bootVersion=4.2.0 \
-  -d groupId=com.aurora -d artifactId=aurora-sb2 -d dependencies=web,validation
-unzip -q /tmp/aurora-sb2.zip -d ~/labs/aurora-sb2
-cd ~/labs/aurora-sb2
-./mvnw test
-```
+- Diseñar contratos HTTP seguros usando Java `record` DTOs y mapeo explícito (MapStruct) sin filtrar entidades JPA.
+- Validar peticiones en frontera con Bean Validation (`@Valid`, `@Validated`) y capturar fallos centralizadamente con `@RestControllerAdvice`.
+- Implementar paginación acotada (`Pageable` con tope máximo) para proteger memoria y base de datos.
+- Configurar OpenAPI con `springdoc`, Jackson `JsonMapper` y versionado nativo en Spring Framework 7 / Boot 4.
 
 ## Aprende construyendo
 
-### Tema 1: Por qué DTOs en vez de entidades directamente · Intermedio · 35 min
+### Tema 1: DTOs inmutables vs entidades expuestas · Intermedio · 35 min
 
-**Mecanismo.** Un DTO es un objeto de transporte. El controlador recibe DTO de entrada, el servicio transforma a modelo o comando, la persistencia usa entidad, y el controlador responde DTO de salida.
+> **Problema real:** Al devolver directamente tu `@Entity` JPA desde un controlador, alguien añade un campo `costoInterno` o `passwordHash` meses después y la API empieza a filtrarlo en producción — o un cliente envía `"role":"ADMIN"` en un `POST` y lo persiste por mass assignment.
 
-**Por qué existe.** Exponer la entidad mezcla contrato de API con diseño de persistencia.
+> **Modelo mental:** La entidad JPA es la trastienda del almacén (optimizada para tablas y relaciones); el DTO es el formulario y el ticket que entregas al cliente en mostrador. Cambiar la trastienda nunca debe romper el mostrador.
 
-**Implicaciones.** Hay que mantener mapeos explícitos o usar un mapper.
-
-**Confusión común.** Pensar que un DTO elimina toda lógica de transformación.
-
-#### `src/main/java/com/aurora/aurora_sb2/GuiaResponse.java`
-
-```java
-package com.aurora.aurora_sb2;
-
-public record GuiaResponse(Long id, String destino) {
-}
-```
-
-#### `src/main/java/com/aurora/aurora_sb2/GuiaRequest.java`
+<details>
+<summary>Capa 1: Versión esencial — Request y Response como Java records</summary>
 
 ```java
 package com.aurora.aurora_sb2;
@@ -85,207 +27,470 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record GuiaRequest(
-        @NotBlank(message = "destino es obligatorio")
-        @Size(max = 100, message = "destino no puede exceder 100 caracteres")
-        String destino
-) {
+    @NotBlank(message = "destino es obligatorio")
+    @Size(max = 100, message = "destino no puede exceder 100 caracteres")
+    String destino
+) {}
+
+public record GuiaResponse(Long id, String destino) {}
+```
+
+Los `record` son inmutables, expresivos, compatibles con Jackson y con Bean Validation desde la declaración de sus componentes.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Seguridad de contrato y status HTTP</summary>
+
+Al crear un recurso (`POST /guias`), el código semántico HTTP correcto cuando devuelves URI del nuevo recurso es `201 Created` con cabecera `Location`, usando `ServletUriComponentsBuilder`:
+
+```java
+@PostMapping("/guias")
+public ResponseEntity<GuiaResponse> crear(@Valid @RequestBody GuiaRequest request) {
+  GuiaResponse response = new GuiaResponse(secuencial.getAndIncrement(), request.destino());
+  guias.add(response);
+  URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+      .path("/{id}")
+      .buildAndExpand(response.id())
+      .toUri();
+  return ResponseEntity.created(location).body(response);
 }
 ```
 
-#### Salida del endpoint
+</details>
+
+> **Trampa común:** Reutilizar la entidad `@Entity` en `@RequestBody` ahorrando cinco líneas. Produce cargas perezosas inesperadas (`LazyInitializationException`), ciclos infinitos JSON (`@OneToMany`/`@ManyToOne`) y vulnerabilidades de mass assignment.
+
+### Glosario del tema
+
+- **DTO (Data Transfer Object)**: objeto plano que define exactamente qué entra y qué sale por un endpoint sin lógica de persistencia.
+- **Mass Assignment**: vulnerabilidad donde campos internos del dominio se sobrescriben porque el binder JSON acepta la entidad directa.
+
+### Ejercicio verificable
+
+Escribe un record `CrearClienteRequest` que valide `email` válido y `nombre` no vacío, y un `ClienteResponse` que excluya `documentoFiscal` o cualquier dato interno.
+
+<details>
+<summary>Ver solución comentada</summary>
+
+```java
+public record CrearClienteRequest(
+    @NotBlank String nombre,
+    @NotBlank @Email String email,
+    @NotBlank String documentoFiscal
+) {}
+
+public record ClienteResponse(Long id, String nombre, String email) {}
+```
+
+En el servicio, convierte de dominio a `ClienteResponse` omitiendo `documentoFiscal` salvo en endpoints administrativos autorizados.
+
+</details>
+
+---
+
+### Tema 2: Validación en frontera y respuesta controlada · Intermedio · 35 min
+
+> **Problema real:** Un payload con strings vacíos o negativos llega hasta la base de datos y falla con un críptico `PSQLException` traducido en un HTTP `500 Internal Server Error` que el frontend no sabe cómo mostrar.
+
+> **Modelo mental:** `@Valid` en el parámetro del controlador es el guardia de puerta: si el formulario incumple las reglas declaradas, ni siquiera entra al servicio de negocio y responde `400 Bad Request` al instante.
+
+<details>
+<summary>Capa 1: Versión esencial — Bean Validation en RequestBody</summary>
+
+Requiere `spring-boot-starter-validation`:
+
+```java
+@PostMapping("/guias")
+public ResponseEntity<GuiaResponse> crear(@Valid @RequestBody GuiaRequest request) {
+  GuiaResponse response = new GuiaResponse(secuencial.getAndIncrement(), request.destino());
+  guias.add(response);
+  return ResponseEntity.ok(response);
+}
+```
 
 ```bash
 curl -s -i -H 'Content-Type: application/json' -d '{"destino":""}' http://localhost:8080/guias
+# HTTP/1.1 400
+# {"code":"VALIDATION","message":"destino: destino es obligatorio"}
 ```
 
-```text
-HTTP/1.1 400
-{"code":"VALIDATION","message":" destino es obligatorio"}
-```
+</details>
 
-### Tema 2: Validación con Bean Validation y ResponseEntity · Intermedio · 35 min
+<details>
+<summary>Capa 2: Profundización profesional — Path/Query params y validación en cascada</summary>
 
-**Mecanismo.** Bean Validation declara restricciones con anotaciones. Spring MVC activa validación con `@Valid`; las fallas se convierten en `MethodArgumentNotValidException`.
+- `@Valid` valida objetos en `@RequestBody` y se propaga recursivamente a objetos anidados si añades `@Valid` también sobre el campo hijo.
+- Para validar `@RequestParam` o `@PathVariable` (`@Min(1) Long id`), anota la clase del controlador con `@Validated`: aquí Spring lanzará `HandlerMethodValidationException` (o `ConstraintViolationException` en capas de servicio).
 
-**Por qué existe.** Centralizar reglas evita validaciones dispersas.
+</details>
 
-**Implicaciones.** El validador necesita `spring-boot-starter-validation`.
+> **Trampa común:** Olvidar `@Valid` en campos DTO anidados (`@Valid DireccionRequest direccion`). Las restricciones dentro de `DireccionRequest` jamás se evaluarán si el campo padre no lleva `@Valid`.
 
-**Confusión común.** Pensar que `@Valid` no se aplica a records; los records admiten anotaciones.
+### Glosario del tema
 
-#### `src/main/java/com/aurora/aurora_sb2/DemoApiController.java`
+- **Bean Validation (Jakarta Validation)**: especificación estándar (`@NotNull`, `@NotBlank`, `@Positive`, `@Size`) ejecutada por Hibernate Validator.
+- **Fail-fast en frontera**: rechazar datos inválidos en la entrada HTTP antes de abrir transacciones de base de datos.
+
+### Ejercicio verificable
+
+Prueba qué ocurre en Java si validas un input antes de procesarlo versus dejar pasar `""`.
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Si olvidas `@Valid` junto a `@RequestBody`, Spring MVC deserializa el JSON normalmente y pasa `destino = ""` al controlador, provocando `200 OK` con basura persistida o fallos posteriores. Con `@Valid` y `spring-boot-starter-validation`, Spring detiene el flujo en el binder y lanza `MethodArgumentNotValidException`.
+
+</details>
+
+---
+
+### Tema 3: Errores centralizados con `@RestControllerAdvice` y `ProblemDetail` · Intermedio · 40 min
+
+> **Problema real:** Cada controlador tiene bloques `try/catch` distintos devolviendo formatos incompatibles (`{error:...}`, `{msg:...}` o HTML por defecto de Whitelabel), obligando a los clientes a programar diez parsers distintos.
+
+> **Modelo mental:** `@RestControllerAdvice` es la oficina central de atención de incidentes: cualquier excepción lanzada desde cualquier controlador cae allí y se traduce a un único formato estándar HTTP con estado claro y sin filtrar stack traces.
+
+<details>
+<summary>Capa 1: Versión esencial — Handler unificado de errores de validación</summary>
 
 ```java
-package com.aurora.aurora_sb2;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
-import jakarta.validation.Valid;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.config.EnableSpringDataWebSupport;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
-
-@EnableSpringDataWebSupport
-@RestController
-public class DemoApiController {
-
-    private final List<GuiaResponse> guias = new ArrayList<>();
-    private final AtomicLong secuencial = new AtomicLong(1);
-
-    @PostMapping("/guias")
-    public ResponseEntity<GuiaResponse> crear(@Valid @RequestBody GuiaRequest request) {
-        GuiaResponse response = new GuiaResponse(secuencial.getAndIncrement(), request.destino());
-        guias.add(response);
-        return ResponseEntity.ok(response);
-    }
-
-    @GetMapping("/guias")
-    public ResponseEntity<List<GuiaResponse>> listar(Pageable pageable) {
-        int size = Math.min(Math.max(pageable.getPageSize(), 1), 100);
-        int from = Math.max(pageable.getPageNumber(), 0) * size;
-        return ResponseEntity.ok(guias.subList(from, Math.min(from + size, guias.size())));
-    }
-}
-```
-
-### Tema 3: Manejo centralizado de errores con @ControllerAdvice · Intermedio · 40 min
-
-**Mecanismo.** `@RestControllerAdvice` agrupa handlers para excepciones de controllers.
-
-**Por qué existe.** Respuestas consistentes independientemente del controlador.
-
-**Implicaciones.** El advice debe traducir a status y cuerpo controlados.
-
-#### `src/main/java/com/aurora/aurora_sb2/ApiExceptionHandler.java`
-
-```java
-package com.aurora.aurora_sb2;
-
-import jakarta.validation.ConstraintViolationException;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
-
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorBody> manejo(MethodArgumentNotValidException ex) {
-        String destino = ex.getBindingResult().getFieldErrors().stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
-                .findFirst()
-                .orElse("entrada invalida");
-        return ResponseEntity.badRequest().body(new ErrorBody("VALIDATION", destino));
-    }
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<ErrorBody> manejarValidacion(MethodArgumentNotValidException ex) {
+    String detalle = ex.getBindingResult().getFieldErrors().stream()
+        .map(err -> err.getField() + ": " + err.getDefaultMessage())
+        .findFirst()
+        .orElse("entrada inválida");
+    return ResponseEntity.badRequest().body(new ErrorBody("VALIDATION", detalle));
+  }
 
-    @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ErrorBody> manejo(ConstraintViolationException ex) {
-        return ResponseEntity.badRequest().body(new ErrorBody("VALIDATION", String.join(",", ex.getConstraintViolations().stream().map(v -> v.getPropertyPath() + ": " + v.getMessage()).toList())));
-    }
+  @ExceptionHandler(ConstraintViolationException.class)
+  public ResponseEntity<ErrorBody> manejarConstraints(ConstraintViolationException ex) {
+    String detalle = ex.getConstraintViolations().stream()
+        .map(v -> v.getPropertyPath() + ": " + v.getMessage())
+        .collect(Collectors.joining(", "));
+    return ResponseEntity.badRequest().body(new ErrorBody("VALIDATION", detalle));
+  }
 
-    public record ErrorBody(String code, String message) {
-    }
+  public record ErrorBody(String code, String message) {}
 }
 ```
 
-### Tema 4: Lombok y MapStruct sin exponer datos internos · Intermedio · 35 min
+</details>
 
-**Mecanismo.** Lombok reduce boilerplate; MapStruct genera mappers.
+<details>
+<summary>Capa 2: Profundización profesional — RFC 9457 `ProblemDetail` nativo en Spring</summary>
 
-**Por qué existe.** Reducir ruido sin ocultar contrato.
-
-**Implicaciones.** En JPA se evita `@Data` ciego.
-
-**Confusión común.** `@Data` en entidad expone setters y mutable state.
-
-**Ejemplos.**
+Spring Boot soporta nativamente el estándar **RFC 9457 (`application/problem+json`)** mediante `ProblemDetail` (activable además con `spring.mvc.problemdetails.enabled=true`):
 
 ```java
-@Getter @Setter @Builder
-public class GuiaEntity {
-    private Long id;
-    private String destino;
+@ExceptionHandler(RecursoNoEncontradoException.class)
+public ProblemDetail manejarNoEncontrado(RecursoNoEncontradoException ex) {
+  ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+  pd.setTitle("Recurso no encontrado");
+  pd.setProperty("code", "NOT_FOUND");
+  return pd;
 }
 ```
 
+Regla de seguridad: los `5xx` internos nunca deben devolver mensajes de excepción SQL, rutas de servidor ni stack traces al cliente; loguéalos con `traceId` en servidor y responde un mensaje neutro con el mismo `traceId`.
+
+</details>
+
+> **Trampa común:** Capturar `Exception.class` devolviendo siempre `500` sin dejar pasar o extender `ResponseEntityExceptionHandler`, ocultando así errores `404`, `405 Method Not Allowed` o `415 Unsupported Media Type` como falsos `500`.
+
+### Glosario del tema
+
+- **`@RestControllerAdvice`**: interceptor transversal que agrupa `@ExceptionHandler` para todos los controladores REST.
+- **`ProblemDetail` (RFC 9457)**: formato JSON estándar para errores HTTP (`type`, `title`, `status`, `detail`, `instance`).
+
+### Ejercicio verificable
+
+Añade un handler para `IllegalArgumentException` o una excepción de dominio `SaldoInsuficienteException` mapeándola a `409 Conflict` con `ProblemDetail`.
+
+<details>
+<summary>Ver solución comentada</summary>
+
 ```java
-@Mapper(componentModel = "spring")
-interface GuiaMapper {
-    GuiaResponse toResponse(GuiaEntity entity);
+@ExceptionHandler(SaldoInsuficienteException.class)
+public ProblemDetail saldoInsuficiente(SaldoInsuficienteException ex) {
+  ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+  pd.setTitle("Conflicto de negocio");
+  pd.setProperty("errorCode", "INSUFFICIENT_BALANCE");
+  return pd;
 }
 ```
 
-Estos snippets son de intención y no se ejecutaron como parte del proyecto M2.
+</details>
 
-### Tema 5: OpenAPI con springdoc: el contrato como prueba · Avanzado · 40 min
+---
 
-**Mecanismo.** springdoc genera OpenAPI a partir de handlers.
+### Tema 4: Mapeo limpio y Lombok / MapStruct sin riesgos · Intermedio · 35 min
 
-**Por qué existe.** Documentar contrato sin leer implementación.
+> **Problema real:** Un desarrollador anota una `@Entity` JPA con `@Data` de Lombok; en un `Set` o log de depuración, `equals()` y `toString()` recorren relaciones bidireccionales y provocan `StackOverflowError` o decenas de consultas N+1 ocultas.
 
-**Nota honesta.** No se añadió la dependencia en el proyecto ejecutado para M2; el smoke se hizo con la API HTTP y el error de validación. La generación OpenAPI queda como extensión pendiente de verificación.
+> **Modelo mental:** Usa MapStruct para generar código de copia plano y verificable en compilación (cero reflexión lenta) y usa Lombok con bisturí (nunca `@Data` en entidades JPA).
 
-### Tema 6: Paginación HTTP con validación y un límite de recursos explícito · Avanzado · 40 min
-
-**Mecanismo.** `Pageable` con límite máximo.
-
-**Código.**
+<details>
+<summary>Capa 1: Versión esencial — MapStruct como traductor en compilación</summary>
 
 ```java
-int size = Math.min(Math.max(pageable.getPageSize(), 1), 100);
-int from = Math.max(pageable.getPageNumber(), 0) * size;
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
+public interface GuiaMapper {
+  GuiaResponse toResponse(GuiaEntity entity);
+}
 ```
 
-### Tema 7: JSON con Jackson 3: `JsonMapper`, fechas y valores por defecto nuevos · Avanzado · 35 min
+Con `unmappedTargetPolicy = ReportingPolicy.ERROR`, si alguien añade un campo nuevo a `GuiaResponse` y olvida mapearlo, el proyecto ni siquiera compila. Eso convierte olvidos en errores tempranos de build.
 
-**Mecanismo.** Jackson serializa JSON.
+</details>
 
-**Nota honesta.** Se documenta con versión Boot 4.2.0; no se amplió para fechas en este módulo.
+<details>
+<summary>Capa 2: Profundización profesional — Lombok seguro frente a Java moderno</summary>
 
-### Tema 8: Versionado de API nativo de Spring Framework 7 · Avanzado · 40 min
+- En DTOs de entrada/salida modernos usa **Java `record`** antes que `@Data` de Lombok.
+- En entidades JPA, si usas Lombok usa `@Getter` / `@Setter` específicos y excluye relaciones lazy en `@ToString(onlyExplicitlyIncluded = true)`. Implementa `equals`/`hashCode` sobre identidad estable de negocio (o ID cuando corresponda en JPA) y nunca con `@EqualsAndHashCode` automático sobre colecciones.
 
-**Mecanismo.** Versionado nativo en Spring Framework 7 / Spring Boot 4.
+</details>
 
-**Nota honesta.** Se dejó como nota porque el proyecto M2 no implementó versionado nativo; se usó path `/guias` sin versión.
+> **Trampa común:** `@Data` sobre clases `@Entity` con `@OneToMany`. Invocar `log.info("Entity {}", entity)` dispara carga perezosa de listas enteras o recursión infinita entre padre e hijo.
 
-## Verificación real
+### Glosario del tema
 
-Ejecutado el 2026-11-23 desde `~/labs/aurora-sb2`.
+- **MapStruct**: procesador de anotaciones Java que genera implementaciones concretas de mappers en tiempo de compilación.
+- **Contrato de `ReportingPolicy.ERROR`**: política que falla la compilación si un atributo destino queda sin asignar.
 
-```bash
-cd ~/labs/aurora-sb2
-./mvnw test
-./mvnw -q spring-boot:run
+### Ejercicio verificable
+
+¿Cómo evitas que MapStruct mapee silenciosamente a `null` un campo renombrado en un DTO?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Configurando `unmappedTargetPolicy = ReportingPolicy.ERROR` en `@Mapper` (o globalmente vía `-Amapstruct.unmappedTargetPolicy=ERROR` en `pom.xml`) y definiendo `@Mapping(source = "campoOrigen", target = "campoDestino")` cuando los nombres difieren.
+
+</details>
+
+---
+
+### Tema 5: OpenAPI con `springdoc`: contrato como prueba · Avanzado · 40 min
+
+> **Problema real:** La documentación del API en Wiki lleva seis meses desactualizada y los clientes móviles rompen en producción porque un campo pasó de opcional a obligatorio sin aviso.
+
+> **Modelo mental:** La especificación OpenAPI generada desde el propio código compilado convierte a la documentación en un artefacto vivo verificable automáticamente en CI.
+
+<details>
+<summary>Capa 1: Versión esencial — Activación rápida con springdoc-openapi</summary>
+
+Añadiendo `springdoc-openapi-starter-webmvc-ui`, la aplicación expone automáticamente `/v3/api-docs` (JSON) y `/swagger-ui.html`.
+
+```java
+@Operation(summary = "Crear guía de envío", responses = {
+    @ApiResponse(responseCode = "201", description = "Guía creada"),
+    @ApiResponse(responseCode = "400", description = "Payload inválido")
+})
+@PostMapping("/guias")
+public ResponseEntity<GuiaResponse> crear(@Valid @RequestBody GuiaRequest request) { ... }
 ```
 
-| Comando | Resultado |
-|---|---|
-| `./mvnw test` | `BUILD SUCCESS` tras corregir `@Valid` y soporte de `Pageable` |
-| `curl ... -d '{"destino":""}'` | `HTTP/1.1 400`, body `{"code":"VALIDATION","message":" destino es obligatorio"}` |
-| `GET /guias?page=0&size=2` | `HTTP/1.1 200` |
+</details>
 
-## Errores comunes y diagnóstico
+<details>
+<summary>Capa 2: Profundización profesional — Contract diff en CI</summary>
 
-| Síntoma | Causa probable | Diagnóstico | Corrección |
-|---|---|---|---|
-| `@Valid` no aplicaba validación | Falta `@Valid` en el parámetro | Revisar anotaciones del controller | Añadir `@Valid` |
-| `No primary or single unique constructor found for interface Pageable` | Soporte Spring Data Web no habilitado | Revisar dependencia y configuración | Añadir `@EnableSpringDataWebSupport` o configurar resolver |
-| Response 400 con body inesperado | Advice no manejaba la excepción | Revisar type de excepción | Añadir handler |
+1. En producción, restringe o desactiva Swagger UI pública (`springdoc.swagger-ui.enabled=false`) si el API es interna.
+2. En CI, descarga o valida `/v3/api-docs` en un test `MockMvc` para detectar cambios rupturistas antes de fusionar PRs (por ejemplo con herramientas de diff como `oasdiff`).
 
-## Cierre
+</details>
 
-Una API REST profesional es contrato + validación + errores + seguridad + documentación.
+> **Trampa común:** Dejar Swagger UI expuesto sin autenticación en un servicio de producción que maneja endpoints administrativos sensibles.
 
-## Checklist
+### Glosario del tema
 
-- Uso DTOs, no entidades expuestas.
-- Valido entrada con Bean Validation.
-- Centralizo errores con `@RestControllerAdvice`.
-- Pagino con límite máximo.
-- Documento contrato y verifico versión antes de asumir features.
+- **OpenAPI Specification**: formato YAML/JSON estándar independiente del lenguaje para describir endpoints, esquemas y códigos HTTP.
+- **`springdoc-openapi`**: librería que inspecciona anotaciones Spring MVC y Bean Validation para emitir OpenAPI 3 sin código duplicado.
+
+### Ejercicio verificable
+
+¿Qué test mínimo de `MockMvc` garantiza que tu esquema OpenAPI sigue siendo válido y accesible en desarrollo/test?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Un test `@WebMvcTest` o `@SpringBootTest` + `MockMvc` que haga `mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk()).andExpect(jsonPath("$.paths['/guias']").exists())`.
+
+</details>
+
+---
+
+### Tema 6: Paginación HTTP acotada contra abusos · Avanzado · 40 min
+
+> **Problema real:** Un cliente pide `GET /guias?page=0&size=1000000` y tira el servicio con un `OutOfMemoryError` al intentar serializar un millón de filas en una sola respuesta JSON.
+
+> **Modelo mental:** Paginar no es solo aceptar `page` y `size`; es fijar un tope máximo duro en servidor (`MAX_PAGE_SIZE`) y devolver metadatos claros de página para evitar escaneos ilimitados.
+
+<details>
+<summary>Capa 1: Versión esencial — Normalización explícita de Pageable</summary>
+
+```java
+@GetMapping("/guias")
+public ResponseEntity<List<GuiaResponse>> listar(Pageable pageable) {
+  int size = Math.min(Math.max(pageable.getPageSize(), 1), 100);
+  int from = Math.max(pageable.getPageNumber(), 0) * size;
+  int safeFrom = Math.min(from, guias.size());
+  int safeTo = Math.min(safeFrom + size, guias.size());
+  return ResponseEntity.ok(guias.subList(safeFrom, safeTo));
+}
+```
+
+También puedes configurar el límite global en YAML: `spring.data.web.pageable.max-page-size: 100` y `default-page-size: 20`.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — `Page<T>` vs `Slice<T>` vs keyset pagination</summary>
+
+- **`Page<T>`**: ejecuta una segunda query `SELECT COUNT(*)`; costoso en tablas de decenas de millones de filas.
+- **`Slice<T>`**: pide `size + 1` filas para saber si existe página siguiente sin hacer `COUNT(*)`.
+- **Keyset / Cursor pagination** (`?afterId=120&limit=50`): escala en $O(\log n)$ con índice B-tree sin sufrir la degradación de `OFFSET 500000`.
+- Configura `spring.data.web.pageable.serialization-mode: VIA_DTO` (Spring Data 3.3+) para estabilizar el JSON de páginas mediante `PagedModel` y evitar warnings de serializar `PageImpl` directo.
+
+</details>
+
+> **Trampa común:** Serializar `PageImpl` directamente sin `PagedModel` (`VIA_DTO`): Spring emite advertencias de estabilidad porque la estructura interna de `PageImpl` puede cambiar entre versiones.
+
+### Glosario del tema
+
+- **`Pageable`**: contrato de Spring Data que encapsula número de página, tamaño y ordenamiento (`Sort`).
+- **Keyset pagination**: paginación basada en el último cursor visto en lugar de `OFFSET`, ideal para grandes volúmenes.
+
+### Ejercicio verificable
+
+Ejecuta la lógica de acotado con un `page` superior al total de elementos para comprobar que no lanza `IndexOutOfBoundsException`.
+
+```java
+public class BoundedSlice {
+  public static void main(String[] args) {
+    int total = 5, page = 10, size = Math.min(Math.max(500, 1), 100);
+    int from = Math.min(Math.max(page, 0) * size, total);
+    int to = Math.min(from + size, total);
+    System.out.println("from=" + from + ",to=" + to);
+  }
+}
+```
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Acotar primero `from = Math.min(..., total)` garantiza que cuando alguien pide una página fuera de rango devuelve lista vacía (`from=5,to=5`) en vez de explotar con `IndexOutOfBoundsException`.
+
+</details>
+
+---
+
+### Tema 7: Serialización JSON determinista y fechas (`Jackson` / `JsonMapper`) · Avanzado · 35 min
+
+> **Problema real:** La API devuelve fechas como array `[2026,12,5,10,30]` o sin zona horaria, rompiendo clientes web cuando cambian defaults o zonas entre servidores.
+
+> **Modelo mental:** El contrato JSON de fechas y nulos debe ser explícito (`ISO-8601` UTC e `Instant`/`OffsetDateTime`), nunca heredado por azar del sistema operativo del contenedor.
+
+<details>
+<summary>Capa 1: Versión esencial — Fechas ISO-8601 y configuración explícita</summary>
+
+Usa tipos `java.time.Instant` / `OffsetDateTime` en tus DTOs y configura ISO-8601 legible (nunca timestamps numéricos ni arrays) y rechazo controlado de propiedades desconocidas según la política del endpoint:
+
+```yaml
+spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: false
+```
+
+En Java moderno con Spring Boot 4 / Jackson 3, `tools.jackson.databind.json.JsonMapper` promueve constructores inmutables (`JsonMapper.builder()`) donde las fechas ya se serializan como ISO-8601 por defecto en vez de timestamps.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Test de contrato `@JsonTest`</summary>
+
+Nunca asumas cómo serializa un campo nuevo: protégelo con `@JsonTest` y `JacksonTester<GuiaResponse>` para verificar el formato exacto de fechas, enums e inmutables en 200 milisegundos sin arrancar la aplicación entera.
+
+</details>
+
+> **Trampa común:** Usar `LocalDateTime` en eventos públicos o APIs internacionales: carece de offset/zona horaria y genera ambigüedad entre servidores en UTC y clientes en otra zona.
+
+### Glosario del tema
+
+- **`JsonMapper`**: builder inmutable moderno de Jackson para personalizar módulos, fechas y visibilidad sin mutar estado global.
+- **ISO-8601 UTC (`2026-12-05T10:30:00Z`)**: representación textual inequívoca de instantes en tiempo universal.
+
+### Ejercicio verificable
+
+¿Por qué `Instant` es preferible a `LocalDateTime` en contratos JSON entre microservicios?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`Instant` representa un punto exacto en la línea temporal UTC (`...Z`). `LocalDateTime` solo describe una fecha/hora de reloj de pared sin zona ni offset, lo que provoca desfases de horas cuando productor y consumidor corren en distintas regiones.
+
+</details>
+
+---
+
+### Tema 8: Evolución y versionado de APIs (incl. Spring Framework 7) · Avanzado · 40 min
+
+> **Problema real:** Necesitas cambiar el esquema de respuesta de `GET /guias` y no puedes romper los clientes móviles v1 que tardarán tres meses en actualizarse.
+
+> **Modelo mental:** Versionar una API es abrir una puerta paralela temporal (`v1` sigue viva con fecha de retiro mientras `v2` introduce cambios incompatibles), manteniendo idéntico lo que sea puramente aditivo.
+
+<details>
+<summary>Capa 1: Versión esencial — Cambios compatibles vs versionado explícito</summary>
+
+- **Cambios compatibles (sin subir versión)**: añadir un campo nuevo opcional en JSON o agregar un nuevo parámetro query opcional.
+- **Cambios rupturistas (requieren nueva versión)**: renombrar o eliminar campos, cambiar el tipo de un atributo o modificar códigos de estado esperados.
+
+Estrategias clásicas en rutas o cabeceras: `/api/v1/guias` vs `/api/v2/guias` (explícita y fácil de enrutar en API Gateways) o cabecera personalizada `API-Version`.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Versionado nativo en Spring Framework 7 / Boot 4</summary>
+
+Spring Framework 7 introduce soporte nativo de primera clase para versionado en `@RequestMapping(version = "1.0")` y resolución centralizada vía `ApiVersionConfigurer` / `spring.mvc.apiversion.*` (por cabecera, query param o segmento de path), permitiendo incluso marcar versiones como deprecadas con cabeceras estándar de aviso al cliente (`Deprecation` / `Sunset`).
+
+```java
+@GetMapping(path = "/guias", version = "1")
+public List<GuiaV1Response> listarV1() { ... }
+
+@GetMapping(path = "/guias", version = "2")
+public PagedModel<GuiaV2Response> listarV2(Pageable pageable) { ... }
+```
+
+</details>
+
+> **Trampa común:** Multiplicar versiones `v1`, `v2`, `v3` cada sprint por cambios puramente aditivos en vez de reservar el versionado solo para rupturas reales y documentar fechas claras de deprecación (`Sunset`).
+
+### Glosario del tema
+
+- **Cambio retrocompatible**: evolución aditiva que clientes existentes siguen procesando sin modificar su código.
+- **Sunset header**: cabecera HTTP que anuncia la fecha planificada de retiro de una versión antigua de la API.
+
+### Ejercicio verificable
+
+Clasifica estos tres cambios como *compatible* o *rupturista*: (a) añadir campo `trackingUrl` en `GuiaResponse`, (b) renombrar `destino` a `ciudadDestino`, (c) hacer obligatorio un nuevo campo en `GuiaRequest`.
+
+<details>
+<summary>Ver solución comentada</summary>
+
+(a) Es compatible (clientes tolerantes ignoran propiedades extra). (b) Es rupturista (clientes dejan de encontrar `destino`). (c) Es rupturista (peticiones antiguas válidas empiezan a fallar con `400`). (b) y (c) exigen nueva versión o transición dual controlada.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+Una API REST mantenible combina DTOs inmutables, validación temprana en frontera, manejo uniforme de errores con `ProblemDetail`, paginación acotada, contratos OpenAPI verificables y una estrategia clara de versionado evolutivo.

@@ -1,180 +1,233 @@
-# Módulo 27 · Gobernanza, operación y evolución experta en Node
+# Módulo 27 · Operación, Postmortems y evolución experta en Node.js
 
-El último módulo antes del capstone consolidado convierte la técnica en operación sostenible: SLOs, runbooks, postmortems, FinOps, seguridad de supply chain, evolución de contratos y madurez de equipo. El objetivo es que el sistema siga siendo cambiable y confiable después del lanzamiento.
+El verdadero reto de un sistema distribuido empieza tras el primer release en producción: definir qué anomalías despiertan a un ingeniero de guardia (**SLOs y Runbooks**), aprender sistémicamente de caídas sin cazas de brujas (**Postmortems blameless**), controlar la factura de nube y proteger la cadena de suministro (**FinOps y SBOM/CVE pinning**), y retirar versiones o campos de API sin romper integraciones externas (**Contratos y ventanas de deprecación**).
 
-**Entorno de referencia verificado (2026-05-22):** Node.js v24.18.0. Se ejecutan checks de SLO, políticas, compatibilidad de contratos y checklists operativas. Herramientas externas (PagerDuty, ArgoCD, Snyk, cloud billing) se tratan con **Nota de verificación**.
+## Objetivos del módulo
+
+- Diseñar alertas accionables basadas en **SLIs, SLOs y Burn Rate** vinculadas siempre a un **Runbook** operativo claro.
+- Conducir **Postmortems blameless** orientados a corregir fallos del sistema y guardrails automáticos en vez de culpar a personas.
+- Implementar controles de costes (**FinOps / Cardinalidad**) y seguridad continua de artefactos (**Digests pinneados, SBOM, cero CVEs críticos**).
+- Planificar evolución retrocompatible y retiro controlado de endpoints mediante cabeceras `Deprecation` / `Sunset` y telemetría de consumidores.
 
 ## Aprende construyendo
 
-### Tema 1: SLO, alertas y runbooks · Avanzado · 120 min
+### Tema 1: SLIs, SLOs, alertas sin ruido y Runbooks · Avanzado · 120 min
 
-Caso guía: definir cuándo llamar a alguien a las 3 AM.
+> **Problema real:** Un microservicio lanza 80 alertas diarias de "CPU > 80%" durante tareas legítimas de fondo sin que ningún usuario falle; a fuerza de ignorar alertas falsas, nadie responde cuando de verdad empieza a fallar el pago con 500s.
 
-#### SLI/SLO/alerta
+> **Modelo mental:** Alertar por síntomas que amenazan al usuario (**Error Rate > 1% o p99 > 300 ms** quemando el **Error Budget** del SLO), nunca por métricas internas intermedias sin impacto; y adjunta a toda alerta crítica un enlace al **Runbook** con pasos concretos de diagnóstico y mitigación rápida.
 
-**Definición formal.** SLI es un indicador medido (latencia, error rate). SLO es el objetivo sobre ese indicador. Las alertas deben dispararse por síntomas que amenazan el SLO o experiencia de usuario, no por ruido.
-
-**Para qué sirve.** Operar con prioridades claras.
-
-**Cuándo usarlo / cuándo no.** Úsalo en servicios productivos. No alertes por todo; no confundas causa interna con síntoma usuario.
-
-**Ejemplo mínimo enfocado (ejecutable).**
-
-```bash
-mkdir -p nm15-slo
-cd nm15-slo
-```
-
-Crea el archivo `slo.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Evaluador de SLO y disparador de alerta</summary>
 
 ```js
-function evaluate({ p99Ms, errorRate }) {
-  return { p99Ok: p99Ms <= 300, errorsOk: errorRate <= 0.01, page: p99Ms > 300 || errorRate > 0.01 };
+// slo.mjs
+function evaluateSlo({ p99Ms, errorRate }) {
+  const p99Ok = p99Ms <= 300;
+  const errorsOk = errorRate <= 0.01;
+  return { p99Ok, errorsOk, pageOnCall: !p99Ok || !errorsOk };
 }
-console.log(evaluate({ p99Ms: 250, errorRate: 0.005 }).page);
-console.log(evaluate({ p99Ms: 450, errorRate: 0.005 }).page);
+
+console.log('healthy:', evaluateSlo({ p99Ms: 220, errorRate: 0.002 }));
+console.log('breach:', evaluateSlo({ p99Ms: 480, errorRate: 0.002 }));
 ```
 
-```bash
-node slo.mjs
-```
+</details>
 
-**Caso de uso real.** Prometheus alerting rules + runbook link.
+<details>
+<summary>Capa 2: Profundización profesional — Runbook mínimo útil</summary>
 
-**Error común.** Alertar por CPU alta sin impacto.
+Un Runbook útil a las 3 AM no es una tesis: cabe en media pantalla con 4 bloques:
+1. **Impacto esperado** ("Checkout lento / fallos al crear pedido").
+2. **Enlaces directos** (Dashboard Grafana filtrado por servicio, vista logs Loki `level=error`).
+3. **Verificación rápida de causa común** (¿acaba de haber deploy? -> rollback GitOps / revert Canary; ¿subió `hikari`/pool Postgres?).
+4. **Acción de mitigación segura y contacto de escalado**.
 
-**Síntoma.** fatiga de alertas. **Causa.** alertas por causa, no síntoma. **Corrección.** alertas basadas en SLO/síntoma. **Señal observable.** muchas páginas ignoradas.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `false`, `true`.
+> **Trampa común:** Configurar alertas PagerDuty/Slack sin enlace a dashboard ni Runbook, o enviar avisos informativos a canales críticos nocturnos provocando *alert fatigue*.
 
-### Tema 2: Postmortems y mejora continua · Intermedio · 90 min
+### Glosario del tema
 
-Caso guía: outage por retry storm.
+- **SLI / SLO**: métrica cuantitativa observada (*Service Level Indicator*, ej. % respuestas < 300 ms) frente al umbral objetivo acordado (*Service Level Objective*).
+- **Runbook**: guía operativa concisa paso a paso enlazada a una alerta para diagnosticar y mitigar incidentes sin improvisar bajo estrés.
 
-#### Postmortem blameless
+### Ejercicio verificable
 
-**Definición formal.** Un postmortem blameless documenta incidente, impacto, línea de tiempo, causa raíz sistémica, acciones correctivas y dueños.
+¿Por qué una alerta de página inmediata requiere demostrar impacto directo hacia usuarios (latencia o errores) mientras un aviso de disco al 80% o saturación tendencial debe ir a ticket diario sin despertar de madrugada?
 
-**Para qué sirve.** Aprender y evitar repetición.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsalo tras incidentes relevantes o near misses. No busques culpables individuales; busca fallas del sistema.
+Porque las páginas nocturnas (*paging*) destruyen la sostenibilidad del equipo y generan fatiga; deben reservarse para degradación activa o inminente del SLO usuario, mientras el mantenimiento previsible (ampliar disco en días/horas) pertenece al trabajo diurno planificado.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm15-pm
-cd nm15-pm
-```
+---
 
-Crea el archivo `postmortem.mjs`:
+### Tema 2: Postmortems blameless y guardrails sistémicos · Intermedio · 90 min
+
+> **Problema real:** Un desarrollador ejecuta mal un comando manual o introduce un retry sin jitter causando una caída de 40 minutos; la dirección concluye "falta de atención individual" sin tocar el sistema, y tres meses después otra persona repite exactamente el mismo accidente.
+
+> **Modelo mental:** El **Postmortem blameless** parte de que ingenieros competentes actuaron de buena fe con la información y herramientas disponibles en ese momento: jamás señala culpables humanos como "causa raíz"; analiza **línea de tiempo objetiva, fallos sistémicos de diseño** y genera **acciones correctivas preventivas concretas con responsable y fecha**.
+
+<details>
+<summary>Capa 1: Versión esencial — Modelo de acciones preventivas rastreables</summary>
 
 ```js
-const pm = { incident: 'retry-storm', impact: '5xx 12%', root: 'missing jitter', actions: ['add jitter', 'cap retries'] };
-console.log(pm.actions.length);
-console.log(pm.root.includes('jitter'));
+// postmortem.mjs
+const postmortem = {
+  incidentId: 'INC-204',
+  userImpact: '12% de errores 5xx durante 18 minutos en checkout',
+  contributingRootCause: 'Cliente HTTP reintentó 5 veces sin backoff ni jitter provocando tormenta tras microcorte',
+  preventiveActions: [
+    { id: 'ACT-1', owner: 'orders-team', task: 'Imponer Exponential Backoff + Full Jitter en cliente centralizado' },
+    { id: 'ACT-2', owner: 'platform-team', task: 'Añadir prueba de caos con latencia inyectada en staging' },
+  ],
+};
+
+console.log(postmortem.incidentId, 'actions:', postmortem.preventiveActions.length);
 ```
 
-```bash
-node postmortem.mjs
-```
+</details>
 
-**Caso de uso real.** Documento postmortem con acción verificable en backlog.
+<details>
+<summary>Capa 2: Profundización profesional — De recomendaciones en papel a guardrails automáticos</summary>
 
-**Error común.** “Error humano” como causa final.
+Si la conclusión de tu postmortem es "recordar a la gente que revise mejor los PRs", no corregiste nada. Transforma siempre las lecciones en **guardrails automatizados**: chequeo en linter/CI, bloqueo por test de arquitectura, límite duro de conexión o alerta temprana de burn rate.
 
-**Síntoma.** incidentes repetidos. **Causa.** no corregir sistema. **Corrección.** guardrails, automatización, tests, límites. **Señal observable.** misma clase de incidente reaparece.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `2`, `true`.
+> **Trampa común:** Cerrar un postmortem diciendo "error humano" sin automatizar ningún mecanismo que haga ese error imposible o inocuo en el futuro.
 
-### Tema 3: FinOps, supply chain y hardening operativo · Avanzado · 120 min
+### Glosario del tema
 
-Caso guía: observabilidad cuesta más que el servicio.
+- **Postmortem Blameless**: revisión retrospectiva objetiva sin culpabilización personal enfocada en entender fallos sistémicos y fortalecer defensas técnicas.
+- **Near Miss**: incidente potencial o degradación contenida antes de afectar clientes que merece investigarse igual que un outage real para prevenir futuras caídas.
 
-#### Costo y cadena de suministro
+### Ejercicio verificable
 
-**Definición formal.** FinOps gestiona costo cloud con visibilidad y accountability. Supply chain security protege dependencias, imágenes y pipeline (SBOM, scanning, pinning).
+Si un despliegue accidental sin revisar rompió producción el viernes por error manual en consola, ¿cuál es una acción correctiva sistémica real frente a "pedir más cuidado"?
 
-**Para qué sirve.** Evitar sorpresas de costo y vulnerabilidades.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Siempre en producción. No ignores CVEs críticas ni crecimiento de cardinalidad.
+Deshabilitar permisos manuales de escritura en el clúster productivo (`RBAC read-only` humano salvo break-glass auditado) y canalizar todo cambio vía GitOps con Pull Request revisado y Canary automático.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm15-finops
-cd nm15-finops
-```
+---
 
-Crea el archivo `checks.mjs`:
+### Tema 3: FinOps, Supply Chain y Hardening operativo · Avanzado · 120 min
+
+> **Problema real:** Un contenedor usa imagen flotante `node:24-alpine` sin digest SHA ni escaneo CVE en CI, y las métricas Prometheus crecen un 200% al mes por etiquetas sin acotar duplicando la factura cloud.
+
+> **Modelo mental:** Combina higiene de costos (**presupuestos de series temporales y right-sizing**) con seguridad verificable de cadena de suministro: **digests inmutables**, generación de **SBOM**, escaneo automático **bloqueante ante CVEs críticos con fix disponible** y principio de **menor privilegio en runtime**.
+
+<details>
+<summary>Capa 1: Versión esencial — Gate automático de Supply Chain y presupuesto</summary>
 
 ```js
-const image = { pinned: true, sbom: true, criticalCves: 0 };
-const obs = { series: 12000, budget: 10000 };
-console.log(image.pinned && image.sbom && image.criticalCves === 0);
-console.log(obs.series <= obs.budget);
+// supply-and-finops.mjs
+function auditRelease({ imagePinnedByDigest, hasSbom, criticalCves, activeSeries, seriesBudget }) {
+  return {
+    supplyChainPass: imagePinnedByDigest && hasSbom && criticalCves === 0,
+    finOpsPass: activeSeries <= seriesBudget,
+  };
+}
+
+console.log(auditRelease({
+  imagePinnedByDigest: true,
+  hasSbom: true,
+  criticalCves: 0,
+  activeSeries: 8500,
+  seriesBudget: 10000,
+}));
 ```
 
-```bash
-node checks.mjs
-```
+</details>
 
-**Caso de uso real.** Snyk/Trivy, SBOM, budgets, alertas de costo.
+<details>
+<summary>Capa 2: Profundización profesional — Pinning reproducible y alertas de coste temprano</summary>
 
-**Error común.** Tags flotantes e imágenes sin escaneo.
+1. Fija imágenes base sensibles con **SHA256 digest** (`FROM node:24-alpine@sha256:...`) gestionado por bots automáticos como **Renovate / Dependabot** para recibir parches de seguridad puntuales por PR verificable.
+2. Configura alertas de **anomalía de presupuesto diario** en AWS/GCP y métricas de cardinalidad de Prometheus (`topk(10, count by (__name__)({__name__=~".+"}))`) para detectar explosiones de costos el primer día, no al llegar la factura mensual.
 
-**Síntoma.** builds no reproducibles o CVEs. **Causa.** falta de pinning/scanning. **Corrección.** digests pinneados, SBOM, scan en CI. **Señal observable.** imagen cambia sin cambio de código.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `false`. **Nota de verificación:** scanners reales no ejecutados.
+> **Trampa común:** Usar `FROM node:latest` o `:24` flotante sin digest ni lockfile `package-lock.json` estricto: un build el martes funciona y otro el miércoles rompe o inyecta regresiones externas sin cambiar código propio.
 
-### Tema 4: Evolución de contratos y deprecación · Avanzado · 120 min
+### Glosario del tema
 
-Caso guía: retirar campo `status` v1 sin romper consumidores.
+- **Image Digest Pinning**: referenciar imágenes OCI por su hash criptográfico SHA256 inmutable evitando mutaciones silenciosas en tags flotantes.
+- **Supply Chain Security**: conjunto de controles (`npm ci`, lockfiles, SBOM, firma Cosign, escaneo CVE) sobre dependencias y pipeline de entrega.
 
-#### Compatibilidad y deprecación
+### Ejercicio verificable
 
-**Definición formal.** Evolucionar contratos implica cambios compatibles, versionado, periodo de deprecación, telemetría de uso y retiro controlado.
+¿Por qué herramientas como **Renovate** ayudan simultáneamente a mantener seguridad alta (`CVEs`) y reproducibilidad estricta al fijar digests SHA256?
 
-**Para qué sirve.** Cambiar el sistema sin romper clientes.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Siempre que haya múltiples consumidores. No retires campos sin ventana y observabilidad.
+Porque aunque fijes versiones exactas y digests SHA256 para builds 100% reproducibles, Renovate abre automáticamente Pull Requests periódicos pasando tus tests en CI cada vez que la imagen base oficial o dependencia publica un parche de seguridad.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm15-evolve
-cd nm15-evolve
-```
+---
 
-Crea el archivo `compat.mjs`:
+### Tema 4: Evolución de contratos y ventanas de deprecación · Avanzado · 120 min
+
+> **Problema real:** Para limpiar código viejo, un backend elimina de golpe el campo `status` en JSON sustituyéndolo por `state` en un solo deploy; cinco integraciones de partners y versiones viejas de la app móvil caen al instante.
+
+> **Modelo mental:** Evolucionar APIs y eventos públicos sigue una danza segura en cuatro pasos: **(1) Cambio aditivo** (emite ambos `status` + `state` en transición), **(2) Marca como deprecado** con cabeceras estándar (`Deprecation`, `Sunset`) y métricas de quién sigue consumiendo `v1`, **(3) Migra y notifica consumidores restantes** con tiempo real, y **(4) Retira `v1`** únicamente cuando las métricas confirmen uso nulo o cero impacto acordado.
+
+<details>
+<summary>Capa 1: Versión esencial — Convivencia segura de versiones</summary>
 
 ```js
-function v1(order) { return { id: order.id, status: order.state }; }
-function v2(order) { return { id: order.id, state: order.state }; }
-const order = { id: 'o1', state: 'paid' };
-console.log(v1(order).status === 'paid');
-console.log(v2(order).state === 'paid');
+// compat.mjs
+const orderDomain = { id: 'o1', state: 'paid' };
+
+function serializeV1(order) { return { id: order.id, status: order.state }; }
+function serializeV2(order) { return { id: order.id, state: order.state }; }
+function serializeAdditiveTransition(order) {
+  return { id: order.id, status: order.state, state: order.state };
+}
+
+console.log('v1:', serializeV1(orderDomain));
+console.log('v2:', serializeV2(orderDomain));
+console.log('additive:', serializeAdditiveTransition(orderDomain));
 ```
 
-```bash
-node compat.mjs
-```
+</details>
 
-**Caso de uso real.** Deprecation header, métricas por versión, fecha de retiro.
+<details>
+<summary>Capa 2: Profundización profesional — Medir consumidores reales antes de apagar `v1`</summary>
 
-**Error común.** Breaking change sin versión.
+Antes de borrar un endpoint antiguo o campo legado, instrumenta una métrica (`deprecated_endpoint_hits_total{endpoint="/v1/orders", client="mobile-2.1"}`) y devuelve cabeceras RFC 8594 / Deprecation (`Deprecation: true`, `Sunset: Sat, 01 Aug 2026 00:00:00 GMT`). Así apagas versiones obsoletas con certeza basada en tráfico observado, nunca adivinando.
 
-**Síntoma.** consumidores fallan al desplegar. **Causa.** contrato roto. **Corrección.** additive changes, dual-write/read, deprecation window. **Señal observable.** errores de schema en clientes antiguos.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `true`.
+> **Trampa común:** Renombrar o cambiar el tipo de un campo JSON directamente en producción sin fase aditiva ni observabilidad de consumidores activos.
 
-## Cierre
+### Glosario del tema
 
-La madurez experta no es solo diseñar microservicios: es operarlos, costearlos, asegurarlos, evolucionarlos y aprender de incidentes. Sin esta capa, el sistema decae tras el primer release.
+- **Cambio Aditivo**: evolución retrocompatible que agrega campos nuevos manteniendo intactos los existentes durante la transición.
+- **Sunset Window**: plazo comunicado formalmente mediante cabecera HTTP `Sunset` y changelog durante el cual coexisten versión antigua y nueva antes del retiro definitivo.
 
-## Checklist
+### Ejercicio verificable
 
-- SLOs con alertas por síntoma y runbooks.
-- Postmortems blameless con acciones.
-- Costos y supply chain visibles en CI.
-- Contratos evolucionados con deprecación.
-- Evidencia operativa antes de escalar.
+¿Por qué instrumentar tráfico por `User-Agent` / `client-version` sobre rutas marcadas `Deprecation` es esencial antes de apagar la `v1` de una API?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque te indica con exactitud qué porcentaje de llamadas y qué aplicaciones concretas siguen dependiendo de la ruta antigua para avisarles o ayudarles a migrar antes de desconectarla, evitando sorpresas el día del corte.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+Operar sistemas Node.js en madurez profesional cierra el círculo completo tras el lanzamiento: alertas orientadas al usuario vinculadas a runbooks claros, postmortems blameless convertidos en guardrails automáticos, vigilancia económica y de cadena de suministro con digests/SBOM, y evolución controlada de contratos sin rupturas sorpresa.

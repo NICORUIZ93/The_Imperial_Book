@@ -1,231 +1,246 @@
-# Módulo 2 · Persistencia en Node.js
+# Módulo 2 · Persistencia y aislamiento de datos en Node.js
 
-La persistencia en microservicios no es solo “conectar una DB”: define ownership de datos, consistencia, latencia, pooling y comportamiento ante fallos. Este módulo cubre MongoDB/Mongoose, PostgreSQL con Prisma/Sequelize, database-per-service, pooling y transacciones, con foco en decisiones verificables.
+La persistencia en microservicios Node.js no consiste solo en conectar un driver; define la frontera de propiedad de los datos (`database-per-service`), la disciplina sobre consultas SQL generadas por ORMs/ODMs para evitar N+1, el dimensionamiento estricto del pool de conexiones bajo concurrencia y los límites de las transacciones ACID locales frente a flujos distribuidos.
 
-**Entorno de referencia verificado (2026-05-22):** Node.js v24.18.0. Ejemplos de lógica/contratos se ejecutan con Node. MongoDB, PostgreSQL, Mongoose, Prisma y Sequelize requieren servicios/dependencias; se incluyen comandos y **Nota de verificación** honesta.
+## Objetivos del módulo
+
+- Aplicar validación de contrato en MongoDB/Mongoose sin caer en el mito de "todo vale sin esquema".
+- Operar PostgreSQL desde Node.js (Prisma / Drizzle / Sequelize) vigilando el SQL real, migraciones y consultas N+1.
+- Defender la regla **database-per-service** evitando tablas compartidas entre microservicios independientes.
+- Dimensionar pools de conexiones entre réplicas y usar transacciones locales vs Sagas/Outbox entre servicios.
 
 ## Aprende construyendo
 
-### Tema 1: MongoDB + Mongoose · Intermedio · 150 min
+### Tema 1: MongoDB + Mongoose con validación estricta · Intermedio · 150 min
 
-Caso guía: guardar pedidos con esquema flexible, pero sin perder validación.
+> **Problema real:** Aprovechando la flexibilidad "schemaless" de MongoDB, distintos endpoints insertan órdenes con `qty` como string `"2"`, entero `2` o campo ausente, rompiendo los reportes analíticos y procesos de cobro semanas después.
 
-#### Documento, colección y esquema
+> **Modelo mental:** MongoDB es flexible a nivel de almacenamiento BSON, pero tu negocio exige estructura firme. Usa Mongoose (u otro ODM + Zod en frontera) como aduana estricta antes de tocar la colección, e indexa los campos de consulta frecuentes.
 
-**Definición formal.** MongoDB es una base documental; almacena documentos BSON en colecciones. Mongoose es un ODM para Node.js que define schemas, modelos, validación y middleware sobre MongoDB.
-
-**Para qué sirve.** Iterar rápido con documentos y obtener validación/abstracción en aplicación.
-
-**Cuándo usarlo / cuándo no.** Úsalo cuando el modelo es naturalmente documental o evoluciona rápido. No lo uses como excusa para no validar; no metas datos de otros servicios en la misma DB si rompe database-per-service.
-
-**Ejemplo mínimo enfocado (ejecutable: validación de forma sin Mongo).**
-
-```bash
-mkdir -p nm2-mongo-shape
-cd nm2-mongo-shape
-```
-
-Crea el archivo `shape.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Validación explícita de documentos</summary>
 
 ```js
+// shape.mjs
 function validateOrder(doc) {
-  return typeof doc.sku === 'string' && Number.isInteger(doc.qty) && doc.qty > 0;
+  return typeof doc.sku === 'string' && doc.sku.length > 0 && Number.isInteger(doc.qty) && doc.qty > 0;
 }
 console.log(validateOrder({ sku: 'A1', qty: 2 }));
 console.log(validateOrder({ sku: 'A1', qty: 0 }));
 ```
 
-```bash
-node shape.mjs
-```
+En Mongoose, define tipos estrictos (`required: true`, `min: 1`), desactiva campos no declarados (`strict: true`) y declara explícitamente índices (`schema.index({ sku: 1 })`).
 
-**Caso de uso real.** Catálogo con atributos variables por tipo de producto.
+</details>
 
-**Error común.** Confiar en “schemaless” y aceptar cualquier documento. **Síntoma.** lecturas fallan por campos faltantes/tipos inesperados. **Causa.** ausencia de validación. **Corrección.** schema Mongoose + validación en borde.
+<details>
+<summary>Capa 2: Profundización profesional — `.lean()` en lecturas y tamaño de documento</summary>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `false`. **Nota de verificación:** Mongoose real requiere `npm i mongoose` y MongoDB en ejecución; ejemplo típico: `mongoose.connect(process.env.MONGO_URL)`.
+1. En consultas de solo lectura masiva con Mongoose, usa **`.lean()`** para recibir objetos JavaScript planos en vez de instancias pesadas con tracking interno de Mongoose, ahorrando CPU y memoria.
+2. Nunca incrustes colecciones sin cota dentro de un documento (p. ej. miles de eventos o comentarios en un solo documento): MongoDB impone un límite duro de **16 MB por documento** y las reasignaciones frecuentes fragmentan almacenamiento.
 
-### Tema 2: PostgreSQL + Prisma/Sequelize · Intermedio · 150 min
+</details>
 
-Caso guía: persistir pedidos con integridad relacional y transacciones.
+> **Trampa común:** Tratar MongoDB como cajón de sastre sin esquema ni índices: tarde o temprano las lecturas escanean la colección entera (`COLLSCAN`) y los campos inconsistentes provocan caídas en serialización.
 
-#### ORM/Query builder y modelo relacional
+### Glosario del tema
 
-**Definición formal.** PostgreSQL es una base relacional ACID. Prisma es un ORM moderno con schema declarativo y cliente tipado; Sequelize es un ORM tradicional para Node.js basado en modelos.
+- **BSON**: formato binario JSON enriquecido usado internamente por MongoDB con tipos como `ObjectId`, fechas e ints exactos.
+- **`.lean()` (Mongoose)**: modificador de consulta que omite hidratar métodos y estado de documento ODM para acelerar lecturas.
 
-**Para qué sirve.** Modelar relaciones, constraints, transacciones y consultas SQL con productividad.
+### Ejercicio verificable
 
-**Cuándo usarlo / cuándo no.** Úsalo para datos relacionales, integridad y reporting. No ignores el SQL generado; no uses ORM como caja negra ante consultas lentas.
+¿Cuándo conviene embeber subdocumentos en MongoDB frente a referenciar otra colección?
 
-**Ejemplo mínimo enfocado (ejecutable: SQL de contrato).**
+<details>
+<summary>Ver solución comentada</summary>
 
-```bash
-mkdir -p nm2-sql
-cd nm2-sql
-```
+Embebe cuando los hijos pertenecen al ciclo de vida del padre, se leen juntos y su cardinalidad está acotada (ej. dirección de envío o 5 líneas de un pedido). Referencia cuando el volumen crece sin cota (ej. historial completo de auditoría o reseñas de producto) o se actualiza independientemente.
 
-Crea el archivo `sql.mjs`:
+</details>
+
+---
+
+### Tema 2: PostgreSQL con Prisma o Sequelize · Intermedio · 150 min
+
+> **Problema real:** Un listado de 100 pedidos tarda 3 segundos porque el ORM ejecuta `SELECT * FROM order_items WHERE order_id = ?` dentro de un `for` en memoria para cada pedido sin que el equipo lo note en pruebas locales con 3 filas.
+
+> **Modelo mental:** Un ORM (Prisma, Sequelize) o query builder (Drizzle, Knex) te ahorra boilerplate SQL, nunca la responsabilidad de entender qué SQL se envía a PostgreSQL, qué índices existen y cuándo ocurre un problema N+1.
+
+<details>
+<summary>Capa 1: Versión esencial — Queries parametrizadas y prevención de N+1</summary>
 
 ```js
+// sql-contract.mjs
 const sql = 'INSERT INTO orders(sku, qty) VALUES ($1, $2) RETURNING id';
 const params = ['A1', 2];
-console.log(sql.includes('RETURNING id'));
-console.log(params.length);
+console.log(sql.includes('RETURNING id'), params.length);
 ```
 
-```bash
-node sql.mjs
-```
+En **Prisma**, carga relaciones en bloque usando `include: { items: true }` (o `relationLoadStrategy: 'join'` en PostgreSQL) y mantén los archivos de migración (`prisma migrate deploy`) versionados en Git sin usar `db push` en producción.
 
-**Caso de uso real.** Órdenes con FK a clientes y transacción de pago/inventario.
+</details>
 
-**Error común.** N+1 queries por lazy loading inadvertido. **Síntoma.** latencia crece con cantidad de filas. **Causa.** consulta por relación en bucle. **Corrección.** `include/join`, batch, medir queries.
+<details>
+<summary>Capa 2: Profundización profesional — Pooling en serverless/Node y logging de queries</summary>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `2`. **Nota de verificación:** Prisma requiere `npm i prisma @prisma/client`, `prisma init`, DB Postgres; Sequelize requiere `npm i sequelize pg`.
+- Activa logs de consultas lentas o query logging en desarrollo (`log: ['query', 'warn', 'error']` en `PrismaClient`) para detectar ráfagas repetitivas (`N+1`) antes de fusionar PRs.
+- Reutiliza una sola instancia `PrismaClient` singleton por proceso Node.js: instanciar `new PrismaClient()` en cada petición HTTP crea pools nuevos hasta agotar `max_connections` en PostgreSQL.
 
-### Tema 3: Database-per-service · Intermedio · 90 min
+</details>
 
-Caso guía: `orders-service` y `billing-service` necesitan evolucionar sin acoplar esquemas.
+> **Trampa común:** Crear un `new PrismaClient()` o `new Sequelize()` dentro de cada request handler o usar `SELECT` sin límite ni paginación bajo tráfico creciente.
 
-#### Ownership de datos
+### Glosario del tema
 
-**Definición formal.** Database-per-service es el patrón donde cada microservicio posee su almacenamiento y expone datos a otros solo por API/eventos/contratos.
+- **N+1 Queries**: ejecutar 1 consulta principal seguida de N consultas individuales por cada fila relacionada dentro de un bucle o carga diferida.
+- **Migración declarativa (`prisma migrate`)**: historial SQL versionado que evoluciona el esquema de forma reproducible entre desarrollo, CI y producción.
 
-**Para qué sirve.** Reducir acoplamiento, permitir evolución independiente y escalar por dominio.
+### Ejercicio verificable
 
-**Cuándo usarlo / cuándo no.** Úsalo por defecto en microservicios. No compartas tablas entre servicios; si hay consulta cross-service, usa API composition, réplica read-model o eventos.
+¿Por qué debes reutilizar una única instancia singleton de `PrismaClient` (o `Pool` de `pg`) a lo largo de la vida de un servidor Express/NestJS?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Cada instancia mantiene su propio pool de conexiones TCP abiertas hacia PostgreSQL. Crearla por petición multiplica conexiones inactivas y provoca el error `FATAL: remaining connection slots are reserved` bajo carga concurrente.
+
+</details>
+
+---
+
+### Tema 3: Patrón `database-per-service` y propiedad de datos · Intermedio · 90 min
+
+> **Problema real:** `billing-service` empieza haciendo un `SELECT` directo sobre la tabla `orders` de `orders-service` "para ahorrar un endpoint"; seis meses después `orders-service` renombra una columna y tumba la facturación entera en producción sin enterarse.
+
+> **Modelo mental:** En microservicios la base de datos es almacenamiento **privado de implementación**, igual que un campo `private` en una clase. Ningún servicio externo lee ni escribe en las tablas de otro: la comunicación cruza únicamente APIs públicas o eventos de dominio.
 
 ```mermaid
 flowchart LR
   O[Orders Service] --> ODB[(Orders DB)]
   B[Billing Service] --> BDB[(Billing DB)]
-  O -->|evento/API| B
+  O -->|Evento OrderCreated / API| B
 ```
 
-**Ejemplo mínimo enfocado (ejecutable).**
-
-```bash
-mkdir -p nm2-ownership
-cd nm2-ownership
-```
-
-Crea el archivo `ownership.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Regla de ownership estricto</summary>
 
 ```js
+// ownership.mjs
 const dbOwners = { orders: 'orders-service', billing: 'billing-service' };
-function canWrite(service, table) { return dbOwners[table] === service; }
-console.log(canWrite('orders-service', 'orders'));
-console.log(canWrite('billing-service', 'orders'));
+function canAccessTable(service, table) { return dbOwners[table] === service; }
+console.log(canAccessTable('orders-service', 'orders'));   // true
+console.log(canAccessTable('billing-service', 'orders'));  // false
 ```
 
-```bash
-node ownership.mjs
-```
+Si `billing-service` necesita saber el cliente o total de una orden para sus informes, `orders-service` emite `OrderCreated` y `billing` proyecta localmente sus propios campos relevantes (patrón **CQRS / Read Model local**).
 
-**Caso de uso real.** Billing consume evento `OrderCreated`; no hace `SELECT` directo a tabla de Orders.
+</details>
 
-**Error común.** Compartir DB “por rapidez”. **Síntoma.** un cambio de esquema rompe otro servicio. **Causa.** acoplamiento oculto. **Corrección.** contratos explícitos y ownership.
+<details>
+<summary>Capa 2: Profundización profesional — Migración gradual desde base compartida</summary>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `false`.
+En monolitos en transición basta al principio separar **schemas lógicos** distintos dentro del mismo clúster PostgreSQL (`schema orders`, `schema billing` con credenciales y roles aislados que prohíben `SELECT` cruzado) antes de mover servidores físicos, logrando el mismo desacoplamiento de código con menor costo operativo inicial.
 
-### Tema 4: Connection pooling y transacciones · Avanzado · 120 min
+</details>
 
-Caso guía: un pico de tráfico agota conexiones o deja datos a medias.
+> **Trampa común:** Compartir tablas SQL o librerías de modelos ORM comunes entre cinco microservicios: obtienes lo peor de dos mundos (**monolito distribuido** con acoplamiento en esquema más latencia de red).
 
-#### Connection pooling
+### Glosario del tema
 
-**Definición formal.** Pool de conexiones es un conjunto de conexiones DB reutilizables administradas por el cliente/driver para evitar costo de crear/cerrar conexiones por request.
+- **`database-per-service`**: principio arquitectónico donde cada microservicio es dueño exclusivo de su esquema de datos y su ciclo de migraciones.
+- **Monolito distribuido**: antipatrón donde múltiples servicios se despliegan por separado pero siguen acoplados mediante tablas compartidas o llamadas síncronas encadenadas.
 
-**Para qué sirve.** Controlar latencia y uso de recursos en DB.
+### Ejercicio verificable
 
-**Cuándo usarlo / cuándo no.** Siempre en servicios. No configures pool ilimitado; respeta límites de DB y réplicas.
+Si `shipping-service` necesita mostrar en una pantalla la dirección del cliente junto al estado del envío, ¿cuál es la solución correcta respetando `database-per-service`?
 
-**Ejemplo mínimo enfocado (ejecutable).**
+<details>
+<summary>Ver solución comentada</summary>
 
-```bash
-mkdir -p nm2-pool
-cd nm2-pool
-```
+O bien `shipping-service` guarda una copia proyectada actualizada mediante eventos (`CustomerAddressUpdated` / `OrderPlaced` -> autonomía total aunque caiga `customers-service`), o realiza composición mediante API Gateway / cliente HTTP con caché y fallback controlado — nunca con `JOIN` directo entre tablas de distintos servicios.
 
-Crea el archivo `pool.mjs`:
+</details>
+
+---
+
+### Tema 4: Connection pooling y transacciones locales vs distribuidas · Avanzado · 120 min
+
+> **Problema real:** Despliegas 20 réplicas Node.js con `poolMax: 20` cada una sobre una base PostgreSQL con límite de 150 conexiones (`400 > 150`), provocando errores masivos de conexión al escalar; y un bloque `try/catch` sin `rollback` deja saldo descontado sin abono al fallar a mitad.
+
+> **Modelo mental:** El pool de conexiones es un estacionamiento limitado cuyo tamaño total (**réplicas $\times$ pool por réplica**) jamás puede exceder las plazas del servidor SQL (dejando margen para migraciones y admins). Las transacciones ACID protegen invariantes **dentro de una sola BD**; entre dos servicios distintos usas **Outbox y Sagas**.
+
+<details>
+<summary>Capa 1: Versión esencial — Control de pool y rollback atómico</summary>
 
 ```js
+// pool-and-tx.mjs
 class Pool {
   constructor(max) { this.max = max; this.used = 0; }
-  acquire() { if (this.used >= this.max) return null; this.used++; return { release: () => this.used-- }; }
+  acquire() {
+    if (this.used >= this.max) return null;
+    this.used++;
+    return { release: () => this.used-- };
+  }
 }
-const p = new Pool(1);
-const a = p.acquire();
-const b = p.acquire();
-console.log(Boolean(a));
-console.log(b === null);
-a.release();
-console.log(Boolean(p.acquire()));
-```
 
-```bash
-node pool.mjs
-```
-
-**Caso de uso real.** `max: 10` por instancia y cálculo total `instancias * max <= conexiones DB`.
-
-**Error común.** No liberar conexión. **Síntoma.** pool agotado, requests colgadas. **Causa.** falta `finally/release`. **Corrección.** `try/finally`, timeouts, métricas de pool.
-
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `true`, `true`.
-
-#### Transacciones
-
-**Definición formal.** Una transacción agrupa operaciones que deben cumplirse como unidad atómica según el nivel de aislamiento configurado.
-
-**Para qué sirve.** Mantener invariantes locales (débito/crédito, stock/reserva).
-
-**Cuándo usarlo / cuándo no.** Úsalo para invariantes dentro de la misma DB. No intentes transacción distribuida entre microservicios con 2PC ligero; usa saga/outbox.
-
-**Ejemplo mínimo enfocado (ejecutable).**
-
-```bash
-mkdir -p nm2-tx
-cd nm2-tx
-```
-
-Crea el archivo `tx.mjs`:
-
-```js
 function transfer(from, to, amount) {
-  const snapshot = { ...from, to: { ...to } };
+  const snapshot = { from: from.balance, to: to.balance };
   try {
     if (from.balance < amount) throw new Error('insufficient');
     from.balance -= amount;
     to.balance += amount;
     return 'commit';
-  } catch (e) {
-    from.balance = snapshot.balance;
-    to.balance = snapshot.to.balance;
+  } catch {
+    from.balance = snapshot.from;
+    to.balance = snapshot.to;
     return 'rollback';
   }
 }
-const a = { balance: 10 }; const b = { balance: 0 };
-console.log(transfer(a, b, 20));
-console.log(a.balance, b.balance);
+
+const pool = new Pool(1);
+const conn = pool.acquire();
+console.log('second-blocked:', pool.acquire() === null);
+conn.release();
+console.log('reacquired:', Boolean(pool.acquire()));
+
+const a = { balance: 10 }, b = { balance: 0 };
+console.log(transfer(a, b, 20), a.balance, b.balance);
 ```
 
-```bash
-node tx.mjs
-```
+En `pg`, usa siempre `try { await client.query('BEGIN'); ... await client.query('COMMIT'); } catch (e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }` (o `prisma.$transaction(...)`).
 
-**Caso de uso real.** Crear orden y reservar stock en misma DB con transacción.
+</details>
 
-**Error común.** Asumir atomicidad entre dos DBs. **Síntoma.** datos inconsistentes tras fallo parcial. **Causa.** no hay transacción distribuida real. **Corrección.** outbox/saga, idempotencia.
+<details>
+<summary>Capa 2: Profundización profesional — Fórmula de pooling y PgBouncer</summary>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `rollback`, `10 0`.
+1. Regla práctica de PostgreSQL: conexiones activas eficientes están cerca de `(núcleos CPU $\times$ 2) + discos`, no en miles de hilos compitiendo por locks.
+2. Si escalas decenas de réplicas o funciones serverless efímeras, intercala un pooler externo en modo transacción (**PgBouncer** o **RDS Proxy**) entre Node.js y PostgreSQL.
+3. Nunca mantengas una transacción SQL abierta esperando a una llamada HTTP `fetch()` lenta a un tercero (ej. pasarela de pagos): retiene locks y conexiones del pool durante segundos.
 
-## Cierre
+</details>
 
-Persistencia en Node requiere elegir modelo de datos, respetar ownership, dimensionar pools y usar transacciones donde la DB puede garantizarlas. Entre servicios, la consistencia se logra con contratos y patrones distribuidos, no con joins cross-service.
+> **Trampa común:** Olvidar `client.release()` en el bloque `finally` al usar un `Pool` manual de `pg`, fugando conexiones ante cualquier excepción hasta colgar todo el microservicio.
 
-## Checklist
+### Glosario del tema
 
-- Puedo elegir Mongo/Mongoose vs PostgreSQL/Prisma/Sequelize con criterio.
-- Respeto database-per-service.
-- Configuro pool y libero conexiones.
-- Uso transacciones para invariantes locales y saga/outbox para distribuidas.
+- **Connection Pool**: conjunto reutilizable de conexiones TCP autenticadas para evitar el coste de handshake TLS/SQL en cada petición.
+- **PgBouncer**: proxy ligero de pooling para PostgreSQL que multiplexa miles de conexiones de aplicación sobre decenas de conexiones reales de servidor.
+
+### Ejercicio verificable
+
+Tienes PostgreSQL configurado con `max_connections = 100` (y reservas 20 para administración/migraciones). Si tu servicio corre con hasta 8 réplicas en Kubernetes, ¿qué `poolMax` máximo debe configurar cada réplica en Node.js?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Disponibles: $100 - 20 = 80$ conexiones para pods de aplicación. Dividido entre 8 réplicas da un tope estricto de **`poolMax = 10`** por réplica (o un pooler intermedio como PgBouncer si necesitas escalar dinámicamente por encima de ese número de pods).
+
+</details>
+
+---
+
+## Cierre del módulo
+
+La persistencia sostenible en Node.js descansa en cuatro pilares: esquemas validados también en bases documentales, vigilancia activa sobre SQL y N+1 en ORMs relacionales, fronteras estrictas `database-per-service` y dimensionamiento matemático del pool junto con transacciones locales breves.

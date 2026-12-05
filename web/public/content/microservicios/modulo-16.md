@@ -1,300 +1,254 @@
 # Módulo 16 · Seguridad en microservicios de Tienda Aurora
 
-La seguridad en sistemas distribuidos no es una feature: es una propiedad del sistema. Cada request cruza redes, servicios e identidades; asumir confianza por "estar adentro" es el camino rápido al incidente. Este módulo construye defensa en profundidad con Spring Security, OAuth2/OIDC, RBAC, mTLS/Zero-Trust, secretos y cadena de suministro, usando Tienda Aurora como proyecto integrador.
+La seguridad en microservicios no es un paso posterior ni basta con poner un candado en el perímetro externo. Cada petición cruza redes, pasarelas e identidades; asumir confianza ciega "por estar dentro de la red privada" es la antesala de incidentes graves. Este módulo construye **defensa en profundidad**: **Spring Security `SecurityFilterChain`** stateless con principio *deny-by-default*, validación criptográfica de **JWT / OAuth2 / OIDC**, autorización **RBAC + Ownership (BOLA prevention)** y **Zero-Trust / mTLS**, además de **Vault, SBOM y escaneo CVE** en CI.
 
-**Entorno de referencia verificado (2026-11-22):** JDK 27.0.1.0.2, Gradle 9.8.2. Los smokes ejecutan lógica de autenticación/autorización, validación de claims, RBAC/ownership y gates de secretos/CVE en Java puro. Spring Security, Keycloak, Vault, mTLS y herramientas SBOM/CVE reales requieren infraestructura; se incluyen notas de verificación honestas.
+## Objetivos del módulo
 
-## Proyecto desde cero: tienda-aurora-security
+- Configurar una `SecurityFilterChain` stateless explícita con principio *deny-by-default* en Spring Security 6+.
+- Validar firma, algoritmo permitido, `iss`, `aud` y `exp` sobre JWT mediante OAuth2 Resource Server + JWKS sin aceptar `alg=none`.
+- Separar **Autenticación (AuthN)** de **Autorización por rol y propiedad del recurso (AuthZ / BOLA)** y blindar tráfico interno con **mTLS / Zero-Trust**.
+- Inyectar secretos dinámicos fuera de Git (Vault / Secret Manager) y bloquear CVEs críticos en CI mediante SBOM.
 
-### Prerrequisitos
-
-```bash
-java -version    # JDK 25+
-gradle --version # Gradle 9.x
-docker --version  # Docker 24+ (para Keycloak/Vault si se usan)
-```
-
-### Estructura del proyecto
+## Proyecto base: `tienda-aurora-security`
 
 ```text
 tienda-aurora-security/
-├── build.gradle.kts
-├── settings.gradle.kts
-├── src/
-│   ├── main/
-│   │   ├── java/com/aurora/security/
-│   │   │   ├── SecurityApplication.java
-│   │   │   ├── config/SecurityConfig.java
-│   │   │   ├── controller/OrderController.java
-│   │   │   └── service/OrderService.java
-│   │   └── resources/
-│   │       └── application.yml
-│   └── test/
-│       └── java/com/aurora/security/
-│           └── SecurityExampleTest.java
-└── docker-compose.yml
+├── build.gradle.kts        # spring-boot-starter-security + oauth2-resource-server
+├── docker-compose.yml      # keycloak:26.0 (IdP local)
+└── src/main/resources/application.yml
 ```
 
-### build.gradle.kts
+## Aprende construyendo
 
-```kotlin
-plugins {
-    java
-    id("org.springframework.boot") version "3.5.0"
-    id("io.spring.dependency-management") version "1.1.7"
-}
+### Tema 1: `SecurityFilterChain` con principio *deny-by-default* · Intermedio · 150 min
 
-group = "com.aurora"
-version = "1.0.0"
+> **Problema real:** Un desarrollador deshabilita seguridad temporalmente durante una prueba o deja `anyRequest().permitAll()`, alguien olvida un nuevo endpoint administrativo sin proteger y los atacantes ejecutan mutaciones directamente vía `curl`.
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-}
+> **Modelo mental:** La `SecurityFilterChain` es el circuito de aduanas de un edificio seguro: define explícitamente qué rutas públicas existen (`/actuator/health/liveness`, `/actuator/health/readiness`) y cierra cualquier otra ruta con **`.anyRequest().denyAll()`** o `.authenticated()`. La interfaz de usuario jamás protege nada; la seguridad real vive en backend.
 
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.boot:spring-boot-starter-security")
-    implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
-    implementation("org.springframework.boot:spring-boot-starter-actuator")
-
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("org.springframework.security:spring-security-test")
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
-```
-
-### settings.gradle.kts
-
-```kotlin
-rootProject.name = "tienda-aurora-security"
-```
-
-### application.yml
-
-```yaml
-spring:
-  application:
-    name: security-service
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: https://idp.tienda-aurora.local/realms/aurora
-
-server:
-  port: 8080
-```
-
-### docker-compose.yml (Keycloak)
-
-```yaml
-services:
-  keycloak:
-    image: quay.io/keycloak/keycloak:26.0
-    environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-    ports:
-      - "8180:8080"
-    command: start-dev
-```
-
-### Tema 1: Spring Security filter chain · Intermedio · 150 min
-
-## Spring Security filter chain: control explícito
-
-Tienda Aurora expone `/api/orders` para clientes y `/actuator/health` para el orquestador. Un desarrollador, apurado, deshabilita seguridad para "probar rápido" y olvida reactivarla. A la semana, alguien descubre el endpoint y crea pedidos sin autenticación. El frontend tenía un botón oculto, pero la API no tenía control. El síntoma es un 200 donde debía haber 401. La causa es confundir interfaz con seguridad.
-
-Piensa en un edificio con recepcionista, torniquete y guardias por piso. No importa que la puerta lateral "no esté en el mapa": cada acceso pasa por controles. La filter chain de Spring Security es esa secuencia de controles: cada request entra por la cadena y puede ser autenticada, autorizada o rechazada antes de tocar tu lógica de negocio.
+<details>
+<summary>Capa 1: Versión esencial — FilterChain stateless en Spring Security</summary>
 
 ```java
-public class SecurityExample {
-    static int status(String path, boolean auth) {
-        if (path.equals("/health")) return 200;
-        return auth ? 200 : 401;
-    }
-
-    public static void main(String[] args) {
-        System.out.println("health-no-auth=" + status("/health", false));
-        System.out.println("orders-no-auth=" + status("/orders", false));
-        System.out.println("orders-with-auth=" + status("/orders", true));
-    }
-}
-```
-
-```bash
-javac SecurityExample.java
-java SecurityExample
-```
-
-Salida esperada:
-
-```text
-health-no-auth=200
-orders-no-auth=401
-orders-with-auth=200
-```
-
-En Spring Boot, la configuración explícita es:
-
-```java
-@Bean
-SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+@Configuration
+@EnableMethodSecurity
+public class SecurityConfig {
+  @Bean
+  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     return http
-        .csrf(csrf -> csrf.disable())
+        .csrf(csrf -> csrf.disable()) // API REST stateless con Bearer JWT (sin cookies de sesión)
         .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/actuator/health").permitAll()
+            .requestMatchers("/actuator/health/**").permitAll()
             .requestMatchers("/api/orders/**").authenticated()
             .anyRequest().denyAll())
         .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
         .build();
+  }
 }
 ```
 
-El error más común es confiar en seguridad solo en frontend. El síntoma es acceso directo a API sin auth. La causa es falta de control backend. La corrección es authN/authZ en backend, default deny, pruebas de autorización.
+</details>
 
-### Tema 2: JWT y OAuth2/OIDC · Avanzado · 180 min
+<details>
+<summary>Capa 2: Profundización profesional — Pruebas automáticas de seguridad</summary>
 
-## JWT y OAuth2/OIDC: de token opaco a prueba criptográfica
+1. Cubre todos tus endpoints críticos con **`@WebMvcTest` + `spring-security-test`**: verifica explícitamente `401 Unauthorized` sin token, `403 Forbidden` con rol insuficiente y `200/201` autorizado.
+2. Ten cuidado con `/actuator/**`: permite solo `/actuator/health/**` (si expones métricas Prometheus, protégalas en red interna o mediante puerto `management.server.port` separado no expuesto al Ingress público).
 
-El equipo implementó login y genera un JWT. Un atacante copia el token, cambia el campo `role` a `ADMIN` en el payload base64, y la API lo acepta porque solo decodifica el JSON, no valida la firma. Otro token expirado hace días sigue funcionando porque nadie revisa `exp`.
+</details>
 
-Un JWT es como un pase de backstage firmado. Mirar el pase no basta: hay que verificar la firma, quién lo emitió, para qué evento sirve y si ya venció. OAuth2 es el sistema que delega autorización; OIDC agrega identidad sobre OAuth2. El access token autoriza; el ID token identifica.
+> **Trampa común:** Usar `permitAll()` en `/actuator/**` o configurar `.anyRequest().permitAll()` al final de reglas para "evitar problemas de rutas nuevas", dejando endpoints olvidados abiertos en producción.
+
+### Glosario del tema
+
+- **`SecurityFilterChain`**: cadena ordenada de filtros Servlet que intercepta peticiones antes de llegar al `DispatcherServlet` para autenticar, autorizar y proteger cabeceras.
+- **Deny-by-default**: principio donde todo endpoint no autorizado explícitamente queda bloqueado (`.anyRequest().denyAll()`).
+
+### Ejercicio verificable
+
+¿Por qué es aceptable `.csrf(csrf -> csrf.disable())` en una API REST pura consumida mediante cabecera `Authorization: Bearer <jwt>` y jamás en aplicaciones basadas en cookies de sesión?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Los navegadores adjuntan cookies automáticamente en peticiones cross-site (origen de CSRF), pero nunca adjuntan automáticamente cabeceras custom `Authorization: Bearer ...`. Si tu API usa cookies `HttpOnly` para autenticación, desactivar CSRF es una vulnerabilidad crítica.
+
+</details>
+
+---
+
+### Tema 2: JWT criptográfico, JWKS y OAuth2/OIDC · Avanzado · 180 min
+
+> **Problema real:** Una API decodifica el payload Base64 del JWT sin validar firma criptográfica ni `aud`/`exp`: un atacante edita `"role": "ADMIN"` en el JSON y entra sin conocer la clave privada del proveedor de identidad.
+
+> **Modelo mental:** Decodificar Base64 no es validar un JWT. Un **Access Token JWT** válido debe superar cinco pruebas estrictas contra la clave pública (**JWKS**) de tu IdP (Keycloak/Auth0/Entra): (1) firma criptográfica válida con algoritmo asimétrico esperado (RS256/ES256, nunca `alg=none`), (2) emisor **`iss`** exacto, (3) audiencia **`aud`** para este microservicio, (4) **`exp`** vigente y (5) no confiar nunca en claims arbitrarios sin firmar.
+
+<details>
+<summary>Capa 1: Versión esencial — Simulación de validación completa de claims</summary>
 
 ```java
 import java.util.*;
 
-public class JwtExample {
-    static boolean valid(Map<String, Object> claims, String aud) {
-        return "iss1".equals(claims.get("iss"))
-            && aud.equals(claims.get("aud"))
-            && (int) claims.get("exp") > 100;
-    }
+public class JwtClaimsValidator {
+  static boolean valid(Map<String, Object> claims, String expectedIssuer, String expectedAudience, long nowEpoch) {
+    return expectedIssuer.equals(claims.get("iss"))
+        && expectedAudience.equals(claims.get("aud"))
+        && ((Number) claims.get("exp")).longValue() > nowEpoch;
+  }
 
-    public static void main(String[] args) {
-        System.out.println("valid-token=" + valid(Map.of("iss", "iss1", "aud", "orders", "exp", 200), "orders"));
-        System.out.println("bad-issuer=" + valid(Map.of("iss", "bad", "aud", "orders", "exp", 200), "orders"));
-    }
+  public static void main(String[] args) {
+    System.out.println("valid=" + valid(Map.of("iss", "https://idp.aurora", "aud", "orders-api", "exp", 2000L),
+        "https://idp.aurora", "orders-api", 1000L));
+    System.out.println("wrong-aud=" + valid(Map.of("iss", "https://idp.aurora", "aud", "billing-api", "exp", 2000L),
+        "https://idp.aurora", "orders-api", 1000L));
+  }
 }
 ```
 
-```bash
-javac JwtExample.java
-java JwtExample
-```
+En Spring Security Resource Server, configurar `spring.security.oauth2.resourceserver.jwt.issuer-uri` descarga automáticamente el endpoint `.well-known/openid-configuration` + claves rotatorias JWKS y valida firma y `iss`/`exp` automáticamente; añade un `JwtValidator` compuesto para exigir `aud = "orders-api"`.
 
-Salida esperada:
+</details>
 
-```text
-valid-token=true
-bad-issuer=false
-```
+<details>
+<summary>Capa 2: Profundización profesional — Tokens opacos/corta vida vs datos sensibles en JWT</summary>
 
-En producción, Spring Security valida firma con JWKS del issuer, `iss`, `aud`, `exp`, `nbf` y algoritmo permitido. Nunca aceptes `alg=none`. El error más común es solo decodificar JWT: el síntoma es token forjado o expirado aceptado.
+1. **Nunca metas contraseñas ni PII sensible dentro de los claims JWT**: el cuerpo es simplemente Base64URL legible por cualquiera que intercepte el token en un log proxy o navegador.
+2. Mantén **Access Tokens de vida corta** (5–15 min) con **Refresh Tokens rotatorios** revocables, y configura validación de audiencia (`aud`) para impedir que un token emitido para `analytics-api` sea reutilizado contra `payments-api`.
 
-### Tema 3: RBAC, scopes y mTLS/Zero-Trust · Avanzado · 150 min
+</details>
 
-## RBAC, scopes y mTLS/Zero-Trust
+> **Trampa común:** Olvidar validar el claim **`aud` (audience)** aceptando cualquier token emitido por el IdP aunque pertenezca a otro cliente o microservicio distinto dentro de la misma organización.
 
-Un usuario autenticado descubre que puede borrar pedidos ajenos cambiando el ID en la URL. El token era válido, pero la API solo verificó login. En otro incidente, un servicio interno falso en la red llama a un endpoint interno porque "la red es privada".
+### Glosario del tema
 
-Autenticación sin autorización es media cerradura. Red privada sin identidad es confianza ciega. RBAC es la llave que abre solo ciertas puertas según tu rol. Ownership es la regla adicional: puedes entrar a tu habitación, no a la del vecino. mTLS es pedir identificación a ambos lados. Zero-Trust es la política: nadie entra solo por estar dentro del edificio.
+- **JWKS (JSON Web Key Set)**: endpoint JSON estándar del proveedor de identidad que publica claves públicas para verificar firmas JWT permitiendo rotación sin downtime.
+- **OAuth2 vs OIDC**: OAuth2 delega autorización (Access Token / scopes); OpenID Connect (OIDC) añade capa de identidad autenticada sobre OAuth2 (ID Token / UserInfo).
+
+### Ejercicio verificable
+
+¿Por qué un microservice Backend actúa como *OAuth2 Resource Server* validando Access Tokens y jamás debe guardar secretos en el frontend SPA para pedir tokens?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Cualquier secreto almacenado en código cliente (JavaScript SPA o app móvil) es público e extraíble. Los clientes públicos usan flujo **Authorization Code + PKCE**, mientras los microservicios backend verifican de forma stateless la firma de los Access Tokens entrantes.
+
+</details>
+
+---
+
+### Tema 3: RBAC, Ownership (BOLA) y Zero-Trust / mTLS · Avanzado · 150 min
+
+> **Problema real:** Un usuario autenticado con rol `USER` consulta `GET /api/orders/987` cambiando el ID en la URL y descarga pedidos de otro cliente (**BOLA / IDOR**, #1 del OWASP API Security Top 10); además un servicio interno falso dentro de la VPC invoca endpoints internos sin cifrado ni identidad mutua.
+
+> **Modelo mental:** Seguridad robusta combina tres anillos: **RBAC/Scopes** (¿tu rol permite esta acción?), **Ownership / ABAC** (¿ese pedido específico te pertenece en PostgreSQL?) y **Zero-Trust con mTLS** (incluso dentro de la red privada del clúster cada pod prueba criptográficamente su identidad con certificado SPIFFE/Istio/Linkerd).
+
+<details>
+<summary>Capa 1: Versión esencial — RBAC + comprobación de propietario en servicio</summary>
 
 ```java
 import java.util.*;
 
-public class RbacExample {
-    static boolean canDelete(Set<String> roles) { return roles.contains("ADMIN"); }
-    static boolean canRead(String owner, String userId) { return owner.equals(userId); }
+public class RbacAndOwnershipExample {
+  static boolean canDelete(Set<String> roles) { return roles.contains("ROLE_ADMIN"); }
+  static boolean canReadOrder(String orderOwnerId, String authenticatedUserId, Set<String> roles) {
+    return roles.contains("ROLE_ADMIN") || orderOwnerId.equals(authenticatedUserId);
+  }
 
-    public static void main(String[] args) {
-        System.out.println("user-delete=" + canDelete(Set.of("USER")));
-        System.out.println("admin-delete=" + canDelete(Set.of("ADMIN")));
-        System.out.println("owner-read=" + canRead("u1", "u1"));
-        System.out.println("other-read=" + canRead("u1", "u2"));
-    }
+  public static void main(String[] args) {
+    System.out.println("user-delete=" + canDelete(Set.of("ROLE_USER")));
+    System.out.println("owner-read=" + canReadOrder("u1", "u1", Set.of("ROLE_USER")));
+    System.out.println("idor-blocked=" + canReadOrder("u1", "u2", Set.of("ROLE_USER")));
+  }
 }
 ```
 
-```bash
-javac RbacExample.java
-java RbacExample
-```
+En Spring Security añade `@EnableMethodSecurity` y protege métodos con `@PreAuthorize("hasRole('ADMIN') or #userId == authentication.name")` o filtrando directamente en queries JPA (`findByIdAndOwnerId(orderId, currentUserId)`).
 
-Salida esperada:
+</details>
 
-```text
-user-delete=false
-admin-delete=true
-owner-read=true
-other-read=false
-```
+<details>
+<summary>Capa 2: Profundización profesional — mTLS en Service Mesh vs red plana</summary>
 
-RBAC cubre permisos gruesos. Ownership/ABAC cubre reglas por recurso. mTLS autentica workloads. Zero-Trust combina identidad, least privilege, cifrado y observabilidad.
+- **mTLS (Mutual TLS)**: a diferencia del TLS clásico (solo el servidor presenta certificado al cliente), en mTLS **ambos extremos verifican sus certificados x509**. En Kubernetes con Linkerd/Istio/Cilium, el proxy sidecar/kernel rota certificados efímeros cada horas de forma transparente sin ensuciar el código Java.
+- Evita confiar únicamente en firewall de IP privada: si un pod secundario comprometido entra al clúster, Zero-Trust limita el movimiento lateral mediante `NetworkPolicies` + mTLS + permisos mínimos.
 
-El error más común es solo validar login. El síntoma es usuario autenticado que borra recursos ajenos. La causa es falta de authZ por rol/ownership. La corrección es checks por rol/scope y por recurso.
+</details>
 
-### Tema 4: Vault, gestión de secretos, SBOM y CVE scanning · Intermedio · 120 min
+> **Trampa común:** Validar solo `isAuthenticated()` o `@PreAuthorize("hasRole('USER')")` asumiendo que nadie cambiará un UUID o ID entero en la URL para leer registros de otro tenant.
 
-## Vault, secretos, SBOM y CVE scanning
+### Glosario del tema
 
-La contraseña de base de datos está en `application-prod.yml` dentro del repositorio. Alguien hace fork por error y el secreto queda expuesto. En paralelo, una dependencia con CVE crítica entra por una actualización menor y nadie lo detecta antes del release.
+- **BOLA / IDOR (Broken Object Level Authorization)**: vulnerabilidad crítica al omitir comprobar si el usuario autenticado es realmente dueño o autorizado sobre el ID del objeto solicitado.
+- **mTLS (Mutual TLS)**: protocolo de autenticación bidireccional entre cliente y servidor base de arquitecturas Zero-Trust internas.
 
-Un secreto es como la llave maestra: no se deja pegada en la pared del pasillo. Se guarda en una caja fuerte con acceso auditado. El SBOM es la lista de ingredientes del producto; el CVE scan es revisar si algún ingrediente tiene retiro sanitario.
+### Ejercicio verificable
+
+¿Cómo previenes errores BOLA en un entorno multi-tenant desde la capa de persistencia Spring Data JPA?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Exige el `tenantId` / `ownerId` extraído del `SecurityContext` como parámetro obligatorio en las firmas del repositorio (`findByIdAndTenantId(id, currentTenant)`) o aplica filtros a nivel de sesión / Row-Level Security (RLS) en PostgreSQL.
+
+</details>
+
+---
+
+### Tema 4: Secretos en Vault, SBOM y escaneo CVE en CI · Intermedio · 120 min
+
+> **Problema real:** Un desarrollador sube por error `application-prod.yml` con la contraseña de PostgreSQL a Git, y una librería transitiva en Gradle incluye una vulnerabilidad crítica RCE conocida sin que el pipeline avise antes de desplegar.
+
+> **Modelo mental:** Tratamiento profesional de secretos y cadena de suministro (*supply chain*): **cero secretos estáticos en código/Git** (inyectados en runtime desde Vault/Secret Manager con rotación automática), inventariado completo de dependencias (**SBOM** con CycloneDX/Syft) y **escaneo bloqueante de CVEs críticos** (Trivy/Grype) antes de liberar imágenes OCI.
+
+<details>
+<summary>Capa 1: Versión esencial — Gate de secretos y CVEs en pipeline CI</summary>
 
 ```java
-public class VaultExample {
-    static String getSecret(String name) {
-        if (name == null || name.isBlank()) throw new IllegalArgumentException("missing");
-        return "***";
-    }
-    static boolean releaseBlocked(int criticalCves) { return criticalCves > 0; }
+public class SupplyChainGate {
+  static boolean allowRelease(boolean hasSecretsInGit, int criticalFixedCves) {
+    return !hasSecretsInGit && criticalFixedCves == 0;
+  }
 
-    public static void main(String[] args) {
-        System.out.println("secret=" + getSecret("db"));
-        try { getSecret(""); } catch (Exception e) { System.out.println("error=" + e.getMessage()); }
-        System.out.println("release-blocked=" + releaseBlocked(1));
-    }
+  public static void main(String[] args) {
+    System.out.println("clean-release=" + allowRelease(false, 0));
+    System.out.println("blocked-cve=" + allowRelease(false, 1));
+    System.out.println("blocked-secret=" + allowRelease(true, 0));
+  }
 }
 ```
 
-```bash
-javac VaultExample.java
-java VaultExample
-```
+</details>
 
-Salida esperada:
+<details>
+<summary>Capa 2: Profundización profesional — Secretos dinámicos y SBOM en Gradle</summary>
 
-```text
-secret=***
-error=missing
-release-blocked=true
-```
+1. **Secretos dinámicos con HashiCorp Vault**: Vault genera credenciales temporales de PostgreSQL exclusivas para cada instancia/lease con TTL limitado y las revoca al apagar el pod.
+2. **SBOM + Trivy en CI**: genera `bom.json` en Gradle (`org.cyclonedx.bom`) y analiza la imagen Docker resultante con `trivy image --severity CRITICAL --ignore-unfixed --exit-code 1` antes del push final a producción.
 
-Vault entrega credenciales DB con TTL. En CI, Syft genera SBOM y Trivy/Grype escanean. Una CVE crítica bloquea el release. El secreto se inyecta en runtime, nunca en Git.
+</details>
 
-El error más común es secreto en repositorio. El síntoma es credencial filtrada. La causa es `.env` o YAML commiteado. La corrección es secret manager, pre-commit scanning, rotación inmediata.
+> **Trampa común:** Borrar una contraseña comprometida haciendo un nuevo `git commit` encima sin rotar inmediatamente la credencial (sigue intacta para siempre en el historial `git log`).
 
-## Cierre
+### Glosario del tema
 
-La seguridad distribuida se construye en capas: identidad, autorización, transporte, secretos y cadena de suministro. Ninguna capa reemplaza a otra. El objetivo no es "estar seguro", sino reducir riesgo, detectar fallos rápido y limitar el impacto cuando algo sale mal. Tienda Aurora se protege con Spring Security + OAuth2/OIDC, RBAC por recurso, mTLS entre servicios, Vault para secretos y SBOM/CVE scan en CI.
+- **SBOM (Software Bill of Materials)**: inventario legible por máquina de todas las dependencias directas, transitivas y paquetes OS presentes en un artefacto o contenedor.
+- **CVE Scanning**: análisis automatizado del SBOM e imagen de contenedor frente a bases públicas de vulnerabilidades antes del despliegue.
 
-## Checklist
+### Ejercicio verificable
 
-- Filtro de seguridad explícito y default deny.
-- JWT validado por firma, `iss`, `aud`, `exp` y `alg`.
-- Autorización por rol/scope y por recurso.
-- mTLS/Zero-Trust donde la comunicación interna sea sensible.
-- Secretos fuera de Git; rotación y auditoría.
-- SBOM y CVE scan con gate por severidad.
-- Nota de verificación honesta cuando falta infraestructura.
+Si un commit ya enviado a GitHub contenía una clave de API privada, ¿basta con sobrescribir la línea en un segundo commit?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+**No.** La clave quedó grabada en el historial de Git y probablemente clonada/indexada. La única remediación válida es **revocar y rotar inmediatamente la clave en el proveedor**, activar pre-commit/push secret scanning (`gitleaks`) y trasladar el secreto a un Secret Manager.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+La seguridad en microservicios Java opera en defensa por capas: `SecurityFilterChain` stateless *deny-by-default*, verificación criptográfica completa de JWT + audiencia vía JWKS, autorización granular por rol y propiedad (contra BOLA/IDOR), comunicaciones mTLS/Zero-Trust, secretos efímeros fuera de Git y control automatizado de SBOM y CVEs en CI.

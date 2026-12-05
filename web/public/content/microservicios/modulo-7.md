@@ -1,285 +1,351 @@
-# Módulo 7 · Arquitectura, consistencia y evolución en Node
+# Módulo 7 · Arquitectura, consistencia y evolución en Node.js
 
-Los patrones técnicos no salvan una mala frontera de servicio. Este módulo cierra la capa experta: límites con DDD, consistencia distribuida con outbox/sagas, anti-patrones, migración incremental, gobernanza ligera y evidencia operativa. El foco es tomar decisiones defendibles en Node/TypeScript.
+Los frameworks y cachés no salvan una arquitectura con fronteras mal dibujadas. Este módulo consolida las decisiones de nivel experto en Node.js y TypeScript: trazar **Bounded Contexts** reales por capacidad de negocio, garantizar consistencia entre base de datos y eventos con **Transactional Outbox**, orquestar o coreografiar **Sagas con compensaciones idempotentes**, diagnosticar **anti-patrones de monolito distribuido**, migrar sistemas con **Strangler Fig + métricas DORA** y gobernar la evolución con **ADRs** y **fitness functions** en CI.
 
-**Entorno de referencia verificado (2026-05-22):** Node.js v24.18.0. Los ejemplos de límites, outbox, idempotencia, anti-patrones y fitness functions se ejecutan con Node. Debezium/Temporal/K8s reales se tratan con **Nota de verificación**.
+## Objetivos del módulo
+
+- Delimitar microservicios Node.js por **Bounded Contexts** de negocio en lugar de dividir por capas técnicas.
+- Garantizar entrega confiable DB -> Broker eliminando escrituras duales mediante **Outbox + Relay/CDC**.
+- Diseñar **Sagas** con pasos compensatorios idempotentes en flujos distribuidos (`order -> payment -> inventory`).
+- Medir salud arquitectónica y velocidad de entrega con anti-patrones, métricas **DORA**, **ADRs** y **fitness functions** automatizadas.
 
 ## Aprende construyendo
 
-### Tema 1: DDD y bounded contexts en Node · Avanzado · 150 min
+### Tema 1: DDD y Bounded Contexts en Node.js · Avanzado · 150 min
 
-Caso guía: separar `orders`, `billing` y `catalog` sin crear un monolito distribuido.
+> **Problema real:** Un equipo organiza Node en `api-service`, `logic-service` y `db-service` (división horizontal por capa). Cada funcionalidad nueva requiere desplegar los tres servicios a la vez y pasar 4 saltos HTTP por petición.
 
-#### Bounded context
+> **Modelo mental:** Divide verticalmente por **capacidad de negocio (Bounded Context)** — `orders`, `billing`, `catalog` — donde cada equipo es dueño de su API, su lógica y su base de datos, comunicándose entre sí únicamente por contratos explícitos.
 
-**Definición formal.** Un bounded context es un límite donde un modelo de dominio tiene significado consistente. Dentro del límite, términos, reglas e invariantes son coherentes; entre límites, se integra por contratos.
-
-**Para qué sirve.** Reducir acoplamiento semántico y técnico, y asignar ownership claro.
-
-**Cuándo usarlo / cuándo no.** Úsalo cuando el dominio tiene reglas y lenguaje propios. No crees microservicios por capa técnica; no compartas DB entre contextos.
-
-**Contrato mínimo.** Contexto, entidades/agregados, invariantes, eventos publicados, API consumida, owner.
-
-**Ejemplo mínimo enfocado (ejecutable).**
-
-```bash
-mkdir -p nm11-ddd
-cd nm11-ddd
-```
-
-Crea el archivo `context.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Propiedad explícita de entidades y eventos</summary>
 
 ```js
+// context.mjs
 const contexts = {
   orders: { owns: ['Order'], publishes: ['OrderCreated'], consumes: ['StockReserved'] },
   billing: { owns: ['Payment'], publishes: ['PaymentCaptured'], consumes: ['OrderCreated'] },
 };
-function canOwn(context, entity) { return contexts[context]?.owns.includes(entity) ?? false; }
-console.log(canOwn('orders', 'Order'));
-console.log(canOwn('billing', 'Order'));
+
+function canOwn(context, entity) {
+  return contexts[context]?.owns.includes(entity) ?? false;
+}
+
+console.log(canOwn('orders', 'Order'));   // true
+console.log(canOwn('billing', 'Order'));  // false
 ```
 
-```bash
-node context.mjs
-```
+</details>
 
-**Caso de uso real.** `orders` no actualiza tablas de `billing`; se integra por evento/API.
+<details>
+<summary>Capa 2: Profundización profesional — Anti-Corruption Layer (ACL) en TypeScript</summary>
 
-**Error común.** Microservicios por capa (API service, DB service).
+Cuando tu contexto `orders` consume eventos o APIs de otro contexto o de un ERP externo con nombres crípticos, tradúcelos inmediatamente en la frontera (`adapters/erp-mapper.ts`) a tipos propios de `orders`. De ese modo un cambio del modelo ajeno solo afecta al traductor, nunca al núcleo de dominio.
 
-**Síntoma.** cada cambio cruza muchos servicios. **Causa.** límites técnicos, no de dominio. **Corrección.** bounded contexts por capacidad de negocio. **Señal observable.** deploys coordinados frecuentes.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `false`.
+> **Trampa común:** Crear microservicios por capas técnicas (BFF, servicio CRUD genérico de tabla) o compartir un mismo paquete npm con modelos ORM acoplados entre todos los repos.
 
-### Tema 2: Outbox y consistencia eventual · Avanzado · 150 min
+### Glosario del tema
 
-Caso guía: guardar pedido y publicar evento sin perder mensajes.
+- **Bounded Context**: frontera lógica donde un modelo de dominio tiene lenguaje ubicuo y reglas consistentes sin ambigüedad.
+- **Anti-Corruption Layer (ACL)**: capa adaptadora que aísla tu dominio del modelo conceptual externo.
 
-#### Transactional outbox
+### Ejercicio verificable
 
-**Definición formal.** El patrón outbox escribe el cambio de negocio y un registro de evento en la misma transacción local; un relay publica luego el evento al broker.
+¿Por qué el término `Cliente` tiene atributos distintos en el contexto `Catalog/Checkout` frente al contexto `Support`?
 
-**Para qué sirve.** Evitar dual write inconsistente entre DB y broker.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsalo cuando DB y broker no comparten transacción. No lo uses si el cambio no necesita evento confiable.
+Checkout necesita dirección de envío, límite de crédito e historial de carrito; Soporte necesita tickets abiertos y nivel SLA. Tratar de fusionarlos en una sola entidad gigante `Customer` acopla innecesariamente dos dominios con ritmos de cambio independientes.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm11-outbox
-cd nm11-outbox
-```
+---
 
-Crea el archivo `outbox.mjs`:
+### Tema 2: Patrón Outbox y consistencia eventual en Node.js · Avanzado · 150 min
+
+> **Problema real:** Tu controlador Prisma/PostgreSQL guarda la orden y justo al hacer `await kafkaProducer.send(...)` falla la red: la base de datos hizo commit, pero ningún consumidor recibió el evento `OrderCreated`.
+
+> **Modelo mental:** Como no existe transacción atómica sencilla entre PostgreSQL y Kafka/RabbitMQ, anota el evento en una tabla `outbox_events` **dentro de la misma transacción SQL local**. Después un relay o **Debezium (CDC)** lee la tabla outbox y publica al broker con reintentos seguros.
+
+<details>
+<summary>Capa 1: Versión esencial — Transacción local + Relay en Node</summary>
 
 ```js
+// outbox.mjs
 const db = { orders: [], outbox: [], published: [] };
+
 function createOrder(order) {
-  db.orders.push(order); // misma "transacción" local simulada
+  // Simula transacción única PostgreSQL (prisma.$transaction)
+  db.orders.push(order);
   db.outbox.push({ id: `evt-${order.id}`, type: 'OrderCreated', payload: order, published: false });
 }
+
 function relay() {
-  for (const e of db.outbox.filter(e => !e.published)) {
-    db.published.push(e); e.published = true;
+  for (const evt of db.outbox.filter(e => !e.published)) {
+    db.published.push(evt);
+    evt.published = true;
   }
 }
+
 createOrder({ id: 'o1' });
-console.log(db.outbox.length);
+console.log('pending:', db.outbox.filter(e => !e.published).length);
 relay();
-console.log(db.published.length);
-console.log(db.outbox[0].published);
+console.log('published:', db.published.length, 'flag:', db.outbox[0].published);
 ```
 
-```bash
-node outbox.mjs
-```
+</details>
 
-**Caso de uso real.** Postgres outbox + Debezium/Kafka Connect.
+<details>
+<summary>Capa 2: Profundización profesional — Poller `SKIP LOCKED` vs Debezium e Inbox</summary>
 
-**Error común.** Publicar al broker antes de commit DB.
+- **Relay en worker**: si corres 3 workers Node haciendo polling, usa `SELECT ... FOR UPDATE SKIP LOCKED LIMIT 50` para que nunca dos workers publiquen simultáneamente la misma fila.
+- **Debezium CDC**: lee el Write-Ahead Log de Postgres con latencia mínima sin recargar la tabla con `SELECT` repetidos.
+- En consumidores, guarda `eventId` en una tabla `inbox` (`PRIMARY KEY`) porque Outbox puede entregar el mismo evento más de una vez (at-least-once).
 
-**Síntoma.** evento existe pero pedido no, o al revés. **Causa.** dual write sin atomicidad. **Corrección.** outbox/CDC, idempotencia consumidor. **Señal observable.** inconsistencias ante fallos entre DB y publish.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `1`, `1`, `true`. **Nota de verificación:** Debezium/CDC real requiere infraestructura.
+> **Trampa común:** Abrir `prisma.$transaction(...)` e invocar `await producer.send(...)` dentro del callback esperando que un fallo de red deshaga el broker o bloqueando la conexión PostgreSQL mientras Kafka responde.
 
-### Tema 3: Sagas y compensaciones · Avanzado · 120 min
+### Glosario del tema
 
-Caso guía: order -> payment -> inventory con compensación.
+- **Dual Write**: escritura independiente en BD y broker fuera de una frontera atómica única, propensa a pérdidas o mensajes fantasma.
+- **Relay / CDC**: componente encargado de leer eventos pendientes confirmados en `outbox` y emitirlos al broker de mensajería.
 
-#### Saga distribuida
+### Ejercicio verificable
 
-**Definición formal.** Saga coordina pasos locales con compensaciones; garantiza consistencia eventual de negocio, no aislamiento ACID global.
+¿Por qué un consumidor Node que lee eventos provenientes de un Outbox + Kafka debe ser obligatoriamente idempotente?
 
-**Para qué sirve.** Procesos multi-servicio sin 2PC.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsala cuando hay compensaciones claras. No la uses para invariantes que deben ser atómicas en un mismo agregado.
+Porque si el worker relay publica el evento a Kafka y cae milisegundos antes de marcar `published = true` en PostgreSQL, al reiniciar volverá a enviarlo; el patrón Outbox garantiza *al menos una entrega*, por lo que la deduplicación en destino (`inbox` por `eventId`) es obligatoria.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm11-saga
-cd nm11-saga
-```
+---
 
-Crea el archivo `saga.mjs`:
+### Tema 3: Sagas y compensaciones idempotentes · Avanzado · 120 min
+
+> **Problema real:** Un checkout reserva stock en `inventory`, falla el cobro en `payments`, y al ejecutar una compensación mal diseñada o reintentada dos veces devuelve +2 unidades al stock por error o deja el stock retenido para siempre.
+
+> **Modelo mental:** Una **Saga** reemplaza el imposible bloqueo ACID global distribuido por una secuencia de transacciones locales: si el paso 2 (`charge`) falla, se disparan acciones **compensatorias explícitas e idempotentes** para revertir semánticamente el paso 1 (`releaseStock`), guardando estado persistente por `sagaId`.
+
+<details>
+<summary>Capa 1: Versión esencial — Flujo de compensación y coreografía vs orquestación</summary>
 
 ```js
-const steps = [];
-async function saga() {
-  steps.push('reserve');
-  steps.push('charge:fail');
-  steps.push('compensate:release');
-  return { ok: false, steps };
+// saga.mjs
+const log = [];
+async function runCheckoutSaga() {
+  log.push('1.reserve-stock:ok');
+  log.push('2.charge-payment:fail');
+  log.push('3.compensate-release-stock:ok');
+  return { completed: false, log };
 }
-console.log((await saga()).steps.includes('compensate:release'));
+console.log(await runCheckoutSaga());
 ```
 
-```bash
-node saga.mjs
-```
+- **Coreografía (eventos)**: cada servicio escucha eventos y reacciona. Desacoplada en flujos pequeños (2–3 servicios), difícil de rastrear si crece a 8 pasos.
+- **Orquestación (estado central, ej. Temporal / BullMQ / máquina de estados)**: un coordinador invoca comandos y decide compensaciones. Clara en flujos complejos con timeouts y auditoría.
 
-**Caso de uso real.** Orquestador con Temporal o coreografía por eventos.
+</details>
 
-**Error común.** Saga sin idempotencia.
+<details>
+<summary>Capa 2: Profundización profesional — Pivot Transaction e idempotencia</summary>
 
-**Síntoma.** compensaciones o pasos duplicados. **Causa.** reintentos at-least-once. **Corrección.** idempotency keys y estado persistido. **Señal observable.** efectos duplicados con mismo ID de negocio.
+En toda saga distingue: pasos **compensables** (pueden revertirse: reservar inventario), una **transacción pivote** (punto de no retorno o éxito crítico) y pasos **retriables** después del pivote (enviar email, emitir factura: nunca fallan lógicamente, solo se reintentan hasta completar). Toda compensación recibe `idempotencyKey` (`sagaId + step`) para tolerar entregas duplicadas sin devolver stock dos veces.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`. **Nota de verificación:** Temporal/NestJS CQRS real no ejecutado.
+</details>
 
-### Tema 4: Anti-patrones y monolito distribuido · Avanzado · 120 min
+> **Trampa común:** Intentar coordinar múltiples microservicios REST usando un bloque `try/catch` en memoria sin persistir el progreso de la saga: si el proceso Node se reinicia entre pasos, nadie recuerda qué compensar.
 
-Caso guía: detectar cuando “microservicios” empeoró el sistema.
+### Glosario del tema
 
-#### Anti-patrones
+- **Saga**: secuencia de transacciones locales coordinadas por eventos o un orquestador donde cada paso antes del pivote tiene una acción compensatoria semántica.
+- **Idempotency Key**: identificador único enviado por el cliente/orquestador para asegurar que múltiples reintentos producen exactamente un único cambio de estado.
 
-**Definición formal.** Un monolito distribuido es un sistema dividido en despliegues separados pero acoplado en datos, releases o llamadas síncronas, heredando complejidad distribuida sin autonomía.
+### Ejercicio verificable
 
-**Para qué sirve.** Reconocer señales de mal diseño antes de escalar el daño.
+¿Por qué una acción compensatoria como "reembolsar cargo" no es un rollback SQL mágico sino una nueva operación de negocio?
 
-**Cuándo usarlo / cuándo no.** Usa esta lista como diagnóstico, no como excusa para nunca dividir.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Ejemplo mínimo enfocado (ejecutable).**
+Porque entre el paso 1 y el fallo del paso 2 ya se hicieron commit locales visibles por otros usuarios (y posiblemente cobros externos). La compensación ejecuta una transacción nueva de contrapartida (`refund` / `release`) respetando auditoría e idempotencia.
 
-```bash
-mkdir -p nm11-anti
-cd nm11-anti
-```
+</details>
 
-Crea el archivo `anti.mjs`:
+---
+
+### Tema 4: Anti-patrones y diagnóstico del monolito distribuido · Avanzado · 120 min
+
+> **Problema real:** Tras un año construyendo 14 microservicios Node, el equipo despliega más lento que antes del desglose, cualquier caída menor tumban tres APIs en cadena y el MTTR pasó de 15 minutos a 3 horas.
+
+> **Modelo mental:** Si despliegas microservicios separados pero siguen unidos en **datos compartidos**, **cadenas síncronas largas** (`A -> B -> C -> D`) o **lanzamientos sincronizados**, sufres toda la complejidad distribuida con cero autonomía real. Detecta estos síntomas con métricas objetivas.
+
+<details>
+<summary>Capa 1: Versión esencial — Detector de code smells arquitectónicos</summary>
 
 ```js
-function smell(metrics) {
+// anti.mjs
+function detectArchitectureSmells(metrics) {
   const smells = [];
   if (metrics.sharedDb) smells.push('shared-db');
   if (metrics.syncChain > 3) smells.push('chatty-sync-chain');
   if (metrics.coordinatedDeploys) smells.push('lockstep-deploy');
   return smells;
 }
-console.log(smell({ sharedDb: true, syncChain: 5, coordinatedDeploys: true }).length);
+
+console.log(detectArchitectureSmells({ sharedDb: true, syncChain: 5, coordinatedDeploys: true }));
 ```
 
-```bash
-node anti.mjs
-```
+</details>
 
-**Caso de uso real.** Auditoría de arquitectura antes de extraer otro servicio.
+<details>
+<summary>Capa 2: Profundización profesional — Plan de remediación pragmático</summary>
 
-**Error común.** Dividir por repositorios, no por ownership.
+- Ante **lockstep deploys** constantes entre dos servicios pequeños acoplados: no temas **volver a fusionarlos** en un único servicio modular si su límite estaba mal trazado.
+- Ante **cadenas síncronas profundas**: rompe dependencias de lectura proyectando réplicas locales vía eventos o mueve efectos secundarios a colas asíncronas.
 
-**Síntoma.** más incidentes y menor velocidad. **Causa.** acoplamiento distribuido. **Corrección.** consolidar límites, contracts, async donde aplique. **Señal observable.** lead time sube, MTTR sube.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `3`.
+> **Trampa común:** Fragmentar entidades muy acopladas en servicios diminutos ("nanoservicios") midiendo el éxito arquitectónico por "número de repositorios" en lugar de tiempo de entrega e independencia de equipo.
+
+### Glosario del tema
+
+- **Lockstep Deploy**: síntoma donde dos o más microservicios deben desplegarse obligatoriamente juntos porque comparten esquema o contratos frágiles.
+- **Chatty Sync Chain**: cadena larga de llamadas HTTP síncronas entre servicios donde las probabilidades de fallo y latencia p99 se multiplican en cascada.
+
+### Ejercicio verificable
+
+Si un cambio de regla fiscal obliga siempre a abrir PRs coordinadas en `service-a` y `service-b`, ¿qué te está diciendo la arquitectura?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Que el límite entre `service-a` y `service-b` divide por la mitad una única capacidad de negocio cohesiva (mal Bounded Context): conviene consolidarlos o redefinir la frontera de responsabilidad.
+
+</details>
+
+---
 
 ### Tema 5: Strangler Fig y métricas DORA · Avanzado · 120 min
 
-Caso guía: migrar un monolito Node sin big bang.
+> **Problema real:** El equipo declara "completada la migración a microservicios" tras nueve meses, pero nadie midió línea base previa y en producción los incidentes tardan el triple en resolverse.
 
-#### Migración incremental
+> **Modelo mental:** Migrar incrementalmente con **Strangler Fig** exige un tablero antes-y-después basado en las **4 métricas DORA**: frecuencia de despliegue, tiempo de cambio (lead time), tasa de fallo por cambio y tiempo medio de recuperación (MTTR).
 
-**Definición formal.** Strangler Fig enruta gradualmente capacidades desde el sistema legado al nuevo, hasta retirar el legado. DORA mide delivery performance: deployment frequency, lead time, change failure rate, MTTR.
-
-**Para qué sirve.** Reducir riesgo de migración y medir mejora real.
-
-**Cuándo usarlo / cuándo no.** Úsalo en sistemas vivos con riesgo alto. No hagas big bang sin necesidad extrema.
-
-**Ejemplo mínimo enfocado (ejecutable).**
-
-```bash
-mkdir -p nm11-strangler
-cd nm11-strangler
-```
-
-Crea el archivo `strangler.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Routing progresivo y tablero DORA</summary>
 
 ```js
-function route(capability, migrated) { return migrated.has(capability) ? 'new' : 'legacy'; }
+// strangler.mjs
+function route(capability, migrated) {
+  return migrated.has(capability) ? 'new-service' : 'legacy-monolith';
+}
+
 const migrated = new Set(['catalog']);
-console.log(route('catalog', migrated));
-console.log(route('orders', migrated));
-const dora = { deployFrequency: 'daily', leadTimeHours: 24, changeFailRate: 0.1, mttrHours: 2 };
-console.log(dora.deployFrequency);
+console.log(route('catalog', migrated), route('orders', migrated));
+
+const doraBaseline = {
+  deploymentFrequency: 'daily',
+  leadTimeForChangesHours: 12,
+  changeFailureRate: 0.08,
+  mttrMinutes: 25,
+};
+console.log(doraBaseline);
 ```
 
-```bash
-node strangler.mjs
-```
+</details>
 
-**Caso de uso real.** Gateway enruta `/catalog` a nuevo servicio y resto al monolito.
+<details>
+<summary>Capa 2: Profundización profesional — Operar el retiro definitivo</summary>
 
-**Error común.** No medir antes/después.
+Un Strangler Fig incompleto deja el 80% migrado y el 20% viejo encendido eternamente doblando costes de mantenimiento. Define desde el día 1 la fecha y criterio de **retiro total (decommission)** de cada módulo legado en cuanto las métricas DORA y de negocio estabilicen al 100% en el nuevo servicio.
 
-**Síntoma.** migración “terminada” pero peor operación. **Causa.** no hay baseline. **Corrección.** métricas DORA/SLI antes y después. **Señal observable.** MTTR y change failure rate empeoran.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `new`, `legacy`, `daily`.
+> **Trampa común:** Migrar capacidades nuevas y nunca apagar las rutas legadas antiguas, duplicando bases de datos, monitoreo y deuda operativa.
 
-### Tema 6: ADRs y fitness functions · Intermedio · 90 min
+### Glosario del tema
 
-Caso guía: registrar por qué se eligió Kafka sobre RabbitMQ.
+- **Métricas DORA**: cuatro indicadores empíricos (Deployment Frequency, Lead Time for Changes, Change Failure Rate, MTTR) que miden el desempeño real de entrega de software.
+- **MTTR (Mean Time To Restore)**: tiempo medio desde que se detecta un incidente en producción hasta restaurar el servicio sano.
 
-#### Gobernanza ligera
+### Ejercicio verificable
 
-**Definición formal.** Un ADR (Architecture Decision Record) documenta una decisión, contexto, opciones, decisión y consecuencias. Una fitness function es una prueba automatizada que verifica una característica arquitectónica.
+Si al migrar a microservicios sube tu frecuencia de despliegue pero tu `Change Failure Rate` se dispara del 5% al 35%, ¿qué falla normalmente?
 
-**Para qué sirve.** Preservar criterio y evitar regresiones arquitectónicas.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsalo en decisiones con trade-offs y costo de reversión. No escribas ADRs para todo detalle trivial.
+Faltan pruebas de contrato entre servicios, validaciones en frontera o rollouts progresivos/canary con reversión rápida; desplegar rápido sin barreras de calidad solo entrega fallos más deprisa.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm11-adr
-cd nm11-adr
-```
+---
 
-Crea el archivo `adr.mjs`:
+### Tema 6: ADRs y Fitness Functions en CI · Intermedio · 90 min
+
+> **Problema real:** Un arquitecto deja el equipo; meses después los nuevos integrantes pierden semanas debatiendo de nuevo por qué se eligió PostgreSQL + Kafka, o introducen imports prohibidos entre carpetas de dominio sin que el CI avise.
+
+> **Modelo mental:** Los **ADRs (Architecture Decision Records)** preservan la memoria del *porqué* detrás de decisiones caras de revertir (contexto, alternativas, consecuencias), mientras que las **Fitness Functions** (`dependency-cruiser` en Node, tests de tamaño de bundle o queries máximas) hacen cumplir las reglas arquitectónicas automáticamente en cada build.
+
+<details>
+<summary>Capa 1: Versión esencial — ADR conciso y fitness check ejecutable</summary>
 
 ```js
-const adr = { id: 'ADR-001', decision: 'Use Kafka for order events', status: 'accepted', consequences: ['ops complexity', 'high throughput'] };
-console.log(adr.status);
-function noSharedDb(deps) { return deps.every(d => d.dbOwner === d.service); }
-console.log(noSharedDb([{ service: 'orders', dbOwner: 'orders' }, { service: 'billing', dbOwner: 'billing' }]));
+// adr-and-fitness.mjs
+const adr001 = {
+  id: 'ADR-001',
+  status: 'Accepted',
+  decision: 'Usar PostgreSQL + Outbox + Kafka para órdenes',
+  tradeOffs: ['Consistencia eventual en consumidores', 'Mayor observabilidad operativa requerida'],
+};
+
+function verifyNoSharedDb(services) {
+  return services.every(s => s.dbOwner === s.service);
+}
+
+console.log(adr001.status);
+console.log('ownership-ok:', verifyNoSharedDb([
+  { service: 'orders', dbOwner: 'orders' },
+  { service: 'billing', dbOwner: 'billing' },
+]));
 ```
 
-```bash
-node adr.mjs
-```
+</details>
 
-**Caso de uso real.** ArchUnit/fitness checks en CI para prohibir imports cruzados.
+<details>
+<summary>Capa 2: Profundización profesional — `dependency-cruiser` en TypeScript/Node</summary>
 
-**Error común.** ADR sin consecuencias.
+En ecosistemas Node/TypeScript, configura **`dependency-cruiser`** (`.dependency-cruiser.cjs`) dentro de `npm test` para prohibir dependencias circulares e impedir que `src/domain/**` importe `prisma`, `express`, `nestjs` o módulos internos de otro dominio. Los ADRs documentan decisiones *inmutables* (si cambias de rumbo escribes `ADR-008` que *supersede* al `ADR-001` sin borrar la historia).
 
-**Síntoma.** decisiones repetidas o mal entendidas. **Causa.** falta contexto y trade-offs. **Corrección.** ADR corto con consecuencias y estado. **Señal observable.** debates recurrentes sobre la misma decisión.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `accepted`, `true`.
+> **Trampa común:** Escribir ADRs sin enumerar consecuencias negativas ni alternativas descartadas, o dejar reglas arquitectónicas sin automatización en pipeline CI.
 
-## Cierre
+### Glosario del tema
 
-La arquitectura experta no es “más servicios”: es límites claros, consistencia explícita, migración incremental, métricas y decisiones registradas. En Node, la disciplina de contratos e idempotencia es tan importante como el framework.
+- **ADR (Architecture Decision Record)**: documento breve versionado en Git (`docs/adr/0001-*.md`) que captura contexto, decisión, alternativas y consecuencias.
+- **Fitness Function**: prueba automatizada que evalúa objetivamente si el sistema mantiene una propiedad arquitectónica clave (dependencias, latencia p95, tamaño).
 
-## Checklist
+### Ejercicio verificable
 
-- Bounded contexts con ownership de datos.
-- Outbox/saga/compensaciones para consistencia eventual.
-- Anti-patrones identificados con métricas.
-- Migración Strangler con baseline DORA.
-- ADRs y fitness functions para gobernanza.
+¿Qué herramienta equivalente a ArchUnit permite bloquear en CI que `domain/` importe `express` o cree ciclos en proyectos TypeScript/Node?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+**`dependency-cruiser`** (o `eslint-plugin-boundaries`): se ejecuta en segundos en CI y rompe el build si cualquier import viola las fronteras configuradas entre capas o módulos.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+La arquitectura madura en Node.js prioriza fronteras de negocio sobre modas técnicas: Bounded Contexts autónomos, consistencia fiable mediante Outbox e Inbox idempotente, Sagas con compensaciones seguras, vigilancia temprana contra monolitos distribuidos, migración incremental medida con métricas DORA y gobernanza viva basada en ADRs + fitness functions.

@@ -1,90 +1,25 @@
 # Módulo 18 · Observabilidad de Tienda Aurora
 
-Tienda Aurora tiene 5 microservicios en producción. Cuando un usuario reporta que "el checkout falló", los logs locales de cada servicio no bastan para reconstruir qué pasó. Necesitas responder tres preguntas: qué está pasando (métricas), dónde está pasando (trazas) y por qué pasó (logs correlacionados). Este módulo construye observabilidad con Micrometer, OpenTelemetry, logs estructurados y SLOs.
+Con múltiples microservicios en producción, los logs sueltos de un único servidor ya no alcanzan para diagnosticar fallos de checkout en segundos. La observabilidad madura responde tres preguntas usando los tres pilares correlacionados por contexto W3C: **¿qué falla o se degrada?** (Métricas RED/USE con **Micrometer + Prometheus**), **¿dónde exactamente ocurre el cuello de botella?** (Trazas distribuidas con **OpenTelemetry + `traceId`**) y **¿por qué ocurrió?** (Logs JSON estructurados correlacionados con MDC), todo gobernado por **SLOs y alertas basadas en Error Budget**.
 
-**Entorno de referencia verificado (2026-11-22):** JDK 27.0.1.0.2, Gradle 9.8.2. Los smokes validan lógica de contadores, propagación de traceId, logs JSON y alertas por SLO en Java puro. Prometheus, Grafana, OTel Collector, Tempo/Loki y Spring Boot Actuator reales requieren infraestructura; se incluyen notas de verificación honestas.
+## Objetivos del módulo
 
-## Proyecto desde cero: tienda-aurora-observability
+- Instrumentar métricas RED/USE con **Micrometer + Prometheus** cuidando baja cardinalidad en etiquetas (`labels`).
+- Propagar trazas distribuidas (**OpenTelemetry** y cabecera estándar W3C **`traceparent`**) entre Gateway, servicios REST y consumidores Kafka/RabbitMQ.
+- Configurar logs JSON estructurados con **`traceId`/`spanId`** vía MDC evitando filtrar PII y credenciales.
+- Sustituir alertas ruidosas de CPU por **SLOs, Error Budget y Burn Rate** centrados en impacto real al usuario.
 
-### Prerrequisitos
-
-```bash
-java -version    # JDK 25+
-gradle --version # Gradle 9.x
-docker --version  # Docker 24+ (para Prometheus/Grafana/OTel Collector)
-```
-
-### Estructura del proyecto
+## Proyecto base: `tienda-aurora-observability`
 
 ```text
 tienda-aurora-observability/
-├── build.gradle.kts
-├── settings.gradle.kts
-├── src/
-│   ├── main/
-│   │   ├── java/com/aurora/observability/
-│   │   │   ├── ObservabilityApplication.java
-│   │   │   ├── controller/CatalogController.java
-│   │   │   ├── service/CatalogService.java
-│   │   │   └── config/ObservabilityConfig.java
-│   │   └── resources/
-│   │       └── application.yml
-│   └── test/
-│       └── java/com/aurora/observability/
-│           └── ObservabilityExampleTest.java
-└── docker-compose.yml
+├── build.gradle.kts        # actuator + micrometer-registry-prometheus + micrometer-tracing-bridge-otel
+├── docker-compose.yml      # prometheus + grafana + otel-collector
+└── src/main/resources/application.yml
 ```
-
-### build.gradle.kts
-
-```kotlin
-plugins {
-    java
-    id("org.springframework.boot") version "3.5.0"
-    id("io.spring.dependency-management") version "1.1.7"
-}
-
-group = "com.aurora"
-version = "1.0.0"
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-}
-
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.boot:spring-boot-starter-actuator")
-    implementation("io.micrometer:micrometer-registry-prometheus")
-    implementation("io.micrometer:micrometer-tracing-bridge-otel")
-    implementation("io.opentelemetry:opentelemetry-exporter-otlp")
-
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
-```
-
-### settings.gradle.kts
-
-```kotlin
-rootProject.name = "tienda-aurora-observability"
-```
-
-### application.yml
 
 ```yaml
-spring:
-  application:
-    name: observability-service
-
+# application.yml
 management:
   endpoints:
     web:
@@ -93,195 +28,188 @@ management:
   tracing:
     sampling:
       probability: 1.0
-  metrics:
-    tags:
-      application: observability-service
-
-otel:
-  exporter:
-    otlp:
-      endpoint: http://localhost:4317
-
-server:
-  port: 8080
 ```
 
-### docker-compose.yml
+## Aprende construyendo
 
-```yaml
-services:
-  prometheus:
-    image: prom/prometheus:v2.50.0
-    ports:
-      - "9090:9090"
-    volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+### Tema 1: Métricas con Micrometer y Prometheus · Intermedio · 150 min
 
-  grafana:
-    image: grafana/grafana:10.3.0
-    ports:
-      - "3000:3000"
-    environment:
-      GF_SECURITY_ADMIN_PASSWORD: admin
+> **Problema real:** Un microservicio responde lento tras un deploy; CPU y RAM parecen normales y cada desarrollador discute por intuición dónde está el fallo — hasta que alguien añade etiquetas `userId` a Prometheus, disparando millones de series y tumbando el servidor de monitoreo por OOM.
 
-  otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.95.0
-    ports:
-      - "4317:4317"
-      - "4318:4318"
-```
+> **Modelo mental:** Las métricas son el tablero de instrumentos del servicio: siguen patrones **RED** (Rate, Errors, Duration de peticiones) y **USE** (Utilization, Saturation, Errors de CPU/pools/BD). Toda etiqueta (`tag`/`label`) debe tener **baja cardinalidad** (`status=500`, `route=/orders/{id}`), **nunca** identificadores únicos (`userId`, `orderId`).
 
-### Tema 1: Micrometer y Prometheus · Intermedio · 150 min
-
-## Métricas con Micrometer: de la opinión a la evidencia
-
-`catalog-service` empieza a responder lento después de un despliegue. El equipo revisa CPU y memoria: parecen normales. Los usuarios se quejan, pero nadie puede decir cuántas requests fallan, cuál endpoint es lento ni si el problema empezó antes o después del despliegue. Sin métricas, la discusión se vuelve opinión.
-
-Las métricas son el tablero de instrumentos de un avión. No te dicen la causa raíz de todo, pero te dicen si estás perdiendo altitud, velocidad o combustible. RED (Rate, Errors, Duration) mide la experiencia del servicio; USE (Utilization, Saturation, Errors) mide recursos. Micrometer es la fachada que expone métricas; Prometheus las recolecta; Grafana las visualiza.
+<details>
+<summary>Capa 1: Versión esencial — Contadores y baja cardinalidad</summary>
 
 ```java
 import java.util.*;
 
 public class MetricsExample {
-    static Map<String, Integer> counter = new HashMap<>();
-    static void inc(String key) { counter.put(key, counter.getOrDefault(key, 0) + 1); }
+  static final Map<String, Integer> counter = new HashMap<>();
+  static void inc(String route, String status) {
+    String key = route + ":" + status;
+    counter.put(key, counter.getOrDefault(key, 0) + 1);
+  }
 
-    public static void main(String[] args) {
-        inc("200"); inc("500"); inc("200");
-        System.out.println("requests_200=" + counter.get("200"));
-        System.out.println("requests_500=" + counter.get("500"));
-    }
+  public static void main(String[] args) {
+    inc("/orders/{id}", "200");
+    inc("/orders/{id}", "500");
+    inc("/orders/{id}", "200");
+    System.out.println("200s=" + counter.get("/orders/{id}:200"));
+    System.out.println("500s=" + counter.get("/orders/{id}:500"));
+  }
 }
 ```
 
-```bash
-javac MetricsExample.java
-java MetricsExample
-```
+En Spring Boot + Actuator, `micrometer-registry-prometheus` expone `/actuator/prometheus` automáticamente normalizando rutas con patrones (`/orders/{id}` en lugar de `/orders/12345`).
 
-Salida esperada:
+</details>
 
-```text
-requests_200=2
-requests_500=1
-```
+<details>
+<summary>Capa 2: Profundización profesional — Histogramas p95/p99 y métricas de pools</summary>
 
-En Spring Boot, Actuator expone `/actuator/prometheus` y Micrometer instrumenta automáticamente. El error más común es usar labels de alta cardinalidad. El síntoma es que Prometheus se degrada o se vuelve costoso. La causa es que cada valor único crea una serie temporal. La corrección es labels bajos en cardinalidad: `status=200` sí, `userId=...` no.
+1. **Nunca uses solo promedios de latencia**: un promedio de 40 ms oculta un p99 de 4.2 segundos que frustra a compradores reales. Usa **Histogramas** (`Timer` con buckets `.publishPercentileHistogram()`) para calcular `histogram_quantile(0.99, ...)` agregable entre réplicas en PromQL.
+2. Vigila métricas USE de infraestructura críticas como `hikaricp_connections_pending` (siempre > 0 indica pool agotado) y `executor_queued_tasks`.
 
-### Tema 2: OpenTelemetry por defecto: métricas, trazas y logs correlacionados · Avanzado · 150 min
+</details>
 
-## OpenTelemetry: trazas distribuidas end-to-end
+> **Trampa común:** Emitir percentiles pre-calculados localmente (`p99` por pod) o añadir `orderId` / rutas sin parametrizar como etiqueta de Prometheus (**explosión de cardinalidad**).
 
-Una compra en Tienda Aurora falla con 500. El log de `gateway` dice timeout, el de `orders` dice error al llamar inventory, y el de `inventory` dice consulta lenta a DB. Están en tres servicios, tres formatos y tres relojes. Reconstruir la historia lleva 40 minutos.
+### Glosario del tema
 
-Una traza distribuida es como el número de seguimiento de un paquete. Cada oficina por donde pasa el paquete sella el mismo número. Puedes ver el recorrido completo, no solo el sello local. En OTel, ese número es el `traceId`; cada sello es un `span`.
+- **RED / USE Metrics**: marcos estándar de instrumentación orientados a experiencia de petición (Rate, Errors, Duration) y recursos internos (Utilization, Saturation, Errors).
+- **Alta cardinalidad**: número desbordado de combinaciones únicas en etiquetas de métrica que destruye la memoria de series temporales (TSDB).
+
+### Ejercicio verificable
+
+Si necesitas alertar sobre latencia en un servicio desplegado con 8 pods detrás de un balanceador, ¿por qué debes publicar histogramas acumulativos en Micrometer en lugar de promedios o percentiles precalculados por pod?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Los promedios y percentiles individuales (`p99` por pod) **no se pueden promediar matemáticamente entre pods**; en cambio, los cubos (`le` buckets) de un histograma de Prometheus sí se suman con `sum(rate(..._bucket[5m])) by (le)` antes de extraer el `histogram_quantile(0.99, ...)` global exacto.
+
+</details>
+
+---
+
+### Tema 2: OpenTelemetry y trazas distribuidas (`traceparent`) · Avanzado · 150 min
+
+> **Problema real:** Un checkout de 5 pasos devuelve `500`: cada microservicio tiene sus propios logs en archivos y relojes distintos, y diagnosticar en qué salto HTTP o consulta SQL se perdió el tiempo toma 40 minutos a tres ingenieros.
+
+> **Modelo mental:** OpenTelemetry estampa un identificador global **`traceId`** en la frontera (API Gateway) y lo propaga en la cabecera estándar W3C **`traceparent`** (`00-<traceId>-<spanId>-<flags>`). Cada llamada HTTP, consulta JPA y consumo Kafka añade un **`span` hijo** permitiendo ver el diagrama de cascada completo en Grafana Tempo/Jaeger.
+
+<details>
+<summary>Capa 1: Versión esencial — Correlación padre-hijo y propagación W3C</summary>
 
 ```java
 import java.util.*;
 
 public class TraceExample {
-    static Map<String, String> span(String traceId, String name) {
-        return Map.of("traceId", traceId, "name", name);
-    }
+  static Map<String, String> span(String traceId, String name) {
+    return Map.of("traceId", traceId, "name", name);
+  }
 
-    public static void main(String[] args) {
-        var root = span("t1", "http");
-        var child = span(root.get("traceId"), "db");
-        System.out.println("same-trace=" + root.get("traceId").equals(child.get("traceId")));
-        System.out.println("child-name=" + child.get("name"));
-    }
+  public static void main(String[] args) {
+    var root = span("t1", "POST /checkout");
+    var child = span(root.get("traceId"), "postgres.query");
+    System.out.println("same-trace=" + root.get("traceId").equals(child.get("traceId")));
+    System.out.println("child-name=" + child.get("name"));
+  }
 }
 ```
 
-```bash
-javac TraceExample.java
-java TraceExample
-```
+Con `micrometer-tracing-bridge-otel` + `opentelemetry-exporter-otlp`, Spring Boot 3.5+ propaga `traceparent` automáticamente en `RestClient`, `WebClient` y `@HttpExchange`, e integra soporte para observación en Kafka listeners (`spring.kafka.listener.observation-enabled=true`).
 
-Salida esperada:
+</details>
 
-```text
-same-trace=true
-child-name=db
-```
+<details>
+<summary>Capa 2: Profundización profesional — Muestreo (Head vs Tail Sampling)</summary>
 
-El `traceId` se propaga por headers W3C `traceparent`. Cada servicio crea spans hijos. El collector recibe OTLP y exporta a Tempo/Jaeger. El error más común es trazas cortadas: el síntoma son spans huérfanos. La causa es no propagar contexto en headers o en consumidor de mensajería.
+- En producción con alto volumen (ej. 10.000 req/s), capturar 100% de trazas satura almacenamiento y red.
+- Usa **Tail-based Sampling** en el **OpenTelemetry Collector**: retiene 100% de trazas que contengan errores `5xx` o latencia alta (`> 1s`), y solo un 1–5% representativo de peticiones `200 OK` rápidas.
 
-### Tema 3: Logs estructurados y propagación de contexto · Intermedio · 120 min
+</details>
 
-## Logs estructurados y correlación
+> **Trampa común:** Usar `new Thread(...)` manual o executors sin envolver contexto (`ContextPropagatingTaskDecorator`), cortando la traza en mitad y dejando spans huérfanos en servicios asíncronos.
 
-Durante un incidente en Tienda Aurora, el equipo busca "error pedido" en logs. Aparecen 12.000 líneas de cinco servicios. Nadie sabe cuáles pertenecen al usuario afectado. Los logs son texto libre, sin `traceId`, sin `service`, sin estructura.
+### Glosario del tema
 
-Un log estructurado es como un formulario con campos, no una nota en servilleta. Si todos usan el mismo formulario, puedes filtrar por `traceId=t1`. Si cada uno escribe texto libre, dependes de suerte y `grep`.
+- **W3C `traceparent`**: cabecera HTTP estándar que transporta versión, `traceId` de 16 bytes, `parentSpanId` y bandera de muestreo entre procesos.
+- **Tail-based Sampling**: estrategia en el OTel Collector que decide si guardar una traza *después* de terminar completa, conservando siempre los errores y respuestas lentas.
+
+### Ejercicio verificable
+
+¿Por qué cuando añades `@Async` o un hilo manual en Spring desaparece el `traceId` en los logs ejecutados dentro del hilo secundario si no configuras propagación?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+El contexto de traza y MDC vive ligado al hilo actual (`ThreadLocal` / `ScopedValue`). Un hilo nuevo del pool nace vacío salvo que configures un `ContextSnapshot` / `TaskDecorator` o uses `Context.wrap(...)` / executors gestionados e instrumentados por Spring Boot.
+
+</details>
+
+---
+
+### Tema 3: Logs estructurados JSON y alertas basadas en SLOs · Intermedio · 120 min
+
+> **Problema real:** Un equipo busca `"error pedido"` entre 12.000 líneas de texto plano sin IDs mientras recibe 200 alertas falsas al día de "CPU > 75%" (**alert fatigue**), hasta que un fallo real de checkout pasa desapercibido entre tanto ruido.
+
+> **Modelo mental:** Combina **logs JSON en flujo único hacia stdout** enriquecidos por MDC (`traceId`, `spanId`, `service`, sin PII ni contraseñas) con **alertas orientadas al síntoma de usuario (SLOs y Error Budget)**: despierta al guardia únicamente cuando la tasa de error o p99 queman rápido el acuerdo de disponibilidad (`burn rate`).
+
+<details>
+<summary>Capa 1: Versión esencial — Log JSON correlacionado y regla de alerta SLO</summary>
 
 ```java
-public class LogExample {
-    static String json(String level, String msg, String trace) {
-        return "{\"level\":\"" + level + "\",\"traceId\":\"" + trace + "\",\"msg\":\"" + msg + "\"}";
-    }
+public class LogAndSloExample {
+  static String jsonLog(String level, String msg, String traceId) {
+    return "{\"level\":\"" + level + "\",\"traceId\":\"" + traceId + "\",\"msg\":\"" + msg + "\"}";
+  }
 
-    public static void main(String[] args) {
-        String line = json("INFO", "created", "t1");
-        System.out.println("has-traceId=" + line.contains("traceId"));
-        System.out.println("has-t1=" + line.contains("t1"));
-    }
+  static boolean shouldPageOnCall(int p99Ms, double errorRate) {
+    return p99Ms > 300 || errorRate > 0.01;
+  }
+
+  public static void main(String[] args) {
+    System.out.println(jsonLog("ERROR", "payment_timeout", "4bf92f35"));
+    System.out.println("healthy-alert=" + shouldPageOnCall(180, 0.001)); // false
+    System.out.println("slo-breach-alert=" + shouldPageOnCall(450, 0.001)); // true
+  }
 }
 ```
 
-```bash
-javac LogExample.java
-java LogExample
-```
+Desde Spring Boot 3.4+, puedes activar salida JSON estructurada nativa sin librerías pesadas extras usando `logging.structured.format.console: logstash` (o `ecs`) en `application.yml`, incluyendo automáticamente campos MDC de OpenTelemetry.
 
-Salida esperada:
+</details>
 
-```text
-has-traceId=true
-has-t1=true
-```
+<details>
+<summary>Capa 2: Profundización profesional — Error Budget y Runbooks</summary>
 
-En Spring, MDC guarda `traceId/spanId` por request. El encoder JSON los emite. Nunca loguees secretos, tokens o PII sin redacción. El error más común es logs de texto libre sin IDs: el síntoma es que no se puede reconstruir un incidente.
+1. Si tu **SLO mensual** de checkout es `99.9%` exitoso, tu **Error Budget** mensual es `0.1%` (~43 minutos equivalentes de error total).
+2. Alerta por **Burn Rate** (ej. consumiendo el 2% del presupuesto mensual en 1 hora) con vínculo directo al **Runbook** de remediación; envía picos temporales breves de CPU a tickets/gráficas de capacidad en vez de despertar ingenieros a las 3 AM.
 
-## SLO, p99 y alerting
+</details>
 
-El equipo de Tienda Aurora tiene 200 alertas al día: CPU alta, GC, un pod reinició, latencia de un endpoint interno. Nadie las mira. El día que el checkout falla para usuarios reales, la alerta importante queda enterrada en ruido. Esto es alert fatigue.
+> **Trampa común:** Volcar cuerpos enteros de `HttpServletRequest` / tokens JWT / tarjetas / emails personales en los logs JSON para depurar más cómodo, violando privacidad (GDPR/PCI) y exponiendo sesiones activas.
 
-Un SLO es como un acuerdo de servicio con el usuario: "el 99.9% de checkouts responden en menos de 300ms". El error budget es cuánto puedes fallar sin romper el acuerdo. Alertar por burn rate es avisar cuando estás gastando ese presupuesto demasiado rápido, no cuando una CPU sube por 30 segundos sin afectar a nadie.
+### Glosario del tema
 
-```java
-public class SloExample {
-    static boolean page(int p99, double err) { return p99 > 300 || err > 0.01; }
+- **SLO (Service Level Objective)**: meta cuantitativa de fiabilidad para indicadores de usuario (`99.9%` respuestas exitosas y `< 300 ms` p99).
+- **Error Budget / Alert Fatigue**: margen máximo de fallos tolerado en una ventana de tiempo; alertar por causas ruidosas (CPU puntual) sin impacto usuario provoca saturación humana e ignorar alertas reales.
 
-    public static void main(String[] args) {
-        System.out.println("healthy=" + page(200, 0.001));
-        System.out.println("page=" + page(500, 0.001));
-    }
-}
-```
+### Ejercicio verificable
 
-```bash
-javac SloExample.java
-java SloExample
-```
+Si activas `logging.structured.format.console=logstash` en Spring Boot y correlacionas con OpenTelemetry, ¿qué campo permite saltar desde un pico de latencia `500` en Prometheus/Grafana directo a los logs exactos de todos los microservicios que participaron en esa compra?
 
-Salida esperada:
+<details>
+<summary>Ver solución comentada</summary>
 
-```text
-healthy=false
-page=true
-```
+El **`traceId`** compartido: mediante *Exemplars* de métricas o un span lento en Grafana Tempo copias el `traceId` y filtras `{service=~".*"} |= "<traceId>"` en Grafana Loki para leer toda la secuencia cronológica de todos los servicios en una sola pantalla.
 
-SLOs y alertas por síntoma reducen ruido y enfocan la respuesta en el usuario. El error más común es alert fatigue: alertas ignoradas porque se alerta por CPU/ruido sin impacto. La corrección es alertas por síntoma/SLO, severidad y runbook.
+</details>
 
-## Cierre
+---
 
-Observabilidad no es "tener dashboards": es poder explicar el comportamiento del sistema con evidencia. Métricas para síntomas, trazas para recorrido, logs para detalle, SLOs para decidir cuándo actuar. Para Tienda Aurora, esto significa que cuando un usuario reporta "el checkout falló", el equipo puede reconstruir la request completa en minutos, no horas. Gradle coordina el build multi-módulo con dependencias por servicio.
+## Cierre del módulo
 
-## Checklist
-
-- RED/USE medidos con baja cardinalidad.
-- Traces propagados con W3C `traceparent`.
-- Logs JSON con `traceId/spanId`.
-- Alertas por síntoma/SLO, no por ruido.
-- Nota de verificación honesta cuando falta infraestructura.
+La observabilidad real convierte discusiones subjetivas en diagnóstico rápido: métricas RED/USE con baja cardinalidad muestran el síntoma, OpenTelemetry (`traceparent`) muestra el salto culpable y logs JSON con `traceId` en MDC revelan el motivo — guiados siempre por alertas accionables basadas en SLOs de usuario y Error Budget.

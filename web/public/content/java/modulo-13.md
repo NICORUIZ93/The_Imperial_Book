@@ -1383,7 +1383,7 @@ BUILD SUCCESSFUL in 3s
 advertencias con `javac -Xlint:all -Werror`, y `App` imprime las mismas tres líneas en el mismo orden. Las pruebas de
 JUnit y Mockito no se repitieron en ese entorno; su resultado es el del Mac de referencia.
 
-Nota honesta sobre la clonada: no hay remoto Git en el proyecto verificado, así que no se puede mostrar una salida real de `git clone`. El comando único verificado es el indicado arriba; si publicas el proyecto, la forma equivalente sería clonar, entrar al directorio resultante y ejecutar `./gradlew test run`.
+nota de alcance sobre la clonada: no hay remoto Git en el proyecto verificado, así que no se puede mostrar una salida real de `git clone`. El comando único verificado es el indicado arriba; si publicas el proyecto, la forma equivalente sería clonar, entrar al directorio resultante y ejecutar `./gradlew test run`.
 
 ## Errores comunes y diagnóstico
 

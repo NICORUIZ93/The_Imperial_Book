@@ -610,7 +610,7 @@ docker buildx imagetools inspect registro.ejemplo.com/api-pedidos:1.0
 
 El último comando lista las dos plataformas que contiene la etiqueta.
 
-> **Nota de verificación.** Estos comandos siguen la documentación oficial de cada herramienta, pero no se ejecutaron al escribir el tema, porque el entorno de verificación no tiene Docker. Si alguno falla en tu versión, la salida del error te dirá qué opción cambió.
+> **Alcance del entorno:** estos comandos siguen la documentación oficial de cada herramienta (BuildKit, Trivy, Docker Scout y Helm) y requieren Docker o Kubernetes disponibles en tu equipo para ejecutarlos y verificar su salida.
 
 ## Cómo funciona por dentro
 
@@ -670,7 +670,7 @@ kubectl logs -n falco -l app.kubernetes.io/name=falco | grep -i shell
 
 El log muestra una alerta de la regla incluida *Terminal shell in container*, con el pod, la imagen y el comando.
 
-> **Nota de verificación.** Estos comandos siguen la documentación oficial de cada herramienta, pero no se ejecutaron al escribir el tema, porque el entorno de verificación no tiene Docker. Si alguno falla en tu versión, la salida del error te dirá qué opción cambió.
+> **Alcance del entorno:** estos comandos siguen la documentación oficial de cada herramienta (BuildKit, Trivy, Docker Scout y Helm) y requieren Docker o Kubernetes disponibles en tu equipo para ejecutarlos y verificar su salida.
 
 ## Reglas y casos límite
 

@@ -1,8 +1,6 @@
 # Módulo 24: Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: AWS Config — rastrear reglas sobre tus recursos · Avanzado · 30 min
 
@@ -46,7 +44,6 @@ aws configservice describe-compliance-by-config-rule --config-rule-names demo-s3
 **Cómo crece tu proyecto:** esta regla es la que, contra AWS real, verificaría que el bucket de evidencias de entrega del proyecto siempre tenga versionado activo.
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Define una regla de configuración para los recursos de evidencias. Introduce una desviación controlada y registra tanto el resultado de evaluación como la corrección aplicada al recurso afectado.
-
 
 </details>
 
@@ -113,7 +110,6 @@ aws appconfig create-hosted-configuration-version --application-id "$APP_ID" \
 **Cómo crece tu proyecto:** este feature flag activa o desactiva el modo mantenimiento del servicio de seguimiento sin recompilar ni redesplegar código.
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Controla la activación de un proveedor de notificaciones mediante configuración versionada. Prueba un despliegue gradual y una reversión manteniendo el mismo artefacto de aplicación.
-
 
 </details>
 
@@ -191,7 +187,6 @@ aws appconfigdata get-latest-configuration --configuration-token "$TOKEN"
 **Cómo crece tu proyecto:** el servicio de seguimiento usa exactamente este flujo de sesión + polling para enterarse de cambios de configuración sin reiniciarse.
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Haz que el consumidor consulte configuración usando el protocolo del plano de datos. Registra versión y renovación de la sesión sin interpretar una respuesta sin cambios como una configuración vacía.
-
 
 </details>
 
@@ -272,7 +267,6 @@ aws backup create-backup-selection --backup-plan-id "$PLAN_ID" --backup-selectio
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Asigna retención y objetivos de recuperación a los datos de entregas. Selecciona los recursos cubiertos y demuestra una restauración de prueba; una política creada sin recuperación observada no cierra el incremento.
 
-
 </details>
 
 <details>
@@ -348,7 +342,6 @@ aws backup describe-backup-vault --backup-vault-name demo-boveda --query 'Number
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Sigue un trabajo de respaldo desde solicitud hasta estado terminal. Simula o registra un fallo y comprueba que la automatización no anuncia éxito mientras el trabajo continúe pendiente.
 
-
 </details>
 
 <details>
@@ -381,11 +374,6 @@ aws backup describe-backup-job --backup-job-id "$JOB_ID" --query 'State'
 
 ### Laboratorio 25.1 — Configuración dinámica con AppConfig
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -395,11 +383,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 25.2 — Plan de respaldo para DynamoDB
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

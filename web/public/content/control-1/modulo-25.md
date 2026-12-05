@@ -16,11 +16,12 @@ En el módulo 10 escribiste sistemas en espacio de estados y obtuviste \(G(s)\) 
 
 ## Aprende construyendo
 
-
 ### Tema 1: Controlabilidad · Intermedio · 30 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+Un sistema es completamente controlable si la entrada \(u(t)\) puede llevar el vector de estados \(x\) desde cualquier punto inicial a cualquier objetivo en tiempo finito; ocurre si y solo si la matriz \(\mathcal{C} = [B \;\; AB \;\; \dots \;\; A^{n-1}B]\) tiene rango pleno \(n\).
 
 </details>
 
@@ -61,8 +62,10 @@ print(ct.ss2tf(ct.ss(Ao, Bo, Co, 0)))
 
 ### Tema 2: Observabilidad · Intermedio · 30 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+Un sistema es observable cuando midiendo únicamente la salida \(y(t)\) puedes reconstruir todo el estado interno \(x(t)\), verificado cuando la matriz \(\mathcal{O}\) tiene rango \(n\) (dual de la controlabilidad cambiando \((A, B)\) por \((A^T, C^T)\)).
 
 </details>
 
@@ -98,8 +101,10 @@ print("rango C de la dual =", np.linalg.matrix_rank(ct.ctrb(A.T, Cz.T)))
 
 ### Tema 3: Ubicación de polos por realimentación de estados · Avanzado · 40 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+<details>
+<summary><strong>Capa 1 — Modelo mental y esencia</strong></summary>
+
+Si la planta es controlable, aplicar la ley lineal \(u = -Kx + \bar{N}r\) transforma la matriz de dinámica a \((A - BK)\), permitiéndote mover libremente los polos de lazo cerrado mediante igualación polinomial o fórmula de Ackermann y ajustar \(\bar{N}\) para ganancia unitaria en continua.
 
 </details>
 

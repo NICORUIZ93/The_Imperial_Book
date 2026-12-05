@@ -1,284 +1,370 @@
-# Módulo 17 · Seguridad en Node.js
+# Módulo 17 · Seguridad en Node.js y APIs modernas
 
-La seguridad en microservicios Node se aplica en capas: identidad, autorización, validación de input, hardening HTTP, secretos y dependencias. Una API “funcional” pero insegura convierte bugs en incidentes. Este módulo cubre controles prácticos con verificación y notas honestas.
+En Node.js, una API "funcional" sin defensa en profundidad convierte cualquier bug menor en brecha de seguridad. Este módulo reúne los controles esenciales desde cero a producción: validación criptográfica de **JWT** (algoritmos explícitos y claims), estrategias modulares de autenticación sin confundir **AuthN con AuthZ**, endurecimiento HTTP con **Helmet + CORS restrictivo**, prevención contra **inyección NoSQL (`$ne`/`$gt`)**, priorización práctica de **OWASP Top 10 / API Security**, y gestión segura de **secretos en la nube** sin commitear `.env`.
 
-**Entorno de referencia verificado (2026-05-22):** Node.js v24.18.0. Se verifican contratos/lógica con Node; `jsonwebtoken`, Passport, Helmet, librerías OWASP/secret managers requieren dependencias/infra y se marcan con **Nota de verificación**.
+## Objetivos del módulo
+
+- Firmar y verificar JWT validando firma, algoritmo permitido (`HS256`/`RS256`), `iss`, `aud` y `exp` evitando el fallo `alg:none`.
+- Implementar pipelines limpios de autenticación (Passport / OIDC) separados estrictamente del control de autorización por rol y dueño de recurso.
+- Endurecer respuestas y cabeceras con **Helmet** y listas blancas estrictas **CORS**, prohibiendo `origin: *` con cookies/credenciales.
+- Prevenir inyección NoSQL en MongoDB/Mongoose validando tipos primitivos en runtime con **Zod** y protegiendo secretos mediante Secret Managers.
 
 ## Aprende construyendo
 
-### Tema 1: JWT con jsonwebtoken · Intermedio · 120 min
+### Tema 1: Validación criptográfica de JWT en Node.js · Intermedio · 120 min
 
-Caso guía: propagar identidad entre gateway y servicio interno.
+> **Problema real:** Un microservicio Node usa `jwt.decode(token)` para leer `sub` y `role` (que solo decodifica Base64 sin verificar firma) o no especifica `algorithms: ['RS256']`, permitiendo falsificar tokens con `alg: none` o suplantar usuarios tras expirar el token.
 
-#### JWT
+> **Modelo mental:** Un JWT firmado (**JWS**) es una carta con sello criptográfico enlacrado. Siempre llama a **`jwt.verify(token, key, { algorithms: [...], issuer, audience })`**, jamás a `jwt.decode()`, comprobando expiración (`exp`), audiencia (`aud`) y algoritmo fijo en servidor.
 
-**Definición formal.** JSON Web Token es un formato de token firmado (JWS) o cifrado (JWE). En su forma común lleva header, payload y firma; la firma garantiza integridad y autenticidad del emisor con la clave correspondiente.
-
-**Para qué sirve.** Transmitir claims de identidad/autorización entre componentes.
-
-**Cuándo usarlo / cuándo no.** Úsalo para access tokens de corta vida. No lo uses como sesión opaca revocable sin estrategia; no metas secretos en payload; no confíes en `alg` enviado por el cliente.
-
-**Contrato mínimo.** `iss`, `sub`, `aud`, `exp`, `iat`, `jti` según caso; algoritmo esperado; clave/secreto; validación en backend.
-
-**Ejemplo mínimo enfocado (ejecutable, HS256 con Node crypto).**
-
-```bash
-mkdir -p nm7-jwt
-cd nm7-jwt
-```
-
-Crea el archivo `jwt.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Firma HMAC y verificación estricta con `node:crypto`</summary>
 
 ```js
-import { createHmac } from 'node:crypto';
+// jwt.mjs
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
 function b64url(obj) { return Buffer.from(JSON.stringify(obj)).toString('base64url'); }
-function sign(payload, secret) {
+
+function signHS256(payload, secret) {
   const header = b64url({ alg: 'HS256', typ: 'JWT' });
   const body = b64url(payload);
   const sig = createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
   return `${header}.${body}.${sig}`;
 }
-function verify(token, secret) {
-  const [h,b,s] = token.split('.');
+
+function verifyHS256(token, secret) {
+  const parts = token.split('.');
+  if (parts.length !== 3) return { ok: false, reason: 'malformed' };
+  const [h, b, s] = parts;
+  const header = JSON.parse(Buffer.from(h, 'base64url').toString());
+  if (header.alg !== 'HS256') return { ok: false, reason: 'bad_alg' };
+
   const expected = createHmac('sha256', secret).update(`${h}.${b}`).digest('base64url');
-  if (s !== expected) return { ok: false };
+  const bufA = Buffer.from(s);
+  const bufB = Buffer.from(expected);
+  if (bufA.length !== bufB.length || !timingSafeEqual(bufA, bufB)) return { ok: false, reason: 'bad_sig' };
+
   const payload = JSON.parse(Buffer.from(b, 'base64url').toString());
-  if (payload.exp < Math.floor(Date.now()/1000)) return { ok: false, reason: 'expired' };
+  if (payload.exp <= Math.floor(Date.now() / 1000)) return { ok: false, reason: 'expired' };
   return { ok: true, sub: payload.sub };
 }
-const token = sign({ sub: 'u1', exp: Math.floor(Date.now()/1000)+60 }, 'secret');
-console.log(verify(token, 'secret').ok);
-console.log(verify(token, 'wrong').ok);
+
+const token = signHS256({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 60 }, 'super-secret');
+console.log(verifyHS256(token, 'super-secret'));
+console.log(verifyHS256(token, 'wrong-secret'));
 ```
 
-```bash
-node jwt.mjs
-```
+</details>
 
-**Caso de uso real.** Gateway valida JWT y pasa identidad a servicios; servicios validan firma/aud/exp.
+<details>
+<summary>Capa 2: Profundización profesional — `jose` + `timingSafeEqual` + JWKS</summary>
 
-**Error común.** Confiar en JWT sin validar firma/claims.
+En proyectos reales actuales prefiere la librería **`jose`** (estándar WebCrypto, cero dependencias heredadas, soporte nativo de JWKS remoto `createRemoteJWKSet` y caché automático con rotación de claves) frente a paquetes antiguos, y usa siempre comparaciones constantes (`timingSafeEqual`) cuando compares HMAC o tokens secretos manualmente para evitar ataques de temporización (*timing attacks*).
 
-**Síntoma.** suplantación de usuario o aceptación de tokens expirados. **Causa.** solo decodificar base64 o no validar `exp/aud/iss`. **Corrección.** verificar firma con algoritmo permitido, validar claims y expiración. **Señal observable.** requests con tokens alterados aceptados en tests de seguridad.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `false`. **Nota de verificación:** `jsonwebtoken` real `npm i jsonwebtoken`; no usar `alg:none`.
+> **Trampa común:** Usar `===` para comparar secretos/HMAC manualmente, usar `jwt.decode()` en lugar de `jwt.verify()`, o olvidar validar `algorithms` y `audience`.
 
-### Tema 2: Passport.js · Intermedio · 120 min
+### Glosario del tema
 
-Caso guía: soportar múltiples estrategias de autenticación.
+- **`timingSafeEqual`**: comparación binaria en tiempo constante de Node.js que impide deducir caracteres secretos midiendo diferencias de nanosegundos.
+- **`jose` / `jsonwebtoken`**: bibliotecas Node.js para emitir y verificar JWS/JWE; `jose` destaca por compatibilidad nativa ESM, WebCrypto y JWKS remoto.
 
-#### Passport
+### Ejercicio verificable
 
-**Definición formal.** Passport.js es middleware de autenticación para Node/Express con estrategias pluggables (local, JWT, OAuth, etc.).
+¿Por qué un middleware JWT en Node debe fijar explícitamente `algorithms: ['RS256']` en `verify(...)` al trabajar con clave pública PEM?
 
-**Para qué sirve.** Unificar flujo de autenticación y desacoplar estrategia.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsalo en Express cuando necesitas varias estrategias. No lo uses como sustituto de autorización; no metas reglas de negocio complejas en estrategias.
+Previene el ataque clásico de *algorithm confusion* (forzar cabecera `alg: HS256` firmada simétricamente usando como clave secreta el texto público del archivo `.pem`) y bloquea tokens manipulados con `alg: none`.
 
-**Ejemplo mínimo enfocado (ejecutable, estrategia simplificada).**
+</details>
 
-```bash
-mkdir -p nm7-passport
-cd nm7-passport
-```
+---
 
-Crea el archivo `strategy.mjs`:
+### Tema 2: Estrategias de autenticación (Passport / OIDC) vs Autorización · Intermedio · 120 min
+
+> **Problema real:** Un servicio valida correctamente login con Passport, mete `req.user` en la petición y asume que el usuario ya puede ejecutar cualquier ruta autenticada — permitiendo que cualquier cuenta estándar borre facturas ajenas o acceda a endpoints de administración.
+
+> **Modelo mental:** **Autenticación (AuthN)** responde "¿quién eres?" (Passport, OAuth2, JWT); **Autorización (AuthZ)** responde "¿qué tienes permiso de hacer sobre este recurso concreto?". Mezclar ambos convierte cualquier cuenta válida en administrador potencial.
+
+<details>
+<summary>Capa 1: Versión esencial — Middleware de identidad separado del guardia de permisos</summary>
 
 ```js
-function localStrategy(username, password) {
-  if (username === 'ada' && password === 'secret') return { ok: true, user: { id: 1, name: 'ada' } };
+// authn-authz.mjs
+function authenticate(username, password) {
+  if (username === 'ada' && password === 'secret') {
+    return { ok: true, user: { id: 'u1', role: 'USER' } };
+  }
   return { ok: false };
 }
-console.log(localStrategy('ada','secret').ok);
-console.log(localStrategy('ada','bad').ok);
-```
 
-```bash
-node strategy.mjs
-```
-
-**Caso de uso real.** Login local + JWT para APIs + OAuth para SSO.
-
-**Error común.** Confundir autenticación con autorización.
-
-**Síntoma.** usuario autenticado accede a recursos ajenos. **Causa.** falta check de roles/permisos. **Corrección.** autenticar identidad y luego autorizar por policy/rol/scope. **Señal observable.** 200 en endpoint que debería dar 403.
-
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `false`. **Nota de verificación:** Passport real `npm i passport passport-local`.
-
-### Tema 3: Helmet, CORS · Intermedio · 90 min
-
-Caso guía: endurecer headers HTTP y controlar orígenes.
-
-#### Helmet y CORS
-
-**Definición formal.** Helmet configura headers HTTP de seguridad. CORS (Cross-Origin Resource Sharing) define qué orígenes del navegador pueden leer respuestas de otro origen.
-
-**Para qué sirve.** Reducir superficie de ataque en navegador y controlar exposición cross-origin.
-
-**Cuándo usarlo / cuándo no.** Úsalo en APIs web. No uses `origin: *` con credenciales; no dependas solo de CORS como control de seguridad server-side.
-
-**Ejemplo mínimo enfocado (ejecutable).**
-
-```bash
-mkdir -p nm7-cors
-cd nm7-cors
-```
-
-Crea el archivo `cors.mjs`:
-
-```js
-const allowed = new Set(['https://app.example.com']);
-function corsHeader(origin) {
-  if (allowed.has(origin)) return { 'access-control-allow-origin': origin };
-  return {};
+function canEditOrder(user, orderOwnerId) {
+  return user.role === 'ADMIN' || user.id === orderOwnerId;
 }
-console.log(corsHeader('https://app.example.com')['access-control-allow-origin']);
-console.log(corsHeader('https://evil.example.com')['access-control-allow-origin'] === undefined);
+
+const session = authenticate('ada', 'secret');
+console.log('logged-in:', session.ok);
+console.log('edit-own:', canEditOrder(session.user, 'u1'));
+console.log('edit-other:', canEditOrder(session.user, 'u2'));
 ```
 
-```bash
-node cors.mjs
-```
+</details>
 
-**Caso de uso real.** Helmet en Express y CORS allowlist por entorno.
+<details>
+<summary>Capa 2: Profundización profesional — Hash de contraseñas (`scrypt`/`argon2`) y sesiones</summary>
 
-**Error común.** Configurar CORS abierto por comodidad.
+- Si implementas login con contraseña local, **jamás** guardes contraseñas en claro ni con SHA-256 rápido: usa **`argon2` (Argon2id)** o `node:crypto.scrypt` con salt aleatorio único por usuario.
+- Protege las rutas de login y reset de contraseña con Rate Limiting estricto contra fuerza bruta y bloqueo progresivo.
 
-**Síntoma.** cualquier origen puede leer respuestas desde navegador. **Causa.** `*` o reflejar origen sin validación. **Corrección.** allowlist explícita, métodos/headers mínimos. **Señal observable.** preflight permite origen no esperado.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `https://app.example.com`, `true`. **Nota de verificación:** Helmet/CORS reales `npm i helmet cors`.
+> **Trampa común:** Usar `bcrypt`/`sha256` sin salt adecuado o comprobar únicamente `if (!req.user) return 401;` sin verificar ownership en controladores REST (`GET /orders/:id`).
 
-### Tema 4: Prevención de inyecciones NoSQL · Intermedio · 120 min
+### Glosario del tema
 
-Caso guía: login MongoDB vulnerable por objetos en query.
+- **Argon2id / scrypt**: funciones derivadoras de clave lentas y resistentes a GPU diseñadas específicamente para almacenar hashes de contraseñas.
+- **AuthN vs AuthZ**: separación entre verificar identidad del actor (`401`) y validar privilegios/propiedad sobre la operación (`403`).
 
-#### Inyección NoSQL
+### Ejercicio verificable
 
-**Definición formal.** Ocurre cuando input no confiable altera la estructura/semántica de una consulta NoSQL, por ejemplo enviando operadores como `$ne`.
+Si un usuario envía un JWT perfectamente válido pero pertenece al cliente A e intenta modificar un pedido del cliente B, ¿qué código HTTP corresponde devolver?
 
-**Para qué sirve.** Entender por qué validar tipo/forma del input es obligatorio.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Aplica siempre en queries con input externo. No pases `req.body` directo a filtros.
+**`403 Forbidden`** (o `404 Not Found` si tu política de privacidad prefiere no revelar siquiera si el ID existe en otro tenant). Nunca `401 Unauthorized`, porque el usuario sí está autenticado pero carece de permiso sobre ese recurso.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm7-nosql
-cd nm7-nosql
-```
+---
 
-Crea el archivo `nosql.mjs`:
+### Tema 3: Hardening HTTP con Helmet y CORS restrictivo · Intermedio · 90 min
+
+> **Problema real:** Para resolver rápido un error de CORS durante el desarrollo local, alguien deja `cors({ origin: true, credentials: true })` en producción; cualquier sitio malicioso que visite el usuario ahora puede leer respuestas privadas de tu API usando su sesión desde el navegador.
+
+> **Modelo mental:** **CORS no es seguridad backend** (cualquier `curl` ignora CORS); CORS indica al **navegador del usuario** a qué orígenes frontend confiables les permite leer tus respuestas JSON. Jamás reflejes el `Origin` entrante sin validarlo contra una **allowlist explícita por entorno**, y usa **Helmet** para endurecer cabeceras (`X-Content-Type-Options`, HSTS, CSP).
+
+<details>
+<summary>Capa 1: Versión esencial — Allowlist estricta de orígenes CORS</summary>
 
 ```js
-function safeLoginInput(body) {
-  return typeof body.user === 'string' && typeof body.password === 'string';
+// cors.mjs
+const ALLOWED_ORIGINS = new Set(['https://tienda-aurora.com', 'https://admin.tienda-aurora.com']);
+
+function buildCorsHeaders(origin) {
+  if (!ALLOWED_ORIGINS.has(origin)) return {};
+  return {
+    'access-control-allow-origin': origin,
+    'vary': 'Origin',
+  };
 }
-console.log(safeLoginInput({ user: 'ada', password: 'secret' }));
-console.log(safeLoginInput({ user: 'ada', password: { $ne: null } }));
+
+console.log(buildCorsHeaders('https://tienda-aurora.com'));
+console.log(buildCorsHeaders('https://evil.example'));
 ```
 
-```bash
-node nosql.mjs
-```
+Añade siempre `Vary: Origin` al responder dinámicamente desde una allowlist para que los CDNs/proxies no cacheen cabeceras CORS de un dominio para otro distinto.
 
-**Caso de uso real.** Validar con Zod/Joi antes de consultar Mongo.
+</details>
 
-**Error común.** Aceptar objetos donde se espera string.
+<details>
+<summary>Capa 2: Profundización profesional — Qué añade Helmet en Express/Fastify</summary>
 
-**Síntoma.** bypass de autenticación o consultas inesperadas. **Causa.** falta de validación de tipo. **Corrección.** schema runtime, sanitizar operadores, least privilege DB. **Señal observable.** logs muestran query con `$ne/$gt` proveniente de input.
+`app.use(helmet())` establece en una sola línea defensas clave:
+- `X-Content-Type-Options: nosniff` (impide MIME sniffing peligroso).
+- `Strict-Transport-Security` (HSTS sobre HTTPS).
+- `Content-Security-Policy` (mitiga XSS si sirves HTML/UI).
+- Oculta `X-Powered-By: Express` reduciendo reconocimiento trivial de versiones.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `false`.
+</details>
 
-### Tema 5: OWASP Top 10 · Intermedio · 120 min
+> **Trampa común:** Combinar `Access-Control-Allow-Origin: *` o reflejar `req.headers.origin` sin filtrar mientras `Access-Control-Allow-Credentials: true` está activo.
 
-Caso guía: checklist mínimo antes de exponer un servicio.
+### Glosario del tema
 
-#### OWASP Top 10
+- **CORS Allowlist**: lista cerrada de orígenes (`scheme + host + port`) autorizados explícitamente por entorno para consumir una API desde navegadores.
+- **Helmet**: middleware Node.js que configura automáticamente cabeceras HTTP de seguridad recomendadas por OWASP.
 
-**Definición formal.** OWASP Top 10 es una lista de categorías de riesgos de seguridad web ampliamente reconocida; sirve como base de priorización, no como checklist exhaustivo.
+### Ejercicio verificable
 
-**Para qué sirve.** Priorizar controles comunes: control de acceso, mala configuración, componentes vulnerables, logging insuficiente, etc.
+¿Por qué un servidor Express puede responder bien a un ataque desde `curl` aunque hayas configurado perfectamente CORS con una lista blanca estricta?
 
-**Cuándo usarlo / cuándo no.** Úsalo como baseline de revisión. No lo trates como cumplimiento completo.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Ejemplo mínimo enfocado (ejecutable: gate simple).**
+Porque CORS es una restricción aplicada únicamente por **navegadores web** para proteger sesiones activas entre pestañas; clientes CLI, bots o scripts en Node/Python no obedecen cabeceras CORS, por lo que tu backend siempre necesita autenticación y autorización propia.
 
-```bash
-mkdir -p nm7-owasp
-cd nm7-owasp
-```
+</details>
 
-Crea el archivo `gate.mjs`:
+---
+
+### Tema 4: Prevención de inyección NoSQL en MongoDB / Mongoose · Intermedio · 120 min
+
+> **Problema real:** Un atacante envía `POST /login` con body JSON `{"user": "admin", "password": {"$ne": null}}`; el backend pasa `req.body` directo a `User.findOne(req.body)` en MongoDB y entra logueado como administrador sin saber la contraseña.
+
+> **Modelo mental:** Si aceptas objetos JSON sin validar tipos primitivos en JavaScript, `{"$ne": null}` o `{"$gt": ""}` se interpretan como **operadores de consulta MongoDB** en lugar de texto literal. Usa esquemas **Zod (`z.string()`)** o proyección explícita de campos escalares antes de tocar Mongoose.
+
+<details>
+<summary>Capa 1: Versión esencial — Validación estricta de tipos primitivos</summary>
 
 ```js
-const checks = { authz: true, inputValidation: true, secrets: false, logging: true };
-const failed = Object.entries(checks).filter(([,ok]) => !ok).map(([k]) => k);
-console.log(failed.length);
-console.log(failed[0]);
+// nosql.mjs
+function isSafeLoginInput(body) {
+  return (
+    body !== null &&
+    typeof body === 'object' &&
+    typeof body.user === 'string' &&
+    typeof body.password === 'string'
+  );
+}
+
+console.log('normal:', isSafeLoginInput({ user: 'ada', password: 'secret' }));          // true
+console.log('injection:', isSafeLoginInput({ user: 'ada', password: { $ne: null } })); // false
 ```
 
-```bash
-node gate.mjs
-```
+En Mongoose además activa `mongoose.set('sanitizeFilter', true)` o valida **todo input externo con Zod** (`z.object({ user: z.string().min(1), password: z.string().min(1) })`) antes de construir filtros.
 
-**Caso de uso real.** Checklist de PR/release con evidencia.
+</details>
 
-**Error común.** Tratar seguridad como una pasada final.
+<details>
+<summary>Capa 2: Profundización profesional — Prohibir `$where` y limitar permisos de usuario DB</summary>
 
-**Síntoma.** hallazgos graves cerca de release. **Causa.** no integrar seguridad en desarrollo/CI. **Corrección.** threat modeling ligero, revisiones, SAST/dep scan, tests. **Señal observable.** issues recurrentes de misma categoría.
+1. Nunca uses operadores que evalúan JavaScript en Mongo (`$where`, `mapReduce` desde entrada externa).
+2. Desactiva o limita la profundidad de parsers `qs` en query strings (`GET /products?price[$gt]=0` también puede inyectar objetos anidados en Express si no validas query params con Zod).
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `1`, `secrets`.
+</details>
 
-### Tema 6: Secretos: AWS Secrets Manager, Vault, Azure Key Vault · Intermedio · 120 min
+> **Trampa común:** Validar únicamente `req.body` olvidando los **query params** (`req.query`), donde Express por defecto convierte `?filter[$ne]=1` en un objeto JavaScript `{ filter: { $ne: '1' } }`.
 
-Caso guía: rotar credenciales de DB sin redeployar código.
+### Glosario del tema
 
-#### Gestión de secretos
+- **NoSQL Injection**: manipulación de consultas en bases documentales inyectando operadores JSON (`$ne`, `$gt`, `$regex`) donde se esperaba un valor escalar.
+- **Type Confusion en JS**: riesgo en lenguajes dinámicos cuando una variable esperada como `string` recibe en runtime un `object` JSON manipulable.
 
-**Definición formal.** Un secret manager almacena, controla acceso, audita y rota secretos (passwords, API keys, certificados). AWS Secrets Manager, HashiCorp Vault y Azure Key Vault son opciones comunes.
+### Ejercicio verificable
 
-**Para qué sirve.** Evitar secretos hardcodeados y facilitar rotación/auditoría.
+¿Cómo entra una inyección NoSQL a través de una URL `GET /users?role[$ne]=USER` incluso sin enviar body JSON?
 
-**Cuándo usarlo / cuándo no.** Úsalo en todo entorno real. No guardes secretos en git, logs, ni en frontend. No uses el mismo secreto en todos los entornos.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Ejemplo mínimo enfocado (ejecutable: contrato de lectura).**
+El query parser por defecto de Express interpreta corchetes y transforma `?role[$ne]=USER` en `req.query.role = { $ne: 'USER' }`. Pasar `req.query` directo a `find(req.query)` ejecuta el operador `$ne`. Validando `req.query` con Zod (`z.string()`) rechazas el objeto con `400` antes de llegar a la base de datos.
 
-```bash
-mkdir -p nm7-secrets
-cd nm7-secrets
-```
+</details>
 
-Crea el archivo `secrets.mjs`:
+---
+
+### Tema 5: Seguridad integral con OWASP Top 10 / API Top 10 · Intermedio · 120 min
+
+> **Problema real:** Un equipo realiza un único análisis de seguridad manual dos días antes del lanzamiento; descubre cinco dependencias vulnerables, logs imprimen tokens Bearer en claro y falta control de acceso en rutas internas, forzando a posponer la salida.
+
+> **Modelo mental:** OWASP Top 10 (y OWASP API Security Top 10) actúa como mapa continuo de priorización desde el primer día: integra linters SAST, auditoría automática de dependencias (`npm audit` / Trivy / Dependabot), ocultación de tokens/PII en logs y tests automáticos de autorización (`401`/`403`) dentro del flujo normal de cada PR.
+
+<details>
+<summary>Capa 1: Versión esencial — Gate automático de seguridad en CI</summary>
 
 ```js
+// owasp-gate.mjs
+function evaluateReleaseChecks(checks) {
+  const failed = Object.entries(checks)
+    .filter(([, passed]) => !passed)
+    .map(([name]) => name);
+  return { approved: failed.length === 0, failed };
+}
+
+console.log(evaluateReleaseChecks({ authzTests: true, inputValidation: true, secretScan: false, safeLogs: true }));
+```
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Controles clave contra API Top 10</summary>
+
+1. **BOLA (API1)**: verifica propiedad del ID en cada endpoint de lectura/escritura.
+2. **Broken Authentication (API2)** & **Rate Limits (API4)**: protege login/OTP contra fuerza bruta y limita paginación máxima (`limit <= 100`).
+3. **SSRF (API7)**: si tu backend descarga webhooks o URLs enviadas por clientes, bloquea rangos internos RFC1918 (`127.0.0.1`, `169.254.169.254` metadata cloud) usando allowlists DNS verificadas.
+
+</details>
+
+> **Trampa común:** Tratar la seguridad como una auditoría puntual antes de producción en vez de pruebas automatizadas en cada commit de CI.
+
+### Glosario del tema
+
+- **OWASP API Security Top 10**: lista de referencia de vulnerabilidades críticas específicas de APIs modernas (BOLA, consumo sin límites, SSRF, exposición excesiva).
+- **SSRF (Server-Side Request Forgery)**: ataque donde una URL controlada por el usuario engaña al servidor backend para consultar metadatos cloud o servicios internos privados.
+
+### Ejercicio verificable
+
+¿Por qué nunca debes pasar una URL proporcionada por el usuario directamente a `await fetch(req.body.avatarUrl)` sin filtrar hosts/IPs?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Por riesgo de **SSRF**: un atacante enviaría `http://169.254.169.254/latest/meta-data/` (servicio de metadatos AWS/GCP) o `http://localhost:6379/` haciendo que tu propio microservicio lea credenciales IAM de instancia o sonde puertos internos.
+
+</details>
+
+---
+
+### Tema 6: Secret Managers en producción (Vault, AWS Secrets Manager, Azure Key Vault) · Intermedio · 120 min
+
+> **Problema real:** Todas las APIs de staging y producción comparten la misma clave maestra escrita en un `.env` desplegado manualmente, y rotar una contraseña de PostgreSQL exige reiniciar manualmente cada servicio con downtime.
+
+> **Modelo mental:** Los Secret Managers centralizan acceso auditable por IAM/Workload Identity, separan completamente secretos por entorno y permiten **rotación periódica** y carga limpia en arranque sin tocar archivos locales ni repositorios Git.
+
+<details>
+<summary>Capa 1: Versión esencial — Contrato desacoplado de proveedor</summary>
+
+```js
+// secrets-loader.mjs
 async function getSecret(name, provider) {
-  if (!name) throw new Error('missing_name');
-  return { name, provider, value: '***' };
+  if (!name || typeof name !== 'string') throw new Error('missing_secret_name');
+  // En producción invoca SDK oficial de AWS Secrets Manager / Vault / GCP Secret Manager
+  return { name, provider, loaded: true };
 }
-console.log((await getSecret('db/password', 'vault')).provider);
-try { await getSecret('', 'vault'); } catch (e) { console.log(e.message); }
+
+console.log(await getSecret('aurora/prod/db-password', 'vault'));
+try {
+  await getSecret('', 'vault');
+} catch (e) {
+  console.log('rejected:', e.message);
+}
 ```
 
-```bash
-node secrets.mjs
-```
+</details>
 
-**Caso de uso real.** App obtiene credencial DB al arrancar o por renovación controlada; IAM/RBAC limita acceso.
+<details>
+<summary>Capa 2: Profundización profesional — Redactar logs y rotación sin caída</summary>
 
-**Error común.** Secretos en `.env` commiteado.
+- Configura **redacción automática (`redact`)** en Pino/Winston sobre `req.headers.authorization`, `password`, `token` y `secret` para no volcar credenciales jamás a Grafana Loki/ELK.
+- Implementa soporte de **dual active keys** o refresco ante error de autenticación BD al rotar contraseñas sin tumbar peticiones en vuelo.
 
-**Síntoma.** credenciales filtradas en repo/CI logs. **Causa.** mala gestión de secretos. **Corrección.** secret manager, `.env.example`, scanning, rotación. **Señal observable.** alertas de secret scanning o incidentes de acceso no autorizado.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `vault`, `missing_name`. **Nota de verificación:** integración real requiere credenciales/IAM y SDK/CLI del proveedor.
+> **Trampa común:** Imprimir `console.log(process.env)` o la URL completa de PostgreSQL con usuario y password (`postgres://user:PASS@host`) cuando falla la conexión inicial al arrancar.
 
-## Cierre
+### Glosario del tema
 
-Seguridad Node es disciplina de defaults: validar input, verificar identidad, autorizar por recurso, endurecer headers, manejar secretos y monitorear. Ningún control aislado basta.
+- **Secret Manager**: servicio dedicado de custodia de secretos con cifrado KMS, políticas IAM por servicio, pista de auditoría y rotación automatizada.
+- **Log Redaction**: censura determinista de campos y cabeceras sensibles antes de serializar logs hacia sistemas centrales de telemetría.
 
-## Checklist
+### Ejercicio verificable
 
-- Valido JWT firma y claims.
-- Autentico y autorizo por separado.
-- Aplico Helmet/CORS con allowlist.
-- Valido tipos para prevenir NoSQL injection.
-- Uso secret manager y no commiteo secretos.
+Si ocurre un fallo al conectar con PostgreSQL en Node al arrancar, ¿qué error grave cometen muchos desarrolladores al capturar el `catch (err)`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Loguear la cadena de conexión completa (`DATABASE_URL` que incrusta la contraseña en texto plano) o todo el objeto de configuración de entorno hacia stdout/CloudWatch, filtrando credenciales de producción a cualquier persona con acceso lectura a logs.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+La seguridad efectiva en Node.js combina verificación JWT estricta (`verify` + `alg` fijo + `aud`/`exp`), autorización por rol y dueño sobre cada ID contra BOLA, Helmet y allowlists CORS estrictas, validación de tipos primitivos contra NoSQL Injection, controles OWASP continuos en CI y gestión auditada de secretos fuera de Git y logs.

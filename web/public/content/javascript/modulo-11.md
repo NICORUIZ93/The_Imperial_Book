@@ -1,8 +1,6 @@
 # Módulo 11: Proyecto integrador — SPA sin framework
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Routing manual con History API · Avanzado · 45 min
 
@@ -449,11 +447,6 @@ export function crearAplicacion(raiz, dependencias) {
 </details>
 
 ### Comprueba lo construido
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

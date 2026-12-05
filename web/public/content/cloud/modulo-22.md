@@ -1,8 +1,6 @@
 # Módulo 22: Caché en memoria con ElastiCache
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Qué resuelve un caché en memoria — y cuándo no ayuda · Avanzado · 40 min
 
@@ -83,7 +81,6 @@ docker ps | grep valkey
 **Cómo crece tu proyecto:** `demo-cache` es el clúster que usará el resto del track para cachear consultas repetidas del panel de seguimiento.
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Conecta el cliente de caché del proyecto al servicio local y verifica escritura, lectura y expiración. Reinicia el contenedor y registra qué persiste realmente en la configuración usada.
-
 
 </details>
 
@@ -198,7 +195,6 @@ aws elasticache describe-users --query "Users[?UserId=='alice']"
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Documenta la obtención y renovación de credenciales del cliente de caché. Prueba expiración en un entorno compatible y evita confundir permisos para crear el clúster con autorización para leer sus datos.
 
-
 </details>
 
 <details>
@@ -222,11 +218,6 @@ aws elasticache describe-users --query "Users[?UserId=='lector-posiciones']"
 
 ### Laboratorio 23.1 — Clúster ElastiCache con cache-aside
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -236,11 +227,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 23.2 — Usuario con autenticación IAM
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

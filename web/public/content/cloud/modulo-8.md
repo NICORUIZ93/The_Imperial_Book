@@ -1,8 +1,6 @@
 # Módulo 8: Proyecto final — Sistema de Gestión de Tareas
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Arquitectura de la aplicación — frontend, backend y base de datos · Avanzado · 45 min
 
@@ -280,11 +278,6 @@ bash scripts/desplegar.sh
 
 ### Requisitos funcionales
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -294,11 +287,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Requisitos técnicos
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -310,11 +298,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### Entregables
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -324,11 +307,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Docker
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -340,11 +318,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### S3
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -354,11 +327,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### SQS
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -370,11 +338,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### DynamoDB
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -384,11 +347,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Lambda
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -400,11 +358,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### API Gateway
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -414,11 +367,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### IAM
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

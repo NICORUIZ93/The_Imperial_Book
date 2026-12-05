@@ -5,9 +5,14 @@
       <span><strong>The Imperial Book.</strong><small>Academia técnica en español</small></span>
     </a>
     <nav aria-label="Navegación principal">
-      <a routerLink="/catalogo">Cursos</a>
+      <a routerLink="/">Cursos</a>
       <a routerLink="/temario" aria-current="page">Temario</a>
     </nav>
+    <div class="theme-switcher" role="group" aria-label="Tema de la aplicación">
+      <button type="button" [attr.aria-pressed]="themeService.theme() === 'light'" (click)="themeService.setTheme('light')">Claro</button>
+      <button type="button" [attr.aria-pressed]="themeService.theme() === 'sepia'" (click)="themeService.setTheme('sepia')">Sepia</button>
+      <button type="button" [attr.aria-pressed]="themeService.theme() === 'dark'" (click)="themeService.setTheme('dark')">Noche</button>
+    </div>
   </header>
 
   <main id="main-content" class="curriculum-main">

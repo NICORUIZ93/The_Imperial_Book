@@ -50,8 +50,8 @@ OpenJDK 64-Bit Server VM Temurin-27.0.1.0.2+1 (build 27.0.1.0.2+1, mixed mode, s
 
 ```text
 Apache Maven 3.10.1 (3afd8084b5629f80b97750906a719879ed4cd283)
-Maven home: /Users/nicolasruiz/.m2/wrapper/dists/apache-maven-3.10.1/987df3ef
-Java version: 27.0.1.0.2, vendor: Eclipse Adoptium, runtime: /Users/nicolasruiz/Library/Java/JavaVirtualMachines/temurin-27.jdk/Contents/Home
+Maven home: /Users/tu-usuario/.m2/wrapper/dists/apache-maven-3.10.1/987df3ef
+Java version: 27.0.1.0.2, vendor: Eclipse Adoptium, runtime: /Users/tu-usuario/Library/Java/JavaVirtualMachines/temurin-27.jdk/Contents/Home
 Default locale: es_CO, platform encoding: UTF-8, time zone: America/Bogota
 OS name: "mac os x", version: "27.2", arch: "aarch64", family: "mac"
 ```
@@ -93,13 +93,21 @@ initializr dependencies=test -> 400
 
 ### Tema 1: Inversión de control y el contenedor de Spring · Básico · 30 min
 
-**Mecanismo.** `RepoMem` implementa `RepoEnvios` y se registra con `@Component`; `ServicioEnvios` recibe esa interfaz por constructor y se registra con `@Service`. `SpringApplication.run` construye un `ConfigurableApplicationContext`, que crea los beans, resuelve el constructor, aplica `BeanPostProcessor` y aspects, y expone el resultado por tipo. `main` pide el bean con `getBean(ServicioEnvios.class)`, ejecuta las demos y cierra el contexto.
+> **Problema real:** Si tu servicio instancia sus propias dependencias (`new RepoPostgreSQL()`), probarlo sin base de datos real se vuelve imposible y cambiar de proveedor obliga a tocar código de negocio por todas partes.
 
-**Por qué existe.** Si `ServicioEnvios` hiciera `new RepoMem()`, cada prueba tendría que aceptar esa implementación concreta. Al declarar la dependencia como parámetro, el mismo código sirve para la implementación real y para un doble. El contenedor asume la responsabilidad de composición y de ciclo de vida.
+> **Modelo mental:** El `ApplicationContext` actúa como director de orquesta: tus clases declaran qué piezas necesitan en su firma y el contenedor fabrica, inyecta, decora con proxies y destruye cada bean en orden determinista.
 
-**Implicaciones.** El bean inyectado es un singleton por defecto y, cuando hay AOP, es un proxy. Por eso `servicio == context.getBean(ServicioEnvios.class)` es `true`, pero `servicio.getClass()` no es la clase fuente directa. El contenedor también falla rápido: si no hay un `RepoEnvios`, el arranque se detiene.
+<details>
+<summary>Capa 1: Versión esencial — Cómo registra y cablea el contenedor tus beans</summary>
 
-**Confusión común.** Pensar que `@Service` crea el objeto por sí solo. La anotación solo marca un candidato; la instancia, el orden de inicialización y la envoltura con proxy los decide el contexto.
+`RepoMem` implementa `RepoEnvios` y se registra con `@Component`; `ServicioEnvios` recibe esa interfaz por constructor y se registra con `@Service`. `SpringApplication.run` construye un `ConfigurableApplicationContext`, crea los beans, resuelve el constructor, aplica `BeanPostProcessor` y aspectos, y expone el resultado por tipo.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Proxies, fallo rápido y proyecto completo `aurora-sb0`</summary>
+
+El bean inyectado es singleton por defecto y, cuando hay AOP, es un proxy. Por eso `servicio == context.getBean(ServicioEnvios.class)` es `true`, pero `servicio.getClass()` no es la clase fuente directa. Además, el contenedor falla rápido al arrancar si falta un candidato requerido (`NoSuchBeanDefinitionException`).
 
 #### `pom.xml`
 
@@ -361,17 +369,43 @@ singleton=true
 
 El sufijo `[AOP 42us]` no lo produce `RepoMem`: lo añade el aspecto del Tema 5. Esa es la prueba de que el bean entregado por el contenedor ya estaba envuelto. `42us` es la medición real de esa ejecución; cambiará en otras corridas.
 
+</details>
+
+> **Trampa común:** Pensar que `@Service` crea objetos mágicamente por su cuenta. Solo marca la clase como candidata; la instancia final que recibes puede ser un proxy distinto si participa en `@Transactional`, `@Cacheable` o `@Aspect`.
+
+### Glosario del tema
+
+- **IoC (Inversión de Control)**: principio donde el framework controla cuándo instanciar y conectar componentes en lugar de que tu clase use `new`.
+- **`ApplicationContext`**: contenedor central de Spring que gestiona definiciones de beans, resolución de dependencias, ciclo de vida y eventos.
+
+### Ejercicio verificable
+
+¿Por qué `ServicioEnvios` recibe la interfaz `RepoEnvios` en lugar de depender directamente de `RepoMem`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Depender de la interfaz permite sustituir `RepoMem` por una base de datos real en producción (`RepoJpa`) o un doble en pruebas unitarias sin modificar ni recompilar una sola línea de `ServicioEnvios`.
+
+</details>
+
 ### Tema 2: Inyección por constructor vs por campo · Intermedio · 30 min
 
-**Mecanismo.** `ServicioEnvios` declara `repo` como `final` y lo recibe en el constructor; `CampoInyectado` declara `@Autowired private RepoEnvios repo`. En el primer caso puedes llamar `new ServicioEnvios(new RepoMem(), "sin-contexto")`; en el segundo, `new CampoInyectado()` deja el campo en `null` y cualquier llamada falla.
+> **Problema real:** Usas `@Autowired` directamente en campos privados (`@Autowired private RepoEnvios repo;`), escribes un test unitario rápido con `new MiServicio()` y todo revienta en `NullPointerException`.
 
-**Por qué existe.** La inyección por constructor hace obligatorias las dependencias en la firma. Si falta una, el compilador o el contenedor lo detectan antes de que el objeto se use. La inyección por campo permite construir un objeto incompleto y oculta el problema hasta el primer acceso.
+> **Modelo mental:** La inyección por constructor convierte las dependencias en requisitos de nacimiento (`final`), garantizando que ninguna instancia nazca incompleta; la inyección por campo deja huecos vacíos rellenados después por reflexión.
 
-**Implicaciones.** Una dependencia `final` comunica inmutabilidad y hace innecesaria la reflexión en tests unitarios. La inyección por campo obliga a reflexión, a un setter o a un contenedor para poner el valor; por eso el test de abajo documenta el fallo real en lugar de simularlo.
+<details>
+<summary>Capa 1: Versión esencial — Ventajas inmediatas de inyectar por constructor</summary>
 
-**Confusión común.** Creer que `@Autowired` en un campo es “más corto” sin costo. El ahorro de líneas se paga con un objeto que no es válido hasta que Spring interviene.
+`ServicioEnvios` declara `repo` como `final` y lo recibe en el constructor (`new ServicioEnvios(new RepoMem(), "sin-contexto")`). Si un bean solo tiene un constructor, Spring inyecta automáticamente sin necesidad siquiera de poner `@Autowired`.
 
-**Regla práctica.** Usa inyección por constructor por defecto: hace la dependencia obligatoria en la firma, permite `final` y el objeto es válido en el instante en que `new` termina de ejecutarse, sin necesitar un contenedor ni reflexión para probarlo.
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Pruebas reales sin contenedor vs `CampoInyectado`</summary>
+
+Una dependencia `final` comunica inmutabilidad y hace innecesaria la reflexión o `@SpringBootTest` en tests unitarios rápidos. El test `ServicioEnviosSinContenedorTest` documenta el contraste en milisegundos.
 
 #### `src/main/java/com/aurora/sb0/servicio/CampoInyectado.java`
 
@@ -434,15 +468,45 @@ $ ./mvnw -Dtest=ServicioEnviosSinContenedorTest test
 [INFO] BUILD SUCCESS
 ```
 
+</details>
+
+> **Trampa común:** Abusar de `@Autowired` en campos para ocultar que una clase tiene 9 dependencias (signo de que viola el principio de responsabilidad única y necesita refactorización).
+
+### Glosario del tema
+
+- **Inyección por constructor**: mecanismo donde las dependencias obligatorias se reciben al instanciar la clase como parámetros inmutables (`final`).
+- **Ciclo de dependencias**: error en arranque (`BeanCurrentlyInCreationException`) cuando A necesita a B en su constructor y B necesita a A; suele resolverse rediseñando responsabilidades o extrayendo un tercer componente.
+
+### Ejercicio verificable
+
+Si ejecutas `new CampoInyectado().estado("A1")` en un test unitario JUnit puro sin `@SpringBootTest`, ¿qué excepción observas?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`NullPointerException`, porque el campo privado `repo` nunca fue asignado fuera del contenedor Spring. Con inyección por constructor es imposible crear el objeto sin su dependencia, y los tests unitarios corren en menos de 20 ms.
+
+</details>
+
 ### Tema 3: Estereotipos, autoconfiguración y scopes · Intermedio · 35 min
 
-**Mecanismo.** `@Component`, `@Service` y `@Repository` son estereotipos: todos registran un bean y comunican un rol distinto. El scope decide cuántas instancias existen. `ScopedServicio` usa `@Scope("prototype")`, mientras que `ServicioEnvios` conserva el singleton por defecto. La autoconfiguración activa `AopAutoConfiguration` y, al encontrar `spring.threads.virtual.enabled=true`, elige beans de ejecución con virtual threads.
+> **Problema real:** Un desarrollador guarda un `List` mutable temporal o credenciales de usuario dentro de un `@Service` pensando que cada petición tiene su instancia aislada, y dos usuarios terminan mezclando sus datos.
 
-**Por qué existe.** Los estereotipos dan vocabulario al diseño sin cambiar el mecanismo de registro. Los scopes evitan que estado mutable de una petición se comparta entre todas. La autoconfiguración evita escribir manualmente infraestructura que el classpath ya hace necesaria.
+> **Modelo mental:** Salvo que indiques lo contrario, todos los beans Spring son **singleton por contenedor**: una única instancia compartida entre cientos de peticiones simultáneas, igual que un mostrador único atendido por múltiples hilos.
 
-**Implicaciones.** En la corrida, `singleton=true` y `prototype=true`: dos inyecciones de `ScopedServicio` son objetos distintos, y dos búsquedas de `ServicioEnvios` devuelven el mismo proxy. Spring no ejecuta `@PreDestroy` en beans prototype: el contenedor entrega la instancia y deja de gestionarla. Por eso la salida de apagado no muestra `DESTROY ScopedServicio prototype`, aunque el método exista.
+<details>
+<summary>Capa 1: Versión esencial — Estereotipos y scopes (`singleton` vs `prototype`)</summary>
 
-**Confusión común.** Añadir `@PreDestroy` a un prototype y esperar limpieza automática. Para liberar recursos de un prototype hay que hacerlo en el código que lo crea o cambiar el modelo de propiedad.
+- `@Component`, `@Service` y `@Repository` registran beans comunicando rol arquitectónico (`@Repository` añade además traducción de excepciones de persistencia).
+- **Singleton** (por defecto): una única instancia por `ApplicationContext` (debe ser **sin estado mutable por petición**).
+- **Prototype** (`@Scope("prototype")`): cada inyección o `getBean` crea una instancia nueva, pero Spring **deja de gestionarla tras crearla** y no invoca `@PreDestroy`.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Reporte `--debug` de autoconfiguración y virtual threads</summary>
+
+Con `spring.threads.virtual.enabled=true` y AOP en classpath, Spring evalúa `@ConditionalOnClass`, `@ConditionalOnMissingBean` y `@ConditionalOnThreading`. Veamos `ScopedServicio` y `ContextoTest`:
 
 #### `src/main/java/com/aurora/sb0/config/ScopedServicio.java`
 
@@ -530,15 +594,43 @@ Salida observada con `--debug`, filtrada al reporte de condiciones:
 
 La autoconfiguración selecciona proxy CGLIB porque `spring.aop.proxy-target-class=true` es el valor por defecto; por eso en el Tema 5 `aopJdk=false`.
 
+</details>
+
+> **Trampa común:** Inyectar un bean `@Scope("prototype")` directamente en el constructor de un bean singleton creyendo que cambiará en cada petición: solo se resuelve **una vez** al construir el singleton, por lo que ese singleton retendrá siempre la misma instancia prototype (salvo usar `ObjectProvider<T>` o `proxyMode`).
+
+### Glosario del tema
+
+- **Singleton scope**: ámbito por defecto de un bean Spring (una instancia única compartida en el contexto).
+- **Autoconfiguración condicional**: registro automático de infraestructura sujeto a `@Conditional*` según clases presentes y propiedades activas.
+
+### Ejercicio verificable
+
+¿Por qué nunca aparece `DESTROY ScopedServicio prototype` en la salida de cierre de `AuroraSb0Application` aunque el método lleve `@PreDestroy`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque Spring no almacena referencias a todas las instancias `prototype` creadas; una vez inicializadas y entregadas al invocador, el ciclo de destrucción queda bajo responsabilidad exclusiva del código cliente.
+
+</details>
+
 ### Tema 4: Ciclo de vida de los beans y apagado ordenado · Intermedio · 45 min
 
-**Mecanismo.** `CicloVidaEnvios` y `CicloVidaAuditoria` implementan `SmartLifecycle` con fases 10 y 20. El contenedor instancia los beans y ejecuta `@PostConstruct`; después llama a `start()` en orden de fase ascendente. Al cerrar, llama a `stop()` en orden descendente y, por último, a `@PreDestroy`.
+> **Problema real:** Kubernetes envía `SIGTERM` para apagar un pod durante un despliegue, y la aplicación corta conexiones o deja mensajes sin drenar porque intentó limpiar sockets antes de detener el scheduler o al revés.
 
-**Por qué existe.** Un cliente, un pool o un scheduler necesita abrir recursos después de que se inyectaron sus dependencias y cerrarlos antes de que el proceso termine. Separar `start`/`stop` de la destrucción permite detener el trabajo activo antes de liberar memoria o conexiones.
+> **Modelo mental:** Arrancar y apagar ordenadamente es como abrir y cerrar un edificio: primero abres suministros (fase 10), luego enciendes auditoría (fase 20). Al cerrar, apagas primero los pisos altos (`STOP phase=20`), luego suministros (`STOP phase=10`), y al final ejecutas `@PreDestroy`.
 
-**Implicaciones.** La salida real muestra `START phase=10` antes que `START phase=20`, y `STOP phase=20` antes que `STOP phase=10`. Ese orden inverso es el apagado ordenado: el componente con fase mayor se detiene primero. `@PreDestroy` llega después de todos los `stop`, no antes.
+<details>
+<summary>Capa 1: Versión esencial — Constructor -> Inyección -> `@PostConstruct` -> `SmartLifecycle` -> `@PreDestroy`</summary>
 
-**Confusión común.** Abrir recursos en el constructor y cerrarlos en `stop()`. El constructor no tiene acciones propias del ciclo de vida garantizadas después de la inyección; para eso están `@PostConstruct` y `SmartLifecycle.start()`.
+No abras hilos, conexiones ni tareas programadas dentro del constructor de un bean: usa `@PostConstruct` para inicialización simple tras inyectar dependencias o `SmartLifecycle` cuando necesites ordenar el arranque y apagado por fases (`getPhase()`).
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Orden exacto observado entre fase 10 y fase 20</summary>
+
+En el proyecto verificado, `CicloVidaEnvios` (fase 10) arranca primero y se detiene después de `CicloVidaAuditoria` (fase 20). `@PreDestroy` se dispara al final tras todos los `stop()`.
 
 #### `src/main/java/com/aurora/sb0/ciclo/CicloVidaEnvios.java`
 
@@ -690,15 +782,43 @@ DESTROY @PreDestroy CicloVidaAuditoria
 DESTROY ServicioEnvios
 ```
 
-### Tema 5: Proxies y AOP: @Aspect, @Around y BeanPostProcessor · Intermedio · 45 min
+</details>
 
-**Mecanismo.** `AuditoriaAspect` define dos `@Around`. El primero mide `ServicioEnvios.consultar` con `System.nanoTime()` y devuelve el resultado con el tiempo en microsegundos. El segundo añade `[AOP]` a `AutoinvocacionSpring.interna`. `BeanPostProcessorDemo` observa el bean `servicioEnvios` después de su inicialización. `AopUtils.isAopProxy` confirma que el objeto inyectado es un proxy.
+> **Trampa común:** Invocar `context.close()` dentro de un `CommandLineRunner` cuando existen tests `@SpringBootTest`: el caché de contexto de Spring Test queda en estado cerrado y provoca `LifecycleProcessor not initialized` en pruebas siguientes.
 
-**Por qué existe.** Medir o auditar cada método a mano mezcla la lógica de negocio con la observabilidad. Un aspecto concentra esa preocupación en un componente y el contenedor decide dónde aplicarlo.
+### Glosario del tema
 
-**Implicaciones.** `externa()` llama a `interna()` con `this`, dentro del target, sin pasar por el proxy: por eso devuelve `externa->interna`, sin `[AOP]`. La llamada directa `autoinvocacion.interna()` sí pasa por el proxy y devuelve `interna [AOP]`. `aopJdk=false` indica que el proxy es CGLIB, coherente con la condición `proxy-target-class=true` vista en el Tema 3.
+- **`@PostConstruct` / `@PreDestroy`**: callbacks estándar de Jakarta Annotations tras completar la inyección y antes de destruir un singleton.
+- **`SmartLifecycle`**: interfaz Spring que permite arranque automático ordenado (`start`/`stop` por `phase`) durante graceful shutdown.
 
-**Confusión común.** Esperar que un aspecto intercepte una llamada interna. Spring AOP es proxy-based: solo ve llamadas que entran por la referencia envuelta. Separar el método a otro bean o usar weaving son salidas habituales.
+### Ejercicio verificable
+
+Si `BeanA` tiene `phase = 5` y `BeanB` tiene `phase = 50`, ¿cuál arranca primero y cuál se detiene primero?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`BeanA` (fase menor, `5`) arranca primero y `BeanB` (`50`) se detiene primero en el apagado ordenado. Así los consumidores de nivel alto dejan de aceptar trabajo antes de que se cierren los recursos inferiores.
+
+</details>
+
+### Tema 5: Proxies y AOP: `@Aspect`, `@Around` y `BeanPostProcessor` · Intermedio · 45 min
+
+> **Problema real:** Anotas un método privado o interno con `@Transactional` o `@Cacheable` y lo llamas con `this.miMetodo()` desde otro método de la misma clase... y descubres en producción que ni abre transacción ni lee caché.
+
+> **Modelo mental:** Spring AOP envuelve tu clase real con un portero (proxy CGLIB o JDK Dynamic Proxy). Las llamadas desde **otros beans** pasan por el portero (`proxy.metodo()`); las autoinvocaciones con **`this.metodo()`** hablan directo por el pasillo trasero y se saltan todos los aspectos.
+
+<details>
+<summary>Capa 1: Versión esencial — Cómo envuelve Spring con `@Aspect` y `BeanPostProcessor`</summary>
+
+`AuditoriaAspect` aplica consejos `@Around` sobre puntos de corte; `BeanPostProcessor.postProcessAfterInitialization` es el gancho interno mediante el cual Spring sustituye la instancia original por su proxy antes de entregarla a los dependientes.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Demostración de autoinvocación en JDK Proxy y Spring CGLIB</summary>
+
+Observa la diferencia entre `autoinvocacion.externa()` (que llama a `this.interna()` -> `externa->interna`) frente a `autoinvocacion.interna()` (que entra por el proxy -> `interna [AOP]`).
 
 #### `src/main/java/com/aurora/sb0/config/AuditoriaAspect.java`
 
@@ -880,15 +1000,43 @@ Salida observada con `--debug` que explica el tipo de proxy:
          - @ConditionalOnBooleanProperty (spring.aop.proxy-target-class=false) did not find property 'spring.aop.proxy-target-class' (OnPropertyCondition)
 ```
 
-### Tema 6: Varias implementaciones (@Primary, @Qualifier) y expresiones SpEL · Intermedio · 40 min
+</details>
 
-**Mecanismo.** `NotificadorEmail` y `NotificadorSms` implementan `Notificador`. El primero lleva `@Primary`, así que gana cuando no hay calificador. `NotificadorSms` se registra como `"sms"` y se selecciona con `@Qualifier("sms")`. `PropiedadesSpEL` recibe un valor con `${...}` y otro calculado con `#{...}`.
+> **Trampa común:** Anotar clases o métodos `final` cuando usas proxy CGLIB, o invocar `@Transactional` / `@Async` / `@Cacheable` con `this.metodo()` dentro de la misma clase esperando que el aspecto se ejecute.
 
-**Por qué existe.** Cuando hay dos candidatos del mismo tipo, el contenedor no adivina: `@Primary` fija el preferido y `@Qualifier` nombra la excepción. SpEL permite derivar un valor de configuración sin crear una clase de conversión para cada caso.
+### Glosario del tema
 
-**Implicaciones.** `${app.nombre}` sustituye texto por el valor de configuración; `#{'${app.nombre}'.toUpperCase() + '-' + '${app.entorno}'}` evalúa una expresión después de resolver los placeholders. La salida real es `placeholder=aurora spel=AURORA-verificacion`. `ServicioEnvios` usa la misma idea con concatenación simple para producir `aurora-verificacion`.
+- **Proxy CGLIB / JDK Dynamic Proxy**: objeto envoltorio generado en runtime (por subclase o interfaz) para interceptar invocaciones entrantes.
+- **Autoinvocación (`self-invocation`)**: llamada interna `this.metodo()` que evita pasar por el proxy de Spring y anula aspectos como `@Transactional` o `@Cacheable`.
 
-**Confusión común.** Escribir reglas de negocio dentro de `#{...}`. La expresión no es fácil de testear ni de observar; conviene dejarla en cálculos de configuración pequeños.
+### Ejercicio verificable
+
+Si `ServicioA.procesar()` llama internamente a `this.guardarTransaccional()`, ¿cómo corriges el diseño para que Spring aplique el proxy de `@Transactional`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Extrae `guardarTransaccional()` a un segundo bean colaborador (por ejemplo `ServicioPersistencia`) e inyéctalo por constructor en `ServicioA`. Toda llamada a `persistencia.guardarTransaccional()` entrará a través del proxy generado por Spring.
+
+</details>
+
+### Tema 6: Varias implementaciones (`@Primary`, `@Qualifier`) y SpEL · Intermedio · 40 min
+
+> **Problema real:** Tienes dos implementaciones de `Notificador` (`Email` y `Sms`) registradas como beans; al arrancar, Spring se niega a iniciar lanzando `NoUniqueBeanDefinitionException`.
+
+> **Modelo mental:** Cuando hay varios candidatos para el mismo contrato, `@Primary` señala el canal por defecto y `@Qualifier("nombre")` selecciona explícitamente un candidato alternativo. `${...}` lee valores planos de propiedades; `#{...}` evalúa expresiones SpEL sobre ellos.
+
+<details>
+<summary>Capa 1: Versión esencial — Desambiguación con `@Primary` y `@Qualifier`</summary>
+
+`NotificadorEmail` lleva `@Primary`, así que se inyecta por defecto; `NotificadorSms` se nombra `"sms"` y se solicita con `@Qualifier("sms")`. Con `@Value("${...}")` inyectas configuración externa sencilla.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — SpEL y código completo en `aurora-sb0`</summary>
+
+`${app.nombre}` resuelve placeholders y `#{'${app.nombre}'.toUpperCase() + '-' + '${app.entorno}'}` evalúa SpEL después de resolverlos (`AURORA-verificacion`). Evita reglas de negocio complejas dentro de strings `@Value("#{...}")`; mejor usa clases Java tipadas `@ConfigurationProperties`.
 
 #### `src/main/java/com/aurora/sb0/servicio/Notificador.java`
 
@@ -985,15 +1133,43 @@ propiedades=placeholder=aurora spel=AURORA-verificacion
 primary=EMAIL qualifier=SMS
 ```
 
-### Tema 7: Java moderno para Spring Boot: virtual threads, scoped values, pattern matching y AOT/arranque · Intermedio · 60 min
+</details>
 
-**Mecanismo.** `ModernJavaDemo` usa un `switch` exhaustivo sobre la interfaz sellada `Envio`, `Thread.ofVirtual()` para crear un hilo ligero y `ScopedValue.where(...).run(...)` para ligar `req-1` durante una ejecución. El proyecto activa además `spring.threads.virtual.enabled=true`, y el procesamiento AOT de Spring generó 107 archivos bajo `target/spring-aot`.
+> **Trampa común:** Definir varios beans del mismo tipo sin `@Primary` ni `@Qualifier`, o incrustar lógica condicional pesada en strings SpEL donde el compilador no puede validar tipos ni refactorizaciones.
 
-**Por qué existe.** Un servicio Spring con I/O bloqueante puede usar virtual threads sin reescribirlo a reactivo. Los scoped values intentan reemplazar `ThreadLocal` con un contexto con ámbito y sin mutabilidad compartida. El pattern matching elimina casts en ramas de dominio. AOT precalcula metadatos para reducir el trabajo de arranque.
+### Glosario del tema
 
-**Implicaciones.** En este runtime, `Thread.ofVirtual()` devuelve `virtual=true`. El valor ligado se leyó correctamente en el hilo principal, pero un hijo virtual creado con `Thread.ofVirtual().start()` **no heredó** la ligadura: la primera corrida falló con `NoSuchElementException: ScopedValue not bound`. El código final reenlaza explícitamente el valor dentro del hijo. AOT sí se ejecutó y generó fuentes, clases y recursos; no se produjo una imagen nativa porque `native-image` no está instalado.
+- **`@Primary` / `@Qualifier`**: anotaciones para marcar implementación preferida por defecto o seleccionar exactamente un bean por nombre.
+- **SpEL (`#{...}`)**: Spring Expression Language, lenguaje de evaluación de expresiones en tiempo de cableado o anotaciones de seguridad.
 
-**Confusión común.** Suponer que AOT es “compilar a binario nativo”. Aquí se verificó `spring-boot:process-aot`, no GraalVM Native Image. También es habitual creer que un virtual thread hereda todo el contexto; la evidencia de abajo muestra lo contrario en este entorno.
+### Ejercicio verificable
+
+¿Cuál es la diferencia práctica entre `@Value("${app.nombre}")` y `@Value("#{'${app.nombre}'.toUpperCase()}")`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`${...}` realiza sustitución literal de la propiedad desde `Environment`; `#{...}` interpreta la expresión resultando con SpEL (invocando `.toUpperCase()`, operaciones aritméticas o beans del contexto).
+
+</details>
+
+### Tema 7: Java moderno en Spring Boot: virtual threads, scoped values, pattern matching y AOT · Intermedio · 60 min
+
+> **Problema real:** Un servicio tradicional con JDBC e I/O HTTP bloquea un hilo entero del SO por petición y satura su pool de Tomcat a 200 usuarios concurrentes, mientras `ThreadLocal` acumula fugas de memoria o valores obsoletos al reutilizar hilos.
+
+> **Modelo mental:** Los **Virtual Threads** (`spring.threads.virtual.enabled=true`) permiten escalar I/O bloqueante con hilos ligeros gestionados por la JVM; los **ScopedValues** crean contexto inmutable delimitado a un `run(...)` (y requieren reenlace explícito o `StructuredTaskScope` en hilos hijos), y **sealed interfaces + switch exhaustivo** dan compilación segura en dominio.
+
+<details>
+<summary>Capa 1: Versión esencial — Sealed types, pattern matching y virtual threads</summary>
+
+`ModernJavaDemo` combina un `switch` exhaustivo sobre `sealed interface Envio permits EnvioDomicilio, EnvioDigital` (si añades una variante y olvidas el `case`, no compila), `Thread.ofVirtual()` con `spring.threads.virtual.enabled=true` y `ScopedValue` ligado por ámbito léxico sin mutabilidad global.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Límite real de herencia en `ScopedValue` y procesamiento AOT</summary>
+
+En el proyecto verificado, un hilo hijo creado con `Thread.ofVirtual().start(...)` **no hereda** la ligadura `ScopedValue` del padre (`NoSuchElementException: ScopedValue not bound`) salvo reenlace explícito (o uso de `StructuredTaskScope`). Además, `./mvnw spring-boot:process-aot` precalculó 107 fuentes/clases/recursos AOT; recuerda que AOT en JVM prepara el contexto, distinto a compilar un ejecutable GraalVM Native Image.
 
 #### `src/main/java/com/aurora/sb0/dominio/Envio.java`
 
@@ -1150,6 +1326,27 @@ native-image: no disponible
 ```
 
 No se ejecutó GraalVM Native Image ni se compiló un ejecutable nativo: el entorno no tiene `native-image` ni `jaotc`. Tampoco se midió una ganancia de arranque atribuible a AOT; solo se verificó que la generación de sources/classes/resources ocurre y termina con exit 0.
+
+</details>
+
+> **Trampa común:** Migrar código con bloques `synchronized` largos sosteniendo llamadas de red sobre virtual threads antiguos (Java 21/23 podía pinear el carrier thread; Java 24+ con JEP 491 lo resuelve), o asumir que `ScopedValue` se propaga solo en hilos sueltos fuera de `StructuredTaskScope`.
+
+### Glosario del tema
+
+- **Virtual Thread**: hilo ligero administrado por la JVM sobre pocos carrier threads del SO, ideal para cargas intensivas en I/O bloqueante.
+- **`ScopedValue`**: contexto inmutable ligado a la duración de un bloque `run/call`, reemplazo seguro de `ThreadLocal`.
+- **Exhaustividad sellada**: garantía del compilador al combinar `sealed interface` con `switch` para cubrir todos los subtipos permitidos sin ramas ocultas.
+
+### Ejercicio verificable
+
+¿Por qué falla `sinReenlace()` con `NoSuchElementException` en `ModernJavaDemo` cuando un virtual thread hijo intenta leer `REQUEST_ID.get()`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`Thread.ofVirtual().start(...)` crea un hilo independiente sin herencia automática de `ScopedValue`. Para propagarlo entre subtareas concurrentes debes reenlazar explícitamente con `ScopedValue.where(REQUEST_ID, val)` dentro del hijo o coordinarlos mediante `StructuredTaskScope`.
+
+</details>
 
 ## Verificación real
 

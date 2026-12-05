@@ -1,10 +1,8 @@
 # Módulo 11: Performance, SSR y zoneless
 
-
 ## Aprende construyendo
 
 Cada tema verifica su garantía con la API real correspondiente: `renderApplication` de `@angular/platform-server` para SSR real, un contraste determinista/no-determinista para hidratación, la API oficial de bloques `@defer` (estado `Error`) y `provideZonelessChangeDetection()` real para el modo sin Zone.js.
-
 
 ### Tema 1: Server-Side Rendering · Avanzado · 40 min
 
@@ -310,11 +308,6 @@ Al finalizar podrás confirmar, con `provideZonelessChangeDetection()` real conf
 </details>
 
 ### Tema 5: OnPush por defecto (Angular 22): qué se revisa y cuándo usar `Eager` · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

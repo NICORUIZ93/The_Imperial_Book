@@ -52,7 +52,6 @@ Instala una versión **LTS** de Node.js, Git y Visual Studio Code. Un administra
 
 Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escribe manualmente todos los archivos indicados; no necesitas copiar código del repositorio de la academia ni reutilizar archivos de otro tema. `npm init -y` crea el `package.json` de cada proyecto. Nunca copies `node_modules` ni lo subas a Git: se reconstruye con `npm install`. Si npm muestra `EACCES`, no uses `sudo`; corrige la instalación de Node mediante el administrador de versiones.
 
-
 ### Tema 1: Node no es "JavaScript en el servidor" sin más · Básico · 45 min
 
 <details open>
@@ -364,11 +363,6 @@ mkdir -p src/runtime src/config src/cli src/eventos
 </details>
 
 ### Proyecto 0: runtime observable de entregas
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

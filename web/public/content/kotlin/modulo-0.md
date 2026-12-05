@@ -399,6 +399,50 @@ Al finalizar podrás modelar una tarea inmutable, transformar una colección y r
 #### Objetivo observable
 Al finalizar podrás modelar una tarea inmutable, transformar una colección y representar la ausencia de datos sin producir un `NullPointerException`. No se promete «dominar Kotlin» en un tema: aquí construirás la base que después reutilizan Compose, ViewModel, Room y Retrofit. **Prerrequisitos:** Temas 1–3 y el proyecto `academia-android` compilando.
 
+#### Código y verificación
+
+```kotlin
+// Modelado inmutable, null-safety y transformaciones en Kotlin puro
+data class Tarea(
+    val id: String,
+    val titulo: String,
+    val asignado: String? = null,
+    val completada: Boolean = false
+)
+
+sealed interface EstadoCarga {
+    data object Cargando : EstadoCarga
+    data class Lista(val tareas: List<Tarea>) : EstadoCarga
+    data class Error(val mensaje: String) : EstadoCarga
+}
+
+fun resumenPendientes(estado: EstadoCarga): List<String> = when (estado) {
+    EstadoCarga.Cargando -> listOf("Cargando...")
+    is EstadoCarga.Error -> listOf("Error: ${estado.mensaje}")
+    is EstadoCarga.Lista -> estado.tareas
+        .filter { !it.completada }
+        .map { "${it.titulo} (${it.asignado?.uppercase() ?: "SIN ASIGNAR"})" }
+}
+
+fun main() {
+    val muestra = EstadoCarga.Lista(
+        listOf(
+            Tarea("1", "Revisar Compose", "ana", false),
+            Tarea("2", "Subir build", null, false),
+            Tarea("3", "Instalar SDK", "luis", true)
+        )
+    )
+    resumenPendientes(muestra).forEach(::println)
+}
+```
+
+Salida esperada:
+
+```text
+Revisar Compose (ANA)
+Subir build (SIN ASIGNAR)
+```
+
 </details>
 
 ### Tema 5: Lambdas y funciones de orden superior en Kotlin — contratos, captura y receptores · Básico · 45 min

@@ -1,246 +1,172 @@
-# Módulo 10 · Infraestructura distribuida de Tienda Aurora
+# Módulo 10 · Infraestructura distribuida en Tienda Aurora
 
-Una vez que Tienda Aurora tiene múltiples servicios, aparecen problemas transversales: descubrir instancias, enrutar tráfico, distribuir configuración y balancear carga. Spring Cloud aporta componentes para estos concerns. El criterio importa más que el componente: úsalo cuando resuelve un problema real de tu plataforma.
+A medida que Tienda Aurora crece en microservicios con múltiples réplicas dinámicas, aparecen retos de plataforma que van más allá de una app aislada: descubrir direcciones cambiantes sin IPs fijas (**Service Discovery / DNS de clúster**), enrutar y aplicar políticas transversales en un único punto de entrada (**Spring Cloud Gateway**), versionar configuración compartida y balancear tráfico con adaptadores por canal (**Load Balancer y BFF**). Este módulo te enseña cuándo usar cada pieza sin añadir complejidad innecesaria.
 
-**Entorno de referencia verificado (2026-11-22):** JDK 27.0.1.0.2, Gradle 9.8.2. Los smokes validan la lógica de discovery, routing, config lookup y balanceo con Java puro. Eureka/Consul/Nacos/Gateway/Config Server requieren infraestructura; se incluyen notas de verificación honestas.
+## Objetivos del módulo
 
-## Proyecto desde cero: tienda-aurora-infra
+- Reemplazar URLs hardcodeadas por descubrimiento dinámico (Kubernetes DNS / Nacos / Consul / Eureka) respaldado por health checks.
+- Implementar un **API Gateway** delgado (`Spring Cloud Gateway`) que gestione rutas, CORS, rate limit y correlación **sin absorber lógica de dominio**.
+- Centralizar configuración versionada por entorno evitando desincronización durante hot-reloads y separando secretos hacia secret managers.
+- Combinar load balancing del lado del servicio/plataforma y adaptadores BFF limpios por experiencia de usuario.
 
-### Prerrequisitos
-
-```bash
-java -version    # JDK 25+
-gradle --version # Gradle 9.x
-docker --version  # Docker 24+ (para Nacos/Consul si se usan)
-```
-
-### Estructura del proyecto
+## Proyecto base: `tienda-aurora-infra`
 
 ```text
 tienda-aurora-infra/
-├── build.gradle.kts
-├── settings.gradle.kts
-├── docker-compose.yml
+├── settings.gradle.kts        # include("catalog-service", "orders-service", "gateway")
+├── build.gradle.kts           # Java 25, Spring Boot 3.5.0
+├── docker-compose.yml         # Registro/Infra local opcional (Nacos/Consul)
 ├── catalog-service/
-│   ├── build.gradle.kts
-│   └── src/main/java/com/aurora/catalog/
-│       ├── CatalogApplication.java
-│       └── config/DiscoveryConfig.java
 ├── orders-service/
-│   ├── build.gradle.kts
-│   └── src/main/java/com/aurora/orders/
-│       ├── OrdersApplication.java
-│       └── client/InventoryClient.java
 └── gateway/
-    ├── build.gradle.kts
-    └── src/main/resources/application.yml
 ```
 
-### build.gradle.kts (raíz)
+## Aprende construyendo
 
-```kotlin
-plugins {
-    java
-    id("org.springframework.boot") version "3.5.0" apply false
-    id("io.spring.dependency-management") version "1.1.7" apply false
-}
+### Tema 1: Service Discovery y registro de instancias · Intermedio · 150 min
 
-subprojects {
-    apply(plugin = "java")
-    java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
-    repositories { mavenCentral() }
-    dependencies {
-        implementation("org.springframework.boot:spring-boot-starter-web")
-        testImplementation("org.springframework.boot:spring-boot-starter-test")
-    }
-}
-```
+> **Problema real:** `orders-service` apunta a `http://10.0.0.2:8082` configurado a mano; cuando Kubernetes escala o reinicia un pod con una nueva IP efímera, las compras empiezan a estrellarse con `Connection refused`.
 
-### settings.gradle.kts
+> **Modelo mental:** Service Discovery es la centralita de directorio de la plataforma: cada instancia registra su nombre lógico (`inventory-service`) y su estado de salud (`/actuator/health/readiness`), y los clientes resuelven nombres lógicos en lugar de IPs volátiles.
 
-```kotlin
-rootProject.name = "tienda-aurora-infra"
-include("catalog-service", "orders-service", "gateway")
-```
-
-### docker-compose.yml (Nacos)
-
-```yaml
-services:
-  nacos:
-    image: nacos/nacos-server:v2.3.0
-    environment:
-      MODE: standalone
-    ports:
-      - "8848:8848"
-```
-
-### Tema 1: Service discovery con Eureka/Consul/Nacos · Intermedio · 150 min
-
-## Service discovery: de IPs hardcodeadas a nombres lógicos
-
-`orders-service` necesita llamar a `inventory-service`. En desarrollo pusiste `http://localhost:8082`. En producción hay tres instancias, una se cae, otra se despliega con IP nueva y el autoscaler crea una cuarta. La URL hardcodeada deja de funcionar. El síntoma es simple y brutal: errores `Connection refused` después de cada despliegue.
-
-Service discovery es como la recepción de un edificio de oficinas. No buscas a una persona por su silla; preguntas en recepción por el nombre del equipo y te indican qué oficina está disponible ahora. Los servicios se registran con nombre y salud, y los consumidores preguntan por nombre lógico.
+<details>
+<summary>Capa 1: Versión esencial — Simulación de registro y consulta dinámica</summary>
 
 ```java
 import java.util.*;
 
 public class DiscoveryExample {
-    static Map<String, List<String>> registry = new HashMap<>();
+  static final Map<String, List<String>> registry = new HashMap<>();
 
-    static void register(String name, String addr) {
-        registry.computeIfAbsent(name, k -> new ArrayList<>()).add(addr);
-    }
+  static void register(String name, String addr) {
+    registry.computeIfAbsent(name, k -> new ArrayList<>()).add(addr);
+  }
 
-    static List<String> discover(String name) {
-        return registry.getOrDefault(name, List.of());
-    }
+  static List<String> discover(String name) {
+    return registry.getOrDefault(name, List.of());
+  }
 
-    public static void main(String[] args) {
-        register("inventory", "10.0.0.2:8080");
-        register("inventory", "10.0.0.3:8080");
-        System.out.println("instances=" + discover("inventory").size());
-        System.out.println("missing=" + discover("missing").size());
-    }
+  public static void main(String[] args) {
+    register("inventory", "10.0.0.2:8080");
+    register("inventory", "10.0.0.3:8080");
+    System.out.println("instances=" + discover("inventory").size());
+    System.out.println("missing=" + discover("missing").size());
+  }
 }
 ```
 
 ```bash
-javac DiscoveryExample.java
-java DiscoveryExample
+javac DiscoveryExample.java && java DiscoveryExample
 ```
 
-Salida esperada:
+En Spring Cloud clásico se resuelve `lb://inventory-service` vía Eureka/Consul/Nacos; en plataformas Kubernetes modernas el propio `Service` DNS (`http://inventory-service.aurora.svc.cluster.local`) ya actúa como registro nativo integrado.
 
-```text
-instances=2
-missing=0
-```
+</details>
 
-En Spring Cloud, Nacos o Eureka gestionan el registro. El consumidor usa `lb://inventory-service`. En Kubernetes, DNS/Service suele bastar.
+<details>
+<summary>Capa 2: Profundización profesional — Caché stale y deregistro ordenado</summary>
 
-El error más común es IP hardcodeada. El síntoma son fallos tras escalar o redeploy. La corrección es usar nombre lógico + discovery/DNS y health checks.
+1. **Evita cachés DNS eternas**: la JVM tradicionalmente cacheaba resoluciones DNS durante demasiado tiempo o las apps retenían pools hacia IPs muertas. Con `graceful shutdown` + `readinessProbe`, el servidor sale de los endpoints antes de cerrarse para drenar tráfico sin `502 Bad Gateway`.
+2. Si corres sobre Kubernetes sin requisitos especiales de registro custom, no añadas un servidor Eureka adicional solo por costumbre: evita mantener infraestructura redundante.
 
-### Tema 2: Spring Cloud Gateway · Intermedio · 150 min
+</details>
 
-## Spring Cloud Gateway: routing y políticas en el borde
+> **Trampa común:** Mantener servidores Eureka/Consul manuales dentro de Kubernetes sin aprovechar el descubrimiento nativo por Services/Endpoints ni sincronizar sus health checks.
 
-El frontend móvil de Tienda Aurora consume cinco microservicios. Cada uno tiene URL, autenticación, CORS y rate limit distintos. El gateway es la recepción central: todos entran por una puerta, se verifica credencial, se registra la visita y se dirige a la oficina correcta. La recepción no hace el trabajo de cada oficina; solo enruta y aplica políticas transversales.
+### Glosario del tema
+
+- **Service Discovery**: resolución dinámica de un nombre lógico de servicio hacia las direcciones IP activas y sanas en ese instante.
+- **Deregistro ordenado (Graceful Deregistration)**: retirada previa de un pod del directorio/balanceador antes de cerrar su puerto HTTP durante un deploy.
+
+### Ejercicio verificable
+
+¿Por qué un pod que acaba de arrancar pero aún no pasa su `readinessProbe` jamás debería figurar como candidato en Service Discovery?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque su pool de conexiones o caché inicial todavía no está listo; dirigir peticiones hacia un pod no preparado devuelve errores HTTP `503`/`500` intermitentes durante cada despliegue rolling update.
+
+</details>
+
+---
+
+### Tema 2: Spring Cloud Gateway, configuración centralizada y BFF · Intermedio · 150 min
+
+> **Problema real:** El cliente móvil consume cinco URLs internas distintas con políticas inconsistentes, alguien mete reglas de descuentos dentro del gateway para "ahorrar un despliegue", y un timeout se actualiza en 10 instancias dejando 2 olvidadas con el valor antiguo.
+
+> **Modelo mental:** Mantén claras tres piezas de plataforma: el **API Gateway** aplica enrutamiento, autenticación JWT, CORS, rate limit e ID de traza **sin reglas de negocio**; la **Configuración Centralizada** entrega manuales versionados e inmutables (dejando secretos en Secret Managers); y un **Load Balancer / BFF** reparte tráfico y moldea respuestas por canal sin duplicar invariantes.
+
+<details>
+<summary>Capa 1: Versión esencial — Routing de Gateway, Lookup de Config y Round-Robin</summary>
 
 ```java
 import java.util.*;
 
-public class GatewayExample {
-    static Map<String, String> routes = Map.of("/orders", "orders-svc", "/catalog", "catalog-svc");
+public class GatewayAndLbExample {
+  static final Map<String, String> routes = Map.of(
+      "/orders", "orders-svc",
+      "/catalog", "catalog-svc"
+  );
+  static final List<String> instances = List.of("i1", "i2");
 
-    static String route(String path) {
-        return routes.getOrDefault(path, "404");
-    }
+  static String route(String path) { return routes.getOrDefault(path, "404"); }
+  static String pickInstance(int requestIndex) { return instances.get(requestIndex % instances.size()); }
 
-    public static void main(String[] args) {
-        System.out.println("orders-route=" + route("/orders"));
-        System.out.println("unknown-route=" + route("/x"));
-    }
+  public static void main(String[] args) {
+    System.out.println("route(/orders)=" + route("/orders"));
+    System.out.println("route(/unknown)=" + route("/unknown"));
+    System.out.println("lb-0=" + pickInstance(0) + ", lb-1=" + pickInstance(1));
+  }
 }
 ```
 
-```bash
-javac GatewayExample.java
-java GatewayExample
+Configuración declarativa típica de **Spring Cloud Gateway**:
+
+```yaml
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: orders_route
+          uri: lb://orders-service
+          predicates:
+            - Path=/api/v1/orders/**
+          filters:
+            - StripPrefix=2
 ```
 
-Salida esperada:
+</details>
 
-```text
-orders-route=orders-svc
-unknown-route=404
-```
+<details>
+<summary>Capa 2: Profundización profesional — Config inmutable, secretos y fronteras del BFF</summary>
 
-En Spring Cloud Gateway, `lb://orders-service` usa load balancing por nombre lógico. Los filtros aplican auth, rate limit, headers, correlation ID. El gateway no debe contener lógica de negocio.
+1. **Configuración inmutable**: en despliegues con contenedores, preferir nuevos rollouts con `ConfigMap`/variables inmutables da trazabilidad atómica frente a hacer hot-refresh en vivo sobre la mitad de las réplicas (`SPRING_CLOUD_REFRESH` desincronizado).
+2. **Secretos jamás en Git**: credenciales de BD y API keys deben venir de Secret Managers (Vault, AWS Secrets Manager, Sealed Secrets / External Secrets), nunca en archivos YAML en el repositorio de configuración.
+3. **BFF sin duplicar dominio**: el BFF móvil recorta campos y agrega llamadas paralelas con timeouts parciales; las reglas fiscales, precios y permisos autoritativos siempre residen en los microservicios dueños de cada dominio.
 
-El error más común es gateway con lógica de negocio. El síntoma es que cambios de dominio requieren redeploy de gateway. La corrección es políticas transversales en gateway, dominio en servicios.
+</details>
 
-## Configuración centralizada
+> **Trampa común:** Convertir el API Gateway o el BFF en un monolito acoplado agregando validaciones de dominio o llamadas secuenciales pesadas en la capa de entrada, volviéndolo un cuello de botella único de despliegue.
 
-Tienes 12 instancias de `orders-service`. Necesitas cambiar un timeout de 500ms a 800ms. Hoy eso implica editar envs en varios lugares, reinicios inconsistentes y una instancia olvidada con la configuración vieja.
+### Glosario del tema
 
-La configuración centralizada es como el manual operativo en la sala de control. Todos los operadores leen el mismo manual versionado. Si cambia una instrucción, se sabe qué versión cambió, quién la cambió y cómo volver atrás.
+- **Spring Cloud Gateway**: router reactivo no bloqueante sobre Netty/WebFlux para aplicar predicados y filtros transversales en el borde de microservicios Java.
+- **Trust Boundary en borde**: frontera de seguridad donde el Gateway valida tokens externos (OAuth2/JWT) antes de propagar identidades verificadas al interior del clúster.
 
-```java
-import java.util.*;
+### Ejercicio verificable
 
-public class ConfigExample {
-    static Map<String, String> cfg = Map.of("orders.timeoutMs", "500");
+¿Por qué un cambio en las reglas de cálculo de descuentos jamás debería obligar a redesplegar tu API Gateway?
 
-    public static void main(String[] args) {
-        System.out.println("timeout=" + cfg.get("orders.timeoutMs"));
-    }
-}
-```
+<details>
+<summary>Ver solución comentada</summary>
 
-```bash
-javac ConfigExample.java
-java ConfigExample
-```
+Porque el Gateway es infraestructura transversal de borde (rutas, autenticación, rate limit, TLS, trazas). Mezclar reglas de negocio allí rompe el principio de responsabilidad única y acopla despliegues de todos los equipos al repositorio central de infraestructura.
 
-Salida esperada:
+</details>
 
-```text
-timeout=500
-```
+---
 
-En Spring Cloud Config, la config vive fuera del artefacto en un repo Git. El versionado da auditoría y rollback. Secretos sensibles deben ir a secret manager. El refresh dinámico puede crear inconsistencia entre instancias.
+## Cierre del módulo
 
-El error más común es refresh masivo sin control. El síntoma es comportamiento inconsistente entre instancias. La corrección es versionar config, rollout controlado, preferir config inmutable.
-
-## Load balancing y BFF
-
-`inventory-service` tiene tres instancias. Sin balanceo, todas las requests caen en una sola y se satura. Además, el cliente móvil recibe payloads pesados pensados para web.
-
-El load balancer es el organizador de filas en un banco: dirige al siguiente cliente a la ventanilla disponible. El BFF es un asesor especializado por canal: al cliente móvil le entrega solo lo que necesita, sin cambiar las reglas del banco.
-
-```java
-import java.util.*;
-
-public class LoadBalancerExample {
-    static List<String> instances = List.of("i1", "i2");
-    static String pick(int req) { return instances.get(req % instances.size()); }
-
-    public static void main(String[] args) {
-        System.out.println("req-0=" + pick(0));
-        System.out.println("req-1=" + pick(1));
-        System.out.println("req-2=" + pick(2));
-    }
-}
-```
-
-```bash
-javac LoadBalancerExample.java
-java LoadBalancerExample
-```
-
-Salida esperada:
-
-```text
-req-0=i1
-req-1=i2
-req-2=i1
-```
-
-En Spring Cloud LoadBalancer, el algoritmo reparte entre instancias sanas. El BFF adapta payload por canal sin duplicar reglas de negocio. Si el BFF empieza a hacer orquestación compleja, es un smell: debe delegar a servicios.
-
-El error más común es BFF con lógica de negocio. El síntoma son inconsistencias entre clientes. La causa son reglas duplicadas. La corrección es BFF compone/adapta; dominio vive en servicios.
-
-## Cierre
-
-La infraestructura distribuida resuelve cross-cutting concerns, pero cada pieza agrega modos de fallo. Usa discovery o DNS según plataforma, gateway para políticas transversales, config centralizada con auditoría y BFF para adaptar canales. Si el componente no elimina un dolor real, no lo agregues. Tienda Aurora usa Gradle para coordinar el build multi-módulo con dependencias explícitas por servicio.
-
-## Checklist
-
-- Nombre lógico en lugar de IP hardcodeada.
-- Gateway fino, observable y sin lógica de negocio.
-- Config centralizada versionada; secretos fuera de Git.
-- Load balancing con instancias sanas.
-- BFF adapta, no duplica dominio.
-- Nota de verificación honesta cuando falta infra.
+La plataforma de Tienda Aurora solo incorpora componentes distribuidos cuando eliminan fricción real: discovery nativo basado en salud, API Gateway delgado y observable, configuración versionada con secretos aislados y adaptadores BFF que moldean sin duplicar lógica de negocio.

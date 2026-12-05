@@ -102,7 +102,7 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 11,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Objetos, buckets y su nomenclatura",
@@ -158,72 +158,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Antes de escribir código: crea tu propio proyecto",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 6,
-      "fragment": "antes-de-escribir-codigo-crea-tu-propio-proyecto"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Opción A — JavaScript con AWS SDK v3",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 7,
-      "fragment": "opcion-a-javascript-con-aws-sdk-v3"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Opción B — Java con AWS SDK v2",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 8,
-      "fragment": "opcion-b-java-con-aws-sdk-v2"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Provoca un fallo útil antes de continuar",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 9,
-      "fragment": "provoca-un-fallo-util-antes-de-continuar"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Parte 1 — Operaciones CRUD básicas",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 10,
-      "fragment": "parte-1-operaciones-crud-basicas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Parte 2 — Versionado",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 11,
-      "fragment": "parte-2-versionado"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -231,7 +165,7 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Colas, productores y consumidores",
@@ -276,28 +210,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 3.1 — Ciclo completo con cola Standard y DLQ",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 5,
-      "fragment": "laboratorio-3-1-ciclo-completo-con-cola-standard-y-dlq"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 3.2 — Cola FIFO con MessageGroupId",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 6,
-      "fragment": "laboratorio-3-2-cola-fifo-con-messagegroupid"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -305,7 +217,7 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Qué es NoSQL y cuándo usarlo",
@@ -372,28 +284,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 4.1 — CRUD completo",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 7,
-      "fragment": "laboratorio-4-1-crud-completo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 4.2 — Query vs Scan",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 8,
-      "fragment": "laboratorio-4-2-query-vs-scan"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -401,7 +291,7 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 13,
+   "topicCount": 7,
    "topics": [
     {
      "title": "Qué es serverless — ventajas y desventajas",
@@ -479,72 +369,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 5.1 — Desplegar e invocar",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 8,
-      "fragment": "laboratorio-5-1-desplegar-e-invocar"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 5.2 — Actualizar código y configuración",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 9,
-      "fragment": "laboratorio-5-2-actualizar-codigo-y-configuracion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "El Problema",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 10,
-      "fragment": "el-problema"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tu Tarea",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 11,
-      "fragment": "tu-tarea"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Solución Esperada",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 12,
-      "fragment": "solucion-esperada"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Por Qué Importa",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 13,
-      "fragment": "por-que-importa"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -552,7 +376,7 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Qué es API Gateway y tipos de API — REST, HTTP, WebSocket",
@@ -605,17 +429,6 @@
       "module": "5",
       "order": 5,
       "fragment": "tema-5-despliegue-y-variables-de-stage"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 6.1 — Construir y desplegar el endpoint",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 6,
-      "fragment": "laboratorio-6-1-construir-y-desplegar-el-endpoint"
      },
      "sources": [],
      "courseSources": []
@@ -689,7 +502,7 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
      "title": "floci-az — Blob Storage, Queue Storage, Table Storage, Cosmos DB, Functions",
@@ -723,28 +536,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 8.1 — Azure: Blob Storage y Queue Storage",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 4,
-      "fragment": "laboratorio-8-1-azure-blob-storage-y-queue-storage"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 8.2 — GCP: Cloud Storage y Pub/Sub",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 5,
-      "fragment": "laboratorio-8-2-gcp-cloud-storage-y-pub-sub"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -752,7 +543,7 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 15,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Arquitectura de la aplicación — frontend, backend y base de datos",
@@ -805,116 +596,6 @@
       "module": "8",
       "order": 5,
       "fragment": "tema-5-documentacion-de-la-api-y-guia-de-despliegue"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Requisitos funcionales",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 6,
-      "fragment": "requisitos-funcionales"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Requisitos técnicos",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 7,
-      "fragment": "requisitos-tecnicos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Entregables",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 8,
-      "fragment": "entregables"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Docker",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 9,
-      "fragment": "docker"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "S3",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 10,
-      "fragment": "s3"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "SQS",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 11,
-      "fragment": "sqs"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "DynamoDB",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 12,
-      "fragment": "dynamodb"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Lambda",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 13,
-      "fragment": "lambda"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "API Gateway",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 14,
-      "fragment": "api-gateway"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "IAM",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 15,
-      "fragment": "iam"
      },
      "sources": [],
      "courseSources": []
@@ -1409,7 +1090,7 @@
    "id": "20",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 6,
    "topics": [
     {
      "title": "El modelo de ejecución de EC2 — instancias que son contenedores Docker reales",
@@ -1476,28 +1157,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 21.1 — Lanzar una instancia EC2 con acceso SSH e IMDS",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 7,
-      "fragment": "laboratorio-21-1-lanzar-una-instancia-ec2-con-acceso-ssh-e-imds"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 21.2 — Auto Scaling Group con reconciliador en vivo",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 8,
-      "fragment": "laboratorio-21-2-auto-scaling-group-con-reconciliador-en-vivo"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -1505,7 +1164,7 @@
    "id": "21",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 6,
    "topics": [
     {
      "title": "ELB v2 — balanceadores, grupos objetivo y reglas",
@@ -1572,28 +1231,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 22.1 — Application Load Balancer con enrutamiento por ruta",
-     "status": "actual",
-     "current": {
-      "module": "21",
-      "order": 7,
-      "fragment": "laboratorio-22-1-application-load-balancer-con-enrutamiento-por-ruta"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 22.2 — Certificado, distribución CDN y zona DNS",
-     "status": "actual",
-     "current": {
-      "module": "21",
-      "order": 8,
-      "fragment": "laboratorio-22-2-certificado-distribucion-cdn-y-zona-dns"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -1601,7 +1238,7 @@
    "id": "22",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Qué resuelve un caché en memoria — y cuándo no ayuda",
@@ -1646,28 +1283,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 23.1 — Clúster ElastiCache con cache-aside",
-     "status": "actual",
-     "current": {
-      "module": "22",
-      "order": 5,
-      "fragment": "laboratorio-23-1-cluster-elasticache-con-cache-aside"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 23.2 — Usuario con autenticación IAM",
-     "status": "actual",
-     "current": {
-      "module": "22",
-      "order": 6,
-      "fragment": "laboratorio-23-2-usuario-con-autenticacion-iam"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -1675,7 +1290,7 @@
    "id": "23",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 5,
    "topics": [
     {
      "title": "CodeBuild — compilaciones reales dentro de contenedores Docker",
@@ -1731,28 +1346,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 24.1 — Compilación real con CodeBuild",
-     "status": "actual",
-     "current": {
-      "module": "23",
-      "order": 6,
-      "fragment": "laboratorio-24-1-compilacion-real-con-codebuild"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 24.2 — Despliegue canary de Lambda con CodeDeploy",
-     "status": "actual",
-     "current": {
-      "module": "23",
-      "order": 7,
-      "fragment": "laboratorio-24-2-despliegue-canary-de-lambda-con-codedeploy"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -1760,7 +1353,7 @@
    "id": "24",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 6,
    "topics": [
     {
      "title": "AWS Config — rastrear reglas sobre tus recursos",
@@ -1818,33 +1411,11 @@
      "courseSources": []
     },
     {
-     "title": "Laboratorio 25.1 — Configuración dinámica con AppConfig",
-     "status": "actual",
-     "current": {
-      "module": "24",
-      "order": 6,
-      "fragment": "laboratorio-25-1-configuracion-dinamica-con-appconfig"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 25.2 — Plan de respaldo para DynamoDB",
-     "status": "actual",
-     "current": {
-      "module": "24",
-      "order": 7,
-      "fragment": "laboratorio-25-2-plan-de-respaldo-para-dynamodb"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
      "title": "Simulacro de restauración: comprobar contenido, no solo la existencia del backup",
      "status": "actual",
      "current": {
       "module": "24",
-      "order": 8,
+      "order": 6,
       "fragment": "tema-6-simulacro-de-restauracion-comprobar-contenido-no-solo-la-existencia-del-backup"
      },
      "sources": [],
@@ -1856,7 +1427,7 @@
    "id": "25",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Amazon Data Firehose — entrega gestionada sin consumidores propios",
@@ -1901,28 +1472,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 26.1 — Entrega automática con Firehose",
-     "status": "actual",
-     "current": {
-      "module": "25",
-      "order": 5,
-      "fragment": "laboratorio-26-1-entrega-automatica-con-firehose"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 26.2 — Pipe de SQS a Lambda sin código intermedio",
-     "status": "actual",
-     "current": {
-      "module": "25",
-      "order": 6,
-      "fragment": "laboratorio-26-2-pipe-de-sqs-a-lambda-sin-codigo-intermedio"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -1930,7 +1479,7 @@
    "id": "26",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
     {
      "title": "AppSync — APIs GraphQL gestionadas",
@@ -1975,28 +1524,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 27.1 — API GraphQL con resolver local",
-     "status": "actual",
-     "current": {
-      "module": "26",
-      "order": 5,
-      "fragment": "laboratorio-27-1-api-graphql-con-resolver-local"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 27.2 — Simulador de entrega, rebote y queja con SES",
-     "status": "actual",
-     "current": {
-      "module": "26",
-      "order": 6,
-      "fragment": "laboratorio-27-2-simulador-de-entrega-rebote-y-queja-con-ses"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -2004,7 +1531,7 @@
    "id": "27",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Bases de datos de grafos — cuando las relaciones son el dato",
@@ -2060,28 +1587,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 28.1 — Grafo de relaciones con Neptune",
-     "status": "actual",
-     "current": {
-      "module": "27",
-      "order": 6,
-      "fragment": "laboratorio-28-1-grafo-de-relaciones-con-neptune"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 28.2 — Búsqueda de texto completo con OpenSearch",
-     "status": "actual",
-     "current": {
-      "module": "27",
-      "order": 7,
-      "fragment": "laboratorio-28-2-busqueda-de-texto-completo-con-opensearch"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -2089,7 +1594,7 @@
    "id": "28",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Cost Explorer — costos sintetizados a partir de tu estado real",
@@ -2145,28 +1650,6 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Laboratorio 29.1 — Costo sintetizado y exportación FOCUS",
-     "status": "actual",
-     "current": {
-      "module": "28",
-      "order": 6,
-      "fragment": "laboratorio-29-1-costo-sintetizado-y-exportacion-focus"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 29.2 — Descubrimiento centralizado por etiqueta",
-     "status": "actual",
-     "current": {
-      "module": "28",
-      "order": 7,
-      "fragment": "laboratorio-29-2-descubrimiento-centralizado-por-etiqueta"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   },
@@ -2174,7 +1657,7 @@
    "id": "29",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Qué resuelve Transfer Family",
@@ -2216,17 +1699,6 @@
       "module": "29",
       "order": 4,
       "fragment": "tema-4-los-limites-de-la-fase-1-plano-de-gestion-completo-plano-de-datos-pendiente"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorio 30.1 — Servidor, usuario y clave SSH",
-     "status": "actual",
-     "current": {
-      "module": "29",
-      "order": 5,
-      "fragment": "laboratorio-30-1-servidor-usuario-y-clave-ssh"
      },
      "sources": [],
      "courseSources": []
@@ -2311,7 +1783,7 @@
    "id": "31",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Una red segura empieza por flujos, no por subredes",
@@ -2375,28 +1847,6 @@
       "module": "31",
       "order": 6,
       "fragment": "tema-6-residencia-y-soberania-de-datos-que-los-datos-personales-vivan-donde-la-ley-permite"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Nube de evolución continua y vigilancia de retiros",
-     "status": "actual",
-     "current": {
-      "module": "31",
-      "order": 7,
-      "fragment": "nube-de-evolucion-continua-y-vigilancia-de-retiros"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Método de estudio y proyecto de ampliación",
-     "status": "actual",
-     "current": {
-      "module": "31",
-      "order": 8,
-      "fragment": "metodo-de-estudio-y-proyecto-de-ampliacion"
      },
      "sources": [],
      "courseSources": []
@@ -2757,5 +2207,5 @@
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

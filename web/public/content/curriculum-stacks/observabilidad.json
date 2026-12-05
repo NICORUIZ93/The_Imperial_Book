@@ -154,7 +154,7 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
     {
      "title": "Confiabilidad es una expectativa cuantificada",
@@ -199,33 +199,11 @@
      },
      "sources": [],
      "courseSources": []
-    },
-    {
-     "title": "Kubernetes 1.36, OpenTelemetry 1.59 y herramientas con ciclo propio",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 5,
-      "fragment": "kubernetes-1-36-opentelemetry-1-59-y-herramientas-con-ciclo-propio"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Método de estudio y proyecto de ampliación",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 6,
-      "fragment": "metodo-de-estudio-y-proyecto-de-ampliacion"
-     },
-     "sources": [],
-     "courseSources": []
     }
    ]
   }
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

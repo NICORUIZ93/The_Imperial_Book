@@ -148,7 +148,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### ► DE QUÉ TRATA
-Al finalizar vas a construir app/components/Dialog.tsx con useDialog de React Aria para confirmar "marcar como entregado", y vas a reproducir el fallo de un diálogo construido como un <div> plano que es invisible para un lector de pantalla. Prerrequisitos: Tema 2 de este módulo y…
+Al finalizar vas a construir app/components/Dialog.tsx con useDialog de React Aria para confirmar "marcar como entregado", y vas a reproducir el fallo de un diálogo construido como un `<div>` plano que es invisible para un lector de pantalla. Prerrequisitos: Tema 2 de este módulo y…
 
 </details>
 

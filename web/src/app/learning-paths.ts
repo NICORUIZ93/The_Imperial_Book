@@ -39,7 +39,7 @@ export const ACADEMY_STAGES: AcademyStage[] = [
   {
     id: 'engineering', number: '06', title: 'Ingeniería especializada',
     description: 'Itinerarios independientes con sus propios prerrequisitos matemáticos y técnicos.',
-    trackIds: ['control-1', 'calculo'],
+    trackIds: ['calculo', 'control-1'],
   },
 ];
 
@@ -55,7 +55,7 @@ export const TRACK_PREREQUISITES: Record<string, string[]> = {
   'spring-boot': ['java', 'sql'],
   node: ['javascript'],
   angular: ['typescript'],
-  react: ['javascript'],
+  react: ['javascript', 'typescript'],
   flutter: ['foundations'],
   android: ['kotlin'],
   ios: ['foundations'],
@@ -63,14 +63,14 @@ export const TRACK_PREREQUISITES: Record<string, string[]> = {
   arquitectura: ['java', 'sql'],
   seguridad: ['foundations'],
   mensajeria: ['arquitectura'],
-  microservicios: ['arquitectura', 'spring-boot', 'node'],
+  microservicios: ['arquitectura'],
   docker: ['linux'],
   kubernetes: ['docker'],
   cicd: ['git', 'docker'],
   iac: ['linux'],
   observabilidad: ['docker'],
   cloud: ['docker'],
-  'control-1': [],
+  'control-1': ['calculo'],
   calculo: [],
 };
 
@@ -83,11 +83,12 @@ export interface LearningRoute {
 }
 
 export const LEARNING_ROUTES: LearningRoute[] = [
-  { id: 'devops', title: 'DevOps', description: 'De la terminal a un servicio desplegado, observado y recuperable.', trackIds: ['linux', 'git', 'docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'cloud'] },
-  { id: 'backend-java', title: 'Backend Java', description: 'De Java a microservicios Spring en producción.', trackIds: ['foundations', 'git', 'java', 'sql', 'spring-boot', 'arquitectura', 'microservicios', 'mensajeria', 'docker', 'kubernetes'] },
-  { id: 'backend-node', title: 'Backend Node', description: 'De JavaScript a microservicios con Node.js.', trackIds: ['foundations', 'git', 'javascript', 'typescript', 'sql', 'node', 'arquitectura', 'microservicios'] },
-  { id: 'frontend', title: 'Frontend', description: 'Aplicaciones web con un framework moderno.', trackIds: ['javascript', 'typescript', 'angular', 'react'] },
-  { id: 'movil', title: 'Móvil', description: 'Apps nativas o multiplataforma.', trackIds: ['kotlin', 'android', 'kotlin-multiplatform', 'flutter', 'ios'] },
+  { id: 'devops', title: 'DevOps', description: 'De la terminal a un servicio desplegado, observado y recuperable (complementado por Cloud Local).', trackIds: ['linux', 'git', 'docker', 'kubernetes', 'cicd', 'iac', 'observabilidad', 'cloud'] },
+  { id: 'backend-java', title: 'Backend Java', description: 'De Java y SQL a microservicios Spring Boot en producción.', trackIds: ['foundations', 'git', 'sql', 'java', 'spring-boot', 'arquitectura', 'mensajeria', 'microservicios', 'docker', 'kubernetes'] },
+  { id: 'backend-node', title: 'Backend Node', description: 'De JavaScript y TypeScript a microservicios Node.js en producción.', trackIds: ['foundations', 'git', 'javascript', 'typescript', 'sql', 'node', 'arquitectura', 'mensajeria', 'microservicios', 'docker'] },
+  { id: 'frontend', title: 'Frontend', description: 'Bases compartidas (JS + TS) antes de elegir especialización en Angular o React.', trackIds: ['javascript', 'typescript', 'angular', 'react'] },
+  { id: 'movil', title: 'Móvil', description: 'Elige ruta nativa (Kotlin/Android o Swift/iOS) o multiplataforma (KMP o Flutter).', trackIds: ['kotlin', 'android', 'kotlin-multiplatform', 'flutter', 'ios'] },
+  { id: 'control', title: 'Ingeniería y control', description: 'Del cálculo diferencial y transformada de Laplace al modelado y diseño PID.', trackIds: ['calculo', 'control-1'] },
 ];
 
 const ORDER = ACADEMY_STAGES.flatMap(stage => stage.trackIds);

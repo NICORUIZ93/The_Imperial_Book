@@ -6,36 +6,14 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
-    {
-     "title": "Crea tu primera aplicación",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 1,
-      "fragment": "crea-tu-primera-aplicacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Prepara las pruebas (una sola vez)",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 2,
-      "fragment": "prepara-las-pruebas-una-sola-vez"
-     },
-     "sources": [],
-     "courseSources": []
-    },
     {
      "title": "JSX es azúcar sintáctica sobre createElement",
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 3,
+      "order": 1,
       "fragment": "tema-1-jsx-es-azucar-sintactica-sobre-createelement"
      },
      "sources": [],
@@ -46,7 +24,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 4,
+      "order": 2,
       "fragment": "tema-2-listas-con-key-estable"
      },
      "sources": [],
@@ -57,7 +35,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 5,
+      "order": 3,
       "fragment": "tema-3-composicion-sobre-herencia-y-fragments"
      },
      "sources": [],
@@ -68,7 +46,7 @@
      "status": "actual",
      "current": {
       "module": "0",
-      "order": 6,
+      "order": 4,
       "fragment": "tema-4-renderizado-condicional-y-estilos"
      },
      "sources": [],
@@ -737,7 +715,7 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 5,
    "topics": [
     {
      "title": "Diseñar estados de carga, error y recuperación",
@@ -790,39 +768,6 @@
       "module": "13",
       "order": 5,
       "fragment": "tema-5-migrar-a-react-19-codemods-cambios-que-rompen-y-verificacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "React 19.2, Compiler y seguridad de Server Components",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 6,
-      "fragment": "react-19-2-compiler-y-seguridad-de-server-components"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Proyecto: auditoría resiliente de la SPA y su versión Next.js",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 7,
-      "fragment": "proyecto-auditoria-resiliente-de-la-spa-y-su-version-next-js"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Método de estudio y proyecto de ampliación",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 8,
-      "fragment": "metodo-de-estudio-y-proyecto-de-ampliacion"
      },
      "sources": [],
      "courseSources": []
@@ -884,5 +829,5 @@
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

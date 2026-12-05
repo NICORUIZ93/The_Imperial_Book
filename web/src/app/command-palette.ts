@@ -28,6 +28,7 @@ export class CommandPaletteComponent implements OnDestroy {
   readonly activeIndex = signal(0);
   readonly activeResultId = computed(() => this.results().length ? `palette-result-${this.activeIndex()}` : null);
   private readonly paletteInput = viewChild<ElementRef<HTMLInputElement>>('paletteInput');
+  private readonly paletteDialog = viewChild<ElementRef<HTMLElement>>('paletteDialog');
   private previousFocus: HTMLElement | null = null;
 
   private readonly topicIndex = inject(TopicIndexService);
@@ -55,11 +56,15 @@ export class CommandPaletteComponent implements OnDestroy {
     ];
   }));
 
+  private normalize(value: string): string {
+    return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+  }
+
   readonly results = computed<SearchEntry[]>(() => {
-    const q = this.query().trim().toLowerCase();
+    const q = this.normalize(this.query());
     if (!q) return this.index().slice(0, 8);
     return this.index()
-      .filter(entry => `${entry.label} ${entry.sublabel} ${entry.keywords}`.toLowerCase().includes(q))
+      .filter(entry => this.normalize(`${entry.label} ${entry.sublabel} ${entry.keywords}`).includes(q))
       .slice(0, 20);
   });
 
@@ -106,7 +111,7 @@ export class CommandPaletteComponent implements OnDestroy {
     } else if (event.key === 'Escape' && this.paletteService.isOpen()) {
       this.close();
     } else if (this.paletteService.isOpen() && event.key === 'Tab') {
-      const dialog = document.querySelector<HTMLElement>('.palette');
+      const dialog = this.paletteDialog()?.nativeElement;
       if (!dialog) return;
       const focusable = Array.from(dialog.querySelectorAll<HTMLElement>('input, button:not([disabled])'));
       if (!focusable.length) return;

@@ -2,9 +2,7 @@
 
 Automatizar despliegues es el comienzo, no el final. Un sistema profesional define qué significa estar sano, limita el riesgo de cambio, conserva procedencia de artefactos y aprende de incidentes. Este módulo conecta DevOps, SRE, seguridad de cadena de suministro y platform engineering mediante evidencia operativa.
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Confiabilidad es una expectativa cuantificada · Avanzado · 45 min
 
@@ -348,11 +346,6 @@ spec:
 
 ### Kubernetes 1.36, OpenTelemetry 1.59 y herramientas con ciclo propio
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -362,11 +355,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Método de estudio y proyecto de ampliación
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

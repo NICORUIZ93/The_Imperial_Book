@@ -1,10 +1,8 @@
 # Módulo 14: Android como plataforma — Intents, broadcasts, servicios y content providers
 
-
 ## Aprende construyendo
 
 > **Dependencias de este módulo** (catálogo del Módulo 0, Tema 3; cada tema crea su proyecto nuevo, así que copia en su `gradle/libs.versions.toml` las líneas que use). Tema 3 y Tema 6: `implementation(libs.play.services.location)`. Tema 5: `implementation(libs.maps.compose)` y el plugin `alias(libs.plugins.secrets)` (raíz con `apply false`). Tema 7: `implementation(libs.androidx.camera.camera2)`, `implementation(libs.androidx.camera.lifecycle)`, `implementation(libs.androidx.camera.view)`, `implementation(libs.androidx.camera.mlkit.vision)` e `implementation(libs.mlkit.barcode.scanning)`. Todas van dentro de `dependencies { }` de `app/build.gradle.kts`.
-
 
 ### Tema 1: Intents implícitos y Activity Result API · Avanzado · 45 min
 
@@ -975,11 +973,6 @@ I Bascula: peso 12.5 kg
 </details>
 
 ### Proyecto 15: la app del repartidor se integra con el sistema
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

@@ -2,9 +2,7 @@
 
 **Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64. Todas las capturas se generaron ejecutando los programas con `java Archivo.java` y las transcripciones son literales. Los ejemplos solo usan la biblioteca estándar de Java. En macOS y Windows los comandos son los mismos; los números que dependen del equipo (direcciones, tiempos) cambian.
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Del problema al algoritmo y a los casos de prueba · Básico · 45 min
 
@@ -2000,11 +1998,6 @@ son de lo primero que se simplifica al revisar código.
 </details>
 
 ### Proyecto 1: calculadora de presupuesto desde carpeta vacía
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

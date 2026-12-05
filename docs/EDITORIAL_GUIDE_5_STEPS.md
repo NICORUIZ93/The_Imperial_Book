@@ -40,4 +40,4 @@ Guía de 1 página para redactar temas del curso *Microservicios con Java y Spri
 - [ ] Existe pregunta de entrevista con respuesta modelo.
 - [ ] Hay 3 preguntas de transferencia; al menos una con respuesta correcta “No usar X”.
 - [ ] No hay “simplemente”, “obviamente”, “como todos saben”, ni condescendencia.
-- [ ] `python3 scripts/build_web_topic_index.py` y `./scripts/validate.sh` pasan.
+- [ ] El índice de temas está al día y la app compila sin errores.

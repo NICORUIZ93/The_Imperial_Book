@@ -14,7 +14,6 @@ El diagrama de Bode (módulo 20) te dio los márgenes. El criterio de Nyquist ex
 
 ## Aprende construyendo
 
-
 ### Tema 1: Del Bode al diagrama polar · Intermedio · 30 min
 
 <details open>
@@ -74,11 +73,6 @@ print("L(-j2) =", complex(round(L(-2j).real, 3), round(L(-2j).imag, 3)))
 
 ### Tema 2: El criterio Z = N + P · Intermedio · 35 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -131,11 +125,6 @@ K=2: N=-1, P=1, Z=0, polo del lazo cerrado=-1.0
 </details>
 
 ### Tema 3: Polos en el origen y estabilidad relativa · Avanzado · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

@@ -657,12 +657,12 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Qué es estabilidad",
+     "title": "Qué es estabilidad BIBO y relación con los polos",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 1,
-      "fragment": "tema-1-que-es-estabilidad"
+      "fragment": "tema-1-que-es-estabilidad-bibo-y-relacion-con-los-polos"
      },
      "sources": [],
      "courseSources": []
@@ -854,34 +854,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Diseño de un adelanto",
+     "title": "Diseño de un compensador de adelanto (Lead)",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 1,
-      "fragment": "tema-1-diseno-de-un-adelanto"
+      "fragment": "tema-1-diseno-de-un-compensador-de-adelanto-lead"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Diseño de un atraso",
+     "title": "Diseño de un compensador de atraso (Lag)",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 2,
-      "fragment": "tema-2-diseno-de-un-atraso"
+      "fragment": "tema-2-diseno-de-un-compensador-de-atraso-lag"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Implementación con op-amps",
+     "title": "Implementación física con amplificadores operacionales",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 3,
-      "fragment": "tema-3-implementacion-con-op-amps"
+      "fragment": "tema-3-implementacion-fisica-con-amplificadores-operacionales"
      },
      "sources": [],
      "courseSources": []
@@ -944,7 +944,7 @@
    "id": "21",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 2,
    "topics": [
     {
      "title": "Parcial 1 resuelto paso a paso",
@@ -956,6 +956,17 @@
      },
      "sources": [],
      "courseSources": []
+    },
+    {
+     "title": "Parcial 2 resuelto paso a paso",
+     "status": "actual",
+     "current": {
+      "module": "21",
+      "order": 2,
+      "fragment": "tema-2-parcial-2-resuelto-paso-a-paso"
+     },
+     "sources": [],
+     "courseSources": []
     }
    ]
   },
@@ -963,7 +974,7 @@
    "id": "22",
    "kind": "current",
    "title": null,
-   "topicCount": 1,
+   "topicCount": 2,
    "topics": [
     {
      "title": "Simulacro con solución",
@@ -972,6 +983,17 @@
       "module": "22",
       "order": 1,
       "fragment": "tema-1-simulacro-con-solucion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Formulario completo",
+     "status": "actual",
+     "current": {
+      "module": "22",
+      "order": 2,
+      "fragment": "tema-2-formulario-completo"
      },
      "sources": [],
      "courseSources": []
@@ -1190,23 +1212,23 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Bloque A — frecuencia (puntos 1 a 3)",
+     "title": "Bloque A — Frecuencia, Nyquist y compensación (puntos 1 a 3)",
      "status": "actual",
      "current": {
       "module": "28",
       "order": 1,
-      "fragment": "tema-1-bloque-a-frecuencia-puntos-1-a-3"
+      "fragment": "tema-1-bloque-a-frecuencia-nyquist-y-compensacion-puntos-1-a-3"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Bloque B — estado y método algebraico (puntos 4 a 6)",
+     "title": "Bloque B — Espacio de estados, observadores y método algebraico (puntos 4 a 6)",
      "status": "actual",
      "current": {
       "module": "28",
       "order": 2,
-      "fragment": "tema-2-bloque-b-estado-y-metodo-algebraico-puntos-4-a-6"
+      "fragment": "tema-2-bloque-b-espacio-de-estados-observadores-y-metodo-algebraico-puntos-4-a-6"
      },
      "sources": [],
      "courseSources": []
@@ -1422,5 +1444,5 @@
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

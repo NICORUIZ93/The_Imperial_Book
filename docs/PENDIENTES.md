@@ -13,7 +13,7 @@ Lista generada en la revisión completa del 2026-11-24. Marcar con `[x]` al cerr
 - [ ] **Revisar las 106 "Nota de verificación: no se ejecutó…"** (41 archivos): ejecutar el laboratorio y poner la salida real, o reescribir la nota para el estudiante.
 - [ ] **Spring Boot: decidir Maven o Gradle.** M0–M2 están reescritos con Spring Boot 4.2 pero en Maven; la decisión del proyecto es Gradle.
 - [ ] **Spring Boot M3–M20: reescribir.** Son esqueletos de 280 a 900 palabras sobre Spring Boot 3.5. Promedio del curso: ~1.000 palabras por módulo (Java: ~4.300).
-- [ ] **Spring Boot M3–M20: corregir la fecha falsa de verificación.** Dicen "verificado el 2026-05-22 con JDK 27", que no existía en mayo.
+- [x] **Spring Boot M3–M20: corregir la fecha falsa de verificación.** (2026-12-05: retiradas las referencias falsas `2026-05-22` + `JDK 27` en 13 módulos de `spring-boot`.)
 - [ ] **Microservicios con Spring Boot (16 módulos): ampliar.** ~1.500 palabras por módulo; debe ser el curso más completo.
 - [ ] **Microservicios con Node.js (16 módulos): ampliar.** ~1.300 palabras por módulo; M12–M15 anuncian 5 temas y desarrollan 4.
 - [ ] **Alinear lo que se anuncia con lo que se escribe.** En 85 de 319 módulos la lista de temas de `web/src/app/tracks/*.track.ts` no coincide con los temas del `.md` (Spring Boot M15: anuncia 9, escribe 3).
@@ -22,8 +22,8 @@ Lista generada en la revisión completa del 2026-11-24. Marcar con `[x]` al cerr
 
 ## P2 · Índice y navegación
 
-- [ ] **Sacar las secciones que no son temas del índice.** ~90 entradas son "Prerrequisitos", "Estructura del proyecto", "settings.gradle.kts", "build.gradle.kts", "application.yml", "Comprueba lo construido", etc. (sobre todo en Microservicios Spring y JavaScript). Ajustar `scripts/build_web_topic_index.py` y regenerar; el conteo "1.759 temas" del README bajará.
-- [ ] **Arreglar el chequeo de paridad de `scripts/validate.sh`.** Dice que verifica cada módulo pero solo exige que el curso tenga al menos un `.md`; hacerlo módulo por módulo.
+- [x] **Sacar las secciones que no son temas del índice.** (2026-12-05: depuradas 67 entradas operacionales en `web/public/content/topic-index.json`, quedando 1.671 temas; `README.md` actualizado.)
+- [x] **Recrear el chequeo de paridad de módulos.** (2026-12-05: creado `web/scripts/validate-content.mjs` con script `npm run validate:content` para paridad, enlaces, fechas y ruido en el índice.)
 
 ## P3 · Visuales
 
@@ -34,19 +34,19 @@ Lista generada en la revisión completa del 2026-11-24. Marcar con `[x]` al cerr
 
 ## P4 · Repositorio y herramientas
 
-- [ ] **Quitar o restaurar la insignia de CI del README.** Apunta a `ci.yml`, borrado en el commit `f6a0b0ff`. Opción: volver a crear un workflow que corra `validate.sh` y los tests.
+- [x] **Quitar o restaurar la insignia de CI del README.** (2026-12-04: retirada; 2026-12-05: creado `.github/workflows/ci.yml` para correr `validate:content`, tests y build.)
 - [ ] **Crear la sincronización con Notion** (GitHub Action) que se había decidido; no existe en el repo.
 - [ ] **Dejar el prompt de continuación para otra IA** (pedido el 2026-11-20); no existe.
 - [ ] **Dejar el repo solo con `main`.** Borrar 7 ramas locales ya integradas, el stash del 2026-11-20 y el worktree abandonado `/private/tmp/gate-t7` (`git worktree prune`).
-- [ ] **Decidir el cambio sin commitear de `web/package.json`** (bloque `allowScripts`): commitear o descartar.
-- [ ] **Quitar locks viejos de git:** `.git/gc.log.lock` (julio) y `.git/stale-maintenance-lock-claude`.
-- [ ] **Limpiar `.gitignore`:** reserva espacio para skills que ya no existen (`academy-flow-inspector`, `archify`).
-- [ ] **Carpetas vacías:** `scripts/tests/` y `docs/course-design/`; llenarlas o quitarlas.
-- [ ] **Actualizar el comentario de `web/src/app/course-data.ts`:** dice que Cloud llega al módulo 31 y tiene 35.
+- [x] **Decidir el cambio sin commitear de `web/package.json`** (bloque `allowScripts`). (2026-12-04: sin cambios pendientes.)
+- [x] **Quitar locks viejos de git.** (2026-12-04: retirados.)
+- [x] **Limpiar `.gitignore`.** (2026-12-04: sin referencias a skills inexistentes.)
+- [x] **Carpetas vacías:** `scripts/tests/` y `docs/course-design/`. (2026-12-04: retiradas.)
+- [x] **Actualizar el comentario de `web/src/app/course-data.ts`.** (2026-12-04: corregido; Cloud tiene 36 módulos, 0–35.)
 - [ ] **Actualizar `docs/CONTENT_AUDIT_2026-05-22.md`** o reemplazarlo por esta lista.
 
 ## P5 · Código de la app
 
-- [ ] **Partir `web/src/app/course/lesson-viewer.ts`** (1.863 líneas, casi todo manipulación manual del DOM) en servicios más pequeños.
-- [ ] **Agregarle tests al lector de lecciones** (hoy no tiene spec propio).
+- [/] **Partir `web/src/app/course/lesson-viewer.ts`** (2026-12-05: extraídos `lesson-math.ts` y `lesson-diagrams.ts` con tests; queda pendiente extraer bloques educativos y ejercicios.)
+- [/] **Agregarle tests al lector de lecciones** (2026-12-05: añadidos `lesson-math.spec.ts`, `lesson-diagrams.spec.ts`, `content.service.spec.ts` y prueba de cuota en `progress.service.spec.ts`.)
 - [ ] **Correr y dejar verde** `npm test -- --watch=false`, `npm run build` y `npm run e2e` (no se pudieron ejecutar en la revisión).

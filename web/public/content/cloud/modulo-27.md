@@ -1,8 +1,6 @@
 # Módulo 27: Bases de datos de grafos y búsqueda — Neptune y OpenSearch
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Bases de datos de grafos — cuando las relaciones son el dato · Avanzado · 35 min
 
@@ -204,11 +202,6 @@ sqlite3 :memory: < series.sql
 
 ### Laboratorio 28.1 — Grafo de relaciones con Neptune
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -218,11 +211,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 28.2 — Búsqueda de texto completo con OpenSearch
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

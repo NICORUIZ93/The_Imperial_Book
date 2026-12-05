@@ -1,8 +1,6 @@
 # Módulo 4: Serverless con Lambda
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Qué es serverless — ventajas y desventajas · Avanzado · 25 min
 
@@ -231,7 +229,7 @@ Tu código (handler + dependencias)
 ```
 
 ```bash
-# Primero, crea el handler que ESÍ ESCRIBE EN DYNAMODB (como RutaFlow real)
+# Primero, crea el handler que SÍ ESCRIBE EN DYNAMODB (como RutaFlow real)
 ```
 
 Crea el archivo `index.js`:
@@ -458,14 +456,14 @@ Al finalizar vas a cerrar el ciclo completo del proyecto integrador RutaFlow: co
 
 #### Código y verificación
 ```bash
-> aws sqs create-queue --queue-name DeliveryCommands-DLQ
-> # Obtén DLQ ARN, configura el mapping:
-> aws lambda update-event-source-mapping --uuid <mapping-uuid> \
->   --function-response-types ReportBatchItemFailures \
->   --on-failure '{"Destination":"arn:aws:sqs:...DeliveryCommands-DLQ"}'
-> ```
-
+aws sqs create-queue --queue-name DeliveryCommands-DLQ
+# Obtén DLQ ARN, configura el mapping:
+aws lambda update-event-source-mapping --uuid <mapping-uuid> \
+  --function-response-types ReportBatchItemFailures \
+  --on-failure '{"Destination":"arn:aws:sqs:...DeliveryCommands-DLQ"}'
 ```
+
+```text
 Trigger S3 (asíncrono)          DynamoDB Streams (asíncrono)     API Gateway (síncrono)
 ┌───────────────┐              ┌───────────────────┐          ┌──────────────────┐
 │ Sube archivo     │             │ Item modificado      │          │ Petición HTTP        │
@@ -590,11 +588,6 @@ liquidar           java21       ok hasta 2029-06-30
 
 ### Laboratorio 5.1 — Desplegar e invocar
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -604,11 +597,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 5.2 — Actualizar código y configuración
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -620,11 +608,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### El Problema
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -635,11 +618,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 
 ### Tu Tarea
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -649,11 +627,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Solución Esperada
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -675,11 +648,6 @@ Test: ✓ devuelve count, ✓ devuelve array de envios, ✓ incluye queryTime
 </details>
 
 ### Por Qué Importa
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

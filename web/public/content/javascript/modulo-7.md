@@ -1,8 +1,6 @@
 # Módulo 7: Módulos modernos y herramientas de build
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: ESM frente a CommonJS · Intermedio · 40 min
 
@@ -509,7 +507,7 @@ console.log(`B lee a A después de evaluar: ${quienEsA()}`);
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### ► DE QUÉ TRATA
-Usa Node.js 18 o superior y una terminal. Crea la carpeta academia-labs/javascript/cadena-suministro. El ejemplo simula la publicación y la instalación sin descargar nada, así puedes alterar un paquete sin riesgo.
+Usa Node.js 24 LTS (o 20+) y una terminal. Crea la carpeta academia-labs/javascript/cadena-suministro. El ejemplo simula la publicación y la instalación sin descargar nada, así puedes alterar un paquete sin riesgo.
 
 #### ► CÓMO FUNCIONA
 ```mermaid
@@ -586,11 +584,6 @@ rutas-util-alterado.tgz: NO coincide, npm rechazaría la instalación
 </details>
 
 ### Comprueba lo construido
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

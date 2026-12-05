@@ -16,13 +16,7 @@ En el módulo 25 ubicaste los polos con \(u = -Kx\), suponiendo que mides todo e
 
 ## Aprende construyendo
 
-
 ### Tema 1: El observador de orden completo · Avanzado · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -90,7 +84,6 @@ A = np.array([[0.0, 1], [-2, -3]])
 C = np.array([[1.0, 0]])
 t = np.linspace(0, 2, 2001)
 
-
 def error_estimacion(polos):
     L = np.reshape(ct.acker(A.T, C.T, polos), (2, 1))
     # estados [x; x_hat] sin entrada: x' = A x, x_hat' = L C x + (A - L C) x_hat
@@ -98,7 +91,6 @@ def error_estimacion(polos):
     r = ct.initial_response(ct.ss(A_aug, np.zeros((4, 1)), np.eye(4), 0), T=t, X0=[1, 0, 0, 0])
     e = r.states[0:2] - r.states[2:4]
     return L, np.linalg.norm(e, axis=0)
-
 
 for nombre, polos in (("rapido", [-10, -10]), ("lento", [-1, -1])):
     L, norma = error_estimacion(polos)
@@ -128,11 +120,6 @@ print("observador (estado x2) en w=100:", round(abs(ruido_a_x2(100j)), 3))
 </details>
 
 ### Tema 3: Controlador con observador · Avanzado · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

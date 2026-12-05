@@ -1,15 +1,8 @@
 # Módulo 8: El DOM y eventos del navegador
 
-
 ## Aprende construyendo
 
-
 ### Tema 1: Selección y manipulación del DOM · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -490,11 +483,6 @@ npm run dev
 </details>
 
 ### Comprueba lo construido
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

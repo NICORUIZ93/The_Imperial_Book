@@ -1,309 +1,367 @@
-# Módulo 9 · Comunicación entre microservicios con Node
+# Módulo 9 · Comunicación entre microservicios con Node.js
 
-Los microservicios Node se comunican por contratos: HTTP/REST, gRPC, GraphQL o mensajería asíncrona. La elección no es estética; define acoplamiento temporal, latencia, compatibilidad, observabilidad y modos de fallo. Este módulo cubre opciones comunes en Node y un criterio práctico para elegir sync vs async.
+Los microservicios Node.js se comunican cruzando fronteras de red mediante HTTP/REST (`fetch` nativo con `AbortSignal.timeout` o Axios), contratos binarios **gRPC + Protobuf**, agregación en frontera con **GraphQL / DataLoader**, eventos asíncronos (**KafkaJS**, **amqplib**) y mensajería ligera de baja latencia (**NATS / JetStream**). La elección del protocolo impacta directamente acoplamiento temporal, latencia p99, compatibilidad evolutiva y recuperación ante fallos.
 
-**Entorno de referencia verificado (2026-05-22):** Node.js v24.18.0. Los ejemplos de contrato/decisión se ejecutan con Node. Axios, gRPC, Apollo, KafkaJS, amqplib y NATS requieren dependencias/brokers; se incluyen comandos y **Nota de verificación**.
+## Objetivos del módulo
+
+- Configurar peticiones REST seguras en Node 24 usando `fetch` nativo y `AbortSignal.timeout(...)` evitando cascadas por cuelgues.
+- Diseñar contratos `.proto` compatibles para **gRPC** sin reutilizar tags ni romper consumidores desplegados.
+- Usar **GraphQL** en BFFs evitando consultas **N+1** mediante `DataLoader` y límites de profundidad.
+- Diferenciar semántica de **Kafka**, **RabbitMQ** y **NATS (Core vs JetStream)** junto al árbol de decisión **Sync vs Async**.
 
 ## Aprende construyendo
 
-### Tema 1: REST con Axios/Fetch · Intermedio · 120 min
+### Tema 1: REST en Node 24 con `fetch` / Axios y timeouts reales · Intermedio · 120 min
 
-Caso guía: `orders` consulta disponibilidad en `inventory` por HTTP.
+> **Problema real:** `orders-service` llama a `inventory-service` con HTTP sin `timeout`; cuando inventario sufre ralentización en BD, las peticiones en vuelo se acumulan en Node hasta agotar file descriptors y memoria, tumbando ambos servicios.
 
-#### REST cliente/servidor
+> **Modelo mental:** En Node 24 `fetch` viene incluido de serie con `AbortSignal.timeout(ms)`: cada llamada remota lleva un cronómetro estricto; si vence el plazo, aborta la espera de socket y activa fallback o fallo rápido.
 
-**Definición formal.** REST sobre HTTP expone recursos mediante métodos (`GET`, `POST`, `PUT`, `DELETE`), códigos de estado y representaciones, normalmente JSON. `fetch` es la API nativa de Node; Axios es un cliente HTTP con conveniencias como timeout, interceptores y transformación JSON.
-
-**Para qué sirve.** Integración simple, interoperable y fácil de depurar entre servicios.
-
-**Cuándo usarlo / cuándo no.** Úsalo para CRUD/request-response público o interno simple. No lo uses para streams bidireccionales de baja latencia, fan-out masivo o cuando el acoplamiento temporal sea inaceptable.
-
-**Contrato mínimo.** URL, método, headers, body, status esperado, timeout, manejo de errores y id de correlación.
-
-**Ejemplo mínimo enfocado (ejecutable con Node nativo).**
-
-```bash
-mkdir -p nm5-rest
-cd nm5-rest
-```
-
-Crea el archivo `server.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Servidor de prueba y cliente `fetch` con timeout</summary>
 
 ```js
+// server.mjs
 import http from 'node:http';
+
 const srv = http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/stock/A1') {
-    res.writeHead(200, {'content-type':'application/json'});
-    res.end(JSON.stringify({sku:'A1',qty:2}));
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ sku: 'A1', qty: 2 }));
     return;
   }
-  res.writeHead(404, {'content-type':'application/json'});
-  res.end(JSON.stringify({error:'not_found'}));
+  res.writeHead(404, { 'content-type': 'application/json' });
+  res.end(JSON.stringify({ error: 'not_found' }));
 });
-srv.listen(0,'127.0.0.1', async () => {
-  const {port}=srv.address();
-  const r = await fetch(`http://127.0.0.1:${port}/stock/A1`, { signal: AbortSignal.timeout(500) });
-  console.log(r.status);
-  console.log((await r.json()).qty);
-  srv.close();
+
+srv.listen(0, '127.0.0.1', async () => {
+  try {
+    const { port } = srv.address();
+    const r = await fetch(`http://127.0.0.1:${port}/stock/A1`, {
+      signal: AbortSignal.timeout(500),
+    });
+    console.log('status:', r.status, 'qty:', (await r.json()).qty);
+  } finally {
+    srv.close();
+  }
 });
 ```
 
-```bash
-node server.mjs
-```
+</details>
 
-**Caso de uso real.** Consulta sincrónica de catálogo/precio/disponibilidad desde un servicio de pedidos.
+<details>
+<summary>Capa 2: Profundización profesional — Undici / Keep-Alive y retries seguros</summary>
 
-**Error común.** Llamar sin timeout ni clasificación de errores.
+1. En Node moderno, `fetch` corre sobre **Undici** reutilizando conexiones keep-alive. Ajusta timeouts tanto de cabeceras como de cuerpo para descargas largas.
+2. Solo reintenta automáticamente ante errores de red o HTTP `503`/`429` cuando el método es seguro (`GET`) o incluye `Idempotency-Key` con backoff exponencial y jitter.
 
-**Síntoma.** handlers colgados, agotamiento de recursos, cascada de fallos cuando inventory se degrada. **Causa.** dependencia lenta y cliente sin límite de espera. **Corrección.** `AbortSignal.timeout`, retries solo en operaciones idempotentes, circuit breaker y presupuesto de latencia. **Señal observable.** aumento de p99, conexiones abiertas, métricas de timeout.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `200`, `2`. **Nota de verificación:** Axios real: `npm i axios`; ejemplo `await axios.get(url, { timeout: 500 })`.
+> **Trampa común:** Envolver `fetch(url)` sin pasar `signal: AbortSignal.timeout(...)` confiando en el timeout del balanceador Nginx o del cliente móvil mientras el servidor interno mantiene miles de promesas abiertas.
 
-### Tema 2: gRPC con @grpc/grpc-js · Avanzado · 120 min
+### Glosario del tema
 
-Caso guía: llamada interna de baja latencia con contrato fuerte.
+- **`AbortSignal.timeout(ms)`**: mecanismo estándar Web/Node que cancela automáticamente una petición `fetch` cuando supera el límite configurado.
+- **Keep-Alive (Undici)**: reutilización de conexiones TCP abiertas para ahorrar handshakes TLS entre llamadas internas repetitivas.
 
-#### gRPC y Protobuf
+### Ejercicio verificable
 
-**Definición formal.** gRPC es un framework RPC sobre HTTP/2 que usa Protobuf para definir contratos tipados y generar clientes/servidores. Protobuf define mensajes y servicios con campos numerados.
+¿Por qué un reintento automático ante `TimeoutError` en `POST /orders` puede crear dos pedidos idénticos si falta `Idempotency-Key`?
 
-**Para qué sirve.** Contratos fuertes, payloads compactos, streaming y buen rendimiento service-to-service.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsalo en comunicación interna de alto volumen o baja latencia. No lo uses como API pública browser-first sin gateway; no si el equipo no puede operar tooling Protobuf/HTTP2.
+Porque el servidor receptor pudo recibir y confirmar el primer `POST` mientras el timeout del cliente ocurrió esperando la respuesta HTTP de vuelta; reintentar sin clave única vuelve a ejecutar la creación como si fuera una petición distinta.
 
-**Contrato mínimo.** Archivo `.proto`, compatibilidad de campos, deadlines, códigos gRPC, manejo de errores y observabilidad.
+</details>
 
-**Ejemplo mínimo enfocado (ejecutable: contrato Protobuf).**
+---
 
-```bash
-mkdir -p nm5-grpc
-cd nm5-grpc
-```
+### Tema 2: gRPC en Node.js con `@grpc/grpc-js` · Avanzado · 120 min
 
-Crea el archivo `inventory.proto`:
+> **Problema real:** Un servicio interno de pricing envía payloads JSON enormes a alta frecuencia generando alta latencia por parsing y además rompe el cliente al cambiar tipos sin esquema tipado.
+
+> **Modelo mental:** gRPC usa contratos `.proto` estrictos sobre HTTP/2 multiplexado. La regla de oro evolutiva es: los campos se identifican en la red por su número (`= 1`, `= 2`), nunca reutilices números borrados (decláralos `reserved`) ni alteres su tipo binario.
+
+<details>
+<summary>Capa 1: Versión esencial — Contrato `.proto` tipado y verificación</summary>
 
 ```proto
+// inventory.proto
 syntax = "proto3";
 package inventory;
+
 service Inventory {
   rpc GetStock (StockRequest) returns (StockResponse);
 }
-message StockRequest { string sku = 1; }
-message StockResponse { string sku = 1; int32 qty = 2; }
+
+message StockRequest {
+  string sku = 1;
+}
+
+message StockResponse {
+  string sku = 1;
+  int32 qty = 2;
+}
 ```
 
-```bash
-node -e "const fs=require('fs'); const p=fs.readFileSync('inventory.proto','utf8'); console.log(p.includes('rpc GetStock')); console.log(p.includes('sku = 1'))"
-```
+En Node.js carga el esquema estático/dinámicamente con `@grpc/grpc-js` + `@grpc/proto-loader` o genera código TypeScript seguro con `ts-proto`, y pasa siempre un `deadline` por llamada (`{ deadline: Date.now() + 300 }`).
 
-**Caso de uso real.** Servicio interno de pricing/stock con baja latencia y streaming de actualizaciones.
+</details>
 
-**Error común.** Romper compatibilidad de Protobuf.
+<details>
+<summary>Capa 2: Profundización profesional — Balanceo HTTP/2 en Kubernetes</summary>
 
-**Síntoma.** errores de deserialización, campos vacíos o comportamiento inesperado entre versiones. **Causa.** reutilizar números de campo, cambiar tipos o renombrar semántica incompatible. **Corrección.** no reusar tags, agregar campos nuevos con números nuevos, mantener compatibilidad backward/forward. **Señal observable.** errores gRPC `INVALID_ARGUMENT`/`INTERNAL` tras despliegue, consumidores fallando.
+Un `Service` ClusterIP estándar de Kubernetes balancea **conexiones TCP**, no peticiones individuales HTTP/2. Como gRPC mantiene una conexión larga multiplexada, todos los RPC pueden acabar en un único pod nuevo tras escalar a menos que uses un service mesh L7 (Linkerd/Envoy) o `dns:///` headless service con balanceo `round_robin` en cliente `@grpc/grpc-js`.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `true`. **Nota de verificación:** ejecución gRPC real requiere `npm i @grpc/grpc-js @grpc/proto-loader` y servidor/cliente; no se finge ejecución sin dependencia.
+</details>
 
-### Tema 3: GraphQL con Apollo Server · Avanzado · 120 min
+> **Trampa común:** Reutilizar el número de campo `= 2` tras eliminar un campo viejo o usar gRPC directo desde navegadores web sin proxy HTTP/JSON o `grpc-web` / Connect.
 
-Caso guía: un BFF agrega datos de varios servicios para una pantalla.
+### Glosario del tema
 
-#### GraphQL
+- **Multiplexación HTTP/2**: envío simultáneo e intercalado de múltiples streams de peticiones/respuestas sobre una única conexión TCP.
+- **gRPC Deadline**: instante absoluto de expiración propagado entre servicios para abortar operaciones ya vencidas.
 
-**Definición formal.** GraphQL es un lenguaje de consulta y runtime donde el cliente solicita campos específicos sobre un schema tipado; el servidor resuelve campos mediante resolvers.
+### Ejercicio verificable
 
-**Para qué sirve.** Evitar over/under-fetching en clientes UI y agregar múltiples fuentes detrás de un BFF.
+Si escalas de 1 a 4 réplicas un servidor gRPC en Kubernetes detrás de un ClusterIP estándar sin mesh ni headless DNS, ¿por qué los nuevos pods casi no reciben tráfico?
 
-**Cuándo usarlo / cuándo no.** Úsalo en BFF/frontend-driven APIs. No lo uses como reemplazo automático de todo REST interno; cuida N+1, complejidad de queries y autorización por campo.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Contrato mínimo.** Schema, tipos, queries/mutations, validación, límites de profundidad/costo, auth en resolvers.
+Porque kube-proxy/iptables balancea en L4 cuando se abre la conexión TCP inicial; los clientes gRPC existentes mantienen abierta su única conexión HTTP/2 larga hacia el pod original y nunca reabren nuevas conexiones hacia los nuevos pods.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm5-graphql
-cd nm5-graphql
-```
+---
 
-Crea el archivo `schema.mjs`:
+### Tema 3: GraphQL como BFF con Apollo Server y `DataLoader` · Avanzado · 120 min
+
+> **Problema real:** Un BFF GraphQL consulta una lista de 50 pedidos junto a su producto; cada `Order.product` dispara un `fetch` individual en el resolver, lanzando 50 peticiones simultáneas que saturan `catalog-service` (**N+1**), o un usuario envía una query recursiva anidada 20 niveles tirando el servidor.
+
+> **Modelo mental:** GraphQL es excelente en la capa BFF móvil/web para pedir exactamente los campos de pantalla en una sola ronda HTTP, pero exige **`DataLoader`** (agrupar llamadas de un mismo tick en batch) y **límites de profundidad/complejidad** contra consultas abusivas.
+
+<details>
+<summary>Capa 1: Versión esencial — Schema limpio y selección de campos</summary>
 
 ```js
+// schema.mjs
 const schema = `
   type Order { id: ID!, sku: String! }
   type Query { order(id: ID!): Order }
 `;
+
 function parseFields(query) {
   return query.includes('sku') ? ['sku'] : [];
 }
+
 console.log(schema.includes('type Query'));
-console.log(parseFields('{ order(id: "1") { sku } }').includes('sku'));
+console.log(parseFields('{ order(id: "1") { sku } }'));
 ```
 
-```bash
-node schema.mjs
-```
+Para resolver `Order.product` en listas de 50 órdenes con una única llamada `GET /products?ids=a,b,c`, envuelve el repositorio de carga dentro de un `DataLoader` creado **por petición HTTP** (nunca singleton global entre usuarios).
 
-**Caso de uso real.** BFF móvil que necesita solo `id`, `status` y `total`, sin traer el pedido completo.
+</details>
 
-**Error común.** N+1 en resolvers.
+<details>
+<summary>Capa 2: Profundización profesional — Seguridad por campo y query limits</summary>
 
-**Síntoma.** latencia alta y muchas llamadas a DB/servicios al consultar listas. **Causa.** resolver por item sin batching. **Corrección.** DataLoader/batching, límites de profundidad/costo, caching por request. **Señal observable.** trazas con cientos de spans por query.
+1. Desactiva **Introspection** y landing pages interactivas en producción para APIs públicas sensibles si no es API de terceros documentada.
+2. Configura límites de profundidad (`depthLimit(5)`) y coste/complejidad máximo en Apollo Server para rechazar queries DoS profundamente anidadas antes de ejecutar resolvers.
+3. Coloca validaciones de autorización en resolvers/directivas o en la capa de servicio subyacente, nunca confiando en ocultar campos en UI.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `true`. **Nota de verificación:** Apollo Server real requiere `npm i @apollo/server graphql`.
+</details>
 
-### Tema 4: KafkaJS, amqplib · Avanzado · 150 min
+> **Trampa común:** Instanciar un `DataLoader` de forma global compartida fuera del contexto de petición HTTP: mezcla datos privados en caché entre sesiones de usuarios diferentes.
 
-Caso guía: publicar `OrderCreated` sin bloquear al usuario en consumers lentos.
+### Glosario del tema
 
-#### Mensajería asíncrona con Kafka/RabbitMQ
+- **`DataLoader`**: utilidad que agrupa múltiples peticiones individuales ocurridas en un mismo ciclo del event loop en una única consulta batch (`ids[]`).
+- **BFF (Backend For Frontend)**: servicio adaptador diseñado para agregar y dar forma exacta a los datos requeridos por una interfaz web o móvil concreta.
 
-**Definición formal.** En mensajería async, un productor emite un mensaje a un broker; consumidores lo procesan después. KafkaJS es cliente Node para Kafka (log distribuido); amqplib es cliente AMQP para RabbitMQ (broker de colas/routing).
+### Ejercicio verificable
 
-**Para qué sirve.** Desacoplar temporalmente, absorber picos y propagar eventos/integraciones.
+¿Por qué `DataLoader` debe instanciarse nuevo en cada petición HTTP entrante al servidor GraphQL en lugar de reutilizarse en ámbito módulo global?
 
-**Cuándo usarlo / cuándo no.** Úsalo para eventos, trabajos diferidos e integración desacoplada. No lo uses cuando necesitas respuesta inmediata simple y fuerte consistencia sin diseñar compensaciones/idempotencia.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Contrato mínimo.** Nombre/topic/queue, esquema, clave de partición/routing key, semántica de entrega, ack, retry/DLQ, idempotencia.
+Porque `DataLoader` cachea por defecto resultados en memoria durante su vida útil para deduplicar IDs repetidos en un árbol GraphQL; si fuera global devolvería datos obsoletos o privados de otro usuario autenticado.
 
-**Ejemplo mínimo enfocado (ejecutable: shape de evento e idempotencia).**
+</details>
 
-```bash
-mkdir -p nm5-msg
-cd nm5-msg
-```
+---
 
-Crea el archivo `event.mjs`:
+### Tema 4: Mensajería asíncrona con `kafkajs` y `amqplib` (RabbitMQ) · Avanzado · 150 min
+
+> **Problema real:** Un servicio publica `OrderCreated` a Kafka/RabbitMQ y el consumidor sufre un reinicio parcial tras descontar stock antes de hacer `commitOffset`/`ack`: al volver arrancar procesa de nuevo el mismo mensaje y descuenta el inventario por duplicado.
+
+> **Modelo mental:** Todo broker distribuido trabaja en la práctica con entrega **at-least-once**; diseña tus consumidores (`kafkajs` o `amqplib`) asumiendo que recibirás eventos repetidos por reequilibrio o caída, garantizando idempotencia por `event.id`, reintentos acotados y envío a **DLQ** si el mensaje no es recuperable.
+
+<details>
+<summary>Capa 1: Versión esencial — Idempotencia de consumo en Node</summary>
 
 ```js
-const event = { type: 'OrderCreated', id: 'evt-1', orderId: 'o-1', occurredAt: '2026-05-22T00:00:00Z' };
+// event.mjs
+const event = {
+  id: 'evt-1',
+  type: 'OrderCreated',
+  orderId: 'o-1',
+  occurredAt: '2026-12-05T10:00:00Z',
+};
+
 const processed = new Set();
 function consume(evt) {
   if (processed.has(evt.id)) return 'duplicate';
   processed.add(evt.id);
   return 'processed';
 }
-console.log(consume(event));
-console.log(consume(event));
+
+console.log(consume(event)); // processed
+console.log(consume(event)); // duplicate
 ```
 
-```bash
-node event.mjs
-```
+- **Kafka (`kafkajs`)**: log append-only retenido durante días/semanas; permite **replay** moviendo offsets y orden garantizado por clave dentro de una partición.
+- **RabbitMQ (`amqplib`)**: cola inteligente con exchanges/bindings flexibles, borrado tras `channel.ack(msg)` y colas **Dead Letter Exchange (DLX)** nativas por mensaje.
 
-**Caso de uso real.** Order emite evento; Billing y Notifications consumen a su ritmo.
+</details>
 
-**Error común.** Asumir entrega exactly-once end-to-end.
+<details>
+<summary>Capa 2: Profundización profesional — Prefetch y bloqueo del Event Loop</summary>
 
-**Síntoma.** cobros o emails duplicados tras retry/redelivery. **Causa.** at-least-once y consumidores no idempotentes. **Corrección.** idempotency key, dedup, outbox, DLQ. **Señal observable.** misma `event.id` procesada dos veces en logs.
+1. En `amqplib`, configura **`channel.prefetch(10)`** para impedir que RabbitMQ empuje miles de mensajes sin `ack` en RAM provocando `OOMKill` del proceso Node.
+2. En `kafkajs`, vigila **`heartbeatInterval` y `sessionTimeout`**: si un consumidor hace cálculos síncronos pesados bloqueando el Event Loop más tiempo que el timeout de sesión, Kafka expulsará al consumidor disparando una tormenta de rebalanceos (*rebalance storm*).
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `processed`, `duplicate`. **Nota de verificación:** Kafka/RabbitMQ reales requieren broker + `npm i kafkajs` o `npm i amqplib`.
+</details>
 
-### Tema 5: NATS · Intermedio · 90 min
+> **Trampa común:** Hacer `channel.ack(msg)` en RabbitMQ justo al leer el mensaje (o usar `noAck: true`) antes de guardarlo en PostgreSQL: si el proceso cae en mitad del insert, el mensaje se perdió para siempre.
 
-Caso guía: mensajería ligera entre servicios con baja latencia.
+### Glosario del tema
 
-#### NATS y subjects
+- **`prefetch` (QoS AMQP)**: número máximo de mensajes sin confirmar (`unacked`) que RabbitMQ envía simultáneamente a un consumidor Node.
+- **Rebalance Storm**: ciclo repetido donde consumidores Kafka pierden heartbeats por bloqueo o lentitud y redistribuyen particiones continuamente sin progresar.
 
-**Definición formal.** NATS es un sistema de mensajería ligero de publish/subscribe y request/reply. Los mensajes se publican a subjects; JetStream agrega persistencia/streaming cuando se necesita.
+### Ejercicio verificable
 
-**Para qué sirve.** Comunicación rápida y simple, control-plane, eventos ligeros.
+¿Por qué un consumidor RabbitMQ debe enviar `channel.ack(msg)` únicamente después de persistir exitosamente su efecto en base de datos?
 
-**Cuándo usarlo / cuándo no.** Úsalo cuando valoras simplicidad/baja latencia. No lo uses para log duradero complejo sin evaluar JetStream y requisitos de replay/retención.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Contrato mínimo.** Subject naming, payload, QoS (core vs JetStream), ack policy, retención.
+Si confirmas `ack` antes de persistir y la BD falla o el contenedor cae, el broker elimina el mensaje de la cola perdiendo el evento de negocio irreversiblemente. Confirmar tras el commit (junto con verificación idempotente en consumidores por si falla el `ack` posterior) garantiza cero pérdidas.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm5-nats
-cd nm5-nats
-```
+---
 
-Crea el archivo `subject.mjs`:
+### Tema 5: NATS Core vs NATS JetStream · Intermedio · 90 min
+
+> **Problema real:** Un servicio emite avisos críticos de facturación mediante `nc.publish('orders.created', ...)` en **NATS Core**, pero el consumidor estaba reiniciándose durante esos 4 segundos y los eventos desaparecen silenciosamente en el aire.
+
+> **Modelo mental:** **NATS Core** es radio en directo ("at-most-once" ultrarrápido en memoria: quien está sintonizado en ese instante lo oye; quien no está conectado se lo pierde). **NATS JetStream** graba el historial en disco replicado ("at-least-once") añadiendo streams duraderos, replay y ACKs explícitos cuando la entrega es obligatoria.
+
+<details>
+<summary>Capa 1: Versión esencial — Jerarquía de Subjects e intención</summary>
 
 ```js
+// subject.mjs
 const subject = 'orders.created.v1';
 const [domain, event, version] = subject.split('.');
-console.log(domain);
-console.log(version);
+console.log({ domain, event, version });
 ```
 
-```bash
-node subject.mjs
-```
+Usa comodines jerárquicos nativos como `orders.*` o `orders.>` en suscripciones y elige JetStream (`js.publish(...)`) siempre que un evento no deba perderse ante despliegues o reinicios del consumidor.
 
-**Caso de uso real.** Notificaciones internas o request/reply ligero entre servicios.
+</details>
 
-**Error común.** Confundir NATS core con persistencia.
+<details>
+<summary>Capa 2: Profundización profesional — Cuándo elegir NATS frente a Kafka</summary>
 
-**Síntoma.** mensajes perdidos si no hay consumidor conectado. **Causa.** pub/sub efímero sin JetStream. **Corrección.** usar JetStream/durable consumers cuando se requiere entrega persistente. **Señal observable.** productor publica OK pero consumer caído no procesa al volver.
+NATS brilla en latencia sub-milisegundo, tamaño binario diminuto (~20 MB), patrones `request/reply` nativos sin boilerplate HTTP ni brokers complejos, y clustering ligero con JetStream. Si ya operas Kafka a escala con cientos de terabytes de retención y Kafka Connect/Streams, centraliza en Kafka; si buscas bus ligero cloud-native para IoT, chat o RPC interno veloz, NATS reduce drásticamente el coste operativo.
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `orders`, `v1`. **Nota de verificación:** NATS real requiere servidor y `npm i nats`.
+</details>
 
-### Tema 6: Sync vs async · Avanzado · 120 min
+> **Trampa común:** Usar `NATS Core` sin JetStream asumiendo semántica de cola durable similar a RabbitMQ/Kafka.
 
-Caso guía: ¿el cobro debe ser request-response o evento?
+### Glosario del tema
 
-#### Criterio de elección
+- **Subject**: jerarquía textual separada por puntos (`domain.event.v1`) usada por NATS para enrutar mensajes sin configuración previa pesada.
+- **JetStream**: motor integrado de persistencia, streams, consumer durables y entrega at-least-once dentro de NATS.
 
-**Definición formal.** Comunicación síncrona bloquea al emisor hasta respuesta o timeout; asíncrona delega por mensaje/evento y continúa, aceptando consistencia eventual o coordinación adicional.
+### Ejercicio verificable
 
-**Para qué sirve.** Elegir el acoplamiento correcto por caso de uso.
+¿Para cuál de estos dos casos encaja mejor NATS Core sin persistencia: (a) emitir telemetría efímera de estado "usuario escribiendo..." cada segundo, o (b) registrar pagos completados?
 
-**Cuándo usarlo / cuándo no.** Sync para consultas/comandos que necesitan respuesta inmediata. Async para fan-out, workflows largos, picos y desacoplamiento. No hagas todo async por moda ni todo sync por comodidad.
+<details>
+<summary>Ver solución comentada</summary>
+
+Encaja exactamente en **(a)**: telemetría efímera en tiempo real donde perder una actualización puntual durante un reinicio es aceptable a cambio de latencia mínima. Para pagos completados (**b**) exige persistencia durable (JetStream, Kafka o Outbox).
+
+</details>
+
+---
+
+### Tema 6: Árbol de decisión Sync vs Async · Avanzado · 120 min
+
+> **Problema real:** Un equipo elige HTTP síncrono en 5 saltos encadenados para validar fraude, cobrar, descontar almacén, facturar PDF y mandar email antes de responder al botón "Comprar", llevando la latencia a 6 segundos y multiplicando fallos.
+
+> **Modelo mental:** Pregúntate dos cosas en cada paso del flujo: **"¿El cliente necesita la respuesta AHORA para continuar?"** y **"¿Tolera este paso completarse segundos después de forma eventual?"**. Responde síncronamente solo a lo imprescindible en pantalla; delega el resto a eventos asíncronos.
 
 ```mermaid
 flowchart TD
   Q{Necesita respuesta inmediata?}
-  Q -- si --> S[Sync: REST/gRPC]
-  Q -- no --> A{Acepta eventual?}
-  A -- si --> AS[Async: broker/evento]
-  A -- no --> C[Coordinar: saga/request-reply controlado]
+  Q -- Si --> S[Sync: REST / gRPC + Timeout]
+  Q -- No --> A{Tolera consistencia eventual?}
+  A -- Si --> AS[Async: Kafka / RabbitMQ / JetStream]
+  A -- No --> C[Coordinacion: Saga / Request-Reply acotado]
 ```
 
-**Ejemplo mínimo enfocado (ejecutable).**
-
-```bash
-mkdir -p nm5-decision
-cd nm5-decision
-```
-
-Crea el archivo `decision.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Regla programática de decisión</summary>
 
 ```js
-function choose({ needsImmediate, canBeEventual }) {
-  if (needsImmediate) return 'sync';
-  if (canBeEventual) return 'async';
-  return 'coordinate';
+// decision.mjs
+function chooseChannel({ needsImmediateResult, canBeEventual }) {
+  if (needsImmediateResult) return 'sync-with-timeout';
+  if (canBeEventual) return 'async-broker-event';
+  return 'coordinate-saga';
 }
-console.log(choose({ needsImmediate: true, canBeEventual: true }));
-console.log(choose({ needsImmediate: false, canBeEventual: true }));
-console.log(choose({ needsImmediate: false, canBeEventual: false }));
+
+console.log(chooseChannel({ needsImmediateResult: true, canBeEventual: false }));
+console.log(chooseChannel({ needsImmediateResult: false, canBeEventual: true }));
+console.log(chooseChannel({ needsImmediateResult: false, canBeEventual: false }));
 ```
 
-```bash
-node decision.mjs
-```
+</details>
 
-**Caso de uso real.** Validar tarjeta puede ser sync; enviar email es async; reserva+confirmación puede requerir coordinación.
+<details>
+<summary>Capa 2: Profundización profesional — Combinación híbrida real</summary>
 
-**Error común.** Cadena síncrona larga entre servicios.
+El flujo óptimo casi nunca es 100% síncrono ni 100% asíncrono: en checkout autenticas pago de forma síncrona con timeout breve (`< 1.5s`) e `Idempotency-Key`, guardas orden + Outbox atómicamente y respondes `202 Accepted` / `201 Created`, mientras email, analytics, puntos y factura PDF se ejecutan de forma asíncrona sin penalizar la experiencia del usuario.
 
-**Síntoma.** latencia p99 alta y cascada de fallos. **Causa.** acoplamiento temporal y propagación de degradación. **Corrección.** async donde aplique, timeout, bulkhead, cache, fallback. **Señal observable.** waterfall de trazas con muchos hops secuenciales.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `sync`, `async`, `coordinate`.
+> **Trampa común:** Construir cadenas síncronas largas (`A -> B -> C -> D`) cuya disponibilidad efectiva cae multiplicativamente ($0.99^4 \approx 96\%$) y dispara la latencia de cola p99.
 
-**Regla práctica.** Si el llamador necesita el resultado antes de continuar, es sync; si puede continuar sin esperarlo y tolera consistencia eventual, es async; si no puede esperar pero tampoco tolera eventual, el problema real no es sync-vs-async, es que necesitas una saga o un request-reply coordinado.
+### Glosario del tema
 
-## Cierre
+- **Acoplamiento temporal**: dependencia operativa donde el emisor falla o se bloquea si el receptor está temporalmente lento o fuera de línea.
+- **Availability Multiplicative Penalty**: caída compuesta de disponibilidad al encadenar múltiples llamadas síncronas obligatorias en una misma petición usuario.
 
-El protocolo es un detalle secundario frente al contrato y al modo de fallo. REST, gRPC, GraphQL y mensajería resuelven problemas distintos; la habilidad clave es elegir por latencia, acoplamiento, consistencia y operación.
+### Ejercicio verificable
 
-## Checklist
+Si un flujo síncrono depende secuencialmente de 4 microservicios distintos y cada uno tiene 99.0% de disponibilidad, ¿cuál es la disponibilidad teórica conjunta sin fallbacks?
 
-- Distingo REST, gRPC, GraphQL y mensajería por caso de uso.
-- Diseño contratos y compatibilidad.
-- Aplico timeout/reintento/idempotencia según el canal.
-- Sé cuándo sync es necesario y cuándo async reduce acoplamiento.
+<details>
+<summary>Ver solución comentada</summary>
+
+$0.99^4 \approx 0.9606$ (**96.06%**), equivalente a casi **30 horas de degradación al mes** aunque cada servicio individual cumpla su 99%. Reducir pasos síncronos críticos con eventos asíncronos o fallbacks es vital para proteger el SLA global.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+Elegir la comunicación correcta en Node.js es equilibrar latencia, acoplamiento y fiabilidad: aplica timeouts explícitos con `AbortSignal.timeout` en REST, preserva compatibilidad por tags en gRPC, controla el problema N+1 en BFFs GraphQL con `DataLoader`, diseña consumidores Kafka/RabbitMQ idempotentes y distingue sin dudar qué parte de un flujo requiere sincronía frente a eventos asíncronos.

@@ -461,12 +461,12 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "HttpClient (fetch por defecto) y peticiones tipadas",
+     "title": "HttpClient y peticiones tipadas con signals",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-httpclient-fetch-por-defecto-y-peticiones-tipadas"
+      "fragment": "tema-1-httpclient-y-peticiones-tipadas-con-signals"
      },
      "sources": [],
      "courseSources": []
@@ -483,12 +483,12 @@
      "courseSources": []
     },
     {
-     "title": "Registro de interceptores y centralización del manejo de errores",
+     "title": "Orden de interceptores y manejo centralizado de errores",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-registro-de-interceptores-y-centralizacion-del-manejo-de-errores"
+      "fragment": "tema-3-orden-de-interceptores-y-manejo-centralizado-de-errores"
      },
      "sources": [],
      "courseSources": []
@@ -822,7 +822,7 @@
    "id": "14",
    "kind": "current",
    "title": null,
-   "topicCount": 9,
+   "topicCount": 6,
    "topics": [
     {
      "title": "Accesibilidad es comportamiento, no una puntuación",
@@ -886,39 +886,6 @@
       "module": "14",
       "order": 6,
       "fragment": "tema-6-csp-con-nonce-y-trusted-types-en-angular"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Angular v22 y adopción según estabilidad",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 7,
-      "fragment": "angular-v22-y-adopcion-segun-estabilidad"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Proyecto: auditoría integral de la aplicación standalone",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 8,
-      "fragment": "proyecto-auditoria-integral-de-la-aplicacion-standalone"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Método de estudio y proyecto de ampliación",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 9,
-      "fragment": "metodo-de-estudio-y-proyecto-de-ampliacion"
      },
      "sources": [],
      "courseSources": []
@@ -1032,5 +999,5 @@
  ],
  "books": [],
  "courses": [],
- "booksRequiringOcr": 0
+ "booksRequiringOcr": []
 }

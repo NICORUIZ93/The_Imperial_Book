@@ -1,8 +1,6 @@
 # Módulo 26: APIs GraphQL con AppSync y correo transaccional con SES
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: AppSync — APIs GraphQL gestionadas · Avanzado · 45 min
 
@@ -126,7 +124,6 @@ aws ses send-templated-email --source notificaciones@demo.example.com \
 
 **Transferencia al proyecto integrador «Cloud local multi-nube»:** Prepara una plantilla de aviso de entrega con datos de prueba. Verifica identidad remitente, destinatario y escape de variables antes de habilitar envíos desde el flujo operativo.
 
-
 </details>
 
 <details>
@@ -189,11 +186,6 @@ curl -s http://localhost:4566/_aws/ses | grep -o '"bounce@simulator.amazonses.co
 
 ### Laboratorio 27.1 — API GraphQL con resolver local
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -203,11 +195,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 27.2 — Simulador de entrega, rebote y queja con SES
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

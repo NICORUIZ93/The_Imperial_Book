@@ -15,6 +15,7 @@ interface LevelGroup {
 }
 
 export type ModuleStatus = 'done' | 'current' | 'pending';
+export type StackFilter = 'all' | 'spring' | 'node';
 
 const LEVEL_ORDER: CourseModule['level'][] = ['Fundamentos', 'Aplicación', 'Integración', 'Experto'];
 
@@ -30,6 +31,11 @@ export class LessonIndexComponent {
   readonly topicIndex = inject(TopicIndexService);
   protected readonly plainTitle = plainTitle;
   readonly topicQuery = signal('');
+  readonly stackFilter = signal<StackFilter>('all');
+  readonly hasDualStack = computed(() => {
+    const modules = this.track()?.modules ?? [];
+    return modules.some(m => m.title.startsWith('Ruta Spring')) && modules.some(m => m.title.startsWith('Ruta Node'));
+  });
   readonly levelLabel = courseLevelLabel;
 
   readonly track = computed(() => findTrack(this.trackId));
@@ -60,9 +66,30 @@ export class LessonIndexComponent {
   }
 
   moduleMatches(module: CourseModule): boolean {
+    const filter = this.stackFilter();
+    if (this.hasDualStack() && filter !== 'all') {
+      const isSpring = module.title.startsWith('Ruta Spring');
+      const isNode = module.title.startsWith('Ruta Node');
+      if (filter === 'spring' && !isSpring) return false;
+      if (filter === 'node' && !isNode) return false;
+    }
     const query = this.normalize(this.topicQuery());
     if (!query) return true;
     return this.normalize(`${module.title} ${module.shortTitle}`).includes(query) || this.topics(module.id).length > 0;
+  }
+
+  setStackFilter(filter: StackFilter): void {
+    this.stackFilter.set(filter);
+  }
+
+  stackLabel(module: CourseModule): 'Spring' | 'Node' | null {
+    if (module.title.startsWith('Ruta Spring')) return 'Spring';
+    if (module.title.startsWith('Ruta Node')) return 'Node';
+    return null;
+  }
+
+  hasVisibleModules(group: LevelGroup): boolean {
+    return group.modules.some(module => this.moduleMatches(module));
   }
 
   hasSearchMatches(): boolean {

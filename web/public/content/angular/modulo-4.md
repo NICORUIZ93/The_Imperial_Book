@@ -24,6 +24,43 @@ Al finalizar podrás confirmar, con navegación real vía `RouterTestingHarness`
 
 **Conocimiento previo:** Módulo 3 de este track (inyección de dependencias); Módulo 8 (standalone y `provideRouter`).
 
+#### Código y verificación
+
+```ts
+// src/app/app.routes.ts
+import { Routes } from '@angular/router';
+
+export const APP_ROUTES: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'tareas' },
+  {
+    path: 'tareas',
+    loadComponent: () => import('./tareas/tareas.page').then((m) => m.TareasPage),
+  },
+  // El comodín SIEMPRE va al final; si va antes que 'tareas', captura cualquier navegación.
+  {
+    path: '**',
+    loadComponent: () => import('./no-encontrado.page').then((m) => m.NoEncontradoPage),
+  },
+];
+```
+
+```ts
+// src/app/app.routes.spec.ts
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { APP_ROUTES } from './app.routes';
+
+describe('APP_ROUTES orden y evaluación first-match-wins', () => {
+  it('navega a /tareas cuando el comodín ** está al final', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(APP_ROUTES)] });
+    const harness = await RouterTestingHarness.create();
+    const cmp = await harness.navigateByUrl('/tareas');
+    expect(cmp).toBeTruthy();
+  });
+});
+```
+
 </details>
 
 ### Tema 2: Guards funcionales · Intermedio · 25 min

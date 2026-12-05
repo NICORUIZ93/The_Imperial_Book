@@ -1,8 +1,6 @@
 # Módulo 2: Mensajería asíncrona con SQS
 
-
 ## Aprende construyendo
-
 
 ### Tema 1: Colas, productores y consumidores · Intermedio · 40 min
 
@@ -237,11 +235,6 @@ aws sqs receive-message --queue-url "$FIFO_URL" --max-number-of-messages 3
 
 ### Laboratorio 3.1 — Ciclo completo con cola Standard y DLQ
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -251,11 +244,6 @@ Este tema es principalmente conceptual en esta versión. La verificación se rea
 </details>
 
 ### Laboratorio 3.2 — Cola FIFO con MessageGroupId
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

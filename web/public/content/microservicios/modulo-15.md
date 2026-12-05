@@ -1,155 +1,189 @@
 # Módulo 15 · Resiliencia en Node.js
 
-En sistemas distribuidos los fallos parciales son normales: latencia, timeouts, errores 5xx, saturación o dependencias caídas. La resiliencia no evita fallos; evita que un fallo local se convierta en caída total. Este módulo implementa patrones de resiliencia en Node con foco en contratos, riesgos y verificación.
+En sistemas distribuidos los fallos parciales no son excepciones raras: picos de latencia, timeouts TCP, respuestas `503` y dependencias saturadas ocurren todos los días. Resiliencia en Node.js no consiste en evitar que una dependencia caiga, sino en impedir que su degradación derribe al resto de tus microservicios: cortar cascadas con **Circuit Breakers** (`opossum` / `cockatiel`), recuperar fallos transitorios sin amplificar tormentas (**Retry + Jitter**), proteger capacidad con **Rate Limiting en Redis**, acotar esperas con **Timeouts reales** y devolver respuestas degradadas seguras (**Fallback**).
 
-**Entorno de referencia verificado (2026-05-22):** Node.js v24.18.0. Los patrones se demuestran con Node ejecutable; opossum/cockatiel/rate-limiter-flexible/Redis requieren dependencias/infra, con **Nota de verificación**.
+## Objetivos del módulo
+
+- Implementar máquinas de estados de **Circuit Breaker** (`CLOSED`, `OPEN`, `HALF_OPEN`) evitando golpear servicios enfermos.
+- Aplicar reintentos únicamente a fallos transitorios idempotentes combinando **Exponential Backoff + Full Jitter**.
+- Centralizar contadores de **Rate Limiting** en Redis para escalado horizontal evitando abusos por réplica.
+- Diseñar **Timeouts** por salto con `AbortSignal.timeout` y estrategias **Fallback** que jamás falseen datos financieros o críticos.
 
 ## Aprende construyendo
 
-### Tema 1: Circuit Breaker con opossum o cockatiel · Avanzado · 120 min
+### Tema 1: Circuit Breaker con `opossum` o `cockatiel` · Avanzado · 120 min
 
-Caso guía: el servicio de inventario falla repetidamente y orders no debe seguir golpeándolo.
+> **Problema real:** El servicio `inventory` entra en degradación tardando 10 s por consulta; `orders` sigue enviándole miles de peticiones concurrentes, agota memoria y tumban todo el comercio a la vez.
 
-#### Circuit breaker
-
-**Definición formal.** Circuit breaker envuelve llamadas a una dependencia y cambia de estado (closed, open, half-open) según tasas de fallo/latencia, cortando llamadas cuando la dependencia es inestable.
-
-**Para qué sirve.** Fallar rápido, proteger recursos propios y dar tiempo de recuperación a la dependencia.
-
-**Cuándo usarlo / cuándo no.** Úsalo ante dependencias remotas/inestables. No lo uses para errores de validación local; no lo configures con umbrales arbitrarios sin métricas.
+> **Modelo mental:** El **Circuit Breaker** actúa como el disyuntor eléctrico de casa: en `CLOSED` deja pasar tráfico; si la tasa de fallos o timeouts supera el umbral, salta a **`OPEN`** devolviendo fallo rápido o **Fallback** al instante durante un enfriamiento; luego entra en **`HALF_OPEN`** dejando pasar unas pocas peticiones sonda para comprobar si el servicio ya sanó.
 
 ```mermaid
 stateDiagram-v2
   [*] --> Closed
   Closed --> Open: fallos superan umbral
-  Open --> HalfOpen: timeout de enfriamiento
-  HalfOpen --> Closed: prueba exitosa
-  HalfOpen --> Open: prueba falla
+  Open --> HalfOpen: vence cooldown
+  HalfOpen --> Closed: sondas exitosas
+  HalfOpen --> Open: sonda vuelve a fallar
 ```
 
-**Ejemplo mínimo enfocado (ejecutable).**
-
-```bash
-mkdir -p nm6-cb
-cd nm6-cb
-```
-
-Crea el archivo `cb.mjs`:
+<details>
+<summary>Capa 1: Versión esencial — Implementación y máquina de estados en Node 24</summary>
 
 ```js
+// cb.mjs
 class CircuitBreaker {
   constructor({ threshold = 2, cooldownMs = 1000 } = {}) {
-    this.state = 'CLOSED'; this.failures = 0; this.threshold = threshold; this.cooldownMs = cooldownMs; this.openedAt = 0;
+    this.state = 'CLOSED';
+    this.failures = 0;
+    this.threshold = threshold;
+    this.cooldownMs = cooldownMs;
+    this.openedAt = 0;
   }
+
   async call(fn) {
-    if (this.state === 'OPEN' && Date.now() - this.openedAt < this.cooldownMs) throw new Error('circuit_open');
+    if (this.state === 'OPEN' && Date.now() - this.openedAt < this.cooldownMs) {
+      throw new Error('circuit_open');
+    }
     if (this.state === 'OPEN') this.state = 'HALF_OPEN';
+
     try {
-      const r = await fn();
-      this.failures = 0; this.state = 'CLOSED'; return r;
-    } catch (e) {
+      const result = await fn();
+      this.failures = 0;
+      this.state = 'CLOSED';
+      return result;
+    } catch (err) {
       this.failures++;
-      if (this.failures >= this.threshold) { this.state = 'OPEN'; this.openedAt = Date.now(); }
-      throw e;
+      if (this.failures >= this.threshold) {
+        this.state = 'OPEN';
+        this.openedAt = Date.now();
+      }
+      throw err;
     }
   }
 }
-const cb = new CircuitBreaker({ threshold: 2, cooldownMs: 10000 });
-const fail = async () => { throw new Error('down'); };
-for (let i=0;i<2;i++) { try { await cb.call(fail); } catch {} }
-try { await cb.call(async () => 'ok'); } catch (e) { console.log(e.message); }
-console.log(cb.state);
+
+const cb = new CircuitBreaker({ threshold: 2, cooldownMs: 10_000 });
+for (let i = 0; i < 2; i++) {
+  try { await cb.call(async () => { throw new Error('down'); }); } catch {}
+}
+try { await cb.call(async () => 'ok'); } catch (e) { console.log(e.message, cb.state); }
 ```
 
-```bash
-node cb.mjs
-```
+</details>
 
-**Caso de uso real.** Opossum/cockatiel envolviendo llamadas HTTP a inventory.
+<details>
+<summary>Capa 2: Profundización profesional — No cuentes `400 Bad Request` como fallo de circuito</summary>
 
-**Error común.** Abrir circuito y no tener fallback.
+1. En librerías reales como **`opossum`** o **`cockatiel`**, excluye del contador del disyuntor los errores de cliente (`400`, `404`, `422`): que los clientes manden JSON inválido no significa que el backend esté caído; abrir el circuito por errores `4xx` convierte errores de usuario en una caída masiva para todos.
+2. Emite métricas Prometheus/OpenTelemetry (`circuit_breaker_state`) para alertar cuando un circuito lleva abierto más de 1 minuto.
 
-**Síntoma.** errores rápidos masivos al usuario. **Causa.** se corta la dependencia pero no hay respuesta degradada. **Corrección.** fallback, cache stale-safe, mensaje funcional. **Señal observable.** métricas `circuit_open` altas sin degradación útil.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `circuit_open`, `OPEN`. **Nota de verificación:** opossum real `npm i opossum`; cockatiel `npm i cockatiel`.
+> **Trampa común:** Abrir el circuito (`OPEN`) sin definir **Fallback** útil ni métricas, o reiniciar `failures` con errores `400` de validación del usuario.
 
-### Tema 2: Retry con jitter · Avanzado · 120 min
+### Glosario del tema
 
-Caso guía: un timeout transitorio de red puede recuperarse, pero reintentar masivamente puede tumbar el servicio.
+- **`CLOSED` / `OPEN` / `HALF_OPEN`**: los tres estados clásicos del disyuntor según permita tráfico normal, corte inmediato o envíe sondas de recuperación.
+- **`opossum` / `cockatiel`**: librerías maduras de resiliencia en Node.js/TypeScript con métricas, bulkheads y timeouts componibles.
 
-#### Retry y backoff con jitter
+### Ejercicio verificable
 
-**Definición formal.** Retry reejecuta una operación fallida bajo política limitada. Backoff incrementa espera entre intentos; jitter agrega aleatoriedad para evitar tormentas sincronizadas.
+¿Por qué cuando el circuito está `OPEN` las peticiones se rechazan en menos de 1 milisegundo sin tocar la red?
 
-**Para qué sirve.** Recuperar fallos transitorios sin amplificar incidentes.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsalo solo en fallos transitorios e idempotentes (o con idempotency key). No reintentes 400, errores de negocio, ni operaciones no idempotentes sin protección.
+Porque el Circuit Breaker cortocircuita antes de abrir socket hacia el servicio remoto: devuelve inmediatamente el Fallback configurado o lanza `circuit_open`, protegiendo tanto los hilos/RAM propios como dando respiro de recuperación al servicio sobrecargado.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm6-retry
-cd nm6-retry
-```
+---
 
-Crea el archivo `retry.mjs`:
+### Tema 2: Retry con Exponential Backoff y Full Jitter · Avanzado · 120 min
+
+> **Problema real:** Un pico breve de CPU hace fallar 1.000 peticiones a la vez; los 1.000 clientes reintentan exactamente al segundo +1, +2 y +4 de forma sincronizada, provocando olas DDOS auto-infligidas (*thundering herd*) que impiden recuperarse al servidor.
+
+> **Modelo mental:** Reintentar a ciegas echa gasolina al fuego. Dos principios mandan: (1) reintenta **solo fallos transitorios en llamadas idempotentes** (jamás `400`/`404`), y (2) separa cada reintento exponencialmente añadiendo **Jitter aleatorio** (`random(0, cap)`), repartiendo la carga suavemente en el tiempo.
+
+<details>
+<summary>Capa 1: Versión esencial — Backoff exponencial con Full Jitter</summary>
 
 ```js
-function backoffMs(attempt, base = 100, max = 1000) {
-  const exp = Math.min(max, base * 2 ** attempt);
-  const jitter = Math.floor(Math.random() * exp);
-  return jitter;
+// retry.mjs
+function fullJitterDelayMs(attempt, baseMs = 100, maxMs = 2000) {
+  const cap = Math.min(maxMs, baseMs * 2 ** attempt);
+  return Math.floor(Math.random() * cap);
 }
+
 let calls = 0;
-async function flaky() { calls++; if (calls < 3) throw new Error('transient'); return 'ok'; }
-async function retry(fn, attempts = 5) {
+async function flaky() {
+  calls++;
+  if (calls < 3) throw new Error('503_transient');
+  return 'ok';
+}
+
+async function retry(fn, attempts = 4) {
   let err;
-  for (let i=0;i<attempts;i++) {
-    try { return await fn(); } catch (e) { err = e; }
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      err = e;
+      await new Promise(r => setTimeout(r, Math.min(5, fullJitterDelayMs(i))));
+    }
   }
   throw err;
 }
-console.log(await retry(flaky));
-console.log(calls);
-console.log(backoffMs(3, 100, 1000) < 1000);
+
+console.log(await retry(flaky), 'attempts:', calls);
 ```
 
-```bash
-node retry.mjs
-```
+</details>
 
-**Caso de uso real.** Reintentar GET a servicio externo o POST con idempotency key.
+<details>
+<summary>Capa 2: Profundización profesional — Amplificación de reintentos entre capas</summary>
 
-**Error común.** Retry sin límite ni jitter.
+**Peligro oculto (`retry amplification`)**: si Gateway reintenta 3 veces, `Orders` reintenta 3 veces y `Payments` reintenta 3 veces hacia el gateway bancario, 1 petición fallida se multiplica en **$3 \times 3 \times 3 = 27$ golpes reales**. Aplica políticas de reintento **únicamente en el borde o último llamador con visibilidad de budget**, o combina con **Token Bucket de reintentos** (máximo 10% del tráfico en retries).
 
-**Síntoma.** tormenta de reintentos, dependencia no se recupera. **Causa.** muchos clientes reintentan al mismo tiempo. **Corrección.** max attempts, exponential backoff + jitter, timeout por intento, presupuesto total. **Señal observable.** picos periódicos de tráfico tras fallo.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `ok`, `3`, `true`.
+> **Trampa común:** Reintentar sin límite `while(true)`, reintentar errores de validación `400`, o reintentar `POST /charges` sin `Idempotency-Key`.
 
-### Tema 3: Rate Limiting con Redis · Intermedio · 120 min
+### Glosario del tema
 
-Caso guía: proteger `/login` y APIs costosas de abuso.
+- **Exponential Backoff**: incremento multiplicativo del tiempo de espera tras cada fallo consecutivo (`100 ms, 200 ms, 400 ms...`).
+- **Full Jitter**: componente aleatorio uniforme aplicado sobre la espera calculada para evitar sincronización de clientes (**thundering herd**).
 
-#### Rate limiting
+### Ejercicio verificable
 
-**Definición formal.** Rate limiting restringe la cantidad de requests permitidas en una ventana por clave (IP, usuario, token, ruta).
+Si la pasarela externa de pagos devuelve `HTTP 402 Payment Required` (tarjeta sin fondos), ¿cuántas veces debería reintentar el backend?
 
-**Para qué sirve.** Proteger disponibilidad, costo y seguridad ante abuso o picos.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsalo en bordes y endpoints sensibles. No uses solo memoria local si hay múltiples instancias; no apliques límites iguales a todos los endpoints sin contexto.
+**Cero veces.** Es un error definitivo de negocio (`4xx`), no una caída transitoria de red; reintentar tres veces solo empeora la latencia del usuario y desperdicia cuota con la pasarela.
 
-**Ejemplo mínimo enfocado (ejecutable, algoritmo fijo en memoria).**
+</details>
 
-```bash
-mkdir -p nm6-rate
-cd nm6-rate
-```
+---
 
-Crea el archivo `rate.mjs`:
+### Tema 3: Rate Limiting distribuido con Redis · Intermedio · 120 min
+
+> **Problema real:** Configuras un contador en memoria JavaScript `Map` en tu API Node limitando a 60 req/min por IP en `/login`; al escalar a 6 pods detrás del balanceador, un bot envía 360 peticiones/minuto sin disparar ni un `429`.
+
+> **Modelo mental:** Un límite en memoria RAM local aplica por pod, no para el servicio entero. Al centralizar el contador atómico en **Redis** (script Lua o `rate-limiter-flexible`), todas las réplicas comparten el mismo presupuesto global por IP, `userId` o API key y responden `429 Too Many Requests` con cabecera `Retry-After`.
+
+<details>
+<summary>Capa 1: Versión esencial — Ventana fija en memoria vs patrón atómico en Redis</summary>
 
 ```js
+// rate.mjs
 class FixedWindow {
-  constructor(limit, windowMs) { this.limit = limit; this.windowMs = windowMs; this.buckets = new Map(); }
+  constructor(limit, windowMs) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.buckets = new Map();
+  }
   allow(key, now = Date.now()) {
     const bucket = Math.floor(now / this.windowMs);
     const k = `${key}:${bucket}`;
@@ -158,118 +192,169 @@ class FixedWindow {
     return count <= this.limit;
   }
 }
+
 const rl = new FixedWindow(2, 1000);
-console.log(rl.allow('ip1', 0));
-console.log(rl.allow('ip1', 1));
-console.log(rl.allow('ip1', 2));
+console.log(rl.allow('ip1', 0), rl.allow('ip1', 1), rl.allow('ip1', 2)); // true, true, false
 ```
 
-```bash
-node rate.mjs
-```
+En Redis con múltiples réplicas usa **Lua atómico** (`INCR key` + `PEXPIRE key windowMs` si es 1, o algoritmo **Sliding Window / Token Bucket** mediante `rate-limiter-flexible`) para evitar race conditions entre `INCR` y `EXPIRE` por separado.
 
-**Caso de uso real.** Redis con `INCR`+`EXPIRE` o `rate-limiter-flexible` en múltiples instancias.
+</details>
 
-**Error común.** Rate limit solo en una instancia.
+<details>
+<summary>Capa 2: Profundización profesional — Qué clave usar y política Fail-Open vs Fail-Closed</summary>
 
-**Síntoma.** atacante escala pasando por varias réplicas. **Causa.** contador local no compartido. **Corrección.** store compartido (Redis), límites por identidad y ruta. **Señal observable.** 429 bajos en cada instancia pero abuso global.
+- **Identificador**: limita por `userId` / `apiKey` cuando el usuario ya está autenticado (en oficinas corporativas o universidades miles de usuarios comparten la misma IP NAT).
+- **Si cae Redis**: decide por criticidad si el rate limiter aplica **fail-open** (deja pasar tráfico normal para no tirar la tienda entera por caída de Redis en catálogo) o **fail-closed** / límite local de emergencia (endpoint crítico `/otp/send` para evitar fraude SMS).
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`, `true`, `false`. **Nota de verificación:** Redis real requiere servicio Redis y cliente/librería.
+</details>
 
-### Tema 4: Timeouts · Intermedio · 90 min
+> **Trampa común:** Ejecutar `INCR` y después `EXPIRE` como dos comandos Redis independientes sin transacción Lua: si cae la red justo tras `INCR`, la clave queda bloqueando a esa IP **para siempre** sin TTL.
 
-Caso guía: una llamada a pagos tarda demasiado y bloquea workers.
+### Glosario del tema
 
-#### Timeout
+- **Token Bucket / Sliding Window**: algoritmos de rate limiting que suavizan picos de borde evitando el salto brusco de doble ráfaga al cambiar el minuto de reloj (*Fixed Window boundary spike*).
+- **Cabecera `Retry-After`**: cabecera estándar devuelta junto a HTTP `429` o `503` indicando cuántos segundos esperar antes del próximo intento.
 
-**Definición formal.** Timeout es un límite máximo de espera para una operación. Al vencer, la operación se considera fallida para el flujo actual.
+### Ejercicio verificable
 
-**Para qué sirve.** Evitar esperas indefinidas y liberar recursos.
+¿Por qué limitar únicamente por dirección IP (`req.ip`) provoca falsos positivos bloqueando usuarios inocentes en aplicaciones móviles o redes empresariales?
 
-**Cuándo usarlo / cuándo no.** Úsalo en toda llamada remota. No uses timeouts gigantes por defecto; no confundas timeout de cliente con cancelación real del trabajo remoto.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Ejemplo mínimo enfocado (ejecutable).**
+Porque operadoras móviles (CGNAT), oficinas y Wi-Fi públicas enrutan a cientos o miles de personas distintas detrás de la misma IP pública; conviene combinar límites generosos por IP en anónimo con cuotas precisas por `userId`/`tenantId` tras autenticar.
 
-```bash
-mkdir -p nm6-timeout
-cd nm6-timeout
-```
+</details>
 
-Crea el archivo `timeout.mjs`:
+---
+
+### Tema 4: Timeouts reales en Node.js y limpieza de trabajo · Intermedio · 90 min
+
+> **Problema real:** Un desarrollador usa `Promise.race([fetchSlow(), timeout(500)])`; la función responde "timeout" a los 500 ms, pero la petición TCP subyacente sigue viva en segundo plano consumiendo sockets, memoria y ancho de banda hasta completar.
+
+> **Modelo mental:** Un timeout real no solo deja de escuchar el resultado: **envía una señal de cancelación real (`AbortController` / `AbortSignal.timeout`)** hacia la operación IO (`fetch`, driver Postgres `statement_timeout`, stream) para abortar trabajo y liberar sockets inmediatamente.
+
+<details>
+<summary>Capa 1: Versión esencial — Cancelación limpia con `AbortSignal`</summary>
 
 ```js
-async function withTimeout(promise, ms) {
-  return Promise.race([
-    promise,
-    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))
-  ]);
+// timeout.mjs
+async function runWithTimeout(taskFn, ms) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error('timeout')), ms);
+  try {
+    return await taskFn(controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
 }
-const slow = new Promise(r => setTimeout(() => r('ok'), 50));
-try { await withTimeout(slow, 10); } catch (e) { console.log(e.message); }
+
+const slowTask = (signal) => new Promise((resolve, reject) => {
+  const id = setTimeout(() => resolve('ok'), 200);
+  signal.addEventListener('abort', () => {
+    clearTimeout(id);
+    reject(signal.reason);
+  }, { once: true });
+});
+
+try {
+  await runWithTimeout(slowTask, 20);
+} catch (e) {
+  console.log('aborted:', e.message);
+}
 ```
 
-```bash
-node timeout.mjs
-```
+</details>
 
-**Caso de uso real.** `fetch` con `AbortSignal.timeout`, timeout de DB, timeout total de request.
+<details>
+<summary>Capa 2: Profundización profesional — Tres timeouts complementarios en Node</summary>
 
-**Error común.** No definir timeout.
+Configura timeouts en todas las capas, nunca en una sola:
+1. **HTTP saliente**: `AbortSignal.timeout(800)` en `fetch`.
+2. **Base de datos**: `statement_timeout = 3000` en PostgreSQL y `connectionTimeoutMillis` en `pg.Pool`.
+3. **HTTP entrante servidor**: ajusta `server.requestTimeout` y `server.headersTimeout` (protección contra ataques Slowloris).
 
-**Síntoma.** requests colgadas, pool agotado, cascada. **Causa.** dependencia lenta y espera ilimitada. **Corrección.** timeout por hop y presupuesto end-to-end. **Señal observable.** aumento de conexiones abiertas y latencia p99.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `timeout`.
+> **Trampa común:** Usar `setTimeout` dentro de `Promise.race` olvidando `clearTimeout(timer)` en el bloque `finally`, dejando timers vivos durante segundos/minutos tras peticiones rápidas exitosas (fuga de handles).
 
-### Tema 5: Fallback strategies · Intermedio · 90 min
+### Glosario del tema
 
-Caso guía: si recomendaciones falla, la página debe seguir mostrando el producto.
+- **`AbortController` / `AbortSignal`**: API estándar Web/Node para propagar señales de cancelación cooperativa a `fetch`, streams, timers y consultas cancelables.
+- **`statement_timeout`**: límite máximo en PostgreSQL para abortar en el motor cualquier query lenta evitando que siga quemando CPU tras expirar el cliente Node.
 
-#### Fallback
+### Ejercicio verificable
 
-**Definición formal.** Fallback es una respuesta alternativa segura cuando la dependencia principal falla o excede su presupuesto.
+Si el API Gateway corta una petición del usuario al cabo de 2 segundos (`504`), pero PostgreSQL no tiene `statement_timeout` configurado en una query pesada de reporte de 40 segundos, ¿qué sucede en el servidor SQL?
 
-**Para qué sirve.** Degradar funcionalidad sin tumbar todo el flujo.
+<details>
+<summary>Ver solución comentada</summary>
 
-**Cuándo usarlo / cuándo no.** Úsalo cuando existe respuesta aceptable: cache, default, funcionalidad parcial. No lo uses para ocultar fallos críticos de negocio (pago confirmado, saldo).
+PostgreSQL ignora que el navegador o Gateway colgaron la llamada HTTP y sigue ejecutando los 40 segundos de consulta consumiendo CPU y I/O de disco en balde. Pasar señales/timeouts hasta SQL evita que usuarios impacientes que pulsan F5 cinco veces saturen la base de datos.
 
-**Ejemplo mínimo enfocado (ejecutable).**
+</details>
 
-```bash
-mkdir -p nm6-fallback
-cd nm6-fallback
-```
+---
 
-Crea el archivo `fallback.mjs`:
+### Tema 5: Estrategias de Fallback seguras · Intermedio · 90 min
+
+> **Problema real:** Un servicio aplica fallback ciego devolviendo `balance = 0` o `"pago aprobado"` simulado cuando el servicio real de cuentas o fraude sufre un timeout, provocando fraudes o saldo falso visible en UI.
+
+> **Modelo mental:** Degradar con elegancia significa saber qué **puede relajarse** y qué **debe fallar cerrado (Fail-Closed)**. Recomendaciones de productos -> array vacío o lista popular cacheada (`degraded: true`); verificar saldo o permiso de seguridad -> error explícito `503 Service Unavailable`, nunca mentir al negocio.
+
+<details>
+<summary>Capa 1: Versión esencial — Degradación segura en lecturas secundarias</summary>
 
 ```js
-async function getRecommendations() { throw new Error('down'); }
+// fallback.mjs
+async function getRecommendations() {
+  throw new Error('recommendations-down');
+}
+
 async function safeRecommendations() {
-  try { return await getRecommendations(); }
-  catch { return { items: [], degraded: true }; }
+  try {
+    return { items: await getRecommendations(), degraded: false };
+  } catch {
+    return { items: [], degraded: true };
+  }
 }
-console.log((await safeRecommendations()).degraded);
+
+console.log(await safeRecommendations());
 ```
 
-```bash
-node fallback.mjs
-```
+</details>
 
-**Caso de uso real.** Devolver recomendaciones vacías, precio cacheado con marca de staleness, o feature deshabilitada.
+<details>
+<summary>Capa 2: Profundización profesional — Cuatro niveles clásicos de Fallback</summary>
 
-**Error común.** Fallback que viola negocio.
+1. **Silenciar bloque opcional**: omitir widgets no críticos en pantalla (`reseñas`, `recomendaciones`).
+2. **Caché stale tolerada (`Stale-If-Error`)**: servir última lista de precios/catálogo conocida con marca temporal si el origen cae brevemente.
+3. **Valor por defecto seguro**: reglas estáticas conservadoras (ej. tarifa estándar cuando falla el estimador dinámico si el negocio lo aprueba).
+4. **Fail-Fast explícito (`503`)**: obligatorio para autenticación, autorización, pagos e inventario autoritativo.
 
-**Síntoma.** datos incorrectos aceptados como válidos. **Causa.** fallback elegido sin analizar criticidad. **Corrección.** clasificar dependencias críticas/no críticas; degradar solo lo seguro. **Señal observable.** respuestas “ok” con datos stale/incorrectos.
+</details>
 
-**Verificación (Node 24.18.0, 2026-05-22).** Salida: `true`.
+> **Trampa común:** Ocultar fallos reales devolviendo valores falsos con `200 OK` en mutaciones críticas o dejar sin telemetría cuántas respuestas están sirviéndose en modo degradado.
 
-## Cierre
+### Glosario del tema
 
-Resiliencia es diseño de fallos esperados: timeout acota espera, retry recupera transitorios, circuit breaker corta dependencias enfermas, rate limiting protege capacidad y fallback degrada con criterio. Sin observabilidad, estos patrones son conjeturas.
+- **Fail-Open vs Fail-Closed**: decisión de permitir operación degradada ante caída de dependencia (p. ej. recomendaciones) frente a rechazar explícitamente por seguridad/consistencia (auth, pagos).
+- **Stale-If-Error**: patrón donde el cliente o gateway sirve datos cacheados ligeramente vencidos únicamente mientras el servicio origen responde errores `5xx`.
 
-## Checklist
+### Ejercicio verificable
 
-- Toda llamada remota tiene timeout.
-- Retry solo en transitorios/idempotentes con backoff+jitter.
-- Circuit breaker tiene fallback y métricas.
-- Rate limit considera múltiples instancias.
-- Fallback no viola invariantes de negocio.
+Clasifica si aplicarías *Fallback degradado* o *Fail-Closed (`503`)* ante caída de (a) servicio de productos similares y (b) servicio de validación de permiso RBAC.
+
+<details>
+<summary>Ver solución comentada</summary>
+
+(a) Fallback degradado seguro (mostrar página de producto sin módulo de similares); (b) Fail-Closed (`503`/`403`) estricto, ya que autorizar por defecto cuando falla el servicio de permisos abriría brechas graves de seguridad.
+
+</details>
+
+---
+
+## Cierre del módulo
+
+La resiliencia en Node.js protege tanto al usuario como a tu clúster: apaga cascadas de fallos con Circuit Breakers que excluyen errores cliente, reintenta únicamente fallos transitorios idempotentes con backoff + full jitter, comparte contadores de Rate Limit atómicos en Redis, cancela trabajo real con `AbortSignal.timeout` y aplica fallbacks seguros diferenciando funciones opcionales de invariantes críticas.

@@ -1,108 +1,44 @@
-# Módulo 1 · Event-Driven Architecture en Tienda Aurora
+# Módulo 1: Event-Driven Architecture en Tienda Aurora
 
-Tienda Aurora procesa miles de pedidos por hora. Cuando un pedido se confirma, `orders-service` debe notificar a email, analytics, inventario y facturación. Si cada uno es una llamada síncrona, un servicio caído tumba el checkout. La solución es publicar un evento `OrderCreated` y dejar que cada consumidor procese a su ritmo. EDA desacopla productores y consumidores mediante eventos. El beneficio es escalabilidad y autonomía; el costo es consistencia eventual, duplicados, orden parcial y evolución de esquemas.
+> Aprende cómo desacoplar servicios mediante eventos reales con Kafka y RabbitMQ: particiones para preservar orden, colas DLQ ante mensajes venenosos, evolución segura de esquemas con Schema Registry y consumidores idempotentes ante duplicados.
 
-**Entorno de referencia verificado (2026-11-22):** JDK 27.0.1.0.2, Gradle 9.8.2. Examples de particionado, DLQ, compatibilidad de esquema e idempotencia ejecutados con Java puro. Kafka/RabbitMQ/Schema Registry/Spring Cloud Stream requieren infraestructura; se incluyen notas de verificación honestas.
-
-## Proyecto desde cero: tienda-aurora-messaging
-
-### Prerrequisitos
-
-```bash
-java -version    # JDK 25+
-gradle --version # Gradle 9.x
-docker --version  # Docker 24+ (para Kafka/RabbitMQ)
-```
-
-### Estructura del proyecto
-
-```text
-tienda-aurora-messaging/
-├── build.gradle.kts
-├── settings.gradle.kts
-├── docker-compose.yml
-├── shared/
-│   ├── build.gradle.kts
-│   └── src/main/java/com/aurora/shared/event/
-│       └── OrderCreated.java
-├── orders-service/
-│   ├── build.gradle.kts
-│   └── src/main/java/com/aurora/orders/
-│       ├── OrdersApplication.java
-│       └── event/OrderEventPublisher.java
-└── billing-service/
-    ├── build.gradle.kts
-    └── src/main/java/com/aurora/billing/
-        ├── BillingApplication.java
-        └── event/OrderCreatedConsumer.java
-```
-
-### build.gradle.kts (raíz)
-
-```kotlin
-plugins {
-    java
-    id("org.springframework.boot") version "3.5.0" apply false
-    id("io.spring.dependency-management") version "1.1.7" apply false
-}
-
-subprojects {
-    apply(plugin = "java")
-    java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
-    repositories { mavenCentral() }
-    dependencies {
-        implementation("org.springframework.boot:spring-boot-starter-web")
-        testImplementation("org.springframework.boot:spring-boot-starter-test")
-    }
-}
-```
-
-### settings.gradle.kts
-
-```kotlin
-rootProject.name = "tienda-aurora-messaging"
-include("shared", "orders-service", "billing-service")
-```
-
-### docker-compose.yml (Kafka + Schema Registry)
-
-```yaml
-services:
-  zookeeper:
-    image: confluentinc/cp-zookeeper:7.6.0
-    environment:
-      ZOOKEEPER_CLIENT_PORT: 2181
-    ports:
-      - "2181:2181"
-
-  kafka:
-    image: confluentinc/cp-kafka:7.6.0
-    depends_on: [zookeeper]
-    ports:
-      - "9092:9092"
-    environment:
-      KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-
-  schema-registry:
-    image: confluentinc/cp-schema-registry:7.6.0
-    depends_on: [kafka]
-    ports:
-      - "8081:8081"
-    environment:
-      SCHEMA_REGISTRY_HOST_NAME: schema-registry
-      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: kafka:9092
-```
+## Aprende construyendo
 
 ### Tema 1: Kafka, particiones y consumer groups · Avanzado · 150 min
 
-## Kafka: particiones y consumer groups
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-`orders-service` publica `OrderCreated`. Múltiples instancias de `billing-service` deben procesar eventos en paralelo, pero los eventos del mismo pedido deben conservar orden. El equipo asume que los eventos se procesan en orden global. En producción, `OrderCancelled` se procesa antes de `OrderCreated` y billing falla con "orden no encontrada".
+#### Objetivos
+Al terminar este tema podrás:
+- explicar por qué Kafka solo garantiza orden estricto dentro de una partición y no globalmente entre particiones;
+- usar una clave de particionado consistente (`orderId`) para mantener el orden por entidad agregada;
+- calcular qué partición recibe cada clave determinista con `Math.floorMod`.
 
-Apache Kafka es un log distribuido, particionado y replicado. Un topic contiene particiones; un producer escribe registros; un consumer group coordina consumidores para repartir particiones. Cada partición es una secuencia ordenada. El orden solo existe dentro de una partición. Para preservar orden por agregado, se usa una key que enruta todos sus eventos a la misma partición.
+**Conceptos clave:** `topic`, `partición`, `consumer group`, `partition key`
+
+> **Problema real:** `orders-service` publica `OrderCreated` y enseguida `OrderCancelled` sin clave de partición. Caen en particiones distintas y dos instancias del consumidor los procesan al revés: facturación intenta cancelar un pedido que todavía no existe.
+
+> **Modelo mental:** Un topic de Kafka con 3 particiones funciona como 3 cajas de supermercado en paralelo: cada fila conserva orden estricto de llegada, pero dos clientes en filas distintas pueden ser atendidos en diferente orden. Para que todos los trámites de un mismo pedido vayan en orden, mandas todo lo de ese `orderId` a la misma caja.
+
+#### Glosario del tema
+
+**partición (Kafka)**
+- **Definición técnica:** Subdivisión ordenada e inmutable de un *topic* que permite paralelismo entre consumidores y garantiza orden estricto de mensajes dentro de ese segmento.
+- **En palabras sencillas:** Cada carril ordenado dentro de una autopista de mensajes por el que viajan eventos en fila india.
+- **Dónde se rompe la comparación:** Dos mensajes con distinta clave en particiones distintas no mantienen orden relativo entre sí.
+- **Ejemplo:** Enviar `OrderCreated` y `OrderCancelled` con la clave `"order-1"` los dirige siempre a la misma partición.
+- **Error típico:** Publicar eventos sin `key` (round-robin) cuando el orden causal por entidad sí importa.
+
+#### ► CÓMO FUNCIONA
+
+```mermaid
+flowchart LR
+  P["orders-service<br/>key = order-1"] --> P0["Partición 0: Created → Cancelled"]
+  P2["key = order-2"] --> P1["Partición 1: Created"]
+  P0 --> C1["billing-consumer-1"]
+  P1 --> C2["billing-consumer-2"]
+```
 
 ```java
 public class KafkaPartitionExample {
@@ -119,27 +55,80 @@ public class KafkaPartitionExample {
 }
 ```
 
+> **Trampa común:** Nunca asumas orden global en un topic multi-partición. Si el orden entre dos eventos importa, deben compartir exactamente la misma clave de partición (*partition key*).
+
+#### Checkpoint 1.1
+¿Qué garantiza que `OrderCreated` y `OrderCancelled` del pedido `ord-77` lleguen al mismo orden de lectura en Kafka?
+
+Respuesta: Publicar ambos eventos usando el mismo identificador (`"ord-77"`) como clave de partición (*key*), enviándolos a la misma partición.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Paso 1 · Ejecuta el cálculo determinista de partición
 ```bash
 javac KafkaPartitionExample.java
 java KafkaPartitionExample
 ```
-
-Salida esperada:
 
 ```text
 in-range=true
 deterministic=true
 ```
 
-El error más común es asumir orden global. El síntoma es `OrderCancelled` procesado antes de `OrderCreated`. La causa es key aleatoria o ausente. La corrección es usar key por agregado y consumidor idempotente.
+**Requisito del entorno:** Este demo valida el hash determinista con Java puro; para probar consumer groups en vivo levanta el broker Kafka de `docker-compose.yml`.
 
-### Tema 2: RabbitMQ, acks y DLQ · Intermedio · 120 min
+#### Ejercicio verificable 1
+Avanzado. En Apache Kafka, ¿qué debes asignar con el ID del pedido o agregado al producir eventos para garantizar que se ordenen juntos en una misma partición?
 
-## RabbitMQ: acks y DLQ para mensajes venenosos
+<details>
+<summary>Ver solución comentada</summary>
 
-Un worker de Tienda Aurora procesa pagos. Un mensaje con payload inválido falla, se reintentan infinitamente y bloquea la cola. El mismo `messageId` aparece miles de veces en logs. La cola crece sin que nadie pueda procesar los mensajes válidos detrás del veneno.
+La **clave de partición** (`key`) permite al particionador asignar siempre la misma partición a eventos de un mismo agregado, manteniendo su secuencia causal.
 
-RabbitMQ es un message broker que enruta mensajes desde exchanges hacia queues mediante bindings. Un ack confirma procesamiento exitoso; nack/reject indica fallo. Una DLQ (dead-letter queue) recibe mensajes rechazados, expirados o no enrutables según configuración. Auto-ack en tareas críticas es un error: si el consumidor falla antes de procesar, el mensaje se pierde.
+</details>
+
+**Respuesta esperada:** key
+
+</details>
+
+### Tema 2: RabbitMQ, acks y DLQ para mensajes venenosos · Intermedio · 120 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- diferenciar `auto-ack` frente a `manual ack/nack` en colas de trabajo;
+- prevenir bucles infinitos de reintento mediante límites claros y **Dead-Letter Queue (DLQ)**;
+- simular el enrutamiento de un mensaje malformado hacia la DLQ.
+
+**Conceptos clave:** `ack manual`, `nack`, `poison pill`, `DLQ`
+
+> **Problema real:** Llega un mensaje con JSON corrupto. El worker lo procesa, lanza excepción, RabbitMQ lo reencola al instante y el worker vuelve a fallar 50 veces por segundo saturando CPU, logs y bloqueando los miles de pagos legítimos detrás.
+
+> **Modelo mental:** Una **DLQ** es el buzón de paquetes con dirección ilegible en correos: en vez de dejar que el cartero intente entregar el mismo paquete roto todo el día paralizando el camión, tras 3 intentos lo aparta al buzón de incidencias para revisión humana.
+
+#### Glosario del tema
+
+**DLQ (Dead-Letter Queue)**
+- **Definición técnica:** Cola dedicada que recibe mensajes rechazados definitivamente, expirados por TTL o cuyo límite de reintentos se agotó.
+- **En palabras sencillas:** La bandeja de cuarentena donde terminan los mensajes imposibles de procesar después de un máximo de intentos.
+- **Dónde se rompe la comparación:** Enviar mensajes a la DLQ sin monitorización ni proceso de inspección/reprocesado solo esconde pérdidas de negocio silenciosas.
+- **Ejemplo:** Reintentar 3 veces con backoff y luego publicar o enrutar por `x-dead-letter-exchange` a `pagos.dlq`.
+- **Error típico:** Usar `auto-ack=true` (se pierde el mensaje si el worker se cae a mitad) o reencolar (`requeue=true`) sin límite de reintentos.
+
+#### ► CÓMO FUNCIONA
+
+```mermaid
+flowchart LR
+  Q["Cola principal (pagos)"] --> W["Consumer (ack manual)"]
+  W -->|"Éxito"| A["ACK: borra mensaje"]
+  W -->|"Falla &lt; maxRetries"| R["Reintento con pausa"]
+  W -->|"Agota maxRetries"| DLQ["DLQ (pagos.dlq)"]
+```
 
 ```java
 import java.util.*;
@@ -165,12 +154,23 @@ public class RabbitDlqExample {
 }
 ```
 
+> **Trampa común:** Nunca dejes `auto-ack` activado en procesos financieros o de negocio críticos: si el proceso muere justo tras recibir el mensaje de red, el broker ya lo dio por entregado y desaparecerá para siempre.
+
+#### Checkpoint 2.1
+¿Qué riesgo ocurre si un consumidor configura `auto-ack` y el contenedor muere antes de guardar en base de datos?
+
+Respuesta: Pérdida definitiva del mensaje, porque el broker lo eliminó de la cola en el instante de enviarlo sin esperar confirmación real de procesamiento.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Paso 1 · Simula límite de reintentos y envío a DLQ
 ```bash
 javac RabbitDlqExample.java
 java RabbitDlqExample
 ```
-
-Salida esperada:
 
 ```text
 queue=2
@@ -178,15 +178,47 @@ dlq=1
 dlq-contains-m1=true
 ```
 
-El error más común es reintento infinito sin DLQ. El síntoma es un mensaje inválido que bloquea el procesamiento. La causa es no tener límite ni DLQ. La corrección es ack manual, retries acotados, DLQ y alerta.
+#### Ejercicio verificable 2
+Intermedio. ¿Cómo se llama el modo donde el consumidor confirma explícitamente al broker únicamente después de haber persistido con éxito el trabajo?
 
-### Tema 3: Schema Registry y evolución · Avanzado · 120 min
+<details>
+<summary>Ver solución comentada</summary>
 
-## Schema Registry: evolución de contratos sin romper consumidores
+Con **ack manual** el broker retiene el mensaje como *unacked* hasta recibir confirmación positiva tras completar la transacción local.
 
-El equipo agrega `status` al evento `OrderCreated` y despliega el productor. Consumidores viejos que no conocen el campo fallan al deserializar. No hay registro central de esquemas ni política de compatibilidad. El despliegue independiente se vuelve un incidente.
+</details>
 
-Un Schema Registry almacena versiones de esquemas (Avro, Protobuf, JSON Schema) y valida compatibilidad entre versiones. Backward: consumidor nuevo lee datos escritos con esquema viejo. Forward: consumidor viejo lee datos escritos con esquema nuevo. Full: ambos sentidos.
+**Respuesta esperada:** ack manual
+
+</details>
+
+### Tema 3: Schema Registry y evolución de esquemas · Avanzado · 120 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- distinguir compatibilidad **Backward**, **Forward** y **Full** al evolucionar eventos;
+- decidir qué cambios de esquema rompen consumidores y cuáles son seguros;
+- validar reglas de compatibilidad antes de publicar un productor en producción.
+
+**Conceptos clave:** `Schema Registry`, `Backward`, `Forward`, `Full compatibility`
+
+> **Problema real:** El equipo de pedidos elimina o renombra un campo en `OrderCreated` y despliega primero su microservicio. Tres consumidores heredados fallan al deserializar todos los mensajes nuevos y llenan las colas DLQ.
+
+> **Modelo mental:** Un Schema Registry es un árbitro aduanero entre productor y consumidor: antes de dejar subir un paquete nuevo (versión v2 de un evento), comprueba automáticamente si cumple las reglas de compatibilidad acordadas para no romper a los receptores existentes.
+
+#### Glosario del tema
+
+**compatibilidad backward**
+- **Definición técnica:** Regla según la cual un consumidor con la nueva versión del esquema (`v2`) puede leer eventos escritos con versiones anteriores (`v1`).
+- **En palabras sencillas:** Tu lector moderno entiende también los mensajes antiguos que todavía quedan en la cola o histórico.
+- **Dónde se rompe la comparación:** Añadir un campo obligatorio sin valor por defecto en `v2` rompe la lectura de eventos `v1` que no traen ese campo.
+- **Ejemplo:** Agregar el campo opcional `status` con valor por defecto `"CREATED"` mantiene compatibilidad backward.
+- **Error típico:** Borrar un campo obligatorio o cambiar un entero por string sin versionar el esquema/topic.
+
+#### ► CÓMO FUNCIONA
 
 ```java
 import java.util.*;
@@ -210,12 +242,23 @@ public class SchemaCompatExample {
 }
 ```
 
+> **Trampa común:** Agregar un nuevo campo sin valor `default` en Avro/Protobuf suele romper compatibilidad cuando lectores antiguos o nuevos validan campos faltantes.
+
+#### Checkpoint 3.1
+Si un consumidor actualizado a `v2` puede leer mensajes viejos generados con `v1`, ¿qué tipo de compatibilidad cumple el esquema?
+
+Respuesta: Compatibilidad **Backward** (*hacia atrás*).
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Paso 1 · Ejecuta las comprobaciones de compatibilidad
 ```bash
 javac SchemaCompatExample.java
 java SchemaCompatExample
 ```
-
-Salida esperada:
 
 ```text
 backward-v1-to-v2=true
@@ -223,15 +266,47 @@ backward-v2-to-v1=false
 forward-v1-to-v2=false
 ```
 
-Agregar `status` con default es backward-compatible. Quitar un campo requerido no lo es. El error más común es cambio incompatible de esquema: deserialización falla tras despliegue de productor.
+#### Ejercicio verificable 3
+Avanzado. ¿Qué nivel de compatibilidad exige que los esquemas sean compatibles tanto *backward* como *forward* simultáneamente?
 
-### Tema 4: Idempotencia en consumidores · Avanzado · 120 min
+<details>
+<summary>Ver solución comentada</summary>
 
-## Idempotencia en consumidores: la defensa ante duplicados
+La compatibilidad **Full** garantiza que consumidores nuevos lean datos viejos y consumidores viejos lean datos nuevos, permitiendo actualizar productores y consumidores en cualquier orden.
 
-`OrderCreated` se entrega dos veces por un reintento del broker. El consumidor crea dos cobros. El cliente reclama. El equipo asume que "el broker entrega una vez". No fue así: at-least-once es el modelo base.
+</details>
 
-La idempotencia es como un sello de "ya procesado" en el buzón. Si la misma carta llega dos veces, la segunda se detecta y se ignora. El sello debe persistir (no en memoria) para sobrevivir reinicios.
+**Respuesta esperada:** Full
+
+</details>
+
+### Tema 4: Idempotencia en consumidores ante redeliveries · Avanzado · 120 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- explicar por qué en mensajería distribuida la garantía práctica base es *at-least-once*;
+- diseñar un patrón **Inbox / Deduplicación** por `eventId` para evitar efectos duplicados;
+- elegir almacenamiento persistente frente a estructuras volátiles en memoria.
+
+**Conceptos clave:** `at-least-once`, `exactly-once`, `inbox pattern`, `eventId`
+
+> **Problema real:** Un consumidor termina de cobrar una tarjeta, pero pierde la conexión antes de enviar el `ACK` al broker. El broker reentrega el mismo evento `evt-1` a otro consumidor y el cliente termina pagando dos veces.
+
+> **Modelo mental:** La idempotencia en consumidores es un sello indeleble de «ya procesado»: guardas el `eventId` en tu propia base de datos dentro de la misma transacción del negocio; si la carta llega duplicada mañana, el sello ya existe y se ignora sin daño.
+
+#### Glosario del tema
+
+**at-least-once**
+- **Definición técnica:** Garantía de entrega de un broker según la cual ningún mensaje confirmado se pierde, pero un mismo mensaje puede entregarse más de una vez ante fallos de red o reinicios.
+- **En palabras sencillas:** «Seguro que llega, pero puede llegar repetido si algo parpadea en el camino».
+- **Dónde se rompe la comparación:** Asumir que «Kafka tiene exactly-once» protege tus efectos externos (emails, APIs de pago) sin clave de idempotencia; esas llamadas externas siguen requiriendo deduplicación.
+- **Ejemplo:** Tabla `inbox_events(event_id PK, processed_at)` dentro de la misma transacción SQL que inserta la factura.
+- **Error típico:** Confiar en que el broker nunca enviará dos veces un mismo `eventId`.
+
+#### ► CÓMO FUNCIONA
 
 ```java
 import java.util.*;
@@ -262,12 +337,23 @@ public class ConsumerIdempotencyExample {
 }
 ```
 
+> **Trampa común:** En producción no basta guardar los IDs en un `HashSet` en memoria RAM; usa una tabla persistente con `PRIMARY KEY` / `UNIQUE (event_id)` dentro de la misma transacción que actualiza el estado del negocio.
+
+#### Checkpoint 4.1
+Ante entrega *at-least-once*, ¿qué ocurre si el consumidor procesa por segunda vez el mismo `eventId` teniendo patrón Inbox persistente?
+
+Respuesta: La inserción o búsqueda detecta el duplicado y lo ignora (`duplicate-ignored`), ejecutando el efecto real una única vez.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Paso 1 · Verifica la deduplicación en Java
 ```bash
 javac ConsumerIdempotencyExample.java
 java ConsumerIdempotencyExample
 ```
-
-Salida esperada:
 
 ```text
 processed
@@ -275,16 +361,30 @@ duplicate-ignored
 effects=1
 ```
 
-El error más común es consumidor no idempotente ante redelivery. El síntoma es cobro o reserva duplicada. La causa es asumir exactly-once. La corrección es dedup por `eventId` + constraint único + idempotency keys en efectos externos.
+#### Resumen
+- Orden por clave de agregado (`partition key`) cuando el orden causal importa.
+- `ack` manual + retries acotados + DLQ para mensajes venenosos.
+- Evolución controlada con Schema Registry y consumidores idempotentes persistentes.
 
-## Cierre
+#### Ejercicio verificable 4
+Avanzado. ¿Qué campo único del evento registra el patrón Inbox en base de datos para ignorar entregas duplicadas?
 
-EDA requiere disciplina de contratos: claves de partición, DLQ, esquemas compatibles e idempotencia. Sin eso, el desacoplamiento se vuelve caos operativo. Para Tienda Aurora, esto significa que cuando un pedido se confirma, los eventos fluyen a email, analytics, inventario y billing sin acoplamiento temporal, y cada consumidor tolera redeliveries sin duplicar efectos. Gradle coordina el build multi-módulo con dependencias por servicio.
+<details>
+<summary>Ver solución comentada</summary>
 
-## Checklist
+El `eventId` único generado al producir el hecho permite detectar redeliveries idénticos con una clave única en base de datos, sin depender de que el payload sea idéntico en estructura.
 
-- Orden por clave de agregado cuando importa.
-- DLQ y retries acotados.
-- Esquemas compatibles versionados.
-- Consumidores idempotentes con dedup persistente.
-- Verificación honesta cuando falta broker/registry.
+</details>
+
+**Respuesta esperada:** eventId
+
+#### En el trabajo
+Una arquitectura orientada a eventos en producción combina brokers confiables con disciplina de contratos en cada servicio: claves de partición conscientes, DLQ con alertas, esquemas compatibles y deduplicación transaccional.
+
+</details>
+
+## Construcción guiada del capítulo
+
+### Comprueba lo construido
+
+Al terminar este módulo debes poder elegir clave de partición en Kafka, diseñar reintentos con DLQ en RabbitMQ, validar compatibilidad de esquemas y blindar un consumidor con deduplicación persistente por `eventId`.

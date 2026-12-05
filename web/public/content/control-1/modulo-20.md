@@ -10,13 +10,7 @@ Otra forma de ver un sistema: qué le hace a una entrada senoidal de cada frecue
 
 ## Aprende construyendo
 
-
 ### Tema 1: Qué es la respuesta en frecuencia · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -40,11 +34,6 @@ python3 verificacion.py
 
 ### Tema 2: Decibeles y la escala logarítmica · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -67,11 +56,6 @@ python3 verificacion.py
 </details>
 
 ### Tema 3: Los bloques básicos del diagrama de Bode · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>

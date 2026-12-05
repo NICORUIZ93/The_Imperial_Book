@@ -2,13 +2,7 @@
 
 ## Aprende construyendo
 
-
 ### Tema 1: Cabeceras seguras con helmet · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -59,11 +53,6 @@ app.use(helmet({
 
 ### Tema 2: Rate limiting · Avanzado · 45 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
-
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
@@ -112,11 +101,6 @@ curl -i -X POST http://127.0.0.1:3000/acceso
 </details>
 
 ### Tema 3: Inyección SQL y sanitización contra XSS · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -176,11 +160,6 @@ try {
 </details>
 
 ### Tema 4: OWASP API Security Top 10 y auditoría de dependencias · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
@@ -250,11 +229,6 @@ export function vistaEntrega(entrega) {
 </details>
 
 ### Tema 5: CVE, CWE y npm audit en el pipeline · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-</details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
