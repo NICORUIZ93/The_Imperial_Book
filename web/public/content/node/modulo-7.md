@@ -1,5 +1,7 @@
 # Módulo 7: Testing e integración continua
 
+> **De dónde venimos:** En el [Módulo 6: Auth](/curso/node/6) cerraste *API protegida con JWT, refresh tokens y rutas con control de roles*. Ahora abres `~/labs/node/m7` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Testing e integración continua**.
+
 ## Aprende construyendo
 
 ### Tema 1: node:test — test runner nativo sin dependencias · Intermedio · 40 min
@@ -51,6 +53,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno `sumarPrueba.js` · Estado previo: arrancas limpio en `~/labs/node/m7` tras completar la preparación inicial del capítulo · Ejecución: `mkdir practica-node-test`.
+
 ```bash
 mkdir practica-node-test
 cd practica-node-test
@@ -164,6 +169,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno terminal en `~/labs/node/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m7` · Ejecución: `mkdir practica-tdd-tarifas`.
+
+
 ```bash
 mkdir practica-tdd-tarifas
 cd practica-tdd-tarifas
@@ -276,6 +284,9 @@ flowchart TB
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno `tarifa.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m7` · Ejecución: `cd academia-labs/node/cobertura`.
+
+
 ```js
 export function tarifa(kilos, urgente = false) {
   if (kilos <= 0) throw new RangeError('peso inválido');
@@ -373,6 +384,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno `src/app.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m7` · Ejecución: `mkdir practica-vitest-http`.
+
 ```bash
 mkdir practica-vitest-http
 cd practica-vitest-http
@@ -515,6 +529,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno terminal en `~/labs/node/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m7` · Ejecución: `mkdir practica-testcontainers`.
+
 ```bash
 mkdir practica-testcontainers
 cd practica-testcontainers
@@ -654,6 +671,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno `package-lock.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m7` · Ejecución: `mkdir practica-mocks-ci`.
+
 ```bash
 mkdir practica-mocks-ci
 cd practica-mocks-ci
@@ -806,6 +826,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m7` · Archivo/entorno terminal en `~/labs/node/m7` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/node/m7` · Ejecución: `mkdir practica-debug-testing`.
+
 ```bash
 mkdir practica-debug-testing
 cd practica-debug-testing
@@ -1245,3 +1268,5 @@ node --test --experimental-test-coverage
 ```
 
 Asegúrate de que las líneas cubiertas superan el umbral definido en tu workflow antes de abrir el pull request.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de pruebas de integración que levanta la API contra una base de datos real en Docker* en `~/labs/node/m7`. En el [Módulo 8: Async avanzado](/curso/node/8) tomarás exactamente esta base para construir **Patrones asíncronos avanzados**.

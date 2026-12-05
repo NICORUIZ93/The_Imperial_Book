@@ -343,257 +343,13 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
-   "topics": [
-    {
-     "title": "El Event Loop",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 1,
-      "fragment": "tema-1-el-event-loop"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Promesas",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 2,
-      "fragment": "tema-2-promesas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Promise.all, allSettled, race y any",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 3,
-      "fragment": "tema-3-promise-all-allsettled-race-y-any"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "El motor V8 — JIT y AST",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 4,
-      "fragment": "tema-4-el-motor-v8-jit-y-ast"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Stack, Heap y Garbage Collection",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 5,
-      "fragment": "tema-5-stack-heap-y-garbage-collection"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "6",
-   "kind": "current",
-   "title": null,
-   "topicCount": 7,
-   "topics": [
-    {
-     "title": "async/await sobre promesas",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 1,
-      "fragment": "tema-1-async-await-sobre-promesas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "try/catch en flujos asíncronos",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 2,
-      "fragment": "tema-2-try-catch-en-flujos-asincronos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "fetch API y AbortController",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 3,
-      "fragment": "tema-3-fetch-api-y-abortcontroller"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Reintentos y timeouts manuales",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 4,
-      "fragment": "tema-4-reintentos-y-timeouts-manuales"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Generadores — function*, yield y yield*",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 5,
-      "fragment": "tema-5-generadores-function-yield-y-yield"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Proxies y Reflect",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 6,
-      "fragment": "tema-6-proxies-y-reflect"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Streams web: leer una respuesta de fetch por partes",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 7,
-      "fragment": "tema-7-streams-web-leer-una-respuesta-de-fetch-por-partes"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "7",
-   "kind": "current",
-   "title": null,
-   "topicCount": 8,
-   "topics": [
-    {
-     "title": "ESM frente a CommonJS",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 1,
-      "fragment": "tema-1-esm-frente-a-commonjs"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tree-shaking y code-splitting",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 2,
-      "fragment": "tema-2-tree-shaking-y-code-splitting"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Vite y esbuild",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 3,
-      "fragment": "tema-3-vite-y-esbuild"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "package.json — exports, type y scripts",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 4,
-      "fragment": "tema-4-package-json-exports-type-y-scripts"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "import() dinámico e import.meta",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 5,
-      "fragment": "tema-5-import-dinamico-e-import-meta"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Webpack, Rollup y Babel/SWC",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 6,
-      "fragment": "tema-6-webpack-rollup-y-babel-swc"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Módulos ES a fondo: top-level await, ciclos de importación e import maps",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 7,
-      "fragment": "tema-7-modulos-es-a-fondo-top-level-await-ciclos-de-importacion-e-import-maps"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Cadena de suministro npm: lockfile, integridad y paquetes alterados",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 8,
-      "fragment": "tema-8-cadena-de-suministro-npm-lockfile-integridad-y-paquetes-alterados"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "8",
-   "kind": "current",
-   "title": null,
    "topicCount": 7,
    "topics": [
     {
      "title": "Selección y manipulación del DOM",
      "status": "actual",
      "current": {
-      "module": "8",
+      "module": "5",
       "order": 1,
       "fragment": "tema-1-seleccion-y-manipulacion-del-dom"
      },
@@ -604,7 +360,7 @@
      "title": "Delegación de eventos",
      "status": "actual",
      "current": {
-      "module": "8",
+      "module": "5",
       "order": 2,
       "fragment": "tema-2-delegacion-de-eventos"
      },
@@ -615,7 +371,7 @@
      "title": "Formularios y validación nativa",
      "status": "actual",
      "current": {
-      "module": "8",
+      "module": "5",
       "order": 3,
       "fragment": "tema-3-formularios-y-validacion-nativa"
      },
@@ -626,7 +382,7 @@
      "title": "Formularios accesibles: validar, anunciar y conservar la entrada",
      "status": "actual",
      "current": {
-      "module": "8",
+      "module": "5",
       "order": 4,
       "fragment": "tema-4-formularios-accesibles-validar-anunciar-y-conservar-la-entrada"
      },
@@ -637,7 +393,7 @@
      "title": "Web APIs — localStorage e IntersectionObserver",
      "status": "actual",
      "current": {
-      "module": "8",
+      "module": "5",
       "order": 5,
       "fragment": "tema-5-web-apis-localstorage-e-intersectionobserver"
      },
@@ -648,7 +404,7 @@
      "title": "ResizeObserver y MutationObserver",
      "status": "actual",
      "current": {
-      "module": "8",
+      "module": "5",
       "order": 6,
       "fragment": "tema-6-resizeobserver-y-mutationobserver"
      },
@@ -659,9 +415,253 @@
      "title": "requestAnimationFrame y requestIdleCallback",
      "status": "actual",
      "current": {
-      "module": "8",
+      "module": "5",
       "order": 7,
       "fragment": "tema-7-requestanimationframe-y-requestidlecallback"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 5,
+   "topics": [
+    {
+     "title": "El Event Loop",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-el-event-loop"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Promesas",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-promesas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Promise.all, allSettled, race y any",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-promise-all-allsettled-race-y-any"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El motor V8 — JIT y AST",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 4,
+      "fragment": "tema-4-el-motor-v8-jit-y-ast"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Stack, Heap y Garbage Collection",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 5,
+      "fragment": "tema-5-stack-heap-y-garbage-collection"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "async/await sobre promesas",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-async-await-sobre-promesas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "try/catch en flujos asíncronos",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-try-catch-en-flujos-asincronos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "fetch API y AbortController",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-fetch-api-y-abortcontroller"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Reintentos y timeouts manuales",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 4,
+      "fragment": "tema-4-reintentos-y-timeouts-manuales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Generadores — function*, yield y yield*",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 5,
+      "fragment": "tema-5-generadores-function-yield-y-yield"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Proxies y Reflect",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 6,
+      "fragment": "tema-6-proxies-y-reflect"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Streams web: leer una respuesta de fetch por partes",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 7,
+      "fragment": "tema-7-streams-web-leer-una-respuesta-de-fetch-por-partes"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "kind": "current",
+   "title": null,
+   "topicCount": 8,
+   "topics": [
+    {
+     "title": "ESM frente a CommonJS",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 1,
+      "fragment": "tema-1-esm-frente-a-commonjs"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tree-shaking y code-splitting",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 2,
+      "fragment": "tema-2-tree-shaking-y-code-splitting"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Vite y esbuild",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 3,
+      "fragment": "tema-3-vite-y-esbuild"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "package.json — exports, type y scripts",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 4,
+      "fragment": "tema-4-package-json-exports-type-y-scripts"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "import() dinámico e import.meta",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 5,
+      "fragment": "tema-5-import-dinamico-e-import-meta"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Webpack, Rollup y Babel/SWC",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 6,
+      "fragment": "tema-6-webpack-rollup-y-babel-swc"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Módulos ES a fondo: top-level await, ciclos de importación e import maps",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 7,
+      "fragment": "tema-7-modulos-es-a-fondo-top-level-await-ciclos-de-importacion-e-import-maps"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cadena de suministro npm: lockfile, integridad y paquetes alterados",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 8,
+      "fragment": "tema-8-cadena-de-suministro-npm-lockfile-integridad-y-paquetes-alterados"
      },
      "sources": [],
      "courseSources": []
@@ -790,62 +790,10 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Routing manual con History API",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 1,
-      "fragment": "tema-1-routing-manual-con-history-api"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Estado de aplicación con un store propio",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 2,
-      "fragment": "tema-2-estado-de-aplicacion-con-un-store-propio"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Consumo de una API real con manejo de errores",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 3,
-      "fragment": "tema-3-consumo-de-una-api-real-con-manejo-de-errores"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Conectando todo — el patrón completo de una SPA",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 4,
-      "fragment": "tema-4-conectando-todo-el-patron-completo-de-una-spa"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "12",
-   "kind": "current",
-   "title": null,
-   "topicCount": 4,
-   "topics": [
-    {
      "title": "Datos no confiables y seguridad en el navegador",
      "status": "actual",
      "current": {
-      "module": "12",
+      "module": "11",
       "order": 1,
       "fragment": "tema-1-datos-no-confiables-y-seguridad-en-el-navegador"
      },
@@ -856,7 +804,7 @@
      "title": "Memoria administrada no significa memoria infinita",
      "status": "actual",
      "current": {
-      "module": "12",
+      "module": "11",
       "order": 2,
       "fragment": "tema-2-memoria-administrada-no-significa-memoria-infinita"
      },
@@ -867,7 +815,7 @@
      "title": "Errores útiles sin convertir usuarios en sensores involuntarios",
      "status": "actual",
      "current": {
-      "module": "12",
+      "module": "11",
       "order": 3,
       "fragment": "tema-3-errores-utiles-sin-convertir-usuarios-en-sensores-involuntarios"
      },
@@ -878,7 +826,7 @@
      "title": "Compatibilidad, idioma y tiempo son requisitos de datos",
      "status": "actual",
      "current": {
-      "module": "12",
+      "module": "11",
       "order": 4,
       "fragment": "tema-4-compatibilidad-idioma-y-tiempo-son-requisitos-de-datos"
      },
@@ -888,7 +836,7 @@
    ]
   },
   {
-   "id": "13",
+   "id": "12",
    "kind": "current",
    "title": null,
    "topicCount": 15,
@@ -897,7 +845,7 @@
      "title": "TypeScript avanzado",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 1,
       "fragment": "tema-1-typescript-avanzado"
      },
@@ -908,7 +856,7 @@
      "title": "Workers y ejecución fuera del hilo principal",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 2,
       "fragment": "tema-2-workers-y-ejecucion-fuera-del-hilo-principal"
      },
@@ -919,7 +867,7 @@
      "title": "Bundlers y optimización",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 3,
       "fragment": "tema-3-bundlers-y-optimizacion"
      },
@@ -930,7 +878,7 @@
      "title": "Accesibilidad web",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 4,
       "fragment": "tema-4-accesibilidad-web"
      },
@@ -941,7 +889,7 @@
      "title": "Web3 y machine learning en navegador",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 5,
       "fragment": "tema-5-web3-y-machine-learning-en-navegador"
      },
@@ -952,7 +900,7 @@
      "title": "Geolocalización, permisos y precisión GPS",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 6,
       "fragment": "tema-6-geolocalizacion-permisos-y-precision-gps"
      },
@@ -963,7 +911,7 @@
      "title": "sessionStorage, cookies e IndexedDB",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 7,
       "fragment": "tema-7-sessionstorage-cookies-e-indexeddb"
      },
@@ -974,7 +922,7 @@
      "title": "Expresiones regulares avanzadas y Unicode",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 8,
       "fragment": "tema-8-expresiones-regulares-avanzadas-y-unicode"
      },
@@ -985,7 +933,7 @@
      "title": "Patrones Factory, Strategy, Observer y Pub/Sub",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 9,
       "fragment": "tema-9-patrones-factory-strategy-observer-y-pub-sub"
      },
@@ -996,7 +944,7 @@
      "title": "WebSocket y comunicación en tiempo real",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 10,
       "fragment": "tema-10-websocket-y-comunicacion-en-tiempo-real"
      },
@@ -1007,7 +955,7 @@
      "title": "Typed Arrays, ArrayBuffer y DataView",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 11,
       "fragment": "tema-11-typed-arrays-arraybuffer-y-dataview"
      },
@@ -1018,7 +966,7 @@
      "title": "ECMAScript moderno, Temporal e iterator helpers",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 12,
       "fragment": "tema-12-ecmascript-moderno-temporal-e-iterator-helpers"
      },
@@ -1029,7 +977,7 @@
      "title": "Gestión explícita de recursos: using, await using y DisposableStack",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 13,
       "fragment": "tema-13-gestion-explicita-de-recursos-using-await-using-y-disposablestack"
      },
@@ -1040,7 +988,7 @@
      "title": "WebAssembly con Rust o C",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 14,
       "fragment": "tema-14-webassembly-con-rust-o-c"
      },
@@ -1051,9 +999,61 @@
      "title": "Service Workers, PWA y estrategias de caché",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 15,
       "fragment": "tema-15-service-workers-pwa-y-estrategias-de-cache"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "kind": "current",
+   "title": null,
+   "topicCount": 4,
+   "topics": [
+    {
+     "title": "Routing manual con History API",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 1,
+      "fragment": "tema-1-routing-manual-con-history-api"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Estado de aplicación con un store propio",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 2,
+      "fragment": "tema-2-estado-de-aplicacion-con-un-store-propio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Consumo de una API real con manejo de errores",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 3,
+      "fragment": "tema-3-consumo-de-una-api-real-con-manejo-de-errores"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Conectando todo — el patrón completo de una SPA",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 4,
+      "fragment": "tema-4-conectando-todo-el-patron-completo-de-una-spa"
      },
      "sources": [],
      "courseSources": []

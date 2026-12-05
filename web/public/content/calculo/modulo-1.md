@@ -1,342 +1,261 @@
-# Módulo 1: Límites y continuidad
+# Módulo 1: Límites, formas indeterminadas y continuidad
 
-Antes de derivar o integrar necesitas dominar una sola idea: **acercarse**. No es teoría abstracta: en ingeniería de control, el valor en el que un sistema se estabiliza en régimen permanente es exactamente un límite. Aquí vas a entenderlo desde la intuición, la demostración algebraica y la verificación en Python.
+> **Tu punto de partida real:** Ya dominas funciones y tasas promedio sobre intervalos \([a, b]\). Ahora das el paso decisivo que separa el álgebra del cálculo: analizar qué ocurre cuando te acercas arbitrariamente a un punto \(x = a\) sin tocarlo (**límite**), resolver el famoso bloqueo \(\frac{0}{0}\) y verificar la **continuidad** con SymPy.
 
-**Al terminar este módulo podrás:**
-
-- Explicar qué es un límite con una imagen mental y con notación formal.
-- Resolver indeterminaciones del tipo \(0/0\) mediante factorización y simplificación.
-- Determinar cuándo un límite bilateral no existe comparando sus límites laterales.
-- Verificar si una función es continua en un punto \(a\).
+> **De dónde venimos:** En el [Módulo 0: Funciones y tasas](/curso/calculo/0) cerraste *Script verificador de funciones, tasas promedio y entorno Python + SymPy/NumPy listo*. Ahora abres `~/labs/calculo/m1` dentro del proyecto **Laboratorio interactivo de cálculo y optimización** para dar el siguiente paso lógico: **Límites, formas indeterminadas y continuidad**.
 
 ## Aprende construyendo
 
-### Tema 1: La idea de "acercarse" · Básico · 40 min
+### Tema 1: El concepto de límite: acercarse arbitrariamente sin exigir evaluar en el punto · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- distinguir entre el valor de una función en un punto \(f(a)\) y su límite \(\lim_{x \to a} f(x)\);
-- aproximar numéricamente y calcular simbólicamente un límite cuando \(f(a)\) no está definido.
+Al finalizar este tema podrás:
+- distinguir entre **el valor en el punto \(f(a)\)** y **el destino al acercarse \(\lim_{x \to a} f(x)\)**;
+- evaluar numéricamente la tendencia de una función alrededor de \(a\) por ambos lados;
+- explicar cuándo un límite finito **no existe** (divergencia a infinito u oscilación).
 
-**Conceptos clave:** límite, vecindad, indeterminación, límite finito
+> **Antes de seguir:** Un límite no pregunta qué vale \(f(x)\) *exactamente encima* de \(x = a\); pregunta hacia qué altura apunta la gráfica cuando miras en una vecindad cada vez más estrecha alrededor de \(a\).
 
-#### El problema
-Queremos saber cómo se comporta la función \(f(x) = \frac{\sin(x)}{x}\) cerca de \(x = 0\). Si intentas sustituir \(x = 0\) directamente obtienes \(\frac{0}{0}\), una división indefinida. ¿Significa eso que la función explota o desaparece cerca de cero?
+> **Problema real:** Al medir la relación \(\frac{\sin(x)}{x}\) cerca de \(x = 0\) en procesamiento de señales (*función sinc*), sustituir `x = 0` produce `0 / 0`, pero toda la gráfica alrededor apunta suavemente hacia `1`.
 
-#### Glosario del tema
+> **Modelo mental:** Imagina que caminas sobre una carretera recta hacia el kilómetro `3`, donde han puesto un pequeño agujero de alcantarilla de ancho cero justo sobre la marca `3.000...`. Aunque no puedes pisar exactamente el punto `3` (porque \(f(3)\) está indefinido), cualquier persona que observe tus pasos en `2.9`, `2.99`, `2.999` y `3.001` sabe con absoluta certeza hacia qué altura vas: ese destino único es el **límite** \(\lim_{x \to 3} f(x) = L\).
 
-**límite**
-- **Definición técnica:** valor \(L\) al que se aproxima \(f(x)\) cuando \(x\) se acerca arbitrariamente a \(a\) sin llegar necesariamente a ser igual a \(a\), denotado \(\lim_{x \to a} f(x) = L\).
-- **En palabras sencillas:** hacia qué altura apunta la gráfica cuando caminas hacia \(a\), aunque justo en \(a\) haya un hueco.
-- **Dónde se rompe la comparación:** caminar hacia una pared ocurre en pasos discretos, mientras que en los reales siempre hay infinitos puntos entre tú y \(a\).
-- **Ejemplo:** \(\lim_{x \to 0} \frac{\sin(x)}{x} = 1\), aunque \(\frac{\sin(0)}{0}\) no exista.
-- **Error típico:** asumir que si \(f(a)\) no está definido, entonces el límite tampoco existe.
-
-**indeterminación**
-- **Definición técnica:** expresión resultante de una sustitución directa (como \(0/0\) o \(\infty/\infty\)) que no determina por sí sola el valor del límite.
-- **En palabras sencillas:** una señal de «aquí falta trabajo algebraico antes de concluir».
-- **Dónde se rompe la comparación:** \(1/0\) sí indica una asíntota o divergencia; \(0/0\) puede converger a `0`, `1`, `6` o cualquier número según la función.
-- **Ejemplo:** al sustituir \(x = 0\) en \(\sin(x)/x\) aparece \(0/0\), pero el límite real vale `1`.
-- **Error típico:** escribir `0/0 = 0` o `0/0 = 1` sin analizar la función.
-
-#### CÓMO FUNCIONA
-
-##### 1. La idea en lenguaje sencillo
-Imagina que caminas hacia una puerta y en cada paso avanzas la mitad de lo que te falta. Nunca pisas la línea exacta de la puerta, pero cualquiera que te observe sabe exactamente hacia qué punto te diriges. Un límite mide ese destino.
-
-![Acercándose a un punto por los dos lados](content/figures/calculo/limite-acercarse.svg)
-
-##### 2. Definición formal y vocabulario
-Escribimos \(\lim_{x \to a} f(x) = L\) cuando podemos hacer que \(f(x)\) esté tan cerca de \(L\) como queramos, tomando \(x\) suficientemente cerca de \(a\) (con \(x \neq a\)). El punto \(x = a\) queda excluido de la pregunta: solo importa lo que ocurre en su **vecindad**.
-
-##### 3. Cómo funciona por dentro, paso a paso
-Para evaluar \(\sin(x)/x\) cerca de \(0\):
-1. Probamos valores cercanos positivos y negativos (`0.5`, `0.1`, `0.01`, `-0.01`).
-2. Observamos que tanto \(\sin(x)\) como \(x\) tienden a `0` casi al mismo ritmo.
-3. Su cociente se estabiliza cada vez más cerca de `1`.
+#### Cómo funciona
 
 ```mermaid
 flowchart LR
-  A["x = 0.5 → 0.95885"] --> B["x = 0.1 → 0.99833"]
-  B --> C["x = 0.01 → 0.99998"]
-  C --> D["Límite en x → 0 es 1"]
+  Izq["x = 2.99 -> f(x) = 5.99"] --> Dest["Límite cuando x -> 3 es L = 6"]
+  Der["x = 3.01 -> f(x) = 6.01"] --> Dest
+  Hueco["Aunque f(3) sea indefinido o distinto"] -.->|"No impide existencia del límite"| Dest
 ```
 
-##### 4. Reglas, variantes y casos límite
-Un límite existe como número real finito solo cuando los valores de \(f(x)\) se estabilizan alrededor de un único número \(L\). Si oscilan sin parar (como \(\sin(1/x)\) en \(0\)) o crecen sin cota (como \(1/x^2\) en \(0\)), el límite finito no existe.
+1. **Vecindad excluida (\(x \neq a\)):** El límite analiza valores cercanos por izquierda y derecha ignorando lo que pase justo en \(x = a\).
+2. **Condición de existencia:** Debe estabilizarse hacia un **único número real finito** \(L\).
+3. **Causas de no existencia:** El límite no existe si por la izquierda va a un número y por la derecha a otro (salto), si crece sin cota hacia \(\pm\infty\) o si oscila infinitamente rápido como \(\sin(1/x)\) cerca de `0`.
 
-##### 5. Relación con lo que ya sabes y lo que viene
-Este concepto fundamenta el Tema 2 (resolver \(0/0\) por factorización) y es la base directa de la derivada en el Módulo 2: \(\lim_{h \to 0} \frac{f(x+h)-f(x)}{h}\).
-
-#### Problema resuelto 1.1
-Aproxima numéricamente \(\frac{\sin(x)}{x}\) para \(x \in \{0.5, 0.1, 0.01\}\) y confirma el límite exacto con SymPy.
-
-**Razonamiento:**
-1. Evaluamos `N(sin(v)/v, 6)` en valores decrecientes hacia `0`.
-2. Calculamos el límite simbólico con `limit(sin(x)/x, x, 0)`.
-
-```python
-# limite_aproximacion.py
-from sympy import sin, limit, Symbol, N
-
-x = Symbol('x')
-for v in [0.5, 0.1, 0.01]:
-    print(f"x={v}: sin(x)/x = {N(sin(v)/v, 6)}")
-print("se acerca a:", limit(sin(x)/x, x, 0))
-```
-
-```text
-x=0.5: sin(x)/x = 0.958851
-x=0.1: sin(x)/x = 0.998334
-x=0.01: sin(x)/x = 0.999983
-se acerca a: 1
-```
-
-> **Error común.** Evaluar `sin(x)/x` en grados en lugar de radianes cambia el límite a \(\pi/180 \approx 0.01745\). En cálculo todas las funciones trigonométricas trabajan en **radianes**.
-
-> **Buena práctica.** Cuando dudes si una expresión tiene límite, evalúala en `a ± 0.01` y `a ± 0.001` antes de concluir.
-
-#### Checkpoint 1.1
-Si \(f(2)\) no está definido porque hay un hueco en la gráfica, ¿significa automáticamente que \(\lim_{x \to 2} f(x)\) no existe?
-
-Respuesta: No. El límite depende de los valores alrededor de `2`, no de lo que ocurra exactamente en `x = 2`.
+#### Glosario del tema
+- **Límite (\(\lim_{x \to a} f(x) = L\)):** Valor único \(L\) al cual se aproxima \(f(x)\) tanto como queramos tomando \(x\) suficientemente cercano a \(a\) con \(x \neq a\).
+- **Vecindad perforada:** Intervalo abierto alrededor de \(a\) excluyendo al propio punto \(a\), donde se observa la tendencia de la función.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Ejecuta la aproximación en Python
-Guarda `limite_aproximacion.py` y ejecútalo en tu terminal para ver la convergencia hacia `1`.
+#### Implementación paso a paso
 
-#### Paso 2 · Prueba por el lado negativo
-Agrega `-0.5`, `-0.1` y `-0.01` a la lista `for v in [...]` y comprueba que también converge a `1`.
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m1` · Archivo/entorno terminal en `~/labs/calculo/m1` · Estado previo: arrancas limpio en `~/labs/calculo/m1` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
 
-#### Resumen
-- El límite pregunta **hacia dónde apunta \(f(x)\)** cerca de \(a\), ignorando \(f(a)\).
-- `0/0` es una **indeterminación**, no una respuesta final.
-- Las funciones trigonométricas en cálculo siempre se miden en **radianes**.
+Comprueba en Python con NumPy la aproximación bilateral hacia \(x = 0\) de \(\frac{\sin(x)}{x}\) y confróntala contra el valor exacto en SymPy:
+
+```bash
+python3 - << 'EOF'
+import numpy as np
+import sympy as sp
+
+xs = np.array([-0.1, -0.01, -0.001, 0.001, 0.01, 0.1])
+vals = np.sin(xs) / xs
+for x_val, y_val in zip(xs, vals):
+    print(f"x = {x_val:7.3f} -> sin(x)/x = {y_val:.8f}")
+
+x = sp.Symbol('x')
+print("Límite simbólico exacto:", sp.limit(sp.sin(x) / x, x, 0))
+EOF
+```
+
+> **Salida esperada:** Muestra los valores simétricos acercándose a `0.99999983` por izquierda y derecha, y `sp.limit` confirma el valor exacto `1`.
+
+> **Trampa común:** Asumir que si \(f(a)\) está indefinido entonces \(\lim_{x \to a} f(x)\) no existe: de hecho, ¡los límites más útiles del cálculo (incluyendo todas las derivadas) tienen la forma \(0/0\) al sustituir directamente!
+
+> **Si algo falla:**
+> - **En NumPy aparece `RuntimeWarning: invalid value encountered in divide` si incluyes `0.0` en `xs`:** Nunca incluyas exactamente el punto problemático `a` dentro del vector de prueba numérica; acércate por ambos lados.
+
+> **Dudas frecuentes:**
+> - *¿Y si la función tiene un «punto saltado» donde \(f(3) = 99\) pero el límite es `6`?* El límite sigue siendo `6`; lo que falla en ese caso es la **continuidad**, no el límite.
 
 #### Ejercicio verificable 1
-¿Qué valor imprime `limit((1 - cos(x))/x, x, 0)` en SymPy?
+¿Cuál es el valor de \(\lim_{x \to 0} \frac{\sin(x)}{x}\) (con \(x\) en radianes), aunque en \(x = 0\) aparezca \(\frac{0}{0}\)?
 
-Respuesta esperada: `0`
-
-#### En el trabajo
-En ingeniería de control y procesamiento de señales, el teorema del valor final usa \(\lim_{t \to \infty} y(t)\) para predecir en qué estado se estabilizará un sistema físico sin necesidad de simularlo indefinidamente.
-
+**Respuesta esperada:** 1
 </details>
 
-### Tema 2: El caso 0/0 (el que confunde a todos) · Básico · 45 min
+### Tema 2: Límites laterales, asíntotas y resolución algebraica de la forma indeterminada `0/0` · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- identificar cuándo una sustitución directa produce una indeterminación \(0/0\);
-- eliminar el factor común que anula el denominador para calcular el límite exacto.
+Al finalizar este tema podrás:
+- evaluar **límites laterales** por la izquierda (\(x \to a^-\)) y por la derecha (\(x \to a^+\)) para detectar saltos;
+- resolver la indeterminación **\(\frac{0}{0}\)** en papel mediante **factorización** o **racionalización con el conjugado**;
+- identificar **asíntotas verticales** (cuando \(k/0\) con \(k \neq 0\)) y **horizontales** (\(x \to \pm\infty\)).
 
-**Conceptos clave:** factorización, discontinuidad evitable, cancelación algebraica
+> **Antes de seguir:** Cuando sustituyes \(x = a\) y obtienes \(\frac{5}{0}\), ya sabes que el módulo diverge (asíntota vertical); pero cuando obtienes **\(\frac{0}{0}\)**, numerador y denominador compiten por llegar a cero y el álgebra decide quién gana.
 
-#### El problema
-Al calcular \(\lim_{x \to 3} \frac{x^2 - 9}{x - 3}\), sustituir \(x = 3\) arroja \(\frac{0}{0}\). Necesitamos un método sistemático para saber a qué altura exacta apunta la función alrededor de \(x = 3\).
+> **Problema real:** Necesitas calcular \(\lim_{x \to 3} \frac{x^2 - 9}{x - 3}\). Al evaluar `x = 3` obtienes `0 / 0`. Sin simplificar algebraicamente el factor que anula ambos lados, no puedes saber si el límite vale `0`, `1` o `6`.
+
+> **Modelo mental:** En una indeterminación \(\frac{0}{0}\), el factor culpable \((x - a)\) está oculto arriba y abajo como un candado compartido: si **factorizas** (\(x^2 - 9 = (x - 3)(x + 3)\)) o multiplicas por el **conjugado** cuando hay raíces, cancelas el factor \((x - 3)\) (válido porque en un límite \(x \neq 3\)) y queda una expresión limpia donde ya puedes sustituir directo:
+
+\[
+\lim_{x \to 3} \frac{x^2 - 9}{x - 3} = \lim_{x \to 3} \frac{(x - 3)(x + 3)}{x - 3} = \lim_{x \to 3} (x + 3) = 6
+\]
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Eval["Sustituir x = a en P(x)/Q(x)"] -->|"Número / Número != 0"| Direct["Resultado directo"]
+  Eval -->|"k / 0 (k != 0)"| Asym["Asíntota vertical (revisar laterales +/- oo)"]
+  Eval -->|"0 / 0 (Indeterminado)"| Alg["Factorizar o multiplicar por conjugado -> Cancelar (x - a)"]
+  Alg --> Direct
+```
+
+1. **Existencia bilateral:** \(\lim_{x \to a} f(x) = L\) existe si y solo si \(\lim_{x \to a^-} f(x) = \lim_{x \to a^+} f(x) = L\). En funciones como \(\frac{|x|}{x}\), por la izquierda tiende a `-1` y por la derecha a `+1`, así que el límite bilateral **no existe**.
+2. **Factorización:** Para polinomios que dan `0` en \(x = a\), sabes por el teorema del resto que \((x - a)\) es factor común tanto arriba como abajo.
+3. **Conjugado para raíces:** Si aparece \(\frac{\sqrt{x} - 2}{x - 4}\), multiplica arriba y abajo por \((\sqrt{x} + 2)\) para aprovechar \((u - v)(u + v) = u^2 - v^2\).
 
 #### Glosario del tema
-
-**discontinuidad evitable**
-- **Definición técnica:** punto \(a\) donde \(\lim_{x \to a} f(x)\) existe y es finito, pero no coincide con \(f(a)\) o \(f(a)\) no está definido.
-- **En palabras sencillas:** un hueco puntual en la gráfica que se puede tapar asignando un único punto.
-- **Dónde se rompe la comparación:** si la gráfica da un salto de altura o se va al infinito, ya no es evitable.
-- **Ejemplo:** \(f(x) = \frac{x^2 - 9}{x - 3}\) tiene una discontinuidad evitable en \(x = 3\) con límite `6`.
-- **Error típico:** cancelar \((x - 3)\) y afirmar que la función original es igual a \(x + 3\) en *todo* punto (difieren justo en \(x = 3\)).
-
-#### CÓMO FUNCIONA
-
-##### 1. La idea en lenguaje sencillo
-Cuando numerador y denominador se hacen cero en \(x = a\), ambos esconden el factor \((x - a)\). Como en un límite \(x\) se acerca a \(a\) pero **nunca vale \(a\)**, ese factor es distinto de cero y podemos simplificarlo.
-
-##### 2. Definición formal y vocabulario
-Si \(P(a) = 0\) y \(Q(a) = 0\) en un cociente polinómico \(\frac{P(x)}{Q(x)}\), el teorema del factor garantiza que ambos polinomios son divisibles por \((x - a)\).
-
-##### 3. Cómo funciona por dentro, paso a paso
-1. Verifica que al sustituir \(x = 3\) da \(0/0\).
-2. Factoriza el numerador: \(x^2 - 9 = (x - 3)(x + 3)\).
-3. Cancela \((x - 3)\) (válido porque \(x \neq 3\) en el límite).
-4. Evalúa la expresión equivalente: \(\lim_{x \to 3} (x + 3) = 3 + 3 = 6\).
-
-##### 4. Reglas, variantes y casos límite
-Solo puedes cancelar factores que **multiplican** a todo el numerador y a todo el denominador. Nunca canceles términos que están sumando o restando. Si tras simplificar el denominador sigue siendo `0` pero el numerador ya no es `0`, el límite no es finito (hay asíntota vertical).
-
-##### 5. Relación con lo que ya sabes y lo que viene
-Toda derivada usa exactamente este truco: en \(\frac{(x+h)^2 - x^2}{h}\), expandes y cancelas la `h` que anula el denominador antes de tomar \(h \to 0\).
-
-#### Problema resuelto 2.1
-Calcula \(\lim_{x \to 2} \frac{x^2 - 4}{x - 2}\) a mano y confírmalo con SymPy.
-
-**Razonamiento:**
-1. Sustituir \(x = 2\) produce \(\frac{4 - 4}{2 - 2} = \frac{0}{0}\).
-2. Factorizamos la diferencia de cuadrados: \(x^2 - 4 = (x - 2)(x + 2)\).
-3. Simplificamos \((x - 2)\) para \(x \neq 2\) y evaluamos \(x + 2\) en \(2\), obteniendo `4`.
-
-```python
-# factorizacion_limite.py
-from sympy import Symbol, limit, factor
-
-x = Symbol('x')
-print("factor:", factor(x**2 - 4))
-print("limite:", limit((x**2 - 4) / (x - 2), x, 2))
-```
-
-```text
-factor: (x - 2)*(x + 2)
-limite: 4
-```
-
-> **Error común.** Cancelar sumandos sueltos: en \(\frac{x^2 - 4}{x - 2}\), tachar `x` con `x` o `-4` con `-2` rompe por completo la igualdad algebraica.
-
-> **Buena práctica.** Factoriza explícitamente numerador y denominador antes de tachar factores; te protege de errores de signo.
-
-#### Checkpoint 2.1
-¿Cuál es el valor de \(\lim_{x \to 5} \frac{x^2 - 25}{x - 5}\)?
-
-Respuesta: `10`, porque \(\frac{(x - 5)(x + 5)}{x - 5} = x + 5\) para \(x \neq 5\), y \(5 + 5 = 10\).
+- **Límites laterales (\(x \to a^-\), \(x \to a^+\)):** Límites evaluados restringiendo \(x\) exclusivamente a valores menores que \(a\) (izquierda) o mayores que \(a\) (derecha).
+- **Forma indeterminada \(0/0\):** Cociente donde numerador y denominador tienden simultáneamente a cero, requiriendo simplificación algebraica o análisis adicional para hallar su límite real.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Verifica la factorización y el límite
-Ejecuta `python3 factorizacion_limite.py` y comprueba que SymPy entrega `(x - 2)*(x + 2)` y `4`.
+#### Implementación paso a paso
 
-#### Paso 2 · Resuelve y comprueba un caso cúbico
-Calcula en papel \(\lim_{x \to 1} \frac{x^3 - 1}{x - 1}\) y agrega `print(limit((x**3 - 1)/(x - 1), x, 1))` al script para validar tu resultado.
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m1` · Archivo/entorno terminal en `~/labs/calculo/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/calculo/m1` · Ejecución: `python3 - << 'EOF'`.
 
-#### Resumen
-- La forma \(0/0\) indica un factor común \((x - a)\) oculto en numerador y denominador.
-- Como \(x \neq a\) durante el límite, es válido cancelar \((x - a)\) y luego evaluar.
+Verifica en SymPy la cancelación algebraica con `sp.factor` y `sp.cancel`, los límites laterales en una discontinuidad de salto y una asíntota horizontal al infinito:
+
+```bash
+python3 - << 'EOF'
+import sympy as sp
+
+x = sp.Symbol('x')
+expr_pol = (x**2 - 9) / (x - 3)
+expr_raiz = (sp.sqrt(x) - 2) / (x - 4)
+salto = sp.Abs(x) / x
+
+print("Simplificado polinomial:", sp.cancel(expr_pol), "| Límite x->3:", sp.limit(expr_pol, x, 3))
+print("Límite con raíz x->4:   ", sp.limit(expr_raiz, x, 4))
+print("Lateral izq |x|/x en 0: ", sp.limit(salto, x, 0, '-'))
+print("Lateral der |x|/x en 0: ", sp.limit(salto, x, 0, '+'))
+print("Asíntota x->oo (2x+1)/(x-3):", sp.limit((2*x + 1)/(x - 3), x, sp.oo))
+EOF
+```
+
+> **Salida esperada:** Imprime `x + 3` y límite `6`, límite con raíz `1/4`, laterales `-1` y `+1` (confirmando que el bilateral no existe) y límite al infinito `2`.
+
+> **Trampa común:** Olvidar el signo de los laterales en `sp.limit(expr, x, a, dir='-')`: en Python, `sp.limit(1/x, x, 0)` sin indicar dirección suele asumir `+` (`oo`), ocultando que por la izquierda tiende a `-oo`! Revisa siempre ambos lados cuando sospeches discontinuidad o asíntota.
+
+> **Si algo falla:**
+> - **Al multiplicar por el conjugado olvidas multiplicar también el denominador (o numerador) opuesto:** Multiplica siempre por \(\frac{\text{conjugado}}{\text{conjugado}} = 1\) para no alterar el valor de la expresión.
+
+> **Dudas frecuentes:**
+> - *¿Cómo calculo límites cuando \(x \to \infty\) en cocientes de polinomios?* Divide numerador y denominador entre la mayor potencia de \(x\) del denominador: todos los términos \(c / x^k \to 0\) y queda inmediatamente la razón de coeficientes dominantes.
 
 #### Ejercicio verificable 2
-¿Qué valor imprime `limit((x**3 - 1)/(x - 1), x, 1)` en SymPy?
+Calcula manualmente simplificando el conjugado y verifica con SymPy el valor de \(\lim_{x \to 4} \frac{\sqrt{x} - 2}{x - 4}\).
 
-Respuesta esperada: `3`
-
-#### En el trabajo
-En algoritmos numéricos de gráficos 3D y simulación física, las divisiones \(0/0\) cercanas a puntos singulares causan valores `NaN` en pantalla; simplificar algebraicamente la fórmula antes de programarla elimina la singularidad numérica.
-
+**Respuesta esperada:** 1/4|0.25
 </details>
 
-### Tema 3: Cuándo NO existe, y continuidad · Básico · 40 min
+### Tema 3: Continuidad en un punto e intervalo, y verificación exacta con `sympy.limit` · Básico · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- calcular límites laterales por izquierda (\(x \to a^-\)) y por derecha (\(x \to a^+\));
-- aplicar las tres condiciones formales de continuidad en un punto.
+Al finalizar este tema podrás:
+- verificar las **tres condiciones formales de continuidad** en un punto \(x = a\);
+- clasificar discontinuidades **evitables (removibles)**, **de salto** e **infinitas**;
+- analizar la continuidad de funciones clave en ingeniería y ML (sigmoide, escalón de Heaviside, ReLU).
 
-**Conceptos clave:** límite lateral, discontinuidad de salto, continuidad
+> **Antes de seguir:** En optimización e ingeniería, las funciones continuas se comportan de manera predecible: pequeños cambios en la entrada provocan pequeños cambios en la salida, sin saltos bruscos que rompan los algoritmos de búsqueda.
 
-#### El problema
-No todas las funciones apuntan al mismo lugar desde ambos lados: un interruptor eléctrico pasa instantáneamente de `0 V` a `5 V` en \(t = 0\). ¿Cómo describimos matemáticamente ese salto y por qué decimos que la señal no es continua?
+> **Problema real:** Un controlador o red neuronal usa la función escalón de Heaviside (\(0\) si \(x < 0\), \(1\) si \(x \ge 0\)). Justo en \(x = 0\) da un salto repentino: no es continua y su derivada falla, motivo por el cual ML moderno usa funciones continuas suaves como Sigmoide o continuas en todo punto como **ReLU** (\(\max(0, x)\)).
+
+> **Modelo mental:** Una gráfica es **continua** en un intervalo si puedes dibujarla de un solo trazo sin levantar el lápiz del papel. Para no levantar el lápiz justo al pasar por \(x = a\) hacen falta exactamente tres cosas:
+> 1. Que exista el punto donde apoyar el lápiz (\(f(a)\) está definido).
+> 2. Que los dos caminos se junten en el mismo sitio (\(\lim_{x \to a} f(x)\) existe).
+> 3. Que el punto pintado caiga justo encima de donde se juntan los caminos (\(\lim_{x \to a} f(x) = f(a)\)).
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  C1["1. ¿f(a) está definido?"] -->|"Sí"| C2["2. ¿Límite izq == Límite der = L?"]
+  C2 -->|"Sí"| C3["3. ¿L == f(a)?"]
+  C3 -->|"Sí"| Cont["Continua en x = a"]
+  C3 -->|"No"| Disc["Discontinuidad (evitable si falla 1 o 3; salto si falla 2)"]
+```
+
+1. **Discontinuidad evitable:** El límite \(L\) existe finito, pero hay un hueco o un punto desplazado en \(a\); se repara redefiniendo \(f(a) = L\).
+2. **Discontinuidad de salto:** Los límites laterales son finitos pero distintos (`lim- != lim+`), como en una función escalón o tarifas por tramos.
+3. **Teorema del Valor Intermedio (TVI):** Si \(f\) es continua en \([a, b]\) y \(f(a)\) tiene distinto signo que \(f(b)\), seguro existe al menos una raíz \(c \in (a, b)\) con \(f(c) = 0\) (base del método de bisección para encontrar raíces en código).
 
 #### Glosario del tema
-
-**límite lateral**
-- **Definición técnica:** valor al que tiende \(f(x)\) cuando \(x\) se aproxima a \(a\) exclusivamente por valores menores que \(a\) (\(x \to a^-\)) o exclusivamente por valores mayores que \(a\) (\(x \to a^+\)).
-- **En palabras sencillas:** mirar hacia dónde apunta la gráfica viniendo solo desde la izquierda o solo desde la derecha.
-- **Dónde se rompe la comparación:** un límite lateral puede existir perfectamente aunque el límite bilateral no exista.
-- **Ejemplo:** para \(|x|/x\), el límite por izquierda en `0` es `-1` y por derecha es `1`.
-- **Error típico:** evaluar solo por la derecha y dar por hecho que por la izquierda vale lo mismo.
-
-**continuidad**
-- **Definición técnica:** propiedad de \(f\) en \(a\) que se cumple cuando existen \(f(a)\) y \(\lim_{x \to a} f(x)\), y además \(\lim_{x \to a} f(x) = f(a)\).
-- **En palabras sencillas:** poder trazar la curva alrededor de \(a\) sin levantar el lápiz del papel.
-- **Dónde se rompe la comparación:** algunas funciones tienen saltos en infinitos puntos racionales y no se pueden dibujar, pero la regla de las tres condiciones sigue decidiendo con precisión.
-- **Ejemplo:** \(f(x) = x^2\) es continua en todo \(\mathbb{R}\) porque en cada \(a\) su límite coincide con \(a^2\).
-- **Error típico:** comprobar solo que el límite existe y olvidar verificar si coincide con \(f(a)\).
-
-#### CÓMO FUNCIONA
-
-##### 1. La idea en lenguaje sencillo
-Si dos personas caminan hacia el mismo puente desde orillas opuestas y una llega al nivel del río mientras la otra llega a diez metros de altura, el camino está roto: no hay un único punto de encuentro.
-
-##### 2. Definición formal y vocabulario
-El límite bilateral \(\lim_{x \to a} f(x) = L\) existe **si y solo si** ambos límites laterales existen y son iguales:
-\[
-\lim_{x \to a^-} f(x) = \lim_{x \to a^+} f(x) = L
-\]
-Además, \(f\) es **continua en \(a\)** si cumple simultáneamente: (1) \(f(a)\) existe, (2) \(\lim_{x \to a} f(x)\) existe y (3) \(\lim_{x \to a} f(x) = f(a)\).
-
-##### 3. Cómo funciona por dentro, paso a paso
-Analizamos \(f(x) = \frac{|x|}{x}\) en \(a = 0\):
-1. Si \(x < 0\), \(|x| = -x\), por lo que \(f(x) = \frac{-x}{x} = -1\). Así, \(\lim_{x \to 0^-} f(x) = -1\).
-2. Si \(x > 0\), \(|x| = x\), por lo que \(f(x) = \frac{x}{x} = 1\). Así, \(\lim_{x \to 0^+} f(x) = 1\).
-3. Como \(-1 \neq 1\), el límite bilateral en `0` **no existe** y la función es discontinua en `0`.
-
-##### 4. Reglas, variantes y casos límite
-Existen tres tipos clásicos de discontinuidad: **evitable** (un hueco puntual), **de salto** (los laterales existen pero son distintos) y **esencial o infinita** (al menos un lateral diverge o oscila).
-
-##### 5. Relación con lo que ya sabes y lo que viene
-La continuidad es requisito previo para teoremas fundamentales como el Teorema del Valor Intermedio y para garantizar que una función pueda ser derivable: toda función derivable en \(a\) es necesariamente continua en \(a\).
-
-#### Problema resuelto 1.2
-Comprueba en SymPy los límites laterales de \(\frac{|x|}{x}\) en \(x = 0\) y verifica que no coinciden.
-
-**Razonamiento:**
-1. Definimos `x = Symbol('x', real=True)` para que SymPy trate `Abs(x)` sobre números reales.
-2. Calculamos `limit(Abs(x)/x, x, 0, '-')` y `limit(Abs(x)/x, x, 0, '+')` y comparamos si son iguales.
-
-```python
-# limites_laterales.py
-from sympy import Symbol, limit, Abs
-
-x = Symbol('x', real=True)
-izq = limit(Abs(x) / x, x, 0, '-')
-der = limit(Abs(x) / x, x, 0, '+')
-print("izquierda:", izq, "| derecha:", der, "| existe:", izq == der)
-```
-
-```text
-izquierda: -1 | derecha: 1 | existe: False
-```
-
-> **Error común.** Omitir `real=True` en `Symbol('x')` cuando trabajas con `Abs(x)` puede impedir que SymPy simplifique límites laterales sobre la recta real.
-
-> **Prevenir errores.** Para verificar continuidad en un punto \(a\), escribe siempre las tres comprobaciones en lista: `f(a)`, `limite_izq == limite_der`, y `limite == f(a)`.
-
-#### Checkpoint 1.2
-Si \(\lim_{x \to 2^-} f(x) = 5\), \(\lim_{x \to 2^+} f(x) = 5\), pero \(f(2) = 9\), ¿\(f\) tiene límite en \(2\)? ¿Es continua en \(2\)?
-
-Respuesta: Sí tiene límite (vale `5` porque ambos laterales coinciden), pero **no es continua** en `2` porque \(\lim_{x \to 2} f(x) = 5 \neq f(2) = 9\).
+- **Continuidad en \(a\):** Propiedad que se cumple cuando \(f(a)\) existe, \(\lim_{x \to a} f(x)\) existe y ambos coinciden exactamente: \(\lim_{x \to a} f(x) = f(a)\).
+- **Teorema del Valor Intermedio:** Garantiza que toda función continua en un intervalo cerrado \([a, b]\) toma todos los valores intermedios entre \(f(a)\) y \(f(b)\).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Ejecuta el análisis lateral
-Guarda `limites_laterales.py` y ejecútalo con `python3 limites_laterales.py` para confirmar `-1`, `1` y `False`.
+#### Implementación paso a paso
 
-#### Paso 2 · Evalúa una función continua con valor absoluto
-Cambia `Abs(x) / x` por `Abs(x)` en el script y comprueba que tanto por izquierda como por derecha el límite en `0` es `0` y coincide con `Abs(0)`.
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m1` · Archivo/entorno terminal en `~/labs/calculo/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/calculo/m1` · Ejecución: `python3 - << 'EOF'`.
 
-#### Resumen
-- El límite bilateral existe solo si **izquierda y derecha coinciden**.
-- La **continuidad** en \(a\) exige tres condiciones: \(f(a)\) definido, límite existente y ambos iguales.
-- Un salto en la función implica discontinuidad y ausencia de límite bilateral.
+Escribe una función verificadora de continuidad en Python + SymPy y úsala para evaluar una función a trozos en `x = 0` (ReLU continua frente a escalón discontinuo):
+
+```bash
+python3 - << 'EOF'
+import sympy as sp
+
+x = sp.Symbol('x')
+relu = sp.Piecewise((0, x < 0), (x, x >= 0))
+escalon = sp.Piecewise((0, x < 0), (1, x >= 0))
+
+def es_continua_en(expr, var, a):
+    izq = sp.limit(expr, var, a, '-')
+    der = sp.limit(expr, var, a, '+')
+    val = expr.subs(var, a)
+    return (izq == der) and (izq == val) and izq.is_finite
+
+print("¿ReLU continua en x=0?:", es_continua_en(relu, x, 0))
+print("¿Escalón continuo en x=0?:", es_continua_en(escalon, x, 0))
+EOF
+```
+
+> **Salida esperada:** Imprime `¿ReLU continua en x=0?: True` y `¿Escalón continuo en x=0?: False` (porque por izquierda tiende a `0` y por derecha vale `1`).
+
+> **Trampa común:** Comprobar únicamente `izq == der` olvidando comparar contra `f(a)`: si una función vale `0` por ambos lados pero está definida como `99` exactamente en `a`, tiene una discontinuidad evitable aunque los laterales coincidan.
+
+> **Si algo falla:**
+> - **SymPy devuelve un objeto `Limit(...)` sin evaluar:** Ocurre cuando la expresión tiene variables simbólicas adicionales sin suposiciones (como \(a\) genérico) o formas oscilatorias complejas; asigna valores numéricos o añade suposiciones como `sp.Symbol('k', positive=True)`.
+
+> **Dudas frecuentes:**
+> - *¿Si una función es continua en un punto, siempre tiene derivada allí?* ¡No! Como vimos con `ReLU` (o \(|x|\)) en \(x = 0\), es perfectamente continua sin levantarse el lápiz, pero tiene una **esquina picuda** donde no existe una única recta tangente.
 
 #### Ejercicio verificable 3
-¿Qué valor imprime `limit(Abs(x), x, 0, '-') == limit(Abs(x), x, 0, '+')` en SymPy?
+Dada la función a trozos \(f(x) = \begin{cases} 2x + 1 & x < 2 \\ k & x = 2 \\ x^2 + 1 & x > 2 \end{cases}\), ¿qué valor debe tener \(k\) para que \(f\) sea continua en \(x = 2\)?
 
-Respuesta esperada: `True`
-
-#### En el trabajo
-En sistemas embebidos y automatización, detectar discontinuidades de salto en lecturas de sensores (por ejemplo, un salto instantáneo de temperatura o posición) permite filtrar fallos de hardware antes de que un controlador PID reaccione con un pico violento.
-
+**Respuesta esperada:** 5
 </details>
+
+## Construcción guiada del capítulo
+
+### Comprueba lo construido
+
+Cierra el Módulo 1 verificando manualmente y en SymPy:
+1. Evalúa \(\lim_{x \to 2} \frac{x^3 - 8}{x - 2}\) factorizando diferencia de cubos y confírmalo con `sp.limit`.
+2. Comprueba los dos límites laterales de \(f(x) = \frac{1}{x - 3}\) alrededor de \(x = 3\).
+3. Verifica la continuidad de \(g(x) = \text{Piecewise}((x^2, x \le 1), (2 - x, x > 1))\) en \(x = 1\) con `es_continua_en`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cuaderno de límites resueltos analíticamente y validados con sympy.limit* en `~/labs/calculo/m1`. En el [Módulo 2: Derivadas y reglas](/curso/calculo/2) tomarás exactamente esta base para construir **La derivada: de la recta secante a la tasa de cambio instantánea**.

@@ -1,135 +1,47 @@
-# Módulo 9: Secretos y configuración: Secrets Manager, Key Vault y Secret Manager
+# Módulo 9: Observabilidad con CloudWatch: logs, métricas y alarmas
 
+
+> **De dónde venimos:** En el [Módulo 8: SNS / EventBridge](/curso/cloud/8) cerraste *Sistema de notificaciones que distribuye alertas por SNS a múltiples destinos*. Ahora abres `~/labs/cloud/m9` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Observabilidad con CloudWatch: logs, métricas y alarmas**.
 
 ## Aprende construyendo
 
 
-### Tema 1: Secrets Manager y por qué no usar variables de entorno hardcodeadas · Básico · 40 min
+### Tema 1: Log groups, log streams y correlation ID · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás mover una credencial real desde un archivo `.env` accidentalmente versionado hacia Secrets Manager y comprobar por qué borrar el archivo del último commit no limpia el historial de Git. Prerrequisitos: Módulos 0 a 8 (IAM, Lambda y API Gateway).
 
-> **Problema real:** un desarrollador sube `.env` por error en un commit y cinco minutos después lo borra con `git rm .env`; el repositorio parece limpio, pero cualquier clon sigue viendo el secreto íntegro en `git show HEAD~1:.env`.
+Al finalizar este tema podrás:
 
-> **Modelo mental:** poner secretos en Git o en variables de entorno planas es como escribir el PIN de la bóveda en un post-it pegado a la puerta: aunque lo rompas después, quien sacó foto ya lo tiene. Un gestor de secretos entrega la credencial bajo demanda solo a identidades autorizadas y registra cada acceso.
+- Organizar trazas de ejecución en CloudWatch Logs mediante log groups y log streams bien estructurados.
+- Propagar `shipmentId` como correlation ID real a través de API Gateway, la Lambda `confirmar-entrega`, SQS y workers asíncronos en RutaFlow.
+- Filtrar eventos de log por correlation ID con `aws logs filter-log-events` para reconstruir el recorrido exacto de una entrega.
 
-#### Glosario del tema
-- **Secreto en runtime:** credencial inyectada dinámicamente desde un gestor cifrado al iniciar o ejecutar la aplicación, nunca commiteada al repositorio.
-- **Historial inmutable de Git:** cadena de commits que conserva blobs eliminados hasta reescribir historia y rotar las credenciales expuestas.
+*Prerrequisitos: Módulo 5 completo.*
 
-</details>
+> **Problema real:** Un cliente de RutaFlow reporta que su envío `env-4471` nunca recibió confirmación, pero hay miles de peticiones concurrentes por minuto. Sin un identificador común en cada línea de log, es imposible saber qué invocación de Lambda o qué mensaje en SQS correspondió a esa entrega específica.
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-# 1. Reproducir el riesgo real: borrar .env no limpia el historial de Git
-echo "SMS_GATEWAY_API_KEY=demo_rutaflow_12345" > .env
-git init -q && git add .env && git commit -qm "config: agrega .env por error"
-git rm -q .env && git commit -qm "config: elimina .env"
-git show HEAD~1:.env
-
-# 2. Guardar el secreto fuera del código en Secrets Manager y leerlo en runtime
-aws secretsmanager create-secret --name /rutaflow/sms-gateway-api-key --secret-string "demo_rutaflow_12345"
-aws secretsmanager get-secret-value --secret-id /rutaflow/sms-gateway-api-key --query SecretString --output text
-```
-
-> **Trampa común:** cambiar el secreto dentro de `.env` o borrarlo con `git rm` sin rotar la credencial filtrada deja la llave válida en el historial y en los logs de CI. Siempre rota la credencial primero y muévela a Secrets Manager.
-
-#### Ejercicio verificable 1
-Si subiste un archivo `.env` en un commit anterior y lo borraste después con `git rm .env`, ¿qué comando permite recuperar igualmente su contenido desde el commit previo?
-
-**Respuesta esperada:** git show HEAD~1:.env
-</details>
-
-### Tema 2: KMS y envelope encryption · Básico · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás cifrar un respaldo local de la clave del Tema 1 con KMS mediante envelope encryption y comprobar qué ocurre cuando un rol sin permiso `kms:Decrypt` intenta leerlo. Prerrequisitos: Tema 1 de este módulo.
-
-> **Problema real:** necesitas cifrar archivos grandes de respaldo o adjuntos en la nube, pero las APIs simétricas de KMS solo aceptan payloads pequeños de hasta 4 KB directamente por red.
-
-> **Modelo mental:** KMS resguarda una llave maestra (`KEK`) dentro de módulos hardware; para archivos pesados pides una clave temporal de datos (`DEK`), cifras el archivo localmente con AES-GCM y guardas esa clave de datos encriptada al lado del respaldo.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    A["Clave maestra (KMS, nunca sale del servicio)"] -->|cifra| B["Clave de datos (efímera, cifra los datos reales localmente)"]
-    B -->|cifra| C["Datos reales (volumen grande, cifrado localmente con la clave de datos)"]
-```
-
-1. **Jerarquía de dos llaves (*envelope encryption*):** La clave maestra vive custodiada dentro de KMS y jamás abandona el servicio; su trabajo es generar y cifrar una clave de datos efímera mucho más pequeña.
-2. **Cifrado local de gran volumen:** Tu aplicación usa la clave de datos en texto plano para cifrar localmente archivos o registros pesados a máxima velocidad y luego borra esa clave de la memoria.
-3. **Almacenamiento seguro y descifrado:** Guardas juntos los datos cifrados y la clave de datos cifrada por KMS; para leer después, pides a KMS descifrar únicamente la pequeña clave de datos sin enviar nunca gigabytes por red.
-
-#### Glosario del tema
-- **Envelope encryption (KMS):** cifrar datos pesados con una clave efímera local y proteger únicamente esa clave de datos bajo una clave KMS maestra.
-- **KMS Alias:** puntero legible (`alias/rutaflow-backup`) que permite rotar o cambiar la clave subyacente sin modificar scripts ni código.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-aws kms create-key --description "Clave de la app"
-aws kms encrypt --key-id alias/mi-clave --plaintext fileb://secreto.txt --query CiphertextBlob --output text | base64 -d > secreto.enc
-aws kms decrypt --ciphertext-blob fileb://secreto.enc --query Plaintext --output text | base64 -d
-```
-
-```bash
-aws kms create-key --description "Clave de respaldo RutaFlow" --query KeyMetadata.KeyId --output text
-aws kms create-alias --alias-name alias/rutaflow-backup --target-key-id "$(aws kms list-keys --query 'Keys[-1].KeyId' --output text)"
-echo "demo_rutaflow_12345" > respaldo-secreto.txt
-aws kms encrypt --key-id alias/rutaflow-backup --plaintext fileb://respaldo-secreto.txt --query CiphertextBlob --output text | base64 -d > respaldo-secreto.enc
-aws kms decrypt --ciphertext-blob fileb://respaldo-secreto.enc --query Plaintext --output text | base64 -d
-```
-
-> **Trampa común:** otorgar `kms:*` sobre `Resource: "*"` en roles de aplicación o olvidar incluir el permiso `kms:Decrypt` además de `secretsmanager:GetSecretValue` cuando el secreto usa una clave KMS administrada por el cliente.
-
-#### Ejercicio verificable 2
-En envelope encryption, ¿qué tamaño máximo aproximado cifra directamente `aws kms encrypt` antes de requerir una clave de datos efímera (`generate-data-key`)?
-
-**Respuesta esperada:** 4 KB
-</details>
-
-### Tema 3: SSM Parameter Store vs Secrets Manager · Básico · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás separar, para RutaFlow, qué configuraciones van en SSM Parameter Store y qué secretos van en Secrets Manager, y comprobar con `simulate-principal-policy` por qué un rol sin permiso específico no puede leer ninguno de los dos. Prerrequisitos: Temas 1-2 de este módulo.
-
-> **Problema real:** el equipo guarda URLs de entorno, timeouts y claves sensibles mezclados en un solo gestor sin rotación ni mínimo privilegio, disparando costos de Secrets Manager y bloqueando despliegues ante cambios de configuración simple.
-
-> **Modelo mental:** SSM Parameter Store es una alacena jerárquica para parámetros de configuración (con opción cifrada KMS para secretos sin rotación automática); Secrets Manager es una caja fuerte con rotación programada automática para credenciales críticas de bases de datos y APIs.
+> **Modelo mental:** Un log group es el archivador de un servicio (`/rutaflow/confirmar-entrega`), cada log stream es una carpeta de una instancia o ejecución concreta, y el correlation ID es el número de expediente impreso en cada hoja para poder reunir toda la historia de una transacción con una sola búsqueda.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    A["SSM Parameter Store"] --> A1["configuración general, económico, rotación manual"]
-    B["Secrets Manager"] --> B1["secretos sensibles, rotación automática programada, auditoría completa"]
+    AG["API Gateway\nlog: shipmentId=env-4471"] --> L["Lambda confirmar-entrega\nlog: shipmentId=env-4471"]
+    L --> Q["SQS DeliveryCommands\nmensaje: shipmentId=env-4471"]
+    Q --> W["Worker asíncrono\nlog: shipmentId=env-4471"]
 ```
 
-1. **SSM Parameter Store para configuración general:** Centraliza parámetros no críticos o secretos sencillos (URLs, feature flags, límites) con bajo costo o capa gratuita, asumiendo que cualquier rotación corre por tu cuenta.
-2. **Secrets Manager para credenciales sensibles:** Está diseñado para contraseñas de bases de datos y claves de API que requieren rotación automática programada (integrada con Lambda/RDS) y trazabilidad de auditoría exhaustiva.
-3. **Criterio de decisión:** Usa Parameter Store cuando buscas orden y economía en configuración, y elige Secrets Manager cuando el riesgo de una credencial filtrada exige rotación periódica sin intervención humana.
-
-#### REGLA PRÁCTICA
-Si rotar manualmente es aceptable y el dato no es sensible, usa Parameter Store por costo; si el dato requiere rotación automática programada y auditoría, usa Secrets Manager aunque cueste más.
+1. **Inyección en la frontera:** API Gateway recibe la solicitud y registra el primer log con `shipmentId=env-4471`, propagando ese mismo identificador hacia la Lambda `confirmar-entrega`.
+2. **Continuidad a través de la cola:** La Lambda registra su ejecución con `shipmentId=env-4471` e incluye ese atributo dentro del mensaje enviado a `SQS DeliveryCommands`.
+3. **Trazabilidad extremo a extremo:** Cuando el worker asíncrono procesa el mensaje segundos después, vuelve a imprimir `shipmentId=env-4471`, permitiendo reconstruir en CloudWatch Logs todo el recorrido distribuido con una sola búsqueda.
 
 #### Glosario del tema
-- **Secrets Manager:** almacén cifrado con rotación automática programada y auditoría por secreto.
-- **SSM Parameter Store (`SecureString` / `String`):** jerarquía de configuración por ruta (`/entorno/servicio/clave`) sin rotación integrada.
+
+- **Log group:** Contenedor lógico en CloudWatch Logs que agrupa streams de una misma aplicación o función y comparte configuración de retención y permisos.
+- **Log stream:** Secuencia cronológica de eventos de log emitidos por una misma fuente concreta (por ejemplo, una instancia de contenedor o ejecución de Lambda).
+- **Correlation ID:** Identificador único (como `shipmentId` o un UUID) generado al inicio de una operación y propagado en todos los logs, encabezados y mensajes derivados para correlacionar una transacción distribuida.
 
 </details>
 
@@ -137,22 +49,213 @@ Si rotar manualmente es aceptable y el dato no es sensible, usa Parameter Store 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```bash
-# Parámetro de configuración general en SSM Parameter Store
-aws ssm put-parameter --name /rutaflow/sms-gateway-url --value "https://sms-provider.example.com/v1" --type String
-aws ssm get-parameter --name /rutaflow/sms-gateway-url --query Parameter.Value --output text
 
-# Simular política mínima: solo permitir lectura del parámetro /rutaflow/*
-aws iam simulate-principal-policy \
-  --policy-source-arn arn:aws:iam::000000000000:role/rutaflow-api-role \
-  --action-names ssm:GetParameter secretsmanager:GetSecretValue \
-  --resource-arns arn:aws:ssm:us-east-1:000000000000:parameter/rutaflow/sms-gateway-url
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m9` · Archivo/entorno `CorrelationId.java` · Estado previo: arrancas limpio en `~/labs/cloud/m9` tras completar la preparación inicial del capítulo · Ejecución: `aws logs create-log-group --log-group-name /mi-app/backend`.
+
+```bash
+aws logs create-log-group --log-group-name /mi-app/backend
+aws logs create-log-stream --log-group-name /mi-app/backend --log-stream-name app-001
+AHORA_MS=$(( $(date +%s) * 1000 ))   # CloudWatch Logs espera milisegundos desde 1970
+aws logs put-log-events --log-group-name /mi-app/backend --log-stream-name app-001 --log-events "[{\"timestamp\":$AHORA_MS,\"message\":\"ERROR request_id=abc tarea_id=001 msg=fallo\"}]"
 ```
 
-> **Trampa común:** olvidar añadir la cláusula `kms:Decrypt` cuando el rol solo lee `SecureString` cifrado con CMK o cuando un secreto de Secrets Manager utiliza una llave personalizada.
+En la aplicación, el mismo identificador acompaña cada línea de log de la petición (`java CorrelationId.java`):
+
+```java
+// CorrelationId.java — un identificador por petición, repetido en cada línea de log
+import java.util.UUID;
+import java.util.logging.*;
+
+public class CorrelationId {
+    public static void main(String[] args) {
+        System.setProperty("java.util.logging.SimpleFormatter.format", "%4$s %5$s%n");
+        Logger log = Logger.getLogger("tareas");
+        String correlationId = UUID.randomUUID().toString();
+        log.info("correlation_id=" + correlationId + " accion=procesar_tarea");
+        log.info("correlation_id=" + correlationId + " accion=tarea_guardada");
+    }
+}
+```
+
+```text
+INFO correlation_id=5e4cb908-9175-4b8d-a8b7-089ac5e2e211 accion=procesar_tarea
+INFO correlation_id=5e4cb908-9175-4b8d-a8b7-089ac5e2e211 accion=tarea_guardada
+```
+
+```bash
+aws logs create-log-group --log-group-name /rutaflow/confirmar-entrega
+aws logs create-log-stream --log-group-name /rutaflow/confirmar-entrega --log-stream-name invocacion-001
+aws logs put-log-events --log-group-name /rutaflow/confirmar-entrega --log-stream-name invocacion-001 \
+  --log-events "[{\"timestamp\":$(date +%s000),\"message\":\"shipmentId=env-4471 accion=confirmar status=delivered\"}]"
+aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "env-4471"
+```
+
+> **Trampa común:** Enviar el `timestamp` en segundos (`date +%s`) en lugar de milisegundos al invocar `put-log-events`, o registrar mensajes de texto libre sin incluir el `shipmentId` de forma consistente. CloudWatch Logs rechaza timestamps fuera de rango o los ubica en 1970, haciendo que los filtros por ventana temporal no encuentren nada.
+
+#### Ejercicio verificable 1
+
+Si registras dos eventos en `/rutaflow/confirmar-entrega` —uno con `shipmentId=env-4471` y otro con `shipmentId=env-5002`— ¿por qué `aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "env-4471"` devuelve solo la traza del primer envío sin necesidad de especificar el nombre del log stream?
+
+**Respuesta esperada:** Porque `filter-log-events` busca a través de todos los log streams que pertenecen al log group `/rutaflow/confirmar-entrega` y filtra únicamente los eventos cuyo mensaje coincide con el patrón `"env-4471"`, permitiendo reconstruir la traza aunque la transacción haya pasado por múltiples streams.
+
+</details>
+
+### Tema 2: Metric filters y alarmas · Intermedio · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Transformar el error real de validación de `confirmar-entrega` (`"comando de entrega inválido"`) en una métrica numérica mediante un metric filter de CloudWatch Logs.
+- Configurar una alarma de CloudWatch con agregación (`Sum`), período, umbral (`--threshold`) y períodos de evaluación (`--evaluation-periods`).
+- Consultar el conteo derivado con `aws cloudwatch get-metric-statistics` para verificar que el pipeline de alerta funciona de extremo a extremo.
+
+*Prerrequisitos: Tema 1 de este módulo.*
+
+> **Problema real:** Una actualización defectuosa de la app móvil de conductores empezó a enviar PINs de 4 dígitos en lugar de 6. La Lambda `confirmar-entrega` rechazó cientos de entregas escribiendo `"comando de entrega inválido"` en los logs, pero nadie se enteró hasta que soporte recibió decenas de llamadas porque no existía ninguna métrica ni alarma sobre ese error.
+
+> **Modelo mental:** Un metric filter es un lector automático que vigila el flujo de logs y presiona un contador cada vez que detecta una frase clave; la alarma es el timbre conectado a ese contador que suena cuando el ritmo de fallos cruza el umbral definido.
+
+#### LA ANALOGÍA
+Un metric filter transforma una marca de texto repetida en los logs en un contador numérico observable, sin que tengas que instrumentar manualmente cada punto del código.
+
+**Conceptos clave:** convertir patrones de texto en logs a métricas numéricas monitoreables, más económico que métricas custom manuales.
+
+```bash
+aws logs put-metric-filter --log-group-name /mi-app/backend --filter-name ContarErrores --filter-pattern "ERROR" --metric-transformations metricName=Errores,metricNamespace=MiApp,metricValue=1
+aws cloudwatch put-metric-alarm --alarm-name MuchosErrores --metric-name Errores --namespace MiApp --statistic Sum --period 60 --threshold 5 --comparison-operator GreaterThanThreshold --evaluation-periods 1
+```
+
+En el primer comando, `--filter-name` identifica el filtro; `--filter-pattern` es el texto o patrón que buscás dentro de cada línea de log (acá, literalmente `"ERROR"`); `--metric-transformations` define cómo ese patrón se convierte en métrica: `--namespace` (dentro del mismo flag) agrupa métricas relacionadas, `--metric-name` es el nombre de la métrica resultante, y su valor es cuánto suma cada coincidencia. En el segundo comando, `--alarm-name` identifica la alarma; `--statistic` es la agregación que evalúa (`Sum`, `Average`...); `--period` es la ventana de tiempo en segundos sobre la que se calcula esa agregación; `--threshold` es el valor límite; `--comparison-operator` define la comparación (por ejemplo, "mayor que"); y `--evaluation-periods` es cuántos períodos consecutivos deben cumplir esa condición antes de disparar la alarma. En resumen: `--metric-transformations` es la bandera que define cómo se deriva la métrica desde el patrón de log, y `--evaluation-periods` es la bandera que fija cuántos períodos consecutivos se exigen antes de disparar la alarma.
+
+Un metric filter examina continuamente los logs entrantes de un log group buscando un patrón específico (`"ERROR"`), incrementando una métrica numérica cada vez que ese patrón aparece, sin que la aplicación necesite emitir explícitamente una métrica custom por separado además del log de error mismo: la métrica se deriva automáticamente del log ya existente, aprovechando información que la aplicación ya está registrando de todas formas por razones de depuración, en vez de duplicar ese esfuerzo instrumentando manualmente un contador de métricas custom adicional para el mismo propósito, lo que hace a los metric filters considerablemente más económicos en esfuerzo de instrumentación que las métricas custom manuales.
+
+Una alarma configurada sobre esa métrica derivada (`threshold=5`, `evaluation-periods=1`) dispara una notificación automáticamente cuando el conteo de errores supera el umbral definido dentro del período configurado, permitiendo que el equipo de desarrollo se entere de un problema de producción de forma proactiva (antes de que múltiples usuarios reporten el mismo problema por otros canales), cerrando el ciclo completo desde "el código registra un error" hasta "el equipo responsable recibe una notificación automática accionable".
+
+**Analogía:** un metric filter es como un sistema de conteo automático que registra cuántas veces aparece una palabra clave específica en los reportes diarios ya existentes de una oficina, sin requerir un formulario de conteo separado adicional; una alarma es como una campana automática que suena cuando ese conteo supera un umbral preocupante dentro de un período específico, alertando al supervisor antes de que el problema se vuelva evidente por sus consecuencias visibles.
+
+**¿Por qué es importante?** Un metric filter es más barato que una métrica custom porque deriva la métrica automáticamente de logs que la aplicación ya emite, sin instrumentación manual adicional; las alarmas permiten detectar problemas proactivamente antes de que los usuarios los reporten por otros canales.
+
+#### CÓMO FUNCIONA
+
+```mermaid
+flowchart LR
+    A["Log #quot;ERROR ...#quot; emitido"] --> B["metric filter cuenta ocurrencias"] --> C["métrica #quot;Errores#quot; incrementa"]
+    C --> D["métrica #quot;Errores#quot; > 5 en 60s"] --> E["alarma se dispara"] --> F["notificación automática al equipo"]
+```
+
+**Transferencia al proyecto integrador «Cloud local multi-nube»:** Genera un error controlado al confirmar una entrega y haz que active el filtro y la alarma definidos. Registra la demora observada y el enlace al diagnóstico que recibirá la persona de guardia.
+
+#### Glosario del tema
+
+- **Metric filter:** Regla de CloudWatch Logs que evalúa cada línea de log entrante contra un patrón y publica un punto de dato en una métrica de CloudWatch por cada coincidencia.
+- **Namespace (de métricas):** Contenedor lógico (como `RutaFlow` o `MiApp`) que aísla las métricas de una aplicación para evitar colisiones de nombres con otros servicios.
+- **Evaluation periods:** Número de períodos consecutivos durante los cuales la métrica debe infringir el umbral para que una alarma cambie al estado `ALARM`, evitando falsos positivos por picos aislados.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m9` · Archivo/entorno terminal en `~/labs/cloud/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m9` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+
+```bash
+aws logs put-metric-filter --log-group-name /mi-app/backend --filter-name ContarErrores --filter-pattern "ERROR" --metric-transformations metricName=Errores,metricNamespace=MiApp,metricValue=1
+aws cloudwatch put-metric-alarm --alarm-name MuchosErrores --metric-name Errores --namespace MiApp --statistic Sum --period 60 --threshold 5 --comparison-operator GreaterThanThreshold --evaluation-periods 1
+```
+
+```bash
+aws logs put-metric-filter --log-group-name /rutaflow/confirmar-entrega --filter-name ComandosInvalidos \
+  --filter-pattern "\"comando de entrega inválido\"" \
+  --metric-transformations metricName=ComandosInvalidos,metricNamespace=RutaFlow,metricValue=1
+aws logs put-log-events --log-group-name /rutaflow/confirmar-entrega --log-stream-name invocacion-001 \
+  --log-events "[{\"timestamp\":$(date +%s000),\"message\":\"shipmentId=env-6001 comando de entrega inválido\"}]"
+aws cloudwatch get-metric-statistics --namespace RutaFlow --metric-name ComandosInvalidos \
+  --start-time "$(date -u -v-5M +%Y-%m-%dT%H:%M:%S)" --end-time "$(date -u +%Y-%m-%dT%H:%M:%S)" --period 60 --statistics Sum
+```
+
+> **Trampa común:** Olvidar escapar las comillas dobles al buscar una frase con espacios en `--filter-pattern` (por ejemplo, pasar `"comando de entrega inválido"` sin comillas literales internas). Sin comillas literales, CloudWatch trata cada palabra como términos independientes en lugar de la frase exacta, provocando coincidencias inesperadas.
+
+#### Ejercicio verificable 2
+
+Con la alarma `MuchosErrores` configurada con `--statistic Sum --period 60 --threshold 5 --comparison-operator GreaterThanThreshold --evaluation-periods 1`, ¿se dispara la alarma si llegan exactamente 5 logs con `"ERROR"` en un minuto? ¿Qué valor cambiarías si quisieras exigir 2 minutos seguidos de errores antes de alertar?
+
+**Respuesta esperada:** No se dispara con exactamente 5 errores porque el operador es `GreaterThanThreshold` (estrictamente mayor que 5, es decir, 6 o más). Para exigir 2 minutos consecutivos superando el umbral, cambiarías `--evaluation-periods 1` a `--evaluation-periods 2`.
+
+</details>
+
+### Tema 3: Diagnóstico sistemático y X-Ray · Intermedio · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Aplicar un flujo ordenado de 4 pasos (logs de error, correlation ID, métricas y trazas distribuidas) para investigar incidentes desde cero.
+- Aislar primero las líneas `ERROR` y luego reconstruir la secuencia completa de una transacción afectada usando su `shipmentId`.
+- Identificar cuándo es necesario pasar de logs y métricas a AWS X-Ray para ubicar cuellos de botella por segmento de latencia.
+
+*Prerrequisitos: Node.js y Docker; verifica `node --version`.*
+
+> **Problema real:** Ante una alerta de latencia alta en producción, un equipo empieza a reiniciar contenedores y revisar código al azar sin saber si el fallo está en API Gateway, en la Lambda o en DynamoDB. Ese enfoque improvisado alarga el tiempo de recuperación (MTTR) y suele ocultar la evidencia original del incidente.
+
+> **Modelo mental:** Diagnosticar un incidente es como enfocar un microscopio paso a paso: primero detectas el síntoma global (patrón `ERROR`), luego aíslas una muestra completa (`shipmentId`), revisas los signos vitales del sistema (métricas) y finalmente mides cuánto tardó cada órgano en la cadena (segmentos de X-Ray).
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    A["1. Filtrar logs por patrón de error"] --> A1["¿cuándo y con qué frecuencia?"]
+    A1 --> B["2. Extraer correlation ID"] --> B1["reconstruir el recorrido completo de la transacción afectada"]
+    B1 --> C["3. Consultar dashboard de métricas"] --> C1["contexto general del sistema en ese momento"]
+    C1 --> D["4. X-Ray trace"] --> D1["latencia exacta por segmento de la solicitud"]
+```
+
+1. **Acotar el síntoma en logs:** Empiezas filtrando los logs por patrón de error para determinar cuándo comenzó el fallo y con qué frecuencia se repite, y de ahí extraes un `correlation ID` representativo.
+2. **Reconstruir la transacción y su contexto:** Con ese `correlation ID` sigues la secuencia completa entre servicios y consultas el dashboard de métricas para verificar si el pico coincide con saturación de CPU, errores 5xx o un despliegue reciente.
+3. **Aislar el cuello de botella con X-Ray:** Finalmente abres la traza de X-Ray para ver la latencia exacta por segmento (API Gateway, Lambda, DynamoDB) y señalar qué componente provocó la degradación.
+
+#### Glosario del tema
+
+- **Diagnóstico sistemático:** Metodología paso a paso basada en evidencia (síntoma → traza de entidad → contexto de métricas → perfil de latencia) para encontrar la causa raíz sin adivinar.
+- **AWS X-Ray:** Servicio de trazado distribuido que registra el viaje completo de una solicitud a través de múltiples microservicios y desglosa el tiempo consumido por cada segmento y subsegmento.
+- **Segmento (en X-Ray):** Registro de trabajo realizado por un servicio concreto dentro de una traza, incluyendo hora de inicio, duración, estado HTTP y posibles errores o reintentos.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m9` · Archivo/entorno terminal en `~/labs/cloud/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m9` · Ejecución: `mkdir ejemplo-incidente && cd ejemplo-incidente`.
+
+
+```bash
+mkdir ejemplo-incidente && cd ejemplo-incidente
+aws logs create-log-group --log-group-name /rutaflow/confirmar-entrega
+aws logs create-log-stream --log-group-name /rutaflow/confirmar-entrega --log-stream-name incidente-001
+AHORA_MS=$(( $(date +%s) * 1000 ))
+aws logs put-log-events --log-group-name /rutaflow/confirmar-entrega --log-stream-name incidente-001 --log-events \
+  "[{\"timestamp\":$AHORA_MS,\"message\":\"INFO shipmentId=env-4471 accion=recibir\"},{\"timestamp\":$((AHORA_MS+1)),\"message\":\"ERROR shipmentId=env-4471 msg=tabla no encontrada\"},{\"timestamp\":$((AHORA_MS+2)),\"message\":\"INFO shipmentId=env-5002 accion=recibir\"}]"
+aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "ERROR" --query 'events[].message' --output text
+aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern '"env-4471"' --query 'events[].message' --output text
+```
+
+> **Trampa común:** Quedarse únicamente con el filtro `ERROR` y no hacer la segunda consulta por el `shipmentId` afectado. Al ver solo la línea de error pierdes los eventos `INFO` previos (como parámetros recibidos o pasos completados antes del fallo) que explican por qué se produjo la excepción.
 
 #### Ejercicio verificable 3
-Crea un parámetro no sensible (`/rutaflow/timeout-ms = 2500`) en SSM Parameter Store y un secreto cifrado (`/rutaflow/webhook-signing-key`) en Secrets Manager; verifica que ambos comandos de lectura devuelven el valor esperado y explica qué permisos IAM requiere el rol de ejecución.
 
-**Respuesta esperada:** ssm:GetParameter, secretsmanager:GetSecretValue y kms:Decrypt
+Al ejecutar las dos consultas `filter-log-events` sobre `/rutaflow/confirmar-entrega`, ¿qué diferencia clave obtienes entre filtrar por `"ERROR"` y filtrar por `'"env-4471"'`, y por qué `env-5002` queda fuera de ambos resultados?
+
+**Respuesta esperada:** El filtro `"ERROR"` devuelve solo la línea del fallo (`ERROR shipmentId=env-4471 msg=tabla no encontrada`), revelando el `shipmentId` afectado; el filtro `'"env-4471"'` reconstruye toda la secuencia de ese envío (tanto el `INFO` inicial como el `ERROR`). `env-5002` queda fuera porque solo registró un evento `INFO` y pertenece a otro correlation ID.
+
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Dashboard de CloudWatch con logs, métricas de errores y alarma configurada* en `~/labs/cloud/m9`. En el [Módulo 10: Lambda](/curso/cloud/10) tomarás exactamente esta base para construir **Serverless con Lambda**.

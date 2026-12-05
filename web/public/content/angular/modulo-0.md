@@ -2,6 +2,10 @@
 
 > Aprende desde cero absoluto qué genera Angular CLI hoy, cómo se conectan los componentes `standalone` sin `NgModules`, cómo enlazar datos en plantillas con seguridad y por qué el compilador AOT detecta fallos antes de abrir el navegador.
 
+> **Antes de seguir:** Solo necesitas tener instalado **Node.js LTS** (`node --version`) y un editor de código. Con `npx @angular/cli new mi-app` creas tu primer proyecto Angular directamente desde la terminal sin haber usado ningún framework previo.
+
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Centro de control logístico**. Crea tu espacio de trabajo con `mkdir -p ~/labs/angular/m0 && cd ~/labs/angular/m0` (herramientas base: Angular CLI); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+
 ## Aprende construyendo
 
 ### Tema 1: El CLI ya no genera NgModules · Básico · 35 min
@@ -80,6 +84,9 @@ Respuesta: En `src/app/app.config.ts`, dentro del arreglo `providers` de `appCon
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m0` · Archivo/entorno `app.module.ts` · Estado previo: arrancas limpio en `~/labs/angular/m0` tras completar la preparación inicial del capítulo · Ejecución: `node -v`.
+
 
 #### Paso 1 · Verifica tu entorno
 Ejecuta `node -v` y `npm -v` en tu terminal para confirmar Node.js LTS (20+ o 24 LTS) y npm disponibles.
@@ -180,6 +187,9 @@ Respuesta: Porque la interpolación siempre produce un `string`; en HTML, la pre
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m0` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m0` · Ejecución: `abre el archivo en tu navegador o ejecuta npx serve .`.
+
+
 #### Paso 1 · Enlaza propiedad, texto y evento en una plantilla
 Prueba esta plantilla mínima en un componente standalone:
 
@@ -278,6 +288,9 @@ Respuesta: TypeScript falla en la asignación `const exhaustivo: never = estado;
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m0` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m0` · Ejecución: `npx tsx src/app/app.ts`.
+
+
 #### Paso 1 · Crea un modelo derivado con Utility Types
 ```ts
 export interface Usuario {
@@ -353,6 +366,9 @@ Respuesta: El navegador descarga código ya compilado y optimizado sin incluir e
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m0` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m0` · Ejecución: `npx tsx src/app/app.ts`.
+
+
 #### Paso 1 · Comprueba el bundle AOT generado
 Ejecuta `npm run build` en la carpeta `web/` del proyecto y observa los chunks iniciales y perezosos (`lazy chunks`) generados en `dist/`.
 
@@ -383,3 +399,5 @@ En equipos profesionales, la combinación de proyectos `standalone`, `strictTemp
 ### Comprueba lo construido
 
 Al terminar este módulo debes poder crear un componente standalone desde cero, diferenciar `{{ }}` de `[propiedad]`, proteger entradas externas con `unknown` y verificar el bundle compilado con AOT sin errores.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Proyecto Angular nuevo con un componente propio renderizando datos dinámicos* en `~/labs/angular/m0`. En el [Módulo 1: Componentes](/curso/angular/1) tomarás exactamente esta base para construir **Componentes, plantillas y data binding**.

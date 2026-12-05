@@ -1,55 +1,45 @@
-# Módulo 15: Android profesional — privacidad, datos, escala e identidad
+# Módulo 15: Android en producción — seguridad, sincronización y calidad
 
-Este módulo cubre seis huecos detectados al contrastar el track completo con Android
-Basics with Compose, las guías de calidad de Google, temarios actuales por proyectos
-y libros modernos de Kotlin/Compose. Continúa sobre `academia-android`; cada tema deja
-una evidencia independiente y termina integrándose en RutaFlow.
+Una app móvil se ejecuta en un dispositivo que puede perderse, restaurarse, quedarse días sin red o recibir intents de otras aplicaciones. El APK puede inspeccionarse y la versión instalada puede permanecer meses. Este módulo endurece el proyecto final considerando esas condiciones en lugar de asumir un dispositivo confiable y siempre conectado.
+
+> **De dónde venimos:** En el [Módulo 14: Compose Master](/curso/android/14) cerraste *Feature Compose probada con árbol semántico y animaciones accesibles*. Ahora abres `~/labs/android/m15` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Android en producción — seguridad, sincronización y calidad**.
 
 ## Aprende construyendo
 
-> **Dependencias de este módulo** (catálogo del Módulo 0, Tema 3), dentro de `dependencies { }` de `app/build.gradle.kts`: Tema 2, `implementation(libs.androidx.datastore.preferences)`; Tema 3, `implementation(libs.androidx.paging.runtime)` e `implementation(libs.androidx.paging.compose)`; Tema 4, `implementation(platform(libs.firebase.bom))` e `implementation(libs.firebase.messaging)`, más el plugin `alias(libs.plugins.google.services)` (raíz con `apply false`) y el `google-services.json` de tu proyecto de Firebase en `app/`; Tema 6, `implementation(libs.androidx.credentials)` e `implementation(libs.androidx.credentials.play.services.auth)`; Tema 7, `implementation(libs.play.integrity)`.
-
-
-### Tema 1: Permisos en tiempo de ejecución y alternativas sin permiso · Avanzado · 45 min
+### Tema 1: El sistema operativo conecta tu app con entradas externas · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Solicitar permisos peligrosos en tiempo de ejecución únicamente en el momento contextual en que una acción del usuario los requiere y manejar el rechazo sin bloquear la app.
-- Sustituir permisos amplios de galería (`READ_MEDIA_IMAGES`) por el **Photo Picker** (`ActivityResultContracts.PickVisualMedia`) siguiendo el principio de mínimo privilegio.
-- Verificar en el manifiesto fusionado que ningún permiso innecesario se haya filtrado en el artefacto final.
+- validar estructuralmente un deep link entrante (scheme, host, path y segmentos) antes de navegar o leer datos;
+- exigir comprobación explícita de autenticación y autorización de sesión sobre el recurso solicitado;
+- explicar por qué cualquier `Intent` o URI recibido desde otra app es entrada externa no confiable.
 
-> **Problema real:** Una app de logística pide `READ_MEDIA_IMAGES` o `READ_EXTERNAL_STORAGE` solo para que el repartidor adjunte una foto de comprobante. Google Play rechaza la actualización bajo la política de permisos de fotos y videos porque el caso de uso puntual debe resolverse con el Photo Picker del sistema sin acceso general a la galería del usuario.
+> **Problema real:** Una app exporta una `Activity` con un `intent-filter` para `https://tasks.example.com/tasks/{id}`, asume que solo su propia web la invocará y ejecuta un borrado o muestra datos privados sin verificar el `host` ni si el usuario autenticado tiene permiso sobre ese `id`. Cualquier app instalada puede disparar ese `Intent` con un ID manipulado.
 
-> **Modelo mental:** Un permiso peligroso es un último recurso, no el primer paso. Antes de pedir permiso, pregúntate si el sistema ya ofrece un selector delegado (Photo Picker, SAF, `ACTION_DIAL`) donde el usuario concede acceso puntual solo al elemento elegido sin abrir toda su biblioteca privada.
-
-#### LA ANALOGÍA
-Un permiso peligroso se declara en el manifiesto y se solicita durante la acción que
-lo justifica. Antes de pedirlo, comprueba si ya fue concedido; si el sistema recomienda
-una explicación, muestra una razón concreta; si se rechaza, conserva un flujo útil.
-`ActivityResultContracts.RequestPermission` devuelve la decisión sin códigos mágicos.
-
-La mejor petición puede ser ninguna: Photo Picker y Storage Access Framework permiten
-elegir contenido sin permiso general. **Analogía:** un permiso amplio entrega una llave
-del archivo; el picker deja que el usuario entregue una sola carpeta. La analogía no
-implica propiedad permanente: la URI puede necesitar persistencia explícita según el
-contrato usado.
+> **Modelo mental:** Todo componente exportado (`Activity`, `Receiver`, `Service`, `Provider`) es un puerto público en la frontera de tu app: el sistema operativo solo entrega el sobre (`Intent`), pero tu código es la aduana que verifica origen, formato y permisos de sesión antes de abrir la puerta.
 
 #### Glosario del tema
 
-- **Photo Picker (`PickVisualMedia`)**
-  - **Definición técnica:** Contrato estándar de `ActivityResultContracts` que abre el selector seguro del sistema para elegir fotos o videos específicos devolviendo URIs `content://` con acceso temporal sin requerir permisos de almacenamiento.
-  - **En palabras sencillas:** Una ventanilla segura donde el usuario te entrega únicamente la foto que eligió sin dejarte ver el resto de su galería.
-  - **Ejemplo:** `rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia())` lanzado con `ImageOnly`.
-  - **Error típico:** Declarar `READ_MEDIA_IMAGES` en `AndroidManifest.xml` "por si acaso" mientras ya se usa `PickVisualMedia`, exponiéndose a rechazo de políticas en Google Play.
+**Deep link**
+- **Definición técnica:** URI (`https://...` o esquema personalizado) declarada en un `intent-filter` que permite al sistema enrutar un `Intent` hacia una pantalla concreta de la app.
+- **En palabras sencillas:** Un enlace que abre directamente una vista interna de tu app en lugar de la pantalla principal.
+- **Ejemplo:** `https://tasks.example.com/tasks/42` procesado por `parseTaskLink(uri, sesionPuedeLeer)`.
+- **Error típico:** Confiar solo en `uri.lastPathSegment` sin validar `scheme`, `host` ni la estructura exacta de `pathSegments`.
 
-- **Permiso en tiempo de ejecución (*Runtime Permission*)**
-  - **Definición técnica:** Permiso clasificado como peligroso (*dangerous*) que debe declararse en el manifiesto y solicitarse explícitamente al usuario con `RequestPermission` en el momento de uso, respetando `shouldShowRequestPermissionRationale`.
-  - **En palabras sencillas:** Pedir autorización justo cuando el usuario toca la función que necesita la cámara o el GPS, explicando para qué sirve.
-  - **Ejemplo:** Solicitar `CAMERA` al pulsar "Escanear guía" y ofrecer ingreso manual de código si el usuario lo deniega.
-  - **Error típico:** Pedir cinco permisos al abrir la app por primera vez en la pantalla de bienvenida o quedar en un bucle infinito cuando el usuario seleccionó "No volver a preguntar".
+**Componente exportado (`android:exported`)**
+- **Definición técnica:** Atributo del `AndroidManifest.xml` que indica si otras aplicaciones o el sistema pueden iniciar o interactuar con ese componente.
+- **En palabras sencillas:** El interruptor que decide si una pantalla o servicio queda accesible desde fuera de tu propia aplicación.
+- **Ejemplo:** Una `Activity` con `<intent-filter>` de navegador debe definir `android:exported="true"`, por lo que exige validación defensiva de su `Intent`.
+- **Error típico:** Dejar componentes internos exportados o asumir que `exported="true"` solo acepta tráfico de App Links verificados sin comprobarlo en código.
+
+**Entrada no confiable**
+- **Definición técnica:** Cualquier dato proveniente de extras de `Intent`, URIs externos, portapapeles o parámetros web que un atacante local puede forjar antes de entregarlo a tu proceso.
+- **En palabras sencillas:** Datos que llegan de afuera de tu app y que pueden venir alterados aunque parezcan normales.
+- **Ejemplo:** Un extra `isAdmin = true` o un `taskId` perteneciente a otra cuenta inyectado mediante `adb shell am start` o una app maliciosa.
+- **Error típico:** Ejecutar acciones destructivas o cambios de estado inmediatamente al recibir el `Intent` sin confirmación del usuario ni autorización en servidor/sesión.
 
 </details>
 
@@ -57,79 +47,102 @@ contrato usado.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m15` · Archivo/entorno `AndroidManifest.xml` · Estado previo: arrancas limpio en `~/labs/android/m15` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
+```
+┌── otra app/web ──▶ intent/deep link ──▶ componente exportado ──┐
+└──────────┬───────────────────────────────────────┘
+           │
+           ▼
+     validar FORMA (scheme, host, path)
+           │
+           ▼
+     autenticar/autorizar (¿esta sesión puede leer ESTE recurso?)
+           │
+           ▼
+     confirmar efecto (nunca acción destructiva directa)
+```
+
+```bash
+# compila con Gradle el archivo Kotlin generado a continuación
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+mkdir -p app/src/main/kotlin/com/academia/android
+```
+
+Crea el archivo `app/src/main/kotlin/com/academia/android/ValidacionDeepLink.kt`:
+
 ```kotlin
-package com.academia.privacidad
+package com.academia.android
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 
-@Composable
-fun AdjuntarFoto(onSeleccionada: (Uri) -> Unit) {
-    val picker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
-    ) { uri -> uri?.let(onSeleccionada) }
+class SesionInvalidaException(mensaje: String) : Exception(mensaje)
 
-    Button(onClick = {
-        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-    }) { Text("Elegir comprobante") }
+fun parseTaskLink(uri: Uri, sesionPuedeLeer: (String) -> Boolean): String {
+    require(uri.scheme == "https") { "scheme inválido: ${uri.scheme}" }
+    require(uri.host == "tasks.example.com") { "host inválido: ${uri.host}" }
+    require(uri.pathSegments.size == 2 && uri.pathSegments.first() == "tasks") { "path inválido" }
+    val id = uri.pathSegments.last()
+    if (!sesionPuedeLeer(id)) throw SesionInvalidaException("sesión no autorizada para leer $id")
+    return id
 }
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-./gradlew :app:assembleDebug :app:processDebugMainManifest
-grep -R "READ_MEDIA_IMAGES" app/build/intermediates/merged_manifests || echo "sin permiso amplio"
+./gradlew :app:compileDebugKotlin
 ```
 
-> **Trampa común:** Guardar en Room el `uri.toString()` devuelto por `PickVisualMedia` y esperar poder leerlo días después tras reiniciar el teléfono falla con `SecurityException`, porque el permiso de lectura de esa URI expira al cerrarse la app salvo que copies el archivo al almacenamiento privado o tomes permiso persistente (`takePersistableUriPermission`) cuando el contrato lo soporta.
+> **Trampa común:** Validar únicamente `uri.path?.startsWith("/tasks")` permite que rutas como `/tasks/42/delete` o esquemas `http://` sin cifrar pasen el filtro, o que `intent.getStringExtra(...)` sobreescriba parámetros si no se valida la sesión antes de actuar.
 
 #### Ejercicio verificable 1
-Al ejecutar `grep -R "READ_MEDIA_IMAGES" app/build/intermediates/merged_manifests || echo "sin permiso amplio"` después de implementar `AdjuntarFoto`, ¿qué salida confirma que cumples el principio de mínimo privilegio? ¿Por qué inspeccionamos `merged_manifests` en vez de mirar únicamente nuestro `app/src/main/AndroidManifest.xml`?
+Avanzado. Si `parseTaskLink` recibe `Uri.parse("http://tasks.example.com/tasks/42")` con una sesión autorizada, ¿qué comprobación detiene el flujo y qué excepción lanza?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-La salida esperada es `"sin permiso amplio"` (el `grep` no encuentra coincidencias). Inspeccionar `merged_manifests` es fundamental porque las librerías de terceros (SDKs de cámara, galería o analítica) pueden inyectar silenciosamente `<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />` durante la fusión de manifiestos de Gradle aunque tú no lo hayas escrito en tu archivo fuente.
+La primera línea de validación `require(uri.scheme == "https")` falla porque el esquema recibido es `"http"` y no `"https"`. En Kotlin, `require(...)` lanza `IllegalArgumentException` con el mensaje `"scheme inválido: http"` antes de consultar la sesión.
 
 </details>
 
-**Respuesta esperada:** Debe imprimir `"sin permiso amplio"`; revisar `merged_manifests` detecta permisos amplios inyectados transitivamente por dependencias externas que no aparecen en tu `AndroidManifest.xml` local.
+**Respuesta esperada:** La comprobación de `uri.scheme == "https"`, lanzando `IllegalArgumentException`
 
 </details>
 
-### Tema 2: DataStore para preferencias consistentes y migrables · Avanzado · 45 min
+### Tema 2: Proteger datos exige conocer copias y ciclo de vida · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Persistir preferencias de usuario de forma asíncrona y transaccional con Jetpack **Preferences DataStore** y observarlas como `Flow`.
-- Explicar por qué DataStore reemplaza a `SharedPreferences` eliminando bloqueos del hilo principal y lecturas inconsistentes.
-- Decidir con criterio técnico entre Preferences DataStore, Proto DataStore (esquema tipado) y Room (datos relacionales o colecciones).
+- generar y usar claves no exportables dentro de `AndroidKeyStore` con cifrado autenticado AES-GCM (AEAD);
+- distinguir qué superficies del dispositivo conservan copias adicionales de un dato sensible fuera de la base de datos cifrada;
+- aplicar controles complementarios sobre backups, logs, notificaciones y portapapeles.
 
-> **Problema real:** Una app guarda preferencias de tema y filtros con `SharedPreferences.edit().commit()` en el hilo principal y lee sus valores durante el arranque de Compose, causando ANRs en dispositivos lentos, condiciones de carrera al escribir desde dos corrutinas y pérdida de tipos cuando una clave cambia de `Int` a `String`.
+> **Problema real:** Un equipo cifra los tokens en Room o SharedPreferences, pero deja `android:allowBackup="true"`, imprime el objeto completo en `Log.d` durante un crash o muestra el código de verificación completo en una notificación visible en la pantalla bloqueada. El dato queda expuesto aunque el archivo local esté cifrado.
 
-> **Modelo mental:** DataStore es un almacenamiento reactivo basado en corrutinas y `Flow`: cada llamada a `edit { ... }` ejecuta una transacción atómica fuera del hilo principal y emite automáticamente el nuevo estado a todos los observadores. Úsalo para conjuntos pequeños de pares clave-valor o configuraciones tipadas; para tablas, consultas o cientos de registros usa Room.
+> **Modelo mental:** Cifrar el almacenamiento es cerrar la caja fuerte; controlar backups, logs, capturas recientes, notificaciones y portapapeles es asegurarte de no dejar fotocopias de la clave encima de la mesa.
 
 #### Glosario del tema
 
-- **Preferences DataStore**
-  - **Definición técnica:** Implementación de Jetpack DataStore que guarda pares clave-valor tipados (`booleanPreferencesKey`, `stringPreferencesKey`) en un archivo binario mediante corrutinas y expone `Flow<Preferences>`.
-  - **En palabras sencillas:** El sucesor moderno de `SharedPreferences` que nunca traba la pantalla y avisa automáticamente cuando un ajuste cambia.
-  - **Ejemplo:** `context.ajustesDataStore.edit { it[altoContraste] = activo }` y `altoContrasteFlow`.
-  - **Error típico:** Crear múltiples instancias de `DataStore` apuntando al mismo archivo `"ajustes"` (por ejemplo, instanciándolo dentro de una clase en vez de usar el delegado `by preferencesDataStore(...)` a nivel superior), lo que lanza `IllegalStateException: There are multiple DataStores active for the same file`.
+**AndroidKeyStore**
+- **Definición técnica:** Contenedor criptográfico del sistema respaldado por hardware (TEE/StrongBox cuando está disponible) que almacena material de claves sin permitir su exportación al espacio de memoria de la app.
+- **En palabras sencillas:** Una bóveda del sistema donde la clave se crea y se usa dentro del chip de seguridad sin que tu código pueda leer sus bytes.
+- **Ejemplo:** `KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")` con alias `"local_sensitive_v1"`.
+- **Error típico:** Guardar una clave AES generada en disco junto al dato cifrado o codificarla como constante en Kotlin.
 
-- **Proto DataStore**
-  - **Definición técnica:** Variante de DataStore respaldada por Protocol Buffers que valida un esquema fuertemente tipado en tiempo de compilación y facilita migraciones estructuradas.
-  - **En palabras sencillas:** Un DataStore con molde estricto para configuraciones complejas donde no quieres depender de nombres de clave en texto.
-  - **Ejemplo:** Guardar un objeto `PreferenciasConductor` con modo mapa, unidad de peso y filtros activos.
-  - **Error típico:** Intentar almacenar listas grandes o cachés relacionales (como 2000 entregas) dentro de DataStore en vez de Room, penalizando lectura y escritura completa del archivo en cada cambio.
+**Cifrado autenticado (AEAD / AES-GCM)**
+- **Definición técnica:** Modo de cifrado que proporciona simultáneamente confidencialidad e integridad mediante una etiqueta de autenticación (tag) y un vector de inicialización (IV) único por operación.
+- **En palabras sencillas:** Cifrado que no solo oculta el contenido, sino que detecta si alguien manipuló un solo bit del texto cifrado.
+- **Ejemplo:** Configurar `BLOCK_MODE_GCM` y `ENCRYPTION_PADDING_NONE` en `KeyGenParameterSpec.Builder`.
+- **Error típico:** Reutilizar el mismo IV/nonce con la misma clave AES-GCM o usar AES-ECB, que filtra patrones del texto original.
+
+**Superficie de copias residuales**
+- **Definición técnica:** Conjunto de canales del SO donde persisten copias en claro de datos procesados por la UI o capa de red (Auto Backup, Logcat, crashlytics, notificaciones, `FLAG_SECURE`, clipboard).
+- **En palabras sencillas:** Todos los lugares secundarios donde Android guarda o muestra un dato aunque tu base de datos esté cifrada.
+- **Ejemplo:** Desactivar backup de archivos sensibles en `data_extraction_rules.xml` y omitir tokens en excepciones enviadas a crash reporting.
+- **Error típico:** Asumir que usar Keystore protege automáticamente textos mostrados en notificaciones o registrados en `Log`.
 
 </details>
 
@@ -137,93 +150,99 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```kotlin
-package com.academia.ajustes
 
-import android.content.Context
-import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.preferencesDataStore
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m15` · Archivo/entorno `data_extraction_rules.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m15` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
 
-private val Context.ajustesDataStore by preferencesDataStore("ajustes")
-
-class AjustesRepository(private val context: Context) {
-    private val altoContraste = booleanPreferencesKey("alto_contraste")
-
-    val altoContrasteFlow: Flow<Boolean> = context.ajustesDataStore.data
-        .map { it[altoContraste] ?: false }
-
-    suspend fun cambiarAltoContraste(activo: Boolean) {
-        context.ajustesDataStore.edit { it[altoContraste] = activo }
-    }
-}
+```
+┌── dato sensible ──▶ ¿necesario guardarlo? ──▶ storage privado ──▶ cifrado (Keystore) ┐
+└──────────────────────────────────────────────────────────────┘
+                         copias adicionales que el cifrado de Room NO alcanza:
+                         backup | logs | crash reports | notificación | clipboard
 ```
 
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-./gradlew :app:compileDebugKotlin :app:testDebugUnitTest
-./gradlew :app:test
+mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
-> **Trampa común:** Declarar `private val Context.ajustesDataStore by preferencesDataStore("ajustes")` dentro del cuerpo de `AjustesRepository` en lugar de a nivel de archivo (*top-level*) crea una instancia distinta cada vez que se construye el repositorio, provocando un crash de DataStore por múltiples instancias sobre el mismo archivo.
+Crea el archivo `app/src/main/kotlin/com/academia/android/CifradoSensible.kt`:
+
+```kotlin
+package com.academia.android
+
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import javax.crypto.KeyGenerator
+
+fun generarClaveEnKeystore() {
+    val generador = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+    generador.init(
+        KeyGenParameterSpec.Builder(
+            "local_sensitive_v1",
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+        )
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .build(),
+    )
+    generador.generateKey() // material de clave NO exportable, vive dentro del Keystore
+}
+```
+
+```bash
+./gradlew :app:compileDebugKotlin
+```
+
+> **Trampa común:** Reutilizar la clave de `AndroidKeyStore` en modo `BLOCK_MODE_GCM` especificando un IV fijo (`setRandomizedEncryptionRequired(false)` con IV constante) rompe por completo la confidencialidad y autenticidad de AES-GCM en cuanto cifras dos mensajes distintos.
 
 #### Ejercicio verificable 2
-En `AjustesRepository`, ¿qué valor emite `altoContrasteFlow` la primera vez que se instala la app antes de llamar a `cambiarAltoContraste(...)`? Si ahora necesitas guardar el historial de 1500 entregas con búsqueda por cliente y estado, ¿deberías agregarlo a `ajustesDataStore` o a Room, y por qué?
+Avanzado. En `generarClaveEnKeystore()`, ¿qué propiedad garantiza que el material de la clave AES-GCM nunca pueda extraerse del dispositivo ni leerse como `ByteArray` desde tu código Kotlin?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-La primera vez la clave `alto_contraste` no existe, por lo que `it[altoContraste]` es `null` y el operador Elvis `?: false` hace que `altoContrasteFlow` emita `false`. El historial de 1500 entregas con búsquedas y filtros debe ir en **Room**, no en DataStore, porque DataStore reescribe el archivo completo en cada transacción y no soporta índices ni consultas SQL parciales.
+El proveedor `"AndroidKeyStore"` pasado a `KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")` crea y resguarda la clave dentro del almacén seguro del sistema (y en hardware TEE/StrongBox cuando el dispositivo lo soporta), exponiendo solo un manejador (`SecretKey`) cuyo `encoded` es `null`.
 
 </details>
 
-**Respuesta esperada:** Emite `false` por defecto; el historial de 1500 entregas con búsqueda corresponde a Room porque DataStore está diseñado para configuraciones pequeñas y no soporta consultas parciales ni índices.
+**Respuesta esperada:** El uso del proveedor `"AndroidKeyStore"` al generar la clave
 
 </details>
 
-### Tema 3: Paging 3, estados de carga y RemoteMediator · Avanzado · 45 min
+### Tema 3: Offline-first necesita un protocolo de cambios · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Implementar un `PagingSource` con cálculo correcto de `prevKey`, `nextKey` y `getRefreshKey` para cargar colecciones paginadas bajo demanda.
-- Distinguir los estados de carga (`LoadState.Loading`, `LoadState.Error`) para `refresh` y `append` en Compose con `collectAsLazyPagingItems`.
-- Explicar cuándo introducir `RemoteMediator` para combinar red paginada con Room como única fuente de verdad offline-first.
+- diseñar un patrón outbox atómico en Room donde el estado local y la mutación pendiente se escriben en la misma transacción;
+- asignar un `operationId` único por intención de usuario para garantizar idempotencia en reintentos de red;
+- definir políticas explícitas ante conflictos `409` apoyadas en `baseVersion` en lugar de sobrescribir ciegamente con "last-write-wins".
 
-> **Problema real:** Un endpoint devuelve 10 000 entregas históricas en una sola respuesta JSON; la app tarda segundos en descargar, dispara picos de memoria (`OutOfMemoryError`) y congela la UI. Al intentar paginar a mano con un contador `pagina++` en el ViewModel, aparecen duplicados, páginas saltadas al rotar y errores imposibles de reintentar limpiamente.
+> **Problema real:** Un repartidor renombra o cierra una tarea en un sótano sin cobertura. Si la app solo envía la petición HTTP al recuperar red sin `operationId` ni `baseVersion`, un reintento de WorkManager puede duplicar efectos o pisar silenciosamente una actualización hecha por otro operador desde el panel web.
 
-> **Modelo mental:** Paging 3 automatiza la ventana deslizante de datos: `PagingSource` sabe cómo pedir una página dada una clave (`params.key`), `Pager` coordina precarga y caché en `viewModelScope` (`cachedIn`), y cuando necesitas soporte offline, `RemoteMediator` actúa como puente que descarga páginas remotas y las inserta en Room en una transacción mientras la UI siempre lee desde el `PagingSource` de Room.
-
-#### LA ANALOGÍA
-`PagingSource` carga una fuente; `Pager` expone `Flow<PagingData<T>>`; Compose consume
-con `collectAsLazyPagingItems`. `LoadState` distingue refresh y append. Cuando Room es
-la fuente de verdad, `RemoteMediator` trae páginas remotas y las escribe en una
-transacción. **Analogía:** el catálogo entrega bandejas bajo demanda; RemoteMediator
-repone el depósito local, no entrega directamente a cada pantalla.
+> **Modelo mental:** En offline-first la UI nunca habla directamente con la red: escribe su intención en un libro mayor local (`Room` + tabla `outbox` en una única `@Transaction`), y un mensajero en segundo plano (`WorkManager`) drena la cola con recibos idempotentes hasta que el servidor confirma o reporta conflicto.
 
 #### Glosario del tema
 
-- **`PagingSource<Key, Value>`**
-  - **Definición técnica:** Componente que define cómo recuperar páginas incrementales de una única fuente (red o Room) implementando `load(params)` y `getRefreshKey(state)`.
-  - **En palabras sencillas:** El proveedor que sabe traer "la página N" y avisar cuál es la anterior y la siguiente.
-  - **Ejemplo:** `EntregasPagingSource` devuelve `LoadResult.Page(data, prevKey, nextKey)` o `LoadResult.Error(error)`.
-  - **Error típico:** Lanzar excepciones no capturadas dentro de `load()` en lugar de capturarlas y retornar `LoadResult.Error(error)`, cerrando la app en vez de mostrar el botón de reintento.
+**Patrón Outbox**
+- **Definición técnica:** Estrategia de persistencia en la que la actualización del modelo local y el registro de la operación pendiente de sincronizar se ejecutan dentro de una misma transacción ACID.
+- **En palabras sencillas:** Anotar el cambio en tu libreta y dejar la carta en la bandeja de salida en un solo paso indivisible para no perder ni duplicar trabajo si la app se cierra.
+- **Ejemplo:** Guardar el nuevo título de la tarea y la fila `PendingMutation` bajo `@Transaction` en Room antes de encolar `WorkManager`.
+- **Error típico:** Guardar en Room primero y escribir la cola outbox después (o solo en memoria), perdiendo la sincronización si el proceso muere entre ambos pasos.
 
-- **`RemoteMediator`**
-  - **Definición técnica:** Señalizador de Paging 3 que detecta cuando el `PagingSource` local (Room) se queda sin datos, descarga la siguiente página remota y la persiste atómicamente junto a sus claves remotas (`RemoteKeys`).
-  - **En palabras sencillas:** El repositor que rellena la base de datos local desde internet sin que la pantalla hable nunca con la red directamente.
-  - **Ejemplo:** Al llegar al final de las entregas cacheadas en Room, `RemoteMediator` pide la siguiente página a Retrofit y la inserta en una transacción `withTransaction`.
-  - **Error típico:** Usar `RemoteMediator` cuando no necesitas caché offline (añade complejidad innecesaria frente a un `PagingSource` de red directo).
+**Idempotencia por `operationId`**
+- **Definición técnica:** Propiedad de un endpoint que recibe un identificador único generado por el cliente (`UUID`) y garantiza que repetir exactamente la misma petición produce el mismo efecto una sola vez.
+- **En palabras sencillas:** Poner un número de folio único a cada envío para que, si el servidor lo recibe dos veces por mala señal, no ejecute la acción por duplicado.
+- **Ejemplo:** `PendingMutation(operationId = UUID.randomUUID().toString(), ...)` enviado en el cuerpo o cabecera de reintento.
+- **Error típico:** Generar un nuevo `UUID` en cada reintento del worker en vez de persistirlo junto a la mutación original.
 
-- **`cachedIn(viewModelScope)`**
-  - **Definición técnica:** Operador sobre `Flow<PagingData<T>>` que comparte y retiene las páginas ya cargadas dentro del ciclo de vida del `ViewModel`, sobreviviendo a cambios de configuración.
-  - **En palabras sencillas:** Guardar en el ViewModel las páginas que ya descargaste para no volver a pedir la página 1 cada vez que rotas el teléfono.
-  - **Ejemplo:** `Pager(PagingConfig(pageSize = 20)) { EntregasPagingSource(...) }.flow.cachedIn(viewModelScope)`.
-  - **Error típico:** Omitir `cachedIn(viewModelScope)` o aplicar `.map { ... }` después de `cachedIn`, provocando recargas completas o errores de doble recolección.
+**Resolución explícita de conflictos (`baseVersion`)**
+- **Definición técnica:** Control de concurrencia optimista que compara la versión sobre la que el cliente editó (`baseVersion`) contra la versión actual en servidor, devolviendo `409 Conflict` si divergieron.
+- **En palabras sencillas:** Avisar al servidor "yo edité sobre la versión 3"; si alguien ya publicó la versión 4, el servidor frena el choque en vez de borrar el trabajo ajeno.
+- **Ejemplo:** Responder a un HTTP `409` marcando el registro local en estado de conflicto visible para que el usuario elija conservar o descartar.
+- **Error típico:** Aplicar "last-write-wins" por marca de tiempo del teléfono, cuyo reloj puede estar desfasado respecto al servidor.
 
 </details>
 
@@ -231,106 +250,110 @@ repone el depósito local, no entrega directamente a cada pantalla.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```kotlin
-package com.academia.paging
 
-import androidx.paging.PagingSource
-import androidx.paging.PagingState
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m15` · Archivo/entorno `app/src/main/kotlin/com/academia/android/OutboxOffline.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m15` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
 
-data class Entrega(val id: Int)
-
-class EntregasPagingSource(
-    private val cargar: suspend (pagina: Int, tamano: Int) -> List<Entrega>
-) : PagingSource<Int, Entrega>() {
-    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Entrega> = try {
-        val pagina = params.key ?: 1
-        val datos = cargar(pagina, params.loadSize)
-        LoadResult.Page(
-            data = datos,
-            prevKey = if (pagina == 1) null else pagina - 1,
-            nextKey = if (datos.isEmpty()) null else pagina + 1,
-        )
-    } catch (error: Exception) {
-        LoadResult.Error(error)
-    }
-
-    override fun getRefreshKey(state: PagingState<Int, Entrega>): Int? =
-        state.anchorPosition?.let(state::closestPageToPosition)?.let { page ->
-            page.prevKey?.plus(1) ?: page.nextKey?.minus(1)
-        }
-}
+```
+┌── UI ──▶ Room (fuente local) + outbox op-42 (UNA transacción) ─┐
+└──────────┬───────────────────────────────────────┘
+           │ WorkManager drena al volver la red
+           ▼
+┌── API (idempotente por operation ID) ──────────────────────┐
+│  accepted + version   O   409 conflict + version actual        │
+└──────────┬───────────────────────────────────────┘
+           ▼
+     Room TX: aplicar y limpiar outbox   O   marcar conflicto visible a la UI
 ```
 
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-./gradlew :app:testDebugUnitTest --tests '*PagingSource*'
+mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
-> **Trampa común:** En `EntregasPagingSource`, si `cargar(pagina, params.loadSize)` devuelve una lista vacía, `nextKey` debe ser `null` para indicarle a Paging 3 que llegó al final de la colección; devolver `pagina + 1` incondicionalmente provoca un bucle infinito de peticiones vacías al servidor.
+Crea el archivo `app/src/main/kotlin/com/academia/android/OutboxOffline.kt`:
+
+```kotlin
+package com.academia.android
+
+import java.util.UUID
+
+data class PendingMutation(
+    val operationId: String,
+    val entityId: String,
+    val baseVersion: Long,
+    val kind: String,
+    val payload: String,
+)
+
+class OutboxRepository {
+    // en Room real: @Transaction — ambas escrituras en la MISMA transacción
+    fun renameOffline(taskId: String, title: String, baseVersion: Long): PendingMutation {
+        val mutacion = PendingMutation(
+            operationId = UUID.randomUUID().toString(),
+            entityId = taskId,
+            baseVersion = baseVersion,
+            kind = "rename",
+            payload = title,
+        )
+        return mutacion
+    }
+}
+```
+
+```bash
+./gradlew :app:compileDebugKotlin
+```
+
+> **Trampa común:** Generar `UUID.randomUUID()` dentro del worker de red al momento de reintentar en lugar de persistirlo en la tabla `outbox` al ocurrir la acción del usuario anula por completo la idempotencia: cada reintento parecerá una operación nueva.
 
 #### Ejercicio verificable 3
-En `EntregasPagingSource`, ¿qué valores exactos de `prevKey` y `nextKey` devuelve `load()` cuando: (1) se carga la primera página (`params.key == null`) y `cargar` devuelve 20 entregas, y (2) se carga la página `3` y `cargar` devuelve `emptyList()`? ¿Qué sucede si `cargar` lanza una `IOException`?
+Avanzado. ¿Por qué `PendingMutation` incluye tanto `operationId` como `baseVersion` cuando la app trabaja offline?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-(1) Como `params.key` es `null`, `pagina` toma `1`; `prevKey` es `null` (no hay página anterior a la 1) y `nextKey` es `2` porque `datos` no está vacía. (2) En la página `3` con lista vacía, `prevKey` es `2` y `nextKey` es `null` (fin de paginación). Si `cargar` lanza una `IOException`, el bloque `catch` la convierte en `LoadResult.Error(error)` para que la UI muestre el estado de error y permita llamar a `retry()`.
+`operationId` permite al backend deduplicar reintentos de red de una misma intención del usuario (idempotencia), mientras que `baseVersion` permite detectar mediante concurrencia optimista (por ejemplo HTTP `409`) si otro cliente modificó la entidad en el servidor mientras el dispositivo estuvo sin conexión.
 
 </details>
 
-**Respuesta esperada:** (1) `prevKey = null`, `nextKey = 2`; (2) `prevKey = 2`, `nextKey = null`; ante una `IOException` retorna `LoadResult.Error(error)` en lugar de crashear la app.
+**Respuesta esperada:** `operationId` garantiza idempotencia en reintentos y `baseVersion` detecta conflictos de concurrencia
 
 </details>
 
-### Tema 4: FCM, permiso de notificaciones y sincronización confiable · Avanzado · 45 min
+### Tema 4: La calidad se opera por dispositivo y versión · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Implementar un `FirebaseMessagingService` que renueve el token de forma segura y valide el payload entrante antes de actuar.
-- Tratar cada notificación push como una **señal de sincronización** que encola un trabajo único en `WorkManager` hacia la API autenticada y Room.
-- Configurar el permiso `POST_NOTIFICATIONS` en Android 13+ y declarar el servicio con `android:exported="false"` en el manifiesto.
+- detectar operaciones de I/O o cálculo pesado en el hilo principal que provocan ANR y moverlas con `withContext(io)`;
+- inyectar el `CoroutineDispatcher` en repositorios para probar comportamiento determinista en tests unitarios;
+- estructurar un rollout gradual con gates automáticos y monitoreo de Android Vitals por versión y dispositivo.
 
-> **Problema real:** Una app confía ciegamente en el cuerpo JSON de un mensaje push para actualizar el estado de una entrega en pantalla o ejecuta una petición HTTP larga directamente dentro de `onMessageReceived`. En producción, los mensajes push llegan fuera de orden, se pierden en modo Doze o el sistema mata el proceso tras pocos segundos, dejando el estado local desincronizado.
+> **Problema real:** Un repositorio lee archivos de configuración o JSON desde el hilo principal durante el arranque; en equipos de gama baja supera los 5 segundos y dispara un ANR en Android Vitals. Además, al publicar directamente al 100 % de usuarios sin staged rollout, una regresión en un modelo específico afecta a toda la base instalada antes de poder detenerla.
 
-> **Modelo mental:** FCM es un timbre de puerta, no una base de datos ni una cola transaccional garantizada. Cuando suena el timbre (`onMessageReceived` con `envio_id`), la app valida el identificador y programa un trabajo idempotente en `WorkManager`; este consulta la API autenticada y actualiza Room, que sigue siendo la única fuente de verdad de la UI.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    F[FCM: envio_id] --> S[MessagingService]
-    S --> W[Trabajo único en WorkManager]
-    W --> A[API autenticada]
-    A --> R[Room: fuente local de verdad]
-    R --> U[UI observa Flow]
-    U -. no toma el push como estado final .-> F
-```
-
-1. **Recepción del aviso mínimo:** Cuando llega un push de FCM, `MessagingService.onMessageReceived` extrae únicamente el identificador (`envio_id`) en lugar de confiar en un payload que pudo llegar tarde, duplicado o fuera de orden.
-2. **Delegación a trabajo persistente:** El servicio encola un trabajo único e idempotente en `WorkManager` para que el sistema garantice su ejecución con red disponible y reintentos, sin bloquear ni expirar el breve presupuesto de tiempo de `onMessageReceived`.
-3. **Actualización desde la fuente real:** El worker consulta la API autenticada, persiste el estado oficial en Room y la UI reacciona automáticamente observando el `Flow` de Room, nunca tomando el mensaje push como verdad final.
+> **Modelo mental:** La calidad en producción es un circuito cerrado: pruebas locales y main-safety previenen el fallo antes de compilar; el despliegue escalonado (`5% -> 20% -> 100%`) limita el radio de explosión mientras Android Vitals confirma que la versión es sana por familia de dispositivos.
 
 #### Glosario del tema
 
-- **Token de registro FCM (`onNewToken`)**
-  - **Definición técnica:** Identificador opaco emitido por Firebase Cloud Messaging que direcciona mensajes a una instancia concreta de la app y rota periódicamente al reinstalar, restaurar o limpiar datos.
-  - **En palabras sencillas:** La dirección postal temporal del teléfono que debes enviar a tu backend cada vez que cambia.
-  - **Ejemplo:** `onNewToken(token)` encola un envío autenticado al backend sin registrar el token en `Logcat`.
-  - **Error típico:** Registrar el token solo en el primer login y olvidar implementar `onNewToken`, dejando al usuario sin recibir notificaciones tras una rotación de token.
+**ANR (Application Not Responding)**
+- **Definición técnica:** Diálogo y evento de telemetría generado por el sistema cuando el hilo principal (`main`) permanece bloqueado sin procesar eventos de entrada durante más de 5 segundos (o un `BroadcastReceiver` tarda demasiado en `onReceive`).
+- **En palabras sencillas:** Cuando la pantalla se congela porque pusiste a trabajar al hilo de interfaz leyendo disco o red de forma síncrona.
+- **Ejemplo:** Invocar `archivo.readText()` directamente en `Main` en vez de envolverlo en `withContext(Dispatchers.IO)`.
+- **Error típico:** Marcar una función con `suspend` creyendo que eso la cambia de hilo automáticamente, sin usar `withContext(...)`.
 
-- **Push como señal (*tickle / sync trigger*)**
-  - **Definición técnica:** Patrón donde el mensaje FCM solo transporta un identificador mínimo (`envio_id`) para disparar una sincronización autenticada con `WorkManager` en vez de enviar datos sensibles o estado completo.
-  - **En palabras sencillas:** El push solo avisa "hubo un cambio en el envío RF-42"; la app luego va a buscar la verdad al servidor seguro.
-  - **Ejemplo:** Validar `envioId.matches(Regex("RF-[0-9]+"))` y llamar a `SincronizacionEnvio.encolar(applicationContext, envioId)`.
-  - **Error típico:** Enviar datos personales o financieros dentro del payload del push (que atraviesa servidores de terceros y puede quedar en notificaciones) o ejecutar llamadas de red bloqueantes dentro de `onMessageReceived`.
+**Main-safety**
+- **Definición técnica:** Propiedad de una función `suspend` que garantiza que puede llamarse desde `Dispatchers.Main` sin bloquearlo porque ella misma cambia al dispatcher apropiado (`IO` o `Default`).
+- **En palabras sencillas:** Una función asíncrona bien diseñada que se encarga de moverse al hilo secundario correcto sin exigirle al ViewModel que recuerde hacerlo.
+- **Ejemplo:** `suspend fun load(archivo: File) = withContext(io) { archivo.readText() }` con `io` inyectable en el constructor.
+- **Error típico:** Hardcodear `Dispatchers.IO` dentro del método sin permitir inyectarlo en constructor, dificultando los tests con `StandardTestDispatcher`.
 
-- **Permiso `POST_NOTIFICATIONS` (Android 13+ / API 33)**
-  - **Definición técnica:** Permiso en tiempo de ejecución obligatorio desde Android 13 para mostrar notificaciones visibles al usuario (no impide recibir mensajes de datos silenciosos en `onMessageReceived`).
-  - **En palabras sencillas:** Desde Android 13 debes pedir permiso al usuario antes de mostrarle avisos en la barra de notificaciones.
-  - **Ejemplo:** Solicitar `Manifest.permission.POST_NOTIFICATIONS` contextualmente cuando el repartidor activa alertas de nuevas rutas.
-  - **Error típico:** Asumir que denegar `POST_NOTIFICATIONS` desactiva FCM por completo o pedirlo antes de que el usuario entienda qué notificaciones recibirá.
+**Staged Rollout y Android Vitals**
+- **Definición técnica:** Estrategia de distribución en Google Play que libera una versión a un porcentaje reducido de usuarios mientras se vigilan tasas de crashes, ANRs y fotogramas lentos antes de ampliar el porcentaje.
+- **En palabras sencillas:** Sacar la actualización primero al 5 % de los teléfonos y vigilar las métricas de salud antes de enviarla a todo el mundo.
+- **Ejemplo:** Detener un despliegue al 5 % cuando Android Vitals muestra un pico de ANR en Android 14 y aplicar un hotfix o kill switch.
+- **Error típico:** Liberar directamente al 100 % sin validar R8 (`bundleRelease`) ni observar métricas segmentadas por versión de Android.
 
 </details>
 
@@ -339,109 +362,125 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m15` · Archivo/entorno `app/src/main/kotlin/com/academia/android/RepositorioMainSafe.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m15` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
+```
+┌── commit ──▶ tests/benchmark ──▶ internal ──▶ staged 5% ──▶ vitals por versión ┐
+└──────────┬───────────────────────────────────────────────┘
+           │
+     ┌─────┴─────┐
+     ▼             ▼
+   sano         regresión
+     │             │
+  ampliar    detener + hotfix/kill switch
+```
+
+```bash
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+mkdir -p app/src/main/kotlin/com/academia/android
+```
+
+Crea el archivo `app/src/main/kotlin/com/academia/android/RepositorioMainSafe.kt`:
+
 ```kotlin
-package com.academia.push
+package com.academia.android
 
-import com.google.firebase.messaging.FirebaseMessagingService
-import com.google.firebase.messaging.RemoteMessage
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 
-class RutaFlowMessagingService : FirebaseMessagingService() {
-    override fun onNewToken(token: String) {
-        // En producción: encolar registro autenticado; nunca imprimir el token.
-        TokenPendiente.guardar(token)
-    }
-
-    override fun onMessageReceived(message: RemoteMessage) {
-        val envioId = message.data["envio_id"] ?: return
-        if (!envioId.matches(Regex("RF-[0-9]+"))) return
-        SincronizacionEnvio.encolar(applicationContext, envioId)
+class FileRepository(
+    private val io: CoroutineDispatcher = Dispatchers.IO
+) {
+    suspend fun load(archivo: File): String = withContext(io) {
+        archivo.readText() // I/O síncrono, pero movido explícitamente FUERA del hilo principal
     }
 }
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-./gradlew :app:processDebugMainManifest :app:testDebugUnitTest
-./gradlew :app:test
-grep -R "MESSAGING_EVENT\|exported=\"false\"" app/build/intermediates/merged_manifests
+./gradlew :app:compileDebugKotlin
 ```
 
-> **Trampa común:** Imprimir el token FCM con `Log.d("FCM", token)` en builds de producción expone credenciales de direccionamiento en logs del dispositivo; además, declarar el `FirebaseMessagingService` con `android:exported="true"` permite que apps maliciosas locales envíen intents falsificados a tu servicio. Decláralo siempre con `android:exported="false"`.
+> **Trampa común:** Asumir que declarar `suspend fun load(...)` evita el ANR por sí solo: una función `suspend` se ejecuta en el hilo del llamador (habitualmente `Dispatchers.Main` desde `viewModelScope`) hasta que explícitamente cambies de contexto con `withContext(io)`.
 
 #### Ejercicio verificable 4
-En `RutaFlowMessagingService.onMessageReceived`, llegan dos mensajes de datos: el primero trae `envio_id = "RF-804"` y el segundo trae `envio_id = "../admin"`. ¿Qué hace el servicio con cada uno y por qué delega la descarga real a `WorkManager` en vez de llamar a Retrofit directamente dentro de `onMessageReceived`?
+Avanzado. En `FileRepository`, ¿qué ventaja aporta recibir `private val io: CoroutineDispatcher = Dispatchers.IO` en el constructor en lugar de usar `Dispatchers.IO` directamente dentro de `withContext`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-El primero cumple la expresión regular `RF-[0-9]+`, así que encola un trabajo único en `WorkManager` para sincronizar `RF-804`. El segundo falla la validación de formato y retorna de inmediato sin encolar nada (defensa contra inyección o payloads corruptos). Se delega a `WorkManager` porque `onMessageReceived` tiene una ventana de ejecución muy corta (~10–20 segundos) y no garantiza reintentos con backoff si no hay red en ese instante.
+Inyectar el `CoroutineDispatcher` por constructor mantiene `Dispatchers.IO` como valor por defecto en producción para garantizar main-safety al ejecutar `archivo.readText()`, pero permite sustituirlo en pruebas unitarias por un `TestDispatcher` (como `StandardTestDispatcher` o `UnconfinedTestDispatcher`) para lograr ejecución determinista sin depender de hilos reales.
 
 </details>
 
-**Respuesta esperada:** Acepta `"RF-804"` y encola el trabajo en `WorkManager`; descarta `"../admin"` por no cumplir `RF-[0-9]+`. Delega a `WorkManager` para respetar el límite de tiempo de `onMessageReceived` y garantizar reintentos confiables ante falta de red.
+**Respuesta esperada:** Permite inyectar un `TestDispatcher` en pruebas unitarias manteniendo `Dispatchers.IO` por defecto en producción
 
 </details>
 
-### Tema 5: Interfaces adaptativas para teléfono, tablet y foldable · Avanzado · 45 min
+#### Privacidad, dispositivos grandes y auditoría de release
+
+1. **Privacidad y pantallas grandes:** adapta la UI con `WindowSizeClass` (Compact/Medium/Expanded), habilita edge-to-edge sin ocultar acciones tras barras del sistema y declara solo los permisos granulares imprescindibles (Photo Picker sin pedir acceso total a galería).
+2. **Verificación antes de subir un `.aab`:** ejecuta las pruebas en emulador compacto y tablet junto con el build con R8 activo:
+
+```bash
+./gradlew testDebugUnitTest connectedDebugAndroidTest bundleRelease
+```
+
+3. **Ampliación recomendada:** agrega un worker de WorkManager con política `ExistingWorkPolicy.KEEP` y backoff exponencial para sincronizar operaciones offline pendientes tras pérdida de conectividad.
+
+### Tema 5: Del dispositivo al diagnóstico: SoC, memoria, límites térmicos y arranque verificado · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Adaptar navegación y distribución (`UNA_PANTALLA` vs `LISTA_Y_DETALLE`) según el tamaño real de la ventana (*Window Size Classes*) y no según el modelo de hardware.
-- Preservar la selección y los datos fuera del layout para que sobrevivan sin pérdidas al redimensionar en *split-screen* o desplegar un *foldable*.
-- Diseñar pruebas unitarias y de UI para verificar teléfono, tablet, pantalla dividida y posturas con bisagra.
+- capturar evidencias reproducibles de memoria, estado térmico y estado de arranque verificado mediante `adb shell`;
+- documentar contexto de prueba (hora, acción previa y compilación) para comparar dos muestras de diagnóstico;
+- distinguir entre correlación observada en métricas del sistema y causalidad demostrada, así como entre telemetría y garantías de seguridad.
 
-> **Problema real:** Una app comprueba `if (esTablet)` al iniciar y bloquea la orientación vertical. Cuando un repartidor abre la app en pantalla dividida (*split-screen*) junto a Google Maps o despliega un teléfono plegable, la interfaz se estira de forma ilegible, pierde la entrega seleccionada y coloca botones justo encima de la bisagra.
+> **Problema real:** Un usuario reporta que la app se vuelve lenta y se cierra tras diez minutos de ruta bajo el sol. Sin capturar memoria (`dumpsys meminfo`), estado térmico (`dumpsys thermalservice`) ni comprobar el estado del dispositivo (`ro.boot.verifiedbootstate`), el equipo intenta optimizar la UI a ciegas sin notar que el SoC entró en estrangulamiento térmico o que hubo fuga de memoria nativa.
 
-> **Modelo mental:** En Android moderno nunca diseñas para "teléfono" o "tablet": diseñas para el **tamaño actual de la ventana** (`Compact`, `Medium`, `Expanded`) y su postura física. La estructura visual cambia dinámicamente (barra inferior -> riel lateral, pantalla única -> lista + detalle), mientras el estado de selección permanece elevado en el ViewModel intacto ante cualquier transición.
+> **Modelo mental:** Antes de optimizar o acusar a una pantalla, toma una fotografía clínica del sistema en dos instantes (reposo y carga) registrando memoria, estado térmico y propiedades del arranque; las cifras muestran qué cambió junto a la acción, pero demostrar la causa exige aislar la variable y repetir la prueba.
 
-#### LA ANALOGÍA
-Diseño adaptativo responde al tamaño de la ventana, no al modelo del dispositivo.
-Compact suele usar una pantalla; medium/expanded puede usar lista y detalle simultáneos,
-con `NavigationSuiteScaffold` eligiendo barra o rail. Los datos y la selección viven
-fuera del layout para sobrevivir al cambio. **Analogía:** el mismo inventario se organiza
-en un mostrador pequeño o una bodega; no cambia el contenido, cambia su distribución.
+#### Glosario del tema
 
-La decisión se reevalúa cuando cambia la ventana: una bisagra puede introducir una zona
-no utilizable, así que el ancho por sí solo no autoriza colocar controles sobre el
-pliegue. Teclado, foco y orden semántico deben conservar una secuencia comprensible
-aunque los componentes cambien de columna.
+**`dumpsys meminfo`**
+- **Definición técnica:** Comando de diagnóstico del servicio de actividad de Android que desglosa el consumo de RAM de un proceso (PSS, Java Heap, Native Heap, gráficos y code).
+- **En palabras sencillas:** La radiografía de cuánta memoria está ocupando exactamente tu app por tipo de recurso en ese instante.
+- **Ejemplo:** `adb shell dumpsys meminfo com.example.restauracion > memoria.txt` antes y después de recorrer un flujo pesado.
+- **Error típico:** Mirar una única cifra aislada de VSS en lugar de comparar el PSS total y las asignaciones retenidas entre dos muestras bajo la misma secuencia de uso.
 
+**`dumpsys thermalservice`**
+- **Definición técnica:** Servicio del sistema que reporta sensores térmicos y el nivel actual de mitigación o estrangulamiento (*throttling*) que el SoC aplica al CPU/GPU.
+- **En palabras sencillas:** El informe que indica si el teléfono está sobrecalentado y reduciendo su propia velocidad para proteger el hardware.
+- **Ejemplo:** Capturar `adb shell dumpsys thermalservice > termico.txt` cuando el rendimiento de scroll cae tras usar cámara y GPS simultáneamente.
+- **Error típico:** Confundir una caída de FPS causada por estrangulamiento térmico del dispositivo con una regresión reciente de código en Compose.
+
+**`ro.boot.verifiedbootstate`**
+- **Definición técnica:** Propiedad de solo lectura del sistema que refleja el resultado de Android Verified Boot al arrancar (por ejemplo `green` en arranque íntegro verificado u `orange` con bootloader desbloqueado).
+- **En palabras sencillas:** La señal del sistema que indica si el arranque del teléfono conserva la firma original de fábrica o fue desbloqueado.
+- **Ejemplo:** `adb shell getprop ro.boot.verifiedbootstate > arranque.txt` para dejar constancia del entorno donde se tomaron las mediciones.
+- **Error típico:** Tratar una propiedad de sistema leída localmente en el dispositivo como prueba infalible de seguridad frente a entornos modificados o rooteados.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
-    W[Tamaño y postura actuales] --> C{Espacio útil}
-    C -->|Compacto| O[Una superficie + barra]
-    C -->|Medio| M[Rail o dos paneles si caben]
-    C -->|Expandido| E[Lista y detalle]
-    O --> S[Estado compartido fuera del layout]
-    M --> S
-    E --> S
+    D["Dispositivo de laboratorio"] --> M1["dumpsys meminfo"]
+    D --> M2["dumpsys thermalservice"]
+    D --> M3["getprop ro.boot.verifiedbootstate"]
+    M1 --> F["Tres archivos y README con hora y acción"]
+    M2 --> F
+    M3 --> F
+    F --> C["Comparar dos muestras"]
+    C --> N["Correlación observada, no causalidad demostrada"]
 ```
 
-#### CÓMO FUNCIONA
-La función pura `presentacion(ancho: Ancho)` desacopla la regla de decisión adaptativa de los widgets Compose, permitiendo verificar en tests unitarios rápidos que `COMPACTO` renderiza una sola superficie mientras `MEDIO` y `EXPANDIDO` habilitan lista y detalle simultáneos compartiendo el mismo estado de selección elevado.
-
-#### Glosario del tema
-
-- **Window Size Classes (`Compact`, `Medium`, `Expanded`)**
-  - **Definición técnica:** Puntos de corte estandarizados de ancho y alto de la ventana actual (por ejemplo, `< 600 dp` Compact, `600–839 dp` Medium, `>= 840 dp` Expanded) usados para decidir layouts adaptativos.
-  - **En palabras sencillas:** Categorías de espacio disponible en tu ventana ahora mismo, sin importar si estás en un celular, una tablet o media pantalla dividida.
-  - **Ejemplo:** Mapear `WindowWidthSizeClass` a `Ancho.COMPACTO`, `MEDIO` o `EXPANDIDO` para elegir `UNA_PANTALLA` o `LISTA_Y_DETALLE`.
-  - **Error típico:** Consultar el tamaño físico de la pantalla del dispositivo (`DisplayMetrics` globales) en vez de los límites de la ventana actual, rompiendo el modo *split-screen*.
-
-- **`NavigationSuiteScaffold`**
-  - **Definición técnica:** Componente adaptativo de Material 3 que alterna automáticamente entre `NavigationBar` (inferior), `NavigationRail` (lateral) o `NavigationDrawer` según el tamaño de ventana.
-  - **En palabras sencillas:** Un contenedor inteligente que mueve tu menú de abajo hacia el costado cuando aparece más espacio horizontal.
-  - **Ejemplo:** Pasar los destinos de RutaFlow a `NavigationSuiteScaffold` para que en teléfono use barra inferior y en tablet riel lateral.
-  - **Error típico:** Duplicar la lógica de navegación y el estado seleccionado dentro de dos árboles completamente separados (`if (compact) PantallaA() else PantallaB()`), perdiendo la selección al redimensionar.
-
-- **Postura / Bisagra (*FoldingFeature*)**
-  - **Definición técnica:** Información provista por Jetpack WindowManager sobre pliegues físicos (`separating`, `occluding`, orientación) para evitar colocar contenido interactivo sobre la bisagra de un dispositivo plegable.
-  - **En palabras sencillas:** Saber dónde se dobla la pantalla para poner la lista a un lado del pliegue y el detalle al otro.
-  - **Ejemplo:** Alinear la división de `ListDetailPaneScaffold` con los límites del `FoldingFeature`.
-  - **Error típico:** Bloquear `android:screenOrientation="portrait"` o `resizeableActivity="false"`, degradando la experiencia en tablets, foldables y ChromeOS y afectando las métricas de calidad de Google Play.
+1. **Captura en paralelo de tres capas del dispositivo:** Sobre el mismo instante de prueba ejecutas `dumpsys meminfo` (PSS y uso de heap del proceso), `dumpsys thermalservice` (nivel de estrangulamiento térmico del SoC) y `getprop ro.boot.verifiedbootstate` (integridad del arranque) guardando cada salida en un archivo distinto.
+2. **Registro de contexto temporal:** Agrupas los tres volcados junto a un `README` con hora exacta y acción ejecutada (reposo frente a carga) para que las métricas queden ancladas a un escenario reproducible.
+3. **Comparación sin saltar a conclusiones:** Al contrastar dos muestras detectas qué subió junto con la degradación (por ejemplo, temperatura o memoria nativa), pero esa variación refleja correlación observada y exige aislar variables antes de afirmar causalidad.
 
 </details>
 
@@ -450,298 +489,36 @@ La función pura `presentacion(ancho: Ancho)` desacopla la regla de decisión ad
 
 #### Implementación paso a paso
 
-```kotlin
-package com.academia.adaptive
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m15` · Archivo/entorno terminal en `~/labs/android/m15` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/android/m15` · Ejecución: `mkdir diagnostico-android`.
 
-enum class Ancho { COMPACTO, MEDIO, EXPANDIDO }
-enum class Presentacion { UNA_PANTALLA, LISTA_Y_DETALLE }
 
-fun presentacion(ancho: Ancho): Presentacion = when (ancho) {
-    Ancho.COMPACTO -> Presentacion.UNA_PANTALLA
-    Ancho.MEDIO, Ancho.EXPANDIDO -> Presentacion.LISTA_Y_DETALLE
-}
+```bash
+mkdir diagnostico-android
+cd diagnostico-android
+adb devices
+adb shell dumpsys -l
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-./gradlew :app:testDebugUnitTest --tests '*Adaptive*' :app:connectedDebugAndroidTest
+adb shell dumpsys meminfo com.example.restauracion > memoria.txt
+adb shell dumpsys thermalservice > termico.txt
+adb shell getprop ro.boot.verifiedbootstate > arranque.txt
 ```
 
-> **Trampa común:** Guardar `entregaSeleccionadaId` dentro de un `remember` local del panel de lista hace que al cambiar la ventana de `EXPANDIDO` a `COMPACTO` (por ejemplo, al cerrar un plegable) el nodo se desmonte y el usuario pierda la entrega que estaba consultando. Mantén el ID seleccionado en el `ViewModel` o en `rememberSaveable` por encima de la bifurcación de layout.
+> **Trampa común:** Comparar `memoria.txt` y `termico.txt` tomados en momentos distintos sin anotar la hora ni las acciones ejecutadas en la app convierte el diagnóstico en ruido; además, asumir que una correlación temporal (sube la temperatura y baja el FPS) prueba un bug único de tu código sin aislar el escenario lleva a diagnósticos erróneos.
 
 #### Ejercicio verificable 5
-Un usuario abre la app en una tablet de 10 pulgadas en modo *split-screen* ocupando solo un tercio de la pantalla (`380 dp` de ancho), selecciona la entrega `"RF-12"` y luego arrastra el divisor hasta ocupar toda la pantalla (`960 dp`). ¿Qué valor de `Presentacion` debe devolver `presentacion(...)` antes y después del cambio, y dónde debe vivir `"RF-12"` para no perderse en la transición?
+Avanzado. ¿Qué propiedad de sistema consultada con `adb shell getprop` permite conocer el estado reportado de Android Verified Boot en el dispositivo de laboratorio y qué limitación tiene frente a una garantía criptográfica remota?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-A `380 dp` el ancho de ventana es `COMPACTO`, por lo que `presentacion(Ancho.COMPACTO)` devuelve `UNA_PANTALLA` (aunque el hardware sea una tablet). Al ampliar a `960 dp`, pasa a `EXPANDIDO` y devuelve `LISTA_Y_DETALLE`. Para que `"RF-12"` siga abierta en el panel de detalle tras el cambio, su ID debe vivir fuera del layout (en el `ViewModel` o estado elevado con `rememberSaveable`).
+La propiedad es `ro.boot.verifiedbootstate`. Aunque informa si el dispositivo arrancó con integridad verificada (`green`) o bootloader desbloqueado (`orange`), es una lectura local del entorno del dispositivo útil para documentar condiciones de diagnóstico, no una atestación criptográfica verificada en servidor como Play Integrity API.
 
 </details>
 
-**Respuesta esperada:** Pasa de `UNA_PANTALLA` (`COMPACTO`, 380 dp) a `LISTA_Y_DETALLE` (`EXPANDIDO`, 960 dp); el ID `"RF-12"` debe vivir en el `ViewModel` o estado elevado por encima del layout adaptativo.
+**Respuesta esperada:** `ro.boot.verifiedbootstate`; es una propiedad local de diagnóstico y no sustituye una atestación verificada en servidor
 
 </details>
 
-### Tema 6: Credential Manager, passkeys y verificación en servidor · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Implementar inicio de sesión con **Credential Manager** y passkeys (`GetPublicKeyCredentialOption`) consumiendo un reto (*challenge*) WebAuthn generado por el servidor.
-- Explicar el flujo criptográfico completo (challenge de un solo uso -> firma con clave privada local -> verificación de assertion en servidor).
-- Separar claramente la autenticación biométrica local del dispositivo de la emisión de sesión y autorización real del backend.
-
-> **Problema real:** Un equipo implementa "login biométrico" mostrando `BiometricPrompt` y, si devuelve `onAuthenticationSucceeded`, guarda `logueado = true` en local o envía el `userId` en texto plano al servidor. Un atacante con acceso a la red o a un dispositivo rooteado puede saltarse la biometría o suplantar cualquier usuario sin poseer ninguna clave criptográfica.
-
-> **Modelo mental:** Una passkey usa criptografía asimétrica estándar (WebAuthn/FIDO2): el servidor genera un `challenge` aleatorio de un solo uso, Credential Manager desbloquea la clave privada del usuario en el dispositivo y firma el reto junto con el origen de la app, y el servidor verifica esa firma con la clave pública registrada antes de emitir un token de sesión. El cliente nunca "se aprueba a sí mismo".
-
-#### CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-    participant A as App Android
-    participant S as Servidor
-    participant C as Credential Manager
-    A->>S: solicita challenge de un solo uso
-    S-->>A: opciones WebAuthn y challenge
-    A->>C: getCredential(opciones)
-    C-->>A: respuesta firmada
-    A->>S: assertion completa
-    S-->>A: sesión si origen, firma y challenge son válidos
-```
-
-1. **Solicitud de reto único al servidor:** La app pide iniciar sesión y el backend genera un `challenge` criptográfico aleatorio de un solo uso junto con las opciones WebAuthn (`rpId`, credenciales permitidas), evitando ataques de repetición.
-2. **Firma local con Credential Manager:** La app pasa esas opciones a `CredentialManager.getCredential`; el dispositivo verifica al usuario (biometría o PIN) y firma el reto y el origen con la clave privada de la passkey sin que dicha clave salga nunca del equipo.
-3. **Verificación en el backend:** La app envía la *assertion* firmada al servidor, que valida el origen, la firma con la clave pública almacenada y la vigencia del `challenge` antes de emitir una sesión válida.
-
-#### Glosario del tema
-
-- **Passkey (WebAuthn / FIDO2)**
-  - **Definición técnica:** Credencial basada en criptografía de clave pública vinculada al dominio/app (*Relying Party*) donde la clave privada nunca abandona el gestor seguro del dispositivo y solo firma retos criptográficos del servidor.
-  - **En palabras sencillas:** Una llave digital resistente al phishing que reemplaza la contraseña y solo funciona en tu app y dominio auténticos.
-  - **Ejemplo:** `GetPublicKeyCredentialOption(opcionesJson)` devuelve un `PublicKeyCredential` con `authenticationResponseJson`.
-  - **Error típico:** Generar el `challenge` en el cliente Android o reutilizar el mismo reto entre intentos, permitiendo ataques de repetición (*replay attacks*).
-
-- **Credential Manager (`androidx.credentials`)**
-  - **Definición técnica:** API unificada de Jetpack que coordina el inicio de sesión con passkeys, contraseñas guardadas e inicios de sesión federados mediante proveedores del sistema.
-  - **En palabras sencillas:** La ventanilla única de Android para iniciar sesión con huella, passkeys o contraseñas sin integrar cinco SDKs distintos.
-  - **Ejemplo:** `CredentialManager.create(context).getCredential(context, request)`.
-  - **Error típico:** Pasar `applicationContext` en lugar de un `Activity` `Context` a `getCredential`, impidiendo que el sistema muestre la hoja modal de selección de credenciales.
-
-- **Digital Asset Links (`assetlinks.json`)**
-  - **Definición técnica:** Archivo JSON alojado en `https://<tu-dominio>/.well-known/assetlinks.json` que asocia criptográficamente tu dominio web con el `packageName` y la huella SHA-256 de tu app Android.
-  - **En palabras sencillas:** El certificado público en tu sitio web que demuestra que tu app Android pertenece legítimamente a ese dominio.
-  - **Ejemplo:** Incluir la huella SHA-256 de la clave de firma de Play en `assetlinks.json` para que las passkeys del dominio funcionen en la app.
-  - **Error típico:** Registrar solo la huella SHA-256 de `debug` y olvidar agregar la de `Play App Signing`, haciendo que las passkeys fallen al publicar en producción.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```kotlin
-package com.academia.identidad
-
-import android.content.Context
-import androidx.credentials.CredentialManager
-import androidx.credentials.GetCredentialRequest
-import androidx.credentials.GetPublicKeyCredentialOption
-import androidx.credentials.PublicKeyCredential
-
-class IniciarSesion(private val context: Context, private val api: IdentidadApi) {
-    suspend fun ejecutar(): String {
-        val opcionesJson = api.crearChallenge()
-        val request = GetCredentialRequest(
-            listOf(GetPublicKeyCredentialOption(opcionesJson))
-        )
-        val respuesta = CredentialManager.create(context).getCredential(context, request)
-        val passkey = respuesta.credential as? PublicKeyCredential
-            ?: error("tipo de credencial no soportado")
-        return api.verificarYCrearSesion(passkey.authenticationResponseJson)
-    }
-}
-```
-
-```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-./gradlew :app:compileDebugKotlin :app:testDebugUnitTest
-./gradlew :app:test
-```
-
-> **Trampa común:** No capturar `GetCredentialCancellationException` ni `NoCredentialException` al llamar a `getCredential(...)` hace que, si el usuario cierra el selector de passkey o aún no tiene una creada en el dispositivo, la app sufra un cierre inesperado en vez de ofrecer el flujo alternativo de registro o inicio de sesión.
-
-#### Ejercicio verificable 6
-En `IniciarSesion.ejecutar()`, el servidor envía `opcionesJson` con un `challenge`, `CredentialManager` devuelve `passkey.authenticationResponseJson` y el cliente lo envía a `api.verificarYCrearSesion(...)`. ¿Qué tres verificaciones mínimas debe hacer el servidor antes de emitir la sesión, y por qué la app no puede simplemente aceptar el resultado de `getCredential()` como prueba suficiente de sesión?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-El servidor debe verificar: (1) que el `challenge` firmado coincide con el que emitió recientemente y que no fue usado antes (consumirlo una sola vez), (2) que el origen/RP ID corresponde a la app o dominio autorizado, y (3) que la firma criptográfica es válida usando la clave pública almacenada para ese usuario. La app no puede confiar solo en `getCredential()` porque el cliente corre en un dispositivo bajo control del usuario y solo el backend puede emitir sesiones confiables.
-
-</details>
-
-**Respuesta esperada:** El servidor debe validar `challenge` de un solo uso, origen/RP ID y firma criptográfica con la clave pública registrada; el cliente nunca puede autootorgarse una sesión sin verificación en backend.
-
-</details>
-
-### Tema 7: Play Integrity API: comprobar en el servidor que la petición viene de tu app real · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Preparar un `StandardIntegrityTokenProvider` al inicio de la app y solicitar un token de integridad vinculado a una acción concreta mediante `requestHash`.
-- Diseñar la lógica de decisión en el servidor tras decodificar el veredicto con Google (`appRecognitionVerdict`, `deviceRecognitionVerdict`, `requestHash`).
-- Aplicar respuestas graduadas (`ACEPTAR`, `VERIFICAR_EXTRA`, `RECHAZAR`) sin bloquear innecesariamente a usuarios legítimos ni exceder cuotas de la API.
-
-> **Problema real:** Un grupo de atacantes reempaqueta el APK de RutaFlow para falsificar confirmaciones de entrega y cobrar bonos fraudulentos enviando peticiones `POST /entregas` desde scripts o dispositivos manipulados. Las validaciones hechas dentro de la app Android son triviales de parchear en el APK modificado.
-
-> **Modelo mental:** Play Integrity es una atestación criptográfica firmada por Google y verificada exclusivamente en tu servidor. Al ligar cada token a un `requestHash` derivado de la acción (`codigo|epochSegundos`), el servidor confirma simultáneamente que la app no fue alterada (`PLAY_RECOGNIZED`), el estado del dispositivo y que el token no fue robado de otra petición anterior.
-
-#### LA ANALOGÍA
-**Conceptos clave:** atestación, token de integridad, nonce o `requestHash`, veredicto de app (`appRecognitionVerdict`), de dispositivo (`deviceRecognitionVerdict`) y de cuenta, decodificación en servidor.
-
-Flujo de una **solicitud estándar**:
-
-1. La app prepara el proveedor con `prepareIntegrityToken` (una vez, al iniciar).
-2. Al confirmar la entrega, pide un token con un **`requestHash`**: el hash de los datos de la acción (envío, hora). Así el token solo sirve para esa acción.
-3. El servidor envía el token a la API `decodeIntegrityToken` de Google y recibe el **veredicto**.
-4. El servidor compara el `requestHash` y decide.
-
-| Veredicto | Valor esperado |
-|---|---|
-| app | `PLAY_RECOGNIZED`: la app es la tuya, sin modificar |
-| dispositivo | contiene `MEETS_DEVICE_INTEGRITY` |
-| cuenta | `LICENSED` si la cuenta obtuvo la app desde Play |
-
-La decisión **siempre** se toma en el servidor: la app nunca decide si es confiable.
-
-**Analogía:** es el sello de seguridad de un documento que el banco revisa en su oficina, no el cliente en su casa. La analogía falla en que un sello válido no dice que la persona sea honesta, solo que el documento es auténtico.
-
-**Límite de uso:** no bloquees todo ante un veredicto negativo: hay dispositivos legítimos sin la integridad más alta. Usa la señal para pedir verificación extra o revisar, no como única defensa. La API tiene cuotas diarias.
-
-```mermaid
-sequenceDiagram
-    participant A as App del conductor
-    participant P as Play Integrity
-    participant S as API RutaFlow
-    participant G as Google (decode)
-    A->>P: request(requestHash de la entrega)
-    P-->>A: token
-    A->>S: POST /entregas + token
-    S->>G: decodeIntegrityToken
-    G-->>S: veredicto
-    S->>S: compara requestHash y decide
-```
-
-#### CÓMO FUNCIONA
-Al iniciar la app, `Integridad.preparar()` calienta el proveedor estándar una sola vez para minimizar latencia. Cuando el conductor confirma una entrega, `tokenParaEntrega` calcula el `SHA-256` de `"$codigo|$epochSegundos"`, obtiene un token firmado para ese `requestHash` y lo envía al backend; allí `decidir()` evalúa el veredicto descifrado por Google en orden estricto: coincidencia de hash, integridad del binario y confianza del dispositivo.
-
-#### Glosario del tema
-
-- **`requestHash` (vinculación de acción)**
-  - **Definición técnica:** Resumen criptográfico (como SHA-256) de los parámetros críticos de una solicitud de negocio incluido al pedir un token estándar de Play Integrity para impedir su reutilización en otra operación.
-  - **En palabras sencillas:** Grabar el número de envío y la hora dentro del sello de seguridad para que no puedan despegarlo y pegarlo en otro envío.
-  - **Ejemplo:** `MessageDigest.getInstance("SHA-256").digest("$codigo|$epochSegundos".toByteArray())`.
-  - **Error típico:** Pedir un token con un `requestHash` vacío o fijo, permitiendo que un atacante reutilice un token legítimo capturado para aprobar entregas distintas.
-
-- **Veredictos de integridad (`appRecognitionVerdict` / `deviceRecognitionVerdict`)**
-  - **Definición técnica:** Campos del JSON devuelto por `decodeIntegrityToken` en el servidor que indican si el binario coincide con el firmado por Play (`PLAY_RECOGNIZED`) y si el dispositivo cumple integridad básica o fuerte (`MEETS_DEVICE_INTEGRITY`).
-  - **En palabras sencillas:** El informe que Google entrega a tu servidor diciendo si la app es auténtica y si el teléfono parece confiable.
-  - **Ejemplo:** `veredicto.app != "PLAY_RECOGNIZED" -> Decision.RECHAZAR`.
-  - **Error típico:** Evaluar el veredicto dentro de la app Android en vez del servidor, o rechazar permanentemente todos los dispositivos que solo fallen `MEETS_STRONG_INTEGRITY` sin ofrecer verificación adicional.
-
-- **Solicitud estándar (`StandardIntegrityManager`)**
-  - **Definición técnica:** Modo recomendado de Play Integrity API que separa una preparación inicial (`prepareIntegrityToken`) de solicitudes rápidas posteriores (`request`), reduciendo latencia y consumo de cuota.
-  - **En palabras sencillas:** Precalentar el canal una vez al abrir la app para que pedir sellos en acciones críticas sea casi instantáneo.
-  - **Ejemplo:** `IntegrityManagerFactory.createStandard(contexto)` preparado al arrancar y reutilizado al confirmar entregas.
-  - **Error típico:** Llamar a `prepareIntegrityToken` justo antes de cada petición HTTP, sumando segundos de latencia innecesaria en cada confirmación.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```kotlin
-package co.rutaflow.conductor.integridad
-
-import android.content.Context
-import com.google.android.play.core.integrity.IntegrityManagerFactory
-import com.google.android.play.core.integrity.StandardIntegrityManager.*
-import java.security.MessageDigest
-import kotlinx.coroutines.tasks.await
-
-class Integridad(contexto: Context, private val numeroProyecto: Long) {
-    private val gestor = IntegrityManagerFactory.createStandard(contexto)
-    private var proveedor: StandardIntegrityTokenProvider? = null
-
-    suspend fun preparar() { // una vez, al iniciar la app
-        proveedor = gestor.prepareIntegrityToken(
-            PrepareIntegrityTokenRequest.builder().setCloudProjectNumber(numeroProyecto).build()).await()
-    }
-
-    suspend fun tokenParaEntrega(codigo: String, epochSegundos: Long): String {
-        val hash = MessageDigest.getInstance("SHA-256")
-            .digest("$codigo|$epochSegundos".toByteArray())
-            .joinToString("") { "%02x".format(it) }
-        val token = requireNotNull(proveedor).request(
-            StandardIntegrityTokenRequest.builder().setRequestHash(hash).build()).await()
-        return token.token()
-    }
-}
-```
-
-```kotlin
-package co.rutaflow.api
-
-// Respuesta ya decodificada por la API de Google (playintegrity.googleapis.com/v1/{paquete}:decodeIntegrityToken).
-data class Veredicto(val requestHash: String, val app: String, val dispositivo: List<String>)
-
-enum class Decision { ACEPTAR, VERIFICAR_EXTRA, RECHAZAR }
-
-fun decidir(veredicto: Veredicto, hashEsperado: String): Decision = when {
-    veredicto.requestHash != hashEsperado -> Decision.RECHAZAR       // token de otra acción
-    veredicto.app != "PLAY_RECOGNIZED" -> Decision.RECHAZAR          // app modificada o desconocida
-    "MEETS_DEVICE_INTEGRITY" !in veredicto.dispositivo -> Decision.VERIFICAR_EXTRA
-    else -> Decision.ACEPTAR
-}
-```
-
-```bash
-./gradlew bundleRelease   # sube el .aab a la pista de prueba interna de Play Console
-# instala desde Play en un dispositivo de prueba y confirma una entrega
-```
-
-```text
-App instalada desde Play en un dispositivo real: veredicto app PLAY_RECOGNIZED, dispositivo [MEETS_DEVICE_INTEGRITY] y decisión ACEPTAR.
-La misma app instalada con un APK modificado: app UNRECOGNIZED_VERSION y decisión RECHAZAR.
-Un token reutilizado para otra entrega: requestHash distinto y decisión RECHAZAR.
-```
-
-> **Trampa común:** Probar Play Integrity instalando la app directamente con `./gradlew installDebug` desde Android Studio siempre producirá `UNRECOGNIZED_VERSION` en `appRecognitionVerdict`, porque el APK no fue distribuido ni firmado por Google Play. Para pruebas reales, sube el `.aab` a una pista de prueba interna en Play Console e instálala desde la tienda.
-
-#### Ejercicio verificable 7
-Observa la función `decidir(veredicto, hashEsperado)` en el servidor. ¿Qué `Decision` devuelve para cada uno de estos casos?
-1. `requestHash` coincide, `app = "PLAY_RECOGNIZED"`, `dispositivo = ["MEETS_BASIC_INTEGRITY"]` (sin `MEETS_DEVICE_INTEGRITY`).
-2. `requestHash` coincide, `app = "UNRECOGNIZED_VERSION"`, `dispositivo = ["MEETS_DEVICE_INTEGRITY"]`.
-3. `requestHash` no coincide, `app = "PLAY_RECOGNIZED"`, `dispositivo = ["MEETS_DEVICE_INTEGRITY"]`.
-
-<details>
-<summary>Ver solución comentada</summary>
-
-1. `VERIFICAR_EXTRA`: el hash y el binario son válidos, pero falta `MEETS_DEVICE_INTEGRITY`, así que en vez de bloquear a un posible dispositivo legítimo sin certificación completa, se pide verificación adicional.
-2. `RECHAZAR`: el binario fue modificado o instalado fuera de Play (`UNRECOGNIZED_VERSION`).
-3. `RECHAZAR`: el `requestHash` distinto indica un intento de reutilizar un token emitido para otra entrega o momento.
-
-</details>
-
-**Respuesta esperada:** (1) `VERIFICAR_EXTRA`, (2) `RECHAZAR`, (3) `RECHAZAR`.
-
-</details>
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *App con threat model, almacenamiento y enlaces endurecidos, sincronización idempotente con conflictos probados, diagnóstico ANR/crash y release gradual recuperable* en `~/labs/android/m15`. En el [Módulo 16: Publicación](/curso/android/16) tomarás exactamente esta base para construir **Publicación en Google Play**.

@@ -1,6 +1,8 @@
 # Módulo 6: Inyección de dependencias con Hilt
 
 
+> **De dónde venimos:** En el [Módulo 5: Room](/curso/android/5) cerraste *App con caché local en Room que funciona sin conexión a internet*. Ahora abres `~/labs/android/m6` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Inyección de dependencias con Hilt**.
+
 ## Aprende construyendo
 
 > **Antes de empezar este módulo.** Hilt necesita su plugin de Gradle, KSP para generar código y que el manifiesto use tu clase `Application`. Con el catálogo del Módulo 0 (Tema 3):
@@ -80,6 +82,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m6` · Archivo/entorno `AndroidManifest.xml` · Estado previo: arrancas limpio en `~/labs/android/m6` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── SIN inyección de dependencias ─────────────┐
 │ class TareasViewModel {                          │
@@ -190,6 +195,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m6` · Archivo/entorno `app/src/main/kotlin/com/academia/android/NetworkModule.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m6` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── @Provides (clase EXTERNA, sin @Inject propio) ──┐
 │ @Provides fun provideRetrofit(): Retrofit =            │
@@ -321,6 +329,9 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m6` · Archivo/entorno `app/src/androidTest/kotlin/com/academia/android/HiltTestRunner.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m6` · Ejecución: `mkdir -p app/src/androidTest/kotlin/com/academia/android`.
+
 ```
 ┌── @Singleton ──────────────────────┐
 │  UNA instancia, vive mientras la app vive │
@@ -420,3 +431,5 @@ Primero, anotar la clase de test con `@UninstallModules(NetworkModule::class)` p
 **Respuesta esperada:** Desinstalar el módulo original con `@UninstallModules(NetworkModule::class)` y configurar `HiltTestRunner` (`HiltTestApplication`) junto con `hiltRule.inject()`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *App con todas sus dependencias (repos, servicios) inyectadas vía Hilt* en `~/labs/android/m6`. En el [Módulo 7: Background work](/curso/android/7) tomarás exactamente esta base para construir **Trabajo en segundo plano**.

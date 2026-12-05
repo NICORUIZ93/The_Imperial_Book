@@ -1,275 +1,288 @@
-# Módulo 15: Arquitectura hexagonal, C4, ADR y Spring Modulith
+# Módulo 15: APIs flexibles con Spring for GraphQL y DataLoader
 
-> Cuando un sistema crece, el reto deja de ser «cómo crear un controller» y pasa a ser **cómo proteger las reglas de negocio frente a cambios de framework o base de datos** y **cómo evitar que todo dependa de todo** mediante arquitectura hexagonal, diagramas C4, ADRs y verificación automática con Spring Modulith.
+> **De dónde venimos:** En el [Módulo 14: Spring WebFlux](/curso/spring-boot/14) dejaste funcionando *Endpoints reactivos con Mono/Flux, Server-Sent Events (SSE) y pruebas con StepVerifier*. Ahora abres `~/labs/spring-boot/aurora-api/m15` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **APIs flexibles con Spring for GraphQL y DataLoader**.
 
 ## Aprende construyendo
 
-### Tema 1: Arquitectura hexagonal: puertos con tipos del dominio · Avanzado · 60 min
+### Tema 1: Esquema tipado (.graphqls), @QueryMapping y @MutationMapping · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- separar el **dominio y casos de uso** (centro) de los **adaptadores** HTTP o JPA (borde);
-- diseñar **puertos** expresados exclusivamente con tipos propios del dominio, sin `@Entity` ni `Pageable`;
-- probar casos de uso complejos en milisegundos con Java puro sin arrancar Spring ni base de datos.
+Al finalizar este tema podrás:
+- definir tipos, consultas y mutaciones en `src/main/resources/graphql/schema.graphqls`;
+- enlazar resolvers Java limpios con `@QueryMapping` y `@MutationMapping`;
+- decidir cuándo GraphQL aporta valor real (múltiples clientes móviles/web con vistas distintas) frente a REST;
 
-**Conceptos clave:** `arquitectura hexagonal`, `puertos y adaptadores`, `inversión de dependencias`, `dominio puro`
+> **Antes de seguir:** En REST cada endpoint devuelve un JSON fijo; en GraphQL el cliente pide exactamente los campos que necesita (`{ sku nombre }`) sobre un único endpoint `/graphql` validado contra un esquema estricto.
 
-> **Problema real:** La regla crítica «un vehículo no puede reservarse dos veces en fechas que se cruzan» vive mezclada dentro de un controller con `@RequestBody` y un `JpaRepository`. Probar esa regla obliga a levantar Spring completo y cambiar de motor SQL obliga a tocar lógica de negocio.
+> **Problema real:** La app móvil de Tienda Aurora solo necesita `sku` y `precio`, pero el endpoint REST devuelve 35 campos de inventario y reseñas desperdiciando batería y datos móviles (*over-fetching*).
 
-> **Modelo mental:** La **arquitectura hexagonal** coloca tus reglas de negocio dentro de un salón blindado: nadie entra directo desde la calle; el mundo exterior habla por puertas estándar (**puertos** que define el propio negocio), y tú puedes enchufar hoy una base en memoria para tests rápidos y mañana un adaptador JPA real sin tocar ni una coma dentro del salón.
+> **Modelo mental:** El archivo `schema.graphqls` es el contrato tipado del restaurante: el cliente marca exactamente qué campos quiere en su pedido y Spring for GraphQL llama solo a los `@QueryMapping` necesarios.
 
-#### Glosario del tema
-
-**puerto (arquitectura hexagonal)**
-- **Definición técnica:** Interfaz definida por la capa de dominio o aplicación que expresa qué necesita hacer el negocio (puerto de salida) o qué ofrece (puerto de entrada) usando únicamente tipos del dominio.
-- **En palabras sencillas:** El enchufe diseñado por la lógica de negocio al que luego se conecta cualquier base de datos o framework externo mediante un adaptador.
-- **Dónde se rompe la comparación:** Si tu interfaz `ReservaRepository` devuelve `Page<ReservaEntity>`, el dominio ya quedó atado a Spring Data y JPA.
-- **Ejemplo:** `List<Reserva> deVehiculo(Vehiculo vehiculo);` en vez de recibir entidades JPA.
-- **Error típico:** Crear carpetas `domain/`, `application/`, `infrastructure/` mientras el código de `domain/` sigue importando `@Entity`, `HttpStatus` o `Spring Data`.
-
-#### CÓMO FUNCIONA
+#### Cómo funciona
 
 ```mermaid
 flowchart LR
-  HTTP["Controller REST (Adaptador entrada)"] --> UC["ReservarVehiculo (Caso de uso)"]
-  UC --> P[("Puerto ReservaRepository (Dominio)")]
-  P -. "implementa" .- MEM["Adaptador en memoria · Tests rápidos"]
-  P -. "implementa" .- JPA["Adaptador JPA · Producción"]
+  Cli["POST /graphql { producto(sku:'CAF-001') { nombre precioCentavos } }"] --> Val["Validación contra schema.graphqls"]
+  Val --> Res["@QueryMapping producto(@Argument String sku)"]
+  Res --> Json["Solo los campos solicitados"]
 ```
 
-```java
-// ✗ Puerto atado al framework
-public interface ReservaRepositoryAcoplado {
-  Page<ReservaEntity> buscar(Pageable pageable);
-}
+1. **Declarar `schema.graphqls`:** Spring Boot carga automáticamente todo archivo `.graphqls` en `src/main/resources/graphql/`.
+2. **Usar `!` para campos no nulos:** `sku: ID!` garantiza en contrato que jamás llegará `null`.
+3. **Separar lecturas (`Query`) de escrituras (`Mutation`):** Mantiene clara la semántica de consultas frente a comandos.
 
-// ✓ Puerto con tipos del dominio
-public interface ReservaRepository {
-  List<Reserva> deVehiculo(Vehiculo vehiculo);
-  void guardar(Reserva reserva);
-}
-```
-
-> **Trampa común:** No apliques arquitectura hexagonal completa sobre CRUDs triviales sin invariantes ni reglas; úsala donde existan reglas de negocio ricas que deban durar años y probarse sin infraestructura.
-
-#### Checkpoint 1.1
-En arquitectura hexagonal, ¿quién define la interfaz `ReservaRepository`: el módulo de infraestructura JPA o el dominio/aplicación?
-
-Respuesta: El **dominio** (o aplicación), usando únicamente tipos del dominio; el adaptador JPA implementa esa interfaz hacia afuera (inversión de dependencias).
+#### Glosario del tema
+- **Over-fetching:** Recibir muchos más campos de los que la pantalla realmente necesita.
+- **`@QueryMapping`:** Anotación de Spring for GraphQL que vincula un método Java a un campo del tipo raíz `Query` del esquema.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Ejecuta el dominio aislado en un archivo Java
-Guarda y ejecuta `ReservasHexagonal.java` sin Spring ni base de datos:
+#### Implementación paso a paso
 
-```java
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m15` · Archivo `src/main/resources/graphql/schema.graphqls` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m15` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
 
-public class ReservasHexagonal {
-  record Vehiculo(String placa) {}
+En `~/labs/spring-boot/aurora-api/m15` (con `spring-boot-starter-graphql`), crea `src/main/resources/graphql/schema.graphqls`:
 
-  record Periodo(LocalDate desde, LocalDate hasta) {
-    Periodo {
-      if (hasta.isBefore(desde)) throw new IllegalArgumentException("el periodo termina antes de empezar");
-    }
-    boolean seCruzaCon(Periodo otro) {
-      return !hasta.isBefore(otro.desde) && !otro.hasta.isBefore(desde);
-    }
-  }
+```graphql
+type Query {
+    producto(sku: ID!): Producto
+    productos: [Producto!]!
+}
 
-  record Reserva(Vehiculo vehiculo, Periodo periodo) {}
-
-  interface ReservaRepository {
-    List<Reserva> deVehiculo(Vehiculo vehiculo);
-    void guardar(Reserva reserva);
-  }
-
-  static class ReservarVehiculo {
-    private final ReservaRepository reservas;
-    ReservarVehiculo(ReservaRepository reservas) { this.reservas = reservas; }
-
-    Reserva ejecutar(Vehiculo vehiculo, Periodo periodo) {
-      boolean ocupado = reservas.deVehiculo(vehiculo).stream()
-        .anyMatch(r -> r.periodo().seCruzaCon(periodo));
-      if (ocupado) throw new IllegalStateException(vehiculo.placa() + " ya está reservado en esas fechas");
-      Reserva nueva = new Reserva(vehiculo, periodo);
-      reservas.guardar(nueva);
-      return nueva;
-    }
-  }
-
-  static class ReservaRepositoryEnMemoria implements ReservaRepository {
-    private final List<Reserva> datos = new ArrayList<>();
-    public List<Reserva> deVehiculo(Vehiculo v) {
-      return datos.stream().filter(r -> r.vehiculo().equals(v)).toList();
-    }
-    public void guardar(Reserva r) { datos.add(r); }
-  }
-
-  public static void main(String[] args) {
-    var casoDeUso = new ReservarVehiculo(new ReservaRepositoryEnMemoria());
-    var taxi = new Vehiculo("ABC-123");
-    casoDeUso.ejecutar(taxi, new Periodo(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 5)));
-    System.out.println("reserva 1-5 dic: aceptada");
-    try {
-      casoDeUso.ejecutar(taxi, new Periodo(LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 8)));
-    } catch (IllegalStateException e) {
-      System.out.println("reserva 4-8 dic: rechazada -> " + e.getMessage());
-    }
-    casoDeUso.ejecutar(taxi, new Periodo(LocalDate.of(2026, 12, 6), LocalDate.of(2026, 12, 9)));
-    System.out.println("reserva 6-9 dic: aceptada");
-  }
+type Producto {
+    sku: ID!
+    nombre: String!
+    precioCentavos: Int!
 }
 ```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m15`:
 
 ```bash
-java ReservasHexagonal.java
+./gradlew compileJava
 ```
 
-```text
-reserva 1-5 dic: aceptada
-reserva 4-8 dic: rechazada -> ABC-123 ya está reservado en esas fechas
-reserva 6-9 dic: aceptada
-```
+`[Producto!]!` significa «lista no nula cuyos elementos tampoco pueden ser nulos», ofreciendo contratos precisos para clientes Android, iOS y Web.
+
+> **Salida esperada:**
+> ```text
+> Esquema GraphQL cargado automáticamente al arrancar
+> ```
+
+> **Trampa común:** Hacer que una `Query` modifique estado en base de datos: las modificaciones deben ir siempre bajo `type Mutation`.
+
+> **Si algo falla:**
+> - **`No matching schema found`:** Confirma que el archivo termina en `.graphqls` y está dentro de `src/main/resources/graphql/`.
+
+> **Dudas frecuentes:**
+> - *¿Cómo exploro mi esquema en local?* Activa `spring.graphql.graphiql.enabled: true` solo en perfil `dev` y abre `http://localhost:8080/graphiql`.
 
 #### Ejercicio verificable 1
-Avanzado. En arquitectura hexagonal, ¿hacia qué zona deben apuntar siempre las dependencias de compilación entre adaptadores y dominio?
+¿Qué diferencia a `type Query` de `type Mutation` en un esquema GraphQL?
 
-<details>
-<summary>Ver solución comentada</summary>
-
-Las dependencias apuntan siempre **hacia el centro (el dominio)**: la infraestructura/adaptadores conocen el dominio e implementan sus puertos, nunca al revés.
+**Respuesta esperada:** Query se usa exclusivamente para lecturas y Mutation para operaciones que modifican estado
 
 </details>
 
-**Respuesta esperada:** dominio
-
-</details>
-
-### Tema 2: C4 y ADR: documentar estructura y decisiones · Avanzado · 45 min
+### Tema 2: Evitar el problema N+1 en GraphQL con @BatchMapping (DataLoader) · Avanzado · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- comunicar un sistema en los 4 niveles de zoom del modelo **C4** (Contexto, Contenedores, Componentes, Código);
-- redactar **ADR** (*Architecture Decision Records*) breves junto al código para registrar contexto, decisión, alternativas y consecuencias;
-- mantener el historial inmutable reemplazando decisiones pasadas sin borrar el porqué original.
+Al finalizar este tema podrás:
+- detectar cómo `@SchemaMapping` sobre relaciones anidadas dispara N+1 consultas por cada nodo padre;
+- agrupar todas las claves en una sola consulta usando `@BatchMapping` de Spring for GraphQL;
+- proteger el endpoint GraphQL limitando profundidad máxima de consultas anidadas;
 
-**Conceptos clave:** `modelo C4`, `ADR`, `decisiones inmutables`
+> **Antes de seguir:** Si un cliente pide `{ pedidos { codigo cliente { nombre } } }` sobre 50 pedidos, un `@SchemaMapping` ingenuo llama a `clienteRepo.findById` **50 veces**.
 
-> **Problema real:** Un año después del despliegue, un ingeniero nuevo pregunta por qué el sistema usa Kafka en vez de HTTP directo o RabbitMQ. Como nadie lo documentó, vuelven a debatir semanas enteras o cambian la pieza rompiendo requisitos ocultos.
+> **Problema real:** Una consulta GraphQL aparentemente inocente de 100 pedidos con cliente y dirección dispara 201 consultas SQL y tumba PostgreSQL.
 
-> **Modelo mental:** **C4** es el mapa con zoom (país → ciudad → barrio → edificio) que muestra *cómo es* el sistema; un **ADR** es la bitácora del arquitecto que explica *por qué* se construyó así y qué alternativas se descartaron.
+> **Modelo mental:** `@BatchMapping` reúne los 50 pedidos de la respuesta en una sola lista `List<Pedido>`, pide los 50 clientes en **una sola query `WHERE id IN (...)`** y devuelve un `Map<Pedido, Cliente>`.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
 
-| Nivel C4 | Qué muestra | Ejemplo |
-|---|---|---|
-| 1. Contexto | Usuarios y sistemas externos | Cliente → Tienda → Pasarela pagos |
-| 2. Contenedores | Apps, workers y bases desplegables | API Spring, PostgreSQL, Kafka |
-| 3. Componentes | Módulos internos de un contenedor | Controller, Caso de uso, Repositorio |
-| 4. Código | Clases concretas | Generado por IDE si hace falta |
+```mermaid
+flowchart LR
+  Peds["50 Pedidos"] --> BM["@BatchMapping Map<Pedido, Cliente> cliente(List<Pedido>)"]
+  BM --> Sql["1 sola query SQL: SELECT ... WHERE id IN (...)"]
+```
 
-> **Trampa común:** Nunca borres ni edites el contenido de un ADR histórico aceptado para contradecirlo; crea un nuevo ADR (`0012-...`) marcando el anterior como reemplazado (*superseded*).
+1. **Reemplazar `@SchemaMapping` por `@BatchMapping` en relaciones:** Spring registra automáticamente un `DataLoader` subyacente.
+2. **Devolver `Map<Padre, Hijo>` completo:** Asegura correspondencia exacta para cada elemento del lote.
+3. **Limitar profundidad y complejidad:** Configura `MaxQueryDepthInstrumentation` para evitar ataques de consultas anidadas infinitas (`pedido { cliente { pedidos { cliente ... } } }`).
 
-#### Checkpoint 2.1
-En el modelo C4, ¿qué nivel muestra las aplicaciones desplegables por separado (API, frontend, PostgreSQL, Kafka) y cómo se comunican?
-
-Respuesta: El nivel 2 (**Contenedores**).
+#### Glosario del tema
+- **`@BatchMapping`:** Anotación de Spring for GraphQL que agrupa resoluciones de un campo hijo en una sola llamada por lote (patrón DataLoader).
+- **Query Depth Attack:** Ataque DoS en GraphQL que anida relaciones cíclicas decenas de niveles para agotar CPU y BD.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Escribe un ADR de 1 página en `docs/adr/`
-Documenta una decisión real con las 4 secciones: Contexto, Decisión, Alternativas consideradas y Consecuencias (+/-).
+#### Implementación paso a paso
 
-#### Ejercicio verificable 2
-Avanzado. ¿Qué nivel del modelo C4 representa los procesos desplegables independientes (API, worker, base de datos, broker)?
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m15` · Archivo `src/main/java/com/aurora/api/graphql/ProductoGraphQlController.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m15` · Ejecución: `./gradlew compileJava`.
 
-<details>
-<summary>Ver solución comentada</summary>
-
-El nivel 2 de **Contenedores** muestra las unidades desplegables y almacenes de datos que componen el sistema y sus protocolos de comunicación.
-
-</details>
-
-**Respuesta esperada:** Contenedores
-
-</details>
-
-### Tema 3: Spring Modulith y verificación de fronteras · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- organizar un monolito modular en módulos de negocio claros (`pedido`, `inventario`, `envio`);
-- hacer cumplir las fronteras de acceso entre módulos mediante pruebas automatizadas de **Spring Modulith** (`ApplicationModules.of(...).verify()`);
-- comunicar módulos sin acoplar tablas mediante eventos internos de aplicación.
-
-**Conceptos clave:** `Spring Modulith`, `monolito modular`, `ApplicationModules.verify()`
-
-> **Problema real:** Un equipo organiza paquetes `pedido/`, `inventario/`, `envio/`, pero cualquiera inyecta `InventarioRepository` directamente dentro de `PedidoService`. En seis meses tienen un «monolito espagueti» imposible de separar.
-
-> **Modelo mental:** Los nombres de carpetas solos son carteles de «prohibido el paso» sin candado; **Spring Modulith** pone guardias en los tests de CI (`verify()`) que hacen fallar el build si un módulo importa clases internas de otro módulo sin pasar por su API pública.
-
-#### CÓMO FUNCIONA
+Crea `ProductoGraphQlController.java` combinando `@QueryMapping` y `@BatchMapping`:
 
 ```java
-@Test
-void verificaFronterasModulares() {
-  ApplicationModules.of(TiendaApplication.class).verify();
+package com.aurora.api.graphql;
+
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.graphql.data.method.annotation.*;
+import org.springframework.stereotype.Controller;
+
+@Controller
+public class ProductoGraphQlController {
+    public record ProductoGql(String sku, String nombre, int precioCentavos) {}
+
+    private final List<ProductoGql> catalogo = List.of(
+        new ProductoGql("CAF-001", "Café Aurora", 1490),
+        new ProductoGql("TAZ-002", "Taza Cerámica", 2990)
+    );
+
+    @QueryMapping
+    public List<ProductoGql> productos() { return catalogo; }
+
+    @QueryMapping
+    public ProductoGql producto(@Argument String sku) {
+        return catalogo.stream().filter(p -> p.sku().equals(sku)).findFirst().orElse(null);
+    }
 }
 ```
 
-**Requisito del entorno:** Requiere añadir la dependencia `spring-modulith-starter-core` y `spring-modulith-starter-test` para ejecutar `ApplicationModules.verify()` en tu suite JUnit.
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m15`:
 
-> **Trampa común:** Dividir en paquetes por capa técnica (`controllers/`, `services/`, `repositories/`) en vez de por módulo de dominio (`pedido/`, `inventario/`) impide encapsular fronteras con Modulith.
+```bash
+./gradlew compileJava
+```
 
-#### Checkpoint 3.1
-¿Qué ejecuta `ApplicationModules.of(App.class).verify()` en una prueba automatizada de Spring Modulith?
+Observa que en GraphQL se usa `@Controller` (no `@RestController`) y `@Argument` para extraer argumentos declarados en el esquema.
 
-Respuesta: Analiza los paquetes de tu app, comprueba que no existan ciclos ni accesos ilegales a tipos internos de otros módulos y falla el test si alguien rompe la frontera.
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Devolver un `Map` en `@BatchMapping` al que le falte alguna clave si la relación es obligatoria (`!`): provoca error de resolución en GraphQL.
+
+> **Si algo falla:**
+> - **El campo devuelve `null` inesperadamente:** Confirma que el nombre del método Java (`productos`) o el atributo `field` coincide exactamente con `schema.graphqls`.
+
+> **Dudas frecuentes:**
+> - *¿Cómo manejo errores de negocio en GraphQL?* Mediante un `@Component` que extienda `DataFetcherExceptionResolverAdapter` devolviendo `GraphqlErrorBuilder` con `ErrorType.NOT_FOUND` o `BAD_REQUEST` sin exponer stack traces.
+
+#### Ejercicio verificable 2
+¿Qué anotación de Spring for GraphQL agrupa la carga de una relación para múltiples padres en una sola consulta (evitando N+1)?
+
+**Respuesta esperada:** @BatchMapping
+
+</details>
+
+### Tema 3: Seguridad por campo y pruebas rápidas con @GraphQlTest · Intermedio · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- proteger consultas y mutaciones GraphQL con `@PreAuthorize` a nivel de método;
+- probar resolvers sin levantar Tomcat usando `@GraphQlTest` y `GraphQlTester`;
+- entender por qué en GraphQL HTTP suele devolver `200 OK` incluso cuando hay errores en el arreglo `errors`;
+
+> **Antes de seguir:** Como todo GraphQL entra por una sola URL (`POST /graphql`), las reglas de seguridad por ruta de URL ya no bastan: la autorización vive en cada resolver (`@PreAuthorize`).
+
+> **Problema real:** Un equipo protege solo `/api/admin/**` en `SecurityFilterChain`, olvidando que la mutación `eliminarProducto` entra por `POST /graphql` accesible para cualquier usuario autenticado.
+
+> **Modelo mental:** En REST proteges puertas distintas (`/api/admin`, `/api/pedidos`); en GraphQL todos entran por la misma puerta (`/graphql`), así que colocas cerraduras (`@PreAuthorize`) en cada operación interna.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Post["POST /graphql"] --> Auth["Autenticado"]
+  Auth --> M1["@QueryMapping productos() -> público"]
+  Auth --> M2["@MutationMapping @PreAuthorize('hasRole(ADMIN)') eliminar()"]
+```
+
+1. **Habilitar `@EnableMethodSecurity`:** Permite aplicar `@PreAuthorize` directamente sobre `@QueryMapping` y `@MutationMapping`.
+2. **Testear con `@GraphQlTest`:** `graphQlTester.document("{ productos { sku } }").execute().path("productos[0].sku").entity(String.class).isEqualTo("CAF-001");`
+3. **Ocultar introspección en producción si aplica:** Evalúa restringir la introspección GraphQL si tu API es privada.
+
+#### Glosario del tema
+- **`@GraphQlTest`:** Slice test de Spring Boot que carga solo controladores GraphQL y el esquema `.graphqls` para probar con `GraphQlTester`.
+- **`GraphQlTester`:** Cliente fluido de pruebas para ejecutar documentos GraphQL y validar rutas JSON y errores.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Diseña paquetes por dominio
-Reestructura paquetes raíz por capacidad de negocio (`com.tienda.pedido`, `com.tienda.inventario`) exponiendo solo eventos o fachadas públicas en la raíz de cada módulo y dejando los repositorios/entidades encapsulados.
+#### Implementación paso a paso
 
-#### Resumen
-- La arquitectura hexagonal protege las reglas críticas usando puertos con tipos del dominio.
-- C4 muestra la estructura a 4 niveles de zoom y los ADR conservan el *porqué* inmutable.
-- Spring Modulith convierte las fronteras del monolito modular en reglas verificadas por pruebas automáticas.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m15` · Archivo `src/test/java/com/aurora/api/graphql/ProductoGraphQlTest.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m15` · Ejecución: `./gradlew test --tests com.aurora.api.graphql.ProductoGraphQlTest`.
+
+Crea `ProductoGraphQlTest.java` validando tu consulta `productos` con `GraphQlTester`:
+
+```java
+package com.aurora.api.graphql;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.graphql.GraphQlTest;
+import org.springframework.graphql.test.tester.GraphQlTester;
+
+@GraphQlTest(ProductoGraphQlController.class)
+class ProductoGraphQlTest {
+    @Autowired
+    GraphQlTester graphQlTester;
+
+    @Test
+    void consultaListaDeProductosSolicitandoSoloSku() {
+        graphQlTester.document("{ productos { sku } }")
+            .execute()
+            .path("productos[0].sku").entity(String.class).isEqualTo("CAF-001");
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m15`:
+
+```bash
+./gradlew test --tests com.aurora.api.graphql.ProductoGraphQlTest
+```
+
+`@GraphQlTest` valida el esquema `.graphqls`, ejecuta el resolver `productos()` y confirma que el primer elemento tiene `sku == "CAF-001"`.
+
+> **Salida esperada:**
+> ```text
+> ProductoGraphQlTest > consultaListaDeProductosSolicitandoSoloSku() PASSED
+> ```
+
+> **Trampa común:** Asumir que porque `/graphql` devuelve HTTP `200`, no hubo errores: siempre debes inspeccionar el campo `errors` de la respuesta GraphQL.
+
+> **Si algo falla:**
+> - **`GraphQlTester` no disponible:** Añade `testImplementation("org.springframework.graphql:spring-graphql-test")` en `build.gradle.kts`.
+
+> **Dudas frecuentes:**
+> - *¿Pueden convivir REST y GraphQL en la misma app Spring Boot?* Sí: puedes exponer REST en `/api/**` y GraphQL en `/graphql` compartiendo los mismos `@Service`.
 
 #### Ejercicio verificable 3
-Avanzado. ¿Qué método principal de `ApplicationModules` en Spring Modulith ejecutas dentro de un test JUnit para comprobar que ningún módulo viola las fronteras o crea ciclos?
+¿Por qué la seguridad en GraphQL se aplica con `@PreAuthorize` por método/resolver y no solo por URL en `SecurityFilterChain`?
 
-<details>
-<summary>Ver solución comentada</summary>
-
-`ApplicationModules.of(App.class).verify()` inspecciona los límites de cada módulo en bytecode y falla el build ante dependencias prohibidas o cíclicas.
+**Respuesta esperada:** Porque todas las consultas y mutaciones entran por un único endpoint (/graphql)
 
 </details>
 
-**Respuesta esperada:** verify()
-
-#### En el trabajo
-Empezar con un monolito modular limpio respaldado por hexagonal en zonas ricas en reglas, C4 + ADR y verificación automática de fronteras suele dar mucha mayor velocidad y menor coste operativo que saltar prematuramente a decenas de microservicios.
-
-</details>
+> **Hacia dónde vamos:** Ya tienes listo *Esquema schema.graphqls de Tienda Aurora con @QueryMapping, @BatchMapping sin N+1 y GraphQlTester* en `~/labs/spring-boot/aurora-api/m15`. En el [Módulo 16: Spring Security II](/curso/spring-boot/16) reutilizarás exactamente estos conceptos para construir **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos**.

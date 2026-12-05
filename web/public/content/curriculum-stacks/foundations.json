@@ -324,48 +324,59 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Depurar con evidencia, no con cambios aleatorios",
+     "title": "Ordenamientos: insertion, merge y quick sort",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-depurar-con-evidencia-no-con-cambios-aleatorios"
+      "fragment": "tema-1-ordenamientos-insertion-merge-y-quick-sort"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pruebas con propósito y niveles adecuados",
+     "title": "Algoritmos codiciosos y árbol de expansión mínima",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-pruebas-con-proposito-y-niveles-adecuados"
+      "fragment": "tema-2-algoritmos-codiciosos-y-arbol-de-expansion-minima"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Git como historial de decisiones y colaboración",
+     "title": "Caminos más cortos con Dijkstra",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-git-como-historial-de-decisiones-y-colaboracion"
+      "fragment": "tema-3-caminos-mas-cortos-con-dijkstra"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Calidad estática, revisión e integración continua",
+     "title": "Búsqueda en cadenas: de la fuerza bruta a KMP",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 4,
-      "fragment": "tema-4-calidad-estatica-revision-e-integracion-continua"
+      "fragment": "tema-4-busqueda-en-cadenas-de-la-fuerza-bruta-a-kmp"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Problemas intratables: P, NP y heurísticas",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 5,
+      "fragment": "tema-5-problemas-intratables-p-np-y-heuristicas"
      },
      "sources": [],
      "courseSources": []
@@ -376,59 +387,48 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "El sistema operativo como administrador y frontera",
+     "title": "Depurar con evidencia, no con cambios aleatorios",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-el-sistema-operativo-como-administrador-y-frontera"
+      "fragment": "tema-1-depurar-con-evidencia-no-con-cambios-aleatorios"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Memoria y concurrencia sin magia",
+     "title": "Pruebas con propósito y niveles adecuados",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-memoria-y-concurrencia-sin-magia"
+      "fragment": "tema-2-pruebas-con-proposito-y-niveles-adecuados"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Linux como entorno observable",
+     "title": "Git como historial de decisiones y colaboración",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-linux-como-entorno-observable"
+      "fragment": "tema-3-git-como-historial-de-decisiones-y-colaboracion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Contenedores: aislamiento reproducible",
+     "title": "Calidad estática, revisión e integración continua",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 4,
-      "fragment": "tema-4-contenedores-aislamiento-reproducible"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Problemas clásicos de concurrencia: filósofos y lectores-escritores",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 5,
-      "fragment": "tema-5-problemas-clasicos-de-concurrencia-filosofos-y-lectores-escritores"
+      "fragment": "tema-4-calidad-estatica-revision-e-integracion-continua"
      },
      "sources": [],
      "courseSources": []
@@ -442,45 +442,45 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Lógica para especificar antes de programar",
+     "title": "Nombres que revelan intención y funciones pequeñas",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-logica-para-especificar-antes-de-programar"
+      "fragment": "tema-1-nombres-que-revelan-intencion-y-funciones-pequenas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Conjuntos, relaciones, funciones e inducción",
+     "title": "Comentarios honestos y excepciones en lugar de códigos de error",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-conjuntos-relaciones-funciones-e-induccion"
+      "fragment": "tema-2-comentarios-honestos-y-excepciones-en-lugar-de-codigos-de-error"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Conteo, grafos y estructuras conectadas",
+     "title": "Objetos frente a estructuras de datos y la ley de Demeter",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-conteo-grafos-y-estructuras-conectadas"
+      "fragment": "tema-3-objetos-frente-a-estructuras-de-datos-y-la-ley-de-demeter"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Probabilidad y evidencia para decisiones técnicas",
+     "title": "Pruebas limpias: F.I.R.S.T. y un concepto por prueba",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 4,
-      "fragment": "tema-4-probabilidad-y-evidencia-para-decisiones-tecnicas"
+      "fragment": "tema-4-pruebas-limpias-f-i-r-s-t-y-un-concepto-por-prueba"
      },
      "sources": [],
      "courseSources": []
@@ -491,70 +491,92 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Sistemas, arquitectura y sistemas operativos",
+     "title": "Decorator: agregar comportamiento sin heredar",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-sistemas-arquitectura-y-sistemas-operativos"
+      "fragment": "tema-1-decorator-agregar-comportamiento-sin-heredar"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Algoritmos, autómatas, lenguajes y compiladores",
+     "title": "State: un objeto que cambia de comportamiento según su estado",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-algoritmos-automatas-lenguajes-y-compiladores"
+      "fragment": "tema-2-state-un-objeto-que-cambia-de-comportamiento-segun-su-estado"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Bases de datos, almacenes analíticos y minería de datos",
+     "title": "Template Method: un algoritmo fijo con pasos variables",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-bases-de-datos-almacenes-analiticos-y-mineria-de-datos"
+      "fragment": "tema-3-template-method-un-algoritmo-fijo-con-pasos-variables"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Inteligencia artificial, aprendizaje automático y visión",
+     "title": "Chain of Responsibility: una cadena de validadores",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 4,
-      "fragment": "tema-4-inteligencia-artificial-aprendizaje-automatico-y-vision"
+      "fragment": "tema-4-chain-of-responsibility-una-cadena-de-validadores"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Gráficos y cómputo científico",
+     "title": "Mediator: coordinar objetos sin que se conozcan",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 5,
-      "fragment": "tema-5-graficos-y-computo-cientifico"
+      "fragment": "tema-5-mediator-coordinar-objetos-sin-que-se-conozcan"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Redes, seguridad, web e ingeniería profesional",
+     "title": "Memento: guardar y restaurar estado para deshacer",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 6,
-      "fragment": "tema-6-redes-seguridad-web-e-ingenieria-profesional"
+      "fragment": "tema-6-memento-guardar-y-restaurar-estado-para-deshacer"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Visitor: operaciones nuevas sin tocar las clases",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 7,
+      "fragment": "tema-7-visitor-operaciones-nuevas-sin-tocar-las-clases"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Flyweight: compartir estado para ahorrar memoria",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 8,
+      "fragment": "tema-8-flyweight-compartir-estado-para-ahorrar-memoria"
      },
      "sources": [],
      "courseSources": []
@@ -568,56 +590,56 @@
    "topicCount": 5,
    "topics": [
     {
-     "title": "Ordenamientos: insertion, merge y quick sort",
+     "title": "El sistema operativo como administrador y frontera",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-ordenamientos-insertion-merge-y-quick-sort"
+      "fragment": "tema-1-el-sistema-operativo-como-administrador-y-frontera"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Algoritmos codiciosos y árbol de expansión mínima",
+     "title": "Memoria y concurrencia sin magia",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-algoritmos-codiciosos-y-arbol-de-expansion-minima"
+      "fragment": "tema-2-memoria-y-concurrencia-sin-magia"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Caminos más cortos con Dijkstra",
+     "title": "Linux como entorno observable",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-caminos-mas-cortos-con-dijkstra"
+      "fragment": "tema-3-linux-como-entorno-observable"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Búsqueda en cadenas: de la fuerza bruta a KMP",
+     "title": "Contenedores: aislamiento reproducible",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 4,
-      "fragment": "tema-4-busqueda-en-cadenas-de-la-fuerza-bruta-a-kmp"
+      "fragment": "tema-4-contenedores-aislamiento-reproducible"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Problemas intratables: P, NP y heurísticas",
+     "title": "Problemas clásicos de concurrencia: filósofos y lectores-escritores",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 5,
-      "fragment": "tema-5-problemas-intratables-p-np-y-heuristicas"
+      "fragment": "tema-5-problemas-clasicos-de-concurrencia-filosofos-y-lectores-escritores"
      },
      "sources": [],
      "courseSources": []
@@ -628,92 +650,48 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Decorator: agregar comportamiento sin heredar",
+     "title": "Lógica para especificar antes de programar",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-decorator-agregar-comportamiento-sin-heredar"
+      "fragment": "tema-1-logica-para-especificar-antes-de-programar"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "State: un objeto que cambia de comportamiento según su estado",
+     "title": "Conjuntos, relaciones, funciones e inducción",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-state-un-objeto-que-cambia-de-comportamiento-segun-su-estado"
+      "fragment": "tema-2-conjuntos-relaciones-funciones-e-induccion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Template Method: un algoritmo fijo con pasos variables",
+     "title": "Conteo, grafos y estructuras conectadas",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-template-method-un-algoritmo-fijo-con-pasos-variables"
+      "fragment": "tema-3-conteo-grafos-y-estructuras-conectadas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Chain of Responsibility: una cadena de validadores",
+     "title": "Probabilidad y evidencia para decisiones técnicas",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 4,
-      "fragment": "tema-4-chain-of-responsibility-una-cadena-de-validadores"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Mediator: coordinar objetos sin que se conozcan",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 5,
-      "fragment": "tema-5-mediator-coordinar-objetos-sin-que-se-conozcan"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Memento: guardar y restaurar estado para deshacer",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 6,
-      "fragment": "tema-6-memento-guardar-y-restaurar-estado-para-deshacer"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Visitor: operaciones nuevas sin tocar las clases",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 7,
-      "fragment": "tema-7-visitor-operaciones-nuevas-sin-tocar-las-clases"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Flyweight: compartir estado para ahorrar memoria",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 8,
-      "fragment": "tema-8-flyweight-compartir-estado-para-ahorrar-memoria"
+      "fragment": "tema-4-probabilidad-y-evidencia-para-decisiones-tecnicas"
      },
      "sources": [],
      "courseSources": []
@@ -724,48 +702,70 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Nombres que revelan intención y funciones pequeñas",
+     "title": "Sistemas, arquitectura y sistemas operativos",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-nombres-que-revelan-intencion-y-funciones-pequenas"
+      "fragment": "tema-1-sistemas-arquitectura-y-sistemas-operativos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Comentarios honestos y excepciones en lugar de códigos de error",
+     "title": "Algoritmos, autómatas, lenguajes y compiladores",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-comentarios-honestos-y-excepciones-en-lugar-de-codigos-de-error"
+      "fragment": "tema-2-algoritmos-automatas-lenguajes-y-compiladores"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Objetos frente a estructuras de datos y la ley de Demeter",
+     "title": "Bases de datos, almacenes analíticos y minería de datos",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-objetos-frente-a-estructuras-de-datos-y-la-ley-de-demeter"
+      "fragment": "tema-3-bases-de-datos-almacenes-analiticos-y-mineria-de-datos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pruebas limpias: F.I.R.S.T. y un concepto por prueba",
+     "title": "Inteligencia artificial, aprendizaje automático y visión",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 4,
-      "fragment": "tema-4-pruebas-limpias-f-i-r-s-t-y-un-concepto-por-prueba"
+      "fragment": "tema-4-inteligencia-artificial-aprendizaje-automatico-y-vision"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Gráficos y cómputo científico",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 5,
+      "fragment": "tema-5-graficos-y-computo-cientifico"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Redes, seguridad, web e ingeniería profesional",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 6,
+      "fragment": "tema-6-redes-seguridad-web-e-ingenieria-profesional"
      },
      "sources": [],
      "courseSources": []

@@ -1,5 +1,7 @@
 # Módulo 2: Sistema de archivos y streams
 
+> **De dónde venimos:** En el [Módulo 1: npm/pnpm](/curso/node/1) cerraste *Monorepo con dos paquetes propios enlazados vía workspaces*. Ahora abres `~/labs/node/m2` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Sistema de archivos y streams**.
+
 ## Aprende construyendo
 
 ### Tema 1: fs/promises frente a callbacks · Intermedio · 45 min
@@ -45,6 +47,9 @@ En código nuevo, usa `fs/promises` con `async`/`await`: se compone directamente
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m2` · Archivo/entorno `config.json` · Estado previo: arrancas limpio en `~/labs/node/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-fs-promises`.
+
 ```js
 import * as fs from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -198,6 +203,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m2` · Archivo/entorno `buffers.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m2` · Ejecución: `cd academia-labs/node/buffers`.
+
+
 ```js
 import { Buffer } from 'node:buffer';
 
@@ -300,6 +308,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m2` · Archivo/entorno `src/convertir.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m2` · Ejecución: `mkdir ejemplo-streams`.
+
 ```js
 import { createReadStream, createWriteStream } from "node:fs";
 import { Transform } from "node:stream";
@@ -441,6 +452,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m2` · Archivo/entorno `comprimir.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m2` · Ejecución: `cd academia-labs/node/compresion`.
+
+
 ```js
 import { createReadStream, createWriteStream } from 'node:fs';
 import { stat, writeFile } from 'node:fs/promises';
@@ -550,6 +564,9 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m2` · Archivo/entorno `src/server.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m2` · Ejecución: `mkdir ejemplo-backpressure`.
+
 
 ```js
 import { Writable } from "node:stream";
@@ -703,6 +720,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m2` · Archivo/entorno `src/server.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m2` · Ejecución: `mkdir ejemplo-pipeline`.
+
 ```js
 import { pipeline } from "node:stream/promises";
 
@@ -785,3 +805,5 @@ Si `datos.txt` contiene `"guia E-001\nERROR\nentrega completada"` y ejecutas el 
 **Respuesta esperada:** Se cierran todos los streams sin fugas, no queda ningún `salida.txt` parcial en disco gracias a `rm(..., { force: true })` y el proceso sale con código `1`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Script que transforma un archivo CSV grande a JSON usando streams, sin cargarlo completo en RAM* en `~/labs/node/m2`. En el [Módulo 3: HTTP nativo](/curso/node/3) tomarás exactamente esta base para construir **Servidores HTTP nativos**.

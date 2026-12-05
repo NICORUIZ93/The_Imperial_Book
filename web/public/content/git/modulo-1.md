@@ -1,39 +1,44 @@
-# Módulo 1: Ramas, conflictos reales y flujo de Pull Requests
+# Módulo 1: Historial, diferencias y deshacer cambios sin miedo
 
-> Aprende a mantener tus ramas sincronizadas, resolver conflictos con contexto completo (`zdiff3`) y construir Pull Requests pequeños que el equipo pueda revisar en minutos.
+> **Tu punto de partida real:** Ya sabes crear repositorios y guardar commits. Ahora aprendes a leer exactamente qué líneas cambiaron antes de confirmar, excluir archivos privados o generados con `.gitignore` y deshacer errores locales o públicos sin entrar en pánico.
+
+> **De dónde venimos:** En el [Módulo 0: Primer repo local](/curso/git/0) cerraste *Repositorio local inicializado con identidad configurada e historial limpio de commits atómicos*. Ahora abres `~/labs/git/m1` dentro del proyecto **Historial de un equipo** para dar el siguiente paso lógico: **Historial, diferencias y deshacer cambios sin miedo**.
 
 ## Aprende construyendo
 
-### Tema 1: Conflictos de fusión con contexto `zdiff3` · Intermedio · 30 min
+### Tema 1: Leer cambios reales con `git diff` y `git show` · Básico · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- configurar `merge.conflictStyle = zdiff3` para ver la base común en cada conflicto;
-- resolver ediciones simultáneas sin borrar trabajo ajeno por error;
-- decidir entre aceptar un lado, combinar ambos o refactorizar la sección.
+- comparar tus cambios no preparados contra el último commit usando `git diff`;
+- inspeccionar únicamente lo que ya metiste al Staging Area con `git diff --staged`;
+- auditar cualquier commit del pasado línea por línea usando `git show <hash>`.
 
-> **Problema real:** dos personas editan la misma función de cálculo de tarifas; al hacer `merge` aparecen los clásicos bloques `<<<<<<<` y `>>>>>>>`, y al no ver qué decía el código *antes* de que ambos lo tocaran, terminas borrando una regla de negocio recién añadida.
+> **Antes de seguir:** Nunca confirmes código a ciegas con `git add . && git commit`. Revisar las diferencias en terminal detecta líneas de depuración olvidadas (`console.log`, credenciales de prueba) antes de que entren al historial.
 
-> **Modelo mental:** resolver un conflicto clásico sin ver la base común es como arbitrar dos contratos corregidos sin tener el contrato original delante. Con `zdiff3`, Git muestra el texto original entre `|||||||` y `=======` para que sepas exactamente qué cambió cada persona respecto al punto de partida.
+> **Problema real:** Subes un commit creyendo que solo cambiaste una función, pero sin darte cuenta también incluiste veinte líneas de formato automático y un `TODO` temporal que rompe las pruebas de tus compañeros.
+
+> **Modelo mental:** `git diff` es una lupa de comparación entre dos fotos. Sin banderas compara tu **Working Directory** contra el **Staging Area**; con `--staged` compara tu **Staging Area** contra el **último commit (`HEAD`)**. Las líneas en rojo con `-` fueron retiradas y las líneas en verde con `+` fueron agregadas.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Base["Ancestro común (Base)"] --> Ours["Tu rama (HEAD)"]
-  Base --> Theirs["Rama entrante (main)"]
-  Ours --> Merge["Conflicto zdiff3: muestra Base + HEAD + main"]
-  Theirs --> Merge
+  HEAD["Último Commit (HEAD)"] -->|"git diff --staged"| STG["Staging Area"]
+  STG -->|"git diff"| WD["Working Directory"]
+  HEAD -->|"git diff HEAD"| WD
 ```
 
-Activar `merge.conflictStyle = zdiff3` transforma los conflictos de `git merge` o `rebase` al añadir un tercer bloque bajo `|||||||` con el contenido original del **ancestro común (merge base)** entre tu rama (`HEAD`) y la entrante (`main`). Ver exactamente de qué valor partían ambos lados —por ejemplo `tarifa=100` antes de cambiar a `85` y `120`— aclara la intención de cada edición. Así combinas o eliges cambios con certeza y evitas borrar por accidente una regla de negocio reciente.
+1. **Diferencias en trabajo (`git diff`):** Muestra únicamente lo que editaste en disco después de tu último `git add`, ideal para revisar cambios en curso.
+2. **Diferencias listas para commit (`git diff --staged`):** Verifica el contenido exacto de la caja antes de cerrarla con `git commit`.
+3. **Radiografía de un commit (`git show <hash>`):** Imprime autor, fecha, mensaje y el parche exacto de un commit histórico específico.
 
 #### Glosario del tema
-- **Ancestro común (merge base):** último commit compartido antes de que las dos ramas divergieran.
-- **`zdiff3`:** estilo de conflicto de Git que incluye el bloque original del ancestro común además de las dos versiones en disputa y comprime líneas idénticas de bordes.
+- **Hunk (bloque de cambio):** Fragmento continuo dentro de un archivo modificado mostrado por `git diff` junto con sus líneas de contexto (`@@ -10,4 +10,5 @@`).
+- **`HEAD`:** Puntero especial de Git que señala dónde estás ubicado actualmente en el historial (normalmente la punta de tu rama actual).
 
 </details>
 
@@ -41,70 +46,74 @@ Activar `merge.conflictStyle = zdiff3` transforma los conflictos de `git merge` 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Activa `zdiff3` globalmente y reproduce un conflicto controlado para leer las tres secciones:
+
+> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m1` · Archivo/entorno terminal en `~/labs/git/m1` · Estado previo: arrancas limpio en `~/labs/git/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir lab-git-m1 && cd lab-git-m1 && git init`.
+
+Edita un archivo ya guardado, prepara solo una parte en Staging y comprueba cómo cambian las vistas de `git diff`:
 
 ```bash
-mkdir -p lab-git-conflict && cd lab-git-conflict
-git init -q -b main
-git config user.name "Dev" && git config user.email "dev@ejemplo.dev"
-git config merge.conflictStyle zdiff3
-
-printf "tarifa=100\nmoneda=USD\n" > config.env
-git add config.env && git commit -qm "base: tarifa inicial"
-
-git checkout -qb feat/descuento
-printf "tarifa=85\nmoneda=USD\n" > config.env
-git commit -qam "feat: aplica descuento 15%"
-
-git checkout -q main
-printf "tarifa=120\nmoneda=USD\n" > config.env
-git commit -qam "main: actualiza tarifa base"
-
-git merge feat/descuento || true
-cat config.env
+mkdir lab-git-m1 && cd lab-git-m1 && git init
+printf "puerto=3000\nmodo=dev\n" > config.env.example
+git add config.env.example && git commit -m "Agrega plantilla inicial de configuración"
+printf "puerto=8080\nmodo=dev\n" > config.env.example
+git diff
+git add config.env.example
+git diff
+git diff --staged
+git show HEAD
 ```
 
-Verás el marcador `||||||| merged common ancestors` mostrando `tarifa=100` entre ambos cambios.
+> **Salida esperada:** El primer `git diff` muestra `-puerto=3000` y `+puerto=8080`. Tras `git add`, `git diff` queda vacío porque Working Directory y Staging coinciden, mientras `git diff --staged` sí muestra la diferencia contra `HEAD`.
 
-> **Trampa común:** dejar conflictos sin probar después de borrar los marcadores `<<<<<<<` / `>>>>>>>`. Siempre ejecuta compilación o pruebas tras cada `git add` antes de cerrar el merge o continuar un `git rebase --continue`.
+> **Trampa común:** Pensar que `git diff` no muestra nada porque "Git se rompió" cuando en realidad los cambios ya pasaron al Staging Area (requiere `--staged`) o son archivos nuevos `untracked` (que aún no existen en el índice).
+
+> **Si algo falla:**
+> - **Demasiado texto en pantalla:** Pasa `--stat` (`git diff --stat`) para ver solo qué archivos cambiaron y cuántas líneas sumaron o restaron.
+> - **Cambios invisibles por espacios o saltos de línea:** Usa `git diff -w` para ignorar diferencias de espacios en blanco al revisar.
+
+> **Dudas frecuentes:**
+> - *¿Puedo comparar dos commits cualesquiera del historial?* Sí, ejecuta `git diff <hash-antiguo> <hash-nuevo>` para ver el cambio neto acumulado entre ambos puntos.
 
 #### Ejercicio verificable 1
-¿Qué marcador separa el contenido de tu rama (`HEAD`) del bloque del ancestro común cuando `zdiff3` está activo?
+¿Qué bandera debes agregar a `git diff` para inspeccionar los cambios que ya agregaste al Staging Area con `git add` antes de ejecutar `git commit`?
 
-**Respuesta esperada:** |||||||
+**Respuesta esperada:** --staged|--cached
 </details>
 
-### Tema 2: Pull Requests pequeños y preparación atómica con `git add -p` · Intermedio · 30 min
+### Tema 2: Proteger tu repo con `.gitignore` y limpiar archivos rastreados · Básico · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- preparar fragmentos individuales (*hunks*) con `git add -p`;
-- separar formateo o refactorizaciones de cambios funcionales en commits distintos;
-- estructurar PRs claros y reversibles de manera independiente.
+- redactar reglas claras en `.gitignore` para excluir dependencias, compilados, archivos del sistema operativo y secretos locales;
+- entender por qué `.gitignore` no oculta archivos que ya fueron confirmados en commits previos;
+- dejar de rastrear un archivo subido por error sin borrarlo de tu computadora usando `git rm --cached`.
 
-> **Problema real:** abres un PR con 42 archivos mezclando una corrección urgente, un renombrado de carpetas y cambios accidentales de formato; nadie quiere revisarlo y si falla en producción, revertirlo deshace también la mejora buena.
+> **Antes de seguir:** Un repositorio limpio guarda **código fuente y configuración de plantilla**, jamás carpetas gigantes de dependencias (`node_modules/`, `target/`, `build/`) ni archivos con contraseñas reales (`.env`).
 
-> **Modelo mental:** el staging area (`index`) es una caja de empaque selectivo: no tienes que meter toda la mesa de trabajo en la misma caja; `git add -p` te deja elegir línea por línea qué va en este envío y qué espera al siguiente.
+> **Problema real:** Añades `.env` al proyecto el primer día y haces commit. Dos días después escribes `.env` en `.gitignore`, editas una contraseña adentro y notas con sorpresa que `git status` sigue detectando cambios en `.env` y listos para subirse al servidor.
+
+> **Modelo mental:** `.gitignore` actúa como un filtro en la puerta de entrada para archivos **no rastreados (untracked)**. Si un archivo ya consiguió entrar al club en un commit pasado, el portero lo reconoce como miembro antiguo y sigue vigilando sus cambios hasta que le quitas el pase explícitamente con `git rm --cached`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  WD["Working Tree (2 cambios mezclados)"] -->|"git add -p"| Stage["Staging (solo fix crítico)"]
-  Stage --> C1["Commit 1: fix crítico"]
-  WD -->|"resto en local"| C2["Commit 2: refactor limpio"]
+  File["Archivo nuevo en disco"] --> Check{"¿Coincide con .gitignore?"}
+  Check -->|"Sí (y nunca fue rastreado)"| Ignored["Ignorado en git status"]
+  Check -->|"No"| Untracked["Marcado como Untracked"]
+  Tracked["Ya rastreado antes"] -->|"git rm --cached archivo"| Ignored
 ```
 
-1. Con dos modificaciones mezcladas en el **working tree** (incluso dentro del mismo archivo), `git add -p` divide el diff en bloques independientes (*hunks*) para aceptar (`y`) o dejar fuera (`n`) cada fragmento.
-2. Al pasar al staging area únicamente las líneas del arreglo urgente —verificable con `git diff --cached`—, creas el **Commit 1** enfocado solo en el fix crítico.
-3. El resto de ediciones permanece en tu directorio de trabajo para formar el **Commit 2** de refactorización, logrando PRs pequeños cuya reversión no tumba mejoras válidas.
+1. **Patrones por línea:** Cada línea de `.gitignore` define un patrón (`*.log`, `dist/`, `.env`, `.DS_Store`); el símbolo `!` permite crear excepciones puntuales (`!.env.example`).
+2. **Alcance de la regla:** Añadir `.gitignore` solo protege hacia adelante archivos aún no rastreados.
+3. **Desvincular sin borrar (`--cached`):** `git rm --cached <archivo>` elimina la referencia del archivo del Staging y del próximo commit, conservando intacto tu archivo local en el disco.
 
 #### Glosario del tema
-- **Hunk:** bloque contiguo de líneas modificadas dentro de un diff que Git permite incluir (`y`) o omitir (`n`) por separado.
-- **Commit atómico:** commit autocontenido que resuelve una sola intención y deja el proyecto compilando y pasando pruebas.
+- **`.gitignore`:** Archivo de texto versionado en la raíz del proyecto que indica a Git qué rutas o extensiones debe ignorar como archivos no rastreados.
+- **`git rm --cached`:** Comando que saca un archivo del control de Git manteniendo su copia física en el Working Directory.
 
 </details>
 
@@ -112,28 +121,121 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Crea dos cambios en el mismo archivo y confirma únicamente el primero usando parche interactivo o split de commits:
+
+> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m1` · Archivo/entorno terminal en `~/labs/git/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/git/m1` · Ejecución: `printf "SECRET=12345\n" > .env`.
+
+Crea un archivo `.gitignore`, simula que rastreaste por accidente un archivo de log y retíralo limpiamente del control de Git sin perderlo en disco:
 
 ```bash
-printf "linea1=estable\nlinea2=bug\nlinea3=original\n" > app.cfg
-git add app.cfg && git commit -qm "base config"
-printf "linea1=estable\nlinea2=corregida\nlinea3=refactorizada\n" > app.cfg
-git diff
-# Selecciona por hunks en modo interactivo con:
-# git add -p app.cfg
-git restore --staged . && git status -s
+printf "SECRET=12345\n" > .env
+printf "debug line\n" > app.log
+git add app.log && git commit -m "Commit accidental con archivo de log"
+printf ".env\n*.log\nnode_modules/\n" > .gitignore
+git status
+git rm --cached app.log
+git add .gitignore
+git commit -m "Agrega .gitignore y deja de rastrear app.log"
+ls -la app.log
 ```
 
-> **Trampa común:** ejecutar `git add .` automáticamente antes de cada commit sin revisar `git diff`. Con una sola pasada de `git status` y `git diff --cached` detectas `console.log`, archivos `.env` o cambios accidentales antes de publicarlos.
+> **Salida esperada:** Antes de `git rm --cached`, `.env` desaparece de `Untracked files` gracias a `.gitignore`, pero `app.log` sigue rastreado. Después del segundo commit, `git status` queda limpio y `ls -la app.log` confirma que el archivo físico sigue existiendo en tu disco.
+
+> **Trampa común:** Ejecutar `git rm app.log` sin `--cached`: además de quitarlo de Git, borrará el archivo real de tu carpeta de trabajo.
+
+> **Si algo falla:**
+> - **Olvidaste ignorar una carpeta gigante ya rastreada:** Usa `git rm -r --cached nombre_carpeta/` antes de confirmar el `.gitignore`.
+> - **No sabes qué regla de `.gitignore` está bloqueando un archivo:** Ejecuta `git check-ignore -v ruta/archivo` y Git te señalará la línea exacta responsable.
+
+> **Dudas frecuentes:**
+> - *¿`git rm --cached .env` borra una contraseña filtrada del historial pasado?* No; solo la quita del commit nuevo en adelante, pero el secreto sigue vivo en commits antiguos. Si una clave real se subió a un remoto, debes **rotar la contraseña inmediatamente**.
 
 #### Ejercicio verificable 2
-¿Qué comando muestra únicamente los cambios que ya están en el staging area listos para entrar en el próximo commit?
+¿Qué comando deja de rastrear un archivo llamado `secrets.txt` que ya estaba en Git, pero conservando el archivo físico intacto en tu carpeta local?
 
-**Respuesta esperada:** git diff --cached|git diff --staged
+**Respuesta esperada:** git rm --cached secrets.txt
+</details>
+
+### Tema 3: Deshacer con criterio: `restore`, `reset` (`soft`/`mixed`/`hard`) y `revert` · Básico · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- descartar modificaciones locales no confirmadas con `git restore` antes de hacer commit;
+- distinguir los tres modos de `git reset` (`--soft`, `--mixed`, `--hard`) sobre commits locales;
+- deshacer cambios ya publicados en ramas compartidas de forma segura mediante `git revert`.
+
+> **Antes de seguir:** En Git casi nada se pierde una vez confirmado en un commit, pero **los cambios sin commit** borrados con `restore` o `reset --hard` sí desaparecen del disco para siempre. Verifica con `git status` antes de descartar trabajo.
+
+> **Problema real:** Dos personas ya descargaron tu commit con un error desde la rama compartida; intentas corregirlo moviendo la historia hacia atrás con `git reset` y forzando la subida, dejando el historial de todo tu equipo desincronizado y con commits duplicados.
+
+> **Modelo mental:** Deshacer depende de si la fotografía sigue privada en tu taller o ya se publicó en el periódico. Para retoques locales privados puedes mover la aguja del reloj hacia atrás (`reset`); si ya la vio el equipo entero, debes publicar una **fe de erratas oficial** hacia adelante (`revert`) que compense el cambio sin borrar el pasado.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  A["¿El cambio ya se publicó en rama compartida?"] -->|"No (trabajo sin commit)"| B["git restore archivo"]
+  A -->|"No (commit solo local)"| C["git reset --soft / --mixed / --hard"]
+  A -->|"Sí (otros ya lo descargaron)"| D["git revert hash (crea commit inverso seguro)"]
+```
+
+1. **`git restore`:** Descarta cambios en el Working Directory devolviendo el archivo al estado del último commit, o con `--staged` lo saca de la zona de preparación sin perder tus ediciones.
+2. **`git reset` (tres niveles):** Mueve el puntero de la rama actual atrás: `--soft` conserva los cambios listos en Staging; `--mixed` (por defecto) los deja editados en tu carpeta sin preparar; `--hard` borra los cambios de Staging y de tu disco por igual.
+3. **`git revert <hash>`:** Crea un **commit nuevo** cuyo contenido aplica exactamente el efecto inverso del commit erróneo, preservando intacta la historia compartida.
+
+#### Glosario del tema
+- **`git restore`:** Comando moderno dedicado a restaurar archivos en el Working Directory o retirarlos del Staging Area.
+- **`git revert`:** Operación segura que genera un nuevo commit anulando los cambios introducidos por un commit pasado sin reescribir la historia.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m1` · Archivo/entorno `app.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/git/m1` · Ejecución: `printf "linea rota\n" >> app.js`.
+
+Practica los tres mecanismos en orden seguro: primero descarta una edición local con `restore`, luego deshaz un commit local conservando el código con `reset --soft` y finalmente revierte un commit hacia adelante con `revert`:
+
+```bash
+printf "linea rota\n" >> app.js
+git restore app.js
+printf "feature ok\n" > app.js
+git add app.js && git commit -m "Agrega función experimental"
+git reset --soft HEAD~1
+git status
+git commit -m "Agrega función experimental revisada"
+git revert --no-edit HEAD
+git log --oneline
+```
+
+> **Salida esperada:** `git restore app.js` deja limpio el archivo. Tras `git reset --soft HEAD~1`, `git status` muestra `app.js` en verde listo en Staging. Al finalizar con `git revert`, `git log --oneline` lista tanto el commit original como el commit `Revert "..."` encima.
+
+> **Trampa común:** Usar `git reset --hard` pensando que equivale a "deshacer el último paso" cuando tienes cambios nuevos sin guardar en otros archivos; `--hard` arrasa también con ediciones que nunca pasaron por commit.
+
+> **Si algo falla:**
+> - **El comando `git revert` abrió un editor pidiendo mensaje:** Añade `--no-edit` para aceptar el mensaje estándar `Revert "..."` automáticamente, o guarda y cierra el editor.
+> - **Ejecutaste `git reset --hard` sobre un commit que ya habías guardado:** No cierres la terminal; podrás rescatarlo consultando `git reflog` (lo practicaremos a fondo en el Módulo 5).
+
+> **Dudas frecuentes:**
+> - *¿Qué significa `HEAD~1`?* Significa "un commit antes del commit actual `HEAD`". `HEAD~2` apunta dos commits atrás, y así sucesivamente.
+
+#### Ejercicio verificable 3
+Si ya publicaste un commit en `main` y tus compañeros ya lo descargaron, ¿qué comando debes usar para anular sus cambios creando un nuevo commit inverso sin reescribir la historia compartida?
+
+**Respuesta esperada:** git revert
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Configura `merge.conflictStyle = zdiff3` en tu máquina y resuelve un conflicto entre dos ramas verificando con `git log --oneline --graph` y `git diff --check` que no quedan marcadores residuales.
+Verifica tu dominio de inspección y retroceso seguro:
+1. Modifica un archivo versionado, prepáralo con `git add` e inspecciona el cambio con `git diff --staged`.
+2. Crea un archivo temporal `prueba.tmp`, añádelo a `.gitignore` y confirma que `git status` lo ignora sin borrarlo del disco.
+3. Registra un commit de prueba y anúlalo con `git revert --no-edit HEAD`, verificando ambos registros en `git log --oneline`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Repositorio protegido con .gitignore y práctica verificada de diff, restore, reset y revert* en `~/labs/git/m1`. En el [Módulo 2: Ramas y conflictos](/curso/git/2) tomarás exactamente esta base para construir **Ramas, merges y resolución real de conflictos**.

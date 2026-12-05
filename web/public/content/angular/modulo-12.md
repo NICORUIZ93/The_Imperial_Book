@@ -2,6 +2,8 @@
 
 Este capítulo enseña a reconocer la época de un proyecto, comprobar compatibilidad y migrar con evidencia. A julio de 2026, Angular 22 está en soporte activo; Angular 21 y 20 permanecen en LTS. No memorices este dato: aprende a comprobarlo en la tabla oficial antes de iniciar una migración.
 
+> **De dónde venimos:** En el [Módulo 11: Performance y SSR](/curso/angular/11) cerraste *Aplicación con SSR activado y al menos una vista usando @defer*. Ahora abres `~/labs/angular/m12` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Versiones, compatibilidad y migraciones de Angular**.
+
 ## Aprende construyendo
 
 
@@ -61,6 +63,9 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m12` · Archivo/entorno `package.json` · Estado previo: arrancas limpio en `~/labs/angular/m12` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-version-angular`.
+
 
 ```bash
 mkdir ejemplo-version-angular
@@ -142,6 +147,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m12` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m12` · Ejecución: `npx @angular/cli@21 new ejemplo-update --standalone --routing --style=scss --skip-git`.
+
 ```bash
 npx @angular/cli@21 new ejemplo-update --standalone --routing --style=scss --skip-git
 cd ejemplo-update
@@ -223,6 +231,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m12` · Archivo/entorno terminal en `~/labs/angular/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m12` · Ejecución: `mkdir plan-migracion`.
+
+
 ```bash
 mkdir plan-migracion
 cd plan-migracion
@@ -261,3 +272,5 @@ La secuencia correcta es `18→19`, `19→20`, `20→21` y `21→22`, ejecutando
 **Respuesta esperada:** 18→19, 19→20, 20→21, 21→22 (validando build y tests en cada salto)
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Plan de migración documentado de un proyecto Angular antiguo hacia la versión actual* en `~/labs/angular/m12`. En el [Módulo 13: Producción frontend](/curso/angular/13) tomarás exactamente esta base para construir **Angular en producción — accesibilidad, seguridad e internacionalización**.

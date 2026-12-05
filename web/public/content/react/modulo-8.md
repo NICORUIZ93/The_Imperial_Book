@@ -1,12 +1,22 @@
-# Módulo 8: Testing en React
+# Módulo 8: TypeScript con React
 
+
+> **De dónde venimos:** En el [Módulo 7: Estado global](/curso/react/7) cerraste *Store global propio (carrito de compras o similar) con Zustand*. Ahora abres `~/labs/react/m8` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **TypeScript con React**.
 
 ## Aprende construyendo
 
-**Servidor del módulo:** en este módulo trabajas sobre todo con `npm test`, dentro del proyecto `mi-react` del módulo 0, que ya tiene Vitest, Testing Library, `user-event`, jsdom y `toBeInTheDocument` configurados («Prepara las pruebas» del módulo 0). Cada tema te da el componente y su prueba completos.
+**Servidor del módulo:** este módulo necesita un proyecto con TypeScript, porque las comprobaciones son errores de tipos. Créalo una vez, junto a `mi-react`:
+
+```bash
+npm create vite@latest mi-react-ts -- --template react-ts
+cd mi-react-ts
+npm install
+```
+
+Cada ejemplo reemplaza `src/App.tsx`. `npm run dev` lo sirve en `http://localhost:5173` (sin revisar tipos); `npm run build` ejecuta `tsc -b` y **es la prueba de este módulo**: falla si hay un error de tipos.
 
 
-### Tema 1: Queries por rol, no por clase CSS · Intermedio · 40 min
+### Tema 1: Tipado de props y children · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -15,44 +25,44 @@
 
 Al finalizar este tema podrás:
 
-- Consultar elementos interactivos de `DetalleEnvio` mediante `screen.getByRole` y su nombre accesible en lugar de depender de clases CSS como `.btn-primary`.
-- Simular interacciones reales del usuario con `userEvent.click` y verificar cambios visibles en el DOM con `toBeInTheDocument`.
-- Detectar problemas de accesibilidad (botones construidos con `<div>` o sin texto accesible) automáticamente desde tus pruebas unitarias.
+- Definir contratos de props claros con `interface` (`EnvioCardProps`, `TarjetaProps`), diferenciando props obligatorias y opcionales (`?`).
+- Tipar contenido compuesto con `children?: React.ReactNode` para aceptar texto, elementos JSX, fragmentos o `null`.
+- Verificar errores de contrato en tiempo de compilación con `npm run build` (`tsc -b`) antes de llegar al navegador.
 
-> **Problema real:** Un equipo refactorizó los estilos de RutaFlow migrando `.btn-primary` a clases utilitarias; la pantalla seguía funcionando perfecto para los operadores, pero 40 tests basados en `querySelector('.btn-primary')` fallaron en CI mientras otro test con un `<div onClick>` roto para teclado pasaba en verde.
+> **Problema real:** En JavaScript puro, un desarrollador renderizó `<EnvioCard direccion="Calle 10" />` olvidando la prop `guia`. La pantalla compiló sin avisos y en producción apareció una tarjeta sin identificador hasta que un cliente reportó el fallo.
 
-> **Modelo mental:** Testing Library trata el árbol renderizado igual que un usuario y un lector de pantalla: si una prueba encuentra un control por su rol ARIA y su nombre visible (`getByRole('button', { name: /confirmar entrega/i })`), valida al mismo tiempo la funcionalidad y la semántica accesible, desacoplándose de detalles internos de implementación o CSS.
+> **Modelo mental:** En React + TypeScript, la `interface` de props es el contrato público de un componente: `tsc` comprueba en cada punto de uso que todas las props requeridas estén presentes y con el tipo correcto, mientras `React.ReactNode` modela todo lo que React sabe renderizar dentro de `children`.
 
 #### Glosario del tema
 
-- **Rol accesible (ARIA role):** Categoría semántica que expone el navegador a tecnologías de asistencia (por ejemplo, `button`, `heading`, `textbox`), derivada de etiquetas HTML nativas o atributos `role`.
-- **Nombre accesible (`name`):** Texto visible, `aria-label` o `<label>` asociado que identifica un elemento para el usuario y permite distinguirlo en `getByRole`.
-- **`userEvent`:** Utilidad de Testing Library que despacha la secuencia realista de eventos del navegador (foco, puntero, teclado y clic), a diferencia de `fireEvent` que solo dispara un evento aislado.
+- **`React.ReactNode`:** Tipo unión de React que representa cualquier contenido renderizable (elementos JSX, strings, números, arrays, fragmentos, `boolean`, `null` o `undefined`).
+- **Prop opcional (`prop?: Tipo`):** Propiedad de una `interface` que el consumidor puede omitir al invocar el componente.
+- **Comprobación estática (`tsc -b`):** Análisis de tipos en compilación ejecutado por `npm run build` que detiene la publicación si un componente recibe props faltantes o incompatibles.
 
 #### CÓMO FUNCIONA
 ```mermaid
 graph TD
-    A["Test: ¿Funciona el botón?"]
+    A["EnvioCard se invoca<br/>const card = &lt;EnvioCard&gt;"]
     
-    B["Enfoque tradicional:<br/>getByClassName"]
-    C["Busca: .btn-primary<br/>si el CSS cambia<br/>el test falla"]
+    B["SIN TypeScript:<br/>JavaScript puro"]
+    C["✗ Olvidé pasar guia<br/>✗ Error solo en runtime<br/>✗ El usuario lo ve"]
     
-    D["Testing Library:<br/>getByRole + name"]
-    E["Busca: button + 'Confirmar'<br/>Independiente del CSS<br/>Refleja lo que ve el usuario"]
+    D["CON TypeScript:<br/>interface EnvioCardProps"]
+    E["✓ TypeScript alerta<br/>guia es required<br/>✓ Error en dev, antes de deploy"]
     
-    A -->|Frágil| B
+    A -->|Arriesgado| B
     B -->|Problema| C
     
-    A -->|Robusto| D
+    A -->|Seguro| D
     D -->|Ventaja| E
     
     style C fill:#ffebee
     style E fill:#e8f5e9
 ```
 
-1. **Fragilidad de los selectores de implementación:** Buscar un elemento con `getByClassName('.btn-primary')` acopla la prueba a nombres CSS internos; basta renombrar o migrar estilos para que el test falle aunque el botón siga funcionando perfecto.
-2. **Consulta centrada en el usuario (`getByRole`):** Testing Library localiza el control mediante `screen.getByRole('button', { name: /confirmar/i })`, usando exactamente el mismo rol ARIA y nombre accesible que perciben los usuarios y lectores de pantalla.
-3. **Doble garantía por prueba:** Así la prueba sobrevive a refactors de CSS y, al mismo tiempo, detecta de inmediato regresiones de accesibilidad (como convertir un `<button>` en un `<div>` sin rol).
+1. **Fallo diferido en JavaScript puro:** Al renderizar `<EnvioCard>` sin la prop obligatoria `guia`, JavaScript no valida el contrato al escribir el código; el fallo se esconde hasta que el usuario abre la pantalla en producción y la tarjeta aparece rota o vacía.
+2. **Contrato estático con `interface EnvioCardProps`:** Al declarar `guia: string` (y `children: React.ReactNode` cuando recibe contenido anidado), el compilador `tsc` verifica cada punto de invocación de `<EnvioCard>` durante el desarrollo.
+3. **Corrección antes del despliegue:** Si falta una prop requerida o tiene un tipo incompatible, el editor y el build fallan de inmediato antes de llegar al usuario.
 
 </details>
 
@@ -61,59 +71,65 @@ graph TD
 
 #### Implementación paso a paso
 
-```jsx
-render(<Formulario />);
-const boton = screen.getByRole('button', { name: /enviar/i }); // como lo "vería" un usuario/lector de pantalla
-await userEvent.click(boton);
-expect(screen.getByText(/enviado con éxito/i)).toBeInTheDocument();
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m8` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m8` tras completar la preparación inicial del capítulo · Ejecución: `npm run build`.
+
+
+```typescript
+interface TarjetaProps {
+  titulo: string;
+  children: React.ReactNode;
+  onSeleccionar?: () => void;
+}
 ```
 
-```jsx
-import { useState } from 'react';
+```tsx
+interface TarjetaProps {
+  titulo: string;
+  children: React.ReactNode;
+  onSeleccionar?: () => void; // opcional
+}
 
-export default function DetalleEnvio({ envio }) {
-  const [confirmada, setConfirmada] = useState(false);
+function Tarjeta({ titulo, children, onSeleccionar }: TarjetaProps) {
+  return <div onClick={onSeleccionar}><h2>{titulo}</h2>{children}</div>;
+}
+```
+
+```tsx
+interface EnvioCardProps {
+  guia: string;
+  direccion: string;
+  children?: React.ReactNode;
+}
+
+function EnvioCard({ guia, direccion, children }: EnvioCardProps) {
+  return <div><h3>{guia}</h3><p>{direccion}</p>{children}</div>;
+}
+
+export default function App() {
   return (
-    <section>
-      <h2>Envío {envio.id}</h2>
-      <button className="btn-primary" onClick={() => setConfirmada(true)}>Confirmar entrega</button>
-      {confirmada && <p>Entrega confirmada</p>}
-    </section>
+    <EnvioCard guia="RF-4471" direccion="Calle 10 # 5-20">
+      <p>Entrega antes de las 18:00</p>
+    </EnvioCard>
   );
 }
 ```
 
-```jsx
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { expect, it } from 'vitest'
-import DetalleEnvio from './DetalleEnvio.jsx'
-
-const envioDePrueba = { id: 'RF-4471' }
-
-it('confirma la entrega buscando el botón por su rol', async () => {
-  render(<DetalleEnvio envio={envioDePrueba} />)
-  const boton = screen.getByRole('button', { name: /confirmar entrega/i })
-  await userEvent.click(boton)
-  expect(screen.getByText(/entrega confirmada/i)).toBeInTheDocument()
-})
-```
-
 ```bash
-npm test
+npm run build
+npm run dev
 ```
 
-> **Trampa común:** Usar `getByTestId` o `container.querySelector('.btn-primary')` como primera opción, u olvidar `await` delante de `userEvent.click(boton)`: sin `await`, la aserción corre antes de que React procese el clic y actualice el estado `confirmada`.
+> **Trampa común:** Tipar `children` como `JSX.Element` en lugar de `React.ReactNode`, lo que rechaza textos planos, múltiples elementos hijos o renderizado condicional (`{mostrar && <p>...</p>}`), o olvidar que `npm run dev` en Vite no falla por errores de tipos hasta correr `npm run build`.
 
 #### Ejercicio verificable 1
 
-En `DetalleEnvio`, si alguien cambia `<button className="btn-primary" onClick={() => setConfirmada(true)}>Confirmar entrega</button>` por `<div className="btn-primary" onClick={() => setConfirmada(true)}>Confirmar entrega</div>`, ¿qué sucede al ejecutar el test actual con `npm test` y por qué es deseable?
+En `EnvioCardProps`, ¿qué ocurre al ejecutar `npm run build` si renderizas `<EnvioCard guia="RF-4471" />` (sin `direccion` y sin hijos)?
 
-**Respuesta esperada:** El test falla en `screen.getByRole('button', { name: /confirmar entrega/i })` porque un `<div>` no tiene rol `button`. Esto es deseable: el test detecta una regresión real de accesibilidad (el control dejó de ser enfocable y activable por teclado) en lugar de pasar en falso por conservar la clase `.btn-primary`.
+**Respuesta esperada:** `npm run build` (`tsc -b`) falla con un error de compilación indicando que falta la propiedad obligatoria `direccion` en `EnvioCardProps`. En cambio, omitir `children` es completamente válido porque está declarada como opcional (`children?: React.ReactNode`).
 
 </details>
 
-### Tema 2: Mock Service Worker (MSW) · Intermedio · 45 min
+### Tema 2: Hooks genéricos · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -122,19 +138,19 @@ En `DetalleEnvio`, si alguien cambia `<button className="btn-primary" onClick={(
 
 Al finalizar este tema podrás:
 
-- Interceptar peticiones `fetch` reales a `/api/envios/:id/confirmar` en Node/jsdom mediante `setupServer` y `http.post` de MSW v3.
-- Limpiar manejadores sobreescritos entre pruebas con `afterEach(() => server.resetHandlers())` y detectar llamadas no contempladas con `onUnhandledFrame: 'error'`.
-- Esperar actualizaciones asíncronas del DOM tras una respuesta HTTP usando `await screen.findByText`.
+- Implementar el hook genérico `useLocalStorage<T>(clave, valorInicial)` para reutilizar la misma lógica de persistencia con distintos tipos (`string`, `string[]`, uniones literales).
+- Devolver una tupla inmutable con `as const` para que TypeScript infiera el tipo exacto de `[valor, setValor]` al desestructurar.
+- Proteger `JSON.parse` dentro de un `try/catch` para evitar que datos corruptos en `localStorage` rompan el primer render.
 
-> **Problema real:** Un test de `DetalleEnvio` reemplazaba `global.fetch = vi.fn(...)` devolviendo `{ estado: 'entregado' }` directamente, sin simular `respuesta.ok` ni el método HTTP `POST`. El test pasaba siempre, pero en producción el componente fallaba con un `405 Method Not Allowed` porque el código hacía `GET` en lugar de `POST`.
+> **Problema real:** Un hook `useLocalStorage` devolvía `[valor, setValor]` sin `as const`. TypeScript infirió el retorno como `(T | Dispatch<SetStateAction<T>>)[]`, provocando errores de tipo cada vez que un componente intentaba invocar `setZona('norte')` porque el compilador creía que `setZona` podía ser un `string`.
 
-> **Modelo mental:** MSW no sustituye la función `fetch` dentro de tu código ni acopla el test a una librería HTTP; intercepta la petición real en la capa de red de Node, permitiendo que el componente ejecute exactamente el mismo flujo (`fetch`, comprobación de `respuesta.ok`, `respuesta.json()` y manejo de errores) que correrá en producción.
+> **Modelo mental:** Un parámetro de tipo genérico `<T>` actúa como una variable de tipo que fluye desde `valorInicial` hacia `useState<T>` y el valor retornado. Combinado con `as const`, garantiza que la posición `0` de la tupla siempre tenga el tipo `T` y la posición `1` sea siempre su `Dispatch<SetStateAction<T>>`, sin perder seguridad de tipos al reutilizar el hook.
 
 #### Glosario del tema
 
-- **Handler de MSW (`http.post` / `http.get`):** Definición declarativa de una ruta y método HTTP que devuelve una `HttpResponse` simulada cuando el componente realiza esa petición.
-- **Ciclo de vida del servidor (`listen` / `resetHandlers` / `close`):** Hooks de Vitest (`beforeAll`, `afterEach`, `afterAll`) que garantizan que los mocks de red estén activos, aislados por test y cerrados al terminar.
-- **Query asíncrona (`findBy*`):** Combinación de `getBy*` + `waitFor` que espera a que un elemento aparezca en el DOM tras resolverse una operación asíncrona como `fetch`.
+- **Parámetro de tipo genérico (`<T>`):** Marcador de tipo parametrizable en funciones o hooks que conserva el tipo concreto elegido por cada consumidor.
+- **Aserción de tupla (`as const`):** Modificador de TypeScript que estrecha un array literal `[valor, setValor]` a una tupla de longitud y tipos fijos por posición.
+- **Inicializador perezoso de `useState`:** Función pasada a `useState(() => ...)` que se ejecuta solo en el montaje inicial, evitando leer `localStorage` en cada re-render.
 
 </details>
 
@@ -142,84 +158,69 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```js
-const server = setupServer(
-  http.get('/api/usuarios', () => HttpResponse.json([{ id: 1, nombre: 'Ana' }]))
-);
 
-beforeAll(() => server.listen());
-afterEach(() => server.resetHandlers());
-afterAll(() => server.close());
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m8` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m8` · Ejecución: `npm run build`.
+
+```tsx
+function useLocalStorage<T>(clave: string, valorInicial: T) {
+  const [valor, setValor] = useState<T>(() => {
+    const guardado = localStorage.getItem(clave);
+    return guardado ? JSON.parse(guardado) : valorInicial;
+  });
+  useEffect(() => localStorage.setItem(clave, JSON.stringify(valor)), [clave, valor]);
+  return [valor, setValor] as const;
+}
+
+// Dentro de un componente (nunca a nivel de módulo):
+const [tema, setTema] = useLocalStorage<'claro' | 'oscuro'>('tema', 'claro');
 ```
 
-```bash
-npm install -D msw@3
-```
+```tsx
+import { useEffect, useState } from 'react';
 
-```jsx
-import { useState } from 'react';
-
-export default function DetalleEnvio({ envio }) {
-  const [mensaje, setMensaje] = useState('');
-
-  async function confirmarEntrega() {
+function useLocalStorage<T>(clave: string, valorInicial: T) {
+  const [valor, setValor] = useState<T>(() => {
+    const guardado = localStorage.getItem(clave);
+    if (guardado === null) return valorInicial;
     try {
-      const respuesta = await fetch(`/api/envios/${envio.id}/confirmar`, { method: 'POST' });
-      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-      const { estado } = await respuesta.json();
-      setMensaje(`Entrega confirmada: ${estado}`);
+      return JSON.parse(guardado) as T;
     } catch {
-      setMensaje('No pudimos confirmar la entrega. Intenta de nuevo.');
+      return valorInicial; // JSON corrupto: se descarta en vez de romper el render
     }
-  }
+  });
+  useEffect(() => localStorage.setItem(clave, JSON.stringify(valor)), [clave, valor]);
+  return [valor, setValor] as const;
+}
 
+export default function App() {
+  // Los hooks se llaman dentro de un componente, nunca a nivel de módulo.
+  const [zona, setZona] = useLocalStorage<string>('zona', 'todas');
+  const [columnas, setColumnas] = useLocalStorage<string[]>('columnas', ['guia', 'estado']);
   return (
-    <section>
-      <h2>Envío {envio.id}</h2>
-      <button onClick={confirmarEntrega}>Confirmar entrega</button>
-      {mensaje && <p role="status">{mensaje}</p>}
-    </section>
+    <main>
+      <button onClick={() => setZona('norte')}>Zona: {zona}</button>
+      <button onClick={() => setColumnas([...columnas, 'direccion'])}>Columnas: {columnas.join(', ')}</button>
+    </main>
   );
 }
 ```
 
-```jsx
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
-import DetalleEnvio from './DetalleEnvio.jsx'
-
-const server = setupServer(
-  http.post('/api/envios/:id/confirmar', () => HttpResponse.json({ estado: 'entregado' }))
-)
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterEach(() => server.resetHandlers())
-afterAll(() => server.close())
-
-it('muestra la confirmación que responde el servidor', async () => {
-  render(<DetalleEnvio envio={{ id: 'RF-4471' }} />)
-  await userEvent.click(screen.getByRole('button', { name: /confirmar entrega/i }))
-  expect(await screen.findByText('Entrega confirmada: entregado')).toBeInTheDocument()
-})
-```
-
 ```bash
-npm test
+npm run build
+npm run dev
 ```
 
-> **Trampa común:** Usar `screen.getByText('Entrega confirmada: entregado')` (síncrono) justo después del clic o sobrescribir un handler con `server.use(...)` para probar un error 500 sin tener `server.resetHandlers()` en `afterEach`, contaminando los tests siguientes.
+> **Trampa común:** Omitir `as const` al retornar `[valor, setValor]`, o confiar ciegamente en `JSON.parse(guardado) as T` cuando el formato guardado en `localStorage` cambió tras un despliegue (en producción conviene validar el resultado con un esquema como Zod antes de aceptarlo como `T`).
 
 #### Ejercicio verificable 2
 
-¿Cómo probarías el bloque `catch` de `DetalleEnvio` (cuando el backend devuelve HTTP 500) en un segundo `it(...)` sin afectar al primer test?
+En `App`, si llamas `setColumnas(123)` sobre `const [columnas, setColumnas] = useLocalStorage<string[]>('columnas', ['guia', 'estado'])`, ¿qué detecta TypeScript y qué pasaría si quitaras `as const` del `return` del hook?
 
-**Respuesta esperada:** Dentro de ese test se llama `server.use(http.post('/api/envios/:id/confirmar', () => new HttpResponse(null, { status: 500 })))`, se hace clic en el botón y se verifica `expect(await screen.findByRole('status')).toHaveTextContent('No pudimos confirmar la entrega. Intenta de nuevo.')`. Al finalizar el test, `afterEach(() => server.resetHandlers())` restaura el handler exitoso original.
+**Respuesta esperada:** TypeScript rechaza `setColumnas(123)` en compilación porque `setColumnas` espera `string[]` (o una función actualizadora que devuelva `string[]`), no un `number`. Si quitaras `as const`, TypeScript inferiría una unión `(string[] | Dispatch<SetStateAction<string[]>>)[]` y marcaría error incluso al intentar llamar `setColumnas([...columnas, 'direccion'])`.
 
 </details>
 
-### Tema 3: Testing de hooks personalizados · Avanzado · 45 min
+### Tema 3: Eventos tipados y componentes polimórficos · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -228,34 +229,60 @@ npm test
 
 Al finalizar este tema podrás:
 
-- Invocar y verificar un hook personalizado (`useFiltroZona`) de forma aislada con `renderHook` sin montar un componente de interfaz ficticio.
-- Envolver actualizaciones de estado en `act(...)` para asegurar que React y el store de Zustand apliquen los cambios antes de leer `result.current`.
-- Comprobar lógica propia de transformación dentro del hook (como recortar espacios y convertir la zona a minúsculas) de manera determinista.
+- Tipar manejadores de eventos sintéticos de React con su tipo de elemento DOM específico (`React.ChangeEvent<HTMLInputElement>`) para validar el acceso a `e.target.value`.
+- Construir un componente polimórfico `Boton<T extends React.ElementType = 'button'>` que adapta sus props válidas dinámicamente mediante `React.ComponentPropsWithoutRef<T>`.
+- Comprobar con `npm run build` que TypeScript acepta `href` cuando `as="a"` y rechaza props inválidas cuando el elemento por defecto es `'button'`.
 
-> **Problema real:** Un test de `useFiltroZona` leía `const { zona, setZona } = result.current` al inicio, llamaba `setZona('NORTE')` sin `act` y comprobaba `expect(zona).toBe('norte')`. La aserción fallaba porque `zona` era una constante primitiva capturada del render inicial y nunca se actualizó tras el re-render del hook.
+> **Problema real:** Un botón compartido aceptaba `as?: string` y `[key: string]: any` para poder renderizarse como `<a>` o `<button>`. Un desarrollador escribió `<Boton href="/envios/RF-4471">Ver detalle</Boton>` olvidando `as="a"`: el código compiló sin avisos y en producción el botón no navegaba a ningún sitio.
 
-> **Modelo mental:** Los hooks solo pueden ejecutarse dentro del ciclo de render de un componente React; `renderHook` crea un componente anfitrión invisible y actualiza `result.current` en cada re-render. Al envolver cada mutación en `act(...)`, obligas a React a vaciar la cola de actualizaciones y efectos antes de evaluar las expectativas.
+> **Modelo mental:** Los eventos de React son genéricos sobre el elemento DOM que los dispara (`ChangeEvent<HTMLInputElement>`), y los componentes polimórficos usan un genérico `T extends React.ElementType` combinado con `ComponentPropsWithoutRef<T>` para proyectar exactamente los atributos HTML del elemento elegido en `as`.
 
 #### Glosario del tema
 
-- **`renderHook`:** Utilidad de `@testing-library/react` que monta un componente contenedor interno para ejecutar un hook y expone `{ result, rerender, unmount }`.
-- **`result.current`:** Referencia mutable que apunta siempre al valor devuelto por el último render completado del hook; debe consultarse tras cada `act`, no desestructurarse de antemano.
-- **`act(...)`:** Envoltorio que sincroniza las actualizaciones de estado y efectos de React durante una prueba para evitar aserciones sobre estados intermedios o advertencias en consola.
+- **`React.ChangeEvent<HTMLInputElement>`:** Tipo de evento sintético de cambio cuyo `target` está estrechado a `HTMLInputElement`, garantizando propiedades como `.value` o `.checked`.
+- **Componente polimórfico:** Componente reutilizable cuya etiqueta o componente subyacente se configura con una prop `as` sin perder el tipado estricto de sus atributos nativos.
+- **`React.ComponentPropsWithoutRef<T>`:** Tipo utilitario que extrae todas las props válidas del elemento HTML o componente React `T`, excluyendo `ref`.
+
+#### LA ANALOGÍA
+Tipar un evento con el tipo específico del elemento permite que TypeScript sepa qué propiedades existen en `e.target`; un componente polimórfico renderiza distintos elementos según una prop `as`, tipado dinámicamente según cuál se indique.
+**Conceptos clave:** `React.ChangeEvent<T>`, componentes que renderizan como elemento configurable.
+
+Tipar el parámetro de un manejador de eventos con el tipo específico correspondiente (`function manejarCambio(e: React.ChangeEvent<HTMLInputElement>) { console.log(e.target.value); }`) permite que TypeScript sepa exactamente qué propiedades existen en `e.target` según el tipo de elemento involucrado (`.value` existe en un `HTMLInputElement`, pero no necesariamente de la misma forma en otros tipos de elementos), detectando en tiempo de compilación el acceso a una propiedad que no existiría realmente en ese tipo específico de evento, en vez de descubrir ese error únicamente en tiempo de ejecución con un valor `undefined` inesperado.
+
+Un componente polimórfico es aquel que puede renderizarse como distintos elementos HTML o componentes subyacentes según una prop `as` (`<Boton as="a" href="/inicio">Ir</Boton>` renderizando un `<a>` en vez de un `<button>`), y tiparlo correctamente (`type BotonProps<T extends React.ElementType> = { as?: T } & React.ComponentPropsWithoutRef<T>`) requiere que TypeScript infiera dinámicamente qué props son válidas según el elemento específico indicado en `as` (aceptando `href` cuando `as="a"`, pero rechazándolo cuando `as` es el valor por defecto `'button'`, dado que un `<button>` no tiene una prop `href` válida), un patrón de tipado avanzado que preserva la seguridad de tipos incluso para componentes deliberadamente flexibles en cuanto a qué elemento final renderizan.
+
+**Analogía:** un componente polimórfico correctamente tipado es como un formulario de pedido que ajusta automáticamente qué campos son válidos y obligatorios según qué producto específico se seleccione, en vez de mostrar siempre el mismo conjunto fijo de campos sin importar qué producto realmente se está pidiendo.
+
+**¿Por qué es importante?** Tipar eventos sintéticos correctamente detecta accesos inválidos a propiedades del evento en tiempo de compilación; tipar componentes polimórficos preserva la seguridad de tipos incluso cuando el elemento final renderizado es configurable dinámicamente.
+
+**Código del ejemplo:**
+
+```tsx
+function manejarCambio(e: React.ChangeEvent<HTMLInputElement>) {
+  console.log(e.target.value); // TypeScript sabe que .value existe
+}
+
+type BotonProps<T extends React.ElementType> = { as?: T } & React.ComponentPropsWithoutRef<T>;
+function Boton<T extends React.ElementType = 'button'>({ as, ...props }: BotonProps<T>) {
+  const Componente = as || 'button';
+  return <Componente {...props} />;
+}
+```
 
 #### CÓMO FUNCIONA
 ```mermaid
-flowchart LR
-    A[renderHook invoca el hook] --> B[result.current expone el valor actual]
-    B --> C{Interacción cambia estado?}
-    C -->|Sí| D[act envuelve la actualización]
-    D --> E[React procesa el update + efectos]
-    E --> B
-    C -->|No| F[Assert sobre result.current]
+flowchart TD
+    A["Boton as=?"] -->|as no definido| B["Componente = 'button'"]
+    A -->|as='a'| C["Componente = 'a', requiere href"]
+    A -->|as='label'| D["Componente = 'label', requiere htmlFor"]
+    B --> E[TypeScript infiere props válidas de ComponentPropsWithoutRef T]
+    C --> E
+    D --> E
 ```
 
-1. **Montaje en un componente anfitrión invisible:** `renderHook(() => useContador())` invoca tu hook dentro del ciclo real de React y coloca su valor de retorno en `result.current`.
-2. **Actualizaciones sincronizadas con `act(...)`:** Cuando necesitas disparar una acción que cambia estado (como `result.current.incrementar()`), la envuelves en `act(...)` para que React ejecute el re-render y los efectos pendientes antes de continuar.
-3. **Lectura fresca de `result.current`:** Tras `act(...)`, `result.current` apunta al nuevo objeto retornado por el hook (nunca desestructures primitivas al principio del test), permitiéndote afirmar el nuevo estado con precisión.
+1. **Elemento por defecto sin prop `as`:** Si invocas `<Boton>` sin pasar `as`, el genérico `T extends React.ElementType = 'button'` fija el componente subyacente como `'button'` y TypeScript solo acepta atributos válidos de un botón HTML.
+2. **Adaptación polimórfica según `as`:** Al pasar `as="a"`, `T` se infiere como `'a'` y `ComponentPropsWithoutRef<T>` exige y autocompleta `href`; al pasar `as="label"`, habilita `htmlFor` y rechaza props incompatibles.
+3. **Seguridad en tiempo de compilación:** El mismo componente reutilizable proyecta automáticamente las props exactas del elemento HTML elegido, impidiendo errores silenciosos como pasar `href` a un `<button>`.
 
 </details>
 
@@ -263,55 +290,61 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```jsx
-const { result } = renderHook(() => useContador());
-act(() => result.current.incrementar());
-expect(result.current.valor).toBe(1);
-```
 
-```bash
-npm test -- useFiltroZona
-```
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m8` · Archivo/entorno `App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m8` · Ejecución: `npm run build`.
 
-```js
-import { create } from 'zustand';
+```tsx
+function manejarCambio(e: React.ChangeEvent<HTMLInputElement>) {
+  console.log(e.target.value); // TypeScript sabe que .value existe
+}
 
-const useFiltroStore = create((set) => ({
-  zona: 'todas',
-  setZona: (zona) => set({ zona }),
-}));
-
-export function useFiltroZona() {
-  const zona = useFiltroStore(state => state.zona);
-  const guardarZona = useFiltroStore(state => state.setZona);
-  // Lógica propia del hook: normaliza antes de guardar.
-  const setZona = (nuevaZona) => guardarZona(nuevaZona.trim().toLowerCase());
-  return { zona, setZona };
+type BotonProps<T extends React.ElementType> = { as?: T } & React.ComponentPropsWithoutRef<T>;
+function Boton<T extends React.ElementType = 'button'>({ as, ...props }: BotonProps<T>) {
+  const Componente = as || 'button';
+  return <Componente {...props} />;
 }
 ```
 
-```jsx
-import { act, renderHook } from '@testing-library/react'
-import { expect, it } from 'vitest'
-import { useFiltroZona } from './useFiltroZona.js'
+```bash
+npm run build
+```
 
-it('normaliza la zona a minúsculas', () => {
-  const { result } = renderHook(() => useFiltroZona())
-  act(() => result.current.setZona('NORTE'))
-  expect(result.current.zona).toBe('norte')
-})
+```tsx
+function manejarCambioBusqueda(e: React.ChangeEvent<HTMLInputElement>) {
+  console.log(e.target.value); // TypeScript sabe que .value existe en HTMLInputElement
+}
+
+type BotonProps<T extends React.ElementType> = { as?: T } & React.ComponentPropsWithoutRef<T>;
+
+function Boton<T extends React.ElementType = 'button'>({ as, ...props }: BotonProps<T>) {
+  const Componente = as || 'button';
+  return <Componente {...props} />;
+}
+
+export default function App() {
+  return (
+    <main>
+      <input aria-label="Buscar envío" onChange={manejarCambioBusqueda} />
+      <Boton as="a" href="/envios/RF-4471">Ver detalle</Boton>
+      <Boton onClick={() => console.log('acción')}>Marcar entregado</Boton>
+    </main>
+  );
+}
 ```
 
 ```bash
-npm test
+npm run build
+npm run dev
 ```
 
-> **Trampa común:** Olvidar que un store global de Zustand (`useFiltroStore`) conserva su estado entre tests del mismo archivo: si un test deja `zona` en `'norte'`, el siguiente test no arrancará en `'todas'` a menos que se reinicie el store en `beforeEach`.
+> **Trampa común:** Tipar `as?: React.ElementType` sin parámetro genérico `<T extends React.ElementType = 'button'>` (lo que hace perder la inferencia de `href` o `onClick`), o usar `React.ChangeEvent` sin especificar `<HTMLInputElement>` ni `<HTMLSelectElement>`.
 
 #### Ejercicio verificable 3
 
-Si llamas `act(() => result.current.setZona('  Sur  '))` en `useFiltroZona`, ¿qué valor tendrá `result.current.zona` y qué pasaría si hubieras guardado `const { zona } = result.current` antes del `act`?
+Con la definición de `Boton<T extends React.ElementType = 'button'>` en `App.tsx`, ¿qué sucede en `npm run build` si escribes `<Boton href="/envios/RF-4471">Ver detalle</Boton>` sin la prop `as="a"`?
 
-**Respuesta esperada:** `result.current.zona` será `'sur'` porque `setZona` aplica `.trim().toLowerCase()` antes de llamar a `guardarZona`. Si se hubiera desestructurado `const { zona } = result.current` antes del `act`, la variable `zona` seguiría valiendo `'todas'` (la cadena capturada del primer render) y la aserción fallaría aunque el store sí se haya actualizado.
+**Respuesta esperada:** `npm run build` falla con un error de tipos: al omitir `as`, el parámetro genérico `T` toma el valor por defecto `'button'`, y `React.ComponentPropsWithoutRef<'button'>` no incluye la propiedad `href`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Migración de un componente complejo a TypeScript estricto sin any* en `~/labs/react/m8`. En el [Módulo 9: Testing](/curso/react/9) tomarás exactamente esta base para construir **Testing en React**.

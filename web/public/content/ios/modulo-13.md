@@ -1,2577 +1,2524 @@
-# Módulo 13: iOS en producción: seguridad, sincronización y operación
+# Módulo 13: SwiftUI avanzado: animación, diseño propio con el protocolo Layout, interoperabilidad con UIKit
 
-**Entorno comprobado para esta edición (2026-11-25):** lo que es Swift puro (el contrato del almacén de secretos,
-la política de fijación, la cola de envíos con reintentos y su servidor de desarrollo) se compiló y se probó con
-Swift 6.4.3 en Linux x86_64, en `/home/estudiante/labs/ios/ios13` (tu `~/labs/ios/ios13`): 10 pruebas, un servidor
-HTTP real en `127.0.0.1:8246` y `8247`, y un servidor HTTPS con OpenSSL en `8245`. Lo que solo existe en las
-plataformas de Apple (el llavero, `URLSessionDelegate` con `SecTrust` y CryptoKit, App Transport Security,
-`os.Logger` y MetricKit) se ejecuta en una Mac con Xcode 27.2 (27B52), Swift 6.4.2 y el simulador iPhone 17 con
-iOS 27.2, con el script `mac.sh` del laboratorio; la fijación se prueba contra `https://www.apple.com`, así que esa
-prueba necesita internet. Límites honestos: MetricKit no entrega informes en el simulador (solo se comprueba que el
-receptor se registra y compila, y se explica con la documentación de Apple), y el llavero del simulador no tiene
-Secure Enclave ni código de desbloqueo.
+**Entorno comprobado para esta edición (2026-11-25):** Swift 6.4.3 en Linux x86_64 para la lógica pura: el paquete
+`nucleo` (la curva de un resorte, el reparto de etiquetas en filas y el límite de caracteres), ejecutado con
+`swift test` y `swift run` en `/home/estudiante/labs/ios/ios14` (tu `~/labs/ios/ios14`). Lo de Apple se compiló y
+ejecutó con Xcode 27.2 (27B52), Swift 6.4.2 y el simulador iPhone 17 con iOS 27.2, con el script `mac.sh`: las
+curvas de `Spring` y `KeyframeTimeline` comparadas con el núcleo, las tiras de fotogramas, el `Layout` propio con
+varios anchos, los representables de UIKit probados en una ventana de la app y con XCUITest, y pantallazos de la app
+real. Límites honestos: los fotogramas «en vivo» se tomaron con pantallazos del simulador cada medio segundo, así que
+sus instantes son aproximados; las tiras de fotogramas, en cambio, son exactas porque evalúan la curva.
 
-El Módulo 12 dejó una app que funciona. Este módulo la prepara para la calle: el token de sesión no puede quedar en
-un archivo, la app solo debe hablar con su servidor, el equipo necesita enterarse de qué pasa en teléfonos ajenos
-sin leer datos personales, y una entrega marcada en un sótano sin señal no se puede perder ni enviarse dos veces.
+Las pantallas de los módulos anteriores usan los componentes de SwiftUI tal como vienen. En una app de verdad
+aparecen tres necesidades más: animaciones que se sienten físicas y que se pueden probar, diseños que ningún stack
+resuelve (etiquetas que pasan de fila) y pantallas o vistas de UIKit que ya existen y no se van a reescribir. Este
+módulo cubre las tres, con pruebas.
 
 **Al terminar este módulo podrás:**
-- guardar secretos en el llavero con la accesibilidad correcta y manejar sus códigos de error;
-- explicar qué exige App Transport Security y fijar certificados con el delegado de `URLSession`;
-- registrar con `os.Logger` sin filtrar datos personales y recibir informes de MetricKit;
-- enviar acciones hechas sin conexión con una cola persistente, reintentos con retroceso e idempotencia.
+- animar con resortes y fotogramas clave, y probar una animación evaluando su curva en instantes fijos;
+- escribir un `Layout` propio con `sizeThatFits` y `placeSubviews`, con el cálculo separado y probado;
+- envolver una vista de UIKit con `UIViewRepresentable` y un coordinador, sin romper el cursor ni el estado;
+- usar SwiftUI dentro de UIKit con `UIHostingConfiguration` y UIKit dentro de SwiftUI con
+  `UIViewControllerRepresentable`.
 
-**Esquema del módulo:** Tema 1 (secretos en el llavero) → Tema 2 (seguridad en tránsito: ATS y fijación) → Tema 3
-(operación: registro y diagnósticos) → Tema 4 (sincronización con reintentos) → Proyecto 50.
+**Esquema del módulo:** Tema 1 (animaciones: resortes y fotogramas clave) → Tema 2 (un `Layout` propio) → Tema 3
+(`UIViewRepresentable` con coordinador) → Tema 4 (UIKit y SwiftUI en las dos direcciones) → Proyecto 51.
 
-**Qué necesitas saber antes:** del Módulo 12, **la app por capas y su servidor de desarrollo**; del Módulo 11, **el
-manifiesto de privacidad y `Info.plist`**; del Módulo 5, **`URLSession` y `URLError`**; del Módulo 4, **actores,
-`Sendable` y `Task.sleep`**; del Módulo 9, **Swift Testing y las pruebas alojadas en la app**.
+**Qué necesitas saber antes:** del Módulo 1, **los stacks, los modificadores y cómo SwiftUI propone tamaños**; del
+Módulo 2, **`@State`, `@Binding`, `@Observable` y `@Bindable`**; del Módulo 4, **`@MainActor`**; del Módulo 9,
+**Swift Testing, las pruebas alojadas, las capturas con una ventana de la app y XCUITest**.
 
-**Qué no se repite:** el servidor HTTP mínimo (Módulo 12, Tema 2), las capas y la copia local (Módulo 12), el
-manifiesto de privacidad (Módulo 11). Tampoco se tratan aquí los permisos de cámara y ubicación, Face ID, las
-notificaciones push ni Core Location: cada uno tiene su propia API y no cambia lo que se aprende en este módulo.
+**Qué no se repite:** cómo se escriben capturas y pruebas de interfaz (Módulo 9) ni la accesibilidad de las
+pantallas (Módulo 10). Aquí se usan para comprobar animaciones, diseños y vistas de UIKit.
 
 **Prepara el proyecto:**
 
 ```text
-$ mkdir -p ~/labs/ios/ios13 && cd ~/labs/ios/ios13
-$ mkdir -p nucleo/Sources/Produccion/{Seguridad,Sincronizacion} nucleo/Sources/{ServidorLocal,servidor-entregas,demo-sync,probar-tls}
-$ mkdir -p nucleo/Tests/ProduccionTests
-$ cp ../ios12/nucleo/Sources/ServidorLocal/ServidorHTTP.swift nucleo/Sources/ServidorLocal/
+$ mkdir -p ~/labs/ios/ios14/nucleo && cd ~/labs/ios/ios14/nucleo
+$ swift package init --type library --name Nucleo
+$ mkdir -p Sources/fotogramas
 ```
 
-En la Mac, el laboratorio trae el proyecto de Xcode `Despacho` (identificador `com.academia.despacho`) en `app/`.
-A diferencia del Módulo 12, este proyecto se firma «para ejecutar localmente» (`CODE_SIGN_IDENTITY = "-"`), sin
-cuenta de desarrollador: el llavero del simulador necesita una app firmada, aunque sea así.
+Reemplaza `Package.swift` por el del Tema 1 y copia `Entrega.swift` y `demo_error.sh` del Módulo 9. El laboratorio
+trae `app/RutaAvanzada.xcodeproj` con la app `RutaAvanzada`, las pruebas alojadas `Pruebas` y las de interfaz
+`PruebasUI`; `mac.sh` copia el núcleo a la app antes de compilar. La app abre una pantalla según el argumento
+`-escena`: `animacion`, `etiquetas`, `observaciones` o `uikit`.
 
-```text
-ios13/
-├── nucleo/Sources/Produccion/Seguridad/       AlmacenSecretos, Sesion, PoliticaFijacion
-├── nucleo/Sources/Produccion/Sincronizacion/  EnvioPendiente, ColaSalida, Reintentos, Sincronizador, TransporteHTTP
-├── nucleo/Sources/ServidorLocal/              ServidorHTTP (del Módulo 12) y ServidorEntregas
-├── app/App/                                   AlmacenLlavero, DelegadoFijacion, Registro, ReceptorMetricKit, UI/
-├── app/Pruebas/                               llavero, red, registro, MetricKit y capturas
-├── tls_local.sh · demo_sync.sh · mac.sh
-```
 
+> **De dónde venimos:** En el [Módulo 12: Producción](/curso/ios/12) cerraste *Dossier de preparación para producción con amenaza, sincronización, telemetría y plan de release*. Ahora abres `~/labs/ios/m13` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **SwiftUI Master: pruebas, animación e interoperabilidad**.
 
 ## Aprende construyendo
 
 
-### Tema 1: Secretos en el llavero (Keychain) · Intermedio · 40 min
+### Tema 1: Animaciones: resortes, fotogramas clave y cómo probarlas · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- separar el contrato «guardar un secreto» de su implementación con un protocolo `Sendable`;
-- guardar, leer, reemplazar y borrar un token con `SecItemAdd`, `SecItemCopyMatching`, `SecItemUpdate` y
-  `SecItemDelete`;
-- elegir la accesibilidad del elemento (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) y explicar por qué;
-- interpretar los códigos `OSStatus` del llavero, en especial el duplicado y el «no encontrado».
+- animar un cambio de estado con `withAnimation` y un resorte descrito por duración y rebote;
+- escribir una línea de tiempo con fotogramas clave para varias propiedades a la vez;
+- calcular el valor de una curva en cualquier instante y dibujar una tira de fotogramas en una prueba;
+- comprobar que tu modelo de una curva coincide con el de SwiftUI.
 
-**Conceptos clave:** llavero, elemento de contraseña genérica, accesibilidad, `OSStatus`, almacén en memoria
+**Conceptos clave:** animación explícita, resorte (duración y rebote), fotograma clave, `TimelineView`, tira de fotogramas
 
 #### El problema
-Una revisión de seguridad encuentra el token de la sesión del repartidor en `UserDefaults`, es decir, en un `.plist`
-de texto dentro del contenedor de la app, que se copia tal cual en los respaldos del computador. Con ese token,
-cualquiera puede marcar entregas a nombre de otra persona. Al moverlo al llavero, la primera versión falla la
-segunda vez que alguien inicia sesión: `SecItemAdd` devuelve `-25299` y nadie sabe qué significa.
+Cuando el camión llega al destino, la marca de «entregada» debe saltar con un pequeño rebote, y el camión debe
+frenar con suavidad y pasarse un poco. Se ajustan los números a ojo, se ve bien en el simulador del que lo escribió,
+y en la siguiente versión alguien cambia el rebote de 0,3 a 0,7 «para que se note más»: el camión se pasa un 37 % del
+recorrido y vuelve. Nadie puede revisar una animación en una prueba… si se la mira en movimiento.
 
-Este tema usa **protocolos y `Sendable`** (Módulos 0 y 4) y **los errores tipados** (Módulo 5).
+Este tema usa **`@State` y los cambios de estado** (Módulo 2), **`Task.sleep`** (Módulo 4) y **las capturas con una
+ventana de la app** (Módulo 9).
 
 #### Glosario del tema
 
-**llavero (Keychain)**
-- **Definición técnica:** base de datos cifrada del sistema para secretos pequeños (contraseñas, tokens, claves), a la que se accede con las funciones `SecItem…` de Security.
-- **En palabras sencillas:** la caja fuerte del teléfono, con una gaveta por app.
-- **Dónde se rompe la comparación:** sobrevive a desinstalar la app en algunos casos y se puede compartir entre apps del mismo equipo; no es «borrar la app y empezar de cero».
-- **Ejemplo:** el token `tok_9f8e7d` del repartidor.
-- **Error típico:** guardar el token en `UserDefaults`, en un archivo o en el código.
+**animación explícita**
+- **Definición técnica:** `withAnimation(_:_:)` envuelve un cambio de estado; SwiftUI anima todas las propiedades animables de las vistas que dependen de ese estado, con la curva indicada.
+- **En palabras sencillas:** «cambia esto, y que se note el camino».
+- **Dónde se rompe la comparación:** solo se anima lo que cambió **dentro** del bloque; un cambio fuera salta sin animación.
+- **Ejemplo:** `withAnimation(.spring(duration: 3, bounce: 0.3)) { progreso = 1 }`.
+- **Error típico:** poner `.animation(.default)` sin `value:` en una vista grande: anima cambios que no querías.
 
-**elemento de contraseña genérica**
-- **Definición técnica:** elemento de clase `kSecClassGenericPassword` identificado por servicio (`kSecAttrService`) y cuenta (`kSecAttrAccount`), con los bytes en `kSecValueData`.
-- **En palabras sencillas:** una ficha con dos etiquetas («de qué app» y «qué secreto») y el secreto adentro.
-- **Dónde se rompe la comparación:** servicio y cuenta forman la clave única: agregar otra ficha con las mismas etiquetas es un error, no un reemplazo.
-- **Ejemplo:** servicio `com.academia.despacho`, cuenta `token-sesion`.
-- **Error típico:** incluir `kSecValueData` en la consulta de búsqueda o de borrado.
+**resorte (duración y rebote)**
+- **Definición técnica:** `Spring(duration:bounce:)` describe un oscilador amortiguado con masa 1, rigidez (2π / duración)² y razón de amortiguamiento 1 − rebote; `value(target:time:)` da su posición en un instante.
+- **En palabras sencillas:** un muelle: con rebote 0 llega sin pasarse; con rebote, se pasa y vuelve.
+- **Dónde se rompe la comparación:** la duración es «perceptiva»: con rebote alto el movimiento sigue después de la duración.
+- **Ejemplo:** con duración 0,5 y rebote 0,7, a 0,5 s todavía está en 0,868 y el máximo es 1,372.
+- **Error típico:** usar `.spring(response:dampingFraction:)` y `.spring(duration:bounce:)` mezclados sin saber que describen lo mismo con otros números.
 
-**accesibilidad**
-- **Definición técnica:** atributo `kSecAttrAccessible` que dice cuándo se puede leer el elemento; `…AfterFirstUnlockThisDeviceOnly` permite leerlo desde el primer desbloqueo tras encender (también en segundo plano) y nunca se migra a otro dispositivo.
-- **En palabras sencillas:** a qué horas abre la caja fuerte y si viaja en la mudanza.
-- **Dónde se rompe la comparación:** «más restrictivo» no siempre es mejor: con `WhenUnlocked`, una sincronización en segundo plano con la pantalla bloqueada no puede leer el token.
-- **Ejemplo:** el token se usa en segundo plano para enviar la cola (Tema 4), así que no puede ser `WhenUnlocked`.
-- **Error típico:** no poner el atributo y quedarse con el valor por defecto sin saber cuál es.
+**fotograma clave**
+- **Definición técnica:** un valor que una propiedad debe alcanzar en un momento, con la curva para llegar (`LinearKeyframe`, `CubicKeyframe`, `SpringKeyframe`); una `KeyframeTrack` agrupa los de una propiedad y una `KeyframeTimeline` reúne las pistas de un tipo de valores.
+- **En palabras sencillas:** el guion de la animación: «a los 0,25 s, escala 1,3; a los 0,45 s, escala 1».
+- **Dónde se rompe la comparación:** cada pista corre en paralelo con su propio tiempo; la duración total es la de la pista más larga.
+- **Ejemplo:** `MarcaEntregada.lineaDeTiempo()`: escala y giro.
+- **Error típico:** encadenar `DispatchQueue.main.asyncAfter` con varias animaciones en lugar de una línea de tiempo.
 
-**`OSStatus`**
-- **Definición técnica:** entero que devuelven las funciones de Security: `errSecSuccess` (0), `errSecDuplicateItem` (−25299), `errSecItemNotFound` (−25300), entre otros; `SecCopyErrorMessageString` da su descripción.
-- **En palabras sencillas:** el código del cajero cuando algo sale mal.
-- **Dónde se rompe la comparación:** «no encontrado» al leer o al borrar no es un error para la app: es «no hay sesión».
-- **Ejemplo:** la salida de `llavero.txt` en la Mac.
-- **Error típico:** `guard estado == errSecSuccess else { fatalError() }`.
+**`TimelineView`**
+- **Definición técnica:** una vista que se vuelve a dibujar según un horario (`.animation` es cada cuadro de pantalla) y da la fecha de cada redibujo a su contenido.
+- **En palabras sencillas:** un metrónomo para dibujar.
+- **Dónde se rompe la comparación:** dibuja en cada cuadro aunque nada cambie; se pausa con `paused:`.
+- **Ejemplo:** la marca toma `lineaDeTiempo().value(time: t)` con `t` desde que empezó.
+- **Error típico:** dejarla sin pausar en una pantalla quieta: gasta batería.
 
-**almacén en memoria**
-- **Definición técnica:** `AlmacenEnMemoria`, otra implementación de `AlmacenSecretos` con un diccionario protegido por `Mutex`, para pruebas y para Linux.
-- **En palabras sencillas:** una caja de cartón con la misma forma que la caja fuerte, para ensayar.
-- **Dónde se rompe la comparación:** no cifra ni persiste: jamás se usa en la app publicada.
-- **Ejemplo:** `Sesion(almacen: AlmacenEnMemoria())` en `SeguridadTests`.
-- **Error típico:** declararlo `Sendable` con un `var` sin protección (error de compilación de abajo).
+**tira de fotogramas**
+- **Definición técnica:** una imagen con la vista dibujada en varios instantes de la animación, calculando el valor de la curva en cada instante en lugar de esperar a que pase el tiempo.
+- **En palabras sencillas:** la animación en viñetas, como un cómic.
+- **Dónde se rompe la comparación:** muestra los valores, no la animación real de SwiftUI en pantalla (que depende de la frecuencia de cuadros y del sistema).
+- **Ejemplo:** `ios14-tira-resorte.png`, de 0 a 0,6 s cada 0,1 s.
+- **Error típico:** «probar» una animación con `sleep` y un pantallazo: el instante exacto nunca es el mismo.
 
 #### CÓMO FUNCIONA
 
 ##### 1. La idea en lenguaje sencillo
 
-Piensa en la llave de la bodega de la empresa. No la dejas pegada con cinta en la puerta ni en una nota del
-escritorio. La guardas en una caja fuerte que solo abre quien conoce la combinación. Y si la cambias por una nueva,
-reemplazas la vieja en la misma gaveta, no agregas una segunda.
+Piensa en una puerta con cierre hidráulico. Si está bien ajustada, se cierra rápido al principio y frena al final,
+sin golpe. Si el ajuste está flojo, rebota contra el marco antes de quedarse quieta. Nadie piensa en ecuaciones al
+verla, pero el movimiento sigue una curva precisa.
 
-El **token de sesión** es esa llave en la app de reparto. Quien lo tiene puede marcar entregas a nombre del
-repartidor. El problema del tema lo encontró en `UserDefaults`, un archivo de texto que se copia tal cual en los
-respaldos del computador. Cualquiera con acceso a un respaldo podía leerlo.
+Una **animación** en SwiftUI es eso: una curva que dice, para cada instante, dónde está la propiedad que cambia. El
+camión que llega al destino con un pequeño rebote sigue la curva de un **resorte**. La marca de «entregada» que
+crece, se pasa y vuelve sigue un guion de **fotogramas clave**.
 
-iOS ofrece la caja fuerte: el **llavero**. Este tema mueve el token allí, detrás de un protocolo que permite
-probar la lógica en Linux. También explica el código `-25299` que hizo fallar el segundo inicio de sesión.
+El problema del tema es que una animación ajustada a ojo no se puede revisar en una prueba si solo se mira en
+movimiento. La idea central es otra: como la curva es una función del tiempo, puedes evaluarla en instantes fijos.
+Con esos valores dibujas viñetas y las comparas.
 
 ##### 2. Definición formal y vocabulario
 
-El **llavero** (Keychain) es una base de datos cifrada del sistema para secretos pequeños: contraseñas, tokens y
-claves. Se accede con las funciones `SecItem…` del framework Security, y cada app ve solo sus propios elementos.
+Una **animación explícita** se declara con `withAnimation(_:_:)`. Envuelve un cambio de estado, y SwiftUI anima
+todas las propiedades animables de las vistas que dependen de ese estado, con la curva indicada.
 
-Un **elemento de contraseña genérica** es un registro de clase `kSecClassGenericPassword`. Se identifica por dos
-atributos, el servicio (`kSecAttrService`) y la cuenta (`kSecAttrAccount`), y guarda los bytes en
-`kSecValueData`.
+Un **resorte** se describe con `Spring(duration:bounce:)`. Es un oscilador amortiguado: con rebote 0 llega sin
+pasarse, y con rebote mayor se pasa del destino y vuelve. Su método `value(target:time:)` da la posición en
+cualquier instante.
 
-La **accesibilidad** es el atributo `kSecAttrAccessible`. Dice desde cuándo se puede leer el elemento y si puede
-salir del dispositivo. La app usa `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`.
+Un **fotograma clave** es un valor que una propiedad debe alcanzar en un momento, con la curva para llegar:
+`LinearKeyframe`, `CubicKeyframe` o `SpringKeyframe`. Una `KeyframeTrack` agrupa los de una propiedad, y una
+`KeyframeTimeline` reúne las pistas.
 
-**`OSStatus`** es el entero que devuelve cada función de Security. `errSecSuccess` vale 0, `errSecDuplicateItem`
-vale −25299 y `errSecItemNotFound` vale −25300. `SecCopyErrorMessageString` da su descripción.
+**`TimelineView`** es una vista que se redibuja según un horario. Con `.animation`, se redibuja en cada cuadro de
+pantalla y entrega la fecha de cada redibujo a su contenido.
 
-El **almacén en memoria** es otra implementación del mismo protocolo, `AlmacenEnMemoria`. Guarda un diccionario
-protegido por `Mutex` y sirve para probar en Linux, donde no hay llavero.
+Una **tira de fotogramas** es una imagen con la vista dibujada en varios instantes. Se obtiene calculando el valor
+de la curva en cada instante, sin esperar a que pase el tiempo.
 
 ##### 3. Cómo funciona por dentro, paso a paso
 
-La sesión solo conoce el protocolo; la implementación decide dónde vive el secreto:
+La misma curva alimenta la app, la prueba y la comparación con el núcleo:
 
 ```mermaid
 flowchart LR
-    S["Sesion.iniciar(token:)"] --> A{"AlmacenSecretos"}
-    A -->|"app (iOS)"| K["AlmacenLlavero"]
-    A -->|"pruebas (Linux)"| M["AlmacenEnMemoria<br/>Mutex"]
-    K --> ADD["SecItemAdd"]
-    ADD -->|"0"| OK["guardado"]
-    ADD -->|"-25299 duplicado"| UPD["SecItemUpdate"] --> OK
-    L["Sesion.autorizacion()"] --> CM["SecItemCopyMatching"]
-    CM -->|"-25300"| NIL["nil: no hay sesión"]
+    R["Resorte (núcleo)<br/>fórmula del oscilador"] --> CMP{"¿igual a Spring<br/>de SwiftUI?"}
+    SP["Spring(duration:bounce:)<br/>.value(target:time:)"] --> CMP
+    SP --> T1["t = 0, 0,1 … 0,6 s"]
+    T1 --> V1["BarraRuta(progreso: valor)"]
+    V1 --> TIRA["tira de fotogramas (PNG)"]
+    K["KeyframeTimeline<br/>escala y giro"] --> T2["value(time:)"]
+    T2 --> V2["MarcaEntregada(valores:)"]
+    V2 --> TIRA2["tira de la marca"]
+    K --> TL["TimelineView en la app"]
 ```
 
-1. **Declaras el contrato.** `AlmacenSecretos` es un protocolo `Sendable` con `guardar`, `leer` y `borrar`. Cada
-   uno lanza solo `ErrorAlmacen`, que envuelve el `OSStatus`.
-2. **Armas la consulta.** Para el llavero, un elemento es un diccionario de atributos. La consulta que lo identifica
-   lleva solo tres claves: clase, servicio y cuenta.
-3. **Agregas.** `SecItemAdd` recibe la consulta más los datos y la accesibilidad. El sistema cifra los bytes con una
-   clave de la clase de protección elegida. Los guarda en su propia base de datos, fuera del contenedor de la app.
-4. **Manejas el duplicado.** Servicio y cuenta forman la clave única. Si ya existe un elemento con esas etiquetas,
-   `SecItemAdd` no reemplaza: devuelve −25299. Por eso `guardar` hace esto.
+1. **Cambias el estado dentro del bloque.** `withAnimation(.spring(duration: 3, bounce: 0.3)) { progreso = 1 }`
+   marca esa transacción con una curva. SwiftUI calcula la vista con el valor final de inmediato.
+2. **SwiftUI interpola.** Para cada propiedad animable que cambió, guarda el valor de origen y el de destino. En
+   cada cuadro de pantalla evalúa la curva en el tiempo transcurrido y dibuja el valor intermedio.
+3. **El resorte tiene fórmula.** Usa masa 1, rigidez (2π / duración)² y razón de amortiguamiento 1 − rebote.
+   Con eso, la posición sale de la ecuación del oscilador amortiguado. El núcleo la escribe en `Resorte.valor(en:)`:
 
 ```swift
-var estado = SecItemAdd(nuevo as CFDictionary, nil)
-if estado == errSecDuplicateItem {
-    let cambios = [kSecValueData as String: datos]
-    estado = SecItemUpdate(consulta(cuenta) as CFDictionary, cambios as CFDictionary)
-}
-guard estado == errSecSuccess else { throw .estado(estado) }
+let wd = w0 * (1 - zeta * zeta).squareRoot()
+let desplazamiento = exp(-zeta * w0 * t) * (cos(wd * t) + zeta * w0 / wd * sin(wd * t))
+return 1 - desplazamiento
 ```
 
-   La primera llamada intenta agregar. Si el elemento existía, `SecItemUpdate` cambia solo sus datos. Cualquier
-   otro código se convierte en un error tipado.
-5. **Lees.** `SecItemCopyMatching` recibe la consulta más `kSecReturnData` y `kSecMatchLimitOne`. Si encuentra el
-   elemento, descifra los bytes y los devuelve en un `CFTypeRef`, que conviertes a `Data`. Si no, devuelve −25300,
-   y `leer` responde `nil`.
-6. **Borras.** `SecItemDelete` con la misma consulta. «No encontrado» tampoco es error aquí: cerrar sesión dos
-   veces debe funcionar.
+   `w0` es la frecuencia natural y `zeta` la razón de amortiguamiento. La exponencial apaga la oscilación; el coseno
+   y el seno la producen. Con `zeta` igual a 1, el código usa la fórmula del caso crítico, sin oscilación.
+4. **La prueba compara curvas.** Evalúa `Spring.value` y `Resorte.valor` en 201 instantes. La diferencia máxima
+   real fue del orden de 10⁻¹⁶, el error de redondeo de un `Double`: SwiftUI usa ese mismo oscilador.
+5. **Los fotogramas clave avanzan en pistas paralelas.** Cada `KeyframeTrack` recorre sus fotogramas en orden,
+   con su propio reloj. La línea de tiempo dura lo que su pista más larga: 0,45 s para la marca.
 
-La salida real del simulador muestra la secuencia cruda: 0 la primera vez, −25299 la segunda, 0 al borrar y −25300
-al buscar lo borrado.
+```swift
+let linea = MarcaEntregada.lineaDeTiempo()
+let valores = linea.value(time: 0.3)
+let vista = MarcaEntregada(valores: valores)
+```
+
+   `value(time:)` devuelve un `ValoresMarca` con escala y giro en ese instante. La vista no anima nada por sí
+   misma: dibuja los valores que recibe.
+6. **En la app, `TimelineView` pone el reloj.** En cada cuadro calcula el tiempo desde que empezó la marca y pide
+   `lineaDeTiempo().value(time: t)`. En la prueba, el reloj lo pones tú.
 
 ##### 4. Reglas, variantes y casos límite
 
-**La accesibilidad por defecto.** Si no fijas `kSecAttrAccessible`, la documentación de Apple dice que el valor es
-`kSecAttrAccessibleWhenUnlocked`. Con él, una tarea en segundo plano con la pantalla bloqueada no puede leer el
-token. La cola del Tema 4 necesita leerlo así, por eso la app elige `AfterFirstUnlock`.
+**Solo lo que cambia dentro del bloque.** Un cambio de estado fuera de `withAnimation` salta sin animación. Si el
+cambio llega desde un `Task`, envuélvelo ahí mismo.
 
-**`ThisDeviceOnly`.** Los valores con ese sufijo nunca salen del dispositivo: no viajan a otro teléfono en un
-respaldo ni en el llavero de iCloud. Para un token de sesión es lo correcto: en otro teléfono, la persona inicia
-sesión de nuevo.
+**Implícita frente a explícita.** `.animation(_:value:)` anima una vista cuando cambia un valor concreto. La forma
+sin `value:` quedó obsoleta en iOS 15, porque animaba cambios que no querías.
 
-**Valores obsoletos.** `kSecAttrAccessibleAlways` y su variante `ThisDeviceOnly` quedaron obsoletos en iOS 12. No
-los uses en código nuevo.
+**La duración es perceptiva.** Con rebote bajo, el resorte se aquieta cerca de la duración: 0,529 s con rebote 0 y
+0,524 s con 0,3. Con rebote 0,7 tarda 1,140 s, más del doble. Si otra acción espera el final, usa la finalización de
+`withAnimation`, disponible desde iOS 17.
 
-**Qué va en cada consulta.** La búsqueda y el borrado llevan solo lo que identifica el elemento. Los datos y la
-accesibilidad van solo al agregar o al actualizar; el glosario marca lo contrario como error típico.
+**Dos formas de describir un resorte.** `.spring(response:dampingFraction:)` existe desde iOS 13.
+`Spring(duration:bounce:)`, `KeyframeTimeline` y `KeyframeAnimator` llegaron en iOS 17. No mezcles las dos formas
+sin convertir los números.
 
-**El llavero sobrevive a la app.** En iOS, borrar la app no garantiza borrar sus elementos del llavero. Si
-necesitas empezar de cero tras reinstalar, detecta la primera ejecución y borra los elementos tú mismo.
+**Las conversiones no son oficiales.** Las fórmulas de rigidez y amortiguamiento del tema vienen de los foros de
+desarrolladores de Apple, no de la documentación. Por eso la prueba las compara con `Spring.value` en lugar de
+darlas por buenas.
 
-**Compartir entre apps.** Con un grupo de acceso (`kSecAttrAccessGroup`), apps del mismo equipo comparten
-elementos. Sin él, cada app ve solo los suyos.
+**`TimelineView` cuesta.** Con el horario `.animation`, redibuja en cada cuadro aunque nada cambie. Págalo solo
+mientras la animación corre y usa `paused:` el resto del tiempo.
 
-**Llamadas que bloquean.** Las funciones `SecItem…` son síncronas y pueden tardar. Evita llamarlas en bucle desde
-el hilo principal mientras se dibuja la interfaz.
+**`Double` también redondea.** La tira del resorte salió con 6 fotogramas en vez de 7. Sumar 0,1 seis veces da
+0,6000000000000001, que supera el límite de `stride(through:)`. Si necesitas instantes exactos, multiplica un
+entero por el paso.
 
-**El simulador no es un iPhone.** Su llavero no tiene Secure Enclave ni código de desbloqueo, como advierte la
-cabecera del módulo. Las clases de protección se comprueban de verdad solo en un dispositivo.
+**La tira no es la pantalla.** Muestra los valores de la curva, no la animación real, que depende de la frecuencia
+de cuadros. Los pantallazos en vivo del tema confirman el orden, con instantes aproximados.
 
 ##### 5. Relación con lo que ya sabes y lo que viene
 
-El protocolo con una implementación real y otra de prueba repite el patrón de `FuenteRemota` del Módulo 12, Tema
-2. El `Mutex` de `AlmacenEnMemoria` aplica `Sendable` del Módulo 4, Tema 4: un `var` sin protección en una clase
-`Sendable` no compila. `throws(ErrorAlmacen)` usa los errores tipados del Módulo 5.
+Este tema parte de `@State` del Módulo 2, Tema 1: una animación siempre es la transición entre dos estados. La
+espera antes de mover el camión usa `Task.sleep` del Módulo 4. Las capturas con una ventana de la app vienen del
+Módulo 9, Tema 4, y aquí dibujan viñetas en lugar de pantallas completas.
 
-No confundas este llavero con el de la Mac del Módulo 11, Tema 3. Aquel guarda la clave privada que firma la app;
-este guarda los secretos de la persona usuaria dentro de la app. Tampoco lo confundas con `UserDefaults`, del
-Módulo 6: allí van preferencias, nunca credenciales.
+Separar la vista que se dibuja de lo que la anima es la misma idea que el Módulo 12 aplicó a las capas. La vista
+sin lógica recibe valores; otra pieza decide cuáles.
 
-El token guardado aquí viaja en la cabecera `Authorization`. El Tema 2 protege ese viaje con App Transport Security
-y fijación de certificados. El Tema 4 lo lee en segundo plano para enviar la cola.
+No confundas una animación con un cambio de diseño. `AnyLayout`, del Módulo 10, Tema 3, cambia cómo se colocan las
+vistas y, al conservar su identidad, permite animar ese cambio. El Tema 2 de este módulo escribe un `Layout` propio,
+y SwiftUI también puede animar la transición entre sus posiciones.
 
 #### Problema resuelto 1.1
-Define el contrato del almacén de secretos y la sesión, pruébalos en Linux con el almacén en memoria y escribe la
-implementación sobre el llavero. En el simulador, prueba la sesión de punta a punta y registra los códigos reales
-de llamar dos veces a `SecItemAdd`.
+Escribe la curva del resorte en el núcleo y su tabla de valores. En la app, mueve el camión con un resorte y haz
+saltar la marca con fotogramas clave. En las pruebas, compara tu curva con la de `Spring` y dibuja dos tiras de
+fotogramas. Toma también pantallazos de la animación real.
 
 **Razonamiento:**
-1. El protocolo usa `throws(ErrorAlmacen)`: quien lo use sabe que el único error posible lleva un `OSStatus`.
-2. `AlmacenEnMemoria` cumple el protocolo con métodos que no lanzan (un método que no lanza satisface un requisito
-   que sí lanza).
-3. `guardar` en el llavero trata `errSecDuplicateItem` como «actualizar», y `leer` trata `errSecItemNotFound` como
-   `nil`.
-4. Las consultas solo llevan clase, servicio y cuenta; los datos y la accesibilidad van solo al agregar.
-5. Una prueba sin envoltorio llama dos veces a `SecItemAdd` para ver el código crudo, y escribe todo en
-   `llavero.txt`.
+1. Con rigidez (2π / d)² y amortiguamiento 4π (1 − b) / d, la razón de amortiguamiento es exactamente 1 − b; con
+   rebote 0 es el caso crítico, con fórmula propia.
+2. Estas conversiones las publicó en los foros de desarrolladores de Apple quien corrigió las del video de WWDC23; no
+   son documentación oficial, así que la prueba las **compara** con `Spring.value`.
+3. La marca guarda sus valores en `ValoresMarca` y se dibuja con los valores que recibe: la misma vista sirve para la
+   app (con `TimelineView`) y para la tira (con valores fijos).
+4. La tira de la marca usa 7 instantes repartidos en la duración de la línea de tiempo.
 
 ```swift
-// Seguridad/Secretos.swift — dónde se guarda el token de sesión. La app usa el llavero (AlmacenLlavero, en la
-// Mac); las pruebas en Linux, un almacén en memoria con el mismo contrato.
-import Foundation
-import Synchronization
-
-public enum ErrorAlmacen: Error, Equatable, Sendable {
-    case estado(Int32)  // el OSStatus del llavero, p. ej. -25299 (errSecDuplicateItem)
-}
-
-public protocol AlmacenSecretos: Sendable {
-    /// Guarda o reemplaza el secreto de esa cuenta.
-    func guardar(_ datos: Data, cuenta: String) throws(ErrorAlmacen)
-    /// `nil` si no existe.
-    func leer(cuenta: String) throws(ErrorAlmacen) -> Data?
-    /// No falla si no existía.
-    func borrar(cuenta: String) throws(ErrorAlmacen)
-}
-
-public final class AlmacenEnMemoria: AlmacenSecretos {
-    private let secretos = Mutex<[String: Data]>([:])
-
-    public init() {}
-    public func guardar(_ datos: Data, cuenta: String) { secretos.withLock { $0[cuenta] = datos } }
-    public func leer(cuenta: String) -> Data? { secretos.withLock { $0[cuenta] } }
-    public func borrar(cuenta: String) { secretos.withLock { $0[cuenta] = nil } }
-}
-
-/// La sesión del repartidor: el token vive en el almacén, nunca en UserDefaults ni en un archivo.
-public struct Sesion: Sendable {
-    let almacen: any AlmacenSecretos
-    let cuenta = "token-sesion"
-
-    public init(almacen: any AlmacenSecretos) { self.almacen = almacen }
-
-    public func iniciar(token: String) throws(ErrorAlmacen) { try almacen.guardar(Data(token.utf8), cuenta: cuenta) }
-    public func cerrar() throws(ErrorAlmacen) { try almacen.borrar(cuenta: cuenta) }
-
-    /// «Bearer …» para la cabecera Authorization, o `nil` si no hay sesión.
-    public func autorizacion() throws(ErrorAlmacen) -> String? {
-        try almacen.leer(cuenta: cuenta).map { "Bearer " + String(decoding: $0, as: UTF8.self) }
-    }
-}
-```
-
-```swift
-// SeguridadTests.swift — la sesión sobre un almacén de secretos y la política de fijación.
-import Foundation
-import Testing
-
-@testable import Produccion
-
-@Test func laSesionGuardaYBorraElToken() throws {
-    let sesion = Sesion(almacen: AlmacenEnMemoria())
-    #expect(try sesion.autorizacion() == nil)
-    try sesion.iniciar(token: "tok_9f8e7d")
-    #expect(try sesion.autorizacion() == "Bearer tok_9f8e7d")
-    try sesion.iniciar(token: "tok_nuevo")  // guardar dos veces reemplaza
-    #expect(try sesion.autorizacion() == "Bearer tok_nuevo")
-    try sesion.cerrar()
-    #expect(try sesion.autorizacion() == nil)
-}
-
-let hoja = "Y2VydGlmaWNhZG8taG9qYS1kZS1wcnVlYmEtMDAwMDA="
-let intermedio = "aW50ZXJtZWRpby1kZS1wcnVlYmEtMDAwMDAwMDAwMDA="
-let respaldo = "cmVzcGFsZG8tZGUtcHJ1ZWJhLTAwMDAwMDAwMDAwMDA="
-
-@Test func aceptaSiAlgunCertificadoDeLaCadenaEstaFijado() {
-    let politica = PoliticaFijacion(pines: [intermedio, respaldo])
-    #expect(politica.acepta(cadena: [hoja, intermedio]))
-    #expect(!politica.acepta(cadena: [hoja]))
-    #expect(!politica.acepta(cadena: []))
-    #expect(politica.problemas.isEmpty)
-}
-
-@Test func unSoloPinEsUnProblema() {
-    #expect(
-        PoliticaFijacion(pines: [hoja]).problemas == ["solo 1 pin: agrega uno de respaldo (la clave o CA siguiente)"])
-    #expect(PoliticaFijacion(pines: [hoja, "abc"]).problemas.count == 1)
-}
-```
-
-Las pruebas del paquete en Linux (las de este tema son `laSesionGuardaYBorraElToken` y las dos de fijación, que se
-usan en el Tema 2):
-
-```text
-$ swift test 2>&1 | grep -E '✔ Test|✘|error:|primer envío'
-✔ Test laColaSobreviveAUnReinicio() passed after 0.011 seconds.
-✔ Test laSesionGuardaYBorraElToken() passed after 0.011 seconds.
-✔ Test trasElMaximoVaALosFallidos() passed after 0.011 seconds.
-✔ Test unSoloPinEsUnProblema() passed after 0.011 seconds.
-✔ Test sinRedNoInsisteConLosDemasEnLaMismaPasada() passed after 0.011 seconds.
-✔ Test aceptaSiAlgunCertificadoDeLaCadenaEstaFijado() passed after 0.011 seconds.
-✔ Test retrocesoExponencialConTopeYRetryAfter() passed after 0.011 seconds.
-✔ Test decisionPorCodigo(codigo:esperada:) with 8 test cases passed after 0.011 seconds.
-✔ Test reintentaConLaMismaClaveHastaLograrlo() passed after 0.012 seconds.
-primer envío: RespuestaEnvio(codigo: nil, reintentarEn: nil) tras 1004 ms
-✔ Test unaRespuestaPerdidaNoDuplicaLaEntrega() passed after 2.069 seconds.
-✔ Test run with 10 tests in 0 suites passed after 2.069 seconds.
-```
-
-La implementación sobre el llavero y sus pruebas en el simulador:
-
-```swift
-// Seguridad/AlmacenLlavero.swift — el almacén de secretos sobre el llavero (Keychain) de iOS.
-import Foundation
-import Security
-
-struct AlmacenLlavero: AlmacenSecretos {
-    let servicio: String
-
-    /// Lo que identifica el elemento: una contraseña genérica de este servicio y esta cuenta.
-    private func consulta(_ cuenta: String) -> [String: Any] {
-        [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: servicio,
-            kSecAttrAccount as String: cuenta,
-        ]
-    }
-
-    func guardar(_ datos: Data, cuenta: String) throws(ErrorAlmacen) {
-        var nuevo = consulta(cuenta)
-        nuevo[kSecValueData as String] = datos
-        // Legible tras el primer desbloqueo (sirve en segundo plano) y nunca sale de este dispositivo.
-        nuevo[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        var estado = SecItemAdd(nuevo as CFDictionary, nil)
-        if estado == errSecDuplicateItem {  // ya existía: se actualiza en lugar de agregar
-            let cambios = [kSecValueData as String: datos]
-            estado = SecItemUpdate(consulta(cuenta) as CFDictionary, cambios as CFDictionary)
-        }
-        guard estado == errSecSuccess else { throw .estado(estado) }
-    }
-
-    func leer(cuenta: String) throws(ErrorAlmacen) -> Data? {
-        var q = consulta(cuenta)
-        q[kSecReturnData as String] = true
-        q[kSecMatchLimit as String] = kSecMatchLimitOne
-        var resultado: CFTypeRef?
-        let estado = SecItemCopyMatching(q as CFDictionary, &resultado)
-        if estado == errSecItemNotFound { return nil }
-        guard estado == errSecSuccess else { throw .estado(estado) }
-        return resultado as? Data
-    }
-
-    func borrar(cuenta: String) throws(ErrorAlmacen) {
-        let estado = SecItemDelete(consulta(cuenta) as CFDictionary)
-        guard estado == errSecSuccess || estado == errSecItemNotFound else { throw .estado(estado) }
-    }
-}
-```
-
-```swift
-// LlaveroTests.swift — el llavero real del simulador: guardar, leer, reemplazar, borrar y sus códigos.
-import Foundation
-import Security
-import Testing
-
-@testable import Despacho
-
-@Suite(.serialized)
-struct LlaveroTests {
-    let almacen = AlmacenLlavero(servicio: "com.academia.despacho.pruebas")
-
-    func mensaje(_ estado: OSStatus) -> String {
-        "\(estado) (\(SecCopyErrorMessageString(estado, nil) as String? ?? "sin descripción"))"
-    }
-
-    @Test func sesionEnElLlavero() throws {
-        let sesion = Sesion(almacen: almacen)
-        try sesion.cerrar()
-        #expect(try sesion.autorizacion() == nil)
-        try sesion.iniciar(token: "tok_9f8e7d")
-        try sesion.iniciar(token: "tok_nuevo")  // la segunda vez entra por SecItemUpdate
-        #expect(try sesion.autorizacion() == "Bearer tok_nuevo")
-        try sesion.cerrar()
-        #expect(try sesion.autorizacion() == nil)
-    }
-
-    @Test func codigosDelLlaveroSinEnvoltorio() throws {
-        // Lo que pasa si se llama a SecItemAdd dos veces sin manejar el duplicado.
-        let elemento: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "com.academia.despacho.crudo",
-            kSecAttrAccount as String: "token-sesion",
-            kSecValueData as String: Data("tok_1".utf8),
-        ]
-        _ = SecItemDelete(elemento as CFDictionary)  // por si quedó de una ejecución anterior
-        let primero = SecItemAdd(elemento as CFDictionary, nil)
-        let segundo = SecItemAdd(elemento as CFDictionary, nil)
-        let borrado = SecItemDelete(elemento as CFDictionary)
-        var nada: CFTypeRef?
-        var buscar = elemento
-        buscar.removeValue(forKey: kSecValueData as String)
-        buscar[kSecReturnData as String] = true
-        let leerBorrado = SecItemCopyMatching(buscar as CFDictionary, &nada)
-        try escribirSalida(
-            "llavero.txt",
-            [
-                "SecItemAdd (primera vez):   \(mensaje(primero))",
-                "SecItemAdd (segunda vez):   \(mensaje(segundo))",
-                "SecItemDelete:              \(mensaje(borrado))",
-                "SecItemCopyMatching (borrado): \(mensaje(leerBorrado))",
-            ])
-        #expect(primero == errSecSuccess)
-        #expect(segundo == errSecDuplicateItem)
-        #expect(leerBorrado == errSecItemNotFound)
-    }
-}
-```
-
-```text
-SecItemAdd (primera vez):   0 (Ningún error.)
-SecItemAdd (segunda vez):   -25299 (El ítem especificado ya existe en este llavero.)
-SecItemDelete:              0 (Ningún error.)
-SecItemCopyMatching (borrado): -25300 (No se ha podido encontrar el ítem especificado en el llavero.)
-```
-
-Todas las pruebas del módulo en el simulador (la parte de Swift Testing del registro de `xcodebuild test`, que
-terminó en `** TEST SUCCEEDED **`); las de los Temas 2 a 4 se comentan en su tema:
-
-```text
-$ grep -E '✔ Test|✘|Test run with' _test.log
-✔ Test reintentaConLaMismaClaveHastaLograrlo() passed after 0.011 seconds.
-✔ Test retrocesoExponencialConTopeYRetryAfter() passed after 0.010 seconds.
-✔ Test metricKitEnElSimulador() passed after 0.010 seconds.
-✔ Test unSoloPinEsUnProblema() passed after 0.011 seconds.
-✔ Test laSesionGuardaYBorraElToken() passed after 0.016 seconds.
-✔ Test aceptaSiAlgunCertificadoDeLaCadenaEstaFijado() passed after 0.016 seconds.
-✔ Test trasElMaximoVaALosFallidos() passed after 0.016 seconds.
-✔ Test decisionPorCodigo(codigo:esperada:) with 8 test cases passed after 0.016 seconds.
-✔ Test laColaSobreviveAUnReinicio() passed after 0.016 seconds.
-✔ Test sinRedNoInsisteConLosDemasEnLaMismaPasada() passed after 0.016 seconds.
-✔ Test sesionEnElLlavero() passed after 0.102 seconds.
-✔ Test codigosDelLlaveroSinEnvoltorio() passed after 0.007 seconds.
-✔ Test atsBloqueaHTTPSinExcepciones() passed after 0.639 seconds.
-✔ Test fijacionContraUnServidorReal() passed after 0.169 seconds.
-✔ Test conPendientesYFallidos() passed after 0.970 seconds.
-✔ Test mensajesConPrivacidad() passed after 1.265 seconds.
-✔ Test todoEnviado() passed after 0.897 seconds.
-✔ Test sinSesionOscuro() passed after 0.879 seconds.
-✔ Test run with 18 tests in 3 suites passed after 2.760 seconds.
-```
-
-Y lo que pasa si el almacén en memoria se escribe con un `var` sin protección (primer error de
-`errores/sendable`):
-
-```swift
-import Foundation
-import Synchronization
-
-// 1. Un almacén de secretos «Sendable» con un diccionario mutable sin protección.
-final class AlmacenConVar: Sendable {
-    var secretos: [String: Data] = [:]
-}
-
-// 2. Pasar un Mutex como parámetro, como si fuera un valor cualquiera.
-struct Estado { var aplicadas: [String: Int] = [:] }
-
-func contar(_ estado: Mutex<Estado>) -> Int {
-    estado.withLock { $0.aplicadas.count }
-}
-```
-
-```text
-$ swift build 2>&1 | grep -E '^/.*error:' | sed 's#.*/Sources/#Sources/#'
-Sources/E/Errores.swift:6:9: error: stored property 'secretos' of 'Sendable'-conforming class 'AlmacenConVar' is mutable
-Sources/E/Errores.swift:12:23: error: parameter of noncopyable type 'Mutex<Estado>' must specify ownership
-```
-
-**Explicación por partes.**
-- **En Linux**, `laSesionGuardaYBorraElToken` pasa: guardar dos veces reemplaza («Bearer tok_nuevo») y cerrar sesión
-  deja `nil`. Es el mismo contrato que cumple el llavero.
-- **En el simulador** pasaron `sesionEnElLlavero` (0,102 s) y `codigosDelLlaveroSinEnvoltorio`. Los códigos crudos
-  son los esperados: 0 («Ningún error.») la primera vez, −25299 («El ítem especificado ya existe en este llavero.»)
-  la segunda, 0 al borrar y −25300 («No se ha podido encontrar el ítem especificado en el llavero.») al buscar lo
-  borrado. Las descripciones salen en español porque `SecCopyErrorMessageString` usa el idioma del sistema.
-- **La firma «para ejecutar localmente» bastó:** `codesign -dv` sobre la app instalada dice `Signature=adhoc` y
-  `TeamIdentifier=not set`, y no apareció el −34018 (falta de permiso del llavero).
-- **El error de compilación** (línea 6): una clase `Sendable` no puede tener un `var` desprotegido, porque dos hilos
-  podrían escribir el diccionario a la vez. `AlmacenEnMemoria` lo resuelve con `Mutex<[String: Data]>`; el segundo
-  error de ese archivo es del Tema 4.
-
-> **Error común.** Llamar a `SecItemAdd` sin manejar el duplicado. La primera vez funciona, la segunda devuelve
-> −25299 y el token nuevo no se guarda: la app sigue enviando el viejo, que el servidor ya invalidó.
-
-> **Error común.** Tratar «no encontrado» como un fallo. Al leer sin sesión o al cerrar una sesión que ya no
-> existe, −25300 significa «no había nada», y la app debe seguir (ir a la pantalla de ingreso), no mostrar un error.
-
-> **Buena práctica.** Guarda en el llavero solo el secreto (el token), nunca datos que la app necesite mostrar.
-> Y borra el token al cerrar sesión: el llavero puede conservarlo después de desinstalar la app.
-
-> **Prevenir errores.** Prueba el contrato con el almacén en memoria en Linux y la implementación real en el
-> simulador, con las mismas expectativas. Si la implementación del llavero cambia, las dos pruebas deben seguir
-> diciendo lo mismo.
-
-#### Checkpoint 1.1
-La sincronización del Tema 4 corre en segundo plano con el teléfono bloqueado. ¿Qué pasaría si el token tuviera
-`kSecAttrAccessibleWhenUnlocked`?
-
-Respuesta: con el teléfono bloqueado, `SecItemCopyMatching` no podría leerlo; `Sesion.autorizacion()` lanzaría con
-un `OSStatus` de error y los envíos saldrían sin token, o no saldrían. `AfterFirstUnlock` permite leerlo después del
-primer desbloqueo desde que se encendió el teléfono.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · El contrato
-Crea `Secretos.swift` y `SeguridadTests.swift` y ejecuta `swift test --filter laSesion`.
-
-#### Paso 2 · Provoca el error de `Sendable`
-Crea `errores/sendable` con la clase `AlmacenConVar` y ejecuta `swift build`. Lee el error y compáralo con
-`AlmacenEnMemoria`.
-
-#### Paso 3 · El llavero
-En la Mac, crea `AlmacenLlavero.swift` y `LlaveroTests.swift`, y ejecuta las pruebas en el simulador.
-
-#### Paso 4 · Sin manejar el duplicado
-Quita el `if estado == errSecDuplicateItem { … }` de `guardar` y ejecuta `sesionEnElLlavero`. ¿Qué expectativa
-falla?
-
-#### Paso 5 · Varias cuentas
-Agrega a `Sesion` un segundo secreto (`"clave-firma"`) y una prueba que compruebe que cerrar sesión borra los dos.
-
-#### Resumen
-- El **llavero** guarda secretos cifrados; cada **elemento de contraseña genérica** se identifica por servicio y
-  cuenta.
-- La **accesibilidad** decide cuándo se puede leer; para trabajo en segundo plano, `AfterFirstUnlockThisDeviceOnly`.
-- Los **`OSStatus`** −25299 (duplicado) y −25300 (no encontrado) son parte del flujo normal.
-- Un **almacén en memoria** con el mismo contrato permite probar la sesión en Linux.
-
-#### Ejercicio verificable 1
-Básico. ¿Qué devuelve `autorizacion()` después de `iniciar(token: "tok_nuevo")`?
-
-Respuesta esperada: `"Bearer tok_nuevo"`.
-
-#### Ejercicio verificable 2
-Intermedio. En el Paso 2, ¿qué dice el error?
-
-Respuesta esperada: `stored property 'secretos' of 'Sendable'-conforming class 'AlmacenConVar' is mutable`.
-
-#### Ejercicio verificable 3
-Reto. En el Paso 4, ¿qué pasa y por qué?
-
-Respuesta esperada: la segunda llamada a `iniciar` lanza `ErrorAlmacen.estado(-25299)`: el elemento ya existe y
-`SecItemAdd` no reemplaza. La prueba termina con ese error en la línea de `try sesion.iniciar(token: "tok_nuevo")`.
-
-#### En el trabajo
-Las auditorías de seguridad de apps (por ejemplo, con la guía MASVS de OWASP) revisan dónde se guardan los tokens y
-con qué accesibilidad. En los equipos, el acceso al llavero se encapsula en un tipo como `AlmacenLlavero` y nadie
-más llama a `SecItem…` directamente.
-
-</details>
-
-### Tema 2: Seguridad en tránsito: App Transport Security y fijación de certificados · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- decir qué exige App Transport Security (ATS) y qué pasa con una URL `http://`;
-- explicar por qué un certificado propio falla y cómo se calcula su huella;
-- fijar certificados en el delegado de `URLSession`, después de la evaluación normal del sistema;
-- probar que la fijación acepta la cadena correcta y rechaza cualquier otra.
-
-**Conceptos clave:** App Transport Security, evaluación de confianza, huella de certificado, fijación, pin de respaldo
-
-#### El problema
-Un repartidor usa el wifi de un centro comercial que intercepta el tráfico con un certificado instalado por el
-administrador de la red. Para el sistema, ese certificado es de confianza; para la app, es un intermediario leyendo
-tokens y entregas. Además, alguien dejó una URL `http://` para «pruebas» y no entiende por qué falla en el
-simulador.
-
-Este tema usa **`URLSession` y `URLError`** (Módulo 5), **`Info.plist`** (Módulo 11) y **el almacén de secretos**
-(Tema 1).
-
-#### Glosario del tema
-
-**App Transport Security (ATS)**
-- **Definición técnica:** política del sistema que exige que las conexiones de `URLSession` usen TLS 1.2 o superior, con certificados confiables y cifrados fuertes; las excepciones se declaran en `NSAppTransportSecurity` del `Info.plist`.
-- **En palabras sencillas:** el guardia que no deja salir a la app sin cinturón.
-- **Dónde se rompe la comparación:** según la documentación de Apple, no aplica a las API de red de bajo nivel (Network, CFNetwork); y la documentación dice que desde iOS 17 tampoco deja pasar direcciones IP sin excepción, aunque en el simulador de iOS 27.2 `http://127.0.0.1` pasó (ver la explicación de abajo).
-- **Ejemplo:** `http://example.com/` falla con `URLError` −1022.
-- **Error típico:** `NSAllowsArbitraryLoads = YES` para «que funcione», que además exige justificación al publicar.
-
-**evaluación de confianza**
-- **Definición técnica:** `SecTrustEvaluateWithError` comprueba la cadena hasta una autoridad de confianza, las fechas y que el nombre coincida con el servidor.
-- **En palabras sencillas:** revisar que la cédula sea auténtica, esté vigente y sea de quien dice ser.
-- **Dónde se rompe la comparación:** confía en **todas** las autoridades instaladas en el teléfono, también las que instaló una empresa o un administrador.
-- **Ejemplo:** el certificado propio de `tls_local.sh` falla con `curl: (60) … self-signed certificate`.
-- **Error típico:** saltarse esta evaluación y confiar solo en el pin.
-
-**huella de certificado**
-- **Definición técnica:** SHA-256 de la representación DER del certificado, en base64; en la app se calcula con CryptoKit y en la terminal con `openssl x509 -outform der | openssl dgst -sha256 -binary | base64`.
-- **En palabras sencillas:** la huella digital del certificado: cambia si cambia cualquier byte.
-- **Dónde se rompe la comparación:** cambia cada vez que el certificado se renueva, aunque la clave sea la misma. Fijar la clave pública dura más, pero exige extraerla en el formato correcto.
-- **Ejemplo:** `GXeXLlf6D+UwKtXRxbg1MYGrQxBmwKd+Pa70PL/lRWU=` (44 caracteres).
-- **Error típico:** fijar el SHA-1 que muestra el navegador, o la huella en hexadecimal.
-
-**fijación de certificados**
-- **Definición técnica:** en `urlSession(_:didReceive:)`, después de la evaluación normal, aceptar solo si alguna huella de la cadena está en la lista; si no, `.cancelAuthenticationChallenge` y la tarea falla con `URLError.cancelled` (−999).
-- **En palabras sencillas:** además de que la cédula sea válida, debe ser una de las que tú conoces.
-- **Dónde se rompe la comparación:** la documentación de Apple lo describe como «apretar» la evaluación: con ATS activo se puede endurecer, no aflojar.
-- **Ejemplo:** `PoliticaFijacion(pines: [intermedio, respaldo])`.
-- **Error típico:** `.useCredential` sin evaluar, que acepta cualquier certificado, incluso vencido.
-
-**pin de respaldo**
-- **Definición técnica:** una segunda huella que todavía no está en uso (la del próximo certificado, o la de otra autoridad), para que la renovación no deje a la app sin conexión.
-- **En palabras sencillas:** la llave de repuesto escondida antes de cambiar la cerradura.
-- **Dónde se rompe la comparación:** debe ser real: un respaldo inventado solo silencia la advertencia.
-- **Ejemplo:** `PoliticaFijacion.problemas` avisa «solo 1 pin: agrega uno de respaldo».
-- **Error típico:** fijar solo la hoja, que se renueva cada pocos meses.
-
-#### CÓMO FUNCIONA
-
-##### 1. La idea en lenguaje sencillo
-
-Piensa en un mensajero que debe entregar un sobre en una oficina. Primero exige ir por una calle iluminada, no por
-un callejón. Al llegar, pide la cédula a quien recibe y revisa que sea auténtica, que esté vigente y que el nombre
-coincida. Y si la empresa le dio una lista de personas autorizadas, también comprueba que esté en ella.
-
-Una conexión de red tiene los mismos tres controles. **App Transport Security** (ATS) exige la calle iluminada:
-HTTPS en lugar de HTTP. La **evaluación de confianza** revisa la cédula del servidor, su certificado. La **fijación
-de certificados** agrega la lista propia: el certificado no solo debe ser válido, debe ser uno de los que tu app
-conoce.
-
-El problema del tema muestra por qué el tercer control existe. En un wifi que intercepta el tráfico con un
-certificado instalado por el administrador, la evaluación normal aprueba al intermediario. Solo la fijación lo
-detecta.
-
-##### 2. Definición formal y vocabulario
-
-**App Transport Security** es la política del sistema que exige TLS 1.2 o superior, certificados confiables y
-cifrados fuertes en las conexiones de `URLSession`. Las excepciones se declaran en la clave
-`NSAppTransportSecurity` del `Info.plist`.
-
-La **evaluación de confianza** es `SecTrustEvaluateWithError`. Comprueba que la cadena llegue a una autoridad de
-confianza, que las fechas sean válidas y que el nombre coincida con el servidor. Confía en todas las autoridades
-instaladas en el teléfono.
-
-La **huella de certificado** es el SHA-256 de su representación DER, codificado en base64. Tiene 44 caracteres y
-cambia si cambia un solo byte del certificado.
-
-La **fijación** (*pinning*) consiste en aceptar la conexión solo si alguna huella de la cadena está en una lista
-fija. Se hace en el delegado de `URLSession`, después de la evaluación normal.
-
-El **pin de respaldo** es una segunda huella que todavía no está en uso. Evita que la renovación del certificado
-deje a todas las versiones publicadas sin conexión.
-
-##### 3. Cómo funciona por dentro, paso a paso
-
-ATS decide antes de conectar; la fijación decide después de la evaluación del sistema:
-
-```mermaid
-flowchart TB
-    U["URLSession.data(from:)"] --> ATS{"ATS: ¿https o excepción?"}
-    ATS -->|"http sin excepción"| E1["URLError -1022"]
-    ATS -->|"sí"| TLS["TLS: el servidor presenta su cadena"]
-    TLS --> D["DelegadoFijacion.urlSession(_:didReceive:)"]
-    D --> EV{"SecTrustEvaluateWithError"}
-    EV -->|"falla"| C1["cancelAuthenticationChallenge"]
-    EV -->|"pasa"| H["SHA-256 de cada certificado"]
-    H --> P{"¿alguna huella fijada?"}
-    P -->|"sí"| OK[".useCredential → respuesta 200"]
-    P -->|"no"| C2["cancelAuthenticationChallenge → URLError -999"]
-```
-
-1. **ATS revisa la URL.** Si es `http://` y no hay excepción, la petición falla antes de salir con `URLError`
-   −1022. La salida real del simulador lo muestra con `http://example.com/`.
-2. **El servidor presenta su cadena.** Durante el saludo TLS envía su certificado (la hoja) y los intermedios. La
-   raíz ya está en el almacén del sistema.
-3. **`URLSession` lanza un desafío.** Llama al delegado con un `URLAuthenticationChallenge` de tipo
-   `NSURLAuthenticationMethodServerTrust`, que trae un `SecTrust` con la cadena.
-4. **El delegado evalúa primero.** La fijación nunca reemplaza la evaluación del sistema; la endurece.
-
-```swift
-var error: CFError?
-guard SecTrustEvaluateWithError(confianza, &error) else {
-    return (.cancelAuthenticationChallenge, nil)
-}
-let cadena = (SecTrustCopyCertificateChain(confianza) as? [SecCertificate]) ?? []
-```
-
-   Si la cadena está vencida o es de otro dominio, se cancela aquí. Si pasa, `SecTrustCopyCertificateChain`
-   devuelve los certificados en orden: hoja, intermedio y raíz.
-5. **Calcula las huellas.** Para cada certificado obtiene sus bytes DER con `SecCertificateCopyData` y les aplica
-   SHA-256 con CryptoKit. El resultado en base64 es lo mismo que calcula `openssl` en la terminal.
-6. **Compara con la política.** `PoliticaFijacion.acepta(cadena:)` es una función pura que responde si alguna
-   huella está en `pines`. Si acepta, el delegado devuelve `.useCredential`; si no, `.cancelAuthenticationChallenge`,
-   y la tarea falla con `URLError` −999.
-
-En la salida real, con el intermedio de `www.apple.com` fijado, la respuesta es 200. Con dos pines ajenos, la misma
-petición termina en −999, «Operación cancelada».
-
-##### 4. Reglas, variantes y casos límite
-
-**Desde cuándo.** ATS existe desde iOS 9. `SecTrustEvaluateWithError` llegó en iOS 12, y
-`SecTrustCopyCertificateChain` y la versión `async` del delegado, en iOS 15.
-
-**Qué cubre ATS.** Según Apple, se aplica a `URLSession` y a las API que la usan, no a las de red de bajo nivel
-como Network. La documentación dice que desde iOS 17 tampoco exime direcciones IP. En el simulador de iOS 27.2,
-`http://127.0.0.1` pasó igual; no confíes en eso y declara `NSAllowsLocalNetworking`.
-
-**Excepciones con costo.** `NSAllowsArbitraryLoads` desactiva ATS para todo, y la revisión de la App Store exige
-justificarlo. Prefiere excepciones por dominio en `NSExceptionDomains`.
-
-**Qué nivel fijar.** La hoja se renueva cada pocos meses. El intermedio cambia menos, y la raíz todavía menos, pero
-fijar la raíz confía en todo lo que esa autoridad firme. El laboratorio fija el intermedio más un respaldo.
-
-**Huella del certificado o de la clave.** La huella del certificado cambia en cada renovación, aunque la clave sea
-la misma. Fijar la clave pública dura más, pero exige extraerla en el formato correcto.
-
-**Fijación declarativa.** Desde iOS 14, la clave `NSPinnedDomains` del `Info.plist` permite fijar sin código. Fija
-la clave pública de la autoridad o de la hoja. El delegado del tema es la variante programática, que además
-registra lo que rechaza.
-
-**Nunca `.useCredential` sin evaluar.** Esa respuesta acepta cualquier certificado, incluso vencido. Si desarrollo
-necesita un certificado propio, la excepción debe depender del entorno del Módulo 11.
-
-**Linux no es iOS.** En Linux, `FoundationNetworking` usa libcurl y devuelve −1 en lugar de −1202 ante un
-certificado propio. Por eso la fijación con `SecTrust` solo se prueba en la Mac.
-
-##### 5. Relación con lo que ya sabes y lo que viene
-
-Este tema continúa `URLSession` y `URLError` del Módulo 5. Allí los errores venían de la red o del servidor; aquí
-vienen de decisiones de seguridad: −1022 de ATS y −999 de tu propio delegado.
-
-ATS ya apareció en el Módulo 12, Tema 4, cuando la app declaró `NSAllowsLocalNetworking` para el servidor embebido.
-El revisor del Módulo 11, Tema 4, avisaba de `NSAllowsArbitraryLoads`; aquí entiendes qué desactiva.
-
-No confundas cifrar con autenticar. TLS cifra el canal con cualquier certificado; la evaluación y la fijación
-deciden con quién hablas. Lo que protegen es el token del Tema 1.
-
-El delegado registra cada rechazo con un `fault` de `Registro.seguridad`. El Tema 3 explica ese registro y qué
-datos no deben aparecer en él.
-
-#### Problema resuelto 2.1
-En Linux, levanta un servidor HTTPS con un certificado propio, comprueba quién lo acepta y calcula su huella.
-Escribe la política de fijación (pura) y, en la Mac, el delegado que la aplica. En el simulador, comprueba qué
-bloquea ATS y fija la cadena real de `www.apple.com`: primero solo observando, después con el intermedio fijado y
-por último con pines ajenos.
-
-**Razonamiento:**
-1. `tls_local.sh` crea un certificado EC P-256 de 30 días para `localhost` y lo sirve con `openssl s_server` en el
-   puerto 8245.
-2. La política es pura (compara textos) y vive en el núcleo; calcular la huella necesita CryptoKit y Security, así
-   que eso vive en la app.
-3. El delegado primero llama a `SecTrustEvaluateWithError`; la fijación solo se mira si el sistema aprobó.
-4. Se fija el intermedio (índice 1 de la cadena), que cambia menos que la hoja, más un pin de respaldo.
-5. Para ATS se usa un servidor HTTP local de verdad en el simulador (puerto 8248): así se distingue «ATS lo
-   bloqueó» de «no había nadie escuchando».
-
-```bash
-#!/bin/bash
-# tls_local.sh — un servidor HTTPS con un certificado propio (no firmado por una CA): quién lo acepta y cómo
-# se calcula su huella para fijarla.
-cd "$(dirname "$0")" && mkdir -p certs && cd certs
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 30 -subj "/CN=localhost" \
-  -addext "subjectAltName=DNS:localhost" -keyout servidor.key -out servidor.crt 2> /dev/null
-openssl s_server -accept 8245 -cert servidor.crt -key servidor.key -www -quiet > /dev/null 2>&1 & SERVIDOR=$!
-sleep 1
-echo "== 1. curl, confiando en las CA del sistema"
-curl -sS https://localhost:8245/ -o /dev/null; echo "   código de salida de curl: $?"
-echo "== 2. URLSession (FoundationNetworking), confiando en las CA del sistema"
-../nucleo/.build/debug/probar-tls https://localhost:8245/
-echo "== 3. curl, confiando SOLO en este certificado (lo que hace la fijación, a mano)"
-curl -sS --cacert servidor.crt https://localhost:8245/ -o /dev/null -w "   respuesta %{http_code}\n"
-echo "== 4. la huella para fijarlo: SHA-256 del certificado en DER, en base64"
-openssl x509 -in servidor.crt -outform der | openssl dgst -sha256 -binary | base64
-kill $SERVIDOR
-```
-
-```text
-$ cd ~/labs/ios/ios13 && ./tls_local.sh
-== 1. curl, confiando en las CA del sistema
-curl: (60) SSL certificate problem: self-signed certificate
-More details here: https://curl.se/docs/sslcerts.html
-
-curl failed to verify the legitimacy of the server and therefore could not
-establish a secure connection to it. To learn more about this situation and
-how to fix it, please visit the web page mentioned above.
-   código de salida de curl: 60
-== 2. URLSession (FoundationNetworking), confiando en las CA del sistema
-URLError -1: SSL certificate problem: self-signed certificate
-== 3. curl, confiando SOLO en este certificado (lo que hace la fijación, a mano)
-   respuesta 200
-== 4. la huella para fijarlo: SHA-256 del certificado en DER, en base64
-GXeXLlf6D+UwKtXRxbg1MYGrQxBmwKd+Pa70PL/lRWU=
-```
-
-```swift
-// probar-tls — una petición HTTPS con URLSession, para ver qué pasa con un certificado que no es de confianza.
-import Foundation
-
-#if canImport(FoundationNetworking)
-    import FoundationNetworking
-#endif
-
-let url = URL(string: CommandLine.arguments[1])!
-do {
-    let (datos, respuesta) = try await URLSession.shared.data(from: url)
-    print("respuesta \((respuesta as? HTTPURLResponse)?.statusCode ?? 0): \(String(decoding: datos, as: UTF8.self))")
-} catch let error as URLError {
-    print("URLError \(error.code.rawValue): \(error.localizedDescription)")
-}
-```
-
-```swift
-// Seguridad/Fijacion.swift — la decisión de la fijación de certificados, separada de cómo se calculan las huellas.
-// Una huella es el SHA-256 del certificado en DER, en base64 (como `openssl x509 -outform der | openssl dgst`).
-
-public struct PoliticaFijacion: Sendable, Equatable {
-    public let pines: Set<String>
-
-    public init(pines: Set<String>) { self.pines = pines }
-
-    /// Acepta si ALGÚN certificado de la cadena (hoja, intermedio o raíz) tiene una huella fijada.
-    /// Se llama solo DESPUÉS de que la evaluación normal del sistema (fecha, nombre, cadena) aprobó.
-    public func acepta(cadena huellas: [String]) -> Bool {
-        huellas.contains { pines.contains($0) }
-    }
-
-    /// Una sola huella es una bomba de tiempo: cuando el certificado se renueve, la app deja de conectar.
-    public var problemas: [String] {
-        var p: [String] = []
-        if pines.count < 2 { p.append("solo \(pines.count) pin: agrega uno de respaldo (la clave o CA siguiente)") }
-        for pin in pines where pin.count != 44 || !pin.hasSuffix("=") {
-            p.append("«\(pin.prefix(12))…» no parece un SHA-256 en base64 (44 caracteres)")
-        }
-        return p
-    }
-}
-```
-
-```swift
-// Seguridad/DelegadoFijacion.swift — fijación de certificados con el delegado de URLSession.
-import CryptoKit
-import Foundation
-import Security
-import Synchronization
-
-struct CertificadoVisto: Sendable, Equatable {
-    let nombre: String
-    let huella: String  // SHA-256 del DER en base64: lo mismo que calcula openssl en el Tema 2
-}
-
-final class DelegadoFijacion: NSObject, URLSessionDelegate, Sendable {
-    /// `nil`: solo observa la cadena (para conocer las huellas); con política: fija.
-    let politica: PoliticaFijacion?
-    let vistos = Mutex<[CertificadoVisto]>([])
-
-    init(politica: PoliticaFijacion?) {
-        self.politica = politica
-    }
-
-    func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge) async
-        -> (URLSession.AuthChallengeDisposition, URLCredential?)
-    {
-        guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
-            let confianza = challenge.protectionSpace.serverTrust
-        else { return (.performDefaultHandling, nil) }  // otros desafíos (usuario y clave…): lo normal
-
-        // 1. Primero, la evaluación del sistema: cadena hasta una CA de confianza, fechas y nombre.
-        var error: CFError?
-        guard SecTrustEvaluateWithError(confianza, &error) else {
-            let motivo = error.map { "\($0)" } ?? "?"
-            Registro.seguridad.error("cadena no válida: \(motivo, privacy: .public)")
-            return (.cancelAuthenticationChallenge, nil)
-        }
-        // 2. Después, la fijación: alguna huella de la cadena debe estar en la lista.
-        let cadena = (SecTrustCopyCertificateChain(confianza) as? [SecCertificate]) ?? []
-        let vistos = cadena.map {
-            CertificadoVisto(
-                nombre: SecCertificateCopySubjectSummary($0) as String? ?? "?",
-                huella: Data(SHA256.hash(data: SecCertificateCopyData($0) as Data)).base64EncodedString())
-        }
-        self.vistos.withLock { $0 = vistos }
-        guard let politica else { return (.useCredential, URLCredential(trust: confianza)) }
-        if politica.acepta(cadena: vistos.map(\.huella)) {
-            return (.useCredential, URLCredential(trust: confianza))
-        }
-        let servidor = challenge.protectionSpace.host
-        Registro.seguridad.fault("fijación rechazada para \(servidor, privacy: .public)")
-        return (.cancelAuthenticationChallenge, nil)
-    }
-}
-```
-
-```swift
-// RedTests.swift — ATS y fijación de certificados con la pila de red real del simulador.
-import Foundation
-import Testing
-
-@testable import Despacho
-
-@Suite(.serialized)
-struct RedTests {
-    func probar(_ texto: String, sesion: URLSession = .shared) async -> String {
-        do {
-            let (_, respuesta) = try await sesion.data(from: URL(string: texto)!)
-            return "\(texto) → respuesta \((respuesta as? HTTPURLResponse)?.statusCode ?? 0)"
-        } catch let error as URLError {
-            return "\(texto) → URLError \(error.code.rawValue): \(error.localizedDescription)"
-        } catch {
-            return "\(texto) → \(error)"
-        }
-    }
-
-    @Test func atsBloqueaHTTPSinExcepciones() async throws {
-        // Un servidor HTTP local de verdad, para separar «ATS lo bloqueó» de «no había nadie escuchando».
-        let servidor = ServidorHTTP(puerto: 8248) { _ in .json(#"{"ok":true}"#) }
-        try servidor.iniciar()
-        defer { servidor.detener() }
-        let lineas = [
-            await probar("http://example.com/"),
-            await probar("http://127.0.0.1:8248/"),
-            await probar("http://localhost:8248/"),
-            await probar("https://example.com/"),
-        ]
-        try escribirSalida("ats.txt", lineas)
-        #expect(lineas[0].contains("URLError -1022"))
-    }
-
-    @Test func fijacionContraUnServidorReal() async throws {
-        let url = "https://www.apple.com/"
-        var lineas: [String] = []
-        // 1. Observar: qué cadena presenta el servidor y sus huellas.
-        let observador = DelegadoFijacion(politica: nil)
-        let s1 = URLSession(configuration: .ephemeral, delegate: observador, delegateQueue: nil)
-        lineas.append("1. sin fijar: " + (await probar(url, sesion: s1)))
-        let cadena = observador.vistos.withLock { $0 }
-        for (i, c) in cadena.enumerated() { lineas.append("   [\(i)] \(c.nombre): \(c.huella)") }
-        s1.finishTasksAndInvalidate()
-        try #require(cadena.count >= 2, "hace falta red para esta prueba")
-
-        // 2. Fijar el intermedio (cambia menos que la hoja) y un respaldo.
-        let respaldo = "UkVTUEFMRE8tREUtUFJVRUJBLTAwMDAwMDAwMDAwMDA="
-        let bueno = DelegadoFijacion(politica: PoliticaFijacion(pines: [cadena[1].huella, respaldo]))
-        let s2 = URLSession(configuration: .ephemeral, delegate: bueno, delegateQueue: nil)
-        let conPin = await probar(url, sesion: s2)
-        lineas.append("2. fijando el intermedio [1]: " + conPin)
-        s2.finishTasksAndInvalidate()
-
-        // 3. Pines que no son de esta cadena: como si un intermediario presentara otro certificado válido.
-        let malo = DelegadoFijacion(
-            politica: PoliticaFijacion(pines: [respaldo, "T1RSTy1QSU4tUVVFLU5PLUVTLURFLUVTVEEtQ0FERU5B"]))
-        let s3 = URLSession(configuration: .ephemeral, delegate: malo, delegateQueue: nil)
-        let sinPin = await probar(url, sesion: s3)
-        lineas.append("3. con pines ajenos: " + sinPin)
-        s3.finishTasksAndInvalidate()
-
-        try escribirSalida("fijacion.txt", lineas)
-        #expect(conPin.contains("respuesta 200"))
-        #expect(sinPin.contains("URLError -999"))
-    }
-}
-```
-
-ATS en el simulador (la app no declara ninguna excepción):
-
-```text
-http://example.com/ → URLError -1022: The resource could not be loaded because the App Transport Security policy requires the use of a secure connection.
-http://127.0.0.1:8248/ → respuesta 200
-http://localhost:8248/ → respuesta 200
-https://example.com/ → respuesta 200
-```
-
-La fijación contra `www.apple.com`:
-
-```text
-1. sin fijar: https://www.apple.com/ → respuesta 200
-   [0] www.apple.com: NWZOxupb24Sh/4IGxSiPwEtCBxIZXFUjIME5WTJm/sI=
-   [1] Apple Public EV Server RSA CA 1 - G1: NAylukAtFAtlosl2566BKKFQXCnRkODgNPWcyuepK8I=
-   [2] DigiCert Global Root G2: yzzLt2Ax5eATj43TmiP53kf/w15DwRRM6ifUalqxy18=
-2. fijando el intermedio [1]: https://www.apple.com/ → respuesta 200
-3. con pines ajenos: https://www.apple.com/ → URLError -999: Operación cancelada
-```
-
-**Explicación por partes.**
-- **`curl` (caso 1)** rechaza el certificado propio con el código 60 («self-signed certificate»): no lo firmó
-  ninguna autoridad de su lista.
-- **`URLSession` en Linux (caso 2)** también lo rechaza, pero con `URLError -1`, «unknown», y el mensaje de libcurl:
-  `FoundationNetworking` usa libcurl por dentro y no traduce este fallo al −1202 (`serverCertificateUntrusted`) que
-  da en iOS. Por eso las pruebas de fijación con `SecTrust` solo tienen sentido en la Mac.
-- **`curl --cacert` (caso 3)** responde 200: confiar **solo** en ese certificado es, a mano, lo que hace la
-  fijación.
-- **La huella (caso 4)** tiene 44 caracteres y termina en `=`, como exige `PoliticaFijacion.problemas`. Cambia en
-  cada ejecución porque el script crea un certificado nuevo.
-- **ATS en el simulador:** `http://example.com/` falló con `URLError -1022` y el mensaje de ATS («…requires the use
-  of a secure connection»), y `https://example.com/` respondió 200. **El hallazgo:** `http://127.0.0.1:8248/` y
-  `http://localhost:8248/` respondieron 200 **sin ninguna excepción** en el `Info.plist`, aunque la documentación de
-  `NSAllowsLocalNetworking` dice que desde iOS 17 ATS ya no permite las direcciones IP por defecto. En el simulador
-  de iOS 27.2 no se cumplió; no apuestes a eso en un iPhone real: si tu app habla con una IP o con un nombre `.local`,
-  declara `NSAllowsLocalNetworking`, como hace la app del Módulo 12.
-- **Fijación:** `www.apple.com` presentó una cadena de tres certificados: la hoja (`www.apple.com`), el intermedio
-  `Apple Public EV Server RSA CA 1 - G1` y la raíz `DigiCert Global Root G2`, cada uno con su huella. Fijando el
-  intermedio (más un respaldo), respuesta 200; con dos pines ajenos, `URLError -999` («Operación cancelada»), y el
-  registro anotó un `fault` «fijación rechazada para www.apple.com» (Tema 3). Las huellas cambiarán cuando Apple
-  renueve esos certificados: por eso la prueba las observa primero en vez de tenerlas escritas.
-
-> **Error común.** Devolver `.useCredential` con la confianza del desafío sin evaluarla «para que funcione con el
-> servidor de pruebas». La app acepta entonces cualquier certificado, incluso uno vencido o de otro dominio. Si
-> necesitas un certificado propio en desarrollo, que la excepción dependa del entorno (Módulo 11) y que la
-> compilación de producción no la tenga.
-
-> **Error común.** Fijar solo la huella de la hoja. El certificado del servidor se renueva cada pocos meses, y ese
-> día todas las versiones publicadas dejan de conectar hasta que la gente actualice. Fija también un respaldo, o un
-> nivel de la cadena que cambie menos.
-
-> **Buena práctica.** Combina la fijación con lo demás de este módulo: el token en el llavero (Tema 1), nada
-> sensible en el registro (Tema 3) y la rotación del certificado planeada con meses de anticipación, publicando
-> antes una versión que ya confíe en el nuevo.
-
-> **Prevenir errores.** Ten una prueba que use pines ajenos y exija el −999. Si alguien cambia el delegado y la
-> fijación deja de aplicarse, esa prueba falla.
-
-#### Checkpoint 2.1
-El administrador del wifi instaló en el teléfono su propia autoridad y presenta un certificado válido para
-`www.apple.com` firmado por ella. ¿Qué hace `SecTrustEvaluateWithError`? ¿Y la fijación?
-
-Respuesta: la evaluación **pasa**, porque esa autoridad está instalada y es de confianza para el sistema. La
-fijación **rechaza**: ninguna huella de esa cadena (la hoja falsa, la autoridad del administrador) está en la
-lista, así que la tarea termina en `URLError.cancelled` (−999).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · El servidor con certificado propio
-Crea `tls_local.sh` y `probar-tls`, y ejecuta el script. Guarda la huella que imprime.
-
-#### Paso 2 · La política
-Crea `Fijacion.swift` y las pruebas de fijación de `SeguridadTests.swift`. Ejecuta `swift test --filter Fijado`.
-
-#### Paso 3 · El delegado
-En la Mac, crea `DelegadoFijacion.swift` y `RedTests.swift` y ejecuta las pruebas de red en el simulador (con
-internet).
-
-#### Paso 4 · Sin evaluar
-Cambia el delegado para que, si `politica` es `nil`, devuelva `.useCredential` **antes** de
-`SecTrustEvaluateWithError`. ¿Alguna prueba lo detecta? Vuelve a dejarlo.
-
-#### Paso 5 · Una excepción de ATS acotada
-Agrega a un `Info.plist` una excepción solo para `localhost` (`NSExceptionDomains` › `localhost` ›
-`NSExceptionAllowsInsecureHTTPLoads`) y vuelve a ejecutar la prueba de ATS. Compara las cuatro líneas.
-
-#### Resumen
-- **ATS** exige HTTPS moderno y bloquea `http://` sin excepción (−1022).
-- La **evaluación de confianza** del sistema va siempre primero.
-- La **fijación** compara la **huella** de algún certificado de la cadena con una lista, con un **pin de respaldo**.
-- Rechazar el desafío termina la tarea con `URLError.cancelled` (−999).
-
-#### Ejercicio verificable 1
-Básico. ¿Con qué código termina `curl` ante el certificado propio, y qué dice?
-
-Respuesta esperada: código 60, «SSL certificate problem: self-signed certificate».
-
-#### Ejercicio verificable 2
-Intermedio. ¿Qué `URLError` da `URLSession` en Linux ante el mismo certificado?
-
-Respuesta esperada: `URLError -1` (desconocido) con el mensaje de libcurl «SSL certificate problem: self-signed
-certificate».
-
-#### Ejercicio verificable 3
-Reto. ¿Qué devuelve `PoliticaFijacion(pines: [hoja, "abc"]).problemas.count` y por qué no es 2?
-
-Respuesta esperada: 1. Hay dos pines, así que no aparece el aviso de «solo 1 pin»; el único problema es que `"abc"`
-no parece un SHA-256 en base64 (prueba `unSoloPinEsUnProblema`).
-
-#### En el trabajo
-Las apps de banca, salud y logística fijan certificados o claves y lo revisan las auditorías (OWASP MASVS). La
-rotación es un proyecto: se publica primero una versión con el pin nuevo como respaldo, se espera a que la mayoría
-actualice y solo entonces se cambia el certificado del servidor.
-
-</details>
-### Tema 3: Operación: registro con `os.Logger` e informes de MetricKit · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- organizar el registro de la app por subsistema y categoría con `Logger`;
-- elegir el nivel de cada mensaje y saber cuáles quedan guardados;
-- marcar la privacidad de cada valor interpolado (público, privado, con *hash*);
-- leer el registro del simulador y explicar qué entrega MetricKit, cuándo y dónde.
-
-**Conceptos clave:** registro unificado, subsistema y categoría, nivel de registro, privacidad de los valores, MetricKit
-
-#### El problema
-Un repartidor reporta que «a veces la entrega no se envía». En el teléfono de pruebas nunca pasa. El código tiene
-`print` por todas partes, que en un teléfono ajeno no ve nadie; y cuando alguien cambia `print` por un registro
-real, escribe `"enviando \(guia) para \(cliente)"` y el nombre del cliente queda en el registro del sistema, que se
-puede extraer del teléfono con un cable. Además, el equipo no sabe si la app se cierra sola en algunos modelos.
-
-Este tema usa **la app y la cola del Tema 4** (lo que se registra), **las pruebas alojadas en la app** (Módulo 9) y
-**el manifiesto de privacidad** (Módulo 11).
-
-#### Glosario del tema
-
-**registro unificado**
-- **Definición técnica:** el sistema de registro de las plataformas de Apple; en Swift se escribe con `Logger` (módulo `os`) y se lee con la app Consola, con `log show`/`log stream` o, desde el propio proceso, con `OSLogStore`.
-- **En palabras sencillas:** la bitácora del teléfono, compartida por todas las apps y el sistema.
-- **Dónde se rompe la comparación:** no es un archivo tuyo: el sistema decide cuánto guarda y lo borra cuando hace falta espacio.
-- **Ejemplo:** `xcrun simctl spawn <simulador> log show --predicate 'subsystem == "com.academia.despacho"'`.
-- **Error típico:** `print` en código de producción: no tiene nivel, ni categoría, ni privacidad.
-
-**subsistema y categoría**
-- **Definición técnica:** dos textos que identifican el origen del mensaje: el subsistema (por convención, el identificador de la app) y la categoría (el área: `sync`, `seguridad`, `metricas`).
-- **En palabras sencillas:** la dirección del remitente: ciudad y barrio.
-- **Dónde se rompe la comparación:** no filtran nada por sí solos; sirven para buscar después.
-- **Ejemplo:** `Logger(subsystem: "com.academia.despacho", category: "sync")`.
-- **Error típico:** un `Logger()` sin subsistema: tus mensajes se mezclan con los del sistema.
-
-**nivel de registro**
-- **Definición técnica:** `debug`, `info`, `notice` (por defecto), `error` y `fault`, de menor a mayor gravedad; según Apple, `debug` no se guarda en disco, `info` solo cuando se recoge con la herramienta `log`, y desde `notice` se guardan hasta un límite.
-- **En palabras sencillas:** qué tan fuerte gritas: lo que susurras no queda grabado.
-- **Dónde se rompe la comparación:** que un mensaje no se guarde no significa que no se haya escrito: mientras está en memoria, se puede ver en vivo.
-- **Ejemplo:** «intento 3 de 6» es `notice`; «token rechazado» es `error`.
-- **Error típico:** todo en `error`, que hace imposible encontrar los errores de verdad.
-
-**privacidad de los valores**
-- **Definición técnica:** cada interpolación lleva `privacy:` `.public`, `.private` o `.private(mask: .hash)`; según Apple, por defecto los números y booleanos son públicos y los textos dinámicos y objetos se ocultan.
-- **En palabras sencillas:** qué palabras del mensaje se tachan antes de archivarlo.
-- **Dónde se rompe la comparación:** `.hash` oculta el valor pero permite ver que dos mensajes hablan del mismo dato; no lo hace anónimo para quien conozca el valor.
-- **Ejemplo:** `"enviando \(guia, privacy: .public) para \(cliente)"`: la guía se ve, el cliente no.
-- **Error típico:** marcar `.public` todo «para depurar» y olvidarlo.
-
-**MetricKit**
-- **Definición técnica:** marco que entrega a la app informes del sistema: métricas diarias (arranque, memoria, batería, bloqueos) y diagnósticos (fallos, bloqueos, CPU y disco excesivos), a través de `MXMetricManager` y un suscriptor `MXMetricManagerSubscriber` (o, desde iOS 27, de `MetricManager` con secuencias asíncronas).
-- **En palabras sencillas:** el informe médico que el teléfono escribe sobre tu app y te entrega al día siguiente.
-- **Dónde se rompe la comparación:** según Apple, las métricas llegan **como mucho una vez al día** y los diagnósticos **de inmediato desde iOS 15**; en el simulador no llega nada, así que se prueba en un iPhone real.
-- **Ejemplo:** `ReceptorMetricKit` guarda cada informe en `Application Support/diagnosticos/` para enviarlo después.
-- **Error típico:** registrar el suscriptor tarde, en una pantalla interna, y perder los informes de las sesiones que no llegaron ahí.
-
-#### CÓMO FUNCIONA
-
-##### 1. La idea en lenguaje sencillo
-
-Piensa en la caja negra de un avión. Graba lo necesario para entender un incidente después, sin que nadie tenga que
-estar mirando en vivo. No graba las conversaciones privadas de los pasajeros, y cada dato tiene su prioridad: una
-alarma vale más que un cambio de altitud rutinario.
-
-Una app en el teléfono de otra persona necesita esa caja negra. Cuando un repartidor dice «a veces la entrega no se
-envía», tú no estás ahí para mirar la pantalla. El **registro unificado** guarda mensajes con nivel y categoría
-para leerlos después. **MetricKit** agrega el informe del propio sistema: fallos, bloqueos, memoria y batería.
-
-El problema del tema reúne los dos errores típicos. `print` por todas partes, que en un teléfono ajeno no ve nadie.
-Y un registro «arreglado» que escribe el nombre del cliente en un lugar que se puede extraer con un cable.
-
-##### 2. Definición formal y vocabulario
-
-El **registro unificado** es el sistema de registro de las plataformas de Apple. En Swift escribes con `Logger`,
-del módulo `os`, y lees con la app Consola, con `log show` o desde el mismo proceso con `OSLogStore`.
-
-El **subsistema y la categoría** son dos textos que identifican el origen de cada mensaje. El subsistema es, por
-convención, el identificador de la app; la categoría es el área, como `sync` o `seguridad`.
-
-El **nivel de registro** indica la gravedad: `debug`, `info`, `notice` (el predeterminado), `error` y `fault`. El
-nivel decide también si el mensaje se guarda en disco y por cuánto tiempo.
-
-La **privacidad de los valores** se declara en cada interpolación con `privacy:`: `.public`, `.private` o
-`.private(mask: .hash)`. Al leer fuera del proceso en un dispositivo, lo privado aparece oculto.
-
-**MetricKit** es el marco que entrega a la app informes medidos por el sistema. Hay métricas agregadas, como
-tiempo de arranque o memoria, y diagnósticos de fallos, bloqueos y uso excesivo de CPU o disco.
-
-##### 3. Cómo funciona por dentro, paso a paso
-
-El registro y MetricKit son dos caminos independientes hacia el mismo objetivo:
-
-```mermaid
-flowchart LR
-    L["Registro.sync.notice(...)<br/>privacy: .public / .private / .hash"] --> U["registro unificado"]
-    U -->|"log show / Consola<br/>(otro proceso)"| V1["en un iPhone: valores privados ocultos<br/>(en el simulador, no)"]
-    U -->|"OSLogStore(scope: .currentProcessIdentifier)<br/>(el mismo proceso)"| V2["composedMessage"]
-    S["sistema: mide arranques, memoria,<br/>fallos, bloqueos"] -->|"métricas: ≤ 1 vez al día<br/>diagnósticos: de inmediato (iOS 15+)"| R["ReceptorMetricKit<br/>(MXMetricManagerSubscriber)"]
-    R --> F["Application Support/diagnosticos/*.json"]
-```
-
-1. **El compilador convierte la interpolación.** `Logger` no recibe un `String`, sino un `OSLogMessage`. El
-   compilador separa el texto fijo de los valores y anota la privacidad de cada uno.
-
-```swift
-let guia = "EN-4471"
-let cliente = "Ana Ruiz"
-Registro.sync.info("enviando \(guia, privacy: .public) para \(cliente)")
-```
-
-   El texto fijo queda en el binario como formato. En tiempo de ejecución solo viajan los dos valores,
-   cada uno con su marca. Por eso pasar un `String` ya armado no compila, como muestra la salida real.
-2. **El sistema recibe el mensaje.** Lo envía a un proceso del sistema que mantiene búferes en memoria. Escribir es
-   barato porque no se formatea el texto en ese momento.
-3. **El nivel decide si se guarda.** Según Apple, `debug` se queda en memoria y se descarta. `info` solo se guarda
-   cuando una herramienta lo está recogiendo, y desde `notice` se guarda en disco hasta un límite. En la salida
-   real, el mensaje de `debug` no apareció en ninguna lectura.
-4. **Lees desde fuera.** `log show` o la app Consola leen el almacén del sistema. En un iPhone, los valores
-   privados aparecen como `<private>`, o como un *hash* si pediste `.hash`.
-5. **Lees desde dentro.** `OSLogStore(scope: .currentProcessIdentifier)` devuelve las entradas del mismo proceso,
-   con el mensaje ya compuesto. La prueba `mensajesConPrivacidad` lo usa para comprobar que los mensajes existen.
-6. **MetricKit entrega informes.** La app registra un suscriptor al arrancar con `MXMetricManager.shared.add(_:)`.
-   El sistema mide la app en segundo plano y llama a `didReceive(_:)` con métricas o diagnósticos.
-7. **El receptor guarda y sigue.** `ReceptorMetricKit` escribe cada informe como JSON en `Application Support` y no
-   guarda estado. El sistema puede llamarlo desde cualquier hilo, y por eso es `Sendable`.
-
-##### 4. Reglas, variantes y casos límite
-
-**Privacidad por defecto.** Según Apple, los números y booleanos interpolados son públicos, y los textos dinámicos
-y los objetos son privados. El número de intento sale visible sin marcarlo; el nombre del cliente, no.
-
-**El simulador no oculta.** En la salida real, «Ana Ruiz» y el token aparecen legibles en las dos lecturas. La
-redacción de lo privado solo se comprueba en un iPhone.
-
-**`.hash` no es anonimizar.** Oculta el valor pero da el mismo *hash* para el mismo dato. Sirve para ver que dos
-mensajes hablan del mismo token; quien conozca el valor puede comprobarlo.
-
-**Nada de `.public` «para depurar».** Un dato personal marcado público queda legible en cualquier teléfono. Usa
-`.public` para identificadores internos, como la guía o un código HTTP.
-
-**Elegir el nivel.** `notice` para hitos normales, como un reintento. `error` para fallos que la app maneja.
-`fault` para algo que no debería pasar nunca, como una fijación rechazada. Todo en `error` hace imposible buscar.
-
-**Versiones.** `Logger` existe desde iOS 14; antes se usaba la función `os_log`. `OSLogStore` con alcance del
-proceso está disponible en iOS desde la versión 15. MetricKit llegó en iOS 13, los diagnósticos en iOS 14, y desde
-iOS 15 los diagnósticos llegan de inmediato.
-
-**Ritmo de MetricKit.** Las métricas llegan como mucho una vez al día. En el simulador no llega nada: la salida
-real muestra 0 informes de cada tipo. Para probar en un iPhone, Xcode permite simular informes desde el menú Debug.
-
-**La API de iOS 27.** El tema verifica que `MetricManager`, con informes como secuencias asíncronas, compila con el
-SDK de iOS 27.2. Mientras la app apoye versiones anteriores, el suscriptor clásico sigue siendo necesario.
-
-**Registra temprano.** El suscriptor va en el `init` de la app. Si lo registras en una pantalla interna, pierdes
-los informes de las sesiones que no llegaron ahí.
-
-##### 5. Relación con lo que ya sabes y lo que viene
-
-El `Logger` con subsistema ya apareció en el Módulo 10, Tema 1, junto a los signposts. Allí medía tiempos; aquí
-registra lo que pasa en teléfonos ajenos, con privacidad. MetricKit completa la medición del Módulo 10: allí medías
-en tu Mac, aquí recibes lo que miden los teléfonos de las personas.
-
-La privacidad conecta con el manifiesto del Módulo 11, Tema 4. Los informes guardados son datos que la app
-recoge, y deben ser coherentes con lo que declara.
-
-No confundas registrar con mostrar. `print` escribe en la salida estándar, que en un teléfono no ve nadie. El
-registro unificado se guarda con nivel y se consulta después.
-
-El `fault` de la fijación viene del Tema 2. El Tema 4 construye la cola de envíos. Sus reintentos son
-el tipo de evento que conviene registrar con `notice`, como «intento 3 de 6».
-
-#### Problema resuelto 3.1
-Define los registradores de la app, escribe cuatro mensajes con distintas privacidades (uno de ellos mal hecho a
-propósito) y léelos de dos formas: desde el mismo proceso con `OSLogStore` y desde fuera con `log show`. Registra un
-receptor de MetricKit al arrancar, comprueba qué hay en el simulador y verifica que la API nueva de iOS 27 compila.
-
-**Razonamiento:**
-1. `Registro` tiene un subsistema y tres categorías; nadie crea `Logger` por su cuenta.
-2. El cliente va sin `privacy:` (privado por defecto); el número de intento va sin marcar (público por defecto); el
-   token con `.private(mask: .hash)`; y el mensaje de `debug` marca el cliente como `.public`, que es lo que **no**
-   se debe hacer.
-3. `mac.sh` anota la hora antes de las pruebas y después lee el registro del simulador desde esa hora.
-4. El receptor de MetricKit es `Sendable` y no guarda estado: el sistema puede llamarlo desde cualquier hilo.
-5. La API de iOS 27 (`MetricManager`) va en un archivo aparte que solo se verifica con `swiftc -typecheck`, para
-   que un fallo ahí no impida compilar la app.
-
-```swift
-// Registro.swift — los registradores de la app. Un subsistema (la app) y una categoría por área.
-import OSLog
-
-enum Registro {
-    static let subsistema = "com.academia.despacho"
-    static let sync = Logger(subsystem: subsistema, category: "sync")
-    static let seguridad = Logger(subsystem: subsistema, category: "seguridad")
-    static let metricas = Logger(subsystem: subsistema, category: "metricas")
-}
-```
-
-```swift
-// RegistroTests.swift — mensajes con privacidad en os.Logger, y lo que el propio proceso puede leer de ellos.
-import Foundation
-import OSLog
-import Testing
-
-@testable import Despacho
-
-@Test func mensajesConPrivacidad() throws {
-    let guia = "EN-4471"
-    let cliente = "Ana Ruiz"
-    let token = "tok_9f8e7d"
-    let intento = 3
-    Registro.sync.info("enviando \(guia, privacy: .public) para \(cliente)")  // cliente: privado por defecto
-    Registro.sync.notice("intento \(intento) de 6 para \(guia, privacy: .public)")  // un Int es público por defecto
-    Registro.seguridad.error("token rechazado: \(token, privacy: .private(mask: .hash))")
-    Registro.sync.debug("cliente \(cliente, privacy: .public)")  // ← lo que NO se hace: un dato personal público
-
-    let almacen = try OSLogStore(scope: .currentProcessIdentifier)
-    let desde = almacen.position(date: Date().addingTimeInterval(-120))
-    let entradas = try almacen.getEntries(
-        at: desde, matching: NSPredicate(format: "subsystem == %@", Registro.subsistema))
-    let lineas = entradas.compactMap { $0 as? OSLogEntryLog }.map { e in
-        "[\(e.category)] \(nivel(e.level)): \(e.composedMessage)"
-    }
-    try escribirSalida("registro-oslogstore.txt", lineas)
-    #expect(lineas.contains { $0.contains("intento 3 de 6 para EN-4471") })
-}
-
-func nivel(_ n: OSLogEntryLog.Level) -> String {
-    switch n {
-    case .debug: "debug"
-    case .info: "info"
-    case .notice: "notice"
-    case .error: "error"
-    case .fault: "fault"
-    default: "otro"
-    }
-}
-```
-
-```swift
-// Diagnostico/ReceptorMetricKit.swift — recibe los informes de MetricKit y los guarda para enviarlos después.
-import Foundation
-import MetricKit
-import OSLog
-
-final class ReceptorMetricKit: NSObject, MXMetricManagerSubscriber, Sendable {
-    /// Métricas del día anterior: como mucho una vez al día, y solo en un dispositivo real.
-    func didReceive(_ payloads: [MXMetricPayload]) {
-        for informe in payloads {
-            let (desde, hasta) = (informe.timeStampBegin.formatted(.iso8601), informe.timeStampEnd.formatted(.iso8601))
-            Registro.metricas.notice("métricas de \(desde, privacy: .public) a \(hasta, privacy: .public)")
-            guardar(informe.jsonRepresentation(), prefijo: "metricas")
-        }
-    }
-
-    /// Diagnósticos (fallos, bloqueos, CPU y disco excesivos): desde iOS 15 llegan de inmediato, no una vez al día.
-    func didReceive(_ payloads: [MXDiagnosticPayload]) {
-        for informe in payloads {
-            let fallos = informe.crashDiagnostics?.count ?? 0
-            let bloqueos = informe.hangDiagnostics?.count ?? 0
-            Registro.metricas.error("diagnóstico: \(fallos) fallos, \(bloqueos) bloqueos")
-            guardar(informe.jsonRepresentation(), prefijo: "diagnostico")
-        }
-    }
-
-    private func guardar(_ json: Data, prefijo: String) {
-        guard
-            let carpeta = try? FileManager.default.url(
-                for: .applicationSupportDirectory, in: .userDomainMask,
-                appropriateFor: nil, create: true
-            )
-            .appendingPathComponent("diagnosticos", isDirectory: true)
-        else { return }
-        try? FileManager.default.createDirectory(at: carpeta, withIntermediateDirectories: true)
-        let nombre = "\(prefijo)-\(Int(Date().timeIntervalSince1970)).json"
-        try? json.write(to: carpeta.appendingPathComponent(nombre), options: .atomic)  // se sube en la próxima sincronización
-    }
-}
-```
-
-```swift
-// DespachoApp.swift — la app del módulo: arranca el receptor de MetricKit y muestra el estado de la operación.
-import MetricKit
-import SwiftUI
-
-@main
-struct DespachoApp: App {
-    private let receptor = ReceptorMetricKit()
-    private let escena = UserDefaults.standard.string(forKey: "escena")
-
-    init() {
-        MXMetricManager.shared.add(receptor)  // lo antes posible: los informes se acumulan desde aquí
-        let nombre = UserDefaults.standard.string(forKey: "escena") ?? "real"
-        Registro.sync.notice("arranque, escena \(nombre, privacy: .public)")
-    }
-
-    var body: some Scene {
-        WindowGroup {
-            RaizDespacho(escena: escena)
-        }
-    }
-}
-
-struct RaizDespacho: View {
-    let escena: String?
-    @State private var cola = ColaSalida.Contenido()
-    @State private var haySesion = false
-
-    var body: some View {
-        PantallaOperacion(haySesion: haySesion, cola: cola, ahora: Date())
-            .task {
-                let sesion = Sesion(almacen: AlmacenLlavero(servicio: Registro.subsistema))
-                if escena == "cola" {
-                    try? sesion.iniciar(token: "tok_demo")
-                    cola = .ejemplo(Date())
-                } else {
-                    let archivo = URL.applicationSupportDirectory.appendingPathComponent("cola.json")
-                    cola = await ColaSalida(archivo: archivo).contenido
-                }
-                haySesion = (try? sesion.autorizacion()) != nil
-            }
-    }
-}
-```
-
-```swift
-// MetricKitTests.swift — qué tiene MetricKit en el simulador (spoiler: nada que leer).
-import Foundation
-import MetricKit
-import Testing
-
-@testable import Despacho
-
-@Test func metricKitEnElSimulador() throws {
-    let gestor = MXMetricManager.shared
-    let receptor = ReceptorMetricKit()
-    gestor.add(receptor)
-    defer { gestor.remove(receptor) }
-    try escribirSalida(
-        "metrickit.txt",
-        [
-            "informes de métricas anteriores: \(gestor.pastPayloads.count)",
-            "informes de diagnóstico anteriores: \(gestor.pastDiagnosticPayloads.count)",
-        ])
-}
-```
-
-```swift
-// comprobaciones/MetricManager27.swift — la API nueva de MetricKit en iOS 27 (solo se verifica que compila).
-import Foundation
-import MetricKit
-
-@available(iOS 27.0, *)
-enum ReceptorMetricas27 {
-    /// En iOS 27, MetricManager entrega los informes como secuencias asíncronas, sin delegado.
-    static func escuchar(_ gestor: MetricManager) -> Task<Void, Never> {
-        Task.detached {
-            for await informe in gestor.diagnosticReports {
-                let json = (try? JSONEncoder().encode(informe)) ?? Data()
-                Registro.metricas.error("diagnóstico (iOS 27): \(json.count) bytes")
-            }
-        }
-    }
-}
-```
-
-Lo que el propio proceso lee con `OSLogStore`:
-
-```text
-[sync] notice: arranque, escena real
-[sync] info: enviando EN-4471 para Ana Ruiz
-[sync] notice: intento 3 de 6 para EN-4471
-[seguridad] error: token rechazado: tok_9f8e7d
-[seguridad] fault: fijación rechazada para www.apple.com
-```
-
-Lo que ve cualquiera con acceso al dispositivo (`log show` sobre el simulador):
-
-```text
-$ xcrun simctl spawn "$SIM" log show --start "$INICIO" --info --debug --style compact --predicate "subsystem == \"com.academia.despacho\""
-getpwuid_r did not find a match for uid 501
-Timestamp               Ty Process[PID:TID]
-2026-11-25 05:43:02.475 Df Despacho[86413:25f6dd] [com.academia.despacho:sync] arranque, escena real
-2026-11-25 05:43:03.721 I  Despacho[86413:25f73f] [com.academia.despacho:sync] enviando EN-4471 para Ana Ruiz
-2026-11-25 05:43:03.721 Df Despacho[86413:25f73f] [com.academia.despacho:sync] intento 3 de 6 para EN-4471
-2026-11-25 05:43:03.727 E  Despacho[86413:25f73f] [com.academia.despacho:seguridad] token rechazado: tok_9f8e7d
-2026-11-25 05:43:04.529 F  Despacho[86413:25f73c] [com.academia.despacho:seguridad] fijación rechazada para www.apple.com
-```
-
-MetricKit en el simulador y la API de iOS 27:
-
-```text
-informes de métricas anteriores: 0
-informes de diagnóstico anteriores: 0
-```
-
-```text
-$ xcrun --sdk iphonesimulator swiftc -typecheck -swift-version 6 -parse-as-library -module-name Despacho -target "$OBJETIVO" $(find app/App -name "*.swift") comprobaciones/MetricManager27.swift && echo "compila con el SDK de iOS $(xcrun --sdk iphonesimulator --show-sdk-version)"
-compila con el SDK de iOS 27.2
-```
-
-Y un error típico al pasar a `Logger` (en `errores/mac/LoggerConTexto.swift`):
-
-```swift
-// errores/mac/LoggerConTexto.swift — ERROR A PROPÓSITO: armar el mensaje antes y pasárselo a Logger.
-import OSLog
-
-func registrarMal(_ guia: String) {
-    let mensaje = "enviando \(guia)"
-    Registro.sync.info(mensaje)
-}
-```
-
-```text
-$ xcrun --sdk iphonesimulator swiftc -typecheck -swift-version 6 -parse-as-library -module-name Despacho -target "$OBJETIVO" $(find app/App -name "*.swift") errores/mac/LoggerConTexto.swift
-errores/mac/LoggerConTexto.swift:6:24: error: cannot convert value of type 'String' to expected argument type 'OSLogMessage'
-4 | func registrarMal(_ guia: String) {
-5 |     let mensaje = "enviando \(guia)"
-6 |     Registro.sync.info(mensaje)
-  |                        `- error: cannot convert value of type 'String' to expected argument type 'OSLogMessage'
-7 | }
-8 | 
-[código de salida: 1]
-```
-
-**Explicación por partes.**
-- **El hallazgo, en el simulador:** ni `OSLogStore` ni `log show` ocultaron nada. «Ana Ruiz» (sin `privacy:`, privado
-  por defecto) y «tok_9f8e7d» (`.private(mask: .hash)`) salen legibles en las dos lecturas. En el simulador no se
-  puede comprobar la redacción de datos privados: hay que mirarla en un iPhone real, con la app Consola de la Mac o
-  `log collect`, antes de confiar en ella. Lo que sí se comprueba es lo que el código **pide**: nombre y token
-  privados, guía e intento públicos.
-- **El mensaje de `debug` no apareció en ninguna de las dos lecturas**, aunque `log show` se ejecutó con `--debug`:
-  como dice la tabla de Apple, ese nivel no se guarda, y cuando se leyó el registro ya no estaba. Los demás niveles
-  sí: `log show` marca cada línea con su tipo (`Df` para el `notice` por defecto, `I` info, `E` error, `F` fault),
-  con proceso, hilo, subsistema y categoría. La primera línea («getpwuid_r did not find a match for uid 501») es un
-  aviso del propio `log` dentro del simulador, no de la app.
-- **Otras entradas:** «arranque, escena real» es de la app anfitriona al arrancar, y «fijación rechazada para
-  www.apple.com» la escribió el delegado del Tema 2 durante su prueba.
-- **MetricKit:** 0 informes de métricas y 0 de diagnóstico en el simulador, como se esperaba; el receptor se
-  registró y se quitó sin errores. La API de iOS 27 (`MetricManager` con `diagnosticReports`) compiló: «compila con
-  el SDK de iOS 27.2».
-- **El error de `Logger`:** `cannot convert value of type 'String' to expected argument type 'OSLogMessage'`, en la
-  línea 6. `Logger` no recibe un `String` ya armado: recibe una interpolación que el compilador convierte
-  en un formato con marcas de privacidad. Por eso hay que escribir la interpolación dentro de la llamada.
-
-> **Error común.** Armar el mensaje antes (`let mensaje = "enviando \(guia)"`) y pasarlo a `Logger`. No compila; y
-> la «solución» `logger.info("\(mensaje)")` compila pero oculta todo el mensaje (es un texto dinámico, privado por
-> defecto), o lo publica entero si se marca `.public`. Escribe la interpolación en la llamada y marca cada valor.
-
-> **Error común.** Dar por hecho que lo privado se oculta porque así se ve en el simulador, o al revés, marcar
-> `.public` un dato personal «solo mientras depuro». En el simulador de este tema nada se ocultó; la protección real
-> solo se comprueba en un dispositivo, y un `.public` olvidado sí queda legible en todos.
-
-> **Buena práctica.** Registra identificadores internos (la guía, un número de intento, un código HTTP) como
-> públicos, y los datos de personas como privados o con `.hash`. Así el registro sirve para investigar sin exponer a
-> nadie, como pide la revisión de privacidad del Módulo 11.
-
-> **Prevenir errores.** Registra el suscriptor de MetricKit en el inicializador de la app, y prueba en un iPhone real
-> que los informes llegan sin esperar un día: con la app enlazada a MetricKit y ejecutándose desde Xcode en el
-> dispositivo, el menú Debug › MetricKit › Simulate MetricKit Payloads los genera. En Xcode 27 el menú cambió de
-> lugar (antes era Debug › Simulate MetricKit Payloads), según respondió un ingeniero de Apple en los foros de
-> desarrolladores.
-
-#### Checkpoint 3.1
-¿Por qué `ReceptorMetricKit` puede declararse `Sendable` sin `Mutex`?
-
-Respuesta: porque no tiene propiedades mutables: sus métodos solo leen el informe que reciben, escriben en el
-registro (`Logger` es `Sendable`) y guardan un archivo con un nombre nuevo. No hay estado compartido que proteger,
-aunque el sistema lo llame desde otro hilo.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Los registradores
-Crea `Registro.swift` y reemplaza en tu app cada `print` por un `Logger` con categoría y nivel.
-
-#### Paso 2 · Las privacidades
-Crea `RegistroTests.swift`, ejecútalo en el simulador y lee el registro con `xcrun simctl spawn booted log show
---last 5m --info --debug --predicate 'subsystem == "com.academia.despacho"'`.
-
-#### Paso 3 · En vivo
-Ejecuta `xcrun simctl spawn booted log stream --level debug --predicate 'subsystem == "com.academia.despacho"'`
-en una terminal y abre la app. ¿Qué mensaje aparece al arrancar?
-
-#### Paso 4 · El error de `Logger`
-Copia `LoggerConTexto.swift` a la app, compila, lee el error y bórralo.
-
-#### Paso 5 · MetricKit en un iPhone
-Si tienes un iPhone y una cuenta (aunque sea gratuita), ejecuta la app en él desde Xcode, usa Debug › MetricKit ›
-Simulate MetricKit Payloads y busca los archivos en `Application Support/diagnosticos/` (Window › Devices and
-Simulators › la app › Download Container).
-
-#### Resumen
-- El **registro unificado** se escribe con `Logger`, organizado por **subsistema y categoría**.
-- El **nivel** decide qué se guarda; `debug` e `info` no llegan al disco por defecto.
-- La **privacidad** se marca en cada valor; los textos son privados por defecto.
-- **MetricKit** entrega métricas diarias y diagnósticos inmediatos a un suscriptor registrado al arrancar.
-
-#### Ejercicio verificable 1
-Básico. ¿Qué mensaje registra la app al arrancar y con qué nivel?
-
-Respuesta esperada: «arranque, escena real» (o el nombre de la escena) con nivel `notice`, en la categoría `sync`.
-
-#### Ejercicio verificable 2
-Intermedio. Según la documentación de Apple, ¿se guardan en disco los mensajes `debug`? ¿Y los `info`?
-
-Respuesta esperada: los `debug`, no; los `info`, solo cuando se recogen con la herramienta `log`.
-
-#### Ejercicio verificable 3
-Reto. ¿Con qué frecuencia llegan las métricas de MetricKit y con qué frecuencia los diagnósticos, desde iOS 15?
-
-Respuesta esperada: las métricas, como mucho una vez al día (pueden llegar varias cargas si vienen de fuentes
-distintas); los diagnósticos, de inmediato.
-
-#### En el trabajo
-Los equipos definen una política de registro (qué categorías, qué nivel para qué, qué es público) y la revisan en
-cada cambio. Los informes de MetricKit se suben al servidor propio o a un servicio de reportes junto con la versión
-de la app, y alimentan el tablero de estabilidad que se revisa después de cada publicación.
-
-</details>
-
-### Tema 4: Sincronización con reintentos: cola de salida, retroceso e idempotencia · Avanzado · 50 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- guardar en una cola persistente las acciones hechas sin conexión;
-- decidir por código de respuesta si reintentar, dar por enviado o descartar;
-- calcular la espera con retroceso exponencial, tope, azar y `Retry-After`;
-- usar una clave de idempotencia para que un reintento nunca aplique dos veces la misma entrega.
-
-**Conceptos clave:** cola de salida, error transitorio, retroceso exponencial con azar, clave de idempotencia, carta muerta
-
-#### El problema
-En el Módulo 12, marcar una entrega sin señal fallaba con un aviso y la persona tenía que acordarse de volver a
-intentarlo. Ahora la app guarda la acción y la envía sola cuando hay red. Pero aparecen tres problemas nuevos: si la
-app reintenta cada segundo, mil teléfonos que recuperan la señal a la vez tumban el servidor; si la respuesta del
-servidor se pierde por el camino, el reintento registra la entrega dos veces; y una entrega que el servidor rechaza
-para siempre (un 400) se reintentaría eternamente.
-
-Este tema usa **actores y `Task.sleep`** (Módulo 4), **`URLSession`** (Módulo 5), **la copia local del Módulo 12**
-(misma idea: JSON atómico) y **el registro del Tema 3**.
-
-#### Glosario del tema
-
-**cola de salida**
-- **Definición técnica:** actor `ColaSalida` que guarda en un JSON atómico los `EnvioPendiente` (guía, clave, intentos, próximo intento, último resultado) y los fallidos.
-- **En palabras sencillas:** la bandeja de «por enviar» del correo.
-- **Dónde se rompe la comparación:** el orden importa y se conserva; un correo se puede enviar en cualquier orden, una entrega quizá no.
-- **Ejemplo:** `laColaSobreviveAUnReinicio`: otra `ColaSalida` con el mismo archivo ve la guía pendiente.
-- **Error típico:** guardar la cola solo en memoria: si el sistema cierra la app, la entrega se pierde.
-
-**error transitorio**
-- **Definición técnica:** fallo que puede desaparecer solo: sin respuesta, 408, 429 y 5xx; los demás 4xx son definitivos (`Decision.para`).
-- **En palabras sencillas:** «ahora no» frente a «nunca».
-- **Dónde se rompe la comparación:** un 401 (token vencido) es definitivo para ese envío, pero se arregla renovando la sesión; merece su propio manejo.
-- **Ejemplo:** 503 → reintentar; 400 → descartar.
-- **Error típico:** reintentar cualquier error, también los 400.
-
-**retroceso exponencial con azar**
-- **Definición técnica:** espera `base·2^(intento−1)` con un tope, de la que la mitad es fija y la otra mitad aleatoria («equal jitter»); si el servidor manda `Retry-After`, se espera al menos eso.
-- **En palabras sencillas:** cada vez esperas el doble, y no todos a la vez.
-- **Dónde se rompe la comparación:** el azar no hace la espera más corta en promedio; la reparte en el tiempo.
-- **Ejemplo:** con base 1 y tope 10, sin azar las esperas máximas son 1, 2, 4, 8, 10, 10 s.
-- **Error típico:** reintentar en un bucle sin espera, o con la misma espera fija para todos.
-
-**clave de idempotencia**
-- **Definición técnica:** identificador único de la acción (`EnvioPendiente.id`), enviado en la cabecera `Idempotency-Key` en **todos** sus reintentos; el servidor recuerda las claves y no aplica dos veces la misma.
-- **En palabras sencillas:** el número de radicado: si lo traes dos veces, es el mismo trámite.
-- **Dónde se rompe la comparación:** solo funciona si el servidor la respeta; la app sola no puede garantizarlo.
-- **Ejemplo:** `EN-4472` se envió dos veces con `clave-EN-4472` y el servidor la aplicó una sola vez.
-- **Error típico:** generar la clave en cada intento (`UUID()` dentro de `enviar`).
-
-**carta muerta**
-- **Definición técnica:** lista `fallidos` de la cola, a donde van los envíos descartados o que agotaron los intentos, con el motivo; ya no se reintentan solos.
-- **En palabras sencillas:** la bandeja de «devueltos», para que una persona decida.
-- **Dónde se rompe la comparación:** no es un error silencioso: la interfaz los muestra (captura de abajo).
-- **Ejemplo:** `EN-4471 (el servidor rechazó el envío (400))`.
-- **Error típico:** borrar los fallidos sin avisar a nadie.
-
-#### CÓMO FUNCIONA
-
-##### 1. La idea en lenguaje sencillo
-
-Piensa en una carta certificada que no pudo entregarse porque no había nadie en casa. El cartero no la bota ni
-vuelve cada cinco minutos: deja un aviso, vuelve mañana y, si tampoco, pasado mañana. Si la dirección no existe, la
-devuelve al remitente con el motivo. Y el número de radicado impide que la misma carta se registre dos veces.
-
-La app de reparto necesita ese mismo comportamiento cuando marcas una entrega en un sótano sin señal. En el Módulo
-12 la acción simplemente fallaba. Ahora se guarda en una **cola de salida** y se envía sola cuando hay red.
-
-El problema del tema muestra que guardar y reintentar no basta. Si mil teléfonos reintentan cada segundo, tumban
-el servidor. Si la respuesta se pierde, el reintento duplica la entrega. Y un rechazo definitivo se reintentaría
-para siempre. Cada problema tiene su pieza: **retroceso** con azar, **clave de idempotencia** y **carta muerta**.
-
-##### 2. Definición formal y vocabulario
-
-La **cola de salida** es el actor `ColaSalida`. Guarda en un JSON atómico los `EnvioPendiente`, con guía, clave,
-intentos, próximo intento y último resultado, más la lista de fallidos.
-
-Un **error transitorio** es un fallo que puede desaparecer solo: sin respuesta, 408, 429 y cualquier 5xx. Los
-demás 4xx son definitivos: repetir la misma petición no cambiará la respuesta. `Decision.para` aplica esa regla.
-
-El **retroceso exponencial con azar** calcula la espera como `base·2^(intento−1)`, con un tope. La mitad de esa
-espera es fija y la otra mitad aleatoria, la variante llamada *equal jitter*. Si el servidor envía `Retry-After`, se
-espera al menos eso.
-
-La **clave de idempotencia** es el identificador único de la acción, `EnvioPendiente.id`. Viaja en la cabecera
-`Idempotency-Key` en todos los reintentos, y el servidor la usa para no aplicar dos veces lo mismo.
-
-La **carta muerta** es la lista `fallidos`. Allí van los envíos descartados o que agotaron los intentos, con su
-motivo, para que una persona decida.
-
-##### 3. Cómo funciona por dentro, paso a paso
-
-El sincronizador recorre la cola y decide envío por envío:
-
-```mermaid
-flowchart TB
-    Q["ColaSalida.pendientes<br/>(JSON atómico)"] --> P["Sincronizador.pasada(ahora:)"]
-    P --> T["TransporteHTTP.enviar<br/>Idempotency-Key = envio.id"]
-    T --> D{"Decision.para(respuesta)"}
-    D -->|"2xx"| OK["quitar de pendientes"]
-    D -->|"otro 4xx"| F["fallidos (carta muerta)"]
-    D -->|"sin respuesta · 408 · 429 · 5xx"| R{"¿intentos ≥ máximo?"}
-    R -->|"sí"| F
-    R -->|"no"| W["próximo = ahora + espera(intento, Retry-After, azar)"]
-    W --> Q
-```
-
-1. **La acción entra a la cola.** `agregar` crea un `EnvioPendiente` con un `id` nuevo y guarda el archivo de
-   inmediato. Si el sistema cierra la app un segundo después, la entrega sigue ahí al volver.
-2. **Una pasada recorre lo que toca.** Toma, en orden, los envíos cuyo `proximoIntento` ya llegó. El orden se
-   conserva porque una entrega puede depender de otra.
-3. **El transporte envía con la clave.** `TransporteHTTP` arma un `POST` y agrega `Idempotency-Key` con el `id` del
-   envío y el token del Tema 1 en `Authorization`. Si no hay respuesta, devuelve `codigo: nil`.
-4. **La decisión es pura.** Este es el núcleo de la regla:
-
-```swift
-guard let codigo = r.codigo else { return .reintentar }
-switch codigo {
-case 200..<300: return .listo
-case 408, 429, 500..<600: return .reintentar
-default: return .descartar("el servidor rechazó el envío (\(codigo))")
-}
-```
-
-   Sin código significa que no hubo respuesta, así que se reintenta. Un 400 o un 404 van directo a la carta
-   muerta, porque repetirlos no los arregla.
-5. **La espera crece y se dispersa.** `espera` calcula el retroceso, aplica el tope y mezcla la parte fija con la
-   aleatoria. Con base 1 y tope 10, los máximos sin azar son 1, 2, 4, 8, 10 y 10 segundos.
-6. **Sin red, la pasada se detiene.** Si un envío no obtuvo respuesta, los siguientes también fallarían. La pasada
-   corta ahí y devuelve la fecha del próximo intento; `vaciar()` duerme hasta entonces con `Task.sleep`.
-7. **El servidor reconoce la clave.** En la demostración, el primer envío de EN-4472 se aplicó pero su respuesta
-   llegó tarde. El reintento llevó la misma clave, y el servidor respondió 200 sin aplicarlo otra vez.
-
-##### 4. Reglas, variantes y casos límite
-
-**Qué es idempotente.** Según la especificación de HTTP (RFC 9110), GET, PUT y DELETE son idempotentes y POST no.
-Marcar una entrega es un POST, así que la idempotencia la aporta la clave, no el método.
-
-**La clave nace con la acción.** Si generas un `UUID()` dentro de `enviar`, cada reintento parece una acción
-nueva. La clave se crea una vez, al agregar a la cola, y se guarda con el envío.
-
-**El servidor debe respetarla.** La cabecera `Idempotency-Key` es una propuesta del IETF en curso, no un estándar
-cerrado. La app sola no garantiza nada: el servidor debe recordar las claves durante un tiempo razonable.
-
-**`Retry-After`.** Puede venir en segundos o como fecha HTTP. Acompaña a 429 (demasiadas peticiones) y a 503. La
-política toma el mayor entre su propio cálculo y lo que pide el servidor: en la demostración, 1,00 s en vez de
-0,6 s.
-
-**Por qué el azar.** Si todos esperan exactamente lo mismo, los que perdieron la señal juntos vuelven juntos. El
-azar no acorta la espera promedio: la reparte en el tiempo.
-
-**El 401 es especial.** Un token vencido es definitivo para ese envío, pero se arregla renovando la sesión. Merece
-su propio manejo antes de llegar a la carta muerta.
-
-**Tope de intentos.** Tras `maximoIntentos`, un error transitorio también va a fallidos. Sin tope, un servidor
-caído durante días llenaría la cola de reintentos inútiles.
-
-**Cuándo lanzar una pasada.** El tema la ejecuta con `vaciar()`. En una app real se dispara al volver al primer
-plano, al recuperar la red o en una tarea de segundo plano. Esa parte depende de las API del sistema.
-
-##### 5. Relación con lo que ya sabes y lo que viene
-
-Este tema completa la app del Módulo 12. Allí `RepositorioEntregas.marcarEntregada` fallaba sin conexión; aquí la
-acción espera en la cola. La cola usa el mismo JSON atómico que la copia local del Módulo 12, Tema 2.
-
-Los actores y `Task.sleep` vienen del Módulo 4. Los reintentos con tiempo de espera del Módulo 5, Tema 3, eran
-para una sola petición en curso. Aquí sobreviven a que la app se cierre y se coordinan para muchos teléfonos.
-
-No confundas `enviando` del Módulo 12, Tema 3, con la clave de idempotencia. `enviando` evita el doble toque en un
-teléfono; la clave evita la doble aplicación en el servidor, venga de donde venga.
-
-Las piezas del módulo se encuentran aquí. El token sale del llavero del Tema 1, en segundo plano gracias a
-`AfterFirstUnlock`. El transporte puede usar la sesión con fijación del Tema 2. El Proyecto 50 integra todo.
-
-#### Problema resuelto 4.1
-Escribe la cola, la política de reintentos y el sincronizador. Pruébalos con un transporte de guion y con el
-servidor de desarrollo, y ejecuta una demostración con tres guías contra un servidor que responde, en orden, 503,
-429 con `Retry-After: 1`, una respuesta que llega tarde y 400.
-
-**Razonamiento:**
-1. La cola es un actor que guarda en cada cambio; al crearla lee el archivo si existe.
-2. `Decision.para` es pura y se prueba con una tabla de códigos.
-3. `PoliticaReintentos.espera` recibe el azar como parámetro: las pruebas lo fijan en 0 o 1 y la demostración en
-   0,5, para que la salida se pueda comparar.
-4. El sincronizador no sabe de HTTP: usa un `Transporte`. Las pruebas usan uno de guion que anota las claves.
-5. El servidor de desarrollo sigue un «plan» de respuestas y recuerda las claves; el paso `lento` aplica la entrega
-   pero tarda 1,5 s en responder, y el cliente se rinde al segundo: la respuesta se pierde, como en un túnel.
-
-```swift
-// Sincronizacion/EnvioPendiente.swift — una acción hecha sin señal que espera llegar al servidor.
-import Foundation
-
-public struct EnvioPendiente: Codable, Sendable, Equatable, Identifiable {
-    /// También es la clave de idempotencia: la misma en todos los reintentos de esta acción.
-    public let id: String
-    public let guia: String
-    public let creado: Date
-    public var intentos: Int = 0
-    public var proximoIntento: Date
-    public var ultimoResultado: String?
-
-    public init(id: String = UUID().uuidString, guia: String, creado: Date) {
-        self.id = id
-        self.guia = guia
-        self.creado = creado
-        proximoIntento = creado
-    }
-}
-
-/// Cola persistente: lo pendiente sobrevive a que la app se cierre (o el sistema la mate) antes de enviar.
-public actor ColaSalida {
-    public struct Contenido: Codable, Sendable, Equatable {
-        public var pendientes: [EnvioPendiente] = []
-        public var fallidos: [EnvioPendiente] = []  // la «carta muerta»: ya no se reintentan solos
-    }
-
-    private let archivo: URL
-    public private(set) var contenido: Contenido
-
-    public init(archivo: URL) {
-        self.archivo = archivo
-        let decodificador = JSONDecoder()
-        decodificador.dateDecodingStrategy = .iso8601
-        contenido =
-            (try? Data(contentsOf: archivo)).flatMap { try? decodificador.decode(Contenido.self, from: $0) }
-            ?? Contenido()
-    }
-
-    public func agregar(_ envio: EnvioPendiente) throws {
-        contenido.pendientes.append(envio)
-        try guardar()
-    }
-
-    func actualizar(_ cambio: (inout Contenido) -> Void) throws {
-        cambio(&contenido)
-        try guardar()
-    }
-
-    private func guardar() throws {
-        let codificador = JSONEncoder()
-        codificador.dateEncodingStrategy = .iso8601
-        try codificador.encode(contenido).write(to: archivo, options: .atomic)
-    }
-}
-```
-
-```swift
-// Sincronizacion/Reintentos.swift — cuándo reintentar, cuánto esperar y cuándo rendirse.
-import Foundation
-
-/// Lo que respondió el servidor a un envío. `codigo == nil`: no hubo respuesta (sin red, tiempo agotado).
-public struct RespuestaEnvio: Sendable, Equatable {
-    public let codigo: Int?
-    public let reintentarEn: TimeInterval?  // la cabecera Retry-After, en segundos
-
-    public init(codigo: Int?, reintentarEn: TimeInterval? = nil) {
-        self.codigo = codigo
-        self.reintentarEn = reintentarEn
-    }
-}
-
-public enum Decision: Equatable, Sendable {
-    case listo
-    case reintentar
-    case descartar(String)
-
-    /// 2xx: listo. Sin respuesta, 408, 429 y 5xx: transitorio, se reintenta. Otro 4xx: no mejorará repitiendo.
-    public static func para(_ r: RespuestaEnvio) -> Decision {
-        guard let codigo = r.codigo else { return .reintentar }
-        switch codigo {
-        case 200..<300: return .listo
-        case 408, 429, 500..<600: return .reintentar
-        default: return .descartar("el servidor rechazó el envío (\(codigo))")
-        }
-    }
-}
-
-/// Retroceso exponencial con «jitter»: base·2^(intento-1), con tope, y una parte al azar para que mil teléfonos
-/// que perdieron la señal a la vez no vuelvan todos en el mismo segundo.
-public struct PoliticaReintentos: Sendable {
-    public var base: TimeInterval = 1
-    public var tope: TimeInterval = 60
-    public var maximoIntentos = 6
-
-    public init(base: TimeInterval = 1, tope: TimeInterval = 60, maximoIntentos: Int = 6) {
-        self.base = base
-        self.tope = tope
-        self.maximoIntentos = maximoIntentos
-    }
-
-    /// `azar` entre 0 y 1. Espera = mitad fija + mitad al azar del retroceso («equal jitter»).
-    /// Si el servidor dijo Retry-After, se espera al menos eso.
-    public func espera(intento: Int, reintentarEn: TimeInterval?, azar: Double) -> TimeInterval {
-        let retroceso = min(tope, base * pow(2, Double(intento - 1)))
-        let conAzar = retroceso / 2 + retroceso / 2 * azar
-        return max(conAzar, reintentarEn ?? 0)
-    }
-}
-```
-
-```swift
-// Sincronizacion/Sincronizador.swift — vacía la cola respetando la política. No sabe de HTTP: usa un Transporte.
-import Foundation
-
-public protocol Transporte: Sendable {
-    func enviar(_ envio: EnvioPendiente) async -> RespuestaEnvio
-}
-
-public actor Sincronizador {
-    private let cola: ColaSalida
-    private let transporte: any Transporte
-    private let politica: PoliticaReintentos
-    private let azar: @Sendable () -> Double
-    private let registrar: @Sendable (String) -> Void
-
-    public init(
-        cola: ColaSalida, transporte: any Transporte, politica: PoliticaReintentos = .init(),
-        azar: @escaping @Sendable () -> Double = { Double.random(in: 0...1) },
-        registrar: @escaping @Sendable (String) -> Void = { _ in }
-    ) {
-        self.cola = cola
-        self.transporte = transporte
-        self.politica = politica
-        self.azar = azar
-        self.registrar = registrar
-    }
-
-    /// Una pasada: envía, en orden, lo que ya tocaba. Devuelve cuándo conviene la próxima pasada (o nil si no
-    /// queda nada pendiente). Si no hay red, no sigue intentando los demás en esta pasada.
-    @discardableResult
-    public func pasada(ahora: Date) async throws -> Date? {
-        recorrido: for envio in await cola.contenido.pendientes where envio.proximoIntento <= ahora {
-            let respuesta = await transporte.enviar(envio)
-            let intento = envio.intentos + 1
-            let texto = respuesta.codigo.map(String.init) ?? "sin respuesta"
-            switch Decision.para(respuesta) {
-            case .listo:
-                registrar("\(envio.guia) intento \(intento) → \(texto): enviado")
-                try await cola.actualizar { $0.pendientes.removeAll { $0.id == envio.id } }
-            case .descartar(let motivo):
-                registrar("\(envio.guia) intento \(intento) → \(texto): descartado, \(motivo)")
-                try await mover(envio, intento: intento, resultado: motivo)
-            case .reintentar where intento >= politica.maximoIntentos:
-                registrar("\(envio.guia) intento \(intento) → \(texto): sin más intentos")
-                try await mover(envio, intento: intento, resultado: "\(intento) intentos sin éxito (\(texto))")
-            case .reintentar:
-                let espera = politica.espera(intento: intento, reintentarEn: respuesta.reintentarEn, azar: azar())
-                registrar(
-                    "\(envio.guia) intento \(intento) → \(texto): reintento en "
-                        + String(format: "%.2f", espera) + " s")
-                try await cola.actualizar { c in
-                    guard let i = c.pendientes.firstIndex(where: { $0.id == envio.id }) else { return }
-                    c.pendientes[i].intentos = intento
-                    c.pendientes[i].proximoIntento = ahora.addingTimeInterval(espera)
-                    c.pendientes[i].ultimoResultado = texto
-                }
-                if respuesta.codigo == nil { break recorrido }  // sin red: los demás también fallarían
-            }
-        }
-        return await cola.contenido.pendientes.map(\.proximoIntento).min()
-    }
-
-    private func mover(_ envio: EnvioPendiente, intento: Int, resultado: String) async throws {
-        try await cola.actualizar { c in
-            c.pendientes.removeAll { $0.id == envio.id }
-            var fallido = envio
-            fallido.intentos = intento
-            fallido.ultimoResultado = resultado
-            c.fallidos.append(fallido)
-        }
-    }
-
-    /// Repite pasadas, durmiendo hasta la siguiente, hasta vaciar la cola (para la demostración y las pruebas).
-    public func vaciar() async throws {
-        while let siguiente = try await pasada(ahora: Date()) {
-            let espera = siguiente.timeIntervalSinceNow
-            if espera > 0 { try await Task.sleep(for: .milliseconds(Int(espera * 1000))) }
-        }
-    }
-}
-```
-
-```swift
-// Sincronizacion/TransporteHTTP.swift — el envío real: POST con clave de idempotencia y token de sesión.
-import Foundation
-
-#if canImport(FoundationNetworking)
-    import FoundationNetworking
-#endif
-
-public struct TransporteHTTP: Transporte {
-    let base: URL
-    let sesion: URLSession
-    let autorizacion: @Sendable () -> String?
-
-    public init(base: URL, sesion: URLSession, autorizacion: @escaping @Sendable () -> String? = { nil }) {
-        self.base = base
-        self.sesion = sesion
-        self.autorizacion = autorizacion
-    }
-
-    public func enviar(_ envio: EnvioPendiente) async -> RespuestaEnvio {
-        var peticion = URLRequest(url: base.appendingPathComponent("entregas/\(envio.guia)/entregar"))
-        peticion.httpMethod = "POST"
-        // La misma clave en cada reintento: si el servidor ya aplicó la entrega, la reconoce y no la repite.
-        peticion.setValue(envio.id, forHTTPHeaderField: "Idempotency-Key")
-        if let token = autorizacion() { peticion.setValue(token, forHTTPHeaderField: "Authorization") }
-        do {
-            let (_, respuesta) = try await sesion.data(for: peticion)
-            let http = respuesta as? HTTPURLResponse
-            let reintentar = http?.value(forHTTPHeaderField: "Retry-After").flatMap(TimeInterval.init)
-            return RespuestaEnvio(codigo: http?.statusCode, reintentarEn: reintentar)
-        } catch {
-            return RespuestaEnvio(codigo: nil)  // sin red, tiempo agotado, conexión cortada…
-        }
-    }
-}
-```
-
-```swift
-// ServidorEntregas.swift — recibe las entregas marcadas. Sigue un «plan» de fallos para cada petición nueva
-// y recuerda las claves de idempotencia: una clave repetida no aplica la entrega dos veces.
-import Foundation
-import Synchronization
-
-public final class ServidorEntregas: Sendable {
-    struct Estado {
-        var plan: [String]
-        var siguiente = 0
-        var claves: [String: String] = [:]  // clave de idempotencia → guía
-        var aplicadas: [String: Int] = [:]  // guía → cuántas veces se aplicó
-    }
-
-    /// Mutex no se puede copiar: vive dentro de una clase que el servidor y el manejador comparten.
-    final class Libro: Sendable {
-        let estado: Mutex<Estado>
-        init(plan: [String]) { estado = Mutex(Estado(plan: plan)) }
-    }
-
-    private let libro: Libro
-    public let http: ServidorHTTP
-
-    /// `plan`: una respuesta por cada petición con clave nueva: "503", "429:2" (con Retry-After: 2), "400",
-    /// "lento" (aplica, pero tarda 1,5 s en responder) u "ok". Cuando se acaba, todo es "ok".
-    public init(puerto: UInt16, plan: [String], registrar: (@Sendable (String) -> Void)? = nil) {
-        let libro = Libro(plan: plan)
-        self.libro = libro
-        http = ServidorHTTP(puerto: puerto) { p in
-            let r = ServidorEntregas.responder(p, libro)
-            let repetida = String(decoding: r.cuerpo, as: UTF8.self).contains(#""repetida":true"#)
-            registrar?(
-                "\(p.metodo) \(p.ruta) [\(p.cabeceras["idempotency-key"] ?? "sin clave")] → \(r.codigo)"
-                    + (repetida ? " (clave repetida: no se aplica otra vez)" : ""))
-            return r
-        }
-    }
-
-    public func iniciar() throws { try http.iniciar() }
-    public func detener() { http.detener() }
-    public var aplicadas: [String: Int] { libro.estado.withLock { $0.aplicadas } }
-
-    static func responder(_ p: Peticion, _ libro: Libro) -> Respuesta {
-        let partes = p.ruta.split(separator: "/").map(String.init)
-        if p.metodo == "GET" && p.ruta == "/_aplicadas" {
-            let aplicadas = libro.estado.withLock { $0.aplicadas }.sorted { $0.key < $1.key }
-            return .json("{" + aplicadas.map { "\"\($0.key)\":\($0.value)" }.joined(separator: ",") + "}")
-        }
-        guard p.metodo == "POST", partes.count == 3, partes[0] == "entregas", partes[2] == "entregar" else {
-            return .json(#"{"error":"no encontrado"}"#, codigo: 404)
-        }
-        let guia = partes[1]
-        guard let clave = p.cabeceras["idempotency-key"] else {
-            return .json(#"{"error":"falta Idempotency-Key"}"#, codigo: 400)
-        }
-        let paso: String? = libro.estado.withLock { e in
-            if e.claves[clave] != nil { return nil }  // ya se aplicó con esta clave
-            let paso = e.siguiente < e.plan.count ? e.plan[e.siguiente] : "ok"
-            e.siguiente += 1
-            if paso == "ok" || paso == "lento" {
-                e.claves[clave] = guia
-                e.aplicadas[guia, default: 0] += 1
-            }
-            return paso
-        }
-        switch paso {
-        case nil: return .json(#"{"guia":"\#(guia)","repetida":true}"#)
-        case "lento":
-            Thread.sleep(forTimeInterval: 1.5)  // ya quedó aplicada, pero el cliente se cansa antes
-            return .json(#"{"guia":"\#(guia)","repetida":false}"#)
-        case "ok": return .json(#"{"guia":"\#(guia)","repetida":false}"#)
-        case let p? where p.hasPrefix("429"):
-            let segundos = p.split(separator: ":").dropFirst().first.map(String.init) ?? "1"
-            var r = Respuesta.json(#"{"error":"demasiadas peticiones"}"#, codigo: 429)
-            r.cabeceras["Retry-After"] = segundos
-            return r
-        case let p?: return .json(#"{"error":"plan"}"#, codigo: Int(p) ?? 500)
-        }
-    }
-}
-```
-
-```swift
-// SincronizacionTests.swift — reintentos, carta muerta, idempotencia y persistencia de la cola.
-import Foundation
-import Synchronization
-import Testing
-
-@testable import Produccion
-
-@Test func retrocesoExponencialConTopeYRetryAfter() {
-    let p = PoliticaReintentos(base: 1, tope: 10)
-    #expect((1...6).map { p.espera(intento: $0, reintentarEn: nil, azar: 1) } == [1, 2, 4, 8, 10, 10])
-    #expect((1...4).map { p.espera(intento: $0, reintentarEn: nil, azar: 0) } == [0.5, 1, 2, 4])
-    #expect(p.espera(intento: 1, reintentarEn: 30, azar: 0) == 30)  // el servidor manda
-}
-
-@Test(arguments: [
-    (200, Decision.listo), (201, .listo), (408, .reintentar), (429, .reintentar), (500, .reintentar),
-    (503, .reintentar), (400, .descartar("el servidor rechazó el envío (400)")),
-    (404, .descartar("el servidor rechazó el envío (404)")),
-])
-func decisionPorCodigo(codigo: Int, esperada: Decision) {
-    #expect(Decision.para(RespuestaEnvio(codigo: codigo)) == esperada)
-}
-
-/// Transporte falso: responde según un guion y anota las claves que recibió.
-final class TransporteGuion: Transporte {
-    private let guion: Mutex<[RespuestaEnvio]>
-    let claves = Mutex<[String]>([])
-    init(_ respuestas: [RespuestaEnvio]) { guion = Mutex(respuestas) }
-    func enviar(_ envio: EnvioPendiente) async -> RespuestaEnvio {
-        claves.withLock { $0.append(envio.id) }
-        return guion.withLock { $0.isEmpty ? RespuestaEnvio(codigo: 200) : $0.removeFirst() }
-    }
-}
-
-func colaTemporal() -> URL {
-    FileManager.default.temporaryDirectory.appendingPathComponent("cola-\(UUID().uuidString).json")
-}
-
-let t0 = Date(timeIntervalSince1970: 1_795_005_720)
-
-@Test func reintentaConLaMismaClaveHastaLograrlo() async throws {
-    let cola = ColaSalida(archivo: colaTemporal())
-    try await cola.agregar(EnvioPendiente(id: "k1", guia: "EN-4471", creado: t0))
-    let transporte = TransporteGuion([RespuestaEnvio(codigo: 503), RespuestaEnvio(codigo: nil)])
-    let s = Sincronizador(cola: cola, transporte: transporte, politica: .init(base: 1), azar: { 1 })
-
-    #expect(try await s.pasada(ahora: t0) == t0.addingTimeInterval(1))
-    #expect(try await s.pasada(ahora: t0.addingTimeInterval(0.5)) == t0.addingTimeInterval(1))  // aún no toca
-    #expect(try await s.pasada(ahora: t0.addingTimeInterval(1)) == t0.addingTimeInterval(3))
-    #expect(try await s.pasada(ahora: t0.addingTimeInterval(3)) == nil)
-    #expect(transporte.claves.withLock { $0 } == ["k1", "k1", "k1"])
-}
-
-@Test func trasElMaximoVaALosFallidos() async throws {
-    let cola = ColaSalida(archivo: colaTemporal())
-    try await cola.agregar(EnvioPendiente(id: "k1", guia: "EN-4471", creado: t0))
-    let s = Sincronizador(
-        cola: cola, transporte: TransporteGuion(Array(repeating: RespuestaEnvio(codigo: 500), count: 3)),
-        politica: .init(maximoIntentos: 3), azar: { 0 })
-    var ahora = t0
-    while let siguiente = try await s.pasada(ahora: ahora) { ahora = siguiente }
-    let c = await cola.contenido
-    #expect(c.pendientes.isEmpty)
-    #expect(c.fallidos.map(\.intentos) == [3])
-    #expect(c.fallidos.first?.ultimoResultado == "3 intentos sin éxito (500)")
-}
-
-@Test func sinRedNoInsisteConLosDemasEnLaMismaPasada() async throws {
-    let cola = ColaSalida(archivo: colaTemporal())
-    for g in ["EN-4471", "EN-4472", "EN-4473"] { try await cola.agregar(EnvioPendiente(id: g, guia: g, creado: t0)) }
-    let transporte = TransporteGuion([RespuestaEnvio(codigo: nil)])
-    try await Sincronizador(cola: cola, transporte: transporte).pasada(ahora: t0)
-    #expect(transporte.claves.withLock { $0 } == ["EN-4471"])
-}
-
-@Test func laColaSobreviveAUnReinicio() async throws {
-    let archivo = colaTemporal()
-    try await ColaSalida(archivo: archivo).agregar(EnvioPendiente(id: "k1", guia: "EN-4472", creado: t0))
-    let otraVez = ColaSalida(archivo: archivo)  // como si la app hubiera vuelto a abrir
-    #expect(await otraVez.contenido.pendientes.map(\.guia) == ["EN-4472"])
-}
-```
-
-```swift
-// ServidorTests.swift — contra el servidor de desarrollo: una respuesta perdida no duplica la entrega.
-import Foundation
-import ServidorLocal
-import Testing
-
-@testable import Produccion
-
-#if canImport(FoundationNetworking)
-    import FoundationNetworking
-#endif
-
-@Test func unaRespuestaPerdidaNoDuplicaLaEntrega() async throws {
-    let servidor = ServidorEntregas(puerto: 8247, plan: ["lento"])
-    try servidor.iniciar()
-    defer { servidor.detener() }
-    let configuracion = URLSessionConfiguration.ephemeral
-    configuracion.timeoutIntervalForRequest = 1  // en Linux, menos de 1 s falla al instante (Paso 4)
-    let transporte = TransporteHTTP(
-        base: URL(string: "http://127.0.0.1:8247")!, sesion: URLSession(configuration: configuracion))
-    let envio = EnvioPendiente(id: "k-lenta", guia: "EN-4474", creado: t0)
-
-    let reloj = ContinuousClock.now
-    let primera = await transporte.enviar(envio)
-    print("primer envío: \(primera) tras \(Int((ContinuousClock.now - reloj) / .milliseconds(1))) ms")
-    #expect(primera == RespuestaEnvio(codigo: nil))  // el servidor aplicó, pero no respondió a tiempo
-    try await Task.sleep(for: .seconds(1))
-    #expect(await transporte.enviar(envio) == RespuestaEnvio(codigo: 200))  // reintento con la misma clave
-    #expect(servidor.aplicadas == ["EN-4474": 1])
-}
-```
-
-Las pruebas están en la salida de `swift test` del Tema 1 (las de reintentos, la cola y
-`unaRespuestaPerdidaNoDuplicaLaEntrega`). La demostración:
-
-```swift
-// demo-sync — marca tres guías sin señal y luego vacía la cola contra el servidor de desarrollo.
-// Uso: demo-sync <url-base> <archivo-cola>
-import Foundation
-import Produccion
-
-#if canImport(FoundationNetworking)
-    import FoundationNetworking
-#endif
-
-let argumentos = CommandLine.arguments
-let cola = ColaSalida(archivo: URL(fileURLWithPath: argumentos[2]))
-let configuracion = URLSessionConfiguration.ephemeral
-configuracion.timeoutIntervalForRequest = 1  // corto a propósito: el paso «lento» del servidor lo supera
-let transporte = TransporteHTTP(base: URL(string: argumentos[1])!, sesion: URLSession(configuration: configuracion))
-
-let inicio = Date()
-func escribir(_ linea: String) {
-    print(String(format: "[app %5.2f s] ", Date().timeIntervalSince(inicio)) + linea)
-}
-
-// En la app, esto pasa al tocar «Entregada» sin señal: se guarda en la cola y la interfaz sigue.
-if await cola.contenido.pendientes.isEmpty {
-    for (i, guia) in ["EN-4471", "EN-4472", "EN-4473"].enumerated() {
-        try await cola.agregar(
-            EnvioPendiente(id: "clave-\(guia)", guia: guia, creado: inicio.addingTimeInterval(Double(i))))
-    }
-    escribir("en cola: \(await cola.contenido.pendientes.map(\.guia).joined(separator: ", "))")
-}
-// Azar fijo (0,5) para que la salida se pueda comparar; en la app es aleatorio.
-let sincronizador = Sincronizador(
-    cola: cola, transporte: transporte, politica: PoliticaReintentos(base: 0.4, tope: 5),
-    azar: { 0.5 }, registrar: escribir)
-try await sincronizador.vaciar()
-let final = await cola.contenido
-escribir(
-    "pendientes: \(final.pendientes.count) · fallidos: \(final.fallidos.map { "\($0.guia) (\($0.ultimoResultado ?? ""))" })"
+// swift-tools-version: 6.0
+import PackageDescription
+
+// La lógica pura del módulo (resorte, distribución en filas, límite de texto): se prueba aquí y
+// la carpeta Sources/Nucleo se copia a la app de iOS.
+let package = Package(
+    name: "Nucleo",
+    targets: [
+        .target(name: "Nucleo"),
+        .executableTarget(name: "fotogramas", dependencies: ["Nucleo"]),
+        .testTarget(name: "NucleoTests", dependencies: ["Nucleo"]),
+    ]
 )
 ```
 
-```bash
-#!/bin/bash
-# demo_sync.sh — la cola de salida contra un servidor que falla de varias formas antes de aceptar.
-cd "$(dirname "$0")/nucleo" && swift build -q || exit 1
-COLA=$(mktemp -d)/cola.json
-# Las cuatro primeras peticiones nuevas: 503, 429 con Retry-After: 1, «lento» (aplica pero no responde a
-# tiempo) y 400. Después, todo «ok».
-.build/debug/servidor-entregas 8246 503,429:1,lento,400 > servidor.log & SERVIDOR=$!
-sleep 1
-.build/debug/demo-sync http://127.0.0.1:8246 "$COLA"
-echo "== veces que el servidor aplicó cada guía: $(curl -s http://127.0.0.1:8246/_aplicadas)"
-kill $SERVIDOR; wait $SERVIDOR 2> /dev/null
-echo "== registro del servidor"
-cat servidor.log && rm servidor.log
+```swift
+import Foundation
+
+/// Un resorte descrito como en SwiftUI, con duración y rebote, resuelto con la fórmula del oscilador amortiguado.
+/// Masa 1, rigidez (2π / duración)² y amortiguamiento 4π (1 − rebote) / duración, así que la razón de
+/// amortiguamiento es exactamente 1 − rebote: con rebote 0 no se pasa del destino; con rebote > 0, sí.
+public struct Resorte: Sendable {
+    public let duracion: Double
+    public let rebote: Double
+
+    public init(duracion: Double = 0.5, rebote: Double = 0) {
+        precondition(duracion > 0 && (0..<1).contains(rebote), "rebote entre 0 y 1 (sin incluir 1)")
+        self.duracion = duracion
+        self.rebote = rebote
+    }
+
+    public var rigidez: Double { pow(2 * .pi / duracion, 2) }
+    public var amortiguamiento: Double { 4 * .pi * (1 - rebote) / duracion }
+
+    /// Posición en el instante `t` (segundos) de una animación que va de 0 a 1 y empieza quieta.
+    public func valor(en t: Double) -> Double {
+        let w0 = rigidez.squareRoot()  // frecuencia natural
+        let zeta = 1 - rebote  // razón de amortiguamiento
+        if zeta >= 1 {  // crítico: llega sin pasarse
+            return 1 - (1 + w0 * t) * exp(-w0 * t)
+        }
+        let wd = w0 * (1 - zeta * zeta).squareRoot()  // frecuencia con amortiguamiento
+        let desplazamiento = exp(-zeta * w0 * t) * (cos(wd * t) + zeta * w0 / wd * sin(wd * t))
+        return 1 - desplazamiento
+    }
+
+    /// El primer instante desde el cual la posición queda siempre a menos de `tolerancia` del destino.
+    public func asentamiento(tolerancia: Double = 0.01, paso: Double = 0.001, hasta: Double = 5) -> Double {
+        var ultimoFuera = 0.0
+        for i in 0...Int(hasta / paso) {
+            let t = Double(i) * paso
+            if abs(valor(en: t) - 1) >= tolerancia { ultimoFuera = t }
+        }
+        return ultimoFuera + paso
+    }
+}
+```
+
+```swift
+import Foundation
+import Nucleo
+
+// La posición de tres resortes de 0,5 s cada 0,05 s: con rebote 0 no se pasan de 1; con rebote, sí.
+let resortes = [
+    Resorte(duracion: 0.5, rebote: 0), Resorte(duracion: 0.5, rebote: 0.3), Resorte(duracion: 0.5, rebote: 0.7),
+]
+print("   t    rebote 0   rebote 0,3   rebote 0,7")
+for i in stride(from: 0, through: 16, by: 1) {
+    let t = Double(i) * 0.05
+    let fila = resortes.map { String(format: "%9.3f", $0.valor(en: t)) }.joined(separator: "    ")
+    print(String(format: "%5.2f", t) + "  " + fila)
+}
+for r in resortes {
+    let maximo = stride(from: 0.0, through: 2, by: 0.001).map(r.valor(en:)).max()!
+    print(
+        String(
+            format: "rebote %.1f: máximo %.3f, a menos de 1 %% del destino desde %.3f s", r.rebote, maximo,
+            r.asentamiento()))
+}
 ```
 
 ```text
-$ cd ~/labs/ios/ios13 && ./demo_sync.sh
-[app  0.01 s] en cola: EN-4471, EN-4472, EN-4473
-[app  0.01 s] EN-4471 intento 1 → 503: reintento en 0.30 s
-[app  0.31 s] EN-4471 intento 2 → 429: reintento en 1.00 s
-[app  2.00 s] EN-4472 intento 1 → sin respuesta: reintento en 0.30 s
-[app  2.50 s] EN-4471 intento 3 → 400: descartado, el servidor rechazó el envío (400)
-[app  2.51 s] EN-4472 intento 2 → 200: enviado
-[app  2.51 s] EN-4473 intento 1 → 200: enviado
-[app  2.52 s] pendientes: 0 · fallidos: ["EN-4471 (el servidor rechazó el envío (400))"]
-== veces que el servidor aplicó cada guía: {"EN-4472":1,"EN-4473":1}
-== registro del servidor
-Servidor de entregas en http://127.0.0.1:8246, plan: 503, 429:1, lento, 400
-  [servidor  1.03 s] POST /entregas/EN-4471/entregar [clave-EN-4471] → 503
-  [servidor  1.33 s] POST /entregas/EN-4471/entregar [clave-EN-4471] → 429
-  [servidor  3.52 s] POST /entregas/EN-4472/entregar [clave-EN-4472] → 200
-  [servidor  3.52 s] POST /entregas/EN-4471/entregar [clave-EN-4471] → 400
-  [servidor  3.53 s] POST /entregas/EN-4472/entregar [clave-EN-4472] → 200 (clave repetida: no se aplica otra vez)
-  [servidor  3.53 s] POST /entregas/EN-4473/entregar [clave-EN-4473] → 200
-  [servidor  3.55 s] GET /_aplicadas [sin clave] → 200
+$ cd nucleo && swift run fotogramas 2>&1 | grep -vE 'safeExec|^\[|Build|Compiling|Planning|Building'
+   t    rebote 0   rebote 0,3   rebote 0,7
+ 0.00      0.000        0.000        0.000
+ 0.05      0.131        0.146        0.169
+ 0.10      0.358        0.423        0.550
+ 0.15      0.562        0.685        0.954
+ 0.20      0.715        0.874        1.246
+ 0.25      0.821        0.984        1.368
+ 0.30      0.890        1.034        1.335
+ 0.35      0.934        1.046        1.205
+ 0.40      0.960        1.039        1.051
+ 0.45      0.977        1.027        0.929
+ 0.50      0.986        1.014        0.868
+ 0.55      0.992        1.006        0.868
+ 0.60      0.995        1.001        0.910
+ 0.65      0.997        0.998        0.968
+ 0.70      0.999        0.998        1.017
+ 0.75      0.999        0.998        1.046
+ 0.80      1.000        0.999        1.051
+rebote 0.0: máximo 1.000, a menos de 1 % del destino desde 0.529 s
+rebote 0.3: máximo 1.046, a menos de 1 % del destino desde 0.524 s
+rebote 0.7: máximo 1.372, a menos de 1 % del destino desde 1.140 s
 ```
 
-En el simulador, la cola con pendientes y fallidos (datos de ejemplo de `PantallaOperacion`):
+```swift
+import Testing
+
+@testable import Nucleo
+
+@Suite("Resorte")
+struct ResorteTests {
+    @Test("empieza en 0 y termina en 1", arguments: [0.0, 0.3, 0.7])
+    func extremos(rebote: Double) {
+        let resorte = Resorte(duracion: 0.5, rebote: rebote)
+        #expect(abs(resorte.valor(en: 0)) < 1e-12)
+        #expect(abs(resorte.valor(en: 3) - 1) < 1e-3)
+    }
+
+    @Test("sin rebote nunca se pasa del destino")
+    func sinRebote() {
+        let resorte = Resorte(duracion: 0.5, rebote: 0)
+        #expect(stride(from: 0.0, through: 2, by: 0.01).allSatisfy { resorte.valor(en: $0) <= 1 })
+    }
+
+    @Test("con rebote 0,3 se pasa y vuelve")
+    func conRebote() {
+        let resorte = Resorte(duracion: 0.5, rebote: 0.3)
+        let maximo = stride(from: 0.0, through: 2, by: 0.001).map(resorte.valor(en:)).max()!
+        #expect(maximo > 1.04 && maximo < 1.05)
+    }
+
+    @Test("con poco rebote, la duración es casi el tiempo en quedarse quieto; con mucho, no")
+    func asentamiento() {
+        #expect(abs(Resorte(duracion: 0.5, rebote: 0).asentamiento() - 0.5) < 0.05)
+        #expect(abs(Resorte(duracion: 0.5, rebote: 0.3).asentamiento() - 0.5) < 0.05)
+        #expect(Resorte(duracion: 0.5, rebote: 0.7).asentamiento() > 1)
+    }
+}
+```
+
+```text
+$ cd nucleo && swift test --filter Resorte 2>&1 | grep -E '✔|✘'
+✔ Test "empieza en 0 y termina en 1" with 3 test cases passed after 0.001 seconds.
+✔ Test "con rebote 0,3 se pasa y vuelve" passed after 0.001 seconds.
+✔ Test "sin rebote nunca se pasa del destino" passed after 0.001 seconds.
+✔ Test "con poco rebote, la duración es casi el tiempo en quedarse quieto; con mucho, no" passed after 0.002 seconds.
+✔ Suite "Resorte" passed after 0.002 seconds.
+✔ Test run with 4 tests in 1 suite passed after 0.002 seconds.
+```
 
 ```swift
-// UI/PantallaOperacion.swift — lo que la persona ve de la operación: sesión y envíos pendientes o fallidos.
 import SwiftUI
 
-struct PantallaOperacion: View {
-    let haySesion: Bool
-    let cola: ColaSalida.Contenido
-    let ahora: Date
+/// Una barra de la ruta con el camión en la posición `progreso` (0 = bodega, 1 = destino).
+struct BarraRuta: View {
+    let progreso: Double
+    var etiqueta: String = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if !etiqueta.isEmpty { Text(etiqueta).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
+            GeometryReader { geo in
+                let ancho = geo.size.width - 36
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.quaternary).frame(height: 8)
+                    Rectangle().fill(.red.opacity(0.6)).frame(width: 2, height: 24).offset(x: ancho + 17)  // el destino
+                    Image(systemName: "box.truck.fill")
+                        .font(.title2)
+                        .foregroundStyle(.blue)
+                        .offset(x: ancho * progreso)
+                }
+                .frame(maxHeight: .infinity)
+            }
+            .frame(height: 32)
+        }
+        .padding(.horizontal)
+    }
+}
+
+/// Valores que anima la marca de «entregada»: escala y giro, cada uno con su propia pista de fotogramas clave.
+struct ValoresMarca {
+    var escala = 0.0
+    var giro = -30.0
+}
+
+/// La marca de entrega dibujada con unos valores dados (sin animación propia: los valores vienen de afuera).
+struct MarcaEntregada: View {
+    let valores: ValoresMarca
+
+    var body: some View {
+        Image(systemName: "checkmark.seal.fill")
+            .font(.system(size: 44))
+            .foregroundStyle(.green)
+            .scaleEffect(valores.escala)
+            .rotationEffect(.degrees(valores.giro))
+            .frame(width: 70, height: 70)
+    }
+
+    /// La línea de tiempo: crece con un resorte, se pasa un poco y vuelve; a la vez endereza el giro.
+    static func lineaDeTiempo() -> KeyframeTimeline<ValoresMarca> {
+        KeyframeTimeline(initialValue: ValoresMarca()) {
+            KeyframeTrack(\.escala) {
+                SpringKeyframe(1.3, duration: 0.25, spring: .bouncy)
+                CubicKeyframe(1.0, duration: 0.2)
+            }
+            KeyframeTrack(\.giro) {
+                LinearKeyframe(0, duration: 0.3)
+                SpringKeyframe(0, duration: 0.15)
+            }
+        }
+    }
+}
+
+/// Pantalla en vivo: al aparecer, espera 1,5 s y mueve el camión con un resorte lento; al llegar, la marca salta.
+struct PantallaAnimacion: View {
+    @State private var progreso = 0.0
+    @State private var inicioMarca: Date?
 
     var body: some View {
         NavigationStack {
-            List {
-                Section("Sesión") {
-                    LabeledContent("Token en el llavero", value: haySesion ? "guardado" : "no hay sesión")
+            VStack(spacing: 32) {
+                BarraRuta(progreso: progreso, etiqueta: "EN-4471 · Chapinero")
+                TimelineView(.animation(paused: inicioMarca == nil)) { contexto in
+                    let t = inicioMarca.map { contexto.date.timeIntervalSince($0) } ?? 0
+                    MarcaEntregada(valores: MarcaEntregada.lineaDeTiempo().value(time: t))
                 }
-                Section("Por enviar (\(cola.pendientes.count))") {
-                    if cola.pendientes.isEmpty {
-                        Label("Todo enviado", systemImage: "checkmark.icloud").foregroundStyle(.green)
-                    }
-                    ForEach(cola.pendientes) { envio in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(envio.guia).font(.headline)
-                            Text(detalle(envio)).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                if !cola.fallidos.isEmpty {
-                    Section("No se pudieron enviar (\(cola.fallidos.count))") {
-                        ForEach(cola.fallidos) { envio in
-                            Label {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(envio.guia).font(.headline)
-                                    Text(envio.ultimoResultado ?? "").font(.caption).foregroundStyle(.secondary)
-                                }
-                            } icon: {
-                                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
-                            }
-                        }
-                    }
-                }
+                Spacer()
             }
-            .navigationTitle("Operación")
+            .padding(.top, 24)
+            .navigationTitle("En camino")
+            .task {
+                try? await Task.sleep(for: .seconds(1.5))
+                withAnimation(.spring(duration: 3, bounce: 0.3)) { progreso = 1 }
+                try? await Task.sleep(for: .seconds(2.5))
+                inicioMarca = .now
+            }
         }
     }
-
-    private func detalle(_ envio: EnvioPendiente) -> String {
-        guard envio.intentos > 0 else { return "esperando señal" }
-        let segundos = max(0, Int(envio.proximoIntento.timeIntervalSince(ahora)))
-        return "intento \(envio.intentos) · \(envio.ultimoResultado ?? "?") · próximo en \(segundos) s"
-    }
 }
+```
 
-extension ColaSalida.Contenido {
-    /// Datos de ejemplo para las capturas y la escena `-escena cola`.
-    static func ejemplo(_ ahora: Date) -> Self {
-        var a = EnvioPendiente(id: "k1", guia: "EN-4471", creado: ahora)
-        a.intentos = 2
-        a.ultimoResultado = "503"
-        a.proximoIntento = ahora.addingTimeInterval(4)
-        let b = EnvioPendiente(id: "k2", guia: "EN-4472", creado: ahora)
-        var c = EnvioPendiente(id: "k3", guia: "EN-4473", creado: ahora)
-        c.intentos = 3
-        c.ultimoResultado = "el servidor rechazó el envío (400)"
-        return Self(pendientes: [a, b], fallidos: [c])
+```swift
+import SwiftUI
+import Testing
+
+@testable import RutaAvanzada
+
+/// Animaciones probadas sin esperar: se calcula el valor de la curva en cada instante y se dibuja ese fotograma.
+@MainActor
+@Suite("Animaciones", .serialized)
+struct AnimacionTests {
+    let instantes = stride(from: 0.0, through: 0.6, by: 0.1).map { $0 }
+
+    @Test("Spring de SwiftUI y el Resorte del núcleo dan la misma curva", arguments: [0.0, 0.3, 0.7])
+    func mismaCurva(rebote: Double) {
+        let spring = Spring(duration: 0.5, bounce: rebote)
+        let propio = Resorte(duracion: 0.5, rebote: rebote)
+        let diferencias = stride(from: 0.0, through: 2.0, by: 0.01).map { t in
+            abs(spring.value(target: 1.0, time: t) - propio.valor(en: t))
+        }
+        let maxima = diferencias.max() ?? 0
+        print("rebote \(rebote): diferencia máxima \(String(format: "%.1e", maxima))")
+        #expect(maxima < 0.001)
+    }
+
+    @Test("tira de fotogramas: el camión con un resorte de 0,5 s y rebote 0,3")
+    func tiraResorte() throws {
+        let spring = Spring(duration: 0.5, bounce: 0.3)
+        let tira = VStack(spacing: 6) {
+            ForEach(instantes, id: \.self) { t in
+                let valor = spring.value(target: 1.0, time: t)
+                BarraRuta(
+                    progreso: valor,
+                    etiqueta: "t = \(t.formatted(.number.precision(.fractionLength(1)))) s · posición "
+                        + valor.formatted(.number.precision(.fractionLength(3))))
+            }
+        }
+        try capturar(tira, "ios14-tira-resorte", ancho: 390, alto: 520)
+    }
+
+    @Test("tira de fotogramas: la marca de entregada con fotogramas clave")
+    func tiraMarca() throws {
+        let linea = MarcaEntregada.lineaDeTiempo()
+        print("duración de la línea de tiempo: \(linea.duration) s")
+        let tiempos = stride(from: 0.0, through: linea.duration, by: linea.duration / 6).map { $0 }
+        for t in tiempos {
+            let v = linea.value(time: t)
+            print(
+                "t = \(t.formatted(.number.precision(.fractionLength(3)))) s: escala "
+                    + "\(v.escala.formatted(.number.precision(.fractionLength(2)))), giro "
+                    + "\(v.giro.formatted(.number.precision(.fractionLength(1))))°")
+        }
+        let tira = HStack(spacing: 0) {
+            ForEach(tiempos, id: \.self) { t in
+                MarcaEntregada(valores: linea.value(time: t)).scaleEffect(0.6).frame(width: 55, height: 70)
+            }
+        }
+        try capturar(tira, "ios14-tira-marca", ancho: 390, alto: 150)
+        #expect(abs(linea.value(time: linea.duration).escala - 1) < 0.001)
     }
 }
 ```
 
-![Pantalla «Operación» capturada en una prueba: Sesión con «Token en el llavero: guardado»; «Por enviar (2)» con EN-4471 («intento 2 · 503 · próximo en 4 s») y EN-4472 («esperando señal»); y «No se pudieron enviar (1)» con EN-4473, un triángulo rojo y «el servidor rechazó el envío (400)»](content/figures/ios/ios13-cola.png)
+```text
+$ grep -E "rebote|Spring|duración|^t = |fotogramas|Animaciones" pruebas_alojadas
+rebote 0.0: diferencia máxima 0.0e+00
+rebote 0.3: diferencia máxima 1.1e-16
+rebote 0.7: diferencia máxima 2.2e-16
+​✔ Test "Spring de SwiftUI y el Resorte del núcleo dan la misma curva" with 3 test cases passed after 0.010 seconds.
+✔ Test "tira de fotogramas: el camión con un resorte de 0,5 s y rebote 0,3" passed after 0.930 seconds.
+duración de la línea de tiempo: 0.45 s
+t = 0,000 s: escala 0,00, giro -30,0°
+t = 0,075 s: escala 0,36, giro -22,5°
+t = 0,150 s: escala 0,89, giro -15,0°
+t = 0,225 s: escala 1,22, giro -7,5°
+t = 0,300 s: escala 1,29, giro 0,0°
+t = 0,375 s: escala 1,12, giro 2,9°
+t = 0,450 s: escala 1,00, giro 2,3°
+✔ Test "tira de fotogramas: la marca de entregada con fotogramas clave" passed after 0.830 seconds.
+✔ Suite "Animaciones" passed after 1.772 seconds.
+✔ Test "sin rebote nunca se pasa del destino" passed after 0.001 seconds.
+✔ Test "con rebote 0,3 se pasa y vuelve" passed after 0.002 seconds.
+✔ Test "con poco rebote, la duración es casi el tiempo en quedarse quieto; con mucho, no" passed after 0.001 seconds.
+```
 
-![La app instalada con -escena cola, a pantalla completa con la barra de estado: la misma pantalla, con «próximo en 3 s» porque pasó un segundo entre crear los datos y fotografiarla](content/figures/ios/ios13-app-cola.png)
+![Tira de fotogramas del camión sobre la barra gris de la ruta, con la marca roja del destino a la derecha: t = 0,0 s posición 0,000 (al inicio); 0,1 s, 0,423 (casi a la mitad); 0,2 s, 0,874; 0,3 s, 1,034 y 0,4 s, 1,039 (pasado del destino); 0,5 s, 1,014 (volviendo)](content/figures/ios/ios14-tira-resorte.png)
 
-![La misma pantalla en modo oscuro y sin sesión: «Token en el llavero: no hay sesión», los pendientes y el fallido en rojo, legibles sobre fondo negro](content/figures/ios/ios13-cola-oscuro.png)
+![Primera versión de la tira de la marca: siete sellos verdes con visto bueno que crecen de izquierda a derecha; desde el cuarto se tapan entre sí y se salen por abajo, porque la marca escalada a 1,29 no cabe en 55 puntos](content/figures/ios/ios14-ronda1-tira-marca-solapada.png)
+
+La animación real en el simulador, con pantallazos cada medio segundo (instantes aproximados; 6 pantallazos en 5 s
+después del primero), recortados a la parte de arriba y puestos uno al lado del otro:
+
+![Siete pantallazos de la escena «En camino», recortados y en fila: en el primero el camión está al inicio de la barra; en el segundo, a un tercio; en el tercero, junto a la marca roja del destino; en el cuarto, ya pasado del destino; del quinto al séptimo, en el destino y con el sello verde de entregada debajo](content/figures/ios/ios14-vivo.png)
 
 **Explicación por partes.**
-- **EN-4471:** 503 a los 0,01 s → espera 0,30 s (base 0,4 con azar 0,5: 0,2 + 0,1); 429 a los 0,31 s → la política
-  daría 0,6 s, pero el servidor pidió `Retry-After: 1` y se esperó 1,00 s; a los 2,50 s, 400 → descartado a la carta
-  muerta. Total: tres intentos, ninguno aplicado.
-- **EN-4472:** se envió al segundo de creada; el servidor la **aplicó** (paso `lento`) pero tardó 1,5 s y el cliente
-  se rindió a 1 s («sin respuesta» a los 2,00 s). El reintento llevó la misma clave `clave-EN-4472`, y el servidor
-  respondió 200 «clave repetida: no se aplica otra vez». La línea final del servidor lo confirma:
-  `{"EN-4472":1,"EN-4473":1}`.
-- **El orden del registro del servidor** muestra que atiende una conexión a la vez (y anota cada petición al
-  responderla): la de `EN-4471`, enviada a los 2,00 s, esperó a que terminara la petición lenta; por eso la app ve su
-  400 a los 2,50 s, y el reintento de `EN-4472` y el primer envío de `EN-4473` justo después.
-- **Las pruebas con reloj fijo** (`reintentaConLaMismaClaveHastaLograrlo`) comprueban sin dormir que los próximos
-  intentos son t0+1 s y t0+3 s, que una pasada a t0+0,5 s no envía nada y que las tres llamadas llevaron la clave
-  `k1`.
+- La tabla del núcleo muestra los tres comportamientos: con rebote 0 la posición nunca pasa de 1 (llega a 1,000 a
+  los 0,8 s); con 0,3 se pasa hasta 1,046 hacia los 0,35 s; con 0,7 llega a 1,372 y todavía oscila a los 0,8 s.
+- **El hallazgo:** «duración» no es «tiempo hasta quedarse quieto» en todos los casos. Con rebote 0 y 0,3, el resorte
+  queda a menos del 1 % del destino desde 0,529 s y 0,524 s (casi la duración, 0,5 s); con rebote 0,7, desde 1,140 s,
+  más del doble.
+- **El hallazgo:** la fórmula del foro es exacta. La diferencia máxima entre `Spring.value` y el `Resorte` del núcleo,
+  en 201 instantes de 0 a 2 s, fue 0 con rebote 0, 1,1 × 10⁻¹⁶ con 0,3 y 2,2 × 10⁻¹⁶ con 0,7: el error de redondeo de
+  un `Double`. SwiftUI usa este mismo oscilador.
+- La línea de tiempo de la marca dura 0,45 s (la pista de escala: 0,25 + 0,2). La escala máxima, 1,29, llega a los
+  0,300 s y no a los 0,25 del primer fotograma clave: el `SpringKeyframe` sigue moviéndose y la curva cúbica que
+  viene después parte de ahí. El giro llega a 0° a los 0,3 s y su `SpringKeyframe` lo pasa hasta 2,9° antes de
+  volver; a los 0,45 s, cuando termina la escala, todavía marca 2,3°.
+- La primera tira de la marca salió solapada: la marca escalada no cabía en 55 puntos. Se corrigió dibujándola al
+  60 % (`scaleEffect(0.6)`) y con más alto:
 
-Un hallazgo en Linux: con un tiempo límite menor de un segundo (`timeoutIntervalForRequest = 0.5` en
-`ServidorTests.swift`), la petición falla **al instante**:
+![La tira corregida: siete sellos verdes separados; el primero no se ve (escala 0), el segundo es diminuto, crecen hasta el cuarto y el quinto, los más grandes y ya derechos, y los dos últimos vuelven al tamaño normal](content/figures/ios/ios14-tira-marca.png)
 
-```text
-$ swift test --filter unaRespuesta 2>&1 | grep -E 'primer envío|✘|✔'
-primer envío: RespuestaEnvio(codigo: nil, reintentarEn: nil) tras 3 ms
-✘ Test unaRespuestaPerdidaNoDuplicaLaEntrega() recorded an issue at ServidorTests.swift:27:5: Expectation failed: await transporte.enviar(envio) == RespuestaEnvio(codigo: 200)
-✘ Test unaRespuestaPerdidaNoDuplicaLaEntrega() failed after 1.507 seconds with 1 issue.
-✘ Test run with 1 test in 0 suites failed after 1.507 seconds with 1 issue.
-```
+- La tira del resorte tiene 6 fotogramas, de 0 a 0,5 s, aunque `instantes` pide hasta 0,6: sumar 0,1 seis veces da
+  0,6000000000000001, que ya pasa el límite de `stride(through:)`. Es un error de redondeo de `Double` en la prueba,
+  no de la animación.
+- En vivo, el camión se mueve en el segundo pantallazo, llega al destino en el tercero, en el cuarto aparece
+  pasado (el rebote 0,3 de un resorte de 3 s es lento y se ve), y desde el quinto está quieto con la marca. Los
+  instantes son aproximados, pero el orden coincide con la tira calculada.
 
-`FoundationNetworking` (que usa libcurl) falla en 3 ms en lugar de esperar medio segundo; con 1 s se comporta como
-se espera (1 004 ms en la salida del Tema 1). En iOS el tiempo límite de medio segundo funciona; en Linux, usa 1 s o
-más. Y el segundo error de `errores/sendable` (la línea 12 de `Errores.swift`, en la salida del Tema 1) es otro
-tropiezo del servidor:
-un `Mutex` no se copia, así que no puede pasarse como parámetro sin decir su propiedad (`borrowing`); por eso
-`ServidorEntregas` lo guarda dentro de una clase.
+> **Error común.** Cambiar el estado fuera de `withAnimation` y esperar que se anime. Solo los cambios dentro del
+> bloque usan esa curva; el resto salta. Si un cambio llega de un `Task`, envuélvelo ahí mismo.
 
-Lo que dice la prueba `sinRedNoInsisteConLosDemasEnLaMismaPasada` si se cambia `break recorrido` por `break`:
+> **Error común.** Confiar en que la «duración» de un resorte es cuánto tarda en detenerse. Con rebote 0,7 y
+> duración 0,5, la tabla mostró que sigue moviéndose a 1,1 s. Si otra acción espera al final de la animación, usa el
+> *callback* de finalización de `withAnimation` (iOS 17) o calcula el asentamiento.
 
-```text
-$ swift test --filter sinRedNoInsiste 2>&1 | grep -E '✘ Test sinRed|→'
-✘ Test sinRedNoInsisteConLosDemasEnLaMismaPasada() recorded an issue at SincronizacionTests.swift:73:5: Expectation failed: transporte.claves.withLock { $0 } == ["EN-4471"]
-↳ transporte.claves.withLock { $0 } == ["EN-4471"] → false
-↳   transporte.claves.withLock { $0 } → ["EN-4471", "EN-4472", "EN-4473"]
-✘ Test sinRedNoInsisteConLosDemasEnLaMismaPasada() failed after 0.006 seconds with 1 issue.
-```
+> **Buena práctica.** Separa la vista que se dibuja (`MarcaEntregada(valores:)`) de lo que la anima. Así la misma
+> vista sirve para la app, para la vista previa y para una tira de fotogramas en una prueba.
 
-> **Error común.** Crear la clave de idempotencia en el transporte (`UUID()` en cada `enviar`). Cada reintento
-> parece una entrega nueva y el servidor no puede reconocer la repetición: `EN-4472` habría quedado aplicada dos
-> veces.
+> **Prevenir errores.** Ten una tira de fotogramas de cada animación importante como captura comparada (Módulo 9).
+> Un cambio de rebote o de duración cambia la imagen y se revisa en el *pull request*.
 
-> **Error común.** `break` dentro de un `switch` que está dentro de un `for`, para «dejar de recorrer». En Swift,
-> ese `break` sale del `switch`, no del `for`. El sincronizador usa una etiqueta (`recorrido:` y
-> `break recorrido`); con el `break` sin etiqueta, la prueba de abajo encuentra las tres claves en vez de una.
+#### Checkpoint 1.1
+Con `Spring(duration: 0.5, bounce: 0)`, ¿en qué posición está el camión a los 0,25 s? ¿Y con rebote 0,7?
 
-> **Buena práctica.** Muestra en la interfaz lo pendiente y lo fallido (captura de arriba). La persona sabe que su
-> entrega no se perdió y qué hacer con las que el servidor rechazó.
-
-> **Prevenir errores.** Prueba la sincronización con un servidor que falla de todas las formas (503, 429, respuesta
-> perdida, 400) y con un reloj fijo. Son los casos que en producción solo aparecen en un sótano o un día de
-> mantenimiento.
-
-#### Checkpoint 4.1
-Con `PoliticaReintentos(base: 1, tope: 10)` y azar 0, ¿cuánto se espera tras el intento 3? ¿Y si el servidor
-respondió `Retry-After: 30`?
-
-Respuesta: el retroceso es 1·2² = 4 s, y con azar 0 se espera la mitad fija: 2 s (prueba
-`retrocesoExponencialConTopeYRetryAfter`). Con `Retry-After: 30`, se esperan 30 s: el servidor manda.
+Respuesta: 0,821 y 1,368 (ya pasado del destino), según la tabla de `fotogramas`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Cola y política
-Crea `EnvioPendiente.swift` y `Reintentos.swift`, y las pruebas de `SincronizacionTests.swift` que no usan el
-sincronizador. Ejecuta `swift test --filter "retroceso|decision|laCola"`.
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m13` · Archivo/entorno `Resorte.swift` · Estado previo: arrancas limpio en `~/labs/ios/m13` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
 
-#### Paso 2 · El sincronizador
-Crea `Sincronizador.swift` y `TransporteHTTP.swift`, y el resto de las pruebas.
 
-#### Paso 3 · La demostración
-Crea `ServidorEntregas.swift`, `servidor-entregas`, `demo-sync` y `demo_sync.sh`, y ejecuta el script.
+#### Paso 1 · La curva
+Crea `Resorte.swift`, `fotogramas/main.swift` y `ResorteTests.swift`. Ejecuta `swift run fotogramas` y
+`swift test --filter Resorte`.
 
-#### Paso 4 · Menos de un segundo
-Cambia `timeoutIntervalForRequest = 1` por `0.5` en `ServidorTests.swift` y ejecuta
-`swift test --filter unaRespuesta`. Compara el tiempo del primer envío.
+#### Paso 2 · La animación en la app
+Crea `Animaciones.swift` y abre la app con `-escena animacion`. Cambia el rebote a 0 y a 0,7 y compara.
 
-#### Paso 5 · Clave nueva en cada intento
-En `TransporteHTTP.enviar`, usa `UUID().uuidString` como `Idempotency-Key` y ejecuta la demostración. ¿Cuántas veces
-aplica el servidor `EN-4472`?
+#### Paso 3 · Las tiras
+Crea `AnimacionTests.swift` y ejecuta las pruebas alojadas. Abre `ios14-tira-resorte.png` y ubica el fotograma
+donde el camión pasa el destino.
+
+#### Paso 4 · Rebote negativo
+`Spring` acepta rebote negativo (más amortiguado que el crítico). Agrega el caso a `Resorte` con razón de
+amortiguamiento 1 / (1 + rebote) y compáralo con `Spring(duration: 0.5, bounce: -0.5)` en la prueba `mismaCurva`.
+
+#### Paso 5 · Una transición
+Haz que la marca aparezca con `.transition(.scale.combined(with: .opacity))` dentro de un `if` y un `withAnimation`,
+en lugar de con la línea de tiempo. ¿Qué se pierde?
 
 #### Resumen
-- La **cola de salida** guarda las acciones en un JSON atómico y sobrevive a un reinicio.
-- Solo los **errores transitorios** se reintentan; los demás van a la **carta muerta**.
-- El **retroceso exponencial con azar** reparte los reintentos y respeta `Retry-After`.
-- La **clave de idempotencia** hace seguro reintentar aunque la respuesta se haya perdido.
+- Una **animación explícita** anima los cambios dentro de `withAnimation`.
+- Un **resorte** con duración y rebote es un oscilador con fórmula; su duración no siempre es su asentamiento.
+- Los **fotogramas clave** describen varias propiedades con su guion; **`TimelineView`** los dibuja en el tiempo.
+- Una **tira de fotogramas** evalúa la curva en instantes fijos: se puede probar y comparar.
 
 #### Ejercicio verificable 1
-Básico. En la demostración, ¿qué guía terminó en fallidos y por qué?
+Básico. ¿Cuál es la posición máxima de un resorte de 0,5 s con rebote 0,3?
 
-Respuesta esperada: `EN-4471`, porque su tercer intento recibió 400, que no es transitorio.
+Respuesta esperada: 1,046.
 
 #### Ejercicio verificable 2
-Intermedio. ¿Cuánto esperó la app después del 429 y de dónde salió ese número?
+Intermedio. ¿Desde qué instante queda a menos del 1 % del destino el resorte con rebote 0,7?
 
-Respuesta esperada: 1,00 s, de la cabecera `Retry-After: 1`; la política sola habría esperado 0,60 s
-(0,8/2 + 0,8/2 × 0,5).
+Respuesta esperada: desde 1,140 s.
 
 #### Ejercicio verificable 3
-Reto. En el Paso 5, ¿qué muestra la línea final de la demostración?
+Reto. En el Paso 4, ¿qué diferencia máxima da la comparación con rebote −0,5?
 
-Respuesta esperada: `{"EN-4472":2,"EN-4473":1}`: el reintento de `EN-4472` llegó con una clave distinta, el servidor
-no lo reconoció y aplicó la entrega otra vez.
+Respuesta esperada: el número que imprima tu prueba; si la conversión 1 / (1 + rebote) es la correcta, del orden
+de 10⁻¹⁶, como con los rebotes positivos. (Este caso no se ejecutó para la lección.)
 
 #### En el trabajo
-Las API de pagos y de logística piden una clave de idempotencia en cada operación que cambia algo (Stripe, por
-ejemplo, documenta la cabecera `Idempotency-Key`). En las apps, la cola de salida y su política de reintentos se
-comparten entre funciones (entregas, fotos, firmas) y se vigilan con el registro y con un contador de fallidos.
+Los equipos de diseño de producto entregan animaciones como «resorte, 0,4 s, rebote 0,2» y no como videos; el
+equipo de iOS las implementa con esos números y deja una tira de fotogramas como referencia. Las animaciones
+largas o con rebote alto se revisan también con *Reducir movimiento* activado.
 
 </details>
 
-
-### Proyecto 50: La app de reparto, lista para la calle
+### Tema 2: Un `Layout` propio: etiquetas que pasan de fila · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-Vas a preparar la app del Módulo 12 para trabajar en la calle: secretos protegidos, conexiones solo con tu servidor,
-un registro que sirve sin exponer a nadie y entregas que nunca se pierden ni se duplican.
+#### Objetivos
+Al terminar este tema podrás:
+- explicar cómo un `Layout` recibe una propuesta de tamaño, pregunta a sus hijos y los coloca;
+- escribir `sizeThatFits` y `placeSubviews` con el cálculo separado en una función pura y probada;
+- manejar la propuesta sin ancho (`nil`) y los elementos más anchos que el espacio;
+- reconocer en una captura los dos errores más comunes de un `Layout` propio.
+
+**Conceptos clave:** protocolo `Layout`, propuesta de tamaño, `sizeThatFits`, `placeSubviews` y `bounds`, `replacingUnspecifiedDimensions`
+
+#### El problema
+Cada entrega tiene etiquetas: «Frágil», «Contraentrega», «Refrigerado», «Portería», «Llamar antes», «Segundo
+intento». En un `HStack` no caben y se comprimen; en un `LazyVGrid` cada una ocupa una celda del mismo ancho y
+quedan huecos; en un `ScrollView` horizontal se esconden. Lo que se necesita es lo que hace el texto: ocupar la fila
+y pasar a la siguiente.
+
+Este tema usa **cómo SwiftUI propone tamaños a las vistas** (Módulo 1) y **las pruebas parametrizadas** (Módulo 9).
+
+#### Glosario del tema
+
+**protocolo `Layout`**
+- **Definición técnica:** protocolo de SwiftUI (iOS 16+) para escribir un contenedor propio con dos métodos: `sizeThatFits(proposal:subviews:cache:)` y `placeSubviews(in:proposal:subviews:cache:)`; se usa como un stack: `FlujoEtiquetas { … }`.
+- **En palabras sencillas:** tu propio `HStack`, con tus reglas.
+- **Dónde se rompe la comparación:** no dibuja nada ni tiene estado; solo mide y coloca.
+- **Ejemplo:** `struct FlujoEtiquetas: Layout`.
+- **Error típico:** usar `GeometryReader` y `offset` para colocar vistas a mano: rompe la medición del contenedor.
+
+**propuesta de tamaño**
+- **Definición técnica:** `ProposedViewSize`: el ancho y el alto que el padre ofrece; cada uno puede ser un número, `nil` (sin especificar: «el que quieras», «tu tamaño ideal»), 0 o infinito.
+- **En palabras sencillas:** «tienes este espacio», o «dime cuánto necesitas».
+- **Dónde se rompe la comparación:** el padre puede preguntar varias veces con propuestas distintas antes de decidir.
+- **Ejemplo:** un `ScrollView(.horizontal)` propone ancho `nil` a su contenido.
+- **Error típico:** suponer que el ancho siempre es un número.
+
+**`sizeThatFits`**
+- **Definición técnica:** el método que responde cuánto mide el contenedor para una propuesta; aquí pregunta a cada hijo su tamaño ideal (`sizeThatFits(.unspecified)`) y reparte en filas.
+- **En palabras sencillas:** «con este ancho, necesito esta altura».
+- **Dónde se rompe la comparación:** debe ser rápido y sin efectos: se llama muchas veces.
+- **Ejemplo:** con 220 pt de ancho, dos filas de etiquetas.
+- **Error típico:** devolver el tamaño propuesto en lugar del que realmente se ocupa.
+
+**`placeSubviews` y `bounds`**
+- **Definición técnica:** el método que coloca cada hijo con `place(at:anchor:proposal:)` dentro de `bounds`, el rectángulo que el padre asignó; `bounds.origin` casi nunca es (0, 0).
+- **En palabras sencillas:** poner cada etiqueta en su sitio, contando desde la esquina de **tu** espacio.
+- **Dónde se rompe la comparación:** las coordenadas son las del padre, no las tuyas.
+- **Ejemplo:** `CGPoint(x: origen.x + punto.x, y: origen.y + punto.y)`.
+- **Error típico:** colocar en `punto` sin sumar `bounds.origin` (la variante `.sinOrigen`).
+
+**`replacingUnspecifiedDimensions`**
+- **Definición técnica:** método de `ProposedViewSize` que cambia cada dimensión `nil` por un valor por defecto, que es 10 si no se indica otro.
+- **En palabras sencillas:** «si no me dicen el ancho, supongo 10».
+- **Dónde se rompe la comparación:** para un contenedor que reparte en filas, 10 de ancho significa una etiqueta por fila.
+- **Ejemplo:** la variante `.anchoPorDefecto` dentro de un `ScrollView(.horizontal)`.
+- **Error típico:** usarlo «para no lidiar con opcionales».
+
+#### CÓMO FUNCIONA
+
+##### 1. La idea en lenguaje sencillo
+
+Piensa en cómo escribes en un cuaderno. Pones palabras de izquierda a derecha, y cuando la siguiente no cabe en el
+renglón, bajas al de abajo. No partes la palabra ni la aprietas: la mueves entera. Al final sabes cuántos
+renglones usaste.
+
+Las etiquetas de una entrega necesitan ese comportamiento. «Frágil», «Contraentrega» o «Llamar antes» tienen
+anchos distintos, y su número cambia de una entrega a otra. Ningún contenedor de SwiftUI lo resuelve: un `HStack`
+las comprime, un `LazyVGrid` las mete en celdas iguales y un `ScrollView` horizontal las esconde.
+
+El **protocolo `Layout`** te deja escribir tu propio contenedor. Le enseñas a SwiftUI cuánto mide y dónde va cada
+hija, y él se encarga de dibujar, animar y redimensionar. Este tema escribe `FlujoEtiquetas` con el cálculo
+separado en el núcleo y probado en Linux.
+
+##### 2. Definición formal y vocabulario
+
+El **protocolo `Layout`** define un contenedor con dos métodos obligatorios: `sizeThatFits(proposal:subviews:cache:)`
+y `placeSubviews(in:proposal:subviews:cache:)`. Lo usas como un stack: `FlujoEtiquetas { … }`. No dibuja ni tiene
+estado.
+
+La **propuesta de tamaño** es un `ProposedViewSize`: el ancho y el alto que el padre ofrece. Cada dimensión puede
+ser un número, `nil` («tu tamaño ideal»), 0 o infinito. El padre puede preguntar varias veces con propuestas
+distintas.
+
+**`sizeThatFits`** responde cuánto mide el contenedor para una propuesta. `FlujoEtiquetas` pregunta a cada hija su
+tamaño ideal y reparte en filas.
+
+**`placeSubviews`** coloca cada hija con `place(at:anchor:proposal:)` dentro de **`bounds`**, el rectángulo que el
+padre asignó. Las coordenadas de `bounds` son las del padre, así que su origen casi nunca es (0, 0).
+
+**`replacingUnspecifiedDimensions`** cambia cada dimensión `nil` por un valor por defecto, que es 10 si no indicas
+otro. Para un contenedor que reparte en filas, eso significa una etiqueta por fila.
+
+##### 3. Cómo funciona por dentro, paso a paso
+
+La negociación entre padre, contenedor e hijas ocurre en dos fases:
+
+```mermaid
+sequenceDiagram
+    participant P as Padre (VStack, ScrollView…)
+    participant F as FlujoEtiquetas
+    participant E as Etiquetas (subviews)
+    participant D as DistribucionFlujo (núcleo)
+    P->>F: sizeThatFits(propuesta: ancho 220 o nil)
+    F->>E: sizeThatFits(.unspecified)
+    E-->>F: tamaños ideales
+    F->>D: distribuir(tamaños, anchoMaximo: 220 o nil)
+    D-->>F: posiciones y total
+    F-->>P: total (ancho × alto)
+    P->>F: placeSubviews(in: bounds)
+    F->>E: place(at: bounds.origin + posición)
+```
+
+1. **El padre propone.** Un `VStack` en una pantalla de 390 puntos ofrece un ancho concreto. Un `ScrollView`
+   horizontal ofrece ancho `nil`, porque su contenido puede medir lo que quiera.
+2. **El contenedor pregunta a sus hijas.** `subviews` es una colección de proxies. Cada proxy responde
+   `sizeThatFits(.unspecified)` con el tamaño ideal de la etiqueta, sin colocarla todavía.
+3. **El núcleo reparte.** `DistribucionFlujo.distribuir` recibe los tamaños y el ancho máximo. Recorre los
+   elementos y decide si cada uno cabe en la fila actual.
+
+```swift
+for tamano in tamanos {
+    if x > 0 && x + tamano.ancho > limite {
+        y += altoFila + espacio
+        x = 0
+        altoFila = 0
+    }
+    posiciones.append(Punto(x, y))
+    x += tamano.ancho + espacio
+    altoFila = max(altoFila, tamano.alto)
+}
+```
+
+   La condición `x > 0` evita una fila vacía cuando un elemento es más ancho que el espacio. Sin ella, ese elemento
+   bajaría de fila y dejaría una fila vacía encima. `limite` vale infinito cuando el ancho es `nil`, así que todo cabe en una fila.
+4. **El contenedor responde.** Devuelve el tamaño total ocupado, no el propuesto. Con 220 puntos y las cuatro
+   etiquetas de la prueba, el total es 208 × 68: dos filas.
+5. **El padre asigna un rectángulo.** Decide dónde va el contenedor y llama a `placeSubviews` con ese `bounds`.
+6. **El contenedor coloca.** Vuelve a distribuir con `bounds.width` y coloca cada etiqueta en `bounds.origin` más
+   su posición. SwiftUI dibuja después, y si la colocación cambia dentro de una animación, interpola las posiciones.
+
+##### 4. Reglas, variantes y casos límite
+
+**Desde cuándo.** El protocolo `Layout` llegó en iOS 16, junto con `AnyLayout`, `HStackLayout` y `VStackLayout`.
+Antes, un contenedor así exigía `GeometryReader` y desplazamientos a mano.
+
+**Sin efectos y rápido.** `sizeThatFits` se llama muchas veces, con propuestas distintas. No guardes estado ni
+hagas trabajo caro dentro. Si el cálculo pesa, el protocolo ofrece una caché con `makeCache(subviews:)`;
+`FlujoEtiquetas` no la necesita, por eso su tipo de caché es `()`.
+
+**El ancho puede ser `nil`.** Suponer que siempre es un número rompe el contenedor dentro de un `ScrollView`
+horizontal. Trata `nil` como «sin límite», no lo reemplaces por 10.
+
+**Suma el origen.** Colocar en la posición sin sumar `bounds.origin` funciona solo cuando el contenedor está en la
+esquina de la pantalla. En cualquier otro lugar, las etiquetas aparecen desplazadas: es la variante `.sinOrigen`.
+
+**Qué propones a las hijas.** Al colocar, `FlujoEtiquetas` propone `.unspecified`: cada etiqueta usa su tamaño
+ideal. Si propusieras un ancho menor, el texto podría partirse en varias líneas.
+
+**El espacio cuenta.** La prueba fallida del tema lo muestra. Sin sumar los 8 puntos entre etiquetas, la cuenta a
+mano dice tres filas con 165 puntos; el algoritmo, correctamente, da cuatro.
+
+**Datos por hija.** Si una hija necesita un dato para el contenedor, como una prioridad, se declara con
+`LayoutValueKey` y se lee desde el proxy. Este tema no lo necesita.
+
+**Texto grande.** Con Dynamic Type, las etiquetas crecen, y el mismo algoritmo produce más filas. No hay que
+escribir un caso especial.
+
+##### 5. Relación con lo que ya sabes y lo que viene
+
+Este tema explica por dentro lo que el Módulo 1, Tema 3, usó desde fuera: cómo un stack propone tamaños y coloca a
+sus hijas. Ahora el contenedor eres tú. Las pruebas con tabla de anchos usan los argumentos de Swift Testing del
+Módulo 9, Tema 2.
+
+En el Módulo 10, Tema 3, `AnyLayout` envolvía `HStackLayout` y `VStackLayout`. `FlujoEtiquetas` cumple el mismo
+protocolo, así que también podría ir dentro de un `AnyLayout`.
+
+Separar el cálculo en `DistribucionFlujo` repite la idea del Módulo 12: la lógica pura vive en el núcleo y la
+vista solo traduce. No confundas `Layout` con `LazyVGrid`: la cuadrícula carga celdas bajo demanda en filas iguales;
+`Layout` coloca todas sus hijas con tus reglas.
+
+El Tema 3 sale de SwiftUI: envuelve una vista de UIKit, `UITextView`, que mide y se coloca con otras reglas.
+
+#### Problema resuelto 2.1
+Escribe el reparto en filas como función pura y pruébalo con una tabla de anchos. Úsalo en un `Layout` propio y
+captúralo con tres anchos y con texto grande. Captura también los dos errores típicos.
+
+**Razonamiento:**
+1. `DistribucionFlujo` usa sus propios `Tamano` y `Punto` (sin CoreGraphics) para probarse en Linux.
+2. Un elemento pasa a la fila siguiente solo si la fila no está vacía: así uno más ancho que el espacio no deja una
+   fila vacía ni un ciclo infinito.
+3. Ancho `nil` significa «sin límite»: todo en una fila, que es lo que necesita un `ScrollView` horizontal.
+4. El `Layout` tiene una propiedad `variante` solo para mostrar los errores en las pruebas; en la app siempre es
+   `.correcta`.
+
+```swift
+/// Tamaño y punto en puntos de pantalla, sin depender de CoreGraphics (así se prueba en Linux).
+public struct Tamano: Equatable, Sendable {
+    public var ancho: Double
+    public var alto: Double
+    public init(_ ancho: Double, _ alto: Double) {
+        self.ancho = ancho
+        self.alto = alto
+    }
+}
+
+public struct Punto: Equatable, Sendable {
+    public var x: Double
+    public var y: Double
+    public init(_ x: Double, _ y: Double) {
+        self.x = x
+        self.y = y
+    }
+}
+
+/// Reparte elementos de izquierda a derecha y pasa a la fila siguiente cuando el próximo no cabe.
+/// Es el algoritmo de un `Layout` de etiquetas («Frágil», «Contraentrega»…), separado de SwiftUI.
+public enum DistribucionFlujo {
+    /// - Parameters:
+    ///   - tamanos: el tamaño ideal de cada elemento, en orden.
+    ///   - anchoMaximo: el ancho disponible; `nil` significa «sin límite» (todo en una fila).
+    /// - Returns: la esquina superior izquierda de cada elemento y el tamaño total ocupado.
+    public static func distribuir(_ tamanos: [Tamano], anchoMaximo: Double?, espacio: Double = 8)
+        -> (posiciones: [Punto], total: Tamano)
+    {
+        let limite = anchoMaximo ?? .infinity
+        var posiciones: [Punto] = []
+        var x = 0.0
+        var y = 0.0
+        var altoFila = 0.0
+        var anchoTotal = 0.0
+        for tamano in tamanos {
+            if x > 0 && x + tamano.ancho > limite {  // no cabe: nueva fila (salvo si la fila está vacía)
+                y += altoFila + espacio
+                x = 0
+                altoFila = 0
+            }
+            posiciones.append(Punto(x, y))
+            x += tamano.ancho + espacio
+            altoFila = max(altoFila, tamano.alto)
+            anchoTotal = max(anchoTotal, x - espacio)
+        }
+        return (posiciones, Tamano(anchoTotal, tamanos.isEmpty ? 0 : y + altoFila))
+    }
+}
+```
+
+```swift
+import Testing
+
+@testable import Nucleo
+
+@Suite("Distribución en flujo")
+struct DistribucionFlujoTests {
+    /// Cuatro etiquetas de 30 de alto y anchos 80, 120, 60 y 100.
+    let etiquetas = [Tamano(80, 30), Tamano(120, 30), Tamano(60, 30), Tamano(100, 30)]
+
+    @Test("ancho de sobra: una sola fila")
+    func unaFila() {
+        let (posiciones, total) = DistribucionFlujo.distribuir(etiquetas, anchoMaximo: 500)
+        #expect(posiciones.map(\.x) == [0, 88, 216, 284])
+        #expect(posiciones.allSatisfy { $0.y == 0 })
+        #expect(total == Tamano(384, 30))
+    }
+
+    @Test("ancho 220: dos filas", arguments: [220.0])
+    func variasFilas(ancho: Double) {
+        let (posiciones, total) = DistribucionFlujo.distribuir(etiquetas, anchoMaximo: ancho)
+        #expect(posiciones == [Punto(0, 0), Punto(88, 0), Punto(0, 38), Punto(68, 38)])
+        #expect(total == Tamano(208, 68))
+    }
+
+    @Test(
+        "cuántas filas según el ancho",
+        arguments: [(400.0, 1), (300.0, 2), (220.0, 2), (170.0, 3), (150.0, 4), (10.0, 4)])
+    func filas(ancho: Double, esperadas: Int) {
+        let (posiciones, _) = DistribucionFlujo.distribuir(etiquetas, anchoMaximo: ancho)
+        #expect(Set(posiciones.map(\.y)).count == esperadas)
+    }
+
+    @Test("sin ancho propuesto (nil): todo en una fila, no en columna")
+    func sinAncho() {
+        let (_, total) = DistribucionFlujo.distribuir(etiquetas, anchoMaximo: nil)
+        #expect(total.alto == 30)
+    }
+
+    @Test("una etiqueta más ancha que el espacio ocupa su propia fila y no se pierde")
+    func demasiadoAncha() {
+        let (posiciones, total) = DistribucionFlujo.distribuir([Tamano(300, 30), Tamano(50, 30)], anchoMaximo: 200)
+        #expect(posiciones == [Punto(0, 0), Punto(0, 38)])
+        #expect(total.ancho == 300)
+    }
+
+    @Test("sin elementos: tamaño cero")
+    func vacio() {
+        #expect(DistribucionFlujo.distribuir([], anchoMaximo: 200).total == Tamano(0, 0))
+    }
+}
+```
+
+```text
+$ cd nucleo && swift test --filter Flujo 2>&1 | grep -E '✔|✘'
+✔ Test "ancho de sobra: una sola fila" passed after 0.001 seconds.
+✔ Test "ancho 220: dos filas" with 1 test case passed after 0.001 seconds.
+✔ Test "una etiqueta más ancha que el espacio ocupa su propia fila y no se pierde" passed after 0.001 seconds.
+✔ Test "sin ancho propuesto (nil): todo en una fila, no en columna" passed after 0.001 seconds.
+✔ Test "cuántas filas según el ancho" with 6 test cases passed after 0.001 seconds.
+✔ Test "sin elementos: tamaño cero" passed after 0.001 seconds.
+✔ Suite "Distribución en flujo" passed after 0.001 seconds.
+✔ Test run with 6 tests in 1 suite passed after 0.001 seconds.
+```
+
+```swift
+import Testing
+
+@testable import Nucleo
+
+/// Cuenta hecha a mano sin el espacio de 8 entre etiquetas: 60 + 100 = 160 ≤ 165, «así que» caben juntas.
+@Test("con 165 pt deberían ser tres filas")
+func tresFilas() {
+    let etiquetas = [Tamano(80, 30), Tamano(120, 30), Tamano(60, 30), Tamano(100, 30)]
+    let (posiciones, _) = DistribucionFlujo.distribuir(etiquetas, anchoMaximo: 165)
+    #expect(posiciones.map(\.y) == [0, 38, 76, 76])
+}
+```
+
+```text
+$ ./demo_error.sh espacio_olvidado tresFilas
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✘ Test "con 165 pt deberían ser tres filas" recorded an issue at espacio_olvidado.swift:10:5: Expectation failed: posiciones.map(\.y) == [0, 38, 76, 76]
+↳ posiciones.map(\.y) == [0, 38, 76, 76] → false
+↳   posiciones.map(\.y) → [0.0, 38.0, 76.0, 114.0]
+↳   [0, 38, 76, 76] → [0.0, 38.0, 76.0, 76.0]
+✘ Test "con 165 pt deberían ser tres filas" failed after 0.001 seconds with 1 issue.
+↳ /// Cuenta hecha a mano sin el espacio de 8 entre etiquetas: 60 + 100 = 160 ≤ 165, «así que» caben juntas.
+✘ Test run with 1 test in 0 suites failed after 0.001 seconds with 1 issue.
+Note: Some test targets reported failures:
+  - NucleoTests (Swift Testing)
+```
+
+```swift
+import SwiftUI
+
+/// Un `Layout` propio: coloca las etiquetas en filas y pasa a la siguiente cuando no caben.
+/// El cálculo es `DistribucionFlujo` (núcleo, probado en Linux); aquí solo se traduce a SwiftUI.
+struct FlujoEtiquetas: Layout {
+    /// Dos errores típicos, para verlos en las pruebas. En la app siempre es `.correcta`.
+    enum Variante { case correcta, sinOrigen, anchoPorDefecto }
+
+    var espacio: CGFloat = 8
+    var variante = Variante.correcta
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ancho: CGFloat? =
+            variante == .anchoPorDefecto ? proposal.replacingUnspecifiedDimensions().width : proposal.width
+        let total = distribuir(subviews, ancho: ancho).total
+        return CGSize(width: total.ancho, height: total.alto)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let posiciones = distribuir(subviews, ancho: bounds.width).posiciones
+        for (vista, punto) in zip(subviews, posiciones) {
+            // Las posiciones son relativas: hay que sumar el origen de `bounds`, que casi nunca es (0, 0).
+            let origen = variante == .sinOrigen ? CGPoint.zero : bounds.origin
+            vista.place(
+                at: CGPoint(x: origen.x + punto.x, y: origen.y + punto.y), anchor: .topLeading, proposal: .unspecified)
+        }
+    }
+
+    private func distribuir(_ subviews: Subviews, ancho: CGFloat?) -> (posiciones: [Punto], total: Tamano) {
+        let tamanos = subviews.map { vista in
+            let ideal = vista.sizeThatFits(.unspecified)
+            return Tamano(Double(ideal.width), Double(ideal.height))
+        }
+        return DistribucionFlujo.distribuir(tamanos, anchoMaximo: ancho.map { Double($0) }, espacio: Double(espacio))
+    }
+}
+
+/// Las etiquetas de una entrega dentro de una tarjeta.
+struct EtiquetasEntrega: View {
+    let titulo: String
+    let etiquetas: [String]
+    var variante = FlujoEtiquetas.Variante.correcta
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(titulo).font(.headline)
+            FlujoEtiquetas(variante: variante) {
+                ForEach(etiquetas, id: \.self) { etiqueta in
+                    Text(etiqueta)
+                        .font(.subheadline)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(Color.blue.opacity(0.15)))
+                }
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12).strokeBorder(.quaternary))
+        .padding(.horizontal)
+    }
+
+    static let ejemplo = ["Frágil", "Contraentrega", "Refrigerado", "Portería", "Llamar antes", "Segundo intento"]
+}
+
+struct PantallaEtiquetas: View {
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                EtiquetasEntrega(titulo: "EN-4471 · Ana Ruiz", etiquetas: EtiquetasEntrega.ejemplo)
+            }
+            .navigationTitle("Etiquetas")
+        }
+    }
+}
+```
+
+```swift
+import SwiftUI
+import Testing
+
+@testable import RutaAvanzada
+
+@MainActor
+@Suite("Layout propio: FlujoEtiquetas", .serialized)
+struct EtiquetasTests {
+    let etiquetas = EtiquetasEntrega.ejemplo
+
+    @Test("el mismo contenido con tres anchos y con texto enorme")
+    func anchos() throws {
+        for ancho in [390.0, 300.0, 220.0] {
+            try capturar(
+                EtiquetasEntrega(titulo: "EN-4471 · \(Int(ancho)) pt", etiquetas: etiquetas).frame(width: ancho),
+                "ios14-etiquetas-\(Int(ancho))", ancho: ancho, alto: 480)
+        }
+        try capturar(
+            EtiquetasEntrega(titulo: "EN-4471 · texto AX3", etiquetas: etiquetas), "ios14-etiquetas-ax3",
+            ancho: 390, alto: 820, tamanoTexto: .accessibilityExtraLarge)
+    }
+
+    @Test("error: colocar sin sumar el origen de bounds")
+    func sinOrigen() throws {
+        try capturar(
+            EtiquetasEntrega(titulo: "EN-4471 · sin origen", etiquetas: etiquetas, variante: .sinOrigen),
+            "ios14-etiquetas-sin-origen", ancho: 390, alto: 220)
+    }
+
+    @Test("error: replacingUnspecifiedDimensions dentro de un ScrollView horizontal")
+    func anchoPorDefecto() throws {
+        let enScroll = { (variante: FlujoEtiquetas.Variante) in
+            ScrollView(.horizontal) { EtiquetasEntrega(titulo: "EN-4471", etiquetas: etiquetas, variante: variante) }
+        }
+        try capturar(enScroll(.correcta), "ios14-scroll-correcta", ancho: 390, alto: 400)
+        try capturar(enScroll(.anchoPorDefecto), "ios14-scroll-ancho-por-defecto", ancho: 390, alto: 400)
+    }
+
+    @Test("el tamaño que pide la tarjeta según el ancho que se le ofrece")
+    func propuestas() {
+        let vista = EtiquetasEntrega(titulo: "EN-4471", etiquetas: etiquetas)
+        for ancho in [390.0, 220.0, CGFloat.infinity] {
+            let tamano = UIHostingController(rootView: vista).sizeThatFits(in: CGSize(width: ancho, height: .infinity))
+            print("ancho propuesto \(ancho) → \(Int(tamano.width)) × \(Int(tamano.height)) pt")
+        }
+    }
+}
+```
+
+![La tarjeta de etiquetas con 390 pt de ancho: «Frágil», «Contraentrega» y «Refrigerado» en la primera fila; «Portería» y «Llamar antes» en la segunda; «Segundo intento» en la tercera; todas en cápsulas azul claro](content/figures/ios/ios14-etiquetas-390.png)
+
+![La misma tarjeta con 300 pt: «Frágil» y «Contraentrega»; «Refrigerado» y «Portería»; «Llamar antes»; «Segundo intento»: cuatro filas](content/figures/ios/ios14-etiquetas-300.png)
+
+![La misma tarjeta con 220 pt: seis filas, una etiqueta en cada una, de «Frágil» a «Segundo intento», sin cortes](content/figures/ios/ios14-etiquetas-220.png)
+
+![La tarjeta con texto de accesibilidad grande (AX3): el título ocupa dos líneas («EN-4471 ·» y «texto AX3») y las seis etiquetas, mucho más grandes, van una por fila](content/figures/ios/ios14-etiquetas-ax3.png)
+
+![Error: las seis etiquetas aparecen en la esquina superior izquierda de la ventana, fuera de la tarjeta, por encima del borde y encima del título «EN-4471 · sin origen», que queda tapado; dentro de la tarjeta queda un hueco vacío](content/figures/ios/ios14-etiquetas-sin-origen.png)
+
+![Dentro de un ScrollView horizontal, con la propuesta sin ancho tratada como «sin límite»: la tarjeta es una sola fila de etiquetas que sigue más allá del borde derecho de la pantalla, para desplazarla](content/figures/ios/ios14-scroll-correcta.png)
+
+![El mismo ScrollView con replacingUnspecifiedDimensions: la tarjeta es angosta y las seis etiquetas quedan en columna, una por fila](content/figures/ios/ios14-scroll-ancho-por-defecto.png)
+
+```text
+$ grep -E "propuesto|FlujoEtiquetas|error:|anchos|tamaño que pide" pruebas_alojadas
+✔ Test "sin ancho propuesto (nil): todo en una fila, no en columna" passed after 0.001 seconds.
+✔ Test "el mismo contenido con tres anchos y con texto enorme" passed after 3.526 seconds.
+✔ Test "error: colocar sin sumar el origen de bounds" passed after 0.884 seconds.
+✔ Test "error: replacingUnspecifiedDimensions dentro de un ScrollView horizontal" passed after 1.747 seconds.
+ancho propuesto 390.0 → 390 × 166 pt
+ancho propuesto 220.0 → 220 × 280 pt
+ancho propuesto inf → 696 × 90 pt
+✔ Test "el tamaño que pide la tarjeta según el ancho que se le ofrece" passed after 0.003 seconds.
+✔ Suite "Layout propio: FlujoEtiquetas" passed after 6.165 seconds.
+```
+
+**Explicación por partes.**
+- La tabla de anchos fija el comportamiento: con 400 pt, una fila; con 300 y 220, dos; con 170, tres; con 150, cuatro;
+  y con 10 (menos que cualquier etiqueta), cuatro filas de una sin bucle infinito.
+- La cuenta a mano del error provocado olvidó el espacio de 8: 60 + 100 = 160 cabe en 165, pero 60 + 8 + 100 = 168
+  no. El resultado real fue `[0.0, 38.0, 76.0, 114.0]`: cuatro filas. Las pruebas con números exactos encuentran
+  estos errores de razonamiento.
+- Con 390 pt, tres filas (3, 2 y 1 etiquetas); con 300, cuatro; con 220, una por fila: el contenido de la tarjeta
+  tiene 64 pt menos que la ventana por los dos rellenos. La tarjeta pide 390 × 166 pt con 390 de ancho y 220 × 280 con
+  220: el alto sale del reparto en filas. En la primera ronda, las capturas de 300 y 220 pt salieron cortadas abajo
+  porque la ventana de 220 pt de alto era menor que lo que pedía la tarjeta; la segunda ronda las toma con 480.
+- Sin sumar `bounds.origin`, las etiquetas se dibujaron en la esquina superior izquierda de la **ventana**, encima
+  del borde de la tarjeta y del título, y dentro de la tarjeta quedó el hueco que el contenedor sí reservó: el
+  tamaño estaba bien, la posición no.
+- Con ancho infinito, la tarjeta pide 696 × 90 pt: todo en una fila, que el `ScrollView` horizontal deja
+  desplazar. Con `replacingUnspecifiedDimensions`, el mismo `ScrollView` muestra una columna de seis etiquetas: el
+  contenedor creyó tener 10 puntos.
+
+> **Error común.** Colocar las vistas en las posiciones calculadas sin sumar `bounds.origin`. Si el contenedor está
+> dentro de un relleno o debajo de un título, las etiquetas aparecen desplazadas, encima de otras vistas.
+
+> **Error común.** `proposal.replacingUnspecifiedDimensions()` para «quitarse el opcional». Cuando el padre propone
+> ancho `nil` (un `ScrollView` horizontal, una medición de tamaño ideal), el contenedor cree que tiene 10 puntos y
+> pone una etiqueta por fila.
+
+> **Buena práctica.** Pon el cálculo en una función pura con tipos propios y pruébala con una tabla de anchos,
+> incluidos `nil`, 0, menos que un elemento y lista vacía. El `Layout` queda en diez líneas de traducción.
+
+> **Prevenir errores.** Captura el contenedor dentro de un `VStack` con relleno, dentro de un `ScrollView`
+> horizontal y con texto grande. Son las tres situaciones donde fallan los `Layout` propios.
+
+#### Checkpoint 2.1
+Con etiquetas de 80, 120, 60 y 100 pt y espacio 8, ¿cuántas filas hay con 300 pt? ¿Qué ancho total ocupa?
+
+Respuesta: dos filas: 80 + 8 + 120 + 8 + 60 = 276 en la primera y 100 en la segunda; el ancho total es 276.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m13` · Archivo/entorno `DistribucionFlujo.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m13` · Ejecución: `swift run`.
+
+
+#### Paso 1 · El cálculo
+Crea `DistribucionFlujo.swift` y sus pruebas. Ejecuta `swift test --filter Flujo`.
+
+#### Paso 2 · El error del espacio
+Crea `errores/espacio_olvidado.swift` y ejecuta `./demo_error.sh espacio_olvidado tresFilas`. Corrige la
+expectativa con la cuenta bien hecha.
+
+#### Paso 3 · El `Layout`
+Crea `FlujoEtiquetas.swift` y abre la app con `-escena etiquetas`. Gira el simulador a horizontal.
+
+#### Paso 4 · Los dos errores
+Ejecuta `EtiquetasTests` y abre las capturas `sin-origen` y `scroll-ancho-por-defecto`.
+
+#### Paso 5 · Alineación
+Agrega a `DistribucionFlujo` una opción para centrar cada fila (calcula el sobrante de cada fila y súmale la mitad a
+sus `x`). Pruébala en el núcleo con 220 pt y captúrala.
+
+#### Resumen
+- Un **`Layout`** mide en **`sizeThatFits`** y coloca en **`placeSubviews`**.
+- La **propuesta de tamaño** puede no traer ancho: trátalo como «sin límite».
+- Coloca sumando **`bounds.origin`**.
+- **`replacingUnspecifiedDimensions`** supone 10: no lo uses para un contenedor que reparte en filas.
+
+#### Ejercicio verificable 1
+Básico. Con 170 pt, ¿cuántas filas hay?
+
+Respuesta esperada: 3.
+
+#### Ejercicio verificable 2
+Intermedio. ¿Qué posiciones da `distribuir` para las cuatro etiquetas con 220 pt?
+
+Respuesta esperada: (0, 0), (88, 0), (0, 38) y (68, 38); total 208 × 68.
+
+#### Ejercicio verificable 3
+Reto. En el Paso 5, ¿qué `x` tiene la primera etiqueta de la segunda fila con 220 pt, centrando?
+
+Respuesta esperada: la segunda fila mide 60 + 8 + 100 = 168; sobran 52 sobre un ancho máximo de 220, así que empieza
+en 26. (Si centras respecto del ancho total ocupado, 208, sobran 40 y empieza en 20: decide cuál quieres y pruébalo.)
+
+#### En el trabajo
+Las etiquetas, los filtros en forma de cápsula y las galerías que pasan de fila aparecen en casi todas las apps. Con
+el protocolo `Layout` se escriben una vez, en el sistema de diseño, con su cálculo probado, en lugar de repetir
+`GeometryReader` y desplazamientos en cada pantalla.
+
+</details>
+
+### Tema 3: `UIViewRepresentable`: un `UITextView` con coordinador · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- envolver una vista de UIKit en SwiftUI con `makeUIView` y `updateUIView`;
+- recibir los avisos de UIKit con un coordinador que es su delegado y devolverlos a SwiftUI por un `Binding`;
+- comprobar con una prueba cuándo llama SwiftUI a `updateUIView` y qué le pasa al cursor;
+- dar a la vista de UIKit el tamaño que necesita con `sizeThatFits` y probarla en una ventana y con XCUITest.
+
+**Conceptos clave:** `UIViewRepresentable`, ciclo `make`/`update`, coordinador, delegado, `sizeThatFits`
+
+#### El problema
+Las observaciones de una entrega («Portería del edificio. Llamar antes de subir…») necesitan un campo de varias
+líneas que crezca con el texto, con un límite de 140 caracteres que también se aplique al pegar, y que respete la
+fuente del sistema. `TextField(axis: .vertical)` cubre parte; la app ya tenía un `UITextView` configurado así en una
+pantalla de UIKit, y el equipo quiere reutilizarlo. Al envolverlo por primera vez, un cambio que llega desde SwiftUI no
+siempre aparece en la vista, y nadie sabe si reescribir el texto en cada actualización mueve el cursor.
+
+Este tema usa **`@Binding` y `@Bindable`** (Módulo 2), **`@MainActor`** (Módulo 4) y **las pruebas alojadas y
+XCUITest** (Módulo 9).
+
+#### Glosario del tema
+
+**`UIViewRepresentable`**
+- **Definición técnica:** protocolo de SwiftUI para usar una `UIView` como vista de SwiftUI: `makeUIView(context:)` la crea, `updateUIView(_:context:)` la actualiza cuando cambian los datos de SwiftUI, y opcionalmente `makeCoordinator()`, `sizeThatFits(_:uiView:context:)` y `dismantleUIView`.
+- **En palabras sencillas:** un adaptador de enchufe entre UIKit y SwiftUI.
+- **Dónde se rompe la comparación:** SwiftUI decide cuándo crear y actualizar; tú no guardas la vista.
+- **Ejemplo:** `struct CampoObservaciones: UIViewRepresentable`.
+- **Error típico:** crear la `UIView` en `updateUIView` o guardarla en una propiedad del `struct`.
+
+**ciclo `make`/`update`**
+- **Definición técnica:** `makeUIView` se llama una vez por identidad de la vista; `updateUIView`, cada vez que cambia algo de lo que depende el `struct` (sus propiedades, el entorno, un `Binding` leído).
+- **En palabras sencillas:** se arma una vez y se ajusta muchas.
+- **Dónde se rompe la comparación:** `updateUIView` también se llama por cambios que vienen **de la propia vista** (cuando el delegado actualiza el `Binding`).
+- **Ejemplo:** `if vista.text != texto { vista.text = texto }`.
+- **Error típico:** escribir siempre en la vista en `updateUIView`: si el texto que vuelve de SwiftUI es distinto del que hay en la vista, lo reemplaza, con lo que la persona acababa de escribir.
+
+**coordinador**
+- **Definición técnica:** un objeto que crea `makeCoordinator()`, que vive tanto como la vista de UIKit y que llega en `context.coordinator`; se usa como delegado u objetivo de acciones.
+- **En palabras sencillas:** el intérprete que traduce los avisos de UIKit a SwiftUI.
+- **Dónde se rompe la comparación:** guarda una copia del `struct`; hay que actualizarla en `updateUIView` (`context.coordinator.padre = self`) para que no use un `Binding` viejo.
+- **Ejemplo:** `final class Coordinador: NSObject, UITextViewDelegate`.
+- **Error típico:** que el `struct` sea el delegado: es un valor, UIKit necesita un objeto que viva.
+
+**delegado**
+- **Definición técnica:** el patrón de UIKit en que una vista pregunta («¿acepto este cambio?», `shouldChangeTextIn`) y avisa («cambió», `textViewDidChange`) a otro objeto que cumple su protocolo.
+- **En palabras sencillas:** la vista llama por teléfono a quien la maneja.
+- **Dónde se rompe la comparación:** UIKit guarda al delegado con referencia débil: si nadie más lo retiene, desaparece y deja de recibir avisos.
+- **Ejemplo:** `vista.delegate = context.coordinator`.
+- **Error típico:** crear el delegado como una variable local en `makeUIView`.
+
+**`sizeThatFits` de un representable**
+- **Definición técnica:** método opcional (iOS 16+) que recibe la propuesta de SwiftUI y devuelve el tamaño de la vista de UIKit; devolver `nil` usa el comportamiento por defecto.
+- **En palabras sencillas:** decirle a SwiftUI cuánto alto necesita el texto con este ancho.
+- **Dónde se rompe la comparación:** la vista de UIKit tiene que poder medirse (`isScrollEnabled = false` en un `UITextView`).
+- **Ejemplo:** `vista.sizeThatFits(CGSize(width: ancho, height: .greatestFiniteMagnitude))`.
+- **Error típico:** fijar un alto con `.frame(height:)` y que el texto largo quede escondido.
+
+#### CÓMO FUNCIONA
+
+##### 1. La idea en lenguaje sencillo
+
+Piensa en un electrodoméstico comprado en otro país. Funciona bien, pero su enchufe no entra en tu pared. No lo
+botas ni lo desarmas: le pones un adaptador. Y si el aparato tiene un botón que avisa algo, necesitas a alguien que
+traduzca ese aviso a tu idioma.
+
+La app de reparto ya tenía un `UITextView` de UIKit bien configurado para las observaciones. Crece con el texto,
+respeta la fuente del sistema y aplica un límite de 140 caracteres. **`UIViewRepresentable`** es el adaptador que
+lo pone dentro de una pantalla de SwiftUI. El **coordinador** es el traductor que lleva los avisos de UIKit de
+vuelta a SwiftUI.
+
+El problema del tema surge en la frontera. Un cambio que llega desde SwiftUI no siempre aparecía en la vista, y
+nadie sabía si reescribir el texto movía el cursor. Para responder hay que entender cuándo llama SwiftUI a cada
+método.
+
+##### 2. Definición formal y vocabulario
+
+**`UIViewRepresentable`** es el protocolo de SwiftUI para usar una `UIView` como vista. Exige `makeUIView(context:)`,
+que la crea, y `updateUIView(_:context:)`, que la actualiza. Opcionalmente ofrece `makeCoordinator()`,
+`sizeThatFits(_:uiView:context:)` y `dismantleUIView(_:coordinator:)`.
+
+El **ciclo `make`/`update`** describe cuándo se llaman. `makeUIView` se llama una vez por identidad de la vista.
+`updateUIView` se llama cada vez que cambia algo de lo que depende el `struct`: sus propiedades, el entorno o un
+`Binding`.
+
+El **coordinador** es un objeto que crea `makeCoordinator()`. Vive tanto como la vista de UIKit y llega a los otros
+métodos en `context.coordinator`. Se usa como delegado o como objetivo de acciones.
+
+El **delegado** es el patrón de UIKit en que una vista pregunta y avisa a otro objeto. `UITextView` pregunta
+«¿acepto este cambio?» con `shouldChangeTextIn` y avisa «cambié» con `textViewDidChange`.
+
+**`sizeThatFits` de un representable** recibe la propuesta de SwiftUI y devuelve el tamaño de la vista de UIKit.
+Devolver `nil` usa el comportamiento por defecto.
+
+##### 3. Cómo funciona por dentro, paso a paso
+
+El texto da una vuelta completa entre los dos mundos:
+
+```mermaid
+sequenceDiagram
+    participant S as SwiftUI (estado)
+    participant R as CampoObservaciones
+    participant C as Coordinador
+    participant U as UITextView
+    S->>R: makeUIView (una vez)
+    R->>U: crear, configurar, delegate = C
+    S->>R: updateUIView(texto)
+    R->>U: text = texto (solo si es distinto)
+    U->>C: shouldChangeTextIn → LimiteTexto.acepta
+    U->>C: textViewDidChange
+    C->>S: padre.texto = vista.text
+    S->>R: updateUIView → iguales: no toca la vista
+```
+
+1. **SwiftUI crea el coordinador y la vista.** Llama primero a `makeCoordinator()` y después a `makeUIView`, que
+   configura el `UITextView` y le asigna `context.coordinator` como delegado. SwiftUI guarda los dos.
+2. **SwiftUI actualiza.** Llama a `updateUIView` justo después de crear y cada vez que cambia una dependencia. Allí
+   el representable renueva la copia del coordinador y compara antes de escribir.
+
+```swift
+func updateUIView(_ vista: UITextView, context: Context) {
+    context.coordinator.padre = self
+    if vista.text != texto {
+        vista.text = texto
+    }
+}
+```
+
+   El coordinador guarda una copia del `struct`; sin la primera línea, seguiría usando un `Binding` viejo. La
+   comparación evita pisar lo que la persona acaba de escribir si el texto que vuelve es distinto.
+3. **La persona escribe.** Antes de aplicar cada cambio, UIKit pregunta al delegado. El rango llega como
+   `NSRange`, en unidades UTF-16, y el coordinador lo convierte a caracteres de Swift con `NSString`. Después
+   decide con `LimiteTexto.acepta`, una función pura del núcleo.
+4. **UIKit avisa del cambio.** `textViewDidChange` escribe el texto nuevo en `padre.texto`, el `Binding`. Así el
+   dato vuelve al estado de SwiftUI.
+5. **SwiftUI vuelve a evaluar.** Las vistas que leen ese estado se recalculan, y `updateUIView` se llama otra vez.
+   Ahora los textos son iguales, así que no toca la vista.
+6. **SwiftUI pregunta el tamaño.** `sizeThatFits` recibe el ancho propuesto y mide el texto con
+   `vista.sizeThatFits`. Como `isScrollEnabled` es `false`, el `UITextView` reporta el alto de todo su contenido.
+
+##### 4. Reglas, variantes y casos límite
+
+**No guardes la vista.** El `struct` es un valor que SwiftUI crea y descarta muchas veces. La `UIView` vive en
+SwiftUI, y tú la recibes como parámetro. Crearla en `updateUIView` la reemplazaría en cada cambio.
+
+**El delegado debe ser un objeto que viva.** UIKit guarda al delegado con referencia débil. Un `struct` no puede
+serlo, y un objeto creado como variable local en `makeUIView` desaparece al salir. El coordinador vive lo que vive
+la vista.
+
+**`updateUIView` necesita una dependencia.** El hallazgo del tema: con el representable montado solo, un cambio
+externo no llegó a la vista. Con un padre que lee el estado, como la pantalla real, sí llegó. Prueba el
+representable dentro de la vista donde se usa.
+
+**El cursor.** En iOS 27.2, asignar a `text` el mismo texto que ya tenía no movió la selección. El salto del cursor
+no se pudo reproducir con texto idéntico. La comparación sigue valiendo: evita trabajo y no pisa texto distinto.
+
+**UTF-16 frente a caracteres.** «📦» ocupa dos unidades UTF-16 pero es un solo carácter de Swift. Contar con
+`NSString.length` daría otro límite que el que ve la persona. Por eso la regla cuenta con `String.count`.
+
+**Versiones.** `UIViewRepresentable` existe desde iOS 13. El método `sizeThatFits` del representable llegó en iOS
+16. Antes, el tamaño dependía de las restricciones y la prioridad de contenido de la vista de UIKit.
+
+**Limpieza.** Si la vista de UIKit registra observadores o temporizadores, quítalos en `dismantleUIView`, que
+SwiftUI llama antes de descartarla.
+
+**Datos del entorno.** `context.environment` trae el entorno de SwiftUI, como el esquema de color. Así la vista de
+UIKit puede adaptarse sin propiedades extra.
+
+##### 5. Relación con lo que ya sabes y lo que viene
+
+El `Binding` del representable es el mismo `@Binding` del Módulo 2, Tema 2: una referencia a un estado que vive en
+otra vista. La pantalla lo obtiene con `@Bindable` sobre un modelo `@Observable`, como en el Módulo 2, Tema 3.
+
+El delegado de UIKit cumple el papel que en SwiftUI cumplen los cierres y los `Binding`. El coordinador traduce
+entre los dos estilos. La regla del límite en el núcleo repite la separación del Módulo 12: la frontera solo
+traduce.
+
+`sizeThatFits` es la misma negociación del Tema 2, ahora con una vista de UIKit que se mide a sí misma. No
+confundas este método con el del protocolo `Layout`: aquel coloca hijas, este solo mide una vista.
+
+El Tema 4 recorre el camino en las dos direcciones. Pone un controlador de UIKit dentro de SwiftUI, y celdas de
+SwiftUI dentro de una lista de UIKit.
+
+#### Problema resuelto 3.1
+Envuelve el `UITextView` con un coordinador que aplique el límite de 140 caracteres y devuelva el texto a SwiftUI.
+Pruébalo en una ventana de la app (de SwiftUI a UIKit y de vuelta, el límite, el cursor con y sin comparar) y con
+XCUITest escribiendo de verdad.
+
+**Razonamiento:**
+1. La regla del límite es lógica pura (`LimiteTexto`) y se prueba en Linux, con emojis y tildes.
+2. El delegado pregunta con un `NSRange` (unidades UTF-16); se convierte a texto con `NSString` para contar
+   caracteres de Swift.
+3. Las pruebas montan la vista en una ventana, buscan el `UITextView` y llaman a su delegado como lo haría UIKit.
+4. Las pruebas montan el campo dentro de `ContenedorCampo`, un padre que lee el estado como la pantalla real, y
+   cuentan cuántas veces llamó SwiftUI a `updateUIView` (la primera ronda mostró por qué hace falta: ver abajo).
+5. La variante `reescribirSiempre` escribe el texto en la vista en cada actualización; la prueba imprime dónde quedó
+   el cursor con y sin comparación, y cuántas veces se llamó a `updateUIView`.
+
+```swift
+/// Regla del campo de observaciones de una entrega: como máximo `limite` caracteres.
+public enum LimiteTexto {
+    public static let observaciones = 140
+
+    /// Decide si se acepta un cambio de texto (lo que pregunta `UITextViewDelegate.shouldChangeTextIn`).
+    /// `quitados` es cuántos caracteres reemplaza el cambio y `agregado`, lo que escribe o pega.
+    public static func acepta(actual: String, quitados: Int, agregado: String, limite: Int = observaciones) -> Bool {
+        actual.count - quitados + agregado.count <= limite || agregado.isEmpty  // borrar siempre se puede
+    }
+
+    /// El texto del contador, por ejemplo «12/140».
+    public static func contador(_ texto: String, limite: Int = observaciones) -> String {
+        "\(texto.count)/\(limite)"
+    }
+}
+```
+
+```swift
+import Testing
+
+@testable import Nucleo
+
+@Suite("Límite de las observaciones")
+struct LimiteTextoTests {
+    let casiLleno = String(repeating: "a", count: 138)
+
+    @Test("acepta hasta llegar justo al límite")
+    func justo() {
+        #expect(LimiteTexto.acepta(actual: casiLleno, quitados: 0, agregado: "bc"))
+        #expect(!LimiteTexto.acepta(actual: casiLleno, quitados: 0, agregado: "bcd"))
+    }
+
+    @Test("pegar un texto largo que reemplaza una selección")
+    func reemplazo() {
+        #expect(LimiteTexto.acepta(actual: casiLleno, quitados: 10, agregado: String(repeating: "x", count: 12)))
+    }
+
+    @Test("borrar siempre se puede, aunque ya se pasara del límite")
+    func borrar() {
+        #expect(LimiteTexto.acepta(actual: String(repeating: "a", count: 150), quitados: 1, agregado: ""))
+    }
+
+    @Test("los emojis y las tildes cuentan como un carácter")
+    func caracteres() {
+        #expect(LimiteTexto.contador("Portería 📦") == "10/140")
+    }
+}
+```
+
+```text
+$ cd nucleo && swift test --filter Limite 2>&1 | grep -E '✔|✘'
+✔ Test "borrar siempre se puede, aunque ya se pasara del límite" passed after 0.001 seconds.
+✔ Test "acepta hasta llegar justo al límite" passed after 0.001 seconds.
+✔ Test "los emojis y las tildes cuentan como un carácter" passed after 0.001 seconds.
+✔ Test "pegar un texto largo que reemplaza una selección" passed after 0.001 seconds.
+✔ Suite "Límite de las observaciones" passed after 0.001 seconds.
+✔ Test run with 4 tests in 1 suite passed after 0.001 seconds.
+```
+
+```swift
+import SwiftUI
+import UIKit
+
+/// Un `UITextView` dentro de SwiftUI: crece con el texto, respeta el límite de caracteres y avisa cada cambio.
+struct CampoObservaciones: UIViewRepresentable {
+    @Binding var texto: String
+    var limite = LimiteTexto.observaciones
+    /// El error común, para verlo en las pruebas: escribir el texto en la vista en cada actualización.
+    var reescribirSiempre = false
+
+    func makeUIView(context: Context) -> UITextView {
+        let vista = UITextView()  // se crea UNA vez por identidad de la vista de SwiftUI
+        vista.font = .preferredFont(forTextStyle: .body)
+        vista.adjustsFontForContentSizeCategory = true
+        vista.isScrollEnabled = false  // sin desplazamiento propio: su alto depende del texto
+        vista.backgroundColor = .secondarySystemBackground
+        vista.layer.cornerRadius = 8
+        vista.textContainerInset = UIEdgeInsets(top: 10, left: 6, bottom: 10, right: 6)
+        vista.accessibilityIdentifier = "observaciones"
+        vista.delegate = context.coordinator
+        return vista
+    }
+
+    func updateUIView(_ vista: UITextView, context: Context) {
+        context.coordinator.padre = self  // el coordinador siempre ve la versión más reciente
+        context.coordinator.actualizaciones += 1
+        if reescribirSiempre || vista.text != texto {
+            vista.text = texto  // solo si cambió desde SwiftUI; si no, se perdería la posición del cursor
+        }
+    }
+
+    /// iOS 16+: SwiftUI pregunta el tamaño; se devuelve el alto que necesita el texto para el ancho propuesto.
+    func sizeThatFits(_ propuesta: ProposedViewSize, uiView vista: UITextView, context: Context) -> CGSize? {
+        guard let ancho = propuesta.width else { return nil }
+        let alto = vista.sizeThatFits(CGSize(width: ancho, height: .greatestFiniteMagnitude)).height
+        return CGSize(width: ancho, height: max(alto, 88))
+    }
+
+    func makeCoordinator() -> Coordinador { Coordinador(padre: self) }
+
+    /// El delegado de UIKit. Es una clase (UIKit guarda una referencia débil) y vive mientras viva la vista.
+    final class Coordinador: NSObject, UITextViewDelegate {
+        var padre: CampoObservaciones
+        var actualizaciones = 0  // cuántas veces llamó SwiftUI a updateUIView (para las pruebas)
+
+        init(padre: CampoObservaciones) {
+            self.padre = padre
+        }
+
+        func textView(_ vista: UITextView, shouldChangeTextIn rango: NSRange, replacementText nuevo: String) -> Bool {
+            let actual = vista.text ?? ""
+            let quitados = (actual as NSString).substring(with: rango).count
+            return LimiteTexto.acepta(actual: actual, quitados: quitados, agregado: nuevo, limite: padre.limite)
+        }
+
+        func textViewDidChange(_ vista: UITextView) {
+            padre.texto = vista.text ?? ""  // de UIKit hacia SwiftUI
+        }
+    }
+}
+
+struct PantallaObservaciones: View {
+    @Bindable var estado: EstadoPantalla
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    CampoObservaciones(texto: $estado.observaciones)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+                } header: {
+                    Text("Observaciones de EN-4471")
+                } footer: {
+                    Text(LimiteTexto.contador(estado.observaciones)).accessibilityIdentifier("contador")
+                }
+            }
+            .navigationTitle("Entrega")
+        }
+    }
+}
+```
+
+```swift
+// Pruebas/Montaje.swift — pone una vista de SwiftUI en una ventana real de la app anfitriona y la deja ahí,
+// para poder buscar dentro las vistas de UIKit y llamar a sus delegados como lo haría el sistema.
+import SwiftUI
+import UIKit
+
+@MainActor
+struct Montaje {
+    let ventana: UIWindow
+    let anfitrion: UIViewController
+
+    init<V: View>(_ vista: V, ancho: CGFloat = 390, alto: CGFloat = 600) {
+        let escena = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        ventana = escena.map { UIWindow(windowScene: $0) } ?? UIWindow()
+        ventana.frame = CGRect(x: 0, y: 0, width: ancho, height: alto)
+        anfitrion = UIHostingController(rootView: vista)
+        ventana.rootViewController = anfitrion
+        ventana.makeKeyAndVisible()
+        esperar()
+    }
+
+    /// Deja correr el ciclo principal para que SwiftUI procese cambios y llame a `update…`.
+    func esperar(_ segundos: Double = 0.4) {
+        RunLoop.main.run(until: Date().addingTimeInterval(segundos))
+    }
+
+    /// La primera vista del tipo pedido dentro de la ventana.
+    func buscar<T: UIView>(_ tipo: T.Type, en vista: UIView? = nil) -> T? {
+        let raiz = vista ?? ventana
+        if let encontrada = raiz as? T { return encontrada }
+        for hija in raiz.subviews {
+            if let encontrada = buscar(tipo, en: hija) { return encontrada }
+        }
+        return nil
+    }
+
+    /// El primer controlador del tipo pedido entre los hijos del anfitrión.
+    func controlador<T: UIViewController>(_ tipo: T.Type, en padre: UIViewController? = nil) -> T? {
+        let raiz = padre ?? anfitrion
+        if let encontrado = raiz as? T { return encontrado }
+        for hijo in raiz.children {
+            if let encontrado = controlador(tipo, en: hijo) { return encontrado }
+        }
+        return nil
+    }
+
+    func cerrar() { ventana.isHidden = true }
+}
+```
+
+```swift
+import SwiftUI
+import Testing
+import UIKit
+
+@testable import RutaAvanzada
+
+/// UIKit dentro de SwiftUI: se monta la vista, se busca la vista de UIKit y se llama a su delegado como lo haría
+/// el sistema al escribir o tocar.
+/// Un padre que, como la pantalla real, lee el estado en su `body`: así SwiftUI lo vuelve a evaluar cuando cambia.
+struct ContenedorCampo: View {
+    @Bindable var estado: EstadoPantalla
+    var reescribirSiempre = false
+
+    var body: some View {
+        VStack {
+            CampoObservaciones(texto: $estado.observaciones, reescribirSiempre: reescribirSiempre)
+            Text(LimiteTexto.contador(estado.observaciones))
+        }
+        .padding()
+    }
+}
+
+@MainActor
+@Suite("Representables", .serialized)
+struct RepresentableTests {
+    /// Simula escribir `insertado` en la posición `en`: pregunta al delegado, cambia el texto y avisa.
+    func escribir(_ insertado: String, en posicion: Int, _ vista: UITextView) -> Bool {
+        let rango = NSRange(location: posicion, length: 0)
+        guard vista.delegate?.textView?(vista, shouldChangeTextIn: rango, replacementText: insertado) ?? true else {
+            return false
+        }
+        vista.text = (vista.text as NSString? ?? "").replacingCharacters(in: rango, with: insertado)
+        vista.selectedRange = NSRange(location: posicion + insertado.count, length: 0)
+        vista.delegate?.textViewDidChange?(vista)
+        return true
+    }
+
+    /// Cuántas veces llamó SwiftUI a `updateUIView`.
+    func actualizaciones(_ vista: UITextView) -> Int {
+        (vista.delegate as? CampoObservaciones.Coordinador)?.actualizaciones ?? -1
+    }
+
+    @Test("de SwiftUI a UIKit y de vuelta, dentro de un padre que lee el estado")
+    func idaYVuelta() throws {
+        let estado = EstadoPantalla()
+        estado.observaciones = "Portería"
+        let montaje = Montaje(ContenedorCampo(estado: estado))
+        defer { montaje.cerrar() }
+        let vista = try #require(montaje.buscar(UITextView.self))
+        #expect(vista.text == "Portería")  // updateUIView copió el estado inicial
+
+        #expect(escribir(" norte", en: 8, vista))
+        #expect(estado.observaciones == "Portería norte")  // el coordinador avisó a SwiftUI
+
+        estado.observaciones = "Dejar con el vecino"
+        montaje.esperar()
+        print("con padre: \(actualizaciones(vista)) actualizaciones; texto «\(vista.text ?? "")»")
+        #expect(vista.text == "Dejar con el vecino")  // y SwiftUI volvió a llamar a updateUIView
+    }
+
+    @Test("el mismo cambio con el representable solo, montado con un Binding de @Bindable")
+    func sinPadre() throws {
+        let estado = EstadoPantalla()
+        estado.observaciones = "Portería"
+        @Bindable var enlace = estado
+        let montaje = Montaje(CampoObservaciones(texto: $enlace.observaciones).padding())
+        defer { montaje.cerrar() }
+        let vista = try #require(montaje.buscar(UITextView.self))
+        estado.observaciones = "Dejar con el vecino"
+        montaje.esperar()
+        print("sin padre: \(actualizaciones(vista)) actualizaciones; texto «\(vista.text ?? "")»")
+    }
+
+    @Test("el límite de 140 caracteres lo aplica el delegado")
+    func limite() throws {
+        let estado = EstadoPantalla()
+        estado.observaciones = String(repeating: "a", count: 139)
+        @Bindable var enlace = estado
+        let montaje = Montaje(CampoObservaciones(texto: $enlace.observaciones).padding())
+        defer { montaje.cerrar() }
+        let vista = try #require(montaje.buscar(UITextView.self))
+        #expect(escribir("b", en: 139, vista))
+        #expect(!escribir("c", en: 140, vista))
+        #expect(estado.observaciones.count == 140)
+    }
+
+    @Test("el cursor: comparar antes de escribir en la vista", arguments: [false, true])
+    func cursor(reescribirSiempre: Bool) throws {
+        let estado = EstadoPantalla()
+        estado.observaciones = "Portería"
+        let montaje = Montaje(ContenedorCampo(estado: estado, reescribirSiempre: reescribirSiempre))
+        defer { montaje.cerrar() }
+        let vista = try #require(montaje.buscar(UITextView.self))
+        let antes = actualizaciones(vista)
+        _ = escribir("x", en: 3, vista)  // «Porxtería», cursor después de la x
+        montaje.esperar()
+        let cursor = vista.selectedRange.location
+        print(
+            "reescribirSiempre = \(reescribirSiempre): cursor en \(cursor) de \(vista.text.count); "
+                + "updateUIView llamado \(actualizaciones(vista) - antes) veces al escribir")
+        if !reescribirSiempre { #expect(cursor == 4) }
+    }
+
+    @Test("la lista de UIKit avisa la selección a SwiftUI")
+    func seleccion() throws {
+        let estado = EstadoPantalla()
+        @Bindable var enlace = estado
+        let montaje = Montaje(ListaUIKit(entregas: Entrega.ejemplos, seleccionada: $enlace.seleccionada))
+        defer { montaje.cerrar() }
+        let lista = try #require(montaje.controlador(ListaEntregasViewController.self))
+        #expect(lista.collectionView.numberOfItems(inSection: 0) == 3)
+        lista.collectionView(lista.collectionView, didSelectItemAt: IndexPath(item: 1, section: 0))
+        #expect(estado.seleccionada == "EN-4472")
+    }
+
+    @Test("pantallazos de las dos pantallas")
+    func pantallazos() throws {
+        let estado = EstadoPantalla()
+        estado.observaciones = "Portería del edificio. Llamar antes de subir; el ascensor está en mantenimiento."
+        estado.seleccionada = "EN-4472"
+        try capturar(PantallaObservaciones(estado: estado), "ios14-observaciones", ancho: 390, alto: 520)
+        try capturar(PantallaUIKit(estado: estado), "ios14-lista-uikit", ancho: 390, alto: 560)
+    }
+}
+```
+
+```swift
+import XCTest
+
+/// Las vistas de UIKit dentro de SwiftUI, usadas de verdad: teclado y toques en el simulador.
+final class InteropUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    func testEscribirObservacionesConLimite() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-escena", "observaciones"]
+        app.launch()
+        let campo = app.textViews["observaciones"]
+        XCTAssertTrue(campo.waitForExistence(timeout: 10))
+        campo.tap()
+        campo.typeText("Portería. ")
+        XCTAssertEqual(app.staticTexts["contador"].label, "10/140")
+        campo.typeText(String(repeating: "x", count: 140))  // 150 en total: el delegado rechaza los últimos 10
+        XCTAssertEqual(app.staticTexts["contador"].label, "140/140")
+        XCTAssertEqual((campo.value as? String)?.count, 140)
+    }
+
+    @MainActor
+    func testTocarCeldaDeUIKit() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-escena", "uikit"]
+        app.launch()
+        let celda = app.descendants(matching: .any)["celda-EN-4473"].firstMatch
+        XCTAssertTrue(celda.waitForExistence(timeout: 10))
+        celda.tap()
+        XCTAssertEqual(app.staticTexts["seleccion"].label, "Seleccionada: EN-4473")
+    }
+}
+```
+
+```text
+$ grep -E "UIKit y de vuelta|↳|límite de 140|reescribirSiempre|cursor|lista de UIKit|pantallazos de las" pruebas_alojadas | grep -vE "◇|Testing Library|Target Platform|empieza en 0" | cut -c1-200
+✘ Test "de SwiftUI a UIKit y de vuelta" recorded an issue at RepresentableTests.swift:39:9: Expectation failed: vista.text == "Dejar con el vecino"
+↳ vista.text == "Dejar con el vecino" → false
+↳   vista.text → "Portería norte"
+↳     some → "Portería norte"
+↳     some → "Dejar con el vecino"
+✘ Test "de SwiftUI a UIKit y de vuelta" failed after 0.839 seconds with 1 issue.
+✔ Test "el límite de 140 caracteres lo aplica el delegado" passed after 0.428 seconds.
+reescribirSiempre = false: cursor en 4 de 9
+reescribirSiempre = true: cursor en 4 de 9
+✘ Test "el cursor: comparar antes de escribir en la vista" recorded an issue with 1 argument reescribirSiempre → true at RepresentableTests.swift:69:27: Known issue was not recorded
+↳ escribir el texto en cada actualización mueve el cursor
+​✘ Test "el cursor: comparar antes de escribir en la vista" with 2 test cases failed after 1.635 seconds with 1 issue.
+✘ Test "la lista de UIKit avisa la selección a SwiftUI" recorded an issue: Issue recorded
+↳ Attempted to dequeue a cell using a registration that was created inside -collectionView:cellForItemAtIndexPath: or inside a UICollectionViewDiffableDataSource cell provider. Creating a new regist
+↳ Replace XCTest API such as 'XCTAssert' with a Swift Testing equivalent such as '#expect'.
+✘ Test "pantallazos de las dos pantallas" recorded an issue: Issue recorded
+↳ Attempted to dequeue a cell using a registration that was created inside -collectionView:cellForItemAtIndexPath: or inside a UICollectionViewDiffableDataSource cell provider. Creating a new regist
+↳ Replace XCTest API such as 'XCTAssert' with a Swift Testing equivalent such as '#expect'.
+	-[RepresentableTests cursor(reescribirSiempre:)]
+```
+
+```text
+$ xcodebuild test-without-building -scheme RutaAvanzada -destination "$DESTINO" -only-testing:PruebasUI
+Test Case '-[PruebasUI.InteropUITests testEscribirObservacionesConLimite]' passed (14.070 seconds).
+~/labs/ios/ios14/app/PruebasUI/InteropUITests.swift:30: error: -[PruebasUI.InteropUITests testTocarCeldaDeUIKit] : XCTAssertTrue failed
+Test Case '-[PruebasUI.InteropUITests testTocarCeldaDeUIKit]' failed (18.779 seconds).
+	 Executed 2 tests, with 1 failure (0 unexpected) in 32.849 (32.855) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 32.849 (32.859) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 32.849 (32.862) seconds
+** TEST EXECUTE FAILED **
+[código de salida: 65]
+[54 s]
+```
+
+Con las correcciones (un padre que lee el estado, el contador de llamadas a `updateUIView`), la segunda ronda:
+
+```text
+$ xcodebuild test-without-building -scheme RutaAvanzada -destination "$DESTINO" -only-testing:Pruebas
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Test case passing 1 argument rebote → 0.0 to "Spring de SwiftUI y el Resorte del núcleo dan la misma curva" started.
+rebote 0.0: diferencia máxima 0.0e+00
+​◇ Test case passing 1 argument rebote → 0.3 to "Spring de SwiftUI y el Resorte del núcleo dan la misma curva" started.
+rebote 0.3: diferencia máxima 1.1e-16
+​◇ Test case passing 1 argument rebote → 0.7 to "Spring de SwiftUI y el Resorte del núcleo dan la misma curva" started.
+rebote 0.7: diferencia máxima 2.2e-16
+​✔ Test "Spring de SwiftUI y el Resorte del núcleo dan la misma curva" with 3 test cases passed after 0.001 seconds.
+◇ Test "tira de fotogramas: el camión con un resorte de 0,5 s y rebote 0,3" started.
+✔ Test "tira de fotogramas: el camión con un resorte de 0,5 s y rebote 0,3" passed after 0.970 seconds.
+duración de la línea de tiempo: 0.45 s
+t = 0,000 s: escala 0,00, giro -30,0°
+t = 0,075 s: escala 0,36, giro -22,5°
+t = 0,150 s: escala 0,89, giro -15,0°
+t = 0,225 s: escala 1,22, giro -7,5°
+t = 0,300 s: escala 1,29, giro 0,0°
+t = 0,375 s: escala 1,12, giro 2,9°
+t = 0,450 s: escala 1,00, giro 2,3°
+✔ Test "tira de fotogramas: la marca de entregada con fotogramas clave" passed after 0.868 seconds.
+✔ Suite "Animaciones" passed after 1.840 seconds.
+✔ Test "ancho de sobra: una sola fila" passed after 0.001 seconds.
+​✔ Test "ancho 220: dos filas" with 1 test case passed after 0.001 seconds.
+​✔ Test "cuántas filas según el ancho" with 6 test cases passed after 0.001 seconds.
+◇ Test "sin ancho propuesto (nil): todo en una fila, no en columna" started.
+✔ Test "sin ancho propuesto (nil): todo en una fila, no en columna" passed after 0.001 seconds.
+✔ Test "una etiqueta más ancha que el espacio ocupa su propia fila y no se pierde" passed after 0.001 seconds.
+✔ Test "sin elementos: tamaño cero" passed after 0.001 seconds.
+✔ Suite "Distribución en flujo" passed after 0.001 seconds.
+✔ Test "el mismo contenido con tres anchos y con texto enorme" passed after 3.524 seconds.
+◇ Test "error: colocar sin sumar el origen de bounds" started.
+✔ Test "error: colocar sin sumar el origen de bounds" passed after 0.837 seconds.
+◇ Test "error: replacingUnspecifiedDimensions dentro de un ScrollView horizontal" started.
+✔ Test "error: replacingUnspecifiedDimensions dentro de un ScrollView horizontal" passed after 1.714 seconds.
+ancho propuesto 390.0 → 390 × 166 pt
+ancho propuesto 220.0 → 220 × 280 pt
+ancho propuesto inf → 696 × 90 pt
+✔ Test "el tamaño que pide la tarjeta según el ancho que se le ofrece" passed after 0.010 seconds.
+✔ Suite "Layout propio: FlujoEtiquetas" passed after 6.086 seconds.
+✔ Test "acepta hasta llegar justo al límite" passed after 0.001 seconds.
+✔ Test "pegar un texto largo que reemplaza una selección" passed after 0.001 seconds.
+✔ Test "borrar siempre se puede, aunque ya se pasara del límite" passed after 0.001 seconds.
+✔ Test "los emojis y las tildes cuentan como un carácter" passed after 0.001 seconds.
+✔ Suite "Límite de las observaciones" passed after 0.001 seconds.
+con padre: 3 actualizaciones; texto «Dejar con el vecino»
+✔ Test "de SwiftUI a UIKit y de vuelta, dentro de un padre que lee el estado" passed after 0.810 seconds.
+sin padre: 2 actualizaciones; texto «Portería»
+✔ Test "el mismo cambio con el representable solo, montado con un Binding de @Bindable" passed after 0.813 seconds.
+✔ Test "el límite de 140 caracteres lo aplica el delegado" passed after 0.416 seconds.
+◇ Test case passing 1 argument reescribirSiempre → false to "el cursor: comparar antes de escribir en la vista" started.
+reescribirSiempre = false: cursor en 4 de 9; updateUIView llamado 1 veces al escribir
+​◇ Test case passing 1 argument reescribirSiempre → true to "el cursor: comparar antes de escribir en la vista" started.
+reescribirSiempre = true: cursor en 4 de 9; updateUIView llamado 1 veces al escribir
+​✔ Test "el cursor: comparar antes de escribir en la vista" with 2 test cases passed after 1.628 seconds.
+✔ Test "la lista de UIKit avisa la selección a SwiftUI" passed after 0.420 seconds.
+✔ Test "pantallazos de las dos pantallas" passed after 1.765 seconds.
+✔ Suite "Representables" passed after 5.855 seconds.
+◇ Test case passing 1 argument rebote → 0.0 to "empieza en 0 y termina en 1" started.
+​◇ Test case passing 1 argument rebote → 0.3 to "empieza en 0 y termina en 1" started.
+​◇ Test case passing 1 argument rebote → 0.7 to "empieza en 0 y termina en 1" started.
+​✔ Test "empieza en 0 y termina en 1" with 3 test cases passed after 0.001 seconds.
+◇ Test "sin rebote nunca se pasa del destino" started.
+✔ Test "sin rebote nunca se pasa del destino" passed after 0.001 seconds.
+◇ Test "con rebote 0,3 se pasa y vuelve" started.
+✔ Test "con rebote 0,3 se pasa y vuelve" passed after 0.001 seconds.
+◇ Test "con poco rebote, la duración es casi el tiempo en quedarse quieto; con mucho, no" started.
+✔ Test "con poco rebote, la duración es casi el tiempo en quedarse quieto; con mucho, no" passed after 0.001 seconds.
+✔ Suite "Resorte" passed after 0.002 seconds.
+✔ Test run with 27 tests in 6 suites passed after 13.788 seconds.
+** TEST EXECUTE SUCCEEDED **
+[19 s]
+```
+
+![Captura de la pantalla de observaciones: título «Entrega», encabezado «Observaciones de EN-4471», el campo de UIKit con «Portería del edificio. Llamar antes de subir; el ascensor está en mantenimiento.» en tres líneas (creció con el texto) y debajo el contador «80/140»](content/figures/ios/ios14-observaciones.png)
+
+![La app real en el simulador con la escena de observaciones vacía: el campo gris con su alto mínimo y el contador «0/140»](content/figures/ios/ios14-app-observaciones.png)
+
+**Explicación por partes.**
+- En Linux, el límite acepta justo hasta 140, deja reemplazar una selección si el resultado cabe, deja borrar
+  siempre y cuenta «Portería 📦» como 10 caracteres.
+- En la primera ronda pasó «el límite de 140…», y la mitad de «de SwiftUI a UIKit y de vuelta»: el estado inicial
+  llegó a la vista y lo escrito volvió al estado («Portería norte»), pero al cambiar el estado desde afuera la vista
+  siguió diciendo «Portería norte». **El hallazgo:** la prueba montaba el representable solo, con un `Binding` de un
+  `@Bindable` local, y nada que dependiera del estado se volvió a evaluar, así que `updateUIView` no se llamó (o no
+  a tiempo). En la app, la pantalla lee `estado.observaciones` en el contador. La segunda ronda prueba las dos formas
+  y cuenta las llamadas: con un padre que lee el estado, la prueba pasó (`con padre: 3 actualizaciones; texto «Dejar
+  con el vecino»`); con el representable solo, `sin padre: 2 actualizaciones; texto «Portería»`: hubo dos llamadas
+  en total y ninguna llevó el texto nuevo a la vista. Lo seguro es lo que hace la app: que la vista que contiene al
+  representable lea el estado.
+- El cursor quedó en 4 de 9 con y sin comparar, en las dos rondas. En la primera, la prueba envolvía el caso `true`
+  en `withKnownIssue` y Swift Testing informó `Known issue was not recorded`: el error esperado no ocurrió. En la
+  segunda, ya con el padre, `updateUIView` se llamó 1 vez al escribir en los dos casos, y aun así el cursor siguió
+  en 4: asignar a `UITextView.text` **el mismo** texto que ya tiene no movió la selección en iOS 27.2. La comparación
+  sigue siendo útil (evita trabajo y no pisa lo escrito si el texto que vuelve es distinto), pero el «salto del
+  cursor» con el texto idéntico no se pudo reproducir.
+- XCUITest escribió de verdad con el teclado del simulador: `testEscribirObservacionesConLimite` pasó en 14 s, con el
+  contador en «10/140» y en «140/140» después de intentar 150 caracteres. El delegado rechazó los 10 sobrantes.
+
+> **Error común.** Probar un representable montado solo y concluir que «SwiftUI no actualiza la vista de UIKit».
+> En la primera ronda pasó eso; con un padre que lee el estado, como la pantalla real, la actualización llegó.
+> Prueba el representable dentro de la vista donde se usa.
+
+> **Error común.** Olvidar `context.coordinator.padre = self` en `updateUIView`. El coordinador sigue usando el
+> `struct` del primer `makeCoordinator`, con un `Binding` o un límite viejos.
+
+> **Buena práctica.** Deja en el coordinador solo la traducción (pregunta y aviso) y pon las reglas en funciones
+> puras (`LimiteTexto`). Así la regla se prueba sin UIKit y el coordinador queda en pocas líneas.
+
+> **Prevenir errores.** Prueba el representable de las dos formas: en una ventana de la app llamando al delegado
+> (rápido, exacto) y con XCUITest escribiendo de verdad (lento, pero usa el teclado y la selección reales).
+
+#### Checkpoint 3.1
+¿Por qué el coordinador es una clase y no el propio `struct` del representable?
+
+Respuesta: porque UIKit guarda una referencia (débil) a su delegado y necesita un objeto con identidad que viva tanto
+como la vista; el `struct` es un valor que SwiftUI copia y descarta en cada actualización.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m13` · Archivo/entorno `LimiteTexto.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m13` · Ejecución: `swift run`.
+
+
+#### Paso 1 · La regla
+Crea `LimiteTexto.swift` y sus pruebas, y ejecuta `swift test --filter Limite`.
+
+#### Paso 2 · El representable
+Crea `CampoObservaciones.swift` y la pantalla, y abre la app con `-escena observaciones`. Escribe, pega un texto largo
+y borra.
+
+#### Paso 3 · Las pruebas en ventana
+Crea `Montaje.swift` y `RepresentableTests.swift`. Ejecuta las pruebas alojadas y lee las dos líneas del cursor.
+
+#### Paso 4 · XCUITest
+Crea `InteropUITests.swift` y ejecútala. Mira cuánto tarda escribir 150 caracteres.
+
+#### Paso 5 · `TextField` vertical
+Haz una versión con `TextField("Observaciones", text: $texto, axis: .vertical)` y `.onChange(of:)` para recortar a
+140. Compara: ¿qué hace al pegar 200 caracteres, frente al delegado?
+
+#### Resumen
+- **`UIViewRepresentable`** crea la vista una vez y la actualiza muchas (**ciclo `make`/`update`**).
+- El **coordinador** es el **delegado**: recibe los avisos y escribe en el `Binding`.
+- `updateUIView` compara antes de escribir en la vista.
+- **`sizeThatFits`** da el alto que el texto necesita.
+
+#### Ejercicio verificable 1
+Básico. ¿Cuántos caracteres cuenta `LimiteTexto` en «Portería 📦»?
+
+Respuesta esperada: 10.
+
+#### Ejercicio verificable 2
+Intermedio. En el Paso 3, ¿dónde queda el cursor con la comparación?
+
+Respuesta esperada: en la posición 4 (justo después de la «x» insertada en «Porxtería»): la línea
+`reescribirSiempre = false: cursor en 4 de 9`.
+
+#### Ejercicio verificable 3
+Reto. En el Paso 5, ¿qué diferencia hay al pegar 200 caracteres?
+
+Respuesta esperada: con el delegado, el pegado se rechaza entero (`shouldChangeTextIn` devuelve `false`) y el texto no
+cambia; con `onChange`, el texto se acepta y luego se recorta a 140, así que entra la primera parte de lo pegado.
+
+#### En el trabajo
+Casi todas las apps grandes tienen vistas de UIKit envueltas: editores de texto enriquecido, mapas con muchas
+anotaciones, lectores de códigos, gráficos. El patrón es siempre el mismo: crear una vez, comparar antes de
+actualizar y un coordinador como delegado, con las reglas fuera.
+
+</details>
+
+### Tema 4: UIKit y SwiftUI en las dos direcciones · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- dibujar celdas de un `UICollectionView` con vistas de SwiftUI usando `UIHostingConfiguration`;
+- envolver un `UIViewController` en SwiftUI con `UIViewControllerRepresentable` y un coordinador;
+- pasar la selección de UIKit a SwiftUI y los datos de SwiftUI a UIKit sin recargar de más;
+- probar la integración llamando al delegado de la lista y tocando la celda con XCUITest.
+
+**Conceptos clave:** `UIHostingConfiguration`, `UIViewControllerRepresentable`, `UIHostingController`, celda de lista con registro, recarga de datos
+
+#### El problema
+La app tiene una lista de entregas hecha en UIKit, con `UICollectionView`, que funciona y que nadie quiere reescribir.
+Las tarjetas nuevas se diseñan en SwiftUI, y la pantalla nueva que muestra la entrega seleccionada también. Hay que
+poner SwiftUI **dentro** de la lista de UIKit y la lista de UIKit **dentro** de una pantalla de SwiftUI, y que la
+selección viaje entre las dos.
+
+Este tema usa **el Tema 3** (representables y coordinador) y **`@Bindable`** (Módulo 2).
+
+#### Glosario del tema
+
+**`UIHostingConfiguration`**
+- **Definición técnica:** configuración de contenido (iOS 16+) que dibuja una vista de SwiftUI dentro de una celda de `UICollectionView` o `UITableView`: `celda.contentConfiguration = UIHostingConfiguration { … }`.
+- **En palabras sencillas:** una celda de UIKit con relleno de SwiftUI.
+- **Dónde se rompe la comparación:** la celda sigue siendo de UIKit (selección, accesorios, reutilización); SwiftUI solo pinta el contenido.
+- **Ejemplo:** `UIHostingConfiguration { TarjetaCompacta(entrega: entrega) }`.
+- **Error típico:** poner un `UIHostingController` completo en cada celda: más pesado y con problemas de tamaño.
+
+**`UIViewControllerRepresentable`**
+- **Definición técnica:** como `UIViewRepresentable`, pero para un `UIViewController`: `makeUIViewController`, `updateUIViewController` y coordinador.
+- **En palabras sencillas:** una pantalla de UIKit puesta como vista de SwiftUI.
+- **Dónde se rompe la comparación:** el controlador entra como hijo del controlador de SwiftUI; su ciclo de vida (`viewDidLoad`, `viewWillAppear`) lo maneja UIKit.
+- **Ejemplo:** `struct ListaUIKit: UIViewControllerRepresentable`.
+- **Error típico:** crear el controlador en `updateUIViewController`.
+
+**`UIHostingController`**
+- **Definición técnica:** un `UIViewController` cuyo contenido es una vista de SwiftUI; se usa para mostrar SwiftUI en una pantalla o un contenedor de UIKit.
+- **En palabras sencillas:** la caja de UIKit con SwiftUI adentro.
+- **Dónde se rompe la comparación:** para tamaños automáticos en un contenedor de UIKit hace falta `sizingOptions = .intrinsicContentSize` (iOS 16+).
+- **Ejemplo:** `Montaje` en las pruebas y `capturar` del Módulo 9 lo usan para poner vistas en una ventana.
+- **Error típico:** agregar su vista sin `addChild` y `didMove(toParent:)`.
+
+**celda de lista con registro**
+- **Definición técnica:** `UICollectionView.CellRegistration` define cómo configurar una celda para un dato; `dequeueConfiguredReusableCell(using:for:item:)` la reutiliza y la configura.
+- **En palabras sencillas:** el molde de la celda, que se usa una y otra vez.
+- **Dónde se rompe la comparación:** el registro debe crearse una sola vez (aquí, `private let`, creado junto con el controlador), no en cada `cellForItemAt`.
+- **Ejemplo:** `registro` en `ListaEntregasViewController`.
+- **Error típico:** crear el registro dentro de `cellForItemAt`, también sin querer, con un `lazy var`: UIKit lanza `NSInternalInconsistencyException` y la app se cierra.
+
+**recarga de datos**
+- **Definición técnica:** `reloadData()` (o un *diffable data source*) hace que la lista vuelva a pedir sus celdas; desde SwiftUI se llama en `updateUIViewController` solo si los datos cambiaron.
+- **En palabras sencillas:** refrescar la lista solo cuando hay algo nuevo.
+- **Dónde se rompe la comparación:** `updateUIViewController` se llama también cuando cambia la selección, que no es un cambio de datos.
+- **Ejemplo:** `if controlador.entregas != entregas { … reloadData() }`.
+- **Error típico:** recargar siempre: se pierde el desplazamiento y la animación de selección.
+
+#### CÓMO FUNCIONA
+
+##### 1. La idea en lenguaje sencillo
+
+Piensa en una casa vieja que se remodela por partes. No se tumba entera: se cambia la cocina y se deja la sala. Al
+final conviven las dos épocas, y las puertas entre ellas tienen que abrir bien en los dos sentidos.
+
+Las apps de iOS con años de historia viven así. Tienen pantallas de UIKit que funcionan y que nadie quiere
+reescribir, y pantallas nuevas en SwiftUI. Apple ofrece puertas en las dos direcciones. **`UIHostingConfiguration`**
+y **`UIHostingController`** ponen SwiftUI dentro de UIKit. **`UIViewControllerRepresentable`** pone una pantalla de
+UIKit dentro de SwiftUI.
+
+El problema del tema usa las dos a la vez. Una lista de UIKit con `UICollectionView` dibuja tarjetas de SwiftUI en
+sus celdas. Esa misma lista va dentro de una pantalla de SwiftUI, y la entrega que tocas en UIKit aparece en un
+texto de SwiftUI.
+
+##### 2. Definición formal y vocabulario
+
+**`UIHostingConfiguration`** es una configuración de contenido que dibuja una vista de SwiftUI dentro de una celda
+de `UICollectionView` o `UITableView`. Se asigna con `celda.contentConfiguration = UIHostingConfiguration { … }`.
+
+**`UIViewControllerRepresentable`** es el equivalente de `UIViewRepresentable` para un `UIViewController`. Exige
+`makeUIViewController` y `updateUIViewController`, y admite coordinador.
+
+**`UIHostingController`** es un `UIViewController` cuyo contenido es una vista de SwiftUI. Sirve para mostrar
+SwiftUI como pantalla o dentro de un contenedor de UIKit.
+
+Una **celda de lista con registro** se define con `UICollectionView.CellRegistration`, que dice cómo configurar una
+celda para un dato. `dequeueConfiguredReusableCell(using:for:item:)` reutiliza una celda y la configura con ese
+registro.
+
+La **recarga de datos** es `reloadData()`, o un *diffable data source*: la lista vuelve a pedir sus celdas. Desde
+SwiftUI se hace en `updateUIViewController`, y solo si los datos cambiaron.
+
+##### 3. Cómo funciona por dentro, paso a paso
+
+La selección cruza la frontera de UIKit hacia SwiftUI a través del coordinador:
+
+```mermaid
+flowchart TB
+    subgraph SwiftUI
+      P["PantallaUIKit<br/>@Bindable estado"] --> R["ListaUIKit<br/>(UIViewControllerRepresentable)"]
+      P --> T["Text «Seleccionada: …»"]
+    end
+    subgraph UIKit
+      VC["ListaEntregasViewController<br/>UICollectionView"] --> CE["celdas con<br/>UIHostingConfiguration"]
+      CE --> TC["TarjetaCompacta (SwiftUI)"]
+    end
+    R -->|"makeUIViewController (una vez)"| VC
+    R -->|"update: recargar si cambian las entregas"| VC
+    VC -->|"didSelectItemAt → alSeleccionar"| C["Coordinador"]
+    C -->|"padre.seleccionada = guía"| P
+```
+
+1. **SwiftUI crea el controlador.** `makeUIViewController` crea `ListaEntregasViewController` y conecta su cierre
+   `alSeleccionar` con el coordinador. SwiftUI lo agrega como hijo de su propio controlador, así que `viewDidLoad`
+   y `viewWillAppear` ocurren como en cualquier app de UIKit.
+2. **SwiftUI pasa los datos.** `updateUIViewController` renueva la copia del coordinador y recarga solo si las
+   entregas cambiaron:
+
+```swift
+context.coordinator.padre = self
+if controlador.entregas != entregas {
+    controlador.entregas = entregas
+    controlador.collectionView.reloadData()
+}
+```
+
+   La comparación exige que `Entrega` sea `Equatable`. Cambiar la selección también provoca esta llamada, pero no recarga.
+3. **UIKit pide celdas.** Para cada posición, `cellForItemAt` reutiliza una celda con el registro creado junto con
+   el controlador. El registro asigna un `UIHostingConfiguration` con la tarjeta de SwiftUI.
+
+```swift
+private let registro = UICollectionView.CellRegistration<UICollectionViewListCell, Entrega> {
+    celda, _, entrega in
+    celda.contentConfiguration = UIHostingConfiguration { TarjetaCompacta(entrega: entrega) }
+    celda.accessories = [.disclosureIndicator()]
+}
+```
+
+   La celda sigue siendo de UIKit: la selección, la flecha y la reutilización son suyas. SwiftUI solo pinta el
+   contenido, y la celda toma su alto del contenido de SwiftUI.
+4. **La persona toca una celda.** UIKit llama a `didSelectItemAt`. El controlador quita el resaltado y llama a
+   `alSeleccionar` con la entrega.
+5. **El coordinador escribe en el `Binding`.** `padre.seleccionada = entrega.guia` cambia el estado observable. Es
+   `@MainActor` porque escribe en el estado de la interfaz.
+6. **SwiftUI redibuja.** El `Text` que lee `estado.seleccionada` muestra la guía nueva, y `updateUIViewController`
+   se llama otra vez. Como las entregas no cambiaron, la lista no se recarga.
+
+##### 4. Reglas, variantes y casos límite
+
+**El registro se crea una sola vez.** UIKit verifica que un registro no se cree dentro de `cellForItemAt`. Si lo
+detecta, lanza `NSInternalInconsistencyException` y la app se cierra, como en la primera ronda del tema. Un `lazy
+var` también cae en la trampa: se crea la primera vez que se pide una celda.
+
+**No recargues de más.** `reloadData()` en cada actualización pierde el desplazamiento y la animación de selección.
+Para listas que cambian por partes, un *diffable data source* anima solo las diferencias.
+
+**Una configuración, no un controlador por celda.** Poner un `UIHostingController` completo en cada celda es más
+pesado y complica el tamaño. `UIHostingConfiguration` está hecho para celdas.
+
+**`UIHostingController` en un contenedor.** Si lo agregas a mano dentro de otra pantalla de UIKit, llama a
+`addChild`, agrega su vista y llama a `didMove(toParent:)`. Para que el contenedor use el tamaño de SwiftUI, fija
+`sizingOptions = .intrinsicContentSize`.
+
+**Versiones.** `UIViewControllerRepresentable` existe desde iOS 13, y `CellRegistration`, desde iOS 14.
+`UIHostingConfiguration` y `sizingOptions` llegaron en iOS 16.
+
+**Cierres y ciclos de retención.** El controlador guarda `alSeleccionar`, y ese cierre captura el coordinador, no
+el controlador. Así no se forma un ciclo entre los dos.
+
+**Accesibilidad dentro de la celda.** La tarjeta combina sus textos para VoiceOver y lleva un identificador. XCUITest
+la encuentra y la toca como a cualquier celda.
+
+##### 5. Relación con lo que ya sabes y lo que viene
+
+Este tema es el espejo del Tema 3. Allí envolviste una `UIView`; aquí un `UIViewController`, con el mismo ciclo
+`make`/`update` y el mismo coordinador que renueva su copia del `struct`.
+
+`UIHostingController` ya lo usaste sin nombrarlo. Las capturas del Módulo 9, Tema 4, y `Montaje` de este
+módulo ponen vistas de SwiftUI en una ventana con él. El `@Bindable` de la pantalla viene del Módulo 2, Tema 3.
+
+No confundas las dos direcciones. Con `UIHostingConfiguration`, UIKit manda y SwiftUI pinta una parte. Con un
+representable, SwiftUI manda y UIKit vive dentro de una de sus vistas.
+
+El Proyecto 51 reúne el módulo en una pantalla de detalle. Junta la animación de llegada, el `Layout` de
+etiquetas, el campo de observaciones y la lista heredada, cada uno con sus pruebas.
+
+#### Problema resuelto 4.1
+Haz una lista de UIKit cuyas celdas son tarjetas de SwiftUI, ponla en una pantalla de SwiftUI con
+`UIViewControllerRepresentable` y muestra la entrega seleccionada. Pruébalo llamando al delegado en una ventana y
+tocando la celda con XCUITest.
+
+**Razonamiento:**
+1. El controlador de UIKit no sabe nada de SwiftUI salvo `UIHostingConfiguration` en sus celdas, y avisa la selección
+   con un *closure* opcional, como haría con cualquier otro dueño.
+2. El representable conecta el *closure* con el coordinador, que es `@MainActor` porque escribe en el estado de la
+   interfaz.
+3. `updateUIViewController` solo recarga si las entregas cambiaron.
+4. Las celdas combinan su contenido para accesibilidad y tienen identificador, para XCUITest.
+
+```swift
+import SwiftUI
+import UIKit
+
+/// Una pantalla de UIKit, como las de una app que ya existía: una lista con UICollectionView.
+/// Cada celda dibuja una vista de SwiftUI con `UIHostingConfiguration` (SwiftUI dentro de UIKit).
+final class ListaEntregasViewController: UICollectionViewController {
+    var entregas: [Entrega] = []
+    var alSeleccionar: ((Entrega) -> Void)?
+
+    /// Se crea con el controlador, no la primera vez que se pide una celda (ver el «Error común» del Tema 4).
+    private let registro = UICollectionView.CellRegistration<UICollectionViewListCell, Entrega> {
+        celda, _, entrega in
+        celda.contentConfiguration = UIHostingConfiguration { TarjetaCompacta(entrega: entrega) }
+        celda.accessories = [.disclosureIndicator()]
+    }
+
+    init() {
+        super.init(
+            collectionViewLayout: UICollectionViewCompositionalLayout.list(
+                using: UICollectionLayoutListConfiguration(appearance: .insetGrouped)))
+    }
+
+    required init?(coder: NSCoder) { fatalError("no se usa con storyboards") }
+
+    override func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        entregas.count
+    }
+
+    override func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath)
+        -> UICollectionViewCell
+    {
+        collectionView.dequeueConfiguredReusableCell(using: registro, for: indexPath, item: entregas[indexPath.item])
+    }
+
+    override func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        collectionView.deselectItem(at: indexPath, animated: true)
+        alSeleccionar?(entregas[indexPath.item])
+    }
+}
+
+extension Locale {
+    static let colombia = Locale(identifier: "es_CO")
+}
+
+struct TarjetaCompacta: View {
+    let entrega: Entrega
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading) {
+                Text(entrega.guia).font(.headline.monospacedDigit())
+                Text("\(entrega.destinatario) · \(entrega.barrio)").font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text("\(entrega.pesoKg, format: .number.precision(.fractionLength(1)).locale(.colombia)) kg")
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("celda-\(entrega.guia)")
+    }
+}
+
+/// UIKit dentro de SwiftUI: el controlador anterior envuelto con `UIViewControllerRepresentable`.
+struct ListaUIKit: UIViewControllerRepresentable {
+    let entregas: [Entrega]
+    @Binding var seleccionada: String?
+
+    func makeUIViewController(context: Context) -> ListaEntregasViewController {
+        let controlador = ListaEntregasViewController()
+        let coordinador = context.coordinator
+        controlador.alSeleccionar = { entrega in coordinador.seleccionar(entrega) }
+        return controlador
+    }
+
+    func updateUIViewController(_ controlador: ListaEntregasViewController, context: Context) {
+        context.coordinator.padre = self
+        if controlador.entregas != entregas {  // recargar solo si los datos cambiaron
+            controlador.entregas = entregas
+            controlador.collectionView.reloadData()
+        }
+    }
+
+    func makeCoordinator() -> Coordinador { Coordinador(padre: self) }
+
+    @MainActor
+    final class Coordinador {
+        var padre: ListaUIKit
+        init(padre: ListaUIKit) { self.padre = padre }
+        func seleccionar(_ entrega: Entrega) { padre.seleccionada = entrega.guia }  // de UIKit hacia SwiftUI
+    }
+}
+
+struct PantallaUIKit: View {
+    @Bindable var estado: EstadoPantalla
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                ListaUIKit(entregas: Entrega.ejemplos, seleccionada: $estado.seleccionada)
+                Text(estado.seleccionada.map { "Seleccionada: \($0)" } ?? "Toca una entrega")
+                    .font(.headline)
+                    .padding()
+                    .accessibilityIdentifier("seleccion")
+            }
+            .navigationTitle("Lista de UIKit")
+        }
+    }
+}
+```
+
+```swift
+import SwiftUI
+
+@main
+struct RutaAvanzadaApp: App {
+    /// `-escena animacion | etiquetas | observaciones | uikit` (argumento de lanzamiento).
+    let escena = UserDefaults.standard.string(forKey: "escena") ?? "etiquetas"
+    @State private var estado = EstadoPantalla()
+
+    var body: some Scene {
+        WindowGroup {
+            switch escena {
+            case "animacion": PantallaAnimacion()
+            case "observaciones": PantallaObservaciones(estado: estado)
+            case "uikit": PantallaUIKit(estado: estado)
+            default: PantallaEtiquetas()
+            }
+        }
+    }
+}
+
+/// Estado compartido por las pantallas de este módulo (y por las pruebas).
+@MainActor
+@Observable
+final class EstadoPantalla {
+    var observaciones = ""
+    var seleccionada: String?
+}
+```
+
+En la primera ronda, la lista se cerró al pedir la primera celda, en la prueba y en la app:
+
+```text
+$ grep -m1 "Terminating app" registro_pruebas_alojadas.txt
+RutaAvanzada[86859:2491573] *** Terminating app due to uncaught exception 'NSInternalInconsistencyException', reason: 'Attempted to dequeue a cell using a registration that was created inside -collectionView:cellForItemAtIndexPath: or inside a UICollectionViewDiffableDataSource cell provider. Creating a new registration each time a cell is requested will prevent reuse and cause created cells to remain inaccessible in memory for the lifetime of the collection view. Registrations should be created up front and reused. Registration: <UICollectionViewCellRegistration: 0x10b7dae50>'
+```
+
+![Pantallazo del simulador tomado al abrir la escena de UIKit: se ve la pantalla de inicio con los iconos de las apps, porque la app se cerró al arrancar](content/figures/ios/ios14-ronda1-app-uikit-cerrada.png)
+
+Con el registro creado junto con el controlador (`private let registro`), la segunda ronda:
+
+![Captura de la pantalla «Lista de UIKit»: una lista agrupada con tres celdas (EN-4471, Ana Ruiz · Chapinero, 1,2 kg; EN-4472, Luis Pardo · Usaquén, 0,8 kg; EN-4473, Marta Gil · Teusaquillo, 3,5 kg), cada una con una flecha a la derecha, y abajo «Seleccionada: EN-4472»](content/figures/ios/ios14-lista-uikit.png)
+
+![La app real en el simulador con la lista de UIKit funcionando: las tres celdas con sus pesos y, abajo, «Toca una entrega»](content/figures/ios/ios14-app-uikit.png)
+
+![La app real con la escena de etiquetas del Tema 2: la tarjeta «EN-4471 · Ana Ruiz» con las seis etiquetas en dos filas de tres, a todo el ancho del iPhone](content/figures/ios/ios14-app-etiquetas.png)
+
+```text
+$ xcodebuild build-for-testing -scheme RutaAvanzada -destination "$DESTINO"
+** TEST BUILD SUCCEEDED **
+[6 s]
+```
+
+**Explicación por partes.**
+- **El hallazgo:** el registro de celdas era `lazy var`, y una propiedad perezosa se crea la primera vez que se
+  usa: dentro de `cellForItemAt`. UIKit lo detecta y lanza `NSInternalInconsistencyException` («Registrations should
+  be created up front and reused»): la prueba falló y la app se cerró al abrir la pantalla. La corrección es un
+  `let`, que se crea con el controlador. En la segunda ronda, «la lista de UIKit avisa la selección a SwiftUI» pasó
+  (3 celdas, seleccionada EN-4472) y la app abrió la lista.
+- `testTocarCeldaDeUIKit` falló en la primera ronda en `XCTAssertTrue` (línea 30): esperó 10 s a `celda-EN-4473`,
+  que nunca apareció porque la app se había cerrado. En la segunda ronda pasó en 8,3 s: el toque real en la celda
+  llegó a SwiftUI como «Seleccionada: EN-4473».
+- La compilación (6 s en esta Mac) terminó sin avisos de concurrencia: el coordinador `@MainActor`, el delegado de
+  UIKit y el registro de celdas compilaron en modo Swift 6 a la primera. El error del registro no lo ve el
+  compilador: aparece al ejecutar.
+- En la captura, las celdas son de UIKit (agrupadas, con el indicador de flecha que pone `accessories`) y su
+  contenido es SwiftUI (`TarjetaCompacta`, con el peso formateado en `es_CO`).
+
+> **Error común.** Declarar el registro de celdas como `lazy var`. Parece lo mismo que crearlo una vez, pero se crea
+> al pedir la primera celda, dentro de `cellForItemAt`, y UIKit cierra la app con `NSInternalInconsistencyException`.
+> Créalo con el controlador (`let`) o en `viewDidLoad`.
+
+> **Error común.** Llamar a `reloadData()` en cada `updateUIViewController`. Al tocar una celda, la selección cambia
+> el estado, SwiftUI actualiza el representable y la lista se recarga: se pierde la animación de selección y el
+> desplazamiento. Compara los datos antes de recargar.
+
+> **Error común.** Guardar el `Binding` en el controlador de UIKit. El controlador vive más que el `struct`, y el
+> `Binding` que guardó puede apuntar a un estado viejo. Que el controlador avise con un *closure* y que el
+> coordinador, actualizado en cada `update`, escriba en el `Binding`.
+
+> **Buena práctica.** Migra de UIKit a SwiftUI por dentro: primero el contenido de las celdas con
+> `UIHostingConfiguration`, después pantallas enteras con `UIHostingController`. La navegación y las listas grandes
+> pueden quedarse en UIKit todo lo que haga falta.
+
+> **Prevenir errores.** Prueba la integración en los dos sentidos: los datos de SwiftUI llegan a UIKit (número de
+> celdas) y la acción de UIKit llega a SwiftUI (selección en el estado). Son las dos uniones que se rompen.
+
+#### Checkpoint 4.1
+Si el estado cambia solo en `seleccionada`, ¿se llama `updateUIViewController`? ¿Se recarga la lista?
+
+Respuesta: sí se llama, porque el representable recibe el `Binding` de la selección; no se recarga, porque las
+entregas no cambiaron y la comparación lo evita.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m13` · Archivo/entorno `interoperabilidad.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m13` · Ejecución: `swift run`.
+
+
+#### Paso 1 · La lista de UIKit
+Crea `ListaEntregasViewController` y `TarjetaCompacta`. Ábrela con `-escena uikit`.
+
+#### Paso 2 · El representable
+Crea `ListaUIKit` y `PantallaUIKit`. Toca las celdas y mira la etiqueta.
+
+#### Paso 3 · Las pruebas
+Ejecuta `seleccion` en las pruebas alojadas y `testTocarCeldaDeUIKit` en las de interfaz.
+
+#### Paso 4 · Recarga de más
+Quita la comparación de `updateUIViewController` y agrega un `print` en `reloadData`. ¿Cuántas veces se recarga al
+tocar tres celdas?
+
+#### Paso 5 · Al revés
+Crea un `UIViewController` de UIKit que muestre `EtiquetasEntrega` (Tema 2) con un `UIHostingController` hijo
+(`addChild`, `view.addSubview`, `didMove(toParent:)`) y `sizingOptions = .intrinsicContentSize`.
+
+#### Resumen
+- **`UIHostingConfiguration`** pinta SwiftUI en las celdas de UIKit.
+- **`UIViewControllerRepresentable`** pone un controlador de UIKit en SwiftUI, con coordinador.
+- **`UIHostingController`** pone SwiftUI en una pantalla o contenedor de UIKit.
+- La **celda de lista con registro** se crea una vez; la **recarga de datos**, solo si cambian.
+
+#### Ejercicio verificable 1
+Básico. ¿Cuántas celdas tiene la lista con las entregas de ejemplo?
+
+Respuesta esperada: 3 (`numberOfItems(inSection: 0) == 3`).
+
+#### Ejercicio verificable 2
+Intermedio. ¿Qué texto muestra la pantalla después de tocar la celda de EN-4473?
+
+Respuesta esperada: «Seleccionada: EN-4473».
+
+#### Ejercicio verificable 3
+Reto. En el Paso 4, ¿cuántas recargas hay al tocar tres celdas, y cuántas con la comparación?
+
+Respuesta esperada: sin la comparación, al menos una por toque (3), además de la inicial; con la comparación, solo
+la inicial. Comprueba el número exacto con tu `print`: SwiftUI puede llamar a `update` más de una vez.
+
+#### En el trabajo
+Las apps con años de historia mezclan UIKit y SwiftUI durante mucho tiempo. Los equipos definen la frontera:
+qué pantallas son de cada uno, cómo pasan los datos (estado observable de un lado, *closures* o delegados del otro)
+y pruebas de la unión. `UIHostingConfiguration` es hoy la forma más común de empezar a usar SwiftUI en una app de
+UIKit.
+
+</details>
+
+
+### Proyecto 51: la entrega, animada, con etiquetas y con UIKit integrado
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+Vas a construir la pantalla de detalle de una entrega con las tres técnicas del módulo: una animación de llegada
+probada, las etiquetas con un `Layout` propio, el campo de observaciones de UIKit y la lista heredada integrada.
 
 **Qué debe cumplir:**
-- El token de sesión en el llavero con `AfterFirstUnlockThisDeviceOnly`, el duplicado manejado como actualización y
-  «no encontrado» como «sin sesión»; el contrato probado también con un almacén en memoria (Tema 1).
-- Ninguna excepción amplia de ATS; fijación en el delegado de `URLSession`, después de la evaluación del sistema,
-  con al menos dos pines, y una prueba con pines ajenos que exige el −999 (Tema 2).
-- Un `Logger` por área con niveles coherentes, cada valor con su privacidad, y el suscriptor de MetricKit
-  registrado al arrancar, guardando los informes para enviarlos (Tema 3).
-- Una cola de salida persistente con retroceso exponencial con azar, `Retry-After`, máximo de intentos, carta
-  muerta visible en la interfaz y clave de idempotencia estable (Tema 4).
+- La llegada del camión usa un resorte y la marca de entregada fotogramas clave; hay una tira de fotogramas de cada
+  una y una prueba que compara tu modelo de la curva con el de SwiftUI (Tema 1).
+- Las etiquetas usan un `Layout` propio cuyo cálculo está en una función pura probada con una tabla de anchos
+  (incluidos `nil` y elementos más anchos que el espacio), y hay capturas con tres anchos y texto grande (Tema 2).
+- Las observaciones usan un `UIViewRepresentable` con coordinador, límite de 140 probado en el núcleo, comparación en
+  `updateUIView` y una prueba del cursor (Tema 3).
+- La lista heredada de UIKit muestra tarjetas de SwiftUI y avisa la selección a SwiftUI, sin recargar de más,
+  probado en ventana y con XCUITest (Tema 4).
 
 </details>
 
@@ -2582,16 +2529,16 @@ un registro que sirve sin exponer a nadie y entregas que nunca se pierden ni se 
 
 | Prueba | Cómo | Evidencia esperada |
 |---|---|---|
-| Núcleo | `swift test` en `nucleo/` | 10 pruebas en verde, incluida la respuesta perdida |
-| Llavero | `LlaveroTests` en el simulador | `llavero.txt`: 0, −25299, 0, −25300 |
-| ATS y fijación | `RedTests` (con internet) | −1022 para `http://`; 200 con el intermedio fijado; −999 con pines ajenos |
-| Registro | `RegistroTests` + `log show` en un iPhone real | valores privados ocultos fuera del proceso (en el simulador no se ocultan) |
-| Sincronización | `./demo_sync.sh` | un descartado, ninguna entrega aplicada dos veces |
-| Interfaz | `CapturasTests` y `-escena cola` | pendientes y fallidos visibles |
+| Curvas | `swift test --filter Resorte` y `mismaCurva` | tu curva coincide con `Spring` (< 0,001) |
+| Fotogramas | `tiraResorte` y `tiraMarca` | dos tiras PNG revisadas |
+| Layout | `swift test --filter Flujo` y `EtiquetasTests` | tabla de anchos; capturas sin solapes |
+| Representable | `RepresentableTests` | ida y vuelta, límite y cursor en su sitio |
+| Interfaz | `InteropUITests` | 140/140 al escribir 150; selección de la celda |
 
-**Entregables:** el paquete y el proyecto; las salidas de `swift test`, `tls_local.sh` y `demo_sync.sh`; las de
-`mac.sh` (`llavero.txt`, `ats.txt`, `fijacion.txt`, `log-show.txt`); las capturas; y un `OPERACION.md` con la
-política de registro (categorías, niveles, qué es público), el plan de rotación del certificado y qué hace el
-equipo con los envíos fallidos.
+**Entregables:** el paquete y el proyecto; las tiras de fotogramas y las capturas del `Layout` (incluidos los dos
+errores); las salidas de las pruebas alojadas y de interfaz; y `interoperabilidad.md` con qué partes son de UIKit,
+cuáles de SwiftUI y cómo viajan los datos entre ellas.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Feature SwiftUI probada con Combine controlado, transición e interoperabilidad UIKit* en `~/labs/ios/m13`. En el [Módulo 14: Proyecto final](/curso/ios/14) tomarás exactamente esta base para construir **Proyecto integrador: app SwiftUI completa**.

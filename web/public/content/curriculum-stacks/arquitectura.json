@@ -6,81 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Requisitos, stakeholders y criterios verificables",
+     "title": "Entropía del software, bola de lodo (`Big Ball of Mud`) y costo del cambio",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-requisitos-stakeholders-y-criterios-verificables"
+      "fragment": "tema-1-entropia-del-software-bola-de-lodo-big-ball-of-mud-y-costo-del-cambio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Arquitectura guiada por atributos de calidad",
+     "title": "Cohesión alta y acoplamiento bajo: medir qué cambia junto y qué se rompe en cascada",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-arquitectura-guiada-por-atributos-de-calidad"
+      "fragment": "tema-2-cohesion-alta-y-acoplamiento-bajo-medir-que-cambia-junto-y-que-se-rompe-en-cascada"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Diseño modular, principios, patrones y refactoring",
+     "title": "Separación de responsabilidades (SoC) y diagramas C4 desde el contexto hasta el componente",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-diseno-modular-principios-patrones-y-refactoring"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Decisiones, documentación, deuda y evolución",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-decisiones-documentacion-deuda-y-evolucion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Records de Java y C#: igualdad por valor no implica inmutabilidad profunda",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-records-de-java-y-c-igualdad-por-valor-no-implica-inmutabilidad-profunda"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Desarrollo guiado por especificación con agentes de IA",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-desarrollo-guiado-por-especificacion-con-agentes-de-ia"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Evaluar una skill de agente antes de usarla: validar, deduplicar y medir",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 7,
-      "fragment": "tema-7-evaluar-una-skill-de-agente-antes-de-usarla-validar-deduplicar-y-medir"
+      "fragment": "tema-3-separacion-de-responsabilidades-soc-y-diagramas-c4-desde-el-contexto-hasta-el-componente"
      },
      "sources": [],
      "courseSources": []
@@ -91,81 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "La red convierte el resultado en una incertidumbre",
+     "title": "Requisitos funcionales frente a atributos de calidad (disponibilidad, latencia, mantenibilidad)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-la-red-convierte-el-resultado-en-una-incertidumbre"
+      "fragment": "tema-1-requisitos-funcionales-frente-a-atributos-de-calidad-disponibilidad-latencia-mantenibilidad"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Replicación, consistencia y decisiones explícitas",
+     "title": "Principio de inversión de dependencias: puertos, adaptadores y aislamiento del núcleo",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-replicacion-consistencia-y-decisiones-explicitas"
+      "fragment": "tema-2-principio-de-inversion-de-dependencias-puertos-adaptadores-y-aislamiento-del-nucleo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Mensajes que se procesan con efectos exactamente una vez",
+     "title": "Contratos explícitos, DTOs en la frontera y manejo limpio de errores sin filtrar infraestructura",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-mensajes-que-se-procesan-con-efectos-exactamente-una-vez"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Resiliencia y observabilidad orientadas a objetivos",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 4,
-      "fragment": "tema-4-resiliencia-y-observabilidad-orientadas-a-objetivos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tiempo, coordinación y acuerdo: Lamport, elección de líder y commit en dos fases",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 5,
-      "fragment": "tema-5-tiempo-coordinacion-y-acuerdo-lamport-eleccion-de-lider-y-commit-en-dos-fases"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Latencia y throughput: medir concurrencia sin confundirla con capacidad ilimitada",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 6,
-      "fragment": "tema-6-latencia-y-throughput-medir-concurrencia-sin-confundirla-con-capacidad-ilimitada"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Diseño de sistemas: de requisitos a estimación de capacidad y cuello de botella",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 7,
-      "fragment": "tema-7-diseno-de-sistemas-de-requisitos-a-estimacion-de-capacidad-y-cuello-de-botella"
+      "fragment": "tema-3-contratos-explicitos-dtos-en-la-frontera-y-manejo-limpio-de-errores-sin-filtrar-infraestructura"
      },
      "sources": [],
      "courseSources": []
@@ -176,48 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "El borde: proxy inverso, balanceo de carga y chequeos de salud",
+     "title": "Monolito bien estructurado frente a microservicios prematuros: la falacia de distribuir pronto",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-el-borde-proxy-inverso-balanceo-de-carga-y-chequeos-de-salud"
+      "fragment": "tema-1-monolito-bien-estructurado-frente-a-microservicios-prematuros-la-falacia-de-distribuir-pronto"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Límites de tasa: ventana fija, cubo de fichas y la respuesta 429",
+     "title": "Lenguaje ubicuo y Contextos Delimitados (`Bounded Contexts`) para separar significados",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-limites-de-tasa-ventana-fija-cubo-de-fichas-y-la-respuesta-429"
+      "fragment": "tema-2-lenguaje-ubicuo-y-contextos-delimitados-bounded-contexts-para-separar-significados"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Caché: cache-aside, TTL, estampidas y revalidación HTTP con ETag",
+     "title": "Agregados, invariantes de negocio y comunicación interna mediante eventos de dominio",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-cache-cache-aside-ttl-estampidas-y-revalidacion-http-con-etag"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Particionado: clave de partición, hash consistente y consultas que cruzan particiones",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 4,
-      "fragment": "tema-4-particionado-clave-de-particion-hash-consistente-y-consultas-que-cruzan-particiones"
+      "fragment": "tema-3-agregados-invariantes-de-negocio-y-comunicacion-interna-mediante-eventos-de-dominio"
      },
      "sources": [],
      "courseSources": []
@@ -228,48 +129,37 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Límites y monolito modular: cuándo un microservicio no es la respuesta",
+     "title": "Elección pragmática SQL vs NoSQL según patrones de acceso, joins y consistencia",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-limites-y-monolito-modular-cuando-un-microservicio-no-es-la-respuesta"
+      "fragment": "tema-1-eleccion-pragmatica-sql-vs-nosql-segun-patrones-de-acceso-joins-y-consistencia"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Lenguaje ubicuo y contextos delimitados: el mismo envío no significa lo mismo",
+     "title": "Planes de ejecución (`EXPLAIN`), índices compuestos y caché `Cache-Aside` con TTL e invalidación",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-lenguaje-ubicuo-y-contextos-delimitados-el-mismo-envio-no-significa-lo-mismo"
+      "fragment": "tema-2-planes-de-ejecucion-explain-indices-compuestos-y-cache-cache-aside-con-ttl-e-invalidacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Agregados, invariantes y eventos de dominio: dónde vive la regla que no se puede romper",
+     "title": "Réplicas de lectura, `lag` de replicación y particionado (`sharding`) con sus trade-offs",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-agregados-invariantes-y-eventos-de-dominio-donde-vive-la-regla-que-no-se-puede-romper"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Repositorios y concurrencia optimista: guardar el agregado sin perder cambios",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 4,
-      "fragment": "tema-4-repositorios-y-concurrencia-optimista-guardar-el-agregado-sin-perder-cambios"
+      "fragment": "tema-3-replicas-de-lectura-lag-de-replicacion-y-particionado-sharding-con-sus-trade-offs"
      },
      "sources": [],
      "courseSources": []
@@ -280,48 +170,160 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Contratos entre servicios: pruebas guiadas por el consumidor y cambios compatibles",
+     "title": "Balanceadores de carga (L4 vs L7), reverse proxy y health checks activos",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-contratos-entre-servicios-pruebas-guiadas-por-el-consumidor-y-cambios-compatibles"
+      "fragment": "tema-1-balanceadores-de-carga-l4-vs-l7-reverse-proxy-y-health-checks-activos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Datos por servicio: composición de API y copias locales alimentadas por eventos",
+     "title": "API Gateway y Backend for Frontend (BFF): agregación, autenticación y desacople de clientes",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-datos-por-servicio-composicion-de-api-y-copias-locales-alimentadas-por-eventos"
+      "fragment": "tema-2-api-gateway-y-backend-for-frontend-bff-agregacion-autenticacion-y-desacople-de-clientes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Sagas: una operación de negocio que cruza tres servicios sin transacción distribuida",
+     "title": "Rate Limiting (`Token Bucket` y `Sliding Window`) y degradación controlada bajo picos de carga",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-sagas-una-operacion-de-negocio-que-cruza-tres-servicios-sin-transaccion-distribuida"
+      "fragment": "tema-3-rate-limiting-token-bucket-y-sliding-window-y-degradacion-controlada-bajo-picos-de-carga"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Cuándo usar HTTP/REST, gRPC binario o mensajería asíncrona según el acoplamiento",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-cuando-usar-http-rest-grpc-binario-o-mensajeria-asincrona-segun-el-acoplamiento"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Trazas distribuidas: propagar el contexto W3C y reconstruir una petición",
+     "title": "Falacias de la red distribuida: timeouts parciales y por qué el cliente no sabe si ocurrió",
      "status": "actual",
      "current": {
-      "module": "4",
-      "order": 4,
-      "fragment": "tema-4-trazas-distribuidas-propagar-el-contexto-w3c-y-reconstruir-una-peticion"
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-falacias-de-la-red-distribuida-timeouts-parciales-y-por-que-el-cliente-no-sabe-si-ocurrio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Claves de idempotencia en APIs HTTP y sincronización de datos con patrón Outbox",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-claves-de-idempotencia-en-apis-http-y-sincronizacion-de-datos-con-patron-outbox"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Teorema CAP y PACELC: elegir entre consistencia y disponibilidad ante particiones de red",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-teorema-cap-y-pacelc-elegir-entre-consistencia-y-disponibilidad-ante-particiones-de-red"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tiempo lógico, elección de líder y por qué evitar bloqueos distribuidos (2PC) en web",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-tiempo-logico-eleccion-de-lider-y-por-que-evitar-bloqueos-distribuidos-2pc-en-web"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Observabilidad arquitectónica: SLIs, SLOs, Error Budgets y trazas distribuidas W3C",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-observabilidad-arquitectonica-slis-slos-error-budgets-y-trazas-distribuidas-w3c"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Architecture Decision Records (ADRs) y Fitness Functions automatizadas en el pipeline",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-architecture-decision-records-adrs-y-fitness-functions-automatizadas-en-el-pipeline"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Resiliencia distribuida: Circuit Breaker, Bulkhead, Timeouts acotados y Fallback elegante",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-resiliencia-distribuida-circuit-breaker-bulkhead-timeouts-acotados-y-fallback-elegante"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Migración gradual con `Strangler Fig` y análisis real de trade-offs a escala",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-migracion-gradual-con-strangler-fig-y-analisis-real-de-trade-offs-a-escala"
      },
      "sources": [],
      "courseSources": []

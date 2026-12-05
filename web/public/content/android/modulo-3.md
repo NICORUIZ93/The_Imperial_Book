@@ -1,6 +1,8 @@
 # Módulo 3: Estado con StateFlow y Compose
 
 
+> **De dónde venimos:** En el [Módulo 2: Navegación](/curso/android/2) cerraste *App con al menos 4 pantallas, navegación con argumentos, un bottom navigation y gesto de retroceso predictivo coherente*. Ahora abres `~/labs/android/m3` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Estado con StateFlow y Compose**.
+
 ## Aprende construyendo
 
 > **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`, dentro de `dependencies { }`, `implementation(libs.androidx.lifecycle.viewmodel.compose)` (si no lo hiciste en el Módulo 1) e `implementation(libs.androidx.lifecycle.runtime.compose)`; esta última trae `collectAsStateWithLifecycle`, que el Tema 2 importa. Pulsa **Sync Now**.
@@ -45,6 +47,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m3` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TareasViewModelConEstado.kt` · Estado previo: arrancas limpio en `~/labs/android/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── ViewModel ──────────────────────────────┐
 │ private val _estado = MutableStateFlow(Cargando)  │
@@ -176,6 +181,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m3` · Archivo/entorno `app/src/main/kotlin/com/academia/android/PantallaTareasUDF.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m3` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── Usuario hace click ──▶ ViewModel.accion() ──▶ actualiza StateFlow ──▶ Compose recompone ─┐
 │                                                                                                │
@@ -266,6 +274,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m3` · Archivo/entorno `app/src/main/kotlin/com/academia/android/EventosTareasViewModel.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m3` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── StateFlow (estado persistente) ─────────────┐
 │ nuevo observador SIEMPRE recibe el valor actual     │
@@ -390,6 +401,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m3` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m3` · Ejecución: `./gradlew assembleDebug`.
+
 ```kotlin
 package com.example.restauracion
 
@@ -445,3 +459,5 @@ El texto desaparece y el campo vuelve a quedar vacío (`""`). Al rotar el emulad
 **Respuesta esperada:** El texto se borra y vuelve a `""` porque la rotación recrea la `Activity` y descarta el estado de `remember`, mientras que `rememberSaveable` lo conserva a través del `Bundle`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pantalla con UDF completo: eventos de usuario → ViewModel → StateFlow → UI* en `~/labs/android/m3`. En el [Módulo 4: Networking](/curso/android/4) tomarás exactamente esta base para construir **Networking con Retrofit/Ktor**.

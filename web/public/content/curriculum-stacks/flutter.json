@@ -6,81 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Null safety: valores que pueden faltar sin que la app se caiga",
+     "title": "Instalar Flutter/Dart y ejecutar tu primer programa con void main()",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-null-safety-valores-que-pueden-faltar-sin-que-la-app-se-caiga"
+      "fragment": "tema-1-instalar-flutter-dart-y-ejecutar-tu-primer-programa-con-void-main"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Clases, constructores y mixins",
+     "title": "Control de flujo, listas, mapas y funciones con parámetros nombrados",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-clases-constructores-y-mixins"
+      "fragment": "tema-2-control-de-flujo-listas-mapas-y-funciones-con-parametros-nombrados"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Asincronía y colecciones: Future, async/await, en serie o en paralelo",
+     "title": "Null safety sin sustos: ?, ??, ?. y por qué evitar !",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-asincronia-y-colecciones-future-async-await-en-serie-o-en-paralelo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "El analizador y los lints: reglas del equipo que se comprueban solas",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-el-analizador-y-los-lints-reglas-del-equipo-que-se-comprueban-solas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Streams: secuencias de eventos en el tiempo",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-streams-secuencias-de-eventos-en-el-tiempo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Records, patrones y clases selladas: modelar estados sin olvidar casos",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-records-patrones-y-clases-selladas-modelar-estados-sin-olvidar-casos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Extensiones y extension types: comportamiento nuevo sobre tipos que no son tuyos",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 7,
-      "fragment": "tema-7-extensiones-y-extension-types-comportamiento-nuevo-sobre-tipos-que-no-son-tuyos"
+      "fragment": "tema-3-null-safety-sin-sustos-y-por-que-evitar"
      },
      "sources": [],
      "courseSources": []
@@ -91,81 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "La primera pantalla: MaterialApp, Scaffold y el árbol de widgets",
+     "title": "Clases Dart inmutables, constructores const y clases selladas",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-la-primera-pantalla-materialapp-scaffold-y-el-arbol-de-widgets"
+      "fragment": "tema-1-clases-dart-inmutables-constructores-const-y-clases-selladas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Maquetar una tarjeta: filas, columnas, espacios y jerarquía visual",
+     "title": "Asincronía sin congelar pantallas: Future, async y await",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-maquetar-una-tarjeta-filas-columnas-espacios-y-jerarquia-visual"
+      "fragment": "tema-2-asincronia-sin-congelar-pantallas-future-async-y-await"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Capas, decoración y desbordes: Stack, BoxDecoration y Expanded",
+     "title": "Tu primera app Flutter real: MaterialApp, Scaffold y árbol de widgets",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-capas-decoracion-y-desbordes-stack-boxdecoration-y-expanded"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Estado y ciclo de vida: StatefulWidget, setState, initState y dispose",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 4,
-      "fragment": "tema-4-estado-y-ciclo-de-vida-statefulwidget-setstate-initstate-y-dispose"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Listas largas y keys: ListView.builder y estado que sigue a su fila",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 5,
-      "fragment": "tema-5-listas-largas-y-keys-listview-builder-y-estado-que-sigue-a-su-fila"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Los tres árboles: widgets, elementos y objetos de render",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 6,
-      "fragment": "tema-6-los-tres-arboles-widgets-elementos-y-objetos-de-render"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Gestos: tocar, mantener y deslizar",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 7,
-      "fragment": "tema-7-gestos-tocar-mantener-y-deslizar"
+      "fragment": "tema-3-tu-primera-app-flutter-real-materialapp-scaffold-y-arbol-de-widgets"
      },
      "sources": [],
      "courseSources": []
@@ -176,70 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Restricciones: cómo decide Flutter el tamaño de cada caja",
+     "title": "La regla de oro del layout: Constraints go down, Sizes go up",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-restricciones-como-decide-flutter-el-tamano-de-cada-caja"
+      "fragment": "tema-1-la-regla-de-oro-del-layout-constraints-go-down-sizes-go-up"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Row y Column a fondo: alinear y repartir el espacio",
+     "title": "Listas de alto rendimiento con ListView.builder (render perezoso)",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-row-y-column-a-fondo-alinear-y-repartir-el-espacio"
+      "fragment": "tema-2-listas-de-alto-rendimiento-con-listview-builder-render-perezoso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "MediaQuery o LayoutBuilder: ¿quién decide el espacio?",
+     "title": "Diseño adaptativo con LayoutBuilder (móvil vs tablet/web)",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-mediaquery-o-layoutbuilder-quien-decide-el-espacio"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tamaños de ventana y navegación adaptable",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 4,
-      "fragment": "tema-4-tamanos-de-ventana-y-navegacion-adaptable"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Lo que el sistema le quita a tu pantalla: muesca, teclado y texto grande",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 5,
-      "fragment": "tema-5-lo-que-el-sistema-le-quita-a-tu-pantalla-muesca-teclado-y-texto-grande"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Sistema de diseño: espacios, tipografía y color con intención",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 6,
-      "fragment": "tema-6-sistema-de-diseno-espacios-tipografia-y-color-con-intencion"
+      "fragment": "tema-3-diseno-adaptativo-con-layoutbuilder-movil-vs-tablet-web"
      },
      "sources": [],
      "courseSources": []
@@ -250,70 +129,37 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Navigator: abrir una pantalla, pasar datos y recibir un resultado",
+     "title": "StatelessWidget vs StatefulWidget y ciclo de vida (initState / dispose)",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-navigator-abrir-una-pantalla-pasar-datos-y-recibir-un-resultado"
+      "fragment": "tema-1-statelesswidget-vs-statefulwidget-y-ciclo-de-vida-initstate-dispose"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "go_router: cada pantalla con su dirección",
+     "title": "Formularios profesionales con Form, GlobalKey<FormState> y TextFormField",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-go-router-cada-pantalla-con-su-direccion"
+      "fragment": "tema-2-formularios-profesionales-con-form-globalkey-formstate-y-textformfield"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pestañas que recuerdan: StatefulShellRoute y NavigationBar",
+     "title": "Elevar estado (Lifting State Up) y cuándo pasar a gestión global",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-pestanas-que-recuerdan-statefulshellroute-y-navigationbar"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Guardias y enlaces directos: redirect, login y volver a donde ibas",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 4,
-      "fragment": "tema-4-guardias-y-enlaces-directos-redirect-login-y-volver-a-donde-ibas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Transiciones con intención: CustomTransitionPage y Hero",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 5,
-      "fragment": "tema-5-transiciones-con-intencion-customtransitionpage-y-hero"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Hojas inferiores, diálogos y SnackBar: elegir, confirmar e informar",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 6,
-      "fragment": "tema-6-hojas-inferiores-dialogos-y-snackbar-elegir-confirmar-e-informar"
+      "fragment": "tema-3-elevar-estado-lifting-state-up-y-cuando-pasar-a-gestion-global"
      },
      "sources": [],
      "courseSources": []
@@ -324,70 +170,37 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "setState y sus límites: el estado en el ancestro común",
+     "title": "Navigator básico frente a rutas declarativas con go_router",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-setstate-y-sus-limites-el-estado-en-el-ancestro-comun"
+      "fragment": "tema-1-navigator-basico-frente-a-rutas-declarativas-con-go-router"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "ChangeNotifier: sacar el estado del árbol de widgets",
+     "title": "Pestañas persistentes sin perder scroll con StatefulShellRoute",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-changenotifier-sacar-el-estado-del-arbol-de-widgets"
+      "fragment": "tema-2-pestanas-persistentes-sin-perder-scroll-con-statefulshellroute"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Riverpod: providers, estado derivado y escuchar solo lo necesario",
+     "title": "Guardas de navegación (redirect) para rutas protegidas",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-riverpod-providers-estado-derivado-y-escuchar-solo-lo-necesario"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Datos asíncronos: AsyncNotifier y el diseño de cada estado",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 4,
-      "fragment": "tema-4-datos-asincronos-asyncnotifier-y-el-diseno-de-cada-estado"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Formularios: validación por campo y un envío con estado",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 5,
-      "fragment": "tema-5-formularios-validacion-por-campo-y-un-envio-con-estado"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Pruebas e inyección: reemplazar dependencias y comparar con Cubit",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 6,
-      "fragment": "tema-6-pruebas-e-inyeccion-reemplazar-dependencias-y-comparar-con-cubit"
+      "fragment": "tema-3-guardas-de-navegacion-redirect-para-rutas-protegidas"
      },
      "sources": [],
      "courseSources": []
@@ -398,59 +211,37 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "package:http: pedir, revisar y poner un límite de tiempo",
+     "title": "Por qué Riverpod: ProviderScope, ref.watch vs ref.read",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-package-http-pedir-revisar-y-poner-un-limite-de-tiempo"
+      "fragment": "tema-1-por-que-riverpod-providerscope-ref-watch-vs-ref-read"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "JSON a objetos: patrones a mano o json_serializable",
+     "title": "Datos asíncronos limpios con AsyncNotifier y AsyncValue.when",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-json-a-objetos-patrones-a-mano-o-json-serializable"
+      "fragment": "tema-2-datos-asincronos-limpios-con-asyncnotifier-y-asyncvalue-when"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "dio: configuración común, interceptores y fallos traducidos",
+     "title": "Evitar reconstrucciones innecesarias con ref.watch(...select(...))",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-dio-configuracion-comun-interceptores-y-fallos-traducidos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Un mensaje para cada fallo: diseño de errores de red",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 4,
-      "fragment": "tema-4-un-mensaje-para-cada-fallo-diseno-de-errores-de-red"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Sesión con tokens: ingresar, renovar una sola vez y cerrar",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 5,
-      "fragment": "tema-5-sesion-con-tokens-ingresar-renovar-una-sola-vez-y-cerrar"
+      "fragment": "tema-3-evitar-reconstrucciones-innecesarias-con-ref-watch-select"
      },
      "sources": [],
      "courseSources": []
@@ -461,59 +252,37 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Preferencias: shared_preferences y la pantalla de ajustes",
+     "title": "Configurar Dio con BaseOptions, timeouts reales e interceptores",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-preferencias-shared-preferences-y-la-pantalla-de-ajustes"
+      "fragment": "tema-1-configurar-dio-con-baseoptions-timeouts-reales-e-interceptores"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "SQLite: tablas, índices, transacciones y migraciones",
+     "title": "Deserialización JSON segura con factory fromJson y validación de tipos",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-sqlite-tablas-indices-transacciones-y-migraciones"
+      "fragment": "tema-2-deserializacion-json-segura-con-factory-fromjson-y-validacion-de-tipos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Primero el teléfono: cola de cambios y sincronización",
+     "title": "Traducir DioException a errores de dominio amigables para el usuario",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-primero-el-telefono-cola-de-cambios-y-sincronizacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Restauración: volver como estaba cuando el sistema cierra la app",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 4,
-      "fragment": "tema-4-restauracion-volver-como-estaba-cuando-el-sistema-cierra-la-app"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Archivos: dónde guardar y cómo no dejarlos a medias",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 5,
-      "fragment": "tema-5-archivos-donde-guardar-y-como-no-dejarlos-a-medias"
+      "fragment": "tema-3-traducir-dioexception-a-errores-de-dominio-amigables-para-el-usuario"
      },
      "sources": [],
      "courseSources": []
@@ -524,59 +293,37 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "MethodChannel: preguntarle algo al código nativo",
+     "title": "Elegir almacenamiento correcto: shared_preferences vs SecureStorage vs SQLite",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-methodchannel-preguntarle-algo-al-codigo-nativo"
+      "fragment": "tema-1-elegir-almacenamiento-correcto-shared-preferences-vs-securestorage-vs-sqlite"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "EventChannel: datos que llegan solos, y la pantalla real",
+     "title": "Base de datos local SQLite con sqflite, transacciones y migraciones onUpgrade",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-eventchannel-datos-que-llegan-solos-y-la-pantalla-real"
+      "fragment": "tema-2-base-de-datos-local-sqlite-con-sqflite-transacciones-y-migraciones-onupgrade"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Plugins federados con Pigeon: el canal empaquetado y con tipos",
+     "title": "Patrón Offline-First: leer local primero y sincronizar cola con Idempotency-Key",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-plugins-federados-con-pigeon-el-canal-empaquetado-y-con-tipos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Permisos: explicar, pedir y aceptar un «no»",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 4,
-      "fragment": "tema-4-permisos-explicar-pedir-y-aceptar-un-no"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "La foto de la entrega: enviar un archivo con progreso y cancelación",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 5,
-      "fragment": "tema-5-la-foto-de-la-entrega-enviar-un-archivo-con-progreso-y-cancelacion"
+      "fragment": "tema-3-patron-offline-first-leer-local-primero-y-sincronizar-cola-con-idempotency-key"
      },
      "sources": [],
      "courseSources": []
@@ -587,59 +334,37 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Animaciones implícitas: cambia el valor y Flutter anima",
+     "title": "Tema Material 3 coherente con ColorScheme.fromSeed (claro y oscuro)",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-animaciones-implicitas-cambia-el-valor-y-flutter-anima"
+      "fragment": "tema-1-tema-material-3-coherente-con-colorscheme-fromseed-claro-y-oscuro"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Animaciones explícitas: AnimationController, curvas e intervalos",
+     "title": "Accesibilidad real: tamaños táctiles (>=48dp), Semantics y escalado de fuente",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-animaciones-explicitas-animationcontroller-curvas-e-intervalos"
+      "fragment": "tema-2-accesibilidad-real-tamanos-tactiles-48dp-semantics-y-escalado-de-fuente"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Medir los cuadros: encontrar el trabajo que traba la app",
+     "title": "Extensiones de tema (ThemeExtension) para tokens de diseño propios",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-medir-los-cuadros-encontrar-el-trabajo-que-traba-la-app"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Isolates: trabajo pesado sin congelar la interfaz",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 4,
-      "fragment": "tema-4-isolates-trabajo-pesado-sin-congelar-la-interfaz"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Repintar solo lo necesario: RepaintBoundary y shouldRepaint",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 5,
-      "fragment": "tema-5-repintar-solo-lo-necesario-repaintboundary-y-shouldrepaint"
+      "fragment": "tema-3-extensiones-de-tema-themeextension-para-tokens-de-diseno-propios"
      },
      "sources": [],
      "courseSources": []
@@ -650,59 +375,37 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Pruebas unitarias: reglas, casos límite y fallos que se entienden",
+     "title": "Animaciones implícitas: AnimatedContainer, AnimatedSwitcher y Hero",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-pruebas-unitarias-reglas-casos-limite-y-fallos-que-se-entienden"
+      "fragment": "tema-1-animaciones-implicitas-animatedcontainer-animatedswitcher-y-hero"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pruebas de widgets: construir, buscar, tocar y comprobar",
+     "title": "Animaciones explícitas con AnimationController y AnimatedBuilder",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-pruebas-de-widgets-construir-buscar-tocar-y-comprobar"
+      "fragment": "tema-2-animaciones-explicitas-con-animationcontroller-y-animatedbuilder"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Dobles de prueba con mocktail: qué responde y qué se llamó",
+     "title": "Medir cuadros y eliminar jank en modo --profile con DevTools",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-dobles-de-prueba-con-mocktail-que-responde-y-que-se-llamo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Pruebas golden: el diseño también se prueba",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 4,
-      "fragment": "tema-4-pruebas-golden-el-diseno-tambien-se-prueba"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Integración y cobertura: la app completa y lo que falta probar",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 5,
-      "fragment": "tema-5-integracion-y-cobertura-la-app-completa-y-lo-que-falta-probar"
+      "fragment": "tema-3-medir-cuadros-y-eliminar-jank-en-modo-profile-con-devtools"
      },
      "sources": [],
      "courseSources": []
@@ -713,48 +416,37 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "El tema de la app: un color semilla, dos modos y colores propios",
+     "title": "Pruebas unitarias de lógica de negocio y Riverpod con mocktail",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-el-tema-de-la-app-un-color-semilla-dos-modos-y-colores-propios"
+      "fragment": "tema-1-pruebas-unitarias-de-logica-de-negocio-y-riverpod-con-mocktail"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Contraste medible: que el texto se pueda leer",
+     "title": "Tests de widgets con testWidgets, Finder, pump y pumpAndSettle",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-contraste-medible-que-el-texto-se-pueda-leer"
+      "fragment": "tema-2-tests-de-widgets-con-testwidgets-finder-pump-y-pumpandsettle"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Accesibilidad: tamaño táctil, etiquetas y lo que anuncia el lector de pantalla",
+     "title": "Pruebas de integración y cobertura de código con flutter test --coverage",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-accesibilidad-tamano-tactil-etiquetas-y-lo-que-anuncia-el-lector-de-pantalla"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Material y Cupertino: una pantalla que se siente de cada plataforma",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 4,
-      "fragment": "tema-4-material-y-cupertino-una-pantalla-que-se-siente-de-cada-plataforma"
+      "fragment": "tema-3-pruebas-de-integracion-y-cobertura-de-codigo-con-flutter-test-coverage"
      },
      "sources": [],
      "courseSources": []
@@ -765,48 +457,37 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Modos de compilación, versión y ofuscación",
+     "title": "Arquitectura de Platform Channels y llamadas seguras con MethodChannel",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-modos-de-compilacion-version-y-ofuscacion"
+      "fragment": "tema-1-arquitectura-de-platform-channels-y-llamadas-seguras-con-methodchannel"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Entornos con `--dart-define-from-file`: dev y prod sin secretos",
+     "title": "Flujos continuos desde código nativo con EventChannel",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-entornos-con-dart-define-from-file-dev-y-prod-sin-secretos"
+      "fragment": "tema-2-flujos-continuos-desde-codigo-nativo-con-eventchannel"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Identidad de la app: nombre, íconos y pantalla de inicio",
+     "title": "Contratos nativos con tipado seguro en compilación usando Pigeon",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-identidad-de-la-app-nombre-iconos-y-pantalla-de-inicio"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Firma de Android y CI/CD",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 4,
-      "fragment": "tema-4-firma-de-android-y-ci-cd"
+      "fragment": "tema-3-contratos-nativos-con-tipado-seguro-en-compilacion-usando-pigeon"
      },
      "sources": [],
      "courseSources": []
@@ -817,48 +498,37 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Capas y reglas de dependencia, comprobadas con una prueba",
+     "title": "Permisos de ubicación responsables y modelo de coordenadas",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-capas-y-reglas-de-dependencia-comprobadas-con-una-prueba"
+      "fragment": "tema-1-permisos-de-ubicacion-responsables-y-modelo-de-coordenadas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Capa de datos: servicios, repositorio y copia local",
+     "title": "Renderizar mapas interactivos y marcadores con flutter_map",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-capa-de-datos-servicios-repositorio-y-copia-local"
+      "fragment": "tema-2-renderizar-mapas-interactivos-y-marcadores-con-flutter-map"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Dominio y *view models*: reglas en un lugar, estado de pantalla en otro",
+     "title": "Seguimiento en tiempo real por WebSocket con reconexión exponencial",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-dominio-y-view-models-reglas-en-un-lugar-estado-de-pantalla-en-otro"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "La app integrada: la vista por estados y la app real contra un servidor",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 4,
-      "fragment": "tema-4-la-app-integrada-la-vista-por-estados-y-la-app-real-contra-un-servidor"
+      "fragment": "tema-3-seguimiento-en-tiempo-real-por-websocket-con-reconexion-exponencial"
      },
      "sources": [],
      "courseSources": []
@@ -869,48 +539,37 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Captura global de errores: las tres salidas y un reporte con contexto",
+     "title": "Modelos inmutables, copyWith y estados sellados con freezed",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-captura-global-de-errores-las-tres-salidas-y-un-reporte-con-contexto"
+      "fragment": "tema-1-modelos-inmutables-copywith-y-estados-sellados-con-freezed"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Sentry: errores con contexto, datos personales fuera y medición de rendimiento",
+     "title": "Deserialización segura con json_serializable y @JsonKey",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-sentry-errores-con-contexto-datos-personales-fuera-y-medicion-de-rendimiento"
+      "fragment": "tema-2-deserializacion-segura-con-json-serializable-y-jsonkey"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Analítica con consentimiento: medir el uso sin invadir",
+     "title": "Arquitectura feature-first (presentation, application, domain, data)",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-analitica-con-consentimiento-medir-el-uso-sin-invadir"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Seguridad en tránsito: fijar el certificado del servidor",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 4,
-      "fragment": "tema-4-seguridad-en-transito-fijar-el-certificado-del-servidor"
+      "fragment": "tema-3-arquitectura-feature-first-presentation-application-domain-data"
      },
      "sources": [],
      "courseSources": []
@@ -921,48 +580,37 @@
    "id": "14",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "El mapa con `flutter_map`: teselas, capas y atribución",
+     "title": "Traducciones tipadas con archivos ARB y flutter gen-l10n",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-el-mapa-con-flutter-map-teselas-capas-y-atribucion"
+      "fragment": "tema-1-traducciones-tipadas-con-archivos-arb-y-flutter-gen-l10n"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Geometría y lecturas de GPS: distancia, ruido, llegada y tiempo estimado",
+     "title": "Formateo local de monedas, números y fechas con el paquete intl",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-geometria-y-lecturas-de-gps-distancia-ruido-llegada-y-tiempo-estimado"
+      "fragment": "tema-2-formateo-local-de-monedas-numeros-y-fechas-con-el-paquete-intl"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tiempo real con WebSocket: reconexión, espera creciente y reanudación",
+     "title": "Reglas estrictas de calidad en analysis_options.yaml y CI sin advertencias",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 3,
-      "fragment": "tema-3-tiempo-real-con-websocket-reconexion-espera-creciente-y-reanudacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "La pantalla de seguimiento: todo junto, en la app real",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 4,
-      "fragment": "tema-4-la-pantalla-de-seguimiento-todo-junto-en-la-app-real"
+      "fragment": "tema-3-reglas-estrictas-de-calidad-en-analysis-options-yaml-y-ci-sin-advertencias"
      },
      "sources": [],
      "courseSources": []
@@ -973,48 +621,37 @@
    "id": "15",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Internacionalización: ARB, plurales, género, fechas, dinero y derecha a izquierda",
+     "title": "Por qué Dart usa Isolates y cuándo delegar CPU con Isolate.run",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 1,
-      "fragment": "tema-1-internacionalizacion-arb-plurales-genero-fechas-dinero-y-derecha-a-izquierda"
+      "fragment": "tema-1-por-que-dart-usa-isolates-y-cuando-delegar-cpu-con-isolate-run"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Reglas propias para el analizador: un plugin que vigila textos, formatos y tamaño",
+     "title": "Workers persistentes con Isolate.spawn, SendPort y ReceivePort",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 2,
-      "fragment": "tema-2-reglas-propias-para-el-analizador-un-plugin-que-vigila-textos-formatos-y-tamano"
+      "fragment": "tema-2-workers-persistentes-con-isolate-spawn-sendport-y-receiveport"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Migrar a Flutter 3.50: de `flutter/material.dart` a `material_ui` con `dart fix` y a mano",
+     "title": "Enlace directo con bibliotecas C y Rust usando Dart FFI",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 3,
-      "fragment": "tema-3-migrar-a-flutter-3-50-de-flutter-material-dart-a-material-ui-con-dart-fix-y-a-mano"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "IA generativa en la app: respuestas en *streaming* con cancelación, límites de tiempo y errores",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 4,
-      "fragment": "tema-4-ia-generativa-en-la-app-respuestas-en-streaming-con-cancelacion-limites-de-tiempo-y-errores"
+      "fragment": "tema-3-enlace-directo-con-bibliotecas-c-y-rust-usando-dart-ffi"
      },
      "sources": [],
      "courseSources": []
@@ -1025,48 +662,37 @@
    "id": "16",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Cuándo usar FFI y el primer binding a mano",
+     "title": "Flujo oficial de in_app_purchase y suscripción temprana a purchaseStream",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 1,
-      "fragment": "tema-1-cuando-usar-ffi-y-el-primer-binding-a-mano"
+      "fragment": "tema-1-flujo-oficial-de-in-app-purchase-y-suscripcion-temprana-a-purchasestream"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Bindings generados con ffigen y una biblioteca que se compila sola",
+     "title": "Verificación de recibos en servidor y webhooks de renovación",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 2,
-      "fragment": "tema-2-bindings-generados-con-ffigen-y-una-biblioteca-que-se-compila-sola"
+      "fragment": "tema-2-verificacion-de-recibos-en-servidor-y-webhooks-de-renovacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Memoria y errores: quién reserva, quién libera y cómo se detecta",
+     "title": "Pantalla de suscripción transparente y cumplimiento de políticas de tiendas",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 3,
-      "fragment": "tema-3-memoria-y-errores-quien-reserva-quien-libera-y-como-se-detecta"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Rendimiento sin bloquear la interfaz: isolates y callbacks nativos",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 4,
-      "fragment": "tema-4-rendimiento-sin-bloquear-la-interfaz-isolates-y-callbacks-nativos"
+      "fragment": "tema-3-pantalla-de-suscripcion-transparente-y-cumplimiento-de-politicas-de-tiendas"
      },
      "sources": [],
      "courseSources": []
@@ -1077,48 +703,37 @@
    "id": "17",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Generación de código con `build_runner` y `json_serializable` (y qué pasó con las macros)",
+     "title": "Consentimiento de privacidad (UMP / ATT) e inicialización segura del SDK",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 1,
-      "fragment": "tema-1-generacion-de-codigo-con-build-runner-y-json-serializable-y-que-paso-con-las-macros"
+      "fragment": "tema-1-consentimiento-de-privacidad-ump-att-e-inicializacion-segura-del-sdk"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Recorrer el AST con `package:analyzer`: un auditor con archivo y línea",
+     "title": "Banners con espacio reservado sin saltos de layout y ciclo de vida limpio",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 2,
-      "fragment": "tema-2-recorrer-el-ast-con-package-analyzer-un-auditor-con-archivo-y-linea"
+      "fragment": "tema-2-banners-con-espacio-reservado-sin-saltos-de-layout-y-ciclo-de-vida-limpio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un generador propio con `source_gen`: anotación, `build.yaml` y pruebas",
+     "title": "Frecuencia controlada de intersticiales y anuncios recompensados",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 3,
-      "fragment": "tema-3-un-generador-propio-con-source-gen-anotacion-build-yaml-y-pruebas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Diseñar, documentar y validar un paquete Dart",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 4,
-      "fragment": "tema-4-disenar-documentar-y-validar-un-paquete-dart"
+      "fragment": "tema-3-frecuencia-controlada-de-intersticiales-y-anuncios-recompensados"
      },
      "sources": [],
      "courseSources": []
@@ -1129,48 +744,37 @@
    "id": "18",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Catálogo y flujo de compra con `in_app_purchase`",
+     "title": "Configuración por entornos con --dart-define-from-file sin secretos en el repositorio",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 1,
-      "fragment": "tema-1-catalogo-y-flujo-de-compra-con-in-app-purchase"
+      "fragment": "tema-1-configuracion-por-entornos-con-dart-define-from-file-sin-secretos-en-el-repositorio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "La pantalla de planes: estados, precios de la tienda y sin engaños",
+     "title": "Observabilidad en producción: errores globales, Sentry y símbolos de ofuscación",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 2,
-      "fragment": "tema-2-la-pantalla-de-planes-estados-precios-de-la-tienda-y-sin-enganos"
+      "fragment": "tema-2-observabilidad-en-produccion-errores-globales-sentry-y-simbolos-de-ofuscacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Validación en servidor y derechos: la app nunca se da el derecho sola",
+     "title": "Firma criptográfica, App Bundle (.aab), IPA y lista de verificación pre-publicación",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 3,
-      "fragment": "tema-3-validacion-en-servidor-y-derechos-la-app-nunca-se-da-el-derecho-sola"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Suscripciones, restauración, cuentas de prueba y compilación para Android",
-     "status": "actual",
-     "current": {
-      "module": "18",
-      "order": 4,
-      "fragment": "tema-4-suscripciones-restauracion-cuentas-de-prueba-y-compilacion-para-android"
+      "fragment": "tema-3-firma-criptografica-app-bundle-aab-ipa-y-lista-de-verificacion-pre-publicacion"
      },
      "sources": [],
      "courseSources": []
@@ -1181,48 +785,37 @@
    "id": "19",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "AdMob con `google_mobile_ads`: App ID, IDs de prueba y lo que llega al APK",
+     "title": "Ensamblaje final: Composition Root, Riverpod, go_router y estrategia offline-first",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 1,
-      "fragment": "tema-1-admob-con-google-mobile-ads-app-id-ids-de-prueba-y-lo-que-llega-al-apk"
+      "fragment": "tema-1-ensamblaje-final-composition-root-riverpod-go-router-y-estrategia-offline-first"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El espacio del banner: reservar el alto, no tapar nada y un marcador",
+     "title": "Auditoría de calidad final: tests, rendimiento en DevTools y accesibilidad",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 2,
-      "fragment": "tema-2-el-espacio-del-banner-reservar-el-alto-no-tapar-nada-y-un-marcador"
+      "fragment": "tema-2-auditoria-de-calidad-final-tests-rendimiento-en-devtools-y-accesibilidad"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Intersticiales y recompensados con reglas propias: frecuencia, recompensa y sin relleno",
+     "title": "Documentación de portafolio, arquitectura ADR y pipeline de CI/CD",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 3,
-      "fragment": "tema-3-intersticiales-y-recompensados-con-reglas-propias-frecuencia-recompensa-y-sin-relleno"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Consentimiento y privacidad: UMP, anuncios no personalizados, menores y mediación",
-     "status": "actual",
-     "current": {
-      "module": "19",
-      "order": 4,
-      "fragment": "tema-4-consentimiento-y-privacidad-ump-anuncios-no-personalizados-menores-y-mediacion"
+      "fragment": "tema-3-documentacion-de-portafolio-arquitectura-adr-y-pipeline-de-ci-cd"
      },
      "sources": [],
      "courseSources": []

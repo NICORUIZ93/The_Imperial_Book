@@ -1,37 +1,49 @@
-# Módulo 1: Almacenamiento en la nube con S3
+# Módulo 1: Laboratorio DevOps con Floci: ejercicios verificables
+
+> **De dónde venimos:** En el [Módulo 0: Introducción](/curso/cloud/0) cerraste *Docker, AWS CLI, Python y Node.js instalados y verificados; variables de entorno configuradas*. Ahora abres `~/labs/cloud/m1` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Laboratorio DevOps con Floci: ejercicios verificables**.
 
 ## Aprende construyendo
 
-### Tema 1: Objetos, buckets y su nomenclatura · Intermedio · 30 min
+Los módulos 19 a 21 explicaron cómo dividir un sistema, publicar hechos y operar servicios. Este módulo los lleva a un laboratorio local: una nube emulada donde puedes crear un bucket, enviar un mensaje a una cola, construir una imagen y reproducir infraestructura con Terraform sin una cuenta real y sin generar una factura. Floci emula AWS, Azure, GCP y OCI; aquí usaremos su emulador AWS porque es el que aparece en el Compose del repositorio y el que permite practicar los mismos comandos de la CLI de AWS.
+
+El objetivo no es memorizar comandos, sino aprender a **verificar el entorno antes de culpar al código**. La mayoría de los fallos de un laboratorio local no están en S3 ni en SQS: están en un endpoint que apunta a otro sitio, en credenciales reales que se colaron en la terminal o en un contenedor que intenta llegar a `localhost` cuando `localhost` es él mismo. Cada tema termina con una prueba que distingue esas causas.
+
+**Alcance de verificación:** los comandos y rutas se contrastaron con la documentación oficial de Floci, con la documentación de AWS, Docker y Terraform, y con `docs/floci.md` del repositorio. Este entorno de redacción no tiene la CLI de Floci ni la CLI de AWS instaladas, así que la ejecución completa queda como **revisión manual pendiente**. No presentes estas lecciones como un laboratorio ya ejecutado.
+
+La progresión de ejercicios se inspira en el índice público [bregman-arie/devops-exercises](https://github.com/bregman-arie/devops-exercises), distribuido bajo CC BY-NC-SA. Este módulo no reproduce ni traduce su texto: las explicaciones, el código y las prácticas son redacción original adaptada a RutaFlow y a Floci.
+
+
+### Tema 1: Floci desde cero: instalar, aislar y verificar · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: crear un bucket S3 con nomenclatura válida, almacenar un objeto desde cero y verificar su integridad local. Prerrequisitos: Docker y AWS CLI; verifica `aws --version`.
+Al finalizar este tema podrás: instalar la CLI de Floci, iniciar el emulador local, comprobar su endpoint de salud y ejecutar un script de verificación en Node.js que rechaza cualquier endpoint que no sea local. Conocimiento previo: terminal, Docker o Podman en ejecución, Node.js 22 o superior y nociones de variables de entorno.
 
-> **Problema real:** En AWS real, los nombres de buckets S3 son globales entre todas las cuentas del mundo; usar nombres genéricos como `imagenes` o `backups` falla con `BucketAlreadyExists`, y subir objetos a un bucket inexistente o mal nombrado rompe pipelines de despliegue con `NoSuchBucket`.
+> **Problema real:** Ejecutar pruebas de integración o scripts de Terraform creyendo que apuntan al emulador local cuando `AWS_ENDPOINT_URL` quedó vacío o sobreescrito por un perfil real crea buckets y colas facturables en la cuenta AWS corporativa o falla con errores confusos de permisos.
 
-> **Modelo mental:** S3 no es un sistema de archivos jerárquico con carpetas reales, sino un almacén plano clave-valor distribuido: el bucket es el contenedor raíz global y la clave (`fotos/2024/viaje.jpg`) es el identificador único del objeto donde las `/` son solo un prefijo visual.
+> **Modelo mental:** Antes de probar lógica de aplicación, la terminal debe funcionar como una compuerta de aislamiento explícito: `eval $(floci env)` fija el endpoint local y credenciales ficticias, y una función validadora (`validarEndpoint`) garantiza en código que ninguna petición salga hacia `amazonaws.com`.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    B["Bucket: mi-bucket"]
-    B --> K1["hola.txt"] --> O1["objeto A"]
-    B --> K2["fotos/2024/viaje.jpg"] --> O2["objeto B"]
-    B --> K3["fotos/2024/playa.jpg"] --> O3["objeto C"]
-    B --> K4["backups/db.sql"] --> O4["objeto D"]
+  T["Terminal"] -->|"floci start"| D["Docker o Podman"]
+  D --> E["Emulador AWS<br/>:4566"]
+  T -->|"eval $(floci env)"| V["AWS_ENDPOINT_URL<br/>credenciales test"]
+  V --> C["AWS CLI / SDK / Terraform"]
+  C -->|"HTTP local"| E
+  E -->|"health"| H["/_localstack/health"]
 ```
 
-1. **Contenedor plano de objetos:** El bucket `mi-bucket` actúa como un espacio de nombres plano donde cada clave (`hola.txt`, `fotos/2024/viaje.jpg`, `backups/db.sql`) apunta directamente a su objeto binario.
-2. **Prefijos en lugar de carpetas reales:** Aunque `fotos/2024/viaje.jpg` y `fotos/2024/playa.jpg` se vean agrupados visualmente, S3 no crea directorios físicos; las barras `/` son solo caracteres dentro de la clave que permiten filtrar por prefijo.
-3. **Causa y efecto en diseño:** Porque el acceso se resuelve por clave completa (y no recorriendo un árbol de inodos), S3 escala a millones de objetos en un mismo bucket sin degradar el rendimiento de búsqueda.
+1. **Arranque aislado del emulador:** Al ejecutar `floci start` desde la terminal, Docker o Podman levanta el contenedor del emulador AWS exponiendo su API compatible en el puerto `:4566`.
+2. **Redirección de entorno en la shell:** Correr `eval $(floci env)` exporta `AWS_ENDPOINT_URL` y las credenciales ficticias `test`, logrando que `AWS CLI`, SDKs y Terraform envíen tráfico HTTP local a `:4566` sin tocar ninguna cuenta real de AWS.
+3. **Verificación de salud antes de trabajar:** Consultar el endpoint de salud (`/_localstack/health`) confirma que los servicios internos terminaron de arrancar y están listos para recibir comandos.
 
 #### Glosario del tema
-- **Bucket:** Contenedor lógico raíz de S3 cuyo nombre debe ser globalmente único, en minúsculas, sin espacios ni guiones bajos (`_`).
-- **Objeto:** Unidad básica almacenada en S3 compuesta por los bytes del archivo, su clave única y sus metadatos asociados.
-- **Prefijo:** Porción inicial de una clave separada por `/` (como `envio-4471/`) que simula carpetas para filtrar y organizar listados.
+- **Aislamiento de endpoint:** Práctica de validar explícitamente que `AWS_ENDPOINT_URL` apunte a hosts permitidos (`localhost`, `127.0.0.1`, `aws-local`) antes de ejecutar operaciones SDK.
+- **Endpoint de salud (`/_localstack/health`):** Ruta HTTP local que expone el estado de inicialización de los servicios emulados dentro del contenedor.
+- **Credenciales ficticias (`test`/`test`):** Pares clave-secreto requeridos sintácticamente por la firma SigV4 de AWS CLI y SDKs sin otorgar acceso a cuentas reales.
 
 </details>
 
@@ -39,84 +51,130 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-> **Trampa común:** Nombrar un bucket con mayúsculas o guiones bajos (`Pruebas_Entrega`) o intentar `aws s3 cp` sin crear primero el bucket provoca `InvalidBucketName` o `NoSuchBucket`; además, olvidar `--endpoint-url` o `eval $(floci env)` envía la petición a AWS real.
 
-```error-output
-An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m1` · Archivo/entorno terminal en `~/labs/cloud/m1` · Estado previo: arrancas limpio en `~/labs/cloud/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p laboratorio-floci/modulo-22/tema-1-entorno/{src,test,scripts}`.
+
+
+> **Trampa común:** Abrir una nueva pestaña de terminal sin volver a ejecutar `eval $(floci env)` o tener `AWS_PROFILE` exportado en el shell, haciendo que el SDK ignore el endpoint local o intente resolver perfiles de `~/.aws/credentials`.
+
+```bash
+mkdir -p laboratorio-floci/modulo-22/tema-1-entorno/{src,test,scripts}
+cd laboratorio-floci/modulo-22/tema-1-entorno
+npm init -y
+npm pkg set type=module
+curl --fail --location --show-error --output floci-install.sh https://floci.io/install.sh
+less floci-install.sh
+sh floci-install.sh
+floci --version
 ```
 
 ```bash
-# ❌ INCORRECTO: bucket no existe
-aws s3 cp entrega-001.jpg s3://pruebas-entrega-inexistente/envio-4471/entrega-001.jpg
-# NoSuchBucket error
-
-# ✅ CORRECTO: crear bucket primero
-aws s3 mb s3://pruebas-entrega  # make bucket
-aws s3 cp entrega-001.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg
+floci doctor
+floci start
+eval $(floci env)
+printf 'AWS_ENDPOINT_URL=%s\n' "$AWS_ENDPOINT_URL"
+curl --fail --show-error http://localhost:4566/_localstack/health
 ```
 
-```bash
-# 1. Revisar si bucket existe
-aws s3 ls | grep pruebas-entrega
+```javascript
+// Valida que el laboratorio apunte a un endpoint local y consulta su salud.
+const HOSTS_PERMITIDOS = new Set(['localhost', '127.0.0.1', 'aws-local', 'host.docker.internal']);
 
-# 2. Si no existe, crearlo
-aws s3 mb s3://pruebas-entrega
+export function validarEndpoint(endpoint) {
+  if (!endpoint) throw new Error('AWS_ENDPOINT_URL no está definido');
+  if (/amazonaws\.com/i.test(endpoint)) {
+    throw new Error(`endpoint real detectado: ${endpoint}`);
+  }
+  const url = new URL(endpoint);
+  if (!HOSTS_PERMITIDOS.has(url.hostname)) {
+    throw new Error(`host no permitido para el laboratorio: ${url.hostname}`);
+  }
+  return url;
+}
 
-# 3. Luego sí, subir
-aws s3 cp entrega-001.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg
+export async function verificarSalud({ endpoint, fetchImpl = fetch }) {
+  const url = validarEndpoint(endpoint);
+  const respuesta = await fetchImpl(new URL('/_localstack/health', url));
+  if (!respuesta.ok) {
+    throw new Error(`salud falló (${respuesta.status}) en ${url.origin}`);
+  }
+  const cuerpo = await respuesta.json();
+  return { origen: url.origin, servicios: cuerpo.services ?? {} };
+}
 ```
 
-```bash
-mkdir ejemplo-s3 && cd ejemplo-s3
-printf 'entrega 001 firmada\n' > entrega-001.txt
-aws s3 mb s3://pruebas-entrega
-aws s3 cp entrega-001.txt s3://pruebas-entrega/envio-4471/entrega-001.txt
-aws s3 ls s3://pruebas-entrega/envio-4471/
-aws s3 cp s3://pruebas-entrega/envio-4471/entrega-001.txt descargada.txt
-diff entrega-001.txt descargada.txt && echo "contenido idéntico"
+```javascript
+import { verificarSalud } from '../src/verificar.mjs';
+
+const resultado = await verificarSalud({ endpoint: process.env.AWS_ENDPOINT_URL });
+console.log(JSON.stringify(resultado, null, 2));
+```
+
+```javascript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validarEndpoint, verificarSalud } from '../src/verificar.mjs';
+
+test('rechaza un endpoint de AWS real', () => {
+  assert.throws(() => validarEndpoint('https://s3.us-east-1.amazonaws.com'), /endpoint real/);
+});
+
+test('acepta un endpoint local y conserva el puerto', () => {
+  const url = validarEndpoint('http://localhost:4566');
+  assert.equal(url.hostname, 'localhost');
+  assert.equal(url.port, '4566');
+});
+
+test('incluye el origen cuando la salud falla', async () => {
+  const fetchImpl = async () => ({ ok: false, status: 404 });
+  await assert.rejects(
+    () => verificarSalud({ endpoint: 'http://localhost:4567', fetchImpl }),
+    /salud falló \(404\) en http:\/\/localhost:4567/,
+  );
+});
 ```
 
 #### Ejercicio verificable 1
-Crea un bucket nuevo con nombre válido `evidencias-rutaflow-01`, sube el archivo `entrega-001.txt` bajo la clave `ruta-norte/entrega-001.txt`, descárgalo con otro nombre y comprueba que los bytes coinciden exactamente.
+Ejecuta la suite unitaria con `node --test` en `tema-1-entorno` y luego prueba `validarEndpoint('https://s3.us-east-1.amazonaws.com')` desde Node para comprobar que aborta antes de enviar tráfico de red.
 
-**Respuesta esperada:** `aws s3 ls s3://evidencias-rutaflow-01/ruta-norte/` lista `entrega-001.txt` y `diff entrega-001.txt ...` termina con código de salida `0` imprimiendo `contenido idéntico`.
+**Respuesta esperada:** Los tres tests en `node --test` pasan con estado `pass` y la invocación contra el dominio real lanza `Error: endpoint real detectado: https://s3.us-east-1.amazonaws.com`.
 
 </details>
 
-### Tema 2: Claves y metadatos · Intermedio · 30 min
+### Tema 2: S3 y diagnóstico de red: objetos, metadatos y errores · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: subir un objeto con metadatos del sistema y personalizados, inspeccionarlos sin descargar el cuerpo y comprender por qué el `Content-Type` determina cómo lo interpretan navegadores y clientes. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).
+Al finalizar este tema podrás: crear un bucket S3, subir un objeto con metadatos personalizados, consultarlo con `head-object` y clasificar sistemáticamente los errores más frecuentes de S3 (`NoSuchBucket`, `AccessDenied`, `SignatureDoesNotMatch`, `PermanentRedirect`, `ECONNREFUSED`) en causa probable y acción. Conocimiento previo: Tema 1, CLI de AWS instalada y el emulador en ejecución.
 
-> **Problema real:** Subir imágenes, PDFs o paquetes CSS/JS a S3 sin fijar `--content-type` hace que queden registrados como `binary/octet-stream` o un tipo genérico; al abrirlos en el navegador del cliente, en lugar de mostrarse en pantalla se descargan como archivo desconocido.
+> **Problema real:** Cuando una aplicación falla al leer o escribir en S3, los desarrolladores suelen asumir un bug de código o de permisos IAM cuando la causa real puede ser un puerto caído (`ECONNREFUSED`), una región distinta (`PermanentRedirect`) o un bucket no inicializado (`NoSuchBucket`).
 
-> **Modelo mental:** Cada objeto S3 viaja acompañado de un diccionario de cabeceras HTTP inmutables tras la subida: metadatos gestionados por el sistema (`Content-Type`, `ETag`, `Content-Length`) y metadatos de usuario con prefijo `x-amz-meta-*` consultables con una petición `HEAD`.
+> **Modelo mental:** Diagnosticar errores de almacenamiento en la nube sigue un árbol de descarte de cuatro capas de red a dato: conectividad HTTP al endpoint -> validez de firma SigV4 y región -> existencia del contenedor/bucket -> existencia exacta de la clave y metadatos del objeto.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
-    O["Objeto con clave &quot;facturas/2024/factura-001.pdf&quot;"]
-    O --> SYS["Metadatos del sistema\n(S3 los gestiona)"]
-    SYS --> S1["Content-Type: application/pdf"]
-    SYS --> S2["Content-Length: 245678"]
-    SYS --> S3E["ETag: &quot;9bd8a...&quot;"]
-    SYS --> S4["Last-Modified: 2026-03-10T14:22:00Z"]
-    O --> CUS["Metadatos personalizados\n(tú los defines)"]
-    CUS --> C1["x-amz-meta-usuario-id: u-4471"]
-    CUS --> C2["x-amz-meta-categoria: factura"]
+  E["Error al operar S3"] --> A{"¿Responde el endpoint?"}
+  A -->|"no"| A1["Revisa floci start, puerto y red del contenedor"]
+  A -->|"sí"| B{"¿Firma o permisos?"}
+  B -->|"SignatureDoesNotMatch / AccessDenied"| B1["Revisa credenciales test/test y región"]
+  B -->|"firma correcta"| C{"¿Existe el bucket?"}
+  C -->|"NoSuchBucket"| C1["Crea el bucket o corrige el nombre"]
+  C -->|"existe"| D{"¿Existe la clave?"}
+  D -->|"404 en head-object"| D1["Revisa prefijo y clave exacta"]
+  D -->|"existe"| F["Revisa metadatos y contenido"]
 ```
 
-1. **Metadatos del sistema gestionados por S3:** Al subir `facturas/2024/factura-001.pdf`, S3 registra automáticamente `Content-Type`, `Content-Length`, `ETag` (huella de integridad) y `Last-Modified` para que navegadores, cachés y clientes sepan cómo interpretar y validar el objeto.
-2. **Metadatos personalizados definidos por ti:** En la misma subida puedes adjuntar pares clave-valor con el prefijo `x-amz-meta-` (como `usuario-id` o `categoria`), que S3 almacena junto al objeto y devuelve en una consulta ligera `head-object`.
-3. **Impacto práctico:** Puedes inspeccionar a quién pertenece la factura o verificar si cambió (`ETag`) sin descargar los 245 KB del PDF, y si necesitas cambiar un metadato personalizado deberás sobrescribir o copiar el objeto sobre sí mismo.
+1. **Diagnóstico por capas desde red hasta objeto:** Ante un error en S3, primero descartas conectividad (¿responde `:4566`? Si no, revisas `floci start`, puerto y red del contenedor) y después firmas/permisos (`SignatureDoesNotMatch` o `AccessDenied` apuntan a credenciales `test/test` o región equivocada).
+2. **Verificación de existencia de recursos:** Superada la autenticación, compruebas si falla el bucket (`NoSuchBucket` → créalo o corrige el nombre) o la clave exacta (`404` en `head-object` → revisa prefijo y nombre).
+3. **Inspección de contenido como último paso:** Solo cuando red, firma, bucket y clave están confirmados revisas metadatos y cuerpo del objeto, ahorrando horas de prueba y error desordenado.
 
 #### Glosario del tema
-- **`Content-Type`:** Cabecera MIME (`image/jpeg`, `application/pdf`, `application/json`) que indica al cliente HTTP cómo interpretar los bytes del objeto.
-- **Metadatos `x-amz-meta-*`:** Pares clave-valor definidos por la aplicación al subir el objeto para adjuntar contexto de negocio (como ID de envío o conductor).
-- **`head-object`:** Operación de bajo costo que devuelve exclusivamente los metadatos del objeto sin transferir su contenido binario.
+- **`head-object`:** Operación ligera de la API S3 que recupera únicamente encabezados HTTP y metadatos personalizados (`x-amz-meta-*`) sin descargar el cuerpo del objeto.
+- **`SignatureDoesNotMatch`:** Error devuelto por S3 cuando la firma criptográfica SigV4 calculada por el cliente no coincide con la esperada por el servidor (clave secreta, región o payload).
+- **Prefijo en S3:** Subcadena inicial de la clave de un objeto (por ejemplo `envios/`) que simula carpetas lógicas aunque S3 almacena objetos en un espacio plano.
 
 </details>
 
@@ -124,83 +182,129 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-> **Trampa común:** Intentar modificar los metadatos de un objeto existente sin volver a copiarlo/subirlo (`put-object` o `copy-object --metadata-directive REPLACE`), o buscar claves personalizadas esperando mayúsculas cuando S3 normaliza los nombres de metadatos a minúsculas (`envioid`).
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m1` · Archivo/entorno `envios/RF-1.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m1` · Ejecución: `mkdir -p laboratorio-floci/modulo-22/tema-2-s3/{src,test,datos}`.
+
+
+> **Trampa común:** Confundir `NoSuchBucket` con un error `404` de clave inexistente en `head-object`, o añadir una barra inicial `/` en `--key /envios/RF-1.json` creando una ruta distinta a `envios/RF-1.json`.
 
 ```bash
-aws s3 mb s3://pruebas-entrega
-echo "contenido-simulado-de-foto" > entrega-001.jpg
-aws s3 cp entrega-001.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg \
-  --content-type image/jpeg --metadata conductor=c-891,envioId=4471
-aws s3api head-object --bucket pruebas-entrega --key envio-4471/entrega-001.jpg
+mkdir -p laboratorio-floci/modulo-22/tema-2-s3/{src,test,datos}
+cd laboratorio-floci/modulo-22/tema-2-s3
+npm init -y
+npm pkg set type=module
+floci start
+eval $(floci env)
+aws s3 mb s3://rutaflow-labs
+printf '{"envio":"RF-1","estado":"confirmado"}\n' > datos/RF-1.json
+aws s3 cp datos/RF-1.json s3://rutaflow-labs/envios/RF-1.json
+aws s3 ls s3://rutaflow-labs/envios/
+```
+
+```javascript
+// Traduce errores frecuentes de S3 a una causa probable y una acción.
+const GUIA = {
+  NoSuchBucket: ({ bucket }) => `El bucket "${bucket}" no existe en este endpoint.`,
+  AccessDenied: ({ bucket }) => `Acceso denegado a "${bucket}": revisa credenciales y política.`,
+  SignatureDoesNotMatch: () => 'La firma no coincide: revisa clave secreta, región y cuerpo enviado.',
+  PermanentRedirect: ({ region }) => `La petición llegó a otra región; configura ${region}.`,
+  ECONNREFUSED: ({ endpoint }) => `No hay nada escuchando en ${endpoint}; inicia Floci o corrige el puerto.`,
+};
+
+export function explicarErrorS3(error, contexto) {
+  const nombre = error?.name ?? error?.code ?? 'ErrorDesconocido';
+  const guia = GUIA[nombre];
+  return {
+    nombre,
+    endpoint: contexto.endpoint,
+    bucket: contexto.bucket,
+    key: contexto.key,
+    detalle: guia ? guia(contexto) : `Error no clasificado: ${error?.message ?? nombre}`,
+  };
+}
+```
+
+```javascript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { explicarErrorS3 } from '../src/diagnostico.mjs';
+
+const contexto = { endpoint: 'http://localhost:4566', bucket: 'rutaflow-labs', key: 'envios/RF-1.json' };
+
+test('un bucket inexistente se explica con su nombre', () => {
+  const salida = explicarErrorS3({ name: 'NoSuchBucket' }, contexto);
+  assert.match(salida.detalle, /rutaflow-labs/);
+});
+
+test('una firma incorrecta no se confunde con permisos', () => {
+  const salida = explicarErrorS3({ name: 'SignatureDoesNotMatch' }, contexto);
+  assert.match(salida.detalle, /firma/i);
+  assert.doesNotMatch(salida.detalle, /política/i);
+});
+
+test('una conexión rechazada muestra el endpoint', () => {
+  const salida = explicarErrorS3({ code: 'ECONNREFUSED' }, contexto);
+  assert.match(salida.detalle, /localhost:4566/);
+});
+
+test('un error desconocido conserva el mensaje original', () => {
+  const salida = explicarErrorS3({ name: 'AlgoRaro', message: 'respuesta inesperada' }, contexto);
+  assert.match(salida.detalle, /respuesta inesperada/);
+});
 ```
 
 ```bash
-aws s3 cp entrega-001.jpg s3://pruebas-entrega/envio-4471/entrega-001-sin-tipo.jpg
-aws s3api head-object --bucket pruebas-entrega --key envio-4471/entrega-001-sin-tipo.jpg
+aws s3api put-object \
+  --bucket rutaflow-labs \
+  --key envios/RF-1.json \
+  --body datos/RF-1.json \
+  --metadata origen=laboratorio,tema=s3
+aws s3api head-object \
+  --bucket rutaflow-labs \
+  --key envios/RF-1.json \
+  --query 'Metadata'
+node --test
 ```
 
 #### Ejercicio verificable 2
-Sube un archivo JSON llamado `manifiesto.json` a `s3://pruebas-entrega/envio-4471/manifiesto.json` especificando `--content-type application/json` y el metadato `--metadata origen=bodega-norte`, y consulta sus cabeceras con `head-object`.
+Sube `datos/RF-1.json` con `--metadata origen=laboratorio,tema=s3`, ejecuta `aws s3api head-object --bucket rutaflow-labs --key envios/RF-1.json --query 'Metadata'` y corre `node --test` para validar los cuatro casos de `explicarErrorS3`.
 
-**Respuesta esperada:** La salida JSON de `aws s3api head-object` muestra `"ContentType": "application/json"` y dentro de `"Metadata"` aparece `"origen": "bodega-norte"`.
+**Respuesta esperada:** `head-object` devuelve `{"origen": "laboratorio", "tema": "s3"}` y `node --test` reporta los 4 tests en estado `pass` clasificando correctamente `NoSuchBucket`, `SignatureDoesNotMatch`, `ECONNREFUSED` y errores desconocidos.
 
 </details>
 
-### Tema 3: Versionado y ciclo de vida · Intermedio · 30 min
+### Tema 3: Contenedores y CI: una imagen que se prueba contra Floci · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: activar el versionado en un bucket S3, listar el historial de versiones de una clave y recuperar una versión anterior reemplazada o marcada como eliminada por error. Prerrequisitos: Tema 2 completo (el bucket `pruebas-entrega` ya existe).
+Al finalizar este tema podrás: empaquetar una prueba de humo en una imagen Docker sin dependencias externas, esperar activamente a que el endpoint de salud de Floci responda desde otro contenedor dentro de la red de Compose y diagnosticar fallos de resolución de nombres. Conocimiento previo: Temas 1 y 2, Docker y Docker Compose instalados.
 
-> **Problema real:** Un script de despliegue o un operador sobrescribe por error un archivo de configuración o borra evidencias legales de entrega; sin versionado activo, la versión previa desaparece instantáneamente y no hay punto de restauración.
+> **Problema real:** Un error clásico en pipelines con Docker Compose es asumir que porque el contenedor del emulador o base de datos ya inició (`depends_on`), la API HTTP ya escucha peticiones, provocando fallos intermitentes (`ECONNREFUSED`) o llamadas erróneas a `localhost` desde dentro de otro contenedor.
 
-> **Modelo mental:** Con versionado activo, cada clave se convierte en una pila cronológica de versiones inmutables con su `VersionId`: subir no destruye lo anterior sino que apila una versión nueva al frente, y borrar simplemente apila un marcador de borrado (`DeleteMarker`) que oculta las versiones previas hasta que lo retiras.
-
-#### LA ANALOGÍA
-Versionar es conservar cada edición con su propio identificador, no sobrescribir la historia.
-
-**Conceptos clave:** versionado, ID de versión, marcador de borrado (delete marker), reglas de ciclo de vida (lifecycle rules).
-
-**Definición.** Por defecto, al subir un objeto bajo una clave ya existente, S3 sobrescribe el contenido anterior sin conservar rastro: la versión previa se pierde de forma irrecuperable. El versionado modifica este comportamiento: una vez activado sobre un bucket, cada subida a una clave existente conserva ambas versiones —la anterior y la nueva—, identificadas cada una por un ID de versión único, en lugar de sobrescribir. El mecanismo permite listar el historial completo de versiones de una clave, recuperar cualquier versión anterior, o restaurar una versión antigua como versión "actual" mediante una nueva subida.
-
-Con el versionado activo, eliminar un objeto tampoco lo elimina físicamente de forma inmediata: S3 inserta un marcador de borrado (*delete marker*) como versión más reciente de esa clave. El objeto deja de aparecer en un listado estándar —el marcador oculta las versiones anteriores en las operaciones habituales—, pero el contenido real permanece almacenado y es recuperable eliminando ese marcador. Este mecanismo añade una capa de protección frente a borrados accidentales, con dos implicaciones directas: el versionado, una vez activado sobre un bucket, no admite desactivación completa —únicamente suspensión—, y un bucket versionado incrementa su consumo de almacenamiento al conservar cada versión histórica.
-
-El ciclo de vida (*lifecycle*) de un objeto se gestiona mediante reglas que S3 aplica automáticamente con el transcurso del tiempo, sin intervención manual. Una regla de ciclo de vida puede, por ejemplo, trasladar objetos con más de 30 días de antigüedad a una capa de almacenamiento de coste reducido para acceso infrecuente, eliminar versiones con más de 90 días de antigüedad, o retirar marcadores de borrado huérfanos. Estas reglas se definen sobre un bucket completo o sobre un prefijo de claves específico —por ejemplo, únicamente `logs/`— y se evalúan de forma asíncrona en segundo plano por el propio servicio.
-
-La combinación de versionado con reglas de ciclo de vida constituye un patrón habitual en producción: el versionado protege frente a sobrescrituras y borrados accidentales, mientras que una regla de ciclo de vida asociada elimina automáticamente versiones que superan cierta antigüedad, acotando el crecimiento del coste de almacenamiento que implicaría conservar indefinidamente cada versión histórica.
-
-**¿Por qué es importante?** El versionado constituye la defensa más simple y efectiva frente al error operativo más frecuente al trabajar con almacenamiento: la sobrescritura o eliminación accidental del archivo equivocado. Todo bucket que almacene datos cuya pérdida resulte inaceptable —copias de seguridad, documentos de usuario, artefactos de código empaquetado— debería, como práctica estándar de la industria, tener el versionado activo desde su creación.
-
-**Diagrama:**
-
-```mermaid
-flowchart LR
-    subgraph K["Clave: informe.pdf — versionado ACTIVO"]
-        S1["Subida 1"] --> V1["versión v1\n(contenido A)"]
-        V1 --> S2["Subida 2"] --> V2["versión v2\n(contenido B)\n← versión actual"]
-        V2 --> BR["Borrado"] --> DM["marcador de borrado\n← versión actual\n(oculta v1 y v2 del listado normal)"]
-    end
-```
-
-v1 y v2 siguen existiendo y son recuperables eliminando el marcador de borrado.
-
-En el proyecto integrador RutaFlow puedes declarar este mismo comportamiento en código, no solo
-ejecutarlo por CLI: escribe en tu propio `template.yaml` el bucket `PruebasEntrega` con
-`VersioningConfiguration: { Status: Enabled }`. Así, cualquier entorno desplegado desde esa
-plantilla nace con el versionado activo que acabás de probar a mano.
+> **Modelo mental:** Dentro de un contenedor Docker, `localhost` apunta al propio contenedor y no al host ni a contenedores vecinos; la comunicación entre servicios usa el nombre del servicio Compose (`http://aws-local:4566`), y la disponibilidad real solo se confirma haciendo polling sobre el endpoint de salud (`esperarSalud`).
 
 #### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  B["docker compose build"] --> I["Imagen del verificador"]
+  F["Servicio aws-local<br/>Floci :4566"] --> N["Red de Compose"]
+  I --> N
+  N --> T["Pruebas dentro del contenedor"]
+  T -->|"verde"| R["Informe / artefacto"]
+  T -->|"rojo"| L["Logs y limpieza"]
+  L --> D["docker compose down -v"]
+```
 
-1. **Historial inmutable por subida:** Con el versionado activo sobre la clave `informe.pdf`, la primera subida crea `v1` (contenido A) y la segunda no la destruye, sino que añade `v2` (contenido B) como versión actual.
-2. **Borrado reversible mediante marcador:** Al ejecutar un borrado sin `VersionId`, S3 inserta un *delete marker* encima de `v2`; un listado o `get-object` normal devuelve `404`, pero `v1` y `v2` siguen intactas y vuelven a ser visibles si eliminas ese marcador.
-3. **Control de costos con ciclo de vida:** Como cada versión histórica ocupa almacenamiento facturable, combinar el versionado con reglas de *lifecycle* garantiza recuperación ante errores humanos sin acumular versiones obsoletas indefinidamente.
+1. **Empaquetado y red aislada de Compose:** `docker compose build` construye la imagen del verificador y la conecta, junto con el servicio `aws-local` (`Floci :4566`), dentro de la red interna de Compose donde ambos se resuelven por nombre de servicio.
+2. **Ejecución de pruebas reproducibles:** Las pruebas corren dentro del contenedor verificador contra Floci sin depender de dependencias instaladas en la máquina anfitriona.
+3. **Salida limpia en éxito o fallo:** Si las pruebas pasan (`verde`) se genera el informe o artefacto; si fallan (`rojo`) se recolectan logs y siempre se cierra con `docker compose down -v` para borrar contenedores y volúmenes temporales.
 
 #### Glosario del tema
-- **`VersionId`:** Identificador único asignado por S3 a cada revisión guardada de una misma clave cuando el versionado está habilitado.
-- **Marcador de borrado (`DeleteMarker`):** Registro especial sin cuerpo que ocupa la posición más reciente tras un `delete-object`, haciendo que `get-object` sin `VersionId` responda `404`.
-- **Suspensión de versionado:** Estado que detiene la creación de nuevas versiones con ID (usa `null` para nuevas subidas), pero conserva intactas las versiones históricas ya existentes.
+- **Red de Docker Compose:** Red bridge aislada donde cada servicio declarado en `docker-compose.yml` es resoluble por su nombre de servicio mediante DNS interno.
+- **Sondeo de disponibilidad (Readiness polling):** Bucle acotado de reintentos con espera exponencial o fija hasta que una API responde HTTP `200`, distinto al arranque del proceso.
+- **Prueba de humo (Smoke test):** Verificación mínima y rápida que confirma que el entorno integrado responde antes de ejecutar suites extensas.
 
 </details>
 
@@ -208,57 +312,140 @@ plantilla nace con el versionado activo que acabás de probar a mano.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-> **Trampa común:** Asumir que ejecutar `aws s3 rm` sobre un bucket versionado libera espacio de almacenamiento y reduce la factura; en realidad crea un `DeleteMarker` y sigues pagando por todas las versiones anteriores hasta que una regla de ciclo de vida las expire definitivamente.
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m1` · Archivo/entorno `docker-compose.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m1` · Ejecución: `mkdir -p laboratorio-floci/modulo-22/tema-3-contenedor/{src,test}`.
+
+
+> **Trampa común:** Configurar `AWS_ENDPOINT_URL=http://localhost:4566` dentro de un contenedor de pruebas en Compose en lugar de `http://aws-local:4566`, haciendo que el verificador intente conectarse a sí mismo y agote los reintentos con `ECONNREFUSED`.
 
 ```bash
-aws s3api put-bucket-versioning --bucket pruebas-entrega --versioning-configuration Status=Enabled
-echo "foto-correcta-envio-4471" > correcta.jpg
-aws s3 cp correcta.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg
-echo "foto-equivocada-de-otro-envio" > equivocada.jpg
-aws s3 cp equivocada.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg
-aws s3api list-object-versions --bucket pruebas-entrega --prefix envio-4471/entrega-001.jpg
+mkdir -p laboratorio-floci/modulo-22/tema-3-contenedor/{src,test}
+cd laboratorio-floci/modulo-22/tema-3-contenedor
+npm init -y
+npm pkg set type=module
+docker --version
+docker compose version
 ```
 
-```bash
-aws s3api get-object --bucket pruebas-entrega --key envio-4471/entrega-001.jpg \
-  --version-id <VersionId-de-la-correcta> recuperada.jpg
-cat recuperada.jpg
+```javascript
+// Espera a que la salud responda; no confunde "contenedor iniciado" con "API lista".
+export async function esperarSalud({
+  endpoint,
+  intentos = 30,
+  esperaMs = 500,
+  fetchImpl = fetch,
+  dormir = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+}) {
+  let ultimoError;
+  for (let intento = 1; intento <= intentos; intento += 1) {
+    try {
+      const respuesta = await fetchImpl(new URL('/_localstack/health', endpoint));
+      if (respuesta.ok) return { intento, endpoint };
+      ultimoError = new Error(`HTTP ${respuesta.status}`);
+    } catch (error) {
+      ultimoError = error;
+    }
+    if (intento < intentos) await dormir(esperaMs);
+  }
+  throw new Error(`salud no disponible en ${endpoint}: ${ultimoError?.message}`);
+}
+```
+
+```javascript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { esperarSalud } from '../src/esperar.mjs';
+
+test('reintenta hasta que la salud responde', async () => {
+  let llamadas = 0;
+  const fetchImpl = async () => {
+    llamadas += 1;
+    if (llamadas < 3) throw new Error('ECONNREFUSED');
+    return { ok: true, status: 200 };
+  };
+  const resultado = await esperarSalud({
+    endpoint: 'http://aws-local:4566',
+    fetchImpl,
+    dormir: async () => {},
+  });
+  assert.equal(resultado.intento, 3);
+  assert.equal(llamadas, 3);
+});
+
+test('falla con el endpoint cuando se agotan los intentos', async () => {
+  await assert.rejects(
+    () => esperarSalud({
+      endpoint: 'http://aws-local:4566',
+      intentos: 2,
+      fetchImpl: async () => { throw new Error('ECONNREFUSED'); },
+      dormir: async () => {},
+    }),
+    /salud no disponible en http:\/\/aws-local:4566/,
+  );
+});
+```
+
+```javascript
+import test from 'node:test';
+import { esperarSalud } from '../src/esperar.mjs';
+
+test('el contenedor alcanza Floci por el nombre del servicio', async () => {
+  const endpoint = process.env.AWS_ENDPOINT_URL;
+  const resultado = await esperarSalud({ endpoint, intentos: 10, esperaMs: 200 });
+  assert.equal(resultado.endpoint, 'http://aws-local:4566');
+});
+```
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json ./
+COPY src ./src
+COPY test ./test
+CMD ["node", "--test"]
 ```
 
 #### Ejercicio verificable 3
-Elimina la clave `envio-4471/entrega-001.jpg` con `aws s3 rm s3://pruebas-entrega/envio-4471/entrega-001.jpg`, verifica con `list-object-versions` que apareció un `DeleteMarker` y vuelve a descargar la versión `correcta.jpg` usando su `VersionId`.
+Construye la imagen del verificador con `docker build -t verificador-floci .` y ejecuta las pruebas unitarias de `esperarSalud` con `docker run --rm verificador-floci` (o conectado a la red de Compose con `-e AWS_ENDPOINT_URL=http://aws-local:4566`).
 
-**Respuesta esperada:** `list-object-versions` incluye la sección `"DeleteMarkers"` con `IsLatest: true`, y `get-object --version-id ...` recupera el archivo con el contenido exacto `foto-correcta-envio-4471`.
+**Respuesta esperada:** La imagen construye sin instalar paquetes externos (`npm` vacío) y `node --test` confirma que `esperarSalud` reintenta ante `ECONNREFUSED`, resuelve al tercer intento y lanza el mensaje con el endpoint exacto cuando agota intentos.
 
 </details>
 
-### Tema 4: Transición entre capas de almacenamiento · Intermedio · 30 min
+### Tema 4: Terraform, SQS y operación: infraestructura reproducible y ejercicios · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: configurar y verificar una regla de ciclo de vida en S3 para automatizar la transición de objetos hacia capas de almacenamiento más económicas según su antigüedad y prefijo. Prerrequisitos: Tema 3 completo.
+Al finalizar este tema podrás: declarar un bucket S3 y una cola SQS en Terraform apuntando a Floci, revisar y guardar un plan de ejecución, aplicar la infraestructura, enviar y consumir un mensaje JSON con AWS CLI y destruir todos los recursos sin dejar residuos. Conocimiento previo: Temas 1 a 3, Terraform instalado y el emulador en ejecución.
 
-> **Problema real:** Conservar millones de fotografías de entregas o logs históricos indefinidamente en clase `Standard` dispara la factura mensual de almacenamiento cuando el 95 % de esos archivos deja de consultarse después del primer mes.
+> **Problema real:** Ejecutar `terraform apply` contra un emulador local sin las banderas de omisión de metadatos (`skip_credentials_validation`, `s3_use_path_style`) bloquea el `plan` durante minutos intentando contactar al servicio STS o IMDS de AWS real, o falla al resolver subdominios `<bucket>.localhost`.
 
-> **Modelo mental:** Las reglas de ciclo de vida son políticas declarativas que S3 evalúa periódicamente por prefijo o etiqueta: a medida que un objeto envejece, el servicio cambia automáticamente su clase física (de acceso frecuente a infrecuente o archivo profundo) o lo expira sin tocar el código de tu aplicación.
+> **Modelo mental:** Terraform gestiona un grafo de estado declarativo (`plan` -> `apply` -> `output` -> `destroy`) donde el bloque `provider "aws"` traduce llamadas CRUD hacia `http://localhost:4566` usando acceso *path-style* para S3, manteniendo idempotencia entre infraestructura y estado guardado.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    D0["Día 0\nStandard\n(rápido, caro)"] --> D30["Día 30\nAcceso infrecuente\n(más barato, algo más de coste por acceso)"]
-    D30 --> D90["Día 90\nArchivo profundo\n(muy barato, recuperación en horas, no ms)"]
+  H["main.tf"] --> P["terraform plan"]
+  P --> S["Estado local"]
+  P --> A["terraform apply"]
+  A --> R["Provider AWS"]
+  R -->|"endpoints"| F["Floci :4566"]
+  F --> Q["SQS"]
+  F --> B["S3"]
+  A --> O["Outputs"]
+  D["terraform destroy"] --> R
 ```
 
-1. **Día 0 en Standard:** Los archivos recién creados suelen consultarse con frecuencia, por eso nacen en almacenamiento Standard con acceso en milisegundos y sin penalización por recuperación.
-2. **Día 30 a Acceso Infrecuente:** Cuando baja la probabilidad de lectura, una regla automática mueve el objeto a una clase más barata por gigabyte almacenado, a cambio de un pequeño recargo cada vez que sí se lee.
-3. **Día 90 a Archivo Profundo:** Los datos históricos o regulatorios pasan a almacenamiento frío de costo mínimo donde recuperar un objeto toma horas en vez de milisegundos, ajustando el gasto al valor operativo real de cada etapa.
+1. **Planificación y estado declarativo:** `terraform plan` lee `main.tf` y lo compara contra el estado local (`terraform.tfstate`) para previsualizar exactamente qué recursos se crearán o modificarán antes de ejecutar cambios.
+2. **Aprovisionamiento contra Floci `:4566`:** Al ejecutar `terraform apply`, el `Provider AWS` redirige sus *endpoints* hacia `Floci :4566`, aprovisiona las colas `SQS` y buckets `S3` declarados y expone sus URLs/ARNs en `Outputs`.
+3. **Destrucción reproducible:** Cuando termina el ejercicio o la prueba, `terraform destroy` usa el mismo proveedor y estado para desmontar cada recurso creado sin dejar residuos.
 
 #### Glosario del tema
-- **Clase de almacenamiento (`StorageClass`):** Nivel tarifario y de disponibilidad de S3 (`STANDARD`, `STANDARD_IA`, `GLACIER_IR`, `DEEP_ARCHIVE`) optimizado según frecuencia de lectura.
-- **Transición (`Transitions`):** Regla que mueve automáticamente un objeto a una clase más económica al cumplirse `Days` días desde su creación.
-- **Expiración (`Expiration`):** Acción de ciclo de vida que elimina definitivamente objetos o versiones antiguas (`NoncurrentVersionExpiration`) tras un umbral de días.
+- **`s3_use_path_style`:** Opción del proveedor AWS de Terraform que envía peticiones a `http://localhost:4566/<bucket>` en lugar de `<bucket>.localhost:4566`, evitando fallos de resolución DNS local.
+- **Plan guardado (`-out=laboratorio.tfplan`):** Instantánea binaria del plan revisado que garantiza que `terraform apply` ejecutará exactamente los cambios aprobados y no otros posteriores.
+- **Ciclo completo IaC (`apply` / `destroy`):** Validación de punta a punta que demuestra no solo que la infraestructura se crea de cero, sino también que puede desmontarse limpiamente sin dependencias colgadas.
 
 </details>
 
@@ -266,283 +453,86 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-> **Trampa común:** Mover objetos muy pequeños (< 128 KB) a `STANDARD_IA` o leer frecuentemente objetos en archivo profundo; en AWS real, `STANDARD_IA` cobra un mínimo de 128 KB por objeto y 30 días de retención, además de cargos por recuperación de datos.
 
-Crea el archivo `lifecycle.json`:
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m1` · Archivo/entorno `main.tf` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m1` · Ejecución: `mkdir -p laboratorio-floci/modulo-22/tema-4-terraform`.
 
-```json
-{
-  "Rules": [{
-    "ID": "mover-pruebas-entrega-a-infrecuente",
-    "Status": "Enabled",
-    "Filter": { "Prefix": "envio-" },
-    "Transitions": [{ "Days": 30, "StorageClass": "STANDARD_IA" }]
-  }]
+
+> **Trampa común:** Omitir `s3_use_path_style = true` o `skip_requesting_account_id = true` en el bloque `provider "aws"` al trabajar con emuladores locales, o ejecutar `terraform destroy` sin comprobar que el bucket S3 esté vacío cuando no se habilitó `force_destroy`.
+
+```bash
+mkdir -p laboratorio-floci/modulo-22/tema-4-terraform
+cd laboratorio-floci/modulo-22/tema-4-terraform
+terraform version
+floci start
+eval $(floci env)
+curl --fail --show-error http://localhost:4566/_localstack/health
+```
+
+```hcl
+terraform {
+  required_version = ">= 1.6"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+provider "aws" {
+  region                      = "us-east-1"
+  access_key                  = "test"
+  secret_key                  = "test"
+  skip_credentials_validation = true
+  skip_metadata_api_check     = true
+  skip_requesting_account_id  = true
+  s3_use_path_style           = true
+
+  endpoints {
+    s3  = "http://localhost:4566"
+    sqs = "http://localhost:4566"
+  }
+}
+
+resource "aws_s3_bucket" "evidencias" {
+  bucket = "rutaflow-evidencias-tf"
+}
+
+resource "aws_sqs_queue" "eventos" {
+  name = "rutaflow-eventos"
+}
+
+output "cola_url" {
+  value = aws_sqs_queue.eventos.url
 }
 ```
 
 ```bash
-aws s3api put-bucket-lifecycle-configuration --bucket pruebas-entrega --lifecycle-configuration file://lifecycle.json
-aws s3api get-bucket-lifecycle-configuration --bucket pruebas-entrega
+terraform init
+terraform fmt
+terraform validate
+terraform plan -out=laboratorio.tfplan
+terraform apply laboratorio.tfplan
+terraform output -raw cola_url
+```
+
+```bash
+COLA="$(terraform output -raw cola_url)"
+aws sqs send-message \
+  --queue-url "$COLA" \
+  --message-body '{"tipo":"EntregaConfirmada","envio":"RF-1"}'
+aws sqs receive-message \
+  --queue-url "$COLA" \
+  --max-number-of-messages 1 \
+  --query 'Messages[0].Body'
+terraform destroy -auto-approve
 ```
 
 #### Ejercicio verificable 4
-Modifica `lifecycle.json` añadiendo dentro de la regla una expiración de versiones no actuales (`"NoncurrentVersionExpiration": { "NoncurrentDays": 90 }`), aplícala con `put-bucket-lifecycle-configuration` y léela de vuelta con `get-bucket-lifecycle-configuration`.
+Aplica `laboratorio.tfplan`, envía el mensaje `{"tipo":"EntregaConfirmada","envio":"RF-1"}` a la URL devuelta por `terraform output -raw cola_url`, léelo con `receive-message` y finalmente ejecuta `terraform destroy -auto-approve` comprobando con `terraform show` que no quedan recursos gestionados.
 
-**Respuesta esperada:** El JSON devuelto por `get-bucket-lifecycle-configuration` muestra `"Status": "Enabled"`, la transición a `"STANDARD_IA"` a los `30` días y `"NoncurrentDays": 90`.
-
-</details>
-
-### Tema 5: Políticas de bucket, ACL y URLs pre-firmadas · Intermedio · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: diferenciar políticas de bucket, ACLs y URLs pre-firmadas, y generar un enlace temporal firmado para compartir un objeto privado sin abrir el bucket al público. Prerrequisitos: Tema 2 completo (objeto `envio-4471/entrega-001.jpg` existente).
-
-> **Problema real:** Abrir un bucket completo como público (`public-read`) para que un usuario vea su foto de entrega expone los documentos de todos los clientes a cualquiera que adivine o enumere las claves, provocando brechas graves de privacidad.
-
-> **Modelo mental:** Una URL pre-firmada es un pase temporal criptográfico: tu backend o CLI usa sus credenciales IAM para firmar una petición específica (`GET` o `PUT` a una clave exacta) con fecha de expiración; quien recibe la URL puede usarla directamente contra S3 hasta que caduca, sin poseer credenciales AWS ni exponer el bucket.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    A["Política de bucket\n(reglas JSON sobre el bucket completo,\nauditable, flexible)"]
-    B["ACL\n(permisos directos a un objeto/bucket,\nmenos recomendado)"]
-    C["URL pre-firmada\n(acceso temporal, sin credenciales,\nexpira en el tiempo)"]
-```
-
-1. **Política de bucket (control centralizado):** Es un documento JSON adjunto al bucket que define quién puede ejecutar qué acciones y sobre qué prefijos, ideal para auditoría y reglas a escala de toda la aplicación.
-2. **ACL (mecanismo heredado):** Asigna permisos básicos directamente a un objeto o bucket puntual; suele desactivarse hoy en día porque fragmenta la seguridad y dificulta saber quién tiene acceso.
-3. **URL pre-firmada (acceso temporal acotado):** El backend firma con sus credenciales un enlace HTTP con fecha de expiración exacta, permitiendo que un cliente descargue o suba un único objeto directo a S3 sin recibir credenciales IAM ni hacer público el bucket.
-
-#### Glosario del tema
-- **Política de bucket (Bucket Policy):** Documento JSON basado en recursos que define qué identidades pueden ejecutar qué acciones sobre el bucket y sus prefijos.
-- **URL pre-firmada (`presign`):** Enlace HTTPS con firma SigV4 y parámetro `X-Amz-Expires` que delega temporalmente una operación puntual sobre un único objeto.
-- **Block Public Access:** Salvaguarda de S3 que bloquea políticas y ACLs públicas por defecto para evitar exposiciones accidentales de datos.
+**Respuesta esperada:** `aws sqs receive-message` imprime `"{\"tipo\":\"EntregaConfirmada\",\"envio\":\"RF-1\"}"`, `terraform destroy` reporta `Destroy complete! Resources: 2 destroyed.` y `terraform show` no lista recursos activos.
 
 </details>
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-> **Trampa común:** Configurar un tiempo de expiración (`--expires-in`) demasiado largo en URLs compartidas por correo o chat, o generar la URL con un rol temporal cuya propia sesión expira antes que la firma de la URL (haciendo que el enlace deje de funcionar prematuramente).
-
-```bash
-mkdir ejemplo && cd ejemplo && floci start
-```
-
-```bash
-aws s3 presign s3://pruebas-entrega/envio-4471/entrega-001.jpg --expires-in 120
-```
-
-#### Ejercicio verificable 5
-Genera una URL pre-firmada con expiración de `60` segundos para `s3://pruebas-entrega/envio-4471/entrega-001.jpg`, guárdala en una variable `URL` y descárgala directamente usando `curl -i "$URL"` sin pasar credenciales AWS adicionales.
-
-**Respuesta esperada:** La URL generada contiene parámetros de firma (`X-Amz-Algorithm`, `X-Amz-Expires=60`, `X-Amz-Signature`) y `curl -i "$URL"` responde `HTTP/1.1 200 OK` devolviendo el contenido del objeto.
-
-</details>
-
-#### Antes de escribir código: crea tu propio proyecto
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-    actor Estudiante
-    participant SDK as "SDK AWS"
-    participant Floci as "Floci :4566"
-    participant S3 as "Servicio S3 local"
-    Estudiante->>SDK: Ejecuta el cliente que escribió
-    SDK->>Floci: ListBuckets + credenciales test
-    Floci->>S3: Enruta la operación
-    S3-->>Floci: Buckets[]
-    Floci-->>SDK: Respuesta compatible con AWS
-    SDK-->>Estudiante: Nombre y fecha de cada bucket
-```
-
-1. **Llamada firmada desde tu SDK:** Tu script invoca `ListBuckets` a través del SDK oficial de AWS usando credenciales de prueba (`test`) y apuntando el endpoint hacia `Floci :4566` en lugar de los servidores públicos de AWS.
-2. **Enrutamiento en Floci hacia S3 local:** Floci recibe la petición HTTP compatible con el protocolo de AWS y la despacha internamente al motor local de S3.
-3. **Respuesta idéntica a la nube real:** S3 devuelve la lista `Buckets[]` en el mismo formato XML/JSON que AWS, por lo que el SDK la deserializa y muestra el nombre y fecha de cada bucket sin que tu código necesite ramas especiales para desarrollo local.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```bash
-mkdir s3-sdk-lab
-cd s3-sdk-lab
-```
-
-```text
-s3-sdk-lab/                 # elige UNA de estas dos estructuras
-├── package.json            # opción JavaScript
-├── s3-list-buckets.js
-├── build.gradle.kts        # opción Java
-└── src/main/java/S3ListBuckets.java
-```
-
-</details>
-
-#### Opción A — JavaScript con AWS SDK v3
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-```bash
-npm init -y
-npm pkg set type=module
-npm install @aws-sdk/client-s3
-```
-
-```js
-import { S3Client, ListBucketsCommand } from '@aws-sdk/client-s3';
-
-const client = new S3Client({
-  region: 'us-east-1',
-  endpoint: 'http://localhost:4566',
-  forcePathStyle: true,
-  credentials: { accessKeyId: 'test', secretAccessKey: 'test' }
-});
-
-try {
-  const result = await client.send(new ListBucketsCommand({}));
-  const buckets = result.Buckets ?? [];
-  if (buckets.length === 0) {
-    console.log('No hay buckets todavía. Crea uno con: aws s3 mb s3://mi-bucket');
-  } else {
-    console.log('Buckets:');
-    for (const bucket of buckets) {
-      console.log(`  - ${bucket.Name} (creado ${bucket.CreationDate?.toISOString()})`);
-    }
-  }
-} catch (error) {
-  console.error('No se pudo consultar S3 local:', error.message);
-  process.exitCode = 1;
-}
-```
-
-```bash
-node s3-list-buckets.js
-```
-
-```text
-No hay buckets todavía. Crea uno con: aws s3 mb s3://mi-bucket
-```
-
-```text
-Buckets:
-  - mi-bucket (creado 2026-07-19T14:20:00.000Z)
-```
-
-</details>
-
-#### Opción B — Java con AWS SDK v2
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-El SDK v2 de Java se divide en un módulo por servicio; el BOM fija la misma versión para todos. `endpointOverride`
-manda las llamadas a Floci en lugar de a AWS, y `forcePathStyle` pone el bucket en la ruta
-(`localhost:4566/mi-bucket`) porque un emulador local no tiene un subdominio por bucket.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Código y verificación
-Crea `build.gradle.kts`:
-
-```kotlin
-plugins { application }
-
-java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
-
-repositories { mavenCentral() }
-
-dependencies {
-    implementation(platform("software.amazon.awssdk:bom:2.55.6"))
-    implementation("software.amazon.awssdk:s3")
-    runtimeOnly("org.slf4j:slf4j-nop:2.0.17")   // silencia el aviso de logging del SDK
-}
-
-application { mainClass = "S3ListBuckets" }
-```
-
-Crea `src/main/java/S3ListBuckets.java`:
-
-```java
-import java.net.URI;
-import java.util.List;
-
-import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
-import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
-import software.amazon.awssdk.core.exception.SdkException;
-import software.amazon.awssdk.regions.Region;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.Bucket;
-
-public class S3ListBuckets {
-    public static void main(String[] args) {
-        try (S3Client client = S3Client.builder()
-                .region(Region.US_EAST_1)
-                .endpointOverride(URI.create("http://localhost:4566"))
-                .forcePathStyle(true)
-                .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create("test", "test")))
-                .build()) {
-            List<Bucket> buckets = client.listBuckets().buckets();
-            if (buckets.isEmpty()) {
-                System.out.println("No hay buckets todavía. Crea uno con: aws s3 mb s3://mi-bucket");
-            } else {
-                System.out.println("Buckets:");
-                for (Bucket bucket : buckets) {
-                    System.out.println("  - " + bucket.name() + " (creado " + bucket.creationDate() + ")");
-                }
-            }
-        } catch (SdkException error) {
-            System.err.println("No se pudo consultar S3 local: " + error.getMessage());
-            System.exit(1);
-        }
-    }
-}
-```
-
-```bash
-touch settings.gradle.kts          # proyecto de un solo módulo
-gradle wrapper
-./gradlew -q run
-```
-
-La salida es la misma que la de la opción A. `creationDate()` es un `Instant`, que se imprime en ISO-8601:
-`  - mi-bucket (creado 2026-07-19T14:20:00Z)`.
-
-</details>
-
-#### Provoca un fallo útil y practica CRUD + Versionado S3
-
-Comprueba en Floci (`$AWS_ENDPOINT_URL`) el comportamiento real de S3 ante una llave inexistente, operaciones CRUD y múltiples versiones de un mismo objeto:
-
-```bash
-# 1. Fallo controlado: leer una clave inexistente devuelve NoSuchKey (exit != 0)
-aws s3 cp s3://rutaflow-evidencias/no-existe.txt - || echo "Error esperado: clave ausente"
-
-# 2. Parte 1 — CRUD básico
-echo '{"estado":"recibido"}' > guia.json
-aws s3 mb s3://rutaflow-evidencias
-aws s3 cp guia.json s3://rutaflow-evidencias/guias/g-101.json
-aws s3 ls s3://rutaflow-evidencias/guias/
-
-# 3. Parte 2 — Habilitar versionado y comparar versiones v1 vs v2
-aws s3api put-bucket-versioning --bucket rutaflow-evidencias --versioning-configuration Status=Enabled
-echo '{"estado":"en-ruta"}' > guia.json
-aws s3 cp guia.json s3://rutaflow-evidencias/guias/g-101.json
-aws s3api list-object-versions --bucket rutaflow-evidencias --prefix guias/g-101.json
-```
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Laboratorio reproducible que crea, verifica y destruye S3, SQS y una prueba en contenedor contra Floci, con diagnóstico de errores* en `~/labs/cloud/m1`. En el [Módulo 2: Floci oficial](/curso/cloud/2) tomarás exactamente esta base para construir **Floci oficial completo: plataforma, servicios y laboratorios**.

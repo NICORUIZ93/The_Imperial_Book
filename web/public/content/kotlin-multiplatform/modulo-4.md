@@ -3,6 +3,8 @@
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria. El modelo reactivo de recomposición se verifica con `runComposeUiTest`, la API de pruebas real de Compose Multiplatform que ejecuta composición y recomposición de verdad sobre JVM/Skiko sin necesitar un emulador, para que la afirmación "solo el estado observable dispara recomposición" sea comprobable, no solo descrita.
 
 
+> **De dónde venimos:** En el [Módulo 3: SQLDelight](/curso/kotlin-multiplatform/3) cerraste *Capa de persistencia compartida con al menos una migración de esquema*. Ahora abres `~/labs/kotlin-multiplatform/m4` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Compose Multiplatform — UI compartida**.
+
 ## Aprende construyendo
 
 
@@ -44,6 +46,9 @@ Compose Multiplatform es Jetpack Compose extendido: la misma anotación `@Compos
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/PantallaTareas.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
 ```
 ┌── commonMain: @Composable fun PantallaTareas(...) ──┐
 │  MISMA función, MISMA estructura declarativa          │
@@ -178,6 +183,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/PantallaContador.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
 
 ```bash
 mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
@@ -349,6 +357,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/AppTheme.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
 ```
 ┌── AppTheme (commonMain): un único esquema de colores ──┐
 │  Android: se renderiza con el motor nativo               │
@@ -487,6 +498,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/MapaDecisionUI.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
 ```
 ┌── Android: Compose Multiplatform sobre el motor nativo, estable ────────┐
 ├── iOS: Compose Multiplatform sobre Skia embebido, estable desde 1.8.0 ──┤
@@ -628,6 +642,9 @@ flowchart TB
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `strings.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `./gradlew :composeApp:generateComposeResClass`.
+
+
 ```xml
 <resources>
     <string name="entregar">Entregar</string>
@@ -750,6 +767,9 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `./gradlew :composeApp:jvmTest`.
+
 
 ```kotlin
 package co.rutaflow.ui
@@ -879,6 +899,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `TarjetaEnvio.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `./gradlew :composeApp:hotRunDesktop --auto`.
+
+
 ```kotlin
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -993,6 +1016,9 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m4` · Archivo/entorno `AndroidManifest.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/kotlin-multiplatform/m4` · Ejecución: `./gradlew :composeApp:installDebug`.
+
+
 ```kotlin
 package co.rutaflow.navegacion
 
@@ -1070,3 +1096,5 @@ Muestra `Enlace no válido`, porque `"abc"` no cumple el patrón `ENV-\d+` exigi
 **Respuesta esperada:** Enlace no válido
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pantalla compartida en Compose Multiplatform renderizada en Android e iOS* en `~/labs/kotlin-multiplatform/m4`. En el [Módulo 5: Interop con iOS](/curso/kotlin-multiplatform/5) tomarás exactamente esta base para construir **Interoperabilidad con iOS**.

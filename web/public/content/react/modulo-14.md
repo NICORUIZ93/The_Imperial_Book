@@ -1,14 +1,14 @@
-# Módulo 14: Next.js en producción: caché, Proxy, imágenes, React Aria e i18n
+# Módulo 14: Proyecto integrador — SPA con datos reales
 
+
+> **De dónde venimos:** En el [Módulo 13: Next.js en producción](/curso/react/13) cerraste *Proyecto Next.js con página pública regenerada, panel privado, imágenes y fuentes medidas, diálogo accesible y dos locales con plurales y RTL*. Ahora abres `~/labs/react/m14` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Proyecto integrador — SPA con datos reales**.
 
 ## Aprende construyendo
 
-**Qué queda fuera y dónde está:** Server Components, streaming con `Suspense` y Server Actions se enseñan en el Módulo 10; la autorización dentro de una acción y la frontera de seguridad cliente/servidor, en el Módulo 13, Tema 3; la hidratación determinista y el formato de fechas por zona, en el Módulo 13, Tema 4. Este módulo parte de esas bases y solo trata lo que no aparece antes: caché ISR, metadatos y Proxy, imágenes y fuentes, componentes accesibles con React Aria e internacionalización con mensajes ICU.
-
-**Proyecto del módulo:** todos los temas trabajan en un proyecto Next.js 16 nuevo, `rutaflow-next`, creado en el Tema 1 sin carpeta `src` (el alias `@/` apunta a la raíz). Usa Node 24 LTS.
+**Servidor del módulo:** el integrador es un proyecto TypeScript nuevo, `rutaflow-react`, creado en el Tema 1 con la plantilla `react-ts` (React 19, Vite 8, TypeScript 7) y Vitest configurado como en el Módulo 0. `npm run dev` lo sirve en `http://localhost:5173`, `npm test` ejecuta la prueba del flujo crítico y `npm run build` revisa los tipos con `tsc -b` antes de empaquetar. Si el puerto cambia, usa el que imprima la terminal. Todo el integrador usa un único dominio: envíos. Aplica lo que aprendiste en el Módulo 11.
 
 
-### Tema 1: Next.js ISR, Metadata y Proxy (antes Middleware) · Avanzado · 45 min
+### Tema 1: Estructura del proyecto integrador · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -17,19 +17,55 @@
 
 Al finalizar este tema podrás:
 
-- Separar una redirección temprana de UX en `proxy.ts` (antes `middleware.ts`) de la verificación real de sesión y autorización en `PanelLayout` (`auth()`).
-- Configurar páginas públicas con ISR (`revalidate = 60`), generación estática controlada (`generateStaticParams`, `dynamicParams = false`) y metadatos dinámicos (`generateMetadata`).
-- Comprobar en modo producción (`npm run build && npm run start`) la regeneración periódica del HTML público y la protección del panel privado.
+- Organizar la SPA `rutaflow-react` por dominio (`features/envios/` y `features/auth/`) manteniendo los esquemas, hooks, componentes y pruebas de cada feature cohesionados.
+- Separar el estado de cliente puro (`store/uiStore.ts` con Zustand) del estado de servidor gestionado por TanStack Query.
+- Configurar `vite.config.ts` con Vitest + `jsdom` y crear el fixture `public/api/envios.json` como base verificable del proyecto integrador.
 
-> **Problema real:** Un equipo confió únicamente en la presencia de la cookie `session` en el Proxy/Middleware para proteger `/panel`. Un atacante envió una cookie falsa `session=cualquier-cosa`, superó el Proxy sin redirección y accedió a datos privados porque el layout y las acciones del servidor no verificaban la firma de la sesión con `auth()`.
+> **Problema real:** Un proyecto React agrupado solo por tipo de archivo (`components/`, `hooks/`, `types/`) duplicó los envíos de la API dentro del store global de Zustand; al actualizar un envío, el listado de la tabla quedaba desincronizado con la caché HTTP y cualquier cambio en envíos obligaba a editar cinco carpetas dispersas.
 
-> **Modelo mental:** En Next.js 16, `proxy.ts` es un filtro liviano de navegación antes de entrar a la ruta (ideal para redirigir rápido si no hay cookie), pero nunca sustituye la autenticación y autorización criptográfica cerca de los datos (`PanelLayout` / Server Actions). En paralelo, ISR (`revalidate = 60`) sirve HTML estático ultrarrápido para rutas públicas como seguimiento de envíos y lo regenera en segundo plano al expirar la ventana.
+> **Modelo mental:** Agrupar por *feature* coloca juntas las piezas que cambian juntas (`envio.ts`, `useEnvios.ts`, `ListaEnvios.tsx`, `flujo.test.tsx`), mientras que trazar una línea estricta entre *server state* (TanStack Query, con caché, revalidación y red) y *client UI state* (Zustand, síncrono y efímero) evita mantener dos fuentes de verdad para los mismos datos.
 
 #### Glosario del tema
 
-- **Proxy (antes Middleware):** Función ejecutada antes de completar una petición en rutas coincidentes con `matcher`, útil para redirecciones optimistas o reescrituras de URL, no como única capa de seguridad.
-- **ISR (Incremental Static Regeneration):** Estrategia que prerrenderiza HTML estático y lo revalida automáticamente en el servidor tras `revalidate` segundos sin reconstruir todo el sitio.
-- **`generateMetadata`:** Función asíncrona exportada por una ruta de App Router para calcular dinámicamente `<title>` y metadatos SEO en el servidor antes de enviar el HTML.
+- **Arquitectura por features:** Organización de carpetas por dominio funcional (`features/envios/`, `features/auth/`) en lugar de capas técnicas globales.
+- **Estado de servidor vs. estado de UI:** El estado de servidor vive de forma remota y se cachea con TanStack Query; el estado de UI (`detallesVisibles`, tema) vive solo en el navegador y se gestiona con Zustand.
+- **Fixture local (`public/api/envios.json`):** Archivo JSON estático servido por Vite que permite desarrollar y probar el flujo real de `fetch` de forma determinista.
+
+#### CÓMO FUNCIONA
+```mermaid
+graph TD
+    A["src/"]
+    
+    B["features/<br/>envios/"]
+    C["Componentes<br/>Hooks especializados<br/>Types"]
+    
+    D["features/<br/>auth/"]
+    E["Componentes<br/>Hooks login/logout<br/>Types"]
+    
+    F["stores/<br/>UI store"]
+    G["Solo UI:<br/>detallesVisibles<br/>tema"]
+    
+    H["queries/<br/>TanStack Query"]
+    I["Datos de servidor<br/>Cachés"]
+    
+    A --> B
+    B --> C
+    A --> D
+    D --> E
+    A --> F
+    F --> G
+    A --> H
+    H --> I
+    
+    style B fill:#e8f5e9
+    style D fill:#e8f5e9
+    style F fill:#2196f3
+    style H fill:#4caf50
+```
+
+1. **Cohesión por dominio en `features/`:** Cada módulo vertical (`features/envios/`, `features/auth/`) reúne sus propios componentes, hooks especializados y tipos, de modo que al evolucionar una funcionalidad modificas archivos vecinos en vez de saltar por carpetas globales.
+2. **Separación estricta entre estado de UI y estado de servidor:** `stores/` (por ejemplo Zustand) guarda exclusivamente estado efímero de interfaz (`detallesVisibles`, `tema`), sin copiar entidades remotas.
+3. **Caché de red dedicada en `queries/`:** TanStack Query gestiona los datos que provienen del backend (caché, revalidación y reintentos), evitando desincronizaciones entre la API y el store global.
 
 </details>
 
@@ -37,94 +73,87 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```bash
-npx create-next-app@latest rutaflow-next --ts --app --no-src-dir --use-npm --yes
-cd rutaflow-next
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m14` · Archivo/entorno `store/uiStore.ts` · Estado previo: arrancas limpio en `~/labs/react/m14` tras completar la preparación inicial del capítulo · Ejecución: `npm create vite@latest rutaflow-react -- --template react-ts`.
+
+
 ```
-
-```ts
-import { cookies } from 'next/headers';
-
-// Stub de laboratorio: en producción, `auth()` valida una sesión firmada
-// (Auth.js, tu proveedor de identidad...). Nunca basta con que la cookie exista.
-const sesionesValidas = new Map([
-  ['token-ana', 'operador-ana'],
-  ['token-luis', 'operador-luis'],
-]);
-
-export async function auth(): Promise<{ userId: string } | null> {
-  const token = (await cookies()).get('session')?.value;
-  const userId = token ? sesionesValidas.get(token) : undefined;
-  return userId ? { userId } : null;
-}
-```
-
-```ts
-import { NextResponse, type NextRequest } from 'next/server';
-
-export function proxy(request: NextRequest) {
-  // Filtro de navegación: NO verifica autenticidad ni permisos.
-  if (!request.cookies.get('session')?.value) {
-    return NextResponse.redirect(new URL('/login', request.url));
-  }
-  return NextResponse.next();
-}
-
-export const config = { matcher: '/panel/:path*' };
-```
-
-```tsx
-import type { ReactNode } from 'react';
-import { redirect } from 'next/navigation';
-import { auth } from '@/lib/auth';
-
-export default async function PanelLayout({ children }: { children: ReactNode }) {
-  const session = await auth();
-  if (!session?.userId) redirect('/login');
-  return <main>{children}</main>;
-}
-```
-
-```tsx
-import { notFound } from 'next/navigation';
-
-type Props = { params: Promise<{ id: string }> };
-export const revalidate = 60;
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return [{ id: 'RF-4471' }];
-}
-
-export async function generateMetadata({ params }: Props) {
-  const { id } = await params;
-  return { title: `Seguimiento público ${id}` };
-}
-
-export default async function Seguimiento({ params }: Props) {
-  const { id } = await params;
-  if (id !== 'RF-4471') notFound();
-  // Fecha de generación del HTML, no fecha de la entrega.
-  const generado = new Date().toISOString();
-  return <main><h1>{id}</h1><p>En tránsito</p><p>Generado: {generado}</p></main>;
-}
+src/
+  features/
+    envios/
+      ListaEnvios.tsx
+      useEnvios.ts        ← hook con TanStack Query
+    auth/
+      RutaProtegida.tsx
+      useAuth.ts
+  store/
+    uiStore.ts             ← Zustand, solo estado de cliente
+  router.tsx
 ```
 
 ```bash
-npm run build
-npm run start
+npm create vite@latest rutaflow-react -- --template react-ts
+cd rutaflow-react
+npm install
+npm install react-router@8 @tanstack/react-query@5 zustand@5 zod@4
+npm install -D vitest @testing-library/react @testing-library/jest-dom @testing-library/user-event jsdom msw@3
+npm pkg set scripts.test="vitest run"
 ```
 
-> **Trampa común:** Probar ISR únicamente con `npm run dev` (en desarrollo Next.js regenera en cada petición y nunca verás la caché de 60 segundos en acción) o asumir que comprobar `request.cookies.get('session')?.value` en `proxy.ts` valida que el token sea legítimo.
+```text
+public/api/envios.json
+vite.config.ts           ← reemplaza el de la plantilla
+src/
+  setupTests.ts
+  features/
+    envios/
+      envio.ts            ← esquema zod y tipo Envio
+      useEnvios.ts        ← hook con TanStack Query (Tema 3)
+      ListaEnvios.tsx
+      flujo.test.tsx      ← prueba del flujo crítico
+    auth/
+      useAuth.ts
+      RutaProtegida.tsx
+      PaginaLogin.tsx
+  store/
+    uiStore.ts            ← Zustand, solo estado de cliente
+  router.tsx
+  App.tsx                ← reemplaza el de la plantilla
+```
+
+```json
+[
+  { "id": "RF-4471", "zona": "norte", "estado": "pendiente" },
+  { "id": "RF-4472", "zona": "norte", "estado": "entregado" },
+  { "id": "RF-5101", "zona": "sur", "estado": "pendiente" }
+]
+```
+
+```ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// https://vite.dev/config/ · https://vitest.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/setupTests.ts',
+  },
+})
+```
+
+> **Trampa común:** Importar `defineConfig` desde `'vite'` en lugar de `'vitest/config'` en `vite.config.ts` (lo que hace que TypeScript marque error en la propiedad `test`), o guardar el array `envios` devuelto por la API dentro de `uiStore.ts`.
 
 #### Ejercicio verificable 1
 
-Si un usuario envía manualmente la cookie `session=token-inventado` al visitar `/panel`, ¿qué hace `proxy.ts` y qué hace `PanelLayout`?
+Según la estructura de `rutaflow-react`, si necesitas añadir un botón para colapsar el panel lateral de filtros y además mostrar la lista de envíos del backend, ¿en qué módulo vive cada estado y por qué no deben mezclarse?
 
-**Respuesta esperada:** `proxy.ts` deja pasar la petición porque solo verifica que la cookie `session` tenga algún valor; luego `PanelLayout` ejecuta `await auth()`, comprueba que `'token-inventado'` no existe en `sesionesValidas`, obtiene `null` y ejecuta `redirect('/login')`.
+**Respuesta esperada:** El estado booleano del panel lateral pertenece a `src/store/uiStore.ts` (Zustand) porque es estado puro de UI local; la lista de envíos pertenece a `src/features/envios/useEnvios.ts` (TanStack Query) porque es estado de servidor con ciclo de carga, caché e invalidación. Mezclarlos duplica la fuente de verdad y complica la sincronización con el servidor.
 
 </details>
 
-### Tema 2: Optimización de imágenes y fuentes · Avanzado · 40 min
+### Tema 2: Integrando rutas, TanStack Query y Zustand · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -133,19 +162,19 @@ Si un usuario envía manualmente la cookie `session=token-inventado` al visitar 
 
 Al finalizar este tema podrás:
 
-- Renderizar fotos de evidencia de entrega con `next/image` declarando `width` y `height` explícitos en `Photo.tsx` para reservar espacio y evitar saltos de diseño (CLS).
-- Cargar tipografías mediante `next/font/google` en `app/layout.tsx` para autoalojar la fuente en tiempo de build y eliminar peticiones bloqueantes externas.
-- Medir la mejora en estabilidad visual (CLS) y optimización automática de formato/tamaño en un build de producción.
+- Componer rutas protegidas en `router.tsx` envolviendo `LayoutEnvios` con `RutaProtegida` y definiendo `ListaEnvios` como ruta hija (`index: true`).
+- Integrar `useEnvios()` (TanStack Query) y `useUiStore` (Zustand con selector puntual) en `ListaEnvios.tsx` manteniendo ambas capas desacopladas.
+- Explicar por qué `RutaProtegida` controla el acceso visual de navegación mientras TanStack Query gestiona independientemente la caché de datos.
 
-> **Problema real:** La vista de detalle de entrega usaba una etiqueta `<img>` sin dimensiones y un `<link>` externo a Google Fonts. En conexiones móviles 3G, el texto saltaba al cargarse la fuente (FOUT) y la foto empujaba el botón "Confirmar entrega" 300 px hacia abajo justo cuando el operador iba a pulsarlo, disparando el CLS.
+> **Problema real:** Un desarrollador suscribió `ListaEnvios` al store completo con `const ui = useUiStore()` en vez de un selector y acopló la carga de envíos a un efecto dentro de `RutaProtegida`. Cada vez que cambiaba cualquier flag de UI, toda la lista se re-renderizaba y las rutas hijas quedaban atadas al layout de autenticación.
 
-> **Modelo mental:** El navegador necesita conocer la relación de aspecto de una imagen antes de descargar sus píxeles para reservar su caja en el layout; `next/image` exige `width` y `height` (o `fill`) además de servir formatos modernos (WebP/AVIF) y carga diferida. Por su parte, `next/font` descarga los archivos de fuente durante `npm run build`, los sirve desde tu propio dominio y genera métricas de respaldo (`size-adjust`) que eliminan saltos tipográficos.
+> **Modelo mental:** Cada capa tiene una única responsabilidad ortogonal: React Router + `RutaProtegida` decide si el usuario puede entrar al árbol de `/envios`; TanStack Query (`useEnvios`) gestiona petición, caché e invalidación; y Zustand (`useUiStore((s) => s.detallesVisibles)`) solo suscribe al componente a la porción exacta de estado de UI que necesita.
 
 #### Glosario del tema
 
-- **CLS (Cumulative Layout Shift):** Métrica de Core Web Vitals que mide desplazamientos inesperados de elementos visibles mientras carga la página.
-- **`next/image`:** Componente optimizado de Next.js que redimensiona imágenes bajo demanda, aplica formatos modernos y reserva espacio mediante `width` y `height`.
-- **`next/font`:** Sistema de carga de fuentes en tiempo de build que elimina round-trips externos a servidores de fuentes y minimiza el cambio de diseño al intercambiar la tipografía.
+- **Ruta protegida (`RutaProtegida`):** Componente envoltorio en el router que consulta `useAuth` y redirige a login si no hay sesión, renderizando sus hijos solo cuando el usuario está autenticado.
+- **Selector de Zustand (`(s) => s.detallesVisibles`):** Función que selecciona únicamente el campo necesario del store para evitar re-renders cuando cambian otras propiedades de UI.
+- **Ruta `index: true`:** Ruta hija que se renderiza por defecto dentro del `<Outlet />` del layout padre (`/envios`) sin añadir un segmento extra a la URL.
 
 </details>
 
@@ -153,42 +182,39 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```bash
-npm run build
-npm run start
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m14` · Archivo/entorno `router.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m14` · Ejecución: `npm run dev`.
+
+```
+RutaProtegida (useAuth) → protege las rutas de envíos con layout compartido
+ListaEnvios.tsx → consume useEnvios() → TanStack Query gestiona cache/invalidación
+uiStore.ts (Zustand) → solo estado de UI pura, desacoplado de useEnvios
 ```
 
-```tsx
-// app/components/Photo.tsx
-import Image from 'next/image';
-
-export function Photo({ src, alt }: { src: string; alt: string }) {
-  return <Image src={src} alt={alt} width={400} height={300} />;
-}
+```jsx
+{
+  path: '/envios',
+  element: <RutaProtegida><LayoutEnvios /></RutaProtegida>,
+  children: [{ index: true, element: <ListaEnvios /> }],
+},
 ```
 
-```ts
-// app/layout.tsx
-import type { ReactNode } from 'react';
-import { Inter } from 'next/font/google';
-const inter = Inter({ subsets: ['latin'] });
-
-export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="es"><body className={inter.className}>{children}</body></html>;
-}
+```jsx
+const { data: envios, isPending, isError } = useEnvios(); // TanStack Query, independiente de RutaProtegida
+const detallesVisibles = useUiStore((s) => s.detallesVisibles); // Zustand, solo UI
 ```
 
-> **Trampa común:** Cargar imágenes de dominios externos con `next/image` sin declarar `images.remotePatterns` en `next.config.ts` (provocando un error en runtime), o importar `Inter` dentro de un componente hoja en lugar de declararlo a nivel de módulo en `app/layout.tsx`.
+> **Trampa común:** Consumir `const { detallesVisibles } = useUiStore()` sin función selectora (provocando re-renders en `ListaEnvios` cada vez que cambia cualquier otra propiedad de `uiStore`, como el tema) u olvidar renderizar `<Outlet />` dentro de `LayoutEnvios`, haciendo que `ListaEnvios` nunca aparezca.
 
 #### Ejercicio verificable 2
 
-En `Photo.tsx`, ¿qué papel cumplen `width={400} height={300}` en `<Image src={src} alt={alt} width={400} height={300} />` incluso si luego el CSS hace la imagen responsiva con `width: 100%; height: auto`?
+En la integración de `ListaEnvios.tsx`, si cambia una propiedad `tema` en `uiStore.ts` (que `ListaEnvios` no lee), ¿se vuelve a disparar la petición HTTP de `useEnvios()` o a re-renderizar `ListaEnvios`?
 
-**Respuesta esperada:** Permiten que Next.js y el navegador conozcan la relación de aspecto (`4:3`) antes de descargar la imagen, reservando exactamente el espacio vertical necesario en el layout y evitando desplazamientos inesperados (CLS).
+**Respuesta esperada:** No. Gracias al selector `useUiStore((s) => s.detallesVisibles)`, `ListaEnvios` ni siquiera se re-renderiza cuando cambia `tema`, y `useEnvios()` gestiona su propia caché en TanStack Query completamente desacoplada de `uiStore`.
 
 </details>
 
-### Tema 3: Accesibilidad y React Aria · Avanzado · 45 min
+### Tema 3: useEnvios — hook dedicado con TanStack Query · Experto · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -197,19 +223,50 @@ En `Photo.tsx`, ¿qué papel cumplen `width={400} height={300}` en `<Image src={
 
 Al finalizar este tema podrás:
 
-- Implementar `ConfirmarEntregaDialog` como Client Component usando el hook `useDialog` de `react-aria` para exponer `dialogProps` y `titleProps` accesibles.
-- Enlazar automáticamente el rol `dialog`, el foco inicial y `aria-labelledby` entre el contenedor del modal y su encabezado `<h2>`.
-- Contrastar la experiencia en lector de pantalla y teclado entre un `<div>` plano y un diálogo respaldado por primitivas de React Aria.
+- Encapsular `useQuery` dentro de `useEnvios()` para centralizar la `queryKey: ['envios']`, el `staleTime` y la `queryFn` en un único punto de la feature.
+- Validar en tiempo de ejecución la respuesta JSON del backend con `EnviosSchema.parse(...)` (Zod) antes de entregarla a los componentes.
+- Comprender cómo `staleTime: 60_000` evita peticiones redundantes cuando varios componentes consumen `useEnvios()`.
 
-> **Problema real:** Un modal de confirmación de entrega construido como un `<div>` con `position: fixed` no tenía `role="dialog"` ni `aria-labelledby` ni movía el foco al abrirse. Un usuario de teclado seguía tabulando por los botones ocultos detrás del fondo oscuro y activó accidentalmente una acción de otra fila.
+> **Problema real:** Tres pantallas llamaban `useQuery` directamente: dos usaron `queryKey: ['envios']` y la tercera escribió `queryKey: ['envio']` por un error tipográfico. Al confirmar una entrega e invalidar `['envios']`, la tercera pantalla siguió mostrando el envío como pendiente; además, un cambio inesperado en el JSON del backend rompió el render porque los tipos de TypeScript desaparecen en ejecución.
 
-> **Modelo mental:** Los patrones interactivos complejos (diálogos, combobox, menús) tienen decenas de reglas ARIA y de teclado difíciles de mantener a mano. React Aria separa el comportamiento accesible y el estado (`useDialog`) de la capa visual: tú controlas el marcado y el CSS, mientras el hook inyecta los atributos ARIA exactos (`role`, `tabIndex`, `aria-labelledby`) y gestiona el foco sobre el `ref`.
+> **Modelo mental:** Un hook de dominio (`useEnvios`) actúa como frontera de acceso a datos de la feature: garantiza una única `queryKey` compartida para la caché e invalidación, controla la frescura (`staleTime`) y valida la forma real del JSON con Zod en la entrada para que el resto de la app reciba datos garantizados.
 
 #### Glosario del tema
 
-- **Primitiva headless (`react-aria`):** Librería de hooks accesibles sin estilos impuestos que aporta semántica ARIA, interacciones de teclado y gestión de foco.
-- **`dialogProps` y `titleProps`:** Conjuntos de atributos generados por `useDialog` que conectan el contenedor del diálogo (`role="dialog"`, `tabIndex={-1}`, `aria-labelledby`) con el `id` del título `<h2>`.
-- **Trampa de foco (focus management):** Comportamiento esperado en modales que coloca el foco dentro del diálogo al abrirse y lo devuelve al disparador al cerrarse.
+- **Encapsulación de query:** Patrón de ocultar `useQuery`, su `queryKey` y su `queryFn` detrás de un hook de dominio (`useEnvios`) para evitar duplicación y errores tipográficos.
+- **`staleTime`:** Tiempo en milisegundos durante el cual TanStack Query considera los datos en caché frescos y reutiliza el resultado sin lanzar un nuevo `fetch` al montar otro consumidor.
+- **Validación en runtime (`EnviosSchema.parse`):** Comprobación ejecutada por Zod al recibir el JSON de la red; a diferencia de `Promise<Envio[]>` de TypeScript, sí rechaza respuestas malformadas en producción.
+
+#### CÓMO FUNCIONA
+```mermaid
+graph TD
+    A["Patrón correcto<br/>useEnvios encapsulado"]
+    B["Componente 1<br/>useEnvios"]
+    C["Componente 2<br/>useEnvios"]
+    D["Componente 3<br/>useEnvios"]
+    E["Cache unificada<br/>queryKey: envios"]
+    
+    A --> B
+    A --> C
+    A --> D
+    B -->|comparte| E
+    C -->|comparte| E
+    D -->|comparte| E
+    
+    F["Patrón incorrecto<br/>useQuery directo"]
+    G["Componente typo<br/>queryKey: envio"]
+    H["Cache duplicada<br/>disparada redundante"]
+    
+    F --> G
+    G -->|crea| H
+    
+    style E fill:#e8f5e9
+    style H fill:#ffebee
+```
+
+1. **Frontera única con `useEnvios`:** Cuando tres componentes distintos invocan el hook encapsulado `useEnvios()`, todos comparten exactamente la misma `queryKey: ['envios']`, `staleTime` y validación de esquema (como Zod), apuntando a una sola entrada de caché en TanStack Query.
+2. **Deduplicación e invalidación coherente:** Como todos leen la misma clave, TanStack Query realiza una única petición de red y, al invalidar `['envios']` tras una mutación, los tres componentes se actualizan al unísono.
+3. **Riesgo del `useQuery` disperso:** Llamar a `useQuery` directamente en cada pantalla permite errores tipográficos como `queryKey: ['envio']`, creando una caché duplicada que dispara peticiones redundantes y queda desactualizada al invalidar `['envios']`.
 
 </details>
 
@@ -217,106 +274,37 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```bash
-npm run build
-npm run start
-```
 
-```tsx
-// app/components/Dialog.tsx
-'use client';
-import { useDialog } from 'react-aria';
-import { useRef } from 'react';
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m14` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m14` · Ejecución: `npx tsx src/App.tsx`.
 
-type Props = { onConfirm: () => void; onClose: () => void };
 
-export function ConfirmarEntregaDialog({ onConfirm, onClose }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { dialogProps, titleProps } = useDialog({}, ref);
+```ts
+import { useQuery } from '@tanstack/react-query'
+import { EnviosSchema, type Envio } from './envio.ts'
 
-  return (
-    <div {...dialogProps} ref={ref}>
-      <h2 {...titleProps}>Confirmar entrega</h2>
-      <button onClick={onConfirm}>Confirmar</button>
-      <button onClick={onClose}>Cancelar</button>
-    </div>
-  );
+// Único lugar que conoce la queryKey y la queryFn de los envíos.
+export function useEnvios() {
+  return useQuery({
+    queryKey: ['envios'],
+    staleTime: 60_000, // datos frescos un minuto: los consumidores nuevos no repiten la petición
+    queryFn: async (): Promise<Envio[]> => {
+      const respuesta = await fetch('/api/envios.json')
+      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`)
+      // El tipo no valida nada en ejecución: parse() sí rechaza datos con otra forma.
+      return EnviosSchema.parse(await respuesta.json())
+    },
+  })
 }
 ```
 
-> **Trampa común:** Olvidar pasar `{...titleProps}` al `<h2>` (rompiendo el enlace `aria-labelledby` del diálogo) o no propagar `ref={ref}` al `<div>` raíz que recibe `{...dialogProps}`, impidiendo que `useDialog` gestione el foco del modal.
+> **Trampa común:** Omitir `if (!respuesta.ok) throw new Error(...)` (porque `fetch` no rechaza promesas en respuestas HTTP 404 o 500, haciendo que TanStack Query no pase a `isError`) o confiar únicamente en `Promise<Envio[]>` sin `EnviosSchema.parse(...)` creyendo que TypeScript valida el JSON en ejecución.
 
 #### Ejercicio verificable 3
 
-En `ConfirmarEntregaDialog`, ¿qué relación crea `useDialog({}, ref)` entre el `<div {...dialogProps} ref={ref}>` y el `<h2 {...titleProps}>Confirmar entrega</h2>`, y por qué el archivo lleva `'use client'`?
+Si el servidor responde con HTTP 200 pero devuelve `[{ "id": "RF-4471" }]` (sin `zona` ni `estado`), ¿qué sucede dentro de `useEnvios()` y en qué estado queda el componente que lo consume?
 
-**Respuesta esperada:** `useDialog` asigna un `id` único en `titleProps` y lo referencia desde `aria-labelledby` en `dialogProps` (además de añadir `role="dialog"` y gestionar el foco con `ref`), de modo que un lector de pantalla anuncia el diálogo con su título `"Confirmar entrega"`. Lleva `'use client'` porque utiliza `useRef`, hooks interactivos de React Aria y manejadores `onClick`.
-
-</details>
-
-### Tema 4: i18n, pluralización y RTL · Experto · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Modelar mensajes pluralizados con sintaxis ICU para idiomas con distintas reglas gramaticales (español con `one`/`other` y árabe con `zero`/`one`/`two`/`few`/`many`/`other`).
-- Configurar el atributo `lang={locale}` y la dirección de lectura `dir={dir}` (`rtl` o `ltr`) en `app/[locale]/layout.tsx` de forma determinista en el servidor.
-- Detectar y diagnosticar errores por claves de traducción faltantes entre locales en rutas internacionalizadas.
-
-> **Problema real:** Una aplicación concatenaba `${count === 1 ? 'envío' : 'envíos'}` en JSX. Al expandirse a árabe, la interfaz mostraba formas gramaticalmente incorrectas (el árabe distingue 0, 1, 2, pocos y muchos) y los márgenes fijos (`margin-left`) desalinearon toda la navegación al cambiar a escritura de derecha a izquierda (`rtl`).
-
-> **Modelo mental:** Internacionalizar no es solo sustituir strings: las reglas de pluralización y la direccionalidad son propiedades lingüísticas que varían por idioma. Usar mensajes ICU delega la selección de categoría plural al estándar Unicode CLDR, mientras establecer `<html lang={locale} dir={dir}>` desde el Server Component `LocaleLayout` asegura que el primer HTML del servidor ya llegue con la dirección correcta y sin flashes ni mismatches.
-
-#### Glosario del tema
-
-- **Formato ICU MessageFormat:** Estándar para plantillas de traducción con soporte nativo de pluralización (`{count, plural, ...}`), selección y formateo dependiente del locale.
-- **RTL (Right-to-Left):** Dirección de escritura de derecha a izquierda (como árabe o hebreo), activada con `dir="rtl"` en `<html>` y acompañada de propiedades CSS lógicas (`margin-inline-start`).
-- **Segmento dinámico `[locale]`:** Carpeta de App Router (`app/[locale]/layout.tsx`) que extrae el idioma desde la URL en el servidor para renderizar HTML localizado y consistente con el cliente.
+**Respuesta esperada:** `EnviosSchema.parse(...)` lanza un error de validación de Zod dentro de `queryFn`; TanStack Query captura esa excepción y expone `isError: true` (y el error en `error`) al componente consumidor, impidiendo que datos incompletos entren en la caché o rompan el render más adelante.
 
 </details>
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-npm run build
-npm run start
-```
-
-```json
-{ "envios": "{count, plural, one {# envío} other {# envíos}}" }
-```
-
-```json
-{ "envios": "{count, plural, zero {بدون شحنات} one {شحنة واحدة} two {شحنتان} few {# شحنات} many {# شحنة} other {# شحنة}}" }
-```
-
-```tsx
-// app/[locale]/layout.tsx
-type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
-
-export default async function LocaleLayout({ children, params }: Props) {
-  const { locale } = await params;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
-  return (
-    <html lang={locale} dir={dir}>
-      <body>{children}</body>
-    </html>
-  );
-}
-```
-
-> **Trampa común:** Programar plurales con ternarios (`count === 1 ? ... : ...`) en lugar de sintaxis ICU, o cambiar `document.documentElement.dir = 'rtl'` dentro de un `useEffect` en el cliente, lo que provoca un parpadeo de inversión de pantalla tras la hidratación.
-
-#### Ejercicio verificable 4
-
-Al comparar el mensaje ICU en español y en árabe del tema, ¿por qué el catálogo árabe incluye las categorías `zero`, `two`, `few` y `many` además de `one` y `other`, y qué atributo del `<html>` en `LocaleLayout` ajusta la dirección de lectura cuando `locale === 'ar'`?
-
-**Respuesta esperada:** Porque las reglas gramaticales del árabe (según CLDR) tienen seis formas plurales distintas según la cantidad, algo imposible de expresar con una condición binaria `count === 1`. En `LocaleLayout`, el atributo `dir="rtl"` sobre `<html lang={locale} dir={dir}>` establece la dirección de derecha a izquierda desde el HTML generado en el servidor.
-
-</details>
+> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *SPA en React + TypeScript (archivos .ts/.tsx) que compila con tsc -b, con rutas protegidas, datos validados con zod y tests del flujo crítico* cierras el proyecto integral **Portal de clientes** en `~/labs/react`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.

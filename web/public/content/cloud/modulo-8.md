@@ -1,37 +1,48 @@
-# Módulo 8: Proyecto final — Sistema de Gestión de Tareas
+# Módulo 8: Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs
+
+
+> **De dónde venimos:** En el [Módulo 7: SQS](/curso/cloud/7) cerraste *Cola principal con una DLQ configurada que recibe mensajes tras 2 intentos fallidos*. Ahora abres `~/labs/cloud/m8` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs**.
 
 ## Aprende construyendo
 
-### Tema 1: Arquitectura de la aplicación — frontend, backend y base de datos · Avanzado · 45 min
+
+### Tema 1: El patrón fan-out con SNS · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: crear los tres recursos base de infraestructura del proyecto integrador (tabla DynamoDB, bucket S3 y cola SQS) y justificar por qué los archivos binarios no pertenecen dentro de un ítem de DynamoDB. Prerrequisitos: Módulos 2-7 completos.
 
-> **Problema real:** Guardar facturas PDF o fotografías en Base64 dentro de DynamoDB agota rápidamente el límite estricto de 400 KB por ítem, dispara los costos de lectura/escritura (RCU/WCU) y hace lentas las consultas de listados. Separar metadatos estructurados en DynamoDB y binarios en S3 mantiene la base ágil y barata.
+Al finalizar este tema podrás:
 
-> **Modelo mental:** Cada servicio en la arquitectura cumple un rol especializado según la naturaleza del dato y el tiempo de respuesta: API Gateway + Lambda resuelven HTTP síncrono, DynamoDB indexa estado y claves de consulta rápida, S3 guarda objetos pesados duraderos y SQS desacopla tareas lentas fuera del hilo de respuesta al usuario.
+- Desacoplar el publicador `confirmar-entrega` de sus consumidores reales en RutaFlow mediante un topic de Amazon SNS.
+- Configurar políticas de acceso en colas SQS (`sqs:SendMessage` condicionado por `aws:SourceArn`) para que un topic SNS entregue mensajes de forma segura.
+- Verificar la entrega simultánea del evento `"envío entregado"` a múltiples colas independientes (`notificaciones-cliente` y `analitica-entregas`).
+
+*Prerrequisitos: Módulo 5 completo.*
+
+> **Problema real:** En RutaFlow, cuando `confirmar-entrega` llamaba directamente por HTTP al servicio de SMS y al servicio de analítica, una caída del panel de métricas bloqueaba la confirmación de entrega al conductor y obligaba a reescribir la Lambda cada vez que nacía un nuevo consumidor (facturación, auditoría, webhooks).
+
+> **Modelo mental:** Un topic SNS es un megáfono con lista de suscriptores: el publicador anuncia una sola vez lo que ocurrió (`shipmentId=env-4471, estado=entregado`) y no sabe ni le importa cuántos oyentes hay ni cómo procesa cada uno su copia.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    C["Cliente (curl/app)"] <-->|HTTP| AG["API Gateway (integración proxy)"]
-    AG <-->|invoca| L["Lambda (lógica CRUD de tareas)"]
-    L -->|lee/escribe| DDB["DynamoDB (tareas)"]
-    L -->|lee/escribe| S3["S3 (adjuntos)"]
-    L -->|lee/escribe| SQS["SQS (proceso en segundo plano)"]
+    P["Publicador"] --> T["Topic SNS"]
+    T --> S1["Suscriptor 1 (SQS: procesar)"]
+    T --> S2["Suscriptor 2 (Lambda: notificar)"]
+    T --> S3["Suscriptor 3 (Email: alertar)"]
 ```
 
-1. **Entrada HTTP unificada:** El cliente (`curl` o frontend) habla únicamente con API Gateway en modo proxy, que expone la interfaz REST y delega cada solicitud a la función Lambda de lógica CRUD.
-2. **Persistencia especializada por tipo de dato:** Lambda guarda los datos estructurados de cada tarea en DynamoDB y almacena los archivos adjuntos binarios en S3, evitando inflar los items NoSQL con archivos pesados.
-3. **Desacoplamiento asíncrono con SQS:** Para trabajos lentos sobre los adjuntos, Lambda encola un mensaje en SQS y responde al cliente sin esperar, dejando el procesamiento pesado en segundo plano.
+1. **Publicación única hacia el topic:** El publicador emite un solo evento al Topic SNS sin saber cuántos consumidores existen ni qué hace cada uno, evitando acoplar el código productor a cada nuevo requisito.
+2. **Distribución paralela (*fan-out*):** SNS replica automáticamente esa copia a todos los suscriptores registrados a la vez: la cola SQS para procesamiento confiable, la Lambda para notificaciones inmediatas y el canal de Email para alertas.
+3. **Extensibilidad sin cambios en el origen:** Si mañana necesitas auditar o indexar el mismo evento, basta suscribir un nuevo destino al Topic sin modificar ni redesplegar al publicador.
 
 #### Glosario del tema
-- **GSI (Global Secondary Index):** Índice secundario en DynamoDB (como `estado-fecha`) con su propia clave de partición y ordenación para consultar atributos distintos a la clave primaria sin hacer `Scan`.
-- **Integración proxy (API Gateway):** Modo en que API Gateway reenvía la petición HTTP completa a Lambda y devuelve exactamente el código de estado, headers y cuerpo que la función retorna.
-- **Referencia de objeto (`adjunto_key`):** Cadena guardada en base de datos que apunta a la ruta del archivo en S3 en lugar de almacenar el contenido binario directamente.
+
+- **Fan-out:** Patrón de mensajería en el que un único mensaje publicado en un topic se replica automáticamente hacia múltiples suscriptores independientes en paralelo.
+- **Topic SNS:** Canal lógico de publicación/suscripción gestionado que recibe eventos de productores y los empuja (push) a todos los endpoints suscritos.
+- **Resource-based policy (en SQS):** Política JSON adjunta a una cola SQS que autoriza explícitamente a un servicio externo (como `sns.amazonaws.com` desde un `aws:SourceArn` concreto) a invocar `sqs:SendMessage`.
 
 </details>
 
@@ -40,64 +51,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Trampa común:** Crear la tabla `Tareas` olvidando definir en `--attribute-definitions` los atributos usados en el GSI (`estado` y `fecha_creacion`), o declarar atributos extra que no forman parte de ninguna clave o índice: DynamoDB rechaza la creación con `ValidationException` si sobran o faltan definiciones de clave.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m8` · Archivo/entorno terminal en `~/labs/cloud/m8` · Estado previo: arrancas limpio en `~/labs/cloud/m8` tras completar la preparación inicial del capítulo · Ejecución: `aws sns create-topic --name mis-alertas`.
 
 ```bash
-aws dynamodb create-table --table-name Tareas \
-  --attribute-definitions AttributeName=id,AttributeType=S AttributeName=estado,AttributeType=S AttributeName=fecha_creacion,AttributeType=S \
-  --key-schema AttributeName=id,KeyType=HASH --billing-mode PAY_PER_REQUEST \
-  --global-secondary-indexes '[{"IndexName":"estado-fecha","KeySchema":[{"AttributeName":"estado","KeyType":"HASH"},{"AttributeName":"fecha_creacion","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}]'
-aws s3 mb s3://adjuntos-tareas
-aws sqs create-queue --queue-name procesar-adjunto
+aws sns create-topic --name mis-alertas
+aws sns subscribe --topic-arn arn:aws:sns:us-east-1:000000000000:mis-alertas --protocol sqs --notification-endpoint arn:aws:sqs:us-east-1:000000000000:mi-cola
+aws sns publish --topic-arn ... --message "Alerta importante"
 ```
+
+```bash
+TOPIC_ARN=$(aws sns create-topic --name rutaflow-envio-entregado --query TopicArn --output text)
+NOTIF_Q=$(aws sqs create-queue --queue-name notificaciones-cliente --query QueueUrl --output text)
+ANALYTICS_Q=$(aws sqs create-queue --queue-name analitica-entregas --query QueueUrl --output text)
+# Cada cola debe autorizar al tema a escribir en ella; sin esta política, en AWS real el mensaje no llega.
+permitir_sns() {
+  QUEUE_ARN=$(aws sqs get-queue-attributes --queue-url "$1" --attribute-names QueueArn --query Attributes.QueueArn --output text)
+  jq -n --arg q "$QUEUE_ARN" --arg t "$TOPIC_ARN" '{Policy: ({Version: "2012-10-17", Statement: [{Effect: "Allow",
+    Principal: {Service: "sns.amazonaws.com"}, Action: "sqs:SendMessage", Resource: $q,
+    Condition: {ArnEquals: {"aws:SourceArn": $t}}}]} | tojson)}' > atributos.json
+  aws sqs set-queue-attributes --queue-url "$1" --attributes file://atributos.json
+}
+permitir_sns "$NOTIF_Q"
+permitir_sns "$ANALYTICS_Q"
+aws sns subscribe --topic-arn "$TOPIC_ARN" --protocol sqs --notification-endpoint "$(aws sqs get-queue-attributes --queue-url "$NOTIF_Q" --attribute-names QueueArn --query Attributes.QueueArn --output text)"
+aws sns subscribe --topic-arn "$TOPIC_ARN" --protocol sqs --notification-endpoint "$(aws sqs get-queue-attributes --queue-url "$ANALYTICS_Q" --attribute-names QueueArn --query Attributes.QueueArn --output text)"
+aws sns publish --topic-arn "$TOPIC_ARN" --message '{"shipmentId":"env-4471","estado":"entregado"}'
+aws sqs receive-message --queue-url "$NOTIF_Q"
+aws sqs receive-message --queue-url "$ANALYTICS_Q"
+```
+
+> **Trampa común:** Suscribir una cola SQS a un topic SNS sin configurar la política de acceso (`set-queue-attributes`) en la cola. En local puede parecer que funciona si el emulador omite permisos, pero en AWS real SNS falla silenciosamente al entregar y la cola permanece vacía.
 
 #### Ejercicio verificable 1
-Verifica que los tres recursos base existen y están listos ejecutando `aws dynamodb describe-table --table-name Tareas --query 'Table.[TableStatus,GlobalSecondaryIndexes[0].IndexName]' --output text`, `aws s3 ls` y `aws sqs list-queues`.
 
-**Respuesta esperada:** `describe-table` devuelve `ACTIVE	estado-fecha`, `aws s3 ls` incluye `adjuntos-tareas` y `aws sqs list-queues` lista la URL terminada en `/procesar-adjunto`.
+Si necesitas agregar un tercer consumidor (`facturacion-entregas`) al flujo de `rutaflow-envio-entregado`, ¿qué cambios debes hacer en el código de `confirmar-entrega` y qué pasos debes ejecutar en infraestructura?
+
+**Respuesta esperada:** En el código de `confirmar-entrega` no se realiza ningún cambio porque solo publica al `TOPIC_ARN`. En infraestructura debes crear la cola `facturacion-entregas`, aplicarle la política `sqs:SendMessage` restringida por `aws:SourceArn` igual al `TOPIC_ARN`, y ejecutar `aws sns subscribe` con `--protocol sqs` apuntando al ARN de la nueva cola.
 
 </details>
 
-### Tema 2: CRUD de tareas sobre DynamoDB expuesto por Lambda · Avanzado · 45 min
+### Tema 2: EventBridge: bus de eventos con filtrado declarativo · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: ejecutar el ciclo CRUD completo sobre la tabla `Tareas` en DynamoDB, validando transiciones de estado y consultas indexadas sin recurrir a escaneos completos. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Muchas APIs construidas sobre DynamoDB usan `Scan` para listar tareas por estado (`pendiente`, `en_progreso`); en producción con cientos de miles de filas, `Scan` lee toda la tabla, consume cuota masiva y degrada la latencia. Usar `Query` sobre el GSI `estado-fecha` mantiene la lectura constante y predecible.
+Al finalizar este tema podrás:
 
-> **Modelo mental:** En DynamoDB no diseñas consultas SQL libres sino patrones de acceso precalculados: `GetItem` va directo a la partición por clave primaria `id`, mientras `Query` sobre el GSI `estado-fecha` agrupa todos los ítems de un estado ordenados cronológicamente por `fecha_creacion`.
+- Crear un bus de eventos personalizado (`rutaflow-eventos`) en Amazon EventBridge para centralizar eventos de dominio.
+- Escribir reglas declarativas con `--event-pattern` que enruten únicamente los eventos con `detail.estado = "entregado"` y descarten otros estados sin escribir código de filtrado.
+- Emitir eventos estructurados con `Source`, `DetailType` y `Detail` y validar qué eventos coinciden con la regla `SoloEntregados`.
+
+*Prerrequisitos: Tema 1 de este módulo.*
+
+> **Problema real:** Si todos los cambios de estado de `ShipmentEvents` (`creado`, `en_ruta`, `reprogramado`, `entregado`) se envían a una Lambda notificadora y el filtro vive dentro del código, la Lambda se invoca innecesariamente en cada transición, generando costes extra, ruido en logs y riesgo de enviar SMS duplicados o erróneos al cliente.
+
+> **Modelo mental:** EventBridge es una central de clasificación postal por reglas JSON: los paquetes entran al bus con etiquetas estructuradas (`Source`, `DetailType`, `Detail`) y cada regla inspecciona el sobre de forma declarativa para reenviar solo lo que coincide con su patrón.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    subgraph Crear["Crear tarea"]
-        A1["POST /tareas"] --> A2["put_item"]
-    end
-    subgraph Leer["Leer una tarea"]
-        B1["GET /tareas/{id}"] --> B2["get_item"]
-    end
-    subgraph Listar["Listar tareas"]
-        C1["GET /tareas?estado=pendiente"] --> C2["query sobre el GSI estado-fecha (nunca scan)"]
-    end
-    subgraph Actualizar["Actualizar tarea"]
-        D1["PUT /tareas/{id}"] --> D2["update_item"]
-    end
-    subgraph Eliminar["Eliminar tarea"]
-        E1["DELETE /tareas/{id}"] --> E2["delete_item"]
-    end
+    E1["evento estado=entregado"] --> BUS["Event Bus rutaflow-eventos"]
+    E2["evento estado=en_ruta"] --> BUS
+    BUS --> RULE{"Regla SoloEntregados\ndetail.estado == entregado"}
+    RULE -->|"coincide"| DEST["destino configurado\n(ej. notificar SMS)"]
+    RULE -->|"no coincide"| DROP["entra al bus, no dispara nada"]
 ```
 
-1. **Operaciones directas por clave primaria:** `POST /tareas` invoca `put_item`, `GET /tareas/{id}` usa `get_item`, `PUT /tareas/{id}` modifica atributos con `update_item` y `DELETE /tareas/{id}` borra con `delete_item`, todas en tiempo constante sobre la clave `id`.
-2. **Listado filtrado eficiente:** `GET /tareas?estado=pendiente` no recorre toda la tabla con `Scan`, sino que ejecuta una `query` sobre el índice secundario global `estado-fecha`, leyendo únicamente las tareas pendientes ordenadas por fecha.
-3. **Causa y efecto en diseño serverless:** Alinear cada verbo HTTP con su operación exacta de DynamoDB garantiza respuestas rápidas y consumo mínimo de capacidad incluso al crecer la tabla.
+1. **Ingesta al bus de eventos:** Tanto el evento `estado=entregado` como `estado=en_ruta` llegan al mismo bus `rutaflow-eventos` en formato JSON estructurado.
+2. **Evaluación declarativa de reglas:** La regla `SoloEntregados` inspecciona el patrón `detail.estado == entregado` directamente dentro de EventBridge, sin necesidad de ejecutar una Lambda solo para filtrar.
+3. **Enrutamiento selectivo:** El evento que coincide dispara el destino configurado (por ejemplo enviar un SMS), mientras el evento `en_ruta` simplemente se descarta para esa regla, ahorrando invocaciones y manteniendo la lógica limpia.
 
 #### Glosario del tema
-- **Operación `Query` vs `Scan`:** `Query` lee únicamente los ítems que coinciden con una clave de partición específica; `Scan` recorre cada ítem de toda la tabla.
-- **UpdateExpression:** Cláusula declarativa (`SET estado = :e`) que modifica atributos concretos de un ítem sin sobrescribir ni reenviar el documento completo.
-- **ExpressionAttributeValues:** Mapa de marcadores (`:e`) que separa valores dinámicos de la expresión de actualización para evitar conflictos con palabras reservadas de DynamoDB.
+
+- **Event Bus:** Canal centralizado de EventBridge que recibe eventos JSON estructurados de múltiples fuentes (servicios AWS, aplicaciones propias o SaaS) y los evalúa contra sus reglas.
+- **Event Pattern:** Documento JSON declarativo asociado a una regla que especifica los valores exactos (en arrays) que deben coincidir en campos como `source`, `detail-type` o `detail` para activar los destinos.
+- **Detail / DetailType:** Metadatos estándar de un evento en EventBridge: `DetailType` nombra el tipo de evento (ej. `CambioEstado`) y `Detail` contiene la carga útil JSON serializada como string.
 
 </details>
 
@@ -106,55 +136,72 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Trampa común:** Usar `put-item` para actualizar solo el `estado` de una tarea o usar palabras reservadas como `status` o `date` sin alias en `--expression-attribute-names`: `put-item` reemplaza el ítem completo borrando campos previos como `titulo` o `adjunto_key`, y las palabras reservadas sin `#alias` lanzan `ValidationException`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m8` · Archivo/entorno terminal en `~/labs/cloud/m8` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m8` · Ejecución: `aws events create-event-bus --name mi-bus`.
 
 ```bash
-aws dynamodb put-item --table-name Tareas --item \
-  '{"id":{"S":"t-001"},"titulo":{"S":"Revisar factura"},"estado":{"S":"pendiente"},"fecha_creacion":{"S":"2026-10-05"}}'
-aws dynamodb update-item --table-name Tareas --key '{"id":{"S":"t-001"}}' \
-  --update-expression "SET estado = :e" --expression-attribute-values '{":e":{"S":"en_progreso"}}'
-aws dynamodb get-item --table-name Tareas --key '{"id":{"S":"t-001"}}'
+aws events create-event-bus --name mi-bus
+aws events put-rule --name ReglaEjemplo --event-bus-name mi-bus --event-pattern '{"source":["mi.app"]}'
+aws events put-events --entries '[{"Source":"mi.app","DetailType":"TareaCreada","Detail":"{\"id\":\"001\"}","EventBusName":"mi-bus"}]'
 ```
+
+```bash
+aws events put-rule --name ReglaEjemplo --event-bus-name mi-bus --event-pattern '{"source":["mi.app"]}'
+# Solo eventos con source="mi.app" disparan esta regla, filtrado declarativo sobre el contenido
+```
+
+```bash
+aws events create-event-bus --name rutaflow-eventos
+aws events put-rule --name SoloEntregados --event-bus-name rutaflow-eventos \
+  --event-pattern '{"source":["rutaflow.envios"],"detail":{"estado":["entregado"]}}'
+aws events put-events --entries '[{"Source":"rutaflow.envios","DetailType":"CambioEstado","Detail":"{\"shipmentId\":\"env-4471\",\"estado\":\"entregado\"}","EventBusName":"rutaflow-eventos"}]'
+aws events put-events --entries '[{"Source":"rutaflow.envios","DetailType":"CambioEstado","Detail":"{\"shipmentId\":\"env-4471\",\"estado\":\"en_ruta\"}","EventBusName":"rutaflow-eventos"}]'
+```
+
+> **Trampa común:** Pasar `Detail` como un objeto JSON anidado en lugar de un string JSON escapado en `put-events`, o escribir el valor del `--event-pattern` como escalar (`"estado":"entregado"`) en vez de lista (`"estado":["entregado"]`). EventBridge exige que los valores en el patrón sean arrays y que `Detail` sea una cadena JSON válida.
 
 #### Ejercicio verificable 2
-Consulta las tareas en estado `en_progreso` usando `aws dynamodb query --table-name Tareas --index-name estado-fecha --key-condition-expression "estado = :e" --expression-attribute-values '{":e":{"S":"en_progreso"}}'` y luego prueba actualizar una tarea inexistente con `--condition-expression "attribute_exists(id)"`.
 
-**Respuesta esperada:** El comando `query` sobre el GSI `estado-fecha` retorna `Count: 1` con el ítem `t-001` en `en_progreso` sin hacer `Scan`; y ejecutar `update-item` con `attribute_exists(id)` sobre un `id` inexistente (`t-999`) falla con `ConditionalCheckFailedException`, validando la regla de negocio.
+Con la regla `SoloEntregados` configurada con `--event-pattern '{"source":["rutaflow.envios"],"detail":{"estado":["entregado"]}}'`, ¿qué ocurre cuando se publica el segundo evento (`estado: "en_ruta"`) en `rutaflow-eventos` y cómo ajustarías el patrón si también quisieras disparar la regla para `estado: "fallido"`?
+
+**Respuesta esperada:** El evento con `estado: "en_ruta"` es aceptado por el bus `rutaflow-eventos`, pero no coincide con la regla y no invoca ningún destino. Para incluir también `fallido`, basta agregar el valor al array del patrón: `'{"source":["rutaflow.envios"],"detail":{"estado":["entregado","fallido"]}}'`.
 
 </details>
 
-### Tema 3: Archivos adjuntos en S3 y procesamiento en segundo plano con SQS · Avanzado · 45 min
+### Tema 3: SNS + SQS juntos, y Azure Event Hubs · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: adjuntar un archivo real en S3 vinculado a la tarea `t-001` y encolar su procesamiento en segundo plano mediante SQS, manteniendo la respuesta HTTP síncrona rápida y desacoplada. Prerrequisitos: Temas 1-2 de este módulo.
 
-> **Problema real:** Si el endpoint `POST /tareas` espera a generar miniaturas, extraer texto OCR de un PDF o escanear virus antes de responder al cliente, las peticiones superan el timeout de 29 segundos de API Gateway y el usuario reintenta creando registros duplicados.
+Al finalizar este tema podrás:
 
-> **Modelo mental:** El flujo se divide en dos tiempos: un *camino crítico síncrono* que persiste el registro, guarda el binario en S3, deja un ticket liviano en SQS y responde `201 Created` en milisegundos; y un *camino asíncrono* donde un worker toma el ticket de SQS, procesa el archivo pesado y actualiza el estado en DynamoDB.
+- Combinar SNS y SQS para obtener distribución fan-out con durabilidad y desacople temporal frente a consumidores lentos o caídos.
+- Verificar que `notificaciones-cliente` retiene los mensajes publicados en `rutaflow-envio-entregado` consultando `ApproximateNumberOfMessages` sin que haya un consumidor activo.
+- Contrastar el modelo SNS + SQS (mensajería fan-out con colas independientes) con un servicio de streaming de eventos de alto rendimiento como Azure Event Hubs.
+
+*Prerrequisitos: Tema 1 de este módulo.*
+
+> **Problema real:** Durante una ventana de mantenimiento de 20 minutos del microservicio de SMS en RutaFlow, una suscripción directa HTTP/Lambda habría agotado reintentos o saturado errores, perdiendo notificaciones de entregas completadas. Con SQS interpuesto entre SNS y el trabajador, los mensajes esperan intactos en la cola hasta que el servicio vuelve a estar sano.
+
+> **Modelo mental:** SNS reparte las copias al instante, pero no guarda buzón; SQS es el buzón persistente de cada destinatario. Juntos permiten que cada consumidor procese a su propio ritmo y sobreviva a caídas sin afectar ni al productor ni a los demás suscriptores.
 
 #### CÓMO FUNCIONA
 ```mermaid
-flowchart TD
-    P["POST /tareas (con archivo adjunto)"] --> L["Lambda #quot;crear-tarea#quot;"]
-    L --> D1["put_item en DynamoDB (tarea + referencia S3)"]
-    L --> D2["sube el archivo a S3"]
-    L --> D3["send-message a SQS: {#quot;tarea_id#quot;:#quot;t-001#quot;,#quot;accion#quot;:#quot;procesar_adjunto#quot;}"]
-    L --> D4["responde 201 Created AL INSTANTE (no espera el procesamiento)"]
-    D3 -.-> L2["Lambda #quot;procesar-adjunto#quot; (disparada por el mensaje SQS)"]
-    L2 --> D5["procesa el adjunto, actualiza el item en DynamoDB"]
+flowchart LR
+    T["Topic SNS"] --> Q1["Cola SQS (Suscriptor 1)"] --> R1["retiene mensajes si el consumidor está caído"]
+    T --> Q2["Cola SQS (Suscriptor 2)"] --> R2["retiene mensajes independientemente"]
 ```
 
-1. **Camino rápido síncrono (`crear-tarea`):** Al recibir `POST /tareas` con adjunto, la primera Lambda guarda la tarea y la referencia en DynamoDB, sube el binario a S3, publica en SQS el mensaje con `tarea_id` y devuelve `201 Created` de inmediato.
-2. **Activación asíncrona desacoplada:** El mensaje en SQS dispara independientemente a la Lambda `procesar-adjunto` sin bloquear la conexión HTTP del usuario.
-3. **Actualización diferida de estado:** La segunda Lambda procesa el archivo (por ejemplo genera miniatura o extrae metadatos) y actualiza el item en DynamoDB; si falla, SQS reintenta automáticamente sin obligar al cliente a reenviar la subida.
+1. **Difusión desde SNS hacia colas dedicadas:** Cuando el Topic SNS publica un evento, entrega una copia independiente a la Cola SQS del Suscriptor 1 y otra a la Cola SQS del Suscriptor 2.
+2. **Resiliencia ante consumidores caídos:** A diferencia de suscribir un endpoint directo a SNS, cada cola SQS retiene los mensajes de forma duradera si su servicio consumidor está apagado o saturado.
+3. **Aislamiento de ritmos y fallos:** Si el Suscriptor 1 se retrasa o falla, su cola acumula y reintenta sus mensajes (o los manda a su DLQ) sin frenar ni afectar en nada al Suscriptor 2.
 
 #### Glosario del tema
-- **Desacoplamiento asíncrono:** Patrón donde el productor publica un trabajo en una cola y responde al usuario de inmediato sin esperar a que el consumidor termine el procesamiento.
-- **Event Source Mapping:** Integración mediante la cual AWS Lambda sondea continuamente una cola SQS e invoca la función worker cuando llegan lotes de mensajes.
-- **Idempotencia en workers:** Propiedad por la cual procesar el mismo mensaje SQS más de una vez (por entrega at-least-once) produce el mismo resultado final sin duplicar efectos.
+
+- **Durabilidad desacoplada (SNS + SQS):** Patrón en el que SNS realiza el fan-out y cada suscriptor posee su propia cola SQS que persiste los mensajes hasta ser consumidos y eliminados explícitamente.
+- **ApproximateNumberOfMessages:** Atributo de SQS que indica cuántos mensajes visibles están esperando en la cola para ser procesados por un consumidor.
+- **Azure Event Hubs:** Plataforma gestionada de ingesta de streaming de eventos en Azure basada en particiones y grupos de consumidores, orientada a telemetría y flujos continuos de alto volumen con reproducción por offset.
 
 </details>
 
@@ -163,181 +210,23 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Trampa común:** Guardar en el mensaje SQS el archivo completo codificado en Base64 en vez de su referencia (`tarea_id` y clave S3), o enviar el mensaje a SQS antes de confirmar que el objeto S3 y el ítem DynamoDB existen: los mensajes SQS tienen un límite de 256 KB y el worker fallaría con `NoSuchKey` si lee antes de que termine la subida.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m8` · Archivo/entorno terminal en `~/labs/cloud/m8` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m8` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+
 
 ```bash
-aws s3 cp entrega-001.jpg s3://adjuntos-tareas/t-001/factura.jpg
-aws dynamodb update-item --table-name Tareas --key '{"id":{"S":"t-001"}}' \
-  --update-expression "SET adjunto_key = :k" --expression-attribute-values '{":k":{"S":"t-001/factura.jpg"}}'
-QUEUE_URL=$(aws sqs get-queue-url --queue-name procesar-adjunto --query QueueUrl --output text)
-aws sqs send-message --queue-url "$QUEUE_URL" --message-body '{"tarea_id":"t-001","accion":"procesar_adjunto"}'
+aws sns publish --topic-arn "$TOPIC_ARN" --message '{"shipmentId":"env-5002","estado":"entregado"}'
+aws sns publish --topic-arn "$TOPIC_ARN" --message '{"shipmentId":"env-5003","estado":"entregado"}'
+aws sqs get-queue-attributes --queue-url "$NOTIF_Q" --attribute-names ApproximateNumberOfMessages
 ```
+
+> **Trampa común:** Confiar en `receive-message` sin eliminar (`delete-message`) los mensajes tras procesarlos o asumir que `ApproximateNumberOfMessages` refleja mensajes que ya están "en vuelo" (`ApproximateNumberOfMessagesNotVisible`). Si un consumidor lee un mensaje y falla sin borrarlo, reaparecerá tras el `VisibilityTimeout`.
 
 #### Ejercicio verificable 3
-Verifica el estado completo del flujo asíncrono antes de que el worker lo consuma: inspecciona `adjunto_key` en DynamoDB (`get-item`), confirma la presencia del objeto en `s3://adjuntos-tareas/t-001/factura.jpg` con `aws s3 ls` y lee el mensaje de `procesar-adjunto` con `aws sqs receive-message --queue-url "$QUEUE_URL"`.
 
-**Respuesta esperada:** `get-item` incluye `"adjunto_key":{"S":"t-001/factura.jpg"}`, `aws s3 ls s3://adjuntos-tareas/t-001/` lista `factura.jpg`, y `receive-message` entrega exactamente el JSON `{"tarea_id":"t-001","accion":"procesar_adjunto"}` junto a su `ReceiptHandle`.
+Después de publicar los eventos de `env-5002` y `env-5003` en `$TOPIC_ARN` sin ejecutar ningún consumidor sobre `$NOTIF_Q` ni sobre `$ANALYTICS_Q`, ¿qué valor mínimo esperas ver en `ApproximateNumberOfMessages` de `$NOTIF_Q` y qué sucede con `$ANALYTICS_Q` si el consumidor de notificaciones vacía `$NOTIF_Q`?
 
-</details>
-
-### Tema 4: API Gateway e IAM de mínimo privilegio para el proyecto · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: definir las dos políticas IAM de mínimo privilegio exactas para el proyecto —una para la Lambda CRUD y otra para el worker de adjuntos— y demostrar con el simulador que sus responsabilidades no se cruzan. Prerrequisitos: Módulo 7, Temas 1-3 de este módulo.
-
-> **Problema real:** Reutilizar un mismo rol IAM "para todas las Lambdas del proyecto" rompe la segregación de funciones: si la API pública sufre una vulnerabilidad, el atacante no solo crea tareas sino que también lee archivos adjuntos confidenciales de S3 o drena mensajes de la cola interna de procesamiento.
-
-> **Modelo mental:** Cada función Lambda representa un microservicio con superficie de ataque distinta: el rol CRUD escribe/lee tareas, sube objetos nuevos (`s3:PutObject`) y envía tickets (`sqs:SendMessage`), mientras el rol worker solo descarga el adjunto (`s3:GetObject`), lee/borra de la cola y actualiza el resultado en DynamoDB.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    subgraph R1["Rol #quot;lambda-crud-tareas#quot;"]
-        P1["dynamodb:PutItem/GetItem/UpdateItem/DeleteItem/Query"]
-        P2["s3:PutObject"]
-        P3["sqs:SendMessage"]
-    end
-    subgraph R2["Rol #quot;lambda-procesar-adjunto#quot;"]
-        Q1["s3:GetObject"]
-        Q2["dynamodb:UpdateItem"]
-        Q3["sqs:ReceiveMessage/DeleteMessage"]
-    end
-```
-
-1. **Permisos mínimos para `lambda-crud-tareas`:** Su rol IAM solo autoriza operaciones CRUD/Query en la tabla de tareas, `s3:PutObject` para subir adjuntos y `sqs:SendMessage` para encolar trabajos, sin permiso para borrar buckets ni consumir mensajes.
-2. **Permisos separados para `lambda-procesar-adjunto`:** Este segundo rol únicamente puede leer adjuntos (`s3:GetObject`), actualizar el resultado en DynamoDB (`dynamodb:UpdateItem`) y consumir/borrar mensajes de la cola (`sqs:ReceiveMessage/DeleteMessage`).
-3. **Reducción del radio de impacto:** Separar roles por función garantiza que, si una vulnerabilidad compromete la API pública, el atacante no obtiene capacidades exclusivas del worker interno (ni viceversa).
-
-#### Glosario del tema
-- **Segregación de roles por función:** Práctica de crear un rol IAM dedicado por cada Lambda en lugar de compartir un rol general entre todo el backend.
-- **ARN de índice en DynamoDB:** Recurso adicional (`arn:aws:dynamodb:...:table/Tareas/index/*`) necesario cuando una política autoriza `dynamodb:Query` sobre un GSI.
-- **Simulación cruzada:** Prueba con `simulate-custom-policy` donde se verifica explícitamente que las acciones exclusivas de un rol dan `implicitDeny` en el otro.
+**Respuesta esperada:** `ApproximateNumberOfMessages` en `$NOTIF_Q` mostrará al menos `2` (más cualquier mensaje previo no eliminado). Si el consumidor de notificaciones vacía `$NOTIF_Q`, `$ANALYTICS_Q` permanece completamente intacta con sus propias copias porque cada cola SQS suscrita retiene y gestiona su estado de forma independiente.
 
 </details>
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Autorizar `dynamodb:Query` únicamente sobre `arn:aws:dynamodb:...:table/Tareas` sin añadir `.../table/Tareas/index/*`: en AWS real, consultar el GSI `estado-fecha` falla con `AccessDeniedException` aunque `Query` esté permitido sobre la tabla base.
-
-```bash
-mkdir ejemplo && cd ejemplo && floci start
-```
-
-Crea el archivo `policy-crud.json`:
-
-```json
-{"Version":"2012-10-17","Statement":[
-  {"Effect":"Allow","Action":["dynamodb:PutItem","dynamodb:GetItem","dynamodb:UpdateItem","dynamodb:DeleteItem","dynamodb:Query"],"Resource":"arn:aws:dynamodb:us-east-1:000000000000:table/Tareas"},
-  {"Effect":"Allow","Action":"s3:PutObject","Resource":"arn:aws:s3:::adjuntos-tareas/*"},
-  {"Effect":"Allow","Action":"sqs:SendMessage","Resource":"arn:aws:sqs:us-east-1:000000000000:procesar-adjunto"}
-]}
-```
-
-```bash
-aws iam simulate-custom-policy --policy-input-list file://policy-crud.json \
-  --action-names sqs:ReceiveMessage --resource-arns arn:aws:sqs:us-east-1:000000000000:procesar-adjunto
-```
-
-#### Ejercicio verificable 4
-Crea también `policy-worker.json` con los permisos exactos del rol `lambda-procesar-adjunto` (`s3:GetObject`, `dynamodb:UpdateItem`, `sqs:ReceiveMessage`, `sqs:DeleteMessage`) y simula `s3:PutObject` contra `policy-worker.json` y `s3:GetObject` contra `policy-crud.json`.
-
-**Respuesta esperada:** Ambas simulaciones cruzadas devuelven `EvalDecision: implicitDeny`, comprobando que la Lambda CRUD no puede leer adjuntos ni consumir la cola y el worker no puede sobrescribir objetos nuevos ni borrar ítems.
-
-</details>
-
-### Tema 5: Documentación de la API y guía de despliegue · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: documentar los contratos de la API y automatizar un script de despliegue idempotente con comprobaciones previas y limpieza controlada. Prerrequisitos: Node.js y Docker; verifica `node --version`.
-
-> **Problema real:** Un proyecto que "solo corre en la máquina del autor" porque los recursos se crearon con comandos sueltos sin orden ni documentación falla en evaluaciones técnicas, onboarding de nuevos compañeros y pipelines de CI/CD. Automatizar el orden de creación y fallar rápido ante variables faltantes garantiza reproducibilidad.
-
-> **Modelo mental:** Un despliegue reproducible tiene tres fases explícitas: **pre-flight** (validar variables de entorno como `AWS_ENDPOINT_URL` y modo estricto `set -euo pipefail`), **aprovisionamiento ordenado** (crear dependencias y esperar estado `ACTIVE` con `wait`) y **verificación + contrato** (comprobar salud final y documentar cómo consumir y limpiar recursos).
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    T["Documentación esperada del proyecto"]
-    T --> S1["1. Documentación de la API (por endpoint): método + ruta, propósito, request, response de éxito, códigos de error"]
-    T --> S2["2. Guía de despliegue (paso a paso): orden de creación de recursos, comandos exactos, verificación final"]
-```
-
-1. **Contrato consumible de la API:** La primera mitad de la documentación detalla cada endpoint (método, ruta, propósito, ejemplo de request, respuesta exitosa y códigos de error) para que cualquier consumidor o frontend integre sin leer el código fuente.
-2. **Guía de despliegue reproducible:** La segunda mitad fija el orden exacto de creación de recursos (tabla, bucket, cola, roles, funciones y API Gateway), los comandos concretos y una prueba de verificación final.
-3. **Causa y efecto operativo:** Seguir el orden correcto evita fallos por dependencias inexistentes (como enlazar una Lambda a una cola que aún no existe) y permite reconstruir todo el entorno desde cero en minutos.
-
-#### Glosario del tema
-- **Modo estricto Bash (`set -euo pipefail`):** Conjunto de opciones que detiene el script ante cualquier error de comando (`-e`), variable indefinida (`-u`) o fallo en tuberías (`-o pipefail`).
-- **Expansión con guardia (`:?`):** Sintaxis `${VAR:?mensaje}` que aborta inmediatamente el script con un mensaje claro si una variable crítica como `AWS_ENDPOINT_URL` no está definida.
-- **Comando `wait` del CLI:** Subcomando bloqueante (`aws dynamodb wait table-exists`) que sondea el recurso hasta que alcanza estado operativo antes de continuar con el siguiente paso.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Ejecutar comandos dependientes justo después de `create-table` sin usar `aws dynamodb wait table-exists`, o ejecutar el script sin `eval "$(floci env)"`: en el primer caso, insertar ítems falla porque la tabla sigue en estado `CREATING`; en el segundo, los comandos intentan apuntar a AWS real sin credenciales.
-
-```bash
-mkdir -p ejemplo-documentado/scripts && cd ejemplo-documentado
-```
-
-Crea el archivo `scripts/desplegar.sh`:
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-: "${AWS_ENDPOINT_URL:?define el endpoint con eval \"\$(floci env)\" antes de desplegar}"
-echo "1/3 preparación: endpoint $AWS_ENDPOINT_URL"
-aws dynamodb create-table --table-name Tareas \
-  --attribute-definitions AttributeName=id,AttributeType=S \
-  --key-schema AttributeName=id,KeyType=HASH --billing-mode PAY_PER_REQUEST > /dev/null
-aws dynamodb wait table-exists --table-name Tareas
-echo "2/3 creación: tabla Tareas"
-echo "3/3 comprobación: $(aws dynamodb describe-table --table-name Tareas --query 'Table.TableStatus' --output text)"
-```
-
-Crea el archivo `README.md`:
-
-```markdown
-# Tareas RutaFlow
-## Despliegue local
-1. Preparación: `floci start` y `eval "$(floci env)"`.
-2. Creación y comprobación: `bash scripts/desplegar.sh`.
-3. Limpieza: `aws dynamodb delete-table --table-name Tareas`.
-```
-
-```bash
-bash scripts/desplegar.sh
-```
-
-#### Ejercicio verificable 5
-Ejecuta `scripts/desplegar.sh` primero en una subshell limpia sin `AWS_ENDPOINT_URL` (`env -u AWS_ENDPOINT_URL bash scripts/desplegar.sh`) para validar la guardia de pre-flight, y luego ejecútalo tras `eval "$(floci env)"` verificando la salida completa.
-
-**Respuesta esperada:** Sin `AWS_ENDPOINT_URL`, el script aborta en la línea 3 con el mensaje `define el endpoint con eval "$(floci env)" antes de desplegar`; con el entorno cargado, imprime los tres pasos `1/3 preparación`, `2/3 creación: tabla Tareas` y `3/3 comprobación: ACTIVE`.
-
-</details>
-
-#### Especificación y criterios de verificación del proyecto integrador
-
-1. **Requisitos funcionales:** crear pedido (`POST /pedidos`) validando esquema JSON, subir comprobante firmado a S3, publicar evento en SQS y procesar transición de estado en DynamoDB mediante Lambda disparada por el mapping SQS.
-2. **Requisitos técnicos:** todo recurso reproducible mediante script o Compose sin secretos hardcodeados, manejo idempotente de mensajes duplicados (`ConditionExpression`) y DLQ configurada en SQS.
-3. **Checklist de entregables y verificación por servicio:**
-   - **Docker:** `docker compose up -d` levanta Floci saludable en `:4566`.
-   - **S3:** bucket `rutaflow-comprobantes` creado con bloqueo público y política de ciclo de vida.
-   - **SQS:** cola principal + `RedrivePolicy` hacia `rutaflow-dlq`.
-   - **DynamoDB:** tabla `Pedidos` con PK `pedidoId` y GSI por `estado`.
-   - **Lambda:** handler empaquetado sin `node_modules` redundantes, probado con `aws lambda invoke` y evento SQS.
-   - **API Gateway:** endpoints `POST /pedidos` y `GET /pedidos/{id}` devolviendo `201`, `400` y `404`.
-   - **IAM:** rol mínimo con `s3:PutObject`, `dynamodb:PutItem/GetItem` y `sqs:ReceiveMessage` únicamente sobre los ARN del proyecto (`No *` en producción).
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Sistema de notificaciones que distribuye alertas por SNS a múltiples destinos* en `~/labs/cloud/m8`. En el [Módulo 9: CloudWatch](/curso/cloud/9) tomarás exactamente esta base para construir **Observabilidad con CloudWatch: logs, métricas y alarmas**.

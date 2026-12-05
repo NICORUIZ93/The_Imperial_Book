@@ -21,6 +21,8 @@ variables, condiciones, bucles, métodos y mapas (Módulo 1). Comprueba `java --
 `curl --version` antes de empezar. `jwebserver` viene con el JDK: si `java` funciona, ya lo tienes.
 
 
+> **De dónde venimos:** En el [Módulo 2: Datos y algoritmos](/curso/foundations/2) cerraste *Gestor de inventario con estructuras justificadas, búsquedas comparadas, persistencia en CSV y análisis reproducible*. Ahora abres `~/labs/foundations/m3` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Fundamentos de web, redes y accesibilidad**.
+
 ## Aprende construyendo
 
 
@@ -297,6 +299,9 @@ compañero no hay ningún servidor escuchando en el puerto 8000.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m3` · Archivo/entorno `index.html` · Estado previo: arrancas limpio en `~/labs/foundations/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-url-servidor`.
+
 
 #### Paso 1 · Prepara la carpeta
 Crea la carpeta y entra en ella:
@@ -694,6 +699,9 @@ Respuesta: el 404 es un mensaje HTTP completo: línea de estado, cabeceras y cue
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m3` · Archivo/entorno `contrato.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m3` · Ejecución: `javac contrato.md && java contrato.md`.
+
 
 #### Paso 1 · Escribe el contrato
 En un archivo `contrato.md`, anota en una tabla: método, ruta, cuerpo de entrada y códigos posibles para listar,
@@ -1137,6 +1145,9 @@ Respuesta: su padre es un `label`. La casilla está escrita **dentro** del `labe
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m3` · Archivo/entorno `Html.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m3` · Ejecución: `abre el archivo en tu navegador o ejecuta npx serve .`.
+
+
 #### Paso 1 · Crea la página
 En una carpeta `formulario`, guarda `index.html` y `validacion.js` del tema. En la carpeta de arriba, guarda `Html.java`, `ArbolDom.java` y `RevisarLabels.java`.
 
@@ -1491,6 +1502,9 @@ orden, así que la segunda pierde aunque esté después.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m3` · Archivo/entorno `Especificidad.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m3` · Ejecución: `javac Especificidad.java && java Especificidad`.
+
 
 #### Paso 1 · Crea la carpeta `sitio`
 Guarda `index.html` y `estilos.css` del Problema resuelto 4.2.
@@ -1885,6 +1899,9 @@ teclado, escucharla con un lector de pantalla y medir el contraste de cada color
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m3` · Archivo/entorno `index.html` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/foundations/m3` · Ejecución: `mkdir seguimiento-html`.
+
+
 #### Paso 1 · Parte de una carpeta vacía
 Crea `seguimiento-html` y guarda dentro el `index.html` del Problema resuelto 5.1. No necesitas JavaScript ni un framework.
 
@@ -1931,3 +1948,5 @@ herramientas como axe o Lighthouse. Si el código de salida no es 0, el cambio n
 y salidas es lo que se adjunta en un ticket o en una revisión de código para demostrar que algo funciona.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Sitio responsive y accesible servido localmente, con informe de red, auditoría de teclado y evidencia HTTP* en `~/labs/foundations/m3`. En el [Módulo 4: Algoritmos clásicos](/curso/foundations/4) tomarás exactamente esta base para construir **Algoritmos clásicos**.

@@ -1,39 +1,44 @@
-# Módulo 2: Almacenamiento, LVM, redes avanzadas y diagnóstico de sockets
+# Módulo 2: Flujos de texto, pipes y filtros esenciales
 
-> Administra discos sin reiniciar servicios usando LVM, domina la pila moderna `iproute2` y `ss`, y analiza tráfico real con `tcpdump` para separar fallos de red de bugs de aplicación.
+> **Tu punto de partida real:** Ya dominas archivos y permisos. Ahora aprendes la filosofía central de Unix/Linux: conectar comandos pequeños e independientes mediante flujos estándar y tuberías (`|`) para buscar archivos, filtrar logs con `grep` y transformar datos al instante con `sed` y `awk`.
+
+> **De dónde venimos:** En el [Módulo 1: Permisos y usuarios](/curso/linux/1) cerraste *Scripts y archivos de configuración protegidos con mínimo privilegio y permisos POSIX correctos*. Ahora abres `~/labs/linux/m2` dentro del proyecto **Servidor propio endurecido** para dar el siguiente paso lógico: **Flujos de texto, pipes y filtros esenciales**.
 
 ## Aprende construyendo
 
-### Tema 1: Discos, particiones, inodos y volúmenes lógicos (LVM) · Intermedio · 40 min
+### Tema 1: Entrada/salida estándar (`stdin`, `stdout`, `stderr`) y redirecciones · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- diagnosticar disco lleno tanto por espacio (`df -h`) como por agotamiento de inodos (`df -i`);
-- entender la jerarquía PV (Physical Volume) → VG (Volume Group) → LV (Logical Volume);
-- extender un volumen lógico y su sistema de archivos en caliente sin perder datos.
+- distinguir los tres descriptores estándar de todo proceso Unix (**`0: stdin`**, **`1: stdout`**, **`2: stderr`**);
+- redirigir resultados normales (`>`) y errores (`2>`) hacia archivos sin mezclarlos ni perder diagnósticos;
+- combinar `stdout` y `stderr` correctamente (`> log.txt 2>&1`) entendiendo el orden de evaluación del shell.
 
-> **Problema real:** el servicio falla con `No space left on device`, pero `df -h` indica apenas un 42 % de uso. Reinicias la máquina inútilmente porque el disco no está lleno en bytes: una cola rota creó millones de archivos vacíos de 0 bytes y agotó el 100 % de los inodos.
+> **Antes de seguir:** Cuando un comando imprime texto en tu pantalla, en realidad está escribiendo por **dos tuberías distintas**: los datos útiles van por el canal `1` (`stdout`) y los mensajes de error van por el canal `2` (`stderr`).
 
-> **Modelo mental:** un sistema de archivos separa contenido (bloques de datos) de metadatos (inodos). LVM añade una capa virtual debajo del sistema de archivos para unir varios discos en una sola piscina (`VG`) y repartir volúmenes elásticos (`LV`) que crecen sin tocar tablas rígidas de particiones.
+> **Problema real:** Ejecutas `find /etc -name "*.conf" > resultados.txt` creyendo que guardaste todo, pero la pantalla sigue llenándose de líneas `Permission denied`, o peor aún: intentas buscar un error dentro de `salida.log` y está vacío porque el error viajó por `stderr` y no por `stdout`.
+
+> **Modelo mental:** Todo programa en Linux tiene un embudo de entrada (**`0: stdin`**) y dos grifos de salida independientes: un grifo azul de datos normales (**`1: stdout`**) y un grifo rojo de alarmas (**`2: stderr`**). Redirigir con `>` solo conecta el grifo azul a un archivo; el grifo rojo sigue goteando directo a la pantalla a menos que uses `2>` o los unas con `2>&1`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Disk["Discos (/dev/sdb, /dev/sdc)"] --> PV["Physical Volumes (PV)"]
-  PV --> VG["Volume Group (VG pool)"]
-  VG --> LV["Logical Volume (/dev/vg_data/lv_app)"]
-  LV --> FS["ext4 / xfs montado en /var/lib/app"]
+  In["stdin (0): Teclado o archivo <"] --> Proc["Proceso Linux"]
+  Proc -->|"stdout (1): > sobrescribe, >> añade"| Out["Archivo salida.log"]
+  Proc -->|"stderr (2): 2> errores.log"| Err["Archivo errores.log o /dev/null"]
 ```
 
-Recuerda también revisar procesos con archivos borrados pero aún abiertos (`lsof +L1`): hasta que el proceso no cierre el descriptor o se reinicie, el kernel no libera esos bloques.
+1. **Sobrescribir vs Añadir:** `>` crea o vacía el archivo destino antes de escribir; `>>` añade líneas nuevas al final conservando el historial previo.
+2. **Separar canales (`1>` y `2>`):** Puedes enviar datos limpios a `datos.csv` y guardar advertencias en `errores.log`, o silenciar errores esperados enviando `2>/dev/null`.
+3. **Orden estricto en `2>&1`:** El shell lee las redirecciones de izquierda a derecha: `cmd > todo.log 2>&1` primero apunta `1` al archivo y luego apunta `2` adonde apunta `1`. Invertir el orden (`2>&1 > todo.log`) deja los errores en pantalla.
 
 #### Glosario del tema
-- **Inodo:** estructura que almacena permisos, dueño, marcas de tiempo y punteros a los bloques de un archivo (todo excepto su nombre).
-- **LVM (Logical Volume Manager):** capa del kernel que desacopla volúmenes lógicos del tamaño físico fijo de cada disco o partición.
+- **`stdout` y `stderr`:** Descriptores de archivo `1` (salida estándar de datos) y `2` (salida estándar de errores y diagnósticos) abiertos automáticamente para cada proceso.
+- **`/dev/null`:** Dispositivo virtual especial del kernel ("agujero negro") que descarta silenciosamente todo byte escrito en él.
 
 </details>
 
@@ -41,61 +46,71 @@ Recuerda también revisar procesos con archivos borrados pero aún abiertos (`ls
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Inspecciona capacidad real en bloques e inodos, archivos grandes y descriptores abiertos huérfanos:
+
+> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m2` · Archivo/entorno `mi_script.sh` · Estado previo: arrancas limpio en `~/labs/linux/m2` tras completar la preparación inicial del capítulo · Ejecución: `ls /tmp /ruta_inexistente_demo > /tmp/ok.log 2> /tmp/err.log`.
+
+Ejecuta un comando que genere simultáneamente salida normal y error real, sepáralos en dos archivos y luego únelos limpiamente en un único log:
 
 ```bash
-# Uso por espacio e inodos en sistemas de archivos reales
-df -hT -x tmpfs -x devtmpfs
-df -i -x tmpfs -x devtmpfs
-
-# Localiza los 10 directorios más pesados dentro de /var sin cruzar particiones
-du -xhd2 /var | sort -hr | head -n 10
-
-# Detecta archivos borrados que siguen ocupando espacio por estar abiertos
-sudo lsof +L1 | awk 'NR==1 || $7 > 10485760'
-
-# En LVM, para crecer un volumen +10G y redimensionar ext4/xfs en un solo paso:
-# sudo lvextend -r -L +10G /dev/vg_datos/lv_app
+ls /tmp /ruta_inexistente_demo > /tmp/ok.log 2> /tmp/err.log
+cat /tmp/ok.log | head -n 5
+cat /tmp/err.log
+ls /tmp /ruta_inexistente_demo > /tmp/todo.log 2>&1
+grep -i "inexistente" /tmp/todo.log
+rm -f /tmp/ok.log /tmp/err.log /tmp/todo.log
 ```
 
-> **Trampa común:** ejecutar `lvextend` sin la bandera `-r` (`--resizefs`). El volumen lógico crece, pero `df -h` sigue mostrando el tamaño viejo porque el sistema de archivos `ext4`/`xfs` interno nunca se enteró del nuevo espacio.
+> **Salida esperada:** `/tmp/ok.log` contiene únicamente el listado de `/tmp`; `/tmp/err.log` contiene únicamente el mensaje `No such file or directory`; y `/tmp/todo.log` reúne ambos flujos permitiendo encontrar la línea con `grep`.
+
+> **Trampa común:** Escribir `comando > archivo.txt < archivo.txt` o `cat archivo | ... > archivo` intentando leer y sobrescribir el mismo archivo en una sola línea: el shell trunca `archivo.txt` a `0 bytes` **antes** de que el comando alcance a leerlo, borrando tus datos. Usa siempre un archivo temporal o `tee`.
+
+> **Si algo falla:**
+> - **`ls: ...: No such file or directory` siguió apareciendo en pantalla aunque usaste `>`:** Porque olvidaste `2>` o `2>&1`; `>` sin número solo redirige el canal `1`.
+> - **Necesitas ver la salida en pantalla Y guardarla en archivo al mismo tiempo:** Usa tubería hacia `tee`: `comando 2>&1 | tee salida.log` (añade `-a` a `tee` para anexar sin sobrescribir).
+
+> **Dudas frecuentes:**
+> - *¿Qué significa `&>` en Bash?* Es una abreviatura cómoda de Bash moderno equivalente a `> archivo 2>&1`, aunque la forma explícita `> archivo 2>&1` funciona en todas las shells POSIX (`sh`, `dash`, `bash`, `zsh`).
 
 #### Ejercicio verificable 1
-¿Qué bandera de `df` muestra el uso de metadatos/inodos en lugar de espacio en bytes?
+Si quieres ejecutar `mi_script.sh` guardando tanto su salida estándar (`stdout`) como sus errores (`stderr`) dentro del mismo archivo `run.log` de forma portable, ¿qué sintaxis usas al final del comando?
 
-**Respuesta esperada:** -i
+**Respuesta esperada:** > run.log 2>&1
 </details>
 
-### Tema 2: Pila de red Linux con `iproute2`, sockets con `ss` y resolución DNS · Intermedio · 40 min
+### Tema 2: Pipes y búsqueda exacta con `grep`, `find` y `sort`/`uniq` · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- inspeccionar interfaces, rutas y vecinos ARP/NDP usando `ip` (`iproute2`);
-- listar puertos en escucha y estados TCP (`LISTEN`, `TIME-WAIT`, `SYN-RECV`) con `ss`;
-- depurar resolución DNS y latencias de ruta con `dig` y `resolvectl`.
+- encadenar varios comandos mediante tuberías (`|`) pasando `stdout` de uno al `stdin` del siguiente;
+- buscar archivos por nombre, tamaño o antigüedad con `find` y contenido dentro de archivos con `grep`;
+- contar frecuencias y eliminar duplicados ordenando correctamente con `sort | uniq -c`.
 
-> **Problema real:** tu backend no alcanza a la base de datos y alguien dice "el firewall está bloqueando". Sin distinguir si falló el DNS, si no existe ruta hacia la subred, si el servidor ni siquiera escucha en `0.0.0.0:5432` o si está en `127.0.0.1`, pierdes horas tocando reglas equivocadas.
+> **Antes de seguir:** El comando **`uniq`** solo detecta líneas repetidas que estén **adyacentes** (una pegada debajo de la otra). Si no pasas `sort` antes de `uniq`, los duplicados separados no se agruparán jamás.
 
-> **Modelo mental:** diagnosticar conectividad en Linux sigue un ascensor de abajo hacia arriba: enlace e IP (`ip addr`) → enrutamiento (`ip route`) → resolución de nombres (`dig`) → socket abierto (`ss -tulpn`) → captura de paquetes (`tcpdump`).
+> **Problema real:** Tienes un log de accesos con 50.000 líneas y necesitas saber en cinco segundos cuáles son las 3 direcciones IP o códigos de error que más se repiten, sin abrir Python ni Excel.
+
+> **Modelo mental:** Una tubería **`|`** conecta la boca de salida (`stdout`) de una herramienta especializada directo al embudo de entrada (`stdin`) de la siguiente, procesando línea a línea en flujo continuo sin guardar archivos intermedios. Primero **`grep`** filtra paja, luego **`sort`** agrupa iguales juntos, **`uniq -c`** cuenta cada grupo y **`sort -nr`** ordena de mayor a menor frecuencia.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Link["1. ip link / ip addr"] --> Route["2. ip route get &lt;ip&gt;"]
-  Route --> DNS["3. dig +short host"]
-  DNS --> Socket["4. ss -tulpn"]
-  Socket --> Pkt["5. tcpdump puerto"]
+  Log["access.log"] -->|"grep 'ERROR'"| G["Solo errores"]
+  G -->|"sort"| S["Iguales juntos"]
+  S -->|"uniq -c"| U["Cuenta repetidos"]
+  U -->|"sort -nr | head -n 5"| Top["Top 5 errores"]
 ```
 
-Diagnosticar un fallo de conectividad recorre la pila de red de abajo hacia arriba: `ip link` e `ip -br addr` confirman interfaz activa e IP local, `ip route get <ip>` revela qué interfaz y gateway elegirá el kernel y `dig +short` verifica la resolución DNS. Después, `ss -tulpn` consulta al kernel vía `netlink` para confirmar que el servicio escuche en `0.0.0.0` y no solo en `127.0.0.1`, y `tcpdump` inspecciona los paquetes reales en tránsito. Seguir esta secuencia evita tocar reglas de firewall cuando el problema es un DNS desactualizado, una ruta ausente o un bind local.
+1. **Búsqueda de contenido (`grep`):** `grep -rn "patron" carpeta/` busca recursivamente mostrando archivo y número de línea; `-i` ignora mayúsculas y `-E` activa expresiones regulares extendidas.
+2. **Búsqueda de archivos (`find`):** A diferencia de `grep` (que busca **dentro** del texto), `find ruta -name "*.log" -mtime -1` localiza archivos en disco por nombre, tipo (`-type f`), tamaño (`-size +10M`) o fecha de modificación.
+3. **Agregación rápida (`sort | uniq -c`):** Ordena alfabéticamente para juntar repetidos, cuenta con `uniq -c` y vuelve a ordenar numéricamente al revés (`-nr`) para ver el ranking superior.
 
 #### Glosario del tema
-- **`ss` (Socket Statistics):** reemplazo moderno y rápido de `netstat` que consulta directamente al kernel vía `netlink`.
-- **Bind address (`127.0.0.1` vs `0.0.0.0`):** interfaz sobre la que escucha un socket; `127.0.0.1` rechaza todo tráfico entrante desde fuera de la propia máquina.
+- **Pipe (`|`):** Operador del shell que conecta la salida estándar (`stdout`) del comando izquierdo directamente con la entrada estándar (`stdin`) del comando derecho.
+- **`find` vs `grep`:** `find` localiza archivos y directorios por sus metadatos (nombre, tamaño, permisos, fecha); `grep` busca líneas coincidentes dentro de un flujo o archivo de texto.
 
 </details>
 
@@ -103,61 +118,77 @@ Diagnosticar un fallo de conectividad recorre la pila de red de abajo hacia arri
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Ejecuta la batería de verificación de red paso a paso en consola:
+
+> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m2` · Archivo/entorno terminal en `~/labs/linux/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/linux/m2` · Ejecución: `mkdir -p /tmp/lab-linux-m2`.
+
+Genera un archivo de logs simulado con distintos códigos HTTP y construye un pipeline que cuente qué códigos fallaron más veces de mayor a menor, además de ubicar el archivo con `find`:
 
 ```bash
-# Interfaces, direcciones y rutas activas hacia una IP externa
-ip -br addr
-ip route get 1.1.1.1
-
-# Sockets TCP/UDP en escucha con nombre de proceso
-sudo ss -tulpn
-
-# Conteo de conexiones TCP por estado (detectar tormentas TIME_WAIT o CLOSE_WAIT)
-ss -tan | awk 'NR>1 {print $1}' | sort | uniq -c | sort -nr
-
-# Resolución DNS autoritativa y tiempo de respuesta
-dig +noall +answer +stats github.com A
+mkdir -p /tmp/lab-linux-m2
+cat << 'EOF' > /tmp/lab-linux-m2/api.log
+200 /users
+500 /checkout
+200 /health
+404 /favicon
+500 /checkout
+502 /payments
+500 /checkout
+404 /favicon
+EOF
+grep -E '^(4|5)[0-9]{2}' /tmp/lab-linux-m2/api.log | sort | uniq -c | sort -nr
+find /tmp/lab-linux-m2 -type f -name "*.log"
+rm -rf /tmp/lab-linux-m2
 ```
 
-> **Trampa común:** dejar un servicio escuchando en `127.0.0.1:8080` esperando que responda desde otro contenedor o servidor de la red. Mientras `ss -tulpn` muestre `127.0.0.1`, ninguna regla de firewall podrá hacerlo accesible externamente.
+> **Salida esperada:** El pipeline imprime `3 500 /checkout` arriba, seguido de `2 404 /favicon` y `1 502 /payments`, omitiendo los `200`. `find` imprime la ruta `/tmp/lab-linux-m2/api.log`.
+
+> **Trampa común:** Ejecutar `uniq -c api.log` directamente sin `sort` previo: cuando los eventos vienen intercalados en el tiempo, `uniq` los cuenta por separado en lugar de sumar sus totales.
+
+> **Si algo falla:**
+> - **`grep` devuelve líneas parciales que no querías:** Añade `-w` para palabras completas o ancla con `^` (inicio de línea) y `$` (fin de línea).
+> - **`find` muestra cientos de líneas `Permission denied` buscando desde `/`:** Filtra el ruido añadiendo `2>/dev/null` al final o restringe la búsqueda a la ruta concreta (`/var/log`).
+
+> **Dudas frecuentes:**
+> - *¿Cómo veo también 3 líneas antes y después de cada coincidencia en `grep`?* Usa `-C 3` (*context*), `-B 3` (*before*) o `-A 3` (*after*).
 
 #### Ejercicio verificable 2
-¿Qué comando muestra qué interfaz física e IP origen usará el kernel exactamente para enviar paquetes hacia `10.20.0.5`?
+¿Por qué es obligatorio ejecutar `sort` justo antes de `uniq -c` cuando cuentas ocurrencias de errores dispersos a lo largo de un archivo de log?
 
-**Respuesta esperada:** ip route get 10.20.0.5
+**Respuesta esperada:** Porque uniq solo agrupa y cuenta líneas repetidas que están adyacentes|porque uniq requiere entrada ordenada
 </details>
 
-### Tema 3: Captura de paquetes con `tcpdump` y ajustes de kernel con `sysctl` · Avanzado · 40 min
+### Tema 3: Transformar texto y logs en línea con `sed` y `awk` · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- capturar tráfico filtrado por interfaz, host y puerto con `tcpdump`;
-- leer el handshake TCP de 3 vías (`SYN`, `SYN-ACK`, `ACK`) y detectar rechazos inmediatos (`RST`) o silencios;
-- ajustar parámetros del kernel en `/etc/sysctl.d/` de forma persistente (como `somaxconn` o `ip_local_port_range`).
+- realizar sustituciones de texto limpias en flujos o archivos con `sed`;
+- extraer columnas específicas y calcular sumas o promedios sobre texto estructurado con `awk`;
+- combinar `grep`, `awk` y `sed` sin necesidad de escribir scripts largos para tareas operativas.
 
-> **Problema real:** un cliente reporta errores intermitentes `Connection reset by peer` cada pocos minutos; los logs de tu app no registran el intento porque las conexiones ni siquiera llegan a aceptarse al saturarse la cola `listen backlog` del kernel.
+> **Antes de seguir:** No necesitas dominar todo el lenguaje completo de `sed` ni `awk`. Con conocer `s/viejo/nuevo/g` en `sed` y la extracción de campos `$1, $2, $NF` con delimitador `-F` en `awk` resuelves el 90 % del trabajo diario en servidores.
 
-> **Modelo mental:** cuando ves un `SYN` repetido sin respuesta, hay un paquete perdido o un firewall silencioso; cuando recibes `RST` inmediato, la máquina destino respondió que no hay nada escuchando en ese puerto o rechazó la conexión; cuando ocurre el handshake pero cierra tras X segundos, el problema está en la capa de aplicación o balanceador.
+> **Problema real:** Tienes una lista de líneas tipo `2026-12-05T10:15:00Z INFO user=ana latency=140ms` y necesitas extraer únicamente la columna de usuario y el número de latencia limpio (sin `ms`) para calcular el promedio o filtrar los lentos.
+
+> **Modelo mental:** **`sed`** (*stream editor*) es unas tijeras y pegamento para editar línea por línea según patrones (`s/buscar/reemplazar/g` cambia todas las ocurrencias en cada línea). **`awk`** es una hoja de cálculo programable en terminal: divide cada línea automáticamente en columnas (`$1`, `$2`, `$3`...) usando espacios o el separador `-F','` que indiques, permitiéndote filtrar filas y acumular totales en `END { ... }`.
 
 #### Cómo funciona
 
 ```mermaid
-sequenceDiagram
-  Cliente->>Servidor: SYN
-  Note right of Servidor: Si backlog lleno o cerrado -> RST / Drop
-  Servidor-->>Cliente: SYN-ACK
-  Cliente->>Servidor: ACK (Conexión establecida)
+flowchart LR
+  Raw["linea: 200 /api latency=120ms"] -->|"sed 's/ms//'"| Clean["200 /api latency=120"]
+  Clean -->|"awk '{print $2, $3}'"| Cols["/api latency=120"]
 ```
 
-Capturar tráfico con `tcpdump -i any -nn` permite seguir el handshake TCP desde el `SYN` inicial del cliente, respondido con `SYN-ACK` por el servidor y cerrado con `ACK` para abrir la conexión. Cuando el puerto no tiene proceso en escucha o la cola `listen backlog` del kernel se llena, el servidor contesta con `RST` inmediato o descarta el `SYN` en silencio, produciendo `Connection reset by peer` sin dejar rastro en la app. Ajustar parámetros como `net.core.somaxconn` en `/etc/sysctl.d/` y recargar con `sysctl --system` evita descartes bajo picos de tráfico.
+1. **Sustitución con `sed`:** `sed 's/http:/https:/g'` reemplaza todas las apariciones (`g` global) sin tocar el archivo original salvo que uses `-i` (*in-place*).
+2. **Columnas con `awk`:** `$0` representa la línea completa, `$1` la primera columna, `$NF` la última columna. Con `-F:` cambias el separador (ideal para `/etc/passwd` o CSV simples).
+3. **Agregación con `awk`:** Bloques como `awk '$1 >= 500 {sum += $3; n++} END {print sum/n}'` permiten filtrar y calcular estadísticas en un solo paso sin archivos temporales.
 
 #### Glosario del tema
-- **Flag `RST`:** paquete TCP de reinicio abrupto que cierra una conexión sin cierre ordenado ni espera.
-- **`sysctl`:** interfaz para leer y modificar parámetros en vivo bajo `/proc/sys/` (red, memoria virtual, descriptores).
+- **`sed`:** Editor de flujos no interactivo diseñado para buscar, borrar o sustituir patrones en texto línea a línea.
+- **`awk`:** Herramienta y mini-lenguaje orientado a procesar texto estructurado por columnas/campos y calcular resúmenes.
 
 </details>
 
@@ -165,37 +196,47 @@ Capturar tráfico con `tcpdump -i any -nn` permite seguir el handshake TCP desde
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Filtra únicamente el tráfico relevante sin inundar tu terminal y aplica un perfil básico de red persistente:
+
+> **Origen del ejemplo:** Proyecto **Servidor propio endurecido** · Carpeta `~/labs/linux/m2` · Archivo/entorno terminal en `~/labs/linux/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/linux/m2` · Ejecución: `producto,categoria,precio`.
+
+Procesa un archivo CSV delimitado por comas usando `sed` para normalizar texto y `awk` para filtrar filas y sumar un total en una sola tubería:
 
 ```bash
-# Captura solo tráfico TCP al puerto 5432 sin resolver DNS ni puertos (-nn)
-sudo tcpdump -i any -nn "tcp port 5432" -c 20
-
-# Guardar captura para analizar en local con Wireshark
-sudo tcpdump -i eth0 -nn -s 0 -w /tmp/diagnostico.pcap "host 10.0.1.20 and port 443"
-
-# Perfil básico persistente en /etc/sysctl.d/99-server-tuning.conf
-cat <<'EOF' | sudo tee /etc/sysctl.d/99-server-tuning.conf
-net.core.somaxconn = 4096
-net.ipv4.tcp_fin_timeout = 15
-vm.swappiness = 10
+cat << 'EOF' > /tmp/ventas.csv
+producto,categoria,precio
+teclado,hw,45usd
+cable,hw,10usd
+licencia,sw,120usd
+raton,hw,25usd
 EOF
-sudo sysctl --system
+sed 's/usd//' /tmp/ventas.csv | awk -F',' 'NR>1 && $2=="hw" {total += $3; count++} END {print "Items HW:", count, "Total USD:", total}'
+rm -f /tmp/ventas.csv
 ```
 
-> **Trampa común:** ejecutar `tcpdump` sin `-nn` durante un incidente de red. Al intentar resolver nombres DNS reversos para cada paquete, el propio `tcpdump` genera tráfico DNS adicional y retrasa enormemente la salida por pantalla.
+> **Salida esperada:** `sed` elimina el sufijo `usd`, y `awk` salta la cabecera (`NR>1`), filtra únicamente categoría `hw` (`$2=="hw"`) e imprime `Items HW: 3 Total USD: 80`.
+
+> **Trampa común:** Usar `sed -i 's/a/b/' archivo` en macOS sin recordar que BSD `sed` exige argumento de backup (`sed -i ''` o `sed -i.bak`), mientras GNU `sed` en Linux acepta `-i` directo. Usar `sed -i.bak ... && rm -f archivo.bak` funciona de forma portable en ambos sistemas.
+
+> **Si algo falla:**
+> - **`awk` falla en zsh/bash al usar `$1` dentro de comillas dobles:** El shell intenta expandir `$1` como argumento del script antes de que `awk` lo vea! Envuelve siempre el programa de `awk` entre **comillas simples** `'...'`.
+> - **Tu texto contiene barras `/` en la sustitución de `sed` (como URLs o rutas):** Cambia el delimitador `/` por `|` o `#`: `sed 's|http://|https://|g'`.
+
+> **Dudas frecuentes:**
+> - *¿Qué significa `NR>1` en `awk`?* `NR` es *Number of Record* (número de línea actual). `NR>1` omite la primera línea (la cabecera del CSV).
 
 #### Ejercicio verificable 3
-¿Qué flag de `tcpdump` desactiva la resolución tanto de nombres de host como de nombres de puerto para mostrar IPs y números puros?
+Dentro de un bloque `awk -F','`, ¿qué variable representa el valor de la tercera columna de cada línea y qué variable representa el número total de columnas (`last field`)?
 
-**Respuesta esperada:** -nn
+**Respuesta esperada:** $3 y $NF
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Ejecuta una auditoría completa en una máquina virtual o contenedor privilegiado de práctica:
-- Reporta particiones con `df -hT` y `df -i` descartando `tmpfs`;
-- Verifica que tu servicio escucha en el puerto esperado con `ss -tulpn`;
-- Captura un handshake TCP completo con `tcpdump -nn` hacia un puerto local y verifica los flags `[S]`, `[S.]` y `[.]`.
+Construye un pipeline de diagnóstico real de texto:
+1. Crea un archivo `/tmp/eventos.log` con 6 líneas mezclando niveles `INFO`, `WARN` y `ERROR`.
+2. Separa únicamente los `ERROR` con `grep`, cuenta repeticiones con `sort | uniq -c` y ordénalos de mayor a menor.
+3. Prueba una sustitución con `sed` y extrae una columna específica con `awk` encerrando la expresión entre comillas simples.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pipeline de análisis de logs en una línea capaz de filtrar, contar y reformatear salidas reales* en `~/labs/linux/m2`. En el [Módulo 3: Procesos y systemd](/curso/linux/3) tomarás exactamente esta base para construir **Procesos, señales, memoria y servicios systemd**.

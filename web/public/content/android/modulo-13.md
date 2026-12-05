@@ -1,58 +1,57 @@
-# Módulo 13: Compose Master — pruebas, accesibilidad y animación
+# Módulo 13: Android profesional — privacidad, datos, escala e identidad
 
-Una pantalla Compose que "se ve bien" en el emulador puede seguir rota para quien usa TalkBack, o para un cambio futuro que nadie prueba automáticamente. Este módulo cierra el track cubriendo tres disciplinas que no aparecen en el resultado visual: verificar UI con pruebas reales, exponer la interfaz a servicios de accesibilidad, y animar transiciones con una especificación medible en vez de "una animación que se ve fluida".
+Este módulo cubre seis huecos detectados al contrastar el track completo con Android
+Basics with Compose, las guías de calidad de Google, temarios actuales por proyectos
+y libros modernos de Kotlin/Compose. Continúa sobre `academia-android`; cada tema deja
+una evidencia independiente y termina integrándose en RutaFlow.
 
+> **De dónde venimos:** En el [Módulo 12: Build profesional](/curso/android/12) cerraste *RutaFlow multi-módulo con variantes seguras, release optimizada y pipeline reproducible*. Ahora abres `~/labs/android/m13` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Android profesional — privacidad, datos, escala e identidad**.
 
 ## Aprende construyendo
 
+> **Dependencias de este módulo** (catálogo del Módulo 0, Tema 3), dentro de `dependencies { }` de `app/build.gradle.kts`: Tema 2, `implementation(libs.androidx.datastore.preferences)`; Tema 3, `implementation(libs.androidx.paging.runtime)` e `implementation(libs.androidx.paging.compose)`; Tema 4, `implementation(platform(libs.firebase.bom))` e `implementation(libs.firebase.messaging)`, más el plugin `alias(libs.plugins.google.services)` (raíz con `apply false`) y el `google-services.json` de tu proyecto de Firebase en `app/`; Tema 6, `implementation(libs.androidx.credentials)` e `implementation(libs.androidx.credentials.play.services.auth)`; Tema 7, `implementation(libs.play.integrity)`.
 
-### Tema 1: ComposeTestRule ejecuta tu UI sin emulador visible · Avanzado · 45 min
+
+### Tema 1: Permisos en tiempo de ejecución y alternativas sin permiso · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- montar un composable aislado bajo prueba mediante `createComposeRule()` y `setContent`;
-- sincronizar automáticamente recomposiciones y verificar estado visible usando finders y assertions sobre el árbol semántico;
-- configurar las dependencias `ui-test-junit4` y `ui-test-manifest` necesarias para ejecutar tests instrumentados de Compose.
+- Solicitar permisos peligrosos en tiempo de ejecución únicamente en el momento contextual en que una acción del usuario los requiere y manejar el rechazo sin bloquear la app.
+- Sustituir permisos amplios de galería (`READ_MEDIA_IMAGES`) por el **Photo Picker** (`ActivityResultContracts.PickVisualMedia`) siguiendo el principio de mínimo privilegio.
+- Verificar en el manifiesto fusionado que ningún permiso innecesario se haya filtrado en el artefacto final.
 
-> **Problema real:** Un cambio menor en un ViewModel o en un `remember` rompe la actualización de un botón o contador en pantalla, pero el equipo solo se da cuenta días después cuando alguien prueba manualmente la app en el emulador porque no existen tests de UI automatizados.
+> **Problema real:** Una app de logística pide `READ_MEDIA_IMAGES` o `READ_EXTERNAL_STORAGE` solo para que el repartidor adjunte una foto de comprobante. Google Play rechaza la actualización bajo la política de permisos de fotos y videos porque el caso de uso puntual debe resolverse con el Photo Picker del sistema sin acceso general a la galería del usuario.
 
-> **Modelo mental:** `ComposeTestRule` levanta un escenario teatral mínimo para un solo composable: inyecta su árbol en memoria, espera a que el reloj de composición y las recomposiciones queden en reposo, y te deja inspeccionar nodos semánticos y simular clics sin depender de capturas ni coordenadas en pantalla.
+> **Modelo mental:** Un permiso peligroso es un último recurso, no el primer paso. Antes de pedir permiso, pregúntate si el sistema ya ofrece un selector delegado (Photo Picker, SAF, `ACTION_DIAL`) donde el usuario concede acceso puntual solo al elemento elegido sin abrir toda su biblioteca privada.
+
+#### LA ANALOGÍA
+Un permiso peligroso se declara en el manifiesto y se solicita durante la acción que
+lo justifica. Antes de pedirlo, comprueba si ya fue concedido; si el sistema recomienda
+una explicación, muestra una razón concreta; si se rechaza, conserva un flujo útil.
+`ActivityResultContracts.RequestPermission` devuelve la decisión sin códigos mágicos.
+
+La mejor petición puede ser ninguna: Photo Picker y Storage Access Framework permiten
+elegir contenido sin permiso general. **Analogía:** un permiso amplio entrega una llave
+del archivo; el picker deja que el usuario entregue una sola carpeta. La analogía no
+implica propiedad permanente: la URI puede necesitar persistencia explícita según el
+contrato usado.
 
 #### Glosario del tema
 
-**`ComposeTestRule` (`createComposeRule()`)**
-- **Definición técnica:** Regla JUnit4 de `androidx.compose.ui.test.junit4` que hospeda un composable bajo prueba, controla su reloj de composición y expone el árbol semántico para consultarlo e interactuar con él.
-- **En palabras sencillas:** El banco de pruebas que renderiza un composable aislado y coordina cuándo esperar recomposiciones y cuándo verificar resultados.
-- **Ejemplo:** `@get:Rule val compose = createComposeRule()` seguido de `compose.setContent { ContadorDePrueba() }`.
-- **Error típico:** Olvidar `@get:Rule` en Kotlin (anotando solo `@Rule` sobre la propiedad en lugar del getter) y recibir un `UninitializedPropertyAccessException` o error de JUnit.
+- **Photo Picker (`PickVisualMedia`)**
+  - **Definición técnica:** Contrato estándar de `ActivityResultContracts` que abre el selector seguro del sistema para elegir fotos o videos específicos devolviendo URIs `content://` con acceso temporal sin requerir permisos de almacenamiento.
+  - **En palabras sencillas:** Una ventanilla segura donde el usuario te entrega únicamente la foto que eligió sin dejarte ver el resto de su galería.
+  - **Ejemplo:** `rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia())` lanzado con `ImageOnly`.
+  - **Error típico:** Declarar `READ_MEDIA_IMAGES` en `AndroidManifest.xml` "por si acaso" mientras ya se usa `PickVisualMedia`, exponiéndose a rechazo de políticas en Google Play.
 
-**`ui-test-manifest`**
-- **Definición técnica:** Artefacto `debugImplementation` que agrega al manifiesto de prueba una `ComponentActivity` vacía para alojar `setContent` cuando usas `createComposeRule()` sin especificar una `Activity` propia.
-- **En palabras sencillas:** El permiso y la pantalla anfitriona temporal que permiten probar composables sueltos sin levantar la `MainActivity` real de tu app.
-- **Ejemplo:** `debugImplementation("androidx.compose.ui:ui-test-manifest")` junto con `androidTestImplementation("androidx.compose.ui:ui-test-junit4")`.
-- **Error típico:** Incluir `ui-test-manifest` con `implementation` en lugar de `debugImplementation`, filtrando una `Activity` de test al APK/AAB de release.
-
-**Sincronización automática (Idling)**
-- **Definición técnica:** Mecanismo del framework de testing de Compose que avanza las recomposiciones pendientes y espera al estado estable antes de evaluar un finder o assertion.
-- **En palabras sencillas:** La pausa inteligente que hace el test después de un clic para dejar que Compose redibuje el nuevo estado antes de comprobar el texto.
-- **Ejemplo:** Llamar `onNodeWithText("Incrementar").performClick()` y acto seguido `onNodeWithText("Contador: 1").assertExists()` sin `Thread.sleep()`.
-- **Error típico:** Introducir `Thread.sleep(500)` dentro de tests de Compose en lugar de apoyarse en el reloj de pruebas o `waitUntil`.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  A[composable real] --> B[ComposeTestRule.setContent]
-  B --> C[espera recomposición estable]
-  C --> D[árbol semántico navegable]
-  D --> E[finder + assertion]
-```
-
-1. **Montaje aislado del árbol:** `ComposeTestRule.setContent` inserta tu `@Composable` real en un entorno de prueba en memoria sin depender de abrir manualmente la app ni recorrer pantallas previas en un emulador.
-2. **Sincronización automática (idling):** Tras renderizar o simular un clic, la regla avanza el reloj de composición y espera a que terminen las recomposiciones pendientes antes de continuar, evitando `Thread.sleep` frágiles.
-3. **Inspección sobre el árbol semántico:** Una vez estable el árbol, los *finders* localizan nodos por texto, rol o `testTag` y las *assertions* verifican el resultado observable sobre esa representación semántica.
+- **Permiso en tiempo de ejecución (*Runtime Permission*)**
+  - **Definición técnica:** Permiso clasificado como peligroso (*dangerous*) que debe declararse en el manifiesto y solicitarse explícitamente al usuario con `RequestPermission` en el momento de uso, respetando `shouldShowRequestPermissionRationale`.
+  - **En palabras sencillas:** Pedir autorización justo cuando el usuario toca la función que necesita la cámara o el GPS, explicando para qué sirve.
+  - **Ejemplo:** Solicitar `CAMERA` al pulsar "Escanear guía" y ofrecer ingreso manual de código si el usuario lo deniega.
+  - **Error típico:** Pedir cinco permisos al abrir la app por primera vez en la pantalla de bienvenida o quedar en un bucle infinito cuando el usuario seleccionó "No volver a preguntar".
 
 </details>
 
@@ -61,128 +60,81 @@ flowchart LR
 
 #### Implementación paso a paso
 
-```bash
-mkdir -p app/src/androidTest/kotlin/com/academia/android
-```
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `AndroidManifest.xml` · Estado previo: arrancas limpio en `~/labs/android/m13` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :app:assembleDebug :app:processDebugMainManifest`.
 
 ```kotlin
-package com.academia.android
+package com.academia.privacidad
 
-import androidx.compose.foundation.layout.Column
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 
 @Composable
-fun ContadorDePrueba() {
-    var cantidad by remember { mutableStateOf(0) }
-    Column {
-        Text("Contador: $cantidad")
-        Button(onClick = { cantidad++ }) { Text("Incrementar") }
-    }
-}
-```
+fun AdjuntarFoto(onSeleccionada: (Uri) -> Unit) {
+    val picker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri -> uri?.let(onSeleccionada) }
 
-```kotlin
-// app/src/androidTest/kotlin/com/academia/android/ContadorTest.kt
-package com.academia.android
-
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.assertTextEquals
-import org.junit.Rule
-import org.junit.Test
-
-class ContadorTest {
-    @get:Rule
-    val compose = createComposeRule()
-
-    @Test
-    fun alHacerClicIncrementaElContador() {
-        compose.setContent { ContadorDePrueba() }
-        compose.onNodeWithText("Contador: 0").assertExists()
-        compose.onNodeWithText("Incrementar").performClick()
-        compose.onNodeWithText("Contador: 1").assertExists()
-    }
-}
-```
-
-```kotlin
-android { defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" } }
-dependencies {
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    Button(onClick = {
+        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }) { Text("Elegir comprobante") }
 }
 ```
 
 ```bash
-./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="com.academia.android.ContadorTest"
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+./gradlew :app:assembleDebug :app:processDebugMainManifest
+grep -R "READ_MEDIA_IMAGES" app/build/intermediates/merged_manifests || echo "sin permiso amplio"
 ```
 
-> **Trampa común:** Escribir `@Rule val compose = createComposeRule()` sin el prefijo `@get:Rule` hace que Kotlin aplique la anotación al campo privado en vez del getter público que JUnit4 exige, fallando al iniciar el test.
+> **Trampa común:** Guardar en Room el `uri.toString()` devuelto por `PickVisualMedia` y esperar poder leerlo días después tras reiniciar el teléfono falla con `SecurityException`, porque el permiso de lectura de esa URI expira al cerrarse la app salvo que copies el archivo al almacenamiento privado o tomes permiso persistente (`takePersistableUriPermission`) cuando el contrato lo soporta.
 
 #### Ejercicio verificable 1
-Avanzado. ¿Por qué `ui-test-manifest` debe declararse con `debugImplementation` y no con `implementation` al usar `createComposeRule()`?
+Al ejecutar `grep -R "READ_MEDIA_IMAGES" app/build/intermediates/merged_manifests || echo "sin permiso amplio"` después de implementar `AdjuntarFoto`, ¿qué salida confirma que cumples el principio de mínimo privilegio? ¿Por qué inspeccionamos `merged_manifests` en vez de mirar únicamente nuestro `app/src/main/AndroidManifest.xml`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-`ui-test-manifest` inyecta una `ComponentActivity` de prueba en el `AndroidManifest` para hospedar `compose.setContent { ... }` sin necesitar una `Activity` propia de la app. Declararla como `debugImplementation` evita que esa `Activity` auxiliar quede empaquetada en la build `release` de producción.
+La salida esperada es `"sin permiso amplio"` (el `grep` no encuentra coincidencias). Inspeccionar `merged_manifests` es fundamental porque las librerías de terceros (SDKs de cámara, galería o analítica) pueden inyectar silenciosamente `<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />` durante la fusión de manifiestos de Gradle aunque tú no lo hayas escrito en tu archivo fuente.
 
 </details>
 
-**Respuesta esperada:** Para evitar incluir la `Activity` de pruebas de `ui-test-manifest` en la build de release
+**Respuesta esperada:** Debe imprimir `"sin permiso amplio"`; revisar `merged_manifests` detecta permisos amplios inyectados transitivamente por dependencias externas que no aparecen en tu `AndroidManifest.xml` local.
 
 </details>
 
-### Tema 2: Finders, assertions y actions navegan el árbol semántico · Avanzado · 45 min
+### Tema 2: DataStore para preferencias consistentes y migrables · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- seleccionar el finder adecuado (`onNodeWithText`, `onNodeWithTag`, `onAllNodesWithText`) según la unicidad del nodo en el árbol semántico;
-- evitar fallos por ambigüedad cuando múltiples composables comparten texto o placeholder mediante `Modifier.testTag` o filtros semánticos;
-- encadenar `actions` y `assertions` deterministas sobre nodos individuales o colecciones de nodos.
+- Persistir preferencias de usuario de forma asíncrona y transaccional con Jetpack **Preferences DataStore** y observarlas como `Flow`.
+- Explicar por qué DataStore reemplaza a `SharedPreferences` eliminando bloqueos del hilo principal y lecturas inconsistentes.
+- Decidir con criterio técnico entre Preferences DataStore, Proto DataStore (esquema tipado) y Room (datos relacionales o colecciones).
 
-> **Problema real:** Un formulario tiene dos `TextField` cuyo placeholder o etiqueta dice `"Guardar"` o `"Editar"`. El test busca `onNodeWithText("Guardar").performTextInput(...)` y falla con `AssertionError: Expected exactly '1' node but found '2' nodes` cada vez que cambia el diseño o se añade un segundo campo.
+> **Problema real:** Una app guarda preferencias de tema y filtros con `SharedPreferences.edit().commit()` en el hilo principal y lee sus valores durante el arranque de Compose, causando ANRs en dispositivos lentos, condiciones de carrera al escribir desde dos corrutinas y pérdida de tipos cuando una clave cambia de `Int` a `String`.
 
-> **Modelo mental:** Los finders no buscan píxeles ni clases `View`; consultan el árbol semántico mediante predicados. Un finder singular (`onNode*`) exige cardinalidad exacta de 1: si encuentra 0 o 2 nodos aborta el test de inmediato para evitar falsos positivos.
+> **Modelo mental:** DataStore es un almacenamiento reactivo basado en corrutinas y `Flow`: cada llamada a `edit { ... }` ejecuta una transacción atómica fuera del hilo principal y emite automáticamente el nuevo estado a todos los observadores. Úsalo para conjuntos pequeños de pares clave-valor o configuraciones tipadas; para tablas, consultas o cientos de registros usa Room.
 
 #### Glosario del tema
 
-**Finder (`onNode*` / `onAllNodes*`)**
-- **Definición técnica:** Consulta sobre el `SemanticsTree` que localiza uno (`SemanticsNodeInteraction`) o varios (`SemanticsNodeInteractionCollection`) nodos que cumplen un `SemanticsMatcher`.
-- **En palabras sencillas:** El selector con el que le señalas al test exactamente qué botón o campo de texto quieres tocar o comprobar.
-- **Ejemplo:** `compose.onNodeWithTag("campo_titulo_tarea")` o `compose.onAllNodesWithText("Guardar")`.
-- **Error típico:** Usar `onNodeWithText` sobre textos dinámicos, traducidos o repetidos cuando existen varios nodos coincidentes.
+- **Preferences DataStore**
+  - **Definición técnica:** Implementación de Jetpack DataStore que guarda pares clave-valor tipados (`booleanPreferencesKey`, `stringPreferencesKey`) en un archivo binario mediante corrutinas y expone `Flow<Preferences>`.
+  - **En palabras sencillas:** El sucesor moderno de `SharedPreferences` que nunca traba la pantalla y avisa automáticamente cuando un ajuste cambia.
+  - **Ejemplo:** `context.ajustesDataStore.edit { it[altoContraste] = activo }` y `altoContrasteFlow`.
+  - **Error típico:** Crear múltiples instancias de `DataStore` apuntando al mismo archivo `"ajustes"` (por ejemplo, instanciándolo dentro de una clase en vez de usar el delegado `by preferencesDataStore(...)` a nivel superior), lo que lanza `IllegalStateException: There are multiple DataStores active for the same file`.
 
-**`Modifier.testTag`**
-- **Definición técnica:** Modificador que asigna una propiedad semántica `TestTag` estable al nodo sin alterar su apariencia visual ni lo que anuncian los lectores de pantalla.
-- **En palabras sencillas:** Una etiqueta invisible pensada para que tus tests identifiquen un componente sin ambigüedades aunque cambie el idioma o haya campos parecidos.
-- **Ejemplo:** `compose.onNodeWithTag("campo_titulo_tarea").performTextInput("Comprar leche")`.
-- **Error típico:** Abusar de `testTag` para todo en vez de consultar primero por texto visible o `contentDescription`, ocultando problemas reales de accesibilidad.
-
-**Assertion y Action**
-- **Definición técnica:** Operaciones encadenables sobre un `SemanticsNodeInteraction`: las actions simulan eventos de usuario (`performClick`, `performTextInput`) y las assertions verifican propiedades semánticas (`assertExists`, `assertTextEquals`, `assertCountEquals`).
-- **En palabras sencillas:** Los verbos de prueba: primero haces una acción sobre el nodo y luego compruebas que su estado o texto cambió como esperabas.
-- **Ejemplo:** `compose.onAllNodesWithText("Guardar").assertCountEquals(2)`.
-- **Error típico:** Llamar a `assertTextEquals` sobre un nodo con texto concatenado de varios hijos fusionados sin revisar cómo quedó el árbol semántico real.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  A[finder] -->|cero nodos| B[falla: no encontrado]
-  A -->|un nodo| C[assertion/action sobre ESE nodo]
-  A -->|varios nodos| D[falla: ambiguo, usa onAllNodes o testTag]
-```
-
-1. **Consulta por predicado sobre el árbol semántico:** Un *finder* singular (`onNodeWithText`, `onNodeWithTag`) recorre los nodos semánticos buscando coincidencias exactas de su predicado, no vistas Android tradicionales.
-2. **Cardinalidad estricta igual a 1:** Solo cuando coincide exactamente un nodo se ejecutan la *assertion* (`assertIsDisplayed`) o la *action* (`performClick`, `performTextInput`) sobre ese elemento concreto.
-3. **Fallo rápido en los extremos:** Si encuentra `0` nodos aborta porque el elemento no existe en pantalla; si encuentra `2` o más falla por ambigüedad para impedir que el test toque el control equivocado, obligándote a desambiguar con `Modifier.testTag` o `onAllNodes`.
+- **Proto DataStore**
+  - **Definición técnica:** Variante de DataStore respaldada por Protocol Buffers que valida un esquema fuertemente tipado en tiempo de compilación y facilita migraciones estructuradas.
+  - **En palabras sencillas:** Un DataStore con molde estricto para configuraciones complejas donde no quieres depender de nombres de clave en texto.
+  - **Ejemplo:** Guardar un objeto `PreferenciasConductor` con modo mapa, unidad de peso y filtros activos.
+  - **Error típico:** Intentar almacenar listas grandes o cachés relacionales (como 2000 entregas) dentro de DataStore en vez de Room, penalizando lectura y escritura completa del archivo en cada cambio.
 
 </details>
 
@@ -191,200 +143,205 @@ flowchart LR
 
 #### Implementación paso a paso
 
-```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app/src/androidTest/kotlin/com/academia/android
-```
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m13` · Ejecución: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest`.
 
 ```kotlin
-// app/src/androidTest/kotlin/com/academia/android/FormularioDobleTest.kt
-package com.academia.android
+package com.academia.ajustes
 
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.assertCountEquals
-import org.junit.Rule
-import org.junit.Test
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
-class FormularioDobleTest {
-    @get:Rule
-    val compose = createComposeRule()
+private val Context.ajustesDataStore by preferencesDataStore("ajustes")
 
-    @Test
-    fun `dos campos comparten placeholder, buscar por texto es ambiguo`() {
-        compose.setContent { PantallaFormularioDoble() }
-        // ambos campos muestran el placeholder "Guardar": onAllNodesWithText confirma la ambigüedad
-        compose.onAllNodesWithText("Guardar").assertCountEquals(2)
-    }
+class AjustesRepository(private val context: Context) {
+    private val altoContraste = booleanPreferencesKey("alto_contraste")
 
-    @Test
-    fun escribeEnElCampoDeTituloDeLaTareaNoEnElDeNota() {
-        compose.setContent { PantallaFormularioDoble() }
-        // dos campos comparten el placeholder "Guardar"; testTag es la única forma no ambigua
-        compose.onNodeWithTag("campo_titulo_tarea").performTextInput("Comprar leche")
-        compose.onNodeWithTag("campo_titulo_tarea").assertTextEquals("Comprar leche")
+    val altoContrasteFlow: Flow<Boolean> = context.ajustesDataStore.data
+        .map { it[altoContraste] ?: false }
+
+    suspend fun cambiarAltoContraste(activo: Boolean) {
+        context.ajustesDataStore.edit { it[altoContraste] = activo }
     }
 }
 ```
 
 ```bash
-# Gradle ejecuta el test instrumentado de Compose que usa testTag
-./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="com.academia.android.FormularioDobleTest"
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+./gradlew :app:compileDebugKotlin :app:testDebugUnitTest
+./gradlew :app:test
 ```
 
-> **Trampa común:** Reemplazar todos los `onNodeWithText` y `onNodeWithContentDescription` por `testTag` hace que tus pruebas pasen aunque un botón no tenga texto legible ni descripción para TalkBack; reserva `testTag` para desambiguar nodos similares o contenedores estructurales.
+> **Trampa común:** Declarar `private val Context.ajustesDataStore by preferencesDataStore("ajustes")` dentro del cuerpo de `AjustesRepository` en lugar de a nivel de archivo (*top-level*) crea una instancia distinta cada vez que se construye el repositorio, provocando un crash de DataStore por múltiples instancias sobre el mismo archivo.
 
 #### Ejercicio verificable 2
-Avanzado. En `FormularioDobleTest`, ¿qué ocurre si llamas `compose.onNodeWithText("Guardar").performTextInput("Comprar leche")` cuando `PantallaFormularioDoble` renderiza dos campos con `"Guardar"`?
+En `AjustesRepository`, ¿qué valor emite `altoContrasteFlow` la primera vez que se instala la app antes de llamar a `cambiarAltoContraste(...)`? Si ahora necesitas guardar el historial de 1500 entregas con búsqueda por cliente y estado, ¿deberías agregarlo a `ajustesDataStore` o a Room, y por qué?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-`onNodeWithText(...)` exige que exista exactamente un nodo coincidente en el árbol semántico. Al haber dos nodos con `"Guardar"`, la acción falla con `AssertionError` indicando que encontró 2 nodos cuando esperaba exactamente 1. Por eso se desambigua con `onNodeWithTag("campo_titulo_tarea")` o se verifica la colección con `onAllNodesWithText("Guardar")`.
+La primera vez la clave `alto_contraste` no existe, por lo que `it[altoContraste]` es `null` y el operador Elvis `?: false` hace que `altoContrasteFlow` emita `false`. El historial de 1500 entregas con búsquedas y filtros debe ir en **Room**, no en DataStore, porque DataStore reescribe el archivo completo en cada transacción y no soporta índices ni consultas SQL parciales.
 
 </details>
 
-**Respuesta esperada:** Lanza `AssertionError` porque `onNodeWithText` espera exactamente 1 nodo y encontró 2
+**Respuesta esperada:** Emite `false` por defecto; el historial de 1500 entregas con búsqueda corresponde a Room porque DataStore está diseñado para configuraciones pequeñas y no soporta consultas parciales ni índices.
 
 </details>
 
-### Tema 3: Semantics y clearAndSetSemantics definen qué percibe la accesibilidad · Avanzado · 45 min
+### Tema 3: Paging 3, estados de carga y RemoteMediator · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- explicar cómo `mergeDescendants = true` agrupa las propiedades semánticas de varios composables hijos en una sola unidad navegable;
-- decidir cuándo `clearAndSetSemantics` debe reemplazar la fusión automática por un enunciado único y coherente;
-- evaluar tarjetas y filas complejas pensando en la experiencia de lectura lineal en voz alta.
+- Implementar un `PagingSource` con cálculo correcto de `prevKey`, `nextKey` y `getRefreshKey` para cargar colecciones paginadas bajo demanda.
+- Distinguir los estados de carga (`LoadState.Loading`, `LoadState.Error`) para `refresh` y `append` en Compose con `collectAsLazyPagingItems`.
+- Explicar cuándo introducir `RemoteMediator` para combinar red paginada con Room como única fuente de verdad offline-first.
 
-> **Problema real:** Una tarjeta de tarea tiene un ícono de prioridad, el título `"Comprar leche"`, un separador `"·"` y la fecha `"hoy"`. Con `mergeDescendants` por defecto, TalkBack anuncia fragmentos inconexos o redundantes (`"ícono alerta, Comprar leche, punto, hoy"`), y un usuario con discapacidad visual tarda el doble en entender cada fila de la lista.
+> **Problema real:** Un endpoint devuelve 10 000 entregas históricas en una sola respuesta JSON; la app tarda segundos en descargar, dispara picos de memoria (`OutOfMemoryError`) y congela la UI. Al intentar paginar a mano con un contador `pagina++` en el ViewModel, aparecen duplicados, páginas saltadas al rotar y errores imposibles de reintentar limpiamente.
 
-> **Modelo mental:** El árbol de composición describe cómo se *dibuja* la pantalla; el árbol semántico describe cómo se *lee* y se *opera*. `mergeDescendants` junta piezas sueltas en una sola parada del lector, mientras `clearAndSetSemantics` borra esas piezas y redacta la frase exacta que debe oírse.
+> **Modelo mental:** Paging 3 automatiza la ventana deslizante de datos: `PagingSource` sabe cómo pedir una página dada una clave (`params.key`), `Pager` coordina precarga y caché en `viewModelScope` (`cachedIn`), y cuando necesitas soporte offline, `RemoteMediator` actúa como puente que descarga páginas remotas y las inserta en Room en una transacción mientras la UI siempre lee desde el `PagingSource` de Room.
+
+#### LA ANALOGÍA
+`PagingSource` carga una fuente; `Pager` expone `Flow<PagingData<T>>`; Compose consume
+con `collectAsLazyPagingItems`. `LoadState` distingue refresh y append. Cuando Room es
+la fuente de verdad, `RemoteMediator` trae páginas remotas y las escribe en una
+transacción. **Analogía:** el catálogo entrega bandejas bajo demanda; RemoteMediator
+repone el depósito local, no entrega directamente a cada pantalla.
 
 #### Glosario del tema
 
-**Árbol semántico (`SemanticsTree`)**
-- **Definición técnica:** Representación paralela al árbol de UI en Compose que expone roles, textos, estados, acciones y etiquetas consumidas por servicios de accesibilidad y el framework de pruebas.
-- **En palabras sencillas:** El mapa invisible de significados que acompaña a tu interfaz para que TalkBack y los tests entiendan qué es cada elemento.
-- **Ejemplo:** Inspeccionar `compose.onRoot(useUnmergedTree = true).printToLog("SEMANTICA")` para comparar nodos fusionados frente a no fusionados.
-- **Error típico:** Asumir que el orden visual en un `Row` o `Box` garantiza automáticamente un anuncio comprensible sin inspeccionar el árbol fusionado.
+- **`PagingSource<Key, Value>`**
+  - **Definición técnica:** Componente que define cómo recuperar páginas incrementales de una única fuente (red o Room) implementando `load(params)` y `getRefreshKey(state)`.
+  - **En palabras sencillas:** El proveedor que sabe traer "la página N" y avisar cuál es la anterior y la siguiente.
+  - **Ejemplo:** `EntregasPagingSource` devuelve `LoadResult.Page(data, prevKey, nextKey)` o `LoadResult.Error(error)`.
+  - **Error típico:** Lanzar excepciones no capturadas dentro de `load()` en lugar de capturarlas y retornar `LoadResult.Error(error)`, cerrando la app en vez de mostrar el botón de reintento.
 
-**`mergeDescendants = true`**
-- **Definición técnica:** Parámetro de `Modifier.semantics(mergeDescendants = true)` que combina las propiedades semánticas de los hijos no-fusionados dentro del nodo padre como una única entidad enfocable.
-- **En palabras sencillas:** Pegar varias etiquetas pequeñas (ícono, título, fecha) en una sola tarjeta para que el usuario no tenga que deslizar el dedo cuatro veces por fila.
-- **Ejemplo:** Componentes interactivos como `Button` o `Card(onClick = ...)` ya aplican fusión de descendientes por defecto.
-- **Error típico:** Activar `mergeDescendants` en un contenedor que incluye un sub-botón independiente (como borrar o editar), ocultando su acción individual dentro de la tarjeta.
+- **`RemoteMediator`**
+  - **Definición técnica:** Señalizador de Paging 3 que detecta cuando el `PagingSource` local (Room) se queda sin datos, descarga la siguiente página remota y la persiste atómicamente junto a sus claves remotas (`RemoteKeys`).
+  - **En palabras sencillas:** El repositor que rellena la base de datos local desde internet sin que la pantalla hable nunca con la red directamente.
+  - **Ejemplo:** Al llegar al final de las entregas cacheadas en Room, `RemoteMediator` pide la siguiente página a Retrofit y la inserta en una transacción `withTransaction`.
+  - **Error típico:** Usar `RemoteMediator` cuando no necesitas caché offline (añade complejidad innecesaria frente a un `PagingSource` de red directo).
 
-**`clearAndSetSemantics`**
-- **Definición técnica:** Modificador que descarta todas las propiedades semánticas aportadas por el nodo y sus descendientes y establece explícitamente un nuevo bloque de propiedades.
-- **En palabras sencillas:** Borrar los anuncios sueltos de los elementos internos de una tarjeta y reemplazarlos por una sola oración clara.
-- **Ejemplo:** `Modifier.clearAndSetSemantics { contentDescription = "Tarea: Comprar leche, vence hoy" }`.
-- **Error típico:** Usar `clearAndSetSemantics` en un contenedor con botones internos clicables y olvidar volver a exponer las acciones o roles necesarios, dejándolos inaccesibles.
-
-#### LA ANALOGÍA
-**Conceptos clave:** nodo semántico, `mergeDescendants`, `clearAndSetSemantics`, enunciado coherente.
-
-Cada composable puede aportar propiedades semánticas (texto, rol, estado) a un nodo; un contenedor con `mergeDescendants = true` combina las de sus hijos en un solo nodo navegable, útil para una tarjeta que debe anunciarse como una unidad. `clearAndSetSemantics` descarta la fusión automática y define manualmente la descripción completa, necesario cuando la fusión automática produce un orden o redundancia que no tiene sentido leído en voz alta.
-
-**Analogía:** la fusión automática es como leer en voz alta cada etiqueta de una caja por separado; `clearAndSetSemantics` es escribir una sola frase que resume el contenido de la caja de forma que tenga sentido escuchada de corrido.
-
-**Diagrama:**
-
-```mermaid
-flowchart LR
-  A[ícono + título + fecha] -->|mergeDescendants automático| B["ícono, Comprar leche, hoy" -- 3 anuncios sueltos]
-  A -->|clearAndSetSemantics manual| C["Tarea: Comprar leche, vence hoy" -- 1 anuncio coherente]
-```
-
-#### CÓMO FUNCIONA
-
-1. **Fusión automática con `mergeDescendants = true`:** Al activarse sobre un contenedor, Compose reúne las propiedades semánticas de los hijos (ícono, título `"Comprar leche"`, fecha `"hoy"`) en una sola parada enfocable, pero las concatena tal cual y puede producir anuncios fragmentados o redundantes en TalkBack.
-2. **Reemplazo controlado con `clearAndSetSemantics`:** Este modificador descarta por completo la semántica heredada de los hijos y escribe una única descripción coherente (`contentDescription = "Tarea: Comprar leche, vence hoy"`), evitando ruido de íconos decorativos o separadores visuales.
-3. **Precaución con controles interactivos:** Como `clearAndSetSemantics` borra todo lo que había debajo, solo debes aplicarlo cuando la tarjeta sea una unidad única o redeclarar explícitamente `role` y `customActions` si contiene controles internos activables.
+- **`cachedIn(viewModelScope)`**
+  - **Definición técnica:** Operador sobre `Flow<PagingData<T>>` que comparte y retiene las páginas ya cargadas dentro del ciclo de vida del `ViewModel`, sobreviviendo a cambios de configuración.
+  - **En palabras sencillas:** Guardar en el ViewModel las páginas que ya descargaste para no volver a pedir la página 1 cada vez que rotas el teléfono.
+  - **Ejemplo:** `Pager(PagingConfig(pageSize = 20)) { EntregasPagingSource(...) }.flow.cachedIn(viewModelScope)`.
+  - **Error típico:** Omitir `cachedIn(viewModelScope)` o aplicar `.map { ... }` después de `cachedIn`, provocando recargas completas o errores de doble recolección.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Objetivo observable
-Al finalizar podrás explicar cómo Compose fusiona (`mergeDescendants`) la semántica de un grupo de nodos hijos, y cuándo `clearAndSetSemantics` debe reemplazar esa fusión con una descripción manual coherente.
+#### Implementación paso a paso
 
-**Conocimiento previo:** `contentDescription` (Módulo 10, Tema 3 de este track); Tema 2 de este módulo (árbol semántico).
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m13` · Ejecución: `./gradlew :app:testDebugUnitTest --tests '*PagingSource*'`.
 
-> **Trampa común:** Aplicar `clearAndSetSemantics` sobre una fila completa que contiene un `Checkbox` o un botón secundario sin preservar su `role` o `customActions` provoca que TalkBack anuncie solo texto plano y el usuario no sepa cómo marcar o activar la acción.
+```kotlin
+package com.academia.paging
+
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
+
+data class Entrega(val id: Int)
+
+class EntregasPagingSource(
+    private val cargar: suspend (pagina: Int, tamano: Int) -> List<Entrega>
+) : PagingSource<Int, Entrega>() {
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Entrega> = try {
+        val pagina = params.key ?: 1
+        val datos = cargar(pagina, params.loadSize)
+        LoadResult.Page(
+            data = datos,
+            prevKey = if (pagina == 1) null else pagina - 1,
+            nextKey = if (datos.isEmpty()) null else pagina + 1,
+        )
+    } catch (error: Exception) {
+        LoadResult.Error(error)
+    }
+
+    override fun getRefreshKey(state: PagingState<Int, Entrega>): Int? =
+        state.anchorPosition?.let(state::closestPageToPosition)?.let { page ->
+            page.prevKey?.plus(1) ?: page.nextKey?.minus(1)
+        }
+}
+```
+
+```bash
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+./gradlew :app:testDebugUnitTest --tests '*PagingSource*'
+```
+
+> **Trampa común:** En `EntregasPagingSource`, si `cargar(pagina, params.loadSize)` devuelve una lista vacía, `nextKey` debe ser `null` para indicarle a Paging 3 que llegó al final de la colección; devolver `pagina + 1` incondicionalmente provoca un bucle infinito de peticiones vacías al servidor.
 
 #### Ejercicio verificable 3
-Avanzado. Tienes una tarjeta no interactiva con un ícono decorativo, el texto `"Comprar leche"` y un badge `"Hoy"`. ¿Qué diferencia práctica existe entre usar `Modifier.semantics(mergeDescendants = true) {}` y `Modifier.clearAndSetSemantics { contentDescription = "Tarea: Comprar leche, vence hoy" }`?
+En `EntregasPagingSource`, ¿qué valores exactos de `prevKey` y `nextKey` devuelve `load()` cuando: (1) se carga la primera página (`params.key == null`) y `cargar` devuelve 20 entregas, y (2) se carga la página `3` y `cargar` devuelve `emptyList()`? ¿Qué sucede si `cargar` lanza una `IOException`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-`mergeDescendants = true` concatena automáticamente las propiedades semánticas existentes de los hijos en un único nodo enfocable (lo cual puede incluir descripciones sueltas o poco naturales). `clearAndSetSemantics` elimina la semántica automática de los hijos y la sustituye por la frase exacta `"Tarea: Comprar leche, vence hoy"` definida manualmente.
+(1) Como `params.key` es `null`, `pagina` toma `1`; `prevKey` es `null` (no hay página anterior a la 1) y `nextKey` es `2` porque `datos` no está vacía. (2) En la página `3` con lista vacía, `prevKey` es `2` y `nextKey` es `null` (fin de paginación). Si `cargar` lanza una `IOException`, el bloque `catch` la convierte en `LoadResult.Error(error)` para que la UI muestre el estado de error y permita llamar a `retry()`.
 
 </details>
 
-**Respuesta esperada:** `mergeDescendants` combina automáticamente las propiedades de los hijos; `clearAndSetSemantics` las descarta y define una descripción manual única
+**Respuesta esperada:** (1) `prevKey = null`, `nextKey = 2`; (2) `prevKey = 2`, `nextKey = null`; ante una `IOException` retorna `LoadResult.Error(error)` en lugar de crashear la app.
 
 </details>
 
-### Tema 4: AccessibilityService y TalkBack consumen el árbol semántico en producción · Avanzado · 45 min
+### Tema 4: FCM, permiso de notificaciones y sincronización confiable · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- explicar cómo `AccessibilityService` y TalkBack recorren el árbol semántico sin interpretar píxeles;
-- auditar una pantalla detectando nodos interactivos sin `contentDescription` que quedarían anunciados como "botón sin etiqueta";
-- verificar el orden de navegación de TalkBack y validar la auditoría mediante tests unitarios automáticos.
+- Implementar un `FirebaseMessagingService` que renueve el token de forma segura y valide el payload entrante antes de actuar.
+- Tratar cada notificación push como una **señal de sincronización** que encola un trabajo único en `WorkManager` hacia la API autenticada y Room.
+- Configurar el permiso `POST_NOTIFICATIONS` en Android 13+ y declarar el servicio con `android:exported="false"` en el manifiesto.
 
-> **Problema real:** Una app publica una barra superior con tres `IconButton` (editar, compartir, más opciones) con `contentDescription = null`. Visualmente se ve limpia, pero un usuario ciego escucha tres veces `"Botón sin etiqueta"` seguido y no puede completar una tarea básica, además de generar alertas en Accessibility Scanner y Google Play pre-launch report.
+> **Problema real:** Una app confía ciegamente en el cuerpo JSON de un mensaje push para actualizar el estado de una entrega en pantalla o ejecuta una petición HTTP larga directamente dentro de `onMessageReceived`. En producción, los mensajes push llegan fuera de orden, se pierden en modo Doze o el sistema mata el proceso tras pocos segundos, dejando el estado local desincronizado.
 
-> **Modelo mental:** TalkBack no "ve" tu pantalla: lee un documento estructurado generado desde el `SemanticsTree`. Cada elemento interactivo sin descripción es un enlace en blanco, y el orden de lectura sigue la estructura de composición salvo que ajustes `traversalIndex` o `isTraversalGroup`.
+> **Modelo mental:** FCM es un timbre de puerta, no una base de datos ni una cola transaccional garantizada. Cuando suena el timbre (`onMessageReceived` con `envio_id`), la app valida el identificador y programa un trabajo idempotente en `WorkManager`; este consulta la API autenticada y actualiza Room, que sigue siendo la única fuente de verdad de la UI.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    F[FCM: envio_id] --> S[MessagingService]
+    S --> W[Trabajo único en WorkManager]
+    W --> A[API autenticada]
+    A --> R[Room: fuente local de verdad]
+    R --> U[UI observa Flow]
+    U -. no toma el push como estado final .-> F
+```
+
+1. **Recepción del aviso mínimo:** Cuando llega un push de FCM, `MessagingService.onMessageReceived` extrae únicamente el identificador (`envio_id`) en lugar de confiar en un payload que pudo llegar tarde, duplicado o fuera de orden.
+2. **Delegación a trabajo persistente:** El servicio encola un trabajo único e idempotente en `WorkManager` para que el sistema garantice su ejecución con red disponible y reintentos, sin bloquear ni expirar el breve presupuesto de tiempo de `onMessageReceived`.
+3. **Actualización desde la fuente real:** El worker consulta la API autenticada, persiste el estado oficial en Room y la UI reacciona automáticamente observando el `Flow` de Room, nunca tomando el mensaje push como verdad final.
 
 #### Glosario del tema
 
-**`AccessibilityService`**
-- **Definición técnica:** Servicio privilegiado de Android que recibe eventos de accesibilidad del sistema y consulta la jerarquía de nodos semánticos (`AccessibilityNodeInfo`) para asistir al usuario.
-- **En palabras sencillas:** El puente oficial del sistema operativo mediante el cual lectores de pantalla como TalkBack o Switch Access leen e interactúan con cualquier app.
-- **Ejemplo:** TalkBack lee la propiedad `contentDescription` y el `Role` publicados por cada nodo en Compose a través de esta API.
-- **Error típico:** Pensar que poner un `Text` visualmente cerca de un `IconButton` hace que TalkBack los asocie automáticamente sin fusión o descripción en el botón.
+- **Token de registro FCM (`onNewToken`)**
+  - **Definición técnica:** Identificador opaco emitido por Firebase Cloud Messaging que direcciona mensajes a una instancia concreta de la app y rota periódicamente al reinstalar, restaurar o limpiar datos.
+  - **En palabras sencillas:** La dirección postal temporal del teléfono que debes enviar a tu backend cada vez que cambia.
+  - **Ejemplo:** `onNewToken(token)` encola un envío autenticado al backend sin registrar el token en `Logcat`.
+  - **Error típico:** Registrar el token solo en el primer login y olvidar implementar `onNewToken`, dejando al usuario sin recibir notificaciones tras una rotación de token.
 
-**`contentDescription` en nodos interactivos**
-- **Definición técnica:** Propiedad semántica textual que describe el propósito de un elemento gráfico o control sin texto visible (`Icon`, `Image`, `IconButton`).
-- **En palabras sencillas:** La etiqueta de voz que explica qué hace un ícono cuando lo toca o enfoca alguien que no ve la pantalla.
-- **Ejemplo:** `NodoAuditado(id = "boton_volver", esInteractivo = true, contentDescription = "Volver")`.
-- **Error típico:** Asignar `contentDescription = "icono editar"` repitiendo la palabra "botón" o "ícono" (TalkBack ya anuncia el rol), o dejarlo `null` en controles clicables.
+- **Push como señal (*tickle / sync trigger*)**
+  - **Definición técnica:** Patrón donde el mensaje FCM solo transporta un identificador mínimo (`envio_id`) para disparar una sincronización autenticada con `WorkManager` en vez de enviar datos sensibles o estado completo.
+  - **En palabras sencillas:** El push solo avisa "hubo un cambio en el envío RF-42"; la app luego va a buscar la verdad al servidor seguro.
+  - **Ejemplo:** Validar `envioId.matches(Regex("RF-[0-9]+"))` y llamar a `SincronizacionEnvio.encolar(applicationContext, envioId)`.
+  - **Error típico:** Enviar datos personales o financieros dentro del payload del push (que atraviesa servidores de terceros y puede quedar en notificaciones) o ejecutar llamadas de red bloqueantes dentro de `onMessageReceived`.
 
-**Orden de recorrido (`traversalIndex`)**
-- **Definición técnica:** Secuencia en la que los servicios de accesibilidad mueven el foco elemento por elemento, basada por defecto en el orden del árbol de composición y configurable mediante `isTraversalGroup` y `traversalIndex`.
-- **En palabras sencillas:** El orden exacto en que TalkBack salta de un elemento al siguiente cuando el usuario desliza el dedo hacia la derecha.
-- **Ejemplo:** Usar `isTraversalGroup = true` en dos columnas paralelas para que TalkBack lea toda la columna izquierda antes de pasar a la derecha.
-- **Error típico:** Reposicionar visualmente elementos con `offset` o `ConstraintLayout` sin revisar si el foco de TalkBack salta de arriba hacia abajo de forma errática.
-
-#### LA ANALOGÍA
-**Conceptos clave:** `AccessibilityService`, TalkBack, orden de navegación, foco de accesibilidad.
-
-`AccessibilityService` es la API que TalkBack usa para recibir eventos del árbol semántico y anunciarlos mediante voz; no interpreta píxeles, solo la información semántica expuesta. El orden en que TalkBack navega sigue por defecto el orden del árbol de composición, que puede no coincidir con el orden visual si el layout usa superposición o reordenamiento visual sin ajustar la semántica. Un nodo interactivo (botón, ícono clicable) sin `contentDescription` se anuncia como "botón sin etiqueta", inutilizable para quien depende de voz.
-
-**Analogía:** TalkBack es un guía que solo puede describir lo que está etiquetado; un ícono sin descripción es una puerta sin cartel — el guía sabe que existe pero no puede decir para qué sirve.
-
-**Diagrama:**
-
-```
-┌── árbol semántico completo ──┐
-│  nodo 1: "Volver" (botón)      │
-│  nodo 2: sin contentDescription│ ◀── TalkBack anuncia "botón sin etiqueta"
-│  nodo 3: "Comprar leche"        │
-└─────────────────────────────────┘
-```
+- **Permiso `POST_NOTIFICATIONS` (Android 13+ / API 33)**
+  - **Definición técnica:** Permiso en tiempo de ejecución obligatorio desde Android 13 para mostrar notificaciones visibles al usuario (no impide recibir mensajes de datos silenciosos en `onMessageReceived`).
+  - **En palabras sencillas:** Desde Android 13 debes pedir permiso al usuario antes de mostrarle avisos en la barra de notificaciones.
+  - **Ejemplo:** Solicitar `Manifest.permission.POST_NOTIFICATIONS` contextualmente cuando el repartidor activa alertas de nuevas rutas.
+  - **Error típico:** Asumir que denegar `POST_NOTIFICATIONS` desactiva FCM por completo o pedirlo antes de que el usuario entienda qué notificaciones recibirá.
 
 </details>
 
@@ -392,126 +349,113 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```
-┌── árbol semántico completo ──┐
-│  nodo 1: "Volver" (botón)      │
-│  nodo 2: sin contentDescription│ ◀── TalkBack anuncia "botón sin etiqueta"
-│  nodo 3: "Comprar leche"        │
-└─────────────────────────────────┘
-```
 
-```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app/src/main/kotlin/com/academia/android
-```
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m13` · Ejecución: `./gradlew :app:processDebugMainManifest :app:testDebugUnitTest`.
+
 
 ```kotlin
-// app/src/main/kotlin/com/academia/android/AuditoriaAccesibilidad.kt
-package com.academia.android
+package com.academia.push
 
-data class NodoAuditado(val id: String, val esInteractivo: Boolean, val contentDescription: String?)
+import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.RemoteMessage
 
-/** Detecta nodos interactivos sin contentDescription, tal como los anunciaría TalkBack. */
-fun auditarArbol(nodos: List<NodoAuditado>): List<String> =
-    nodos.filter { it.esInteractivo && it.contentDescription.isNullOrEmpty() }.map { it.id }
-```
+class RutaFlowMessagingService : FirebaseMessagingService() {
+    override fun onNewToken(token: String) {
+        // En producción: encolar registro autenticado; nunca imprimir el token.
+        TokenPendiente.guardar(token)
+    }
 
-```bash
-./gradlew :app:compileDebugKotlin
-```
-
-```kotlin
-// app/src/test/kotlin/com/academia/android/AuditoriaAccesibilidadTest.kt
-package com.academia.android
-
-import kotlin.test.Test
-import kotlin.test.assertEquals
-
-class AuditoriaAccesibilidadTest {
-
-    private val pantallaResumen = listOf(
-        NodoAuditado(id = "boton_volver", esInteractivo = true, contentDescription = "Volver"),
-        NodoAuditado(id = "icono_editar", esInteractivo = true, contentDescription = null),
-        NodoAuditado(id = "texto_tarea", esInteractivo = false, contentDescription = null),
-        NodoAuditado(id = "icono_mas", esInteractivo = true, contentDescription = null),
-    )
-
-    @Test
-    fun `detecta solo nodos interactivos sin descripcion`() {
-        val problemas = auditarArbol(pantallaResumen)
-
-        assertEquals(listOf("icono_editar", "icono_mas"), problemas)
+    override fun onMessageReceived(message: RemoteMessage) {
+        val envioId = message.data["envio_id"] ?: return
+        if (!envioId.matches(Regex("RF-[0-9]+"))) return
+        SincronizacionEnvio.encolar(applicationContext, envioId)
     }
 }
 ```
 
 ```bash
-# Gradle ejecuta el test unitario real sobre la JVM
-./gradlew :app:testDebugUnitTest --tests "com.academia.android.AuditoriaAccesibilidadTest"
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+./gradlew :app:processDebugMainManifest :app:testDebugUnitTest
+./gradlew :app:test
+grep -R "MESSAGING_EVENT\|exported=\"false\"" app/build/intermediates/merged_manifests
 ```
 
-> **Trampa común:** Poner `contentDescription = "imagen decorativa"` en ilustraciones puramente estéticas satura al usuario de TalkBack con ruido innecesario; los elementos meramente decorativos no interactivos deben usar `contentDescription = null` (o `invisibleToUser()`), mientras que TODO nodo interactivo debe describir su acción.
+> **Trampa común:** Imprimir el token FCM con `Log.d("FCM", token)` en builds de producción expone credenciales de direccionamiento en logs del dispositivo; además, declarar el `FirebaseMessagingService` con `android:exported="true"` permite que apps maliciosas locales envíen intents falsificados a tu servicio. Decláralo siempre con `android:exported="false"`.
 
 #### Ejercicio verificable 4
-Avanzado. En `AuditoriaAccesibilidadTest`, `texto_tarea` tiene `esInteractivo = false` y `contentDescription = null`, pero `auditarArbol(pantallaResumen)` NO lo reporta como problema. ¿Por qué?
+En `RutaFlowMessagingService.onMessageReceived`, llegan dos mensajes de datos: el primero trae `envio_id = "RF-804"` y el segundo trae `envio_id = "../admin"`. ¿Qué hace el servicio con cada uno y por qué delega la descarga real a `WorkManager` en vez de llamar a Retrofit directamente dentro de `onMessageReceived`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-`auditarArbol` filtra con `it.esInteractivo && it.contentDescription.isNullOrEmpty()`. Un nodo no interactivo de texto ya expone su propiedad `text` en el árbol semántico (o si es un ícono decorativo con `contentDescription = null`, TalkBack debe ignorarlo). El defecto crítico ocurre en nodos interactivos (`esInteractivo = true`) sin etiqueta, porque TalkBack los anuncia como botón/control sin etiqueta.
+El primero cumple la expresión regular `RF-[0-9]+`, así que encola un trabajo único en `WorkManager` para sincronizar `RF-804`. El segundo falla la validación de formato y retorna de inmediato sin encolar nada (defensa contra inyección o payloads corruptos). Se delega a `WorkManager` porque `onMessageReceived` tiene una ventana de ejecución muy corta (~10–20 segundos) y no garantiza reintentos con backoff si no hay red en ese instante.
 
 </details>
 
-**Respuesta esperada:** Porque `texto_tarea` no es interactivo (`esInteractivo = false`); los nodos de texto exponen `text` y los decorativos no requieren `contentDescription`
+**Respuesta esperada:** Acepta `"RF-804"` y encola el trabajo en `WorkManager`; descarta `"../admin"` por no cumplir `RF-[0-9]+`. Delega a `WorkManager` para respetar el límite de tiempo de `onMessageReceived` y garantizar reintentos confiables ante falta de red.
 
 </details>
 
-### Tema 5: Animaciones de estado y visibilidad usan una especificación medible · Avanzado · 45 min
+### Tema 5: Interfaces adaptativas para teléfono, tablet y foldable · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- especificar animaciones de estado en Compose con `animateFloatAsState`, duración en milisegundos y curvas `Easing` explícitas;
-- calcular numéricamente el valor interpolado de una propiedad animada en un instante `t` dado;
-- verificar matemáticamente mediante tests unitarios el comportamiento de curvas como `LinearOutSlowInEasing` sin necesidad de emulador.
+- Adaptar navegación y distribución (`UNA_PANTALLA` vs `LISTA_Y_DETALLE`) según el tamaño real de la ventana (*Window Size Classes*) y no según el modelo de hardware.
+- Preservar la selección y los datos fuera del layout para que sobrevivan sin pérdidas al redimensionar en *split-screen* o desplegar un *foldable*.
+- Diseñar pruebas unitarias y de UI para verificar teléfono, tablet, pantalla dividida y posturas con bisagra.
 
-> **Problema real:** Un equipo ajusta una transición "a ojo" cambiando duraciones hasta que "se siente bien", provocando que elementos que entran en pantalla tarden 600 ms en desacelerar o usen una interpolación lineal robótica que se percibe lenta y desconectada en dispositivos de 60 Hz y 120 Hz.
+> **Problema real:** Una app comprueba `if (esTablet)` al iniciar y bloquea la orientación vertical. Cuando un repartidor abre la app en pantalla dividida (*split-screen*) junto a Google Maps o despliega un teléfono plegable, la interfaz se estira de forma ilegible, pierde la entrega seleccionada y coloca botones justo encima de la bisagra.
 
-> **Modelo mental:** Toda animación basada en tiempo en Compose es una función pura $f(t)$: toma el tiempo transcurrido dividido por `durationMillis`, lo pasa por una curva `Easing` (de `[0, 1]` a `[0, 1]`) y mezcla linealmente (`lerp`) el valor inicial hacia el objetivo.
+> **Modelo mental:** En Android moderno nunca diseñas para "teléfono" o "tablet": diseñas para el **tamaño actual de la ventana** (`Compact`, `Medium`, `Expanded`) y su postura física. La estructura visual cambia dinámicamente (barra inferior -> riel lateral, pantalla única -> lista + detalle), mientras el estado de selección permanece elevado en el ViewModel intacto ante cualquier transición.
+
+#### LA ANALOGÍA
+Diseño adaptativo responde al tamaño de la ventana, no al modelo del dispositivo.
+Compact suele usar una pantalla; medium/expanded puede usar lista y detalle simultáneos,
+con `NavigationSuiteScaffold` eligiendo barra o rail. Los datos y la selección viven
+fuera del layout para sobrevivir al cambio. **Analogía:** el mismo inventario se organiza
+en un mostrador pequeño o una bodega; no cambia el contenido, cambia su distribución.
+
+La decisión se reevalúa cuando cambia la ventana: una bisagra puede introducir una zona
+no utilizable, así que el ancho por sí solo no autoriza colocar controles sobre el
+pliegue. Teclado, foco y orden semántico deben conservar una secuencia comprensible
+aunque los componentes cambien de columna.
+
+```mermaid
+flowchart TD
+    W[Tamaño y postura actuales] --> C{Espacio útil}
+    C -->|Compacto| O[Una superficie + barra]
+    C -->|Medio| M[Rail o dos paneles si caben]
+    C -->|Expandido| E[Lista y detalle]
+    O --> S[Estado compartido fuera del layout]
+    M --> S
+    E --> S
+```
+
+#### CÓMO FUNCIONA
+La función pura `presentacion(ancho: Ancho)` desacopla la regla de decisión adaptativa de los widgets Compose, permitiendo verificar en tests unitarios rápidos que `COMPACTO` renderiza una sola superficie mientras `MEDIO` y `EXPANDIDO` habilitan lista y detalle simultáneos compartiendo el mismo estado de selección elevado.
 
 #### Glosario del tema
 
-**`animateFloatAsState`**
-- **Definición técnica:** API declarativa de Compose que crea y anima automáticamente un `State<Float>` cada vez que cambia `targetValue` usando el `AnimationSpec` indicado.
-- **En palabras sencillas:** Un estado flotante que, en lugar de saltar de golpe de `1.0f` a `0.4f`, recorre suavemente los valores intermedios cada vez que cambia su meta.
-- **Ejemplo:** `animateFloatAsState(targetValue = if (completada) 0.4f else 1.0f, animationSpec = tween(300, easing = LinearOutSlowInEasing), label = "opacidadTarea")`.
-- **Error típico:** Omitir el parámetro `label` o usar `remember { Animatable(...) }` con corrutinas manuales cuando un simple cambio de estado declarativo basta.
+- **Window Size Classes (`Compact`, `Medium`, `Expanded`)**
+  - **Definición técnica:** Puntos de corte estandarizados de ancho y alto de la ventana actual (por ejemplo, `< 600 dp` Compact, `600–839 dp` Medium, `>= 840 dp` Expanded) usados para decidir layouts adaptativos.
+  - **En palabras sencillas:** Categorías de espacio disponible en tu ventana ahora mismo, sin importar si estás en un celular, una tablet o media pantalla dividida.
+  - **Ejemplo:** Mapear `WindowWidthSizeClass` a `Ancho.COMPACTO`, `MEDIO` o `EXPANDIDO` para elegir `UNA_PANTALLA` o `LISTA_Y_DETALLE`.
+  - **Error típico:** Consultar el tamaño físico de la pantalla del dispositivo (`DisplayMetrics` globales) en vez de los límites de la ventana actual, rompiendo el modo *split-screen*.
 
-**`Easing` (`LinearOutSlowInEasing`)**
-- **Definición técnica:** Función matemática `transform(fraction: Float): Float` que mapea la fracción lineal de tiempo `[0, 1]` a una fracción no lineal de progreso visual.
-- **En palabras sencillas:** La curva de aceleración y frenado que decide si el movimiento arranca rápido y frena suave (`ease-out`) o va a velocidad constante (`LinearEasing`).
-- **Ejemplo:** `LinearOutSlowInEasing.transform(0.5f)` devuelve un progreso mayor a `0.5f` porque avanza rápido al inicio y desacelera al llegar al destino.
-- **Error típico:** Usar `LinearEasing` para transiciones de interfaz (entradas/salidas de tarjetas), generando sensación mecánica en vez de orgánica.
+- **`NavigationSuiteScaffold`**
+  - **Definición técnica:** Componente adaptativo de Material 3 que alterna automáticamente entre `NavigationBar` (inferior), `NavigationRail` (lateral) o `NavigationDrawer` según el tamaño de ventana.
+  - **En palabras sencillas:** Un contenedor inteligente que mueve tu menú de abajo hacia el costado cuando aparece más espacio horizontal.
+  - **Ejemplo:** Pasar los destinos de RutaFlow a `NavigationSuiteScaffold` para que en teléfono use barra inferior y en tablet riel lateral.
+  - **Error típico:** Duplicar la lógica de navegación y el estado seleccionado dentro de dos árboles completamente separados (`if (compact) PantallaA() else PantallaB()`), perdiendo la selección al redimensionar.
 
-**`tween(durationMillis, easing)`**
-- **Definición técnica:** `DurationBasedAnimationSpec` que interpola entre el valor inicial y final en exactamente `durationMillis` milisegundos siguiendo la curva `easing` especificada.
-- **En palabras sencillas:** Una animación con reloj fijo: sabes exactamente cuántos milisegundos tarda de principio a fin y con qué ritmo acelera o frena.
-- **Ejemplo:** `tween(durationMillis = 300, easing = LinearOutSlowInEasing)` para atenuar una tarea completada.
-- **Error típico:** Poner duraciones superiores a 400–500 ms en microinteracciones frecuentes, bloqueando visualmente la agilidad de la app.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  A[valor inicial] --> B[easing: fraccion_tiempo -> fraccion_progreso]
-  B --> C[valor interpolado en instante t]
-  C --> D[valor final al completarse duracion]
-```
-
-1. **Normalización del reloj:** En cada frame, `animateFloatAsState` con `tween(durationMillis, easing)` divide el tiempo transcurrido por `durationMillis` para obtener una fracción lineal entre `0` y `1`.
-2. **Transformación por curva `Easing`:** Esa fracción temporal pasa por la función de easing (por ejemplo `LinearOutSlowInEasing`), que acelera o desacelera el progreso visual para que el movimiento resulte natural y no robótico.
-3. **Interpolación hasta el destino:** Compose usa el progreso transformado para interpolar (`lerp`) entre el valor inicial y el final en el instante `t`, alcanzando exactamente el valor objetivo cuando el progreso llega a `1`.
+- **Postura / Bisagra (*FoldingFeature*)**
+  - **Definición técnica:** Información provista por Jetpack WindowManager sobre pliegues físicos (`separating`, `occluding`, orientación) para evitar colocar contenido interactivo sobre la bisagra de un dispositivo plegable.
+  - **En palabras sencillas:** Saber dónde se dobla la pantalla para poner la lista a un lado del pliegue y el detalle al otro.
+  - **Ejemplo:** Alinear la división de `ListDetailPaneScaffold` con los límites del `FoldingFeature`.
+  - **Error típico:** Bloquear `android:screenOrientation="portrait"` o `resizeableActivity="false"`, degradando la experiencia en tablets, foldables y ChromeOS y afectando las métricas de calidad de Google Play.
 
 </details>
 
@@ -520,134 +464,94 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/android/m13` · Ejecución: `./gradlew :app:testDebugUnitTest --tests '*Adaptive*' :app:connectedDebugAndroidTest`.
+
+
+```kotlin
+package com.academia.adaptive
+
+enum class Ancho { COMPACTO, MEDIO, EXPANDIDO }
+enum class Presentacion { UNA_PANTALLA, LISTA_Y_DETALLE }
+
+fun presentacion(ancho: Ancho): Presentacion = when (ancho) {
+    Ancho.COMPACTO -> Presentacion.UNA_PANTALLA
+    Ancho.MEDIO, Ancho.EXPANDIDO -> Presentacion.LISTA_Y_DETALLE
+}
+```
+
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app/src/main/kotlin/com/academia/android
+./gradlew :app:testDebugUnitTest --tests '*Adaptive*' :app:connectedDebugAndroidTest
 ```
 
-```kotlin
-// app/src/main/kotlin/com/academia/android/AnimacionTareaCompletada.kt
-package com.academia.android
-
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.runtime.Composable
-
-@Composable
-fun opacidadTareaCompletada(completada: Boolean): Float {
-    val opacidad by animateFloatAsState(
-        targetValue = if (completada) 0.4f else 1.0f,
-        animationSpec = tween(durationMillis = 300, easing = LinearOutSlowInEasing),
-        label = "opacidadTarea",
-    )
-    return opacidad
-}
-```
-
-```bash
-./gradlew :app:compileDebugKotlin
-```
-
-```kotlin
-// app/src/test/kotlin/com/academia/android/AnimacionTareaCompletadaTest.kt
-package com.academia.android
-
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import kotlin.test.Test
-import kotlin.test.assertTrue
-
-class AnimacionTareaCompletadaTest {
-
-    private fun valorInterpolado(inicial: Float, final: Float, duracionMs: Int, tiempoTranscurridoMs: Int): Float {
-        val fraccionTiempo = (tiempoTranscurridoMs.toFloat() / duracionMs).coerceAtMost(1f)
-        val fraccionProgreso = LinearOutSlowInEasing.transform(fraccionTiempo)
-        return inicial + (final - inicial) * fraccionProgreso
-    }
-
-    @Test
-    fun `LinearOutSlowInEasing progresa mas de la mitad antes de la mitad del tiempo`() {
-        val progresoAMitadTiempo = LinearOutSlowInEasing.transform(0.5f)
-
-        assertTrue(progresoAMitadTiempo > 0.5f, "ease-out debe progresar más de la mitad antes de la mitad del tiempo")
-    }
-
-    @Test
-    fun `a mitad de tiempo la opacidad esta mas cerca del final que con interpolacion lineal`() {
-        val valorConEasingReal = valorInterpolado(inicial = 1.0f, final = 0.4f, duracionMs = 300, tiempoTranscurridoMs = 150)
-        val valorLineal = 1.0f + (0.4f - 1.0f) * 0.5f // 0.7, el punto medio lineal sin easing
-
-        assertTrue(valorConEasingReal < valorLineal, "con LinearOutSlowInEasing, a mitad de tiempo ya debería estar más cerca de 0.4 que la interpolación lineal")
-    }
-}
-```
-
-```bash
-# Gradle ejecuta el test unitario real usando la función Easing real de Compose (sin emulador)
-./gradlew :app:testDebugUnitTest --tests "com.academia.android.AnimacionTareaCompletadaTest"
-```
-
-> **Trampa común:** Usar `animateFloatAsState` para animar una propiedad que solo afecta al dibujo o transformación (como `alpha`, `scale` o `translationY`) leyendo `Modifier.alpha(opacidad)` en fase de composición en lugar de `Modifier.graphicsLayer { alpha = opacidad }` dispara recomposición completa en cada fotograma.
+> **Trampa común:** Guardar `entregaSeleccionadaId` dentro de un `remember` local del panel de lista hace que al cambiar la ventana de `EXPANDIDO` a `COMPACTO` (por ejemplo, al cerrar un plegable) el nodo se desmonte y el usuario pierda la entrega que estaba consultando. Mantén el ID seleccionado en el `ViewModel` o en `rememberSaveable` por encima de la bifurcación de layout.
 
 #### Ejercicio verificable 5
-Avanzado. En `AnimacionTareaCompletadaTest`, si el valor inicial de opacidad es `1.0f`, el final es `0.4f` y `duracionMs = 300`, ¿el valor interpolado con `LinearOutSlowInEasing` a los `150 ms` será mayor o menor que `0.7f`?
+Un usuario abre la app en una tablet de 10 pulgadas en modo *split-screen* ocupando solo un tercio de la pantalla (`380 dp` de ancho), selecciona la entrega `"RF-12"` y luego arrastra el divisor hasta ocupar toda la pantalla (`960 dp`). ¿Qué valor de `Presentacion` debe devolver `presentacion(...)` antes y después del cambio, y dónde debe vivir `"RF-12"` para no perderse en la transición?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Será **menor** que `0.7f`. Como la opacidad desciende de `1.0f` a `0.4f` (`0.7f` es el punto medio lineal) y `LinearOutSlowInEasing.transform(0.5f) > 0.5f`, a mitad de tiempo la animación ya recorrió más de la mitad del trayecto hacia `0.4f`, ubicándose más cerca de `0.4f` (por ejemplo alrededor de `0.55f`–`0.6f`).
+A `380 dp` el ancho de ventana es `COMPACTO`, por lo que `presentacion(Ancho.COMPACTO)` devuelve `UNA_PANTALLA` (aunque el hardware sea una tablet). Al ampliar a `960 dp`, pasa a `EXPANDIDO` y devuelve `LISTA_Y_DETALLE`. Para que `"RF-12"` siga abierta en el panel de detalle tras el cambio, su ID debe vivir fuera del layout (en el `ViewModel` o estado elevado con `rememberSaveable`).
 
 </details>
 
-**Respuesta esperada:** Menor que `0.7f` (más cercano al valor final `0.4f` porque `LinearOutSlowInEasing` avanza más de la mitad en `t = 0.5`)
+**Respuesta esperada:** Pasa de `UNA_PANTALLA` (`COMPACTO`, 380 dp) a `LISTA_Y_DETALLE` (`EXPANDIDO`, 960 dp); el ID `"RF-12"` debe vivir en el `ViewModel` o estado elevado por encima del layout adaptativo.
 
 </details>
 
-### Tema 6: AnimatedContent y AnimationSpec especifican transiciones completas · Avanzado · 45 min
+### Tema 6: Credential Manager, passkeys y verificación en servidor · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- combinar animaciones de entrada y salida de contenido distinto mediante `AnimatedContent` y `transitionSpec` (`togetherWith`);
-- elegir entre `tween` (duración fija) y `spring` (dinámica física basada en `stiffness` y `dampingRatio`) según la interacción;
-- modelar numéricamente la convergencia y el sobrepaso (*overshoot*) de un resorte amortiguado con tests unitarios.
+- Implementar inicio de sesión con **Credential Manager** y passkeys (`GetPublicKeyCredentialOption`) consumiendo un reto (*challenge*) WebAuthn generado por el servidor.
+- Explicar el flujo criptográfico completo (challenge de un solo uso -> firma con clave privada local -> verificación de assertion en servidor).
+- Separar claramente la autenticación biométrica local del dispositivo de la emisión de sesión y autorización real del backend.
 
-> **Problema real:** Un contador o tarjeta animada con `tween` se interrumpe a mitad de camino cuando el usuario pulsa dos veces seguidas, generando un corte brusco en la velocidad. Con `spring`, la física conserva la velocidad actual al cambiar de objetivo, pero elegir un `dampingRatio` inadecuado hace que la UI rebote de forma mareante.
+> **Problema real:** Un equipo implementa "login biométrico" mostrando `BiometricPrompt` y, si devuelve `onAuthenticationSucceeded`, guarda `logueado = true` en local o envía el `userId` en texto plano al servidor. Un atacante con acceso a la red o a un dispositivo rooteado puede saltarse la biometría o suplantar cualquier usuario sin poseer ninguna clave criptográfica.
 
-> **Modelo mental:** `tween` es un tren con horario fijo: llega exactamente en $N$ milisegundos aunque cambies la estación a mitad del viaje; `spring` es un resorte real gobernado por rigidez (`stiffness`) y amortiguación (`dampingRatio`), cuya duración emerge de la física y absorbe interrupciones con continuidad natural.
-
-#### Glosario del tema
-
-**`AnimatedContent` y `transitionSpec`**
-- **Definición técnica:** Contenedor composable que anima la transición entre el composable del estado anterior y el del estado nuevo usando una `ContentTransform` (`enter togetherWith exit`).
-- **En palabras sencillas:** El escenario que coordina cómo sale el contenido viejo mientras entra el nuevo cuando cambia un estado o pantalla pequeña.
-- **Ejemplo:** `AnimatedContent(targetState = cantidad, transitionSpec = { fadeIn() togetherWith fadeOut() })`.
-- **Error típico:** No pasar `contentKey` cuando el `targetState` es un objeto complejo que cambia algún campo interno sin requerir reemplazo completo del bloque.
-
-**`spring(dampingRatio, stiffness)`**
-- **Definición técnica:** `FloatAnimationSpec` basado en un oscilador armónico amortiguado donde `stiffness` controla la rapidez de respuesta y `dampingRatio` controla la oscilación respecto al objetivo.
-- **En palabras sencillas:** La especificación física de un resorte donde decides qué tan tenso es (`stiffness`) y cuánto rebota (`dampingRatio`) antes de detenerse.
-- **Ejemplo:** `spring(dampingRatio = Spring.DampingRatioMediumBouncy)` para dar un rebote sutil en un cambio de contador.
-- **Error típico:** Combinar `dampingRatio < 1` (rebote) en elementos donde un sobrepaso negativo rompe el layout (por ejemplo, valores de `padding` o `alpha` fuera de `[0, 1]` sin acotar).
-
-**`dampingRatio` (subamortiguado vs sobreamortiguado)**
-- **Definición técnica:** Razón adimensional entre el amortiguamiento real y el amortiguamiento crítico ($2\sqrt{k \cdot m}$): `< 1` oscila sobre el objetivo, `= 1` (`NoBouncy`) converge lo más rápido posible sin rebotar, y `> 1` converge lentamente sin rebote.
-- **En palabras sencillas:** El freno del resorte: menor a 1 rebota; igual a 1 se detiene justo en seco; mayor a 1 llega más lento y sin pasarse.
-- **Ejemplo:** En `SimulacionSpringTest`, `dampingRatio = 0.3` supera `10.0`, mientras que `1.2` converge por debajo sin rebote.
-- **Error típico:** Usar `DampingRatioHighBouncy` en texto o tarjetas informativas serias donde el usuario percibe inestabilidad en vez de respuesta táctil.
+> **Modelo mental:** Una passkey usa criptografía asimétrica estándar (WebAuthn/FIDO2): el servidor genera un `challenge` aleatorio de un solo uso, Credential Manager desbloquea la clave privada del usuario en el dispositivo y firma el reto junto con el origen de la app, y el servidor verifica esa firma con la clave pública registrada antes de emitir un token de sesión. El cliente nunca "se aprueba a sí mismo".
 
 #### CÓMO FUNCIONA
 ```mermaid
-flowchart LR
-  A[tween: duracion fija] --> B[llega exactamente a los N ms]
-  C[spring: fisica simulada] --> D[converge segun stiffness y damping, sin duracion fija]
+sequenceDiagram
+    participant A as App Android
+    participant S as Servidor
+    participant C as Credential Manager
+    A->>S: solicita challenge de un solo uso
+    S-->>A: opciones WebAuthn y challenge
+    A->>C: getCredential(opciones)
+    C-->>A: respuesta firmada
+    A->>S: assertion completa
+    S-->>A: sesión si origen, firma y challenge son válidos
 ```
 
-1. **Trayectoria con reloj fijo (`tween`):** `tween` calcula cada frame en función de una duración exacta en milisegundos; si el objetivo cambia a mitad de recorrido, reinicia la curva desde cero sin heredar la inercia previa, lo que genera cortes visuales.
-2. **Trayectoria gobernada por física (`spring`):** `spring(dampingRatio, stiffness)` simula un resorte real dentro de `AnimatedContent` o `animate*AsState`: al interrumpirse conserva la velocidad en curso y redirige suavemente hacia el nuevo estado.
-3. **Convergencia emergente:** En `spring` no fijas una duración en milisegundos; `stiffness` controla qué tan rápido acelera hacia la meta y `dampingRatio` determina si rebota (subamortiguado) o se detiene sin oscilar (críticamente amortiguado).
+1. **Solicitud de reto único al servidor:** La app pide iniciar sesión y el backend genera un `challenge` criptográfico aleatorio de un solo uso junto con las opciones WebAuthn (`rpId`, credenciales permitidas), evitando ataques de repetición.
+2. **Firma local con Credential Manager:** La app pasa esas opciones a `CredentialManager.getCredential`; el dispositivo verifica al usuario (biometría o PIN) y firma el reto y el origen con la clave privada de la passkey sin que dicha clave salga nunca del equipo.
+3. **Verificación en el backend:** La app envía la *assertion* firmada al servidor, que valida el origen, la firma con la clave pública almacenada y la vigencia del `challenge` antes de emitir una sesión válida.
+
+#### Glosario del tema
+
+- **Passkey (WebAuthn / FIDO2)**
+  - **Definición técnica:** Credencial basada en criptografía de clave pública vinculada al dominio/app (*Relying Party*) donde la clave privada nunca abandona el gestor seguro del dispositivo y solo firma retos criptográficos del servidor.
+  - **En palabras sencillas:** Una llave digital resistente al phishing que reemplaza la contraseña y solo funciona en tu app y dominio auténticos.
+  - **Ejemplo:** `GetPublicKeyCredentialOption(opcionesJson)` devuelve un `PublicKeyCredential` con `authenticationResponseJson`.
+  - **Error típico:** Generar el `challenge` en el cliente Android o reutilizar el mismo reto entre intentos, permitiendo ataques de repetición (*replay attacks*).
+
+- **Credential Manager (`androidx.credentials`)**
+  - **Definición técnica:** API unificada de Jetpack que coordina el inicio de sesión con passkeys, contraseñas guardadas e inicios de sesión federados mediante proveedores del sistema.
+  - **En palabras sencillas:** La ventanilla única de Android para iniciar sesión con huella, passkeys o contraseñas sin integrar cinco SDKs distintos.
+  - **Ejemplo:** `CredentialManager.create(context).getCredential(context, request)`.
+  - **Error típico:** Pasar `applicationContext` en lugar de un `Activity` `Context` a `getCredential`, impidiendo que el sistema muestre la hoja modal de selección de credenciales.
+
+- **Digital Asset Links (`assetlinks.json`)**
+  - **Definición técnica:** Archivo JSON alojado en `https://<tu-dominio>/.well-known/assetlinks.json` que asocia criptográficamente tu dominio web con el `packageName` y la huella SHA-256 de tu app Android.
+  - **En palabras sencillas:** El certificado público en tu sitio web que demuestra que tu app Android pertenece legítimamente a ese dominio.
+  - **Ejemplo:** Incluir la huella SHA-256 de la clave de firma de Play en `assetlinks.json` para que las passkeys del dominio funcionen en la app.
+  - **Error típico:** Registrar solo la huella SHA-256 de `debug` y olvidar agregar la de `Play App Signing`, haciendo que las passkeys fallen al publicar en producción.
 
 </details>
 
@@ -656,108 +560,213 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `assetlinks.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/android/m13` · Ejecución: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest`.
+
+
+```kotlin
+package com.academia.identidad
+
+import android.content.Context
+import androidx.credentials.CredentialManager
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.GetPublicKeyCredentialOption
+import androidx.credentials.PublicKeyCredential
+
+class IniciarSesion(private val context: Context, private val api: IdentidadApi) {
+    suspend fun ejecutar(): String {
+        val opcionesJson = api.crearChallenge()
+        val request = GetCredentialRequest(
+            listOf(GetPublicKeyCredentialOption(opcionesJson))
+        )
+        val respuesta = CredentialManager.create(context).getCredential(context, request)
+        val passkey = respuesta.credential as? PublicKeyCredential
+            ?: error("tipo de credencial no soportado")
+        return api.verificarYCrearSesion(passkey.authenticationResponseJson)
+    }
+}
+```
+
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app/src/main/kotlin/com/academia/android
+./gradlew :app:compileDebugKotlin :app:testDebugUnitTest
+./gradlew :app:test
 ```
 
-```kotlin
-// app/src/main/kotlin/com/academia/android/TransicionListaTareas.kt
-package com.academia.android
-
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.runtime.Composable
-
-@Composable
-fun TransicionContadorTareas(cantidad: Int) {
-    AnimatedContent(
-        targetState = cantidad,
-        transitionSpec = {
-            fadeIn() togetherWith fadeOut()
-        },
-        label = "contadorTareas",
-    ) { valorObjetivo ->
-        // el tamaño del texto anima con un spring, no con duracion fija
-        TextoConSpring(valorObjetivo, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
-    }
-}
-```
-
-```bash
-./gradlew :app:compileDebugKotlin
-```
-
-```kotlin
-// app/src/main/kotlin/com/academia/android/SimulacionSpring.kt
-package com.academia.android
-
-import kotlin.math.sqrt
-
-/** Integra la ecuación de movimiento de un oscilador armónico amortiguado (método de Euler). */
-fun simularSpring(
-    valorInicial: Double,
-    valorFinal: Double,
-    stiffness: Double,
-    dampingRatio: Double,
-    pasos: Int = 20,
-    dt: Double = 0.016,
-): List<Double> {
-    var posicion = valorInicial
-    var velocidad = 0.0
-    val masa = 1.0
-    val dampingCoef = dampingRatio * 2 * sqrt(stiffness * masa)
-    val trayectoria = mutableListOf(posicion)
-    repeat(pasos) {
-        val desplazamiento = posicion - valorFinal
-        val fuerza = -stiffness * desplazamiento - dampingCoef * velocidad
-        val aceleracion = fuerza / masa
-        velocidad += aceleracion * dt
-        posicion += velocidad * dt
-        trayectoria.add(posicion)
-    }
-    return trayectoria
-}
-```
-
-```kotlin
-// app/src/test/kotlin/com/academia/android/SimulacionSpringTest.kt
-package com.academia.android
-
-import kotlin.test.Test
-import kotlin.test.assertTrue
-
-class SimulacionSpringTest {
-
-    @Test
-    fun `damping bajo rebota mas alla del objetivo antes de asentarse`() {
-        val trayectoria = simularSpring(valorInicial = 0.0, valorFinal = 10.0, stiffness = 200.0, dampingRatio = 0.3)
-
-        assertTrue(trayectoria.max() > 10.0, "con damping bajo el resorte debe sobrepasar el objetivo (rebote)")
-    }
-
-    @Test
-    fun `damping alto converge sin sobrepasar significativamente el objetivo`() {
-        val trayectoria = simularSpring(valorInicial = 0.0, valorFinal = 10.0, stiffness = 200.0, dampingRatio = 1.2)
-
-        assertTrue(trayectoria.max() <= 10.05, "con damping alto el resorte no debe sobrepasar significativamente el objetivo")
-    }
-}
-```
-
-> **Trampa común:** Usar un `spring` con rebote (`dampingRatio < 1f`) para animar `alpha` o `Dp` de altura/margen sin restringir el rango produce errores de `IllegalArgumentException` (en `Dp` negativos) o parpadeos visuales cuando la curva sobrepasa `1.0f`.
+> **Trampa común:** No capturar `GetCredentialCancellationException` ni `NoCredentialException` al llamar a `getCredential(...)` hace que, si el usuario cierra el selector de passkey o aún no tiene una creada en el dispositivo, la app sufra un cierre inesperado en vez de ofrecer el flujo alternativo de registro o inicio de sesión.
 
 #### Ejercicio verificable 6
-Avanzado. En `SimulacionSpring.kt`, si necesitas que una tarjeta se desplace rápido a su posición final pero **sin rebotar nunca** más allá del objetivo, ¿qué valor de `dampingRatio` de `Spring` debes usar?
+En `IniciarSesion.ejecutar()`, el servidor envía `opcionesJson` con un `challenge`, `CredentialManager` devuelve `passkey.authenticationResponseJson` y el cliente lo envía a `api.verificarYCrearSesion(...)`. ¿Qué tres verificaciones mínimas debe hacer el servidor antes de emitir la sesión, y por qué la app no puede simplemente aceptar el resultado de `getCredential()` como prueba suficiente de sesión?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Debes usar amortiguamiento crítico: `Spring.DampingRatioNoBouncy` (`1.0f`). Es el punto exacto donde el resorte alcanza la posición objetivo en el menor tiempo posible sin oscilar ni sobrepasar el valor final.
+El servidor debe verificar: (1) que el `challenge` firmado coincide con el que emitió recientemente y que no fue usado antes (consumirlo una sola vez), (2) que el origen/RP ID corresponde a la app o dominio autorizado, y (3) que la firma criptográfica es válida usando la clave pública almacenada para ese usuario. La app no puede confiar solo en `getCredential()` porque el cliente corre en un dispositivo bajo control del usuario y solo el backend puede emitir sesiones confiables.
 
 </details>
 
-**Respuesta esperada:** `Spring.DampingRatioNoBouncy` (`1.0f`, amortiguamiento crítico)
+**Respuesta esperada:** El servidor debe validar `challenge` de un solo uso, origen/RP ID y firma criptográfica con la clave pública registrada; el cliente nunca puede autootorgarse una sesión sin verificación en backend.
 
 </details>
+
+### Tema 7: Play Integrity API: comprobar en el servidor que la petición viene de tu app real · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Preparar un `StandardIntegrityTokenProvider` al inicio de la app y solicitar un token de integridad vinculado a una acción concreta mediante `requestHash`.
+- Diseñar la lógica de decisión en el servidor tras decodificar el veredicto con Google (`appRecognitionVerdict`, `deviceRecognitionVerdict`, `requestHash`).
+- Aplicar respuestas graduadas (`ACEPTAR`, `VERIFICAR_EXTRA`, `RECHAZAR`) sin bloquear innecesariamente a usuarios legítimos ni exceder cuotas de la API.
+
+> **Problema real:** Un grupo de atacantes reempaqueta el APK de RutaFlow para falsificar confirmaciones de entrega y cobrar bonos fraudulentos enviando peticiones `POST /entregas` desde scripts o dispositivos manipulados. Las validaciones hechas dentro de la app Android son triviales de parchear en el APK modificado.
+
+> **Modelo mental:** Play Integrity es una atestación criptográfica firmada por Google y verificada exclusivamente en tu servidor. Al ligar cada token a un `requestHash` derivado de la acción (`codigo|epochSegundos`), el servidor confirma simultáneamente que la app no fue alterada (`PLAY_RECOGNIZED`), el estado del dispositivo y que el token no fue robado de otra petición anterior.
+
+#### LA ANALOGÍA
+**Conceptos clave:** atestación, token de integridad, nonce o `requestHash`, veredicto de app (`appRecognitionVerdict`), de dispositivo (`deviceRecognitionVerdict`) y de cuenta, decodificación en servidor.
+
+Flujo de una **solicitud estándar**:
+
+1. La app prepara el proveedor con `prepareIntegrityToken` (una vez, al iniciar).
+2. Al confirmar la entrega, pide un token con un **`requestHash`**: el hash de los datos de la acción (envío, hora). Así el token solo sirve para esa acción.
+3. El servidor envía el token a la API `decodeIntegrityToken` de Google y recibe el **veredicto**.
+4. El servidor compara el `requestHash` y decide.
+
+| Veredicto | Valor esperado |
+|---|---|
+| app | `PLAY_RECOGNIZED`: la app es la tuya, sin modificar |
+| dispositivo | contiene `MEETS_DEVICE_INTEGRITY` |
+| cuenta | `LICENSED` si la cuenta obtuvo la app desde Play |
+
+La decisión **siempre** se toma en el servidor: la app nunca decide si es confiable.
+
+**Analogía:** es el sello de seguridad de un documento que el banco revisa en su oficina, no el cliente en su casa. La analogía falla en que un sello válido no dice que la persona sea honesta, solo que el documento es auténtico.
+
+**Límite de uso:** no bloquees todo ante un veredicto negativo: hay dispositivos legítimos sin la integridad más alta. Usa la señal para pedir verificación extra o revisar, no como única defensa. La API tiene cuotas diarias.
+
+```mermaid
+sequenceDiagram
+    participant A as App del conductor
+    participant P as Play Integrity
+    participant S as API RutaFlow
+    participant G as Google (decode)
+    A->>P: request(requestHash de la entrega)
+    P-->>A: token
+    A->>S: POST /entregas + token
+    S->>G: decodeIntegrityToken
+    G-->>S: veredicto
+    S->>S: compara requestHash y decide
+```
+
+#### CÓMO FUNCIONA
+Al iniciar la app, `Integridad.preparar()` calienta el proveedor estándar una sola vez para minimizar latencia. Cuando el conductor confirma una entrega, `tokenParaEntrega` calcula el `SHA-256` de `"$codigo|$epochSegundos"`, obtiene un token firmado para ese `requestHash` y lo envía al backend; allí `decidir()` evalúa el veredicto descifrado por Google en orden estricto: coincidencia de hash, integridad del binario y confianza del dispositivo.
+
+#### Glosario del tema
+
+- **`requestHash` (vinculación de acción)**
+  - **Definición técnica:** Resumen criptográfico (como SHA-256) de los parámetros críticos de una solicitud de negocio incluido al pedir un token estándar de Play Integrity para impedir su reutilización en otra operación.
+  - **En palabras sencillas:** Grabar el número de envío y la hora dentro del sello de seguridad para que no puedan despegarlo y pegarlo en otro envío.
+  - **Ejemplo:** `MessageDigest.getInstance("SHA-256").digest("$codigo|$epochSegundos".toByteArray())`.
+  - **Error típico:** Pedir un token con un `requestHash` vacío o fijo, permitiendo que un atacante reutilice un token legítimo capturado para aprobar entregas distintas.
+
+- **Veredictos de integridad (`appRecognitionVerdict` / `deviceRecognitionVerdict`)**
+  - **Definición técnica:** Campos del JSON devuelto por `decodeIntegrityToken` en el servidor que indican si el binario coincide con el firmado por Play (`PLAY_RECOGNIZED`) y si el dispositivo cumple integridad básica o fuerte (`MEETS_DEVICE_INTEGRITY`).
+  - **En palabras sencillas:** El informe que Google entrega a tu servidor diciendo si la app es auténtica y si el teléfono parece confiable.
+  - **Ejemplo:** `veredicto.app != "PLAY_RECOGNIZED" -> Decision.RECHAZAR`.
+  - **Error típico:** Evaluar el veredicto dentro de la app Android en vez del servidor, o rechazar permanentemente todos los dispositivos que solo fallen `MEETS_STRONG_INTEGRITY` sin ofrecer verificación adicional.
+
+- **Solicitud estándar (`StandardIntegrityManager`)**
+  - **Definición técnica:** Modo recomendado de Play Integrity API que separa una preparación inicial (`prepareIntegrityToken`) de solicitudes rápidas posteriores (`request`), reduciendo latencia y consumo de cuota.
+  - **En palabras sencillas:** Precalentar el canal una vez al abrir la app para que pedir sellos en acciones críticas sea casi instantáneo.
+  - **Ejemplo:** `IntegrityManagerFactory.createStandard(contexto)` preparado al arrancar y reutilizado al confirmar entregas.
+  - **Error típico:** Llamar a `prepareIntegrityToken` justo antes de cada petición HTTP, sumando segundos de latencia innecesaria en cada confirmación.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m13` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/android/m13` · Ejecución: `./gradlew bundleRelease   # sube el .aab a la pista de prueba interna de Play Console`.
+
+
+```kotlin
+package co.rutaflow.conductor.integridad
+
+import android.content.Context
+import com.google.android.play.core.integrity.IntegrityManagerFactory
+import com.google.android.play.core.integrity.StandardIntegrityManager.*
+import java.security.MessageDigest
+import kotlinx.coroutines.tasks.await
+
+class Integridad(contexto: Context, private val numeroProyecto: Long) {
+    private val gestor = IntegrityManagerFactory.createStandard(contexto)
+    private var proveedor: StandardIntegrityTokenProvider? = null
+
+    suspend fun preparar() { // una vez, al iniciar la app
+        proveedor = gestor.prepareIntegrityToken(
+            PrepareIntegrityTokenRequest.builder().setCloudProjectNumber(numeroProyecto).build()).await()
+    }
+
+    suspend fun tokenParaEntrega(codigo: String, epochSegundos: Long): String {
+        val hash = MessageDigest.getInstance("SHA-256")
+            .digest("$codigo|$epochSegundos".toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        val token = requireNotNull(proveedor).request(
+            StandardIntegrityTokenRequest.builder().setRequestHash(hash).build()).await()
+        return token.token()
+    }
+}
+```
+
+```kotlin
+package co.rutaflow.api
+
+// Respuesta ya decodificada por la API de Google (playintegrity.googleapis.com/v1/{paquete}:decodeIntegrityToken).
+data class Veredicto(val requestHash: String, val app: String, val dispositivo: List<String>)
+
+enum class Decision { ACEPTAR, VERIFICAR_EXTRA, RECHAZAR }
+
+fun decidir(veredicto: Veredicto, hashEsperado: String): Decision = when {
+    veredicto.requestHash != hashEsperado -> Decision.RECHAZAR       // token de otra acción
+    veredicto.app != "PLAY_RECOGNIZED" -> Decision.RECHAZAR          // app modificada o desconocida
+    "MEETS_DEVICE_INTEGRITY" !in veredicto.dispositivo -> Decision.VERIFICAR_EXTRA
+    else -> Decision.ACEPTAR
+}
+```
+
+```bash
+./gradlew bundleRelease   # sube el .aab a la pista de prueba interna de Play Console
+# instala desde Play en un dispositivo de prueba y confirma una entrega
+```
+
+```text
+App instalada desde Play en un dispositivo real: veredicto app PLAY_RECOGNIZED, dispositivo [MEETS_DEVICE_INTEGRITY] y decisión ACEPTAR.
+La misma app instalada con un APK modificado: app UNRECOGNIZED_VERSION y decisión RECHAZAR.
+Un token reutilizado para otra entrega: requestHash distinto y decisión RECHAZAR.
+```
+
+> **Trampa común:** Probar Play Integrity instalando la app directamente con `./gradlew installDebug` desde Android Studio siempre producirá `UNRECOGNIZED_VERSION` en `appRecognitionVerdict`, porque el APK no fue distribuido ni firmado por Google Play. Para pruebas reales, sube el `.aab` a una pista de prueba interna en Play Console e instálala desde la tienda.
+
+#### Ejercicio verificable 7
+Observa la función `decidir(veredicto, hashEsperado)` en el servidor. ¿Qué `Decision` devuelve para cada uno de estos casos?
+1. `requestHash` coincide, `app = "PLAY_RECOGNIZED"`, `dispositivo = ["MEETS_BASIC_INTEGRITY"]` (sin `MEETS_DEVICE_INTEGRITY`).
+2. `requestHash` coincide, `app = "UNRECOGNIZED_VERSION"`, `dispositivo = ["MEETS_DEVICE_INTEGRITY"]`.
+3. `requestHash` no coincide, `app = "PLAY_RECOGNIZED"`, `dispositivo = ["MEETS_DEVICE_INTEGRITY"]`.
+
+<details>
+<summary>Ver solución comentada</summary>
+
+1. `VERIFICAR_EXTRA`: el hash y el binario son válidos, pero falta `MEETS_DEVICE_INTEGRITY`, así que en vez de bloquear a un posible dispositivo legítimo sin certificación completa, se pide verificación adicional.
+2. `RECHAZAR`: el binario fue modificado o instalado fuera de Play (`UNRECOGNIZED_VERSION`).
+3. `RECHAZAR`: el `requestHash` distinto indica un intento de reutilizar un token emitido para otra entrega o momento.
+
+</details>
+
+**Respuesta esperada:** (1) `VERIFICAR_EXTRA`, (2) `RECHAZAR`, (3) `RECHAZAR`.
+
+</details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *RutaFlow con permisos mínimos, datos paginados/offline, push reconciliado, interfaz adaptativa y autenticación resistente a replay* en `~/labs/android/m13`. En el [Módulo 14: Compose Master](/curso/android/14) tomarás exactamente esta base para construir **Compose Master — pruebas, accesibilidad y animación**.

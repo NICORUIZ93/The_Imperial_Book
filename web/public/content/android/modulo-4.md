@@ -1,6 +1,8 @@
 # Módulo 4: Networking con Retrofit/Ktor
 
 
+> **De dónde venimos:** En el [Módulo 3: Gestión de estado](/curso/android/3) cerraste *Pantalla con UDF completo: eventos de usuario → ViewModel → StateFlow → UI*. Ahora abres `~/labs/android/m4` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Networking con Retrofit/Ktor**.
+
 ## Aprende construyendo
 
 > **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`:
@@ -71,6 +73,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m4` · Archivo/entorno `app/src/main/kotlin/com/academia/android/ApiService.kt` · Estado previo: arrancas limpio en `~/labs/android/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android api`.
+
 ```
 ┌── interface ApiService ────────────────────┐
 │  @GET("tareas")                                 │
@@ -205,6 +210,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m4` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TareasViewModelConErrores.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m4` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── Petición HTTP ──────────────────────────────────┐
 │  ├─ éxito                    → EstadoUI.Exito(datos)  │
@@ -316,6 +324,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m4` · Archivo/entorno `app/src/main/kotlin/com/academia/android/ClienteHttpConInterceptores.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m4` · Ejecución: `jwebserver -p 8000 -d "$PWD/api" &`.
+
 ```
 ┌── addInterceptor(auth) PRIMERO ────────────────┐
 │ request → [agrega header Authorization] → [logging]  │
@@ -385,3 +396,5 @@ El servidor **sí** recibe el encabezado `Authorization` porque `authInterceptor
 **Respuesta esperada:** El servidor sí recibe el encabezado `Authorization`, pero Logcat no lo muestra porque `loggingInterceptor` corrió antes que `authInterceptor`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *App que consume una API real con estados loading/error/success explícitos* en `~/labs/android/m4`. En el [Módulo 5: Room](/curso/android/5) tomarás exactamente esta base para construir **Persistencia local con Room**.

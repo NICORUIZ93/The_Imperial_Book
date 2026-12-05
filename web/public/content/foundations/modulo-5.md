@@ -1,2158 +1,2008 @@
-# Módulo 5: Sistemas operativos, concurrencia, Linux y contenedores
+# Módulo 5: Testing, depuración, Git y CI
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 (con `jcmd`) y bash 5.2.21 en Linux (Ubuntu 24.04, x86_64, 2 núcleos), procps-ng 4.0.4 (`ps`, `top`, `free`), strace 6.8, lsof 4.95.0, curl 8.5.0, H2 2.3.232, Docker Engine 29.9.3 y Docker Compose v5.7.1. Todas las transcripciones son literales y se ejecutaron como el usuario sin privilegios `estudiante`, en `/home/estudiante/labs/m8` (tu `~/labs/m8`). Los PID, las fechas, los identificadores de contenedor y los tiempos medidos cambian en cada máquina. El equipo de referencia no tenía acceso a Docker Hub: por eso la imagen base de las capturas, `rutaflow/jdk-base:25`, se creó localmente con `jlink` a partir del mismo OpenJDK 25.0.5.1. En tu equipo usa `eclipse-temurin:25-jdk`; las salidas de `docker build` con esa imagen no se capturaron. El `compose.yaml` del proyecto se validó con `docker compose config`, pero no se levantó.
-
-Hasta ahora construiste un inventario, lo protegiste con pruebas y seguridad y separaste su arquitectura. En este
-módulo miras **debajo** del código: quién entrega CPU y memoria, cómo dos tareas se estorban, cómo investigar un
-servicio en Linux y qué hace realmente Docker. El objetivo no es memorizar comandos, sino formar un modelo mental
-para diagnosticar sistemas reales.
+**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64, Gradle 8.14.3 (ejecutado sobre el JDK 21 y compilando con el JDK 25 por *toolchain*), JUnit 6.0.3, JaCoCo 0.8.15, H2 2.3.232, google-java-format 1.33.0 y Git 2.43.0. Si instalas Gradle hoy, usa la versión 9.9 o posterior: las órdenes y la salida de este módulo son las mismas salvo detalles de formato. Las bibliotecas se resolvieron desde una copia local de Maven Central con las mismas versiones; en tu equipo Gradle las descargará la primera vez. Todas las transcripciones son literales de esa ejecución, en la carpeta de práctica `/home/estudiante/labs` (tu `~/labs`). Los commits se hicieron con autor y fecha fijos para que los hashes sean reproducibles: si repites los pasos, tus hashes y fechas serán distintos. El workflow de GitHub Actions del Tema 4 no se ejecutó en GitHub: se validó su YAML y sus órdenes se ejecutaron en un clon limpio local.
 
 Al terminar este módulo podrás:
-- inspeccionar un proceso, sus descriptores y sus llamadas al sistema, y detenerlo con la señal adecuada;
-- reproducir una condición de carrera con hilos y corregirla con una sección crítica mínima;
-- diagnosticar un servicio Linux por sus permisos, su puerto, su memoria y su log;
-- construir una imagen que se ejecuta sin root, guarda datos en un volumen y respeta un límite de memoria;
-- provocar un interbloqueo y eliminarlo con un orden global de recursos.
+- reproducir y corregir un defecto con una prueba de regresión;
+- construir una suite JUnit con Gradle, con pruebas unitarias y de integración sobre H2;
+- resolver un conflicto de merge explicando la intención de ambos cambios;
+- configurar CI para ejecutar formato, análisis y pruebas en cada pull request.
 
-**Qué necesitas saber antes:** sistema operativo, programa, proceso, PID, terminal y comando (Módulo 0, Tema 1);
-shell, argumento y código de salida (Módulo 0, Tema 4); entrada y salida estándar y tubería (Módulo 0, Tema 5);
-métodos, clases y records (Módulo 1); puerto, localhost, cliente y servidor y `jwebserver` (Módulo 3, Tema 1); JDBC
-con H2 y registro con `java.util.logging` (Módulo 4).
+**Qué necesitas saber antes:** casos de prueba, `assert` y excepciones (Módulo 1, Tema 1); métodos (Módulo 1, Tema 4); records y colecciones (Módulo 2). No hace falta saber SQL ni Gradle: el Tema 2 explica lo justo.
 
-**Esquema del módulo:**
-1. El sistema operativo como administrador y frontera.
-2. Memoria y concurrencia sin magia.
-3. Linux como entorno observable.
-4. Contenedores: aislamiento reproducible.
-5. Problemas clásicos de concurrencia: filósofos y lectores-escritores.
-6. Proyecto 8: inventario operable en un contenedor.
 
+> **De dónde venimos:** En el [Módulo 4: Algoritmos clásicos](/curso/foundations/4) cerraste *Planificador de entregas con orden de carga estable, tiempos mínimos por Dijkstra, ruta heurística medida contra la exacta y README con complejidad y límites*. Ahora abres `~/labs/foundations/m5` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Testing, depuración, Git y CI**.
 
 ## Aprende construyendo
 
 
-### Tema 1: El sistema operativo como administrador y frontera · Avanzado · 60 min
+### Tema 1: Depurar con evidencia, no con cambios aleatorios · Intermedio · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- explicar qué hace el núcleo y por qué un programa le pide todo mediante llamadas al sistema;
-- lanzar un proceso en segundo plano, inspeccionarlo con `ps` y listar sus descriptores en `/proc`;
-- detenerlo con una señal y deducir qué señal recibió a partir de su código de salida;
-- escribir un programa que atienda `SIGTERM` y se apague sin dejar trabajo a medias.
+- reproducir un defecto con el caso más pequeño posible y escribir tu hipótesis antes de tocar el código;
+- leer una traza de pila (*stack trace*) de arriba hacia abajo y ubicar la línea que falló y la que la llamó;
+- detener un programa con el depurador `jdb` en un punto de interrupción e inspeccionar sus variables;
+- dejar evidencia con `java.util.logging` y cerrar cada corrección con una prueba de regresión.
 
-**Conceptos clave:** núcleo, llamada al sistema, descriptor de archivo, redirección, proceso en segundo plano, señal, ps, kill
+**Conceptos clave:** defecto, síntoma, reproducción, hipótesis, traza de pila, depurador, punto de interrupción, registro, prueba de regresión
 
 #### El problema
-El cálculo de rutas de RutaFlow tarda varios minutos con miles de paradas. La coordinadora lo deja corriendo en el
-servidor y sigue trabajando en la misma terminal. Luego necesita saber si sigue vivo, dónde escribe sus mensajes y
-cómo detenerlo sin dañar los datos. Ver solo el archivo `.java` no responde ninguna de esas preguntas.
+La coordinadora de RutaFlow abre el reporte de la mañana y ve los envíos **entregados** en la lista de pendientes.
+Alguien propone «cambiar cosas hasta que salga bien». Ese camino arregla por casualidad o rompe otra parte. ¿Cómo
+encuentras la causa real con evidencia y cómo te aseguras de que el error no vuelva?
 
-Este tema usa lo que ya conoces: **sistema operativo**, **proceso**, **PID** y **terminal** tienen ficha en el
-Módulo 0, Tema 1; **shell** y **código de salida**, en el Módulo 0, Tema 4; **entrada estándar y salida estándar**,
-en el Módulo 0, Tema 5. Aquí no se redefinen.
+Este tema usa lo que ya conoces: **caso de prueba**, **caso límite**, **excepción** y **assert** tienen su ficha en
+el Módulo 1, Tema 1. Aquí no se redefinen.
 
 #### Glosario del tema
 
-**núcleo (kernel)**
-- **Definición técnica:** parte del sistema operativo que se ejecuta con privilegio máximo; controla CPU, memoria y dispositivos y atiende las peticiones de los procesos.
-- **En palabras sencillas:** el único empleado con llave de todas las salas; los demás le piden lo que necesitan.
-- **Dónde se rompe la comparación:** no aparece en `ps` como un proceso más; trabaja por debajo de todos ellos.
-- **Ejemplo:** `uname -r` muestra su versión; en el equipo de referencia, `6.18.44-fc-v819`.
-- **Error típico:** creer que Java escribe directamente en el disco; la JVM siempre se lo pide al núcleo.
+**defecto y síntoma**
+- **Definición técnica:** un defecto (*bug*) es la instrucción incorrecta en el código; el síntoma es el comportamiento observable que produce al ejecutarse.
+- **En palabras sencillas:** el síntoma es la fiebre; el defecto es la infección que la causa.
+- **Dónde se rompe la comparación:** un mismo defecto puede dar síntomas distintos según los datos, y algunos defectos no dan ningún síntoma hasta mucho después.
+- **Ejemplo:** síntoma: el reporte muestra `obtenido: [RF-102]`; defecto: la línea 6 de `Envios.java` compara con `"entregado"`.
+- **Error típico:** «arreglar» el síntoma (filtrar la salida a mano) y dejar el defecto vivo en el código.
 
-**llamada al sistema**
-- **Definición técnica:** petición formal que un proceso hace al núcleo para usar un recurso protegido: abrir un archivo (`openat`), escribir (`write`), cerrar (`close`) o crear procesos.
-- **En palabras sencillas:** un trámite en ventanilla: el proceso no entra al archivero; pide y el núcleo responde.
-- **Dónde se rompe la comparación:** un trámite tarda minutos; una llamada tarda microsegundos, aunque cuesta más que una suma.
-- **Ejemplo:** `IO.println("registro guardado")` terminó en `write(1</dev/pts/0>, "registro guardado\n", 18) = 18` (Problema resuelto 1.2).
-- **Error típico:** buscar el fallo en Java cuando lo rechazó el núcleo: `AccessDeniedException` es la respuesta del núcleo, traducida por Java.
+**reproducción**
+- **Definición técnica:** conjunto mínimo de pasos y datos que provoca el síntoma de forma repetible.
+- **En palabras sencillas:** la receta para hacer que el error aparezca siempre, a voluntad.
+- **Dónde se rompe la comparación:** algunos errores dependen del tiempo o del orden de ejecución y no salen en cada intento; ahí la receta incluye esas condiciones.
+- **Ejemplo:** `java Reproducir.java` con dos envíos muestra `esperado: [RF-101]` y `obtenido: [RF-102]`.
+- **Error típico:** intentar depurar con la base de datos completa de producción en vez de reducir el caso a dos o tres datos.
 
-**descriptor de archivo**
-- **Definición técnica:** número entero que el núcleo entrega a un proceso al abrir un archivo, una terminal o una conexión; el proceso lo usa en las llamadas siguientes.
-- **En palabras sencillas:** la ficha del guardarropa: entregas la ficha 3 y te devuelven tu abrigo.
-- **Dónde se rompe la comparación:** cada proceso tiene su propia numeración; el 3 de un proceso no es el 3 de otro.
-- **Ejemplo:** todo proceso nace con 0 (entrada estándar), 1 (salida estándar) y 2 (salida de errores, *stderr*); el siguiente archivo abierto recibe el menor número libre. La JVM ya ocupa el 3 con sus propios módulos.
-- **Error típico:** abrir archivos sin cerrarlos; al llegar al límite aparece `FileSystemException: a.txt: Too many open files`. Usa `try (...)` para cerrarlos siempre.
+**hipótesis**
+- **Definición técnica:** explicación concreta y comprobable de la causa del síntoma, escrita antes de cambiar el código.
+- **En palabras sencillas:** tu sospecha en una línea, lo bastante precisa para poder demostrar que es falsa.
+- **Dónde se rompe la comparación:** a diferencia de una corazonada, una hipótesis dice qué experimento la confirma o la descarta.
+- **Ejemplo:** «el filtro compara con el estado equivocado; si imprimo los estados, veré `[pendiente]` y aun así no saldrá».
+- **Error típico:** escribir una hipótesis vaga («algo falla en el filtro») que ningún experimento puede descartar.
 
-**redirección**
-- **Definición técnica:** instrucción del shell que conecta un descriptor del proceso con un archivo antes de ejecutarlo: `>` redirige el 1, `2>` el 2 y `2>&1` envía el 2 adonde ya apunta el 1.
-- **En palabras sencillas:** cambiar la dirección del correo: lo que iba a la terminal llega a un archivo.
-- **Dónde se rompe la comparación:** el programa no se entera del cambio; sigue escribiendo en su descriptor 1.
-- **Ejemplo:** con `java Lento.java > proceso.log 2>&1 &`, los descriptores 1 y 2 apuntan a `proceso.log`.
-- **Error típico:** invertir el orden (`2>&1 > proceso.log`): los errores siguen saliendo por la terminal.
+**traza de pila**
+- **Definición técnica:** informe que Java imprime cuando una excepción termina el programa (*stack trace*); empieza con el tipo y el mensaje de la excepción y sigue con una línea `at` por cada llamada activa, de la más interna a la más externa.
+- **En palabras sencillas:** el rastro de migas que dice por qué métodos pasó el programa hasta caerse.
+- **Dónde se rompe la comparación:** se lee de arriba hacia abajo: la causa inmediata está en la **primera** línea `at`; las siguientes dicen quién la llamó.
+- **Ejemplo:** la traza de `Bodega.java` empieza con `IllegalArgumentException: Stock insuficiente`, lanzada en la línea 11.
+- **Error típico:** saltar hasta la última línea `at` (el `main`) y buscar el error ahí, cuando la falla nació arriba.
 
-**proceso en segundo plano**
-- **Definición técnica:** proceso lanzado con `&` al final del comando; el shell no espera a que termine y devuelve el control de inmediato. La variable `$!` guarda su PID.
-- **En palabras sencillas:** dejar la lavadora funcionando mientras haces otra cosa en la casa.
-- **Dónde se rompe la comparación:** si cierras la terminal, el shell suele terminar también sus procesos en segundo plano.
-- **Ejemplo:** al lanzar `Lento.java`, bash respondió `[1] 7629`: trabajo número 1, PID 7629.
-- **Error típico:** escribir con un `BufferedWriter` sin `flush()` ni `close()` y ver el log vacío: el texto se queda en memoria hasta acumular suficiente.
+**depurador**
+- **Definición técnica:** programa que ejecuta otro paso a paso y permite pausarlo, inspeccionar variables y avanzar; el JDK trae `jdb`, que trabaja sobre clases compiladas con `javac -g`.
+- **En palabras sencillas:** un control remoto con pausa y lupa para mirar el programa por dentro mientras corre.
+- **Dónde se rompe la comparación:** el depurador no adivina la causa; solo te deja mirar. Sin hipótesis, solo das pasos sin rumbo.
+- **Ejemplo:** `jdb -sourcepath . -classpath clases Bodega` abre el depurador y espera órdenes en el prompt `>`.
+- **Error típico:** confundir `next` (ejecuta la línea sin entrar en métodos) con `step` (entra en el método llamado).
 
-**señal**
-- **Definición técnica:** notificación asíncrona que el núcleo entrega a un proceso. Cada una tiene nombre y número: `SIGINT` (2) es Ctrl+C, `SIGKILL` (9) obliga a terminar y `SIGTERM` (15) lo pide.
-- **En palabras sencillas:** un timbre: `SIGTERM` dice «por favor, cierra»; `SIGKILL` es cortar la luz.
-- **Dónde se rompe la comparación:** `SIGKILL` no se puede atender ni ignorar; el proceso no alcanza a guardar nada.
-- **Ejemplo:** tras `kill -TERM`, `echo $?` mostró `143`, es decir 128 + 15.
-- **Error típico:** usar `kill -9` como primera opción: el proceso muere sin cerrar archivos ni terminar el envío en curso.
+**punto de interrupción**
+- **Definición técnica:** marca que hace que el depurador pause la ejecución al llegar a una línea o método; en `jdb` se crea con `stop in Clase.metodo` o `stop at Clase:línea`, y en un IDE con un clic junto al número de línea.
+- **En palabras sencillas:** un «alto» pintado en el camino: el programa corre normal hasta ahí y se detiene.
+- **Dónde se rompe la comparación:** si la marca está en un método que se llama varias veces, el programa se detiene en **cada** llamada.
+- **Ejemplo:** `stop in Bodega.retirar` responde `Deferring breakpoint Bodega.retirar.`: queda pendiente hasta que la clase se cargue.
+- **Error típico:** arrancar en producción un servidor con el depurador habilitado (`-agentlib:jdwp`): cualquiera que llegue a ese puerto puede pausarlo y leer sus datos.
 
-**ps y kill**
-- **Definición técnica:** `ps` lista procesos con las columnas que pides (`-o pid,ppid,stat,etime,command`); `kill` envía una señal a un PID, por defecto `SIGTERM`.
-- **En palabras sencillas:** `ps` es la lista de asistencia; `kill` es el timbre de una puerta concreta.
-- **Dónde se rompe la comparación:** pese al nombre, `kill` solo entrega la señal; el proceso decide qué hacer, salvo con `SIGKILL`.
-- **Ejemplo:** `ps -o pid,ppid,stat,etime,command -p "$PID"` mostró el estado `Sl` (dormido, con varios hilos) y como padre el PID de la terminal.
-- **Error típico:** usar un PID viejo: `kill -TERM 999999` responde `bash: kill: (999999) - No such process`.
+**registro**
+- **Definición técnica:** mensajes con nivel (`FINE`, `INFO`, `WARNING`, `SEVERE`) que un programa escribe mientras corre; el JDK trae `java.util.logging`, y en proyectos grandes se usa SLF4J con Logback, con niveles `DEBUG`, `INFO`, `WARN` y `ERROR`.
+- **En palabras sencillas:** la bitácora del programa: deja anotado qué hizo y con qué datos, aunque nadie esté mirando.
+- **Dónde se rompe la comparación:** una bitácora se lee completa; un registro se filtra por nivel, y por defecto `java.util.logging` oculta los niveles por debajo de `INFO`.
+- **Ejemplo:** `logger.warning("stock bajo en A-1")` escribe una línea con nivel `WARNING` y el mensaje.
+- **Error típico:** usar `IO.println` para depurar y olvidarlo en el código; un registro se apaga cambiando el nivel, sin borrar líneas.
+
+**prueba de regresión**
+- **Definición técnica:** caso de prueba que reproduce un defecto ya encontrado; falla mientras el defecto existe y pasa cuando se corrige, y se conserva para siempre.
+- **En palabras sencillas:** una alarma instalada justo donde ya entró el ladrón, por si vuelve.
+- **Dónde se rompe la comparación:** no protege contra defectos nuevos, solo contra el regreso de uno conocido.
+- **Ejemplo:** `PruebaRegresion.java` falla con `AssertionError: se esperaba [RF-101] y llegó [RF-102]` antes de la corrección.
+- **Error típico:** escribir la prueba **después** de corregir; entonces nunca la viste fallar y no sabes si detecta el defecto.
 
 #### CÓMO FUNCIONA
-El sistema operativo tiene dos zonas. En la zona de usuario viven los procesos: tu programa, la terminal, el shell.
-En la zona del núcleo vive el único código que toca el hardware. La frontera entre ambas son las llamadas al sistema.
+Depurar es un experimento, no una búsqueda a ciegas. Partes de un **síntoma**, lo **reproduces** con pocos datos y
+aíslas la parte del código que lo produce. Luego escribes una **hipótesis**, diseñas un **experimento** que la pueda
+descartar y solo entonces conoces la **causa**. Antes de corregir, escribes la **prueba de regresión** y la ves fallar.
 
-1. El shell pide al núcleo crear un proceso y, si hay redirección, conecta sus descriptores 1 y 2 a un archivo.
-2. La JVM abre archivos con `openat`; el núcleo comprueba permisos y devuelve el menor descriptor libre.
-3. Cada `IO.println` o escritura en un archivo se convierte en una llamada `write` sobre un descriptor.
-4. Cuando llega una señal, el núcleo interrumpe al proceso: si tiene un manejador, lo ejecuta; si no, lo termina. La JVM trae su propio manejador para `SIGTERM` y `SIGINT`: ejecuta los *shutdown hooks* del programa y luego sale.
-5. Al terminar, el núcleo informa al padre un código: si murió por la señal N, el shell muestra 128 + N. La JVM imita esa regla: tras `SIGTERM` sale con 143 aunque haya cerrado ordenadamente.
+| Herramienta | Qué es | Qué haces con ella |
+|---|---|---|
+| Traza de pila | Informe de la excepción | La lees de arriba hacia abajo para hallar la línea que falló y quién la llamó |
+| `IO.println` con `[...]` | Salida temporal | Muestras un valor exacto en un punto, con sus límites visibles |
+| `jdb` | Depurador del JDK | Pausas, inspeccionas variables y subes al método que llamó |
+| `java.util.logging` | Registro con niveles | Dejas evidencia permanente con datos, sin depender de mirar la pantalla |
 
 ```mermaid
 flowchart LR
-    SHELL["shell (bash)"] -->|"crea y redirige 1 y 2"| PROC["proceso java Lento.java"]
-    PROC -->|"openat / write / close"| KERNEL["núcleo"]
-    KERNEL -->|"descriptor 3"| PROC
-    KERNEL --> DISK["disco: proceso.log"]
-    KERNEL --> CPU["CPU y memoria"]
-    KILL["kill -TERM PID"] -->|"señal 15"| KERNEL
-    KERNEL -->|"entrega la señal"| PROC
-    PROC -->|"código 143 = 128 + 15"| SHELL
+    S["síntoma"] --> R["reproducir"] --> I["aislar"] --> H["hipótesis"]
+    H --> E["experimento"] --> C["causa"] --> T["prueba de regresión"] --> F["corrección"]
+    E -. "la descarta" .-> H
 ```
 
 #### Problema resuelto 1.1
-Lanza un cálculo de ruta largo en segundo plano, comprueba que vive, mira adónde escribe y detenlo con `SIGTERM`.
+El reporte de pendientes de RutaFlow muestra envíos entregados. Encuentra la causa con evidencia, escribe una prueba
+de regresión que falle y corrige el defecto.
 
 **Razonamiento:**
-1. Hace falta un programa que tarde: el cálculo `vecinoMasCercano` con miles de paradas y una pausa inicial.
-2. El `&` lo deja en segundo plano; `$!` guarda su PID para no copiarlo a mano.
-3. `ps -p` informa su estado; `/proc/PID/fd` muestra a qué apunta cada descriptor.
-4. `kill -TERM` lo detiene y `wait` recupera su código de salida.
+1. Reproducir: armar la ruta más pequeña que muestra el síntoma, un pendiente y un entregado.
+2. Hipótesis en una línea, antes de abrir el editor: «el filtro compara con el estado equivocado».
+3. Experimento: imprimir cada estado entre corchetes para ver el texto exacto, con sus espacios.
+4. Prueba de regresión primero; corrección después; la misma prueba debe pasar.
+
+Este es el código con el defecto. `Envio.java` define el dato y `Envios.java`, el filtro:
 
 ```java
-// Ruta.java — cálculo de ruta mínimo de RutaFlow
-import java.util.ArrayList;
-import java.util.Comparator;
+// Envio.java — un envío con su guía y su estado
+record Envio(String guia, String estado) {}
+```
+
+```java
+// Envios.java — filtra los envíos pendientes de una ruta (versión con defecto)
 import java.util.List;
 
-class Ruta {
-    record Parada(String guia, double latitud, double longitud) {}
-
-    /** Heurística educativa O(n²); no afirma encontrar la ruta óptima. */
-    static List<Parada> vecinoMasCercano(double origenLat, double origenLon, List<Parada> paradas) {
-        List<Parada> pendientes = new ArrayList<>(paradas);
-        List<Parada> ordenadas = new ArrayList<>();
-        double lat = origenLat, lon = origenLon;
-        while (!pendientes.isEmpty()) {
-            final double desdeLat = lat, desdeLon = lon;
-            Parada elegida = pendientes.stream()
-                    .min(Comparator.comparingDouble(p -> Math.hypot(p.latitud() - desdeLat, p.longitud() - desdeLon)))
-                    .orElseThrow();
-            ordenadas.add(elegida);
-            pendientes.remove(elegida);
-            lat = elegida.latitud();
-            lon = elegida.longitud();
-        }
-        return ordenadas;
+class Envios {
+    static List<Envio> listarPendientes(List<Envio> envios) {
+        return envios.stream().filter(envio -> envio.estado().equals("entregado")).toList();
     }
 }
 ```
 
 ```java
-// Lento.java — un cálculo de ruta que tarda lo suficiente para observarlo
-void main() throws InterruptedException {
-    List<Ruta.Parada> paradas = new ArrayList<>();
-    for (int i = 0; i < 3000; i++) {
-        paradas.add(new Ruta.Parada("RF-" + i, i * 0.01, i * 0.01));
+// Reproducir.java — reproduce el defecto con el caso más pequeño posible
+void main() {
+    List<Envio> ruta = List.of(
+            new Envio("RF-101", "pendiente"),
+            new Envio("RF-102", "entregado"));
+    for (Envio envio : ruta) {
+        IO.println("revisando " + envio.guia() + " estado: [" + envio.estado() + "]");
     }
-    IO.println("pid=" + ProcessHandle.current().pid() + " paradas=" + paradas.size());
-    Thread.sleep(30_000);
-    List<Ruta.Parada> ruta = Ruta.vecinoMasCercano(0, 0, paradas);
-    IO.println("primera parada: " + ruta.getFirst().guia());
+    List<Envio> resultado = Envios.listarPendientes(ruta);
+    IO.println("esperado: [RF-101]");
+    IO.println("obtenido: " + resultado.stream().map(Envio::guia).toList());
 }
 ```
 
 ```text
-$ echo $$
-7624
-$ java Lento.java > proceso.log 2>&1 &
-[1] 7629
-$ PID=$!
-$ sleep 2
-$ ps -o pid,ppid,stat,etime,command -p "$PID"
-  PID  PPID STAT     ELAPSED COMMAND
- 7629  7624 Sl         00:04 java Lento.java
-$ cat proceso.log
-pid=7629 paradas=3000
-$ ls -l /proc/$PID/fd
-total 0
-lrwx------ 1 estudiante estudiante 64 Nov 24 23:22 0 -> /dev/pts/0
-l-wx------ 1 estudiante estudiante 64 Nov 24 23:22 1 -> /home/estudiante/labs/m8/proceso.log
-l-wx------ 1 estudiante estudiante 64 Nov 24 23:22 2 -> /home/estudiante/labs/m8/proceso.log
-lr-x------ 1 estudiante estudiante 64 Nov 24 23:22 3 -> /usr/lib/jvm/java-25-openjdk-amd64/lib/modules
-$ kill -TERM "$PID"
-$ wait "$PID"
-[1]+  Exit 143                java Lento.java > proceso.log 2>&1
-$ echo $?
-143
+$ java Reproducir.java
+revisando RF-101 estado: [pendiente]
+revisando RF-102 estado: [entregado]
+esperado: [RF-101]
+obtenido: [RF-102]
+```
+
+El experimento descarta otra sospecha común: los datos están bien escritos (`[pendiente]`, sin mayúsculas ni
+espacios). La hipótesis queda confirmada: el filtro deja pasar justo el estado contrario. Ahora la prueba de regresión:
+
+```java
+// PruebaRegresion.java — falla mientras el defecto exista
+void main() {
+    List<Envio> ruta = List.of(
+            new Envio("RF-101", "pendiente"),
+            new Envio("RF-102", "entregado"));
+    List<String> guias = Envios.listarPendientes(ruta).stream().map(Envio::guia).toList();
+    if (!guias.equals(List.of("RF-101"))) {
+        throw new AssertionError("se esperaba [RF-101] y llegó " + guias);
+    }
+    IO.println("regresión cubierta: solo se listan pendientes");
+}
+```
+
+```text
+$ java PruebaRegresion.java
+Exception in thread "main" java.lang.AssertionError: se esperaba [RF-101] y llegó [RF-102]
+	at PruebaRegresion.main(PruebaRegresion.java:8)
+```
+
+La corrección cambia una sola palabra en la línea 6 de `Envios.java`:
+
+```java
+// Envios.java — filtra los envíos pendientes de una ruta
+import java.util.List;
+
+class Envios {
+    static List<Envio> listarPendientes(List<Envio> envios) {
+        return envios.stream().filter(envio -> envio.estado().equals("pendiente")).toList();
+    }
+}
+```
+
+```text
+$ java PruebaRegresion.java
+regresión cubierta: solo se listan pendientes
 ```
 
 **Explicación por partes.**
-- `Ruta.java`: es el cálculo de ruta del curso. Con 3000 paradas compara cada parada pendiente en cada paso. Es una clase normal porque `Lento.java` la usa desde otro archivo.
-- `Lento.java`, líneas 3–6: crea 3000 paradas en diagonal. Línea 7: `ProcessHandle.current().pid()` es el PID que el núcleo le asignó al proceso.
-- `Lento.java`, línea 8: la pausa de 30 segundos te da tiempo de observar el proceso antes de que calcule.
-- `echo $$` muestra el PID de la terminal (`7624`); `ps` confirma que es el padre (columna `PPID`).
-- `STAT` vale `Sl`: `S`, el proceso duerme dentro de `Thread.sleep`; `l`, tiene varios hilos, porque la JVM arranca los suyos además de `main`. `ELAPSED` cuenta el tiempo vivo.
-- `/proc/7629/fd` muestra los descriptores: el 0 sigue en la terminal (`/dev/pts/0`), el 1 y el 2 van al log y el 3 es el archivo de módulos del JDK, que la JVM abre al arrancar.
-- `wait` espera al hijo y deja su código en `$?`: `143` significa «terminó por la señal 15». Bash escribe `Exit 143` y no `Terminated` porque la JVM atendió la señal y salió por su cuenta con ese código.
+- `Envio.java`: un record con guía y estado. Los cuatro archivos van en la misma carpeta; Java encuentra `Envio` y `Envios` por su nombre.
+- `Envios.java`, línea 6: `stream().filter(...)` conserva los envíos cuya condición es verdadera y `toList()` los junta; con `"entregado"` conserva los equivocados.
+- `Reproducir.java`, líneas 3–5: dos envíos bastan; con uno de cada estado, el síntoma se ve a simple vista.
+- `Reproducir.java`, línea 7: los corchetes alrededor del estado harían visible un espacio sobrante: `[pendiente ]`.
+- `Reproducir.java`, línea 11: `map(Envio::guia)` convierte cada envío en su guía para imprimir solo eso.
+- `PruebaRegresion.java`, líneas 7–9: si la lista no es la esperada, lanza `AssertionError` con un mensaje que dice qué se esperaba y qué llegó. No depende de `java -ea`: el `if` se ejecuta siempre.
+- La prueba se vio fallar antes de corregir y pasar después: eso demuestra que detecta este defecto.
 
-> **Error común.** Enviar una señal a un proceso ajeno. `kill -TERM 1` responde
-> `bash: kill: (1) - Operation not permitted`. El PID existe, pero pertenece a otro usuario y el núcleo rechaza la
-> petición. Si el mensaje es `No such process`, el problema es otro: ese PID ya no existe.
+> **Error común.** Cambiar varias cosas a la vez «a ver si funciona». Si después del tercer cambio el síntoma
+> desaparece, no sabes cuál lo arregló ni si otro rompió algo. Cambia una cosa, ejecuta la reproducción y anota el resultado.
 
-> **Prevenir errores.** Guarda el PID con `PID=$!` justo después del `&`. Copiar el número a mano es la forma más
-> común de detener el proceso equivocado.
+> **Buena práctica.** Escribe la hipótesis en una línea antes de tocar el código, por ejemplo en el ticket. Si el
+> experimento la descarta, escribe la siguiente; el registro de hipótesis descartadas también ahorra tiempo al equipo.
 
 #### Problema resuelto 1.2
-Comprueba con evidencia que Java no escribe directamente en el disco ni en la terminal: le pide al núcleo.
+La bodega de RutaFlow despacha pedidos y descuenta cajas del stock. Un pedido de 8 cajas detiene el programa. Ubica
+dónde nace el error con la traza de pila, inspecciona los valores con `jdb` y deja registro de cada retirada.
 
 **Razonamiento:**
-1. `strace` registra cada llamada al sistema de un proceso con sus argumentos y su resultado; `-f` sigue también a los hilos, y la JVM tiene muchos.
-2. Un programa pequeño que abre un archivo, escribe y avisa en la terminal produce pocas llamadas interesantes.
-3. Con `-o traza.txt` la traza va a un archivo; `grep` filtra las líneas del registro y las escrituras.
-4. `-y` muestra a qué ruta apunta cada descriptor, así no hay que adivinarlo.
+1. La traza de pila se lee de arriba hacia abajo: primero el mensaje, luego la línea que lo lanzó y después quién la llamó.
+2. Un punto de interrupción en `retirar` pausa el programa justo antes de la comparación que falla.
+3. `java.util.logging` deja una línea por retirada con el SKU y la cantidad: así queda evidencia aunque nadie esté mirando.
 
 ```java
-// Guardar.java — registra una entrega en un archivo y avisa en la terminal
-void main() throws IOException {
-    Files.writeString(Path.of("entregas.txt"), "RF-4471 entregado\n",
-            StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-    IO.println("registro guardado");
-}
-```
+// Bodega.java — despacha pedidos descontando cajas del stock
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
-```text
-$ strace -f -y -o traza.txt -e trace=openat,write,close java Guardar.java
-registro guardado
-$ grep -E 'entregas|registro' traza.txt
-7688  openat(AT_FDCWD</home/estudiante/labs/m8>, "entregas.txt", O_WRONLY|O_CREAT|O_APPEND, 0666) = 4</home/estudiante/labs/m8/entregas.txt>
-7688  write(4</home/estudiante/labs/m8/entregas.txt>, "RF-4471 entregado\n", 18) = 18
-7688  close(4</home/estudiante/labs/m8/entregas.txt>) = 0
-7688  write(1</dev/pts/0>, "registro guardado\n", 18) = 18
-$ wc -l traza.txt
-270 traza.txt
-$ grep -c 'openat' traza.txt
-134
-```
+record Pedido(String sku, int cantidad) {}
 
-**Explicación por partes.**
-- Líneas 3–4: `Files.writeString` con `CREATE` y `APPEND` se convierte en `openat` con `O_CREAT` (crear si falta) y `O_APPEND` (agregar al final).
-- El núcleo responde `= 4`: el menor descriptor libre. El 3 lo tiene la JVM, como viste en `/proc`.
-- `write(4, ...)` es la escritura del texto; el `= 18` confirma que escribió 18 bytes. Después, `close(4)` libera el descriptor.
-- Línea 5: `IO.println` es un `write` sobre el descriptor 1, que apunta a la terminal.
-- El número al inicio de cada línea (`7688`) es el hilo que hizo la llamada; con `-f`, `strace` los distingue así.
-- `wc -l` cuenta 270 líneas y 134 son `openat`: casi todas son la JVM abriendo sus propias bibliotecas y compilando el archivo.
+Logger logger;
 
-> **Buena práctica.** Cuando un programa «no encuentra» un archivo que sí existe, mira la llamada `openat` en la
-> traza. Muestra la ruta exacta que pidió y la respuesta del núcleo, sin suposiciones.
-
-#### Problema resuelto 1.3
-Haz que el procesador de envíos atienda `SIGTERM`: debe terminar el envío en curso, informar y salir ordenadamente.
-
-**Razonamiento:**
-1. Java no registra manejadores de señales directamente. Ofrece algo más portable: un *shutdown hook*, un hilo
-   que la JVM ejecuta cuando recibe `SIGTERM` o `SIGINT`, o cuando el programa termina normalmente.
-2. El hook no corta el trabajo: marca `detener = true` y espera a que `main` avise que cerró su envío.
-3. El bucle revisa la marca entre envíos; así nunca se interrumpe un envío a la mitad.
-4. Para comparar, se envía `SIGKILL` a `Lento.java`, que no puede atenderla.
-
-```java
-// Apagado.java — procesa envíos y se detiene limpio al recibir SIGTERM
-import java.util.concurrent.CountDownLatch;
-
-volatile boolean detener = false;
-int procesados = 0;
-
-void main() throws InterruptedException {
-    CountDownLatch terminado = new CountDownLatch(1);
-    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-        IO.println("apagado pedido; termino el envío actual");
-        detener = true;
-        try {
-            terminado.await();                       // espera a que main cierre su envío
-        } catch (InterruptedException error) {
-            Thread.currentThread().interrupt();
-        }
-    }));
-    IO.println("pid=" + ProcessHandle.current().pid() + " procesando envíos");
-    while (!detener) {
-        Thread.sleep(500);                           // simula procesar un envío
-        procesados++;
+int retirar(int stock, int cantidad) {
+    if (cantidad > stock) {
+        throw new IllegalArgumentException("Stock insuficiente");
     }
-    IO.println("apagado limpio: " + procesados + " envíos procesados");
-    terminado.countDown();
+    return stock - cantidad;
+}
+
+int despachar(Pedido pedido, int stock) {
+    logger.log(Level.INFO, "retirada_solicitada sku={0} cantidad={1}", new Object[] {pedido.sku(), pedido.cantidad()});
+    return retirar(stock, pedido.cantidad());
+}
+
+void main() {
+    System.setProperty("java.util.logging.SimpleFormatter.format", "%4$s %5$s%n");
+    logger = Logger.getLogger("bodega");
+    IO.println("quedan: " + despachar(new Pedido("A-1", 3), 5));
+    IO.println("quedan: " + despachar(new Pedido("A-1", 8), 5));
 }
 ```
 
 ```text
-$ java Apagado.java > apagado.log &
-[1] 7728
-$ PID=$!
-$ sleep 3
-$ kill -TERM "$PID"
-$ wait "$PID"
-[1]+  Exit 143                java Apagado.java > apagado.log
-$ echo $?
-143
-$ cat apagado.log
-pid=7728 procesando envíos
-apagado pedido; termino el envío actual
-apagado limpio: 10 envíos procesados
-$ java Lento.java > proceso.log 2>&1 &
-[1] 7768
-$ PID=$!
-$ sleep 2
-$ kill -KILL "$PID"
-$ wait "$PID"
-[1]+  Killed                  java Lento.java > proceso.log 2>&1
-$ echo $?
-137
+$ java Bodega.java
+INFO retirada_solicitada sku=A-1 cantidad=3
+quedan: 2
+INFO retirada_solicitada sku=A-1 cantidad=8
+Exception in thread "main" java.lang.IllegalArgumentException: Stock insuficiente
+	at Bodega.retirar(Bodega.java:11)
+	at Bodega.despachar(Bodega.java:18)
+	at Bodega.main(Bodega.java:25)
 ```
 
+Léela de arriba hacia abajo. El mensaje es `Stock insuficiente` y lo lanzó la línea 11, dentro de `retirar`. A
+`retirar` la llamó la línea 18 de `despachar`, y a `despachar`, la línea 25 de `main`. Ahora confirma los valores con
+`jdb`. El depurador trabaja con clases compiladas: `javac -g` compila guardando los nombres de las variables y `-d clases`
+deja los `.class` en esa carpeta.
+
+```text
+$ javac -g -d clases Bodega.java
+$ jdb -sourcepath . -classpath clases Bodega
+Initializing jdb ...
+> stop in Bodega.retirar
+Deferring breakpoint Bodega.retirar.
+It will be set after the class is loaded.
+> run
+run Bodega
+Set uncaught java.lang.Throwable
+Set deferred uncaught java.lang.Throwable
+> 
+VM Started: Set deferred breakpoint Bodega.retirar
+INFO retirada_solicitada sku=A-1 cantidad=3
+
+Breakpoint hit: "thread=main", Bodega.retirar(), line=10 bci=0
+10        if (cantidad > stock) {
+
+main[1] cont
+> quedan: 2
+INFO retirada_solicitada sku=A-1 cantidad=8
+
+Breakpoint hit: "thread=main", Bodega.retirar(), line=10 bci=0
+10        if (cantidad > stock) {
+
+main[1] locals
+Method arguments:
+stock = 5
+cantidad = 8
+Local variables:
+main[1] up
+main[2] print pedido
+ pedido = "Pedido[sku=A-1, cantidad=8]"
+main[2] exit
+```
+
+El programa y `jdb` escriben en la misma terminal y a veces sus líneas se mezclan a mitad de palabra; en esta captura
+se dejaron en el orden en que se leen. Al salir con `exit`, el programa termina con la misma excepción de la traza.
+
 **Explicación por partes.**
-- Línea 4: `volatile` garantiza que `main` vea el cambio que hace otro hilo, el del hook. Sin esa palabra, `main` podría seguir viendo `false` (lo estudiarás en el Tema 2).
-- Línea 8: `CountDownLatch(1)` es una puerta con un cerrojo: `await` espera hasta que alguien llame `countDown` una vez.
-- Líneas 9–17: registra el hook. Al llegar `SIGTERM`, la JVM lo arranca: avisa, marca `detener` y espera en la línea 13.
-- Líneas 19–22: el bucle revisa `detener` antes de cada envío; el envío en curso siempre termina.
-- Líneas 23–24: `main` informa y abre la puerta; el hook termina y la JVM sale.
-- `Exit 143`: aunque el cierre fue ordenado, la JVM sale con 128 + 15 para avisar que la detuvo una señal. Docker y los orquestadores tratan 143 como un apagado normal.
-- `Killed` y `137` (128 + 9): esta vez lo terminó el núcleo, sin ejecutar nada del programa.
+- `Bodega.java`, línea 5: un record `Pedido` dentro del archivo compacto agrupa el SKU y la cantidad.
+- Líneas 9–14: `retirar` rechaza con una excepción (Módulo 1, Tema 1) cuando la cantidad supera el stock.
+- Línea 17: cada despacho deja una línea `INFO`. `{0}` y `{1}` se reemplazan por los valores del arreglo, en orden; por eso el registro muestra `cantidad=8` antes de la traza.
+- Línea 22: el formato `%4$s %5$s%n` imprime solo el nivel y el mensaje; sin él, cada registro ocupa dos líneas con fecha y clase.
+- Sesión de `jdb`: `stop in Bodega.retirar` deja el punto de interrupción pendiente; al cargarse la clase se activa en la primera línea del método (la 10).
+- El `run` se detiene en el pedido de 3 cajas; el `cont`, en el de 8. Una pausa por cada llamada.
+- `locals` muestra `stock = 5` y `cantidad = 8`: se piden 8 cajas con 5 en stock. `up` sube a `despachar` (el prompt pasa a `main[2]`) y `print pedido` muestra de dónde salió el 8.
+- Conclusión: el código hace lo correcto; el defecto está en el pedido. La corrección es validar antes de despachar, no tocar `retirar`.
 
-> **Error común.** Esperar que `SIGKILL` ejecute el hook. Bash informa `Killed` y el código es `137`; la línea
-> «apagado limpio» nunca se escribe. Ningún programa puede atender `SIGKILL`.
+> **Error común.** Llamar al registro sin los valores cuando el mensaje los nombra. Con
+> `logger.log(Level.INFO, "inicio_turno sku={0} cantidad={1}")` el programa sigue, pero el registro dice literalmente
+> `INFO inicio_turno sku={0} cantidad={1}`: los datos se perdieron sin ningún aviso. Cada llamada debe traer todos los
+> valores que el mensaje nombra.
 
-> **Buena práctica.** Detén servicios con `SIGTERM`, espera unos segundos y usa `SIGKILL` solo si no responde.
-> Docker y los orquestadores siguen la misma secuencia al apagar un contenedor.
+> **Prevenir errores.** Antes de abrir el depurador, decide qué variable quieres ver y en qué línea. Un punto de
+> interrupción con pregunta («¿cuánto vale `cantidad` aquí?») se resuelve en un minuto; sin pregunta, en una tarde.
 
 #### Checkpoint 1.1
-Un proceso de RutaFlow termina y `echo $?` muestra `137`. ¿Qué señal recibió y quién pudo enviarla?
+En la traza de `Bodega.java`, ¿qué línea lanzó la excepción y qué línea de tu código empezó la cadena de llamadas?
 
-Respuesta: `SIGKILL` (137 − 128 = 9). La envió alguien con `kill -KILL` o el propio núcleo, por ejemplo al superar
-un límite de memoria (lo verás en el Tema 4).
+Respuesta: la lanzó la línea 11 (`throw new IllegalArgumentException("Stock insuficiente")`, dentro de `retirar`). La
+cadena empezó en la línea 25, la segunda llamada a `despachar`. La traza las lista de la más interna (11) a la más externa (25).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m5` · Archivo/entorno `Envios.java` · Estado previo: arrancas limpio en `~/labs/foundations/m5` tras completar la preparación inicial del capítulo · Ejecución: `javac Envios.java && java Envios`.
+
+
 #### Paso 1 · Prepara la carpeta
-Ejecuta `mkdir -p ~/labs/m8 && cd ~/labs/m8`. Crea `Ruta.java` y `Lento.java` con el código del Problema resuelto 1.1.
+Crea `~/labs/depuracion` y entra con `cd ~/labs/depuracion`. Escribe `Envio.java`, `Envios.java` con el defecto y `Reproducir.java`.
 
-#### Paso 2 · Lanza y observa
-Ejecuta `echo $$`, luego `java Lento.java > proceso.log 2>&1 &` y `PID=$!`. Ejecuta el `ps` del problema resuelto y
-comprueba que el `PPID` coincide con el número de `echo $$`.
+#### Paso 2 · Reproduce y escribe la hipótesis
+Ejecuta `java Reproducir.java` y confirma que la salida dice `obtenido: [RF-102]`. Escribe tu hipótesis en un
+archivo `hipotesis.txt`, en una línea, antes de abrir `Envios.java`.
 
-#### Paso 3 · Mira los descriptores
-Ejecuta `ls -l /proc/$PID/fd` antes de que pasen 30 segundos. Comprueba que el 1 y el 2 apuntan a `proceso.log`.
-En macOS no existe `/proc`; usa `lsof -p $PID`.
+#### Paso 3 · Mira fallar la prueba de regresión
+Escribe `PruebaRegresion.java` y ejecútalo. Debe terminar con `AssertionError: se esperaba [RF-101] y llegó [RF-102]`.
+Corrige la línea 6 de `Envios.java` y ejecútalo de nuevo: debe mostrar `regresión cubierta: solo se listan pendientes`.
 
-#### Paso 4 · Detén y lee el código
-Ejecuta `kill -TERM "$PID"`, `wait "$PID"` y `echo $?`. Debes ver `143`.
-
-#### Paso 5 · Traza las llamadas al sistema
-Crea `Guardar.java` y ejecuta el `strace` del Problema resuelto 1.2. Si responde `command not found`, instálalo con
-`sudo apt install strace`. En macOS no hay `strace`; el equivalente aproximado es `dtruss`, que exige permisos extra.
-
-#### Paso 6 · Apaga limpio
-Crea `Apagado.java`, lánzalo en segundo plano y envíale `SIGTERM` a los tres segundos. Revisa `apagado.log` y el código.
+#### Paso 4 · Traza, jdb y registro
+Escribe `Bodega.java`, ejecútalo y señala en la traza las líneas 11, 18 y 25. Luego compila con
+`javac -g -d clases Bodega.java` y repite la sesión de `jdb` del Problema resuelto 1.2, escribiendo tú cada orden después del prompt.
 
 #### Resumen
-- El **núcleo** es la parte privilegiada del sistema operativo; los procesos le piden todo con **llamadas al sistema**.
-- Un **descriptor de archivo** es el número que identifica un archivo abierto dentro de un proceso: 0, 1 y 2 vienen de fábrica.
-- La **redirección** (`>`, `2>&1`) cambia adónde apuntan los descriptores sin que el programa se entere.
-- Un **proceso en segundo plano** (`&`) libera la terminal; `$!` guarda su PID.
-- Una **señal** pide (`SIGTERM`) u obliga (`SIGKILL`) a terminar; el código 128 + N delata la señal N. En Java, `SIGTERM` y `SIGINT` se atienden con un *shutdown hook*.
-- **ps** muestra estado y padre de un proceso; **kill** entrega una señal, no necesariamente lo mata.
+- El **síntoma** es lo que ves; el **defecto** es la instrucción que lo causa. Se corrige el defecto, no el síntoma.
+- Una **reproducción** mínima hace que el error aparezca siempre y con pocos datos.
+- La **hipótesis** se escribe antes de cambiar el código y se pone a prueba con un experimento que pueda descartarla.
+- La **traza de pila** se lee de arriba hacia abajo: mensaje, línea que lanzó y cadena de llamadas.
+- El **depurador** `jdb` pausa en un **punto de interrupción** (`stop in`, `stop at`) y deja inspeccionar con `locals`, `print` y `up`.
+- El **registro** con `java.util.logging` deja evidencia con nivel y datos; cada `{0}`, `{1}` del mensaje necesita su valor.
+- Toda corrección se cierra con una **prueba de regresión** que se vio fallar antes de corregir.
 
 #### Ejercicio verificable 1
-Básico. Ejecuta `java Lento.java` en primer plano y pulsa Ctrl+C antes de 30 segundos. ¿Qué código de salida
-muestra `echo $?` y por qué?
+Básico. En `Bodega.java`, cambia la línea 25 para pedir 5 cajas en vez de 8. Antes de ejecutar, predice la salida.
 
-Respuesta esperada: `130`. Ctrl+C envía `SIGINT` (2) y 128 + 2 = 130. La JVM no imprime ninguna traza de pila: atiende
-la señal, ejecuta los hooks que haya (aquí ninguno) y sale.
+Respuesta esperada: no hay traza de pila. La salida es `INFO … cantidad=3`, `quedan: 2`, `INFO … cantidad=5` y `quedan: 0`,
+porque `5 > 5` es falso y `retirar` devuelve `5 - 5`.
 
 #### Ejercicio verificable 2
-Intermedio. Con `Lento.java` corriendo en segundo plano, ejecuta `ls /proc/$PID/fd | wc -l` y luego
-`ls /proc/$PID/task | wc -l`. ¿Qué cuenta cada uno y por qué el segundo es mucho mayor que 1?
+Intermedio. Una compañera reporta que `Inventario.contarPendientes(List.of(new Envio("RF-1", "Pendiente")))` devuelve `0`,
+con el método de `Inventario.java` del Tema 2. Escribe la reproducción, la hipótesis y la prueba de regresión.
 
-Respuesta esperada: el primero cuenta descriptores abiertos (4: los tres de fábrica y los módulos del JDK). El
-segundo cuenta hilos: la JVM arranca, además de `main`, hilos para el recolector de basura, el compilador JIT y otras
-tareas internas. Por eso `ps` mostró la `l` en `Sl`. El número exacto depende de tu máquina.
+Respuesta esperada: reproducción: esa misma llamada imprime `0`. Hipótesis: «el estado llega con mayúscula y la
+comparación distingue mayúsculas». Experimento: imprimir `"[" + envio.estado() + "]"` muestra `[Pendiente]`. Prueba:
+`assertEquals(1, Inventario.contarPendientes(List.of(new Envio("RF-1", "Pendiente"))))`, que falla hasta comparar con
+`equalsIgnoreCase` o normalizar con `toLowerCase()`.
 
 #### Ejercicio verificable 3
-Reto. Ejecuta `Apagado.java` en primer plano y pulsa Ctrl+C. ¿Se ejecuta el hook? ¿Qué código de salida obtienes?
+Reto. Modifica `despachar` para que registre un `WARNING` llamado `retirada_rechazada`, con SKU y cantidad, cuando
+`retirar` lance `IllegalArgumentException`, y deje pasar la excepción igual.
 
-Respuesta esperada: sí. La JVM ejecuta los mismos hooks con `SIGINT` que con `SIGTERM`: se imprime
-`apagado pedido; termino el envío actual`, luego «apagado limpio», y el código es `130` (128 + 2). No hace falta
-registrar nada más.
+Respuesta esperada: guardar los valores en `Object[] datos = {pedido.sku(), pedido.cantidad()};`, envolver la llamada
+en `try`, y en `catch (IllegalArgumentException error)` hacer
+`logger.log(Level.WARNING, "retirada_rechazada sku={0} cantidad={1}", datos);` seguido de `throw error;`. Con un pedido
+de 8 cajas la salida empieza con `INFO retirada_solicitada sku=A-1 cantidad=8`, sigue con
+`WARNING retirada_rechazada sku=A-1 cantidad=8` y termina con la traza de `IllegalArgumentException: Stock insuficiente`.
 
 #### En el trabajo
-En los servidores de RutaFlow, los servicios se detienen con `SIGTERM` durante cada despliegue. Un servicio que no lo
-atiende pierde los envíos en curso o deja archivos a medias. En Java, eso significa registrar un *shutdown hook*
-o usar un framework, como Spring Boot, que lo registra por ti. Ante un fallo raro, el equipo de operaciones revisa
-`ps`, los descriptores en `/proc` y, si hace falta, una traza con `strace`.
+En una empresa, un reporte de error llega como ticket y casi nunca trae la causa. Lo primero que pide un equipo
+serio es la reproducción; lo último, la prueba de regresión dentro del cambio que corrige. En producción no hay
+depurador: solo quedan los registros. Por eso se escriben con nivel y con los datos del caso (SKU, cantidad, guía),
+nunca con contraseñas ni datos personales.
 
 </details>
 
-### Tema 2: Memoria y concurrencia sin magia · Avanzado · 70 min
+### Tema 2: Pruebas con propósito y niveles adecuados · Intermedio · 60 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- demostrar que los hilos de un proceso comparten memoria y que dos procesos no;
-- distinguir concurrencia de paralelismo midiendo el mismo trabajo con hilos y con procesos;
-- provocar una condición de carrera real con hilos de Java y explicar el valor incorrecto;
-- corregirla con un cerrojo alrededor de la sección crítica mínima, con un contador atómico y con una actualización atómica en la base de datos.
+- escribir y ejecutar pruebas unitarias con JUnit 6 y Gradle, incluida la comprobación de excepciones con `assertThrows`;
+- preparar una base H2 de prueba con `@BeforeEach` y `@AfterEach` y escribir una prueba de integración real;
+- demostrar por qué un doble de prueba puede seguir en verde con la consulta SQL rota;
+- medir la cobertura y explicar por qué un porcentaje alto no garantiza pruebas valiosas.
 
-**Conceptos clave:** hilo, memoria compartida, concurrencia, paralelismo, visibilidad y atomicidad, condición de carrera, sección crítica, cerrojo
+**Conceptos clave:** prueba unitaria, prueba de integración, prueba de extremo a extremo, pirámide de pruebas, JUnit y Gradle, preparación de cada prueba, doble de prueba, cobertura
 
 #### El problema
-Un vehículo de RutaFlow tiene 10 lugares. Diez repartidores reservan un lugar al mismo tiempo desde la aplicación.
-Cada reserva lee los lugares libres, resta uno y guarda el resultado. Al final deberían quedar 0 lugares, pero el
-sistema dice que quedan 9. Nadie cambió el código: solo llegaron todos a la vez.
+En el Tema 1 escribiste una prueba de regresión en un archivo suelto. RutaFlow ya tiene decenas de reglas: retirar
+cajas, contar pendientes, consultar la base de datos. Ejecutar un archivo por regla no escala, y una excepción que se
+lanza detiene todo en la primera falla. ¿Cómo ejecutas cientos de pruebas con una orden, y qué conviene probar
+con base de datos real y qué sin ella?
 
-Este tema usa **proceso** y **PID** (Módulo 0, Tema 1), **método** (Módulo 1, Tema 4), **`System.nanoTime`** para
-medir (Módulo 2, Tema 4) y el ***shutdown hook*** con `volatile` del Tema 1. Aquí no se redefinen.
+Este tema usa **caso de prueba**, **caso límite**, **excepción** y **assert** (Módulo 1, Tema 1), la **prueba de
+regresión** (Tema 1 de este módulo) y tres órdenes de SQL que se leen solas: `CREATE TABLE`, `INSERT` y
+`SELECT COUNT(*)`. La base es H2, una base de datos escrita en Java que vive en memoria o en un archivo, y el código
+habla con ella por JDBC, la interfaz estándar de Java para bases de datos. Ambos se estudian a fondo en el curso de Java.
 
 #### Glosario del tema
 
-**hilo**
-- **Definición técnica:** secuencia de ejecución dentro de un proceso; todos los hilos de un proceso comparten su memoria y sus descriptores, pero cada uno tiene su propia pila de llamadas.
-- **En palabras sencillas:** varios cocineros en la misma cocina, usando la misma despensa.
-- **Dónde se rompe la comparación:** los cocineros se ven y se avisan; los hilos no saben nada del otro salvo que tú los coordines.
-- **Ejemplo:** `new Thread(() -> registrar("RF-1"))` crea un hilo que ejecuta `registrar("RF-1")` al llamar a `start()`.
-- **Error típico:** olvidar `join()`: el programa principal imprime el resultado antes de que los hilos terminen.
+**prueba unitaria**
+- **Definición técnica:** prueba automática de una unidad pequeña de código, normalmente una función, aislada de bases de datos, red y archivos.
+- **En palabras sencillas:** revisar una pieza sola en el banco de trabajo, antes de montarla en la máquina.
+- **Dónde se rompe la comparación:** una pieza que funciona sola puede fallar al conectarse con otras; la unitaria no ve esas uniones.
+- **Ejemplo:** `retirarDescuentaStock` comprueba que `Inventario.retirar(5, 2)` devuelve `3` y Gradle la marca `PASSED`.
+- **Error típico:** llamar «unitaria» a una prueba que abre la base de datos real; se vuelve lenta y falla por motivos ajenos a la función.
 
-**memoria compartida**
-- **Definición técnica:** región de memoria que varios flujos de ejecución pueden leer y escribir; los hilos de un proceso la comparten por defecto, los procesos no.
-- **En palabras sencillas:** una pizarra en la pared de la cocina: lo que uno escribe, los demás lo ven.
-- **Dónde se rompe la comparación:** en una pizarra ves a alguien escribiendo; en memoria, dos escrituras pueden pisarse sin rastro.
-- **Ejemplo:** en `Memoria.java`, el hilo agrega `RF-1` y el principal lo ve; el proceso hijo agrega `RF-2` y el principal no.
-- **Error típico:** esperar que un proceso hijo modifique una lista del padre: trabaja en su propia memoria.
+**prueba de integración**
+- **Definición técnica:** prueba que ejecuta varias piezas juntas a través de una frontera real, como el código más una base H2 verdadera.
+- **En palabras sencillas:** montar dos piezas y comprobar que encajan de verdad, no en el plano.
+- **Dónde se rompe la comparación:** se usa una base pequeña y desechable, no la de producción; encaja con la real solo si el esquema es el mismo.
+- **Ejemplo:** `cuentaPendientesEnH2` ejecuta el `SELECT` real y espera `2`.
+- **Error típico:** compartir la misma base entre pruebas: una deja datos y la siguiente falla o pasa según el orden.
 
-**concurrencia**
-- **Definición técnica:** propiedad de un programa con varias tareas en curso cuyos pasos pueden intercalarse en cualquier orden, avancen o no al mismo instante.
-- **En palabras sencillas:** un cocinero que alterna entre tres ollas: todas avanzan, pero atiende una a la vez.
-- **Dónde se rompe la comparación:** el cocinero elige cuándo cambiar de olla; el planificador del sistema decide por ti.
-- **Ejemplo:** diez hilos que reservan un lugar son concurrentes aunque el equipo tenga un solo núcleo: sus pasos se intercalan.
-- **Error típico:** creer que más hilos siempre terminan antes.
+**prueba de extremo a extremo**
+- **Definición técnica:** prueba que ejecuta el programa completo como lo usaría una persona, desde la entrada (comando, archivo) hasta la salida visible; se abrevia E2E.
+- **En palabras sencillas:** probar el carro manejándolo, no revisando el motor por separado.
+- **Dónde se rompe la comparación:** cuando falla, no dice qué pieza se rompió; solo que el recorrido completo no llegó.
+- **Ejemplo:** `reporteMuestraPendientes` arranca otro proceso `java ... Reporte <base>` y espera la salida `pendientes: 1`.
+- **Error típico:** probarlo todo con E2E: la suite se vuelve lenta y cada falla obliga a depurar desde cero.
 
-**paralelismo**
-- **Definición técnica:** ejecución simultánea de varias tareas en distintos núcleos de CPU en el mismo instante.
-- **En palabras sencillas:** dos cocineros con dos estufas: cada uno cocina su olla al mismo tiempo.
-- **Dónde se rompe la comparación:** repartir y juntar el trabajo cuesta tiempo; dos núcleos casi nunca dan la mitad exacta.
-- **Ejemplo:** en `Paralelo.java`, dos hilos hicieron en 1.57 s lo que en secuencia tardó 3.40 s.
-- **Error típico:** esperar paralelismo de una tarea que espera disco o red; ahí la CPU no es el límite.
+**pirámide de pruebas**
+- **Definición técnica:** guía de proporciones: muchas pruebas unitarias rápidas en la base, menos de integración en el medio y pocas E2E críticas arriba.
+- **En palabras sencillas:** muchas revisiones baratas, algunas medianas y pocas caras.
+- **Dónde se rompe la comparación:** no es una regla con números fijos; un programa que casi solo consulta SQL necesita más integración.
+- **Ejemplo:** la suite de este tema tiene 5 unitarias, 2 de integración y 1 E2E.
+- **Error típico:** invertir la pirámide: pocas unitarias y muchas E2E lentas y frágiles.
 
-**visibilidad y atomicidad**
-- **Definición técnica:** dos garantías distintas entre hilos. **Visibilidad**: que un hilo vea el valor que otro escribió (`volatile` la da). **Atomicidad**: que una operación de varios pasos, como `total++` (leer, sumar, escribir), ocurra entera sin que otro hilo se meta en medio (`AtomicInteger` o un cerrojo la dan).
-- **En palabras sencillas:** visibilidad es que todos lean la misma pizarra; atomicidad es que nadie escriba en ella mientras tú borras y reescribes.
-- **Dónde se rompe la comparación:** en la pizarra ambas cosas vienen juntas; en Java son independientes y una no trae la otra.
-- **Ejemplo:** con `volatile int total`, cuatro hilos que hacen `total++` un millón de veces cada uno dieron `2,472,248`, no `4,000,000`.
-- **Error típico:** creer que `volatile` hace segura una suma compartida; solo garantiza ver el último valor, no que el `++` sea indivisible.
+**JUnit y Gradle**
+- **Definición técnica:** JUnit es la biblioteca de pruebas estándar de Java: cada método marcado con `@Test` es una prueba, y `assertEquals`, `assertThrows` y compañía comparan resultados. Gradle es la herramienta de construcción que compila el código, descarga JUnit y ejecuta las pruebas con `gradle test`.
+- **En palabras sencillas:** JUnit es el revisor que sabe comparar; Gradle es quien lo trae, compila todo y lo pone a trabajar con una sola orden.
+- **Dónde se rompe la comparación:** JUnit solo ejecuta lo marcado: un método sin `@Test` no corre y nadie avisa.
+- **Ejemplo:** `gradle test` termina con `BUILD SUCCESSFUL` y una línea `PASSED` por cada prueba.
+- **Error típico:** olvidar `@Test` encima de un método: la prueba no se ejecuta y la suite sigue en verde.
 
-**condición de carrera**
-- **Definición técnica:** defecto en el que el resultado depende del orden en que se intercalan operaciones concurrentes sobre un dato compartido.
-- **En palabras sencillas:** dos personas leen «quedan 10», cada una escribe «quedan 9», y una reserva desaparece.
-- **Dónde se rompe la comparación:** entre personas se nota; en un programa el error aparece a veces y casi nunca en tu equipo.
-- **Ejemplo:** `java Carrera.java 1` mostró `lugares disponibles: 9 (esperado: 0)` en una de sus ejecuciones.
-- **Error típico:** dar por correcto un programa porque pasó tres ejecuciones seguidas.
+**preparación de cada prueba**
+- **Definición técnica:** métodos marcados con `@BeforeEach` y `@AfterEach` que JUnit ejecuta antes y después de **cada** prueba de la clase, para preparar un recurso y limpiarlo; JUnit también puede entregar recursos como parámetro, por ejemplo una carpeta temporal con `@TempDir`.
+- **En palabras sencillas:** la persona que arma la mesa antes de cada prueba y la recoge al terminar.
+- **Dónde se rompe la comparación:** no se llaman a mano; JUnit los ejecuta solo, otra vez para cada prueba.
+- **Ejemplo:** `crearBase` abre una base H2 en memoria con tres envíos; `@TempDir Path carpeta` da una carpeta temporal nueva.
+- **Error típico:** pedir como parámetro algo que JUnit no sabe crear: `void cuentaPendientes(Connection conexion)` falla con `ParameterResolutionException: No ParameterResolver registered for parameter`.
 
-**sección crítica**
-- **Definición técnica:** fragmento de código que accede a un dato compartido y debe ejecutarse por un solo hilo a la vez para mantener el dato válido.
-- **En palabras sencillas:** el baño con una sola llave: mientras alguien está adentro, los demás esperan.
-- **Dónde se rompe la comparación:** la sección debe incluir lectura y escritura juntas; proteger solo una no sirve.
-- **Ejemplo:** en `CarreraLock.java`, las líneas 11–13 (leer, pausar, escribir) forman la sección crítica.
-- **Error típico:** hacerla enorme: si incluye trabajo que no toca el dato, los hilos esperan sin necesidad.
+**doble de prueba**
+- **Definición técnica:** objeto que reemplaza una dependencia real (base, red, reloj) durante una prueba e imita solo la parte que el código usa; un *fake* es un doble con respuestas fijas.
+- **En palabras sencillas:** el doble de riesgo del cine: se parece al actor en la escena, pero no es él.
+- **Dónde se rompe la comparación:** el doble no ejecuta el SQL; si la consulta está rota, el doble sigue respondiendo como si nada.
+- **Ejemplo:** `ConteoFalso` devuelve siempre `2` y `reporteConDoble` pasa.
+- **Error típico:** probar con dobles lo que solo una frontera real puede comprobar, como una consulta SQL.
 
-**cerrojo (lock)**
-- **Definición técnica:** objeto de sincronización (`ReentrantLock`) con dos operaciones: `lock` lo toma o espera hasta que esté libre, y `unlock` lo libera. Java también tiene la forma corta `synchronized (objeto) { ... }`, que toma y libera el cerrojo propio de un objeto.
-- **En palabras sencillas:** la llave del baño: quien la tiene entra; los demás hacen fila.
-- **Dónde se rompe la comparación:** solo quien tomó la llave puede devolverla; si otro hilo lo intenta, Java lo trata como error.
-- **Ejemplo:** `candado.lock()` con `unlock()` en un `finally` deja `lugares disponibles: 0 (esperado: 0)` en `CarreraLock.java`.
-- **Error típico:** liberar un cerrojo que el hilo no tiene: `unlock()` lanza `IllegalMonitorStateException`.
+**cobertura**
+- **Definición técnica:** porcentaje de líneas del código que se ejecutaron durante las pruebas; en Java se mide con JaCoCo, que Gradle trae como complemento (`jacoco`).
+- **En palabras sencillas:** un mapa de qué partes del código visitaron las pruebas.
+- **Dónde se rompe la comparación:** visitar una línea no es comprobarla: una prueba sin `assert` sube la cobertura y no detecta nada.
+- **Ejemplo:** con solo las pruebas unitarias, `ConteoJdbc` queda con `9` líneas sin visitar y `0` visitadas.
+- **Error típico:** perseguir el 100 % con pruebas sin comprobaciones, en vez de probar los casos que importan.
 
 #### CÓMO FUNCIONA
-Restar un lugar parece una sola operación, pero son tres: **leer** el valor, **calcular** el nuevo y **escribirlo**.
-Si un hilo pierde la CPU entre leer y escribir, otro hilo lee el mismo valor viejo. Las dos escrituras guardan el
-mismo resultado y una reserva se pierde.
+Un proyecto Gradle separa el código en `src/main/java` y las pruebas en `src/test/java`. `gradle test` compila los
+dos, busca en las pruebas los métodos con `@Test` y ejecuta cada uno en un objeto nuevo de su clase. Antes de cada
+uno corre los `@BeforeEach`, y después, los `@AfterEach`. Una comparación que falla marca **esa** prueba como
+fallida y sigue con las demás.
 
-1. El hilo A lee 10 y el planificador lo pausa.
-2. El hilo B lee 10, calcula 9 y escribe 9.
-3. El hilo A despierta, calcula 9 con su valor viejo y escribe 9.
-4. Hubo dos reservas, pero el contador solo bajó una vez.
-
-Un cerrojo convierte los tres pasos en una sección crítica: B no puede leer hasta que A haya escrito.
+| Nivel | Qué prueba | Velocidad | En este tema |
+|---|---|---|---|
+| Unitaria | Un método solo, sin base de datos | Milisegundos | `retirar`, `contarPendientes`, `Reporte.texto` con un doble |
+| Integración | Código + H2 real | Algo más lenta | `ConteoJdbc` con la base que prepara `@BeforeEach` |
+| E2E | El programa completo en otro proceso | La más lenta | `Reporte` con una base en `@TempDir` |
 
 ```mermaid
-sequenceDiagram
-    participant A as Hilo A
-    participant S as disponible
-    participant B as Hilo B
-    A->>S: leer 10
-    Note over A: pausa (sleep o cambio de hilo)
-    B->>S: leer 10
-    B->>S: escribir 9
-    A->>S: escribir 9
-    Note over S: incorrecto 9, esperado 8
+flowchart BT
+    UNIT["muchas unitarias rápidas"] --> INT["integraciones reales con H2"] --> E2E["pocas E2E críticas"]
 ```
 
 #### Problema resuelto 2.1
-Demuestra que un hilo ve los cambios del programa principal y que un proceso hijo no.
+La bodega de RutaFlow necesita que `retirar` descuente cajas, rechace cantidades no positivas y rechace pedidos sin
+stock. Escribe las pruebas unitarias con JUnit y ejecútalas con Gradle.
 
 **Razonamiento:**
-1. Una lista en un campo del programa sirve de dato compartido.
-2. Un hilo y un proceso hijo ejecutan el mismo método, que agrega una guía y muestra cuántas ve.
-3. Java no puede copiar un proceso en marcha: un proceso hijo es otra JVM que arranca desde cero. El mismo archivo
-   sirve para los dos papeles: si recibe los argumentos `hijo RF-2`, solo registra y termina.
-4. Al final, el principal muestra la lista: solo contendrá lo que agregaron quienes comparten su memoria.
+1. Cada regla es un caso de prueba: un camino feliz y dos excepciones. La lista vacía es el caso límite de `contarPendientes`.
+2. Las excepciones se comprueban con `assertThrows`, que devuelve la excepción para revisar su mensaje; no con `try` a mano.
+3. El proyecto lleva dos archivos de Gradle en la raíz: `settings.gradle.kts` le da nombre y `build.gradle.kts` dice
+   qué complementos usar, qué bibliotecas descargar y cómo ejecutar las pruebas.
 
-```java
-// Memoria.java — los hilos comparten memoria; los procesos no
-List<String> entregas = new ArrayList<>();
+Estructura del proyecto `~/labs/pruebas`:
 
-void registrar(String guia) {
-    entregas.add(guia);
-    IO.println("PID " + ProcessHandle.current().pid() + " agregó " + guia + "; ve " + entregas.size() + " entrega(s)");
+```text
+pruebas/
+├── settings.gradle.kts
+├── build.gradle.kts
+└── src/
+    ├── main/java/        ← código: Envio.java, Inventario.java…
+    └── test/java/        ← pruebas: InventarioTest.java…
+```
+
+```kotlin
+rootProject.name = "pruebas"
+```
+
+```kotlin
+plugins {
+    java
+    jacoco
 }
 
-void main(String[] args) throws Exception {
-    if (args.length == 2 && args[0].equals("hijo")) {
-        registrar(args[1]);                                  // así trabaja el proceso hijo
-        return;
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
     }
-    IO.println("proceso principal PID " + ProcessHandle.current().pid());
-    Thread hilo = new Thread(() -> registrar("RF-1"));
-    hilo.start();
-    hilo.join();
-    Process hijo = new ProcessBuilder("java", "Memoria.java", "hijo", "RF-2").inheritIO().start();
-    hijo.waitFor();
-    IO.println("el principal ve: " + entregas);
+}
+
+dependencies {
+    implementation("com.h2database:h2:2.3.232")
+    testImplementation(platform("org.junit:junit-bom:6.0.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+jacoco {
+    toolVersion = "0.8.15"
+}
+
+tasks.test {
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "failed", "skipped")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStackTraces = false
+    }
+}
+
+tasks.jacocoTestReport {
+    reports {
+        csv.required = true
+    }
+}
+```
+
+```java
+// Inventario.java — reglas de la bodega y conteo de envíos de RutaFlow
+import java.util.List;
+
+public class Inventario {
+    public static int retirar(int stock, int cantidad) {
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad debe ser positiva");
+        }
+        if (cantidad > stock) {
+            throw new IllegalArgumentException("Stock insuficiente");
+        }
+        return stock - cantidad;
+    }
+
+    public static long contarPendientes(List<Envio> envios) {
+        return envios.stream().filter(envio -> envio.estado().equals("pendiente")).count();
+    }
+}
+```
+
+`Envio.java` es el mismo record del Tema 1, ahora con `public` delante de `record` porque las pruebas viven en otra carpeta.
+
+```java
+// InventarioTest.java — pruebas unitarias: sin base de datos ni archivos
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class InventarioTest {
+    @Test
+    void retirarDescuentaStock() {
+        int resultado = Inventario.retirar(5, 2);
+        assertEquals(3, resultado);
+    }
+
+    @Test
+    void retirarRechazaCantidadNegativa() {
+        var error = assertThrows(IllegalArgumentException.class, () -> Inventario.retirar(5, -2));
+        assertEquals("La cantidad debe ser positiva", error.getMessage());
+    }
+
+    @Test
+    void retirarRechazaSiNoAlcanza() {
+        var error = assertThrows(IllegalArgumentException.class, () -> Inventario.retirar(5, 8));
+        assertEquals("Stock insuficiente", error.getMessage());
+    }
+
+    @Test
+    void contarPendientesRutaVacia() {
+        assertEquals(0, Inventario.contarPendientes(List.of()));
+    }
 }
 ```
 
 ```text
-$ java Memoria.java
-proceso principal PID 7937
-PID 7937 agregó RF-1; ve 1 entrega(s)
-PID 7958 agregó RF-2; ve 1 entrega(s)
-el principal ve: [RF-1]
+$ gradle test --tests InventarioTest
+
+> Task :compileJava
+> Task :processResources NO-SOURCE
+> Task :classes
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test
+
+InventarioTest > retirarRechazaCantidadNegativa() PASSED
+
+InventarioTest > retirarRechazaSiNoAlcanza() PASSED
+
+InventarioTest > retirarDescuentaStock() PASSED
+
+InventarioTest > contarPendientesRutaVacia() PASSED
+
+BUILD SUCCESSFUL in 2s
+3 actionable tasks: 3 executed
+```
+
+Para ver cómo reporta una falla, cambia temporalmente la línea 12 de la prueba a `assertEquals(7, resultado);`:
+
+```text
+$ gradle test --tests InventarioTest
+> Task :compileJava UP-TO-DATE
+> Task :processResources NO-SOURCE
+> Task :classes UP-TO-DATE
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test
+
+InventarioTest > retirarRechazaCantidadNegativa() PASSED
+
+InventarioTest > retirarRechazaSiNoAlcanza() PASSED
+
+InventarioTest > retirarDescuentaStock() FAILED
+    org.opentest4j.AssertionFailedError: expected: <7> but was: <3>
+
+InventarioTest > contarPendientesRutaVacia() PASSED
+
+4 tests completed, 1 failed
+
+> Task :test FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///home/estudiante/labs/pruebas/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 3s
+3 actionable tasks: 2 executed, 1 up-to-date
 ```
 
 **Explicación por partes.**
-- Líneas 15–17: el hilo corre dentro del mismo proceso; por eso informa el mismo PID 7937.
-- Línea 18: `ProcessBuilder` arranca otra JVM (PID 7958) con `java Memoria.java hijo RF-2`; `inheritIO` hace que escriba en la misma terminal.
-- Líneas 10–13: el hijo entra por esta rama. Su memoria es nueva: su lista empieza vacía y por eso ve una sola entrega, la suya.
-- Línea 20: el principal ve `[RF-1]`. Lo que hizo el hijo desapareció al terminar.
-- En otros lenguajes, un proceso hijo puede nacer como **copia** del padre (llamada `fork`) y vería también `RF-1`. Pero ni siquiera así comparte: sus cambios tampoco volverían al padre.
+- `build.gradle.kts`, líneas 1–4: el complemento `java` sabe compilar y probar; `jacoco` medirá la cobertura más adelante.
+- Líneas 6–8: las bibliotecas se descargan de Maven Central, el repositorio público de Java. La primera ejecución tarda más porque descarga; las siguientes usan la copia local.
+- Líneas 10–14: la *toolchain* fija Java 25 para compilar, aunque tengas otras versiones instaladas.
+- Líneas 16–21: H2 se usa en el código (`implementation`); JUnit, solo en las pruebas (`testImplementation`). La línea `platform(...)` fija la versión 6.0.3 para todas las piezas de JUnit.
+- Líneas 27–33: `useJUnitPlatform()` le dice a Gradle que las pruebas son de JUnit; `testLogging` imprime una línea por prueba y el mensaje de cada falla, sin la traza completa.
+- `Inventario.java`, líneas 6–11: dos cláusulas de guarda (Módulo 1, Tema 3) con mensajes distintos; las pruebas los distinguen.
+- `InventarioTest.java`, líneas 2–3: `import static` trae `assertEquals` y `assertThrows` para escribirlos sin el nombre de la clase.
+- Líneas 10–12: patrón de tres pasos: preparar, ejecutar (`retirar`) y comprobar (`assertEquals(esperado, real)`).
+- Líneas 17–18: `assertThrows` pasa solo si el bloque lanza `IllegalArgumentException`; devuelve la excepción y la línea siguiente revisa su mensaje.
+- `--tests InventarioTest` ejecuta solo esa clase. Gradle no garantiza el orden de las pruebas: cada una debe funcionar sola.
+- En la falla, `expected: <7> but was: <3>` muestra el valor esperado y el real sin que escribas un mensaje. Las otras tres siguieron ejecutándose.
+- `UP-TO-DATE`: Gradle no recompila lo que no cambió.
+
+> **Error común.** Olvidar `@Test` encima de un método de prueba. No hay ningún error: JUnit no lo ejecuta, Gradle no
+> lo nombra y la suite sigue en verde con una prueba menos. Revisa que el conteo `N tests completed` o la lista de
+> `PASSED` incluya la prueba nueva.
+
+> **Error común.** Poner las pruebas en `src/main/java`. Allí JUnit no está disponible: la compilación falla con
+> `error: package org.junit.jupiter.api does not exist`. Las pruebas van en `src/test/java`.
+
+> **Buena práctica.** Nombra cada prueba como una frase: `retirarRechazaSiNoAlcanza`. Cuando falle en CI,
+> el nombre ya cuenta qué regla se rompió, antes de leer el código.
 
 #### Problema resuelto 2.2
-Mide si dos hilos o dos procesos terminan antes que hacer dos cálculos seguidos en una CPU de 2 núcleos.
+El reporte de pendientes consulta la base. Escribe una prueba con un doble, una de integración con una base
+preparada para cada prueba y una E2E. Luego rompe la consulta y observa qué pruebas lo detectan.
 
 **Razonamiento:**
-1. Un cálculo que solo usa CPU (sumar restos) evita esperas de disco o red.
-2. Se mide primero en secuencia, luego con dos hilos y luego con dos procesos.
-3. Si los hilos son paralelos, deberían tardar cerca de la mitad.
-4. Una vuelta de calentamiento antes de medir deja que el compilador JIT optimice `calcular` (Módulo 2, Tema 4).
+1. El reporte depende de una interfaz pequeña, `ConteoEnvios`. Así se puede reemplazar la base por un doble que
+   responde un número fijo; el doble no entiende SQL: sirve para ver si detecta una consulta rota.
+2. `@BeforeEach` crea una base H2 en memoria (`jdbc:h2:mem:`), nueva para cada prueba, y `@AfterEach` la cierra.
+3. La E2E crea un archivo de base en `@TempDir` y ejecuta `Reporte` en otro proceso Java, como en la terminal.
 
 ```java
-// Paralelo.java — mismo trabajo en secuencia, con hilos y con procesos
-long calcular() {
-    long total = 0;
-    for (long i = 0; i < 2_000_000_000L; i++) {
-        total += i % 7;
-    }
-    return total;
-}
-
-double medirHilos() throws InterruptedException {
-    long inicio = System.nanoTime();
-    Thread a = new Thread(this::calcular);
-    Thread b = new Thread(this::calcular);
-    a.start();
-    b.start();
-    a.join();
-    b.join();
-    return (System.nanoTime() - inicio) / 1e9;
-}
-
-double medirProcesos() throws Exception {
-    long inicio = System.nanoTime();
-    Process a = new ProcessBuilder("java", "Paralelo.java", "uno").start();
-    Process b = new ProcessBuilder("java", "Paralelo.java", "uno").start();
-    a.waitFor();
-    b.waitFor();
-    return (System.nanoTime() - inicio) / 1e9;
-}
-
-void main(String[] args) throws Exception {
-    if (args.length == 1) {                     // modo hijo: un solo cálculo
-        calcular();
-        return;
-    }
-    calcular();                                 // calentamiento: deja que el JIT compile calcular
-    long inicio = System.nanoTime();
-    calcular();
-    calcular();
-    IO.println(String.format(Locale.ROOT, "secuencial:   %.2f s", (System.nanoTime() - inicio) / 1e9));
-    IO.println(String.format(Locale.ROOT, "dos hilos:    %.2f s", medirHilos()));
-    IO.println(String.format(Locale.ROOT, "dos procesos: %.2f s", medirProcesos()));
-}
-```
-
-```text
-$ nproc
-2
-$ java Paralelo.java
-secuencial:   3.40 s
-dos hilos:    1.57 s
-dos procesos: 3.19 s
-```
-
-**Explicación por partes.**
-- Línea 4: 2000 millones de vueltas; el contador es `long` porque no cabe en un `int`.
-- Líneas 10–19: dos hilos ejecutan `calcular` a la vez; `this::calcular` pasa el método como tarea.
-- Líneas 21–28: dos procesos hijos, cada uno una JVM con `java Paralelo.java uno`.
-- Dos hilos tardan menos de la mitad de la secuencia: los hilos de Java son paralelos de verdad y cada uno usó un núcleo.
-- Dos procesos casi no mejoran: cada JVM nueva tiene que arrancar, compilar el archivo y calentar su JIT desde cero, y eso cuesta más de un segundo.
-
-> **Rendimiento.** En Java, para trabajo de CPU dentro de un programa, usa hilos (o un `ExecutorService`, que
-> los reparte por ti). Los procesos separados convienen cuando necesitas aislamiento: que el fallo de uno no tumbe
-> al otro, o límites de memoria distintos.
-
-#### Problema resuelto 2.3
-Reproduce la reserva simultánea del vehículo y obtén un resultado incorrecto con hilos reales de Java.
-
-**Razonamiento:**
-1. Diez hilos ejecutan la reserva: leer, esperar un instante, escribir.
-2. La pausa entre leer y escribir representa cualquier trabajo intermedio (consultar otra tabla, registrar un log).
-3. Un argumento permite elegir la pausa en milisegundos y repetir el experimento.
-4. Como segundo caso, un contador sin pausas: cuatro hilos que suman 1 un millón de veces cada uno.
-
-```java
-// Carrera.java — diez repartidores reservan un lugar del mismo vehículo a la vez
-int disponible = 10;
-long pausaMs;
-
-void reservarLugar() {
-    int actual = disponible;                    // 1. leer
-    dormir(pausaMs);                            // 2. el hilo puede ser interrumpido aquí
-    disponible = actual - 1;                    // 3. escribir
-}
-
-void dormir(long milisegundos) {
-    try {
-        Thread.sleep(milisegundos);
-    } catch (InterruptedException error) {
-        Thread.currentThread().interrupt();
-    }
-}
-
-void main(String[] args) throws InterruptedException {
-    pausaMs = args.length > 0 ? Long.parseLong(args[0]) : 0;
-    List<Thread> hilos = new ArrayList<>();
-    for (int i = 0; i < 10; i++) {
-        hilos.add(new Thread(this::reservarLugar));
-    }
-    for (Thread h : hilos) h.start();
-    for (Thread h : hilos) h.join();
-    IO.println("lugares disponibles: " + disponible + " (esperado: 0)");
+// ConteoEnvios.java — lo que el reporte necesita saber de la base de datos
+public interface ConteoEnvios {
+    int contarPendientes();
 }
 ```
 
 ```java
-// Contador.java — cuatro hilos suman 1 un millón de veces cada uno, sin pausas
-int total = 0;
-
-void sumar() {
-    for (int i = 0; i < 1_000_000; i++) {
-        total++;
-    }
-}
-
-void main() throws InterruptedException {
-    List<Thread> hilos = new ArrayList<>();
-    for (int i = 0; i < 4; i++) {
-        hilos.add(new Thread(this::sumar));
-    }
-    for (Thread h : hilos) h.start();
-    for (Thread h : hilos) h.join();
-    IO.println(String.format(Locale.ROOT, "total = %,d (esperado: 4,000,000)", total));
-}
-```
-
-```text
-$ java Carrera.java
-lugares disponibles: 5 (esperado: 0)
-$ for i in 1 2 3 4 5; do java Carrera.java 1; done
-lugares disponibles: 6 (esperado: 0)
-lugares disponibles: 8 (esperado: 0)
-lugares disponibles: 6 (esperado: 0)
-lugares disponibles: 9 (esperado: 0)
-lugares disponibles: 7 (esperado: 0)
-$ for i in 1 2 3; do java Contador.java; done
-total = 3,990,285 (esperado: 4,000,000)
-total = 3,986,195 (esperado: 4,000,000)
-total = 3,986,507 (esperado: 4,000,000)
-```
-
-**Explicación por partes.**
-- `Carrera.java`, línea 20: `args[0]` es la pausa en milisegundos; sin argumento vale `0`.
-- Líneas 6–8: los tres pasos separados. Durante `Thread.sleep`, otro hilo lee el mismo valor viejo.
-- Líneas 11–17: `dormir` envuelve `Thread.sleep`, que obliga a atender `InterruptedException`; si llega, se restaura la marca de interrupción.
-- Con pausa `0` quedaron 5: hasta `sleep(0)` cede el turno, y el resultado cambia en cada ejecución.
-- Con pausa `1`, varios hilos leen el mismo valor antes de que otro escriba. El resultado varía según cuánto tardó en arrancar cada hilo.
-- `Contador.java` perdió unas 10 000 sumas cada vez, sin ninguna pausa: `total++` son tres pasos y los hilos corren a la vez en los dos núcleos.
-
-> **Error común.** Marcar el contador como `volatile` y creer que con eso basta. Con `volatile int total`, el mismo
-> `Contador.java` dio `total = 2,472,248 (esperado: 4,000,000)`: `volatile` asegura que cada hilo lea el último valor,
-> pero no que leer, sumar y escribir ocurran juntos. Para un contador usa `AtomicInteger` y `incrementAndGet()`, que
-> da `4,000,000` siempre.
-
-> **Prevenir errores.** Para probar código concurrente, agranda la ventana a propósito con una pausa entre leer y
-> escribir, y repite la prueba muchas veces. Un error que aparece «a veces» en producción aparece siempre así.
-
-#### Problema resuelto 2.4
-Corrige `Carrera.java` para que cualquier pausa deje 0 lugares, y mide el costo de la corrección.
-
-**Razonamiento:**
-1. El dato compartido es `disponible`; leerlo y escribirlo debe ocurrir sin interrupciones de otro hilo.
-2. Un `ReentrantLock` compartido protege esos tres pasos: es la sección crítica mínima.
-3. Con la pausa dentro de la sección, los hilos se forman en fila: el tiempo debería ser cercano a 10 × pausa.
-
-```java
-// CarreraLock.java — la misma reserva, protegida con un cerrojo
-import java.util.concurrent.locks.ReentrantLock;
-
-int disponible = 10;
-long pausaMs;
-final ReentrantLock candado = new ReentrantLock();
-
-void reservarLugar() {
-    candado.lock();                             // solo un hilo a la vez pasa de aquí
-    try {
-        int actual = disponible;
-        dormir(pausaMs);
-        disponible = actual - 1;
-    } finally {
-        candado.unlock();                       // se libera aunque haya una excepción
-    }
-}
-
-void dormir(long milisegundos) {
-    try {
-        Thread.sleep(milisegundos);
-    } catch (InterruptedException error) {
-        Thread.currentThread().interrupt();
-    }
-}
-
-void main(String[] args) throws InterruptedException {
-    pausaMs = args.length > 0 ? Long.parseLong(args[0]) : 0;
-    List<Thread> hilos = new ArrayList<>();
-    for (int i = 0; i < 10; i++) {
-        hilos.add(new Thread(this::reservarLugar));
-    }
-    long inicio = System.nanoTime();
-    for (Thread h : hilos) h.start();
-    for (Thread h : hilos) h.join();
-    IO.println("lugares disponibles: " + disponible + " (esperado: 0)");
-    IO.println(String.format(Locale.ROOT, "tiempo: %.3f s", (System.nanoTime() - inicio) / 1e9));
-}
-```
-
-```text
-$ for i in 1 2 3; do java CarreraLock.java 1; done
-lugares disponibles: 0 (esperado: 0)
-tiempo: 0.014 s
-lugares disponibles: 0 (esperado: 0)
-tiempo: 0.015 s
-lugares disponibles: 0 (esperado: 0)
-tiempo: 0.014 s
-```
-
-**Explicación por partes.**
-- Línea 6: un único cerrojo compartido por todos los hilos. Un cerrojo por hilo no protegería nada.
-- Línea 9: `lock()` toma el cerrojo o espera a que se libere.
-- Líneas 10–13: leer, pausar y escribir quedan juntos; ningún otro hilo lee un valor viejo.
-- Líneas 14–16: `unlock()` va en `finally`, así se libera aunque el código de adentro lance una excepción.
-- El tiempo, unos 0.014 s, se acerca a 10 × 0.001 s: la corrección convierte la concurrencia en una fila.
-
-> **Buena práctica.** Escribe siempre `candado.lock();` seguido de `try { ... } finally { candado.unlock(); }`. Si
-> el código de adentro lanza una excepción y el `unlock` no está en `finally`, el cerrojo queda tomado para siempre y
-> los demás hilos esperan sin fin. La forma `synchronized (candado) { ... }` libera sola.
-
-#### Problema resuelto 2.5
-El inventario guarda el stock en una base H2, como en el Módulo 4. Doce pedidos retiran una unidad de un producto
-con 10 en stock. Garantiza que se acepten exactamente 10 y que el stock nunca sea negativo.
-
-**Razonamiento:**
-1. Leer el stock en Java y luego escribirlo repetiría la carrera de `Carrera.java`.
-2. Un solo `UPDATE ... WHERE stock >= ?` lee, compara y escribe dentro de la base, en una sola sentencia atómica.
-3. Si ninguna fila cumple la condición, `executeUpdate` devuelve 0: el pedido se rechaza.
-4. Cada hilo abre su propia conexión; los contadores de resultados también son compartidos y son `AtomicInteger`.
-5. El programa necesita el jar de H2 en el classpath. Descárgalo una vez de Maven Central
-   (`com.h2database:h2:2.3.232`) y guárdalo en `~/herramientas`.
-
-```java
-// RetiroSql.java — doce pedidos retiran stock de la misma fila en H2
+// ConteoJdbc.java — cuenta los envíos pendientes con SQL real
 import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.concurrent.atomic.AtomicInteger;
 
-final String URL = "jdbc:h2:./stock";
-final AtomicInteger aceptados = new AtomicInteger();
-final AtomicInteger rechazados = new AtomicInteger();
+public class ConteoJdbc implements ConteoEnvios {
+    private final Connection conexion;
 
-boolean retirar(Connection conexion, int productoId, int cantidad) throws SQLException {
-    String sql = "UPDATE productos SET stock = stock - ? WHERE id = ? AND stock >= ?";
-    try (PreparedStatement orden = conexion.prepareStatement(sql)) {
-        orden.setInt(1, cantidad);
-        orden.setInt(2, productoId);
-        orden.setInt(3, cantidad);
-        return orden.executeUpdate() == 1;               // filas cambiadas: 1 o 0
+    public ConteoJdbc(Connection conexion) {
+        this.conexion = conexion;
     }
-}
 
-void pedido() {
-    try (Connection conexion = DriverManager.getConnection(URL)) {
-        if (retirar(conexion, 1, 1)) {
-            aceptados.incrementAndGet();
-        } else {
-            rechazados.incrementAndGet();
+    @Override
+    public int contarPendientes() {
+        try (Statement sentencia = conexion.createStatement();
+             ResultSet fila = sentencia.executeQuery("SELECT COUNT(*) FROM envios WHERE estado = 'pendiente'")) {
+            fila.next();
+            return fila.getInt(1);
+        } catch (SQLException error) {
+            throw new IllegalStateException("No se pudo contar los pendientes", error);
         }
-    } catch (SQLException error) {
-        throw new IllegalStateException(error);
     }
 }
+```
 
-void main() throws Exception {
-    try (Connection base = DriverManager.getConnection(URL); Statement sql = base.createStatement()) {
-        sql.execute("DROP TABLE IF EXISTS productos");
-        sql.execute("CREATE TABLE productos (id INT PRIMARY KEY, stock INT NOT NULL)");
-        sql.execute("INSERT INTO productos VALUES (1, 10)");
+```java
+// Reporte.java — muestra cuántos envíos pendientes hay en una base H2
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class Reporte {
+    public static String texto(ConteoEnvios conteo) {
+        return "pendientes: " + conteo.contarPendientes();
     }
-    List<Thread> hilos = new ArrayList<>();
-    for (int i = 0; i < 12; i++) {
-        hilos.add(new Thread(this::pedido));
+
+    public static void main(String[] args) throws SQLException {
+        try (Connection conexion = DriverManager.getConnection("jdbc:h2:" + args[0])) {
+            System.out.println(texto(new ConteoJdbc(conexion)));
+        }
     }
-    for (Thread h : hilos) h.start();
-    for (Thread h : hilos) h.join();
-    try (Connection base = DriverManager.getConnection(URL); Statement sql = base.createStatement()) {
-        var fila = sql.executeQuery("SELECT stock FROM productos WHERE id = 1");
-        fila.next();
-        IO.println("aceptados=" + aceptados + " rechazados=" + rechazados + " stock final: " + fila.getInt(1));
+}
+```
+
+```java
+// DobleTest.java — prueba unitaria con un doble del conteo
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class DobleTest {
+    static class ConteoFalso implements ConteoEnvios {
+        @Override
+        public int contarPendientes() {
+            return 2;
+        }
+    }
+
+    @Test
+    void reporteConDoble() {
+        assertEquals("pendientes: 2", Reporte.texto(new ConteoFalso()));
+    }
+}
+```
+
+```java
+// IntegracionTest.java — la consulta SQL real contra H2 en memoria
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class IntegracionTest {
+    Connection conexion;
+
+    @BeforeEach
+    void crearBase() throws SQLException {
+        conexion = DriverManager.getConnection("jdbc:h2:mem:");
+        try (Statement sql = conexion.createStatement()) {
+            sql.execute("CREATE TABLE envios (guia VARCHAR PRIMARY KEY, estado VARCHAR NOT NULL)");
+            sql.execute("INSERT INTO envios VALUES ('RF-101', 'pendiente'), ('RF-102', 'entregado'), ('RF-103', 'pendiente')");
+        }
+    }
+
+    @AfterEach
+    void cerrarBase() throws SQLException {
+        conexion.close();
+    }
+
+    @Test
+    void cuentaPendientesEnH2() {
+        assertEquals(2, new ConteoJdbc(conexion).contarPendientes());
+    }
+
+    @Test
+    void tablaVaciaDaCero() throws SQLException {
+        try (Statement sql = conexion.createStatement()) {
+            sql.execute("DELETE FROM envios");
+        }
+        assertEquals(0, new ConteoJdbc(conexion).contarPendientes());
+    }
+}
+```
+
+```java
+// E2eTest.java — ejecuta el programa completo como lo haría una persona
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class E2eTest {
+    @Test
+    void reporteMuestraPendientes(@TempDir Path carpeta) throws Exception {
+        String rutaBd = carpeta.resolve("envios").toString();
+        try (Connection conexion = DriverManager.getConnection("jdbc:h2:" + rutaBd);
+             Statement sql = conexion.createStatement()) {
+            sql.execute("CREATE TABLE envios (guia VARCHAR PRIMARY KEY, estado VARCHAR NOT NULL)");
+            sql.execute("INSERT INTO envios VALUES ('RF-101', 'pendiente')");
+        }
+
+        String java = ProcessHandle.current().info().command().orElseThrow();
+        Process proceso = new ProcessBuilder(java, "-cp", System.getProperty("java.class.path"), "Reporte", rutaBd).start();
+        String salida = new String(proceso.getInputStream().readAllBytes());
+        assertEquals(0, proceso.waitFor());
+        assertEquals("pendientes: 1", salida.strip());
     }
 }
 ```
 
 ```text
-$ java -cp ~/herramientas/h2-2.3.232.jar RetiroSql.java
-aceptados=10 rechazados=2 stock final: 0
-$ java -cp ~/herramientas/h2-2.3.232.jar RetiroSql.java
-aceptados=10 rechazados=2 stock final: 0
+$ gradle test
+
+> Task :compileJava
+> Task :processResources NO-SOURCE
+> Task :classes
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test
+
+DobleTest > reporteConDoble() PASSED
+
+E2eTest > reporteMuestraPendientes(Path) PASSED
+
+IntegracionTest > cuentaPendientesEnH2() PASSED
+
+IntegracionTest > tablaVaciaDaCero() PASSED
+
+InventarioTest > retirarRechazaCantidadNegativa() PASSED
+
+InventarioTest > retirarRechazaSiNoAlcanza() PASSED
+
+InventarioTest > retirarDescuentaStock() PASSED
+
+InventarioTest > contarPendientesRutaVacia() PASSED
+
+BUILD SUCCESSFUL in 3s
+3 actionable tasks: 3 executed
+```
+
+Ahora rompe la consulta: en la línea 17 de `ConteoJdbc.java` escribe `'pendientes'` (con «s») en vez de `'pendiente'`.
+
+```text
+$ gradle test
+
+> Task :compileJava
+> Task :processResources NO-SOURCE
+> Task :classes
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test
+
+DobleTest > reporteConDoble() PASSED
+
+E2eTest > reporteMuestraPendientes(Path) FAILED
+    org.opentest4j.AssertionFailedError: expected: <pendientes: 1> but was: <pendientes: 0>
+
+IntegracionTest > cuentaPendientesEnH2() FAILED
+    org.opentest4j.AssertionFailedError: expected: <2> but was: <0>
+
+IntegracionTest > tablaVaciaDaCero() PASSED
+
+InventarioTest > retirarRechazaCantidadNegativa() PASSED
+
+InventarioTest > retirarRechazaSiNoAlcanza() PASSED
+
+InventarioTest > retirarDescuentaStock() PASSED
+
+InventarioTest > contarPendientesRutaVacia() PASSED
+
+8 tests completed, 2 failed
+
+> Task :test FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///home/estudiante/labs/pruebas/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 4s
+3 actionable tasks: 3 executed
 ```
 
 **Explicación por partes.**
-- Línea 9: `jdbc:h2:./stock` guarda la base en el archivo `stock.mv.db` de la carpeta actual.
-- Líneas 14–19: la condición `stock >= ?` va dentro del `UPDATE`; la base nunca deja el stock en negativo. `PreparedStatement` llena los `?` con valores, sin pegar texto.
-- Línea 19: `executeUpdate` devuelve cuántas filas cambió; 0 significa que no había stock.
-- Línea 24: cada hilo abre su propia conexión y la cierra al terminar.
-- Líneas 10–11 y 26–28: los contadores son `AtomicInteger`; `incrementAndGet` suma sin carrera.
-- La condición en SQL protege incluso contra otros procesos; un cerrojo de Java solo coordinaría los hilos de este proceso.
+- `ConteoEnvios.java`: una interfaz con un solo método. `ConteoJdbc` la implementa con SQL real y `ConteoFalso`, con un número fijo.
+- `ConteoJdbc.java`, líneas 16–19: `createStatement` prepara una orden SQL, `executeQuery` la ejecuta y `fila.getInt(1)` lee la primera columna del resultado. El `try (...)` cierra ambos recursos al terminar.
+- Líneas 20–22: si la base falla, la `SQLException` se envuelve en una excepción con un mensaje propio, sin perder la original.
+- `Reporte.java`: `texto` arma el mensaje con cualquier `ConteoEnvios`; `main` abre la base del archivo que recibe como argumento.
+- `DobleTest.java`, líneas 7–12: `ConteoFalso` responde `2` sin mirar ninguna base; por eso sigue verde con la consulta rota.
+- `IntegracionTest.java`, líneas 15–22: `@BeforeEach` crea la tabla y tres envíos antes de **cada** prueba; líneas 24–27: `@AfterEach` cierra la conexión, aunque la prueba falle.
+- Línea 35: `tablaVaciaDaCero` borra todo y sigue pasando: la consulta rota también da 0 con la tabla vacía.
+- `E2eTest.java`, línea 13: `@TempDir` le da a la prueba una carpeta temporal nueva que JUnit borra al final.
+- Líneas 21–25: arranca otro `java` con el mismo classpath de las pruebas, lee lo que imprime y comprueba que termina con código 0. `strip()` quita el salto de línea, que en Windows es distinto.
+- En la falla, cada prueba roja dice qué esperaba y qué obtuvo: la E2E esperaba `pendientes: 1` y la integración `2`.
+
+Por último, mide la cobertura solo con las pruebas unitarias, y después con todas. `jacocoTestReport` escribe el
+informe en `build/reports/jacoco/test/`: una página HTML que pinta en rojo cada línea no visitada, y un CSV del que
+`cut` saca tres columnas: clase, líneas sin visitar y líneas visitadas.
+
+```text
+$ gradle test --tests InventarioTest jacocoTestReport
+…
+BUILD SUCCESSFUL in 3s
+4 actionable tasks: 4 executed
+$ cut -d, -f3,8,9 build/reports/jacoco/test/jacocoTestReport.csv
+CLASS,LINE_MISSED,LINE_COVERED
+Envio,1,0
+ConteoJdbc,9,0
+Reporte,5,0
+Inventario,1,6
+$ gradle clean test jacocoTestReport
+…
+BUILD SUCCESSFUL in 5s
+$ cut -d, -f3,8,9 build/reports/jacoco/test/jacocoTestReport.csv
+CLASS,LINE_MISSED,LINE_COVERED
+Envio,1,0
+ConteoJdbc,2,7
+Reporte,4,1
+Inventario,1,6
+```
+
+Las líneas `…` resumen la misma salida de antes. Léelo por clase:
+- Con solo las unitarias, `ConteoJdbc` y `Reporte` no se visitaron: la consulta SQL nunca corrió.
+- Con todas, `ConteoJdbc` deja 2 líneas sin visitar: el `catch` (líneas 20–21), porque ninguna prueba hace fallar la base.
+- `Reporte` sigue con 4 líneas sin visitar aunque la E2E lo ejecutó: corrió en **otro proceso**, sin el agente de JaCoCo. La cobertura solo ve el proceso de las pruebas.
+- La línea que falta en `Inventario` es el constructor que Java agrega solo a toda clase; ninguna prueba crea un `Inventario`. En `Envio`, ninguna prueba crea un envío.
+
+La cobertura mide visitas, no comprobaciones: úsala para encontrar zonas sin probar, no como nota.
+
+> **Error común.** Confiar en una prueba sin comprobaciones. Si cambias `return stock - cantidad` por
+> `return stock + cantidad` y la única prueba llama `Inventario.retirar(5, 2)` sin ningún `assertEquals`, Gradle
+> responde `retirarSinComprobar() PASSED` y JaCoCo marca 3 líneas visitadas de `Inventario`. El defecto pasa en verde.
+
+> **Prevenir errores.** Por cada doble de prueba, pregúntate qué frontera real está ocultando. Si es SQL, red o
+> archivos, agrega al menos una prueba de integración que cruce esa frontera de verdad.
 
 #### Checkpoint 2.1
-En `CarreraLock.java` mueves `dormir(pausaMs)` fuera del cerrojo, antes de `lock()`. ¿Sigue siendo correcto el
-resultado? ¿Cambia el tiempo?
+Con la consulta rota (`'pendientes'`), ¿por qué `tablaVaciaDaCero` sigue pasando?
 
-Respuesta: sigue siendo correcto, porque leer y escribir quedan juntos dentro del cerrojo. El tiempo baja, porque las
-pausas ocurren a la vez fuera de la sección crítica. Con `10` ms, el equipo de referencia pasó de `0.104 s` a
-`0.020 s`: por eso conviene que la sección sea mínima.
+Respuesta: porque con la tabla vacía la consulta correcta y la rota devuelven `0`. Esa prueba no distingue entre las
+dos; solo una prueba con filas pendientes, como `cuentaPendientesEnH2`, detecta el defecto.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Comparte y separa memoria
-En `~/labs/m8`, crea `Memoria.java` y ejecútalo. Comprueba que el hilo informa el mismo PID que el principal.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m5` · Archivo/entorno `settings.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m5` · Ejecución: `kotlinc settings.gradle.kts -include-runtime -d app.jar && java -jar app.jar`.
 
-#### Paso 2 · Mide concurrencia y paralelismo
-Ejecuta `nproc` para saber cuántos núcleos tienes y luego `java Paralelo.java`. Con un solo núcleo, los hilos no
-mejoran; con cuatro, agrega dos hilos más en `medirHilos` y compara.
 
-#### Paso 3 · Provoca la carrera
-Crea `Carrera.java` y `Contador.java`, y ejecuta los bucles `for` (la carrera con pausa `1`). Anota los resultados.
+#### Paso 1 · Prepara el entorno
+Instala Gradle: en macOS, `brew install gradle`; en Linux, con SDKMAN (`sdk install gradle`); en Windows, con
+`scoop install gradle` o el instalador de gradle.org. Comprueba con `gradle --version`. Crea `~/labs/pruebas` con
+`src/main/java` y `src/test/java`, y escribe `settings.gradle.kts` y `build.gradle.kts`.
 
-#### Paso 4 · Corrígela
-Crea `CarreraLock.java` y repite el bucle. Todos los resultados deben ser 0. Luego cambia el contador por `AtomicInteger` y comprueba `4,000,000`.
+#### Paso 2 · Pruebas unitarias
+Escribe `Envio.java`, `Inventario.java` y `InventarioTest.java`. Ejecuta `gradle test --tests InventarioTest` y
+comprueba los cuatro `PASSED`. Cambia el `3` por `7`, mira la falla y deja el `3` de nuevo.
 
-#### Paso 5 · Deja que la base decida
-Crea `RetiroSql.java` y ejecútalo dos veces. Consulta la base con la consola que trae H2:
-`java -cp ~/herramientas/h2-2.3.232.jar org.h2.tools.Shell -url jdbc:h2:./stock -sql "SELECT * FROM productos"`.
-Debe mostrar `1  | 0`: el stock es 0.
+#### Paso 3 · Doble, integración y E2E
+Escribe `ConteoEnvios.java`, `ConteoJdbc.java`, `Reporte.java`, `DobleTest.java`, `IntegracionTest.java` y
+`E2eTest.java`. Ejecuta `gradle test`: deben salir ocho `PASSED`.
+
+#### Paso 4 · Rompe la consulta y mide
+Escribe `'pendientes'` en la consulta y ejecuta `gradle test`: deben fallar exactamente la integración y la E2E.
+Restaura la consulta y mide la cobertura con `gradle clean test jacocoTestReport`. Abre
+`build/reports/jacoco/test/html/index.html` en el navegador y busca las líneas en rojo.
 
 #### Resumen
-- Un **hilo** ejecuta dentro de un proceso y comparte su memoria; un proceso hijo trabaja sobre una copia.
-- La **memoria compartida** es lo que permite a los hilos colaborar y, a la vez, estorbarse.
-- **Concurrencia** es intercalar tareas; **paralelismo** es ejecutarlas en el mismo instante en varios núcleos.
-- Los hilos de Java son paralelos de verdad: aceleran trabajo de CPU y, por lo mismo, se estorban sin coordinación. `volatile` da **visibilidad**; la **atomicidad** la dan `AtomicInteger` o un cerrojo.
-- Una **condición de carrera** aparece cuando leer y escribir un dato compartido pueden intercalarse.
-- Un **cerrojo** alrededor de la **sección crítica** mínima la elimina; en una base, una sentencia `UPDATE ... WHERE` atómica.
+- Una **prueba unitaria** revisa un método aislado; una **prueba de integración** cruza una frontera real como H2.
+- La **prueba de extremo a extremo** ejecuta el programa completo; es la más realista y la más lenta.
+- La **pirámide de pruebas** pide muchas unitarias, menos integraciones y pocas E2E.
+- **JUnit** ejecuta los métodos `@Test`, muestra el valor esperado y el real de cada comparación fallida y comprueba excepciones con `assertThrows`; **Gradle** compila y lo ejecuta todo con `gradle test`.
+- `@BeforeEach` y `@AfterEach` preparan y limpian un recurso por prueba; `@TempDir` da una carpeta temporal.
+- Un **doble de prueba** no ejecuta lo que reemplaza: puede seguir en verde con el SQL roto.
+- La **cobertura** de JaCoCo dice qué líneas se visitaron en el proceso de las pruebas, no si se comprobaron.
 
 #### Ejercicio verificable 1
-Básico. Ejecuta `java CarreraLock.java 10`. Antes, predice el tiempo.
+Básico. Agrega una prueba unitaria para el caso límite de retirar todo el stock: `Inventario.retirar(5, 5)`.
 
-Respuesta esperada: `lugares disponibles: 0 (esperado: 0)` y un tiempo cercano a 0.1 s (en el equipo de
-referencia, `0.104 s`): diez hilos en fila con 10 ms cada uno.
+Respuesta esperada: `@Test void retirarTodoElStock() { assertEquals(0, Inventario.retirar(5, 5)); }`. Pasa, porque la
+condición es `cantidad > stock` y `5 > 5` es falso. La suite queda con nueve `PASSED`.
 
 #### Ejercicio verificable 2
-Intermedio. En `RetiroSql.java`, cambia `i < 12` por `i < 15`. ¿Cuántos pedidos se aceptan y cuántos se
-rechazan?
+Intermedio. Agrega una prueba de integración que inserte un envío con estado `'Pendiente'` (mayúscula). ¿Cuánto
+devuelve `contarPendientes`? ¿La prueba descubre una regla que falta?
 
-Respuesta esperada: `aceptados=10 rechazados=5 stock final: 0`. El stock inicial es 10; la condición del `UPDATE`
-rechaza los cinco pedidos sobrantes.
+Respuesta esperada: cuenta solo los dos de minúscula, no el nuevo, porque en H2 `=` distingue mayúsculas por defecto. La prueba obliga a decidir:
+normalizar el estado al guardar o comparar con `lower(estado) = 'pendiente'`. Es la versión SQL del Ejercicio 2 del Tema 1.
 
 #### Ejercicio verificable 3
-Reto. En `CarreraLock.java`, alguien protege con el cerrojo **solo la lectura** y deja fuera la pausa y la
-escritura. Escribe esa versión, ejecútala con `10` y explica el resultado.
+Reto. Escribe una prueba E2E que ejecute `Reporte` contra una base H2 vacía, sin tabla, y compruebe que el
+programa termina con error y lo explica.
 
-Respuesta esperada: muestra `lugares disponibles: 9 (esperado: 0)`. El cerrojo impide leer a la vez, pero cada hilo
-lee 10 y lo suelta antes de escribir; la sección crítica debe incluir lectura y escritura.
+Respuesta esperada: no crear la tabla, leer también `proceso.getErrorStream()`, y comprobar
+`assertNotEquals(0, proceso.waitFor())` y que el error contenga `Table "ENVIOS" not found`. El programa termina con
+`IllegalStateException: No se pudo contar los pendientes`, causada por
+`JdbcSQLSyntaxErrorException: Table "ENVIOS" not found (this database is empty)`.
 
 #### En el trabajo
-Las reservas de cupos, el stock y los saldos son los lugares típicos de una condición de carrera en una empresa
-de envíos. Casi nunca aparecen en pruebas locales y sí en un día de alta demanda. Los equipos las previenen con
-actualizaciones atómicas en la base y con pruebas concurrentes que agrandan la ventana a propósito.
+En un equipo, las pruebas son la red de seguridad que permite cambiar código ajeno sin miedo. La suite unitaria
+corre en segundos en cada guardado; las de integración usan una base desechable, a menudo en un contenedor; y las
+E2E cubren solo los recorridos que cuestan dinero si fallan, como cobrar un envío. Un informe de cobertura sirve para
+encontrar zonas sin probar, no como meta: los revisores leen los `assert`, no el porcentaje.
 
 </details>
 
-### Tema 3: Linux como entorno observable · Avanzado · 60 min
+### Tema 3: Git como historial de decisiones y colaboración · Intermedio · 60 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- leer los permisos de un archivo en `ls -l` y cambiarlos con `chmod` para ejecutar un script o proteger un secreto;
-- comprobar qué usuario ejecuta un proceso y qué puede hacer otro usuario con tus archivos;
-- diagnosticar un servicio por su proceso, su puerto en escucha, su memoria y su log;
-- leer el estado del equipo con `free`, `top` y el sistema de archivos `/proc`.
+- crear un repositorio, preparar cambios en el área de preparación y registrarlos en commits con mensajes útiles;
+- leer el historial con `git log` y los cambios con `git diff`, de un archivo o entre dos commits;
+- trabajar en una rama, unirla con `merge` y resolver un conflicto explicando la intención de ambos cambios;
+- deshacer un commit publicado con `git revert` y explicar por qué no se usa `reset` en ramas compartidas.
 
-**Conceptos clave:** usuario, grupo, permisos, chmod, sistema de archivos, /proc, RSS, top, free, lsof
+**Conceptos clave:** Git, repositorio, área de preparación, commit, rama, merge, conflicto, git revert
 
 #### El problema
-El servicio de seguimiento de RutaFlow dejó de responder en el servidor. Hay tres sospechas: el script de
-comprobación no se ejecuta, el puerto lo ocupa otro proceso o el servicio se quedó sin memoria. Además, un archivo
-con un token de mapas quedó legible para todos. Necesitas evidencia para cada sospecha, no intuiciones.
+La tarifa base de RutaFlow cambió dos veces la semana pasada y volvió al valor original. Este es el historial real
+del archivo:
 
-Este tema usa **proceso** y **PID** (Módulo 0, Tema 1), **ruta** (Módulo 0, Tema 3), **puerto**, **localhost** y
-**curl** (Módulo 3, Tema 1), **registro** (Módulo 5, Tema 1) y las **señales** del Tema 1 de este módulo.
+```text
+$ git log --oneline
+bae3c21 fix 2
+bff695e fix
+a3ae0bf cambios
+```
+
+Nadie sabe por qué subió ni por qué bajó. Además, dos personas editan `Estados.java` a la vez y una pisa el trabajo de
+la otra. ¿Cómo guardas cada cambio con su motivo y cómo unes el trabajo de dos personas sin perder ninguno?
 
 #### Glosario del tema
 
-**usuario y grupo**
-- **Definición técnica:** un usuario es una identidad numérica (UID) con la que el núcleo decide qué puede hacer cada proceso; un grupo (GID) reúne usuarios para darles permisos en común.
-- **En palabras sencillas:** el carné de cada empleado y el área a la que pertenece.
-- **Dónde se rompe la comparación:** el núcleo no lee nombres, solo números; el nombre es una traducción guardada en `/etc/passwd`.
-- **Ejemplo:** `id` mostró `uid=30033(estudiante) gid=30033(estudiante) groups=30033(estudiante),996(docker)`.
-- **Error típico:** trabajar siempre como `root` (UID 0): el núcleo no le niega nada y un error borra lo que sea.
+**Git**
+- **Definición técnica:** sistema de control de versiones distribuido: registra instantáneas del proyecto y cada copia guarda el historial completo.
+- **En palabras sencillas:** una máquina del tiempo para tu carpeta, con una nota que explica cada viaje.
+- **Dónde se rompe la comparación:** Git no guarda solo: registra únicamente lo que tú decides preparar y confirmar.
+- **Ejemplo:** `git --version` responde `git version 2.43.0`.
+- **Error típico:** confundir Git (la herramienta, en tu equipo) con GitHub (un servicio web que aloja repositorios Git).
 
-**permisos**
-- **Definición técnica:** nueve bits por archivo, en tres grupos de lectura (`r`), escritura (`w`) y ejecución (`x`): para el dueño, para su grupo y para los demás.
-- **En palabras sencillas:** tres listas de quién puede leer, cambiar o usar algo: tú, tu área y el resto.
-- **Dónde se rompe la comparación:** en una carpeta, `x` no significa ejecutar, sino poder entrar a ella.
-- **Ejemplo:** `-rwxr--r--` en `estado.sh`: el dueño lee, escribe y ejecuta; grupo y demás solo leen.
-- **Error típico:** ejecutar un script sin `x`: `bash: ./estado.sh: Permission denied`.
+**repositorio**
+- **Definición técnica:** carpeta de proyecto más una subcarpeta oculta `.git` donde Git guarda el historial, las ramas y la configuración.
+- **En palabras sencillas:** la carpeta del proyecto con su archivo de memoria escondido dentro.
+- **Dónde se rompe la comparación:** si borras `.git`, los archivos quedan pero el historial desaparece.
+- **Ejemplo:** `git init -b main` responde `Initialized empty Git repository in /home/estudiante/labs/historial-envios/.git/`.
+- **Error típico:** ejecutar `git init` en la carpeta personal completa y versionar sin querer miles de archivos ajenos.
 
-**chmod**
-- **Definición técnica:** comando que cambia los bits de permiso; acepta forma simbólica (`u+x`) u octal (`600`), donde cada cifra suma 4 (r), 2 (w) y 1 (x).
-- **En palabras sencillas:** el candado con tres diales: uno para ti, uno para tu área y uno para el resto.
-- **Dónde se rompe la comparación:** solo el dueño (o `root`) puede girar los diales de un archivo.
-- **Ejemplo:** `chmod 600 secreto.env` deja `-rw-------`: solo el dueño lee y escribe.
-- **Error típico:** «arreglar» todo con `chmod 777`: cualquier usuario del equipo puede cambiar el archivo.
+**área de preparación**
+- **Definición técnica:** zona intermedia (*staging area* o índice) donde `git add` coloca los cambios que entrarán en el siguiente commit.
+- **En palabras sencillas:** la caja donde metes lo que vas a enviar, antes de cerrarla y ponerle la etiqueta.
+- **Dónde se rompe la comparación:** si editas el archivo después de `git add`, la caja conserva la versión vieja hasta que vuelvas a agregarlo.
+- **Ejemplo:** tras `git add Estados.java`, `git status --short` muestra `A  Estados.java` (agregado y preparado).
+- **Error típico:** ejecutar `git commit` sin `git add`: Git responde `no changes added to commit`.
 
-**sistema de archivos**
-- **Definición técnica:** estructura con la que el núcleo organiza datos en un dispositivo como un árbol de carpetas y archivos, con dueño, permisos y fechas. Cada uno se monta en una carpeta del árbol.
-- **En palabras sencillas:** el sistema de estanterías y etiquetas de una bodega.
-- **Dónde se rompe la comparación:** algunos no guardan nada en disco: `/proc` los inventa el núcleo cuando los lees.
-- **Ejemplo:** `df -hT /home /proc` mostró `ext4` montado en `/` y `proc` montado en `/proc`.
-- **Error típico:** buscar en el disco un archivo de `/proc`: desaparece en cuanto termina el proceso.
+**commit**
+- **Definición técnica:** instantánea confirmada de los archivos preparados, con autor, fecha, mensaje y un identificador único (hash) calculado a partir de su contenido.
+- **En palabras sencillas:** una foto del proyecto pegada en el álbum, con fecha, firma y una nota de por qué la tomaste.
+- **Dónde se rompe la comparación:** una foto se puede retocar; cambiar un commit crea uno nuevo con otro hash.
+- **Ejemplo:** `git commit -m "Definir estados de un envío"` responde `[main (root-commit) 23dd78b] Definir estados de un envío`.
+- **Error típico:** mensajes como `fix` o `cambios`, que dicen que algo cambió pero no qué ni por qué.
 
-**`/proc`**
-- **Definición técnica:** sistema de archivos virtual de Linux que expone como texto el estado del núcleo y de cada proceso, en `/proc/PID/`.
-- **En palabras sencillas:** una ventana a la oficina del núcleo, con una carpeta por proceso.
-- **Dónde se rompe la comparación:** la ventana muestra el instante actual; si vuelves a leer, los números cambian.
-- **Ejemplo:** `grep -E 'State|VmRSS|Threads' /proc/$PID/status` mostró `State: S (sleeping)`.
-- **Error típico:** buscarlo en macOS; allí no existe y se usan `ps` y `lsof`.
+**rama**
+- **Definición técnica:** puntero con nombre a un commit, que avanza solo cuando confirmas en ella; permite desarrollar en paralelo sin tocar `main`.
+- **En palabras sencillas:** un borrador aparte, donde pruebas cambios sin tocar la versión buena.
+- **Dónde se rompe la comparación:** crear una rama no copia archivos; es solo una etiqueta, por eso es instantánea.
+- **Ejemplo:** `git switch -c feature/devuelto` responde `Switched to a new branch 'feature/devuelto'`.
+- **Error típico:** olvidar en qué rama estás y confirmar en `main`; revisa siempre la primera línea de `git status`.
 
-**RSS (memoria residente)**
-- **Definición técnica:** *Resident Set Size*; cantidad de memoria RAM física que ocupa un proceso en este momento, en kilobytes.
-- **En palabras sencillas:** cuánto espacio de la mesa de trabajo está usando ese proceso ahora.
-- **Dónde se rompe la comparación:** la memoria compartida con otros procesos se cuenta en cada uno; la suma de RSS exagera.
-- **Ejemplo:** el servidor de prueba tenía `RSS 19912` en `ps` y `VmRSS: 19912 kB` en `/proc`.
-- **Error típico:** confundir RSS con `VIRT` de `top`: la memoria virtual reservada casi nunca está toda en uso.
+**merge**
+- **Definición técnica:** operación que integra en la rama actual los commits de otra; si ambas avanzaron, crea un commit de unión con dos padres.
+- **En palabras sencillas:** juntar el borrador con la versión buena, conservando lo que cada uno aportó.
+- **Dónde se rompe la comparación:** Git une líneas, no ideas: si los dos cambios son incompatibles en lógica pero tocan líneas distintas, el merge sale «limpio» y el programa queda mal.
+- **Ejemplo:** `git merge feature/devuelto` seguido de `git commit --no-edit` crea `[main 01fa288] Merge branch 'feature/devuelto'`.
+- **Error típico:** unir sin ejecutar las pruebas después; un merge sin conflictos no garantiza un programa correcto.
 
-**top y free**
-- **Definición técnica:** `top` muestra carga, tareas, CPU y memoria del sistema y la lista de procesos; con `-b -n1` imprime una sola vez. `free -h` resume la RAM total, usada y disponible.
-- **En palabras sencillas:** el tablero de control del equipo: cuánto trabaja y cuánta mesa queda libre.
-- **Dónde se rompe la comparación:** `free` baja aunque nada falle: Linux usa la RAM libre como caché y la devuelve al pedirla.
-- **Ejemplo:** `free -h` mostró `available 7.3Gi`; esa columna, no `free`, dice cuánta memoria pueden pedir los procesos.
-- **Error típico:** leer `load average: 0.46` como porcentaje; es el promedio de procesos listos o en ejecución.
+**conflicto**
+- **Definición técnica:** situación en la que dos ramas cambiaron la misma zona de un archivo de forma distinta; Git detiene el merge y marca ambas versiones con `<<<<<<<`, `=======` y `>>>>>>>`.
+- **En palabras sencillas:** dos personas corrigieron la misma frase de dos formas, y Git te pide decidir.
+- **Dónde se rompe la comparación:** la solución casi nunca es elegir una de las dos; suele ser combinar la intención de ambas.
+- **Ejemplo:** `CONFLICT (content): Merge conflict in Estados.java`.
+- **Error típico:** borrar la versión del otro sin preguntar su motivo, o dejar las marcas dentro del archivo.
 
-**lsof**
-- **Definición técnica:** *list open files*; lista descriptores abiertos de los procesos, incluidos los sockets de red. Con `-iTCP:PUERTO -sTCP:LISTEN` muestra quién escucha en un puerto.
-- **En palabras sencillas:** preguntar quién tiene la llave del apartamento 8765.
-- **Dónde se rompe la comparación:** solo ve los procesos de tu usuario, salvo que lo ejecutes como `root`.
-- **Ejemplo:** `lsof -nP -iTCP:8765 -sTCP:LISTEN` mostró `jwebserve 9027 estudiante ... TCP 127.0.0.1:8765 (LISTEN)`.
-- **Error típico:** arrancar un segundo servidor en un puerto ocupado: `java.net.BindException: Address already in use`.
+**git revert**
+- **Definición técnica:** orden que crea un commit nuevo con los cambios inversos de uno anterior, sin borrar historial.
+- **En palabras sencillas:** en vez de arrancar la página del cuaderno, escribes debajo «anulo lo anterior».
+- **Dónde se rompe la comparación:** `git reset` sí mueve la rama hacia atrás y «borra» commits de su historial; en una rama compartida eso rompe las copias de los demás.
+- **Ejemplo:** `git revert --no-edit HEAD` responde `[main aeca9ef] Revert "Admitir el estado en_ruta"`.
+- **Error típico:** usar `git reset --hard` sobre commits que otros ya descargaron.
 
 #### CÓMO FUNCIONA
-Cada vez que un proceso toca un archivo, el núcleo compara el UID del proceso con el dueño del archivo. Si coinciden,
-usa los permisos del dueño; si el proceso pertenece al grupo, los del grupo; si no, los de los demás. Cuando un
-servicio no responde, se recorre la cadena desde afuera hacia adentro.
+Un cambio viaja por tres lugares. Lo editas en la **carpeta de trabajo**; con `git add` lo pasas al **área de
+preparación**; con `git commit` queda en el **historial**. Las ramas son etiquetas que apuntan a commits, y `merge`
+junta dos historias en una.
 
-1. **Petición:** `curl` contra el puerto dice si alguien responde.
-2. **Puerto:** `lsof` dice qué proceso escucha ahí.
-3. **Proceso:** `ps` y `/proc/PID/status` dicen su estado, su usuario y su memoria.
-4. **Log:** la salida redirigida dice qué peticiones llegaron y qué errores hubo.
-5. **Equipo:** `free` y `top` dicen si el problema es de todo el servidor.
+| Orden | Qué es | Qué haces con ella |
+|---|---|---|
+| `git status` | Estado de la carpeta | Ves la rama actual y qué está modificado, preparado o sin seguir |
+| `git diff` | Diferencia línea a línea | Ves qué cambió antes de prepararlo; `git diff A B` compara dos commits |
+| `git log` | Historial | Lees los commits; `git log --oneline -- archivo` filtra por archivo |
+| `git switch -c` | Crear y cambiar de rama | Abres un borrador para un cambio concreto |
 
 ```mermaid
-flowchart LR
-    REQ["curl a 127.0.0.1:8765"] --> PORT["puerto 8765<br/>lsof"]
-    PORT --> PROC["proceso jwebserver<br/>ps, /proc/PID/status"]
-    PROC --> LOG["servicio.log<br/>stdout y stderr"]
-    PROC --> RES["CPU y memoria<br/>top, free"]
-    PROC --> FILES["archivos<br/>permisos y dueño"]
+gitGraph
+    commit id: "23dd78b estados"
+    commit id: "d27d58c en_ruta"
+    branch feature/devuelto
+    commit id: "fac42c1 devuelto"
+    checkout main
+    commit id: "8b53140 retenido"
+    merge feature/devuelto id: "01fa288 merge"
 ```
 
 #### Problema resuelto 3.1
-El script `estado.sh` no se ejecuta y `secreto.env` es legible por cualquiera. Arregla ambos y comprueba qué ve
-otro usuario del servidor, `repartidor`.
+Crea el repositorio de estados de envío de RutaFlow, confirma la primera versión y agrega el estado `en_ruta` con un
+mensaje que explique el motivo.
 
 **Razonamiento:**
-1. `ls -l` muestra los permisos actuales; `id` muestra quién eres.
-2. Para ejecutar `./estado.sh` falta el bit `x` del dueño: `chmod u+x`.
-3. El secreto solo debe leerlo su dueño: `chmod 600`.
-4. La prueba real es intentar leer y escribir como el otro usuario.
+1. `git status` antes y después de cada paso: te dice dónde está cada cambio.
+2. `git diff` antes de preparar: revisas lo que vas a confirmar, línea por línea.
+3. El mensaje tiene un título corto en imperativo (qué hace) y un cuerpo con el porqué.
 
-```bash
-#!/bin/bash
-# estado.sh — informa si el servicio de RutaFlow responde
-curl --fail --silent http://127.0.0.1:8765/ > /dev/null && echo "servicio sano" || echo "servicio caído"
+```java
+// Estados.java — estados que puede tener un envío de RutaFlow
+final String ESTADO_INICIAL = "pendiente";
+final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "entregado");
+
+void main() {
+    IO.println("inicial: " + ESTADO_INICIAL + " | admitidos: " + ESTADOS_ADMITIDOS);
+}
 ```
 
 ```text
-$ id
-uid=30033(estudiante) gid=30033(estudiante) groups=30033(estudiante),996(docker)
-$ ls -l
-total 8
--rw-r--r-- 1 estudiante estudiante 178 Nov 24 07:33 estado.sh
--rw-r--r-- 1 estudiante estudiante  19 Nov 24 07:33 secreto.env
-$ ./estado.sh
-bash: ./estado.sh: Permission denied
-$ chmod u+x estado.sh
-$ ls -l estado.sh
--rwxr--r-- 1 estudiante estudiante 178 Nov 24 07:33 estado.sh
-$ ./estado.sh
-servicio caído
-$ chmod 600 secreto.env
-$ ls -l secreto.env
--rw------- 1 estudiante estudiante 19 Nov 24 07:33 secreto.env
+$ git init -b main
+Initialized empty Git repository in /home/estudiante/labs/historial-envios/.git/
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	Estados.java
+
+nothing added to commit but untracked files present (use "git add" to track)
+$ git add Estados.java
+$ git status --short
+A  Estados.java
+$ git commit -m "Definir estados de un envío"
+[main (root-commit) 23dd78b] Definir estados de un envío
+ 1 file changed, 7 insertions(+)
+ create mode 100644 Estados.java
 ```
 
-Ahora, en una sesión del usuario `repartidor`:
+Ahora agrega `"en_ruta"` a la línea 3 de `Estados.java` y revisa el cambio antes de confirmarlo:
 
 ```text
-$ whoami
-repartidor
-$ cat /home/estudiante/labs/m8/servicio/secreto.env
-cat: /home/estudiante/labs/m8/servicio/secreto.env: Permission denied
-$ head -2 /home/estudiante/labs/m8/servicio/estado.sh
-#!/bin/bash
-# estado.sh — informa si el servicio de RutaFlow responde
-$ echo "otra línea" >> /home/estudiante/labs/m8/servicio/estado.sh
-bash: /home/estudiante/labs/m8/servicio/estado.sh: Permission denied
+$ git diff
+diff --git a/Estados.java b/Estados.java
+index 5c795f5..931850f 100644
+--- a/Estados.java
++++ b/Estados.java
+@@ -1,6 +1,6 @@
+ // Estados.java — estados que puede tener un envío de RutaFlow
+ final String ESTADO_INICIAL = "pendiente";
+-final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "entregado");
++final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado");
+ 
+ void main() {
+     IO.println("inicial: " + ESTADO_INICIAL + " | admitidos: " + ESTADOS_ADMITIDOS);
+$ git commit -m "Admitir el estado en_ruta"
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   Estados.java
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git add Estados.java
+$ git commit -m "Admitir el estado en_ruta" -m "El conductor marca el envío al salir de bodega; sin este estado el panel lo mostraba pendiente."
+[main d27d58c] Admitir el estado en_ruta
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git log
+commit d27d58c2ffc6af822ffefb0b8e46da0cbec631e1
+Author: Estudiante <estudiante@example.com>
+Date:   Tue Nov 24 09:10:00 2026 -0500
+
+    Admitir el estado en_ruta
+    
+    El conductor marca el envío al salir de bodega; sin este estado el panel lo mostraba pendiente.
+
+commit 23dd78bf942f3eb3e668af84f73be4700cdeea17
+Author: Estudiante <estudiante@example.com>
+Date:   Tue Nov 24 09:00:00 2026 -0500
+
+    Definir estados de un envío
+$ git log --oneline -- Estados.java
+d27d58c Admitir el estado en_ruta
+23dd78b Definir estados de un envío
 ```
 
 **Explicación por partes.**
-- `estado.sh`, línea 1: `#!/bin/bash` indica qué intérprete ejecuta el archivo cuando lo llamas como `./estado.sh`.
-- `estado.sh`, línea 3: `&&` ejecuta el `echo` sano si `curl` termina con 0; `||` ejecuta el otro si falla.
-- La primera columna de `ls -l` empieza con `-` (archivo normal) y sigue con los nueve bits: dueño, grupo, demás.
-- «servicio caído» es correcto: todavía no hay servidor. El script ya se ejecuta.
-- `repartidor` cae en «demás»: con `600` no lee el secreto; con `r--` lee el script, pero no puede escribirlo.
-- El grupo `docker` de `id` permite usar Docker en el Tema 4.
+- `Untracked files`: Git ve el archivo pero todavía no lo sigue. `git add` lo pasa al área de preparación.
+- `A  Estados.java`: la `A` en la primera columna significa «agregado y preparado».
+- `git diff`: las líneas con `-` salen y las líneas con `+` entran. Solo cambió la línea 3; las de alrededor se muestran como contexto.
+- El primer `git commit` del cambio falla a propósito: el archivo estaba modificado, pero no preparado.
+- El segundo `-m` agrega el cuerpo del mensaje. `git log` lo muestra completo: dentro de un año seguirá diciendo por qué.
+- `git log --oneline -- Estados.java` muestra solo los commits que tocaron ese archivo, uno por línea.
 
-> **Error común.** Corregir `Permission denied` con `sudo`. Si `./estado.sh` falla, el problema es el bit `x`, no
-> tus privilegios; con `sudo` el script corre como `root` y oculta el error real.
+> **Error común.** Ejecutar `git commit -m "…"` sin `git add`. Git no crea nada y responde
+> `no changes added to commit (use "git add" and/or "git commit -a")`. Lee la línea `modified:`: ahí está lo que
+> falta preparar.
 
-> **Buena práctica.** Los archivos con secretos (`.env`, claves) van con `600` y fuera del repositorio. Revísalo con
-> `stat -c "%A %a %U %G %n" secreto.env`, que mostró
-> `-rw------- 600 estudiante estudiante secreto.env`.
+> **Buena práctica.** Título del commit en imperativo, menor de unos 50 caracteres, que complete la frase «este
+> commit va a…»: «Admitir el estado en_ruta». El cuerpo responde «¿por qué?». Compáralo con `fix 2`.
 
 #### Problema resuelto 3.2
-Diagnostica el servicio de seguimiento de principio a fin: arráncalo, comprueba que responde y ubica su proceso,
-su puerto, su memoria y su log. Luego provoca y lee el error de puerto ocupado.
+Tú agregas el estado `devuelto` en una rama. Mientras tanto, una compañera agrega `retenido` (por aduana)
+directamente en `main`. Une las dos ramas y resuelve el conflicto sin perder ninguna intención.
 
 **Razonamiento:**
-1. `jwebserver`, el servidor de archivos del JDK (Módulo 3), sirve la carpeta; basta un `index.html` con `ok`.
-2. Se recorre la cadena del Cómo funciona: petición, puerto, proceso, log.
-3. Un segundo servidor en el mismo puerto reproduce el fallo típico de un reinicio a medias.
-4. Al final se detiene con `SIGTERM` y el script debe decir «caído».
+1. Cada cambio va en su rama con un commit que explique su motivo.
+2. Al unir, Git detecta que ambos cambiaron la línea 3 y se detiene: no sabe cuál conservar.
+3. Las dos intenciones son compatibles: un envío puede quedar retenido **o** ser devuelto. La resolución conserva ambos estados.
 
 ```text
-$ echo "ok" > index.html
-$ jwebserver -p 8765 > servicio.log 2>&1 &
-[1] 9027
-$ PID=$!
-$ sleep 2
-$ curl --fail --silent http://127.0.0.1:8765/ && echo "sano"
-ok
-sano
-$ ./estado.sh
-servicio sano
-$ lsof -nP -iTCP:8765 -sTCP:LISTEN
-COMMAND    PID       USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
-jwebserve 9027 estudiante    5u  IPv4  40034      0t0  TCP 127.0.0.1:8765 (LISTEN)
-$ ps -o pid,user,stat,%cpu,%mem,rss,command -p "$PID"
-  PID USER     STAT %CPU %MEM   RSS COMMAND
- 9027 estudia+ Sl    4.3  0.7 61332 jwebserver -p 8765
-$ grep -E 'State|VmRSS|Threads' /proc/$PID/status
-State:	S (sleeping)
-VmRSS:	   61332 kB
-Threads:	22
-$ cat servicio.log
-Binding to loopback by default. For all interfaces use "-b 0.0.0.0" or "-b ::".
-Serving /home/estudiante/labs/m8/servicio and subdirectories on 127.0.0.1 port 8765
-URL http://127.0.0.1:8765/
-127.0.0.1 - - [24/Nov/2026:23:28:33 +0000] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [24/Nov/2026:23:28:34 +0000] "GET / HTTP/1.1" 200 -
-$ jwebserver -p 8765 2>&1 | tail -1
-Error: server config failed: java.net.BindException: Address already in use
-$ kill -TERM "$PID"
-$ wait "$PID"
-[1]+  Exit 143                jwebserver -p 8765 > servicio.log 2>&1
-$ ./estado.sh
-servicio caído
+$ git switch -c feature/devuelto
+Switched to a new branch 'feature/devuelto'
+$ git commit -am "Admitir el estado devuelto"
+[feature/devuelto fac42c1] Admitir el estado devuelto
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git switch main
+Switched to branch 'main'
+$ git commit -am "Admitir el estado retenido por aduana"
+[main 8b53140] Admitir el estado retenido por aduana
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git merge feature/devuelto
+Auto-merging Estados.java
+CONFLICT (content): Merge conflict in Estados.java
+Automatic merge failed; fix conflicts and then commit the result.
+$ git status
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   Estados.java
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ cat Estados.java
+// Estados.java — estados que puede tener un envío de RutaFlow
+final String ESTADO_INICIAL = "pendiente";
+<<<<<<< HEAD
+final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado", "retenido");
+=======
+final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado", "devuelto");
+>>>>>>> feature/devuelto
+
+void main() {
+    IO.println("inicial: " + ESTADO_INICIAL + " | admitidos: " + ESTADOS_ADMITIDOS);
+}
+```
+
+Antes de cada `git commit -am` se editó la línea 3 en la rama correspondiente. Ahora resuelve: deja una sola línea
+con los dos estados, borra las tres marcas y comprueba que el programa compila y corre.
+
+```java
+// Estados.java — estados que puede tener un envío de RutaFlow
+final String ESTADO_INICIAL = "pendiente";
+final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado", "retenido", "devuelto");
+
+void main() {
+    IO.println("inicial: " + ESTADO_INICIAL + " | admitidos: " + ESTADOS_ADMITIDOS);
+}
+```
+
+```text
+$ java Estados.java
+inicial: pendiente | admitidos: [pendiente, en_ruta, entregado, retenido, devuelto]
+$ git add Estados.java
+$ git commit --no-edit
+[main 01fa288] Merge branch 'feature/devuelto'
+$ git log --oneline --graph
+*   01fa288 Merge branch 'feature/devuelto'
+|\  
+| * fac42c1 Admitir el estado devuelto
+* | 8b53140 Admitir el estado retenido por aduana
+|/  
+* d27d58c Admitir el estado en_ruta
+* 23dd78b Definir estados de un envío
+$ git diff HEAD~1 HEAD
+diff --git a/Estados.java b/Estados.java
+index acb41ad..90296ac 100644
+--- a/Estados.java
++++ b/Estados.java
+@@ -1,6 +1,6 @@
+ // Estados.java — estados que puede tener un envío de RutaFlow
+ final String ESTADO_INICIAL = "pendiente";
+-final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado", "retenido");
++final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado", "retenido", "devuelto");
+ 
+ void main() {
+     IO.println("inicial: " + ESTADO_INICIAL + " | admitidos: " + ESTADOS_ADMITIDOS);
 ```
 
 **Explicación por partes.**
-- `lsof`: la columna `FD` vale `5u`: el socket que escucha es el descriptor 5, abierto para leer y escribir. `jwebserve` es el nombre recortado a nueve letras.
-- `TCP 127.0.0.1:8765 (LISTEN)`: escucha solo en localhost. El propio log lo avisa en su primera línea: para todas las interfaces hace falta `-b 0.0.0.0`.
-- `ps`: `estudia+` es `estudiante` recortado; `RSS 61332` son unos 60 MB de RAM física. Una JVM con el servidor cargado ocupa más que un programa pequeño en C, aunque no haga nada.
-- `/proc/PID/status` confirma lo mismo desde el núcleo y añade que el servidor tiene 22 hilos: los de la JVM más los que atienden peticiones.
-- El log tiene, después de las tres líneas de arranque, una línea por la petición de `curl` y otra por la de `estado.sh`. El `200` es «correcto».
-- El segundo servidor falla al pedir el puerto: el núcleo ya se lo había dado al PID 9027.
-- `Exit 143`: igual que en el Tema 1, la JVM atendió `SIGTERM` y salió con 128 + 15.
+- `git commit -am`: la `a` prepara todos los archivos ya seguidos que cambiaron; la `m` da el mensaje. No sirve para archivos nuevos.
+- Entre `<<<<<<< HEAD` y `=======` está tu rama actual (`main`); entre `=======` y `>>>>>>> feature/devuelto`, la que llega.
+- `both modified`: ambas ramas tocaron el archivo. `git add` marca el conflicto como resuelto.
+- `java Estados.java` antes de `git add`: si quedara una marca, el programa no compilaría.
+- `git commit --no-edit` acepta el mensaje que Git propone: `Merge branch 'feature/devuelto'`.
+- En el grafo, cada `*` es un commit; las dos líneas muestran el trabajo paralelo y cómo se unió.
+- `git diff HEAD~1 HEAD` compara el commit anterior de `main` (`HEAD~1`) con el actual: el merge agregó `devuelto`.
 
-> **Error común.** Reiniciar un servicio sin detener el anterior. El nuevo termina con
-> `Error: server config failed: java.net.BindException: Address already in use`. Busca al dueño del puerto con `lsof -nP -iTCP:8765 -sTCP:LISTEN`
-> y detenlo con `SIGTERM` antes de arrancar otra vez.
+> **Error común.** Confirmar el archivo con las marcas todavía dentro. Git lo acepta, pero Java no: al ejecutar
+> `java Estados.java` aparece `Estados.java:3: error: class, interface, annotation type, enum, record, method or field expected`
+> señalando `<<<<<<< HEAD`, y lo mismo en las líneas 5 y 7. Busca `<<<<<<<` antes de `git add`.
 
-#### Problema resuelto 3.3
-Antes de culpar al servicio, comprueba si el servidor completo tiene problemas de memoria, de carga o de disco.
+> **Buena práctica.** Una rama por cambio, con nombre que diga qué hace: `feature/devuelto`, `fix/cantidad-negativa`.
+> Ramas cortas, de horas o pocos días, tienen menos conflictos que ramas de semanas.
 
-**Razonamiento:**
-1. `free -h` responde «¿queda memoria?».
-2. Las primeras cinco líneas de `top` resumen carga, tareas, CPU y memoria.
-3. `df -hT` muestra los sistemas de archivos y su espacio libre.
-4. `/proc/loadavg` da la carga en crudo, útil para scripts.
-
-```text
-$ free -h
-               total        used        free      shared  buff/cache   available
-Mem:           7.8Gi       564Mi       6.1Gi        13Mi       1.4Gi       7.3Gi
-Swap:             0B          0B          0B
-$ top -b -n1 | head -5
-top - 07:33:12 up 21 min,  0 user,  load average: 0.46, 0.31, 0.16
-Tasks:  79 total,   1 running,  78 sleeping,   0 stopped,   0 zombie
-%Cpu(s):  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
-MiB Mem :   8023.6 total,   6288.9 free,    564.4 used,   1440.0 buff/cache     
-MiB Swap:      0.0 total,      0.0 free,      0.0 used.   7459.2 avail Mem 
-$ df -hT /home /proc
-Filesystem     Type  Size  Used Avail Use% Mounted on
-/dev/vda       ext4  252G   13G   30G  30% /
-proc           proc     0     0     0    - /proc
-$ cat /proc/loadavg
-0.58 0.34 0.18 1/132 5195
-```
-
-**Explicación por partes.**
-- `free`: de 7.8 GiB hay 7.3 GiB disponibles; los 1.4 GiB de `buff/cache` se devuelven si un proceso los pide.
-- `top`, línea 1: los tres números de `load average` son promedios de 1, 5 y 15 minutos; con 2 núcleos, 0.46 es poca carga.
-- `top`, línea 3: `100.0 id` significa CPU ociosa; `wa` alto indicaría procesos esperando disco.
-- `df`: `/home` vive en el sistema `ext4` montado en `/`; `/proc` mide 0 porque no ocupa disco.
-- `/proc/loadavg`: además de las tres cargas, `1/132` son procesos en ejecución sobre el total y `5195` el último PID creado.
-
-> **Prevenir errores.** Guarda estas cinco salidas cuando abras un incidente. Comparar con la foto de un día normal
-> vale más que cualquier umbral memorizado.
+> **Prevenir errores.** Si no entiendes la intención del otro cambio, no resuelvas a ciegas: `git merge --abort`
+> devuelve todo a como estaba antes del merge, y puedes preguntar.
 
 #### Checkpoint 3.1
-`ls -l reporte.csv` muestra `-rw-r-----`, con dueño `estudiante` y grupo `rutaflow`. ¿Puede leerlo `repartidor`,
-que pertenece al grupo `rutaflow`? ¿Puede modificarlo?
+Después del merge, alguien descubre que el estado `en_ruta` causa errores en el panel. El commit `d27d58c` ya está en
+`main` y tus compañeros ya lo descargaron. ¿Usas `git reset` o `git revert`?
 
-Respuesta: puede leerlo, porque el grupo tiene `r--`. No puede modificarlo: el grupo no tiene `w`.
+Respuesta: `git revert d27d58c`. Crea un commit nuevo que deshace ese cambio y conserva el historial que los demás ya
+tienen. `git reset` movería `main` hacia atrás y dejaría sus copias en desacuerdo con la tuya.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Prepara la carpeta del servicio
-Ejecuta `mkdir -p ~/labs/m8/servicio && cd ~/labs/m8/servicio`. Crea `estado.sh` y un `secreto.env` con una línea
-inventada, por ejemplo `TOKEN_MAPAS=abc123`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m5` · Archivo/entorno `Estados.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m5` · Ejecución: `javac Estados.java && java Estados`.
 
-#### Paso 2 · Arregla los permisos
-Intenta `./estado.sh`, lee el error y corrígelo con `chmod u+x`. Protege el secreto con `chmod 600` y compruébalo
-con `ls -l`.
 
-#### Paso 3 · Prueba con otro usuario
-Si tienes permisos de administrador, crea un usuario de prueba con `sudo useradd -m repartidor` y entra con
-`sudo -iu repartidor`. Repite los tres intentos del Problema resuelto 3.1. Si no puedes crear usuarios, omite este paso.
+#### Paso 1 · Crea el repositorio
+Crea `~/labs/historial-envios` y entra. Ejecuta `git init -b main`, `git config user.name "Estudiante"` y
+`git config user.email "estudiante@example.com"` (usa tus datos). Escribe `Estados.java` y confírmalo.
 
-#### Paso 4 · Diagnostica el servicio
-Ejecuta la secuencia del Problema resuelto 3.2 en orden. Anota el PID, el puerto, el RSS y las líneas del log.
+#### Paso 2 · Un cambio con motivo
+Agrega `en_ruta`, revisa con `git diff`, prepara con `git add` y confirma con título y cuerpo. Comprueba el resultado
+con `git log` y con `git log --oneline -- Estados.java`.
 
-#### Paso 5 · Toma la foto del equipo
-Ejecuta `free -h`, `top -b -n1 | head -5` y `df -hT /home`. En macOS, `free` no existe; usa `vm_stat` y `top -l 1 | head -10`.
+#### Paso 3 · Provoca el conflicto
+Crea `feature/devuelto`, agrega `devuelto` y confirma. Vuelve a `main`, agrega `retenido` en la misma línea y
+confirma. Ejecuta `git merge feature/devuelto` y comprueba que aparece `CONFLICT (content)`.
+
+#### Paso 4 · Resuelve y explica
+Deja ambos estados, borra las marcas, ejecuta `git add Estados.java` y `git commit --no-edit`. Escribe en
+`resolucion.txt` qué pretendía cada cambio y por qué los dos caben. Verifica con `git log --oneline --graph`.
 
 #### Resumen
-- Cada proceso actúa como un **usuario** y un **grupo**; el núcleo decide con números (UID y GID), no con nombres.
-- Los **permisos** `rwx` se aplican al dueño, al grupo y a los demás; **chmod** los cambia en forma simbólica u octal.
-- Un **sistema de archivos** se monta en una carpeta del árbol; **`/proc`** es uno virtual con el estado de cada proceso.
-- **RSS** es la RAM física que usa un proceso ahora; **top** y **free** muestran la carga y la memoria del equipo.
-- **lsof** dice qué proceso escucha en un puerto; `Address already in use` significa que ya hay uno.
-- Diagnostica de afuera hacia adentro: petición, puerto, proceso, log y equipo.
+- **Git** registra instantáneas del proyecto; el **repositorio** guarda el historial en la carpeta `.git`.
+- Un cambio pasa de la carpeta de trabajo al **área de preparación** (`git add`) y al historial (`git commit`).
+- Un **commit** lleva hash, autor, fecha y un mensaje que debe decir qué hace y por qué.
+- Una **rama** es un puntero a un commit; permite trabajar en paralelo sin tocar `main`.
+- Un **merge** une dos ramas; un **conflicto** aparece cuando ambas cambiaron la misma zona.
+- Resolver un conflicto es combinar intenciones, no elegir un ganador.
+- **git revert** deshace con un commit nuevo; `git reset` reescribe la historia y no se usa en ramas compartidas.
 
 #### Ejercicio verificable 1
-Básico. Cambia los permisos de `secreto.env` para que tu grupo también pueda leerlo, sin dar escritura a nadie más.
+Básico. Con el grafo final del Problema resuelto 3.2, ¿qué commit agregó `retenido` y cuántos padres tiene `01fa288`?
 
-Respuesta esperada: `chmod 640 secreto.env`; `ls -l` muestra `-rw-r-----`. Vuelve a `600` al terminar.
+Respuesta esperada: `8b53140` («Admitir el estado retenido por aduana»). `01fa288` tiene dos padres, `8b53140` y
+`fac42c1`, porque es un commit de merge.
 
 #### Ejercicio verificable 2
-Intermedio. Con el servidor de la Capa 2 corriendo, obtén **solo** el PID del proceso que escucha en 8765, sin
-columnas extra.
+Intermedio. ¿Qué orden muestra exactamente lo que cambió entre la primera versión y la que admite `en_ruta`? ¿Qué
+línea sale y cuál entra?
 
-Respuesta esperada: `lsof -t -iTCP:8765 -sTCP:LISTEN` imprime solo el número, por ejemplo `9027`. La opción `-t`
-existe para usarlo en otros comandos.
+Respuesta esperada: `git diff 23dd78b d27d58c`. Sale `-final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "entregado");`
+y entra `+final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado");`, igual que el `git diff` previo al commit.
 
 #### Ejercicio verificable 3
-Reto. Detén el servidor con una sola línea que no use el PID escrito a mano y comprueba con `estado.sh` que cayó.
+Reto. Provoca un conflicto en `ESTADO_INICIAL`: en una rama cámbialo a `"registrado"` y en `main` a `"recibido"`.
+Resuélvelo y escribe un mensaje de merge que explique la decisión.
 
-Respuesta esperada: `kill -TERM "$(lsof -t -iTCP:8765 -sTCP:LISTEN)"`. Bash informa `Exit 143` para el trabajo
-y `./estado.sh` muestra `servicio caído`.
+Respuesta esperada: `git merge` muestra `CONFLICT (content): Merge conflict in Estados.java` y `git status` marca
+`both modified`. Aquí las intenciones **no** caben juntas: solo hay un estado inicial. Hay que acordar uno con la otra
+persona y dejar la decisión en el mensaje. Por ejemplo: `git commit -m "Unir estado inicial: usar recibido" -m
+"registrado y recibido significaban lo mismo; se acordó recibido con logística"`.
 
 #### En el trabajo
-Cuando un servicio de RutaFlow cae en la madrugada, la persona de guardia sigue un *runbook*: una lista de comandos
-como los de este tema, en orden. Primero confirma el síntoma con `curl`, luego busca puerto, proceso, log y recursos.
-Las auditorías de seguridad revisan además permisos de secretos y servicios que corren como `root`.
+En una empresa nadie confirma directo en `main`. Cada tarea vive en una rama, se sube a un servidor como GitHub o
+GitLab y se une mediante una revisión (lo verás en el Tema 4). El historial es la documentación más fiel del
+proyecto. `git blame` muestra, línea por línea, el último commit que la tocó. Cuando algo falla en producción,
+`git log` y `git blame` dicen quién cambió esa línea, cuándo y por qué. Un mensaje como `fix` le quita esa
+respuesta a la persona que te reemplace.
 
 </details>
 
-### Tema 4: Contenedores: aislamiento reproducible · Avanzado · 75 min
+### Tema 4: Calidad estática, revisión e integración continua · Intermedio · 60 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- escribir un `Dockerfile` para el cálculo de rutas en Java y construir una imagen capa por capa;
-- ejecutar el contenedor con un usuario sin privilegios y guardar sus datos en un volumen que sobrevive al contenedor;
-- demostrar con PID y versión del núcleo qué aísla un contenedor y qué comparte con el equipo;
-- limitar su memoria y reconocer cuándo el núcleo lo terminó por superarla.
+- usar el compilador y google-java-format para detectar errores y problemas de formato antes de ejecutar el código;
+- reproducir la trampa de «funciona en mi máquina» con un clon limpio y corregir la prueba que depende de archivos locales;
+- escribir un workflow de GitHub Actions que ejecute formato, análisis y pruebas en cada pull request;
+- explicar qué revisa una persona en una revisión de código y qué deja a la máquina.
 
-**Conceptos clave:** contenedor, imagen, Dockerfile, capa, variable de entorno, volumen, namespace, cgroup
+**Conceptos clave:** análisis estático, compilador y linter, formateador, entorno limpio, integración continua, pipeline, GitHub Actions, pull request, revisión de código
 
 #### El problema
-El cálculo de rutas funciona en el portátil de quien lo escribió, pero falla en el servidor: otra versión de
-Java, otra carpeta de datos, otro usuario. Además, si se descontrola, puede consumir toda la memoria del servidor.
-RutaFlow necesita empaquetarlo con todo lo que requiere, ejecutarlo sin `root`, conservar sus datos y ponerle un tope.
+En RutaFlow, las pruebas del Tema 2 pasan en el computador de quien las escribió. Al día siguiente, en el de otra
+persona, fallan. Y un error de escritura en una función poco usada llegó a producción porque nadie la ejecutó. ¿Cómo
+detectas errores sin ejecutar el código y cómo garantizas que **cada** cambio se prueba igual, en un equipo limpio,
+antes de unirse a `main`?
 
-Este tema usa **núcleo**, **señal** y el código de salida 128 + N (Tema 1), y **usuario**, **permisos** y
-**sistema de archivos** (Tema 3) de este módulo.
+Este tema usa **JUnit y Gradle** y `@TempDir` (Tema 2), **commit**, **rama** y **merge** (Tema 3).
 
 #### Glosario del tema
 
-**contenedor**
-- **Definición técnica:** proceso del equipo al que el núcleo le da una vista aislada de procesos, red, nombre de equipo y sistema de archivos, y unos límites de recursos.
-- **En palabras sencillas:** un proceso dentro de una habitación con paredes: cree que la casa entera es esa habitación.
-- **Dónde se rompe la comparación:** no es una máquina virtual; comparte el núcleo del equipo con todos los demás procesos.
-- **Ejemplo:** dentro del contenedor el programa informa `pid=1`; desde el equipo, `ps` lo ve como el PID 14598.
-- **Error típico:** guardar datos dentro del contenedor y borrarlo con `--rm`: los datos se van con él.
+**análisis estático**
+- **Definición técnica:** revisión automática del código fuente sin ejecutarlo, que busca errores, construcciones sospechosas o violaciones de estilo.
+- **En palabras sencillas:** un corrector que lee tu código como un texto y subraya lo sospechoso, sin correrlo.
+- **Dónde se rompe la comparación:** no sabe qué datos llegarán en ejecución; un error que depende de los datos no lo ve.
+- **Ejemplo:** el compilador de Java responde `error: cannot find symbol` en un método que ninguna prueba llamó.
+- **Error típico:** creer que «sin avisos» significa «sin defectos»; el análisis estático complementa las pruebas, no las reemplaza.
 
-**imagen**
-- **Definición técnica:** paquete de solo lectura con un sistema de archivos (programas, bibliotecas, tu código) y la configuración de arranque; cada contenedor se crea a partir de una imagen.
-- **En palabras sencillas:** el molde; los contenedores son las piezas que salen de él.
-- **Dónde se rompe la comparación:** de un molde salen piezas iguales; cada contenedor puede escribir cambios propios que el molde nunca ve.
-- **Ejemplo:** `docker build -t rutaflow-app:2 .` crea la imagen `rutaflow-app` con la etiqueta `2`.
-- **Error típico:** cambiar `App.java` y ejecutar el contenedor sin reconstruir: corre el código viejo copiado en la imagen.
+**compilador y linter**
+- **Definición técnica:** en Java, el compilador `javac` ya es un análisis estático: rechaza nombres inexistentes y tipos incompatibles en todo el código, se use o no; con `-Xlint:all` además avisa de construcciones sospechosas, y con `-Werror` convierte esos avisos en errores. Un linter (Checkstyle, PMD, Error Prone) agrega reglas propias con nombre.
+- **En palabras sencillas:** un revisor exigente que lee todo el texto antes de dejarlo correr.
+- **Dónde se rompe la comparación:** algunas reglas son de gusto y otras de error real; el equipo decide cuáles activa.
+- **Ejemplo:** `gradle build` se detiene con `Pendientes.java:11: error: cannot find symbol` y señala la variable con `^`.
+- **Error típico:** silenciar avisos con `@SuppressWarnings` sin leerlos, o quitar `-Werror` para que el build pase.
 
-**Dockerfile**
-- **Definición técnica:** archivo de texto con las instrucciones para construir una imagen: `FROM` (imagen base), `WORKDIR`, `COPY`, `RUN`, `USER`, `ENV` y `CMD`, entre otras.
-- **En palabras sencillas:** la receta del molde, paso por paso.
-- **Dónde se rompe la comparación:** `RUN` se ejecuta al construir, una vez; `CMD` se ejecuta cada vez que arranca un contenedor.
-- **Ejemplo:** `USER 10001:10001` hace que todo lo que sigue, y el contenedor, corra con UID 10001.
-- **Error típico:** olvidar `USER`: el proceso corre como `root` dentro del contenedor.
+**formateador**
+- **Definición técnica:** herramienta que reescribe el código con un estilo único (espacios, saltos de línea, orden de los `import`) sin cambiar lo que hace; en Java uno muy usado es google-java-format, que con `--aosp` usa sangría de 4 espacios como este curso.
+- **En palabras sencillas:** el corrector de estilo que deja todos los textos con la misma letra y márgenes.
+- **Dónde se rompe la comparación:** solo toca la forma; un programa mal formateado y otro bien formateado hacen exactamente lo mismo.
+- **Ejemplo:** google-java-format cambia `tarifa( int pesoKg ){` por `tarifa(int pesoKg) {` y borra los `import` que no se usan.
+- **Error típico:** discutir estilo en las revisiones; eso lo decide el formateador y la revisión se dedica a la lógica.
 
-**capa**
-- **Definición técnica:** conjunto de cambios de archivos que produce una instrucción del Dockerfile; la imagen es la pila de capas, y Docker reutiliza las que no cambiaron.
-- **En palabras sencillas:** hojas transparentes apiladas: cada una agrega o tapa algo de las de abajo.
-- **Dónde se rompe la comparación:** borrar un archivo en una capa superior no lo quita de la de abajo; la imagen sigue pesando lo mismo.
-- **Ejemplo:** `docker history rutaflow-app:2` mostró `COPY Ruta.java App.java ./` con `16.4kB` y `USER 10001:10001` con `0B`.
-- **Error típico:** copiar un secreto en una capa y borrarlo en la siguiente: sigue dentro de la imagen.
+**entorno limpio**
+- **Definición técnica:** entorno de ejecución creado desde cero, solo con el código del repositorio y las dependencias declaradas, sin archivos ni configuraciones locales.
+- **En palabras sencillas:** una cocina recién lavada: si la receta necesita algo, tiene que estar en la lista de ingredientes.
+- **Dónde se rompe la comparación:** «limpio» no significa idéntico a producción; versiones de sistema u horario pueden seguir siendo distintas.
+- **Ejemplo:** `git clone` a una carpeta nueva más `gradle build` reproduce lo que verá CI.
+- **Error típico:** «funciona en mi máquina»: la prueba depende de un archivo que solo existe en tu carpeta.
 
-**variable de entorno**
-- **Definición técnica:** par nombre-valor de texto que el sistema operativo entrega a un proceso al crearlo; Java lo lee con `System.getenv`.
-- **En palabras sencillas:** una nota pegada en la puerta que el programa lee al entrar.
-- **Dónde se rompe la comparación:** la nota se copia al crear el proceso; cambiarla después no afecta a los que ya corren.
-- **Ejemplo:** `ENV RUTAS_ARCHIVO=/data/calculos.txt` en el Dockerfile; `System.getenv().getOrDefault("RUTAS_ARCHIVO", "calculos.txt")` la lee en `App.java`.
-- **Error típico:** leerla con `System.getenv("RUTAS_ARCHIVO")` cuando puede faltar: devuelve `null` y `Path.of(null)` termina con `NullPointerException`.
+**integración continua**
+- **Definición técnica:** práctica de unir los cambios a la rama principal con frecuencia y verificarlos automáticamente en un servidor, en entorno limpio, en cada envío; se abrevia CI.
+- **En palabras sencillas:** un control de calidad automático en la puerta: ningún cambio entra sin pasar por él.
+- **Dónde se rompe la comparación:** el control solo revisa lo que le pediste; si la suite no prueba algo, CI tampoco lo detecta.
+- **Ejemplo:** en cada pull request, CI revisa el formato con google-java-format y ejecuta `gradle build`, que compila y prueba.
+- **Error típico:** unir con CI en rojo «porque es urgente»; el siguiente cambio ya no sabe si lo rompió él.
 
-**volumen**
-- **Definición técnica:** almacenamiento administrado por Docker que se monta en una carpeta del contenedor y existe aparte de él; sobrevive cuando el contenedor se borra.
-- **En palabras sencillas:** un disco externo que conectas a cada pieza nueva que sale del molde.
-- **Dónde se rompe la comparación:** dos contenedores pueden conectar el mismo volumen a la vez; un disco físico, no.
-- **Ejemplo:** con `-v rutas-datos:/data`, el contador pasó de 1 a 2 aunque cada contenedor era nuevo.
-- **Error típico:** montar un volumen en una carpeta que el usuario del contenedor no puede escribir: `java.nio.file.AccessDeniedException: /data/calculos.txt`.
+**pipeline**
+- **Definición técnica:** secuencia ordenada de etapas automáticas (instalar, analizar, probar, construir) que se detiene en la primera que falla.
+- **En palabras sencillas:** una línea de ensamblaje: si una estación rechaza la pieza, no pasa a la siguiente.
+- **Dónde se rompe la comparación:** algunas etapas pueden correr en paralelo; no siempre es una fila estricta.
+- **Ejemplo:** instalar → formato → compilar → probar; con un `cannot find symbol`, las pruebas ni siquiera corren.
+- **Error típico:** poner las etapas lentas primero; las rápidas (lint, formato) deben fallar antes.
 
-**namespace**
-- **Definición técnica:** mecanismo del núcleo Linux que da a un grupo de procesos su propia vista de un recurso: PID, red, nombre de equipo, puntos de montaje o usuarios.
-- **En palabras sencillas:** las paredes de la habitación: desde adentro no ves a los vecinos.
-- **Dónde se rompe la comparación:** las paredes son de vidrio por un lado: desde el equipo sí ves todo lo de adentro.
-- **Ejemplo:** dentro, `/proc` lista solo `[1, 24]`; afuera, `ps` muestra el mismo proceso con PID 14598.
-- **Error típico:** creer que el aislamiento es total: un fallo del núcleo afecta a todos los contenedores.
+**GitHub Actions**
+- **Definición técnica:** servicio de CI de GitHub que ejecuta *workflows*, archivos YAML en `.github/workflows/`, ante eventos como `push` o `pull_request`; cada *job* corre en una máquina limpia y ejecuta *steps* en orden.
+- **En palabras sencillas:** el robot de GitHub que, cada vez que subes código, sigue la receta escrita en un archivo.
+- **Dónde se rompe la comparación:** la máquina se crea y se destruye en cada ejecución; no recuerda nada de la anterior.
+- **Ejemplo:** `.github/workflows/calidad.yml` con un job `test` que corre en `ubuntu-latest`.
+- **Error típico:** indentar mal el YAML; los espacios definen la estructura, y una sangría de más cambia el significado.
 
-**cgroup**
-- **Definición técnica:** *control group*; mecanismo del núcleo que limita y mide los recursos (memoria, CPU, procesos) de un grupo de procesos.
-- **En palabras sencillas:** el contador de luz con interruptor automático de cada apartamento.
-- **Dónde se rompe la comparación:** al superar el límite de memoria no se corta solo un aparato: el núcleo termina el proceso.
-- **Ejemplo:** con `--memory 64m` y `-Xmx300m`, reservar 100 MB terminó con código `137` y `OOMKilled=true`.
-- **Error típico:** poner un límite menor que lo que la aplicación necesita para arrancar y ver reinicios sin mensaje de error.
+**pull request**
+- **Definición técnica:** solicitud, en GitHub, para unir una rama con otra (por ejemplo `feature/devuelto` → `main`); agrupa el diff, la discusión, los resultados de CI y las aprobaciones.
+- **En palabras sencillas:** «revisen mi borrador antes de pasarlo a la versión buena».
+- **Dónde se rompe la comparación:** no es una orden de Git; es una función del servicio web. En GitLab se llama *merge request*.
+- **Ejemplo:** subes la rama con `git push -u origin feature/devuelto` y en GitHub eliges «Compare & pull request».
+- **Error típico:** pull requests de miles de líneas: nadie los revisa de verdad. Mejor cambios pequeños y frecuentes.
+
+**revisión de código**
+- **Definición técnica:** lectura del cambio por otra persona antes de unirlo, para buscar defectos, riesgos y falta de pruebas, y para compartir conocimiento.
+- **En palabras sencillas:** que otra persona lea tu trabajo antes de entregarlo, como un compañero que revisa un informe.
+- **Dónde se rompe la comparación:** no es un examen al autor; se revisa el cambio, con comentarios concretos y amables.
+- **Ejemplo:** «¿Qué pasa si la ruta llega vacía? No veo prueba para ese caso».
+- **Error típico:** aprobar sin leer porque CI está en verde; CI no sabe si la regla de negocio es la correcta.
 
 #### CÓMO FUNCIONA
-Docker no inventa un sistema operativo nuevo. Pide al núcleo del equipo tres cosas para un proceso normal.
-
-1. **Un sistema de archivos propio:** las capas de la imagen apiladas, más una capa de escritura para ese contenedor.
-2. **Namespaces:** su propia numeración de procesos (él es el PID 1), su nombre de equipo y su red.
-3. **Un cgroup:** los límites de memoria y CPU que indiques al ejecutarlo.
-
-Los volúmenes se montan encima, en la carpeta que indiques. Cuando borras el contenedor, se van su capa de
-escritura y su proceso; la imagen y los volúmenes quedan.
-
-```mermaid
-flowchart TB
-    KERNEL["núcleo Linux del equipo (compartido)"]
-    KERNEL --> NS["namespaces: PID 1, hostname propio"]
-    KERNEL --> CG["cgroup: memoria máx. 64 MB"]
-    NS --> C1["contenedor: java App.java<br/>UID 10001"]
-    CG --> C1
-    IMG["imagen rutaflow-app:2<br/>capas de solo lectura"] --> C1
-    C1 --> VOL["volumen rutas-datos<br/>montado en /data"]
-```
-
-#### Problema resuelto 4.1
-Empaqueta el cálculo de rutas con un programa que guarda cuántas veces se ha ejecutado en un archivo. Ejecútalo sin
-`root` y lee el primer error.
-
-**Razonamiento:**
-1. `App.java` calcula una ruta con `Ruta.java` (Tema 1), agrega una línea a un archivo cuya ruta llega por la variable
-   `RUTAS_ARCHIVO`, cuenta las líneas y muestra host, PID y UID.
-2. Primero se prueba fuera del contenedor: si falla aquí, no es culpa de Docker.
-3. El Dockerfile parte de una imagen con el JDK 25, copia los dos archivos y cambia a un usuario sin privilegios. El
-   contenedor ejecuta `java App.java`, igual que tú en la terminal.
-4. El archivo irá en `/data`, la carpeta pensada para el volumen.
-
-```java
-// App.java — calcula una ruta y guarda cuántas veces se ha calculado
-import com.sun.security.auth.module.UnixSystem;
-import java.net.InetAddress;
-import java.nio.file.StandardOpenOption;
-
-void main() throws IOException {
-    Path archivo = Path.of(System.getenv().getOrDefault("RUTAS_ARCHIVO", "calculos.txt"));
-    List<Ruta.Parada> paradas = List.of(
-            new Ruta.Parada("RF-3", 3, 3), new Ruta.Parada("RF-1", 1, 1), new Ruta.Parada("RF-2", 2, 2));
-    List<String> orden = Ruta.vecinoMasCercano(0, 0, paradas).stream().map(Ruta.Parada::guia).toList();
-
-    Files.writeString(archivo, String.join(",", orden) + "\n",
-            StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-    int total = Files.readAllLines(archivo).size();
-
-    IO.println("host=" + InetAddress.getLocalHost().getHostName()
-            + " pid=" + ProcessHandle.current().pid() + " uid=" + new UnixSystem().getUid());
-    IO.println("ruta=" + orden + " cálculos guardados=" + total);
-}
-```
-
-```dockerfile
-FROM rutaflow/jdk-base:25
-WORKDIR /app
-COPY Ruta.java App.java ./
-USER 10001:10001
-ENV RUTAS_ARCHIVO=/data/calculos.txt
-CMD ["java", "App.java"]
-```
-
-```text
-$ java App.java
-host=vm pid=13996 uid=30033
-ruta=[RF-1, RF-2, RF-3] cálculos guardados=1
-$ docker build -t rutaflow-app:1 . 2>&1 | tail -3
-#8 naming to docker.io/library/rutaflow-app:1 done
-#8 unpacking to docker.io/library/rutaflow-app:1 0.0s done
-#8 DONE 0.1s
-$ docker run --rm rutaflow-app:1 2>&1 | head -1
-Exception in thread "main" java.nio.file.NoSuchFileException: /data/calculos.txt
-$ docker run --rm -v rutas-datos:/data rutaflow-app:1 2>&1 | head -1
-Exception in thread "main" java.nio.file.AccessDeniedException: /data/calculos.txt
-```
-
-**Explicación por partes.**
-- `App.java`, línea 7: lee `RUTAS_ARCHIVO`; fuera del contenedor no existe y usa `calculos.txt` en la carpeta actual.
-- Líneas 12–14: agrega la ruta como una línea nueva (`APPEND`) y cuenta cuántas líneas tiene el archivo.
-- Líneas 16–17: muestran el nombre del equipo, el PID y el UID. `UnixSystem` está en el módulo `jdk.security.auth` del JDK; funciona en Linux y en macOS.
-- Dockerfile, línea 1: la imagen base de las capturas. En tu equipo escribe `FROM eclipse-temurin:25-jdk`. Debe ser un JDK y no solo un JRE, porque `java App.java` compila el archivo al arrancar.
-- Línea 2: `WORKDIR /app` crea la carpeta y la vuelve la carpeta de trabajo de las instrucciones siguientes.
-- Línea 4: el usuario 10001 no necesita existir en `/etc/passwd`; el núcleo solo usa el número.
-- Primer error: `/data` no existe en la imagen (`NoSuchFileException`). Segundo error: Docker crea `/data` para el volumen, pero con dueño `root`, y UID 10001 no puede escribir ahí (`AccessDeniedException`).
-
-> **Error común.** Montar un volumen en una carpeta que el usuario del contenedor no puede escribir. Java responde
-> `java.nio.file.AccessDeniedException: /data/calculos.txt`: el núcleo rechazó a UID 10001 al crear el archivo en
-> `/data`, que pertenece a `root`.
-
-#### Problema resuelto 4.2
-Crea `/data` en la imagen con dueño 10001 y comprueba que los datos sobreviven a borrar y recrear el contenedor.
-
-**Razonamiento:**
-1. La carpeta debe existir en la imagen, con el dueño correcto, **antes** de `USER`.
-2. `COPY --chown=10001:10001 datos/ /data/` copia una carpeta vacía del proyecto y crea `/data` con ese dueño. No
-   necesita un shell dentro de la imagen; con una imagen que sí lo tiene, también sirve
-   `RUN mkdir /data && chown 10001:10001 /data`.
-3. Un volumen nuevo se inicializa con el contenido y el dueño de esa carpeta de la imagen.
-4. `--rm` borra el contenedor al terminar: si el contador sube igual, los datos están en el volumen.
-
-```dockerfile
-FROM rutaflow/jdk-base:25
-WORKDIR /app
-COPY Ruta.java App.java ./
-COPY --chown=10001:10001 datos/ /data/
-USER 10001:10001
-ENV RUTAS_ARCHIVO=/data/calculos.txt
-CMD ["java", "App.java"]
-```
-
-```text
-$ docker volume rm rutas-datos
-rutas-datos
-$ docker build -t rutaflow-app:2 . 2>&1 | grep -E '^#[0-9]+ \['
-#1 [internal] load build definition from Dockerfile
-#2 [internal] load metadata for docker.io/rutaflow/jdk-base:25
-#3 [internal] load .dockerignore
-#4 [internal] load build context
-#5 [1/4] FROM docker.io/rutaflow/jdk-base:25@sha256:9929ce794483ddaedcaf20a7f7addda8959db0572038c368fe01a886d7b4bb03
-#6 [2/4] WORKDIR /app
-#7 [3/4] COPY Ruta.java App.java ./
-#8 [4/4] COPY --chown=10001:10001 datos/ /data/
-$ docker run --rm -v rutas-datos:/data rutaflow-app:2
-host=e436092b57b8 pid=1 uid=10001
-ruta=[RF-1, RF-2, RF-3] cálculos guardados=1
-$ docker run --rm -v rutas-datos:/data rutaflow-app:2
-host=4361b0eaa646 pid=1 uid=10001
-ruta=[RF-1, RF-2, RF-3] cálculos guardados=2
-$ docker volume ls
-DRIVER    VOLUME NAME
-local     rutas-datos
-$ docker history rutaflow-app:2 --format '{{.CreatedBy}} | {{.Size}}' | head -6
-CMD ["java" "App.java"] | 0B
-ENV RUTAS_ARCHIVO=/data/calculos.txt | 0B
-USER 10001:10001 | 0B
-COPY --chown=10001:10001 datos/ /data/ # bui… | 8.19kB
-COPY Ruta.java App.java ./ # buildkit | 16.4kB
-WORKDIR /app | 8.19kB
-```
-
-**Explicación por partes.**
-- Primero se borra `rutas-datos`: ese volumen se creó vacío y con dueño `root` en el Problema resuelto 4.1. Un volumen nuevo copia el contenido y el dueño de `/data` de la imagen.
-- Línea 4: `COPY --chown` crea `/data` con dueño 10001. La carpeta `datos` del proyecto está vacía: solo sirve de molde. Créala con `mkdir datos`.
-- La construcción tiene 4 pasos numerados `[1/4]` a `[4/4]`, uno por instrucción que cambia archivos.
-- Cada ejecución tiene otro `host` (otro contenedor), pero el contador sube de 1 a 2: el archivo vive en el volumen.
-- `pid=1`: dentro de su namespace, la JVM de `App.java` es el primer proceso. `uid=10001`: no corre como `root`.
-- `docker history` lista las capas de arriba abajo; `USER`, `ENV` y `CMD` solo cambian configuración y pesan `0B`.
-
-> **Buena práctica.** Declara un UID numérico fijo con `USER` y dale a ese UID solo las carpetas que debe escribir.
-> Si alguien compromete la aplicación, queda sin privilegios dentro del contenedor.
-
-> **Prevenir errores.** Prueba el programa fuera del contenedor antes de construir la imagen. Si `java App.java`
-> falla en tu equipo, el problema no es Docker.
-
-#### Problema resuelto 4.3
-Demuestra qué aísla el contenedor y qué comparte con el equipo: procesos, usuario y núcleo.
-
-**Razonamiento:**
-1. Un contenedor que duerme 120 segundos da tiempo de mirarlo desde adentro y desde afuera.
-2. Adentro, `docker exec` ejecuta un programa Java que muestra su PID, los procesos visibles en `/proc` y la versión del núcleo.
-3. Los dos programas auxiliares van en una carpeta `mirar` que se monta en el contenedor con `-v`, en modo solo
-   lectura (`:ro`); así no hay que reconstruir la imagen.
-4. Afuera, `docker inspect` da el PID real y `ps` lo muestra como cualquier otro proceso.
-5. `uname -r` en el equipo debe coincidir con la versión que se vio adentro.
-
-```java
-// Espera.java — duerme dos minutos para observar el contenedor
-void main() throws InterruptedException {
-    Thread.sleep(120_000);
-}
-```
-
-```java
-// Mirar.java — muestra qué ve un proceso desde dentro del contenedor
-void main() throws IOException {
-    IO.println("PID dentro: " + ProcessHandle.current().pid() + " kernel: " + System.getProperty("os.version"));
-    try (var entradas = Files.list(Path.of("/proc"))) {
-        List<String> procesos = entradas.map(p -> p.getFileName().toString())
-                .filter(nombre -> nombre.chars().allMatch(Character::isDigit))
-                .sorted(Comparator.comparingInt(Integer::parseInt))
-                .toList();
-        IO.println("procesos visibles: " + procesos);
-    }
-}
-```
-
-```text
-$ docker run -d --name ruta-lenta -v "$PWD/mirar:/mirar:ro" rutaflow-app:2 java /mirar/Espera.java
-e89bbe79821c9d03bf56856874a4379fc19c497f7f08fbd411d847ecd4ba2e06
-$ sleep 3
-$ docker exec ruta-lenta java /mirar/Mirar.java
-PID dentro: 24 kernel: 6.18.44-fc-v819
-procesos visibles: [1, 24]
-$ docker inspect -f '{{.State.Pid}}' ruta-lenta
-14598
-$ ps -o pid,user,command -p "$(docker inspect -f '{{.State.Pid}}' ruta-lenta)"
-  PID USER     COMMAND
-14598 10001    java /mirar/Espera.java
-$ uname -r
-6.18.44-fc-v819
-$ docker rm -f ruta-lenta
-ruta-lenta
-```
-
-**Explicación por partes.**
-- `-d` ejecuta el contenedor en segundo plano y muestra su identificador completo.
-- Dentro solo existen dos procesos: el 1 (la JVM de `Espera.java`) y el 24 (la JVM de `docker exec`). Los demás del equipo no se ven.
-- Fuera, el mismo proceso es el PID 14598 y su usuario es `10001`, sin nombre porque el equipo no tiene esa cuenta.
-- La versión del núcleo es idéntica adentro y afuera: el contenedor no trae núcleo propio. `System.getProperty("os.version")` la lee del núcleo.
-- `docker rm -f` envía la señal de parada y borra el contenedor.
-
-> **Error común.** Usar Docker con un usuario que no tiene acceso al servicio. La respuesta es
-> `permission denied while trying to connect to the docker API at unix:///var/run/docker.sock`. Pertenecer al grupo
-> `docker` lo resuelve, pero equivale a tener privilegios de `root` en el equipo: dalo solo a quien lo necesite.
-
-#### Problema resuelto 4.4
-Limita el contenedor a 64 MB de memoria y comprueba qué pasa cuando el programa pide más.
-
-**Razonamiento:**
-1. `--memory 64m` crea un cgroup con ese tope.
-2. `new byte[N]` llena de ceros N megabytes: obliga a usar memoria real de inmediato.
-3. La JVM lee el límite del cgroup y fija el tamaño máximo de su *heap* (la zona donde viven los objetos) a una
-   fracción de él. Así puede fallar por su cuenta antes de que el núcleo la mate.
-4. Para ver al núcleo actuar, `-Xmx300m` le permite a la JVM un heap mayor que el límite del contenedor.
-5. Sin `--rm`, ese contenedor queda registrado y `docker inspect` puede decir por qué terminó.
-
-```java
-// Reservar.java — pide N megabytes de memoria de una vez
-void main(String[] args) {
-    int megas = Integer.parseInt(args[0]);
-    byte[] datos = new byte[megas * 1024 * 1024];
-    IO.println("reservé " + datos.length / (1024 * 1024) + " MB; máximo del heap: "
-            + Runtime.getRuntime().maxMemory() / (1024 * 1024) + " MB");
-}
-```
-
-```text
-$ docker run --rm --memory 64m -v "$PWD/mirar:/mirar:ro" rutaflow-app:2 java /mirar/Reservar.java 10
-reservé 10 MB; máximo del heap: 30 MB
-$ docker run --rm --memory 64m -v "$PWD/mirar:/mirar:ro" rutaflow-app:2 java /mirar/Reservar.java 200 2>&1 | head -2
-Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
-	at Reservar.main(Reservar.java:4)
-$ docker run --name sin-memoria --memory 64m -v "$PWD/mirar:/mirar:ro" rutaflow-app:2 java -Xmx300m /mirar/Reservar.java 100
-$ echo $?
-137
-$ docker inspect -f 'OOMKilled={{.State.OOMKilled}} ExitCode={{.State.ExitCode}}' sin-memoria
-OOMKilled=true ExitCode=137
-$ docker rm sin-memoria
-sin-memoria
-```
-
-**Explicación por partes.**
-- Con 10 MB el programa termina normal. Su heap máximo es de 30 MB: la JVM lo calculó a partir de los 64 MB del contenedor.
-- Con 200 MB, la JVM se niega antes de pasarse del límite: `OutOfMemoryError: Java heap space`, código 1. El contenedor sigue sano; el error es del programa.
-- Con `-Xmx300m`, la JVM cree que puede crecer y el núcleo la detiene: no imprime nada, código `137` (128 + 9, `SIGKILL`, como en el Checkpoint 1.1).
-- `OOMKilled=true` confirma la causa: el cgroup superó su límite (*out of memory*).
-- Nunca fijes `-Xmx` por encima del límite del contenedor; deja que la JVM lo calcule o usa `-XX:MaxRAMPercentage`.
-
-> **Rendimiento.** Un límite de memoria convierte un problema de todo el servidor en un problema de un contenedor.
-> Mide primero cuánto usa tu servicio (RSS, Tema 3) y deja un margen sobre esa cifra.
-
-#### Checkpoint 4.1
-Ejecutas `docker run --rm rutaflow-app:2` tres veces **sin** `-v`. ¿Qué número de cálculos guardados muestra la
-tercera ejecución? ¿Por qué?
-
-Respuesta: `1`. Sin volumen, el archivo vive en la capa de escritura del contenedor, que `--rm` borra al terminar.
-Cada contenedor nuevo parte de la imagen, donde `/data` está vacía.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Prepara la carpeta
-Ejecuta `mkdir -p ~/labs/m8/contenedor && cd ~/labs/m8/contenedor`. Copia `Ruta.java` del Tema 1 y crea `App.java`.
-Ejecuta `java App.java` y borra el `calculos.txt` que se crea.
-
-#### Paso 2 · Comprueba Docker
-Ejecuta `docker version`. Si ves `permission denied while trying to connect to the docker API`, pide acceso al grupo
-`docker` o usa Docker Desktop.
-
-#### Paso 3 · Construye la primera versión
-Escribe el Dockerfile del Problema resuelto 4.1 con `FROM eclipse-temurin:25-jdk` en la línea 1. Construye con
-`docker build -t rutaflow-app:1 .` y ejecuta los dos `docker run`. Lee el error.
-
-#### Paso 4 · Corrige y prueba la persistencia
-Crea la carpeta vacía `datos`, agrega la línea `COPY --chown` del Problema resuelto 4.2, borra el volumen con `docker volume rm rutas-datos`, construye
-`rutaflow-app:2` y ejecuta dos veces con `-v rutas-datos:/data`.
-
-#### Paso 5 · Mira adentro y afuera
-Crea la carpeta `mirar` con `Espera.java` y `Mirar.java` y repite el Problema resuelto 4.3. En Docker Desktop (macOS o Windows), el `ps` del equipo no muestra el proceso:
-los contenedores corren en una máquina virtual Linux.
-
-#### Paso 6 · Pon un límite
-Agrega `Reservar.java` a `mirar`, repite el Problema resuelto 4.4 y confirma `OOMKilled=true`.
-
-#### Resumen
-- Un **contenedor** es un proceso del equipo con vista aislada y límites; comparte el núcleo.
-- Una **imagen** es el molde de solo lectura; el **Dockerfile** es su receta y cada instrucción produce una **capa**.
-- Un **volumen** guarda datos fuera del contenedor; debe montarse en una carpeta que el usuario del contenedor pueda escribir.
-- Los **namespaces** dan al contenedor su propio PID 1 y su nombre de equipo; desde afuera se ve como un proceso más.
-- Un **cgroup** limita sus recursos; al superar la memoria, el núcleo lo termina con `SIGKILL` (código 137). La JVM lee ese límite y ajusta su heap para fallar antes con un `OutOfMemoryError`.
-- `USER` con un UID fijo evita que el proceso corra como `root`; una **variable de entorno** (`ENV`) le indica dónde guardar los datos.
-
-#### Ejercicio verificable 1
-Básico. Después de los dos `docker run` del Problema resuelto 4.2, ejecuta uno más con el mismo volumen. ¿Qué
-muestra?
-
-Respuesta esperada: `cálculos guardados=3`, con otro `host` y otra vez `pid=1 uid=10001`.
-
-#### Ejercicio verificable 2
-Intermedio. Ejecuta el contenedor con un volumen nuevo, `-v rutas-nuevo:/data`. ¿Qué número muestra y qué pasó
-con el volumen anterior?
-
-Respuesta esperada: `cálculos guardados=1`. Docker creó un volumen vacío nuevo; `rutas-datos` sigue intacto con su
-cuenta, como muestra `docker volume ls`.
-
-#### Ejercicio verificable 3
-Reto. Ejecuta el contenedor con `--read-only` y el volumen `rutas-datos`. ¿Funciona? Luego, con `--read-only`,
-ejecuta un `Escribir.java` montado en `/mirar` que intente crear `/app/x.txt`, y lee el error.
-
-Respuesta esperada: funciona (`cálculos guardados` sube), porque solo escribe en el volumen y `java App.java`
-compila en memoria. Escribir en `/app` falla con
-`java.nio.file.FileSystemException: /app/x.txt: Read-only file system`. Un sistema de archivos de solo lectura limita
-el daño de un atacante.
-
-#### En el trabajo
-En RutaFlow, cada servicio se publica como una imagen etiquetada y el mismo molde corre en pruebas y en producción.
-Los equipos de plataforma exigen usuario no `root`, volúmenes para los datos y límites de memoria en todos los
-contenedores. Un `OOMKilled` en el panel de monitoreo es una de las alertas más frecuentes de la guardia.
-
-</details>
-
-### Tema 5: Problemas clásicos de concurrencia: filósofos y lectores-escritores · Avanzado · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- reproducir un interbloqueo real con la cena de los filósofos y detectarlo sin colgar el programa;
-- eliminarlo imponiendo un orden global de recursos y explicar qué condición rompe;
-- permitir lecturas simultáneas con exclusión de escritores (lectores-escritores);
-- medir la inanición de un escritor y proponer cómo evitarla.
-
-**Conceptos clave:** interbloqueo, espera circular, orden global de recursos, hilo daemon, lectores-escritores, inanición
-
-#### El problema
-Cinco mensajeros de RutaFlow se sientan en círculo y comparten cinco radios, una entre cada par. Para coordinar una
-entrega, cada uno necesita las dos radios a su lado. Si todos toman la de su izquierda al mismo tiempo, todos
-esperan la de la derecha para siempre. El programa no falla ni avisa: simplemente se queda quieto.
-
-Además, el tablero de estados lo consultan muchos a la vez, pero solo uno debe cambiarlo. ¿Cómo dejas leer a
-muchos sin que un cambio a medias se vea?
-
-Este tema usa **hilo**, **cerrojo**, **sección crítica** y **condición de carrera** del Tema 2 de este módulo, y el
-**código de salida** (Módulo 0, Tema 4).
-
-#### Glosario del tema
-
-**interbloqueo (deadlock)**
-- **Definición técnica:** situación en la que un grupo de hilos o procesos espera indefinidamente, porque cada uno retiene un recurso que otro del grupo necesita.
-- **En palabras sencillas:** cuatro carros en un cruce, cada uno esperando a que pase el de su derecha.
-- **Dónde se rompe la comparación:** en el cruce alguien termina cediendo; los hilos nunca ceden por su cuenta.
-- **Ejemplo:** `FilosofosBloqueo.java` termina con `rondas=[0, 0, 0, 0, 0] hilos bloqueados=5`.
-- **Error típico:** buscar un mensaje de error: un interbloqueo no imprime nada; el programa simplemente deja de avanzar. En Java, `jcmd PID Thread.print` sí lo detecta y lo describe.
-
-**espera circular**
-- **Definición técnica:** cadena cerrada de esperas: A espera un recurso de B, B uno de C… y el último, uno de A. Es una de las cuatro condiciones necesarias del interbloqueo, junto con exclusión mutua, retener y esperar, y no expropiación.
-- **En palabras sencillas:** una ronda en la que cada persona mira la mano de la siguiente.
-- **Dónde se rompe la comparación:** basta con que una persona mire en otra dirección para que la ronda se rompa.
-- **Ejemplo:** mensajero 0 retiene la radio 0 y espera la 1; el 4 retiene la 4 y espera la 0.
-- **Error típico:** agregar más cerrojos para «proteger mejor»: cada lock nuevo es otra oportunidad de cerrar un círculo.
-
-**orden global de recursos**
-- **Definición técnica:** regla que numera los recursos y obliga a todo hilo a adquirirlos en orden creciente; con ella no puede formarse una espera circular.
-- **En palabras sencillas:** todos toman primero la radio con el número menor; nadie puede quedar mirando hacia atrás.
-- **Dónde se rompe la comparación:** solo funciona si **todos** los hilos respetan el orden; uno que no lo haga rompe la garantía.
-- **Ejemplo:** `int primero = Math.min(izquierda, derecha), segundo = Math.max(izquierda, derecha);` dio `rondas por mensajero=[50, 50, 50, 50, 50]`.
-- **Error típico:** ordenar por nombre en un módulo y por número en otro: dos órdenes distintos vuelven a permitir el círculo.
-
-**hilo daemon**
-- **Definición técnica:** hilo marcado con `setDaemon(true)` antes de arrancarlo; la JVM no espera a que termine para cerrar el programa.
-- **En palabras sencillas:** un ayudante que se va a casa cuando cierra la tienda, haya terminado o no.
-- **Dónde se rompe la comparación:** el ayudante recoge sus cosas; un hilo daemon se corta sin limpiar nada.
-- **Ejemplo:** en `FilosofosBloqueo.java`, los hilos bloqueados son daemon y el programa termina con código 0.
-- **Error típico:** usar hilos daemon para escribir archivos: el programa puede cerrar a mitad de una escritura.
-
-**lectores-escritores**
-- **Definición técnica:** problema clásico de sincronización: muchos lectores pueden acceder a la vez a un dato, pero un escritor necesita acceso exclusivo, sin lectores ni otros escritores.
-- **En palabras sencillas:** muchos pueden mirar el tablero a la vez; para cambiarlo, el tablero debe quedar solo.
-- **Dónde se rompe la comparación:** en la vida real alguien avisa «voy a escribir»; aquí debes programar ese aviso.
-- **Ejemplo:** el `Tablero` de `ConcurrenciaClasica.java` alcanzó `Lectores simultáneos máximos: 8`.
-- **Error típico:** proteger cada lectura con el mismo cerrojo del escritor: es correcto, pero los lectores hacen fila sin necesidad.
-
-**inanición (starvation)**
-- **Definición técnica:** situación en la que un hilo listo para avanzar nunca obtiene el recurso, porque otros lo obtienen siempre antes que él.
-- **En palabras sencillas:** quedarte en la fila mientras otros se cuelan una y otra vez.
-- **Dónde se rompe la comparación:** a diferencia del interbloqueo, el sistema sí avanza; solo uno se queda atrás.
-- **Ejemplo:** en `Inanicion.java`, el escritor esperó `0.95 s`, casi todo el tiempo que hubo lectores.
-- **Error típico:** confundirla con lentitud general: el resto del sistema responde bien y solo una operación tarda.
-
-#### CÓMO FUNCIONA
-Un interbloqueo necesita cuatro condiciones a la vez: exclusión mutua (un cerrojo lo tiene uno solo), retener y
-esperar (tienes uno y pides otro), no expropiación (nadie te lo quita) y espera circular. Rompe cualquiera y
-desaparece. La más fácil de romper en código es la espera circular: si todos piden los recursos en el mismo orden,
-el último de la cadena nunca puede esperar al primero.
-
-En lectores-escritores, un contador de lectores protegido por un cerrojo propio decide quién bloquea al escritor: el
-primer lector que entra toma el permiso de escritura y el último que sale lo suelta.
+Cada push o pull request dispara el pipeline en una máquina limpia. Primero se instalan las dependencias declaradas;
+luego van las etapas baratas (lint y formato) y después las pruebas. Si todo pasa, una persona revisa el cambio y
+decide si se une. La máquina cuida lo mecánico; la persona, la intención.
+
+| Etapa | Herramienta | Qué detecta |
+|---|---|---|
+| Formato | google-java-format `--dry-run --set-exit-if-changed` | Código que no sigue el estilo acordado, `import` sin usar |
+| Compilación | `gradle build` (`javac -Xlint:all -Werror`) | Nombres inexistentes, tipos incompatibles, avisos del compilador |
+| Pruebas | `gradle build` (tarea `test`) | Reglas que no se cumplen al ejecutar |
+| Revisión | Una persona | Lógica, riesgos, pruebas que faltan |
 
 ```mermaid
 flowchart LR
-    M0["mensajero 0"] -- tiene --> R0["radio 0"]
-    M0 -. espera .-> R1["radio 1"]
-    M1["mensajero 1"] -- tiene --> R1
-    M1 -. espera .-> R2["radio 2"]
-    M4["mensajero 4"] -- tiene --> R4["radio 4"]
-    M4 -. espera .-> R0
-    FIX["orden global: el mensajero 4 pide primero la radio 0"] -.->|rompe el círculo| M4
+    PUSH["push / PR"] --> INSTALL["instalar limpio"] --> FMT["formato: google-java-format"]
+    FMT --> LINT["compilar: javac -Xlint"] --> TEST["pruebas: JUnit"] --> REVIEW["revisión humana"] --> MERGE["merge a main"]
+    LINT -. "falla" .-> STOP["CI en rojo"]
+    TEST -. "falla" .-> STOP
 ```
 
-#### Problema resuelto 5.1
-Reproduce el interbloqueo de los cinco mensajeros y detéctalo sin que el programa se quede colgado.
+#### Problema resuelto 4.1
+`Pendientes.java` tiene un import sobrante y un nombre mal escrito en `resumen`, un método que ninguna prueba llama.
+Encuéntralos sin ejecutar el programa, con el compilador y el formateador.
 
 **Razonamiento:**
-1. Cinco `ReentrantLock` representan las cinco radios; el mensajero `i` usa la `i` y la `(i + 1) % 5`.
-2. Cada uno toma la izquierda, espera un instante y pide la derecha: la pausa asegura que todos tengan una.
-3. `join(2000)` deja de esperar a los dos segundos; `isAlive()` dice cuántos siguen atascados.
-4. Los hilos son daemon para que el programa pueda terminar aunque ellos sigan bloqueados.
-5. Cada hilo lleva un nombre (`mensajero-0`…); así se reconoce en las herramientas de diagnóstico.
+1. En un lenguaje que no compila, el nombre mal escrito solo fallaría cuando alguien llamara a `resumen`. Java compila
+   todo el archivo antes de ejecutar nada: lo rechaza aunque nadie llame al método.
+2. El compilador no se queja de un `import` sin usar; el formateador sí lo detecta, y lo quita.
+3. El proyecto Gradle `~/labs/calidad-envios` es como el del Tema 2, sin H2 ni JaCoCo, y con una línea nueva en
+   `build.gradle.kts` que activa todos los avisos del compilador y los vuelve errores:
 
-```java
-// FilosofosBloqueo.java — cinco mensajeros toman primero la radio izquierda y luego la derecha
-import java.util.concurrent.locks.ReentrantLock;
-
-final int N = 5;
-final ReentrantLock[] radios = new ReentrantLock[N];
-final int[] rondas = new int[N];
-
-void mensajero(int i) {
-    int izquierda = i, derecha = (i + 1) % N;
-    radios[izquierda].lock();
-    try {
-        dormir(100);                         // todos alcanzan a tomar su radio izquierda
-        radios[derecha].lock();
-        try {
-            rondas[i]++;
-        } finally {
-            radios[derecha].unlock();
-        }
-    } finally {
-        radios[izquierda].unlock();
-    }
-}
-
-void dormir(long milisegundos) {
-    try {
-        Thread.sleep(milisegundos);
-    } catch (InterruptedException error) {
-        Thread.currentThread().interrupt();
-    }
-}
-
-void main() throws InterruptedException {
-    for (int i = 0; i < N; i++) radios[i] = new ReentrantLock();
-    List<Thread> hilos = new ArrayList<>();
-    for (int i = 0; i < N; i++) {
-        final int numero = i;
-        Thread hilo = new Thread(() -> mensajero(numero), "mensajero-" + i);
-        hilo.setDaemon(true);
-        hilos.add(hilo);
-    }
-    for (Thread h : hilos) h.start();
-    for (Thread h : hilos) h.join(2000);
-    long bloqueados = hilos.stream().filter(Thread::isAlive).count();
-    IO.println("rondas=" + Arrays.toString(rondas) + " hilos bloqueados=" + bloqueados);
+```kotlin
+tasks.withType<JavaCompile> {
+    options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
 }
 ```
 
-Sin daemon (archivo `FilosofosColgado.java`, idéntico salvo la línea `hilo.setDaemon(true);`), el programa no termina
-nunca. `timeout 5` lo detiene a los cinco segundos. Y mientras sigue colgado, `jcmd`, una herramienta del JDK, le pide
-a la JVM un informe de sus hilos:
+```java
+// Pendientes.java — cuenta los envíos pendientes de una ruta
+import java.io.File;
+import java.util.List;
+
+public class Pendientes {
+    public static long contarPendientes(List<Envio> envios) {
+        return envios.stream().filter(envio -> envio.estado().equals("pendiente")).count();
+    }
+
+    public static String resumen(List<Envio> envios) {
+        return contarPendientes(envio) + " pendientes de " + envios.size();
+    }
+}
+```
 
 ```text
-$ java FilosofosBloqueo.java
-rondas=[0, 0, 0, 0, 0] hilos bloqueados=5
+$ gradle build
+> Task :compileJava FAILED
+/home/estudiante/labs/calidad-envios/src/main/java/Pendientes.java:11: error: cannot find symbol
+        return contarPendientes(envio) + " pendientes de " + envios.size();
+                                ^
+  symbol:   variable envio
+  location: class Pendientes
+1 error
+
+[Incubating] Problems report is available at: file:///home/estudiante/labs/calidad-envios/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/estudiante/labs/calidad-envios/src/main/java/Pendientes.java:11: error: cannot find symbol
+          return contarPendientes(envio) + " pendientes de " + envios.size();
+                                  ^
+    symbol:   variable envio
+    location: class Pendientes
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights.
+
+BUILD FAILED in 9s
+1 actionable task: 1 executed
+```
+
+Corrige `envio` por `envios` en la línea 11. El build ya pasa, pero el `import java.io.File;` sigue ahí. Para el
+formato se usa google-java-format: descarga una vez `google-java-format-1.33.0-all-deps.jar` desde la página de
+versiones del proyecto en GitHub y guárdalo en `~/herramientas`.
+
+```text
+$ java -jar ~/herramientas/google-java-format-1.33.0-all-deps.jar --aosp --dry-run --set-exit-if-changed $(find src -name "*.java")
+src/main/java/Pendientes.java
 $ echo $?
-0
-$ timeout 5 java FilosofosColgado.java
-$ echo $?
-124
-$ java FilosofosColgado.java &
-[1] 15408
-$ PID=$!
-$ sleep 4
-$ jcmd "$PID" Thread.print | grep -A 12 'Found one Java-level deadlock'
-Found one Java-level deadlock:
-=============================
-"mensajero-0":
-  waiting for ownable synchronizer 0x00000000a3e24380, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
-  which is held by "mensajero-1"
-
-"mensajero-1":
-  waiting for ownable synchronizer 0x00000000a3e243b0, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
-  which is held by "mensajero-2"
-
-"mensajero-2":
-  waiting for ownable synchronizer 0x00000000a3e243e0, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
-  which is held by "mensajero-3"
-$ kill -KILL "$PID"
+1
+$ java -jar ~/herramientas/google-java-format-1.33.0-all-deps.jar --aosp --replace $(find src -name "*.java")
 ```
+
+`--replace` no imprime nada. Si comparas el archivo con una copia previa, la única diferencia es que desapareció la
+línea `import java.io.File;`.
+Repite el `--dry-run`: no imprime nada y termina con código 0.
 
 **Explicación por partes.**
-- Línea 9: el mensajero 4 usa la radio 4 y la `(4 + 1) % 5 = 0`; así se cierra el círculo.
-- Líneas 10–13: con la pausa de la línea 12, los cinco tienen su radio izquierda antes de pedir la derecha.
-- Líneas 37–38: el hilo se crea con nombre y se marca como daemon antes de `start()`.
-- Línea 42: `join(2000)` vuelve aunque el hilo no haya terminado; con cinco hilos atascados, `main` espera 2 s por cada uno.
-- Línea 43: `isAlive()` vale `true` para los cinco: ninguno completó una ronda.
-- `124` es el código que usa `timeout` para decir «lo detuve yo».
-- `jcmd PID Thread.print` imprime la pila de cada hilo y, al final, el análisis de la JVM: `Found one Java-level deadlock`, con quién espera a quién. La salida sigue con los mensajeros 3 y 4 y cierra el círculo.
+- `Pendientes.java:11`: archivo y línea. `cannot find symbol` con `symbol: variable envio` dice qué nombre no existe; el `^` marca la columna.
+- El error aparece dos veces: una cuando el compilador lo encuentra y otra en el resumen de Gradle bajo `What went wrong`.
+- `-Xlint:all -Werror` no detectó el `import` sobrante: no es una de sus reglas. Para eso está el formateador.
+- `--dry-run` solo lista los archivos que cambiaría; `--set-exit-if-changed` hace que termine con código 1 si hay alguno. Así sirve en CI.
+- `--replace` reescribe los archivos en su sitio. `--aosp` usa sangría de 4 espacios; sin esa opción usaría 2, el estilo de Google.
+- `$(find src -name "*.java")` pasa al formateador la lista de todos los archivos Java bajo `src`.
+- En un lenguaje sin compilación, este mismo nombre mal escrito habría fallado en ejecución, frente a un cliente.
 
-> **Error común.** Esperar una traza de pila de un interbloqueo. No hay ninguna: la terminal queda quieta y `echo $?`
-> no se puede consultar hasta que alguien detiene el proceso. Si un programa concurrente deja de imprimir sin
-> error, sospecha primero un interbloqueo.
+> **Error común.** Confiar en el formateador para todo. `--replace` borra el `import` sobrante, pero no toca la
+> variable mal escrita: el build sigue fallando con `cannot find symbol`. El formateador cambia la forma; el
+> compilador y las pruebas revisan el significado.
 
-> **Prevenir errores.** En pruebas de código concurrente, usa siempre `join(milisegundos)` y verifica `isAlive()`.
-> Una prueba que se cuelga no informa nada; una que falla por tiempo te dice dónde mirar.
+> **Error común.** Pasarle a google-java-format un archivo compacto, como `GenerarRuta.java` del problema siguiente. La
+> versión 1.33.0 todavía no los entiende y responde `error: expected token: 'void'; generated class instead`. Por eso
+> el formato se revisa solo en `src`.
 
-#### Problema resuelto 5.2
-Elimina el interbloqueo con un orden global de recursos y permite que muchos lean el tablero de estados a la vez,
-con un escritor exclusivo.
+> **Buena práctica.** Ejecuta el formateador con `--replace` y `gradle build` antes de cada commit. Así CI solo confirma
+> lo que ya sabías, y la revisión no se gasta en espacios ni imports.
+
+#### Problema resuelto 4.2
+Una prueba de RutaFlow lee `datos/ruta.csv`, un archivo que generaste a mano y que `.gitignore` excluye. Pasa en tu
+carpeta. Reproduce lo que verá CI con un clon limpio, corrígela y configura el workflow.
 
 **Razonamiento:**
-1. Si cada mensajero toma primero la radio de menor número, el mensajero 4 pide la 0 antes que la 4 y el círculo no se cierra.
-2. Para medir que funciona, cada mensajero hace 50 rondas; todas deben completarse y ningún hilo debe quedar vivo.
-3. El tablero usa dos piezas: un `ReentrantLock` protege el contador de lectores y un `Semaphore` de un permiso da
-   exclusión a la escritura.
-4. El primer lector toma el permiso de escritura; el último lo devuelve. Pueden ser hilos distintos, y por eso se usa
-   un semáforo: un `ReentrantLock` solo puede liberarlo el hilo que lo tomó.
-5. El `Tablero` va en su propio archivo porque el Problema resuelto 5.3 lo reutiliza.
+1. CI parte de un `git clone`: solo existe lo confirmado. Un clon local a otra carpeta reproduce esa condición.
+2. La prueba debe crear sus propios datos en una carpeta `@TempDir` (Tema 2), no depender de archivos sueltos.
+3. El workflow ejecuta las mismas órdenes que ejecutaste a mano, en el mismo orden.
 
 ```java
-// ConcurrenciaClasica.java — filósofos con orden global y tablero de lectores y escritores
-import java.util.concurrent.locks.ReentrantLock;
+// Pendientes.java — cuenta los envíos pendientes de una ruta
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
-final int N = 5;
-final ReentrantLock[] radios = new ReentrantLock[N];
-final int[] comidas = new int[N];
-
-void mensajero(int i) {
-    int izquierda = i, derecha = (i + 1) % N;
-    // Orden global de recursos: siempre tomar primero el de menor número rompe la espera circular
-    int primero = Math.min(izquierda, derecha), segundo = Math.max(izquierda, derecha);
-    for (int ronda = 0; ronda < 50; ronda++) {
-        radios[primero].lock();
-        try {
-            dormir(1);                           // tiene una radio en la mano y espera la otra
-            radios[segundo].lock();
-            try {
-                comidas[i]++;
-            } finally {
-                radios[segundo].unlock();
-            }
-        } finally {
-            radios[primero].unlock();
-        }
+public class Pendientes {
+    public static long contarPendientes(List<Envio> envios) {
+        return envios.stream().filter(envio -> envio.estado().equals("pendiente")).count();
     }
-}
 
-void dormir(long milisegundos) {
-    try {
-        Thread.sleep(milisegundos);
-    } catch (InterruptedException error) {
-        Thread.currentThread().interrupt();
+    public static List<Envio> cargarRuta(Path archivo) throws IOException {
+        return Files.readAllLines(archivo).stream()
+                .map(linea -> linea.split(";"))
+                .map(campos -> new Envio(campos[0], campos[1]))
+                .toList();
     }
-}
-
-void main() throws InterruptedException {
-    for (int i = 0; i < N; i++) radios[i] = new ReentrantLock();
-    List<Thread> hilos = new ArrayList<>();
-    for (int i = 0; i < N; i++) {
-        final int numero = i;
-        hilos.add(new Thread(() -> mensajero(numero)));
-    }
-    for (Thread h : hilos) h.start();
-    for (Thread h : hilos) h.join(3000);
-    long vivos = hilos.stream().filter(Thread::isAlive).count();
-    IO.println("Filósofos: rondas por mensajero=" + Arrays.toString(comidas) + ", hilos bloqueados=" + vivos);
-
-    Tablero tablero = new Tablero();
-    List<Thread> lectores = new ArrayList<>();
-    for (int i = 0; i < 8; i++) {
-        lectores.add(Thread.ofPlatform().unstarted(() -> {
-            try {
-                tablero.leer("BO-1");
-            } catch (InterruptedException error) {
-                Thread.currentThread().interrupt();
-            }
-        }));
-    }
-    for (Thread h : lectores) h.start();
-    for (Thread h : lectores) h.join();
-    tablero.escribir("BO-1", "entregado");
-    IO.println("Lectores simultáneos máximos: " + tablero.maxSimultaneos + ", estado final: " + tablero.leer("BO-1"));
 }
 ```
 
 ```java
-// Tablero.java — muchos leen el tablero a la vez, uno solo escribe
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.Semaphore;
-import java.util.concurrent.locks.ReentrantLock;
+// GenerarRuta.java — crea a mano el archivo de la ruta del día
+void main() throws IOException {
+    Files.createDirectories(Path.of("datos"));
+    Files.write(Path.of("datos/ruta.csv"), List.of("RF-101;pendiente", "RF-102;entregado", "RF-103;pendiente"));
+    IO.println("ruta guardada en datos/ruta.csv");
+}
+```
 
-class Tablero {
-    private final Map<String, String> datos = new HashMap<>(Map.of("BO-1", "en ruta"));
-    private int lectores = 0;
-    private final ReentrantLock mutex = new ReentrantLock();       // protege el contador de lectores
-    private final Semaphore escritura = new Semaphore(1);          // exclusión para escritores
-    int maxSimultaneos = 0;
+```java
+// PendientesTest.java — versión que depende de un archivo local
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-    String leer(String guia) throws InterruptedException {
-        mutex.lock();
-        try {
-            lectores++;
-            if (lectores == 1) escritura.acquire();                // el primer lector bloquea escritores
-            maxSimultaneos = Math.max(maxSimultaneos, lectores);
-        } finally {
-            mutex.unlock();
-        }
-        Thread.sleep(10);
-        String valor = datos.get(guia);
-        mutex.lock();
-        try {
-            lectores--;
-            if (lectores == 0) escritura.release();                // el último lector libera
-        } finally {
-            mutex.unlock();
-        }
-        return valor;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Path;
+
+class PendientesTest {
+    @Test
+    void rutaDelDia() throws Exception {
+        var envios = Pendientes.cargarRuta(Path.of("datos/ruta.csv"));
+        assertEquals(2, Pendientes.contarPendientes(envios));
     }
+}
+```
 
-    void escribir(String guia, String estado) throws InterruptedException {
-        escritura.acquire();
-        try {
-            datos.put(guia, estado);
-        } finally {
-            escritura.release();
-        }
+El archivo `.gitignore` contiene `build/`, `.gradle/` y `datos/`, uno por línea. `GenerarRuta.java` va en la raíz
+del proyecto, fuera de `src`: es una herramienta suelta, no parte del programa. En tu carpeta todo pasa:
+
+```text
+$ java GenerarRuta.java
+ruta guardada en datos/ruta.csv
+$ java -jar ~/herramientas/google-java-format-1.33.0-all-deps.jar --aosp --dry-run --set-exit-if-changed $(find src -name "*.java")
+$ gradle build
+
+> Task :compileJava
+> Task :processResources NO-SOURCE
+> Task :classes
+> Task :jar
+> Task :assemble
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test
+
+PendientesTest > rutaDelDia() PASSED
+
+> Task :check
+> Task :build
+
+BUILD SUCCESSFUL in 10s
+4 actionable tasks: 4 executed
+$ git status --short --ignored
+?? .gitignore
+?? GenerarRuta.java
+?? build.gradle.kts
+?? settings.gradle.kts
+?? src/
+!! .gradle/
+!! build/
+!! datos/
+```
+
+Confirma todo con `git add .` y `git commit`. Luego clona el repositorio en una carpeta nueva y ejecuta allí el
+pipeline, como hará CI:
+
+```text
+$ git clone /home/estudiante/labs/calidad-envios clon-limpio
+Cloning into 'clon-limpio'...
+done.
+$ cd clon-limpio
+$ gradle build
+
+> Task :compileJava
+> Task :processResources NO-SOURCE
+> Task :classes
+> Task :jar
+> Task :assemble
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test FAILED
+
+PendientesTest > rutaDelDia() FAILED
+    java.nio.file.NoSuchFileException: datos/ruta.csv
+
+1 test completed, 1 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///home/estudiante/labs/clon-limpio/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 3s
+4 actionable tasks: 4 executed
+```
+
+La corrección: la prueba fabrica sus datos en una carpeta temporal.
+
+```java
+// PendientesTest.java — la prueba crea sus propios datos
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+class PendientesTest {
+    @Test
+    void rutaDelDia(@TempDir Path carpeta) throws Exception {
+        Path archivo = carpeta.resolve("ruta.csv");
+        Files.write(archivo, List.of("RF-101;pendiente", "RF-102;entregado", "RF-103;pendiente"));
+        assertEquals(2, Pendientes.contarPendientes(Pendientes.cargarRuta(archivo)));
     }
 }
 ```
 
 ```text
-$ java ConcurrenciaClasica.java
-Filósofos: rondas por mensajero=[50, 50, 50, 50, 50], hilos bloqueados=0
-Lectores simultáneos máximos: 8, estado final: entregado
+$ git commit -am "Hacer que la prueba de la ruta cree sus propios datos"
+[main 488b173] Hacer que la prueba de la ruta cree sus propios datos
+ 1 file changed, 8 insertions(+), 4 deletions(-)
 ```
 
-**Explicación por partes.**
-- `ConcurrenciaClasica.java`, línea 11: para el mensajero 4, `Math.min(4, 0)` es 0: pide primero la radio 0, igual que el mensajero 0. Uno de los dos espera sin retener nada.
-- Líneas 12–25: 50 rondas con una radio en la mano y la pausa que antes causaba el bloqueo; ahora todas terminan.
-- Líneas 51–57: `Thread.ofPlatform().unstarted(...)` crea cada lector sin arrancarlo; el `try` atiende la `InterruptedException` de `leer`.
-- `Tablero.java`, línea 10: `mutex` protege `lectores`, que es memoria compartida, igual que en el Tema 2.
-- Líneas 15–21: el primer lector toma el permiso de `escritura`; mientras haya lectores, `escribir` espera en la línea 36.
-- Líneas 25–31: el último lector en salir devuelve el permiso. Ocho lectores estuvieron adentro a la vez.
-- `ConcurrenciaClasica.java`, línea 61: el escritor cambia el estado cuando ya no hay lectores; la lectura final ve `entregado`.
-
-> **Error común.** Usar un `ReentrantLock` para `escritura`. El último lector suele ser otro hilo, y al llamar
-> `unlock()` Java responde `Exception in thread "Thread-12" java.lang.IllegalMonitorStateException`. Ese hilo muere,
-> el cerrojo queda tomado y el escritor espera para siempre: el programa se cuelga. Cuando quien toma y quien suelta
-> pueden ser hilos distintos, usa un `Semaphore`.
-
-#### Problema resuelto 5.3
-Mide cuánto espera un escritor cuando llegan lectores sin pausa durante un segundo.
-
-**Razonamiento:**
-1. Cuatro lectores leen en bucle durante 1 s; mientras uno siga adentro, el permiso de escritura está tomado.
-2. El escritor llega a los 0.05 s, cuando ya hay lectores.
-3. Si el escritor espera casi todo el segundo, hay inanición: los lectores nuevos siempre entran antes que él.
-4. Se reutiliza la clase `Tablero`: Java la encuentra en `Tablero.java`, en la misma carpeta, sin ejecutar nada más.
-
-```java
-// Inanicion.java — un escritor espera mientras llegan lectores sin pausa
-void main() throws InterruptedException {
-    Tablero tablero = new Tablero();
-    long finLectores = System.nanoTime() + 1_000_000_000L;
-    List<Thread> lectores = new ArrayList<>();
-    for (int i = 0; i < 4; i++) {
-        lectores.add(new Thread(() -> {
-            try {
-                while (System.nanoTime() < finLectores) {
-                    tablero.leer("BO-1");
-                }
-            } catch (InterruptedException error) {
-                Thread.currentThread().interrupt();
-            }
-        }));
-    }
-    for (Thread h : lectores) h.start();
-    Thread.sleep(50);                            // el escritor llega cuando ya hay lectores
-    long inicio = System.nanoTime();
-    tablero.escribir("BO-1", "entregado");
-    IO.println(String.format(Locale.ROOT, "el escritor esperó %.2f s", (System.nanoTime() - inicio) / 1e9));
-    for (Thread h : lectores) h.join();
-}
-```
+De vuelta en `clon-limpio`, trae el cambio y repite el pipeline:
 
 ```text
-$ java Inanicion.java
-el escritor esperó 0.95 s
+$ git pull -q
+$ java -jar ~/herramientas/google-java-format-1.33.0-all-deps.jar --aosp --dry-run --set-exit-if-changed $(find src -name "*.java")
+$ gradle build
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources NO-SOURCE
+> Task :classes UP-TO-DATE
+> Task :jar UP-TO-DATE
+> Task :assemble UP-TO-DATE
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test
+
+PendientesTest > rutaDelDia(Path) PASSED
+
+> Task :check
+> Task :build
+
+BUILD SUCCESSFUL in 3s
+4 actionable tasks: 2 executed, 2 up-to-date
 ```
 
+Por último, el workflow que ejecutará estos pasos en GitHub en cada pull request y en cada push a `main`. Va en
+`.github/workflows/calidad.yml`:
+
+```yaml
+name: calidad
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.9.2'
+      - run: curl -sSLo gjf.jar https://github.com/google/google-java-format/releases/download/v1.33.0/google-java-format-1.33.0-all-deps.jar
+      - run: java -jar gjf.jar --aosp --dry-run --set-exit-if-changed $(git ls-files 'src/*.java')
+      - run: gradle build
+```
+
+Este archivo no se ejecutó en GitHub para esta edición; su YAML se validó y sus órdenes son las del clon limpio. Cuando
+abras el pull request, la pestaña «Checks» mostrará el job `test`. Cada línea `uses` o `run` aparece como un paso,
+en verde o en rojo.
+
 **Explicación por partes.**
-- Líneas 7–13: cada lector vuelve a entrar apenas sale; siempre hay al menos uno adentro.
-- Línea 20: el escritor pide `escritura`, pero el primer lector tomó el permiso y ningún «último lector» llega a devolverlo.
-- `0.95 s` es prácticamente el segundo completo menos los 0.05 s iniciales: el escritor solo entró cuando los lectores pararon.
-- A diferencia de otros lenguajes, usar `Tablero` desde otro archivo no ejecuta la demostración de `ConcurrenciaClasica.java`: cada archivo tiene su propio `main`.
+- `Pendientes.java`, líneas 12–17: `cargarRuta` lee el archivo que le indiquen, línea por línea, y parte cada una por `;`; no sabe nada de `datos/`.
+- `git status --short --ignored`: `!!` marca lo ignorado. `datos/` no viajará con el repositorio: ahí estaba la trampa.
+- En el clon, la línea que explica la falla es `java.nio.file.NoSuchFileException: datos/ruta.csv`.
+- Prueba corregida, líneas 13–16: `@TempDir` da una carpeta nueva; la prueba escribe ahí su CSV y no depende de nada externo.
+- En el clon, `UP-TO-DATE`: Gradle reutilizó lo que no cambió y solo recompiló y ejecutó la prueba.
+- YAML, líneas 2–5: se dispara en todo pull request y en cada push a `main`.
+- Línea 9: `runs-on: ubuntu-latest` pide una máquina Linux nueva. Líneas 11–18: descargan el código, instalan el JDK 25 y Gradle 9.9.2.
+- Líneas 19–21: descargan google-java-format, revisan el formato de los archivos Java seguidos por Git en `src` y ejecutan `gradle build`. Si un paso falla, los siguientes no se ejecutan.
 
-> **Ingeniería de software.** Esta versión prioriza a los lectores. Si las escrituras son urgentes (un envío
-> marcado como entregado), usa una variante con prioridad de escritor: cuando un escritor espera, los lectores
-> nuevos hacen fila detrás de él. Java ya la trae: `ReentrantReadWriteLock` (Ejercicio verificable 3).
+> **Error común.** Olvidar en el workflow la versión de Java. Sin el paso `setup-java`, la máquina usa el JDK que
+> traiga instalado, y la *toolchain* de `build.gradle.kts` falla si no encuentra Java 25. Declara siempre la versión
+> que el proyecto pide.
 
-#### Checkpoint 5.1
-En `FilosofosBloqueo.java` cambias solo el mensajero 4 para que tome primero la radio 0 y luego la 4. Los demás
-siguen tomando izquierda y luego derecha. ¿Puede haber interbloqueo?
+> **Prevenir errores.** Antes de abrir un pull request, ejecuta el pipeline en un clon limpio, como en este problema.
+> Si pasa ahí, pasará en CI salvo diferencias de versión.
 
-Respuesta: no. El mensajero 4 ahora pide los recursos en orden creciente, igual que todos los demás; nadie puede
-retener la radio 4 y esperar la 0, así que la espera circular no puede cerrarse.
+> **Ingeniería de software.** Protege `main` en la configuración del repositorio: exige CI en verde y al menos una
+> aprobación antes de unir. Así la regla no depende de la memoria de nadie.
+
+#### Checkpoint 4.1
+¿Por qué la prueba original pasaba en tu carpeta y fallaba en el clon, si el código era idéntico?
+
+Respuesta: porque dependía de `datos/ruta.csv`, que creaste a mano con `GenerarRuta.java` y que `.gitignore` excluye.
+El clon solo tiene lo confirmado. La prueba probaba tu carpeta, no el código.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Prepara la carpeta
-Ejecuta `mkdir -p ~/labs/m8/concurrencia && cd ~/labs/m8/concurrencia`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m5` · Archivo/entorno `.github/workflows/calidad.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m5` · Ejecución: `kotlinc .github/workflows/calidad.yml -include-runtime -d app.jar && java -jar app.jar`.
 
-#### Paso 2 · Provoca el interbloqueo
-Crea `FilosofosBloqueo.java` y ejecútalo. Comprueba `hilos bloqueados=5` y el código 0.
 
-#### Paso 3 · Comprueba que sin daemon se cuelga
-Copia el archivo como `FilosofosColgado.java`, quita la línea `hilo.setDaemon(true);` y ejecútalo con `timeout 5`.
-Debes ver `124`. Luego lánzalo en segundo plano y diagnostícalo con `jcmd "$PID" Thread.print`. En macOS, `timeout`
-no viene instalado: usa `gtimeout` (de `brew install coreutils`) o detenlo con Ctrl+C.
+#### Paso 1 · Prepara el proyecto
+Crea `~/labs/calidad-envios` como el proyecto del Tema 2, sin H2 ni JaCoCo, y agrega el bloque de `-Xlint:all -Werror`
+a `build.gradle.kts`. Descarga google-java-format 1.33.0 (`all-deps`) en `~/herramientas`. Ejecuta `git init -b main`
+y configura tu nombre y correo como en el Tema 3.
 
-#### Paso 4 · Ordena los recursos y comparte la lectura
-Crea `Tablero.java` y `ConcurrenciaClasica.java` y ejecuta el segundo. Las dos líneas deben coincidir con el Problema resuelto 5.2.
+#### Paso 2 · Compilador y formato
+Escribe la versión con defectos de `Pendientes.java` y `Envio.java`, ejecuta `gradle build` y corrige el nombre.
+Luego ejecuta el formateador con `--dry-run`, después con `--replace`, y repite hasta que `--dry-run` no imprima nada.
 
-#### Paso 5 · Mide la inanición
-Crea `Inanicion.java` en la misma carpeta y ejecútalo. Anota cuánto esperó el escritor.
+#### Paso 3 · Reproduce «funciona en mi máquina»
+Escribe la versión de `Pendientes.java` con `cargarRuta`, `GenerarRuta.java`, la prueba que lee `datos/ruta.csv` y el
+`.gitignore`. Ejecuta todo, confirma, clona en `~/labs/clon-limpio` y observa la `NoSuchFileException`.
+
+#### Paso 4 · Corrige y escribe el workflow
+Corrige la prueba con `@TempDir`, confirma y comprueba en el clon con `git pull`. Crea
+`.github/workflows/calidad.yml` y confírmalo. Si tienes cuenta de GitHub, sube el repositorio y abre un pull request
+desde una rama para ver el job `test`.
 
 #### Resumen
-- Un **interbloqueo** ocurre cuando hay exclusión mutua, retener y esperar, no expropiación y **espera circular** a la vez.
-- No imprime error: se detecta con `join(milisegundos)` e `isAlive()`, o con `jcmd PID Thread.print`, que lo describe.
-- Un **orden global de recursos** (siempre el número menor primero) rompe la espera circular.
-- Un **hilo daemon** no impide que el programa termine; sirve para diagnosticar, no para trabajo que deba completarse.
-- **Lectores-escritores** permite muchas lecturas a la vez y una escritura exclusiva con un cerrojo, un semáforo y un contador, o con `ReentrantReadWriteLock`.
-- La prioridad para lectores puede causar **inanición** del escritor; se mide con el tiempo de espera.
+- El **análisis estático** revisa el código sin ejecutarlo; en Java, el **compilador** ya rechaza nombres inexistentes y con `-Xlint:all -Werror` vuelve errores sus avisos; un **linter** agrega reglas propias.
+- El **formateador** (google-java-format) unifica el estilo, ordena y limpia los `import` y saca esas discusiones de la revisión.
+- Un **entorno limpio** solo tiene lo confirmado y lo declarado; reproduce las fallas de «funciona en mi máquina».
+- La **integración continua** verifica cada cambio automáticamente antes de unirlo a `main`.
+- Un **pipeline** ordena las etapas de la más barata a la más cara y se detiene en la primera falla.
+- **GitHub Actions** ejecuta el workflow YAML de `.github/workflows/` en una máquina nueva por cada evento.
+- Un **pull request** reúne diff, CI y discusión; la **revisión de código** cuida la lógica que CI no entiende.
 
 #### Ejercicio verificable 1
-Básico. De las cuatro condiciones del interbloqueo, ¿cuál rompe `ConcurrenciaClasica.java` y en qué línea?
+Básico. Escribe `Avisos.java` con `import java.io.File;` sin usar y un método `aviso(String guia)` que devuelva un
+texto. Ejecuta el formateador con `--aosp --replace`. ¿Qué imprime y cómo queda el archivo?
 
-Respuesta esperada: la espera circular, en la línea 11, donde `Math.min` y `Math.max` fijan el orden en que se piden las
-radios. Las otras tres siguen presentes.
+Respuesta esperada: no imprime nada. El `import` desaparece y el archivo conserva el método intacto. Un `--dry-run`
+posterior tampoco imprime nada y termina con código 0.
 
 #### Ejercicio verificable 2
-Intermedio. Corrige `FilosofosBloqueo.java` aplicando el orden global de recursos en el método `mensajero`, sin
-tocar la pausa. Guárdalo como `FilosofosOrden.java` y ejecútalo.
+Intermedio. Escribe a propósito `public static int tarifa( int pesoKg ){ return pesoKg<=1 ? 8000 : 12000; }` dentro de
+una clase `Tarifa` y ejecuta el formateador con `--aosp --dry-run --set-exit-if-changed`. ¿Qué imprime y qué código de
+salida da? ¿Cómo ves el cambio que propone?
 
-Respuesta esperada: agrega `int primero = Math.min(izquierda, derecha), segundo = Math.max(izquierda, derecha);` y
-usa `radios[primero]` y `radios[segundo]`. La salida es `rondas=[1, 1, 1, 1, 1] hilos bloqueados=0`.
+Respuesta esperada: imprime la ruta `src/main/java/Tarifa.java` y sale con código 1, así que en CI ese paso fallaría.
+Para ver el cambio, ejecuta el formateador sin opciones de escritura y compara:
+`java -jar … --aosp src/main/java/Tarifa.java | diff src/main/java/Tarifa.java -`. Propone
+`public static int tarifa(int pesoKg) {`, el `return` en su propia línea con `pesoKg <= 1` y la llave de cierre aparte.
 
 #### Ejercicio verificable 3
-Reto. Reescribe `Tablero` con `ReentrantReadWriteLock`: `readLock()` alrededor de la lectura y `writeLock()`
-alrededor de la escritura, cada uno con `lock()` y `unlock()` en `finally`. Ejecuta `Inanicion.java` con esa versión.
-¿Cuánto espera ahora el escritor?
+Reto. Haz que el build falle si la cobertura baja de un mínimo, usando JaCoCo (Tema 2).
 
-Respuesta esperada: `el escritor esperó 0.01 s` (o `0.00 s`). En cuanto un escritor hace fila, `ReentrantReadWriteLock`
-no deja entrar lectores nuevos delante de él: espera solo a que salgan los que ya estaban. Con
-`new ReentrantReadWriteLock(true)` el orden es estrictamente el de llegada.
+Respuesta esperada: agregar `jacoco` a `plugins`, configurar `tasks.jacocoTestCoverageVerification` con
+`violationRules { rule { limit { minimum = "0.90".toBigDecimal() } } }` y hacer que `tasks.check` dependa de esa tarea.
+Con la prueba del tema la cobertura de instrucciones es 0.93 y el build pasa. Si subes el mínimo a `0.99`, `gradle build`
+falla con `Rule violated for bundle calidad-envios: instructions covered ratio is 0.93, but expected minimum is 0.99`,
+y en CI ese paso termina en rojo.
 
 #### En el trabajo
-Los interbloqueos aparecen en bases de datos cuando dos transacciones actualizan las mismas filas en distinto orden;
-PostgreSQL los detecta y cancela una de ellas. La regla práctica es la misma de este tema: actualizar siempre en el
-mismo orden, por ejemplo por identificador. Los cachés de lectura intensa usan locks de lectores-escritores.
+En un equipo profesional, ningún cambio llega a `main` sin pasar por un pull request con CI en verde y una
+aprobación. Las empresas agregan más etapas al mismo pipeline: análisis de seguridad, construcción de la imagen y
+despliegue a un entorno de pruebas. El principio no cambia: lo que se puede verificar con una máquina no se deja a la
+memoria de una persona, y la persona revisa lo que una máquina no entiende.
 
 </details>
 
-### Proyecto 8 — Inventario operable en un contenedor
+### Proyecto 5: convertir el inventario en un repositorio confiable
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-El proyecto une los cinco temas en el inventario acumulativo del curso. El servicio del Módulo 4 pasa a correr en
-un contenedor sin `root`, con datos persistentes, límites, apagado limpio y una prueba concurrente. No hay técnicas
-nuevas: cada entregable remite al tema donde se explicó. La única pieza nueva es `docker compose`, que guarda en un
-archivo las opciones de `docker run` que ya conoces.
+El proyecto une los cuatro temas en un solo repositorio. El inventario del Proyecto 2 (Módulo 2) pasa a tener
+regresiones, pruebas aisladas e integradas, un pipeline de CI y una revisión documentada. No hay técnicas nuevas: cada
+paso remite al tema donde se explicó.
 
 </details>
 
@@ -2160,52 +2010,17 @@ archivo las opciones de `docker run` que ya conoces.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Entregables
-1. **Apagado limpio.** El servicio atiende `SIGTERM` con un *shutdown hook*, termina la operación en curso y lo registra en el log antes de salir (Tema 1, Problema resuelto 1.3).
-2. **Prueba concurrente.** Una prueba lanza al menos 12 retiros simultáneos sobre el mismo producto y comprueba que el stock nunca queda negativo (Tema 2, Problema resuelto 2.5).
-3. **Runbook operativo.** Un `RUNBOOK.md` con los comandos de diagnóstico en orden: petición, puerto, proceso, log y equipo (Tema 3).
-4. **Imagen no root.** Un `Dockerfile` con UID fijo en `USER` y `/data` como única carpeta escribible (Tema 4, Problema resuelto 4.2).
-5. **Persistencia.** Evidencia de que los datos sobreviven a `docker compose down` y `docker compose up` con el volumen `inventory-data` (Tema 4).
-6. **Healthcheck y límites.** Un archivo `Healthcheck.java`, copiado en `/app`, que termina con código 0 si el servicio responde y con 1 si no (`System.exit(1)`); límites de memoria y CPU en `compose.yaml`.
-7. **Sin interbloqueos.** Si el servicio usa más de un cerrojo, un comentario documenta el orden global en que se adquieren (Tema 5).
-
-#### Archivo de Compose
-```yaml
-services:
-  inventory:
-    build: .
-    ports: ["127.0.0.1:8000:8000"]
-    volumes: ["inventory-data:/data"]
-    init: true
-    healthcheck:
-      test: ["CMD", "java", "/app/Healthcheck.java"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-    mem_limit: 256m
-    cpus: 0.50
-volumes:
-  inventory-data:
-```
-
-```text
-$ docker compose config --quiet && echo "compose.yaml válido"
-compose.yaml válido
-$ docker compose version
-Docker Compose version v5.7.1
-```
-
-**Explicación por partes.**
-- `build: .` construye la imagen con el `Dockerfile` de la carpeta, como `docker build`.
-- `ports` publica el 8000 solo en `127.0.0.1`: desde otros equipos no se puede entrar.
-- `volumes` monta `inventory-data` en `/data`; el bloque final `volumes:` lo declara.
-- `init: true` agrega un proceso PID 1 mínimo que reenvía las señales a tu programa y recoge procesos terminados.
-- `healthcheck` ejecuta `java /app/Healthcheck.java` cada 10 s, con 5 s de plazo porque compilar el archivo tarda un poco; tras 3 fallos seguidos, Docker marca el contenedor como `unhealthy`.
-- `mem_limit` y `cpus` crean el cgroup del Tema 4: 256 MB y medio núcleo. La JVM lee ese límite y ajusta su heap, como viste en el Problema resuelto 4.4.
-- `docker compose config --quiet` valida la sintaxis sin construir nada. Este archivo no se levantó en el equipo de referencia: tu evidencia es `docker compose up -d` y `docker compose ps` mostrando `healthy`.
+1. **Repositorio.** El inventario en Git, con `.gitignore` para `build/`, `.gradle/` y bases de datos locales, y commits con título y motivo (Tema 3).
+2. **Regresión.** Un defecto real del inventario documentado con reproducción, hipótesis y prueba de regresión que se vio fallar antes de la corrección (Tema 1).
+3. **Suite.** Pruebas unitarias de las reglas, pruebas de integración con una base H2 preparada en `@BeforeEach` y una prueba E2E del programa principal, ejecutables con `gradle test` (Tema 2).
+4. **Conflicto.** Un merge con conflicto resuelto y un mensaje que explique la intención de ambos cambios (Tema 3).
+5. **CI.** `.github/workflows/calidad.yml` con google-java-format en modo `--dry-run --set-exit-if-changed` y `gradle build`, comprobado antes en un clon limpio (Tema 4).
+6. **Revisión.** Un pull request con descripción del cambio y al menos un comentario de revisión respondido (Tema 4).
 
 #### Criterio de terminado
-Desde un clon limpio, `docker compose up -d --build` deja el servicio `healthy`. `docker compose down` seguido de
-`up` conserva los datos, y `docker compose stop` muestra en el log el mensaje de apagado limpio. El código de salida
-será 143: es lo normal en Java tras `SIGTERM`.
+Un clon limpio del repositorio pasa las órdenes del pipeline (formato y `gradle build`) sin pasos manuales
+adicionales.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Repositorio colaborativo del inventario con regresiones, pruebas aisladas/integradas, pipeline CI y revisión documentada* en `~/labs/foundations/m5`. En el [Módulo 6: Código limpio](/curso/foundations/6) tomarás exactamente esta base para construir **Código limpio**.

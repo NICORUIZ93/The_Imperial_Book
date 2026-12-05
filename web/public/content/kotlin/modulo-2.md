@@ -1,44 +1,44 @@
-# Módulo 2: Programación funcional en Kotlin
+# Módulo 2: Modelado seguro: `sealed` hierarchies, interfaces y extensiones
 
-Cada tema de este módulo se practica hasta que la sintaxis sale sin pensarla, con su propia repetición progresiva y su propio reto de memoria — funciones de orden superior, scope functions, sealed classes y lambdas con receptor son patrones que vas a usar en cada línea de código del resto del track.
+> **Tu punto de partida real:** Ya modelas datos limpios con `data class`. Ahora aprovechas el verdadero superpoder de Kotlin para arquitectura limpia: interfaces con implementación por defecto, delegación sin boilerplate (`by`), jerarquías cerradas `sealed` verificadas por el compilador y funciones de extensión.
 
+> **De dónde venimos:** En el [Módulo 1: POO y data classes](/curso/kotlin/1) cerraste *Modelo de dominio en consola con data classes inmutables, enums y singletons object*. Ahora abres `~/labs/kotlin/m2` dentro del proyecto **Núcleo de reglas en Kotlin** para dar el siguiente paso lógico: **Modelado seguro: sealed hierarchies, interfaces y extensiones**.
 
 ## Aprende construyendo
 
-
-### Tema 1: Funciones de orden superior · Básico · 25 min
+### Tema 1: Interfaces, delegación con `by` y composición sobre herencia · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
+- diseñar contratos flexibles mediante **interfaces** (incluyendo métodos con implementación por defecto);
+- preferir **composición** sobre herencia de clases profundas usando la palabra clave **`by`**;
+- evitar clases base gigantes e incompatibilidades de herencia múltiple.
 
-- Declarar funciones que reciben parámetros de tipo función como `(Int) -> Unit` o `(Int) -> Int`.
-- Invocar funciones de orden superior con la sintaxis idiomática de *trailing lambda* (lambda fuera de los paréntesis).
-- Reutilizar una misma estructura de iteración o transformación inyectando comportamientos distintos desde las pruebas.
+> **Antes de seguir:** En Kotlin las clases solo pueden heredar de una superclase (y deben marcarse explícitamente `open`), pero pueden implementar **múltiples interfaces** y delegarlas automáticamente en una línea con **`by`**.
 
-> **Problema real:** Un módulo compartido duplica tres bucles casi idénticos: `duplicarLista`, `elevarAlCuadradoLista` y `registrarLista`, variando únicamente la operación aplicada a cada elemento. Cuando cambia la regla de recorrido o logging, hay que editar los tres bucles por separado y uno queda desactualizado.
+> **Problema real:** Creas una clase base `RepositorioBase` con caché, logs y métricas; luego necesitas un repositorio con métricas pero sin caché, o quieres envolver un `RepositorioReal` para añadirle auditoría y terminas escribiendo manualmente veinte métodos puente que solo llaman a `interno.metodo()`.
 
-> **Modelo mental:** Una **función de orden superior** separa el *cómo se recorre o coordina* (fijo en la función) del *qué hacer en cada paso* (inyectado como parámetro función). Cuando el parámetro función es el último de la firma, Kotlin permite sacar la lambda fuera de los paréntesis (`procesarLista(lista) { ... }`), haciendo que la llamada se lea casi como una estructura nativa del lenguaje.
+> **Modelo mental:** La herencia dice *"soy una variante de mi padre"* y te ata de por vida a su estructura. La **delegación por interfaz con `by`** dice *"tengo un especialista contratado dentro (`val impl: Notificador`) y le delego todo el contrato de `Notificador by impl`, sobrescribiendo únicamente el método puntual que yo quiera personalizar"*. Cero código repetitivo, máxima flexibilidad.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
+
 ```mermaid
 flowchart LR
-  A["procesarLista(lista, accion)"] --> B["lista.forEach { accion(it) }"]
-  C["accion: (Int) -> Unit"] --> A
-  B --> D[cada elemento pasa por la función recibida]
+  I["interface Repositorio { fun guardar(); fun buscar() }"] --> Impl["RepositorioMemoria : Repositorio"]
+  Impl -->|"by"| Deco["RepositorioAuditado(private val base: Repositorio) : Repositorio by base"]
+  Deco -->|"Sobrescribe solo guardar()"| Log["Registra log + llama base.guardar()"]
 ```
 
-1. `procesarLista(lista, accion)` recibe simultáneamente la colección `List<Int>` y una función inyectada con firma `(Int) -> Unit`, pasada como *trailing lambda* fuera de los paréntesis.
-2. Internamente, `lista.forEach { accion(it) }` fija la estructura de recorrido y delega en `accion` qué operación ejecutar sobre cada elemento `it`.
-3. Un único bucle reutilizable sirve para duplicar, elevar al cuadrado o registrar valores cambiando solo la lambda, eliminando bucles duplicados que se desincronizan al modificar las reglas de iteración.
+1. **Interfaces ricas:** Una `interface` puede declarar propiedades abstractas (`val nombre: String`) y métodos concretos por defecto sin necesidad de crear clases abstractas intermedias.
+2. **Patrón Decorador en 1 línea (`by`):** `class RepoConLog(private val real: Repo) : Repo by real` implementa automáticamente todos los métodos de `Repo` reenviándolos a `real`.
+3. **Sobrescritura selectiva:** Dentro de `RepoConLog`, solo escribes `override fun guardar(...)` para añadir logging antes/después; todos los demás métodos se delegan solos.
 
 #### Glosario del tema
-
-- **Tipo función (`(A, B) -> R`):** Tipo que describe la firma de una función que recibe parámetros `A, B` y devuelve `R` (o `Unit` si no devuelve valor útil).
-- **Trailing lambda:** Convención sintáctica de Kotlin que permite colocar una lambda fuera de los paréntesis de llamada cuando corresponde al último parámetro de la función.
-- **Parámetro implícito `it`:** Nombre por defecto que Kotlin asigna al parámetro único de una lambda cuando no se declara explícitamente antes de `->`.
+- **Delegación de interfaz (`by`):** Mecanismo nativo de Kotlin que reenvía automáticamente todas las llamadas de una interfaz hacia un objeto interno encapsulado sin escribir métodos puente manuales.
+- **Composición sobre herencia:** Principio de diseño que favorece combinar objetos pequeños mediante interfaces en lugar de extender jerarquías rígidas de clases padre.
 
 </details>
 
@@ -47,84 +47,94 @@ flowchart LR
 
 #### Implementación paso a paso
 
-```kotlin
-package com.academia.kmp
+> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m2` · Archivo/entorno terminal en `~/labs/kotlin/m2` · Estado previo: arrancas limpio en `~/labs/kotlin/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p /tmp/lab-kt-m2`.
 
-fun procesarLista(lista: List<Int>, accion: (Int) -> Unit) {
-    lista.forEach { accion(it) }
-}
-```
+Implementa una interfaz `Almacen` con un almacenamiento en memoria y un decorador `AlmacenAuditado` que delegue mediante `by` interceptando únicamente las escrituras:
 
 ```bash
-# compila el módulo compartido del proyecto academia-kmp (Paso 0 del módulo 0)
-cd academia-kmp
-./gradlew :shared:assemble
-```
+mkdir -p /tmp/lab-kt-m2
+cat << 'EOF' > /tmp/lab-kt-m2/Delegacion.kt
+interface Almacen {
+    fun guardar(clave: String, valor: String)
+    fun leer(clave: String): String?
+}
 
-```kotlin
-package com.academia.kmp
+class AlmacenMemoria : Almacen {
+    private val datos = mutableMapOf<String, String>()
+    override fun guardar(clave: String, valor: String) { datos[clave] = valor }
+    override fun leer(clave: String): String? = datos[clave]
+}
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-
-class OrdenSuperiorTest {
-    @Test
-    fun duplicaCadaElemento() {
-        val resultados = mutableListOf<Int>()
-        procesarLista(listOf(1, 2, 3)) { numero -> resultados.add(numero * 2) }
-        assertEquals(listOf(2, 4, 6), resultados)
-    }
-
-    @Test
-    fun elevaAlCuadradoCadaElemento() {
-        val resultadosCuadrado = mutableListOf<Int>()
-        procesarLista(listOf(1, 2, 3)) { numero -> resultadosCuadrado.add(numero * numero) }
-        assertEquals(listOf(1, 4, 9), resultadosCuadrado)
+class AlmacenAuditado(private val interno: Almacen) : Almacen by interno {
+    override fun guardar(clave: String, valor: String) {
+        println("[AUDIT] Guardando '$clave'")
+        interno.guardar(clave, valor)
     }
 }
+
+fun main() {
+    val almacen: Almacen = AlmacenAuditado(AlmacenMemoria())
+    almacen.guardar("token", "abc123")
+    println("Leído: ${almacen.leer("token")}")
+}
+EOF
+kotlinc /tmp/lab-kt-m2/Delegacion.kt -include-runtime -d /tmp/lab-kt-m2/del.jar
+java -jar /tmp/lab-kt-m2/del.jar
+rm -rf /tmp/lab-kt-m2
 ```
 
-```bash
-# ejecuta el test Kotlin del módulo compartido
-cd academia-kmp
-./gradlew :shared:allTests
-```
+> **Salida esperada:** Imprime `[AUDIT] Guardando 'token'` y `Leído: abc123`. Observa que `AlmacenAuditado` no tuvo que escribir ni una línea para `leer()`, pues `by interno` la delegó automáticamente.
 
-```kotlin
-fun transformar(valor: Int, f: ____ -> Int): Int = f(valor)
-val resultado = transformar(5) { it * 3 }
-```
+> **Trampa común:** Pensar que si un método en `AlmacenMemoria` llama a otro método de sí mismo (`this.guardar()`), pasará por el decorador `AlmacenAuditado`: la delegación envuelve llamadas externas sobre el decorador, no llamadas internas `this` dentro del objeto delegado.
 
-> **Trampa común:** Olvidar los paréntesis en la declaración de un tipo función (`f: Int -> Int` en lugar de `f: (Int) -> Int`). En Kotlin los parámetros de un tipo función siempre van entre paréntesis, incluso cuando hay un solo parámetro o ninguno (`() -> Unit`).
+> **Si algo falla:**
+> - **Dos interfaces implementadas declaran el mismo método por defecto:** El compilador te obliga a sobrescribir ese método y resolver cuál invocar usando `super<InterfazA>.metodo()`.
+
+> **Dudas frecuentes:**
+> - *¿Para qué más se usa `by` en Kotlin aparte de interfaces?* Para **propiedades delegadas**, como `val config by lazy { cargarArchivoPesado() }`, que calcula el valor una sola vez únicamente cuando alguien lo lee por primera vez.
 
 #### Ejercicio verificable 1
-En el reto final `fun transformar(valor: Int, f: ____ -> Int): Int = f(valor)`, ¿qué expresión exacta completa el hueco `____` y qué valor tiene `resultado`?
+En `class Wrapper(private val base: Servicio) : Servicio by base`, ¿qué ocurre si mañana añades un nuevo método `ping()` a la interfaz `Servicio` y lo implementas en la clase original?
 
-**Respuesta esperada:** El hueco se completa con `(Int)` (`f: (Int) -> Int`), y `resultado` vale `15` porque la lambda `{ it * 3 }` se evalúa con `it = 5`.
-
+**Respuesta esperada:** Wrapper lo delega automáticamente a base sin necesidad de editar Wrapper
 </details>
 
-### Tema 2: Scope functions · Básico · 25 min
+### Tema 2: `sealed class` y `sealed interface` con `when` exhaustivo sin `else` · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
+- modelar conjuntos cerrados de variantes heterogéneas (cada una con sus propios datos) mediante **`sealed interface`** y **`sealed class`**;
+- aprovechar la verificación **exhaustiva del compilador** en `when` omitiendo intencionalmente `else`;
+- distinguir cuándo elegir `enum class` frente a `sealed interface`.
 
-- Elegir con criterio entre `apply`, `also`, `let` y `run` usando la matriz de dos ejes: cómo se referencia el objeto (`this` vs `it`) y qué valor se devuelve (el receptor vs el resultado del bloque).
-- Inicializar objetos configurables de forma limpia con `apply` sin repetir el nombre de la variable.
-- Encadenar transformaciones seguras sobre valores nullable con `?.let { ... }` evitando bloques `if (x != null)` anidados.
+> **Antes de seguir:** Un `enum` sirve cuando todas las opciones comparten exactamente la misma forma (constantes fijas). Cuando cada caso lleva **datos distintos** (por ejemplo, `Éxito` lleva los datos recibidos, `Error` lleva código y mensaje, `Cargando` no lleva nada), necesitas una jerarquía **`sealed`**.
 
-> **Problema real:** Un desarrollador usa `apply` cuando quería transformar un `String?` en un saludo (`nombre?.apply { "Hola, $this" }`). Como `apply` siempre devuelve el receptor original y descarta la última expresión del bloque, la función devuelve `"Nico"` en lugar de `"Hola, Nico"`, rompiendo la lógica de presentación sin lanzar ningún error de compilación.
+> **Problema real:** Modelas el resultado de una operación con un `enum` más campos anulables (`data: User?, error: String?`), o usas una interfaz abierta con rama `else` en tu `when`. Meses después agregas un nuevo estado `Reintentando`, el código compila feliz cayendo silenciosamente en el `else` y el error pasa desapercibido en producción.
 
-> **Modelo mental:** Las cuatro *scope functions* de extensión se memorizan con una tabla 2×2 sin ambigüedad: si necesitas **configurar el objeto y devolver ese mismo objeto**, usa `apply` (`this`) o `also` (`it`, ideal para efectos secundarios como logs). Si necesitas **calcular y devolver otro resultado** a partir del objeto, usa `let` (`it`, ideal con `?.let`) o `run` (`this`).
+> **Modelo mental:** Una **`sealed interface` (o `sealed class`)** funciona como un club cerrado cuyo listado completo de subtipos vive en el mismo paquete/módulo y es **conocido en tiempo de compilación**. Como el compilador conoce cada miembro posible del club, al escribir un `when (estado)` **sin rama `else`**, el propio compilador actúa como guardián: si algún día creas un nuevo subtipo, **todos los `when` del proyecto dejan de compilar inmediatamente** señalándote exactamente dónde falta manejar el caso nuevo.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Sealed["sealed interface ResultadoPago"] --> OK["data class Aprobado(val idTx: String)"]
+  Sealed --> Pend["data object Pendiente"]
+  Sealed --> Fail["data class Rechazado(val motivo: String, val codigo: Int)"]
+  OK --> When["when (res) sin else (100% verificado al compilar)"]
+  Pend --> When
+  Fail --> When
+```
+
+1. **`sealed interface` vs `sealed class`:** Prefiere `sealed interface` por defecto (es más liviano, permite que un mismo tipo pertenezca a varias jerarquías cerradas y soporta `data object` sin estado). Usa `sealed class` si requieres estado o constructor compartido en la superclase.
+2. **Sin `else` a propósito:** Escribir `else ->` dentro de un `when` sobre un tipo `sealed` desactiva el superpoder de seguridad: omite el `else` para que el compilador te avise ante futuros cambios.
+3. **`data object` (Kotlin 1.9+):** Para variantes sin campos como `Cargando` o `Pendiente`, `data object` genera un `toString()` limpio (`Pendiente` en lugar de `Pendiente@4f3a2b`).
 
 #### Glosario del tema
-
-- **`apply`:** Scope function con receptor `this` que devuelve el propio objeto receptor; idiomática para configurar propiedades justo al construir una instancia.
-- **`let`:** Scope function que pasa el receptor como argumento `it` (renombrable) y devuelve el resultado de la última expresión del bloque; muy usada con `?.let` sobre valores nullable.
-- **`also` y `run`:** `also` expone `it` y devuelve el receptor (útil para inspeccionar o loguear en medio de una cadena); `run` expone `this` y devuelve el resultado del bloque.
+- **`sealed interface` / `sealed class`:** Tipo padre sellado cuya jerarquía de subtipos directos está restringida al mismo módulo y es conocida íntegramente por el compilador.
+- **Exhaustividad en `when`:** Garantía del compilador de que todas las ramas posibles de un `enum`, `Boolean` o tipo `sealed` han sido cubiertas explícitamente.
 
 </details>
 
@@ -132,111 +142,91 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```
-┌──────────────┬───────────────────────┬───────────────────────────────┐
-│              │ devuelve el RECEPTOR   │ devuelve el RESULTADO del bloque │
-├──────────────┼───────────────────────┼───────────────────────────────┤
-│ this implícito │        apply         │              run                │
-│ it explícito   │        also          │              let                │
-└──────────────┴───────────────────────┴───────────────────────────────┘
-```
 
-```kotlin
-package com.academia.kmp
+> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m2` · Archivo/entorno terminal en `~/labs/kotlin/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin/m2` · Ejecución: `mkdir -p /tmp/lab-kt-sealed`.
 
-data class Config(var timeout: Int = 10, var reintentos: Int = 1)
-
-fun construirConfig(): Config = Config().apply {
-    timeout = 30
-    reintentos = 3
-}
-
-fun saludarSiExiste(nombre: String?): String? = nombre?.let { n -> "Hola, $n" }
-```
+Modela el resultado de un cobro CLI con `sealed interface`, `data class` y `object`, procesándolo con un `when` exhaustivo sin `else`:
 
 ```bash
-# compila el módulo compartido del proyecto academia-kmp (Paso 0 del módulo 0)
-cd academia-kmp
-./gradlew :shared:assemble
-```
-
-```kotlin
-package com.academia.kmp
-
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-
-class ScopeFunctionsTest {
-    @Test
-    fun applyDevuelveElReceptorConfigurado() {
-        val config = construirConfig()
-        assertEquals(30, config.timeout)
-        assertEquals(3, config.reintentos)
-    }
-
-    @Test
-    fun letDevuelveElResultadoDelBloqueConValorPresente() {
-        assertEquals("Hola, Nico", saludarSiExiste("Nico"))
-    }
-
-    @Test
-    fun letNoEjecutaElBloqueConNull() {
-        assertNull(saludarSiExiste(null))
+mkdir -p /tmp/lab-kt-sealed
+cat << 'EOF' > /tmp/lab-kt-sealed/SealedDemo.kt
+sealed interface ResultadoCobro {
+    data class Aprobado(val transaccionId: String, val monto: Double) : ResultadoCobro
+    data class Rechazado(val codigo: Int, val motivo: String) : ResultadoCobro
+    object EnRevision : ResultadoCobro {
+        override fun toString() = "EnRevision"
     }
 }
+
+fun resumir(resultado: ResultadoCobro): String = when (resultado) {
+    is ResultadoCobro.Aprobado -> "OK #${resultado.transaccionId} por $${resultado.monto}"
+    is ResultadoCobro.Rechazado -> "ERROR ${resultado.codigo}: ${resultado.motivo}"
+    ResultadoCobro.EnRevision -> "PENDIENTE de verificación manual"
+}
+
+fun main() {
+    val casos = listOf(
+        ResultadoCobro.Aprobado("TX-900", 49.99),
+        ResultadoCobro.Rechazado(402, "Fondos insuficientes"),
+        ResultadoCobro.EnRevision
+    )
+    casos.forEach { println(resumir(it)) }
+}
+EOF
+kotlinc /tmp/lab-kt-sealed/SealedDemo.kt -include-runtime -d /tmp/lab-kt-sealed/sealed.jar
+java -jar /tmp/lab-kt-sealed/sealed.jar
+rm -rf /tmp/lab-kt-sealed
 ```
 
-```bash
-# ejecuta el test Kotlin del módulo compartido
-cd academia-kmp
-./gradlew :shared:allTests
-```
+> **Salida esperada:** Imprime cada caso formateado aprovechando el *smart cast* automático dentro de cada rama `is` (accediendo a `transaccionId` o `codigo` sin casts manuales) y sin requerir ninguna rama `else`.
 
-```kotlin
-val texto: String? = direccion ____ { d -> "Envía a: $d" }
-```
+> **Trampa común:** Agregar `else -> Unit` por costumbre dentro de un `when` sobre un tipo `sealed`; al hacerlo pierdes la alerta automática del compilador cuando alguien agregue un cuarto subtipo el próximo mes.
 
-> **Trampa común:** Anidar múltiples `apply`, `run` o `let` usando `this` o `it` implícitos en varios niveles a la vez. Cuando hay sombras de `this` o `it`, una asignación puede modificar la propiedad de la clase externa en lugar del objeto recién creado; nombra siempre el parámetro (`{ d -> ... }`) o evita anidar más de un nivel.
+> **Si algo falla:**
+> - **`'when' expression must be exhaustive, add necessary 'is ...' branch`:** ¡Excelente! El compilador acaba de salvarte de un bug al recordarte un subtipo que olvidaste cubrir.
+> - **Intentas implementar una `sealed interface` desde otro módulo Gradle distinto:** Por seguridad de compilación separada, todos los subtipos directos de un tipo `sealed` deben pertenecer al mismo módulo y paquete.
+
+> **Dudas frecuentes:**
+> - *¿Puedo tener subtipos `sealed` dentro de otra `sealed` (jerarquías anidadas)?* Sí, incluso puedes tener una `sealed interface Error : Resultado` agrupando subtipos de errores específicos y manejar `is Error` o cada error individual.
 
 #### Ejercicio verificable 2
-En el reto final `val texto: String? = direccion ____ { d -> "Envía a: $d" }`, ¿qué expresión completa el hueco si `direccion` es `String?`, y qué ocurre si reemplazas `let` por `also`?
+¿Por qué se recomienda **no** escribir una rama `else -> ...` cuando haces un `when` sobre una `sealed interface`?
 
-**Respuesta esperada:** El hueco se completa con `?.let` (`direccion?.let { d -> "Envía a: $d" }`). Si lo reemplazaras por `?.also`, `texto` recibiría el valor original de `direccion` (por ejemplo `"Calle 10"`) en vez de `"Envía a: Calle 10"`, porque `also` devuelve el receptor y descarta el resultado del bloque.
-
+**Respuesta esperada:** Para que el compilador te avise con un error si en el futuro agregas un nuevo subtipo a la jerarquía sealed
 </details>
 
-### Tema 3: Sealed classes y colecciones funcionales · Básico · 25 min
+### Tema 3: Funciones de extensión, propiedades de extensión y sobrecarga de operadores · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
+- añadir funciones y propiedades utilitarias a tipos que no te pertenecen (como `String`, `Int` o librerías externas) sin heredar ni crear clases `*Utils`;
+- entender que las extensiones se resuelven **estáticamente** y respetan el receptor anulable (`String?.orEmpty()`);
+- definir operadores limpios (`operator fun plus`) e infijos (`infix fun`) con mesura.
 
-- Modelar estados de interfaz mutuamente excluyentes con una `sealed class` combinando `object` (sin datos) y `data class` (con carga útil).
-- Encadenar `filter`, `map` y `fold` para filtrar, proyectar y reducir colecciones inmutables sin variables acumuladoras mutables.
-- Explicar la diferencia entre `fold` (con valor inicial seguro ante listas vacías) y `reduce` (que falla en listas vacías).
+> **Antes de seguir:** En Java abundan clases estáticas ruidosas como `StringUtils.capitalize(texto)`. En Kotlin escribes `texto.capitalizar()` directamente como si el método perteneciera al propio `String`, manteniendo autocompletado del IDE y código que se lee de izquierda a derecha.
 
-> **Problema real:** Un cálculo de facturación suma montos de pedidos con `pedidos.map { it.monto }.reduce { acc, m -> acc + m }`. Todo pasa en pruebas con pedidos cargados, pero el primer cliente sin pedidos del mes provoca un crash en producción con `UnsupportedOperationException: Empty collection can't be reduced`.
+> **Problema real:** Tienes una librería externa de dinero o fechas cuyas clases son `final` y no puedes modificar su código fuente, pero todo tu proyecto repite validaciones y formateos idénticos envueltos en funciones estáticas incómodas.
 
-> **Modelo mental:** Las colecciones funcionales en Kotlin operan como una **tubería de transformaciones puras**: `filter` reduce la cantidad de elementos manteniendo el tipo, `map` transforma cada elemento en otro tipo manteniendo la cantidad, y `fold(semilla)` colapsa toda la secuencia en un único valor final, devolviendo limpiamente `semilla` (`0.0`) cuando la lista está vacía.
+> **Modelo mental:** Una **función de extensión** `fun String.esEmailValido(): Boolean` no modifica realmente la clase `String` dentro del bytecode: el compilador la traduce a una función estática normal que recibe el `String` como primer argumento oculto (`this`), pero en tu código fuente te permite invocarla con sintaxis de punto limpia (`correo.esEmailValido()`). Incluso puedes extender tipos anulables como `fun String?.nuloSeguro(): String = this ?: ""`.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
+
 ```mermaid
 flowchart LR
-  A[personas] -->|filter edad>=18| B[adultos]
-  B -->|map nombre| C[nombres]
-  D[pedidos] -->|fold suma| E[total acumulado]
+  Ext["fun String.ocultarParcial(): String"] -->|"Compila como método estático"| Byte["ocultarParcial(texto: String)"]
+  Call["'secreto123'.ocultarParcial()"] -->|"this = 'secreto123'"| Res["'sec*******'"]
 ```
 
-Dos colecciones inmutables (`personas` y `pedidos`) atraviesan tuberías funcionales puras sin bucles ni variables mutables: primero `filter { it.edad >= 18 }` conserva solo adultos del mismo tipo `Persona`, y luego `map { it.nombre }` transforma esa lista en `List<String>`. En paralelo, `pedidos.fold(0.0)` parte de una semilla explícita y acumula `pedido.monto` en un único `Double`. Usar `fold(0.0)` devuelve `0.0` ante listas vacías y evita el `UnsupportedOperationException` que lanzaría `reduce` con un cliente sin pedidos.
+1. **Receptor explícito (`Tipo.nombre`):** El tipo antes del punto es el receptor (`this` dentro del cuerpo); solo accede a miembros públicos de ese tipo, respetando el encapsulamiento.
+2. **Extensión sobre anulables:** `fun String?.vacioOSeguro()` permite llamarse incluso cuando la variable vale `null` sin usar `?.`.
+3. **Operadores e `infix`:** Marcar `operator fun plus(...)` habilita `+` en tus propios tipos de valor (como `Dinero + Dinero` o vectores), y `infix` permite sintaxis fluida como `10 minutos` o `"clave" to "valor"`.
 
 #### Glosario del tema
-
-- **`sealed class`:** Clase abstracta cuya jerarquía de subclases es conocida en tiempo de compilación, ideal para representar máquinas de estado o resultados (`Cargando`, `Exito`, `Error`).
-- **`filter` y `map`:** Operaciones de transformación inmutable sobre colecciones: `filter` selecciona los elementos que cumplen un predicado y `map` produce una nueva lista aplicando una función a cada elemento.
-- **`fold`:** Operación de reducción que parte de un valor inicial explícito (`initial`) y combina secuencialmente el acumulador con cada elemento de la colección, siendo segura incluso con colecciones vacías.
+- **Función de extensión:** Función declarada fuera de una clase usando `TipoReceptor.nombre()` que puede invocarse con notación de punto sobre instancias de `TipoReceptor`.
+- **`operator fun`:** Función con un nombre predefinido por Kotlin (`plus`, `minus`, `get`, `contains`, `invoke`) que habilita el uso de operadores simbólicos (`+`, `[]`, `in`, `()`).
 
 </details>
 
@@ -244,258 +234,62 @@ Dos colecciones inmutables (`personas` y `pedidos`) atraviesan tuberías funcion
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```kotlin
-sealed class EstadoUI {
-    object Cargando : EstadoUI()
-    data class Exito(val datos: List<String>) : EstadoUI()
-    data class Error(val mensaje: String) : EstadoUI()
-}
-```
 
-```kotlin
-val nombres = personas.filter { it.edad >= 18 }.map { it.nombre }
-```
+> **Origen del ejemplo:** Proyecto **Núcleo de reglas en Kotlin** · Carpeta `~/labs/kotlin/m2` · Archivo/entorno `Notificador.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin/m2` · Ejecución: `mkdir -p /tmp/lab-kt-ext`.
 
-```kotlin
-val total = pedidos.fold(0.0) { acumulado, pedido -> acumulado + pedido.monto }
-```
-
-```kotlin
-package com.academia.kmp
-
-data class Persona(val nombre: String, val edad: Int)
-data class Pedido(val monto: Double)
-
-fun nombresAdultos(personas: List<Persona>): List<String> =
-    personas.filter { it.edad >= 18 }.map { it.nombre }
-
-fun totalPedidos(pedidos: List<Pedido>): Double =
-    pedidos.fold(0.0) { acumulado, pedido -> acumulado + pedido.monto }
-```
+Escribe extensiones limpias para validar correos, normalizar nulos y sumar importes mediante un `operator fun plus` sobre una `data class Dinero`:
 
 ```bash
-# compila el módulo compartido del proyecto academia-kmp (Paso 0 del módulo 0)
-cd academia-kmp
-./gradlew :shared:assemble
+mkdir -p /tmp/lab-kt-ext
+cat << 'EOF' > /tmp/lab-kt-ext/Extensiones.kt
+fun String.esEmailBasico(): Boolean = contains("@") && substringAfter("@").contains(".")
+
+val String.iniciales: String
+    get() = split(" ").filter { it.isNotBlank() }.map { it.first().uppercaseChar() }.joinToString("")
+
+data class Dinero(val centavos: Long, val moneda: String = "USD") {
+    operator fun plus(otro: Dinero): Dinero {
+        require(moneda == otro.moneda) { "Monedas distintas: $moneda vs ${otro.moneda}" }
+        return Dinero(centavos + otro.centavos, moneda)
+    }
+}
+
+fun main() {
+    println("ana@floci.dev".esEmailBasico())
+    println("Ada Lovelace".iniciales)
+    val total = Dinero(1250) + Dinero(750)
+    println("Total: ${total.centavos / 100.0} ${total.moneda}")
+}
+EOF
+kotlinc /tmp/lab-kt-ext/Extensiones.kt -include-runtime -d /tmp/lab-kt-ext/ext.jar
+java -jar /tmp/lab-kt-ext/ext.jar
+rm -rf /tmp/lab-kt-ext
 ```
 
-> **Trampa común:** Encadenar múltiples `filter` y `map` sobre colecciones muy grandes (decenas de miles de elementos) sin convertirlas a secuencia (`asSequence()`). Cada operación sobre `List` crea una lista intermedia completa en memoria; para volúmenes altos, `asSequence()` evalúa elemento por elemento de forma perezosa.
+> **Salida esperada:** Imprime `true`, `AL` y `Total: 20.0 USD` combinando la función de extensión, propiedad de extensión y suma idiomática con `+`.
+
+> **Trampa común:** Esperar comportamiento polimórfico (dispatch dinámico) de una función de extensión cuando una variable está tipada como clase padre: como las extensiones se resuelven estáticamente en compilación según el **tipo declarado** de la variable, siempre prevalece la extensión del tipo estático, no del subtipo en runtime.
+
+> **Si algo falla:**
+> - **Una extensión tiene exactamente el mismo nombre y firma que un método miembro real de la clase:** Siempre gana el método miembro; evita duplicar nombres para no confundir al lector.
+> - **Sobrecargaste un operador `+` donde el significado no es obvio (por ejemplo `Usuario + Rol`):** No abuses de `operator fun`; úsalos únicamente donde la operación matemática o de colección sea universalmente intuitiva (`Dinero + Dinero`, `Vector + Vector`).
+
+> **Dudas frecuentes:**
+> - *¿Una propiedad de extensión puede guardar un campo real de estado en memoria (backing field)?* No, las propiedades de extensión solo pueden tener getter (y setter si delegan a métodos existentes del receptor) porque no agregan campos físicos al objeto original.
 
 #### Ejercicio verificable 3
-¿Qué devuelve `totalPedidos(emptyList())` usando `fold(0.0)` y qué habría pasado si la implementación hubiera usado `reduce`?
+Si defines `fun Int.esPar(): Boolean = this % 2 == 0`, ¿a qué objeto hace referencia `this` dentro del cuerpo de la función cuando ejecutas `42.esPar()`?
 
-**Respuesta esperada:** `totalPedidos(emptyList())` devuelve `0.0` de forma segura (el valor inicial de `fold`). Si hubiera usado `reduce`, habría lanzado `UnsupportedOperationException` al recibir una lista vacía porque `reduce` necesita al menos un elemento como acumulador inicial.
-
+**Respuesta esperada:** Al valor entero 42|al receptor Int sobre el que se invocó
 </details>
 
-### Tema 4: Lambdas con receptor y builders tipo DSL · Básico · 25 min
+## Construcción guiada del capítulo
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+### Comprueba lo construido
 
-#### Objetivos
-Al finalizar este tema podrás:
+Integra interfaces, tipos `sealed` y extensiones en `Notificador.kt`:
+1. Crea `sealed interface EventoAlerta` con `data class Critica(val servicio: String, val codigo: Int)` y `object Recuperada`.
+2. Define `interface CanalEnvio` con `fun enviar(mensaje: String)`, impleméntala en `CanalConsola` y envuélvela con un decorador `CanalConPrefijo` usando delegación **`by`**.
+3. Escribe una extensión `fun EventoAlerta.aTexto(): String` usando `when (this)` exhaustivo sin `else` y compila todo con `kotlinc`.
 
-- Declarar funciones que aceptan una lambda con receptor (`T.() -> Unit`) y ejecutar ese bloque sobre una instancia builder.
-- Explicar la diferencia entre una lambda normal `(T) -> Unit` (`it.metodo()`) y una lambda con receptor `T.() -> Unit` (`metodo()` directo con `this` implícito).
-- Reconocer cómo este mismo mecanismo impulsa los DSL de `build.gradle.kts`, Ktor y Jetpack Compose.
-
-> **Problema real:** Un equipo construye un generador de rutas de entrega con una cadena larga de llamadas `builder.agregarParada(...); builder.agregarParada(...); builder.construir()`. El código es repetitivo y propenso a olvidar llamar a `construir()` o a mutar el builder después de entregarlo a otro componente.
-
-> **Modelo mental:** Una **lambda con receptor (`RutaBuilder.() -> Unit`)** es una función de extensión anónima. Al invocar `builder.bloque()`, el compilador inyecta `builder` como el `this` invisible dentro de las llaves `{ ... }`, permitiendo escribir un mini-lenguaje declarativo (`ruta { parada("A"); parada("B") }`) y devolver al final una copia inmutable (`paradas.toList()`) para sellar el estado.
-
-#### Glosario del tema
-
-- **Lambda con receptor (`Receptor.() -> Retorno`):** Tipo función que requiere una instancia de `Receptor` para ejecutarse y expone sus miembros directamente mediante `this` implícito dentro del bloque.
-- **Type-safe builder (DSL):** Patrón en Kotlin que combina lambdas con receptor y constructores privados o sellados para expresar estructuras jerárquicas (rutas, HTML, Gradle, UI) verificadas en tiempo de compilación.
-- **Sellado inmutable (`toList()`):** Práctica de devolver una copia inmutable al finalizar el builder para impedir que código externo altere la lista interna mutable después de construir el resultado.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```
-┌── lambda normal ──────────────────────────────────────────┐
-│  (persona) -> println(persona.nombre)   -- "it." explícito │
-└─────────────────────────────────────────────────────────┘
-┌── lambda con receptor ────────────────────────────────────┐
-│  Persona.() -> println(nombre)   -- "this." implícito, se omite │
-└─────────────────────────────────────────────────────────┘
-```
-
-```kotlin
-package com.academia.kmp
-
-class RutaBuilder {
-    private val paradas = mutableListOf<String>()
-    fun parada(nombre: String) { paradas.add(nombre) }
-    fun construir(): List<String> = paradas.toList()
-}
-
-fun ruta(bloque: RutaBuilder.() -> Unit): List<String> {
-    val builder = RutaBuilder()
-    builder.bloque()  // el bloque se ejecuta CON RutaBuilder como receptor implícito
-    return builder.construir()
-}
-```
-
-```bash
-# compila el módulo compartido del proyecto academia-kmp (Paso 0 del módulo 0)
-cd academia-kmp
-./gradlew :shared:assemble
-```
-
-```kotlin
-package com.academia.kmp
-
-import kotlin.test.Test
-import kotlin.test.assertEquals
-
-class DslBuilderTest {
-    @Test
-    fun construyeRutaSinPrefijoDentroDelBloque() {
-        val miRuta = ruta {
-            parada("Depósito central")  // llamado sin prefijo: "this." implícito es el RutaBuilder
-            parada("Cliente A")
-            parada("Cliente B")
-        }
-        assertEquals(listOf("Depósito central", "Cliente A", "Cliente B"), miRuta)
-    }
-}
-```
-
-```bash
-# ejecuta el test Kotlin del módulo compartido
-cd academia-kmp
-./gradlew :shared:allTests
-```
-
-```kotlin
-class Ajustes { var modoOscuro = false; var idioma = "es" }
-
-fun configurar(bloque: Ajustes.____ Unit): Ajustes {
-    val ajustes = Ajustes()
-    ajustes.bloque()
-    return ajustes
-}
-```
-
-> **Trampa común:** En DSLs anidados (un builder dentro de otro builder), olvidar `@DslMarker`. Sin esa anotación, dentro de un bloque hijo puedes llamar por accidente a funciones del receptor padre, creando configuraciones estructuralmente inválidas que compilan sin avisos.
-
-#### Ejercicio verificable 4
-En el reto final `fun configurar(bloque: Ajustes.____ Unit): Ajustes`, ¿qué sintaxis completa el hueco `____` y cómo llamarías a `configurar` para activar `modoOscuro`?
-
-**Respuesta esperada:** El hueco se completa con `() ->` (`bloque: Ajustes.() -> Unit`). Se llamaría como `val ajustes = configurar { modoOscuro = true; idioma = "en" }`, accediendo directamente a las propiedades de `Ajustes` sin prefijo.
-
-</details>
-
-### Tema 5: Genéricos en Kotlin: varianza con in y out, restricciones y reified · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-
-- Declarar varianza en el sitio de declaración con `out T` (covarianza para productores) e `in T` (contravarianza para consumidores) y justificar por qué el compilador la verifica.
-- Restringir parámetros de tipo con límites superiores (`<T : Comparable<T>>`) para operar con seguridad sobre tipos genéricos.
-- Superar el borrado de tipos (*type erasure*) de la JVM usando `inline fun <reified T>` para realizar comprobaciones `is T` en tiempo de ejecución.
-
-> **Problema real:** Un equipo define `sealed interface Resultado<T>` sin modificador `out`. Al intentar pasar un `Resultado<Envio>` a una función de logging genérica `fun describir(r: Resultado<Any>)`, el compilador rechaza la llamada por invarianza. En otro archivo intentan escribir `fun <T> List<Any>.soloDe() = filter { it is T }` y fallan con el error `Cannot check for instance of erased type: T`.
-
-> **Modelo mental:** La regla mnemotécnica **P-E-C-S / Productor-out, Consumidor-in** lo resuelve todo: si un tipo genérico solo **produce** (devuelve) valores de `T`, márcalo `out T` y `Resultado<Envio>` será subtipo de `Resultado<Any>`. Si solo **consume** (recibe) valores de `T`, márcalo `in T` y `Comparator<Any>` servirá donde se espera `Comparator<Envio>`. Por último, `reified` funciona solo junto a `inline` porque el compilador copia el cuerpo en el punto de llamada sustituyendo `T` por la clase real antes de que ocurra el *type erasure*.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    E["Resultado<Envio>"] -->|"out T: se acepta"| A["Resultado<Any>"]
-    C["Comparator<Any>"] -->|"in T: se acepta"| CE["Comparator<Envio>"]
-    R["inline fun <reified T>"] --> I["is T en ejecución"]
-```
-
-1. Marcar `sealed interface Resultado<out T>` como covariante (solo produce `T`) permite pasar `Resultado<Envio>` donde se espera `Resultado<Any>` y devolver `Resultado.Fallo : Resultado<Nothing>` para cualquier `T`.
-2. Declarar contravarianza `in T` en consumidores como `Comparator<Any>` autoriza reutilizarlo donde se pide `Comparator<Envio>` manteniendo seguridad de tipos.
-3. Combinar `inline fun <reified T>` sustituye el tipo real en el punto de llamada, habilitando `it is T` en ejecución y superando el *type erasure* de la JVM.
-
-#### Glosario del tema
-
-- **Covarianza (`out T`) y Contravarianza (`in T`):** Modificadores de varianza que preservan (`out`) o invierten (`in`) la relación de subtipado entre tipos genéricos manteniendo seguridad de tipos.
-- **Borrado de tipos (*type erasure*):** Característica de Kotlin/JVM por la que los argumentos de tipo genérico (`<Envio>`) no existen en tiempo de ejecución salvo que se preserven mediante `inline` + `reified`.
-- **`Nothing`:** Subtipo universal de todos los tipos en Kotlin; permite que `Resultado.Fallo : Resultado<Nothing>` sea compatible con cualquier `Resultado<T>` cuando `T` es covariante (`out T`).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-Usa un proyecto KMP (por ejemplo, creado con el asistente de `kmp.jetbrains.com`) y escribe en `shared/src/commonMain/kotlin/co/rutaflow/genericos/`. Las pruebas van en `commonTest`.
-
-```kotlin
-package co.rutaflow.genericos
-
-sealed interface Resultado<out T> {           // covariante: solo produce T
-    data class Exito<out T>(val valor: T) : Resultado<T>
-    data class Fallo(val mensaje: String) : Resultado<Nothing> // Nothing sirve para cualquier T
-}
-
-data class Envio(val codigo: String, val kilos: Int) : Comparable<Envio> {
-    override fun compareTo(other: Envio) = kilos.compareTo(other.kilos)
-}
-
-fun describir(r: Resultado<Any>): String = when (r) {  // acepta Resultado<Envio> gracias a out
-    is Resultado.Exito -> "ok: ${r.valor}"
-    is Resultado.Fallo -> "error: ${r.mensaje}"
-}
-
-fun <T : Comparable<T>> mayor(a: T, b: T): T = if (a >= b) a else b  // restricción
-
-inline fun <reified T> List<Any>.soloDe(): List<T> = filter { it is T }.map { it as T } // reified
-```
-
-```kotlin
-package co.rutaflow.genericos
-
-import kotlin.test.Test
-import kotlin.test.assertEquals
-
-class GenericosTest {
-    @Test fun covarianza() {
-        val r: Resultado<Envio> = Resultado.Exito(Envio("ENV-42", 2))
-        assertEquals("ok: Envio(codigo=ENV-42, kilos=2)", describir(r))
-        assertEquals("error: sin red", describir(Resultado.Fallo("sin red")))
-    }
-
-    @Test fun restriccion() {
-        assertEquals("ENV-2", mayor(Envio("ENV-1", 3), Envio("ENV-2", 7)).codigo)
-    }
-
-    @Test fun reified() {
-        val mezcla: List<Any> = listOf(Envio("ENV-1", 1), "nota", Envio("ENV-2", 2), 42)
-        assertEquals(listOf("ENV-1", "ENV-2"), mezcla.soloDe<Envio>().map { it.codigo })
-    }
-}
-```
-
-```bash
-./gradlew :shared:allTests
-```
-
-```text
-> Task :shared:jvmTest
-> Task :shared:iosSimulatorArm64Test
-BUILD SUCCESSFUL
-(3 pruebas aprobadas por target en shared/build/reports/tests)
-```
-
-> **Trampa común:** Intentar poner `out T` en una clase que también tiene un método que *recibe* `T` (como `fun agregar(item: T)`), o intentar usar `reified` en una función sin `inline`. El compilador bloquea ambos casos porque romperían la seguridad de tipos en memoria o no tendrían un sitio de llamada donde sustituir el tipo concreto.
-
-#### Ejercicio verificable 5
-En `Resultado<out T>`, ¿por qué `Resultado.Fallo` hereda de `Resultado<Nothing>` en lugar de `Resultado<Any>`, y por qué `soloDe<Envio>()` necesita obligatoriamente la palabra clave `inline`?
-
-**Respuesta esperada:** Hereda de `Resultado<Nothing>` porque `Nothing` es subtipo de todos los tipos y, gracias a la covarianza `out T`, un `Resultado.Fallo` se puede devolver donde se espera cualquier `Resultado<T>` (como `Resultado<Envio>` o `Resultado<String>`). `soloDe` necesita `inline` porque `reified T` exige sustituir el tipo real `Envio` directamente en el bytecode del llamador para poder evaluar `it is Envio` en ejecución.
-
-</details>
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Máquina de estados exhaustiva con sealed interface, delegación by y utilidades por extensión* en `~/labs/kotlin/m2`. En el [Módulo 3: Funcional y colecciones](/curso/kotlin/3) tomarás exactamente esta base para construir **Programación funcional: lambdas, colecciones y scope functions**.

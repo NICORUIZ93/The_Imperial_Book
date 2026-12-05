@@ -1,254 +1,261 @@
-# Módulo 16 · Seguridad en microservicios de Tienda Aurora
+# Módulo 16: Ruta Spring · Observabilidad distribuida: métricas, trazas y logs
 
-La seguridad en microservicios no es un paso posterior ni basta con poner un candado en el perímetro externo. Cada petición cruza redes, pasarelas e identidades; asumir confianza ciega "por estar dentro de la red privada" es la antesala de incidentes graves. Este módulo construye **defensa en profundidad**: **Spring Security `SecurityFilterChain`** stateless con principio *deny-by-default*, validación criptográfica de **JWT / OAuth2 / OIDC**, autorización **RBAC + Ownership (BOLA prevention)** y **Zero-Trust / mTLS**, además de **Vault, SBOM y escaneo CVE** en CI.
-
-## Objetivos del módulo
-
-- Configurar una `SecurityFilterChain` stateless explícita con principio *deny-by-default* en Spring Security 6+.
-- Validar firma, algoritmo permitido, `iss`, `aud` y `exp` sobre JWT mediante OAuth2 Resource Server + JWKS sin aceptar `alg=none`.
-- Separar **Autenticación (AuthN)** de **Autorización por rol y propiedad del recurso (AuthZ / BOLA)** y blindar tráfico interno con **mTLS / Zero-Trust**.
-- Inyectar secretos dinámicos fuera de Git (Vault / Secret Manager) y bloquear CVEs críticos en CI mediante SBOM.
-
-## Proyecto base: `tienda-aurora-security`
-
-```text
-tienda-aurora-security/
-├── build.gradle.kts        # spring-boot-starter-security + oauth2-resource-server
-├── docker-compose.yml      # keycloak:26.0 (IdP local)
-└── src/main/resources/application.yml
-```
+> **De dónde venimos:** En el [Módulo 14: Spring · Seguridad](/curso/microservicios/14) dejaste funcionando *Resource Server JWT configurado en pedidos-service propagando Bearer token y validando propiedad del pedido*. Ahora abres `~/labs/microservicios/aurora-ms/m16` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Observabilidad distribuida: métricas, trazas y logs**.
 
 ## Aprende construyendo
 
-### Tema 1: `SecurityFilterChain` con principio *deny-by-default* · Intermedio · 150 min
+### Tema 1: Trazas distribuidas con Micrometer Tracing y OpenTelemetry (traceparent W3C) · Intermedio · 50 min
 
-> **Problema real:** Un desarrollador deshabilita seguridad temporalmente durante una prueba o deja `anyRequest().permitAll()`, alguien olvida un nuevo endpoint administrativo sin proteger y los atacantes ejecutan mutaciones directamente vía `curl`.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** La `SecurityFilterChain` es el circuito de aduanas de un edificio seguro: define explícitamente qué rutas públicas existen (`/actuator/health/liveness`, `/actuator/health/readiness`) y cierra cualquier otra ruta con **`.anyRequest().denyAll()`** o `.authenticated()`. La interfaz de usuario jamás protege nada; la seguridad real vive en backend.
+#### Objetivos
+Al finalizar este tema podrás:
+- instrumentar automáticamente HTTP entrante y `RestClient` saliente con `micrometer-tracing-bridge-otel`;
+- ver cómo un único `traceId` viaja en la cabecera estándar W3C `traceparent` desde `gateway` hasta `catalogo`;
+- identificar en segundos qué microservicio causó un pico de latencia de 2 segundos;
+
+> **Antes de seguir:** Cuando una compra tarda 3 segundos y pasa por 4 microservicios, los logs individuales no te dicen dónde se perdió el tiempo. Una **traza distribuida** dibuja la línea temporal exacta de cada salto (*span*).
+
+> **Problema real:** Los usuarios se quejan de lentitud en checkout; cada equipo mira sus gráficas y dice «mi servicio responde en 50 ms», pero nadie ve el salto intermedio que espera 2.8 segundos.
+
+> **Modelo mental:** El `traceId` es el código de rastreo de un paquete de mensajería y cada **span** es el sello con hora de entrada y salida en cada bodega (`gateway` -> `pedidos` -> `catalogo` -> `PostgreSQL`).
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  GW["gateway (traceId=abc, span=1)"] -->|"header: traceparent"| Ped["pedidos (traceId=abc, span=2)"]
+  Ped -->|"header: traceparent"| Cat["catalogo (traceId=abc, span=3)"]
+```
+
+1. **Añadir `micrometer-tracing-bridge-otel` y `opentelemetry-exporter-otlp`:** Spring Boot 3 autoconfigura la propagación W3C en Spring MVC, `RestClient` y Spring Kafka.
+2. **Configurar muestreo (*sampling*):** `management.tracing.sampling.probability: 1.0` en `dev` (100 %) y `0.1` o *tail sampling* en alto tráfico de `prod`.
+3. **Usar `RestClient.Builder` inyectado:** Si creas `RestClient.create()` a mano, rompes la propagación de `traceparent`.
+
+#### Glosario del tema
+- **`traceId` y `spanId`:** Identificador global de toda la petición distribuida (`traceId`) e identificador de cada operación individual dentro de ella (`spanId`).
+- **Cabecera W3C `traceparent`:** Estándar abierto HTTP (`00-<traceId>-<spanId>-01`) que propaga el contexto de traza entre cualquier lenguaje o framework.
+
+</details>
 
 <details>
-<summary>Capa 1: Versión esencial — FilterChain stateless en Spring Security</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m16` · Archivo `pedidos-service/src/main/resources/application-observabilidad.yml` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m16` con tu entorno verificado · Ejecución: `cat pedidos-service/src/main/resources/application-observabilidad.yml`.
+
+Configura trazas OpenTelemetry y logs con `traceId`/`spanId` en `application-observabilidad.yml`:
+
+```yaml
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: http://localhost:4318/v1/traces
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m16`:
+
+```bash
+cat pedidos-service/src/main/resources/application-observabilidad.yml
+```
+
+`%X{traceId:-}` y `%X{spanId:-}` inyectan automáticamente el ID de traza en cada línea de log para saltar directo del log a la traza en Grafana/Tempo.
+
+> **Salida esperada:**
+> ```text
+> INFO [pedidos-service,64f1c9a...,9a2b1c...] Pedido creado
+> ```
+
+> **Trampa común:** Configurar `sampling.probability: 1.0` en un servicio de 50,000 req/s en producción sin presupuestar el coste de almacenamiento de trazas.
+
+> **Si algo falla:**
+> - **`traceId` cambia al llamar a `catalogo-service`:** Revisa que construiste `RestClient` a partir de `RestClient.Builder` inyectado por Spring.
+
+> **Dudas frecuentes:**
+> - *¿OpenTelemetry funciona también sobre Kafka?* Sí: Spring Kafka con `observationEnabled = true` inyecta `traceparent` en los headers del registro Kafka.
+
+#### Ejercicio verificable 1
+¿Qué cabecera HTTP estándar del W3C propaga `traceId` y `spanId` entre microservicios en OpenTelemetry?
+
+**Respuesta esperada:** traceparent
+
+</details>
+
+### Tema 2: Métricas RED con Micrometer y Prometheus (/actuator/prometheus) · Intermedio · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- exponer métricas listas para Prometheus añadiendo `micrometer-registry-prometheus`;
+- medir las 3 señales RED (**Rate**, **Errors**, **Duration p95/p99**) por servicio y ruta;
+- habilitar histogramas para calcular percentiles reales (p95/p99) en lugar de promedios engañosos;
+
+> **Antes de seguir:** El promedio de latencia miente: si 99 peticiones tardan 20 ms y 1 tarda 10 segundos, el promedio dice 120 ms mientras 1 de cada 100 clientes abandona furioso.
+
+> **Problema real:** El dashboard muestra «latencia media 85 ms — todo verde», pero soporte recibe decenas de quejas de pantallas lentas (p99 en 4.2 segundos).
+
+> **Modelo mental:** Las métricas **RED** responden las 3 preguntas de salud de un microservicio: **R**ate (cuántas peticiones/s), **E**rrors (cuántas fallan en 5xx) y **D**uration (cuánto tarda el percentil p95/p99).
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Svc["pedidos-service /actuator/prometheus"] -->|"scrape cada 15s"| Prom["Prometheus"]
+  Prom --> Graf["Grafana RED: Rate, Errors %, Duration p95/p99"]
+```
+
+1. **Activar histogramas en `application.yml`:** `management.metrics.distribution.percentiles-histogram.http.server.requests: true`
+2. **Etiquetar por `application`:** `management.metrics.tags.application: ${spring.application.name}` distingue cada servicio en Prometheus.
+3. **Instrumentar casos clave con `@Observed`:** Mide y traza un método de negocio en una sola anotación.
+
+#### Glosario del tema
+- **Método RED:** Conjunto mínimo de métricas para microservicios: *Rate* (tasa), *Errors* (errores) y *Duration* (latencia p95/p99).
+- **Percentil p99:** Latencia por debajo de la cual responden el 99 % de las peticiones, exponiendo las colas lentas reales.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m16` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/ObservacionPedidoService.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m16` · Ejecución: `./gradlew compileJava`.
+
+Usa `@Observed` de Micrometer para generar métrica + span de traza automáticamente sobre un caso de uso:
 
 ```java
-@Configuration
-@EnableMethodSecurity
-public class SecurityConfig {
-  @Bean
-  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    return http
-        .csrf(csrf -> csrf.disable()) // API REST stateless con Bearer JWT (sin cookies de sesión)
-        .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/actuator/health/**").permitAll()
-            .requestMatchers("/api/orders/**").authenticated()
-            .anyRequest().denyAll())
-        .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
-        .build();
-  }
+package com.aurora.pedidos;
+
+import io.micrometer.observation.annotation.Observed;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ObservacionPedidoService {
+    @Observed(name = "aurora.pedido.procesar", contextualName = "procesar-pedido")
+    public String procesar(String sku) {
+        return "PROCESADO:" + sku;
+    }
 }
 ```
 
-</details>
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m16`:
 
-<details>
-<summary>Capa 2: Profundización profesional — Pruebas automáticas de seguridad</summary>
-
-1. Cubre todos tus endpoints críticos con **`@WebMvcTest` + `spring-security-test`**: verifica explícitamente `401 Unauthorized` sin token, `403 Forbidden` con rol insuficiente y `200/201` autorizado.
-2. Ten cuidado con `/actuator/**`: permite solo `/actuator/health/**` (si expones métricas Prometheus, protégalas en red interna o mediante puerto `management.server.port` separado no expuesto al Ingress público).
-
-</details>
-
-> **Trampa común:** Usar `permitAll()` en `/actuator/**` o configurar `.anyRequest().permitAll()` al final de reglas para "evitar problemas de rutas nuevas", dejando endpoints olvidados abiertos en producción.
-
-#### Glosario del tema
-
-- **`SecurityFilterChain`**: cadena ordenada de filtros Servlet que intercepta peticiones antes de llegar al `DispatcherServlet` para autenticar, autorizar y proteger cabeceras.
-- **Deny-by-default**: principio donde todo endpoint no autorizado explícitamente queda bloqueado (`.anyRequest().denyAll()`).
-
-#### Ejercicio verificable
-
-¿Por qué es aceptable `.csrf(csrf -> csrf.disable())` en una API REST pura consumida mediante cabecera `Authorization: Bearer <jwt>` y jamás en aplicaciones basadas en cookies de sesión?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Los navegadores adjuntan cookies automáticamente en peticiones cross-site (origen de CSRF), pero nunca adjuntan automáticamente cabeceras custom `Authorization: Bearer ...`. Si tu API usa cookies `HttpOnly` para autenticación, desactivar CSRF es una vulnerabilidad crítica.
-
-</details>
-
----
-
-### Tema 2: JWT criptográfico, JWKS y OAuth2/OIDC · Avanzado · 180 min
-
-> **Problema real:** Una API decodifica el payload Base64 del JWT sin validar firma criptográfica ni `aud`/`exp`: un atacante edita `"role": "ADMIN"` en el JSON y entra sin conocer la clave privada del proveedor de identidad.
-
-> **Modelo mental:** Decodificar Base64 no es validar un JWT. Un **Access Token JWT** válido debe superar cinco pruebas estrictas contra la clave pública (**JWKS**) de tu IdP (Keycloak/Auth0/Entra): (1) firma criptográfica válida con algoritmo asimétrico esperado (RS256/ES256, nunca `alg=none`), (2) emisor **`iss`** exacto, (3) audiencia **`aud`** para este microservicio, (4) **`exp`** vigente y (5) no confiar nunca en claims arbitrarios sin firmar.
-
-<details>
-<summary>Capa 1: Versión esencial — Simulación de validación completa de claims</summary>
-
-```java
-import java.util.*;
-
-public class JwtClaimsValidator {
-  static boolean valid(Map<String, Object> claims, String expectedIssuer, String expectedAudience, long nowEpoch) {
-    return expectedIssuer.equals(claims.get("iss"))
-        && expectedAudience.equals(claims.get("aud"))
-        && ((Number) claims.get("exp")).longValue() > nowEpoch;
-  }
-
-  public static void main(String[] args) {
-    System.out.println("valid=" + valid(Map.of("iss", "https://idp.aurora", "aud", "orders-api", "exp", 2000L),
-        "https://idp.aurora", "orders-api", 1000L));
-    System.out.println("wrong-aud=" + valid(Map.of("iss", "https://idp.aurora", "aud", "billing-api", "exp", 2000L),
-        "https://idp.aurora", "orders-api", 1000L));
-  }
-}
+```bash
+./gradlew compileJava
 ```
 
-En Spring Security Resource Server, configurar `spring.security.oauth2.resourceserver.jwt.issuer-uri` descarga automáticamente el endpoint `.well-known/openid-configuration` + claves rotatorias JWKS y valida firma y `iss`/`exp` automáticamente; añade un `JwtValidator` compuesto para exigir `aud = "orders-api"`.
+Una única anotación `@Observed` registra tanto el temporizador Prometheus `aurora_pedido_procesar_seconds` como un span hijo en la traza OpenTelemetry.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Calcular percentiles promedio sobre promedios en Prometheus en vez de usar `histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket[5m])) by (le))`.
+
+> **Si algo falla:**
+> - **`/actuator/prometheus` devuelve 404:** Añade `implementation("io.micrometer:micrometer-registry-prometheus")` e incluye `prometheus` en `management.endpoints.web.exposure.include`.
+
+> **Dudas frecuentes:**
+> - *¿Qué diferencia hay entre `@Timed` y `@Observed`?* `@Observed` (Micrometer Observation API, Boot 3+) unifica métricas Y trazas en una sola instrumentación.
+
+#### Ejercicio verificable 2
+¿Qué significan las tres siglas del método RED para monitorear microservicios?
+
+**Respuesta esperada:** Rate (tasa de peticiones), Errors (tasa de errores) y Duration (latencia/duración)
 
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Tokens opacos/corta vida vs datos sensibles en JWT</summary>
+### Tema 3: Logs JSON estructurados y alertas basadas en SLO sin fatiga · Intermedio · 40 min
 
-1. **Nunca metas contraseñas ni PII sensible dentro de los claims JWT**: el cuerpo es simplemente Base64URL legible por cualquiera que intercepte el token en un log proxy o navegador.
-2. Mantén **Access Tokens de vida corta** (5–15 min) con **Refresh Tokens rotatorios** revocables, y configura validación de audiencia (`aud`) para impedir que un token emitido para `analytics-api` sea reutilizado contra `payments-api`.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al finalizar este tema podrás:
+- activar formato estructurado JSON nativo en Spring Boot 3.4+ (`logging.structured.format.console: ecs`);
+- correlacionar logs con `traceId` sin volcar datos personales sensibles (PII);
+- definir alertas basadas en síntomas de usuario (SLO / burn rate) en lugar de alertas ruidosas de CPU;
 
-> **Trampa común:** Olvidar validar el claim **`aud` (audience)** aceptando cualquier token emitido por el IdP aunque pertenezca a otro cliente o microservicio distinto dentro de la misma organización.
+> **Antes de seguir:** Recibir 40 alertas al día por «CPU > 80 % durante 1 minuto» hace que el equipo silencie el canal y no vea el incidente real cuando se caen las ventas.
 
-#### Glosario del tema
+> **Problema real:** A las 2 a. m. suena el teléfono porque un pod tuvo un pico de CPU al arrancar, aunque el 100 % de las peticiones respondieron en 40 ms.
 
-- **JWKS (JSON Web Key Set)**: endpoint JSON estándar del proveedor de identidad que publica claves públicas para verificar firmas JWT permitiendo rotación sin downtime.
-- **OAuth2 vs OIDC**: OAuth2 delega autorización (Access Token / scopes); OpenID Connect (OIDC) añade capa de identidad autenticada sobre OAuth2 (ID Token / UserInfo).
+> **Modelo mental:** Alerta siempre sobre el **dolor del cliente** (tasa de errores 5xx o p99 rompiendo tu SLO), y usa CPU/RAM/GC en dashboards para diagnosticar la **causa**.
 
-#### Ejercicio verificable
+#### Cómo funciona
 
-¿Por qué un microservice Backend actúa como *OAuth2 Resource Server* validando Access Tokens y jamás debe guardar secretos en el frontend SPA para pedir tokens?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Cualquier secreto almacenado en código cliente (JavaScript SPA o app móvil) es público e extraíble. Los clientes públicos usan flujo **Authorization Code + PKCE**, mientras los microservicios backend verifican de forma stateless la firma de los Access Tokens entrantes.
-
-</details>
-
----
-
-### Tema 3: RBAC, Ownership (BOLA) y Zero-Trust / mTLS · Avanzado · 150 min
-
-> **Problema real:** Un usuario autenticado con rol `USER` consulta `GET /api/orders/987` cambiando el ID en la URL y descarga pedidos de otro cliente (**BOLA / IDOR**, #1 del OWASP API Security Top 10); además un servicio interno falso dentro de la VPC invoca endpoints internos sin cifrado ni identidad mutua.
-
-> **Modelo mental:** Seguridad robusta combina tres anillos: **RBAC/Scopes** (¿tu rol permite esta acción?), **Ownership / ABAC** (¿ese pedido específico te pertenece en PostgreSQL?) y **Zero-Trust con mTLS** (incluso dentro de la red privada del clúster cada pod prueba criptográficamente su identidad con certificado SPIFFE/Istio/Linkerd).
-
-<details>
-<summary>Capa 1: Versión esencial — RBAC + comprobación de propietario en servicio</summary>
-
-```java
-import java.util.*;
-
-public class RbacAndOwnershipExample {
-  static boolean canDelete(Set<String> roles) { return roles.contains("ROLE_ADMIN"); }
-  static boolean canReadOrder(String orderOwnerId, String authenticatedUserId, Set<String> roles) {
-    return roles.contains("ROLE_ADMIN") || orderOwnerId.equals(authenticatedUserId);
-  }
-
-  public static void main(String[] args) {
-    System.out.println("user-delete=" + canDelete(Set.of("ROLE_USER")));
-    System.out.println("owner-read=" + canReadOrder("u1", "u1", Set.of("ROLE_USER")));
-    System.out.println("idor-blocked=" + canReadOrder("u1", "u2", Set.of("ROLE_USER")));
-  }
-}
+```mermaid
+flowchart LR
+  Slo["SLO: 99.9% éxito en /api/v1/pedidos"] -->|"Burn rate alto"| Page["Alerta accionable + Runbook"]
+  Cpu["Pico CPU sin impacto"] -.->|"Sin pager nocturno"| Dash["Solo dashboard diagnóstico"]
 ```
 
-En Spring Security añade `@EnableMethodSecurity` y protege métodos con `@PreAuthorize("hasRole('ADMIN') or #userId == authentication.name")` o filtrando directamente en queries JPA (`findByIdAndOwnerId(orderId, currentUserId)`).
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — mTLS en Service Mesh vs red plana</summary>
-
-- **mTLS (Mutual TLS)**: a diferencia del TLS clásico (solo el servidor presenta certificado al cliente), en mTLS **ambos extremos verifican sus certificados x509**. En Kubernetes con Linkerd/Istio/Cilium, el proxy sidecar/kernel rota certificados efímeros cada horas de forma transparente sin ensuciar el código Java.
-- Evita confiar únicamente en firewall de IP privada: si un pod secundario comprometido entra al clúster, Zero-Trust limita el movimiento lateral mediante `NetworkPolicies` + mTLS + permisos mínimos.
-
-</details>
-
-> **Trampa común:** Validar solo `isAuthenticated()` o `@PreAuthorize("hasRole('USER')")` asumiendo que nadie cambiará un UUID o ID entero en la URL para leer registros de otro tenant.
+1. **Habilitar logs JSON en producción:** `logging.structured.format.console: ecs` (Spring Boot 3.4+) elimina expresiones regex frágiles en Loki/ELK.
+2. **Enmascarar PII en logs:** Nunca loguees tarjetas, contraseñas ni tokens completos.
+3. **Vincular cada alerta a un runbook:** Toda alerta que despierta a alguien debe decir qué comprobar y cómo mitigar en 5 minutos.
 
 #### Glosario del tema
-
-- **BOLA / IDOR (Broken Object Level Authorization)**: vulnerabilidad crítica al omitir comprobar si el usuario autenticado es realmente dueño o autorizado sobre el ID del objeto solicitado.
-- **mTLS (Mutual TLS)**: protocolo de autenticación bidireccional entre cliente y servidor base de arquitecturas Zero-Trust internas.
-
-#### Ejercicio verificable
-
-¿Cómo previenes errores BOLA en un entorno multi-tenant desde la capa de persistencia Spring Data JPA?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Exige el `tenantId` / `ownerId` extraído del `SecurityContext` como parámetro obligatorio en las firmas del repositorio (`findByIdAndTenantId(id, currentTenant)`) o aplica filtros a nivel de sesión / Row-Level Security (RLS) en PostgreSQL.
+- **SLO (Service Level Objective):** Objetivo medible de fiabilidad acordado para un servicio (ej. 99.9 % de respuestas no-5xx en 30 días).
+- **Alert fatigue:** Desensibilización del equipo ante exceso de alertas ruidosas o no accionables.
 
 </details>
 
----
-
-### Tema 4: Secretos en Vault, SBOM y escaneo CVE en CI · Intermedio · 120 min
-
-> **Problema real:** Un desarrollador sube por error `application-prod.yml` con la contraseña de PostgreSQL a Git, y una librería transitiva en Gradle incluye una vulnerabilidad crítica RCE conocida sin que el pipeline avise antes de desplegar.
-
-> **Modelo mental:** Tratamiento profesional de secretos y cadena de suministro (*supply chain*): **cero secretos estáticos en código/Git** (inyectados en runtime desde Vault/Secret Manager con rotación automática), inventariado completo de dependencias (**SBOM** con CycloneDX/Syft) y **escaneo bloqueante de CVEs críticos** (Trivy/Grype) antes de liberar imágenes OCI.
-
 <details>
-<summary>Capa 1: Versión esencial — Gate de secretos y CVEs en pipeline CI</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-```java
-public class SupplyChainGate {
-  static boolean allowRelease(boolean hasSecretsInGit, int criticalFixedCves) {
-    return !hasSecretsInGit && criticalFixedCves == 0;
-  }
+#### Implementación paso a paso
 
-  public static void main(String[] args) {
-    System.out.println("clean-release=" + allowRelease(false, 0));
-    System.out.println("blocked-cve=" + allowRelease(false, 1));
-    System.out.println("blocked-secret=" + allowRelease(true, 0));
-  }
-}
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m16` · Archivo `pedidos-service/src/main/resources/application-jsonlogs.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m16` · Ejecución: `cat pedidos-service/src/main/resources/application-jsonlogs.yml`.
+
+Activa logs estructurados ECS/JSON nativos de Spring Boot 3.4+ en `application-jsonlogs.yml`:
+
+```yaml
+logging:
+  structured:
+    format:
+      console: ecs
+  level:
+    root: INFO
+    com.aurora: INFO
 ```
 
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m16`:
+
+```bash
+cat pedidos-service/src/main/resources/application-jsonlogs.yml
+```
+
+Cada evento sale en una sola línea JSON lista para ingestar en Loki, Elasticsearch o CloudWatch incluyendo automáticamente `trace.id` y `service.name`.
+
+> **Salida esperada:**
+> ```text
+> {"@timestamp":"...","log.level":"INFO","service.name":"pedidos-service","trace.id":"...","message":"..."}
+> ```
+
+> **Trampa común:** Imprimir logs multilínea no estructurados con `e.printStackTrace()`: cada línea del stack trace se indexa como un evento roto separado en el agregador.
+
+> **Si algo falla:**
+> - **Spring Boot < 3.4 no reconoce `logging.structured`:** En versiones 3.2/3.3 usa `logstash-logback-encoder` en `logback-spring.xml`.
+
+> **Dudas frecuentes:**
+> - *¿Qué nivel de log usar en producción?* `INFO` para hitos de negocio y arranque, `WARN` para degradaciones recuperables (fallback), `ERROR` solo para fallos que requieren atención.
+
+#### Ejercicio verificable 3
+¿Por qué es mejor disparar alertas nocturnas basadas en síntomas de SLO (tasa de 5xx o latencia p99) que en picos breves de CPU?
+
+**Respuesta esperada:** Porque reduce la fatiga de alertas notificando únicamente cuando la experiencia del usuario realmente está en riesgo
+
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Secretos dinámicos y SBOM en Gradle</summary>
-
-1. **Secretos dinámicos con HashiCorp Vault**: Vault genera credenciales temporales de PostgreSQL exclusivas para cada instancia/lease con TTL limitado y las revoca al apagar el pod.
-2. **SBOM + Trivy en CI**: genera `bom.json` en Gradle (`org.cyclonedx.bom`) y analiza la imagen Docker resultante con `trivy image --severity CRITICAL --ignore-unfixed --exit-code 1` antes del push final a producción.
-
-</details>
-
-> **Trampa común:** Borrar una contraseña comprometida haciendo un nuevo `git commit` encima sin rotar inmediatamente la credencial (sigue intacta para siempre en el historial `git log`).
-
-#### Glosario del tema
-
-- **SBOM (Software Bill of Materials)**: inventario legible por máquina de todas las dependencias directas, transitivas y paquetes OS presentes en un artefacto o contenedor.
-- **CVE Scanning**: análisis automatizado del SBOM e imagen de contenedor frente a bases públicas de vulnerabilidades antes del despliegue.
-
-#### Ejercicio verificable
-
-Si un commit ya enviado a GitHub contenía una clave de API privada, ¿basta con sobrescribir la línea en un segundo commit?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-**No.** La clave quedó grabada en el historial de Git y probablemente clonada/indexada. La única remediación válida es **revocar y rotar inmediatamente la clave en el proveedor**, activar pre-commit/push secret scanning (`gitleaks`) y trasladar el secreto a un Secret Manager.
-
-</details>
-
----
-
-## Cierre del módulo
-
-La seguridad en microservicios Java opera en defensa por capas: `SecurityFilterChain` stateless *deny-by-default*, verificación criptográfica completa de JWT + audiencia vía JWKS, autorización granular por rol y propiedad (contra BOLA/IDOR), comunicaciones mTLS/Zero-Trust, secretos efímeros fuera de Git y control automatizado de SBOM y CVEs en CI.
+> **Hacia dónde vamos:** Ya tienes listo *Propagación automática de traceId/spanId entre gateway, pedidos y catalogo con logs JSON y métricas RED* en `~/labs/microservicios/aurora-ms/m16`. En el [Módulo 18: Spring · API Gateway y BFF](/curso/microservicios/18) reutilizarás exactamente estos conceptos para construir **Ruta Spring · API Gateway, patrón BFF y rate limiting de borde**.

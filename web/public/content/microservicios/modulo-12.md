@@ -1,244 +1,294 @@
-# Módulo 12 · Configuración portable y Service Discovery en Node.js
+# Módulo 12: Ruta Spring · Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker
 
-Un microservicio Node.js preparado para producción cambia de entorno (desarrollo, staging, producción) sin editar una sola línea de código fuente: puertos, URLs de bases de datos, timeouts y secretos se inyectan y validan estrictamente en arranque, mientras las ubicaciones dinámicas de servicios se resuelven mediante Service Discovery o DNS de plataforma sin IPs hardcodeadas.
-
-## Objetivos del módulo
-
-- Organizar proyectos Node.js por responsabilidades limpias (`api`, `app`, `domain`, `infra`, `config`) sin convertirse en carpetas vacías ni espagueti en `index.js`.
-- Cargar y validar variables de entorno al inicio (esquema Zod + `dotenv` local, separando secretos en producción).
-- Resolver direcciones efímeras mediante **Service Discovery** (Consul / Kubernetes DNS) respetando health checks y TTL.
-- Aplicar configuración centralizada con esquema validado y rollouts seguros evitando caídas por typos en caliente.
+> **De dónde venimos:** En el [Módulo 11: Spring · Discovery y Config](/curso/microservicios/11) dejaste funcionando *Configuración externalizada centralizada por perfil y resolución lógica de catalogo-service sin IPs fijas*. Ahora abres `~/labs/microservicios/aurora-ms/m12` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker**.
 
 ## Aprende construyendo
 
-### Tema 1: Estructura de proyecto escalable en Node.js · Intermedio · 90 min
+### Tema 1: Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN · Intermedio · 50 min
 
-> **Problema real:** Todo empieza en `index.js` con 150 líneas; al año el archivo supera 3.000 líneas mezclando rutas Express, consultas SQL, lógica fiscal y lectura suelta de `process.env`.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** Organiza cada microservicio en cinco capas claras (`api -> app -> domain <- infra` + `config`), de modo que las reglas de negocio en `domain` jamás dependan de Express, Fastify ni de los drivers concretos de base de datos.
+#### Objetivos
+Al finalizar este tema podrás:
+- proteger la llamada `pedidos -> catalogo` con `@CircuitBreaker(name = "catalogo", fallbackMethod = ...)`;
+- entender la máquina de estados `CLOSED -> OPEN -> HALF_OPEN` y cuándo abre el circuito;
+- evitar que un `catalogo-service` lento agote todos los hilos de `pedidos-service`;
+
+> **Antes de seguir:** Si `catalogo-service` tarda 10 segundos en responder o devuelve 80 % de errores `500`, seguir golpeándolo empeora su recuperación y paraliza también a `pedidos-service`.
+
+> **Problema real:** Una degradación en `catalogo-service` provoca un efecto dominó que tumba `pedidos-service` y `gateway-service` en menos de 60 segundos.
+
+> **Modelo mental:** Un **Circuit Breaker** es el taco eléctrico de tu casa: mientras todo va bien está cerrado (`CLOSED`); si detecta cortocircuito (>50 % de fallos), se abre (`OPEN`) y corta el paso de inmediato (fail-fast en 1 ms) protegiendo la casa; tras 15 s deja pasar unas pocas pruebas (`HALF_OPEN`) para ver si ya se reparó.
+
+#### Cómo funciona
 
 ```mermaid
-flowchart TD
-  A[src/] --> B[api/: HTTP y validacion]
-  A --> C[app/: Casos de uso]
-  A --> D[domain/: Reglas puras]
-  A --> E[infra/: DB, HTTP, Brokers]
-  A --> F[config/: Env validado]
+stateDiagram-v2
+  [*] --> CLOSED
+  CLOSED --> OPEN: tasa fallos >= 50%
+  OPEN --> HALF_OPEN: tras waitDurationInOpenState
+  HALF_OPEN --> CLOSED: pruebas exitosas
+  HALF_OPEN --> OPEN: pruebas siguen fallando
 ```
 
-<details>
-<summary>Capa 1: Versión esencial — Responsabilidades por carpeta</summary>
-
-```bash
-mkdir -p nm4-structure/src/{api,app,domain,infra,config}
-find nm4-structure/src -maxdepth 2 -type d | sort
-```
-
-- `api/`: controladores HTTP, middlewares y esquemas Zod/DTO de frontera.
-- `app/`: orquestación de casos de uso, transacciones y puertos.
-- `domain/`: entidades, políticas e invariantes testables sin red ni BD.
-- `infra/`: implementaciones concretas de PostgreSQL/Prisma, Redis, Kafka y clientes externos.
-- `config/`: lectura y validación estricta de variables de entorno al arrancar.
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Cuándo agrupar por feature/módulo</summary>
-
-Si un servicio alberga varios subdominios claros (p. ej. un monolito modular en Node), estructura primero por **módulo de negocio** (`modules/orders/{api,domain,infra}`) y solo al final separa infraestructura compartida; evita obligar a navegar 15 carpetas globales separadas para tocar una sola regla de pedido.
-
-</details>
-
-> **Trampa común:** Importar `process.env.DATABASE_URL` o `express.Request` directamente dentro de funciones en `domain/`: vuelve imposibles los tests unitarios puros y esconde dependencias implícitas.
+1. **Añadir `resilience4j-spring-boot3` y `spring-boot-starter-aop`:** Habilita anotaciones y métricas automáticas en Actuator.
+2. **Configurar ventana deslizante en `application.yml`:** `slidingWindowSize: 10`, `failureRateThreshold: 50`, `waitDurationInOpenState: 15s`.
+3. **Ignorar errores `4xx` de negocio:** Un `404` porque el cliente escribió mal un SKU NO significa que `catalogo-service` esté caído; exclúyelo con `ignoreExceptions`.
 
 #### Glosario del tema
-
-- **Separación de capas**: organización del código que obliga a depender desde detalles técnicos (`api`/`infra`) hacia el núcleo estable (`domain`).
-- **Configuración fail-fast**: lectura y validación central de todas las variables requeridas en `config/` antes de abrir el puerto HTTP.
-
-#### Ejercicio verificable
-
-Si necesitas cambiar el driver de caché de memoria local a Redis, ¿qué única carpeta interna debería modificarse si aplicaste capas limpias?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Exclusivamente `infra/` (y el registro/inyección en arranque junto con `config/` si añade URL Redis). Los archivos dentro de `domain/` y `app/` dependen de una interfaz/puerto de caché y no cambian ni una línea.
+- **Circuit Breaker:** Patrón de resiliencia que detiene temporalmente llamadas hacia una dependencia degradada para fallar rápido y darle respiro para recuperarse.
+- **Fallo en cascada:** Propagación de la lentitud o caída de un servicio hacia todos los servicios que dependen de él.
 
 </details>
 
----
-
-### Tema 2: Variables de entorno con `dotenv` y validación en arranque · Básico · 60 min
-
-> **Problema real:** Un microservicio arranca "sano" en producción sin `PAYMENT_WEBHOOK_SECRET`; pasa el health check y tres horas después explota silenciosamente al recibir el primer cobro real, o peor: alguien sube por accidente el `.env` con claves AWS a GitHub.
-
-> **Modelo mental:** Los archivos `.env` + `dotenv` son solo una comodidad de **desarrollo local** ignorada en `.gitignore`. En producción las variables vienen del sistema operativo/orquestador y se validan con **Zod** en la línea 1 del arranque (o falla rápido antes de escuchar tráfico).
-
 <details>
-<summary>Capa 1: Versión esencial — Carga local `.env` y validación fail-fast</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-```js
-// config.mjs (ejemplo con Zod)
-import { z } from 'zod';
+#### Implementación paso a paso
 
-const EnvSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  DATABASE_URL: z.string().url(),
-});
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m12` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/CatalogoResilienteService.java` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m12` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
 
-export function loadConfig(rawEnv = process.env) {
-  return EnvSchema.parse(rawEnv); // Lanza ZodError en el segundo 0 si falta algo
+En `~/labs/microservicios/aurora-ms/m12`, crea `CatalogoResilienteService.java` protegiendo la llamada a catálogo:
+
+```java
+package com.aurora.pedidos;
+
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+@Service
+public class CatalogoResilienteService {
+    private static final Logger log = LoggerFactory.getLogger(CatalogoResilienteService.class);
+    private final CatalogoRestClient cliente;
+
+    public CatalogoResilienteService(CatalogoRestClient cliente) { this.cliente = cliente; }
+
+    @CircuitBreaker(name = "catalogo", fallbackMethod = "fallbackProducto")
+    public Optional<CatalogoRestClient.ProductoCatalogo> obtenerSeguro(String sku) {
+        return cliente.buscarProducto(sku);
+    }
+
+    @SuppressWarnings("unused")
+    private Optional<CatalogoRestClient.ProductoCatalogo> fallbackProducto(String sku, Throwable causa) {
+        log.warn("CircuitBreaker activo para catalogo sku={} causa={}", sku, causa.getMessage());
+        return Optional.empty();
+    }
 }
 ```
 
-Recuerda: añade `.env` al `.gitignore`, mantén un **`.env.example`** sin secretos reales documentando qué claves espera el servicio, y en Node 20.6+/24 incluso dispones del flag nativo `node --env-file=.env app.mjs`.
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m12`:
+
+```bash
+./gradlew compileJava
+```
+
+El método `fallbackProducto` recibe exactamente los mismos parámetros que `obtenerSeguro` más `Throwable` al final, permitiendo degradar limpiamente cuando el circuito está `OPEN`.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Contabilizar errores `400 Bad Request` o `404 Not Found` como fallos del Circuit Breaker: un cliente enviando SKUs inválidos abriría el circuito bloqueando a todos los usuarios sanos.
+
+> **Si algo falla:**
+> - **`NoSuchMethodException` en `fallbackMethod`:** El fallback debe devolver exactamente el mismo tipo (`Optional<ProductoCatalogo>`) y aceptar los mismos parámetros + `Throwable`.
+
+> **Dudas frecuentes:**
+> - *¿Cómo veo el estado actual del Circuit Breaker en vivo?* En `/actuator/circuitbreakers` y en métricas Micrometer `resilience4j_circuitbreaker_state`.
+
+#### Ejercicio verificable 1
+¿Por qué debemos excluir excepciones de negocio (`404 Not Found` / `400 Bad Request`) del conteo de fallos de un Circuit Breaker?
+
+**Respuesta esperada:** Porque son errores del cliente y no indican que el servicio destino esté caído; contarlos abriría el circuito innecesariamente
 
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Gestión de secretos en producción</summary>
+### Tema 2: Presupuesto de timeouts (Timeout Budget) y reintentos sin tormentas · Avanzado · 45 min
 
-Nunca empaquetes archivos `.env` dentro de imágenes Docker ni pongas claves privadas en variables visibles en logs de despliegue sin máscara. En nube usa secret managers reales (AWS Secrets Manager, GCP Secret Manager, Vault, Kubernetes Secrets cifrados en reposo / External Secrets Operator).
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al finalizar este tema podrás:
+- calcular el presupuesto de timeout de extremo a extremo (`Gateway > Pedidos > Catalogo`);
+- respetar el orden correcto de decoradores Resilience4j (`Retry` envuelve a `CircuitBreaker` o viceversa según estrategia);
+- evitar amplificación de reintentos multiplicando `3 x 3 x 3 = 27` llamadas en cascada;
 
-> **Trampa común:** Leer `const secret = process.env.JWT_SECRET || 'dev-secret'` como fallback: si olvidas definir `JWT_SECRET` en producción, el servicio arranca firmando tokens JWT con el texto público `'dev-secret'`.
+> **Antes de seguir:** Si `gateway` tiene timeout de `2 s` y `pedidos` configura timeout de `5 s` con `3` reintentos, el usuario ya vio error hace 13 segundos mientras el backend sigue malgastando CPU.
 
-#### Glosario del tema
+> **Problema real:** Cada capa de 3 microservicios configura 3 reintentos sin límite: un pequeño fallo en la capa 3 genera `3 * 3 * 3 = 27x` tráfico simultáneo rematando el servicio.
 
-- **`--env-file` / `dotenv`**: carga de pares clave/valor desde archivo local hacia `process.env` para desarrollo.
-- **`.env.example`**: plantilla versionada sin valores sensibles que sirve de contrato documental del entorno necesario.
+> **Modelo mental:** El **Timeout Budget** es un reloj de ajedrez compartido: el tiempo del servicio externo (`Gateway: 3 s`) siempre debe ser MAYOR que la suma de intentos internos (`Pedidos -> Catalogo: 800 ms x 2 intentos`).
 
-#### Ejercicio verificable
-
-¿Por qué `const port = process.env.PORT || 'dev'` o un fallback inseguro de secreto `process.env.API_KEY ?? 'test'` es peligroso en producción?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Enmascara configuraciones faltantes en el despliegue: en vez de detener inmediatamente el contenedor durante el rollout permitiendo que Kubernetes aborte el despliegue roto, deja corriendo un servicio vulnerable o defectuoso aceptando tráfico real.
-
-</details>
-
----
-
-### Tema 3: Service Discovery con Consul / DNS dinámico · Intermedio · 90 min
-
-> **Problema real:** Configuraste `BILLING_URL=http://10.0.0.2:3000` al arrancar; durante un pico el autoescalador crea nuevas instancias en `.4` y `.5` y destruye la `.2`, dejando a `orders` enviando tráfico al vacío.
-
-> **Modelo mental:** Service Discovery (Consul, etcd o Kubernetes DNS) mantiene actualizado un directorio vivo de instancias sanas tras health checks activos. Los clientes consultan periódicamente con TTL breve o resolución DNS sin retener IPs obsoletas.
+#### Cómo funciona
 
 ```mermaid
 flowchart LR
-  B[Billing Instance] -->|Register + Health| C[Consul / Registry]
-  O[Orders Service] -->|Lookup billing| C
-  O -->|HTTP / gRPC| B
+  GW["Gateway (budget 3.0 s)"] --> Ped["Pedidos (timeout 1.5 s)"]
+  Ped -->|"max 2 intentos x 500ms"| Cat["Catalogo (timeout 500 ms)"]
 ```
 
-<details>
-<summary>Capa 1: Versión esencial — Simulación de lookup y selección balanceada</summary>
-
-```js
-// lookup.mjs
-const catalog = {
-  billing: ['http://10.0.0.2:3000', 'http://10.0.0.3:3000'],
-};
-
-function pickRoundRobin(name, counter) {
-  const instances = catalog[name] ?? [];
-  if (instances.length === 0) throw new Error(`No healthy instances for ${name}`);
-  return instances[counter % instances.length];
-}
-
-console.log(pickRoundRobin('billing', 0));
-console.log(pickRoundRobin('billing', 1));
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Consul DNS vs Kubernetes Services</summary>
-
-- En infraestructura basada en VMs o Nomad, **Consul** aporta registro dinámico + KV + health checks HTTP/TCP cada pocos segundos.
-- En **Kubernetes**, `http://billing-service:3000` ya integra descubrimiento L4/DNS mediante Endpoints actualizados automáticamente por las sondas `readinessProbe`, evitando tener que añadir SDKs de Consul dentro de cada microservicio Node.
-
-</details>
-
-> **Trampa común:** Cachear indefinidamente la IP resuelta de un servicio al arrancar el servidor (`dns.lookup` único guardado en variable global).
+1. **Fijar timeouts decrecientes hacia adentro:** Gateway (3 s) > Pedidos (1.5 s) > Catalogo (500 ms).
+2. **Reintentar solo en el borde más cercano al fallo:** Nunca apiles reintentos automáticos en todas las capas de una cadena.
+3. **Exigir backoff + jitter:** `enableExponentialBackoff: true` + `enableRandomizedWait: true` en `resilience4j.retry`.
 
 #### Glosario del tema
-
-- **Registro con Health Check**: comprobación periódica (`/health`) tras la cual el registro retira automáticamente nodos colgados del tráfico entrante.
-- **Endpoints (Kubernetes)**: lista dinámica de IPs activas y listas asociada a un `Service` lógico.
-
-#### Ejercicio verificable
-
-¿Por qué un health check pasivo ("el proceso responde TCP") es insuficiente frente a un `readiness` HTTP real antes de recibir tráfico en discovery?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Un proceso Node puede estar vivo aceptando conexiones TCP mientras aún no conecta a su pool PostgreSQL o está en drenado de apagado (`SIGTERM`). Solo un `readiness` real confirma capacidad de atender peticiones sanas.
+- **Timeout Budget:** Asignación decreciente de tiempos máximos a lo largo de una cadena de llamadas para no desperdiciar trabajo después de que el cliente ya canceló.
+- **Retry Storm:** Amplificación exponencial de tráfico producida cuando múltiples capas reintentan simultáneamente contra un servicio degradado.
 
 </details>
 
----
-
-### Tema 4: Configuración centralizada sin fallos por hot-reload · Intermedio · 90 min
-
-> **Problema real:** Cambias dinámicamente un timeout en caliente en el Config Server sin validar el esquema; un typo (`"timeoutMs": "500O"` con letra O) tumba al instante las 20 réplicas vivas en producción simultáneamente.
-
-> **Modelo mental:** La configuración centralizada aporta un único historial auditable y versionado (Consul KV, AWS AppConfig, ConfigMaps), pero los cambios deben **validarse contra esquema (Zod) antes de aplicarse** y desplegarse progresivamente (Canary), nunca mutar en vivo a ciegas en toda la flota a la vez.
-
 <details>
-<summary>Capa 1: Versión esencial — Lectura y validación defensiva en runtime</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-```js
-// central-config.mjs
-function applyRemoteConfig(current, incoming) {
-  if (typeof incoming.timeoutMs !== 'number' || incoming.timeoutMs <= 0) {
-    throw new Error('Invalid config rejected; keeping last known good');
-  }
-  return { ...current, ...incoming };
-}
+#### Implementación paso a paso
 
-let activeCfg = { timeoutMs: 5000, featureNewCheckout: false };
-console.log(applyRemoteConfig(activeCfg, { timeoutMs: 2500 }));
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m12` · Archivo `pedidos-service/src/main/resources/application-resiliencia.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m12` · Ejecución: `cat pedidos-service/src/main/resources/application-resiliencia.yml`.
+
+Configura `CircuitBreaker` y `Retry` acotados en `application-resiliencia.yml`:
+
+```yaml
+resilience4j:
+  circuitbreaker:
+    instances:
+      catalogo:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 15s
+        permittedNumberOfCallsInHalfOpenState: 3
+  retry:
+    instances:
+      catalogo:
+        maxAttempts: 2
+        waitDuration: 200ms
+        enableExponentialBackoff: true
+        enableRandomizedWait: true
 ```
 
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m12`:
+
+```bash
+cat pedidos-service/src/main/resources/application-resiliencia.yml
+```
+
+Limitar `maxAttempts: 2` (1 llamada + 1 reintento con jitter) sobre `GET` idempotente recupera microcortes sin multiplicar el tráfico.
+
+> **Salida esperada:**
+> ```text
+> Configuración Resilience4j acotada con backoff y jitter
+> ```
+
+> **Trampa común:** Poner `maxAttempts: 5` con `waitDuration: 3s` en un endpoint síncrono: el usuario espera 15 segundos congelado antes de recibir respuesta.
+
+> **Si algo falla:**
+> - **El orden de `Retry` y `CircuitBreaker` importa:** Por defecto en Resilience4j `Retry` es externo a `CircuitBreaker`, pero si abres el circuito quieres fallar rápido sin reintentar sobre `CallNotPermittedException` (configura `ignoreExceptions: [io.github.resilience4j.circuitbreaker.CallNotPermittedException]`).
+
+> **Dudas frecuentes:**
+> - *¿Debo poner `@Retry` sobre un `POST` sin idempotencia?* Nunca: solo sobre lecturas o mutaciones con `Idempotency-Key`.
+
+#### Ejercicio verificable 2
+Si `Gateway` tiene un timeout de 2 segundos y `Pedidos -> Catalogo` tiene 3 intentos de 2 segundos cada uno, ¿qué problema ocurre?
+
+**Respuesta esperada:** El Gateway cancela y responde error al cliente a los 2 s mientras Pedidos sigue haciendo trabajo inútil y saturando a Catalogo
+
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Config inmutable vs Feature Flags</summary>
+### Tema 3: Aislamiento con Bulkhead y estrategias reales de Fallback · Intermedio · 45 min
 
-Distingue dos cosas diferentes:
-1. **Parámetros estructurales** (conexiones BD, URLs, límites de pool): trata el cambio como configuración **inmutable** acompañada de rollout normal de pods en Kubernetes.
-2. **Interruptores rápidos de producto (Feature Flags / Percentajes)**: usa plataformas específicas (OpenFeature, Unleash, LaunchDarkly, AppConfig) con rollback instantáneo y separación de blast radius sin reiniciar procesos.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al finalizar este tema podrás:
+- aislar llamadas a dependencias lentas con `@Bulkhead` (mamparo estanco) para proteger el resto de endpoints;
+- clasificar los 4 fallbacks válidos: caché degradada, valor por defecto seguro, encolado diferido o error rápido `503`;
+- saber cuándo NO inventar un fallback falso (nunca inventar un precio ni aprobar un pago a ciegas);
 
-> **Trampa común:** Permitir recarga en vivo sin fallback *Last Known Good* ni validación de tipos sobre cambios remotos en producción.
+> **Antes de seguir:** Si `pedidos-service` tiene un endpoint de reportes que llama a un proveedor lento, ese proveedor podría consumir todos los hilos disponibles impidiendo crear pedidos normales.
+
+> **Problema real:** Un servicio secundario de recomendaciones se vuelve lento y deja sin hilos al endpoint principal de checkout.
+
+> **Modelo mental:** Un **Bulkhead** es como los compartimentos estancos de un barco: si entra agua en el compartimento de «recomendaciones» (límite máximo `10` llamadas concurrentes), el resto del barco («checkout y pedidos») sigue navegando intacto.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Req["Tráfico pedidos-service"] --> B1["Bulkhead recomendaciones (maxConcurrentCalls=5)"]
+  Req --> B2["Checkout principal (100% protegido)"]
+```
+
+1. **Aplicar `@Bulkhead(name = "recomendaciones")`:** Acota cuántas llamadas simultáneas pueden esperar a ese servicio secundario.
+2. **Elegir fallback honesto según criticidad:** Recomendaciones caídas -> lista vacía `[]`. Precio de pago caído -> fallar rápido con `503` (jamás inventar un precio `$0`).
+3. **Emitir métrica cuando se activa un fallback:** Si un fallback es silencioso, puedes pasar días degradado sin enterarte.
 
 #### Glosario del tema
-
-- **Configuration Drift**: divergencia progresiva entre entornos o réplicas cuando la configuración se edita manualmente por servidor en lugar de venir de fuente única versionada.
-- **Feature Flag**: conmutador runtime auditado para activar, segmentar o apagar capacidades de negocio sin nuevo despliegue de código.
-
-#### Ejercicio verificable
-
-Si gestionas 20 réplicas en Kubernetes, ¿por qué conviene separar configuración estructural (ConfigMaps inmutables con rolling update) de feature flags de negocio en runtime?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque cambiar URLs o tamaños de pool requiere validar arranque limpio (`readiness`) por etapas en rolling update, mientras que apagar una funcionalidad defectuosa al 1% de usuarios necesita efecto inmediato (< 1 s) vía Feature Flag sin esperar reinicios de contenedores.
+- **Bulkhead:** Patrón que limita la concurrencia o hilos dedicados a una dependencia para contener fallos en un solo compartimento.
+- **Degradación silenciosa:** Error operativo de devolver un fallback sin emitir métricas ni alertas visibles.
 
 </details>
 
----
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-## Cierre del módulo
+#### Implementación paso a paso
 
-La portabilidad y estabilidad de un microservicio Node.js nacen antes de recibir el primer request: separación limpia de capas, variables `.env` estrictas solo en desarrollo y validadas con Zod al arrancar en cualquier entorno, discovery conectado a salud real y cambios de configuración centralizada validados con rollback garantizado.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m12` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/RecomendacionesClient.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m12` · Ejecución: `./gradlew compileJava`.
+
+Ejemplo de `@Bulkhead` con fallback seguro devolviendo lista vacía para un módulo no crítico:
+
+```java
+package com.aurora.pedidos;
+
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
+import java.util.List;
+import org.springframework.stereotype.Component;
+
+@Component
+public class RecomendacionesClient {
+    @Bulkhead(name = "recomendaciones", fallbackMethod = "sinRecomendaciones")
+    public List<String> sugerirSkus(String sku) {
+        return List.of("TAZ-002");
+    }
+
+    @SuppressWarnings("unused")
+    private List<String> sinRecomendaciones(String sku, Throwable ex) {
+        return List.of(); // degradación válida: el checkout sigue sin sugerencias
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m12`:
+
+```bash
+./gradlew compileJava
+```
+
+Si el servicio de recomendaciones se satura, el Bulkhead rechaza el exceso y devuelve `List.of()` sin afectar jamás la creación de pedidos.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Devolver un fallback que aprueba una operación crítica (como un pago o validación de fraude) cuando el servicio remoto no respondió.
+
+> **Si algo falla:**
+> - **`BulkheadFullException` en carga normal:** Mide la concurrencia p95 real antes de ajustar `maxConcurrentCalls`.
+
+> **Dudas frecuentes:**
+> - *¿Semaphore Bulkhead o ThreadPool Bulkhead?* Con Spring MVC + Virtual Threads, `SemaphoreBulkhead` (por defecto en `@Bulkhead`) es liviano y suficiente.
+
+#### Ejercicio verificable 3
+¿Por qué devolver lista vacía `[]` es un buen fallback para recomendaciones, pero devolver `true` sería un error crítico para una verificación antifraude?
+
+**Respuesta esperada:** Porque las recomendaciones son opcionales, mientras aprobar fraude sin verificar compromete la seguridad y las finanzas
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Llamada pedidos -> catalogo protegida con Circuit Breaker, Bulkhead, Timeout Budget y fallback controlado* en `~/labs/microservicios/aurora-ms/m12`. En el [Módulo 14: Spring · Seguridad](/curso/microservicios/14) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Seguridad en microservicios: JWT, JWKS, BOLA y mTLS**.

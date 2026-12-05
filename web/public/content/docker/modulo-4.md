@@ -1,40 +1,43 @@
-# Módulo 4: Build multi-arquitectura, firma de artefactos y operación de contenedores
+# Módulo 4: Docker Compose profesional: pilas completas, `healthcheck` y perfiles
 
-> Compila imágenes multi-arquitectura (`amd64` y `arm64`) reproducibles con `docker buildx`, genera inventarios SBOM verificando vulnerabilidades antes de publicar, firma tus digest con Cosign y controla logs y salud en runtime.
+> **Tu punto de partida real:** Ya dominas contenedores, imágenes, volúmenes y redes manualmente. En lugar de teclear seis comandos `docker run` interminables cada mañana, ahora orquestarás pilas completas reproducibles en un archivo `compose.yaml` con arranque ordenado mediante `healthcheck`, secretos en `.env`, perfiles por entorno y Floci local.
+
+> **De dónde venimos:** En el [Módulo 3: Redes y DNS interno](/curso/docker/3) cerraste *Topología de doble red (pública e --internal) con conectividad por nombre DNS probada*. Ahora abres `~/labs/docker/m4` dentro del proyecto **Pila contenerizada de Tienda Aurora** para dar el siguiente paso lógico: **Docker Compose profesional: pilas completas, healthcheck y perfiles**.
 
 ## Aprende construyendo
 
-### Tema 1: Builds multi-arquitectura con `buildx`, digest inmutables y OCI · Avanzado · 35 min
+### Tema 1: `compose.yaml`, redes automáticas y `depends_on` con `service_healthy` · Integración · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- construir e inspeccionar manifiestos multi-arquitectura (`linux/amd64` + `linux/arm64`) con `docker buildx`;
-- distinguir una etiqueta mutable (`:latest`, `:v1`) del identificador criptográfico inmutable (`@sha256:...`);
-- aprovechar caché remota en CI (`--cache-from` / `--cache-to` tipo `gha` o `registry`).
+- definir múltiples servicios, volúmenes y redes en `compose.yaml` (formato actual sin la clave obsoleta `version:`);
+- resolver el fallo clásico donde la API arranca 2 segundos antes de que PostgreSQL termine de inicializarse;
+- usar `depends_on` con `condition: service_healthy` respaldado por un `healthcheck` real.
 
-> **Problema real:** desarrollas en Mac Apple Silicon (`arm64`) y compilas una imagen con `docker build`; la subes al registro como `:prod` y el servidor Linux en AWS (`amd64`) falla al arrancar con `exec format error`.
+> **Antes de seguir:** En `compose.yaml`, Docker Compose crea automáticamente una red dedicada para todo el proyecto; cada servicio se alcanza por su **nombre de servicio** (ej. `postgres:5432` o `redis:6379`).
 
-> **Modelo mental:** una etiqueta como `:latest` o `:1.2.0` es un simple puntero móvil en el registro, igual que una rama de Git; el **digest (`sha256:...`)** es el hash criptográfico del manifiesto exacto. En producción, una *manifest list* OCI apunta bajo una misma etiqueta al digest `arm64` para tu portátil y al digest `amd64` para el servidor x86.
+> **Problema real:** Pones `depends_on: [postgres]` esperando que la API arranque después de la base de datos; sin `healthcheck`, Compose solo espera 50 milisegundos a que el *contenedor* Postgres encienda su PID 1, pero PostgreSQL aún tarda 3 segundos ejecutando `initdb`, y tu API muere con `Connection refused`.
+
+> **Modelo mental:** `depends_on` simple dice *"pulsa el botón de encendido de A antes que el de B"*. Añadir **`healthcheck`** + **`condition: service_healthy`** dice *"espera hasta que el médico de `postgres` (`pg_isready`) responda sano antes de lanzar `api`"*.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Buildx["docker buildx build --platform linux/amd64,linux/arm64"] --> Index["OCI Image Index (Tag :1.4.0)"]
-  Index --> Amd["Manifest linux/amd64 (sha256:aaa...)"]
-  Index --> Arm["Manifest linux/arm64 (sha256:bbb...)"]
+  Up["docker compose up -d"] --> DB["Servicio db (inicia + healthcheck pg_isready)"]
+  DB -->|"Espera hasta service_healthy"| API["Servicio api (arranca sobre red interna cuando db responde OK)"]
 ```
 
-1. Con `docker buildx build --platform linux/amd64,linux/arm64`, el builder compila de forma independiente los artefactos binarios para arquitectura x86 y ARM.
-2. En lugar de publicar un único manifiesto, `buildx` genera un **OCI Image Index** bajo el tag `:1.4.0` que referencia dos manifiestos concretos identificados por su digest inmutable (`sha256:aaa...` y `sha256:bbb...`).
-3. Cuando un portátil Apple Silicon o un servidor Linux x86 hacen `pull`, descargan automáticamente los bytes exactos de su CPU, eliminando errores `exec format error` en producción.
+1. **Red implícita limpia:** `api` y `db` comparten red propia automáticamente, o declaras redes explícitas (`internal: true` para `db`).
+2. **Healthcheck por servicio:** Comprueba disponibilidad real (`pg_isready`, `redis-cli ping`, HTTP `/health`), no solo si el proceso arrancó.
+3. **`up -d` vs `down`:** `docker compose up -d` levanta/actualiza todo; `docker compose down` apaga contenedores y red conservando volúmenes nombrados intactos (solo `down -v` borra volúmenes).
 
 #### Glosario del tema
-- **Image Digest (`@sha256:...`):** identificador inmutable basado en el hash del contenido de la imagen OCI; garantiza que todos los nodos descarguen exactamente los mismos bytes.
-- **Image Index (Manifest List):** descriptor OCI que agrupa múltiples manifiestos por arquitectura (`amd64`, `arm64`) bajo una sola referencia lógica.
+- **`service_healthy`:** Condición en `depends_on` que bloquea el arranque de servicios dependientes hasta que la sonda `healthcheck` de la dependencia pase con éxito.
+- **`compose.yaml`:** Nombre estándar moderno (v2+) para definir servicios, redes y volúmenes declarativamente; evita la vieja cabecera `version: '3.8'` que hoy genera advertencias.
 
 </details>
 
@@ -42,62 +45,96 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Crea un builder multi-plataforma con driver `docker-container` e inspecciona las plataformas soportadas en el manifiesto resultante:
+
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m4` · Archivo/entorno `compose.yaml` · Estado previo: arrancas limpio en `~/labs/docker/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p lab-compose && cd lab-compose`.
+
+Escribe una pila mínima con NGINX esperando al servicio de caché Redis mediante `healthcheck` real (`redis-cli ping`):
 
 ```bash
-# Crear e inicializar builder multi-arch
-docker buildx create --name multiarch --driver docker-container --use
-docker buildx inspect --bootstrap
+mkdir -p lab-compose && cd lab-compose
+cat <<'EOF' > compose.yaml
+services:
+  cache:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - interna
 
-# Compilar para amd64 y arm64 (en local con --load solo una plataforma; multi-arch requiere --push o --output type=oci)
-docker buildx build \
-  --platform linux/amd64,linux/arm64 \
-  -t ghcr.io/mi-org/api:1.0.0 \
-  --output type=oci,dest=/tmp/api-oci.tar .
+  web:
+    image: nginx:alpine
+    depends_on:
+      cache:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8092:80"
+    networks:
+      - borde
+      - interna
 
-# Inspeccionar el digest real de un manifiesto remoto
-# docker buildx imagetools inspect ghcr.io/mi-org/api:1.0.0
+networks:
+  borde:
+  interna:
+    internal: true
+EOF
+
+docker compose up -d
+docker compose ps
+docker compose down
 ```
 
-> **Trampa común:** desplegar en producción usando `:latest` o sobrescribiendo la misma etiqueta `:prod`. Si dos nodos escalan en momentos distintos tras un push, pueden terminar ejecutando versiones diferentes bajo el mismo nombre y romper rollbacks.
+> **Salida esperada:** `docker compose ps` espera a que `cache` pase a `(healthy)` antes de levantar `web`, y al final `docker compose down` detiene y limpia todo sin dejar procesos huérfanos.
+
+> **Trampa común:** Escribir `depends_on: - db` en formato lista simple esperando que `db` ya acepte conexiones SQL cuando `api` ejecute las migraciones; o correr `docker compose down -v` sin fijarte que `-v` elimina el volumen de datos de PostgreSQL en desarrollo.
+
+> **Si algo falla:**
+> - **El servicio dependiente falla el `healthcheck` antes de arrancar lento:** Aumenta `start_period: 15s` y `retries: 10` dentro de `healthcheck:` para darle margen inicial de arranque.
+
+> **Dudas frecuentes:**
+> - *¿El comando moderno lleva guion (`docker-compose`) o espacio (`docker compose`)?* Hoy es un plugin integrado **`docker compose`** (con espacio); `docker-compose` v1 en Python quedó obsoleto.
 
 #### Ejercicio verificable 1
-¿Qué error clásico de ejecución aparece cuando una imagen compilada únicamente para `linux/arm64` intenta arrancar en un nodo servidor `linux/amd64` sin emulación QEMU?
+En `compose.yaml`, ¿qué valor de `condition:` bajo `depends_on` obliga a esperar a que el `healthcheck` del servicio dependiente responda con éxito antes de arrancar el servicio siguiente?
 
-**Respuesta esperada:** exec format error
+**Respuesta esperada:** service_healthy
 </details>
 
-### Tema 2: SBOM, escaneo de vulnerabilidades y firma criptográfica (Cosign / Trivy) · Avanzado · 40 min
+### Tema 2: Variables con `.env`, perfiles por entorno y `compose watch` · Integración · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- generar un **SBOM** (*Software Bill of Materials*) en formato CycloneDX/SPDX de cualquier imagen OCI;
-- escanear paquetes OS y dependencias de aplicación buscando CVEs críticos con Trivy;
-- comprender la firma sin llaves permanentes (*keyless signing* con OIDC y Cosign) sobre el digest de la imagen.
+- parametrizar puertos, versiones y credenciales locales mediante `.env` (ignorado en `.gitignore`) y `env_file`;
+- activar servicios opcionales (como `pgadmin`, `mailpit` o herramientas de prueba) únicamente cuando se soliciten usando **`profiles:`**;
+- acelerar el flujo local de desarrollo sincronizando archivos y dependencias al vuelo con **`docker compose watch`**.
 
-> **Problema real:** aparece una vulnerabilidad crítica día cero (estilo Log4Shell o OpenSSL); sin un registro SBOM indexado por digest, el equipo tarda días entrando a cada repositorio y contenedor intentando averiguar qué versiones exactas corren en producción.
+> **Antes de seguir:** Existe una diferencia sutil: el archivo **`.env`** junto a `compose.yaml` sirve para interpolar `${VARIABLE}` dentro del propio YAML; **`env_file:`** dentro de un servicio pasa todas esas variables directamente al proceso interno del contenedor.
 
-> **Modelo mental:** un Dockerfile limpio produce una imagen pequeña, un SBOM entrega la lista exacta de ingredientes que contiene esa imagen, y Cosign sella el paquete con una firma criptográfica vinculada al workflow de GitHub Actions que la compiló.
+> **Problema real:** Metes `pgAdmin`, `Redis Commander` y `Playwright` dentro del mismo `compose.yaml`; cada vez que un compañero solo quiere levantar la API con `docker compose up`, su portátil tiene que descargar y arrancar seis herramientas de análisis extra consumiendo 4 GB de RAM.
+
+> **Modelo mental:** **`profiles:`** etiqueta servicios opcionales (como `[tools]` o `[debug]`): si alguien ejecuta `docker compose up`, solo arrancan los servicios base sin perfil; cuando alguien necesita la herramienta, corre `docker compose --profile tools up`. Y `.env` mantiene tus secretos locales fuera de Git junto con `.env.example` documentado.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Img["Imagen por Digest (@sha256)"] --> Trivy["Trivy: escaneo CVE + SBOM SPDX/CycloneDX"]
-  Trivy -->|"0 CRITICAL"| Sign["Cosign sign --yes (OIDC + Rekor)"]
-  Sign --> Verify["Cluster verifica firma antes de programar Pod"]
+  Base["Servicios núcleo (sin profile): api + db"] --> Default["docker compose up -> levanta solo núcleo"]
+  Opt["Servicios opcionales (profiles: ['tools']): adminer / pgadmin"] --> WithProf["docker compose --profile tools up -> levanta todo"]
+  Env[".env (ignorado en Git)"] -->|"Interpolación ${DB_PASS} + env_file"| Base
 ```
 
-1. El pipeline toma la imagen fijada por su digest inmutable (`@sha256`) y la analiza con **Trivy**, generando un inventario **SBOM** (SPDX o CycloneDX) y auditando vulnerabilidades CVE en paquetes del sistema y dependencias.
-2. Solo si pasa el umbral de `0 CRITICAL`, `cosign sign --yes` firma criptográficamente ese digest exacto sin llaves estáticas usando identidad **OIDC** y registro público **Rekor**.
-3. Antes de programar el Pod, el clúster verifica la firma, bloqueando imágenes alteradas (*TOCTOU*) y permitiendo localizar al instante servicios afectados ante un zero-day.
+1. **`.env.example` en Git, `.env` local:** Nunca subas contraseñas reales; comparte la plantilla con valores seguros de muestra y `${VAR:?Falta definir VAR}` para fallar rápido si falta una clave obligatoria.
+2. **Perfiles selectivos (`profiles`):** Mantiene limpio el arranque estándar mientras agrupa utilidades, seeds o tests E2E bajo demanda.
+3. **`develop.watch` (Compose v2.22+):** Sincroniza carpetas del editor sin bind mounts globales ni problemas de permisos, reconstruyendo únicamente si toca `package.json`.
 
 #### Glosario del tema
-- **SBOM (Software Bill of Materials):** inventario estructurado de todas las librerías, paquetes del sistema y licencias empaquetadas dentro de un artefacto.
-- **Cosign (Sigstore):** herramienta estándar CNCF para firmar y verificar imágenes OCI y atestaciones almacenándolas en el propio registro sin cambiar el código de la app.
+- **Compose Profile (`profiles:`):** Mecanismo declarativo para excluir servicios de `docker compose up` salvo cuando se indica explícitamente `--profile <nombre>`.
+- **`docker compose watch`:** Modo de desarrollo que observa cambios locales y sincroniza código o reinicia el servicio según reglas configuradas bajo `develop.watch`.
 
 </details>
 
@@ -105,53 +142,89 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Genera un SBOM CycloneDX y valida vulnerabilidades altas/críticas con Trivy fallando con código de salida distinto de cero si existen riesgos bloqueantes:
+
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m4` · Archivo/entorno `compose.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/docker/m4` · Ejecución: `WEB_PORT=8093`.
+
+Parametriza tu Compose con valores obligatorios en `.env` y un servicio administrativo encapsulado tras un perfil:
 
 ```bash
-# Generar inventario SBOM en JSON CycloneDX
-trivy image --format cyclonedx --output sbom.cdx.json alpine:3.20
+cat <<'EOF' > .env
+WEB_PORT=8093
+ADMINER_PORT=8094
+EOF
 
-# Bloquear CI si existen vulnerabilidades CRITICAL o HIGH ya parcheadas (--ignore-unfixed)
-trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 alpine:3.20
+cat <<'EOF' > compose.profiles.yaml
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo_local}
+
+  web:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+
+  adminer:
+    image: adminer:4
+    profiles: ["tools"]
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8090}:8080"
+EOF
+
+docker compose -f compose.profiles.yaml config --services
+docker compose -f compose.profiles.yaml --profile tools config --services
 ```
 
-> **Trampa común:** firmar una etiqueta mutable `:1.0` después del push por nombre en lugar de firmar el digest exacto (`repo/app@sha256:...`). Entre el build y la firma alguien podría sobreescribir el tag `:1.0` con una imagen alterada (*TOCTOU*).
+> **Salida esperada:** El primer `config --services` lista solo `postgres` y `web`; el segundo con `--profile tools` añade `adminer`.
+
+> **Trampa común:** Commitear el archivo `.env` lleno de llaves al repositorio para que Compose funcione "directo al clonar". Versiona siempre `.env.example` y agrega `.env` a `.gitignore` (y si un secreto real es obligatorio, usa `${API_KEY:?Debes definir API_KEY en .env}`).
+
+> **Si algo falla:**
+> - **Compose sustituye `${VAR}` con cadena vacía:** Verifica que el `.env` esté en la misma carpeta que `compose.yaml` o pásalo con `--env-file ruta/.env`.
+
+> **Dudas frecuentes:**
+> - *¿Puedo tener un `compose.override.yaml` automático para desarrollo?* Sí: Compose lee automáticamente `compose.yaml` + `compose.override.yaml` si existe (para puertos locales extra), mientras en producción lanzas `docker compose -f compose.yaml up -d`.
 
 #### Ejercicio verificable 2
-¿Qué formato estándar de inventario enumera todas las librerías y paquetes incluidos dentro de una imagen de contenedor para auditar rápidamente qué despliegues están afectados ante un nuevo CVE?
+En un archivo `compose.yaml` con un servicio marcado bajo `profiles: ["debug"]`, ¿qué bandera debes pasarle a `docker compose` para que ese servicio también se inicie?
 
-**Respuesta esperada:** SBOM|Software Bill of Materials
+**Respuesta esperada:** --profile debug
 </details>
 
-### Tema 3: Operación en vivo: Healthchecks reales, rotación de logs y depuración · Intermedio · 35 min
+### Tema 3: Pila local completa con servicios cloud emulados (Floci AWS en Docker) · Integración · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- escribir `HEALTHCHECK` eficientes en contenedor sin depender de herramientas externas pesadas como `curl`;
-- evitar que el driver de logs `json-file` llene el disco del servidor configurando `max-size` y `max-file`;
-- diagnosticar en vivo uso de CPU/memoria (`docker stats`), eventos OOM (`docker inspect`) y señales de apagado (`SIGTERM`).
+- combinar una base de datos real, caché y emulador cloud local (**Floci AWS** en puerto `4566`) dentro del mismo `compose.yaml`;
+- verificar disponibilidad de Floci mediante su endpoint oficial `/_floci/health` en `healthcheck`;
+- conectar herramientas CLI o SDK apuntando a `--endpoint-url=http://localhost:4566` sin depender de cuentas cloud reales ni tarjeta de crédito.
 
-> **Problema real:** un servidor Linux se queda al 100 % de disco después de dos semanas aunque las bases de datos apenas ocupan 2 GB; al buscar con `du`, encuentras un archivo `*-json.log` de 48 GB dentro de `/var/lib/docker/containers/` porque Docker por defecto jamás rota logs sin límites configurados.
+> **Antes de seguir:** Muchos sistemas reales integran S3, colas SQS o DynamoDB. En lugar de desplegar a AWS en cada prueba lenta, puedes levantar **Floci** (`floci/floci:latest`) dentro de Compose respondiendo en el puerto estándar `4566`.
 
-> **Modelo mental:** Docker trata `stdout`/`stderr` del PID 1 como el flujo oficial de registros, y también envía `SIGTERM` exactamente al **PID 1** al hacer `docker stop`. Si tu script de entrada corre un shell `sh -c` que no reenvía señales, Docker espera 10 segundos y mata la app a la fuerza con `SIGKILL`, corrompiendo peticiones abiertas.
+> **Problema real:** Desarrolladores novatos crean cuentas personales de cloud para probar subir un archivo a S3 o enviar mensajes a una cola, dejan recursos encendidos y amanecen con facturas inesperadas o claves filtradas; otros prueban con mocks falsos en memoria que no validan llamadas reales del SDK.
+
+> **Modelo mental:** Levantar **Floci** en Docker Compose convierte tu laptop en una mini-nube aislada y desechable: tu aplicación cambia únicamente la variable `AWS_ENDPOINT_URL=http://floci:4566` dentro de Compose (o `http://localhost:4566` desde tu terminal) y conversa usando el protocolo HTTP real de AWS sin salir de tu máquina.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Stop["docker stop"] -->|"SIGTERM"| Pid1["PID 1 (exec node server.js o tini)"]
-  Pid1 -->|"Cierre ordenado < 10s"| Exit["Salida limpia 0 (sin SIGKILL)"]
-  Stdout["stdout/stderr"] -->|"json-file max-size=10m max-file=3"| Disk["Disco acotado <= 30 MB/contenedor"]
+  CLI["Tu terminal / API local"] -->|"AWS_ENDPOINT_URL=http://localhost:4566"| Floci["Contenedor floci/floci:latest (:4566)"]
+  Floci -->|"Healthcheck"| Health["GET /_floci/health -> 200 OK"]
+  Floci --> Data["Volumen persistente local S3 / SQS / DynamoDB"]
 ```
 
-Durante un apagado con `docker stop`, el motor envía `SIGTERM` directamente al **PID 1**; usar la forma JSON exec (`["node", "server.js"]`) o `tini` en lugar de `sh -c` permite que la app drene peticiones abiertas y termine con código `0` en menos de 10 segundos sin ser abatida por `SIGKILL`. Simultáneamente, todo lo emitido por `stdout`/`stderr` pasa al driver `json-file` acotado con `max-size=10m` y `max-file=3`, limitando el espacio a 30 MB por contenedor para impedir que archivos `*-json.log` saturen el disco del servidor.
+1. **Puerto único `4566`:** Expone los servicios emulados AWS detrás de un solo endpoint unificado.
+2. **Verificación `/_floci/health`:** Permite comprobar que el motor local ya aceptará comandos `aws` o llamadas del SDK.
+3. **Aislamiento de credenciales de prueba:** Usa llaves ficticias (`test` / `test`) configuradas localmente únicamente contra `4566`.
 
 #### Glosario del tema
-- **PID 1 en contenedor:** primer proceso arrancado por `ENTRYPOINT`/`CMD`, encargado de recibir `SIGTERM` y recoger procesos zombis; conviene usar formato JSON exec (`["node", "server.js"]`) y no forma shell.
-- **OOMKilled:** estado marcado por el kernel cuando un contenedor supera su límite `--memory` y el kernel lo mata (`exit code 137`).
+- **Floci (`floci/floci`):** Emulador ligero en contenedor Docker para practicar servicios AWS (S3, SQS, DynamoDB, KMS, etc.) de forma totalmente local y reproducible.
+- **`--endpoint-url`:** Bandera de AWS CLI y propiedad `AWS_ENDPOINT_URL` en SDKs que redirige peticiones hacia un servidor local (`http://localhost:4566`) en vez de `amazonaws.com`.
 
 </details>
 
@@ -159,45 +232,59 @@ Durante un apagado con `docker stop`, el motor envía `SIGTERM` directamente al 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Configura rotación automática de logs en Compose y forma JSON exec correcta en `Dockerfile`:
 
-```yaml
-services:
-  api:
-    image: mi-api:1.0.0
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-```
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m4` · Archivo/entorno `compose.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/docker/m4` · Ejecución: `services:`.
 
-```dockerfile
-# Forma exec correcta: Node es PID 1 y recibe SIGTERM directo (sin sh -c)
-HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-
-CMD ["node", "dist/server.js"]
-```
-
-Inspecciona si un contenedor murió por falta de memoria (`OOMKilled`) tras un reinicio:
+Declara Floci dentro de tu `compose.floci.yaml` con su endpoint de salud oficial `/_floci/health` y verifica con `curl` y `docker compose config`:
 
 ```bash
-docker inspect --format='OOM={{.State.OOMKilled}} ExitCode={{.State.ExitCode}}' <container_id>
+cat <<'EOF' > compose.floci.yaml
+services:
+  floci:
+    image: floci/floci:latest
+    ports:
+      - "127.0.0.1:4566:4566"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4566/_floci/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+EOF
+
+docker compose -f compose.floci.yaml config
 ```
 
-> **Trampa común:** escribir `CMD node server.js` en forma *shell* en lugar de `CMD ["node", "server.js"]`. La forma shell envuelve tu app dentro de `/bin/sh -c`, haciendo que `sh` sea el PID 1 e ignore o no reenvíe `SIGTERM` a Node/Java, retrasando cada deploy 10 segundos por timeout hasta `SIGKILL`.
+Para levantarlo y probarlo desde tu terminal con AWS CLI (cuando tengas `aws` instalado):
+
+```bash
+# docker compose -f compose.floci.yaml up -d
+# curl -s http://localhost:4566/_floci/health
+# AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test aws s3 ls --endpoint-url=http://localhost:4566
+```
+
+> **Salida esperada:** `docker compose config` valida el esquema completo del servicio `floci`, y al levantarlo `http://localhost:4566/_floci/health` devuelve HTTP `200 OK`.
+
+> **Trampa común:** Olvidar pasar `--endpoint-url=http://localhost:4566` (o `AWS_ENDPOINT_URL`) cuando tienes credenciales locales configuradas, enviando comandos hacia una cuenta real de AWS o fallando con credenciales inválidas.
+
+> **Si algo falla:**
+> - **`/_floci/health` tarda los primeros segundos tras `up -d`:** El arranque inicial toma entre 10 y 35 segundos dependiendo de la máquina; usa `docker compose logs -f floci` y espera a que el estado marque `(healthy)`.
+
+> **Dudas frecuentes:**
+> - *¿Si uso Floci local necesito tarjeta de crédito en AWS?* No; corre 100 % en Docker dentro de tu computador.
 
 #### Ejercicio verificable 3
-Si un contenedor termina abruptamente con código de salida `137` (`128 + 9`), ¿qué campo de `docker inspect` debes revisar inmediatamente para confirmar si fue detenido por superar el límite de RAM asignado?
+¿Qué ruta HTTP dentro del puerto `4566` verifica el estado saludable del contenedor `floci/floci:latest`?
 
-**Respuesta esperada:** OOMKilled|.State.OOMKilled
+**Respuesta esperada:** /_floci/health
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Cierra el track Docker aplicando los controles de producción sobre tu imagen de API:
-- Genera su SBOM con Trivy y comprueba 0 vulnerabilidades `CRITICAL` parcheadas;
-- Cambia `CMD` a forma JSON exec, configura rotación `max-size`/`max-file` en `docker-compose.yml` y demuestra con un log o trap que `SIGTERM` llega en <1s al proceso principal.
+Cierra la capa de Compose configurando:
+1. Un `compose.yaml` con una app web dependiendo de Redis o Postgres mediante `condition: service_healthy`.
+2. Variables en `.env` (con `.env.example` documentado) y un servicio administrativo bajo `profiles: ["tools"]`.
+3. Validación sin errores con `docker compose config`, arranque limpio con `up -d` y verificación con `docker compose ps`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pila compose.yaml multi-servicio con healthchecks reales, perfiles opcionales y Floci local validado* en `~/labs/docker/m4`. En el [Módulo 5: Multi-Stage y BuildKit](/curso/docker/5) tomarás exactamente esta base para construir **Optimización avanzada, Multi-Stage y BuildKit moderno**.

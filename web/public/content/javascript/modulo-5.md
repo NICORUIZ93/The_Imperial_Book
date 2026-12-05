@@ -1,10 +1,10 @@
-# Módulo 5: Asincronía I — Event Loop y Promesas
+# Módulo 5: El DOM y eventos del navegador
 
+> **De dónde venimos:** En el [Módulo 4: Arrays funcionales](/curso/javascript/4) cerraste *Pipeline de transformación de datos (CSV→JSON agregado) usando solo métodos funcionales*. Ahora abres `~/labs/javascript/m5` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **El DOM y eventos del navegador**.
 
 ## Aprende construyendo
 
-
-### Tema 1: El Event Loop · Intermedio · 35 min
+### Tema 1: Selección y manipulación del DOM · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -13,29 +13,19 @@
 
 Al finalizar este tema podrás:
 
-- Predecir el orden exacto de ejecución entre código síncrono, cola de microtareas (*microtasks*) y cola de tareas (*macrotasks*).
-- Explicar cómo el *Event Loop* coordina la pila de llamadas (*Call Stack*) con las colas asíncronas.
-- Identificar bucles o cálculos pesados que bloquean el hilo principal e impiden repintar la interfaz.
+- Seleccionar nodos del DOM con `querySelector`, validar su existencia y construir listas dinámicas usando `DocumentFragment` para agrupar inserciones.
+- Renderizar datos externos de forma segura con `textContent` en lugar de `innerHTML`, neutralizando payloads de inyección HTML/XSS.
+- Reemplazar el contenido de un contenedor en una sola operación con `replaceChildren()` sin duplicar elementos en re-renderizados.
 
-> **Problema real:** Un botón actualiza un estado y luego ejecuta una promesa encadenada mientras un `setTimeout(..., 0)` limpia el indicador; como las microtareas vacían su cola antes del siguiente *macrotask* y antes del repintado del navegador, el spinner desaparece antes de mostrarse o el orden de logs contradice lo esperado.
+> **Problema real:** Una lista de entregas construida concatenando cadenas en `innerHTML` ejecuta un ataque XSS cuando el número de guía contiene `<img src=x onerror=alert(1)>`, y además provoca múltiples recálculos de layout al insertar cada `<li>` uno por uno directamente en el documento vivo.
 
-> **Modelo mental:** El *Event Loop* sigue un ciclo estricto: 1) vacía por completo el *Call Stack* síncrono; 2) vacía **todas** las microtareas pendientes (`Promise.then`, `queueMicrotask`), incluso las encoladas por otras microtareas; 3) opcionalmente permite renderizar al navegador; 4) toma **una** macrotarea (`setTimeout`, eventos de I/O) y repite el ciclo.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    STACK["Call stack: 1, 4"] --> MICRO["Microtasks: 3"] --> MACRO["Macrotask: 2"] --> LOOP["Siguiente ciclo"]
-```
-
-1. **Vaciamiento síncrono del *Call Stack*:** Primero se ejecuta todo el código síncrono de principio a fin (imprimiendo `1` y `4`), registrando las promesas en la cola de microtareas y los timers en la cola de macrotareas.
-2. **Drenaje completo de *Microtasks*:** En cuanto el *Call Stack* queda vacío, el *Event Loop* ejecuta **todas** las microtareas pendientes (`Promise.then`, `queueMicrotask` — imprimiendo `3`), incluso antes de ceder el paso a un repintado o a un timer.
-3. **Una *Macrotask* por vuelta:** Solo cuando la cola de microtareas está vacía, toma una *macrotask* (`setTimeout` — imprimiendo `2`) y repite el ciclo.
+> **Modelo mental:** El DOM es un árbol vivo conectado al motor de renderizado del navegador: cada mutación directa puede disparar cálculos de estilo y layout (*reflow*); construir los nodos dentro de un `DocumentFragment` desconectado y volcarlos de una sola vez con `replaceChildren()` reduce el trabajo del navegador, mientras que `textContent` asigna nodos de texto puros sin invocar al parser HTML.
 
 #### Glosario del tema
 
-- **Event Loop:** Bucle coordinador del runtime que despacha tareas pendientes hacia el *Call Stack* cuando este queda vacío.
-- **Microtask Queue:** Cola de alta prioridad (callbacks de `Promise`, `queueMicrotask`) que se vacía por completo tras cada turno síncrono antes de pasar a la siguiente tarea.
-- **Macrotask (Task):** Unidad de trabajo independiente (como `setTimeout`, `setInterval` o un evento del usuario) atendida una por vuelta del *Event Loop*.
+- **DocumentFragment:** Contenedor ligero en memoria fuera del árbol activo del documento que permite ensamblar múltiples nodos antes de insertarlos en una única operación.
+- **`textContent`:** Propiedad que lee o escribe texto plano en un nodo sin interpretar etiquetas HTML, previniendo inyección de scripts.
+- **`replaceChildren()`:** Método del DOM que elimina los hijos existentes de un contenedor e inserta los nuevos nodos en una sola llamada atómica.
 
 </details>
 
@@ -44,39 +34,83 @@ flowchart LR
 
 #### Implementación paso a paso
 
-```anatomy
-event-loop-dispatcher
-```
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno `src/main.js` · Estado previo: arrancas limpio en `~/labs/javascript/m5` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-dom`.
 
 ```bash
-mkdir ejemplo-event-loop
-cd ejemplo-event-loop
+mkdir ejemplo-dom
+cd ejemplo-dom
 npm init -y
-mkdir src
+npm install --save-dev vite
+npm pkg set type=module scripts.dev="vite"
+mkdir -p src/ui
+touch index.html
 ```
 
-```javascript
-console.log('A: código síncrono');
-setTimeout(() => console.log('B: tarea del temporizador'), 0);
-Promise.resolve().then(() => console.log('C: microtarea'));
-console.log('D: fin síncrono');
+```html
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entregas</title>
+  </head>
+  <body>
+    <ul id="guias" aria-live="polite"></ul>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
+```
+
+```js
+export function renderGuias(lista, guias) {
+  // El fragmento permanece fuera del documento hasta estar completo.
+  const fragmento = document.createDocumentFragment();
+
+  for (const guia of guias) {
+    const elemento = document.createElement("li");
+    elemento.dataset.numero = guia.numero;
+
+    const numero = document.createElement("strong");
+    // textContent trata cualquier valor externo como texto, no como HTML.
+    numero.textContent = guia.numero;
+    elemento.append(numero, ` — ${guia.estado}`);
+    fragmento.append(elemento);
+  }
+
+  // replaceChildren evita duplicar filas al volver a renderizar.
+  lista.replaceChildren(fragmento);
+}
+```
+
+```js
+import { renderGuias } from "./ui/render-guias.js";
+
+const guias = [
+  { numero: "RF-101", estado: "CREADA" },
+  { numero: "RF-102", estado: "EN_RUTA" },
+  { numero: "<img src=x onerror=alert(1)>", estado: "REVISAR" },
+];
+
+const lista = document.querySelector("#guias");
+if (!lista) throw new Error("No existe #guias en index.html");
+renderGuias(lista, guias);
 ```
 
 ```bash
-node src/event-loop.js
+npm run dev
 ```
 
-> **Trampa común:** Asumir que `setTimeout(fn, 0)` se ejecuta inmediatamente después del código actual o antes que un `.then()`: el temporizador va a la cola de macrotareas, por lo que cualquier microtarea pendiente correrá primero.
+> **Trampa común:** Usar `innerHTML` para insertar datos que provienen de una API o de un usuario confiando en que "solo serán códigos alfanuméricos"; en cuanto llega un valor como `<img src=x onerror=alert(1)>`, el navegador parsea la etiqueta y ejecuta JavaScript arbitrario.
 
 #### Ejercicio verificable 1
 
-Al ejecutar `node src/event-loop.js`, ¿en qué orden exacto se imprimen las letras `A`, `B`, `C` y `D`?
+En el ejemplo de `src/main.js`, la tercera guía tiene `numero: "<img src=x onerror=alert(1)>"`. ¿Qué se muestra en pantalla al ejecutar `renderGuias(lista, guias)` y por qué no se dispara `alert(1)`?
 
-**Respuesta esperada:** Se imprimen `A: código síncrono`, `D: fin síncrono`, `C: microtarea` y por último `B: tarea del temporizador`, porque primero termina todo lo síncrono, luego se vacía la cola de microtareas y al final se ejecuta la macrotarea del `setTimeout`.
+**Respuesta esperada:** Se muestra literalmente el texto `<img src=x onerror=alert(1)> — REVISAR` dentro del `<li>` y no se ejecuta ningún script, porque `numero.textContent = guia.numero` inserta caracteres literales sin pasar por el parser HTML del navegador.
 
 </details>
 
-### Tema 2: Promesas · Intermedio · 45 min
+### Tema 2: Delegación de eventos · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -85,63 +119,29 @@ Al ejecutar `node src/event-loop.js`, ¿en qué orden exacto se imprimen las let
 
 Al finalizar este tema podrás:
 
-- Crear promesas con `new Promise((resolve, reject) => ...)` garantizando una única transición de estado (`fulfilled` o `rejected`).
-- Encadenar `.then()`, `.catch()` y `.finally()` propagando valores o errores de forma controlada.
-- Normalizar funciones que pueden lanzar síncronamente o devolver una promesa mediante `Promise.try`.
+- Delegar clics de múltiples botones dinámicos a un único listener en el contenedor padre aprovechando el burbujeo (*event bubbling*).
+- Localizar con seguridad el botón accionado y su fila contenedora mediante `event.target.closest(...)` comprobando pertenencia con `lista.contains(boton)`.
+- Devolver una función de limpieza (`removeEventListener`) para evitar listeners huérfanos al desmontar la vista.
 
-> **Problema real:** Una función de validación lanza `throw new Error(...)` de forma síncrona antes de retornar una `Promise`; el llamador confía en `validar().catch(mostrarError)` y la aplicación falla con una excepción no capturada porque el `throw` ocurrió fuera de la cadena de promesas.
+> **Problema real:** Una tabla de entregas registra un `addEventListener("click")` individual en cada botón al renderizar; cuando se añaden nuevas filas con `insertAdjacentHTML` los nuevos botones no responden, y al re-renderizar la lista quedan decenas de listeners retenidos en memoria.
 
-> **Modelo mental:** Una `Promise` es una máquina de estados inmutable de un solo disparo: nace en `pending` y pasa exactamente una vez a `fulfilled` (con valor) o `rejected` (con motivo). Su ejecutor corre síncronamente al instanciarla, pero cualquier reacción registrada con `.then`/`.catch`/`.finally` siempre se agenda como *microtask* asíncrona.
-
-#### LA ANALOGÍA
-**Conceptos clave:** estados de una promesa (pending/fulfilled/rejected), `new Promise`, `.then`/`.catch`.
-
-Una Promesa representa un valor que estará disponible en algún momento futuro, encapsulando el resultado (aún desconocido) de una operación asíncrona en uno de tres estados posibles: `pending` (pendiente, el resultado aún no está disponible), `fulfilled` (cumplida, la operación tuvo éxito y hay un valor resultante disponible), o `rejected` (rechazada, la operación falló y hay una razón de error disponible). Una vez que una Promesa transiciona de `pending` a `fulfilled` o `rejected`, su estado queda fijo permanentemente; no puede volver a `pending` ni cambiar de un estado resuelto a otro, una garantía fundamental que hace el comportamiento de las Promesas predecible y componible.
-
-Crear una Promesa manualmente con `new Promise((resolve, reject) => {...})` es útil principalmente para envolver APIs basadas en callbacks (el patrón anterior a las Promesas, dominante en el Node.js clásico) en una interfaz basada en Promesas: la función ejecutora recibe dos funciones, `resolve` y `reject`, y se invoca inmediata y síncronamente al crear la Promesa; invocar `resolve(valor)` dentro de esa función transiciona la Promesa a `fulfilled` con ese valor, mientras que invocar `reject(razon)` la transiciona a `rejected`. Este patrón de "promisificar" una API de callbacks es exactamente el mecanismo detrás de utilidades como `util.promisify` en Node.js.
-
-Un problema relacionado aparece cuando una función puede fallar de forma síncrona (lanzando una excepción) o asíncrona (devolviendo una Promesa rechazada): llamarla directamente (`funcion().catch(...)` o `Promise.resolve(funcion())`) no captura el lanzamiento síncrono, que escapa antes de llegar al `.catch`. Desde ECMAScript 2025, `Promise.try(funcion, ...args)` ejecuta la función inmediatamente y normaliza los tres casos —valor síncrono, excepción síncrona o Promesa— en una única Promesa:
-
-```javascript
-function buscarGuiaSincronaOAsincrona(codigo) {
-  if (!codigo.startsWith('RF-')) throw new Error('código inválido'); // lanzamiento síncrono
-  return buscarGuia(codigo); // puede devolver una Promesa
-}
-
-Promise.try(buscarGuiaSincronaOAsincrona, '101')
-  .catch(error => console.error(error.message)); // captura también el throw síncrono
-```
-
-**Versión mínima:** `Promise.try` existe desde Node.js 23 (en la práctica, Node.js 24 LTS). En Node.js 22 obtienes `TypeError: Promise.try is not a function`; allí usa el equivalente `new Promise(resolve => resolve(buscarGuiaSincronaOAsincrona('101')))`, cuyo ejecutor también convierte el `throw` síncrono en rechazo.
-
-`.then(callbackExito, callbackError)` registra callbacks que se ejecutarán cuando la Promesa se resuelva (en cualquiera de sus dos estados finales); `.catch(callbackError)` es azúcar sintáctica equivalente a `.then(undefined, callbackError)`, específicamente para manejar el caso de rechazo sin necesitar también manejar el éxito en la misma llamada. Encadenar múltiples `.then()` es posible porque cada `.then()` devuelve, a su vez, una nueva Promesa, que se resuelve con el valor que devuelve el callback (o se encadena automáticamente si el callback a su vez devuelve otra Promesa), permitiendo componer secuencias de operaciones asíncronas dependientes de forma lineal y legible.
-
-Es importante distinguir claramente entre el momento en que se crea una Promesa (que ejecuta su función ejecutora de forma síncrona e inmediata) y el momento en que se resuelve (que puede ocurrir de forma asíncrona, mucho después, cuando la operación subyacente finalmente completa); esta distinción es la raíz de por qué las callbacks registradas con `.then()` siempre se ejecutan como microtasks, incluso si la Promesa ya estaba resuelta en el momento exacto de registrar el callback, nunca de forma síncrona e inmediata en esa misma línea de código.
-
-**Analogía:** una Promesa es como un recibo que te entrega una tintorería al dejar ropa para lavar: el recibo (la Promesa) existe inmediatamente, en estado "pendiente", y representa el compromiso de que en algún momento futuro la ropa (el valor) estará lista (`fulfilled`) o habrá un problema que impidió completarla (`rejected`); el estado final del recibo, una vez determinado, no vuelve a cambiar.
-
-**Diagrama:**
-
-```mermaid
-stateDiagram-v2
-    [*] --> pending
-    pending --> fulfilled: resolve(valor)
-    pending --> rejected: reject(error)
-    fulfilled --> [*]
-    rejected --> [*]
-```
-
-#### CÓMO FUNCIONA
-
-1. **Nacimiento inmediato en `pending`:** Al construir `new Promise((resolve, reject) => ...)`, su función ejecutora corre síncronamente y la promesa nace en estado `pending` como compromiso de un resultado futuro.
-2. **Transición única e irreversible (`settled`):** Invocar `resolve(valor)` la pasa definitivamente a `fulfilled`, mientras `reject(error)` (o un `throw` dentro del ejecutor o de `Promise.try`) la pasa a `rejected`; cualquier llamada posterior a `resolve`/`reject` se ignora.
-3. **Reacción siempre asíncrona:** Cada `.then()` o `.catch()` devuelve una nueva promesa encadenable y programa sus callbacks en la cola de microtareas, incluso si la promesa ya estaba asentada.
+> **Modelo mental:** Cuando el usuario hace clic en un elemento (o en un `<span>`/icono dentro de un botón), el evento nace en `event.target` y sube por sus ancestros hasta `document` (*bubbling*); un único listener en el `<ul>` intercepta todos los clics —incluso de filas creadas después— y usa `closest()` para encontrar el ancestro interactivo exacto.
 
 #### Glosario del tema
 
-- **Settled (asentada):** Estado definitivo de una promesa cuando deja de estar `pending` (ya sea `fulfilled` o `rejected`) y su resultado no puede volver a cambiar.
-- **Encadenamiento (`.then`):** Mecanismo por el cual cada `.then()` devuelve una nueva promesa resuelta con el valor retornado (o desenvuelta si retorna otra promesa).
-- **`Promise.try`:** Utilidad ES2025 que ejecuta una función y envuelve tanto su retorno síncrono/asíncrono como cualquier `throw` síncrono en una sola promesa.
+- **Event bubbling (burbujeo):** Fase de propagación en la que un evento DOM asciende desde el nodo origen (`event.target`) hacia sus ancestros hasta la raíz.
+- **Delegación de eventos:** Patrón que adjunta un solo listener a un contenedor padre estable para gestionar eventos de múltiples hijos presentes y futuros.
+- **`Element.closest(selector)`:** Método que recorre el propio elemento y sus ancestros hacia arriba devolviendo la primera coincidencia con el selector CSS o `null`.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart BT
+    BUTTON["botón dentro de una guía"] --> LI["li[data-numero]"] --> LIST["ul: único listener"]
+```
+
+1. **Burbujeo desde el elemento pulsado (*bubbling*):** Al hacer clic en un botón dentro de una fila de guía, el evento nace en ese botón (`event.target`) y asciende hacia `li[data-numero]` y luego hasta el `<ul>` padre.
+2. **Un único listener en el contenedor `<ul>`:** En vez de registrar cientos de `addEventListener` por cada botón, el listener en `<ul>` intercepta todos los clics y verifica con `event.target.closest('button')` si provienen de un botón válido y con `closest('li[data-numero]')` a qué guía pertenecen.
+3. **Menos memoria y soporte automático para filas dinámicas:** Cualquier fila nueva añadida después al `<ul>` funciona inmediatamente sin registrar listeners extra y sin acumular fugas al re-renderizar.
 
 </details>
 
@@ -149,52 +149,65 @@ stateDiagram-v2
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```javascript
-function buscarGuiaSincronaOAsincrona(codigo) {
-  if (!codigo.startsWith('RF-')) throw new Error('código inválido'); // lanzamiento síncrono
-  return buscarGuia(codigo); // puede devolver una Promesa
-}
 
-Promise.try(buscarGuiaSincronaOAsincrona, '101')
-  .catch(error => console.error(error.message)); // captura también el throw síncrono
-```
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno terminal en `~/labs/javascript/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir ejemplo-eventos-dom`.
 
 ```bash
-mkdir ejemplo-promesa
-cd ejemplo-promesa
+mkdir ejemplo-eventos-dom
+cd ejemplo-eventos-dom
 npm init -y
 mkdir src
+touch index.html
 ```
 
-```javascript
-function buscarGuia(codigo) {
-  return new Promise((resolve, reject) => {
-    if (!codigo.startsWith('RF-')) return reject(new Error('código inválido'));
-    resolve({ codigo, estado: 'EN_RUTA' });
-  });
-}
+```js
+export function delegarAcciones(lista, alSeleccionar) {
+  const manejarClick = (event) => {
+    // closest tolera que el clic ocurra en un icono dentro del botón.
+    const boton = event.target.closest("button[data-action]");
+    if (!boton || !lista.contains(boton)) return;
 
-buscarGuia('RF-101')
-  .then(guia => console.log(guia.estado))
-  .catch(error => console.error(error.message))
-  .finally(() => console.log('consulta terminada'));
+    const fila = boton.closest("li[data-numero]");
+    if (!fila) return;
+
+    alSeleccionar({ accion: boton.dataset.action, numero: fila.dataset.numero });
+  };
+
+  lista.addEventListener("click", manejarClick);
+  // Devolver cleanup permite desmontar la vista sin dejar listeners vivos.
+  return () => lista.removeEventListener("click", manejarClick);
+}
+```
+
+```js
+import { delegarAcciones } from "./ui/eventos-guias.js";
+
+const dejarDeEscuchar = delegarAcciones(lista, ({ accion, numero }) => {
+  console.log(`ACCIÓN ${accion} PARA ${numero}`);
+});
+
+// La fila añadida después queda cubierta por el listener del contenedor.
+lista.insertAdjacentHTML(
+  "beforeend",
+  '<li data-numero="RF-103"><button data-action="entregar">Entregar RF-103</button></li>',
+);
 ```
 
 ```bash
-node src/promesa.js
+npm run dev
 ```
 
-> **Trampa común:** Olvidar el `return` antes de `reject(...)` dentro de `new Promise`: si hay código debajo, seguirá ejecutándose después de llamar a `reject` (aunque la segunda llamada a `resolve`/`reject` sea ignorada silenciosamente).
+> **Trampa común:** Comparar `event.target.matches("button[data-action]")` en lugar de usar `event.target.closest("button[data-action]")`; si el botón contiene un `<span>` o un icono SVG interno, el clic sobre el icono hace que `event.target` sea el icono y la acción se ignora silenciosamente.
 
 #### Ejercicio verificable 2
 
-En `src/promesa.js`, si invocas `buscarGuia('999')`, ¿qué bloques entre `.then()`, `.catch()` y `.finally()` se ejecutan y en qué orden?
+En `delegarAcciones`, ¿para qué sirve la comprobación `!lista.contains(boton)` después de `event.target.closest("button[data-action]")`?
 
-**Respuesta esperada:** Se omite `.then()`, se ejecuta `.catch()` imprimiendo `'código inválido'` y finalmente se ejecuta `.finally()` imprimiendo `'consulta terminada'`.
+**Respuesta esperada:** Garantiza que el botón encontrado esté realmente dentro de la lista que administra ese listener y no en un ancestro exterior (en caso de que `lista` estuviera anidada dentro de otro botón o componente con `data-action`).
 
 </details>
 
-### Tema 3: Promise.all, allSettled, race y any · Avanzado · 40 min
+### Tema 3: Formularios y validación nativa · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -203,33 +216,19 @@ En `src/promesa.js`, si invocas `buscarGuia('999')`, ¿qué bloques entre `.then
 
 Al finalizar este tema podrás:
 
-- Elegir entre `Promise.all`, `Promise.allSettled`, `Promise.race` y `Promise.any` según la tolerancia a fallos.
-- Construir patrones de *timeout* con `Promise.race` y reportes parciales con `Promise.allSettled`.
-- Evitar rechazos tempranos no deseados cuando varias operaciones independientes corren en paralelo.
+- Declarar restricciones de entrada con HTML nativo (`required`, `pattern`, `type="number"`, `min`, `step`) y asociar ayuda contextual con `aria-describedby`.
+- Personalizar los mensajes de error con la Constraint Validation API (`setCustomValidity`, `reportValidity`) sin bloquear permanentemente el campo.
+- Extraer valores tipados con `FormData` y justificar por qué la validación en cliente mejora la UX pero nunca sustituye la validación en el servidor.
 
-> **Problema real:** Un dashboard carga 4 paneles en paralelo con `Promise.all`; un fallo menor en el servicio de notificaciones rechaza toda la vista y oculta los otros 3 paneles que sí respondieron correctamente, cuando debía usar `Promise.allSettled`.
+> **Problema real:** Un formulario define `setCustomValidity("Formato inválido")` al detectar un error, pero olvida limpiarlo en el evento `input`; aunque el usuario corrija el código a `RF-200`, el navegador sigue bloqueando el envío como si el campo continuara inválido.
 
-> **Modelo mental:** Todos los combinadores reciben un iterable de promesas que ya están corriendo en paralelo (la concurrencia ocurre al iniciarlas, no dentro del combinador) y difieren únicamente en su condición de cierre: `all` falla rápido al primer rechazo; `allSettled` espera a todas devolviendo `{ status, value | reason }`; `race` adopta el primer estado (éxito o error); `any` espera al primer éxito y solo rechaza con `AggregateError` si todas fallan.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    ASK{"¿Qué resultado necesita el llamador?"}
-    ASK -->|"todos o ninguno"| ALL["Promise.all"]
-    ASK -->|"reporte de cada operación"| SETTLED["Promise.allSettled"]
-    ASK -->|"primera finalizada"| RACE["Promise.race"]
-    ASK -->|"primera exitosa"| ANY["Promise.any"]
-```
-
-1. **Todo o nada (`Promise.all`) frente a reporte completo (`Promise.allSettled`):** Usa `Promise.all` cuando necesitas todos los resultados y un solo fallo debe abortar (*fail-fast*); usa `Promise.allSettled` (por ejemplo en un dashboard de varios paneles) para recoger el estado `fulfilled` o `rejected` de cada operación sin perder las exitosas.
-2. **Primera en terminar (`Promise.race`):** Resuelve o rechaza con la primera promesa que se asiente, útil para imponer *timeouts* compitiendo una petición contra un temporizador.
-3. **Primera exitosa (`Promise.any`):** Ignora rechazos individuales hasta obtener el primer éxito (ideal para espejos o cachés redundantes) y solo falla con `AggregateError` si todas rechazan.
+> **Modelo mental:** Cada control de formulario mantiene un estado interno `ValidityState` evaluado por el navegador; llamar a `setCustomValidity(mensaje)` marca `customError = true` hasta que se restablezca con cadena vacía `""`, y `new FormData(formulario)` captura en un mapa todos los controles con atributo `name` como strings (que deben convertirse explícitamente, como `Number(...)` para valores numéricos).
 
 #### Glosario del tema
 
-- **Fail-fast (`Promise.all`):** Estrategia que rechaza la promesa combinada en el instante en que cualquiera de las promesas de entrada es rechazada.
-- **`Promise.allSettled`:** Combinador que espera a que todas las promesas terminen y entrega un array de resultados individuales (`fulfilled` o `rejected`).
-- **`AggregateError`:** Error compuesto que agrupa los múltiples motivos de rechazo cuando todas las promesas pasadas a `Promise.any` fallan.
+- **Constraint Validation API:** Interfaz nativa del navegador (`reportValidity`, `setCustomValidity`, `ValidityState`) para validar formularios y mostrar mensajes accesibles.
+- **`FormData`:** Estructura que recopila los pares clave-valor de un `<form>` a partir del atributo `name` de cada control.
+- **Validación en doble frontera:** Principio de seguridad donde el cliente valida para dar retroalimentación inmediata y el servidor vuelve a validar porque el cliente siempre es manipulable.
 
 </details>
 
@@ -238,42 +237,63 @@ flowchart TD
 
 #### Implementación paso a paso
 
-```bash
-mkdir ejemplo-combinadores
-cd ejemplo-combinadores
-npm init -y
-mkdir src
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno `src/index.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir ejemplo-formularios`.
+
+```html
+<form id="nueva-guia">
+  <label for="numero">Número de guía</label>
+  <input id="numero" name="numero" required pattern="RF-[0-9]+"
+         aria-describedby="ayuda-numero" />
+  <small id="ayuda-numero">Ejemplo: RF-200</small>
+  <label for="peso">Peso en kg</label>
+  <input id="peso" name="peso" type="number" min="0.1" step="0.1" required />
+  <button>Crear entrega</button>
+</form>
 ```
 
-```javascript
-const ok = Promise.resolve('ubicación');
-const falla = Promise.reject(new Error('foto no disponible'));
+```bash
+mkdir ejemplo-formularios
+cd ejemplo-formularios
+npm init -y
+mkdir src
+touch index.html
+```
 
-const resultados = await Promise.allSettled([ok, falla]);
-console.log(resultados.map(resultado => resultado.status));
+```js
+export function prepararFormulario(formulario, alCrear) {
+  const numero = formulario.elements.namedItem("numero");
 
-try {
-  await Promise.all([ok, falla]);
-} catch (error) {
-  console.log('all rechazó:', error.message);
+  numero.addEventListener("invalid", () => {
+    // El mensaje ofrece formato y ejemplo, no solamente dice “inválido”.
+    numero.setCustomValidity("Usa RF- seguido de números, por ejemplo RF-200");
+  });
+  numero.addEventListener("input", () => numero.setCustomValidity(""));
+
+  formulario.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!formulario.reportValidity()) return;
+    const datos = new FormData(formulario);
+    alCrear({ numero: datos.get("numero"), pesoKg: Number(datos.get("peso")) });
+    formulario.reset();
+  });
 }
 ```
 
 ```bash
-node src/combinadores.js
+npm run dev
 ```
 
-> **Trampa común:** Pensar que `Promise.race` cancela las promesas perdedoras tras ganar el timeout: las demás peticiones siguen ejecutándose en segundo plano salvo que las abortes explícitamente con `AbortController`.
+> **Trampa común:** Olvidar el atributo `name` en un `<input>` y luego intentar leerlo con `new FormData(formulario).get("peso")`: `FormData` ignora cualquier campo sin `name` y devuelve `null`, provocando que `Number(null)` se convierta silenciosamente en `0`.
 
 #### Ejercicio verificable 3
 
-Al ejecutar `node src/combinadores.js`, ¿qué devuelve `resultados.map(resultado => resultado.status)` y qué diferencia habría si usases `Promise.any([ok, falla])`?
+¿Qué ocurre si eliminas la línea `numero.addEventListener("input", () => numero.setCustomValidity(""));` en `prepararFormulario` y el usuario envía primero un código vacío y luego escribe `RF-200`?
 
-**Respuesta esperada:** `resultados.map(...)` imprime `['fulfilled', 'rejected']` porque `Promise.allSettled` reporta cada resultado sin lanzar excepción; `Promise.any([ok, falla])` resolvería directamente con `'ubicación'` ignorando el rechazo de `falla`.
+**Respuesta esperada:** El formulario nunca permitirá el envío aunque `RF-200` cumpla `pattern="RF-[0-9]+"`, porque el mensaje personalizado asignado en el evento `invalid` mantiene el campo marcado como inválido hasta que se limpie explícitamente con `setCustomValidity("")`.
 
 </details>
 
-### Tema 4: El motor V8 — JIT y AST · Avanzado · 45 min
+### Tema 4: Formularios accesibles: validar, anunciar y conservar la entrada · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -282,32 +302,19 @@ Al ejecutar `node src/combinadores.js`, ¿qué devuelve `resultados.map(resultad
 
 Al finalizar este tema podrás:
 
-- Describir las etapas del motor V8 desde el código fuente hasta el código máquina optimizado (AST, Ignition y TurboFan).
-- Inspeccionar un AST real en Node.js usando herramientas como `acorn`.
-- Explicar qué provoca una deoptimización (*bailout*) al mezclar formas de objetos inconsistentes.
+- Implementar validación personalizada con `novalidate` y `event.preventDefault()` que conserve intacto el texto escrito por el usuario cuando ocurre un error.
+- Comunicar estados de validación a tecnologías de asistencia mediante `aria-invalid`, `aria-describedby` y una región viva `role="status"`.
+- Devolver el foco al campo erróneo (`input.focus()`) para que la corrección con teclado sea inmediata.
 
-> **Problema real:** Una función crítica de cálculo recibe objetos con propiedades en distinto orden o tipos cambiantes (`peso` a veces `number` y a veces `string`); el JIT de V8 invalida sus suposiciones de *Hidden Class* (*inline cache megamorphic*), provocando deoptimizaciones repetidas y picos de latencia en el render o servidor.
+> **Problema real:** Al enviar un formulario con un código mal escrito, la página se recarga o limpia el campo borrando lo que el usuario tecleó, y el mensaje de error aparece solo en color rojo sin anunciarse a lectores de pantalla ni mover el foco al control que requiere corrección.
 
-> **Modelo mental:** V8 no ejecuta código fuente ni texto directamente: el *Parser* lo transforma en un AST (*Abstract Syntax Tree*); luego el intérprete **Ignition** genera *bytecode* para arrancar rápido y recolecta perfilado de tipos; cuando una función se vuelve "caliente" (*hot*), el compilador JIT **TurboFan** (y Maglev) la compila a código máquina asumiendo tipos estables, volviendo al *bytecode* (*deopt*) si esas suposiciones se rompen.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    SOURCE["Código fuente"] --> AST["Parser y AST"] --> IGNITION["Ignition: bytecode"] --> HOT{"¿caliente?"}
-    HOT -->|"sí"| TURBO["TurboFan"]
-    HOT -->|"no"| STAY["sigue en bytecode"]
-    TURBO -->|"deoptimización"| IGNITION
-```
-
-1. **Arranque rápido (Parser → AST → Ignition):** V8 parsea el código fuente en un Árbol de Sintaxis Abstracta (AST) y el intérprete `Ignition` lo compila a *bytecode* compacto para comenzar a ejecutar de inmediato mientras recopila tipos observados.
-2. **Optimización en caliente con `TurboFan`:** Si una función se ejecuta muchas veces (*hot*), V8 la promueve al compilador JIT `TurboFan`, que genera código máquina muy rápido asumiendo que las formas de objetos (*Hidden Classes*) y tipos se mantendrán estables.
-3. **Deoptimización ante cambios de forma:** Si de pronto esa función recibe tipos o estructuras de objeto distintas a las perfiladas, TurboFan descarta el código optimizado y vuelve al *bytecode* de `Ignition`, perdiendo el beneficio de velocidad.
+> **Modelo mental:** Desactivar los globos nativos con `novalidate` transfiere al código la responsabilidad completa de accesibilidad: `preventDefault()` conserva el estado del DOM y del input, `aria-invalid="true"` marca semánticamente el error en el árbol de accesibilidad, `role="status"` anuncia cambios de `textContent` sin interrumpir abruptamente al usuario y `focus()` sitúa el cursor donde debe corregirse.
 
 #### Glosario del tema
 
-- **AST (Abstract Syntax Tree):** Representación en árbol de la estructura sintáctica del código generada por el parser antes de producir *bytecode*.
-- **Ignition:** Intérprete de V8 que compila el AST a *bytecode* compacto y recopila retroalimentación de tipos durante la ejecución.
-- **Deoptimización:** Retroceso de TurboFan hacia *bytecode* de Ignition cuando una función compilada recibe tipos distintos a los asumidos.
+- **`role="status"`:** Región viva implícita (`aria-live="polite"`) que hace que los lectores de pantalla anuncien actualizaciones de texto cuando terminan de hablar.
+- **`aria-invalid`:** Atributo ARIA que indica a las tecnologías de asistencia que el valor actual de un campo no supera la validación.
+- **`novalidate`:** Atributo de `<form>` que desactiva las burbujas de validación nativas del navegador para controlar la presentación y el anuncio de errores con JavaScript.
 
 </details>
 
@@ -316,44 +323,62 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno `formulario.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir formulario-accesible`.
+
 ```bash
-mkdir ejemplo-ast
-cd ejemplo-ast
-npm init -y
-npm install acorn
-mkdir src
+mkdir formulario-accesible
+cd formulario-accesible
+```
+
+```html
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Validar código</title>
+<form id="consulta" novalidate>
+  <label for="codigo">Código de envío</label>
+  <input id="codigo" aria-describedby="ayuda estado" required>
+  <p id="ayuda">Usa ENV- seguido de dígitos, por ejemplo ENV-42.</p>
+  <button>Comprobar formato</button>
+  <p id="estado" role="status"></p>
+</form>
+<script type="module" src="formulario.js"></script>
+</html>
 ```
 
 ```javascript
-// src/regla.js
-export const tarifa = peso => peso * 2500;
-```
-
-```javascript
-// src/ast.mjs
-import { readFile } from 'node:fs/promises';
-import { parse } from 'acorn';
-
-const codigo = await readFile('src/regla.js', 'utf8');
-const ast = parse(codigo, { ecmaVersion: 'latest', sourceType: 'module' });
-console.log(ast.type, ast.body[0].type);
+const form = document.querySelector('#consulta');
+const input = document.querySelector('#codigo');
+const status = document.querySelector('#estado');
+form.addEventListener('submit', event => {
+  event.preventDefault(); // Conserva la página y el texto recibido.
+  const code = input.value.trim();
+  const valid = /^ENV-\d+$/.test(code);
+  input.setAttribute('aria-invalid', String(!valid));
+  status.textContent = valid
+    ? `Formato válido: ${code}. Aún no se consultó una entrega.`
+    : 'Corrige el código: debe empezar por ENV- y terminar en dígitos.';
+  if (!valid) input.focus();
+});
 ```
 
 ```bash
-node src/ast.mjs
+npx --yes http-server -p 8000 -c-1
 ```
 
-> **Trampa común:** Escribir micro-optimizaciones manuales prematuras o asumir que una función de prueba ejecutada 10 veces ya fue compilada por TurboFan: sin suficiente ejecución repetida (*hot path*), solo corre en Ignition y tus mediciones no reflejan el comportamiento optimizado.
+Abre `http://localhost:8000`. `-c-1` desactiva la caché para que cada recarga traiga tus cambios.
+
+> **Trampa común:** Insertar dinámicamente el elemento `<p role="status">` en el mismo instante en que se asigna su texto de error; muchos lectores de pantalla solo anuncian cambios en regiones vivas que ya existían en el DOM antes de actualizar su `textContent`.
 
 #### Ejercicio verificable 4
 
-En `src/ast.mjs`, ¿qué representa `ast.type` (`'Program'`) y `ast.body[0].type` (`'ExportNamedDeclaration'`) al parsear `src/regla.js`, y en qué fase ocurre un `SyntaxError` frente a un `TypeError`?
+En `formulario.js`, si el usuario escribe `"  ENV-42  "` con espacios al principio y al final y pulsa "Comprobar formato", ¿qué valor toma `aria-invalid` en `#codigo` y por qué?
 
-**Respuesta esperada:** `ast.type` es `'Program'` (raíz del módulo) y `ast.body[0].type` es `'ExportNamedDeclaration'` (la sentencia `export const tarifa = ...`); un `SyntaxError` ocurre temprano durante la fase de parsing al construir el AST, mientras un `TypeError` ocurre después en tiempo de ejecución.
+**Respuesta esperada:** Toma `"false"` (válido), porque `input.value.trim()` elimina los espacios extremos antes de evaluar `/^ENV-\d+$/`, permitiendo tolerar espacios accidentales al pegar el código sin rechazar al usuario.
 
 </details>
 
-### Tema 5: Stack, Heap y Garbage Collection · Avanzado · 45 min
+### Tema 5: Web APIs — localStorage e IntersectionObserver · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -362,31 +387,34 @@ En `src/ast.mjs`, ¿qué representa `ast.type` (`'Program'`) y `ast.body[0].type
 
 Al finalizar este tema podrás:
 
-- Distinguir qué vive en el *Stack* (marcos, primitivos locales y punteros) frente al *Heap* (objetos, arrays y closures).
-- Identificar referencias retenidas inadvertidamente (closures, cachés sin límite, listeners sin limpiar) que provocan fugas de memoria.
-- Comprender el algoritmo *Mark-and-Sweep* del *Garbage Collector* sin asumir el instante exacto de recolección.
+- Persistir preferencias no sensibles en `localStorage` con serialización JSON y recuperación segura frente a datos corruptos o versiones antiguas.
+- Implementar carga paginada bajo demanda con `IntersectionObserver`, `rootMargin` y un bloqueo de reentrada (`cargando`) sin usar listeners de `scroll`.
+- Desconectar el observador (`disconnect()`) cuando ya no quedan páginas o al desmontar el componente.
 
-> **Problema real:** Una caché en memoria implementada como `const cache = new Map()` acumula resultados por cada búsqueda del usuario sin límite ni política de desalojo (LRU); tras horas de uso en una SPA o servidor Node, el *Heap* alcanza su límite y el proceso muere con `FATAL ERROR: JavaScript heap out of memory`.
+> **Problema real:** Una aplicación falla con pantalla en blanco al arrancar porque un despliegue anterior guardó un texto plano en `localStorage` que hace fallar `JSON.parse()`, mientras que un scroll infinito basado en el evento `scroll` dispara decenas de peticiones duplicadas por segundo al llegar al final de la lista.
 
-> **Modelo mental:** El *Garbage Collector* de V8 parte desde las raíces (*GC roots*: objeto global, marcos activos en el *Call Stack* y referencias de entorno) y recorre el grafo de punteros en el *Heap* (*Mark*). Todo objeto alcanzable desde alguna raíz sobrevive; todo objeto inalcanzable queda marcado para ser reclamado (*Sweep*), sin importar si tiene referencias circulares internas entre sí.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    ROOTS["raíces: globales y stack"] --> LIVE["objetos alcanzables en heap"]
-    HEAP["heap"] --> MARK["Mark: marcar alcanzables"] --> SWEEP["Sweep: liberar no marcados"]
-    LIVE --> MARK
-```
-
-1. **Partida desde las raíces (*GC roots*):** El recolector de basura de V8 identifica las referencias raíz activas: el objeto global, los marcos vigentes en el *Call Stack* y los entornos de *closure* aún vivos.
-2. **Fase *Mark* (alcanzabilidad en el Heap):** Recorre el grafo de punteros desde esas raíces marcando cada objeto alcanzable dentro del *Heap*.
-3. **Fase *Sweep* (liberación):** Todo objeto no marcado se considera inaccesible y su memoria se recupera; si una caché global `Map` sin límite mantiene punteros a objetos viejos, siguen marcados como alcanzables y provocan un *memory leak*.
+> **Modelo mental:** `localStorage` es un almacenamiento síncrono clave-valor de strings que debe tratarse como entrada no confiable (protegida con `try/catch` y lista blanca de valores); `IntersectionObserver` delega el cálculo de intersección al motor de composición del navegador y entrega notificaciones asíncronas solo cuando el sentinela cruza el margen configurado (`rootMargin`), evitando lecturas costosas de geometría en el hilo principal.
 
 #### Glosario del tema
 
-- **Heap:** Región de memoria dinámica donde el motor asigna objetos, arrays y entornos de *closure* de tamaño variable.
-- **Alcanzabilidad (reachability):** Criterio del GC según el cual un objeto permanece vivo si existe al menos una cadena de referencias desde una raíz activa hasta él.
-- **Memory leak (fuga de memoria):** Retención accidental de objetos ya inútiles mediante referencias activas (globales, mapas sin cota o listeners) que impide al GC liberarlos.
+- **`localStorage`:** Almacenamiento persistente por origen en el navegador que guarda pares clave-valor como strings entre recargas y sesiones.
+- **`IntersectionObserver`:** Web API asíncrona que notifica cuando un elemento observado entra o sale del viewport o de un contenedor raíz con un margen opcional (`rootMargin`).
+- **Sentinela:** Elemento vacío colocado al final de una lista para detectar de forma económica cuándo el usuario se acerca al final y solicitar la siguiente página.
+
+#### LA ANALOGÍA
+**Conceptos clave:** persistencia simple del lado del cliente, observación eficiente de visibilidad.
+
+`localStorage` proporciona una forma simple de persistir datos como strings en el navegador del usuario, sobreviviendo entre recargas de página e incluso entre sesiones completas del navegador (a diferencia de `sessionStorage`, que se limpia al cerrar la pestaña), útil para casos como recordar preferencias del usuario o guardar un borrador de formulario sin necesidad de un servidor. Es importante recordar que `localStorage` solo almacena strings: guardar objetos requiere serializarlos explícitamente con `JSON.stringify()` antes de guardar, y deserializarlos con `JSON.parse()` al leer, y que su capacidad es limitada (típicamente unos pocos megabytes según el navegador), inapropiado para almacenar volúmenes grandes de datos.
+
+`IntersectionObserver` es una API moderna y eficiente para detectar cuándo un elemento entra o sale del viewport visible (o de cualquier otro elemento contenedor especificado), reemplazando el patrón anterior, mucho menos eficiente, de escuchar el evento `scroll` y calcular manualmente en cada disparo si un elemento específico está visible (una operación costosa si se ejecuta en cada uno de los muchos eventos de scroll que ocurren durante un desplazamiento continuo del usuario). En vez de eso, `IntersectionObserver` notifica de forma asíncrona y eficiente, gestionada internamente por el navegador, exactamente cuándo ocurre un cambio real de intersección, sin necesidad de recalcular constantemente en cada pequeño movimiento de scroll.
+
+El caso de uso más común de `IntersectionObserver` es el scroll infinito: colocar un elemento "sentinela" invisible al final de una lista de resultados, y observar cuándo ese sentinela se vuelve visible en el viewport (indicando que el usuario se ha desplazado hasta cerca del final de la lista actual), disparando en ese momento la carga de más resultados adicionales, típicamente mediante una petición a una API (Módulo 6). Otro uso frecuente es implementar "lazy loading" de imágenes: cargar la imagen real de un elemento solo cuando ese elemento se acerca a entrar en el viewport visible, en vez de cargar todas las imágenes de la página completa desde el inicio, mejorando el tiempo de carga inicial percibido.
+
+Ambas APIs —`localStorage` e `IntersectionObserver`— ilustran un principio recurrente en el diseño de APIs modernas del navegador: preferir mecanismos declarativos y eficientes gestionados internamente por el navegador (observadores) sobre patrones imperativos que requieren que el propio JavaScript de la aplicación recalcule constantemente el estado relevante en respuesta a eventos de alta frecuencia como el scroll.
+
+**Analogía:** `localStorage` es como una libreta personal que cada visitante deja guardada en su propia casillero al salir de un edificio, disponible de nuevo exactamente donde la dejó en su próxima visita; `IntersectionObserver` es como un sensor de movimiento inteligente que notifica automáticamente cuando algo entra en un área específica, en vez de requerir que alguien revise constantemente y de forma manual esa área cada fracción de segundo.
+
+**¿Por qué es importante?** `IntersectionObserver` es sustancialmente más eficiente que escuchar `scroll` manualmente para detectar visibilidad, y `localStorage` es la forma más simple de persistencia del lado del cliente sin requerir un backend, ambas ampliamente usadas en interfaces web reales.
 
 </details>
 
@@ -395,40 +423,262 @@ flowchart TD
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno terminal en `~/labs/javascript/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir ejemplo-web-apis`.
+
 ```bash
-mkdir ejemplo-memoria-js
-cd ejemplo-memoria-js
+mkdir ejemplo-web-apis
+cd ejemplo-web-apis
 npm init -y
 mkdir src
+touch index.html
 ```
 
-```javascript
-const original = { estado: 'CREADA' };
-const alias = original;
-alias.estado = 'EN_RUTA';
-console.log(original.estado, original === alias);
+```js
+const CLAVE = "app:filtro";
 
-function desbordar() {
-  return desbordar();
+export function prepararPreferencias(select) {
+  try {
+    // JSON.parse puede fallar si otra versión escribió un valor incompatible.
+    const guardado = JSON.parse(localStorage.getItem(CLAVE) ?? "null");
+    if (["TODAS", "CREADA", "EN_RUTA"].includes(guardado)) select.value = guardado;
+  } catch (error) {
+    console.warn("Preferencia dañada; se usará TODAS", error);
+    localStorage.removeItem(CLAVE);
+    select.value = "TODAS";
+  }
+
+  select.addEventListener("change", () => {
+    localStorage.setItem(CLAVE, JSON.stringify(select.value));
+  });
 }
 
-try {
-  desbordar();
-} catch (error) {
-  console.log(error.name);
+export function observarSiguientePagina(sentinela, cargarPagina) {
+  let cargando = false;
+  const observador = new IntersectionObserver(async ([entrada]) => {
+    if (!entrada.isIntersecting || cargando) return;
+    cargando = true;
+    try {
+      const hayMas = await cargarPagina();
+      if (!hayMas) observador.disconnect();
+    } finally {
+      cargando = false;
+    }
+  }, { rootMargin: "200px" });
+  observador.observe(sentinela);
+  return () => observador.disconnect();
 }
 ```
 
 ```bash
-node src/memoria.js
+npm run dev
 ```
 
-> **Trampa común:** Creer que dos objetos con referencia circular (`a.ref = b; b.ref = a`) provocan fuga de memoria en JS moderno: el algoritmo *Mark-and-Sweep* moderno no se basa en conteo simple de referencias, así que si ni `a` ni `b` son alcanzables desde una raíz, ambos son recolectados.
+> **Trampa común:** Omitir la bandera de guardia (`cargando`) dentro del callback de `IntersectionObserver` o no restablecerla en `finally`: si el sentinela permanece visible mientras la petición sigue pendiente, o si `cargarPagina()` rechaza con error, se disparan cargas duplicadas o el scroll infinito queda bloqueado para siempre.
 
 #### Ejercicio verificable 5
 
-Al ejecutar `node src/memoria.js`, ¿qué imprimen las dos líneas de `console.log` y qué estructura de memoria se desborda en `desbordar()`?
+En `prepararPreferencias(select)`, ¿qué ocurre si alguien edita manualmente en DevTools la clave `app:filtro` en `localStorage` y guarda el valor `"{mal-json"` antes de recargar la página?
 
-**Respuesta esperada:** La primera línea imprime `'EN_RUTA' true` porque `original` y `alias` apuntan al mismo objeto en el *Heap*; la segunda imprime `'RangeError'` porque la recursión sin caso base agota el *Call Stack* (`Maximum call stack size exceeded`).
+**Respuesta esperada:** `JSON.parse` lanza un `SyntaxError` capturado por el `catch`, se registra una advertencia en consola, se elimina la clave corrupta con `localStorage.removeItem(CLAVE)` y el selector se restablece de forma segura a `"TODAS"`.
 
 </details>
+
+### Tema 6: ResizeObserver y MutationObserver · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Adaptar el layout de un componente según su ancho real usando `ResizeObserver` y variables CSS (`--columnas`) en lugar de escuchar el evento global `window.resize`.
+- Detectar inserciones de nodos externos con `MutationObserver` acotando estrictamente la observación a `{ childList: true }`.
+- Devolver una función `destruir()` que desconecte ambos observadores al retirar la vista.
+
+> **Problema real:** Un panel lateral colapsable cambia el ancho del tablero de entregas sin redimensionar la ventana del navegador, dejando las columnas apretadas porque el código escuchaba `window.resize`; simultáneamente, un `MutationObserver` mal configurado con `{ subtree: true, attributes: true }` provoca bucles infinitos al reaccionar a sus propios cambios de atributos.
+
+> **Modelo mental:** `ResizeObserver` observa la caja de contenido de un nodo concreto y entrega su `contentRect` en cada cambio real de tamaño, independientemente de qué lo causó; `MutationObserver` acumula en microtasks los `MutationRecord` producidos por cambios en el árbol DOM, por lo que limitar sus opciones al mínimo necesario (`childList: true`) evita trabajo superfluo y ciclos de retroalimentación.
+
+#### Glosario del tema
+
+- **`ResizeObserver`:** API del navegador que notifica cambios de dimensiones de elementos específicos a partir de `entry.contentRect`.
+- **`MutationObserver`:** API asíncrona que observa cambios estructurales (hijos, atributos o texto) en un nodo del DOM.
+- **Desconexión (`disconnect()`):** Método que detiene todas las observaciones activas y libera las referencias retenidas por el observer.
+
+#### LA ANALOGÍA
+**Conceptos clave:** observación de cambios de tamaño y de cambios en el árbol del DOM.
+
+`ResizeObserver` notifica de forma eficiente cuándo el tamaño de un elemento observado cambia, ya sea por una acción directa del usuario (redimensionar la ventana del navegador) o indirectamente por cambios de layout provocados por otro contenido de la página (como una imagen que termina de cargar y empuja el tamaño de un contenedor adyacente). Antes de esta API, detectar cambios de tamaño de un elemento específico (no de toda la ventana) requería trucos indirectos y menos confiables, como escuchar el evento `resize` global de la ventana y recalcular manualmente el tamaño de cada elemento de interés, un enfoque que además no capturaba cambios de tamaño provocados por causas distintas al redimensionamiento de la ventana completa.
+
+`MutationObserver` notifica cuándo el árbol del DOM cambia dentro de un elemento observado: adición o eliminación de nodos hijos, cambios de atributos, o cambios de texto, según qué tipos de mutación se configuren explícitamente al crear el observador. Este mecanismo es útil para reaccionar a cambios en el DOM provocados por código externo sobre el que no se tiene control directo (por ejemplo, una biblioteca de terceros que inserta contenido dinámicamente en un contenedor específico), permitiendo ejecutar lógica propia en respuesta a esos cambios sin necesidad de modificar el código de esa biblioteca externa directamente.
+
+Ambos observadores comparten un patrón de diseño común con `IntersectionObserver` (Tema 4): en vez de sondear activamente el estado (verificar repetidamente y de forma manual si algo cambió, un patrón costoso e ineficiente conocido como "polling"), se registra un callback una única vez, y el navegador se encarga internamente de notificar de forma eficiente y asíncrona exactamente cuándo ocurre el cambio relevante, sin desperdiciar ciclos de procesamiento en verificaciones innecesarias cuando nada ha cambiado realmente.
+
+Es importante desconectar estos observadores explícitamente (`observer.disconnect()`) cuando el elemento que observan se elimina de la página o cuando la lógica que depende de ellos ya no es necesaria, para evitar que el observador siga consumiendo recursos innecesariamente de forma indefinida, un descuido de limpieza que, aunque no cause errores visibles inmediatos, puede acumular overhead innecesario en aplicaciones de larga duración con muchos componentes creándose y destruyéndose dinámicamente.
+
+**Analogía:** `ResizeObserver` es como un sastre que automáticamente te notifica en cuanto detecta que tu talla cambió, sin que tengas que medirte constantemente tú mismo; `MutationObserver` es como una cámara de seguridad que notifica automáticamente cualquier cambio específico en una habitación vigilada (algo que entra, sale, o se mueve), sin necesidad de revisar manualmente la habitación cada cierto tiempo para comprobar si algo cambió.
+
+**¿Por qué es importante?** Estos observadores permiten reaccionar eficientemente a cambios de tamaño o de estructura del DOM sin recurrir a sondeo costoso e ineficiente, un patrón de diseño consistente y recomendado en las Web APIs modernas del navegador.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno terminal en `~/labs/javascript/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir ejemplo-observers`.
+
+```bash
+mkdir ejemplo-observers
+cd ejemplo-observers
+npm init -y
+mkdir src
+touch index.html
+```
+
+```js
+export function observarPanel(panel, lista) {
+  const tamanos = new ResizeObserver(([entrada]) => {
+    // El ancho del componente decide su layout, no el ancho de la ventana.
+    const columnas = entrada.contentRect.width >= 720 ? 3 : 1;
+    lista.style.setProperty("--columnas", columnas);
+    console.log("COLUMNAS", columnas);
+  });
+
+  const mutaciones = new MutationObserver((registros) => {
+    const agregados = registros.reduce((total, registro) => total + registro.addedNodes.length, 0);
+    console.log("NODOS EXTERNOS", agregados);
+  });
+
+  tamanos.observe(panel);
+  // Observamos solo hijos directos; no atributos ni todo el subárbol.
+  mutaciones.observe(lista, { childList: true });
+
+  return function destruir() {
+    tamanos.disconnect();
+    mutaciones.disconnect();
+  };
+}
+```
+
+```bash
+npm run dev
+```
+
+> **Trampa común:** Activar `{ subtree: true, attributes: true, childList: true }` por defecto en `MutationObserver` cuando solo necesitas detectar hijos directos: cada cambio de clase o estilo en cualquier descendiente dispara el callback, degradando la fluidez de la página.
+
+#### Ejercicio verificable 6
+
+En `observarPanel(panel, lista)`, si otro script cambia un atributo `class` de un `<li>` existente dentro de `lista` sin añadir ni quitar nodos, ¿se ejecutará el callback de `mutaciones`? ¿Por qué?
+
+**Respuesta esperada:** No se ejecutará, porque `mutaciones.observe(lista, { childList: true })` únicamente observa adiciones y eliminaciones de hijos directos de `lista`, ignorando cambios de atributos y mutaciones en descendientes más profundos.
+
+</details>
+
+### Tema 7: requestAnimationFrame y requestIdleCallback · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Animar transformaciones en JavaScript sincronizadas con el repintado mediante `requestAnimationFrame` y cálculo de progreso basado en `timestamp`.
+- Respetar la preferencia del sistema `prefers-reduced-motion: reduce` y devolver una función de cancelación con `cancelAnimationFrame`.
+- Planificar tareas no urgentes con `requestIdleCallback` incorporando un fallback seguro para navegadores que no lo implementan (como Safari).
+
+> **Problema real:** Una barra de progreso animada incrementando `x += 4` en cada frame corre al doble de velocidad en monitores de 120 Hz que en pantallas de 60 Hz, ignora a usuarios sensibles al movimiento y falla con `TypeError` en Safari al invocar `requestIdleCallback` sin comprobar soporte.
+
+> **Modelo mental:** El navegador ejecuta `requestAnimationFrame` justo antes de la fase de estilo, layout y pintado de cada frame entregando un `DOMHighResTimeStamp` monótono: derivar el progreso de `(timestamp - inicio) / duracionMs` desacopla la duración real de la tasa de refresco; por su parte, `requestIdleCallback` aprovecha el tiempo sobrante al final del frame para tareas diferibles sin competir con la interacción del usuario.
+
+#### Glosario del tema
+
+- **`requestAnimationFrame` (rAF):** API que agenda un callback justo antes del próximo repintado del navegador, recibiendo un `timestamp` de alta precisión.
+- **`requestIdleCallback`:** API que programa trabajo de baja prioridad en ventanas ociosas del hilo principal, con opción de `timeout` máximo.
+- **`prefers-reduced-motion`:** Media query del sistema operativo que indica que el usuario prefiere reducir o eliminar animaciones continuas.
+
+#### LA ANALOGÍA
+**Conceptos clave:** sincronización con el ciclo de renderizado, trabajo de baja prioridad en tiempo ocioso.
+
+`requestAnimationFrame(callback)` programa la ejecución de `callback` justo antes de que el navegador realice el siguiente repintado visual de la página, típicamente sincronizado con la frecuencia de actualización de la pantalla del usuario (comúnmente 60 veces por segundo). Esto lo hace la herramienta correcta para cualquier animación programada directamente en JavaScript (en vez de usar animaciones CSS, que suelen ser preferibles cuando son suficientes para el efecto deseado): usar `setTimeout` con un intervalo fijo para animaciones produce resultados visualmente inconsistentes, porque no está sincronizado con el ciclo real de repintado del navegador y puede disparar la actualización en momentos que no coinciden con cuándo el navegador realmente va a repintar la pantalla, mientras que `requestAnimationFrame` garantiza que cada actualización de la animación ocurra exactamente en sincronía con un repintado real, evitando tanto actualizaciones desperdiciadas (que ocurren pero nunca se muestran porque el navegador aún no repintó) como saltos visuales perceptibles.
+
+`requestIdleCallback(callback)` programa la ejecución de `callback` durante un período de tiempo en que el navegador está genuinamente ocioso (sin trabajo urgente pendiente de renderizado o de respuesta a interacción del usuario), siendo apropiado para trabajo de baja prioridad que puede posponerse sin afectar la experiencia percibida por el usuario, como el registro de analíticas no urgentes, pre-cálculos especulativos que podrían no llegar a necesitarse, o limpieza de datos en segundo plano. El callback recibe un objeto con información sobre cuánto tiempo restante de ociosidad está disponible, permitiendo que el propio código decida ceder el control de vuelta al navegador antes de que ese tiempo se agote, en vez de monopolizar el hilo principal con trabajo prolongado que podría retrasar una interacción urgente del usuario que llegue en medio de esa ejecución.
+
+Elegir entre estos dos mecanismos según la naturaleza del trabajo —visualmente crítico y sincronizado con el repintado (`requestAnimationFrame`) frente a genuinamente prescindible y de baja prioridad (`requestIdleCallback`)— es importante para no congestionar innecesariamente el hilo principal de JavaScript con trabajo que compite por los mismos recursos que la interactividad y la fluidez visual que el usuario percibe directamente, una consideración de rendimiento particularmente relevante en aplicaciones con animaciones complejas o con volúmenes grandes de procesamiento de datos en segundo plano.
+
+Ambas APIs, junto con los observadores del Tema 6, forman parte de un conjunto más amplio de herramientas del navegador diseñadas específicamente para que el código de la aplicación pueda cooperar de forma eficiente con el ciclo de renderizado y con la disponibilidad real de recursos del navegador, en vez de competir ciegamente por el hilo único de JavaScript sin ninguna consideración de prioridad o de sincronización con el repintado visual real.
+
+**Analogía:** `requestAnimationFrame` es como sincronizar cada paso de un bailarín exactamente con el compás de la música (el ciclo de repintado del navegador), garantizando que cada movimiento se vea fluido y en el momento correcto; `requestIdleCallback` es como aprovechar los momentos de pausa genuina entre tareas urgentes de un equipo de trabajo para adelantar tareas de baja prioridad que pueden esperar, sin interrumpir nunca el trabajo urgente cuando este llega.
+
+**¿Por qué es importante?** Usar la API correcta según la naturaleza del trabajo —animaciones sincronizadas frente a trabajo de baja prioridad diferible— evita competir innecesariamente por recursos del hilo principal con la interactividad y fluidez visual que el usuario percibe directamente.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m5` · Archivo/entorno terminal en `~/labs/javascript/m5` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/javascript/m5` · Ejecución: `mkdir ejemplo-animacion`.
+
+```bash
+mkdir ejemplo-animacion
+cd ejemplo-animacion
+npm init -y
+mkdir src
+touch index.html
+```
+
+```js
+export function animarMarcador(elemento, destinoPx, duracionMs = 800) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    elemento.style.transform = `translateX(${destinoPx}px)`;
+    return () => {};
+  }
+
+  let id;
+  let inicio;
+  function frame(timestamp) {
+    inicio ??= timestamp;
+    // El progreso depende del tiempo; una pantalla lenta no cambia la duración.
+    const progreso = Math.min((timestamp - inicio) / duracionMs, 1);
+    elemento.style.transform = `translateX(${destinoPx * progreso}px)`;
+    if (progreso < 1) id = requestAnimationFrame(frame);
+  }
+  id = requestAnimationFrame(frame);
+  return () => cancelAnimationFrame(id);
+}
+
+export function cuandoHayaTiempo(tarea) {
+  // Safari puede no ofrecer requestIdleCallback; el fallback conserva funcionalidad.
+  if ("requestIdleCallback" in window) return requestIdleCallback(tarea, { timeout: 2000 });
+  return setTimeout(() => tarea({ timeRemaining: () => 0 }), 0);
+}
+```
+
+```bash
+npm run dev
+```
+
+> **Trampa común:** Animar propiedades de geometría como `left` o `width` dentro de `requestAnimationFrame` en vez de `transform`, o calcular el avance sumando píxeles fijos por frame; lo primero fuerza recalcular layout en cada frame y lo segundo hace que la duración varíe según los Hz de la pantalla.
+
+#### Ejercicio verificable 7
+
+En `animarMarcador(elemento, destinoPx, duracionMs = 800)`, ¿qué sucede si el usuario tiene activada la preferencia de movimiento reducido en su sistema operativo?
+
+**Respuesta esperada:** La comprobación `matchMedia("(prefers-reduced-motion: reduce)").matches` devuelve `true`, coloca inmediatamente el marcador en su posición final `translateX(${destinoPx}px)` sin iniciar ningún bucle `requestAnimationFrame` y retorna una función de cancelación vacía `() => {}`.
+
+</details>
+
+#### Comprueba lo construido
+
+Levanta el servidor de desarrollo y verifica en el panel **Performance** que la planificación con `requestAnimationFrame` o tareas troceadas mantiene los frames bajo 16 ms sin bloquear la escritura ni los clics del usuario:
+
+```bash
+npm run dev
+```
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Componente de UI interactivo (lista filtrable) sin frameworks, solo DOM API* en `~/labs/javascript/m5`. En el [Módulo 6: Event Loop](/curso/javascript/6) tomarás exactamente esta base para construir **Asincronía I — Event Loop y Promesas**.

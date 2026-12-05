@@ -1,367 +1,297 @@
-# Módulo 9 · Comunicación entre microservicios con Node.js
+# Módulo 9: Ruta Spring · Comunicación entre servicios: RestClient, gRPC y Kafka
 
-Los microservicios Node.js se comunican cruzando fronteras de red mediante HTTP/REST (`fetch` nativo con `AbortSignal.timeout` o Axios), contratos binarios **gRPC + Protobuf**, agregación en frontera con **GraphQL / DataLoader**, eventos asíncronos (**KafkaJS**, **amqplib**) y mensajería ligera de baja latencia (**NATS / JetStream**). La elección del protocolo impacta directamente acoplamiento temporal, latencia p99, compatibilidad evolutiva y recuperación ante fallos.
-
-## Objetivos del módulo
-
-- Configurar peticiones REST seguras en Node 24 usando `fetch` nativo y `AbortSignal.timeout(...)` evitando cascadas por cuelgues.
-- Diseñar contratos `.proto` compatibles para **gRPC** sin reutilizar tags ni romper consumidores desplegados.
-- Usar **GraphQL** en BFFs evitando consultas **N+1** mediante `DataLoader` y límites de profundidad.
-- Diferenciar semántica de **Kafka**, **RabbitMQ** y **NATS (Core vs JetStream)** junto al árbol de decisión **Sync vs Async**.
+> **De dónde venimos:** En el [Módulo 8: Spring · Caché y locks Redis](/curso/microservicios/8) dejaste funcionando *Caché Redis con serialización JSON, TTL con jitter y lock distribuido seguro con token de propiedad*. Ahora abres `~/labs/microservicios/aurora-ms/m09` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Comunicación entre servicios: RestClient, gRPC y Kafka**.
 
 ## Aprende construyendo
 
-### Tema 1: REST en Node 24 con `fetch` / Axios y timeouts reales · Intermedio · 120 min
+### Tema 1: Comunicación síncrona pedidos -> catalogo con RestClient y timeouts estrictos · Intermedio · 50 min
 
-> **Problema real:** `orders-service` llama a `inventory-service` con HTTP sin `timeout`; cuando inventario sufre ralentización en BD, las peticiones en vuelo se acumulan en Node hasta agotar file descriptors y memoria, tumbando ambos servicios.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** En Node 24 `fetch` viene incluido de serie con `AbortSignal.timeout(ms)`: cada llamada remota lleva un cronómetro estricto; si vence el plazo, aborta la espera de socket y activa fallback o fallo rápido.
+#### Objetivos
+Al finalizar este tema podrás:
+- conectar `pedidos-service` (:8082) con `catalogo-service` (:8081) usando `RestClient`;
+- traducir un `404 Not Found` de `catalogo-service` en un `Optional.empty()` limpio sin lanzar `500`;
+- entender cuándo conviene una llamada síncrona (validar precio vigente al instante) frente a un evento asíncrono;
 
-<details>
-<summary>Capa 1: Versión esencial — Servidor de prueba y cliente `fetch` con timeout</summary>
+> **Antes de seguir:** Cuando llega `POST /api/v1/pedidos`, `pedidos-service` necesita confirmar que el SKU existe y obtener el precio real desde `catalogo-service` (nunca confiar en el precio que manda el navegador).
 
-```js
-// server.mjs
-import http from 'node:http';
+> **Problema real:** Un frontend manipula el JSON enviando `"precioUnitarioCentavos": 1` y `pedidos-service` lo acepta sin consultar la fuente de verdad (`catalogo-service`).
 
-const srv = http.createServer((req, res) => {
-  if (req.method === 'GET' && req.url === '/stock/A1') {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ sku: 'A1', qty: 2 }));
-    return;
-  }
-  res.writeHead(404, { 'content-type': 'application/json' });
-  res.end(JSON.stringify({ error: 'not_found' }));
-});
+> **Modelo mental:** La llamada síncrona `pedidos -> catalogo` es una consulta rápida al mostrador oficial de precios antes de imprimir la factura; debe llevar timeout corto (1–2 s) para no colgar a los clientes.
 
-srv.listen(0, '127.0.0.1', async () => {
-  try {
-    const { port } = srv.address();
-    const r = await fetch(`http://127.0.0.1:${port}/stock/A1`, {
-      signal: AbortSignal.timeout(500),
-    });
-    console.log('status:', r.status, 'qty:', (await r.json()).qty);
-  } finally {
-    srv.close();
-  }
-});
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Undici / Keep-Alive y retries seguros</summary>
-
-1. En Node moderno, `fetch` corre sobre **Undici** reutilizando conexiones keep-alive. Ajusta timeouts tanto de cabeceras como de cuerpo para descargas largas.
-2. Solo reintenta automáticamente ante errores de red o HTTP `503`/`429` cuando el método es seguro (`GET`) o incluye `Idempotency-Key` con backoff exponencial y jitter.
-
-</details>
-
-> **Trampa común:** Envolver `fetch(url)` sin pasar `signal: AbortSignal.timeout(...)` confiando en el timeout del balanceador Nginx o del cliente móvil mientras el servidor interno mantiene miles de promesas abiertas.
-
-#### Glosario del tema
-
-- **`AbortSignal.timeout(ms)`**: mecanismo estándar Web/Node que cancela automáticamente una petición `fetch` cuando supera el límite configurado.
-- **Keep-Alive (Undici)**: reutilización de conexiones TCP abiertas para ahorrar handshakes TLS entre llamadas internas repetitivas.
-
-#### Ejercicio verificable
-
-¿Por qué un reintento automático ante `TimeoutError` en `POST /orders` puede crear dos pedidos idénticos si falta `Idempotency-Key`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque el servidor receptor pudo recibir y confirmar el primer `POST` mientras el timeout del cliente ocurrió esperando la respuesta HTTP de vuelta; reintentar sin clave única vuelve a ejecutar la creación como si fuera una petición distinta.
-
-</details>
-
----
-
-### Tema 2: gRPC en Node.js con `@grpc/grpc-js` · Avanzado · 120 min
-
-> **Problema real:** Un servicio interno de pricing envía payloads JSON enormes a alta frecuencia generando alta latencia por parsing y además rompe el cliente al cambiar tipos sin esquema tipado.
-
-> **Modelo mental:** gRPC usa contratos `.proto` estrictos sobre HTTP/2 multiplexado. La regla de oro evolutiva es: los campos se identifican en la red por su número (`= 1`, `= 2`), nunca reutilices números borrados (decláralos `reserved`) ni alteres su tipo binario.
-
-<details>
-<summary>Capa 1: Versión esencial — Contrato `.proto` tipado y verificación</summary>
-
-```proto
-// inventory.proto
-syntax = "proto3";
-package inventory;
-
-service Inventory {
-  rpc GetStock (StockRequest) returns (StockResponse);
-}
-
-message StockRequest {
-  string sku = 1;
-}
-
-message StockResponse {
-  string sku = 1;
-  int32 qty = 2;
-}
-```
-
-En Node.js carga el esquema estático/dinámicamente con `@grpc/grpc-js` + `@grpc/proto-loader` o genera código TypeScript seguro con `ts-proto`, y pasa siempre un `deadline` por llamada (`{ deadline: Date.now() + 300 }`).
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Balanceo HTTP/2 en Kubernetes</summary>
-
-Un `Service` ClusterIP estándar de Kubernetes balancea **conexiones TCP**, no peticiones individuales HTTP/2. Como gRPC mantiene una conexión larga multiplexada, todos los RPC pueden acabar en un único pod nuevo tras escalar a menos que uses un service mesh L7 (Linkerd/Envoy) o `dns:///` headless service con balanceo `round_robin` en cliente `@grpc/grpc-js`.
-
-</details>
-
-> **Trampa común:** Reutilizar el número de campo `= 2` tras eliminar un campo viejo o usar gRPC directo desde navegadores web sin proxy HTTP/JSON o `grpc-web` / Connect.
-
-#### Glosario del tema
-
-- **Multiplexación HTTP/2**: envío simultáneo e intercalado de múltiples streams de peticiones/respuestas sobre una única conexión TCP.
-- **gRPC Deadline**: instante absoluto de expiración propagado entre servicios para abortar operaciones ya vencidas.
-
-#### Ejercicio verificable
-
-Si escalas de 1 a 4 réplicas un servidor gRPC en Kubernetes detrás de un ClusterIP estándar sin mesh ni headless DNS, ¿por qué los nuevos pods casi no reciben tráfico?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque kube-proxy/iptables balancea en L4 cuando se abre la conexión TCP inicial; los clientes gRPC existentes mantienen abierta su única conexión HTTP/2 larga hacia el pod original y nunca reabren nuevas conexiones hacia los nuevos pods.
-
-</details>
-
----
-
-### Tema 3: GraphQL como BFF con Apollo Server y `DataLoader` · Avanzado · 120 min
-
-> **Problema real:** Un BFF GraphQL consulta una lista de 50 pedidos junto a su producto; cada `Order.product` dispara un `fetch` individual en el resolver, lanzando 50 peticiones simultáneas que saturan `catalog-service` (**N+1**), o un usuario envía una query recursiva anidada 20 niveles tirando el servidor.
-
-> **Modelo mental:** GraphQL es excelente en la capa BFF móvil/web para pedir exactamente los campos de pantalla en una sola ronda HTTP, pero exige **`DataLoader`** (agrupar llamadas de un mismo tick en batch) y **límites de profundidad/complejidad** contra consultas abusivas.
-
-<details>
-<summary>Capa 1: Versión esencial — Schema limpio y selección de campos</summary>
-
-```js
-// schema.mjs
-const schema = `
-  type Order { id: ID!, sku: String! }
-  type Query { order(id: ID!): Order }
-`;
-
-function parseFields(query) {
-  return query.includes('sku') ? ['sku'] : [];
-}
-
-console.log(schema.includes('type Query'));
-console.log(parseFields('{ order(id: "1") { sku } }'));
-```
-
-Para resolver `Order.product` en listas de 50 órdenes con una única llamada `GET /products?ids=a,b,c`, envuelve el repositorio de carga dentro de un `DataLoader` creado **por petición HTTP** (nunca singleton global entre usuarios).
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Seguridad por campo y query limits</summary>
-
-1. Desactiva **Introspection** y landing pages interactivas en producción para APIs públicas sensibles si no es API de terceros documentada.
-2. Configura límites de profundidad (`depthLimit(5)`) y coste/complejidad máximo en Apollo Server para rechazar queries DoS profundamente anidadas antes de ejecutar resolvers.
-3. Coloca validaciones de autorización en resolvers/directivas o en la capa de servicio subyacente, nunca confiando en ocultar campos en UI.
-
-</details>
-
-> **Trampa común:** Instanciar un `DataLoader` de forma global compartida fuera del contexto de petición HTTP: mezcla datos privados en caché entre sesiones de usuarios diferentes.
-
-#### Glosario del tema
-
-- **`DataLoader`**: utilidad que agrupa múltiples peticiones individuales ocurridas en un mismo ciclo del event loop en una única consulta batch (`ids[]`).
-- **BFF (Backend For Frontend)**: servicio adaptador diseñado para agregar y dar forma exacta a los datos requeridos por una interfaz web o móvil concreta.
-
-#### Ejercicio verificable
-
-¿Por qué `DataLoader` debe instanciarse nuevo en cada petición HTTP entrante al servidor GraphQL en lugar de reutilizarse en ámbito módulo global?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque `DataLoader` cachea por defecto resultados en memoria durante su vida útil para deduplicar IDs repetidos en un árbol GraphQL; si fuera global devolvería datos obsoletos o privados de otro usuario autenticado.
-
-</details>
-
----
-
-### Tema 4: Mensajería asíncrona con `kafkajs` y `amqplib` (RabbitMQ) · Avanzado · 150 min
-
-> **Problema real:** Un servicio publica `OrderCreated` a Kafka/RabbitMQ y el consumidor sufre un reinicio parcial tras descontar stock antes de hacer `commitOffset`/`ack`: al volver arrancar procesa de nuevo el mismo mensaje y descuenta el inventario por duplicado.
-
-> **Modelo mental:** Todo broker distribuido trabaja en la práctica con entrega **at-least-once**; diseña tus consumidores (`kafkajs` o `amqplib`) asumiendo que recibirás eventos repetidos por reequilibrio o caída, garantizando idempotencia por `event.id`, reintentos acotados y envío a **DLQ** si el mensaje no es recuperable.
-
-<details>
-<summary>Capa 1: Versión esencial — Idempotencia de consumo en Node</summary>
-
-```js
-// event.mjs
-const event = {
-  id: 'evt-1',
-  type: 'OrderCreated',
-  orderId: 'o-1',
-  occurredAt: '2026-12-05T10:00:00Z',
-};
-
-const processed = new Set();
-function consume(evt) {
-  if (processed.has(evt.id)) return 'duplicate';
-  processed.add(evt.id);
-  return 'processed';
-}
-
-console.log(consume(event)); // processed
-console.log(consume(event)); // duplicate
-```
-
-- **Kafka (`kafkajs`)**: log append-only retenido durante días/semanas; permite **replay** moviendo offsets y orden garantizado por clave dentro de una partición.
-- **RabbitMQ (`amqplib`)**: cola inteligente con exchanges/bindings flexibles, borrado tras `channel.ack(msg)` y colas **Dead Letter Exchange (DLX)** nativas por mensaje.
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Prefetch y bloqueo del Event Loop</summary>
-
-1. En `amqplib`, configura **`channel.prefetch(10)`** para impedir que RabbitMQ empuje miles de mensajes sin `ack` en RAM provocando `OOMKill` del proceso Node.
-2. En `kafkajs`, vigila **`heartbeatInterval` y `sessionTimeout`**: si un consumidor hace cálculos síncronos pesados bloqueando el Event Loop más tiempo que el timeout de sesión, Kafka expulsará al consumidor disparando una tormenta de rebalanceos (*rebalance storm*).
-
-</details>
-
-> **Trampa común:** Hacer `channel.ack(msg)` en RabbitMQ justo al leer el mensaje (o usar `noAck: true`) antes de guardarlo en PostgreSQL: si el proceso cae en mitad del insert, el mensaje se perdió para siempre.
-
-#### Glosario del tema
-
-- **`prefetch` (QoS AMQP)**: número máximo de mensajes sin confirmar (`unacked`) que RabbitMQ envía simultáneamente a un consumidor Node.
-- **Rebalance Storm**: ciclo repetido donde consumidores Kafka pierden heartbeats por bloqueo o lentitud y redistribuyen particiones continuamente sin progresar.
-
-#### Ejercicio verificable
-
-¿Por qué un consumidor RabbitMQ debe enviar `channel.ack(msg)` únicamente después de persistir exitosamente su efecto en base de datos?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Si confirmas `ack` antes de persistir y la BD falla o el contenedor cae, el broker elimina el mensaje de la cola perdiendo el evento de negocio irreversiblemente. Confirmar tras el commit (junto con verificación idempotente en consumidores por si falla el `ack` posterior) garantiza cero pérdidas.
-
-</details>
-
----
-
-### Tema 5: NATS Core vs NATS JetStream · Intermedio · 90 min
-
-> **Problema real:** Un servicio emite avisos críticos de facturación mediante `nc.publish('orders.created', ...)` en **NATS Core**, pero el consumidor estaba reiniciándose durante esos 4 segundos y los eventos desaparecen silenciosamente en el aire.
-
-> **Modelo mental:** **NATS Core** es radio en directo ("at-most-once" ultrarrápido en memoria: quien está sintonizado en ese instante lo oye; quien no está conectado se lo pierde). **NATS JetStream** graba el historial en disco replicado ("at-least-once") añadiendo streams duraderos, replay y ACKs explícitos cuando la entrega es obligatoria.
-
-<details>
-<summary>Capa 1: Versión esencial — Jerarquía de Subjects e intención</summary>
-
-```js
-// subject.mjs
-const subject = 'orders.created.v1';
-const [domain, event, version] = subject.split('.');
-console.log({ domain, event, version });
-```
-
-Usa comodines jerárquicos nativos como `orders.*` o `orders.>` en suscripciones y elige JetStream (`js.publish(...)`) siempre que un evento no deba perderse ante despliegues o reinicios del consumidor.
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Cuándo elegir NATS frente a Kafka</summary>
-
-NATS brilla en latencia sub-milisegundo, tamaño binario diminuto (~20 MB), patrones `request/reply` nativos sin boilerplate HTTP ni brokers complejos, y clustering ligero con JetStream. Si ya operas Kafka a escala con cientos de terabytes de retención y Kafka Connect/Streams, centraliza en Kafka; si buscas bus ligero cloud-native para IoT, chat o RPC interno veloz, NATS reduce drásticamente el coste operativo.
-
-</details>
-
-> **Trampa común:** Usar `NATS Core` sin JetStream asumiendo semántica de cola durable similar a RabbitMQ/Kafka.
-
-#### Glosario del tema
-
-- **Subject**: jerarquía textual separada por puntos (`domain.event.v1`) usada por NATS para enrutar mensajes sin configuración previa pesada.
-- **JetStream**: motor integrado de persistencia, streams, consumer durables y entrega at-least-once dentro de NATS.
-
-#### Ejercicio verificable
-
-¿Para cuál de estos dos casos encaja mejor NATS Core sin persistencia: (a) emitir telemetría efímera de estado "usuario escribiendo..." cada segundo, o (b) registrar pagos completados?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Encaja exactamente en **(a)**: telemetría efímera en tiempo real donde perder una actualización puntual durante un reinicio es aceptable a cambio de latencia mínima. Para pagos completados (**b**) exige persistencia durable (JetStream, Kafka o Outbox).
-
-</details>
-
----
-
-### Tema 6: Árbol de decisión Sync vs Async · Avanzado · 120 min
-
-> **Problema real:** Un equipo elige HTTP síncrono en 5 saltos encadenados para validar fraude, cobrar, descontar almacén, facturar PDF y mandar email antes de responder al botón "Comprar", llevando la latencia a 6 segundos y multiplicando fallos.
-
-> **Modelo mental:** Pregúntate dos cosas en cada paso del flujo: **"¿El cliente necesita la respuesta AHORA para continuar?"** y **"¿Tolera este paso completarse segundos después de forma eventual?"**. Responde síncronamente solo a lo imprescindible en pantalla; delega el resto a eventos asíncronos.
+#### Cómo funciona
 
 ```mermaid
-flowchart TD
-  Q{Necesita respuesta inmediata?}
-  Q -- Si --> S[Sync: REST / gRPC + Timeout]
-  Q -- No --> A{Tolera consistencia eventual?}
-  A -- Si --> AS[Async: Kafka / RabbitMQ / JetStream]
-  A -- No --> C[Coordinacion: Saga / Request-Reply acotado]
+flowchart LR
+  Cli["POST /api/v1/pedidos {sku:'CAF-001', unidades:2}"] --> Ped["pedidos-service :8082"]
+  Ped -->|"GET /api/v1/productos/CAF-001 (timeout 2s)"| Cat["catalogo-service :8081"]
+  Cat -->|"precio=1490"| Ped
 ```
 
-<details>
-<summary>Capa 1: Versión esencial — Regla programática de decisión</summary>
-
-```js
-// decision.mjs
-function chooseChannel({ needsImmediateResult, canBeEventual }) {
-  if (needsImmediateResult) return 'sync-with-timeout';
-  if (canBeEventual) return 'async-broker-event';
-  return 'coordinate-saga';
-}
-
-console.log(chooseChannel({ needsImmediateResult: true, canBeEventual: false }));
-console.log(chooseChannel({ needsImmediateResult: false, canBeEventual: true }));
-console.log(chooseChannel({ needsImmediateResult: false, canBeEventual: false }));
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Combinación híbrida real</summary>
-
-El flujo óptimo casi nunca es 100% síncrono ni 100% asíncrono: en checkout autenticas pago de forma síncrona con timeout breve (`< 1.5s`) e `Idempotency-Key`, guardas orden + Outbox atómicamente y respondes `202 Accepted` / `201 Created`, mientras email, analytics, puntos y factura PDF se ejecutan de forma asíncrona sin penalizar la experiencia del usuario.
-
-</details>
-
-> **Trampa común:** Construir cadenas síncronas largas (`A -> B -> C -> D`) cuya disponibilidad efectiva cae multiplicativamente ($0.99^4 \approx 96\%$) y dispara la latencia de cola p99.
+1. **Externalizar URL del vecino:** `aurora.catalogo.base-url: http://localhost:8081` en `application.yml` (nunca `localhost` fijo en código Java).
+2. **Fijar `connectTimeout` y `readTimeout` cortos:** Un servicio vecino lento jamás debe secuestrar todos tus hilos.
+3. **Mapear `404` a `Optional.empty()`:** Permite responder `404` limpio al usuario si pidió un SKU inexistente.
 
 #### Glosario del tema
-
-- **Acoplamiento temporal**: dependencia operativa donde el emisor falla o se bloquea si el receptor está temporalmente lento o fuera de línea.
-- **Availability Multiplicative Penalty**: caída compuesta de disponibilidad al encadenar múltiples llamadas síncronas obligatorias en una misma petición usuario.
-
-#### Ejercicio verificable
-
-Si un flujo síncrono depende secuencialmente de 4 microservicios distintos y cada uno tiene 99.0% de disponibilidad, ¿cuál es la disponibilidad teórica conjunta sin fallbacks?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-$0.99^4 \approx 0.9606$ (**96.06%**), equivalente a casi **30 horas de degradación al mes** aunque cada servicio individual cumpla su 99%. Reducir pasos síncronos críticos con eventos asíncronos o fallbacks es vital para proteger el SLA global.
+- **Comunicación síncrona:** Patrón petición-respuesta donde el llamador espera activamente la respuesta del servicio destino antes de continuar.
+- **Fuente de verdad (*Source of Truth*):** Único servicio propietario autorizado para definir el valor oficial de un dato (ej. `catalogo-service` para precios).
 
 </details>
 
----
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-## Cierre del módulo
+#### Implementación paso a paso
 
-Elegir la comunicación correcta en Node.js es equilibrar latencia, acoplamiento y fiabilidad: aplica timeouts explícitos con `AbortSignal.timeout` en REST, preserva compatibilidad por tags en gRPC, controla el problema N+1 en BFFs GraphQL con `DataLoader`, diseña consumidores Kafka/RabbitMQ idempotentes y distingue sin dudar qué parte de un flujo requiere sincronía frente a eventos asíncronos.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m09` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/CatalogoRestClient.java` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m09` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+
+En `~/labs/microservicios/aurora-ms/m09`, crea `CatalogoRestClient.java` dentro de `pedidos-service`:
+
+```java
+package com.aurora.pedidos;
+
+import java.net.http.HttpClient;
+import java.time.Duration;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
+@Component
+public class CatalogoRestClient {
+    public record ProductoCatalogo(String sku, String nombre, long precioCentavos, boolean activo) {}
+    private final RestClient client;
+
+    public CatalogoRestClient(RestClient.Builder builder, @Value("${aurora.catalogo.base-url:http://localhost:8081}") String baseUrl) {
+        HttpClient jdk = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1)).build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(jdk);
+        factory.setReadTimeout(Duration.ofSeconds(2));
+        this.client = builder.baseUrl(baseUrl).requestFactory(factory).build();
+    }
+
+    public Optional<ProductoCatalogo> buscarProducto(String sku) {
+        return client.get().uri("/api/v1/productos/{sku}", sku)
+            .exchange((req, res) -> res.getStatusCode() == HttpStatus.NOT_FOUND
+                ? Optional.empty()
+                : Optional.ofNullable(res.bodyTo(ProductoCatalogo.class)));
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m09`:
+
+```bash
+./gradlew compileJava
+```
+
+Usar `.exchange(...)` permite manejar `404 Not Found` limpiamente como `Optional.empty()` sin lanzar excepciones de control de flujo.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Aceptar el precio total enviado por el cliente web/móvil en vez de consultarlo a `catalogo-service`: vulnerabilidad crítica de manipulación de precios.
+
+> **Si algo falla:**
+> - **`ResourceAccessException: Connection refused`:** Comprueba que `catalogo-service` está levantado en `:8081` y `aurora.catalogo.base-url` apunta al host correcto (en Docker Compose usa `http://catalogo-service:8081`).
+
+> **Dudas frecuentes:**
+> - *¿Qué pasa si `catalogo-service` está caído?* En el Módulo 12 protegerás exactamente esta llamada con Resilience4j (`CircuitBreaker`, `Timeout` y `Fallback`).
+
+#### Ejercicio verificable 1
+¿Por qué `pedidos-service` debe consultar el precio a `catalogo-service` en lugar de confiar en el `precioUnitarioCentavos` enviado desde el navegador?
+
+**Respuesta esperada:** Porque catalogo-service es la fuente de verdad y el cliente podría manipular el precio en la petición HTTP
+
+</details>
+
+### Tema 2: gRPC y Protocol Buffers para comunicación interna de alta velocidad · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- definir un contrato binario compacto `.proto` con campos numerados;
+- entender por qué gRPC sobre HTTP/2 reduce latencia y consumo de CPU frente a JSON en llamadas internas intensivas;
+- respetar las reglas de evolución de Protobuf (nunca reutilizar un número de campo eliminado);
+
+> **Antes de seguir:** JSON es excelente para clientes web/móviles y APIs públicas, pero en comunicación interna de miles de llamadas por segundo entre microservicios, serializar texto consume mucha CPU y ancho de banda.
+
+> **Problema real:** Un cálculo de precios llama 30 veces por segundo entre dos servicios internos enviando JSON pesados; los costes de red y CPU de Jackson dominan el consumo.
+
+> **Modelo mental:** Protobuf es un formulario numerado binario (`1 = sku`, `2 = precioCentavos`): en vez de enviar las palabras `"precioCentavos":1490` millones de veces, envía solo el número de etiqueta `2` y el entero compacto sobre HTTP/2 multiplexado.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Proto["catalogo.proto (contrato único)"] --> Gen["Stubs Java generados en cliente y servidor"]
+  Gen -->|"HTTP/2 binario (Protobuf)"| Fast["Latencia mínima + tipado estricto"]
+```
+
+1. **Declarar servicio y mensajes en `catalogo.proto`:** Los números de campo (`= 1`, `= 2`) son la identidad real en el cable.
+2. **Usar `reserved` al retirar campos:** `reserved 3;` impide que otro ingeniero reutilice el índice `3` y corrompa mensajes viejos.
+3. **Configurar `Deadline` siempre:** En gRPC nunca hagas una llamada sin `.withDeadlineAfter(2, TimeUnit.SECONDS)`.
+
+#### Glosario del tema
+- **Protobuf (Protocol Buffers):** Formato de serialización binario tipado con esquema `.proto` independiente del lenguaje.
+- **gRPC Deadline:** Presupuesto de tiempo absoluto que se propaga automáticamente entre saltos de microservicios gRPC.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m09` · Archivo `catalogo-service/src/main/proto/catalogo.proto` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m09` · Ejecución: `./gradlew compileJava`.
+
+Crea el contrato `catalogo-service/src/main/proto/catalogo.proto`:
+
+```protobuf
+syntax = "proto3";
+package com.aurora.catalogo.grpc;
+
+option java_multiple_files = true;
+
+service CatalogoGrpcService {
+  rpc ObtenerProducto (ProductoRequest) returns (ProductoResponse);
+}
+
+message ProductoRequest {
+  string sku = 1;
+}
+
+message ProductoResponse {
+  string sku = 1;
+  string nombre = 2;
+  int64 precio_centavos = 3;
+  bool activo = 4;
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m09`:
+
+```bash
+./gradlew compileJava
+```
+
+Este único archivo `.proto` genera automáticamente el servidor en `catalogo-service` y el cliente tipado en `pedidos-service` (o incluso en Go/Python/Node).
+
+> **Salida esperada:**
+> ```text
+> Contrato Protobuf listo para generación de stubs gRPC
+> ```
+
+> **Trampa común:** Cambiar el número `= 3` de `precio_centavos` a otro campo: rompe silenciosamente la deserialización de todos los servicios ya desplegados.
+
+> **Si algo falla:**
+> - **¿REST o gRPC?** Usa REST/JSON en el borde público y para servicios con tráfico moderado; usa gRPC en comunicación interna de muy alto volumen o streaming bidireccional.
+
+> **Dudas frecuentes:**
+> - *¿Spring tiene soporte oficial para gRPC?* Sí: `spring-grpc` (y `grpc-spring-boot-starter`) integran gRPC directamente con Spring Boot, Actuator y Micrometer.
+
+#### Ejercicio verificable 2
+En un archivo `.proto` de Protobuf, ¿qué ocurre si eliminas un campo con índice `3` y luego reutilizas el índice `3` para otro campo de distinto tipo?
+
+**Respuesta esperada:** Corrompe la deserialización de mensajes enviados por versiones anteriores (por eso debe marcarse como reserved 3)
+
+</details>
+
+### Tema 3: Desacoplar flujos de negocio con eventos asíncronos (pedidos -> pagos) · Intermedio · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- decidir qué pasos van síncronos (validar precio) y cuáles asíncronos (cobrar, facturar, enviar email);
+- publicar `PedidoCreadoEvent` desde `pedidos-service` hacia Kafka sin conocer cuántos consumidores existen;
+- evitar cadenas síncronas largas (`A -> B -> C -> D`) que multiplican la probabilidad de caída;
+
+> **Antes de seguir:** Si `pedidos-service` llama síncronamente a `catalogo`, luego a `pagos`, luego a `inventario` y luego a `email`, basta que `email` esté caído para impedir todas las ventas.
+
+> **Problema real:** Se cae el proveedor de correo SMTP y la tienda deja de aceptar pedidos porque `POST /api/v1/pedidos` esperaba una respuesta HTTP de `notificaciones-service`.
+
+> **Modelo mental:** La comunicación asíncrona por eventos rompe la cadena de dominó: `pedidos-service` confirma la orden y anuncia `PedidoCreadoEvent` en Kafka; `pagos-service` y `notificaciones-service` reaccionan a su propio ritmo aunque alguno se reinicie.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Ped["pedidos-service"] -->|"Publica PedidoCreadoEvent"| K["Kafka: aurora.pedidos"]
+  K --> Pag["pagos-service (:8083)"]
+  K --> Not["notificaciones-service (si cae, procesa al volver)"]
+```
+
+1. **Nombrar eventos en pasado:** `PedidoCreadoEvent`, `PagoAprobadoEvent` (son hechos ocurridos, no órdenes).
+2. **Incluir metadatos estándar:** `eventId`, `occurredAt`, `pedidoId`, `version` del esquema.
+3. **Mantener payloads autocontenidos pero acotados:** Incluye los datos clave para evitar que cada consumidor llame de vuelta por HTTP.
+
+#### Glosario del tema
+- **Evento de dominio:** Registro inmutable en pasado (`PedidoCreadoEvent`) que notifica a otros servicios que ocurrió un hecho relevante.
+- **Acoplamiento temporal:** Dependencia donde el servicio emisor no puede terminar su trabajo si el receptor no está vivo en ese mismo instante.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m09` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/PedidoCreadoEvent.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m09` · Ejecución: `./gradlew compileJava`.
+
+Define el contrato inmutable `PedidoCreadoEvent.java` emitido hacia `pagos-service`:
+
+```java
+package com.aurora.pedidos;
+
+import java.time.Instant;
+import java.util.UUID;
+
+public record PedidoCreadoEvent(
+    UUID eventId,
+    int schemaVersion,
+    UUID pedidoId,
+    String sku,
+    int unidades,
+    long totalCentavos,
+    Instant ocurridoEn
+) {}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m09`:
+
+```bash
+./gradlew compileJava
+```
+
+Llevar `eventId` habilita idempotencia en `pagos-service`, `schemaVersion` facilita evolución controlada y `pedidoId` sirve como clave de partición Kafka.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Poner lógica de control del tipo `EjecutarCobroCommand` dirigido a un servicio específico cuando en realidad querías publicar un evento de dominio desacoplado.
+
+> **Si algo falla:**
+> - **Un consumidor nuevo necesita eventos de ayer:** En Kafka configura `auto-offset-reset: earliest` en su nuevo `groupId` para leer desde el inicio de la retención.
+
+> **Dudas frecuentes:**
+> - *¿Cómo garantizo que `PedidoCreadoEvent` nunca se pierda si Kafka cae?* En el Módulo 21 conectarás este evento con Transactional Outbox + Debezium CDC.
+
+#### Ejercicio verificable 3
+¿Por qué un fallo temporal en `notificaciones-service` NO debería hacer fallar `POST /api/v1/pedidos` cuando ambos se comunican por eventos?
+
+**Respuesta esperada:** Porque el broker elimina el acoplamiento temporal y notificaciones-service procesará los eventos pendientes al recuperarse
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Llamada pedidos -> catalogo vía RestClient con timeouts, contrato .proto y evento PedidoCreado en Kafka* en `~/labs/microservicios/aurora-ms/m09`. En el [Módulo 11: Spring · Discovery y Config](/curso/microservicios/11) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Service Discovery y configuración centralizada**.

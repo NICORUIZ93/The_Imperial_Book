@@ -1,36 +1,27 @@
-# Módulo 18: Analítica de datos con Athena y Glue
+# Módulo 18: Orquestación de flujos con Step Functions
 
+
+> **De dónde venimos:** En el [Módulo 17: CloudFormation / IaC](/curso/cloud/17) cerraste *Stack YAML que despliega S3 + SQS + DynamoDB + Lambda con un solo aws cloudformation deploy*. Ahora abres `~/labs/cloud/m18` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Orquestación de flujos con Step Functions**.
 
 ## Aprende construyendo
 
 
-### Tema 1: Data lake y Glue Catalog · Avanzado · 45 min
+### Tema 1: State machine y Task states · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: catalogar en AWS Glue Data Catalog, sin copiar ni mover los objetos de S3, los archivos de ubicación histórica que Firehose (Módulo 16) deposita en `rutaflow-ubicaciones-historico`, y consultarlos directamente con SQL desde Amazon Athena. Prerrequisitos: Módulo 16 completo.
+Al finalizar este tema podrás: declarar como una state machine de Step Functions el mismo flujo que `confirmar-entrega` (Módulo 5) ya realiza en código: validar entrada, guardar el evento en DynamoDB mediante integración directa y publicar una notificación en SNS. Prerrequisitos: Módulos 5 y 11 completos.
 
-> **Problema real:** Un equipo acumula meses de eventos GPS JSON en S3 (`rutaflow-ubicaciones-historico`) y, cada vez que negocio pide un reporte de kilómetros o zonas con demoras, intenta levantar un proceso ETL para cargar terabytes en PostgreSQL o descargar archivos localmente con scripts Python. Eso duplica almacenamiento, exige mantener bases de datos costosas encendidas 24/7 y retrasa cualquier consulta ad-hoc. Con un Data Lake en S3 + Glue Catalog + Athena (análogo a BigQuery sobre GCS o Azure Synapse Serverless), consultas directamente sobre los archivos en S3 pagando únicamente por consulta ejecutada.
+> **Problema real:** Cuando un proceso de negocio de varios pasos (guardar pago, actualizar inventario, enviar factura, notificar por SNS) vive pegado dentro de una sola función Lambda monolítica con `await` secuenciales, cualquier timeout intermedio deja datos a medio escribir, obliga a programar bucles `try/catch` complejos y oculta en qué paso exacto falló una orden. En AWS Step Functions (análogo a Azure Durable Functions o Google Cloud Workflows), extraes la coordinación del código hacia un grafo de estados visual y auditable.
 
-> **Modelo mental:** La arquitectura separa **almacenamiento**, **metadatos** y **cómputo**: (1) **S3** guarda los archivos crudos baratos e inmutables; (2) **Glue Catalog** funciona como un diccionario externo ("schema-on-read") que registra nombre de base de datos, tabla, columnas, formato (`SerDe` / `InputFormat`) y la ruta `s3://...` donde viven los ficheros; y (3) **Athena** es un motor SQL serverless (basado en Presto/Trino) que lee esa definición del Glue Catalog al momento de consultar y devuelve resultados en S3 sin haber movido los datos de origen.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart BT
-    A["Data lake (S3, datos crudos, cualquier formato)"] --> B["Glue Catalog (metadatos: esquema, formato, ubicación)"]
-    B --> C["Athena (consulta SQL usando esos metadatos, sin mover los datos)"]
-```
-
-1. **Almacenamiento desacoplado en S3:** El *data lake* guarda archivos crudos (CSV, JSON, Parquet) directamente en S3 a bajo costo sin obligarte a transformarlos ni cargarlos antes en una base de datos tradicional.
-2. **Capa de metadatos en Glue Catalog:** Glue no duplica los datos; únicamente registra la definición lógica de cada tabla (columnas, tipos, formato de serialización y prefijo S3 donde viven los archivos).
-3. **Consultas serverless con Athena:** Cuando ejecutas SQL en Athena, este consulta primero el Glue Catalog para saber dónde leer y cómo interpretar los bytes, y escanea directamente los archivos en S3 sin moverlos.
+> **Modelo mental:** Step Functions separa el "qué se hace en cada paso" (los servicios o Lambdas de trabajo) del "en qué orden y cómo se pasa el JSON de un paso al siguiente" (la máquina de estados en Amazon States Language, ASL). Cada estado recibe un documento JSON de entrada, ejecuta una tarea (`Type: "Task"`, incluso llamando directo a APIs como `dynamodb:putItem` o `sns:publish` sin escribir código Lambda intermedio) y pasa su salida al estado indicado en `Next` hasta alcanzar `End: true`.
 
 #### Glosario del tema
-- **Data Lake (S3):** Repositorio centralizado de almacenamiento de objetos capaz de guardar datos crudos estructurados, semiestructurados (JSON, CSV) o columnares (Parquet) a bajo costo sin esquema rígido previo a la escritura.
-- **AWS Glue Data Catalog:** Metastore compatible con Apache Hive que almacena definiciones de bases de datos, tablas, esquemas de columnas y ubicaciones S3 para que Athena, EMR o Redshift Spectrum los compartan.
-- **Schema-on-read:** Enfoque por el cual el esquema de columnas se aplica al leer los datos mediante los metadatos del catálogo, en lugar de validar y transformar todo antes de guardarlo (*schema-on-write*).
+- **State Machine (Máquina de estados):** Definición declarativa en ASL (Amazon States Language, formato JSON) que describe todos los estados, transiciones y puntos de inicio/fin de un flujo de trabajo.
+- **Task State:** Estado que representa una unidad concreta de trabajo, ya sea invocando una función Lambda o integrándose directamente con un servicio AWS (`arn:aws:states:::dynamodb:putItem`).
+- **SDK / Optimized Integrations:** Capacidad de Step Functions para llamar APIs de AWS (DynamoDB, SNS, SQS, ECS) directamente desde la definición JSON usando la sintaxis `.$` para mapear campos del payload sin escribir código Lambda puente.
 
 </details>
 
@@ -39,138 +30,257 @@ flowchart BT
 
 #### Implementación paso a paso
 
-> **Trampa común:** Apuntar el campo `Location` de una tabla Glue a un archivo individual (`s3://bucket/datos/archivo.json`) en vez de a un **prefijo/carpeta** (`s3://rutaflow-ubicaciones-historico/`): Athena/Hive espera un directorio S3 y falla o lee cero filas si apuntas a un objeto único. También es un error habitual olvidar configurar el `SerDe` correcto (por ejemplo `org.openx.data.jsonserde.JsonSerDe` para líneas JSON) o poner la carpeta `resultados/` de salida de Athena dentro del mismo prefijo escaneado por la tabla, provocando que Athena lea sus propios CSV de resultados como si fueran datos nuevos.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m18` · Archivo/entorno `maquina-confirmar.json` · Estado previo: arrancas limpio en `~/labs/cloud/m18` tras completar la preparación inicial del capítulo · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+
+
+> **Trampa común:** Olvidar el sufijo `.$` en las claves de `Parameters` cuando el valor debe evaluarse dinámicamente desde el JSON de entrada (por ejemplo escribir `"S": "$.shipmentId"` en vez de `"S.$": "$.shipmentId"`): Step Functions guardará literalmente la cadena `"$.shipmentId"` en DynamoDB en lugar del ID real del envío. También es típico que el rol IAM pasado en `--role-arn` carezca de permisos `dynamodb:PutItem` o `sns:Publish`, provocando fallos en tiempo de ejecución aunque la máquina se cree sin errores.
 
 ```bash
-aws glue create-database --database-input '{"Name":"tienda"}'
-aws glue create-table --database-name tienda --table-input '{"Name":"pedidos","StorageDescriptor":{...}}'
+aws stepfunctions create-state-machine --name FlujoTareas --definition file://maquina.json --role-arn arn:aws:iam::000000000000:role/sfn-role
+aws stepfunctions start-execution --state-machine-arn arn:aws:states:us-east-1:000000000000:stateMachine:FlujoTareas --input '{"tarea":"001"}'
+```
+
+```json
+{
+  "StartAt": "ValidarTarea",
+  "States": {
+    "ValidarTarea": { "Type": "Task", "Resource": "arn:...", "Next": "GuardarEnDynamoDB" },
+    "GuardarEnDynamoDB": { "Type": "Task", "Resource": "arn:...", "Next": "EnviarNotificacion" },
+    "EnviarNotificacion": { "Type": "Task", "Resource": "arn:...", "End": true }
+  }
+}
+```
+
+Crea el archivo `maquina-confirmar.json`:
+
+```json
+{
+  "StartAt": "GuardarEvento",
+  "States": {
+    "GuardarEvento": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:putItem",
+      "Parameters": {"TableName": "ShipmentEvents", "Item": {"shipmentId": {"S.$": "$.shipmentId"}, "sequence": {"N": "1"}, "estado": {"S": "entregado"}}},
+      "Next": "Notificar"
+    },
+    "Notificar": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {"TopicArn": "arn:aws:sns:us-east-1:000000000000:rutaflow-envio-entregado", "Message.$": "$.shipmentId"},
+      "End": true
+    }
+  }
+}
 ```
 
 ```bash
-aws glue create-database --database-input '{"Name":"rutaflow_analytics"}'
-aws glue create-table --database-name rutaflow_analytics --table-input '{
-  "Name":"ubicaciones",
-  "StorageDescriptor":{
-    "Columns":[{"Name":"conductorId","Type":"string"},{"Name":"lat","Type":"double"},{"Name":"lon","Type":"double"}],
-    "Location":"s3://rutaflow-ubicaciones-historico/",
-    "InputFormat":"org.apache.hadoop.mapred.TextInputFormat"
-  }
-}'
-aws athena start-query-execution --query-string "SELECT conductorId, lat, lon FROM rutaflow_analytics.ubicaciones LIMIT 5" \
-  --result-configuration OutputLocation=s3://rutaflow-ubicaciones-historico/resultados/
+aws stepfunctions create-state-machine --name ConfirmarEntregaFlow --definition file://maquina-confirmar.json --role-arn arn:aws:iam::000000000000:role/sfn-role
+aws stepfunctions start-execution --state-machine-arn arn:aws:states:us-east-1:000000000000:stateMachine:ConfirmarEntregaFlow --input '{"shipmentId":"env-7001"}'
 ```
 
 #### Ejercicio verificable 1
-Crea la base de datos `rutaflow_analytics` y la tabla `ubicaciones` en Glue Catalog (asegurando que la ruta de `OutputLocation` de Athena apunte a un prefijo separado, p. ej. `s3://rutaflow-athena-resultados/` o fuera del prefijo de datos), ejecuta `SELECT conductorId, lat, lon FROM rutaflow_analytics.ubicaciones LIMIT 5` y consulta el estado de la ejecución con `aws athena get-query-execution`.
+Crea la state machine `ConfirmarEntregaFlow` con `maquina-confirmar.json`, inicia una ejecución con `{"shipmentId":"env-7002"}` y consulta tanto el estado de la ejecución con `describe-execution` como su traza paso a paso con `get-execution-history`.
 
-**Respuesta esperada:** `aws glue get-table --database-name rutaflow_analytics --name ubicaciones` devuelve las columnas `conductorId`, `lat` y `lon` apuntando a `s3://rutaflow-ubicaciones-historico/`, y `aws athena start-query-execution` retorna un `QueryExecutionId` cuyo estado en `get-query-execution` alcanza `SUCCEEDED` sin mover los archivos originales en S3.
+**Respuesta esperada:** `aws stepfunctions describe-execution --execution-arn <arn>` reporta `status: "SUCCEEDED"` (si la tabla `ShipmentEvents` y el topic existen en Floci), y `get-execution-history` muestra los eventos secuenciales `ExecutionStarted`, `TaskStateEntered` (`GuardarEvento`), `TaskStateEntered` (`Notificar`) y `ExecutionSucceeded`.
 
 </details>
 
-### Tema 2: Glue Crawler y Athena · Avanzado · 45 min
+### Tema 2: Choice state, Retry y Catch · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: automatizar el descubrimiento del esquema real de `rutaflow-ubicaciones-historico` mediante un **AWS Glue Crawler** (incluyendo espera asíncrona de su ejecución) y consultar la tabla autogenerada desde Athena sin declarar manualmente columnas ni `SerDe`. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: agregarle a `ConfirmarEntregaFlow` (Tema 1) ramificación condicional mediante estados `Choice` y manejo explícito de errores mediante políticas `Retry` con backoff exponencial y bloques `Catch` que preserven el diagnóstico sin ocultar la causa. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Un Data Lake recibe decenas de datasets nuevos cada semana con decenas de columnas anidadas y formatos mixtos (JSON, CSV, Parquet) que evolucionan con el tiempo. Declarar y mantener a mano cada `create-table` en JSON es lento, propenso a errores de tipos (`int` vs `bigint`, nombres de columna mal escritos) y se rompe en cuanto los productores añaden un campo nuevo al evento GPS.
+> **Problema real:** Un pico de tráfico en entregas simultáneas satura temporalmente la capacidad de escritura de DynamoDB (`ProvisionedThroughputExceededException`). Si el flujo falla al primer intento, cientos de confirmaciones de entrega legítimas se pierden; pero si reintenta indefinidamente sin espera creciente (backoff), empeora la saturación (thundering herd), y si captura cualquier excepción en silencio, el equipo de soporte nunca distingue un PIN inválido de una caída de base de datos.
 
-> **Modelo mental:** Un **Glue Crawler** es un inspector asíncrono que apunta a uno o varios prefijos de S3 (`S3Targets`), muestrea los archivos reales usando clasificadores integrados, infiere nombres de columnas, tipos de datos y carpetas de partición, y crea o actualiza automáticamente la tabla en el **Glue Data Catalog**. Como el crawler tarda segundos o minutos en recorrer S3, `start-crawler` regresa de inmediato y debes consultar `get-crawler` hasta que `Crawler.State` vuelva a `READY` antes de lanzar consultas en Athena.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    S3["rutaflow-ubicaciones-historico (S3)"] --> CR["Glue Crawler\n(infiere esquema real)"]
-    CR --> GC["Glue Catalog\n(tabla ubicaciones_historico)"]
-    GC --> AT["Athena\n(consulta SQL)"]
-```
-
-1. **Descubrimiento automático con Glue Crawler:** El crawler inspecciona los archivos depositados en el bucket `rutaflow-ubicaciones-historico`, detecta el formato e infiere automáticamente los nombres y tipos de columnas sin redactar DDL a mano.
-2. **Registro en el catálogo:** Con el esquema inferido, el crawler crea o actualiza la tabla `ubicaciones_historico` dentro de Glue Catalog apuntando a las rutas exactas en S3.
-3. **Explotación inmediata en Athena:** En cuanto la tabla queda registrada, cualquier analista o servicio puede consultar `SELECT ... FROM ubicaciones_historico` en Athena sobre los datos recién llegados.
+> **Modelo mental:** En Step Functions, el flujo normal y la resiliencia se modelan de forma explícita y declarativa: `Choice` actúa como un `if/else` sin cómputo que evalúa campos del JSON antes de ejecutar tareas costosas; `Retry` absorbe fallos transitorios reintentando el mismo estado con espera exponencial (`IntervalSeconds` × `BackoffRate`); y `Catch` captura errores terminales o agotamiento de reintentos preservando el detalle del fallo en `ResultPath` para derivar a un estado `Fail` o de compensación.
 
 #### Glosario del tema
-- **Glue Crawler:** Proceso gestionado que recorre rutas de S3, DynamoDB o JDBC, detecta formato y esquema mediante clasificadores y sincroniza tablas y particiones en Glue Data Catalog.
-- **Clasificador (Classifier):** Componente del crawler que reconoce el formato del archivo (JSON, CSV, Parquet, Avro) para extraer su estructura de columnas y delimitadores.
-- **Ciclo de estado `RUNNING` -> `READY`:** Máquina de estados de ejecución de un crawler; solo al volver a `READY` (con `LastCrawl.Status: SUCCEEDED`) quedan consolidados los cambios en el catálogo.
+- **Choice State:** Estado de bifurcación declarativa que evalúa expresiones sobre el JSON de entrada (`Choices` y un `Default` obligatorio) sin invocar código Lambda ni consumir tiempo de cómputo adicional.
+- **Backoff exponencial (`Retry`):** Estrategia que multiplica el tiempo de espera entre reintentos (`IntervalSeconds * BackoffRate^(intento-1)`) para evitar saturar un servicio degradado.
+- **`ResultPath` en `Catch`:** Ruta JSON donde Step Functions inserta el objeto `{Error, Cause}` cuando salta al estado de recuperación, evitando sobrescribir el payload original (`shipmentId`) necesario para diagnosticar o compensar.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+#### Objetivo observable
+Al finalizar vas a agregarle a `ConfirmarEntregaFlow` (Tema 1) manejo explícito de errores: reintentar si DynamoDB está ocupado, y una rama de error que no oculte la causa. Prerrequisitos: Tema 1 de este módulo.
+
 #### Implementación paso a paso
 
-> **Trampa común:** Ejecutar `aws glue get-table` o una consulta `SELECT` en Athena inmediatamente después de `aws glue start-crawler` sin esperar a que el estado regrese a `READY`: fallará con `EntityNotFoundException` o leerá el esquema antiguo. Además, en AWS real los Glue Crawlers se facturan por DPU-hora (mínimo de 10 minutos por ejecución si no vigilas su frecuencia): ejecutar un crawler cada minuto sobre millones de archivos pequeños dispara la factura innecesariamente frente a particionar o añadir particiones con `ALTER TABLE ADD PARTITION`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m18` · Archivo/entorno `maquina-confirmar-resiliente.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m18` · Ejecución: `aws stepfunctions update-state-machine \`.
 
-```bash
-aws glue create-crawler --name crawler-pedidos --targets '{"S3Targets":[{"Path":"s3://analytics-bucket/pedidos"}]}' --database-name tienda
-aws glue start-crawler --name crawler-pedidos
+
+> **Trampa común:** Omitir `"ResultPath": "$.errorInfo"` dentro de un bloque `Catch`: por defecto (`ResultPath` = `$`), Step Functions reemplaza todo el payload de entrada con el error, borrando `$.shipmentId` y dejando al estado de compensación o fallo sin saber qué envío falló. Otra trampa frecuente es colocar `States.ALL` al principio de la lista `Retry` o `Catch` antes de errores específicos, impidiendo que reglas especializadas se evalúen alguna vez.
+
+```json
+{
+  "StartAt": "ValidarPin",
+  "States": {
+    "ValidarPin": {
+      "Type": "Choice",
+      "Choices": [
+        { "Variable": "$.pinValido", "BooleanEquals": true, "Next": "GuardarEvento" }
+      ],
+      "Default": "PinInvalido"
+    },
+    "GuardarEvento": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:putItem",
+      "Parameters": {
+        "TableName": "ShipmentEvents",
+        "Item": { "shipmentId": { "S.$": "$.shipmentId" }, "estado": { "S": "entregado" } }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": ["DynamoDB.ProvisionedThroughputExceededException", "States.Timeout"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.errorInfo",
+          "Next": "RegistrarFalloEntrega"
+        }
+      ],
+      "End": true
+    },
+    "PinInvalido": {
+      "Type": "Fail",
+      "Error": "InvalidRecipientPin",
+      "Cause": "El PIN proporcionado no coincide"
+    },
+    "RegistrarFalloEntrega": {
+      "Type": "Fail",
+      "Error": "DeliveryPersistenceFailed",
+      "Cause": "Fallo al guardar evento tras agotarse los reintentos"
+    }
+  }
+}
 ```
 
 ```bash
-aws athena start-query-execution --query-string "SELECT cliente, SUM(monto) as total FROM tienda.pedidos GROUP BY cliente ORDER BY total DESC" --result-configuration OutputLocation=s3://analytics-bucket/resultados/
-```
+aws stepfunctions update-state-machine \
+  --state-machine-arn arn:aws:states:us-east-1:000000000000:stateMachine:ConfirmarEntregaFlow \
+  --definition file://maquina-confirmar-resiliente.json
 
-```bash
-aws glue start-crawler --name crawler-pedidos
-# → descubre esquema automáticamente y lo registra en Glue Catalog
-
-aws athena start-query-execution --query-string "SELECT ... FROM tienda.pedidos ..."
-# → consulta SQL directa sobre los archivos en S3, usando ese esquema
-```
-
-```bash
-aws glue create-crawler --name crawler-ubicaciones --role arn:aws:iam::000000000000:role/glue-crawler-role \
-  --targets '{"S3Targets":[{"Path":"s3://rutaflow-ubicaciones-historico/"}]}' --database-name rutaflow_analytics
-aws glue start-crawler --name crawler-ubicaciones
-# El crawler es asíncrono: espera a que vuelva a READY antes de leer la tabla.
-sleep 5
-until [ "$(aws glue get-crawler --name crawler-ubicaciones --query 'Crawler.State' --output text)" = "READY" ]; do
-  echo "crawler en curso…"; sleep 5
-done
-aws glue get-table --database-name rutaflow_analytics --name ubicaciones_historico --query 'Table.StorageDescriptor.Columns'
+aws stepfunctions start-execution \
+  --state-machine-arn arn:aws:states:us-east-1:000000000000:stateMachine:ConfirmarEntregaFlow \
+  --input '{"shipmentId":"env-7001","pinValido":false}'
 ```
 
 #### Ejercicio verificable 2
-Crea y ejecuta `crawler-ubicaciones` apuntando a `s3://rutaflow-ubicaciones-historico/` (asegurándote de que no haya subcarpetas de resultados mezcladas dentro del mismo path o usando exclusiones), espera con el bucle `until` hasta que su estado sea `READY`, inspecciona las columnas inferidas y ejecuta una consulta `SELECT COUNT(*)` en Athena sobre la tabla generada.
+Actualiza `ConfirmarEntregaFlow` con `maquina-confirmar-resiliente.json`, ejecuta primero la máquina con `{"shipmentId":"env-7001","pinValido":false}` y luego con `{"shipmentId":"env-7003","pinValido":true}`; inspecciona el historial de la primera ejecución con `describe-execution` para verificar la causa exacta del fallo.
 
-**Respuesta esperada:** `aws glue get-crawler --name crawler-ubicaciones --query 'Crawler.State'` transiciona de `RUNNING`/`STOPPING` a `READY`, `aws glue get-table` lista automáticamente las columnas detectadas (`conductorId`, `lat`, `lon` o equivalentes del archivo en S3) y la consulta `SELECT COUNT(*)` en Athena finaliza en `SUCCEEDED`.
+**Respuesta esperada:** La ejecución con `"pinValido": false` termina en `status: "FAILED"` con `error: "InvalidRecipientPin"` y `cause: "El PIN proporcionado no coincide"` sin llegar a invocar `GuardarEvento`, mientras que la ejecución con `"pinValido": true` entra al estado `GuardarEvento` y aplica la política `Retry` ante fallos transitorios.
 
 </details>
 
-### Tema 3: Parquet vs CSV, y partition pruning · Avanzado · 45 min
+### Tema 3: Express vs Standard, y cuándo EventBridge Pipes es suficiente · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: medir, con bytes escaneados reales (`DataScannedInBytes`), cuánto cuesta y tarda de más consultar `rutaflow-ubicaciones-historico` en formato texto sin particionar frente a usar almacenamiento columnar (**Apache Parquet**) y particionamiento por fecha (**partition pruning**). Prerrequisitos: Tema 2 de este módulo.
+Al finalizar este tema podrás: decidir, con números reales de duración, volumen y garantías de ejecución, si `ConfirmarEntregaFlow` debe ejecutarse como Step Functions Standard o Express — y cuándo `EventBridge Pipes` basta para conectar dos servicios sin orquestación compleja. Prerrequisitos: Módulo 14, Temas 1-2 de este módulo.
 
-> **Problema real:** Un dashboard ejecuta cada 5 minutos `SELECT conductorId FROM rutaflow_analytics.ubicaciones WHERE anio=2026 AND mes=10 AND dia=5` sobre 10 TB de históricos acumulados en JSON/CSV dentro de un único prefijo plano en S3. Como Athena cobra \$5 por TB escaneado y no hay particiones ni formato columnar, cada consulta lee los 10 TB completos (todas las fechas y todas las columnas, incluida telemetría pesada que ni siquiera está en el `SELECT`), generando miles de dólares mensuales por una consulta que en realidad necesitaba solo unos pocos megabytes de un solo día.
+> **Problema real:** Un equipo elige Step Functions Standard para procesar 5 millones de eventos de telemetría diarios (3 pasos por evento = 15 millones de transiciones de estado al día): a \$0.025 por cada 1,000 transiciones en Standard, la factura se dispara a más de \$11,000 al mes por pura orquestación. En el caso opuesto, otro equipo elige Express para un flujo de cobro bancario de 10 minutos que exige ejecución exactamente una vez y trazabilidad de cada paso en consola, encontrando que Express tiene un límite de 5 minutos y semántica at-least-once.
 
-> **Modelo mental:** Optimizar costos y latencia en Athena ataca dos dimensiones distintas del volumen leído en S3: (1) **Partition Pruning** (poda de particiones) organiza los archivos en carpetas estilo Hive (`anio=2026/mes=10/dia=05/`), permitiendo que Athena descarte directorios enteros antes de abrir ningún archivo cuando el `WHERE` filtra por esa clave; y (2) **Apache Parquet** almacena datos por *columnas* en lugar de por filas y aplica compresión/estadísticas min-max por bloque: si solo haces `SELECT conductorId`, Athena lee únicamente los bytes de esa columna e ignora `lat`, `lon` y demás campos, reduciendo el escaneo entre un 80 % y un 98 %.
+> **Modelo mental:** La elección depende de cuatro variables concretas: (1) si no hay bifurcaciones ni múltiples pasos sino solo conectar un origen (SQS/Kinesis/DynamoDB Streams) con un destino filtrando o enriqueciendo en medio, usa `EventBridge Pipes` y ahorra toda máquina de estados; (2) si sí orquestas varios pasos, Standard cobra por transición de estado, dura hasta 1 año, guarda historial completo y garantiza ejecución exactamente una vez; (3) Express dura máximo 5 minutos, cobra por número de ejecuciones y duración/memoria, soporta miles de ejecuciones por segundo y ofrece semántica al menos una vez (asíncrono) o a lo sumo una vez (síncrono).
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    A["Sin particiones"] --> A1["Athena escanea TODOS los archivos de la tabla, filtra después"]
-    B["Con particiones + partition pruning"] --> B1["Athena IGNORA por completo las carpetas fuera del filtro, sin leerlas"]
+    A["Standard workflow"] --> A1["larga duración, ejecución exactamente una vez, trazabilidad completa"]
+    B["Express workflow"] --> B1["alto volumen, corta duración, al menos una vez, económico"]
+    C["EventBridge Pipes"] --> C1["conexión directa simple entre dos servicios, sin orquestación compleja"]
 ```
 
-1. **Tabla sin particiones (escaneo completo):** Si todos los archivos viven mezclados en un solo prefijo, Athena debe descargar y leer cada byte de la tabla antes de aplicar el `WHERE`, disparando tanto el tiempo de consulta como el costo por terabyte escaneado.
-2. **Particionamiento + *partition pruning*:** Al organizar los archivos en carpetas por criterio de filtro (por ejemplo `anio=2026/mes=03/`) y usar formato columnar como Parquet, Athena descarta en fase de planificación todas las carpetas fuera del filtro.
-3. **Impacto directo en costo y latencia:** Como los prefijos descartados ni siquiera se leen de S3, una consulta mensual sobre años de histórico puede costar y tardar una fracción mínima.
+1. **Standard workflow (Step Functions):** Diseñado para procesos largos (hasta un año), garantiza ejecución exactamente una vez y guarda historial auditable de cada transición, ideal para pagos o aprobaciones.
+2. **Express workflow:** Pensado para miles de eventos por segundo de corta duración (máximo 5 minutos) con entrega al menos una vez y costo mucho menor por volumen.
+3. **EventBridge Pipes:** Cuando solo necesitas conectar un origen (como SQS o DynamoDB Streams) con un destino aplicando un filtro o enriquecimiento puntual, evita el costo y la complejidad de una máquina de estados completa.
 
 #### REGLA PRÁCTICA
-Si tus consultas casi siempre filtran por una misma columna (como la fecha), particiona la tabla por esa columna: partition pruning hace que Athena ni siquiera lea los archivos fuera del filtro, en vez de escanearlos todos y descartar después.
+Si solo necesitas conectar dos servicios sin pasos intermedios, usa EventBridge Pipes y ahórrate Step Functions. Si sí necesitas orquestar varios pasos, elige Standard cuando el flujo sea largo y deba ejecutarse exactamente una vez con trazabilidad completa, y Express cuando sea de alto volumen, corta duración y tolere al menos una vez.
 
 #### Glosario del tema
-- **Partition Pruning (Poda de particiones):** Optimización del motor SQL que omite por completo la lectura de prefijos/carpetas en S3 que no coinciden con el predicado `WHERE` sobre columnas de partición.
-- **Apache Parquet:** Formato de archivo columnar comprimido y autodescriptivo que permite leer solo las columnas solicitadas en el `SELECT` (*column projection*) y saltar bloques internos según estadísticas min/max.
-- **`DataScannedInBytes`:** Métrica reportada en `QueryExecution.Statistics` de Athena que indica exactamente cuántos bytes leyó el motor desde S3 y determina directamente el costo facturable de la consulta.
+- **Standard Workflow:** Modalidad de Step Functions con duración máxima de 1 año, semántica *exactly-once*, auditoría paso a paso persistida por 90 días y facturación por transición de estado.
+- **Express Workflow:** Modalidad de alto rendimiento (hasta 5 minutos de duración máxima), facturada por cantidad y duración de ejecuciones, diseñada para volúmenes masivos de micro-orquestaciones idempotentes.
+- **EventBridge Pipes:** Conector punto a punto gestionado (Source -> Filter -> Enrichment -> Target) que evita escribir código Lambda puente o máquinas de estado cuando solo integras dos servicios.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Objetivo observable
+Al finalizar vas a decidir, con números reales, si `ConfirmarEntregaFlow` debería ser Standard o Express — y si el planificador de rutas (Módulo 14) necesita Step Functions en absoluto. Prerrequisitos: Módulo 14, Temas 1-2 de este módulo.
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m18` · Archivo/entorno terminal en `~/labs/cloud/m18` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m18` · Ejecución: `aws stepfunctions create-state-machine \`.
+
+
+> **Trampa común:** Seleccionar Express Workflows para flujos que ejecutan mutaciones no idempotentes (como cobrar una tarjeta o emitir un reembolso sin clave de idempotencia): al tener garantía *at-least-once* en modo asíncrono, un reintento interno puede duplicar la operación. Igualmente erróneo es usar Step Functions para coordinar un único proceso largo monolítico como el planificador de rutas (que corre como un solo Job en ECS/Batch): ahí Step Functions no aporta ramificación y solo añade latencia o complejidad innecesaria.
+
+Para contrastar los modos de ejecución desde la CLI, puedes crear una variante `EXPRESS` de la máquina de estados y verificar los metadatos de tipo en Floci/AWS CLI:
+
+```bash
+aws stepfunctions create-state-machine \
+  --name ConfirmarEntregaExpress \
+  --type EXPRESS \
+  --definition file://maquina-confirmar.json \
+  --role-arn arn:aws:iam::000000000000:role/sfn-role
+
+aws stepfunctions describe-state-machine \
+  --state-machine-arn arn:aws:states:us-east-1:000000000000:stateMachine:ConfirmarEntregaExpress \
+  --query '{Name:name,Type:type,Status:status}'
+```
+
+#### Ejercicio verificable 3
+Evalúa estos dos escenarios de RutaFlow aplicando los límites reales (5 min máximo en Express vs 1 año en Standard, y modelo punto a punto en EventBridge Pipes): (a) `ConfirmarEntregaFlow` ejecuta ~20,000 confirmaciones/día en < 2 segundos, con escritura idempotente en DynamoDB; (b) mover mensajes filtrados de una cola SQS directamente a un topic SNS sin pasos adicionales. Crea la state machine `ConfirmarEntregaExpress` con `--type EXPRESS` y documenta tu decisión justificada para ambos casos.
+
+**Respuesta esperada:** `aws stepfunctions describe-state-machine` devuelve `"Type": "EXPRESS"` para `ConfirmarEntregaExpress`. En la justificación: (a) `ConfirmarEntregaFlow` encaja en **Express** (o Standard si auditoría legal individual y *exactly-once* estricto pesan más que el costo) porque dura < 5 min y la escritura es idempotente; (b) SQS -> filtro -> SNS se resuelve directamente con **EventBridge Pipes** sin necesidad de Step Functions, y el planificador de rutas no requiere orquestar pasos internos en Step Functions si es un único trabajo de ECS/Batch.
+
+</details>
+
+### Tema 4: Procesamiento por lotes: trabajos independientes, reintentos e idempotencia · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: diseñar e implementar procesamiento por lotes dividido en fragmentos independientes con reintentos acotados, manejo de fallos hacia una cola de revisión (DLQ) e idempotencia por archivo procesado, comprendiendo cómo este patrón se traslada a AWS Batch o Step Functions `Map`. Prerrequisitos: JDK 21 o superior (`java Lote.java` compila y ejecuta en un paso); crea la carpeta `academia-labs/cloud/lotes` (la demostración corre en tu máquina y sigue la misma arquitectura usada en AWS Batch o Step Functions).
+
+> **Problema real:** Un cierre nocturno procesa 10,000 guías de despacho en un único bucle monolítico sin checkpoints. Cuando el archivo 8,400 sufre un timeout de red, todo el proceso aborta; al relanzarlo desde cero, los primeros 8,399 registros se vuelven a facturar o duplicar en la base de datos, y un solo archivo corrupto bloquea indefinidamente toda la corrida nocturna.
+
+> **Modelo mental:** Todo procesamiento por lotes resiliente en la nube (como los *Array Jobs* de AWS Batch o el estado *Distributed Map* de Step Functions) se apoya en tres pilares: (1) **particionamiento en lotes pequeños** para aislar fallos; (2) **idempotencia** (verificar si el marcador `.ok` o registro ya existe antes de actuar, permitiendo re-ejecutar sin duplicar efectos); y (3) **reintentos acotados con derivación a revisión**, de modo que un fallo persistente tras N intentos no detenga los lotes sanos restantes.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    E["10 archivos"] --> L1["lote 1"] & L2["lote 2"] & L3["lote 3"]
+    L2 -->|"timeout"| R["reintento (máx. 3)"]
+    R --> L2
+    L1 & L2 & L3 --> S["procesados/*.ok<br/>idempotente"]
+    R -->|"3 fallos"| Q["cola de revisión"]
+```
+
+1. **División en lotes paralelos:** Los 10 archivos de entrada se reparten en lotes independientes (`lote 1`, `lote 2`, `lote 3`) para procesarlos en paralelo y aislar fallos sin repetir todo el trabajo.
+2. **Reintentos acotados y cola de revisión:** Si `lote 2` sufre un `timeout`, se reintenta hasta un máximo de 3 veces; si agota los intentos, pasa a una cola de revisión manual mientras los demás lotes completan normalmente.
+3. **Escritura idempotente de resultados:** Cada lote exitoso genera su marca `procesados/*.ok` de forma idempotente, garantizando que reintentar un lote parcialmente ejecutado nunca duplique efectos ni corrompa el resultado final.
+
+#### Glosario del tema
+- **Idempotencia:** Propiedad por la que ejecutar la misma operación múltiples veces produce exactamente el mismo estado final que ejecutarla una sola vez, indispensable ante reintentos automáticos.
+- **Array Job (AWS Batch):** Modelo de ejecución que lanza cientos o miles de copias paralelas de un mismo trabajo parametrizadas por índice de lote, permitiendo reintentar solo los fragmentos fallidos.
+- **Cola de revisión / Dead Letter Queue (DLQ):** Destino donde se aíslan los elementos o lotes que agotaron su máximo de reintentos para investigación manual sin bloquear el resto del pipeline.
 
 </details>
 
@@ -179,21 +289,81 @@ Si tus consultas casi siempre filtran por una misma columna (como la fecha), par
 
 #### Implementación paso a paso
 
-> **Trampa común:** Guardar los archivos en S3 bajo carpetas particionadas (`anio=2026/mes=10/dia=05/`), pero olvidar registrar las nuevas particiones en el Glue Catalog (mediante `MSCK REPAIR TABLE`, `ALTER TABLE ADD PARTITION` o Partition Projection): Athena devolverá **cero filas** aunque los archivos estén físicamente en S3. También es un error frecuente particionar con demasiada granularidad (por `conductorId` o por segundo), creando millones de archivos minúsculos de pocos KB donde la latencia de listar y abrir archivos en S3 destruye la ganancia del *pruning*.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m18` · Archivo/entorno `Lote.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m18` · Ejecución: `cd academia-labs/cloud/lotes`.
 
-```bash
-mkdir ejemplo && cd ejemplo && floci start
+
+> **Trampa común:** Implementar la comprobación de idempotencia únicamente en memoria dentro del proceso (`Set<String> yaProcesados`) en lugar de persistir el estado en disco, S3 o DynamoDB: cuando un contenedor muere o Step Functions lanza un reintento en otro worker, la memoria se pierde y los elementos ya completados vuelven a procesarse de forma duplicada. Otro error clásico es fijar reintentos infinitos sin umbral de salida, convirtiendo un dato malformado ("poison pill") en un bucle eterno que consume cómputo y cuota.
+
+```java
+// Lote.java — procesa archivos en lotes independientes, con reintentos e idempotencia
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.TimeoutException;
+import java.util.stream.IntStream;
+
+public class Lote {
+    static final List<String> ENTRADA = IntStream.rangeClosed(1, 10)
+            .mapToObj(dia -> "guias-%02d.csv".formatted(dia)).toList();   // 10 archivos del mes
+    static final int TAMANO_LOTE = 4;
+    static final int INTENTOS = 3;
+    static final Path SALIDA = Path.of("procesados");
+    static final Map<String, Integer> FALLOS_SIMULADOS = new HashMap<>(Map.of("guias-06.csv", 1)); // un timeout de red
+
+    static void procesar(String archivo) throws IOException, TimeoutException {
+        Path destino = SALIDA.resolve(archivo + ".ok");
+        if (Files.exists(destino)) return;                  // idempotente: si ya se hizo, no se repite
+        if (FALLOS_SIMULADOS.getOrDefault(archivo, 0) > 0) {
+            FALLOS_SIMULADOS.merge(archivo, -1, Integer::sum);
+            throw new TimeoutException(archivo + ": tiempo agotado");
+        }
+        Files.writeString(destino, "{\"archivo\":\"" + archivo + "\",\"filas\":1000}");
+    }
+
+    public static void main(String[] args) throws IOException {
+        Files.createDirectories(SALIDA);
+        // Cada lote es como un trabajo de un array job: independiente y reintentable.
+        for (int inicio = 0, n = 1; inicio < ENTRADA.size(); inicio += TAMANO_LOTE, n++) {
+            List<String> lote = ENTRADA.subList(inicio, Math.min(inicio + TAMANO_LOTE, ENTRADA.size()));
+            boolean listo = false;
+            for (int intento = 1; intento <= INTENTOS && !listo; intento++) {
+                try {
+                    for (String archivo : lote) procesar(archivo);
+                    System.out.printf("lote %d (%d archivos): ok en el intento %d%n", n, lote.size(), intento);
+                    listo = true;
+                } catch (TimeoutException error) {
+                    System.out.printf("lote %d: %s, reintentando%n", n, error.getMessage());
+                }
+            }
+            if (!listo) System.out.printf("lote %d: falló %d veces, va a la cola de revisión%n", n, INTENTOS);
+        }
+        try (var archivos = Files.list(SALIDA)) {
+            long hechos = archivos.filter(p -> p.toString().endsWith(".ok")).count();
+            System.out.printf("procesados: %d de %d%n", hechos, ENTRADA.size());
+        }
+    }
+}
 ```
 
 ```bash
-aws athena start-query-execution --query-string "SELECT conductorId FROM rutaflow_analytics.ubicaciones WHERE anio=2026 AND mes=10 AND dia=5" \
-  --result-configuration OutputLocation=s3://rutaflow-ubicaciones-historico/resultados/
-aws athena get-query-execution --query-execution-id <id-de-la-ejecucion-anterior> --query 'QueryExecution.Statistics.DataScannedInBytes'
+cd academia-labs/cloud/lotes
+java Lote.java
+java Lote.java   # segunda vez: idempotente
 ```
 
-#### Ejercicio verificable 3
-Ejecuta dos consultas sobre tus datos históricos y compara `DataScannedInBytes` con `get-query-execution`: (1) `SELECT *` sin cláusula `WHERE` sobre la tabla completa; y (2) `SELECT conductorId` filtrando por la partición `WHERE anio=2026 AND mes=10 AND dia=5` (o sobre la variante Parquet particionada). Calcula el porcentaje de reducción de bytes escaneados entre ambas ejecuciones.
+```text
+lote 1 (4 archivos): ok en el intento 1
+lote 2: guias-06.csv: tiempo agotado, reintentando
+lote 2 (4 archivos): ok en el intento 2
+lote 3 (2 archivos): ok en el intento 1
+procesados: 10 de 10
+```
 
-**Respuesta esperada:** `QueryExecution.Statistics.DataScannedInBytes` reporta un volumen estrictamente menor en la consulta con filtro de partición (y aún menor al seleccionar solo `conductorId` en formato Parquet) frente al `SELECT *` completo, demostrando cómo *partition pruning* y el almacenamiento columnar reducen directamente el costo por TB escaneado en Athena.
+#### Ejercicio verificable 4
+Modifica temporalmente `FALLOS_SIMULADOS` en `Lote.java` para que `"guias-06.csv"` falle 5 veces (`Map.of("guias-06.csv", 5)`), borra la carpeta `procesados/` y ejecuta `java Lote.java`; luego inspecciona qué ocurre con el lote 2 frente a los lotes 1 y 3.
+
+**Respuesta esperada:** La salida muestra `lote 2: falló 3 veces, va a la cola de revisión`, mientras que `lote 1` y `lote 3` completan correctamente (`procesados: 6 de 10` o `7 de 10` según el archivo donde falló dentro del lote), demostrando aislamiento de fallos sin detener los demás lotes ni exceder `INTENTOS = 3`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Flujo de procesamiento de tareas con validación, guardado, notificación y manejo de errores* en `~/labs/cloud/m18`. En el [Módulo 19: Cognito / Auth](/curso/cloud/19) tomarás exactamente esta base para construir **Autenticación de usuarios con Cognito**.

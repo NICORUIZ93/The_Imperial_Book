@@ -1,8 +1,12 @@
-# Módulo 6: Asincronía II — async/await y fetch
+# Módulo 6: Asincronía I — Event Loop y Promesas
+
+
+> **De dónde venimos:** En el [Módulo 5: DOM y eventos](/curso/javascript/5) cerraste *Componente de UI interactivo (lista filtrable) sin frameworks, solo DOM API*. Ahora abres `~/labs/javascript/m6` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Asincronía I — Event Loop y Promesas**.
 
 ## Aprende construyendo
 
-### Tema 1: async/await sobre promesas · Intermedio · 45 min
+
+### Tema 1: El Event Loop · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -11,475 +15,29 @@
 
 Al finalizar este tema podrás:
 
-- Escribir flujos asíncronos lineales con `async` / `await` sobre promesas existentes.
-- Distinguir operaciones secuenciales dependientes de operaciones independientes ejecutables en paralelo con `Promise.all`.
-- Demostrar empíricamente que `await` suspende únicamente la función `async` actual sin bloquear el hilo principal.
+- Predecir el orden exacto de ejecución entre código síncrono, cola de microtareas (*microtasks*) y cola de tareas (*macrotasks*).
+- Explicar cómo el *Event Loop* coordina la pila de llamadas (*Call Stack*) con las colas asíncronas.
+- Identificar bucles o cálculos pesados que bloquean el hilo principal e impiden repintar la interfaz.
 
-> **Problema real:** Un cargador de perfil ejecuta `const usuario = await fetchUser(); const pedidos = await fetchOrders(); const alertas = await fetchAlerts();` en serie aunque ninguna petición dependa de la anterior, triplicando el tiempo de carga percibido por el usuario (*waterfall* innecesario).
+> **Problema real:** Un botón actualiza un estado y luego ejecuta una promesa encadenada mientras un `setTimeout(..., 0)` limpia el indicador; como las microtareas vacían su cola antes del siguiente *macrotask* y antes del repintado del navegador, el spinner desaparece antes de mostrarse o el orden de logs contradice lo esperado.
 
-> **Modelo mental:** Una función `async` siempre devuelve una `Promise`. Al encontrar `await promesa`, el motor suspende la ejecución de **esa función** y guarda su continuación; el hilo queda libre para atender eventos, renders u otras funciones, y cuando la promesa se resuelve, la continuación se agenda como *microtask* en el *Event Loop*.
-
-#### CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-    participant UI as Interfaz de la app
-    participant F as función async
-    participant API as API
-    UI->>F: consultarGuia()
-    F->>API: await fetch(...)
-    Note over F: se pausa solo esta función
-    API-->>F: respuesta
-    F-->>UI: Promise con la guía
-```
-
-1. **Invocación que siempre retorna una `Promise`:** Cuando la interfaz llama a `consultarGuia()` (marcada `async`), recibe de inmediato una `Promise` pendiente mientras el cuerpo empieza a correr hasta el primer `await`.
-2. **Pausa local sin bloquear el hilo:** Al llegar a `await fetch(...)`, solo se suspende esta función `async`; el hilo principal queda libre para atender clics y animaciones mientras la API procesa la solicitud.
-3. **Reanudación automática como microtarea:** Cuando la respuesta llega, el motor reanuda `consultarGuia()` con el valor desenvuelto y resuelve la `Promise` devuelta a la UI (y si lanzas varias peticiones independientes, conviene lanzarlas con `Promise.all` para evitar un *waterfall*).
-
-#### Glosario del tema
-
-- **`async`:** Modificador que convierte el retorno de una función en una `Promise` y habilita la palabra clave `await` en su cuerpo.
-- **`await`:** Operador que suspende la función `async` hasta que la promesa derecha se resuelve o rechaza, devolviendo el valor desenvuelto o lanzando el error.
-- **Waterfall asíncrono:** Cadena secuencial de `await` independientes que impide la concurrencia y suma innecesariamente sus latencias.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-mkdir ejemplo-async-await
-cd ejemplo-async-await
-npm init -y
-mkdir src
-```
-
-```javascript
-const esperar = (ms, valor) => new Promise(resolve => setTimeout(() => resolve(valor), ms));
-
-async function consultarSecuencial() {
-  const guia = await esperar(50, 'RF-101');
-  const ruta = await esperar(50, `ruta-${guia}`);
-  return ruta;
-}
-
-async function consultarEnParalelo() {
-  return Promise.all([esperar(50, 'RF-101'), esperar(50, 'RF-102')]);
-}
-
-console.time('secuencial');
-console.log(await consultarSecuencial());
-console.timeEnd('secuencial');
-console.time('paralelo');
-console.log(await consultarEnParalelo());
-console.timeEnd('paralelo');
-```
-
-```bash
-node src/consultas.js
-```
-
-> **Trampa común:** Usar `array.forEach(async item => await procesar(item))`: `forEach` no espera promesas, dispara todas las iteraciones a la vez y continúa inmediatamente a la línea siguiente antes de que terminen. Usa `for...of` para ejecución secuencial o `Promise.all(array.map(...))` para concurrencia.
-
-#### Ejercicio verificable 1
-
-En `src/consultas.js`, ¿aproximadamente cuánto tarda `consultarSecuencial()` frente a `consultarEnParalelo()` y por qué `consultarEnParalelo()` no necesita `await` antes de `return Promise.all(...)`?
-
-**Respuesta esperada:** `consultarSecuencial()` tarda ~100 ms (50 ms + 50 ms) mientras `consultarEnParalelo()` tarda ~50 ms porque ambas promesas corren concurrentemente; no requiere `await` antes del `return` porque la función `async` ya devuelve la promesa de `Promise.all` (aunque dentro de un `try/catch` sí haría falta `return await` para capturar rechazos localmente).
-
-</details>
-
-### Tema 2: try/catch en flujos asíncronos · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Capturar rechazos asíncronos con `try/catch/finally` asegurando la limpieza del estado de carga en la UI.
-- Verificar explícitamente `response.ok` tras `fetch()`, ya que los códigos HTTP 4xx y 5xx no rechazan la promesa.
-- Preservar la causa original de un fallo usando `{ cause }` y validar instancias reales con `Error.isError`.
-
-> **Problema real:** Un componente React muestra un spinner infinito porque `fetch('/api/usuarios')` responde HTTP `500`, `try` no comprueba `r.ok`, `r.json()` falla al parsear HTML de error o el manejador oculta el spinner solo al final del camino feliz omitiendo el bloque `finally`.
-
-> **Modelo mental:** Dentro de una función `async`, `await promesaRechazada` transforma el rechazo asíncrono en una excepción lanzada en ese punto exacto de la función, permitiendo que `try/catch/finally` funcione igual que con código síncrono. `fetch` solo rechaza por fallos de red o cancelación, nunca por respuestas HTTP válidas como 404 o 500.
-
-#### Glosario del tema
-
-- **`response.ok`:** Booleano de `Response` que es `true` únicamente para códigos de estado HTTP entre `200` y `299`.
-- **Bloque `finally`:** Sección garantizada de ejecución tras `try` o `catch`, ideal para restablecer indicadores de carga (`loading = false`).
-- **Encadenamiento de causa (`{ cause }`):** Opción estándar del constructor `Error(msg, { cause })` que conserva la excepción original sin perder contexto técnico.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```javascript
-function normalizarRechazo(valor) {
-  if (!Error.isError(valor)) {
-    return new TypeError('Se recibió un valor que no es Error', { cause: valor });
-  }
-  return valor;
-}
-```
-
-```bash
-mkdir ejemplo-errores-async
-cd ejemplo-errores-async
-npm init -y
-mkdir src
-```
-
-```js
-async function obtenerUsuarios() {
-  try {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(`HTTP ${r.status}`); // fetch NO rechaza por 404/500 solo
-    return await r.json();
-  } catch (error) {
-    console.error("Fallo:", error.message);
-    return []; // valor por defecto controlado
-  } finally {
-    ocultarIndicadorDeCarga(); // se ejecuta siempre, éxito o error
-  }
-}
-```
-
-```bash
-node src/errores-asincronos.js
-```
-
-> **Trampa común:** Escribir `return promesa` dentro de un bloque `try` sin `await`: la función retorna inmediatamente la promesa pendiente y sale del `try/catch`, por lo que un rechazo posterior nunca entrará en el `catch` ni esperará a `finally` correctamente. Usa `return await promesa` dentro de `try`.
-
-#### Ejercicio verificable 2
-
-En `obtenerUsuarios()`, si el servidor devuelve un estado HTTP `404` con cuerpo vacío, ¿qué línea dispara el paso al bloque `catch` y qué valor acaba devolviendo la función?
-
-**Respuesta esperada:** La línea `if (!r.ok) throw new Error(\`HTTP ${r.status}\`);` lanza `Error: HTTP 404`, el `catch` registra el fallo y devuelve `[]`, y el `finally` ejecuta `ocultarIndicadorDeCarga()`.
-
-</details>
-
-### Tema 3: fetch API y AbortController · Intermedio · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Cancelar peticiones `fetch` obsoletas en vuelo conectando un `AbortController` mediante `signal`.
-- Distinguir una cancelación intencional (`AbortError`) de un fallo real de red para no mostrar falsos mensajes de error al usuario.
-- Eliminar condiciones de carrera donde respuestas antiguas lentas sobrescriben búsquedas más recientes.
-
-> **Problema real:** Un usuario teclea rápido `"a"` y luego `"abc"` en un buscador: la respuesta de `"abc"` llega en 80 ms, pero la de `"a"` tarda 400 ms y al resolver al final sobrescribe la pantalla con resultados viejos de `"a"`.
-
-> **Modelo mental:** `AbortController` actúa como un interruptor remoto desacoplado: entregas su propiedad de solo lectura `controller.signal` a `fetch` (o `addEventListener`). Al invocar `controller.abort()`, el navegador marca la señal como abortada, corta la petición de red subyacente y rechaza la promesa con un error cuyo `name === 'AbortError'`.
-
-#### Glosario del tema
-
-- **`AbortController`:** Objeto controlador con un método `.abort()` que permite cancelar una o más operaciones asíncronas vinculadas a su `signal`.
-- **`AbortSignal`:** Token de solo lectura pasado en `{ signal }` a `fetch` u otras APIs para escuchar notificaciones de cancelación.
-- **Condición de carrera (race condition):** Bug en el que el orden no determinista de llegada de operaciones concurrentes produce un estado final incorrecto.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-mkdir ejemplo-fetch-abort
-cd ejemplo-fetch-abort
-npm init -y
-mkdir src
-```
-
-```js
-const controlador = new AbortController();
-fetch(url, { signal: controlador.signal })
-  .catch(error => {
-    if (error.name === "AbortError") console.log("petición cancelada");
-  });
-// en una interacción posterior del usuario (nueva búsqueda):
-controlador.abort(); // cancela la petición anterior en curso
-```
-
-```bash
-node src/busqueda-cancelable.js
-```
-
-> **Trampa común:** Reutilizar el mismo `AbortController` ya abortado para la siguiente búsqueda: una vez que `signal.aborted` es `true`, cualquier nuevo `fetch(..., { signal })` se rechaza al instante. Crea un `new AbortController()` nuevo por cada solicitud.
-
-#### Ejercicio verificable 3
-
-Si el usuario dispara una segunda búsqueda que llama a `controlador.abort()` mientras la primera petición sigue esperando al servidor, ¿qué imprime el bloque `.catch` y cómo evitas mostrar una alerta roja de error al usuario?
-
-**Respuesta esperada:** El `.catch` recibe un error con `error.name === 'AbortError'` e imprime `'petición cancelada'`; para no mostrar alerta en UI, retornas temprano cuando `error.name === 'AbortError'` antes de actualizar el estado de error.
-
-</details>
-
-### Tema 4: Reintentos y timeouts manuales · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Implementar una política acotada de reintentos con espera progresiva (*backoff*) solo para operaciones seguras o idempotentes.
-- Limitar el tiempo máximo de espera de una promesa usando `Promise.race` (o `AbortSignal.timeout`).
-- Evitar tormentas de reintentos (*thundering herd*) cuando un backend está saturado aplicando *jitter* aleatorio.
-
-> **Problema real:** Una app reintenta automáticamente un `POST /pagos` sin idempotencia cuando la respuesta tarda más de 2 segundos, o reintenta sin espera cada 0 ms un servicio caído, generando cargos duplicados o tumbando por completo el servidor al recuperarse.
-
-> **Modelo mental:** La resiliencia combina tres salvaguardas: **timeout** (no esperar indefinidamente), **límite de intentos + backoff** (espaciar reintentos crecientemente con variación aleatoria/*jitter*), e **idempotencia** (reintentar solo lecturas `GET` o mutaciones con clave de idempotencia, nunca fallos definitivos de cliente como `400` o `404`).
-
-#### Glosario del tema
-
-- **Backoff exponencial:** Estrategia que incrementa el tiempo de espera entre intentos fallidos consecutivos para aliviar la carga del servidor.
-- **Jitter:** Variación aleatoria añadida al tiempo de backoff para evitar que miles de clientes reintenten exactamente en el mismo milisegundo.
-- **Idempotencia:** Propiedad de una operación que produce el mismo efecto si se ejecuta una vez o varias veces (ej. `GET`, `PUT` o `POST` con clave única).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-mkdir ejemplo-reintentos
-cd ejemplo-reintentos
-npm init -y
-mkdir src
-```
-
-```js
-async function fetchConReintentos(url, intentos = 3) {
-  for (let i = 0; i < intentos; i++) {
-    try {
-      const r = await fetch(url);
-      if (r.ok) return await r.json();
-    } catch { /* reintenta */ }
-    await new Promise(res => setTimeout(res, 300 * (i + 1))); // backoff
-  }
-  throw new Error("Falló tras varios intentos");
-}
-
-function conTimeout(promesa, ms) {
-  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms));
-  return Promise.race([promesa, timeout]);
-}
-```
-
-```bash
-node src/resiliencia.js
-```
-
-> **Trampa común:** Reintentar errores HTTP `400`, `401` o `404` igual que errores `503` o de red: una petición mal formada nunca tendrá éxito al reintentarse y solo desperdicia cuota y latencia; lanza de inmediato ante errores 4xx no recuperables.
-
-#### Ejercicio verificable 4
-
-En `fetchConReintentos(url, 3)`, ¿cuánto espera el bucle después del primer fallo y después del segundo fallo, y qué pasa si `conTimeout(promesa, 500)` vence antes de que `promesa` responda?
-
-**Respuesta esperada:** Espera `300 ms` tras el primer fallo (`i = 0`) y `600 ms` tras el segundo (`i = 1`); en `conTimeout`, la promesa del timer rechaza primero con `Error('timeout')` y `Promise.race` rechaza inmediatamente a los 500 ms.
-
-</details>
-
-### Tema 5: Generadores — function*, yield y yield* · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Crear secuencias bajo demanda (*lazy evaluation*) con funciones generadoras `function*` y `yield`.
-- Controlar manualmente el avance de un generador mediante `.next()` o consumirlo con `for...of`.
-- Delegar subsecuencias completas limpiamente mediante `yield*`.
-
-> **Problema real:** Un módulo de exportación carga en memoria un array gigante con 500 000 registros transformados de golpe antes de procesar el primer lote, disparando el consumo de RAM cuando el usuario o el consumidor solo necesitaba las primeras páginas.
-
-> **Modelo mental:** A diferencia de una función normal que corre hasta `return`, invocar una `function*` no ejecuta su cuerpo de inmediato: devuelve un objeto generador suspendido. Cada llamada a `.next()` reanuda la ejecución conservando sus variables locales en memoria hasta encontrar el siguiente `yield valor`, donde vuelve a pausarse devolviendo `{ value, done: false }`.
-
-#### Glosario del tema
-
-- **Evaluación perezosa (lazy evaluation):** Cálculo de valores uno a uno bajo demanda en lugar de construir toda la colección en memoria por adelantado.
-- **`yield`:** Palabra clave que pausa una función generadora y emite un valor al consumidor en la respuesta de `.next()`.
-- **`yield*`:** Expresión de delegación dentro de un generador que cede cada elemento de otro iterable o generador anidado.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-mkdir ejemplo-generadores
-cd ejemplo-generadores
-npm init -y
-mkdir src
-```
-
-```js
-function* paginarEntregas(entregas, tamano) {
-  // La validación protege la condición de avance del ciclo.
-  if (!Number.isInteger(tamano) || tamano <= 0) {
-    throw new RangeError("tamano debe ser un entero mayor que cero");
-  }
-
-  for (let inicio = 0; inicio < entregas.length; inicio += tamano) {
-    // yield pausa aquí; la siguiente iteración continúa después de esta línea.
-    yield entregas.slice(inicio, inicio + tamano);
-  }
-}
-
-const entregas = [
-  { numero: "RF-101", prioridad: true },
-  { numero: "RF-102", prioridad: false },
-  { numero: "RF-103", prioridad: false },
-];
-
-const paginas = paginarEntregas(entregas, 2);
-console.log("Primera solicitud:", paginas.next());
-console.log("Segunda solicitud:", paginas.next());
-console.log("Fin:", paginas.next());
-```
-
-```bash
-node src/generadores.js
-```
-
-> **Trampa común:** Validar los argumentos al inicio de una `function*` esperando que `paginarEntregas(entregas, 0)` lance el `RangeError` en el acto: dentro de un generador, el cuerpo no corre hasta la primera llamada a `.next()`, así que la excepción se retrasa hasta entonces.
-
-#### Ejercicio verificable 5
-
-Al ejecutar `node src/generadores.js`, ¿qué objetos exactos imprimen la primera, segunda y tercera llamada a `paginas.next()`?
-
-**Respuesta esperada:** Primera: `{ value: [ { numero: 'RF-101', prioridad: true }, { numero: 'RF-102', prioridad: false } ], done: false }`; segunda: `{ value: [ { numero: 'RF-103', prioridad: false } ], done: false }`; tercera: `{ value: undefined, done: true }`.
-
-</details>
-
-### Tema 6: Proxies y Reflect · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Interceptar operaciones de lectura y escritura sobre un objeto mediante trampas (`get`, `set`) de `Proxy`.
-- Preservar el comportamiento estándar del lenguaje y herencia de `this` usando `Reflect.get` y `Reflect.set`.
-- Evaluar cuándo conviene usar `Proxy` (auditoría, reactividad, bordes) frente a métodos explícitos de dominio.
-
-> **Problema real:** Un trap `set(target, prop, val)` escribe directamente `target[prop] = val` y olvida retornar `true` (o ignora `receiver`); en modo estricto lanza `TypeError: 'set' on proxy: trap returned falsy`, o rompe *setters* heredados al enlazar mal `this`.
-
-> **Modelo mental:** Un `Proxy(target, handler)` envuelve un objeto destino interponiendo trampas sobre operaciones internas del motor (`[[Get]]`, `[[Set]]`, `[[HasProperty]]`). `Reflect` expone exactamente esas operaciones primitivas del motor como funciones, garantizando que el trap `set` devuelva el booleano requerido y pase el `receiver` correcto si el prototipo usa *getters* o *setters*.
-
-#### Glosario del tema
-
-- **Proxy:** Envoltorio transparente que intercepta operaciones fundamentales sobre un objeto objetivo (*target*) mediante funciones trampa (*traps*).
-- **Trap (trampa):** Método del objeto `handler` (`get`, `set`, `has`, `apply`) que se ejecuta en lugar de la operación nativa por defecto.
-- **`Reflect`:** Objeto estándar cuyos métodos reflejan las operaciones internas de JavaScript y retornan indicadores booleanos seguros para delegar desde un `Proxy`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-mkdir ejemplo-proxy
-cd ejemplo-proxy
-npm init -y
-mkdir src
-```
-
-```js
-"use strict";
-
-const estadosPermitidos = new Set(["CREADA", "EN_RUTA", "ENTREGADA"]);
-const entrega = { numero: "RF-201", estado: "CREADA" };
-
-const entregaAuditada = new Proxy(entrega, {
-  set(target, propiedad, valor, receiver) {
-    // Esta validación protege datos que llegan desde el borde de la aplicación.
-    if (propiedad === "estado" && !estadosPermitidos.has(valor)) {
-      throw new TypeError(`Estado no permitido: ${valor}`);
-    }
-
-    console.log(`AUDITORÍA ${String(propiedad)}: ${target[propiedad]} -> ${valor}`);
-    // Reflect respeta accesores, herencia y el booleano real de la operación.
-    return Reflect.set(target, propiedad, valor, receiver);
-  },
-
-  get(target, propiedad, receiver) {
-    return Reflect.get(target, propiedad, receiver);
-  },
-});
-
-entregaAuditada.estado = "EN_RUTA";
-console.log(`${entregaAuditada.numero}: ${entregaAuditada.estado}`);
-```
-
-```bash
-node src/proxy.js
-```
-
-> **Trampa común:** Mutar `entrega.estado = 'INVALIDO'` directamente sobre el objeto original en lugar de sobre `entregaAuditada` creyendo que el proxy protege el objeto interno: el `Proxy` solo intercepta accesos realizados a través de la referencia envuelta.
-
-#### Ejercicio verificable 6
-
-En `src/proxy.js`, ¿qué ocurre si intentas ejecutar `entregaAuditada.estado = 'PERDIDA'` y por qué `set` utiliza `Reflect.set(target, propiedad, valor, receiver)` en vez de `target[propiedad] = valor`?
-
-**Respuesta esperada:** Lanza `TypeError: Estado no permitido: PERDIDA` antes de modificar `entrega`; se usa `Reflect.set(...)` porque devuelve automáticamente el booleano (`true`/`false`) que exige el contrato del trap `set` en modo estricto y preserva el `receiver` correcto ante prototipos con *setters*.
-
-</details>
-
-### Tema 7: Streams web: leer una respuesta de fetch por partes · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Consumir `respuesta.body` como un `ReadableStream` progresivo mediante `for await...of` sin esperar a descargar toda la respuesta.
-- Encadenar transformaciones de bytes a líneas de texto con `TextDecoderStream` y `TransformStream`.
-- Gestionar fragmentos divididos arbitrariamente entre paquetes de red usando un acumulador (`resto`).
-
-> **Problema real:** Un cliente de streaming o IA asume que cada trozo (`chunk`) recibido de `fetch` equivale exactamente a una línea o mensaje completo; cuando la red divide un mensaje UTF-8 o una línea JSON a la mitad entre dos paquetes, el parser falla intermitentemente con caracteres corruptos o JSON truncado.
-
-> **Modelo mental:** Web Streams modela datos continuos con *backpressure* mediante tuberías: `ReadableStream` (fuente en `response.body`) -> `pipeThrough(TextDecoderStream)` (decodifica bytes UTF-8 respetando caracteres multibyte partidos entre trozos) -> `pipeThrough(TransformStream)` (acumula bytes parciales hasta detectar `\n` y emite líneas enteras) -> consumidor `for await`.
+> **Modelo mental:** El *Event Loop* sigue un ciclo estricto: 1) vacía por completo el *Call Stack* síncrono; 2) vacía **todas** las microtareas pendientes (`Promise.then`, `queueMicrotask`), incluso las encoladas por otras microtareas; 3) opcionalmente permite renderizar al navegador; 4) toma **una** macrotarea (`setTimeout`, eventos de I/O) y repite el ciclo.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    S["Servidor<br/>envía paradas"] -->|bytes en trozos| B["respuesta.body<br/>ReadableStream"]
-    B --> D["TextDecoderStream<br/>bytes a texto"]
-    D --> T["separarLineas()<br/>TransformStream"]
-    T --> L["for await<br/>una línea por vez"]
+    STACK["Call stack: 1, 4"] --> MICRO["Microtasks: 3"] --> MACRO["Macrotask: 2"] --> LOOP["Siguiente ciclo"]
 ```
 
-1. **Recepción progresiva de bytes (`ReadableStream`):** A medida que el servidor envía paradas en trozos, `respuesta.body` expone un `ReadableStream` de `Uint8Array` sin esperar a que termine toda la descarga en memoria.
-2. **Decodificación y segmentación segura (`TransformStream`):** `pipeThrough(new TextDecoderStream())` convierte los bytes a UTF-8 protegiendo caracteres multibyte partidos entre paquetes, y `separarLineas()` acumula fragmentos incompletos hasta emitir líneas enteras.
-3. **Consumo controlado con `for await`:** El bucle `for await` procesa cada línea completa conforme llega con *backpressure* automático, evitando fallos de parseo por trozos cortados a la mitad.
+1. **Vaciamiento síncrono del *Call Stack*:** Primero se ejecuta todo el código síncrono de principio a fin (imprimiendo `1` y `4`), registrando las promesas en la cola de microtareas y los timers en la cola de macrotareas.
+2. **Drenaje completo de *Microtasks*:** En cuanto el *Call Stack* queda vacío, el *Event Loop* ejecuta **todas** las microtareas pendientes (`Promise.then`, `queueMicrotask` — imprimiendo `3`), incluso antes de ceder el paso a un repintado o a un timer.
+3. **Una *Macrotask* por vuelta:** Solo cuando la cola de microtareas está vacía, toma una *macrotask* (`setTimeout` — imprimiendo `2`) y repite el ciclo.
 
 #### Glosario del tema
 
-- **`ReadableStream`:** Flujo estándar legible trozo a trozo expuesto por `response.body` en `fetch`.
-- **`TransformStream`:** Etapa intermedia con un lado escribible y otro legible que transforma trozos entrantes y emite unidades procesadas (`control.enqueue`).
-- **`TextDecoderStream`:** Transformador nativo que convierte `Uint8Array` en texto UTF-8 manejando con seguridad caracteres partidos entre fragmentos.
+- **Event Loop:** Bucle coordinador del runtime que despacha tareas pendientes hacia el *Call Stack* cuando este queda vacío.
+- **Microtask Queue:** Cola de alta prioridad (callbacks de `Promise`, `queueMicrotask`) que se vacía por completo tras cada turno síncrono antes de pasar a la siguiente tarea.
+- **Macrotask (Task):** Unidad de trabajo independiente (como `setTimeout`, `setInterval` o un evento del usuario) atendida una por vuelta del *Event Loop*.
 
 </details>
 
@@ -488,72 +46,408 @@ flowchart LR
 
 #### Implementación paso a paso
 
-```js
-import { createServer } from 'node:http';
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m6` · Archivo/entorno `src/index.js` · Estado previo: arrancas limpio en `~/labs/javascript/m6` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-event-loop`.
 
-// Servidor de prueba: envía una parada cada 50 ms.
-const servidor = createServer(async (_req, res) => {
-  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
-  for (const parada of ['Bodega', 'Calle 26', 'Cliente']) {
-    res.write(`${parada}\n`);
-    await new Promise((listo) => setTimeout(listo, 50));
-  }
-  res.end();
-});
-await new Promise((listo) => servidor.listen(0, '127.0.0.1', listo));
-const { port } = servidor.address();
 
-// Junta trozos y emite líneas completas.
-function separarLineas() {
-  let resto = '';
-  return new TransformStream({
-    transform(trozo, control) {
-      const lineas = (resto + trozo).split('\n');
-      resto = lineas.pop(); // la última puede estar incompleta
-      for (const linea of lineas) control.enqueue(linea);
-    },
-    flush(control) {
-      if (resto) control.enqueue(resto);
-    },
-  });
-}
-
-const respuesta = await fetch(`http://127.0.0.1:${port}/paradas`);
-const lineas = respuesta.body
-  .pipeThrough(new TextDecoderStream())
-  .pipeThrough(separarLineas());
-
-for await (const linea of lineas) {
-  console.log(`llegó: ${linea}`);
-}
-servidor.close();
+```anatomy
+event-loop-dispatcher
 ```
 
 ```bash
-cd academia-labs/javascript/streams-web
-node leer-por-partes.mjs
+mkdir ejemplo-event-loop
+cd ejemplo-event-loop
+npm init -y
+mkdir src
 ```
 
-```text
-llegó: Bodega
-llegó: Calle 26
-llegó: Cliente
+```javascript
+console.log('A: código síncrono');
+setTimeout(() => console.log('B: tarea del temporizador'), 0);
+Promise.resolve().then(() => console.log('C: microtarea'));
+console.log('D: fin síncrono');
 ```
 
-> **Trampa común:** Olvidar el método `flush(control)` en el `TransformStream` cuando la última línea no termina con `\n`: ese último fragmento se quedaría atrapado en la variable `resto` y nunca se emitiría al cerrar el stream.
+```bash
+node src/event-loop.js
+```
 
-#### Ejercicio verificable 7
+> **Trampa común:** Asumir que `setTimeout(fn, 0)` se ejecuta inmediatamente después del código actual o antes que un `.then()`: el temporizador va a la cola de macrotareas, por lo que cualquier microtarea pendiente correrá primero.
 
-En `separarLineas()`, si el servidor enviara `'Bodega\nCalle '` en el primer paquete y `'26\nCliente'` (sin salto de línea final) en el segundo antes de cerrar con `res.end()`, ¿qué líneas emite `transform` y qué papel cumple `flush`?
+#### Ejercicio verificable 1
 
-**Respuesta esperada:** El primer `transform` emite `'Bodega'` y guarda `'Calle '` en `resto`; el segundo `transform` emite `'Calle 26'` y guarda `'Cliente'` en `resto`; al cerrarse la respuesta, `flush` emite el remanente `'Cliente'`.
+Al ejecutar `node src/event-loop.js`, ¿en qué orden exacto se imprimen las letras `A`, `B`, `C` y `D`?
+
+**Respuesta esperada:** Se imprimen `A: código síncrono`, `D: fin síncrono`, `C: microtarea` y por último `B: tarea del temporizador`, porque primero termina todo lo síncrono, luego se vacía la cola de microtareas y al final se ejecuta la macrotarea del `setTimeout`.
 
 </details>
 
-#### Comprueba lo construido
+### Tema 2: Promesas · Intermedio · 45 min
 
-Ejecuta el script con trazado de promesas y verifica en consola que la cadena asíncrona respeta el orden esperado (`Bodega` -> `Calle 26` -> `Cliente`) y maneja errores rechazados mediante `try/catch` sin promesas colgadas (`unhandledRejection`).
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Crear promesas con `new Promise((resolve, reject) => ...)` garantizando una única transición de estado (`fulfilled` o `rejected`).
+- Encadenar `.then()`, `.catch()` y `.finally()` propagando valores o errores de forma controlada.
+- Normalizar funciones que pueden lanzar síncronamente o devolver una promesa mediante `Promise.try`.
+
+> **Problema real:** Una función de validación lanza `throw new Error(...)` de forma síncrona antes de retornar una `Promise`; el llamador confía en `validar().catch(mostrarError)` y la aplicación falla con una excepción no capturada porque el `throw` ocurrió fuera de la cadena de promesas.
+
+> **Modelo mental:** Una `Promise` es una máquina de estados inmutable de un solo disparo: nace en `pending` y pasa exactamente una vez a `fulfilled` (con valor) o `rejected` (con motivo). Su ejecutor corre síncronamente al instanciarla, pero cualquier reacción registrada con `.then`/`.catch`/`.finally` siempre se agenda como *microtask* asíncrona.
+
+#### LA ANALOGÍA
+**Conceptos clave:** estados de una promesa (pending/fulfilled/rejected), `new Promise`, `.then`/`.catch`.
+
+Una Promesa representa un valor que estará disponible en algún momento futuro, encapsulando el resultado (aún desconocido) de una operación asíncrona en uno de tres estados posibles: `pending` (pendiente, el resultado aún no está disponible), `fulfilled` (cumplida, la operación tuvo éxito y hay un valor resultante disponible), o `rejected` (rechazada, la operación falló y hay una razón de error disponible). Una vez que una Promesa transiciona de `pending` a `fulfilled` o `rejected`, su estado queda fijo permanentemente; no puede volver a `pending` ni cambiar de un estado resuelto a otro, una garantía fundamental que hace el comportamiento de las Promesas predecible y componible.
+
+Crear una Promesa manualmente con `new Promise((resolve, reject) => {...})` es útil principalmente para envolver APIs basadas en callbacks (el patrón anterior a las Promesas, dominante en el Node.js clásico) en una interfaz basada en Promesas: la función ejecutora recibe dos funciones, `resolve` y `reject`, y se invoca inmediata y síncronamente al crear la Promesa; invocar `resolve(valor)` dentro de esa función transiciona la Promesa a `fulfilled` con ese valor, mientras que invocar `reject(razon)` la transiciona a `rejected`. Este patrón de "promisificar" una API de callbacks es exactamente el mecanismo detrás de utilidades como `util.promisify` en Node.js.
+
+Un problema relacionado aparece cuando una función puede fallar de forma síncrona (lanzando una excepción) o asíncrona (devolviendo una Promesa rechazada): llamarla directamente (`funcion().catch(...)` o `Promise.resolve(funcion())`) no captura el lanzamiento síncrono, que escapa antes de llegar al `.catch`. Desde ECMAScript 2025, `Promise.try(funcion, ...args)` ejecuta la función inmediatamente y normaliza los tres casos —valor síncrono, excepción síncrona o Promesa— en una única Promesa:
+
+```javascript
+function buscarGuiaSincronaOAsincrona(codigo) {
+  if (!codigo.startsWith('RF-')) throw new Error('código inválido'); // lanzamiento síncrono
+  return buscarGuia(codigo); // puede devolver una Promesa
+}
+
+Promise.try(buscarGuiaSincronaOAsincrona, '101')
+  .catch(error => console.error(error.message)); // captura también el throw síncrono
+```
+
+**Versión mínima:** `Promise.try` existe desde Node.js 23 (en la práctica, Node.js 24 LTS). En Node.js 22 obtienes `TypeError: Promise.try is not a function`; allí usa el equivalente `new Promise(resolve => resolve(buscarGuiaSincronaOAsincrona('101')))`, cuyo ejecutor también convierte el `throw` síncrono en rechazo.
+
+`.then(callbackExito, callbackError)` registra callbacks que se ejecutarán cuando la Promesa se resuelva (en cualquiera de sus dos estados finales); `.catch(callbackError)` es azúcar sintáctica equivalente a `.then(undefined, callbackError)`, específicamente para manejar el caso de rechazo sin necesitar también manejar el éxito en la misma llamada. Encadenar múltiples `.then()` es posible porque cada `.then()` devuelve, a su vez, una nueva Promesa, que se resuelve con el valor que devuelve el callback (o se encadena automáticamente si el callback a su vez devuelve otra Promesa), permitiendo componer secuencias de operaciones asíncronas dependientes de forma lineal y legible.
+
+Es importante distinguir claramente entre el momento en que se crea una Promesa (que ejecuta su función ejecutora de forma síncrona e inmediata) y el momento en que se resuelve (que puede ocurrir de forma asíncrona, mucho después, cuando la operación subyacente finalmente completa); esta distinción es la raíz de por qué las callbacks registradas con `.then()` siempre se ejecutan como microtasks, incluso si la Promesa ya estaba resuelta en el momento exacto de registrar el callback, nunca de forma síncrona e inmediata en esa misma línea de código.
+
+**Analogía:** una Promesa es como un recibo que te entrega una tintorería al dejar ropa para lavar: el recibo (la Promesa) existe inmediatamente, en estado "pendiente", y representa el compromiso de que en algún momento futuro la ropa (el valor) estará lista (`fulfilled`) o habrá un problema que impidió completarla (`rejected`); el estado final del recibo, una vez determinado, no vuelve a cambiar.
+
+**Diagrama:**
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending
+    pending --> fulfilled: resolve(valor)
+    pending --> rejected: reject(error)
+    fulfilled --> [*]
+    rejected --> [*]
+```
+
+#### CÓMO FUNCIONA
+
+1. **Nacimiento inmediato en `pending`:** Al construir `new Promise((resolve, reject) => ...)`, su función ejecutora corre síncronamente y la promesa nace en estado `pending` como compromiso de un resultado futuro.
+2. **Transición única e irreversible (`settled`):** Invocar `resolve(valor)` la pasa definitivamente a `fulfilled`, mientras `reject(error)` (o un `throw` dentro del ejecutor o de `Promise.try`) la pasa a `rejected`; cualquier llamada posterior a `resolve`/`reject` se ignora.
+3. **Reacción siempre asíncrona:** Cada `.then()` o `.catch()` devuelve una nueva promesa encadenable y programa sus callbacks en la cola de microtareas, incluso si la promesa ya estaba asentada.
+
+#### Glosario del tema
+
+- **Settled (asentada):** Estado definitivo de una promesa cuando deja de estar `pending` (ya sea `fulfilled` o `rejected`) y su resultado no puede volver a cambiar.
+- **Encadenamiento (`.then`):** Mecanismo por el cual cada `.then()` devuelve una nueva promesa resuelta con el valor retornado (o desenvuelta si retorna otra promesa).
+- **`Promise.try`:** Utilidad ES2025 que ejecuta una función y envuelve tanto su retorno síncrono/asíncrono como cualquier `throw` síncrono en una sola promesa.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m6` · Archivo/entorno `src/promesa.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m6` · Ejecución: `mkdir ejemplo-promesa`.
+
+```javascript
+function buscarGuiaSincronaOAsincrona(codigo) {
+  if (!codigo.startsWith('RF-')) throw new Error('código inválido'); // lanzamiento síncrono
+  return buscarGuia(codigo); // puede devolver una Promesa
+}
+
+Promise.try(buscarGuiaSincronaOAsincrona, '101')
+  .catch(error => console.error(error.message)); // captura también el throw síncrono
+```
 
 ```bash
-node src/async/flujo-entregas.js
+mkdir ejemplo-promesa
+cd ejemplo-promesa
+npm init -y
+mkdir src
 ```
+
+```javascript
+function buscarGuia(codigo) {
+  return new Promise((resolve, reject) => {
+    if (!codigo.startsWith('RF-')) return reject(new Error('código inválido'));
+    resolve({ codigo, estado: 'EN_RUTA' });
+  });
+}
+
+buscarGuia('RF-101')
+  .then(guia => console.log(guia.estado))
+  .catch(error => console.error(error.message))
+  .finally(() => console.log('consulta terminada'));
+```
+
+```bash
+node src/promesa.js
+```
+
+> **Trampa común:** Olvidar el `return` antes de `reject(...)` dentro de `new Promise`: si hay código debajo, seguirá ejecutándose después de llamar a `reject` (aunque la segunda llamada a `resolve`/`reject` sea ignorada silenciosamente).
+
+#### Ejercicio verificable 2
+
+En `src/promesa.js`, si invocas `buscarGuia('999')`, ¿qué bloques entre `.then()`, `.catch()` y `.finally()` se ejecutan y en qué orden?
+
+**Respuesta esperada:** Se omite `.then()`, se ejecuta `.catch()` imprimiendo `'código inválido'` y finalmente se ejecuta `.finally()` imprimiendo `'consulta terminada'`.
+
+</details>
+
+### Tema 3: Promise.all, allSettled, race y any · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Elegir entre `Promise.all`, `Promise.allSettled`, `Promise.race` y `Promise.any` según la tolerancia a fallos.
+- Construir patrones de *timeout* con `Promise.race` y reportes parciales con `Promise.allSettled`.
+- Evitar rechazos tempranos no deseados cuando varias operaciones independientes corren en paralelo.
+
+> **Problema real:** Un dashboard carga 4 paneles en paralelo con `Promise.all`; un fallo menor en el servicio de notificaciones rechaza toda la vista y oculta los otros 3 paneles que sí respondieron correctamente, cuando debía usar `Promise.allSettled`.
+
+> **Modelo mental:** Todos los combinadores reciben un iterable de promesas que ya están corriendo en paralelo (la concurrencia ocurre al iniciarlas, no dentro del combinador) y difieren únicamente en su condición de cierre: `all` falla rápido al primer rechazo; `allSettled` espera a todas devolviendo `{ status, value | reason }`; `race` adopta el primer estado (éxito o error); `any` espera al primer éxito y solo rechaza con `AggregateError` si todas fallan.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    ASK{"¿Qué resultado necesita el llamador?"}
+    ASK -->|"todos o ninguno"| ALL["Promise.all"]
+    ASK -->|"reporte de cada operación"| SETTLED["Promise.allSettled"]
+    ASK -->|"primera finalizada"| RACE["Promise.race"]
+    ASK -->|"primera exitosa"| ANY["Promise.any"]
+```
+
+1. **Todo o nada (`Promise.all`) frente a reporte completo (`Promise.allSettled`):** Usa `Promise.all` cuando necesitas todos los resultados y un solo fallo debe abortar (*fail-fast*); usa `Promise.allSettled` (por ejemplo en un dashboard de varios paneles) para recoger el estado `fulfilled` o `rejected` de cada operación sin perder las exitosas.
+2. **Primera en terminar (`Promise.race`):** Resuelve o rechaza con la primera promesa que se asiente, útil para imponer *timeouts* compitiendo una petición contra un temporizador.
+3. **Primera exitosa (`Promise.any`):** Ignora rechazos individuales hasta obtener el primer éxito (ideal para espejos o cachés redundantes) y solo falla con `AggregateError` si todas rechazan.
+
+#### Glosario del tema
+
+- **Fail-fast (`Promise.all`):** Estrategia que rechaza la promesa combinada en el instante en que cualquiera de las promesas de entrada es rechazada.
+- **`Promise.allSettled`:** Combinador que espera a que todas las promesas terminen y entrega un array de resultados individuales (`fulfilled` o `rejected`).
+- **`AggregateError`:** Error compuesto que agrupa los múltiples motivos de rechazo cuando todas las promesas pasadas a `Promise.any` fallan.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m6` · Archivo/entorno terminal en `~/labs/javascript/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m6` · Ejecución: `mkdir ejemplo-combinadores`.
+
+
+```bash
+mkdir ejemplo-combinadores
+cd ejemplo-combinadores
+npm init -y
+mkdir src
+```
+
+```javascript
+const ok = Promise.resolve('ubicación');
+const falla = Promise.reject(new Error('foto no disponible'));
+
+const resultados = await Promise.allSettled([ok, falla]);
+console.log(resultados.map(resultado => resultado.status));
+
+try {
+  await Promise.all([ok, falla]);
+} catch (error) {
+  console.log('all rechazó:', error.message);
+}
+```
+
+```bash
+node src/combinadores.js
+```
+
+> **Trampa común:** Pensar que `Promise.race` cancela las promesas perdedoras tras ganar el timeout: las demás peticiones siguen ejecutándose en segundo plano salvo que las abortes explícitamente con `AbortController`.
+
+#### Ejercicio verificable 3
+
+Al ejecutar `node src/combinadores.js`, ¿qué devuelve `resultados.map(resultado => resultado.status)` y qué diferencia habría si usases `Promise.any([ok, falla])`?
+
+**Respuesta esperada:** `resultados.map(...)` imprime `['fulfilled', 'rejected']` porque `Promise.allSettled` reporta cada resultado sin lanzar excepción; `Promise.any([ok, falla])` resolvería directamente con `'ubicación'` ignorando el rechazo de `falla`.
+
+</details>
+
+### Tema 4: El motor V8 — JIT y AST · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Describir las etapas del motor V8 desde el código fuente hasta el código máquina optimizado (AST, Ignition y TurboFan).
+- Inspeccionar un AST real en Node.js usando herramientas como `acorn`.
+- Explicar qué provoca una deoptimización (*bailout*) al mezclar formas de objetos inconsistentes.
+
+> **Problema real:** Una función crítica de cálculo recibe objetos con propiedades en distinto orden o tipos cambiantes (`peso` a veces `number` y a veces `string`); el JIT de V8 invalida sus suposiciones de *Hidden Class* (*inline cache megamorphic*), provocando deoptimizaciones repetidas y picos de latencia en el render o servidor.
+
+> **Modelo mental:** V8 no ejecuta código fuente ni texto directamente: el *Parser* lo transforma en un AST (*Abstract Syntax Tree*); luego el intérprete **Ignition** genera *bytecode* para arrancar rápido y recolecta perfilado de tipos; cuando una función se vuelve "caliente" (*hot*), el compilador JIT **TurboFan** (y Maglev) la compila a código máquina asumiendo tipos estables, volviendo al *bytecode* (*deopt*) si esas suposiciones se rompen.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    SOURCE["Código fuente"] --> AST["Parser y AST"] --> IGNITION["Ignition: bytecode"] --> HOT{"¿caliente?"}
+    HOT -->|"sí"| TURBO["TurboFan"]
+    HOT -->|"no"| STAY["sigue en bytecode"]
+    TURBO -->|"deoptimización"| IGNITION
+```
+
+1. **Arranque rápido (Parser → AST → Ignition):** V8 parsea el código fuente en un Árbol de Sintaxis Abstracta (AST) y el intérprete `Ignition` lo compila a *bytecode* compacto para comenzar a ejecutar de inmediato mientras recopila tipos observados.
+2. **Optimización en caliente con `TurboFan`:** Si una función se ejecuta muchas veces (*hot*), V8 la promueve al compilador JIT `TurboFan`, que genera código máquina muy rápido asumiendo que las formas de objetos (*Hidden Classes*) y tipos se mantendrán estables.
+3. **Deoptimización ante cambios de forma:** Si de pronto esa función recibe tipos o estructuras de objeto distintas a las perfiladas, TurboFan descarta el código optimizado y vuelve al *bytecode* de `Ignition`, perdiendo el beneficio de velocidad.
+
+#### Glosario del tema
+
+- **AST (Abstract Syntax Tree):** Representación en árbol de la estructura sintáctica del código generada por el parser antes de producir *bytecode*.
+- **Ignition:** Intérprete de V8 que compila el AST a *bytecode* compacto y recopila retroalimentación de tipos durante la ejecución.
+- **Deoptimización:** Retroceso de TurboFan hacia *bytecode* de Ignition cuando una función compilada recibe tipos distintos a los asumidos.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m6` · Archivo/entorno `src/ast.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m6` · Ejecución: `mkdir ejemplo-ast`.
+
+
+```bash
+mkdir ejemplo-ast
+cd ejemplo-ast
+npm init -y
+npm install acorn
+mkdir src
+```
+
+```javascript
+// src/regla.js
+export const tarifa = peso => peso * 2500;
+```
+
+```javascript
+// src/ast.mjs
+import { readFile } from 'node:fs/promises';
+import { parse } from 'acorn';
+
+const codigo = await readFile('src/regla.js', 'utf8');
+const ast = parse(codigo, { ecmaVersion: 'latest', sourceType: 'module' });
+console.log(ast.type, ast.body[0].type);
+```
+
+```bash
+node src/ast.mjs
+```
+
+> **Trampa común:** Escribir micro-optimizaciones manuales prematuras o asumir que una función de prueba ejecutada 10 veces ya fue compilada por TurboFan: sin suficiente ejecución repetida (*hot path*), solo corre en Ignition y tus mediciones no reflejan el comportamiento optimizado.
+
+#### Ejercicio verificable 4
+
+En `src/ast.mjs`, ¿qué representa `ast.type` (`'Program'`) y `ast.body[0].type` (`'ExportNamedDeclaration'`) al parsear `src/regla.js`, y en qué fase ocurre un `SyntaxError` frente a un `TypeError`?
+
+**Respuesta esperada:** `ast.type` es `'Program'` (raíz del módulo) y `ast.body[0].type` es `'ExportNamedDeclaration'` (la sentencia `export const tarifa = ...`); un `SyntaxError` ocurre temprano durante la fase de parsing al construir el AST, mientras un `TypeError` ocurre después en tiempo de ejecución.
+
+</details>
+
+### Tema 5: Stack, Heap y Garbage Collection · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Distinguir qué vive en el *Stack* (marcos, primitivos locales y punteros) frente al *Heap* (objetos, arrays y closures).
+- Identificar referencias retenidas inadvertidamente (closures, cachés sin límite, listeners sin limpiar) que provocan fugas de memoria.
+- Comprender el algoritmo *Mark-and-Sweep* del *Garbage Collector* sin asumir el instante exacto de recolección.
+
+> **Problema real:** Una caché en memoria implementada como `const cache = new Map()` acumula resultados por cada búsqueda del usuario sin límite ni política de desalojo (LRU); tras horas de uso en una SPA o servidor Node, el *Heap* alcanza su límite y el proceso muere con `FATAL ERROR: JavaScript heap out of memory`.
+
+> **Modelo mental:** El *Garbage Collector* de V8 parte desde las raíces (*GC roots*: objeto global, marcos activos en el *Call Stack* y referencias de entorno) y recorre el grafo de punteros en el *Heap* (*Mark*). Todo objeto alcanzable desde alguna raíz sobrevive; todo objeto inalcanzable queda marcado para ser reclamado (*Sweep*), sin importar si tiene referencias circulares internas entre sí.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    ROOTS["raíces: globales y stack"] --> LIVE["objetos alcanzables en heap"]
+    HEAP["heap"] --> MARK["Mark: marcar alcanzables"] --> SWEEP["Sweep: liberar no marcados"]
+    LIVE --> MARK
+```
+
+1. **Partida desde las raíces (*GC roots*):** El recolector de basura de V8 identifica las referencias raíz activas: el objeto global, los marcos vigentes en el *Call Stack* y los entornos de *closure* aún vivos.
+2. **Fase *Mark* (alcanzabilidad en el Heap):** Recorre el grafo de punteros desde esas raíces marcando cada objeto alcanzable dentro del *Heap*.
+3. **Fase *Sweep* (liberación):** Todo objeto no marcado se considera inaccesible y su memoria se recupera; si una caché global `Map` sin límite mantiene punteros a objetos viejos, siguen marcados como alcanzables y provocan un *memory leak*.
+
+#### Glosario del tema
+
+- **Heap:** Región de memoria dinámica donde el motor asigna objetos, arrays y entornos de *closure* de tamaño variable.
+- **Alcanzabilidad (reachability):** Criterio del GC según el cual un objeto permanece vivo si existe al menos una cadena de referencias desde una raíz activa hasta él.
+- **Memory leak (fuga de memoria):** Retención accidental de objetos ya inútiles mediante referencias activas (globales, mapas sin cota o listeners) que impide al GC liberarlos.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m6` · Archivo/entorno terminal en `~/labs/javascript/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m6` · Ejecución: `mkdir ejemplo-memoria-js`.
+
+
+```bash
+mkdir ejemplo-memoria-js
+cd ejemplo-memoria-js
+npm init -y
+mkdir src
+```
+
+```javascript
+const original = { estado: 'CREADA' };
+const alias = original;
+alias.estado = 'EN_RUTA';
+console.log(original.estado, original === alias);
+
+function desbordar() {
+  return desbordar();
+}
+
+try {
+  desbordar();
+} catch (error) {
+  console.log(error.name);
+}
+```
+
+```bash
+node src/memoria.js
+```
+
+> **Trampa común:** Creer que dos objetos con referencia circular (`a.ref = b; b.ref = a`) provocan fuga de memoria en JS moderno: el algoritmo *Mark-and-Sweep* moderno no se basa en conteo simple de referencias, así que si ni `a` ni `b` son alcanzables desde una raíz, ambos son recolectados.
+
+#### Ejercicio verificable 5
+
+Al ejecutar `node src/memoria.js`, ¿qué imprimen las dos líneas de `console.log` y qué estructura de memoria se desborda en `desbordar()`?
+
+**Respuesta esperada:** La primera línea imprime `'EN_RUTA' true` porque `original` y `alias` apuntan al mismo objeto en el *Heap*; la segunda imprime `'RangeError'` porque la recursión sin caso base agota el *Call Stack* (`Maximum call stack size exceeded`).
+
+</details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diagrama y demo ejecutable que predice el orden exacto de ejecución de un script asíncrono* en `~/labs/javascript/m6`. En el [Módulo 7: Async/await](/curso/javascript/7) tomarás exactamente esta base para construir **Asincronía II — async/await y fetch**.

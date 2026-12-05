@@ -1,6 +1,8 @@
 # Módulo 8: Standalone components y arquitectura sin NgModules
 
 
+> **De dónde venimos:** En el [Módulo 7: HttpClient](/curso/angular/7) cerraste *Cliente HTTP con interceptor de autenticación y manejo centralizado de errores 401/500*. Ahora abres `~/labs/angular/m8` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Standalone components y arquitectura sin NgModules**.
+
 ## Aprende construyendo
 
 Cada tema verifica su garantía con código real: un error de DI genuino de Angular al faltar un provider, un script Node con `fs` real que audita cohesión de carpetas, y el esquema oficial `ng generate @angular/core:standalone` junto con un error real de plantilla al migrar de forma incompleta.
@@ -90,6 +92,9 @@ Al finalizar podrás confirmar, con un error real de inyección de dependencias 
 **Conocimiento previo:** Módulo 0 de este track (standalone components); Módulo 4 (providers e inyección de dependencias).
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m8` · Archivo/entorno `app.config.ts` · Estado previo: arrancas limpio en `~/labs/angular/m8` tras completar la preparación inicial del capítulo · Ejecución: `npx tsx app.config.ts`.
+
 1. Crea un proyecto standalone (`ng new demo-bootstrap --standalone --skip-git --defaults`) y abre `src/main.ts` y `src/app/app.config.ts` para comprobar que no existe ningún archivo `app.module.ts`.
 2. Inyecta `HttpClient` dentro del componente raíz `App` (`private http = inject(HttpClient)`) dejando `providers: []` vacío en `app.config.ts`, ejecuta la aplicación o un test con `TestBed.createComponent(App)` y observa el error real `NG0201` indicando que falta el proveedor de `HttpClient`.
 3. Añade `provideHttpClient()` en `appConfig.providers` (o en `TestBed.configureTestingModule({ providers: [provideHttpClient()] })`) y verifica que el error desaparece sin necesidad de `NgModule`.
@@ -149,6 +154,9 @@ En una carpeta de *feature* standalone, `entregas.routes.ts` exporta un arreglo 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m8` · Archivo/entorno `.routes.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m8` · Ejecución: `mkdir -p src/app/entregas`.
+
 ```
 ┌── src/app/tareas/ ─────────────┐   ← todo lo relacionado con "tareas" vive junto
 │  tarea-lista.ts                │
@@ -291,6 +299,9 @@ Un componente standalone puede importarse dentro de un `NgModule` existente (`im
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m8` · Archivo/entorno `src/app/legacy/tarjeta.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m8` · Ejecución: `npx ng generate module legacy --routing=false`.
+
+
 ```bash
 npx ng generate module legacy --routing=false
 npx ng generate component legacy/tarjeta --module=legacy
@@ -405,6 +416,9 @@ Cuando ejecutas `ng generate library rutas-ui --prefix rf`, Angular CLI crea la 
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m8` · Archivo/entorno `public-api.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m8` · Ejecución: `ng new rutaflow-ws --no-create-application`.
+
+
 ```ts
 import { Component, computed, input } from '@angular/core';
 
@@ -514,6 +528,9 @@ El proyecto remoto (`facturacion` en `:4201`) declara en su configuración `expo
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m8` · Archivo/entorno `federation.manifest.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/angular/m8` · Ejecución: `ng add @angular-architects/native-federation --project facturacion --port 4201 --type remote`.
+
+
 ```js
 const { withNativeFederation, shareAll } = require('@angular-architects/native-federation/config');
 
@@ -570,3 +587,5 @@ Intermedio. En la configuración del host `panel`, ¿qué función de `@angular-
 **Respuesta esperada:** loadRemoteModule
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Proyecto reorganizado 100% standalone, sin un solo NgModule* en `~/labs/angular/m8`. En el [Módulo 9: Estado](/curso/angular/9) tomarás exactamente esta base para construir **Gestión de estado**.

@@ -9,6 +9,8 @@ El verdadero reto de un sistema distribuido empieza tras el primer release en pr
 - Implementar controles de costes (**FinOps / Cardinalidad**) y seguridad continua de artefactos (**Digests pinneados, SBOM, cero CVEs críticos**).
 - Planificar evolución retrocompatible y retiro controlado de endpoints mediante cabeceras `Deprecation` / `Sunset` y telemetría de consumidores.
 
+> **De dónde venimos:** En el [Módulo 26: Spring · Gobernanza y FinOps](/curso/microservicios/26) cerraste *Decisiones y organización para sostener microservicios*. Ahora abres `~/labs/microservicios/m27` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Gobernanza, operación y evolución experta en Node**.
+
 ## Aprende construyendo
 
 ### Tema 1: SLIs, SLOs, alertas sin ruido y Runbooks · Avanzado · 120 min
@@ -19,6 +21,9 @@ El verdadero reto de un sistema distribuido empieza tras el primer release en pr
 
 <details>
 <summary>Capa 1: Versión esencial — Evaluador de SLO y disparador de alerta</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m27` · Archivo/entorno `slo.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m27` tras completar la preparación inicial del capítulo · Ejecución: `node slo.mjs`.
 
 ```js
 // slo.mjs
@@ -74,6 +79,9 @@ Porque las páginas nocturnas (*paging*) destruyen la sostenibilidad del equipo 
 <details>
 <summary>Capa 1: Versión esencial — Modelo de acciones preventivas rastreables</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m27` · Archivo/entorno `postmortem.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m27` · Ejecución: `node postmortem.mjs`.
+
 ```js
 // postmortem.mjs
 const postmortem = {
@@ -126,6 +134,9 @@ Deshabilitar permisos manuales de escritura en el clúster productivo (`RBAC rea
 
 <details>
 <summary>Capa 1: Versión esencial — Gate automático de Supply Chain y presupuesto</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m27` · Archivo/entorno `package-lock.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m27` · Ejecución: `node package-lock.json`.
 
 ```js
 // supply-and-finops.mjs
@@ -184,6 +195,9 @@ Porque aunque fijes versiones exactas y digests SHA256 para builds 100% reproduc
 <details>
 <summary>Capa 1: Versión esencial — Convivencia segura de versiones</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m27` · Archivo/entorno `compat.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m27` · Ejecución: `node compat.mjs`.
+
 ```js
 // compat.mjs
 const orderDomain = { id: 'o1', state: 'paid' };
@@ -231,3 +245,5 @@ Porque te indica con exactitud qué porcentaje de llamadas y qué aplicaciones c
 ## Cierre del módulo
 
 Operar sistemas Node.js en madurez profesional cierra el círculo completo tras el lanzamiento: alertas orientadas al usuario vinculadas a runbooks claros, postmortems blameless convertidos en guardrails automáticos, vigilancia económica y de cadena de suministro con digests/SBOM, y evolución controlada de contratos sin rupturas sorpresa.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Operación y evolución sostenible* en `~/labs/microservicios/m27`. En el [Módulo 28: Spring · Anti-patrones y migración](/curso/microservicios/28) tomarás exactamente esta base para construir **Ruta Spring · Anti-patrones, migración y evolución**.

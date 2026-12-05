@@ -24,16 +24,18 @@ flowchart LR
 | 2 | Fundamentos | [Scope, closures y el modelo de ejecución](/curso/javascript/2) |
 | 3 | Fundamentos | [Objetos, prototipos y clases](/curso/javascript/3) |
 | 4 | Fundamentos | [Arrays y estructuras de datos funcionales](/curso/javascript/4) |
-| 5 | Aplicación | [Asincronía I: Event Loop y Promesas](/curso/javascript/5) |
-| 6 | Aplicación | [Asincronía II: async/await y fetch](/curso/javascript/6) |
-| 7 | Aplicación | [Módulos modernos y herramientas de build](/curso/javascript/7) |
-| 8 | Aplicación | [El DOM y eventos del navegador](/curso/javascript/8) |
+| 5 | Aplicación | [Asincronía I: Event Loop y Promesas](/curso/javascript/6) |
+| 6 | Aplicación | [Asincronía II: async/await y fetch](/curso/javascript/7) |
+| 7 | Aplicación | [Módulos modernos y herramientas de build](/curso/javascript/8) |
+| 8 | Aplicación | [El DOM y eventos del navegador](/curso/javascript/5) |
 | 9 | Integración | [Testing y calidad de código](/curso/javascript/9) |
 | 10 | Integración | [Patrones avanzados y rendimiento](/curso/javascript/10) |
 | 11 | Experto | [TypeScript esencial para devs de JavaScript](/curso/typescript/0) |
-| 12 | Experto | [Proyecto integrador: SPA sin framework](/curso/javascript/11) |
-| 13 | Experto | [JavaScript en producción: seguridad, memoria y compatibilidad](/curso/javascript/12) |
-| 14 | Experto | [JavaScript Master: TypeScript, WASM y cómputo emergente](/curso/javascript/13) |
+| 12 | Experto | [Proyecto integrador: SPA sin framework](/curso/javascript/13) |
+| 13 | Experto | [JavaScript en producción: seguridad, memoria y compatibilidad](/curso/javascript/11) |
+| 14 | Experto | [JavaScript Master: TypeScript, WASM y cómputo emergente](/curso/javascript/12) |
+
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Seguimiento público accesible**. Crea tu espacio de trabajo con `mkdir -p ~/labs/javascript/m0 && cd ~/labs/javascript/m0` (herramientas base: JavaScript); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
 
 ## Aprende construyendo
 
@@ -109,6 +111,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m0` · Archivo/entorno terminal en `~/labs/javascript/m0` · Estado previo: arrancas limpio en `~/labs/javascript/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-variables`.
+
+
 ```bash
 mkdir ejemplo-variables
 cd ejemplo-variables
@@ -174,6 +179,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m0` · Archivo/entorno terminal en `~/labs/javascript/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m0` · Ejecución: `mkdir ejemplo-tipos`.
+
 ```bash
 mkdir ejemplo-tipos
 cd ejemplo-tipos
@@ -241,6 +249,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m0` · Archivo/entorno `src/03-conversion.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m0` · Ejecución: `mkdir ejemplo-conversion`.
+
 ```bash
 mkdir ejemplo-conversion
 cd ejemplo-conversion
@@ -306,6 +317,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m0` · Archivo/entorno terminal en `~/labs/javascript/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m0` · Ejecución: `mkdir ejemplo-template`.
+
 ```bash
 mkdir ejemplo-template
 cd ejemplo-template
@@ -379,6 +393,9 @@ flowchart TB
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m0` · Archivo/entorno `src/resumen.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m0` · Ejecución: `mkdir ejemplo-entorno-js`.
+
+
 ```bash
 mkdir ejemplo-entorno-js
 cd ejemplo-entorno-js
@@ -429,3 +446,5 @@ salida.textContent = resumenEnvio({ guia: 'RF-001', estado: 'en-ruta', pesoKg: 2
 **Respuesta esperada:** Porque `src/resumen.js` solo utiliza sintaxis y funciones estándar de ECMAScript, mientras que `web/app.js` invoca `document.querySelector`, una API del DOM que solo existe en el runtime del navegador y lanza `ReferenceError: document is not defined` en Node.js.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Script ejecutado en navegador y en Node que produce el mismo resultado* en `~/labs/javascript/m0`. En el [Módulo 1: Funciones](/curso/javascript/1) tomarás exactamente esta base para construir **Operadores, control de flujo y funciones**.

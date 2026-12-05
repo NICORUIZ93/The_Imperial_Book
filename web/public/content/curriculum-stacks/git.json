@@ -6,92 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Trunk-based development vs GitFlow",
+     "title": "Qué es un control de versiones y cómo piensa Git",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-trunk-based-development-vs-gitflow"
+      "fragment": "tema-1-que-es-un-control-de-versiones-y-como-piensa-git"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Rebase interactivo vs merge",
+     "title": "Las tres áreas: Working Directory, Staging y Repositorio",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-rebase-interactivo-vs-merge"
+      "fragment": "tema-2-las-tres-areas-working-directory-staging-y-repositorio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Bisect para encontrar regresiones",
+     "title": "Tu primer ciclo completo: `init`, `status`, `add`, `commit` y `log`",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-bisect-para-encontrar-regresiones"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Hooks de Git y commits firmados",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-hooks-de-git-y-commits-firmados"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Monorepos vs polyrepos",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-monorepos-vs-polyrepos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "git cherry-pick, git stash, git reset vs git revert",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-git-cherry-pick-git-stash-git-reset-vs-git-revert"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "git reflog, git worktree y git submodule",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 7,
-      "fragment": "tema-7-git-reflog-git-worktree-y-git-submodule"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Referencia rápida de Git: los tres árboles y los comandos por intención",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 8,
-      "fragment": "tema-8-referencia-rapida-de-git-los-tres-arboles-y-los-comandos-por-intencion"
+      "fragment": "tema-3-tu-primer-ciclo-completo-init-status-add-commit-y-log"
      },
      "sources": [],
      "courseSources": []
@@ -102,26 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Conflictos de fusión con contexto `zdiff3`",
+     "title": "Leer cambios reales con `git diff` y `git show`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-conflictos-de-fusion-con-contexto-zdiff3"
+      "fragment": "tema-1-leer-cambios-reales-con-git-diff-y-git-show"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pull Requests pequeños y preparación atómica con `git add -p`",
+     "title": "Proteger tu repo con `.gitignore` y limpiar archivos rastreados",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-pull-requests-pequenos-y-preparacion-atomica-con-git-add-p"
+      "fragment": "tema-2-proteger-tu-repo-con-gitignore-y-limpiar-archivos-rastreados"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Deshacer con criterio: `restore`, `reset` (`soft`/`mixed`/`hard`) y `revert`",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-deshacer-con-criterio-restore-reset-soft-mixed-hard-y-revert"
      },
      "sources": [],
      "courseSources": []
@@ -132,26 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "`git reset` vs `git revert` vs `git restore` y rescate con `reflog`",
+     "title": "Qué es una rama en Git (un puntero móvil) y `HEAD`",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-git-reset-vs-git-revert-vs-git-restore-y-rescate-con-reflog"
+      "fragment": "tema-1-que-es-una-rama-en-git-un-puntero-movil-y-head"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Búsqueda binaria automatizada de bugs con `git bisect`",
+     "title": "Fast-forward frente a merge de tres vías",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-busqueda-binaria-automatizada-de-bugs-con-git-bisect"
+      "fragment": "tema-2-fast-forward-frente-a-merge-de-tres-vias"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Resolver conflictos paso a paso con `zdiff3` sin romper código",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-resolver-conflictos-paso-a-paso-con-zdiff3-sin-romper-codigo"
      },
      "sources": [],
      "courseSources": []
@@ -162,26 +129,37 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Hooks versionados con `core.hooksPath` y firma de commits SSH",
+     "title": "Configurar remotos, llaves SSH y clonar repositorios",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-hooks-versionados-con-core-hookspath-y-firma-de-commits-ssh"
+      "fragment": "tema-1-configurar-remotos-llaves-ssh-y-clonar-repositorios"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Respuesta correcta ante un secreto filtrado en Git",
+     "title": "Sincronizar sin sorpresas: `fetch`, `pull`, `pull --rebase` y `push`",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-respuesta-correcta-ante-un-secreto-filtrado-en-git"
+      "fragment": "tema-2-sincronizar-sin-sorpresas-fetch-pull-pull-rebase-y-push"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Commits atómicos con `git add -p` y Pull Requests revisables",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-commits-atomicos-con-git-add-p-y-pull-requests-revisables"
      },
      "sources": [],
      "courseSources": []
@@ -192,26 +170,160 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Trabajo paralelo sin stashes con `git worktree`",
+     "title": "Rebase lineal frente a merge y la regla de oro en ramas compartidas",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-trabajo-paralelo-sin-stashes-con-git-worktree"
+      "fragment": "tema-1-rebase-lineal-frente-a-merge-y-la-regla-de-oro-en-ramas-compartidas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Clonado parcial (`--filter=blob:none`) y `sparse-checkout`",
+     "title": "Rebase interactivo: `squash`, `fixup`, `reword` y reordenar commits",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-clonado-parcial-filter-blob-none-y-sparse-checkout"
+      "fragment": "tema-2-rebase-interactivo-squash-fixup-reword-y-reordenar-commits"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Guardar trabajo temporal con `stash` y rescatar commits con `cherry-pick`",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-guardar-trabajo-temporal-con-stash-y-rescatar-commits-con-cherry-pick"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Salir de `detached HEAD` y rescatar trabajo perdido con `reflog`",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-salir-de-detached-head-y-rescatar-trabajo-perdido-con-reflog"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Encontrar el commit culpable en segundos con `git bisect`",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-encontrar-el-commit-culpable-en-segundos-con-git-bisect"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Automatizar `bisect run` con scripts de prueba y `blame` limpio",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-automatizar-bisect-run-con-scripts-de-prueba-y-blame-limpio"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Trabajar en dos ramas simultáneas sin `stash` usando `git worktree`",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-trabajar-en-dos-ramas-simultaneas-sin-stash-usando-git-worktree"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Clones parciales (`--filter=blob:none`) y `sparse-checkout` en repos gigantes",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-clones-parciales-filter-blob-none-y-sparse-checkout-en-repos-gigantes"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Submódulos, `subtree` y mantenimiento del repo con `git maintenance`",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-submodulos-subtree-y-mantenimiento-del-repo-con-git-maintenance"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Objetos internos de Git: `blob`, `tree`, `commit` y el grafo DAG",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-objetos-internos-de-git-blob-tree-commit-y-el-grafo-dag"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Firma criptográfica de commits y tags con llaves SSH y GPG",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-firma-criptografica-de-commits-y-tags-con-llaves-ssh-y-gpg"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Hooks versionados (`.githooks`) y estrategias Trunk-Based vs GitFlow",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-hooks-versionados-githooks-y-estrategias-trunk-based-vs-gitflow"
      },
      "sources": [],
      "courseSources": []

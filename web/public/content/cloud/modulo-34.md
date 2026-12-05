@@ -1,551 +1,39 @@
-# Módulo 34: DevOps y este curso — del laboratorio a la nube
+# Módulo 34: Proyecto final — Sistema de Gestión de Tareas
 
+> **De dónde venimos:** En el [Módulo 33: Cloud Master](/curso/cloud/33) cerraste *Arquitectura cloud Master con IaC, plataforma, datos, seguridad, observabilidad, FinOps y DR*. Ahora abres `~/labs/cloud/m34` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Proyecto final: Sistema de Gestión de Tareas**.
 
 ## Aprende construyendo
 
-
-### Tema 1: De cloud local a un proveedor cloud real · Avanzado · 20 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: identificar exactamente las dos piezas de configuración que cambian al migrar un proyecto Terraform desde Floci local hacia una cuenta AWS real (eliminación del endpoint personalizado local y sustitución de credenciales ficticias por roles IAM reales de mínimo privilegio).
-
-> **Problema real:** Copiar un bloque `provider "aws"` de laboratorio a producción olvidando un `endpoints { s3 = ... }` o claves estáticas hardcodeadas provoca despliegues fallidos en CI/CD o exposición crítica de credenciales de larga duración.
-
-> **Modelo mental:** La lógica declarativa de recursos (`resource`, `variable`, `output`) permanece idéntica entre Floci y la nube real; únicamente cambia la capa de conectividad e identidad en el `provider` (de endpoint local `http://localhost:4566` + `test/test` a resolución estándar por `region` + roles IAM temporales).
-
-#### Glosario del tema
-- **Override de endpoint en Terraform:** Bloque `endpoints { ... }` dentro del proveedor AWS que redirige las llamadas de API hacia un servidor local como Floci.
-- **Rol IAM de mínimo privilegio:** Identidad temporal que concede exclusivamente las acciones y recursos necesarios para que Terraform ejecute el despliegue en producción.
-- **Paridad declarativa:** Propiedad de la infraestructura como código donde los módulos de recursos no cambian al cambiar de entorno, solo sus variables y proveedor.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Dejar `skip_credentials_validation = true` o claves estáticas en los archivos `.tf` compartidos de producción en lugar de aislar las diferencias en archivos `.tfvars` o perfiles de entorno separados.
-```
-┌── Terraform contra Floci (local) ────────┐   ┌── Terraform contra AWS real ─────────┐
-│ endpoints = { s3 = "http://localhost:4566" } │   │ region = "us-east-1"                        │
-│ credenciales: test/test                          │   │ (sin endpoint personalizado: apunta directo) │
-└─────────────────────────────────┘   │ credenciales: IAM reales, mínimo privilegio    │
-                                                 └─────────────────────────────────┘
-```
-
-```bash
-mkdir -p academia-devops/src/modulo12/floci-a-real
-cd academia-devops/src/modulo12/floci-a-real
-```
-
-Crea el archivo `floci.tf`:
-
-```hcl
-terraform {
-  required_providers { local = { source = "hashicorp/local" } }
-}
-variable "endpoint" { default = "http://localhost:4566" }
-variable "credenciales" { default = "test/test (marcador de posicion, Floci no las valida)" }
-resource "local_file" "config_bucket" {
-  filename = "bucket-config-floci.txt"
-  content  = "endpoint=${var.endpoint}\ncredenciales=${var.credenciales}\n"
-}
-```
-
-Crea el archivo `produccion.tf.ejemplo`:
-
-```text
-terraform {
-  required_providers { local = { source = "hashicorp/local" } }
-}
-variable "region" { default = "us-east-1" }
-variable "credenciales" { default = "IAM real, rol con minimo privilegio (Modulo 11)" }
-resource "local_file" "config_bucket" {
-  filename = "bucket-config-produccion.txt"
-  content  = "region=${var.region}\ncredenciales=${var.credenciales}\n(sin endpoint personalizado: apunta directo a AWS real)\n"
-}
-```
-
-```bash
-docker run --rm -v "$(pwd)":/trabajo -w /trabajo hashicorp/terraform:1.9 init >/dev/null
-docker run --rm -v "$(pwd)":/trabajo -w /trabajo hashicorp/terraform:1.9 apply -auto-approve
-```
-
-```bash
-mkdir -p ../produccion-preview
-cp produccion.tf.ejemplo ../produccion-preview/produccion.tf
-(cd ../produccion-preview && \
-  docker run --rm -v "$(pwd)":/trabajo -w /trabajo hashicorp/terraform:1.9 init >/dev/null && \
-  docker run --rm -v "$(pwd)":/trabajo -w /trabajo hashicorp/terraform:1.9 apply -auto-approve >/dev/null)
-cp ../produccion-preview/bucket-config-produccion.txt .
-diff <(grep -v '^$' bucket-config-floci.txt) <(sed 's/produccion/floci/' bucket-config-produccion.txt)
-cat bucket-config-floci.txt
-```
-
-#### Ejercicio verificable 1
-Ejecuta la comparación `diff` entre `bucket-config-floci.txt` y `bucket-config-produccion.txt` tras aplicar ambos proyectos con Terraform en Docker y verifica las dos líneas que difieren.
-
-**Respuesta esperada:** La salida de `diff` y `cat` confirma exactamente dos diferencias estructurales: la sustitución de `endpoint=http://localhost:4566` por `region=us-east-1` (sin endpoint personalizado) y el cambio de credenciales `test/test` por credenciales IAM reales de mínimo privilegio.
-
-</details>
-
-### Tema 2: Gestión de secretos cloud-native · Avanzado · 20 min
+### Tema 1: Arquitectura de la aplicación — frontend, backend y base de datos · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: implementar el ciclo completo de gestión de secretos cloud-native desde su almacenamiento cifrado en Secrets Manager hasta su recuperación e inyección dinámica en tiempo de ejecución sin escribir secretos en archivos versionados.
+Al finalizar este tema podrás: crear los tres recursos base de infraestructura del proyecto integrador (tabla DynamoDB, bucket S3 y cola SQS) y justificar por qué los archivos binarios no pertenecen dentro de un ítem de DynamoDB. Prerrequisitos: Módulos 2-7 completos.
 
-> **Problema real:** Subir por error un archivo `.env` o una clave API en texto plano a un repositorio Git compromete la credencial de forma permanente en el historial y obliga a rotaciones de emergencia en todos los entornos.
+> **Problema real:** Guardar facturas PDF o fotografías en Base64 dentro de DynamoDB agota rápidamente el límite estricto de 400 KB por ítem, dispara los costos de lectura/escritura (RCU/WCU) y hace lentas las consultas de listados. Separar metadatos estructurados en DynamoDB y binarios en S3 mantiene la base ágil y barata.
 
-> **Modelo mental:** En producción los secretos nunca viajan dentro del código ni de la imagen Docker; residen en un almacén gestionado (`Secrets Manager` / `Key Vault` / `Secret Manager`) y el pipeline o contenedor autenticado por rol IAM los solicita bajo demanda justo al arrancar.
-
-#### Glosario del tema
-- **Almacén de secretos gestionado:** Servicio cloud (como AWS Secrets Manager) que cifra valores sensibles en reposo con KMS, controla accesos por IAM y registra auditoría de cada lectura.
-- **Inyección en tiempo de ejecución:** Práctica de pasar credenciales como variables de entorno en memoria al iniciar un proceso o contenedor sin persistirlas en disco dentro del repositorio.
-- **Rotación de secretos:** Renovación periódica y automatizada de claves o contraseñas almacenadas sin necesidad de recompilar ni redeployar manualmente la aplicación.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Recuperar un secreto en el pipeline y volcarlo en un archivo `.env` dentro del artefacto o imprimir su valor completo en los logs de CI (`echo "$SECRETO"`), exponiéndolo en el historial de builds.
-```
-┌── Desarrollo local (Módulo 3) ────┐   ┌── Producción real (este tema) ──────────┐
-│ .env (archivo local, nunca            │   │ Secrets Manager / Key Vault / Secret Manager │
-│ versionado)                                 │                                                    │
-│      │                                        │      │                                            │
-│ Docker Compose lo lee                    │   │ Pipeline con rol IAM consulta el secreto      │
-│ directamente                                 │   │ en el momento exacto del despliegue              │
-└─────────────────────────┘   └───────────────────────────────┘
-```
-
-```bash
-mkdir -p academia-devops/src/modulo12/secretos-cloud-native
-cd academia-devops/src/modulo12/secretos-cloud-native
-docker run -d --name localstack-secretos -p 4566:4566 localstack/localstack:3.7
-sleep 8
-docker run --rm --network host -e AWS_ACCESS_KEY_ID=test -e AWS_SECRET_ACCESS_KEY=test \
-  amazon/aws-cli --endpoint-url=http://localhost:4566 secretsmanager create-secret \
-  --name mi-api/api-key --secret-string "sk-real-gestionado-por-secrets-manager"
-```
-
-```bash
-SECRETO=$(docker run --rm --network host -e AWS_ACCESS_KEY_ID=test -e AWS_SECRET_ACCESS_KEY=test \
-  amazon/aws-cli --endpoint-url=http://localhost:4566 secretsmanager get-secret-value \
-  --secret-id mi-api/api-key --query SecretString --output text)
-docker run --rm -e API_KEY="$SECRETO" node:22-alpine node -e "console.log('API_KEY inyectada, longitud:', process.env.API_KEY.length)"
-grep -r "sk-real-gestionado-por-secrets-manager" . 2>/dev/null || echo "no encontrado en ningún archivo versionado"
-```
-
-#### Ejercicio verificable 2
-Ejecuta el flujo completo creando el secreto `mi-api/api-key`, inyectándolo en el contenedor `node:22-alpine` y comprobando con `grep -r` en el directorio del proyecto que no quedó rastro en disco; luego detén y elimina `localstack-secretos`.
-
-**Respuesta esperada:** Node imprime `API_KEY inyectada, longitud: 38` (longitud de `sk-real-gestionado-por-secrets-manager`), `grep` imprime `no encontrado en ningún archivo versionado` y no quedan secretos guardados en archivos locales.
-
-</details>
-
-### Tema 3: IaC multi-nube · Avanzado · 20 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: diferenciar entre soporte sintáctico multi-proveedor en Terraform y portabilidad real entre nubes, encapsulando diferencias internas tras una misma interfaz de variables y outputs en módulos reutilizables.
-
-> **Problema real:** Escribir código Terraform duplicado por cada nube o creer que un mismo recurso `aws_s3_bucket` funciona en Azure o GCP genera acoplamiento fuerte, inconsistencias de nombres y migraciones traumáticas.
-
-> **Modelo mental:** La portabilidad en IaC sigue el principio de abstracción de interfaces: el módulo raíz consume contratos estables (`nombre_archivo`, `contenido`, `output ruta`), mientras cada submódulo traduce ese contrato a las convenciones y recursos nativos del proveedor destino.
-
-#### Glosario del tema
-- **Interfaz de módulo:** Conjunto de variables de entrada (`variable`) y salidas (`output`) que define cómo los consumidores interactúan con un módulo sin conocer su implementación interna.
-- **Encapsulamiento de proveedor:** Diseño donde los nombres de recursos específicos y particularidades de cada nube quedan aislados dentro de submódulos dedicados.
-- **Output unificado:** Valor expuesto con el mismo nombre desde módulos heterogéneos para permitir automatización común aguas arriba.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Intentar crear una mega-abstracción genérica que oculte características esenciales de cada proveedor (como políticas IAM o clases de almacenamiento específicas), terminando en un "mínimo común denominador" rígido lleno de condicionales frágiles.
-```
-┌── "Terraform soporta múltiples providers" ┐   ┌── "Mi infraestructura es realmente portable" ┐
-│ Puedo escribir código para AWS Y Azure          │   │ Requiere módulos con la MISMA interfaz               │
-│ en el mismo proyecto (verdad técnica trivial)     │ ≠ │ (variables/outputs) que internamente implementan │
-│                                                        │   │ cada proveedor por separado                              │
-└─────────────────────────────────────┘   └───────────────────────────────────────┘
-```
-
-```bash
-mkdir -p academia-devops/src/modulo12/iac-multi-nube/modulos/almacenamiento-proveedor-a
-mkdir -p academia-devops/src/modulo12/iac-multi-nube/modulos/almacenamiento-proveedor-b
-cd academia-devops/src/modulo12/iac-multi-nube
-```
-
-Crea el archivo `modulos/almacenamiento-proveedor-a/main.tf`:
-
-```hcl
-variable "nombre_archivo" {}
-variable "contenido" {}
-resource "local_file" "almacenamiento" {
-  filename = "${path.root}/salida-proveedor-a-${var.nombre_archivo}"
-  content  = "proveedor=A\n${var.contenido}"
-}
-output "ruta" { value = local_file.almacenamiento.filename }
-```
-
-Crea el archivo `modulos/almacenamiento-proveedor-b/main.tf`:
-
-```hcl
-variable "nombre_archivo" {}
-variable "contenido" {}
-resource "local_file" "almacenamiento" {
-  filename = "${path.root}/objeto-proveedor-b-${var.nombre_archivo}"
-  content  = "proveedor=B (nombres de recurso y de archivo distintos)\n${var.contenido}"
-}
-output "ruta" { value = local_file.almacenamiento.filename }
-```
-
-Crea el archivo `main.tf`:
-
-```hcl
-terraform { required_providers { local = { source = "hashicorp/local" } } }
-module "almacen_a" {
-  source         = "./modulos/almacenamiento-proveedor-a"
-  nombre_archivo = "config.txt"
-  contenido      = "misma interfaz de entrada para ambos módulos"
-}
-module "almacen_b" {
-  source         = "./modulos/almacenamiento-proveedor-b"
-  nombre_archivo = "config.txt"
-  contenido      = "misma interfaz de entrada para ambos módulos"
-}
-output "ruta_a" { value = module.almacen_a.ruta }
-output "ruta_b" { value = module.almacen_b.ruta }
-```
-
-```bash
-docker run --rm -v "$(pwd)":/trabajo -w /trabajo hashicorp/terraform:1.9 init >/dev/null
-docker run --rm -v "$(pwd)":/trabajo -w /trabajo hashicorp/terraform:1.9 apply -auto-approve
-```
-
-```bash
-cat salida-proveedor-a-config.txt
-cat objeto-proveedor-b-config.txt
-docker run --rm -v "$(pwd)":/trabajo -w /trabajo hashicorp/terraform:1.9 output -json | jq .
-```
-
-#### Ejercicio verificable 3
-Añade en `main.tf` un módulo adicional o modifica el `contenido` de entrada manteniendo exactamente los mismos nombres de variables (`nombre_archivo`, `contenido`), aplica de nuevo con Terraform y verifica los `outputs` JSON con `jq`.
-
-**Respuesta esperada:** `terraform output -json | jq .` muestra las claves `ruta_a` y `ruta_b` con las rutas diferenciadas (`salida-proveedor-a-config.txt` y `objeto-proveedor-b-config.txt`) producidas desde la misma interfaz de entrada.
-
-</details>
-
-### Tema 4: Checklist de salida a producción · Avanzado · 20 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: construir y ejecutar una checklist automatizada de salida a producción (*Production Readiness Review*) que valide de manera objetiva evidencias de observabilidad, seguridad, resiliencia y documentación antes de liberar tráfico.
-
-> **Problema real:** Realizar lanzamientos a producción basados en confirmaciones verbales ("ya probamos que levanta") deja servicios en vivo sin logs estructurados, sin runbooks de emergencia y con archivos `.env` olvidados en el repositorio.
-
-> **Modelo mental:** Una checklist de salida a producción solo es confiable cuando se convierte en una puerta ejecutable (exit code `0` o `1`): cada criterio debe comprobar un artefacto concreto verificable por máquina, no una opinión subjetiva.
-
-#### Glosario del tema
-- **Production Readiness Review (PRR):** Revisión formal previa al pase a producción que verifica requisitos mínimos de operación, seguridad, observabilidad y recuperación.
-- **Compuerta de calidad (Quality Gate):** Paso automatizado en CI/CD que bloquea el despliegue si alguna verificación obligatoria retorna un código de salida distinto de cero.
-- **Runbook de incidentes:** Guía operativa paso a paso que indica síntomas, comandos de diagnóstico y procedimientos de rollback para resolver fallos en guardia.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Mantener una checklist extensa en un documento estático que nadie actualiza ni ejecuta antes de los despliegues, o marcar como cumplida la resiliencia sin haber probado realmente el procedimiento de rollback.
-```
-┌──────────────────────────────────────────┐
-│      Checklist de salida a producción         │
-├──────────────────────────────────────────┤
-│ [ ] Observabilidad: logs, métricas, alerta   │
-│ [ ] Seguridad: secretos fuera, imagen escaneada │
-│ [ ] Resiliencia: healthchecks, rollback PROBADO │
-│ [ ] Costos: límites de autoscaling, tags          │
-│ [ ] Documentación: runbook de incidentes            │
-└──────────────────────────────────────────┘
-```
-
-```bash
-mkdir -p academia-devops/src/modulo12/checklist-produccion
-cd academia-devops/src/modulo12/checklist-produccion
-mkdir -p proyecto-simulado
-echo '{"level":"info","service":"api"}' > proyecto-simulado/ejemplo.log
-```
-
-Crea el archivo `verificar-checklist.sh`:
-
-```bash
-#!/usr/bin/env bash
-# verificar-checklist.sh — revisa que el proyecto tenga lo mínimo para salir a producción
-p=proyecto-simulado
-cumplidos=0; total=0
-revisar() {   # revisar <nombre> <comando que debe salir con 0>
-  total=$((total + 1))
-  if eval "$2"; then echo "[CUMPLE] $1"; cumplidos=$((cumplidos + 1)); else echo "[NO CUMPLE] $1"; fi
-}
-revisar observabilidad_logs_estructurados    "head -c1 $p/ejemplo.log 2>/dev/null | grep -q '{'"
-revisar seguridad_sin_env_versionado         "test ! -e $p/.env"
-revisar resiliencia_healthcheck_documentado  "test -f $p/healthcheck.md"
-revisar documentacion_runbook_existe         "test -f $p/runbook.md"
-echo; echo "Resumen: $cumplidos/$total items cumplidos"
-[[ $cumplidos -eq $total ]]
-```
-
-```bash
-chmod +x verificar-checklist.sh
-./verificar-checklist.sh
-echo "código de salida: $?"
-```
-
-```text
-[CUMPLE] observabilidad_logs_estructurados
-[CUMPLE] seguridad_sin_env_versionado
-[NO CUMPLE] resiliencia_healthcheck_documentado
-[NO CUMPLE] documentacion_runbook_existe
-
-Resumen: 2/4 items cumplidos
-código de salida: 1
-```
-
-#### Ejercicio verificable 4
-Crea los artefactos faltantes `proyecto-simulado/healthcheck.md` (documentando la ruta y código esperado de salud) y `proyecto-simulado/runbook.md` (con pasos de mitigación), y vuelve a ejecutar `./verificar-checklist.sh; echo "código de salida: $?"`.
-
-**Respuesta esperada:** Todos los ítems muestran `[CUMPLE]`, el resumen imprime `Resumen: 4/4 items cumplidos` y el código de salida cambia a `0`.
-
-</details>
-
-### Tema 5: GitOps con ArgoCD y FluxCD · Avanzado · 20 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: explicar el modelo de reconciliación continua *pull-based* de GitOps (ArgoCD/FluxCD) frente al despliegue tradicional *push-based*, demostrando mediante un bucle de verificación cómo el controlador corrige automáticamente derivas manuales fuera de Git.
-
-> **Problema real:** Cuando un operador ejecuta un `kubectl edit` o `kubectl scale` manual en caliente para resolver una urgencia sin actualizar el repositorio, el estado del clúster diverge de Git (*configuration drift*) y el siguiente despliegue o reinicio revierte el cambio inesperadamente provocando otra caída.
-
-> **Modelo mental:** En GitOps el repositorio Git es la única fuente de verdad y las credenciales de escritura sobre el clúster nunca salen al exterior en CI: un agente dentro del clúster compara continuamente el estado deseado (Git) contra el estado vivo y reconcilia cualquier divergencia.
-
-#### Glosario del tema
-- **Reconciliación pull-based:** Ciclo continuo donde un controlador dentro del clúster extrae la configuración declarada desde Git y ajusta los recursos vivos para igualarlos.
-- **Deriva de configuración (Drift):** Diferencia no registrada entre lo ejecutado en el clúster vivo y los manifiestos versionados en la rama principal de Git.
-- **Fuente única de verdad (SSOT):** Principio operativo donde todo cambio autorizado a producción debe quedar registrado como commit en Git antes de aplicarse.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Permitir acceso manual `kubectl apply` a producción junto con ArgoCD/FluxCD con auto-sync habilitado sin educar al equipo: el agente revertirá el parche de emergencia en segundos si el cambio no se hizo primero mediante commit en Git.
-```
-┌── CD tradicional (push) ──────────────┐   ┌── GitOps (pull) ────────────────────┐
-│ Pipeline CI/CD ──▶ kubectl apply           │   │ Repositorio Git (estado deseado)         │
-│ (necesita credenciales de escritura          │   │        ▲                                    │
-│  sobre el clúster)                                │   │        │ el agente CONSULTA continuamente   │
-└─────────────────────────────────┘   │ ArgoCD/FluxCD (dentro del clúster)          │
-                                                  │ reconcilia y revierte cambios manuales   │
-                                                  └───────────────────────────────┘
-```
-
-```bash
-mkdir -p academia-devops/src/modulo12/gitops-reconciliacion
-cd academia-devops/src/modulo12/gitops-reconciliacion
-docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint sh alpine/git:2.45.2 -c "
-  git init -q -b main &&
-  git config user.email a@a.com && git config user.name a &&
-  echo 'replicas: 3' > deployment-mi-api.yaml &&
-  git add -A && git commit -q -m 'estado deseado inicial: 3 replicas'
-"
-cp deployment-mi-api.yaml estado-real-clúster.yaml
-```
-
-Crea el archivo `reconciliar.sh`:
-
-```bash
-#!/bin/sh
-if ! diff -q deployment-mi-api.yaml estado-real-clúster.yaml >/dev/null 2>&1; then
-  echo "DERIVA DETECTADA: el estado real no coincide con Git. Reconciliando..."
-  cp deployment-mi-api.yaml estado-real-clúster.yaml
-  echo "Reconciliado: estado real ahora coincide con Git."
-else
-  echo "Sin deriva: el estado real ya coincide con el declarado en Git."
-fi
-```
-
-```bash
-chmod +x reconciliar.sh
-./reconciliar.sh
-```
-
-```bash
-echo "replicas: 99" > estado-real-clúster.yaml
-echo "--- cambio manual aplicado directamente al clúster, saltándose Git ---"
-cat estado-real-clúster.yaml
-./reconciliar.sh
-cat estado-real-clúster.yaml
-```
-
-#### Ejercicio verificable 5
-Actualiza `deployment-mi-api.yaml` en el repositorio Git simulado a `replicas: 5` realizando un nuevo commit con `alpine/git`, ejecuta `./reconciliar.sh` y confirma que el estado del clúster adopta el nuevo valor deseado tras la reconciliación.
-
-**Respuesta esperada:** `./reconciliar.sh` detecta la diferencia frente al commit actualizado, imprime `DERIVA DETECTADA... Reconciliado: estado real ahora coincide con Git.` y `cat estado-real-clúster.yaml` muestra `replicas: 5`.
-
-</details>
-
-### Tema 6: Platform Engineering — Internal Developer Platforms (IDPs) · Avanzado · 20 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: diseñar una interfaz mínima de autoservicio propia de una Internal Developer Platform (IDP) que estandarice creación de repositorios, CI de seguridad, `Dockerfile` y manifiestos de Kubernetes con healthchecks para múltiples equipos sin duplicar configuración manual.
-
-> **Problema real:** Cuando cada equipo de producto arma desde cero sus propios pipelines, Dockerfiles y manifiestos de Kubernetes, se multiplican errores repetidos de seguridad, ausencia de probes de salud y una carga cognitiva enorme que frena la entrega de software.
-
-> **Modelo mental:** Una IDP trata la plataforma interna como un producto con *Golden Paths* (caminos dorados): ofrece plantillas de autoservicio parametrizadas que empaquetan las mejores prácticas de seguridad, observabilidad y despliegue sin impedir que el equipo se concentre en su lógica de negocio.
-
-#### Glosario del tema
-- **Internal Developer Platform (IDP):** Conjunto integrado de herramientas, plantillas y flujos de autoservicio construidos por el equipo de plataforma para acelerar el ciclo de vida de las aplicaciones.
-- **Golden Path (Camino dorado):** Ruta soportada, preconfigurada y recomendada para crear, probar y desplegar un servicio cumpliendo estándares corporativos por defecto.
-- **Autoservicio gobernado:** Capacidad de un desarrollador para aprovisionar infraestructura o pipelines en minutos mediante entradas simples sin tickets manuales ni pérdida de cumplimiento.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Construir una IDP tan rígida que bloquee necesidades legítimas de los equipos sin ofrecer puntos de extensión, o tan compleja de usar que los desarrolladores prefieran esquivarla copiando scripts viejos.
-```
-┌── Sin IDP ──────────────────────────┐   ┌── Con IDP ───────────────────────────┐
-│ Equipo A construye su pipeline desde cero  │   │ Equipos A, B y C usan la MISMA plataforma  │
-│ Equipo B construye el suyo, distinto           │   │ de autoservicio (orquesta Kubernetes,        │
-│ Equipo C construye el suyo, inconsistente       │ ≠ │ Terraform, CI/CD, observabilidad, seguridad)  │
-│ Resultado: inconsistencia, duplicación             │   │ Resultado: consistencia, menor fricción         │
-└─────────────────────────────────┘   └───────────────────────────────────┘
-```
-
-```bash
-mkdir -p academia-devops/src/modulo12/idp-minima
-cd academia-devops/src/modulo12/idp-minima
-```
-
-Crea el archivo `crear-servicio.sh`:
-
-```bash
-#!/bin/sh
-NOMBRE_SERVICIO=$1
-if [ -z "$NOMBRE_SERVICIO" ]; then
-  echo "Uso: ./crear-servicio.sh <nombre-del-servicio>"
-  exit 1
-fi
-DIR="servicios/$NOMBRE_SERVICIO"
-mkdir -p "$DIR/.github/workflows"
-cat > "$DIR/Dockerfile" <<FIN
-FROM node:22-alpine
-WORKDIR /app
-CMD ["node", "-e", "console.log('$NOMBRE_SERVICIO activo')"]
-FIN
-cat > "$DIR/.github/workflows/ci.yml" <<FIN
-name: CI de $NOMBRE_SERVICIO
-on: [pull_request]
-jobs:
-  escaneo-seguridad:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "escaneo estandar de la plataforma (Modulo 11)"
-FIN
-cat > "$DIR/deployment.yaml" <<FIN
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: $NOMBRE_SERVICIO
-spec:
-  replicas: 2
-  template:
-    spec:
-      containers:
-        - name: $NOMBRE_SERVICIO
-          livenessProbe: { httpGet: { path: /health, port: 3000 } }
-FIN
-echo "Servicio '$NOMBRE_SERVICIO' creado con CI, seguridad y healthchecks preconfigurados."
-```
-
-```bash
-chmod +x crear-servicio.sh
-./crear-servicio.sh mi-nuevo-servicio
-find servicios -type f
-```
-
-```bash
-./crear-servicio.sh servicio-equipo-b
-diff servicios/mi-nuevo-servicio/.github/workflows/ci.yml servicios/servicio-equipo-b/.github/workflows/ci.yml | grep -v "^[<>] name:"
-echo "diferencias fuera del nombre del servicio: (vacío si son consistentes)"
-```
-
-#### Ejercicio verificable 6
-Extiende `crear-servicio.sh` para incluir una `readinessProbe` junto a `livenessProbe` en `deployment.yaml`, crea un tercer servicio `servicio-pagos` y compara su `deployment.yaml` contra una plantilla actualizada verificando la consistencia.
-
-**Respuesta esperada:** `find servicios/servicio-pagos -type f` lista `Dockerfile`, `.github/workflows/ci.yml` y `deployment.yaml`, y este último contiene tanto `livenessProbe` como `readinessProbe` configuradas sobre `/health` en el puerto `3000`.
-
-</details>
-
-### Tema 7: FinOps: costos visibles por servicio, etiquetas obligatorias y presupuestos con alertas · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: aplicar prácticas FinOps en infraestructura como código mediante `default_tags` obligatorios en Terraform, presupuestos segmentados por etiqueta de entorno con alertas pronosticadas (`FORECASTED`) y consultas de costo agrupadas en Cost Explorer. Prerrequisitos: Terraform con proveedor AWS y emulador local o cuenta de pruebas con créditos.
-
-> **Problema real:** Cuando decenas de microservicios comparten una cuenta sin etiquetado uniforme, la factura mensual aparece como un bloque opaco donde nadie sabe qué entorno (pruebas o producción) o qué equipo disparó el consumo hasta que el mes termina.
-
-> **Modelo mental:** FinOps técnico une tres piezas en cadena: `default_tags` garantiza atribución automática en cada recurso desde su nacimiento, `aws_budgets_budget` filtra por etiqueta (`user:entorno$...`) alertando sobre el *ritmo proyectado* (`FORECASTED` > 80%), y Cost Explorer traduce etiquetas en reportes de gasto por unidad de negocio.
-
-#### Glosario del tema
-- **`default_tags` (Terraform):** Bloque a nivel de proveedor AWS que inyecta automáticamente un conjunto obligatorio de etiquetas (`proyecto`, `entorno`, `equipo`) en todos los recursos compatibles.
-- **Alerta `FORECASTED`:** Notificación de AWS Budgets que se dispara cuando la proyección estadística indica que el gasto superará el umbral antes de fin de mes.
-- **Etiqueta de asignación de costos:** Etiqueta activada en facturación para desglosar métricas como `UnblendedCost` por proyecto, entorno o centro de costo en Cost Explorer.
+> **Modelo mental:** Cada servicio en la arquitectura cumple un rol especializado según la naturaleza del dato y el tiempo de respuesta: API Gateway + Lambda resuelven HTTP síncrono, DynamoDB indexa estado y claves de consulta rápida, S3 guarda objetos pesados duraderos y SQS desacopla tareas lentas fuera del hilo de respuesta al usuario.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    T["Terraform default_tags<br/>servicio, entorno, equipo"] --> R["recursos etiquetados"]
-    R --> C["Cost Explorer: costo por etiqueta"]
-    C --> B["Budget por entorno"]
-    B -->|"pronóstico > 80 %"| A["alerta al equipo"]
+    C["Cliente (curl/app)"] <-->|HTTP| AG["API Gateway (integración proxy)"]
+    AG <-->|invoca| L["Lambda (lógica CRUD de tareas)"]
+    L -->|lee/escribe| DDB["DynamoDB (tareas)"]
+    L -->|lee/escribe| S3["S3 (adjuntos)"]
+    L -->|lee/escribe| SQS["SQS (proceso en segundo plano)"]
 ```
 
-1. **Atribución automática desde el nacimiento:** Configurar `default_tags` (`servicio`, `entorno`, `equipo`) en el proveedor de Terraform inyecta esas etiquetas en cada recurso creado sin depender de que cada desarrollador las escriba a mano.
-2. **Visibilidad financiera en Cost Explorer:** Al activar esas etiquetas como *Cost Allocation Tags*, Cost Explorer desglosa el gasto real por equipo o entorno en vez de mostrar una sola factura opaca.
-3. **Alerta preventiva por pronóstico:** Un `Budget` filtrado por entorno vigila la tendencia de gasto y avisa al equipo en cuanto el pronóstico mensual supera el `80 %`, dando margen para corregir desvíos antes del cierre de mes.
+1. **Entrada HTTP unificada:** El cliente (`curl` o frontend) habla únicamente con API Gateway en modo proxy, que expone la interfaz REST y delega cada solicitud a la función Lambda de lógica CRUD.
+2. **Persistencia especializada por tipo de dato:** Lambda guarda los datos estructurados de cada tarea en DynamoDB y almacena los archivos adjuntos binarios en S3, evitando inflar los items NoSQL con archivos pesados.
+3. **Desacoplamiento asíncrono con SQS:** Para trabajos lentos sobre los adjuntos, Lambda encola un mensaje en SQS y responde al cliente sin esperar, dejando el procesamiento pesado en segundo plano.
+
+#### Glosario del tema
+- **GSI (Global Secondary Index):** Índice secundario en DynamoDB (como `estado-fecha`) con su propia clave de partición y ordenación para consultar atributos distintos a la clave primaria sin hacer `Scan`.
+- **Integración proxy (API Gateway):** Modo en que API Gateway reenvía la petición HTTP completa a Lambda y devuelve exactamente el código de estado, headers y cuerpo que la función retorna.
+- **Referencia de objeto (`adjunto_key`):** Cadena guardada en base de datos que apunta a la ruta del archivo en S3 en lugar de almacenar el contenido binario directamente.
 
 </details>
 
@@ -554,61 +42,321 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Trampa común:** Crear etiquetas en Terraform con nombres inconsistentes (`Env` vs `entorno`) o olvidar activar las etiquetas definidas por el usuario como *Cost Allocation Tags* en la consola de facturación, haciendo que `cost_filter` o `group-by` devuelvan grupos vacíos.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m34` · Archivo/entorno terminal en `~/labs/cloud/m34` · Estado previo: arrancas limpio en `~/labs/cloud/m34` tras completar la preparación inicial del capítulo · Ejecución: `aws dynamodb create-table --table-name Tareas \`.
 
-```hcl
-provider "aws" {
-  region = "us-east-1"
-  default_tags {
-    tags = {
-      proyecto = "rutaflow"
-      entorno  = var.entorno
-      equipo   = "plataforma"
-    }
-  }
-}
 
-variable "entorno" { type = string }
+> **Trampa común:** Crear la tabla `Tareas` olvidando definir en `--attribute-definitions` los atributos usados en el GSI (`estado` y `fecha_creacion`), o declarar atributos extra que no forman parte de ninguna clave o índice: DynamoDB rechaza la creación con `ValidationException` si sobran o faltan definiciones de clave.
+
+```bash
+aws dynamodb create-table --table-name Tareas \
+  --attribute-definitions AttributeName=id,AttributeType=S AttributeName=estado,AttributeType=S AttributeName=fecha_creacion,AttributeType=S \
+  --key-schema AttributeName=id,KeyType=HASH --billing-mode PAY_PER_REQUEST \
+  --global-secondary-indexes '[{"IndexName":"estado-fecha","KeySchema":[{"AttributeName":"estado","KeyType":"HASH"},{"AttributeName":"fecha_creacion","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}]'
+aws s3 mb s3://adjuntos-tareas
+aws sqs create-queue --queue-name procesar-adjunto
 ```
 
-```hcl
-resource "aws_budgets_budget" "entorno" {
-  name         = "rutaflow-${var.entorno}"
-  budget_type  = "COST"
-  limit_amount = var.entorno == "produccion" ? "800" : "150"
-  limit_unit   = "USD"
-  time_unit    = "MONTHLY"
+#### Ejercicio verificable 1
+Verifica que los tres recursos base existen y están listos ejecutando `aws dynamodb describe-table --table-name Tareas --query 'Table.[TableStatus,GlobalSecondaryIndexes[0].IndexName]' --output text`, `aws s3 ls` y `aws sqs list-queues`.
 
-  cost_filter {
-    name   = "TagKeyValue"
-    values = [format("user:entorno$%s", var.entorno)]
-  }
+**Respuesta esperada:** `describe-table` devuelve `ACTIVE	estado-fecha`, `aws s3 ls` incluye `adjuntos-tareas` y `aws sqs list-queues` lista la URL terminada en `/procesar-adjunto`.
 
-  notification {
-    comparison_operator        = "GREATER_THAN"
-    threshold                  = 80
-    threshold_type             = "PERCENTAGE"
-    notification_type          = "FORECASTED" # avisa por el ritmo, antes de pasarse
-    subscriber_email_addresses = ["plataforma@rutaflow.co"]
-  }
-}
+</details>
+
+### Tema 2: CRUD de tareas sobre DynamoDB expuesto por Lambda · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: ejecutar el ciclo CRUD completo sobre la tabla `Tareas` en DynamoDB, validando transiciones de estado y consultas indexadas sin recurrir a escaneos completos. Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Muchas APIs construidas sobre DynamoDB usan `Scan` para listar tareas por estado (`pendiente`, `en_progreso`); en producción con cientos de miles de filas, `Scan` lee toda la tabla, consume cuota masiva y degrada la latencia. Usar `Query` sobre el GSI `estado-fecha` mantiene la lectura constante y predecible.
+
+> **Modelo mental:** En DynamoDB no diseñas consultas SQL libres sino patrones de acceso precalculados: `GetItem` va directo a la partición por clave primaria `id`, mientras `Query` sobre el GSI `estado-fecha` agrupa todos los ítems de un estado ordenados cronológicamente por `fecha_creacion`.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    subgraph Crear["Crear tarea"]
+        A1["POST /tareas"] --> A2["put_item"]
+    end
+    subgraph Leer["Leer una tarea"]
+        B1["GET /tareas/{id}"] --> B2["get_item"]
+    end
+    subgraph Listar["Listar tareas"]
+        C1["GET /tareas?estado=pendiente"] --> C2["query sobre el GSI estado-fecha (nunca scan)"]
+    end
+    subgraph Actualizar["Actualizar tarea"]
+        D1["PUT /tareas/{id}"] --> D2["update_item"]
+    end
+    subgraph Eliminar["Eliminar tarea"]
+        E1["DELETE /tareas/{id}"] --> E2["delete_item"]
+    end
+```
+
+1. **Operaciones directas por clave primaria:** `POST /tareas` invoca `put_item`, `GET /tareas/{id}` usa `get_item`, `PUT /tareas/{id}` modifica atributos con `update_item` y `DELETE /tareas/{id}` borra con `delete_item`, todas en tiempo constante sobre la clave `id`.
+2. **Listado filtrado eficiente:** `GET /tareas?estado=pendiente` no recorre toda la tabla con `Scan`, sino que ejecuta una `query` sobre el índice secundario global `estado-fecha`, leyendo únicamente las tareas pendientes ordenadas por fecha.
+3. **Causa y efecto en diseño serverless:** Alinear cada verbo HTTP con su operación exacta de DynamoDB garantiza respuestas rápidas y consumo mínimo de capacidad incluso al crecer la tabla.
+
+#### Glosario del tema
+- **Operación `Query` vs `Scan`:** `Query` lee únicamente los ítems que coinciden con una clave de partición específica; `Scan` recorre cada ítem de toda la tabla.
+- **UpdateExpression:** Cláusula declarativa (`SET estado = :e`) que modifica atributos concretos de un ítem sin sobrescribir ni reenviar el documento completo.
+- **ExpressionAttributeValues:** Mapa de marcadores (`:e`) que separa valores dinámicos de la expresión de actualización para evitar conflictos con palabras reservadas de DynamoDB.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m34` · Archivo/entorno terminal en `~/labs/cloud/m34` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m34` · Ejecución: `aws dynamodb put-item --table-name Tareas --item \`.
+
+
+> **Trampa común:** Usar `put-item` para actualizar solo el `estado` de una tarea o usar palabras reservadas como `status` o `date` sin alias en `--expression-attribute-names`: `put-item` reemplaza el ítem completo borrando campos previos como `titulo` o `adjunto_key`, y las palabras reservadas sin `#alias` lanzan `ValidationException`.
+
+```bash
+aws dynamodb put-item --table-name Tareas --item \
+  '{"id":{"S":"t-001"},"titulo":{"S":"Revisar factura"},"estado":{"S":"pendiente"},"fecha_creacion":{"S":"2026-10-05"}}'
+aws dynamodb update-item --table-name Tareas --key '{"id":{"S":"t-001"}}' \
+  --update-expression "SET estado = :e" --expression-attribute-values '{":e":{"S":"en_progreso"}}'
+aws dynamodb get-item --table-name Tareas --key '{"id":{"S":"t-001"}}'
+```
+
+#### Ejercicio verificable 2
+Consulta las tareas en estado `en_progreso` usando `aws dynamodb query --table-name Tareas --index-name estado-fecha --key-condition-expression "estado = :e" --expression-attribute-values '{":e":{"S":"en_progreso"}}'` y luego prueba actualizar una tarea inexistente con `--condition-expression "attribute_exists(id)"`.
+
+**Respuesta esperada:** El comando `query` sobre el GSI `estado-fecha` retorna `Count: 1` con el ítem `t-001` en `en_progreso` sin hacer `Scan`; y ejecutar `update-item` con `attribute_exists(id)` sobre un `id` inexistente (`t-999`) falla con `ConditionalCheckFailedException`, validando la regla de negocio.
+
+</details>
+
+### Tema 3: Archivos adjuntos en S3 y procesamiento en segundo plano con SQS · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: adjuntar un archivo real en S3 vinculado a la tarea `t-001` y encolar su procesamiento en segundo plano mediante SQS, manteniendo la respuesta HTTP síncrona rápida y desacoplada. Prerrequisitos: Temas 1-2 de este módulo.
+
+> **Problema real:** Si el endpoint `POST /tareas` espera a generar miniaturas, extraer texto OCR de un PDF o escanear virus antes de responder al cliente, las peticiones superan el timeout de 29 segundos de API Gateway y el usuario reintenta creando registros duplicados.
+
+> **Modelo mental:** El flujo se divide en dos tiempos: un *camino crítico síncrono* que persiste el registro, guarda el binario en S3, deja un ticket liviano en SQS y responde `201 Created` en milisegundos; y un *camino asíncrono* donde un worker toma el ticket de SQS, procesa el archivo pesado y actualiza el estado en DynamoDB.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    P["POST /tareas (con archivo adjunto)"] --> L["Lambda #quot;crear-tarea#quot;"]
+    L --> D1["put_item en DynamoDB (tarea + referencia S3)"]
+    L --> D2["sube el archivo a S3"]
+    L --> D3["send-message a SQS: {#quot;tarea_id#quot;:#quot;t-001#quot;,#quot;accion#quot;:#quot;procesar_adjunto#quot;}"]
+    L --> D4["responde 201 Created AL INSTANTE (no espera el procesamiento)"]
+    D3 -.-> L2["Lambda #quot;procesar-adjunto#quot; (disparada por el mensaje SQS)"]
+    L2 --> D5["procesa el adjunto, actualiza el item en DynamoDB"]
+```
+
+1. **Camino rápido síncrono (`crear-tarea`):** Al recibir `POST /tareas` con adjunto, la primera Lambda guarda la tarea y la referencia en DynamoDB, sube el binario a S3, publica en SQS el mensaje con `tarea_id` y devuelve `201 Created` de inmediato.
+2. **Activación asíncrona desacoplada:** El mensaje en SQS dispara independientemente a la Lambda `procesar-adjunto` sin bloquear la conexión HTTP del usuario.
+3. **Actualización diferida de estado:** La segunda Lambda procesa el archivo (por ejemplo genera miniatura o extrae metadatos) y actualiza el item en DynamoDB; si falla, SQS reintenta automáticamente sin obligar al cliente a reenviar la subida.
+
+#### Glosario del tema
+- **Desacoplamiento asíncrono:** Patrón donde el productor publica un trabajo en una cola y responde al usuario de inmediato sin esperar a que el consumidor termine el procesamiento.
+- **Event Source Mapping:** Integración mediante la cual AWS Lambda sondea continuamente una cola SQS e invoca la función worker cuando llegan lotes de mensajes.
+- **Idempotencia en workers:** Propiedad por la cual procesar el mismo mensaje SQS más de una vez (por entrega at-least-once) produce el mismo resultado final sin duplicar efectos.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m34` · Archivo/entorno terminal en `~/labs/cloud/m34` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m34` · Ejecución: `aws s3 cp entrega-001.jpg s3://adjuntos-tareas/t-001/factura.jpg`.
+
+
+> **Trampa común:** Guardar en el mensaje SQS el archivo completo codificado en Base64 en vez de su referencia (`tarea_id` y clave S3), o enviar el mensaje a SQS antes de confirmar que el objeto S3 y el ítem DynamoDB existen: los mensajes SQS tienen un límite de 256 KB y el worker fallaría con `NoSuchKey` si lee antes de que termine la subida.
+
+```bash
+aws s3 cp entrega-001.jpg s3://adjuntos-tareas/t-001/factura.jpg
+aws dynamodb update-item --table-name Tareas --key '{"id":{"S":"t-001"}}' \
+  --update-expression "SET adjunto_key = :k" --expression-attribute-values '{":k":{"S":"t-001/factura.jpg"}}'
+QUEUE_URL=$(aws sqs get-queue-url --queue-name procesar-adjunto --query QueueUrl --output text)
+aws sqs send-message --queue-url "$QUEUE_URL" --message-body '{"tarea_id":"t-001","accion":"procesar_adjunto"}'
+```
+
+#### Ejercicio verificable 3
+Verifica el estado completo del flujo asíncrono antes de que el worker lo consuma: inspecciona `adjunto_key` en DynamoDB (`get-item`), confirma la presencia del objeto en `s3://adjuntos-tareas/t-001/factura.jpg` con `aws s3 ls` y lee el mensaje de `procesar-adjunto` con `aws sqs receive-message --queue-url "$QUEUE_URL"`.
+
+**Respuesta esperada:** `get-item` incluye `"adjunto_key":{"S":"t-001/factura.jpg"}`, `aws s3 ls s3://adjuntos-tareas/t-001/` lista `factura.jpg`, y `receive-message` entrega exactamente el JSON `{"tarea_id":"t-001","accion":"procesar_adjunto"}` junto a su `ReceiptHandle`.
+
+</details>
+
+### Tema 4: API Gateway e IAM de mínimo privilegio para el proyecto · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: definir las dos políticas IAM de mínimo privilegio exactas para el proyecto —una para la Lambda CRUD y otra para el worker de adjuntos— y demostrar con el simulador que sus responsabilidades no se cruzan. Prerrequisitos: Módulo 7, Temas 1-3 de este módulo.
+
+> **Problema real:** Reutilizar un mismo rol IAM "para todas las Lambdas del proyecto" rompe la segregación de funciones: si la API pública sufre una vulnerabilidad, el atacante no solo crea tareas sino que también lee archivos adjuntos confidenciales de S3 o drena mensajes de la cola interna de procesamiento.
+
+> **Modelo mental:** Cada función Lambda representa un microservicio con superficie de ataque distinta: el rol CRUD escribe/lee tareas, sube objetos nuevos (`s3:PutObject`) y envía tickets (`sqs:SendMessage`), mientras el rol worker solo descarga el adjunto (`s3:GetObject`), lee/borra de la cola y actualiza el resultado en DynamoDB.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    subgraph R1["Rol #quot;lambda-crud-tareas#quot;"]
+        P1["dynamodb:PutItem/GetItem/UpdateItem/DeleteItem/Query"]
+        P2["s3:PutObject"]
+        P3["sqs:SendMessage"]
+    end
+    subgraph R2["Rol #quot;lambda-procesar-adjunto#quot;"]
+        Q1["s3:GetObject"]
+        Q2["dynamodb:UpdateItem"]
+        Q3["sqs:ReceiveMessage/DeleteMessage"]
+    end
+```
+
+1. **Permisos mínimos para `lambda-crud-tareas`:** Su rol IAM solo autoriza operaciones CRUD/Query en la tabla de tareas, `s3:PutObject` para subir adjuntos y `sqs:SendMessage` para encolar trabajos, sin permiso para borrar buckets ni consumir mensajes.
+2. **Permisos separados para `lambda-procesar-adjunto`:** Este segundo rol únicamente puede leer adjuntos (`s3:GetObject`), actualizar el resultado en DynamoDB (`dynamodb:UpdateItem`) y consumir/borrar mensajes de la cola (`sqs:ReceiveMessage/DeleteMessage`).
+3. **Reducción del radio de impacto:** Separar roles por función garantiza que, si una vulnerabilidad compromete la API pública, el atacante no obtiene capacidades exclusivas del worker interno (ni viceversa).
+
+#### Glosario del tema
+- **Segregación de roles por función:** Práctica de crear un rol IAM dedicado por cada Lambda en lugar de compartir un rol general entre todo el backend.
+- **ARN de índice en DynamoDB:** Recurso adicional (`arn:aws:dynamodb:...:table/Tareas/index/*`) necesario cuando una política autoriza `dynamodb:Query` sobre un GSI.
+- **Simulación cruzada:** Prueba con `simulate-custom-policy` donde se verifica explícitamente que las acciones exclusivas de un rol dan `implicitDeny` en el otro.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m34` · Archivo/entorno `policy-crud.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m34` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+
+
+> **Trampa común:** Autorizar `dynamodb:Query` únicamente sobre `arn:aws:dynamodb:...:table/Tareas` sin añadir `.../table/Tareas/index/*`: en AWS real, consultar el GSI `estado-fecha` falla con `AccessDeniedException` aunque `Query` esté permitido sobre la tabla base.
+
+```bash
+mkdir ejemplo && cd ejemplo && floci start
+```
+
+Crea el archivo `policy-crud.json`:
+
+```json
+{"Version":"2012-10-17","Statement":[
+  {"Effect":"Allow","Action":["dynamodb:PutItem","dynamodb:GetItem","dynamodb:UpdateItem","dynamodb:DeleteItem","dynamodb:Query"],"Resource":"arn:aws:dynamodb:us-east-1:000000000000:table/Tareas"},
+  {"Effect":"Allow","Action":"s3:PutObject","Resource":"arn:aws:s3:::adjuntos-tareas/*"},
+  {"Effect":"Allow","Action":"sqs:SendMessage","Resource":"arn:aws:sqs:us-east-1:000000000000:procesar-adjunto"}
+]}
 ```
 
 ```bash
-cd infra
-terraform plan -var entorno=pruebas
-aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-11-18 \
-  --granularity MONTHLY --metrics UnblendedCost --group-by Type=TAG,Key=entorno
+aws iam simulate-custom-policy --policy-input-list file://policy-crud.json \
+  --action-names sqs:ReceiveMessage --resource-arns arn:aws:sqs:us-east-1:000000000000:procesar-adjunto
 ```
 
-```text
-terraform plan muestra los recursos con tags_all que incluyen proyecto = "rutaflow", entorno = "pruebas" y equipo = "plataforma", y el presupuesto rutaflow-pruebas con límite 150 USD.
-La consulta de costos devuelve un grupo por valor de la etiqueta entorno (por ejemplo, entorno$produccion y entorno$pruebas) con su UnblendedCost.
-```
+#### Ejercicio verificable 4
+Crea también `policy-worker.json` con los permisos exactos del rol `lambda-procesar-adjunto` (`s3:GetObject`, `dynamodb:UpdateItem`, `sqs:ReceiveMessage`, `sqs:DeleteMessage`) y simula `s3:PutObject` contra `policy-worker.json` y `s3:GetObject` contra `policy-crud.json`.
 
-#### Ejercicio verificable 7
-Ejecuta `terraform plan -var entorno=produccion` comparando el cambio en `limit_amount` frente a `entorno=pruebas`, y verifica que la etiqueta `entorno` se propaga en `tags_all` y en el filtro `cost_filter` del recurso `aws_budgets_budget.entorno`.
-
-**Respuesta esperada:** El plan de Terraform para `entorno=produccion` muestra el presupuesto `rutaflow-produccion` con `limit_amount = "800"`, `cost_filter` con `user:entorno$produccion` y `notification_type = "FORECASTED"` al `80`%.
+**Respuesta esperada:** Ambas simulaciones cruzadas devuelven `EvalDecision: implicitDeny`, comprobando que la Lambda CRUD no puede leer adjuntos ni consumir la cola y el worker no puede sobrescribir objetos nuevos ni borrar ítems.
 
 </details>
+
+### Tema 5: Documentación de la API y guía de despliegue · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: documentar los contratos de la API y automatizar un script de despliegue idempotente con comprobaciones previas y limpieza controlada. Prerrequisitos: Node.js y Docker; verifica `node --version`.
+
+> **Problema real:** Un proyecto que "solo corre en la máquina del autor" porque los recursos se crearon con comandos sueltos sin orden ni documentación falla en evaluaciones técnicas, onboarding de nuevos compañeros y pipelines de CI/CD. Automatizar el orden de creación y fallar rápido ante variables faltantes garantiza reproducibilidad.
+
+> **Modelo mental:** Un despliegue reproducible tiene tres fases explícitas: **pre-flight** (validar variables de entorno como `AWS_ENDPOINT_URL` y modo estricto `set -euo pipefail`), **aprovisionamiento ordenado** (crear dependencias y esperar estado `ACTIVE` con `wait`) y **verificación + contrato** (comprobar salud final y documentar cómo consumir y limpiar recursos).
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    T["Documentación esperada del proyecto"]
+    T --> S1["1. Documentación de la API (por endpoint): método + ruta, propósito, request, response de éxito, códigos de error"]
+    T --> S2["2. Guía de despliegue (paso a paso): orden de creación de recursos, comandos exactos, verificación final"]
+```
+
+1. **Contrato consumible de la API:** La primera mitad de la documentación detalla cada endpoint (método, ruta, propósito, ejemplo de request, respuesta exitosa y códigos de error) para que cualquier consumidor o frontend integre sin leer el código fuente.
+2. **Guía de despliegue reproducible:** La segunda mitad fija el orden exacto de creación de recursos (tabla, bucket, cola, roles, funciones y API Gateway), los comandos concretos y una prueba de verificación final.
+3. **Causa y efecto operativo:** Seguir el orden correcto evita fallos por dependencias inexistentes (como enlazar una Lambda a una cola que aún no existe) y permite reconstruir todo el entorno desde cero en minutos.
+
+#### Glosario del tema
+- **Modo estricto Bash (`set -euo pipefail`):** Conjunto de opciones que detiene el script ante cualquier error de comando (`-e`), variable indefinida (`-u`) o fallo en tuberías (`-o pipefail`).
+- **Expansión con guardia (`:?`):** Sintaxis `${VAR:?mensaje}` que aborta inmediatamente el script con un mensaje claro si una variable crítica como `AWS_ENDPOINT_URL` no está definida.
+- **Comando `wait` del CLI:** Subcomando bloqueante (`aws dynamodb wait table-exists`) que sondea el recurso hasta que alcanza estado operativo antes de continuar con el siguiente paso.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m34` · Archivo/entorno `scripts/desplegar.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m34` · Ejecución: `mkdir -p ejemplo-documentado/scripts && cd ejemplo-documentado`.
+
+
+> **Trampa común:** Ejecutar comandos dependientes justo después de `create-table` sin usar `aws dynamodb wait table-exists`, o ejecutar el script sin `eval "$(floci env)"`: en el primer caso, insertar ítems falla porque la tabla sigue en estado `CREATING`; en el segundo, los comandos intentan apuntar a AWS real sin credenciales.
+
+```bash
+mkdir -p ejemplo-documentado/scripts && cd ejemplo-documentado
+```
+
+Crea el archivo `scripts/desplegar.sh`:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+: "${AWS_ENDPOINT_URL:?define el endpoint con eval \"\$(floci env)\" antes de desplegar}"
+echo "1/3 preparación: endpoint $AWS_ENDPOINT_URL"
+aws dynamodb create-table --table-name Tareas \
+  --attribute-definitions AttributeName=id,AttributeType=S \
+  --key-schema AttributeName=id,KeyType=HASH --billing-mode PAY_PER_REQUEST > /dev/null
+aws dynamodb wait table-exists --table-name Tareas
+echo "2/3 creación: tabla Tareas"
+echo "3/3 comprobación: $(aws dynamodb describe-table --table-name Tareas --query 'Table.TableStatus' --output text)"
+```
+
+Crea el archivo `README.md`:
+
+```markdown
+# Tareas RutaFlow
+## Despliegue local
+1. Preparación: `floci start` y `eval "$(floci env)"`.
+2. Creación y comprobación: `bash scripts/desplegar.sh`.
+3. Limpieza: `aws dynamodb delete-table --table-name Tareas`.
+```
+
+```bash
+bash scripts/desplegar.sh
+```
+
+#### Ejercicio verificable 5
+Ejecuta `scripts/desplegar.sh` primero en una subshell limpia sin `AWS_ENDPOINT_URL` (`env -u AWS_ENDPOINT_URL bash scripts/desplegar.sh`) para validar la guardia de pre-flight, y luego ejecútalo tras `eval "$(floci env)"` verificando la salida completa.
+
+**Respuesta esperada:** Sin `AWS_ENDPOINT_URL`, el script aborta en la línea 3 con el mensaje `define el endpoint con eval "$(floci env)" antes de desplegar`; con el entorno cargado, imprime los tres pasos `1/3 preparación`, `2/3 creación: tabla Tareas` y `3/3 comprobación: ACTIVE`.
+
+</details>
+
+#### Especificación y criterios de verificación del proyecto integrador
+
+1. **Requisitos funcionales:** crear pedido (`POST /pedidos`) validando esquema JSON, subir comprobante firmado a S3, publicar evento en SQS y procesar transición de estado en DynamoDB mediante Lambda disparada por el mapping SQS.
+2. **Requisitos técnicos:** todo recurso reproducible mediante script o Compose sin secretos hardcodeados, manejo idempotente de mensajes duplicados (`ConditionExpression`) y DLQ configurada en SQS.
+3. **Checklist de entregables y verificación por servicio:**
+   - **Docker:** `docker compose up -d` levanta Floci saludable en `:4566`.
+   - **S3:** bucket `rutaflow-comprobantes` creado con bloqueo público y política de ciclo de vida.
+   - **SQS:** cola principal + `RedrivePolicy` hacia `rutaflow-dlq`.
+   - **DynamoDB:** tabla `Pedidos` con PK `pedidoId` y GSI por `estado`.
+   - **Lambda:** handler empaquetado sin `node_modules` redundantes, probado con `aws lambda invoke` y evento SQS.
+   - **API Gateway:** endpoints `POST /pedidos` y `GET /pedidos/{id}` devolviendo `201`, `400` y `404`.
+   - **IAM:** rol mínimo con `s3:PutObject`, `dynamodb:PutItem/GetItem` y `sqs:ReceiveMessage` únicamente sobre los ARN del proyecto (`No *` en producción).
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Sistema de Gestión de Tareas funcional: CRUD de tareas, adjuntos en S3, cola de procesamiento y API documentada* en `~/labs/cloud/m34`. En el [Módulo 35: Proyecto multi-nube](/curso/cloud/35) tomarás exactamente esta base para construir **Proyecto integrador: API multi-nube con AWS, Azure y GCP**.

@@ -1,34 +1,104 @@
-# Módulo 2: Mensajería asíncrona con SQS
+# Módulo 2: Floci oficial completo — plataforma, servicios y laboratorios
+
+## Qué construirás y por qué importa
+
+Crearás un laboratorio local multi-nube reproducible. Al terminar podrás instalar Floci desde cero, iniciar los tres proveedores, inspeccionarlos visualmente, conservar o aislar estado, ejecutar pruebas automatizadas y explicar con precisión qué valida el emulador y qué todavía debe comprobarse en una cuenta real.
+
+Las fuentes principales son la [portada multi-nube](https://floci.io/), [Floci AWS](https://floci.io/aws/), [Floci Azure](https://floci.io/az/), [Floci GCP](https://floci.io/gcp/) y los [laboratorios 101](https://floci.io/labs/). También se consultan los repositorios mantenidos por `floci`, `floci-az`, `floci-gcp`, `floci-cli` y `floci-ui`. Esta lección no copia sus textos: reorganiza y explica sus capacidades en español con un recorrido educativo propio.
+
+
+## Antes de empezar
+
+- Docker debe responder a `docker version`.
+- Debes reconocer una terminal y una variable de entorno.
+- Crea una carpeta vacía `floci-oficial/` con `mkdir floci-oficial && cd floci-oficial` para guardar los comandos, archivos, resultados y errores que escribas durante el módulo.
+- Nunca uses credenciales de producción. Los valores locales `test` no conceden acceso a AWS.
+
+> **De dónde venimos:** En el [Módulo 1: Laboratorio Floci](/curso/cloud/1) cerraste *Laboratorio reproducible que crea, verifica y destruye S3, SQS y una prueba en contenedor contra Floci, con diagnóstico de errores*. Ahora abres `~/labs/cloud/m2` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Floci oficial completo: plataforma, servicios y laboratorios**.
 
 ## Aprende construyendo
 
-### Tema 1: Colas, productores y consumidores · Intermedio · 40 min
+
+### Tema 1: Instalación en macOS, Linux y Windows · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: explicar el desacople entre productores y consumidores mediante colas SQS, crear una cola estándar, enviar un mensaje JSON y recibirlo desde la CLI. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).
+Al finalizar este tema podrás: instalar `floci` desde cero en macOS, Linux o Windows, validar la disponibilidad del daemon de Docker y ejecutar el diagnóstico inicial del entorno (`floci doctor`). Prerrequisitos: Docker y terminal; verifica `docker --version`.
 
-> **Problema real:** Si una API HTTP procesa síncronamente tareas pesadas (como generar PDFs o confirmar entregas en varios servicios) durante la petición del cliente, un pico de tráfico o la caída de un servicio interno satura hilos y provoca errores `504 Gateway Timeout` en cascada.
+> **Problema real:** Gran parte del tiempo perdido al montar laboratorios cloud locales se debe a diferencias de arquitectura (ARM64 vs x86_64), sockets de Docker inaccesibles o versiones desactualizadas de la CLI que impiden levantar los contenedores antes de escribir una sola línea de código.
 
-> **Modelo mental:** SQS actúa como un búfer duradero e intermediario: el productor entrega el mensaje a la cola y continúa de inmediato sin conocer quién lo procesará; el consumidor extrae mensajes a su propio ritmo mediante *polling*, absorbiendo picos de carga.
+> **Modelo mental:** Floci separa el CLI de orquestación (`floci-cli` en el host) del motor de emulación que corre dentro de Docker; `floci doctor` verifica esa frontera host-contenedor (daemon, puertos disponibles y conectividad del socket) antes de arrancar servicios.
+
+#### Glosario del tema
+- **Docker Daemon:** Servicio en segundo plano que gestiona la descarga de imágenes, redes locales y ciclo de vida de los contenedores donde corre Floci.
+- **`floci doctor`:** Subcomando de pre-vuelo que comprueba requisitos del sistema operativo, permisos sobre el socket de Docker y puertos requeridos antes de iniciar el emulador.
+- **Socket de Docker:** Interfaz local (`/var/run/docker.sock` o pipe en Windows) mediante la cual la CLI de Floci solicita al motor de contenedores crear y administrar runtimes.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `install.md` · Estado previo: arrancas limpio en `~/labs/cloud/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir floci-install && cd floci-install`.
+
+
+> **Trampa común:** Instalar `floci` en Windows fuera de WSL2 o ejecutar `floci doctor` cuando Docker Desktop está cerrado, obteniendo errores de conexión al daemon que parecen fallos de instalación de Floci.
+```bash
+mkdir floci-install && cd floci-install
+# guarda aquí el bloque «Practícalo tú» como tema-1-diagnostico.sh
+bash tema-1-diagnostico.sh | tee install.md
+```
+
+```bash
+# archivo: tema-1-diagnostico.sh — ejecutar con: bash tema-1-diagnostico.sh
+docker version --format '{{.Server.Version}}'
+floci version
+floci doctor
+```
+
+#### Ejercicio verificable 1
+Ejecuta `bash tema-1-diagnostico.sh | tee install.md` y confirma que los tres comandos (`docker version`, `floci version` y `floci doctor`) terminan con código de salida `0` registrando la evidencia en `install.md`.
+
+**Respuesta esperada:** El archivo `install.md` muestra la versión del servidor Docker, la versión instalada de `floci` y un diagnóstico limpio de `floci doctor` sin advertencias bloqueantes de daemon o puertos ocupados.
+
+</details>
+
+### Tema 2: Modelo mental de la plataforma · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: explicar la arquitectura interna de Floci distinguiendo entre el plano de control (gestión de recursos), el plano de datos (mensajería y almacenamiento), el runtime de Lambda y los motores reales en Docker (PostgreSQL, Redis, Kafka, OpenSearch). Prerrequisitos: Docker y terminal; verifica `docker --version`.
+
+> **Problema real:** Tratar un emulador cloud como una caja negra monolítica confunde errores de protocolo HTTP/SigV4 con fallos de estado en el motor subyacente o con problemas de red hacia puertos multi-nube (`4566`, `4577`, `4588`).
+
+> **Modelo mental:** Floci actúa como un enrutador de protocolos cloud por puerto (`:4566` AWS, `:4577` Azure, `:4588` GCP) que traduce peticiones firmadas (como SigV4) hacia estado local en memoria/disco o hacia motores Docker reales para bases de datos, colas y ejecución de funciones.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    P["Productor\n(API, servicio)\nNo sabe nada del consumidor,\nno espera respuesta directa"] -->|"envía mensaje"| Q["Cola SQS\n(almacena hasta que se procese)\nPersiste el mensaje de forma duradera"]
-    C["Consumidor\n(Lambda, proceso, etc.)\nNo sabe nada del productor"] -->|"recibe mensaje"| Q
+  Client["AWS CLI o SDK"] -->|"SigV4 + protocolo AWS"| Floci["Floci :4566"]
+  Floci --> Control["Estado del plano de control"]
+  Floci --> Runtime["Runtime Lambda"]
+  Floci --> SQL["PostgreSQL / MySQL"]
+  Floci --> Redis["Redis / Valkey"]
+  Floci --> Kafka["Redpanda / Kafka"]
+  Floci --> Search["OpenSearch"]
 ```
 
-1. **Envío desacoplado por el productor:** La API o servicio publica un mensaje en la cola SQS y responde de inmediato al cliente; no conoce quién lo procesará ni se queda esperando a que el trabajo termine.
-2. **Persistencia duradera en la cola:** SQS almacena el mensaje de forma redundante hasta que un consumidor lo procese y lo borre, absorbiendo picos de tráfico incluso si el consumidor está lento o temporalmente caído.
-3. **Lectura autónoma por el consumidor:** Una Lambda o worker consulta la cola a su propio ritmo (`receive-message`), procesando cada tarea sin acoplar su disponibilidad ni su escala a la del productor.
+1. **Frontera única compatible con AWS:** `AWS CLI` o cualquier SDK firma sus peticiones con `SigV4` usando el protocolo oficial y las envía a `Floci :4566` sin cambiar el código de tu aplicación.
+2. **Plano de control y motores reales delegados:** Floci gestiona el estado del plano de control (metadatos de recursos, IAM, colas) y orquesta los motores subyacentes reales según el servicio invocado: contenedores para `Runtime Lambda`, `PostgreSQL / MySQL`, `Redis / Valkey`, `Redpanda / Kafka` y `OpenSearch`.
+3. **Por qué importa este modelo mental:** Entender qué vive en el plano de control de Floci y qué corre en motores dedicados te permite diagnosticar puertos, volúmenes y logs en segundos cuando algo falla.
 
 #### Glosario del tema
-- **Productor:** Servicio o función que publica mensajes en la cola mediante `SendMessage` sin esperar el resultado del procesamiento posterior.
-- **Consumidor:** Worker o función que consulta (`ReceiveMessage`) la cola, ejecuta la lógica de negocio y confirma el borrado del mensaje.
-- **Cola Standard:** Tipo de cola SQS con altísimo rendimiento y entrega *al menos una vez* (at-least-once) donde el orden es de mejor esfuerzo.
+- **Plano de control:** Conjunto de operaciones de administración que crean, describen o eliminan infraestructura (por ejemplo `sqs:CreateQueue`).
+- **Plano de datos:** Operaciones de lectura y escritura sobre los recursos ya creados en tiempo de ejecución (como `sqs:SendMessage` y `ReceiveMessage`).
+- **Firma SigV4:** Mecanismo criptográfico de autenticación que los SDK y la CLI de AWS adjuntan en cabeceras HTTP para identificar región, servicio y fecha de la petición.
 
 </details>
 
@@ -36,53 +106,57 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-> **Trampa común:** Usar el nombre de la cola en lugar de su `QueueUrl` completa al invocar `send-message` o `receive-message`, o asumir que `receive-message` borra automáticamente el mensaje de la cola tras leerlo.
 
-```bash
-QUEUE_URL=$(aws sqs create-queue --queue-name delivery-commands --query QueueUrl --output text)
-aws sqs send-message --queue-url "$QUEUE_URL" --message-body '{"shipmentId":"env-4471","accion":"confirmar-entrega"}'
-aws sqs receive-message --queue-url "$QUEUE_URL"
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno terminal en `~/labs/cloud/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m2` · Ejecución: `mkdir floci-model && cd floci-model`.
+
+
+> **Trampa común:** Olvidar cargar `eval "$(floci env)"` en la terminal actual antes de invocar el plano de control o de datos, provocando que `aws sqs create-queue` intente autenticarse contra AWS real con credenciales falsas.
+
+```mermaid
+flowchart LR
+  U[CLI, SDK, Terraform o tests] --> C[floci-cli]
+  C --> A[AWS :4566]
+  C --> Z[Azure :4577]
+  C --> G[GCP :4588]
+  UI[floci-ui] --> A
+  UI --> Z
+  UI --> G
+  A --> D[(Estado local o motores Docker reales)]
+  Z --> D
+  G --> D
 ```
 
-#### Ejercicio verificable 1
-Crea una segunda cola llamada `notificaciones-envio`, envía el mensaje `{"shipmentId":"env-5002","canal":"sms"}` y recíbelo imprimiendo únicamente el cuerpo (`Messages[0].Body`) con `--query`.
+```bash
+mkdir floci-model && cd floci-model
+eval "$(floci env)"
+QUEUE_URL=$(aws sqs create-queue --queue-name modelo-mental --query QueueUrl --output text)   # plano de gestión
+aws sqs send-message --queue-url "$QUEUE_URL" --message-body "hola desde el plano de datos"  # plano de datos
+aws sqs receive-message --queue-url "$QUEUE_URL" --query 'Messages[0].Body' --output text
+```
 
-**Respuesta esperada:** `aws sqs receive-message --queue-url ... --query 'Messages[0].Body' --output text` imprime `{"shipmentId":"env-5002","canal":"sms"}` junto con el registro en la cola creada.
+#### Ejercicio verificable 2
+Verifica que la cola `modelo-mental` existe en el plano de control ejecutando `aws sqs list-queues --queue-name-prefix modelo-mental` y envía un segundo mensaje comprobando que `ReceiveMessage` devuelve el nuevo cuerpo sin errores de firma.
+
+**Respuesta esperada:** `list-queues` incluye la URL local `http://localhost:4566/.../modelo-mental` y `receive-message` imprime en texto plano `"hola desde el plano de datos"` (y el cuerpo de tu segundo mensaje al consumirlo).
 
 </details>
 
-### Tema 2: Ciclo de vida de un mensaje · Intermedio · 40 min
+### Tema 3: AWS CLI y SDK, Azure CLI y SDK, GCP CLI y SDK · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: controlar el ciclo de vida de un mensaje SQS entendiendo el `VisibilityTimeout` y eliminando explícitamente el mensaje con su `ReceiptHandle` para evitar reprocesamientos duplicados. Prerrequisitos: Tema 1 completo (cola `delivery-commands` con al menos un mensaje).
+Al finalizar este tema podrás: configurar y verificar en una misma sesión de terminal que las tres CLI oficiales (`aws`, `az` y `gcloud`) redirigen sus peticiones exclusivamente a los puertos locales de Floci (`4566`, `4577`, `4588`) y nunca a la nube pública. Prerrequisitos: Módulo 0 completo.
 
-> **Problema real:** Si un consumidor tarda 45 segundos en procesar una orden pero el `VisibilityTimeout` de la cola es de 30 segundos, SQS vuelve a hacer visible el mensaje antes de terminar y un segundo worker cobra o procesa la misma entrega dos veces.
+> **Problema real:** Un desarrollador que cambia entre cuentas corporativas y laboratorios locales puede olvidar una variable de perfil (`AWS_PROFILE`) o una configuración activa de `gcloud`, ejecutando comandos destructivos o creando buckets con costo real en producción.
 
-> **Modelo mental:** Leer un mensaje en SQS equivale a pedirlo prestado con un temporizador (`VisibilityTimeout`): mientras corre el reloj, otros consumidores no lo ven; si completas el trabajo y llamas a `delete-message` con el `ReceiptHandle` vigente, desaparece para siempre; si el reloj expira, regresa a la cola.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    SM["send-message"] --> MV["Mensaje en cola, visible"]
-    MV --> RM["receive-message"]
-    RM --> INV["Mensaje invisible durante el visibility timeout\n(el consumidor recibe el ReceiptHandle)"]
-    INV --> DEL["delete-message a tiempo"]
-    INV --> TO["Timeout expira sin borrado"]
-    DEL --> ELIM["Mensaje eliminado definitivamente"]
-    TO --> VIS["Mensaje vuelve a ser visible\n(posible entrega duplicada)"]
-```
-
-1. **Publicación y reserva temporal:** `send-message` deja el mensaje visible en la cola; cuando un consumidor ejecuta `receive-message`, SQS le entrega un `ReceiptHandle` y vuelve el mensaje invisible durante el *visibility timeout* para que otro worker no lo tome a la vez.
-2. **Camino exitoso (`delete-message`):** Si el consumidor termina el trabajo antes de que venza ese plazo y llama a `delete-message` con el `ReceiptHandle`, SQS elimina el mensaje definitivamente.
-3. **Camino de fallo o lentitud (timeout):** Si el proceso cae o tarda más que el *visibility timeout*, el mensaje reaparece como visible y otro consumidor lo procesará, razón por la cual tus consumidores deben ser idempotentes frente a entregas duplicadas.
+> **Modelo mental:** Cada proveedor oficial tiene su propio mecanismo de redirección de endpoint: AWS CLI lee `AWS_ENDPOINT_URL`, Azure CLI usa la cadena de conexión con `BlobEndpoint=...` y GCP usa overrides explícitos (`STORAGE_EMULATOR_HOST` / `CLOUDSDK_API_ENDPOINT_OVERRIDES_*`); `floci env`, `floci az env` y `floci gcp env` emiten esas variables de entorno para la shell actual.
 
 #### Glosario del tema
-- **`VisibilityTimeout`:** Ventana de tiempo (por defecto 30 s) durante la cual SQS oculta un mensaje recién recibido para que otros consumidores no lo tomen en paralelo.
-- **`ReceiptHandle`:** Token temporal único generado cada vez que se recibe un mensaje; es obligatorio enviarlo a `delete-message` para confirmar su borrado.
-- **Idempotencia:** Propiedad del consumidor que garantiza que procesar el mismo mensaje más de una vez produce exactamente el mismo estado final sin efectos duplicados.
+- **`AWS_ENDPOINT_URL`:** Variable estándar reconocida por AWS CLI v2 y SDKs modernos para desviar todas las llamadas de API desde `amazonaws.com` hacia un emulador local.
+- **Connection String (Azure):** Cadena clave-valor que encapsula cuenta, clave y endpoints explícitos (`BlobEndpoint`, `QueueEndpoint`) usados por `az storage` y los SDK de Azure.
+- **Override de endpoint (GCP):** Variable de configuración de `gcloud` que reemplaza la URL base de un servicio específico hacia un host de emulación local.
 
 </details>
 
@@ -90,56 +164,189 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-> **Trampa común:** Reutilizar un `ReceiptHandle` viejo después de que expiró el `VisibilityTimeout` o confundir `MessageId` con `ReceiptHandle`; `delete-message` falla o no borra el intento actual si no usas el `ReceiptHandle` de la recepción más reciente.
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `tema-3-tres-clis.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m2` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+
+
+> **Trampa común:** Ejecutar `eval "$(floci env)"` en una pestaña de terminal y luego abrir otra pestaña esperando que siga apuntando a Floci: las variables exportadas solo viven en el proceso de shell donde se ejecutó `eval`.
+```bash
+mkdir ejemplo && cd ejemplo && floci start
+```
+
+```bash
+eval "$(floci env)"
+echo "AWS -> $AWS_ENDPOINT_URL"
+eval "$(floci az env)"
+echo "Azure -> $AZURE_STORAGE_CONNECTION_STRING" | grep -o 'BlobEndpoint=[^;]*'
+eval "$(floci gcp env)"
+echo "GCP storage -> $STORAGE_EMULATOR_HOST"
+```
+
+```bash
+# archivo: tema-3-tres-clis.sh — ejecutar con: bash tema-3-tres-clis.sh
+eval "$(floci env)"
+echo "AWS -> $AWS_ENDPOINT_URL"
+eval "$(floci az env)"
+echo "Azure -> $AZURE_STORAGE_CONNECTION_STRING" | grep -o 'BlobEndpoint=[^;]*'
+eval "$(floci gcp env)"
+echo "GCP storage -> $STORAGE_EMULATOR_HOST"
+```
+
+#### Ejercicio verificable 3
+Ejecuta `bash tema-3-tres-clis.sh` y comprueba además con `env | grep -E 'AWS_ENDPOINT_URL|AZURE_STORAGE|STORAGE_EMULATOR_HOST'` que ninguna de las tres salidas apunta a dominios `.amazonaws.com`, `.core.windows.net` o `.googleapis.com`.
+
+**Respuesta esperada:** El script imprime las tres rutas locales (`http://localhost:4566`, `http://localhost:4577/...` en `BlobEndpoint` y `http://localhost:4588` en `STORAGE_EMULATOR_HOST`) confirmando el aislamiento local multi-nube.
+
+</details>
+
+### Tema 4: Configuración avanzada y ciclo de vida · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: administrar la persistencia de datos de Floci entre reinicios mediante `--persist` y capturar o restaurar puntos de estado reproducibles con `floci snapshot save`. Prerrequisitos: Docker y terminal; verifica `docker --version`.
+
+> **Problema real:** Por defecto, detener un contenedor emulador borra todo su estado en memoria, obligando a recrear decenas de tablas, colas y secretos en cada arranque o impidiendo reproducir el estado exacto previo a una migración fallida.
+
+> **Modelo mental:** `--persist <ruta>` monta almacenamiento durable en el host para sobrevivir a ciclos `stop`/`start`, mientras que `floci snapshot save` congela una fotografía nombrada del estado para restaurar escenarios de prueba deterministas antes o después de un experimento.
+
+#### Glosario del tema
+- **Persistencia en host (`--persist`):** Mapeo de un directorio local dentro del contenedor de Floci para conservar metadatos y objetos entre reinicios.
+- **Snapshot de estado:** Copia nombrada del estado completo del emulador en un instante dado que permite volver rápidamente a una línea base conocida.
+- **Ciclo de vida efímero:** Modo de ejecución sin persistencia ideal para CI/CD donde cada suite de pruebas requiere un entorno limpio desde cero.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `tema-4-persistencia.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m2` · Ejecución: `floci start --persist ./data`.
+
+
+> **Trampa común:** Iniciar primero sin `--persist` creando recursos y luego reiniciar esperando encontrarlos en `./data`, o pasar rutas relativas distintas al volver a ejecutar `floci start --persist`, montando un directorio vacío diferente.
+```bash
+# archivo: tema-4-persistencia.sh — ejecutar con: bash tema-4-persistencia.sh
+floci start --persist ./data
+aws s3 mb s3://demo-persistente
+floci snapshot save antes-de-reiniciar
+floci stop && floci start --persist ./data
+aws s3 ls | grep demo-persistente
+```
+
+```bash
+mkdir floci-lifecycle && cd floci-lifecycle
+eval "$(floci env)"
+# guarda aquí el bloque «Practícalo tú» como tema-4-persistencia.sh
+bash tema-4-persistencia.sh | tee lifecycle.md
+```
+
+#### Ejercicio verificable 4
+Tras ejecutar `tema-4-persistencia.sh`, crea un segundo bucket `s3://demo-temporal`, verifica su presencia con `aws s3 ls` y luego restaura el snapshot `antes-de-reiniciar` (o inspecciona `floci snapshot list`) para confirmar el manejo de instantáneas.
+
+**Respuesta esperada:** El archivo `lifecycle.md` registra `demo-persistente` presente tras el reinicio (`floci stop && floci start --persist ./data`) y `floci snapshot list` lista el snapshot `antes-de-reiniciar` guardado correctamente.
+
+</details>
+
+### Tema 5: Automatización, UI y agentes · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: entregar a un agente de programación un sandbox local aislado con variables `.env` seguras (`test`/`test` apuntando a `http://localhost:4566`) y un contrato de verificación previo que impide tocar infraestructura real. Prerrequisitos: Tema 3 de este módulo.
+
+> **Problema real:** Darle a un asistente o agente autónomo acceso a una shell con credenciales AWS reales puede terminar en recursos costosos creados sin control o en borrado accidental de buckets de staging o producción al probar scripts generados.
+
+> **Modelo mental:** La seguridad para agentes autónomos no se logra pidiéndoles "por favor no toques producción", sino construyendo un cerco técnico determinista: variables de entorno fijas con credenciales ficticias `test`, validación explícita `test "$AWS_ENDPOINT_URL" = "http://localhost:4566"` y criterios automáticos de éxito/fallo sobre el estado emulado.
+
+#### CÓMO FUNCIONA
+```mermaid
+sequenceDiagram
+  actor Persona as "Estudiante"
+  participant Agent as "Agente de programación"
+  participant Repo as "Código y pruebas"
+  participant Floci as "Floci local"
+  Persona->>Agent: Objetivo + límites + criterio verificable
+  Agent->>Repo: Modifica código
+  Agent->>Floci: Ejecuta CLI, SDK o IaC con claves test
+  Floci-->>Agent: Estado y errores reales del contrato
+  Agent->>Repo: Ejecuta pruebas y guarda evidencia
+  Persona->>Repo: Revisa diff, seguridad y resultado
+```
+
+1. **Delegación con contrato verificable:** El estudiante entrega al agente de programación un objetivo claro, límites explícitos y criterios de aceptación comprobables, no una orden ambigua.
+2. **Bucle de verificación real contra Floci:** El agente edita el código, ejecuta CLI/SDK o IaC contra `Floci local` con credenciales `test`, recibe errores reales del protocolo si algo está mal y guarda la evidencia al correr las pruebas.
+3. **Supervisión humana obligatoria:** El estudiante cierra el ciclo revisando el `diff`, la seguridad (permisos, secretos) y los resultados reales, manteniendo siempre la responsabilidad técnica del cambio.
+
+#### Glosario del tema
+- **Sandbox local:** Entorno aislado y desechable donde código o agentes pueden crear, modificar y destruir recursos cloud emulados sin riesgo financiero ni operativo.
+- **Aserción de entorno:** Comprobación programática ejecutada al inicio de un script (`test "$AWS_ENDPOINT_URL" = ...`) que aborta la ejecución si el destino no es el emulador esperado.
+- **Contrato verificable:** Definición explícita de precondiciones y comandos de validación (`head-bucket`, tests unitarios) que determinan objetivamente si el cambio del agente funcionó.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m2` · Ejecución: `floci start`.
+
+
+> **Trampa común:** Guardar archivos `.env` de laboratorio en la raíz sin incluirlos en `.gitignore` o combinar `AWS_PROFILE` de producción en la misma sesión donde se carga `floci env`, provocando ambigüedad en la resolución de credenciales del SDK.
+```dotenv
+AWS_ENDPOINT_URL=http://localhost:4566
+AWS_DEFAULT_REGION=us-east-1
+AWS_ACCESS_KEY_ID=test
+AWS_SECRET_ACCESS_KEY=test
+```
+
+```bash
+floci start
+eval "$(floci env)"
+test "$AWS_ENDPOINT_URL" = "http://localhost:4566"
+aws s3 mb s3://agente-seguro
+aws s3api head-bucket --bucket agente-seguro
+```
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
 ```
 
 ```bash
-QUEUE_URL=$(aws sqs create-queue --queue-name delivery-commands --query QueueUrl --output text)
-aws sqs send-message --queue-url "$QUEUE_URL" --message-body '{"shipmentId":"env-4471"}'
-RECEIPT=$(aws sqs receive-message --queue-url "$QUEUE_URL" --query 'Messages[0].ReceiptHandle' --output text)
-aws sqs delete-message --queue-url "$QUEUE_URL" --receipt-handle "$RECEIPT"
-aws sqs receive-message --queue-url "$QUEUE_URL"
+floci start
+eval "$(floci env)"
+test "$AWS_ENDPOINT_URL" = "http://localhost:4566"
+aws s3 mb s3://agente-seguro
+aws s3api head-bucket --bucket agente-seguro
 ```
 
-#### Ejercicio verificable 2
-Envía un mensaje a `delivery-commands`, recíbelo pasando `--visibility-timeout 5` sin borrarlo, verifica inmediatamente con otro `receive-message` que no aparece, espera 6 segundos y vuelve a llamar a `receive-message`.
+#### Ejercicio verificable 5
+Guarda el bloque `.env` anterior junto con un script que valide primero que `AWS_ACCESS_KEY_ID=test` y `AWS_ENDPOINT_URL=http://localhost:4566`, y luego ejecute `aws s3api head-bucket --bucket agente-seguro`.
 
-**Respuesta esperada:** La segunda llamada inmediata devuelve vacío (`{}`), y tras esperar 6 segundos la tercera llamada vuelve a entregar el mismo mensaje con un nuevo `ReceiptHandle`.
+**Respuesta esperada:** La aserción de entorno pasa sin errores y `aws s3api head-bucket --bucket agente-seguro` finaliza con código de salida `0` y sin mensajes de error de acceso o región.
 
 </details>
 
-### Tema 3: Dead Letter Queues (DLQ) · Intermedio · 40 min
+### Tema 6: Servicios AWS incorporados en la documentación actual · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: configurar una Dead Letter Queue (DLQ) mediante `RedrivePolicy` y comprobar cómo un mensaje que falla repetidamente se aísla automáticamente tras superar `maxReceiveCount`. Prerrequisitos: Tema 2 completo.
+Al finalizar este tema podrás: operar un servicio AWS adicional soportado por Floci que no fue cubierto en módulos previos (AWS Batch), aplicando el patrón uniforme crear -> describir para validar su ciclo de vida local. Prerrequisitos: Módulo 14 completo.
 
-> **Problema real:** Un mensaje con JSON corrupto ("poison pill") que hace fallar siempre al consumidor entra en un bucle infinito de reintentos, consumiendo CPU, generando miles de logs de error y retrasando el procesamiento de todos los mensajes válidos detrás de él.
+> **Problema real:** Cuando un proyecto necesita incorporar un servicio AWS nuevo (como AWS Batch para trabajos por lotes), los equipos suelen asumir que deben probar todo directamente en una cuenta cloud real, encareciendo y ralentizando las iteraciones tempranas de configuración.
 
-> **Modelo mental:** La DLQ funciona como una zona de cuarentena conectada por una regla `RedrivePolicy`: SQS cuenta cuántas veces fue entregado un mensaje sin ser borrado (`ApproximateReceiveCount`); al alcanzar `maxReceiveCount`, lo mueve fuera de la cola principal para análisis manual o reproceso posterior.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    ME["Mensaje enviado"] --> CP["Cola principal"]
-    CP -->|"recibido, falla, vuelve a ser visible\n(se repite hasta maxReceiveCount)"| Q{"¿Se alcanzó maxReceiveCount?"}
-    Q -->|"No — reintento normal"| CP
-    Q -->|"Sí"| DLQ["Dead Letter Queue\n(para inspección manual)"]
-```
-
-1. **Reintentos controlados en la cola principal:** Cuando un mensaje entra a la cola principal y el consumidor falla sin borrarlo, SQS lo vuelve visible al vencer el *visibility timeout* e incrementa internamente su contador de recepciones.
-2. **Evaluación de `maxReceiveCount`:** Si todavía no alcanza el límite configurado, el mensaje se reintenta normalmente para superar fallos transitorios (como un microcorte de red).
-3. **Aislamiento en la Dead Letter Queue:** Al alcanzar `maxReceiveCount`, SQS mueve automáticamente el mensaje venenoso a la DLQ, evitando que bloquee infinitamente a los workers y conservando su carga intacta para inspección manual y reprocesamiento.
+> **Modelo mental:** Todos los servicios del catálogo AWS en Floci comparten la misma disciplina de API orientada a recursos: un comando mutador (`create-compute-environment`) registra la definición en el plano de control local y un comando de lectura (`describe-compute-environments`) permite auditar su estado inmediatamente.
 
 #### Glosario del tema
-- **Dead Letter Queue (DLQ):** Cola secundaria destinada exclusivamente a recibir mensajes que no pudieron procesarse con éxito tras el número máximo de intentos.
-- **`RedrivePolicy`:** Atributo JSON de la cola origen que define el ARN de destino (`deadLetterTargetArn`) y el umbral de reintentos (`maxReceiveCount`).
-- **Mensaje tóxico (*Poison Pill*):** Mensaje malformado o inconsistente que provoca fallos deterministas en cada intento de consumo y debe aislarse para proteger el flujo normal.
+- **AWS Batch:** Servicio gestionado para ejecutar cargas de trabajo por lotes en contenedores escalando entornos de cómputo bajo demanda.
+- **Compute Environment:** Definición en AWS Batch que especifica si la capacidad de ejecución es administrada (`MANAGED`) o autogestionada y su estado operativo (`ENABLED`/`DISABLED`).
+- **Patrón crear-describir:** Flujo sistemático de verificación en IaC y CLI donde toda creación de recurso se comprueba inmediatamente con una consulta de estado estructurada (`--query`).
 
 </details>
 
@@ -147,95 +354,121 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-> **Trampa común:** Intentar conectar una cola Standard como DLQ de una cola FIFO (o viceversa); en AWS SQS tanto la cola principal como su DLQ deben ser exactamente del mismo tipo (ambas Standard o ambas `.fifo`).
 
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `tema-6-servicio-nuevo.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m2` · Ejecución: `aws batch create-compute-environment --compute-environment-name demo-batch \`.
+
+
+> **Trampa común:** Asumir que crear un `compute-environment` en estado `ENABLED` basta para lanzar trabajos sin haber creado todavía una `job-queue` ni una `job-definition` asociadas.
 ```bash
-DLQ_URL=$(aws sqs create-queue --queue-name delivery-commands-dlq --query QueueUrl --output text)
-DLQ_ARN=$(aws sqs get-queue-attributes --queue-url "$DLQ_URL" --attribute-names QueueArn --query Attributes.QueueArn --output text)
-aws sqs set-queue-attributes --queue-url "$QUEUE_URL" --attributes "RedrivePolicy={\"deadLetterTargetArn\":\"$DLQ_ARN\",\"maxReceiveCount\":\"2\"}"
-aws sqs send-message --queue-url "$QUEUE_URL" --message-body '{"shipmentId":"env-9999","accion":"comando-malformado"}'
+# archivo: tema-6-servicio-nuevo.sh — ejecutar con: bash tema-6-servicio-nuevo.sh
+aws batch create-compute-environment --compute-environment-name demo-batch \
+  --type MANAGED --state ENABLED
+aws batch describe-compute-environments --compute-environments demo-batch \
+  --query 'computeEnvironments[0].state'
 ```
 
 ```bash
-aws sqs receive-message --queue-url "$DLQ_URL"
+aws batch create-compute-environment --compute-environment-name demo-batch \
+  --type MANAGED --state ENABLED
+aws batch describe-compute-environments --compute-environments demo-batch \
+  --query 'computeEnvironments[0].state'
 ```
 
-#### Ejercicio verificable 3
-Configura `VisibilityTimeout=1` en `$QUEUE_URL`, recibe el mensaje fallido dos veces sin borrarlo esperando 2 segundos entre recepciones, y luego consulta `$DLQ_URL` con `receive-message`.
+#### Ejercicio verificable 6
+Ejecuta `bash tema-6-servicio-nuevo.sh` y luego consulta el campo `status` además de `state` con `aws batch describe-compute-environments --compute-environments demo-batch --query 'computeEnvironments[0].{Estado:state,Status:status,Tipo:type}'`.
 
-**Respuesta esperada:** Tras superar `maxReceiveCount=2`, una tercera recepción en `$QUEUE_URL` ya no devuelve el mensaje, mientras que `aws sqs receive-message --queue-url "$DLQ_URL"` entrega el cuerpo `{"shipmentId":"env-9999","accion":"comando-malformado"}`.
+**Respuesta esperada:** La consulta devuelve un objeto JSON con `"Estado": "ENABLED"`, `"Tipo": "MANAGED"` y un `"Status"` válido (`"VALID"`), demostrando la respuesta del plano de control de AWS Batch en Floci.
 
 </details>
 
-### Tema 4: Colas FIFO vs Standard · Intermedio · 40 min
+### Tema 7: Servicios Azure que completan el recorrido · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: comparar colas Standard y FIFO, decidir cuándo una carga requiere orden estricto y probar una cola `.fifo` con `MessageGroupId` y deduplicación en Floci. Prerrequisitos: Tema 1 completo.
+Al finalizar este tema podrás: crear contenedores, subir archivos JSON y verificar integridad binaria en Azure Blob Storage emulado localmente en Floci (`:4577`) usando la CLI oficial `az storage`. Prerrequisitos: Módulo 8 completo.
 
-> **Problema real:** Si los eventos de estado de un envío (`creado`, `asignado`, `entregado`) viajan por una cola Standard, un reordenamiento de red puede procesar `entregado` antes que `asignado` y dejar la base de datos en un estado inconsistente.
+> **Problema real:** Desarrollar funcionalidades multi-nube de almacenamiento de evidencias en Azure suele obligar a mantener suscripciones de desarrollo pagas o a usar emuladores separados incompatibles con el resto del stack local de AWS y GCP.
 
-> **Modelo mental:** Una cola Standard maximiza el paralelismo aceptando reordenamientos y posibles duplicados ocasionales; una cola FIFO serializa estrictamente la entrega por `MessageGroupId` (carriles independientes ordenados) y descarta duplicados dentro de una ventana de 5 minutos usando `MessageDeduplicationId`.
+> **Modelo mental:** Azure Blob Storage organiza los objetos en jerarquía Cuenta -> Contenedor (`evidencias`) -> Blob (`RF-101.json`); al exportar `floci az env`, la variable `AZURE_STORAGE_CONNECTION_STRING` apunta `az storage` al puerto `4577` de Floci manteniendo exactamente los mismos subcomandos y códigos de integridad que Azure real.
 
-#### LA ANALOGÍA
-FIFO es una fila única con turnos; Standard prioriza velocidad y no promete orden.
+#### Glosario del tema
+- **Azure Blob Storage:** Servicio de almacenamiento de objetos de Microsoft Azure optimizado para guardar archivos no estructurados, JSON e imágenes.
+- **Contenedor (Azure):** Agrupación lógica dentro de una cuenta de almacenamiento equivalente conceptualmente a un bucket en S3, donde residen los blobs.
+- **Integridad byte a byte (`cmp`):** Comprobación determinista que compara el archivo original subido contra el archivo descargado para garantizar que no hubo truncamiento ni alteración de codificación.
 
-**Conceptos clave:** cola Standard, cola FIFO, orden garantizado, deduplicación, `MessageGroupId`, `MessageDeduplicationId`.
+</details>
 
-Una cola Standard prioriza el rendimiento y la disponibilidad por encima del orden estricto: puede entregar mensajes en un orden distinto al que se enviaron, y como viste en el Tema 2, puede entregar el mismo mensaje más de una vez en casos poco frecuentes. A cambio, ofrece un rendimiento prácticamente ilimitado en cuanto a mensajes por segundo, lo que la hace adecuada para la gran mayoría de los casos de uso donde el orden exacto de procesamiento no es crítico para la corrección del sistema (por ejemplo, procesar imágenes subidas por distintos usuarios: no importa si la imagen del usuario A se procesa antes o después que la del usuario B).
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-Una cola FIFO (First In, First Out, identificada porque su nombre debe terminar en `.fifo`) garantiza dos propiedades que Standard no garantiza: el orden estricto de entrega dentro de un mismo grupo de mensajes, y una deduplicación automática de mensajes idénticos enviados en una ventana corta de tiempo. Para lograr esto, una cola FIFO introduce dos conceptos nuevos: el `MessageGroupId`, que agrupa mensajes que deben procesarse en orden entre sí (mensajes de grupos distintos sí pueden procesarse en paralelo, sin orden relativo entre ellos), y el `MessageDeduplicationId`, que SQS usa para descartar automáticamente mensajes duplicados enviados dentro de una ventana de deduplicación (por defecto, cinco minutos).
+#### Implementación paso a paso
 
-El precio de estas garantías es un límite de rendimiento notablemente menor que el de una cola Standard (aunque las colas FIFO con procesamiento por lotes de alto rendimiento pueden alcanzar cifras mucho más altas que las FIFO clásicas, siguen estando por debajo del rendimiento prácticamente ilimitado de Standard), y la necesidad de pensar explícitamente en cómo agrupar tus mensajes mediante el `MessageGroupId` para no perder el paralelismo que sí necesitas entre grupos independientes.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `RF-101.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/cloud/m2` · Ejecución: `mkdir azure-blob`.
 
-La decisión entre FIFO y Standard depende enteramente de si tu caso de uso requiere orden estricto o tolera reordenamiento. Ejemplos típicos que sí necesitan FIFO: procesar las transacciones de una misma cuenta bancaria en el orden exacto en que ocurrieron (aplicar un cargo antes que un reembolso importa), o aplicar actualizaciones de estado de un mismo pedido en secuencia (no puedes marcar un pedido como "entregado" antes de procesar el evento de "enviado"). Ejemplos típicos que toleran Standard: procesar notificaciones push independientes a distintos usuarios, o encolar tareas de procesamiento de imágenes sin relación de orden entre sí.
 
-**Analogía:** una cola Standard es como una fila de autoservicio en una tienda con varias cajas abiertas: es rápida y eficiente, pero no hay garantía de que quien llegó primero a la tienda sea necesariamente el primero en pagar si eligió una caja más lenta. Una cola FIFO es como una única fila estricta de un solo carril, donde el orden de llegada se respeta exactamente, a costa de que todo el mundo avanza a la velocidad de una sola caja (o de un carril concreto, si divides la fila en varios `MessageGroupId` independientes).
+> **Trampa común:** Ejecutar `az storage container create` sin pasar `--connection-string "$AZURE_STORAGE_CONNECTION_STRING"` o sin haber cargado `eval "$(floci az env)"`, lo que provoca que Azure CLI exija `az login` interactivo contra Entra ID real.
+```bash
+mkdir azure-blob
+cd azure-blob
+printf '{"envio":"RF-101","estado":"recibido"}\n' > evidencia.json
+az storage container create --name evidencias --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
+az storage blob upload --container-name evidencias --name RF-101.json --file evidencia.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
+az storage blob download --container-name evidencias --name RF-101.json --file recuperada.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
+cmp evidencia.json recuperada.json
+```
 
-**¿Por qué es importante?** Elegir el tipo de cola equivocado tiene consecuencias distintas según el error: usar Standard cuando se necesitaba orden estricto puede introducir bugs sutiles y difíciles de reproducir (que dependen del orden de llegada, algo que rara vez se prueba explícitamente); usar FIFO cuando no se necesitaba puede introducir un cuello de botella de rendimiento innecesario. Entender esta disyuntiva desde el diseño inicial evita ambos problemas.
+```bash
+mkdir ejemplo && cd ejemplo && floci start
+```
 
-**Regla práctica:** si procesar un mensaje antes que otro del mismo grupo cambiaría el resultado correcto (cargos de una misma cuenta, estados de un mismo pedido), usa FIFO; si los mensajes son independientes entre sí, usa Standard y gana rendimiento prácticamente ilimitado.
+```bash
+eval "$(floci az env)"
+mkdir azure-blob && cd azure-blob
+printf '{"envio":"RF-101","estado":"recibido"}\n' > evidencia.json
+az storage container create --name evidencias --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
+az storage blob upload --container-name evidencias --name RF-101.json --file evidencia.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
+az storage blob download --container-name evidencias --name RF-101.json --file recuperada.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
+cmp evidencia.json recuperada.json
+```
 
-**Diagrama:**
+#### Ejercicio verificable 7
+Lista los blobs existentes dentro del contenedor `evidencias` con `az storage blob list --container-name evidencias --connection-string "$AZURE_STORAGE_CONNECTION_STRING" --query '[].name'` y verifica el código de salida de `cmp evidencia.json recuperada.json`.
 
+**Respuesta esperada:** `az storage blob list` incluye `"RF-101.json"` en el arreglo devuelto y `cmp evidencia.json recuperada.json` termina sin salida y con código de retorno `0`.
+
+</details>
+
+### Tema 8: Servicios GCP que completan el recorrido · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: crear buckets y manipular objetos en Google Cloud Storage emulado localmente en Floci (`:4588`) mediante `gcloud storage`, configurando explícitamente el override de endpoint y el token local para evitar autenticaciones reales contra Google Cloud. Prerrequisitos: Módulo 8 completo.
+
+> **Problema real:** Aunque muchos SDK de GCP respetan `STORAGE_EMULATOR_HOST`, la CLI moderna `gcloud storage` lo ignora y exige OAuth2 contra Google si no se fijan explícitamente `CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE`, `CLOUDSDK_CORE_PROJECT` y `CLOUDSDK_AUTH_ACCESS_TOKEN`.
+
+> **Modelo mental:** Al trabajar con GCP emulado en Floci, el cliente SDK y la CLI `gcloud` tienen rutas de configuración distintas: `floci gcp env` prepara `STORAGE_EMULATOR_HOST` para aplicaciones, mientras que `CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE=http://localhost:4588/` redirige la CLI `gcloud storage` hacia el mismo puerto local.
+
+#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    subgraph STD["Cola Standard — orden no garantizado, posible duplicado"]
-        S1["Msg 3"]
-        S2["Msg 1"]
-        S3["Msg 2"]
-    end
-    subgraph FA["Cola FIFO (grupo A) — orden garantizado dentro del grupo A"]
-        direction LR
-        A1["Msg 1"] --> A2["Msg 2"] --> A3["Msg 3"]
-    end
-    subgraph FB["Cola FIFO (grupo B) — orden garantizado dentro del grupo B"]
-        direction LR
-        B1["Msg 1"] --> B2["Msg 2"] --> B3["Msg 3"]
-    end
+  Mobile["Aplicación del repartidor"] -->|"evidencia.json"| Storage["Blob Storage o Cloud Storage"]
+  Storage -->|"URI + id del envío"| Event["Service Bus o Pub/Sub"]
+  Event --> Worker["Procesador"]
+  Worker --> Verify["Hash, metadatos y estado"]
 ```
 
-A y B se procesan en paralelo entre sí.
-
-En el proyecto integrador RutaFlow, la tabla DynamoDB `ShipmentEvents` depende de que los
-eventos `creado → asignado → en camino → entregado` de un mismo envío lleguen en orden — por eso
-una futura cola de eventos de estado de ese mismo sistema debería declararse `.fifo` con
-`MessageGroupId=shipmentId`, no Standard.
-
----
-
-#### CÓMO FUNCIONA
-
-1. **Cola Standard (máximo rendimiento sin orden estricto):** Distribuye mensajes entre múltiples particiones internas, por lo que `Msg 1`, `Msg 2` y `Msg 3` pueden llegar desordenados (`Msg 3`, `Msg 1`, `Msg 2`) o incluso entregarse más de una vez.
-2. **Cola FIFO particionada por `MessageGroupId`:** Garantiza entrega exactamente una vez y orden estricto dentro de cada grupo (`Msg 1 → Msg 2 → Msg 3` en el grupo A, y lo mismo en el grupo B), impidiendo que un estado `entregado` se procese antes de `creado`.
-3. **Paralelismo entre grupos distintos:** Mientras los mensajes de un mismo envío (`grupo A`) esperan en fila ordenada, otro envío (`grupo B`) avanza en paralelo, combinando consistencia de estado con escalabilidad horizontal.
+1. **Subida de evidencia a almacenamiento de objetos:** La aplicación móvil del repartidor deposita `evidencia.json` en `Blob Storage` (Azure) o `Cloud Storage` (GCP), desacoplando el almacenamiento del archivo del resto del flujo.
+2. **Notificación por mensajería ligera:** En lugar de enviar el archivo entero por la cola, se publica un evento liviano con la `URI` y el `id del envío` hacia `Service Bus` o `Pub/Sub`.
+3. **Procesamiento y verificación asíncrona:** El procesador consume el evento, recupera la evidencia desde la URI y valida su hash, metadatos y transición de estado, demostrando el mismo patrón cloud con servicios equivalentes en Azure y GCP.
 
 #### Glosario del tema
-- **Sufijo `.fifo`:** Terminación obligatoria en el nombre de toda cola FIFO al momento de crearla (no se puede convertir una cola Standard existente a FIFO).
-- **`MessageGroupId`:** Etiqueta que agrupa mensajes que deben respetarse en orden estricto entre sí; grupos diferentes se procesan en paralelo.
-- **`MessageDeduplicationId`:** Clave (explícita o derivada del contenido vía `ContentBasedDeduplication`) que evita duplicar un mismo mensaje enviado dos veces en 5 minutos.
+- **Google Cloud Storage (GCS):** Servicio de almacenamiento de objetos de GCP donde los recursos globales se direccionan mediante URIs `gs://<bucket>/<ruta>`.
+- **`CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE`:** Variable de entorno de `gcloud` que sobrescribe la URL de API de Cloud Storage para apuntar a un servidor local.
+- **Proyecto local (`CLOUDSDK_CORE_PROJECT`):** Identificador lógico requerido por GCP para agrupar buckets y cuotas dentro de la sesión de trabajo emulada.
 
 </details>
 
@@ -243,48 +476,211 @@ una futura cola de eventos de estado de ese mismo sistema debería declararse `.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-> **Trampa común:** Usar un único `MessageGroupId` estático (como `"default"`) para todos los mensajes de la aplicación, lo que elimina todo el paralelismo de la cola FIFO; además, omitir `--message-deduplication-id` cuando `ContentBasedDeduplication` no está activado provoca un error de validación.
 
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `evidencia.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/cloud/m2` · Ejecución: `export CLOUDSDK_CORE_PROJECT=floci-local CLOUDSDK_AUTH_ACCESS_TOKEN=floci`.
+
+
+> **Trampa común:** Exportar únicamente `eval "$(floci gcp env)"` sin `CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE` ni `CLOUDSDK_AUTH_ACCESS_TOKEN`, provocando que `gcloud storage buckets create` abra el navegador pidiendo login OAuth de Google o falle por falta de facturación en un proyecto real.
 ```bash
-FIFO_URL=$(aws sqs create-queue --queue-name shipment-events.fifo --attributes FifoQueue=true --query QueueUrl --output text)
-aws sqs send-message --queue-url "$FIFO_URL" --message-body "asignado" --message-group-id env-4471 --message-deduplication-id d1
-aws sqs send-message --queue-url "$FIFO_URL" --message-body "en-camino" --message-group-id env-4471 --message-deduplication-id d2
-aws sqs send-message --queue-url "$FIFO_URL" --message-body "entregado" --message-group-id env-4471 --message-deduplication-id d3
-aws sqs receive-message --queue-url "$FIFO_URL" --max-number-of-messages 3
+export CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE=http://localhost:4588/   # gcloud ignora STORAGE_EMULATOR_HOST
+export CLOUDSDK_CORE_PROJECT=floci-local CLOUDSDK_AUTH_ACCESS_TOKEN=floci
+mkdir gcp-storage
+cd gcp-storage
+printf '{"envio":"RF-102","estado":"en-ruta"}\n' > evento.json
+gcloud storage buckets create gs://demo-local
+gcloud storage cp evento.json gs://demo-local/eventos/RF-102.json
+gcloud storage ls gs://demo-local/eventos/
+gcloud storage cp gs://demo-local/eventos/RF-102.json recuperado.json
+cmp evento.json recuperado.json
 ```
 
-#### Ejercicio verificable 4
-Sobre `shipment-events.fifo`, envía nuevamente el mensaje `"asignado"` reutilizando exactamente `--message-group-id env-4471 --message-deduplication-id d1`, y envía otro mensaje con `--message-group-id env-4472 --message-deduplication-id d4`. Verifica qué mensajes entrega `receive-message`.
+```bash
+eval "$(floci gcp env)"
+export CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE=http://localhost:4588/   # gcloud ignora STORAGE_EMULATOR_HOST
+export CLOUDSDK_CORE_PROJECT=floci-local CLOUDSDK_AUTH_ACCESS_TOKEN=floci
+mkdir gcp-storage && cd gcp-storage
+printf '{"envio":"RF-102","estado":"en-ruta"}\n' > evento.json
+gcloud storage buckets create gs://demo-local
+gcloud storage cp evento.json gs://demo-local/eventos/RF-102.json
+gcloud storage cp gs://demo-local/eventos/RF-102.json recuperado.json
+cmp evento.json recuperado.json
+```
 
-**Respuesta esperada:** El envío repetido con `d1` es deduplicado (no genera un duplicado en la cola), mientras que el mensaje del grupo `env-4472` con `d4` sí se entrega normalmente.
+#### Ejercicio verificable 8
+Ejecuta `gcloud storage ls gs://demo-local/eventos/` y `gcloud storage cat gs://demo-local/eventos/RF-102.json` tras completar la subida y descarga en `gcp-storage`.
+
+**Respuesta esperada:** `gcloud storage ls` lista `gs://demo-local/eventos/RF-102.json`, `gcloud storage cat` imprime `{"envio":"RF-102","estado":"en-ruta"}` y `cmp evento.json recuperado.json` retorna código `0`.
 
 </details>
 
-#### Laboratorio 3.1 — Cola Standard y Dead Letter Queue (DLQ)
+### Tema 9: floci-ui — explorador visual multi-nube · Avanzado · 45 min
 
-Crea la DLQ, adjúntala con `maxReceiveCount=2` en `RedrivePolicy` y verifica cómo un mensaje fallido termina en la DLQ:
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-```bash
-DLQ_URL=$(aws sqs create-queue --queue-name entregas-dlq --query 'QueueUrl' --output text)
-DLQ_ARN=$(aws sqs get-queue-attributes --queue-url "$DLQ_URL" --attribute-names QueueArn --query 'Attributes.QueueArn' --output text)
-MAIN_URL=$(aws sqs create-queue --queue-name entregas-pendientes \
-  --attributes "{\"RedrivePolicy\":\"{\\\"deadLetterTargetArn\\\":\\\"$DLQ_ARN\\\",\\\"maxReceiveCount\\\":2}\",\"VisibilityTimeout\":\"1\"}" \
-  --query 'QueueUrl' --output text)
+#### Objetivos
+Al finalizar este tema podrás: desplegar `floci-ui` como interfaz visual complementaria conectada al runtime local de Floci (`4566`/`4577`/`4588`), crear un secreto mediante CLI en Secrets Manager y modificarlo desde el editor JSON clave-valor de la UI verificando que ambos comparten el mismo estado vivo. Prerrequisitos: Temas 1 a 3 de este módulo.
 
-aws sqs send-message --queue-url "$MAIN_URL" --message-body '{"envio":"ENV-101"}'
-aws sqs receive-message --queue-url "$MAIN_URL" >/dev/null && sleep 2
-aws sqs receive-message --queue-url "$MAIN_URL" >/dev/null && sleep 2
-aws sqs receive-message --queue-url "$DLQ_URL"
+> **Problema real:** Depurar pipelines locales únicamente con comandos `aws ... list` y `describe` vuelve lento inspeccionar colas, secretos JSON o ítems DynamoDB cuando varios microservicios escriben datos simultáneamente.
+
+> **Modelo mental:** `floci-ui` es un cliente visual desacoplado (sin base de datos propia) que consulta las mismas APIs locales de Floci que usa la CLI, Terraform o tu SDK; cualquier cambio efectuado en la interfaz gráfica modifica el estado real en tiempo real y viceversa.
+
+#### LA IDEA EN UNA FRASE
+**Al finalizar vas a conectar floci-ui (el panel oficial, un repositorio separado del propio Floci) al runtime local que ya tenés corriendo, crear un secreto en Secrets Manager desde CLI, y editarlo visualmente con el editor JSON clave-valor de la UI — confirmando que ambas vías operan sobre el mismo estado real, no datos de muestra.**
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  CLI["AWS CLI / SDK / Terraform"] --> F["Floci (puerto 4566)"]
+  UI["floci-ui (proyecto aparte)"] --> F
+  F --> E["Mismo estado real: buckets, tablas, secretos, colas"]
 ```
 
-#### Laboratorio 3.2 — Cola FIFO con `MessageGroupId`
+1. **Mismo servidor, dos interfaces de acceso:** Tanto tus comandos de `AWS CLI / SDK / Terraform` como la aplicación visual `floci-ui` (ejecutada como proyecto aparte) apuntan al mismo servidor `Floci` en el puerto `4566`.
+2. **Fuente única de verdad:** No existe sincronización ni estado duplicado: cualquier bucket, tabla DynamoDB, secreto o cola SQS que creas por CLI aparece inmediatamente al refrescar `floci-ui`, y viceversa.
+3. **Utilidad didáctica y de depuración:** Puedes automatizar la creación con Terraform o scripts mientras inspeccionas visualmente mensajes, items y metadatos sin memorizar decenas de flags de consulta.
 
-Crea una cola `.fifo`, envía dos mensajes en el mismo grupo y confirma que se reciben exactamente en el orden enviado:
+#### Glosario del tema
+- **`floci-ui`:** Panel web independiente del núcleo de Floci que ofrece exploración visual y edición interactiva sobre los recursos emulados en ejecución.
+- **Secrets Manager:** Servicio AWS destinado a almacenar, rotar y auditar credenciales o claves de API en formato de cadena o JSON estructurado.
+- **Fuente única de verdad (Single Source of Truth):** Principio por el cual CLI, SDK y UI leen y escriben sobre el mismo almacén de estado sin copias caché divergentes.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno terminal en `~/labs/cloud/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 8** dentro de `~/labs/cloud/m2` · Ejecución: `git clone https://github.com/floci-io/floci-ui`.
+
+
+> **Trampa común:** Clonar `floci-ui` dentro del mismo directorio de trabajo de otro proyecto Git o levantar `docker compose up` antes de haber iniciado `floci start`, obteniendo una UI vacía incapaz de conectarse al puerto `4566`.
 
 ```bash
-FIFO_URL=$(aws sqs create-queue --queue-name pedidos-ordenados.fifo \
-  --attributes FifoQueue=true,ContentBasedDeduplication=true --query 'QueueUrl' --output text)
-aws sqs send-message --queue-url "$FIFO_URL" --message-group-id "ruta-norte" --message-body "parada-1"
-aws sqs send-message --queue-url "$FIFO_URL" --message-group-id "ruta-norte" --message-body "parada-2"
-aws sqs receive-message --queue-url "$FIFO_URL" --max-number-of-messages 2
+# en una carpeta aparte, fuera de este repo
+git clone https://github.com/floci-io/floci-ui
+cd floci-ui
+docker compose up
 ```
+
+```bash
+aws secretsmanager create-secret --name rutaflow/api-key --secret-string '{"key":"valor-inicial"}'
+```
+
+#### Ejercicio verificable 9
+Tras crear el secreto `rutaflow/api-key` por CLI, ábrelo en `floci-ui`, cambia el valor de `"key"` a `"valor-editado-ui"`, guarda y consulta de nuevo desde la terminal con `aws secretsmanager get-secret-value --secret-id rutaflow/api-key --query SecretString --output text`.
+
+**Respuesta esperada:** La CLI imprime `{"key":"valor-editado-ui"}`, confirmando de forma verificable que la edición en `floci-ui` actualizó el mismo estado consultado por AWS CLI.
+
+</details>
+
+### Tema 10: Laboratorios oficiales reconstruidos en español · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: ejecutar un laboratorio práctico completo estilo 101 en español creando un bucket, subiendo un manifiesto, generando una URL prefirmada de S3 con expiración corta (`30` segundos) y validando con `curl` su transición de acceso permitido a expirado, dejando el entorno limpio al finalizar. Prerrequisitos: Docker y terminal; verifica `docker --version`.
+
+> **Problema real:** Compartir objetos privados de S3 abriendo el bucket al público expone datos sensibles de clientes; sin embargo, generar URLs prefirmadas sin probar su tiempo real de expiración deja enlaces válidos más tiempo del necesario o falla por desfase de reloj.
+
+> **Modelo mental:** Una URL prefirmada (`presign`) delega temporalmente los permisos de quien la firma dentro de parámetros criptográficos en la query string (`X-Amz-Expires`), de modo que S3 permite un `GET` HTTP anónimo únicamente mientras la ventana temporal siga vigente.
+
+#### Glosario del tema
+- **URL prefirmada (Presigned URL):** Enlace HTTP temporal firmado con credenciales IAM que otorga acceso acotado de lectura o escritura a un objeto privado de S3 sin hacer público el bucket.
+- **`--expires-in`:** Parámetro de `aws s3 presign` que fija en segundos la validez exacta de la firma desde el momento de su generación.
+- **Limpieza idempotente (`rb --force`):** Eliminación completa de un bucket junto con todos sus objetos al concluir una prueba para no contaminar laboratorios posteriores.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `lab.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 9** dentro de `~/labs/cloud/m2` · Ejecución: `mkdir floci-lab && cd floci-lab`.
+
+
+> **Trampa común:** Envolver un script de prueba sin bloque de limpieza o probar una URL prefirmada con `--expires-in 30` después de más de 30 segundos de pausa en terminal, confundiendo una expiración normal (`403`) con un error de conectividad en Floci.
+```bash
+mkdir floci-lab && cd floci-lab
+eval "$(floci env)"
+# guarda aquí el bloque «Practícalo tú» como tema-10-s3-101.sh
+bash tema-10-s3-101.sh | tee lab.md
+aws s3 rb s3://demo-101 --force   # limpieza
+```
+
+```bash
+# archivo: tema-10-s3-101.sh — ejecutar con: bash tema-10-s3-101.sh
+aws s3 mb s3://demo-101
+echo "manifiesto de prueba" > manifiesto.txt
+aws s3 cp manifiesto.txt s3://demo-101/
+URL=$(aws s3 presign s3://demo-101/manifiesto.txt --expires-in 30)
+curl -s -o /dev/null -w "%{http_code}\n" "$URL"
+sleep 31
+curl -s -o /dev/null -w "%{http_code}\n" "$URL"
+```
+
+#### Ejercicio verificable 10
+Ejecuta `bash tema-10-s3-101.sh | tee lab.md`, revisa los dos códigos HTTP registrados en `lab.md` y ejecuta al final `aws s3 rb s3://demo-101 --force` confirmando con `aws s3 ls` que el bucket fue eliminado.
+
+**Respuesta esperada:** El archivo `lab.md` muestra primero código `200` antes de los 30 segundos y código `403` tras el `sleep 31`, y `aws s3 ls` ya no lista `demo-101`.
+
+</details>
+
+### Tema 11: Límites y transferencia a producción · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: construir una matriz técnica de límites para decidir con rigor qué aspectos de una arquitectura se validan por completo en Floci (contratos SDK/CLI) y cuáles exigen validación obligatoria en una cuenta cloud real (latencia multi-región, SCPs organizacionales y facturación). Prerrequisitos: Docker y Node.js; verifica `node --version`.
+
+> **Problema real:** Confiar ciegamente en que "todo pasa en el emulador local, así que funcionará igual en producción" oculta fallos graves de permisos IAM reales, límites de cuotas de servicio, propagación DNS multi-región o costos ocultos de transferencia.
+
+> **Modelo mental:** Un emulador local valida la **sintaxis, contratos de API e integración funcional** rápida y gratuitamente; la cuenta cloud real valida la **física de red, políticas organizacionales (SCPs), límites de cuota y facturación real**. Ambos niveles se complementan, no se sustituyen.
+
+#### Glosario del tema
+- **Paridad funcional:** Grado en que un emulador reproduce exactamente las peticiones, validaciones y respuestas de la API real de un proveedor cloud.
+- **SCP (Service Control Policy):** Política organizacional de AWS Organizations que impone límites máximos de permisos sobre cuentas miembro completas, difícil de emular fielmente en local.
+- **Matriz de riesgo de transferencia:** Tabla de decisión que clasifica cada capacidad técnica según si queda cubierta localmente o requiere prueba en nube real y el impacto de omitirla.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m2` · Archivo/entorno `tema-11-matriz-de-limites.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 10** dentro de `~/labs/cloud/m2` · Ejecución: `mkdir floci-limits && cd floci-limits`.
+
+
+> **Trampa común:** Promover código a producción sin probar nunca políticas IAM restrictivas reales o límites de tamaño de payload/latencia en nube real, porque el emulador local suele ser más permisivo con credenciales `test` y latencias de `localhost`.
+```bash
+mkdir floci-limits && cd floci-limits
+# guarda aquí el bloque «Practícalo tú» como tema-11-matriz-de-limites.sh
+bash tema-11-matriz-de-limites.sh
+```
+
+```bash
+# archivo: tema-11-matriz-de-limites.sh — ejecutar con: bash tema-11-matriz-de-limites.sh
+cat <<'EOF' > matriz-limites.md
+| Capacidad | Validado localmente | Requiere nube real | Riesgo si se omite |
+|---|---|---|---|
+| Contrato SDK/CLI de S3 | Sí | No | Bajo |
+| Latencia multi-región | No | Sí | Medio |
+| IAM organizacional y SCPs | No | Sí | Alto |
+| Facturación real | No | Sí | Alto |
+EOF
+cat matriz-limites.md
+```
+
+#### Ejercicio verificable 11
+Amplía `tema-11-matriz-de-limites.sh` añadiendo dos filas propias de tu arquitectura RutaFlow (por ejemplo `Políticas IAM de mínimo privilegio` y `Flujo SQS + Lambda local`) y vuelve a ejecutar el script generando `matriz-limites.md`.
+
+**Respuesta esperada:** `cat matriz-limites.md` imprime la tabla Markdown completa con 6 filas de capacidades, indicando claramente para cada una si se valida localmente, si requiere nube real y su nivel de riesgo asociado.
+
+</details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Portafolio reproducible con los tres emuladores, cuatro laboratorios, prueba automatizada aislada, capturas de floci-ui y matriz de límites* en `~/labs/cloud/m2`. En el [Módulo 3: Secretos](/curso/cloud/3) tomarás exactamente esta base para construir **Secretos y configuración: Secrets Manager, Key Vault y Secret Manager**.

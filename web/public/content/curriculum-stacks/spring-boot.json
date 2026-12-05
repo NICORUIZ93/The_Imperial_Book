@@ -6,81 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Inversión de control y el contenedor de Spring",
+     "title": "Qué es Spring Boot y generación del proyecto con Spring Initializr",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-inversion-de-control-y-el-contenedor-de-spring"
+      "fragment": "tema-1-que-es-spring-boot-y-generacion-del-proyecto-con-spring-initializr"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Inyección por constructor frente a inyección por campo",
+     "title": "Tu primer controlador REST: @RestController y GET /api/health",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-inyeccion-por-constructor-frente-a-inyeccion-por-campo"
+      "fragment": "tema-2-tu-primer-controlador-rest-restcontroller-y-get-api-health"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Estereotipos, autoconfiguración y scopes",
+     "title": "Anatomía del arranque y lectura clara de errores de Spring Boot",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-estereotipos-autoconfiguracion-y-scopes"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ciclo de vida de los beans y apagado ordenado",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-ciclo-de-vida-de-los-beans-y-apagado-ordenado"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Proxies y AOP: @Aspect, @Around y BeanPostProcessor",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-proxies-y-aop-aspect-around-y-beanpostprocessor"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Varias implementaciones (@Primary, @Qualifier) y expresiones SpEL",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-varias-implementaciones-primary-qualifier-y-expresiones-spel"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Java moderno para Spring Boot: virtual threads, scoped values, pattern matching y AOT/arranque",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 7,
-      "fragment": "tema-7-java-moderno-para-spring-boot-virtual-threads-scoped-values-pattern-matching-y-aot-arranque"
+      "fragment": "tema-3-anatomia-del-arranque-y-lectura-clara-de-errores-de-spring-boot"
      },
      "sources": [],
      "courseSources": []
@@ -94,34 +50,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Spring Initializr y starters",
+     "title": "Contenedor IoC e inyección de dependencias por constructor",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-spring-initializr-y-starters"
+      "fragment": "tema-1-contenedor-ioc-e-inyeccion-de-dependencias-por-constructor"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "application.yml frente a application.properties",
+     "title": "Múltiples implementaciones (@Primary, @Qualifier) y @Bean explícitos",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-application-yml-frente-a-application-properties"
+      "fragment": "tema-2-multiples-implementaciones-primary-qualifier-y-bean-explicitos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Perfiles y estructura por capas",
+     "title": "Configuración limpia con application.yml y perfiles (dev, test, prod)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-perfiles-y-estructura-por-capas"
+      "fragment": "tema-3-configuracion-limpia-con-application-yml-y-perfiles-dev-test-prod"
      },
      "sources": [],
      "courseSources": []
@@ -132,92 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Por qué DTOs en vez de entidades directamente",
+     "title": "Controladores REST completos: @GetMapping, @PostMapping, @PathVariable y ResponseEntity",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-por-que-dtos-en-vez-de-entidades-directamente"
+      "fragment": "tema-1-controladores-rest-completos-getmapping-postmapping-pathvariable-y-responseentity"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Validación con Bean Validation y ResponseEntity",
+     "title": "Validación declarativa en frontera con Bean Validation (@Valid)",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-validacion-con-bean-validation-y-responseentity"
+      "fragment": "tema-2-validacion-declarativa-en-frontera-con-bean-validation-valid"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Manejo centralizado de errores con @ControllerAdvice",
+     "title": "Errores estandarizados RFC 9457 con @RestControllerAdvice y ProblemDetail",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-manejo-centralizado-de-errores-con-controlleradvice"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Lombok y MapStruct sin exponer datos internos",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 4,
-      "fragment": "tema-4-lombok-y-mapstruct-sin-exponer-datos-internos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "OpenAPI con springdoc: el contrato como prueba",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 5,
-      "fragment": "tema-5-openapi-con-springdoc-el-contrato-como-prueba"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Paginación HTTP con validación y un límite de recursos explícito",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 6,
-      "fragment": "tema-6-paginacion-http-con-validacion-y-un-limite-de-recursos-explicito"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "JSON con Jackson 3: JsonMapper, fechas y valores por defecto nuevos",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 7,
-      "fragment": "tema-7-json-con-jackson-3-jsonmapper-fechas-y-valores-por-defecto-nuevos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Versionado de API nativo de Spring Framework 7",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 8,
-      "fragment": "tema-8-versionado-de-api-nativo-de-spring-framework-7"
+      "fragment": "tema-3-errores-estandarizados-rfc-9457-con-restcontrolleradvice-y-problemdetail"
      },
      "sources": [],
      "courseSources": []
@@ -231,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "DataSource, JdbcTemplate y DAO",
+     "title": "Migraciones versionadas e inmutables con Flyway",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-datasource-jdbctemplate-y-dao"
+      "fragment": "tema-1-migraciones-versionadas-e-inmutables-con-flyway"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "JdbcClient: la API fluida de Spring para SQL explícito",
+     "title": "Consultas SQL fluidas y seguras con Spring JdbcClient",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-jdbcclient-la-api-fluida-de-spring-para-sql-explicito"
+      "fragment": "tema-2-consultas-sql-fluidas-y-seguras-con-spring-jdbcclient"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "@Transactional, rollback y límites de transacción",
+     "title": "Transacciones declarativas con @Transactional y sus trampas reales",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-transactional-rollback-y-limites-de-transaccion"
+      "fragment": "tema-3-transacciones-declarativas-con-transactional-y-sus-trampas-reales"
      },
      "sources": [],
      "courseSources": []
@@ -269,59 +170,37 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Entidades y repositorios derivados",
+     "title": "JpaRepository, consultas derivadas y open-in-view: false",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-entidades-y-repositorios-derivados"
+      "fragment": "tema-1-jparepository-consultas-derivadas-y-open-in-view-false"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El problema N+1 y su corrección",
+     "title": "Paginación segura con Pageable y ordenación validada",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-el-problema-n-1-y-su-correccion"
+      "fragment": "tema-2-paginacion-segura-con-pageable-y-ordenacion-validada"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Más allá del N+1: el límite de LAZY y páginas DTO",
+     "title": "Erradicar el problema N+1 con @EntityGraph y verificación SQL",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-mas-alla-del-n-1-el-limite-de-lazy-y-paginas-dto"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Migraciones con Flyway",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 4,
-      "fragment": "tema-4-migraciones-con-flyway"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Spring Data MongoDB: documentos, consultas derivadas y cuándo elegir un modelo de documentos",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 5,
-      "fragment": "tema-5-spring-data-mongodb-documentos-consultas-derivadas-y-cuando-elegir-un-modelo-de-documentos"
+      "fragment": "tema-3-erradicar-el-problema-n-1-con-entitygraph-y-verificacion-sql"
      },
      "sources": [],
      "courseSources": []
@@ -332,59 +211,37 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "SecurityFilterChain moderno",
+     "title": "Probar contratos HTTP sin base de datos usando @WebMvcTest y MockMvc",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-securityfilterchain-moderno"
+      "fragment": "tema-1-probar-contratos-http-sin-base-de-datos-usando-webmvctest-y-mockmvc"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "JWT Resource Server y autorización por rol",
+     "title": "Pruebas de persistencia real con @DataJpaTest y Testcontainers PostgreSQL",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-jwt-resource-server-y-autorizacion-por-rol"
+      "fragment": "tema-2-pruebas-de-persistencia-real-con-datajpatest-y-testcontainers-postgresql"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "CORS y CSRF según tu arquitectura",
+     "title": "Integración extremo a extremo con @SpringBootTest(RANDOM_PORT)",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-cors-y-csrf-segun-tu-arquitectura"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Mitigar SSRF en clientes HTTP del servidor",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 4,
-      "fragment": "tema-4-mitigar-ssrf-en-clientes-http-del-servidor"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Flujo completo de login sin filtrar secretos",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 5,
-      "fragment": "tema-5-flujo-completo-de-login-sin-filtrar-secretos"
+      "fragment": "tema-3-integracion-extremo-a-extremo-con-springboottest-random-port"
      },
      "sources": [],
      "courseSources": []
@@ -395,48 +252,37 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Probar controladores sin levantar BD con @WebMvcTest",
+     "title": "SecurityFilterChain moderno con principio deny-by-default",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-probar-controladores-sin-levantar-bd-con-webmvctest"
+      "fragment": "tema-1-securityfilterchain-moderno-con-principio-deny-by-default"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Repositorios contra PostgreSQL real con @DataJpaTest y Testcontainers",
+     "title": "API Stateless como OAuth2 Resource Server con JWT",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-repositorios-contra-postgresql-real-con-datajpatest-y-testcontainers"
+      "fragment": "tema-2-api-stateless-como-oauth2-resource-server-con-jwt"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Integración completa con @SpringBootTest y clientes HTTP modernos",
+     "title": "CORS explícito y cuándo mantener o desactivar CSRF",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-integracion-completa-con-springboottest-y-clientes-http-modernos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Floci y emulación cloud local determinista",
-     "status": "actual",
-     "current": {
-      "module": "6",
-      "order": 4,
-      "fragment": "tema-4-floci-y-emulacion-cloud-local-determinista"
+      "fragment": "tema-3-cors-explicito-y-cuando-mantener-o-desactivar-csrf"
      },
      "sources": [],
      "courseSources": []
@@ -447,59 +293,37 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Configuración tipada con @ConfigurationProperties",
+     "title": "Configuración tipada y validación fail-fast con @ConfigurationProperties",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-configuracion-tipada-con-configurationproperties"
+      "fragment": "tema-1-configuracion-tipada-y-validacion-fail-fast-con-configurationproperties"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Fallar rápido al arranque (Fail-fast)",
+     "title": "Spring Boot Actuator: probes /health/liveness, /readiness y exposición segura",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-fallar-rapido-al-arranque-fail-fast"
+      "fragment": "tema-2-spring-boot-actuator-probes-health-liveness-readiness-y-exposicion-segura"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Manejo global de errores y FailureAnalyzer",
+     "title": "Métricas de negocio con Micrometer y logs estructurados con MDC",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-manejo-global-de-errores-y-failureanalyzer"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Actuator, Micrometer y sondas liveness/readiness",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 4,
-      "fragment": "tema-4-actuator-micrometer-y-sondas-liveness-readiness"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Logging estructurado en producción",
-     "status": "actual",
-     "current": {
-      "module": "7",
-      "order": 5,
-      "fragment": "tema-5-logging-estructurado-en-produccion"
+      "fragment": "tema-3-metricas-de-negocio-con-micrometer-y-logs-estructurados-con-mdc"
      },
      "sources": [],
      "courseSources": []
@@ -510,103 +334,37 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 9,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Scheduling y tareas periódicas en múltiples réplicas",
+     "title": "AOP y proxies: cómo interceptar métodos con @Aspect y @Around",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-scheduling-y-tareas-periodicas-en-multiples-replicas"
+      "fragment": "tema-1-aop-y-proxies-como-interceptar-metodos-con-aspect-y-around"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Eventos locales y `@TransactionalEventListener`",
+     "title": "Eventos locales desacoplados con @TransactionalEventListener(AFTER_COMMIT)",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-eventos-locales-y-transactionaleventlistener"
+      "fragment": "tema-2-eventos-locales-desacoplados-con-transactionaleventlistener-after-commit"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Correo con Spring Mail y entrega recuperable",
+     "title": "Tareas programadas (@Scheduled) y coordinación multi-réplica",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-correo-con-spring-mail-y-entrega-recuperable"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Caché multinivel con Spring Cache, Caffeine y Redis",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 4,
-      "fragment": "tema-4-cache-multinivel-con-spring-cache-caffeine-y-redis"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Fronteras de protocolo y SOAP sin contaminar el dominio",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 5,
-      "fragment": "tema-5-fronteras-de-protocolo-y-soap-sin-contaminar-el-dominio"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "HTTP Service Clients declarativos (`@HttpExchange` / `@ImportHttpServices`)",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 6,
-      "fragment": "tema-6-http-service-clients-declarativos-httpexchange-importhttpservices"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Spring AI: `ChatClient` y Tools con autorización fuera del modelo",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 7,
-      "fragment": "tema-7-spring-ai-chatclient-y-tools-con-autorizacion-fuera-del-modelo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "RAG seguro con filtrado por ACL en recuperación",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 8,
-      "fragment": "tema-8-rag-seguro-con-filtrado-por-acl-en-recuperacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Model Context Protocol (MCP) con Spring AI",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 9,
-      "fragment": "tema-9-model-context-protocol-mcp-con-spring-ai"
+      "fragment": "tema-3-tareas-programadas-scheduled-y-coordinacion-multi-replica"
      },
      "sources": [],
      "courseSources": []
@@ -617,48 +375,37 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "@Async y ejecutores con límites reales",
+     "title": "Consumir APIs externas con RestClient moderno y timeouts reales",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-async-y-ejecutores-con-limites-reales"
+      "fragment": "tema-1-consumir-apis-externas-con-restclient-moderno-y-timeouts-reales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El bug clásico de la autoinvocación (Self-invocation)",
+     "title": "Acelerar lecturas con @Cacheable, @CacheEvict y TTL en Redis",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-el-bug-clasico-de-la-autoinvocacion-self-invocation"
+      "fragment": "tema-2-acelerar-lecturas-con-cacheable-cacheevict-y-ttl-en-redis"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Locks, semáforos y propagación de MDC",
+     "title": "Reintentos seguros solo en operaciones idempotentes",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-locks-semaforos-y-propagacion-de-mdc"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Resiliencia declarativa y límites de concurrencia",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 4,
-      "fragment": "tema-4-resiliencia-declarativa-y-limites-de-concurrencia"
+      "fragment": "tema-3-reintentos-seguros-solo-en-operaciones-idempotentes"
      },
      "sources": [],
      "courseSources": []
@@ -669,48 +416,37 @@
    "id": "10",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Productor, consumidor y claves de partición",
+     "title": "Activar Virtual Threads en Spring Boot 3.2+ con una sola propiedad",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-productor-consumidor-y-claves-de-particion"
+      "fragment": "tema-1-activar-virtual-threads-en-spring-boot-3-2-con-una-sola-propiedad"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Idempotencia, reintentos y DLT",
+     "title": "Tareas asíncronas con @Async y ejecutores acotados",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-idempotencia-reintentos-y-dlt"
+      "fragment": "tema-2-tareas-asincronas-con-async-y-ejecutores-acotados"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Outbox, inbox y duplicados reales",
+     "title": "Propagar contexto de trazabilidad (MDC) hacia hilos @Async con TaskDecorator",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-outbox-inbox-y-duplicados-reales"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Evolución de esquemas y Schema Registry",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 4,
-      "fragment": "tema-4-evolucion-de-esquemas-y-schema-registry"
+      "fragment": "tema-3-propagar-contexto-de-trazabilidad-mdc-hacia-hilos-async-con-taskdecorator"
      },
      "sources": [],
      "courseSources": []
@@ -721,48 +457,37 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Colas, trabajo asíncrono y consumidores",
+     "title": "Declarar Exchanges, Colas y Bindings con Spring AMQP",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-colas-trabajo-asincrono-y-consumidores"
+      "fragment": "tema-1-declarar-exchanges-colas-y-bindings-con-spring-amqp"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "RabbitMQ: exchanges, routing, ACK y DLQ",
+     "title": "Consumidores fiables con @RabbitListener, prefetch y Dead Letter Queue",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-rabbitmq-exchanges-routing-ack-y-dlq"
+      "fragment": "tema-2-consumidores-fiables-con-rabbitlistener-prefetch-y-dead-letter-queue"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "JMS y mensajería empresarial",
+     "title": "Confirmaciones del publicador (Publisher Confirms) y garantías reales",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-jms-y-mensajeria-empresarial"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Spring Cloud Stream: binding de mensajería sin acoplarse al broker",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 4,
-      "fragment": "tema-4-spring-cloud-stream-binding-de-mensajeria-sin-acoplarse-al-broker"
+      "fragment": "tema-3-confirmaciones-del-publicador-publisher-confirms-y-garantias-reales"
      },
      "sources": [],
      "courseSources": []
@@ -776,34 +501,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Jobs, steps y chunk processing",
+     "title": "Productor y consumidor Spring Kafka con clave de partición",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-jobs-steps-y-chunk-processing"
+      "fragment": "tema-1-productor-y-consumidor-spring-kafka-con-clave-de-particion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Reintentos, skip e idempotencia en batch",
+     "title": "Consumidor idempotente, reintentos no bloqueantes (@RetryableTopic) y DLT",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-reintentos-skip-e-idempotencia-en-batch"
+      "fragment": "tema-2-consumidor-idempotente-reintentos-no-bloqueantes-retryabletopic-y-dlt"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Scheduling, parámetros y operación",
+     "title": "Transactional Outbox: eliminar la escritura dual entre PostgreSQL y Kafka",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-scheduling-parametros-y-operacion"
+      "fragment": "tema-3-transactional-outbox-eliminar-la-escritura-dual-entre-postgresql-y-kafka"
      },
      "sources": [],
      "courseSources": []
@@ -814,48 +539,37 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Mono, Flux y backpressure",
+     "title": "Modelo Job, Step y Chunk Processing (Reader -> Processor -> Writer)",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-mono-flux-y-backpressure"
+      "fragment": "tema-1-modelo-job-step-y-chunk-processing-reader-processor-writer"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "WebFlux, controladores y endpoints funcionales",
+     "title": "Tolerancia a fallos: faultTolerant, skipLimit y retryLimit",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-webflux-controladores-y-endpoints-funcionales"
+      "fragment": "tema-2-tolerancia-a-fallos-faulttolerant-skiplimit-y-retrylimit"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "R2DBC y persistencia reactiva",
+     "title": "Parámetros de ejecución (JobParameters) y pruebas con JobLauncherTestUtils",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-r2dbc-y-persistencia-reactiva"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Cuándo NO usar reactive",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 4,
-      "fragment": "tema-4-cuando-no-usar-reactive"
+      "fragment": "tema-3-parametros-de-ejecucion-jobparameters-y-pruebas-con-joblaunchertestutils"
      },
      "sources": [],
      "courseSources": []
@@ -869,34 +583,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Esquema, queries y mutations",
+     "title": "Mono, Flux, operadores reactivos y la regla de oro de no bloquear",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-esquema-queries-y-mutations"
+      "fragment": "tema-1-mono-flux-operadores-reactivos-y-la-regla-de-oro-de-no-bloquear"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "DataLoader, N+1 y paginación",
+     "title": "Persistencia reactiva con R2DBC y WebClient no bloqueante",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-dataloader-n-1-y-paginacion"
+      "fragment": "tema-2-persistencia-reactiva-con-r2dbc-y-webclient-no-bloqueante"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Seguridad, errores y testing",
+     "title": "Probar secuencias reactivas sin Thread.sleep usando StepVerifier",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 3,
-      "fragment": "tema-3-seguridad-errores-y-testing"
+      "fragment": "tema-3-probar-secuencias-reactivas-sin-thread-sleep-usando-stepverifier"
      },
      "sources": [],
      "courseSources": []
@@ -910,34 +624,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Arquitectura hexagonal: puertos con tipos del dominio",
+     "title": "Esquema tipado (.graphqls), @QueryMapping y @MutationMapping",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 1,
-      "fragment": "tema-1-arquitectura-hexagonal-puertos-con-tipos-del-dominio"
+      "fragment": "tema-1-esquema-tipado-graphqls-querymapping-y-mutationmapping"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "C4 y ADR: documentar estructura y decisiones",
+     "title": "Evitar el problema N+1 en GraphQL con @BatchMapping (DataLoader)",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 2,
-      "fragment": "tema-2-c4-y-adr-documentar-estructura-y-decisiones"
+      "fragment": "tema-2-evitar-el-problema-n-1-en-graphql-con-batchmapping-dataloader"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Spring Modulith y verificación de fronteras",
+     "title": "Seguridad por campo y pruebas rápidas con @GraphQlTest",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 3,
-      "fragment": "tema-3-spring-modulith-y-verificacion-de-fronteras"
+      "fragment": "tema-3-seguridad-por-campo-y-pruebas-rapidas-con-graphqltest"
      },
      "sources": [],
      "courseSources": []
@@ -948,48 +662,37 @@
    "id": "16",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "OAuth2 y OpenID Connect (OIDC) con Spring Security",
+     "title": "Prevenir BOLA/IDOR con @EnableMethodSecurity y @PreAuthorize por propietario",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 1,
-      "fragment": "tema-1-oauth2-y-openid-connect-oidc-con-spring-security"
+      "fragment": "tema-1-prevenir-bola-idor-con-enablemethodsecurity-y-preauthorize-por-propietario"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Autorización por recurso y método con @PreAuthorize",
+     "title": "Flujo OAuth 2.1 + OIDC con PKCE y separación de roles",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 2,
-      "fragment": "tema-2-autorizacion-por-recurso-y-metodo-con-preauthorize"
+      "fragment": "tema-2-flujo-oauth-2-1-oidc-con-pkce-y-separacion-de-roles"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "SAML 2.0 y hardening profesional de secretos",
+     "title": "Secretos rotables, cabeceras de endurecimiento y cero credenciales en Git",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 3,
-      "fragment": "tema-3-saml-2-0-y-hardening-profesional-de-secretos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tokenización de datos de tarjeta y reducción de PCI DSS",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 4,
-      "fragment": "tema-4-tokenizacion-de-datos-de-tarjeta-y-reduccion-de-pci-dss"
+      "fragment": "tema-3-secretos-rotables-cabeceras-de-endurecimiento-y-cero-credenciales-en-git"
      },
      "sources": [],
      "courseSources": []
@@ -1000,59 +703,37 @@
    "id": "17",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Fat JAR vs imágenes Docker por capas",
+     "title": "Arquitectura Hexagonal práctica y Spring Modulith sin burocracia",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 1,
-      "fragment": "tema-1-fat-jar-vs-imagenes-docker-por-capas"
+      "fragment": "tema-1-arquitectura-hexagonal-practica-y-spring-modulith-sin-burocracia"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "GraalVM Native Image",
+     "title": "Contenedores Docker por capas (Layertools) sin root y arranque rápido",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 2,
-      "fragment": "tema-2-graalvm-native-image"
+      "fragment": "tema-2-contenedores-docker-por-capas-layertools-sin-root-y-arranque-rapido"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "AOT Cache (Project Leyden / JDK 25) y CRaC",
+     "title": "Arranque ultrarrápido: CDS en Spring Boot vs GraalVM Native Image",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 3,
-      "fragment": "tema-3-aot-cache-project-leyden-jdk-25-y-crac"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Health checks separados para Kubernetes (`liveness`, `readiness`, `startup`)",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 4,
-      "fragment": "tema-4-health-checks-separados-para-kubernetes-liveness-readiness-startup"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Imágenes OCI con Buildpacks (`spring-boot:build-image`)",
-     "status": "actual",
-     "current": {
-      "module": "17",
-      "order": 5,
-      "fragment": "tema-5-imagenes-oci-con-buildpacks-spring-boot-build-image"
+      "fragment": "tema-3-arranque-ultrarrapido-cds-en-spring-boot-vs-graalvm-native-image"
      },
      "sources": [],
      "courseSources": []
@@ -1063,48 +744,37 @@
    "id": "18",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Diseño del dominio y contratos",
+     "title": "Integración de dominio, API REST validada y persistencia Flyway",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 1,
-      "fragment": "tema-1-diseno-del-dominio-y-contratos"
+      "fragment": "tema-1-integracion-de-dominio-api-rest-validada-y-persistencia-flyway"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Persistencia, transacciones y migraciones",
+     "title": "Checklist de seguridad, observabilidad y resiliencia antes de producción",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 2,
-      "fragment": "tema-2-persistencia-transacciones-y-migraciones"
+      "fragment": "tema-2-checklist-de-seguridad-observabilidad-y-resiliencia-antes-de-produccion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Seguridad, observabilidad y resiliencia",
+     "title": "Evaluación final y transición natural a Microservicios con Spring Boot",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 3,
-      "fragment": "tema-3-seguridad-observabilidad-y-resiliencia"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Smoke end-to-end y entrega reproducible",
-     "status": "actual",
-     "current": {
-      "module": "18",
-      "order": 4,
-      "fragment": "tema-4-smoke-end-to-end-y-entrega-reproducible"
+      "fragment": "tema-3-evaluacion-final-y-transicion-natural-a-microservicios-con-spring-boot"
      },
      "sources": [],
      "courseSources": []

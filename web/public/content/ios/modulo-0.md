@@ -26,13 +26,11 @@ el modelo de propiedad que Swift 6 permite escribir de forma explícita.
 asociados y protocolos) → Tema 4 (closures, colecciones y genéricos) → Tema 5 (ownership y tipos `~Copyable`) →
 Proyecto 37.
 
-**Qué necesitas saber antes:** este es el primer módulo del curso de iOS. Necesitas manejar una terminal (cambiar de
-carpeta, ejecutar una orden) y haber programado antes en algún lenguaje: variables, funciones, condicionales y
-ciclos. No hace falta saber nada de Swift.
+**Qué necesitas saber antes:** este es el primer módulo del curso de iOS y puedes empezarlo desde cero en Swift con una terminal básica.
 
-**Qué no se repite:** la sintaxis básica (`let`, `var`, `if`, `for`, funciones) se usa sin explicarla: la
-documentación oficial *The Swift Programming Language* la cubre bien. La concurrencia (`async`, actores, `Sendable`)
-es el Módulo 4; aquí solo aparece `Sendable` en las declaraciones, sin explicarlo todavía.
+> **Antes de seguir — Sintaxis base de Swift en 30 segundos:** `let` declara una constante inmutable (`let sku = "CAF-01"`), `var` una variable editable (`var stock = 5`), `func` define funciones y los bloques usan `{ ... }`. Con eso en mente entenderás cada tema sin necesidad de salir del libro a documentación externa.
+
+**Alcance progresivo:** en este capítulo trabajamos Swift puro paso a paso en la terminal antes de dibujar pantallas con SwiftUI en el Módulo 1; la concurrencia avanzada (`async`/`await` y actores) llega más adelante en el Módulo 4.
 
 **Prepara el proyecto:**
 
@@ -88,6 +86,8 @@ ios0/
 └── mac.sh                       lo que se ejecuta en la Mac
 ```
 
+
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Aplicación del repartidor iOS**. Crea tu espacio de trabajo con `mkdir -p ~/labs/ios/m0 && cd ~/labs/ios/m0` (herramientas base: Swift); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
 
 ## Aprende construyendo
 
@@ -515,6 +515,9 @@ vale `nil`, porque el teléfono está vacío; por eso la demostración usa `?? 0
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m0` · Archivo/entorno `Package.swift` · Estado previo: arrancas limpio en `~/labs/ios/m0` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+
 
 #### Paso 1 · Crea el paquete
 Crea `nucleo/` con el `Package.swift` de arriba y el archivo `.swift-format`. Comprueba con `swift build`.
@@ -962,6 +965,9 @@ Respuesta: no compilaría: `cargar` tendría que ser `mutating`, y `mismaMoto` e
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m0` · Archivo/entorno `Valores.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m0` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Escribe los tipos
 Crea `Valores.swift` con `Paquete`, `Vehiculo` y `direccion`.
@@ -1419,6 +1425,9 @@ porque no analiza las condiciones de `where`. Por eso la prueba `describeCadaEst
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m0` · Archivo/entorno `Package.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m0` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Escribe el `enum`
 Crea `Estados.swift` con `MotivoFallo`, `EstadoEnvio` y `describir`.
@@ -1883,6 +1892,9 @@ les pasa a la función `clave` y se copian al arreglo resultado: no se comparan,
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m0` · Archivo/entorno `Colecciones.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m0` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Escribe las funciones de colección
 Crea `Colecciones.swift` con `pendientesPorBarrio`, `kilos`, `guiasValidas`, `losMayores`, `Pagina` y `paginar`.
@@ -2390,6 +2402,9 @@ reintentar, `canjear` podría devolver el código cuando falla (por ejemplo, un 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m0` · Archivo/entorno `t5_discard.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/ios/m0` · Ejecución: `swift run`.
+
+
 #### Paso 1 · Escribe el tipo
 Crea `Firma.swift` con `CodigoEntrega`, `Comprobante`, `Registro` y las dos funciones libres.
 
@@ -2566,3 +2581,5 @@ trae Xcode (`Testing Library Version: 2403`) sobre `arm64e-apple-macos14.0`; en 
 `class`, `enum` o `~Copyable`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Modelo de dominio usando structs, enums con valores asociados y sin force-unwrap* en `~/labs/ios/m0`. En el [Módulo 1: SwiftUI](/curso/ios/1) tomarás exactamente esta base para construir **SwiftUI: vistas y layout declarativo**.

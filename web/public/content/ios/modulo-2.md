@@ -44,6 +44,8 @@ Igual que en el Módulo 1: `nucleo/` (sin SwiftUI, con un ejecutable `Rastreo`),
 `nucleo/Sources/Nucleo` a `app/App/Nucleo` y `Captura.swift` a `app/Pruebas/`.
 
 
+> **De dónde venimos:** En el [Módulo 1: SwiftUI](/curso/ios/1) cerraste *Pantalla SwiftUI compuesta a partir de al menos 3 vistas reutilizables propias*. Ahora abres `~/labs/ios/m2` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Estado y data flow**.
+
 ## Aprende construyendo
 
 
@@ -537,6 +539,9 @@ después la ruta avanzara a 4, se quedaría en 3.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m2` · Archivo/entorno `errores/t1-sin-state.swift` · Estado previo: arrancas limpio en `~/labs/ios/m2` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+
+
 #### Paso 1 · Provoca el error en Swift puro
 En `linux/`, compila `vista-inmutable.swift` con `swiftc -typecheck`. Agrega `mutating` y vuelve a compilar.
 
@@ -934,6 +939,9 @@ campo `paquetes`.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m2` · Archivo/entorno `Entrega.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m2` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Escribe la entrega
 Crea `Entrega.swift` y sus pruebas en el núcleo; ejecuta `swift test`.
@@ -1717,6 +1725,9 @@ almacenada aparte.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m2` · Archivo/entorno `linux/macro.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m2` · Ejecución: `swift run`.
+
+
 #### Paso 1 · El modelo y el rastreo
 Crea `RutaDelDia.swift` y `Rastreo/main.swift`; ejecuta `swift build` y `.build/debug/Rastreo`.
 
@@ -2322,6 +2333,9 @@ más cerca que `PantallaEntorno`.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m2` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m2` · Ejecución: `PASOS="${PASOS:-pruebas}"`.
+
+
 #### Paso 1 · La unidad en el núcleo
 Crea `UnidadPeso.swift` y su prueba; ejecuta `swift test`.
 
@@ -2484,3 +2498,5 @@ ls "$SALIDA" > "$SALIDA/_archivos.txt"
 qué.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Formulario con estado compartido entre vistas padre/hijo usando @Binding* en `~/labs/ios/m2`. En el [Módulo 3: Navegación](/curso/ios/3) tomarás exactamente esta base para construir **Navegación**.

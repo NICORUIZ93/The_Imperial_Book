@@ -1,6 +1,8 @@
 # Módulo 10: Testing en Angular
 
 
+> **De dónde venimos:** En el [Módulo 9: Estado](/curso/angular/9) cerraste *Store de estado propio basado en signals para una feature con varias vistas*. Ahora abres `~/labs/angular/m10` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Testing en Angular**.
+
 ## Aprende construyendo
 
 
@@ -84,6 +86,9 @@ describe('Tarjeta', () => {
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m10` · Archivo/entorno `src/app/tarjeta.ts` · Estado previo: arrancas limpio en `~/labs/angular/m10` tras completar la preparación inicial del capítulo · Ejecución: `npx -y @angular/cli@22 new demo-testbed --standalone --skip-git --defaults`.
+
 ```
 ┌──────────────┐   setInput('titulo','Hola')   ┌──────────────────┐
 │ fixture         │ ──────────────────────────────▶│ componentRef       │
@@ -260,6 +265,9 @@ it('emite el evento al hacer click', async () => {
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m10` · Archivo/entorno `boton-entrega.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m10` · Ejecución: `npm install @testing-library/angular @testing-library/user-event --save-dev`.
+
 ```
 ┌───────────────────────────┐   renombrar .boton-interno   ┌────────┐
 │ query por selector CSS       │ ─────────────────────────────▶│ ROTA    │
@@ -429,6 +437,9 @@ Al finalizar podrás confirmar, con `HttpTestingController` real, tanto una resp
 **Conocimiento previo:** Módulo 7 de este track (`HttpTestingController`); Temas 1-2 de este módulo.
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m10` · Archivo/entorno `.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m10` · Ejecución: `npx tsx .spec.ts`.
+
 1. Configura el `TestBed` del servicio con `providers: [provideHttpClient(), provideHttpClientTesting()]` e inyecta tanto tu servicio como `HttpTestingController`.
 2. En el caso exitoso, llama a `servicio.cargarUsuarios().subscribe(...)`, captura la petición con `const req = httpMock.expectOne('/api/usuarios')`, responde con `req.flush([{ id: 1, nombre: 'Ana' }])` y comprueba los datos recibidos.
 3. En el caso de error, repite el flujo y responde con `req.flush(null, { status: 500, statusText: 'Error' })` para validar cómo el servicio captura o propaga el fallo, ejecutando `httpMock.verify()` en `afterEach`.
@@ -513,6 +524,9 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m10` · Archivo/entorno `.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m10` · Ejecución: `mkdir angular-material && cd angular-material`.
+
 
 ```bash
 mkdir angular-material && cd angular-material
@@ -636,3 +650,5 @@ Intermedio. En el test `Tablero con Angular Material`, ¿qué clase del CDK se u
 **Respuesta esperada:** TestbedHarnessEnvironment
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de pruebas de componentes y servicios con cobertura razonable* en `~/labs/angular/m10`. En el [Módulo 11: Performance y SSR](/curso/angular/11) tomarás exactamente esta base para construir **Performance, SSR y zoneless**.

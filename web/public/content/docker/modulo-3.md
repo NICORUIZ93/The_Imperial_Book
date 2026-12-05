@@ -1,39 +1,44 @@
-# Módulo 3: Redes internas, endurecimiento de contenedores y BuildKit
+# Módulo 3: Redes en Docker: Bridge, DNS embebido, aislamiento y diagnóstico
 
-> Aísla contenedores por segmento de red, ejecuta procesos sin privilegios de `root` ni capacidades peligrosas, y aprovecha BuildKit para caché persistente de paquetes y secretos sin dejar huella en ninguna capa.
+> **Tu punto de partida real:** Ya empaquetas imágenes limpias y gestionas persistencia sin perder datos. Ahora resolverás uno de los errores más comunes de principiantes ("¿por qué `localhost` no conecta mi API con PostgreSQL?"): dominarás las redes virtuales de Docker, el DNS interno automático, la publicación segura de puertos y redes `internal` aisladas.
+
+> **De dónde venimos:** En el [Módulo 2: Volúmenes y permisos](/curso/docker/2) cerraste *Estrategia de persistencia, corrección de ownership UID/GID y respaldo restaurable verificado*. Ahora abres `~/labs/docker/m3` dentro del proyecto **Pila contenerizada de Tienda Aurora** para dar el siguiente paso lógico: **Redes en Docker: Bridge, DNS embebido, aislamiento y diagnóstico**.
 
 ## Aprende construyendo
 
-### Tema 1: Redes Docker, DNS embebido y aislamiento backend-frontend · Intermedio · 35 min
+### Tema 1: Por qué `localhost` falla entre contenedores: red `bridge` por defecto vs red de usuario · Aplicación · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- distinguir la red `bridge` por defecto (sin DNS automático por nombre) de una red bridge definida por el usuario;
-- aislar la base de datos en una red `internal: true` sin salida a internet;
-- diagnosticar conectividad y puertos expuestos entre contenedores con `docker network inspect`.
+- explicar por qué `localhost` dentro de un contenedor apunta al **propio contenedor**, no a tu computadora ni a otros contenedores vecinos;
+- crear una red `bridge` definida por el usuario (`docker network create`) con **DNS embebido automático**;
+- comparar la red `bridge` por defecto (sin resolución por nombre) frente a redes propias.
 
-> **Problema real:** publicas el puerto `5432` de PostgreSQL con `ports: ["5432:5432"]` en `docker-compose.yml` "para probar rápido"; en producción ese servicio queda escuchando en `0.0.0.0:5432` directo hacia internet, exponiendo la base fuera del firewall de Docker.
+> **Antes de seguir:** Cada contenedor recibe su propia tarjeta de red virtual aislada (su propio *network namespace*). Por eso `127.0.0.1` dentro del contenedor `api` busca servicios únicamente dentro de `api`.
 
-> **Modelo mental:** cada red bridge creada por el usuario actúa como un switch virtual privado con servidor DNS integrado (`127.0.0.11`). Si el proxy web vive en `public_net` + `private_net`, y PostgreSQL vive solo en `private_net` con `internal: true`, el frontend ve al proxy, el proxy ve la base, y nadie desde fuera alcanza la base ni el puerto necesita exponerse al host.
+> **Problema real:** Levantas `mi-postgres` en un contenedor y `mi-api` en otro; configuras `DB_HOST=localhost` o `DB_HOST=127.0.0.1` y tu API falla con `ECONNREFUSED 127.0.0.1:5432`, aunque PostgreSQL está vivo y escuchando felizmente en el contenedor vecino.
+
+> **Modelo mental:** Cada contenedor vive en su propia habitación con teléfono propio. Marcar `127.0.0.1` es llamarse al interfono de tu propia habitación. Si metes ambos contenedores dentro de una **red virtual creada por ti** (`docker network create red-app`), Docker instala una centralita DNS automática (`127.0.0.11`) donde marcar **`--name` (`mi-postgres`)** conecta directo sin saber ninguna IP.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Host["Host / Internet"] -->|"puerto 80:8080"| Proxy["API / Proxy (red_publica + red_datos)"]
-  Proxy -->|"DNS interno: db:5432"| DB["PostgreSQL (solo red_datos, internal: true)"]
+  API["Contenedor api (--network red-app)"] -->|"Consulta DNS interno: db"| DNS["Docker Embedded DNS (127.0.0.11)"]
+  DNS -->|"Resuelve IP privada (ej. 172.18.0.3)"| API
+  API -->|"TCP db:5432 directo dentro de red-app"| DB["Contenedor db (--network red-app)"]
 ```
 
-1. El tráfico externo entra desde el host o internet únicamente hacia el puerto publicado (`80:8080`) del servicio **API / Proxy**, que actúa como frontera al estar conectado tanto a `red_publica` como a `red_datos`.
-2. Desde allí, el proxy consulta a **PostgreSQL** usando el DNS embebido (`db:5432`) a través de `red_datos`, donde la base de datos vive aislada.
-3. Como `red_datos` declara `internal: true` (sin puerta de enlace exterior) y PostgreSQL omite `ports:`, la base nunca queda expuesta en `0.0.0.0:5432` ni tiene salida no autorizada a internet.
+1. **Red `bridge` por defecto:** Si no pasas `--network`, todos caen en una red heredada donde **no** funciona el DNS por nombre (solo IPs efímeras).
+2. **Red definida por el usuario (`docker network create red-app`):** Activa DNS automático por nombre de contenedor (`--name`) y permite conectar/desconectar contenedores en vivo.
+3. **Resolución automática:** Desde `api`, conectar a `postgres:5432` siempre apunta a la IP vigente del contenedor llamado `postgres`, incluso si lo recreas y su IP cambia.
 
 #### Glosario del tema
-- **User-defined bridge:** red virtual creada explícitamente (`docker network create` o Compose) que habilita resolución DNS automática por nombre de servicio o alias.
-- **Red `internal: true`:** red Docker sin puerta de enlace exterior, garantizando que bases de datos o colas internas no tengan tráfico entrante ni saliente hacia internet.
+- **User-defined bridge network:** Red virtual creada con `docker network create` que proporciona aislamiento entre proyectos y resolución DNS automática por nombre de contenedor.
+- **Docker Embedded DNS (`127.0.0.11`):** Servidor DNS interno inyectado automáticamente en contenedores unidos a redes propias para traducir nombres de servicio/contenedor a su IP virtual.
 
 </details>
 
@@ -41,69 +46,70 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Declara dos redes separadas en `docker-compose.yml` eliminando `ports:` en la base de datos:
 
-```yaml
-services:
-  api:
-    image: nginx:alpine
-    ports:
-      - "127.0.0.1:8080:80"
-    networks:
-      - borde
-      - privada
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m3` · Archivo/entorno terminal en `~/labs/docker/m3` · Estado previo: arrancas limpio en `~/labs/docker/m3` tras completar la preparación inicial del capítulo · Ejecución: `docker network create lab-net`.
 
-  postgres:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_PASSWORD: demo
-    networks:
-      - privada
+Crea una red dedicada `lab-net`, levanta un servicio `web-interna` y comprueba desde un segundo contenedor cómo resuelve por nombre sin exponer puertos al host:
 
-networks:
-  borde:
-  privada:
-    internal: true
+```bash
+docker network create lab-net
+docker run -d --rm --name web-interna --network lab-net nginx:alpine
+docker run --rm --network lab-net alpine:3.20 sh -c 'apk add -q --no-cache curl && curl -sI http://web-interna | head -n 3'
+docker stop web-interna && docker network rm lab-net
 ```
 
-> **Trampa común:** enlazar puertos en Docker sin prefijo de IP (`- "5432:5432"` en vez de `- "127.0.0.1:5432:5432"`). Docker inyecta reglas en `iptables` antes que muchos firewalls locales como `ufw`, exponiendo el puerto al exterior salvo que restringas la interfaz a `127.0.0.1`.
+> **Salida esperada:** El segundo contenedor (`alpine`) resuelve el nombre lógico `http://web-interna` dentro de `lab-net` e imprime `HTTP/1.1 200 OK`, ¡a pesar de no haber usado `-p`!
+
+> **Trampa común:** Hardcodear la IP interna (`172.18.0.2`) inspeccionada con `docker inspect` dentro de la configuración de tu app. Apenas reinicies o recrees el contenedor en otro orden, recibirá `172.18.0.4` y toda la conexión se romperá. Usa siempre el nombre DNS lógico.
+
+> **Si algo falla:**
+> - **`could not resolve host: web-interna`:** Uno de los dos contenedores quedó fuera de `lab-net` (en la red por defecto `bridge`). Verifica con `docker network inspect lab-net`.
+
+> **Dudas frecuentes:**
+> - *¿Desde mi contenedor puedo alcanzar un servicio que corre directo en mi Mac/Windows (fuera de Docker), como un Ollama o Postgres local?* Sí, en Docker Desktop usa el hostname especial `host.docker.internal` (y en Linux añade `--add-host=host.docker.internal:host-gateway`).
 
 #### Ejercicio verificable 1
-En Docker Compose, ¿qué propiedad bajo la definición de una red impide que los contenedores conectados únicamente a ella accedan o sean alcanzados desde redes externas o internet?
+Si tu API y tu base de datos corren en dos contenedores dentro de la red `mi-red` y la base tiene `--name postgres-dev`, ¿qué `DB_HOST` debe usar la API para conectarse sin depender de IPs cambiantes?
 
-**Respuesta esperada:** internal: true|internal
+**Respuesta esperada:** postgres-dev
 </details>
 
-### Tema 2: Seguridad en ejecución: `USER`, `cap_drop`, `read_only` y límites de recursos · Avanzado · 40 min
+### Tema 2: Modos `host`, `none`, publicación segura (`127.0.0.1`) e `internal: true` · Integración · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- configurar usuario no privilegiado (`USER nonroot`) dentro del `Dockerfile` y en tiempo de ejecución;
-- eliminar todas las capacidades Linux del kernel (`--cap-drop=ALL`) y reactivar solo lo mínimo imprescindible;
-- proteger el contenedor contra modificaciones en disco (`--read-only`) y bombas fork (`--pids-limit`).
+- distinguir los modos de red `bridge`, `host`, `none` y redes privadas **`--internal`**;
+- evitar exponer puertos de desarrollo o bases de datos a internet publicando solo en `127.0.0.1:puerto:puerto`;
+- aislar capas internas para que el proxy vea a la API y la API vea a PostgreSQL sin salida directa hacia internet.
 
-> **Problema real:** un atacante explota una vulnerabilidad en un endpoint de subida de archivos dentro de un contenedor ejecutándose como `root` (`UID 0`); logra descargar binarios adicionales a `/usr/local/bin` y escribir un script persistente dentro del contenedor.
+> **Antes de seguir:** Publicar `-p 5432:5432` equivale en realidad a `-p 0.0.0.0:5432:5432`: abre el puerto en **todas** las tarjetas de red del servidor, incluyendo su IP pública de internet!
 
-> **Modelo mental:** un contenedor no es una máquina virtual completa: comparte el kernel del host. Si corre como `root` con el sistema de archivos grabable y todas las capacidades Linux activas, cualquier vulnerabilidad en tu app corre con el máximo permiso posible dentro de ese espacio de nombres. Endurecerlo implica quitar escritura en rootfs (`read_only`), usar un `UID >= 1000` y quitar todas las capabilities (`cap_drop: ALL`).
+> **Problema real:** Un desarrollador publica `-p 6379:6379` para probar Redis en un VPS de pruebas protegido con `ufw deny 6379`; días después descubre el Redis comprometido porque Docker inyecta reglas de `iptables` en la cadena `DOCKER` antes que `ufw`, exponiendo Redis públicamente.
+
+> **Modelo mental:** En producción aplica **segmentación en capas**:
+> 1. Lo único que escucha puertos hacia afuera (idealmente tras HTTPS/reverse proxy o en `127.0.0.1`) es el borde (`proxy` / `api`).
+> 2. La base de datos y la caché viven en una red **`--internal`** (sin gateway hacia internet y sin ningún `-p` publicado al host).
+> 3. Si un contenedor auxiliar jamás necesita red (por ejemplo procesar PDFs locales no confiables), ponle `--network none`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Run["docker run endurecido"] --> Uid["--user 10001:10001 (sin root)"]
-  Run --> Cap["--cap-drop=ALL + no-new-privileges"]
-  Run --> RO["--read-only + tmpfs /tmp"]
-  Run --> Lim["--memory=256m --cpus=1 --pids-limit=100"]
+  Client["Navegador / NGINX Host"] -->|"127.0.0.1:8080:80"| Proxy["API / Proxy (red_borde + red_datos)"]
+  Proxy -->|"DNS: db:5432"| DB["PostgreSQL (solo red_datos --internal)"]
+  Batch["Contenedor sandbox --network none"] -.->|"Sin interfaz eth0"| Zero["0 tráfico de red posible"]
 ```
 
-Un comando `docker run` endurecido aplica cuatro defensas simultáneas sobre el mismo kernel compartido del host. `--user 10001:10001` elimina la identidad `root`, mientras `--cap-drop=ALL` junto a `no-new-privileges` revocan capacidades del kernel e impiden escalaciones mediante binarios `setuid`. En paralelo, `--read-only` con `--tmpfs /tmp` inmoviliza el rootfs contra alteraciones en `/usr/local/bin` o `/etc`, y `--memory=256m --cpus=1 --pids-limit=100` imponen límites por *cgroups* que neutralizan fugas de RAM y bombas fork.
+1. **Publicación restringida (`127.0.0.1:8080:80`):** Solo tu propia máquina (o un NGINX/Caddy corriendo en el host) alcanza ese puerto.
+2. **Red `--internal`:** No crea puerta de salida (`default gateway`) hacia internet; si un atacante compromete un contenedor allí dentro, ni siquiera puede exfiltrar datos ni descargar binarios externos.
+3. **`--network none`:** Desactiva por completo el stack de red salvo loopback local `lo` para trabajos aislados de máximo riesgo.
 
 #### Glosario del tema
-- **Linux Capabilities:** subdivisión granular de privilegios de `root` (ej. `NET_BIND_SERVICE` para abrir puertos < 1024) que conviene eliminar con `ALL` salvo necesidad demostrada.
-- **`no-new-privileges`:** bandera de seguridad que impide a procesos hijos ganar privilegios adicionales mediante binarios `setuid` o capacidades de archivo.
+- **Red `--internal`:** Red virtual Docker que bloquea toda salida hacia internet o el resto de subredes externas manteniendo comunicación interna entre miembros.
+- **Network binding (`127.0.0.1` vs `0.0.0.0`):** Elección de interfaz al mapear un puerto con `-p`; `127.0.0.1` acepta tráfico únicamente desde la máquina anfitriona.
 
 </details>
 
@@ -111,59 +117,66 @@ Un comando `docker run` endurecido aplica cuatro defensas simultáneas sobre el 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Ejecuta un contenedor endurecido verificando su UID, capacidades activas y sistema de archivos de solo lectura:
+
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m3` · Archivo/entorno terminal en `~/labs/docker/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/docker/m3` · Ejecución: `docker network create --internal red-aislada`.
+
+Comprueba una red `--internal` verificando que resuelve comunicación entre contenedores vecinos pero bloquea pings externos hacia internet:
 
 ```bash
-docker run --rm \
-  --user 10001:10001 \
-  --read-only \
-  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-  --cap-drop=ALL \
-  --security-opt=no-new-privileges:true \
-  --pids-limit=64 \
-  --memory=128m \
-  alpine:3.20 sh -c 'id && touch /etc/prueba 2>&1 || true'
+docker network create --internal red-aislada
+docker run -d --rm --name db-sim --network red-aislada alpine:3.20 sleep 60
+docker run --rm --network red-aislada alpine:3.20 sh -c 'ping -c 1 db-sim && (ping -c 1 -W 2 1.1.1.1 || echo "Salida externa bloqueada OK")'
+docker stop db-sim && docker network rm red-aislada
 ```
 
-> **Trampa común:** configurar `USER appuser` en el `Dockerfile` pero no otorgar propiedad previa de las carpetas de logs o caché, haciendo que el contenedor aborte al arrancar con `Permission denied`; cuando uses `--read-only`, monta únicamente los directorios temporales necesarios con `--tmpfs` (`noexec,nosuid`).
+> **Salida esperada:** El ping a `db-sim` dentro de la red responde (`1 packets received`), mientras el ping externo a `1.1.1.1` falla imprimiendo `Salida externa bloqueada OK`.
+
+> **Trampa común:** Usar `--network host` indiscriminadamente para evitar configurar `-p`: en Linux elimina el aislamiento de red por completo (peligroso por colisiones de puertos y seguridad) y en Docker Desktop para macOS/Windows apunta a la VM interna en vez de la red real de tu laptop.
+
+> **Si algo falla:**
+> - **Contenedor en `red-aislada` no puede descargar paquetes con `apk add`:** Es exactamente el comportamiento esperado de `--internal`; todas las dependencias deben quedar instaladas antes durante `docker build` o usar otra red temporal.
+
+> **Dudas frecuentes:**
+> - *¿Puede un mismo contenedor estar conectado a dos redes Docker a la vez?* Sí: se usa `docker network connect <segunda_red> <contenedor>` (o listar ambas bajo `networks:` en Compose), típico para el proxy web puenteando `publica` e `interna`.
 
 #### Ejercicio verificable 2
-¿Qué par de banderas impiden en `docker run` que el proceso dentro del contenedor escriba en cualquier carpeta del rootfs de la imagen o retenga capacidades de `root`?
+¿Qué bandera de `docker network create` garantiza que los contenedores en esa red puedan comunicarse entre sí pero **no** tengan salida hacia internet?
 
-**Respuesta esperada:** --read-only y --cap-drop=ALL
+**Respuesta esperada:** --internal|internal
 </details>
 
-### Tema 3: BuildKit avanzado: cache mounts, secretos en build y `.dockerignore` · Avanzado · 35 min
+### Tema 3: Diagnóstico real de red y comunicación entre contenedores · Integración · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- acelerar builds de Node, Maven o Go montando caché persistente con `--mount=type=cache`;
-- usar tokens privados de registro en el `Dockerfile` con `--mount=type=secret` sin filtrarlos al historial de capas;
-- reducir el contexto enviado al daemon con un `.dockerignore` estricto.
+- inspeccionar IPs asignadas, subredes y contenedores miembros usando `docker network inspect`;
+- comprobar resolución DNS, conectividad de puerto TCP (`nc` / `curl`) sin ensuciar la imagen productiva de la app;
+- usar contenedores ligeros efímeros con `--network container:<otro>` para depurar imágenes mínimas `distroless`/`alpine` que no traen `curl` ni `bash`.
 
-> **Problema real:** pasas un token de npm privado con `ARG NPM_TOKEN` seguido de `RUN echo $NPM_TOKEN > ~/.npmrc && npm ci && rm ~/.npmrc`; aunque borres el archivo en una línea posterior o pongas `rm`, cualquier persona con la imagen ve el token en claro ejecutando `docker history --no-trunc`.
+> **Antes de seguir:** Las buenas imágenes de producción (`distroless`, `scratch`) **no traen** `sh`, `curl`, `ping` ni `nc` por seguridad. ¿Cómo depuras red dentro de ellas? Acoplas un contenedor temporal de diagnóstico al *mismo namespace de red*.
 
-> **Modelo mental:** las capas de una imagen Docker son acumulativas e inmutables: borrar un archivo en un `RUN` posterior solo añade una máscara encima, jamás elimina los bytes de la capa anterior. Los montajes `--mount=type=secret` inyectan el archivo temporalmente en memoria solo durante ese `RUN` específico y desaparecen antes de hacer commit de la capa.
+> **Problema real:** Tu contenedor `api` hecho en `distroless` falla conectándose a `postgres:5432`; intentas entrar con `docker exec -it api sh` y falla porque `distroless` no tiene ni shell ni herramientas de red. Quedas ciego sin poder comprobar si falla el DNS, el puerto o la contraseña.
+
+> **Modelo mental:** Con **`docker run --rm -it --network container:api nicolaka/netshoot`** (o `alpine`), enganchas una caja de herramientas temporal compartiendo exactamente la **misma interfaz de red** de `api`. Ves los mismos sockets abiertos, resuelves el mismo DNS y capturas paquetes sin instalar ni un byte en tu imagen de producción.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Host["Host .npmrc secreto"] -->|"--mount=type=secret,id=npmrc"| Build["RUN npm ci (BuildKit RAM temporal)"]
-  Cache["BuildKit cache /root/.npm"] -->|"--mount=type=cache"| Build
-  Build --> Img["Capa final: sin secreto en historia ni caché extra"]
+  Api["Contenedor api (distroless, sin shell)"] <-->|"Comparte network namespace (--network container:api)"| Debug["Contenedor efímero alpine/curl"]
+  Debug -->|"Comprueba DNS y TCP puerto"| Target["Servicio destino o Internet"]
 ```
 
-1. Durante `RUN npm ci`, **BuildKit** inyecta el archivo `.npmrc` del host únicamente en memoria temporal mediante `--mount=type=secret,id=npmrc` y enlaza la caché persistente `/root/.npm` con `--mount=type=cache`.
-2. Al concluir la instalación, ambos montajes se desmontan automáticamente antes de confirmar la nueva capa de la imagen.
-3. La capa resultante instala dependencias mucho más rápido sin engordar con cachés redundantes y evita el fallo clásico de filtrar credenciales privadas en `docker history --no-trunc` incluso tras ejecutar `rm`.
+1. **Inventario de red:** `docker network inspect <red>` lista la subred CIDR exacta y qué contenedores están conectados ahora mismo.
+2. **Pruebas desde fuera sin tocar la imagen:** En lugar de instalar `curl` en tu imagen final de producción, lánzalo desde un contenedor temporal en la misma red o usando `--network container:<nombre>`.
+3. **Verificación de escucha interna:** Muchas apps arrancan por defecto escuchando solo en `127.0.0.1:3000`; dentro de un contenedor eso impide que *otro contenedor o tu navegador vía `-p`* entre! Dentro del contenedor el servidor debe escuchar en **`0.0.0.0:3000`**.
 
 #### Glosario del tema
-- **BuildKit secret mount:** montaje efímero (`--mount=type=secret`) disponible únicamente durante la ejecución de un paso `RUN`, sin persistirse en las capas resultantes ni en `docker history`.
-- **Contexto de build:** conjunto completo de archivos que el CLI de Docker comprime y envía al daemon antes de leer la línea 1 del `Dockerfile`, filtrado por `.dockerignore`.
+- **Compartir network namespace (`--network container:<id>`):** Técnica para unir un contenedor efímero de diagnóstico a la misma pila IP, puertos y DNS de otro contenedor en ejecución.
+- **Bind `0.0.0.0` vs `127.0.0.1` dentro del contenedor:** Escuchar en `0.0.0.0` permite tráfico entrante desde el mapeo `-p` y otros contenedores de la red Docker; escuchar en `127.0.0.1` bloquea cualquier conexión externa al contenedor.
 
 </details>
 
@@ -171,37 +184,42 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Escribe un `Dockerfile` que usa caché persistente de dependencias y secreto efímero en `RUN`:
 
-```dockerfile
-# syntax=docker/dockerfile:1.7
-FROM node:22-alpine AS deps
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm \
-    --mount=type=secret,id=npmrc,target=/root/.npmrc \
-    npm ci --omit=dev
-```
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m3` · Archivo/entorno terminal en `~/labs/docker/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/docker/m3` · Ejecución: `docker network create lab-diag`.
 
-Construye pasando el secreto desde host:
+Levanta una instancia mínima y diagnostica su red tanto desde `docker network inspect` como acoplando un contenedor efímero a su namespace (`container:`):
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --secret id=npmrc,src=.npmrc -t mi-app:secure .
+docker network create lab-diag
+docker run -d --rm --name srv-objetivo --network lab-diag nginx:alpine
+docker network inspect lab-diag --format '{{range .Containers}}{{.Name}} -> {{.IPv4Address}}{{"\n"}}{{end}}'
+docker run --rm --network container:srv-objetivo alpine:3.20 sh -c 'wget -qO- http://127.0.0.1:80 | head -n 4'
+docker stop srv-objetivo && docker network rm lab-diag
 ```
 
-> **Trampa común:** olvidar añadir `.git`, `node_modules`, `.env` y `dist/` a `.dockerignore`. Sin `.dockerignore`, un simple `COPY . .` invalida la caché ante cambios irrelevantes de docs y puede empaquetar `.env` locales dentro de la imagen final.
+> **Salida esperada:** `docker network inspect` imprime el nombre y la IP virtual (`srv-objetivo -> 172.x.x.x/16`), y el contenedor enganchado lee el HTML de bienvenida directamente sobre `127.0.0.1:80` porque comparte la interfaz del objetivo.
+
+> **Trampa común:** Arrancar Vite, Flask o FastAPI dentro de un contenedor Docker usando su configuración por defecto (`127.0.0.1:5173` o `127.0.0.1:8000`) y no entender por qué `curl http://localhost:5173` en tu host da `Empty reply from server` o `Connection reset`: el mapeo `-p` reenvía tráfico hacia la IP virtual `eth0` del contenedor, así que la app dentro debe escuchar explícitamente en **`--host 0.0.0.0`**.
+
+> **Si algo falla:**
+> - **Puerto abierto dentro del contenedor pero inaccesible desde otro contenedor:** Confirma con `ss -tulpn` o logs de arranque que la app dentro del contenedor hizo *bind* en `0.0.0.0` (o `::`) y no únicamente en `127.0.0.1`.
+
+> **Dudas frecuentes:**
+> - *¿Cómo limpio redes viejas sin contenedores conectados?* `docker network prune` elimina de una vez únicamente las redes creadas por el usuario que no están en uso.
 
 #### Ejercicio verificable 3
-¿Qué mecanismo de BuildKit permite usar una llave SSH o un token `.npmrc` privado durante `npm ci` o `pip install` dentro de un `Dockerfile` sin que el secreto quede guardado en ninguna capa ni en `docker history`?
+Si tu API dentro de Docker está levantada pero `curl` desde otro contenedor de la misma red o desde el host vía `-p 3000:3000` recibe conexión rechazada/reseteada porque la app escucha solo en `127.0.0.1:3000`, ¿a qué dirección debes hacer bind dentro del contenedor?
 
-**Respuesta esperada:** --mount=type=secret
+**Respuesta esperada:** 0.0.0.0
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Audita y reconstruye el empaquetado de una API propia:
-- Divide la red de Compose en `frontend` y `backend` (`internal: true`) sin publicar puertos de base de datos al exterior;
-- Configura el contenedor con `--user`, `--read-only`, `--cap-drop=ALL`, `no-new-privileges` y `--pids-limit`;
-- Valida con `docker history` que no existen secretos ni herramientas de compilación en la imagen final.
+Demuestra dominio completo de redes Docker:
+1. Crea `red-frontend` y `red-backend` (`--internal`), conectando un contenedor `api` a ambas redes y un `db` únicamente a `red-backend`.
+2. Verifica desde un contenedor conectado a `red-backend` que resuelve `db` por nombre DNS pero no alcanza internet (`1.1.1.1`).
+3. Diagnostica `api` usando `--network container:api` para confirmar su acceso sin modificar su imagen.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Topología de doble red (pública e --internal) con conectividad por nombre DNS probada* en `~/labs/docker/m3`. En el [Módulo 4: Docker Compose y Floci](/curso/docker/4) tomarás exactamente esta base para construir **Docker Compose profesional: pilas completas, healthcheck y perfiles**.

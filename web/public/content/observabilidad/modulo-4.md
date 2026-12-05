@@ -1,38 +1,51 @@
-# Módulo 4: Alertas por Burn Rate de SLO, caos controlado y postmortems
+# Módulo 4: Trazabilidad distribuida con OpenTelemetry y contexto W3C
 
-> Diseña alertas accionables basadas en consumo real de *Error Budget* (*Multi-Window Burn Rate*), conecta métricas de plataforma con experiencia de usuario, valida la observabilidad durante experimentos de caos y convierte cada incidente en mejoras estructurales sin buscar culpables.
+> **Tu punto de partida real:** Ya dominas logs JSON en Loki y métricas PromQL en Grafana. Cuando una petición de usuario tarda 3,2 segundos atravesando `gateway -> pedidos -> pagos -> postgresql`, las métricas te dicen *que está lento* y los logs dicen *qué pasó adentro*, pero no ves en un mapa temporal qué eslabón exacto consumió los 3 segundos. Aquí entras al tercer pilar (**Trazas distribuidas**) usando el estándar abierto **OpenTelemetry (OTel)**, el encabezado W3C **`traceparent`** y el **OTel Collector** enviando hacia **Grafana Tempo**.
+
+> **De dónde venimos:** En el [Módulo 3: PromQL y Grafana](/curso/observabilidad/3) cerraste *Tablero Grafana RED/USE con consultas PromQL correctas de tasa, error y percentiles p95/p99*. Ahora abres `~/labs/observabilidad/m4` dentro del proyecto **Operar Tienda Aurora con SLO** para dar el siguiente paso lógico: **Trazabilidad distribuida con OpenTelemetry y contexto W3C**.
 
 ## Aprende construyendo
 
-### Tema 1: Error Budgets y alertas *Multi-Window Multi-Burn-Rate* · Avanzado · 45 min
+### Tema 1: Anatomía de trazas y spans con propagación W3C Trace Context · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- calcular el **Error Budget** mensual permitido a partir de un SLO (por ejemplo 99.9 % equivale a 0.1 % de margen);
-- explicar por qué alertar ante cualquier error aislado o uso alto de CPU genera *fatiga de alertas*;
-- escribir reglas PromQL *Burn Rate* en dos ventanas para detectar tanto caídas súbitas como degradaciones lentas.
+- distinguir exactamente qué es una **Traza (*Trace*)** frente a cada **Span** individual dentro de un diagrama de cascada (*waterfall*);
+- leer los cuatro campos hexadecimales de la cabecera estándar **`traceparent`** del W3C (`version-trace_id-parent_id-flags`);
+- explicar cómo se reconstruye el árbol padre-hijo cuando una petición salta por HTTP o colas de mensajería entre varios servicios.
 
-> **Problema real:** el equipo de guardia recibe 90 alertas de PagerDuty por semana por "CPU > 80 %", picos breves de 10 segundos y errores transitorios auto-reparados; tras dos meses apagando falsas alarmas, cuando ocurre una caída real del 3 % de errores continuos, nadie reacciona a tiempo porque asumieron que era ruido.
+> **Antes de seguir:** Cada librería propietaria antigua inventaba sus propias cabeceras (`X-B3-TraceId`, `uber-trace-id`, `X-Amzn-Trace-Id`), haciendo que servicios en distintos lenguajes no se entendieran; el estándar universal actual es **W3C Trace Context (`traceparent`)**.
 
-> **Modelo mental:** el *Error Budget* es tu saldo bancario de fallos permitidos al mes (con SLO 99.9 % tienes `43.2 minutos` o `0.1 %` de peticiones fallidas en 30 días). El **Burn Rate** mide *a qué velocidad estás quemando ese presupuesto*: burn rate `1x` significa que lo gastarás exacto en 30 días; burn rate `14.4x` significa que quemarás el 2 % del presupuesto entero en apenas **1 hora**, ameritando despertar a alguien inmediatamente.
+> **Problema real:** Un cliente entra al checkout y tarda 4 segundos. El equipo de `gateway` culpa a `pagos`; `pagos` culpa a la base de datos; y la base de datos marca 5 ms por consulta. Sin un diagrama cascada de trazas distribuidas, nadie descubre que `pagos` estaba lanzando 45 consultas secuenciales en bucle (`N+1`) en vez de una sola consulta por lote.
+
+> **Modelo mental:**
+> - Una **Traza (`Trace`)** es la **fotografía completa de un viaje** de principio a fin, identificada por un **`trace_id`** único de 32 dígitos hexadecimales (16 bytes).
+> - Cada **Span** es un **segmento cronológico con inicio, duración y atributos** dentro de ese viaje (ej. `HTTP POST /pagos`, `SQL SELECT inventario`), con su propio `span_id` (16 hex) y un **`parent_span_id`** apuntando a quién lo llamó.
+> - Cuando Servicio A llama por HTTP a Servicio B, pega la nota **`traceparent: 00-<trace_id>-<span_id_A>-01`**; Servicio B crea su propio span poniendo `<span_id_A>` como su padre, formando el árbol temporal completo sin que A y B se conozcan entre sí.
 
 #### Cómo funciona
 
 ```mermaid
-flowchart LR
-  SLI["SLI: tasa de errores 5m y 1h"] --> Burn{"¿Burn Rate >= 14.4x en ambas ventanas?"}
-  Burn -->|"Sí (quema 2 % del mes en 1 h)"| Page["Alerta Pager Urgente (despertar on-call)"]
-  Burn -->|"Burn Rate lento (3x en 6h/3d)"| Ticket["Ticket en horario laboral (sin despertar)"]
+sequenceDiagram
+  Client->>Gateway: GET /checkout
+  Note right of Gateway: Crea Trace ID (32 hex) + Span A (16 hex)
+  Gateway->>Pagos: POST /cobrar (Header traceparent: 00-traceId-spanA-01)
+  Note right of Pagos: Crea Span B (parent=spanA)
+  Pagos->>DB: SELECT saldo (Span C, parent=spanB)
+  DB-->>Pagos: 4ms
+  Pagos-->>Gateway: 200 OK (1800ms -> N+1 detectado en waterfall!)
 ```
 
-La regla PromQL evalúa simultáneamente la tasa de errores `5xx` en dos ventanas (`5m` y `1h`) frente al umbral `14.4 * 0.001` de un SLO del 99.9 %. Solo cuando **ambas** ventanas confirman un **Burn Rate >= 14.4x** (consumiendo 2 % del presupuesto mensual en una hora) se dispara `ApiPagosErrorBudgetFastBurn` como página urgente; un desgaste lento (`3x` en `6h`/`3d`) genera un ticket en horario laboral. Exigir doble ventana descarta picos breves ya recuperados y frena la fatiga de alertas nocturnas sin impacto real.
+1. **Estándar W3C `traceparent`:** Tiene formato fijo `00-<32 hex trace_id>-<16 hex parent_id>-<2 hex flags>` (donde `01` significa muestreado/*sampled* y `00` no muestreado).
+2. **Atributos y Eventos dentro de un Span:** Añade etiquetas útiles (`db.system="postgresql"`, `order.id="ord-55"`) y eventos puntuales (`span.addEvent("cache_miss")`) para enriquecer el diagnóstico sin contaminar métricas Prometheus.
+3. **Propagación en colas asíncronas:** En Kafka, RabbitMQ o SQS no hay petición HTTP síncrona, así que el productor inyecta `traceparent` dentro de los *Message Headers/Attributes* y el consumidor lo extrae al procesar el mensaje.
 
 #### Glosario del tema
-- **Error Budget:** margen cuantificado (`1 - SLO`) de fallos o latencia degradada aceptable antes de congelar despliegues arriesgados y priorizar confiabilidad.
-- **Burn Rate:** factor multiplicador que expresa qué tan rápido se está consumiendo el Error Budget respecto a la tasa lineal sostenible sobre la ventana del SLO.
+- **Trace y Span:** Una *Trace* representa el recorrido completo de una petición distribuida bajo un `trace_id`; cada *Span* es una operación individual cronometrada con `span_id`, `parent_span_id`, marcas de tiempo y estado.
+- **W3C `traceparent`:** Cabecera HTTP estándar (`00-<trace_id>-<parent_id>-<flags>`) adoptada por OpenTelemetry para propagar el contexto de trazabilidad entre microservicios heterogéneos.
 
 </details>
 
@@ -40,70 +53,97 @@ La regla PromQL evalúa simultáneamente la tasa de errores `5xx` en dos ventana
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Traduce la fórmula estándar SRE de PromQL para disparar una alerta de página rápida únicamente cuando ambas ventanas (`5m` y `1h`) confirman consumo acelerado (evitando picos pasajeros ya recuperados):
 
-```yaml
-groups:
-  - name: slo-api-pagos
-    rules:
-      - alert: ApiPagosErrorBudgetFastBurn
-        expr: |
-          (
-            sum(rate(http_requests_total{job="pagos",status=~"5.."}[5m]))
-            /
-            sum(rate(http_requests_total{job="pagos"}[5m]))
-          ) > (14.4 * 0.001)
-          and
-          (
-            sum(rate(http_requests_total{job="pagos",status=~"5.."}[1h]))
-            /
-            sum(rate(http_requests_total{job="pagos"}[1h]))
-          ) > (14.4 * 0.001)
-        labels:
-          severity: critical
-        annotations:
-          summary: "Quemando > 2% del Error Budget mensual (SLO 99.9%) en 1h"
-          runbook_url: "https://wiki.interna/runbooks/pagos-5xx"
+> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m4` · Archivo/entorno terminal en `~/labs/observabilidad/m4` · Estado previo: arrancas limpio en `~/labs/observabilidad/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/obs-lab-m4 && cd ~/obs-lab-m4`.
+
+Escribe una herramienta rápida de inspección y propagación W3C `traceparent` en Node.js estándar generando `trace_id` de 16 bytes (`32 hex`) y `span_id` de 8 bytes (`16 hex`), simulando la herencia `parent_span_id` entre dos servicios:
+
+```bash
+mkdir -p ~/obs-lab-m4 && cd ~/obs-lab-m4
+cat <<'EOF' > w3c-traceparent.mjs
+import crypto from 'node:crypto';
+
+function newTraceId() { return crypto.randomBytes(16).toString('hex'); }
+function newSpanId() { return crypto.randomBytes(8).toString('hex'); }
+
+function parseTraceparent(header) {
+  const match = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/.exec(header || '');
+  if (!match) return null;
+  return { traceId: match[1], parentSpanId: match[2], sampled: match[3] === '01' };
+}
+
+// 1. Gateway inicia traza nueva
+const traceId = newTraceId();
+const spanGateway = newSpanId();
+const headerEnviado = `00-${traceId}-${spanGateway}-01`;
+console.log('Cabecera W3C enviada al Servicio Pagos:', headerEnviado);
+
+// 2. Pagos extrae contexto y crea su span hijo enlazado
+const ctx = parseTraceparent(headerEnviado);
+const spanPagos = {
+  trace_id: ctx.traceId,
+  span_id: newSpanId(),
+  parent_span_id: ctx.parentSpanId,
+  name: 'POST /pagos',
+  sampled: ctx.sampled,
+};
+console.log('Span hijo generado en Pagos:', JSON.stringify(spanPagos));
+EOF
+
+node w3c-traceparent.mjs
 ```
 
-> **Trampa común:** configurar reglas únicamente por umbral fijo de infraestructura ("alerta si disco > 75 %" o "alerta si CPU > 85 %") sin vincularlas a impacto en el usuario ni enlazar un *runbook* claro. Una alerta que llega a las 3 a. m. sin impacto al usuario ni acción inmediata documentada está mal diseñada.
+> **Salida esperada:** Imprime una cabecera válida de 55 caracteres `00-<32hex>-<16hex>-01` y muestra cómo el Span de `pagos` conserva el mismo `trace_id` global enlazando `parent_span_id` hacia el `span_id` de `gateway`.
+
+> **Trampa común:** Generar un `trace_id` o `span_id` compuesto únicamente de ceros (`0000...0000`) en tests o mocks manuales: la especificación W3C declara inválidos los IDs todo-ceros y OpenTelemetry los descarta silenciosamente.
+
+> **Si algo falla:**
+> - **Al pasar por un proxy o balanceador intermedio desaparece la relación padre-hijo:** Verifica que tu API Gateway o Ingress (como NGINX/Envoy) no esté filtrando ni reescribiendo la cabecera `traceparent` (y configura propagación explícita si el proxy crea un span propio).
+
+> **Dudas frecuentes:**
+> - *¿Qué ocurre si el servicio origen no enviaba `traceparent`?* El primer servicio crea un `trace_id` nuevo limpio y propaga ese desde allí hacia adelante.
 
 #### Ejercicio verificable 1
-Para un servicio con SLO de disponibilidad del `99.9 %` sobre una ventana de 30 días, ¿qué porcentaje máximo de peticiones fallidas tolera su *Error Budget*?
+En la cabecera estándar W3C `traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`, ¿qué indica exactamente la cuarta parte (`01`) al final de la cadena?
 
-**Respuesta esperada:** 0.1 %|0.1%|0.001
+**Respuesta esperada:** Que la traza está marcada como muestreada (sampled = true)
 </details>
 
-### Tema 2: Instrumentación RED vs USE y diseño de *Dashboards* para incidentes · Intermedio · 30 min
+### Tema 2: Instrumentación automática y manual con SDK de OpenTelemetry · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- aplicar el método **RED** (Rate, Errors, Duration) a servicios orientados a peticiones HTTP/gRPC/colas;
-- aplicar el método **USE** (Utilization, Saturation, Errors) a recursos físicos (CPU, memoria, disco, pools de conexiones);
-- calcular percentiles correctamente en PromQL con `histogram_quantile()` sin promediar promedios precalculados.
+- diferenciar la **instrumentación automática** (HTTP, Express, PostgreSQL, Redis sin tocar lógica de negocio) de los **spans manuales** de dominio;
+- registrar excepciones reales (`span.recordException(err)` + `SpanStatusCode.ERROR`) y garantizar siempre `span.end()` dentro de **`try { ... } finally { span.end(); }`**;
+- evitar el acoplamiento a proveedores propietarios exportando siempre mediante protocolo estándar **OTLP** (*OpenTelemetry Protocol*).
 
-> **Problema real:** el dashboard muestra "Latencia promedio: 45 ms", así que el equipo cierra el reporte de lentitud; sin embargo, el percentil `p95` es `1.9 s` y el `p99` alcanza `8 s`, arruinando la experiencia de los usuarios más activos con carritos grandes.
+> **Antes de seguir:** **OpenTelemetry (OTel)** es un estándar neutro CNCF (la fusión de OpenTracing y OpenCensus): instrumentas tu código **una sola vez** con el SDK de OTel y mañana puedes cambiar de Jaeger a Grafana Tempo o Datadog cambiando solo dos líneas de configuración sin reescribir tu app.
 
-> **Modelo mental:** los promedios mienten ocultando las colas largas (*long tail latency*) y jamás pueden sumarse o promediarse entre múltiples pods. En Prometheus, recolectas cubos acumulados (`_bucket`) con un `Histogram` y calculas el percentil global únicamente al final de la consulta PromQL sobre los contadores sumados.
+> **Problema real:** Un desarrollador crea un span manual `const span = tracer.startSpan('validar-tarjeta')`. Lanza una excepción dentro del bloque de validación y hace `return` temprano antes de llegar al `span.end()` al final de la función. Ese span queda colgado abierto en memoria para siempre (fuga de RAM y traza incompleta), y la traza aparece en verde falso porque nadie marcó el código de error.
+
+> **Modelo mental:**
+> - **Auto-instrumentación** instala "sensores en las puertas y enchufes" automáticamente al arrancar la app (`--require @opentelemetry/auto-instrumentations-node/register` o `opentelemetry-instrument python app.py`): captura cada ruta HTTP entrante, cada `fetch` saliente y cada query SQL en cero líneas de código de negocio.
+> - **Instrumentación manual** añade sensores quirúrgicos dentro de tus funciones críticas de negocio (`procesar_fraude`, `generar_pdf`), usando siempre el patrón blindado **`try { ... } catch (err) { span.recordException(err); span.setStatus({ code: ERROR }); throw err; } finally { span.end(); }`** para no filtrar jamás spans abiertos.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  App["App expone http_request_duration_seconds_bucket"] --> Prom["PromQL sum by (le) (rate(...[5m]))"]
-  Prom --> Hist["histogram_quantile(0.99, ...) -> p99 real agregado"]
+  Auto["Auto-instrumentación (HTTP / SQL / Redis)"] --> SDK["OTel TracerProvider + BatchSpanProcessor"]
+  Manual["Spans manuales (try / catch / finally span.end)"] --> SDK
+  SDK -->|"Exporta OTLP (gRPC :4317 o HTTP :4318)"| Col["OpenTelemetry Collector"]
 ```
 
-1. Cada réplica de la aplicación expone contadores acumulados por intervalo de latencia en `http_request_duration_seconds_bucket` siguiendo el método **RED**.
-2. Prometheus calcula la tasa de cambio con `rate(...[5m])` y consolida todas las instancias mediante `sum by (le)` para preservar los límites superiores de cada cubo del histograma.
-3. Sobre esos cubos agregados, `histogram_quantile(0.99, ...)` interpola el percentil `p99` global real, evitando el error de promediar percentiles por pod y visibilizando colas lentas que un promedio oculta.
+1. **`BatchSpanProcessor` vs `SimpleSpanProcessor`:** Usa siempre `BatchSpanProcessor` en producción para agrupar spans y enviarlos en lotes asíncronos sin frenar la respuesta al usuario.
+2. **Cerrar en `finally` es ley:** Garantiza que, pase lo que pase (éxito, `return` temprano o excepción), el span registre su duración real y libere la memoria.
+3. **Atributos semánticos estándar (*Semantic Conventions*):** Usa nombres estándar de OpenTelemetry (`service.name`, `http.response.status_code`, `db.system`) para que cualquier visor como Grafana o Jaeger los entienda de forma automática.
 
 #### Glosario del tema
-- **Método RED:** enfoque de dashboards centrado en el cliente: *Rate* (peticiones/s), *Errors* (tasa de fallos), *Duration* (distribución de latencia).
-- **Percentil `p99`:** valor de latencia por debajo del cual responde el 99 % de las peticiones más rápidas, revelando el comportamiento de la peor fracción que un promedio oculta.
+- **OpenTelemetry (OTel):** Estándar CNCF abierto y agnóstico de proveedor que unifica SDKs, APIs y protocolos (**OTLP**) para generar y recolectar trazas, métricas y logs.
+- **OTLP (*OpenTelemetry Protocol*):** Protocolo binario/JSON estándar de transporte de telemetría sobre gRPC (puerto `4317`) o HTTP (puerto `4318`).
 
 </details>
 
@@ -111,56 +151,109 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Escribe la pareja de consultas PromQL correctas usando métricas de histograma (con `sum by (le)` obligatorio):
 
-```promql
-# 1. Rate total por estado HTTP (RPS)
-sum by (status) (rate(http_requests_total{job="pagos"}[5m]))
+> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m4` · Archivo/entorno terminal en `~/labs/observabilidad/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/observabilidad/m4` · Ejecución: `cd ~/obs-lab-m4`.
 
-# 2. Latencia p99 real agregada entre todos los pods (agrupando por le)
-histogram_quantile(
-  0.99,
-  sum by (le) (rate(http_request_duration_seconds_bucket{job="pagos"}[5m]))
-)
+Escribe el patrón canónico seguro de instrumentación manual con **OpenTelemetry** (en Node.js o equivalente Python) garantizando registro de excepción, estado `ERROR` y cierre obligatorio en `finally`, verificando su estructura y sintaxis:
+
+```bash
+cd ~/obs-lab-m4
+cat <<'EOF' > span-seguro-patron.mjs
+// Patrón oficial seguro OpenTelemetry para spans manuales alrededor de operaciones críticas
+const SpanStatusCode = { OK: 1, ERROR: 2 };
+
+export async function ejecutarConSpan(tracer, nombreOperacion, atributos, fn) {
+  return tracer.startActiveSpan(nombreOperacion, { attributes: atributos }, async (span) => {
+    try {
+      const resultado = await fn(span);
+      span.setStatus({ code: SpanStatusCode.OK });
+      return resultado;
+    } catch (err) {
+      span.recordException(err);
+      span.setStatus({ code: SpanStatusCode.ERROR, message: err.message });
+      throw err;
+    } finally {
+      span.end();
+    }
+  });
+}
+
+// Simulación verificable sin necesitar backend externo encendido
+const mockTracer = {
+  startActiveSpan: async (name, opts, cb) => {
+    const events = [];
+    const mockSpan = {
+      recordException: (e) => events.push(`exception:${e.message}`),
+      setStatus: (s) => events.push(`status:${s.code}`),
+      end: () => events.push('ended:true'),
+    };
+    try { return await cb(mockSpan); } finally { console.log(name, opts.attributes, events); }
+  }
+};
+
+await ejecutarConSpan(mockTracer, 'validar-pago', { 'order.id': 'ord-77' }, async () => 'OK');
+await ejecutarConSpan(mockTracer, 'cobrar-tarjeta', { 'order.id': 'ord-77' }, async () => {
+  throw new Error('Fondos insuficientes');
+}).catch(() => {});
+EOF
+
+node span-seguro-patron.mjs
 ```
 
-> **Trampa común:** precalcular `p99` dentro de cada instancia de la aplicación y luego aplicar `avg(p99_pod)` en Grafana. Promediar percentiles entre réplicas es matemáticamente inválido; debes exportar los cubos del histograma y calcular `histogram_quantile` únicamente tras `sum by (le)`.
+> **Salida esperada:** Para el caso exitoso registra `['status:1', 'ended:true']`; para el caso fallido registra `['exception:Fondos insuficientes', 'status:2', 'ended:true']` garantizando cierre en `finally` incluso al relanzar el error.
+
+> **Trampa común:** Olvidar propagar el error (`throw err`) después de `span.recordException(err)` dentro del bloque `catch`: tragas la excepción silenciosamente haciendo creer al código llamador que el pago funcionó mientras solo lo anotaste en el span.
+
+> **Si algo falla:**
+> - **Tus spans manuales aparecen sueltos como trazas separadas en vez de hijos dentro del span HTTP de Express/Fastify:** Usaste `tracer.startSpan(...)` en lugar de **`tracer.startActiveSpan(...)`**, que es el que actualiza el contexto activo para que los hijos automáticos se aniden debajo.
+
+> **Dudas frecuentes:**
+> - *¿Qué variables de entorno estándar entiende cualquier SDK oficial de OpenTelemetry sin tocar código?* `OTEL_SERVICE_NAME=pagos-api`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317` y `OTEL_EXPORTER_OTLP_PROTOCOL=grpc` (o `http/protobuf`).
 
 #### Ejercicio verificable 2
-En PromQL, ¿por qué etiqueta especial de los histogramas debes agrupar obligatoriamente con `sum by (...)` antes de pasar el resultado a `histogram_quantile(0.99, ...)`?
+Al instrumentar manualmente una función crítica con OpenTelemetry, ¿en qué bloque de control de flujo debes llamar siempre a `span.end()` y qué método registra la traza del error cuando falla?
 
-**Respuesta esperada:** le
+**Respuesta esperada:** En finally { span.end(); } y con span.recordException(err) más setStatus(ERROR)
 </details>
 
-### Tema 3: Game Days, Chaos Engineering y Postmortems sin culpas · Intermedio · 35 min
+### Tema 3: `OpenTelemetry Collector` y almacenamiento de trazas en `Grafana Tempo` · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- formular hipótesis verificables antes de inyectar fallos controlados (*blast radius* acotado);
-- ejecutar un *Game Day* para probar no solo que el sistema sobrevive, sino que **disparan las alertas correctas**;
-- redactar un *Postmortem* sin culpas (*blameless*) enfocado en causas sistémicas y acciones con responsable y fecha.
+- explicar la arquitectura en tres etapas del **OpenTelemetry Collector** (**`receivers` -> `processors` -> `exporters`** unidos en `service.pipelines`);
+- desplegar el Collector recibiendo OTLP (`4317`/`4318`) y enviando trazas hacia **Grafana Tempo**;
+- proteger la memoria del Collector añadiendo obligatoriamente el procesador **`memory_limiter`** + **`batch`**.
 
-> **Problema real:** tras un incidente de 2 horas el reporte concluye *"error humano: Juan corrió mal el script"*. Juan promete tener más cuidado la próxima vez; seis meses después, una compañera nueva comete exactamente el mismo error porque nunca se agregó una salvaguarda automática ni una confirmación bloqueante.
+> **Antes de seguir:** Enviar trazas directamente desde cien microservicios hacia la base de datos de trazas obliga a configurar credenciales, lotes, reintentos y filtros dentro de cada lenguaje por separado.
 
-> **Modelo mental:** el ser humano comete errores por naturaleza; si un único clic equivocado sin revisión puede tirar producción, el fallo pertenece al **diseño del sistema**, no al individuo. Un postmortem *blameless* responde qué falló en la cadena de herramientas, alertas y pruebas, y crea barreras automáticas.
+> **Problema real:** Tienes servicios en Node, Go y Python enviando trazas directamente a Jaeger. Cuando decides añadir un atributo común (`deployment.environment = prod`), redactar cabeceras sensibles o cambiar de almacenamiento hacia Grafana Tempo, tienes que modificar, recompilar y redesplegar los veinte servicios uno por uno.
+
+> **Modelo mental:** El **OpenTelemetry Collector** es la **centralita telefónica y depuradora central** de toda tu telemetría:
+> - **`receivers:`** Las puertas de entrada (por ejemplo `otlp` escuchando gRPC en `:4317` y HTTP en `:4318`).
+> - **`processors:`** Los filtros en cadena por donde pasa cada dato en orden exacto (`memory_limiter` primero para no morir por OOM bajo avalanchas, luego filtros o redactado de secretos, y `batch` para comprimir envíos).
+> - **`exporters:`** Las salidas finales (`otlp/tempo`, `prometheusremotewrite`, `debug`), conectadas limpiamente en `service.pipelines.traces`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Hip["1. Hipótesis: si cae réplica DB, failover < 15s y alerta BurnRate"] --> Exp["2. Experimento acotado (blast radius mínimo)"]
-  Exp --> Obs["3. Observar alertas + SLO durante fallo"]
-  Obs --> Post["4. Postmortem blameless + action items concretos"]
+  Apps["Apps Node / Python / Go (OTLP :4317 / :4318)"] --> Rec["Collector Receiver: otlp"]
+  Rec --> Mem["Processor: memory_limiter (primero!)"]
+  Mem --> Batch["Processor: batch"]
+  Batch --> Exp["Exporter: otlp -> Grafana Tempo (:4317)"]
+  Tempo["Grafana Tempo (storage barato sin índices pesados)"] --> Graf["Grafana UI"]
 ```
 
-Un **Game Day** arranca formulando una hipótesis falsable (por ejemplo, que ante la caída de una réplica DB el failover tarde `< 15s` y dispare la alerta de burn rate) antes de inyectar un fallo controlado con **blast radius** mínimo y botón de aborto. Durante la ejecución, el equipo observa si alertas y SLO responden según lo esperado. El ejercicio cierra con un **postmortem blameless** que reconstruye la línea temporal y crea acciones técnicas en CI/CD o runbooks, corrigiendo debilidades del sistema en lugar de culpar personas.
+1. **Orden estricto de procesadores (`memory_limiter` primero):** `memory_limiter` va siempre el primero en `processors: [memory_limiter, batch]` para rechazar tráfico sobrante con contrapresión antes de llenar la RAM del Collector.
+2. **Desacoplamiento total:** Si mañana cambias Tempo por Honeycomb o Datadog, cambias 5 líneas en `otel-collector-config.yaml` sin tocar ni recompilar ninguna aplicación.
+3. **Grafana Tempo:** Igual que Loki no indexa todo el texto de los logs, **Tempo** almacena bloques Parquet/OTLP en disco o S3/Floci buscando al instante por `trace_id` y con soporte TraceQL.
 
 #### Glosario del tema
-- **Blast radius (radio de impacto):** límite máximo controlado de usuarios, tráfico o porcentaje de nodos afectados si un experimento de caos sale peor de lo previsto (con botón de abortar inmediato).
-- **Postmortem *blameless*:** análisis retrospectivo de un incidente que asume que las personas actuaron de buena fe con la información que tenían en ese momento y corrige fallos de diseño, monitoreo y automatización.
+- **OpenTelemetry Collector:** Agente o servicio independiente encargado de recibir (`receivers`), transformar/filtrar (`processors`) y exportar (`exporters`) métricas, logs y trazas de múltiples lenguajes hacia cualquier backend.
+- **Grafana Tempo:** Sistema distribuido de almacenamiento de trazas de bajo coste diseñado para escalar con almacenamiento de objetos (S3/local) e integrarse nativamente con Grafana, Loki y Prometheus.
 
 </details>
 
@@ -168,34 +261,89 @@ Un **Game Day** arranca formulando una hipótesis falsable (por ejemplo, que ant
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Estructura estándar reutilizable para documentar cualquier experimento *Game Day* o incidente real en tu repositorio (`docs/postmortems/`):
 
-```markdown
-# Incidente / Game Day: Degradación de latencia en Pagos (2026-04-12)
-- **Impacto:** 1.8 % de peticiones sobre 2s durante 14 min (consumió 18 % del Error Budget mensual).
-- **Línea temporal (UTC):**
-  - `14:02` Deploy v2.4.1 añade consulta N+1 en detalle de factura.
-  - `14:06` Alerta `ApiPagosErrorBudgetFastBurn` notifica al ingeniero on-call.
-  - `14:16` Rollback a v2.4.0 restaura `p99 < 180ms`.
-- **Causa raíz sistémica:** Sin pruebas de regresión de conteo de queries ni Canary con aborto automático por p99.
-- **Acciones correctivas (máx 3 prioritarias):**
-  1. [CI] Añadir aserción de conteo máximo de queries en tests de integración.
-  2. [CD] Rollout Canary 10 % con análisis automático de `p99 < 400ms` durante 5 min.
+> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m4` · Archivo/entorno `otel-collector-config.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/observabilidad/m4` · Ejecución: `mkdir -p ~/obs-lab-m4/collector-stack && cd ~/obs-lab-m4/collector-stack`.
+
+Escribe la configuración completa y validada del Collector (`otel-collector-config.yaml`) + `tempo.yaml` + `compose.yaml` y valídala con la imagen oficial `otel/opentelemetry-collector-contrib`:
+
+```bash
+mkdir -p ~/obs-lab-m4/collector-stack && cd ~/obs-lab-m4/collector-stack
+cat <<'EOF' > otel-collector-config.yaml
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 400
+    spike_limit_mib: 100
+  batch:
+    timeout: 2s
+    send_batch_size: 512
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp/tempo]
+EOF
+
+cat <<'EOF' > tempo.yaml
+server:
+  http_listen_port: 3200
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+storage:
+  trace:
+    backend: local
+    local:
+      path: /var/tempo/traces
+EOF
+
+docker run --rm -v "$PWD":/etc/otelcol-contrib \
+  otel/opentelemetry-collector-contrib:0.114.0 \
+  validate --config=/etc/otelcol-contrib/otel-collector-config.yaml
 ```
 
-> **Trampa común:** redactar diez "acciones correctivas" genéricas como *"tener más cuidado"* o *"revisar mejor los PRs"* sin dueño ni automatización. Si una acción no modifica código, pipeline, alerta o runbook verificable, terminará olvidada en una semana.
+> **Salida esperada:** El comando `otelcol-contrib validate` valida `otel-collector-config.yaml` devolviendo código `0` sin errores de esquema, confirmando `receivers -> processors [memory_limiter, batch] -> exporters [otlp/tempo]`.
+
+> **Trampa común:** Declarar un procesador o exportador arriba en el archivo YAML (por ejemplo `batch:`) pero olvidar incluirlo en la lista debajo de `service.pipelines.traces.processors`: en OpenTelemetry Collector, cualquier componente declarado arriba que no figure explícitamente en `service.pipelines` **no se ejecuta nunca**.
+
+> **Si algo falla:**
+> - **Las aplicaciones reciben `Connection refused` al enviar a `otel-collector:4317`:** Desde OpenTelemetry Collector v0.95+, los receptores `otlp` enlazan por seguridad únicamente en `localhost` si no especificas `endpoint: 0.0.0.0:4317` y `0.0.0.0:4318` dentro de Docker/Kubernetes como hicimos arriba.
+
+> **Dudas frecuentes:**
+> - *¿Puedo emitir logs, métricas y trazas todo junto por el mismo puerto OTLP `4317`?* Sí: el protocolo OTLP transporta las tres señales, y dentro de `service.pipelines` simplemente añades `metrics:` y `logs:` apuntando respectivamente a Prometheus/Mimir y Loki.
 
 #### Ejercicio verificable 3
-En ingeniería de confiabilidad, ¿qué significa acotar el *blast radius* antes de iniciar un experimento de Chaos Engineering?
+Dentro de la sección `processors:` de `service.pipelines.traces` en `otel-collector-config.yaml`, ¿qué procesador debe colocarse **siempre en primer lugar** para proteger al Collector contra picos de tráfico y evitar caídas por falta de RAM?
 
-**Respuesta esperada:** Limitar el alcance máximo del fallo a un subconjunto mínimo de tráfico o entorno seguro|limitar el impacto máximo del experimento
+**Respuesta esperada:** memory_limiter
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Cierra el track de Observabilidad produciendo evidencia operativa real:
-- Escribe reglas PromQL de Burn Rate en doble ventana (`5m` y `1h`) vinculadas a un runbook;
-- Añade paneles RED + `histogram_quantile(0.99, sum by (le)(...))` en Grafana;
-- Ejecuta un simulacro controlado matando una dependencia o inyectando latencia artificial y documenta la línea temporal real de detección y recuperación en formato Postmortem blameless.
+Cierra el módulo verificando la cadena completa de trazabilidad:
+1. Comprueba con `node w3c-traceparent.mjs` el formato exacto de `traceparent` y la relación `parent_span_id`.
+2. Verifica en `span-seguro-patron.mjs` el patrón `try / catch (recordException) / finally (span.end)`.
+3. Valida con `otelcol-contrib validate` tu `otel-collector-config.yaml` conectando OTLP `:4317/:4318` con `memory_limiter`, `batch` y `otlp/tempo`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Trazas distribuidas de extremo a extremo propagando W3C traceparent vía OTel Collector a Tempo* en `~/labs/observabilidad/m4`. En el [Módulo 5: Tail Sampling y MELT](/curso/observabilidad/5) tomarás exactamente esta base para construir **Tail Sampling, Exemplars y correlación MELT completa**.

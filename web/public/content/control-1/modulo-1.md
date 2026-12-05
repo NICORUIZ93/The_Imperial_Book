@@ -2,6 +2,8 @@
 
 > Los polos de un sistema casi siempre son números complejos. Si los manejas con soltura desde cero, el plano \(s\), las respuestas subamortiguadas y los diagramas de Bode se vuelven directos e intuitivos.
 
+> **De dónde venimos:** En el [Módulo 0: Cómo estudiar](/curso/control-1/0) cerraste *Plan de estudio personal con los módulos ordenados*. Ahora abres `~/labs/control-1/m1` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Números complejos**.
+
 ## Aprende construyendo
 
 ### Tema 1: ¿Qué es un número complejo? · Básico · 45 min
@@ -47,6 +49,9 @@ Respuesta: Su conjugado es \(\bar{z} = -3 - 4j\) y su magnitud es \(\sqrt{(-3)^2
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m1` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m1` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+
 
 #### Código y verificación
 ```python
@@ -109,6 +114,9 @@ Respuesta: \(3^2 + 4^2 = 25\) (siempre un número real positivo igual a \(|z|^2\
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m1` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m1` · Ejecución: `python3 verificacion.py`.
+
 
 #### Código y verificación
 ```python
@@ -177,6 +185,9 @@ Respuesta: Completando el cuadrado: \((s + 2)^2 + 9 = 0 \implies s = -2 \pm 3j\)
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m1` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m1` · Ejecución: `python3 verificacion.py`.
+
+
 #### Código y verificación
 ```python
 # verificacion.py
@@ -241,6 +252,9 @@ Respuesta: \(-45^\circ\) (porque \(\arg(10) - \arg(2 + 2j) = 0^\circ - 45^\circ\
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m1` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m1` · Ejecución: `python3 verificacion.py`.
+
+
 #### Código y verificación
 ```python
 # verificacion.py
@@ -274,3 +288,5 @@ Negativo (atraso de fase), pues dividir por \(a + j\omega\) resta \(\arctan(\ome
 **Respuesta esperada:** negativo
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Hoja de ejercicios de complejos resuelta y verificada* en `~/labs/control-1/m1`. En el [Módulo 2: Laplace](/curso/control-1/2) tomarás exactamente esta base para construir **Transformada de Laplace**.

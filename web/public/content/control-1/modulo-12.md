@@ -9,6 +9,8 @@ Es el tema más preguntado de los dos parciales. Un RLC, una masa con resorte o 
 - Calcular \(M_p\), \(t_p\), \(t_s\) y \(t_r\), y escribir \(y(t)\).
 - Hacer el camino inverso: de una gráfica o de unas especificaciones a \(G(s)\).
 
+> **De dónde venimos:** En el [Módulo 11: Primer orden](/curso/control-1/11) cerraste *Modelo identificado de primer orden con retardo*. Ahora abres `~/labs/control-1/m12` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Sistemas de segundo orden**.
+
 ## Aprende construyendo
 
 ### Tema 1: Forma estándar de segundo orden: K, ωn y ζ · Intermedio · 45 min
@@ -60,6 +62,9 @@ Los polos del sistema son \(s_{1,2} = -\zeta\omega_n \pm \omega_n\sqrt{\zeta^2 -
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m12` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m12` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import sqrt, Rational, N
@@ -138,6 +143,9 @@ En la respuesta al escalón de un sistema subamortiguado (\(0 < \zeta < 1\)), la
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m12` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m12` · Ejecución: `python3 verificacion.py`.
+
 ```anatomy
 control-1-segundo-orden
 ```
@@ -225,6 +233,9 @@ Según el valor de \(\zeta \ge 0\), los polos \(s_{1,2} = -\zeta\omega_n \pm \om
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m12` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m12` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import sqrt, Rational, N
@@ -304,6 +315,9 @@ Derivando e igualando a cero se obtienen las métricas exactas y aproximadas:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m12` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m12` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import sqrt, exp, pi, N
@@ -394,6 +408,9 @@ Sustituyendo \(K\), \(\omega_n\) y \(\zeta\) en la forma canónica queda complet
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m12` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/control-1/m12` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import log, sqrt, pi, N
@@ -432,3 +449,5 @@ G(s) = \frac{64}{s^2 + 8s + 64}
 **Respuesta esperada:** \(\zeta = 0.5\), \(\omega_n = 8\ \text{rad/s}\), \(G(s) = \frac{64}{s^2 + 8s + 64}\).
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tabla de especificaciones de tres sistemas verificada por simulación* en `~/labs/control-1/m12`. En el [Módulo 13: Polos dominantes](/curso/control-1/13) tomarás exactamente esta base para construir **Polos dominantes, polos adicionales y ceros**.

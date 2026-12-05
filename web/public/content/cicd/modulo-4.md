@@ -1,39 +1,47 @@
-# Módulo 4: Entornos efímeros, Supply Chain (SLSA/Cosign), monorepos y métricas DORA
+# Módulo 4: Empaquetado OCI reproducible y registro de imágenes en CI
 
-> Escala CI/CD para equipos reales: evita pipelines lentos en monorepos ejecutando solo paquetes afectados, despliega entornos temporales automáticos para cada Pull Request, sella tus artefactos con atestación SLSA/Cosign y mide la entrega con métricas DORA.
+> **Tu punto de partida real:** Ya validas código y contratos API. El siguiente eslabón de la cadena es empaquetar tu aplicación como imagen de contenedor **OCI** dentro del propio pipeline CI de forma rápida, segura e inmutable. Aquí configuras **BuildKit** con caché remota (`type=gha`), generas etiquetas por commit SHA y digest `@sha256`, compilas multi-arquitectura con **`buildx`**, y levantas **entornos efímeros por Pull Request** con limpieza garantizada.
+
+> **De dónde venimos:** En el [Módulo 3: QA, Newman y Jenkins](/curso/cicd/3) cerraste *Colección Newman integrada dentro de un Jenkinsfile declarativo con quality gate JUnit*. Ahora abres `~/labs/cicd/m4` dentro del proyecto **Pipeline de la API** para dar el siguiente paso lógico: **Empaquetado OCI reproducible y registro de imágenes en CI**.
 
 ## Aprende construyendo
 
-### Tema 1: Pipelines incrementales en monorepos y entornos efímeros por PR · Avanzado · 40 min
+### Tema 1: BuildKit en CI con caché remota y etiquetas semánticas inmutables · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- detectar paquetes modificados en un PR para disparar jobs únicamente donde hubo cambios (`paths-filter` / matriz dinámica);
-- levantar entornos efímeros automáticos por rama de PR (`pr-142.preview.dev`) y destruirlos al cerrar el PR;
-- diseñar tareas rápidas usando artefactos precompilados y caché remota compartida.
+- acelerar builds Docker en runners efímeros de CI mediante caché remota de capas BuildKit (`cache-from` / `cache-to: type=gha`);
+- generar metadatos y etiquetas inmutables con `docker/metadata-action` (commit SHA corto, tag SemVer, rama);
+- capturar el **digest `@sha256:...`** exacto producido tras hacer `push` para desplegar bytes verificados.
 
-> **Problema real:** un monorepo contiene Frontend, API, Facturación y Docs; cambiar una coma en el README vuelve a compilar imágenes Docker, levantar Postgres y correr la suite E2E de todos los servicios durante 25 minutos, bloqueando todo el equipo.
+> **Antes de seguir:** Como cada job de CI nace con un demonio Docker vacío, un `docker build` tradicional vuelve a descargar la imagen base y compilar todas las dependencias desde cero en cada commit.
 
-> **Modelo mental:** un pipeline rápido distingue entre *trabajo proporcional al repositorio completo* y *trabajo proporcional al diff del cambio*. Calculas el grafo de impacto en 3 segundos al arrancar el workflow y construyes una matriz dinámica con únicamente los servicios tocados, mientras creas y limpias entornos temporales ligados al ciclo de vida del PR.
+> **Problema real:** Tu `Dockerfile` tarda 9 minutos en CI porque cada runner empieza sin caché de capas, y además etiquetan todo como `:latest` o `:prod`: al desplegar dos nodos en distinto momento o intentar revertir, nadie sabe qué código corría ni se puede volver atrás con certeza.
+
+> **Modelo mental:**
+> - **Caché remota de BuildKit (`type=gha` o `type=registry`)** guarda las capas intermedias del `Dockerfile` fuera del runner efímero; al arrancar el siguiente commit, BuildKit descarga únicamente el índice de metadatos y reutiliza las capas intactas igual que en tu portátil.
+> - **Etiqueta + Digest (`sha-<commit>` + `@sha256:...`)** es como ponerle **matrícula única** y **huella digital** a cada imagen: la etiqueta `sha-a1b2c3d` dice qué commit la originó, y el digest `@sha256:...` garantiza que nadie pudo sustituir esa etiqueta en el registro.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  PR["Pull Request abierto / actualizado"] --> Diff["Job 1: Detector de cambios (matriz dinámica)"]
-  Diff -->|"solo packages afectados"| Build["Job 2: Test + Preview Image"]
-  Build --> Env["Deploy Preview Namespace pr-42"]
-  Close["PR cerrado o mergeado"] -->|"Trigger pull_request: closed"| Destroy["Eliminar Namespace pr-42"]
+  Checkout["Codigo + Dockerfile"] --> Meta["docker/metadata-action (tags: sha-123, semver)"]
+  Cache["Caché remota BuildKit (type=gha)"] <-->|"Lee/escribe capas"| Buildx["docker/build-push-action"]
+  Meta --> Buildx
+  Buildx -->|"Push + Outputs digest"| Reg["Registry (GHCR / ECR / Docker Hub)"]
 ```
 
-Al abrirse o actualizarse un Pull Request, el primer job inspecciona el diff del monorepo y genera una matriz dinámica (`fromJSON`) únicamente con los paquetes modificados, de modo que el segundo job prueba, construye la imagen de vista previa y despliega un **entorno efímero** aislado (`pr-42`). Cuando el PR se fusiona o cierra, el trigger `pull_request: types: [closed]` dispara `cleanup-preview` para eliminar ese namespace. Así reduces los tiempos de CI al alcance real del cambio y evitas acumular recursos cloud huérfanos.
+1. **Setup obligatorio:** Usa `docker/setup-buildx-action` para habilitar el driver `docker-container`, requisito indispensable para caché remota avanzada (`mode=max`) y exportaciones OCI.
+2. **Modo de caché `mode=max`:** Por defecto `mode=min` solo exporta la capa final; `mode=max` guarda **todas** las capas intermedias incluidas las etapas `builder` de un Dockerfile multi-stage.
+3. **Salida `outputs.digest`:** Captura `${{ steps.build.outputs.digest }}` para inyectar `imagen@sha256:...` en tus manifiestos GitOps o Helm.
 
 #### Glosario del tema
-- **Matriz dinámica (`fromJSON`):** técnica de GitHub Actions / GitLab CI donde un job calcula una lista JSON en runtime y los jobs siguientes expanden runners paralelos solo para esa lista.
-- **Entorno efímero (Preview Environment):** despliegue aislado por Pull Request creado automáticamente al abrir el PR y destruido al mergear o cerrar para evitar acumulación de costos.
+- **`type=gha,mode=max`:** Backend de caché remota de BuildKit que almacena todas las capas intermedias de un Dockerfile (incluidos stages `builder`) directamente en la caché de GitHub Actions.
+- **Image Digest (`@sha256:...`):** Resumen criptográfico inmutable del manifiesto de imagen publicado en un registro OCI.
 
 </details>
 
@@ -41,130 +49,227 @@ Al abrirse o actualizarse un Pull Request, el primer job inspecciona el diff del
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Configura limpieza garantizada de entornos efímeros y ejecución selectiva por ruta modificada en GitHub Actions:
 
-```yaml
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m4` · Archivo/entorno `.github/workflows/build-oci.yml` · Estado previo: arrancas limpio en `~/labs/cicd/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/cicd-lab-m4/.github/workflows && cd ~/cicd-lab-m4`.
+
+Escribe el workflow reproducible `.github/workflows/build-oci.yml` integrando `setup-buildx-action`, `metadata-action`, caché remota `type=gha,mode=max` y exportación limpia del digest:
+
+```bash
+mkdir -p ~/cicd-lab-m4/.github/workflows && cd ~/cicd-lab-m4
+cat <<'EOF' > .github/workflows/build-oci.yml
+name: Build OCI con BuildKit Cache
 on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
-  preview:
-    if: github.event.action != 'closed'
+  docker:
+    runs-on: ubuntu-latest
+    outputs:
+      image_digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login en GHCR solo fuera de PR de forks
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=sha,prefix=sha-
+            type=semver,pattern={{version}}
+
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Mostrar digest inmutable generado
+        if: github.event_name != 'pull_request'
+        run: echo "Imagen publicada: ghcr.io/${{ github.repository }}@${{ steps.build.outputs.digest }}"
+EOF
+
+grep -nE "setup-buildx|metadata-action|cache-to:|outputs.digest" .github/workflows/build-oci.yml
+```
+
+> **Salida esperada:** En Pull Requests compila y verifica el `Dockerfile` con caché rápida sin hacer `push` contaminante (`push: false`); al entrar a `main` o tag `v*`, publica en GHCR con tag `sha-<commit>` y expone `outputs.digest` (`sha256:...`).
+
+> **Trampa común:** Permitir `push: true` también en `pull_request` desde un fork o rama sin revisar: además de fallar por permisos en forks, cualquiera que abra un PR podría sobrescribir tags en tu registro antes de aprobar el código.
+
+> **Si algo falla:**
+> - **Error `denied: permission_denied` al hacer push a `ghcr.io`:** Verifica que incluiste `packages: write` dentro de `permissions:` del workflow o del job.
+
+> **Dudas frecuentes:**
+> - *¿Puedo usar este mismo patrón contra AWS ECR local en Floci o ECR real?* Sí: sustituyes el paso `docker/login-action` por `aws-actions/amazon-ecr-login` (o en Floci local apuntas al registry local en puerto correspondiente).
+
+#### Ejercicio verificable 1
+En `docker/build-push-action` con `cache-to: type=gha`, ¿qué opción debes añadir (`mode=min` vs `mode=max`) si tu `Dockerfile` es multi-stage y quieres cachear también las etapas intermedias `builder`?
+
+**Respuesta esperada:** mode=max
+</details>
+
+### Tema 2: Publicación multi-arquitectura con `buildx` hacia registros privados · Intermedio · 35 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- compilar imágenes duales **`linux/amd64,linux/arm64`** en CI utilizando `platforms:` en `build-push-action`;
+- comparar cuándo usar **emulación QEMU** frente a **runners nativos separados + `docker buildx imagetools create`** en proyectos pesados;
+- inspeccionar un manifiesto multi-arch publicado mediante `docker buildx imagetools inspect`.
+
+> **Antes de seguir:** Muchos servidores cloud modernos (AWS Graviton, Ampere) y portátiles Apple Silicon usan `arm64`, mientras la mayoría de runners CI gratuitos usan `amd64`.
+
+> **Problema real:** Tu equipo compila en CI solo para `linux/amd64`. Meses después migran el clúster Kubernetes a nodos ARM64 Graviton para ahorrar un 30 % en factura cloud y todos los Pods fallan al arrancar con `exec format error`. Cuando añaden `linux/arm64` bajo QEMU para compilar una app Rust o C++ pesada, el build pasa de 3 minutos a 45 minutos por la emulación de CPU.
+
+> **Modelo mental:** Existen dos estrategias según el peso de compilación:
+> 1. **QEMU (`setup-qemu-action` + `platforms: linux/amd64,linux/arm64`):** Ideal para aplicaciones interpretadas (Node, Python) o compiladores con *cross-compilation* nativa (Go `GOARCH=$TARGETARCH`): un único job genera ambos manifiestos y el OCI Index de golpe.
+> 2. **Runners nativos paralelos + `imagetools create`:** Para C++/Rust/Java nativo pesado, un runner `ubuntu-latest` (`amd64`) compila su digest `@sha256:aaa`, un runner `arm64` nativo compila su digest `@sha256:bbb`, y un tercer paso ligero los une bajo un solo tag multi-arquitectura con `docker buildx imagetools create -t repo/app:1.0 repo/app@sha256:aaa repo/app@sha256:bbb`.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  subgraph S1["Opción A: Ligero / Cross-Compile"]
+    QEMU["setup-qemu-action + buildx"] -->|"Push dual"| IndexA["OCI Index (:1.0 -> amd64 + arm64)"]
+  end
+  subgraph S2["Opción B: Pesado nativo (Rust / C++)"]
+    R1["Runner amd64 -> push by-digest"] --> Merge["imagetools create"]
+    R2["Runner arm64 -> push by-digest"] --> Merge
+    Merge --> IndexB["OCI Index (:1.0 -> amd64 + arm64)"]
+  end
+```
+
+1. **Cross-compilation en `Dockerfile`:** Aprovecha los argumentos automáticos de BuildKit `BUILDPLATFORM` y `TARGETARCH` (`FROM --platform=$BUILDPLATFORM golang:1.23`) para compilar en CPU nativa sin emular.
+2. **Push por digest antes de unir:** En la estrategia multi-runner, cada job sube por digest (`--output type=image,push-by-digest=true,name-canonical=true`) sin pisarse el tag.
+3. **Verificación del índice:** `docker buildx imagetools inspect ghcr.io/org/app:1.0` confirma las dos plataformas dentro del manifiesto único.
+
+#### Glosario del tema
+- **OCI Image Index (Manifest List):** Manifiesto padre bajo una sola etiqueta (`:1.0`) que apunta a múltiples digests específicos por arquitectura (`amd64`, `arm64`), permitiendo a Docker/Kubernetes descargar automáticamente el correcto.
+- **`imagetools create`:** Comando de `docker buildx` que ensambla múltiples imágenes ya publicadas por digest en un único OCI Image Index multi-arquitectura.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m4` · Archivo/entorno `Dockerfile` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cicd/m4` · Ejecución: `cd ~/cicd-lab-m4`.
+
+Escribe un `Dockerfile` con cross-compilation limpia usando `$BUILDPLATFORM` y `$TARGETARCH` y su bloque de workflow con `docker/setup-qemu-action`:
+
+```bash
+cd ~/cicd-lab-m4
+cat <<'EOF' > Dockerfile.multi
+# syntax=docker/dockerfile:1
+FROM --platform=$BUILDPLATFORM alpine:3.20 AS prep
+ARG TARGETARCH
+RUN echo "Preparando artefacto para arquitectura destino: $TARGETARCH" > /target.txt
+
+FROM alpine:3.20
+COPY --from=prep /target.txt /etc/target.txt
+CMD ["cat", "/etc/target.txt"]
+EOF
+
+cat <<'EOF' > .github/workflows/multiarch-snippet.yml
+name: Multi-Arch OCI
+on: [workflow_dispatch]
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  multiarch:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo "Desplegando entorno pr-${{ github.event.pull_request.number }}"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.multi
+          platforms: linux/amd64,linux/arm64
+          push: false
+          outputs: type=oci,dest=/tmp/multi-oci.tar
+EOF
 
-  cleanup-preview:
-    if: github.event.action == 'closed'
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Eliminando namespace pr-${{ github.event.pull_request.number }}"
+grep -nE "BUILDPLATFORM|TARGETARCH|setup-qemu|platforms:" Dockerfile.multi .github/workflows/multiarch-snippet.yml
 ```
 
-> **Trampa común:** crear entornos efímeros por cada PR sin implementar el job de destrucción en `pull_request: types: [closed]`. En pocas semanas acumulas decenas de bases de datos y pods huérfanos devorando presupuesto cloud.
+> **Salida esperada:** `Dockerfile.multi` ejecuta la fase de preparación directamente en la CPU nativa del runner (`$BUILDPLATFORM`) usando el parámetro `$TARGETARCH`, evitando lentitud de emulación, y `build-push-action` genera el paquete OCI multi-plataforma completo sin fallar por `--load`.
 
-#### Ejercicio verificable 1
-En GitHub Actions, ¿qué evento de webhook debes escuchar obligatoriamente para destruir los recursos cloud temporales apenas un Pull Request se aprueba o se descarta?
+> **Trampa común:** Añadir `load: true` junto a `platforms: linux/amd64,linux/arm64` en `docker/build-push-action`: falla siempre porque el cargador clásico local `docker load` no admite índices multi-arquitectura (usa `push: true` hacia registro o `outputs: type=oci,dest=...` en pruebas).
 
-**Respuesta esperada:** closed|pull_request: types: [closed]
-</details>
+> **Si algo falla:**
+> - **El contenedor falla con `exec /bin/sh: exec format error` en un runner:** Falta ejecutar `docker/setup-qemu-action` antes del build cuando una etapa `RUN` corre binarios de la arquitectura emulada.
 
-### Tema 2: Seguridad de Supply Chain: OIDC cloud, SLSA Provenance y Cosign · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- eliminar claves estáticas `AWS_ACCESS_KEY_ID` de GitHub Secrets autenticando workflows vía federación **OIDC** de corta duración;
-- fijar acciones de terceros por **commit SHA completo** en lugar de etiquetas mutables como `@v4`;
-- generar procedencia verificable (**SLSA Provenance**) y verificarla antes de desplegar a producción.
-
-> **Problema real:** una acción popular de terceros en GitHub Marketplace sufre secuestro de cuenta y los atacantes sobreescriben la etiqueta `@v2` con código que exfiltra todas las variables de entorno `secrets.*`; además, alguien subió manualmente una imagen local al registro saltándose CI y pasó a producción sin tests.
-
-> **Modelo mental:** no basta con probar tu código: debes probar **qué runner, qué commit exacto y qué pipeline sin intervención manual** construyeron ese artefacto. La federación OIDC da tokens de 15 minutos sin guardar secretos permanentes; fijar SHA congela dependencias de CI; la atestación de procedencia demuestra el origen ante el clúster.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  GHA["GitHub Runner (OIDC Token + permissions: id-token: write)"] -->|"Asume Role temporal (15m)"| Cloud["AWS / GCP (sin Access Keys estáticas)"]
-  GHA -->|"Construye + atesta origen"| Attest["Artifact + SLSA Provenance"]
-  Attest --> Gate["Admission Controller verifica firma y procedencia en Deploy"]
-```
-
-1. Con `permissions: id-token: write`, el runner de GitHub Actions intercambia un JWT OIDC por un rol temporal de 15 minutos en AWS o GCP (`aws-actions/configure-aws-credentials`), eliminando llaves estáticas `AWS_ACCESS_KEY_ID` de los secretos.
-2. Durante la compilación con acciones fijadas por SHA inmutable, el pipeline genera el artefacto junto a su **SLSA Provenance** firmada que atesta commit, repositorio y builder.
-3. Al desplegar, el **Admission Controller** valida firma y procedencia, bloqueando imágenes subidas a mano o alteradas fuera de CI.
-
-#### Glosario del tema
-- **Federación OIDC en CI:** intercambio de un token JWT firmado por el proveedor de CI por credenciales efímeras cloud sin almacenar llaves estáticas en secretos del repositorio.
-- **SLSA Provenance:** metadato verificable firmado criptográficamente que certifica qué código fuente, repositorio y builder generaron exactamente un binario o imagen OCI.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-Configura permisos mínimos en GitHub Actions con token OIDC federado y acción fijada por SHA inmutable:
-
-```yaml
-permissions:
-  contents: read
-  id-token: write
-  attestations: write
-
-steps:
-  - name: Checkout fijado por commit SHA inmutable
-    uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-  - name: Obtener credenciales temporales sin secretos estáticos
-    uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e07f411e0342ac8 # v4.0.2
-    with:
-      role-to-assume: arn:aws:iam::123456789012:role/gha-deploy-prod
-      aws-region: us-east-1
-```
-
-> **Trampa común:** dejar `permissions: write-all` por defecto o referenciar acciones externas únicamente por rama o etiqueta (`@main` o `@v3`). Si el autor externo o un atacante mueve esa etiqueta, todos tus pipelines siguientes ejecutarán el código alterado en la siguiente corrida.
+> **Dudas frecuentes:**
+> - *¿Cuánto pesa un OCI Image Index en el registro?* El índice en sí es apenas unos cientos de bytes JSON apuntando a los digests reales de cada arquitectura; el cliente Docker/Kubernetes descarga **únicamente** las capas de su propia arquitectura.
 
 #### Ejercicio verificable 2
-Para autenticar GitHub Actions contra AWS o GCP con credenciales efímeras sin guardar Access Keys estáticas en GitHub Secrets, ¿qué permiso OIDC debes habilitar en `permissions:` del workflow?
+En un `Dockerfile` multi-stage pensado para compilación cruzada rápida en BuildKit, ¿qué argumento automático de `FROM --platform=...` indica la arquitectura nativa del runner donde está compilando?
 
-**Respuesta esperada:** id-token: write
+**Respuesta esperada:** $BUILDPLATFORM
 </details>
 
-### Tema 3: Métricas DORA reales y mejora continua de entrega · Intermedio · 30 min
+### Tema 3: Entornos efímeros por Pull Request y limpieza automática al cerrar · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- medir exactamente las 4 métricas DORA (**Deployment Frequency**, **Lead Time for Changes**, **Change Failure Rate**, **MTTR**) evitando métricas de vanidad;
-- detectar cuellos de botella entre tiempo de revisión manual, pipeline lento y lotes demasiado grandes;
-- balancear velocidad (DF/LT) con estabilidad (CFR/MTTR) mediante despliegues pequeños y frecuentes.
+- automatizar **Preview Environments** (entornos efímeros por PR como `pr-42.preview.ejemplo.com`) en eventos `pull_request: types: [opened, synchronize, reopened]`;
+- garantizar la destrucción automática de recursos y costes cuando el PR se cierra o se fusiona (`pull_request: types: [closed]`);
+- evitar colisiones de nombres y fugas de recursos mediante prefijos deterministas ligados al número de PR.
 
-> **Problema real:** el equipo mide "líneas de código por semana" y "porcentaje de cobertura 95 %"; mientras tanto, desplegar un bugfix sencillo tarda 6 días entre aprobación manual de comités, merges masivos y fallos cada viernes.
+> **Antes de seguir:** Esperar a que diez desarrolladores mezclen sus ramas en un único entorno compartido `staging` para que QA o diseño prueben cambios provoca cuellos de botella constantes y datos mezclados.
 
-> **Modelo mental:** velocidad y estabilidad no son opuestas: los equipos de élite despliegan cambios **más pequeños** (menos riesgo por cambio), con mayor frecuencia, los verifican automáticamente y tienen rollback instantáneo. Las 4 métricas DORA miden el equilibrio completo de tu sistema de entrega.
+> **Problema real:** Un equipo crea un workflow que despliega automáticamente un Namespace Kubernetes (o stack Compose/Floci) llamado `pr-${{ github.event.pull_request.number }}` cada vez que se abre o actualiza un PR. Al cabo de tres meses hay 80 Namespaces viejos abandonados consumiendo RAM y dinero porque nadie automatizó su destrucción al cerrar los PRs.
+
+> **Modelo mental:** Un **entorno efímero** es como una **habitación de hotel con reserva automática**:
+> - **Check-in (`opened`, `synchronize`, `reopened`):** Creas el Namespace/workspace `pr-42`, despliegas exactamente la imagen compilada para ese PR y publicas la URL en un comentario automático del PR.
+> - **Check-out obligatorio (`closed`):** En el instante en que el PR se fusiona o se cierra, un segundo job escucha `types: [closed]` y ejecuta `kubectl delete namespace pr-42` (o `terraform destroy` del workspace `pr-42`), dejando **cero huella y cero coste** tras el cierre.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Commit["Commit hecho"] -->|"Lead Time for Changes"| Prod["Deploy en Producción (Deployment Frequency)"]
-  Prod -->|"¿Requirió hotfix/rollback?"| CFR["Change Failure Rate (%)"]
-  CFR -->|"Tiempo hasta restaurar"| MTTR["Mean Time to Restore"]
+  Open["PR opened / synchronize"] --> Deploy["Despliega namespace pr-42 + comenta URL en PR"]
+  Close["PR closed (merged o descartado)"] -->|"Disparador obligatorio"| Cleanup["kubectl delete ns pr-42 / destroy workspace"]
 ```
 
-Desde que un commit entra al repositorio hasta que corre en producción se miden **Lead Time for Changes** y la cadencia de entregas (**Deployment Frequency**), calculados sobre eventos `EventoDeploy` reales con `resumirDora`. Cada despliegue que provoca degradación y exige rollback o hotfix alimenta el **Change Failure Rate (CFR)**, mientras el lapso hasta restaurar el servicio define el **MTTR**. Medir las cuatro juntas expone cuellos de botella operativos y evita optimizar velocidad a costa de estabilidad o métricas de vanidad.
+1. **Disparadores separados:** `opened, synchronize, reopened` despliegan o actualizan; `closed` exclusivamente destruye.
+2. **Idempotencia en la limpieza:** Usa `--ignore-not-found` en `kubectl delete` (o `terraform destroy`) por si el entorno no llegó a crearse porque fallaron los tests previos.
+3. **Seguridad en PRs de forks:** Nunca despliegues un entorno efímero ni expongas secretos de despliegue en PRs provenientes de forks externos no confiables (`if: github.event.pull_request.head.repo.full_name == github.repository`).
 
 #### Glosario del tema
-- **Lead Time for Changes:** tiempo transcurrido desde que un commit entra al repositorio hasta que corre con éxito en producción.
-- **Change Failure Rate (CFR):** porcentaje de despliegues a producción que provocan una degradación y requieren remediación inmediata (rollback o hotfix).
+- **Entorno efímero (Preview Environment):** Despliegue aislado temporal creado automáticamente para validar un Pull Request y destruido automáticamente al cerrarse.
+- **`types: [closed]`:** Filtro del evento `pull_request` en GitHub Actions que se dispara tanto cuando un PR es mergeado como cuando es cerrado sin merge.
 
 </details>
 
@@ -172,41 +277,89 @@ Desde que un commit entra al repositorio hasta que corre en producción se miden
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Calcula las métricas clave sobre eventos reales de despliegue en CI sin inflar artificios:
 
-```ts
-export interface EventoDeploy {
-  commitTimestampMs: number;
-  deployTimestampMs: number;
-  falloEnProd: boolean;
-  recuperacionTimestampMs?: number;
-}
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m4` · Archivo/entorno `preview-up.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cicd/m4` · Ejecución: `cd ~/cicd-lab-m4`.
 
-export function resumirDora(eventos: EventoDeploy[]) {
-  const leadTimesMin = eventos.map((e) => (e.deployTimestampMs - e.commitTimestampMs) / 60_000);
-  const fallidos = eventos.filter((e) => e.falloEnProd);
-  const cfr = eventos.length ? (fallidos.length / eventos.length) * 100 : 0;
-  return {
-    totalDeploys: eventos.length,
-    leadTimePromedioMin: Number((leadTimesMin.reduce((a, b) => a + b, 0) / Math.max(1, eventos.length)).toFixed(1)),
-    changeFailureRatePct: Number(cfr.toFixed(1)),
-  };
-}
+Escribe el par de workflows complementarios (`preview-up.yml` y `preview-cleanup.yml`) demostrando el ciclo completo de vida del entorno `pr-<numero>` con guarda contra forks externos y borrado idempotente:
+
+```bash
+cd ~/cicd-lab-m4
+cat <<'EOF' > .github/workflows/preview-up.yml
+name: Preview Environment Up
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: preview-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simular despliegue en namespace efimero
+        run: |
+          NS="pr-${{ github.event.pull_request.number }}"
+          echo "Desplegando commit ${{ github.sha }} en namespace $NS"
+EOF
+
+cat <<'EOF' > .github/workflows/preview-cleanup.yml
+name: Preview Environment Cleanup
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  teardown-preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Destruir namespace efimero de forma idempotente
+        run: |
+          NS="pr-${{ github.event.pull_request.number }}"
+          echo "Ejecutando: kubectl delete namespace $NS --ignore-not-found"
+EOF
+
+grep -nE "types:|concurrency:|cancel-in-progress:|--ignore-not-found" .github/workflows/preview-*.yml
 ```
 
-> **Trampa común:** usar métricas DORA para comparar o castigar equipos entre sí (en cuyo caso empiezan a fragmentar commits artificiales para inflar *Deployment Frequency*). Úsalas exclusivamente para detectar tus propios cuellos de botella (por ejemplo PRs que esperan 3 días sin revisión).
+> **Salida esperada:** `preview-up.yml` usa `cancel-in-progress: true` (si empujas dos commits rápidos al PR, cancela el despliegue viejo y aplica solo el último), mientras `preview-cleanup.yml` usa `cancel-in-progress: false` al cerrarse el PR para no abortar nunca la limpieza final.
+
+> **Trampa común:** Usar `types: [opened, synchronize]` en el workflow de creación por defecto, y olvidar crear el workflow (o job) de `types: [closed]`: cada PR cerrado deja infraestructura huérfana indefinidamente consumiendo CPU, RAM e IPs públicas.
+
+> **Si algo falla:**
+> - **El workflow `preview-cleanup.yml` falla cuando el PR falló en el build y nunca llegó a crear el entorno:** Añade siempre `--ignore-not-found` en `kubectl delete` o maneja la ausencia previa sin error para que el cierre del PR termine en verde.
+
+> **Dudas frecuentes:**
+> - *¿Por qué añadimos `head.repo.full_name == github.repository`?* Porque un colaborador externo desde un fork podría abrir un PR modificando el código de la app que correrá en tu clúster de preview; en repositorios públicos, los entornos efímeros automáticos solo deben desplegar ramas internas o requerir etiqueta aprobada por un mantenedor.
 
 #### Ejercicio verificable 3
-Si de 20 despliegues realizados en el mes, 3 causaron degradación y obligaron a ejecutar un rollback o hotfix inmediato, ¿cuál es el *Change Failure Rate* (CFR)?
+Cuando creas un workflow de limpieza automática de entornos efímeros al cerrarse o mergearse un Pull Request, ¿qué valor exacto de `types:` debes escuchar en `on: pull_request:` y qué propiedad `cancel-in-progress` conviene usar en `concurrency`?
 
-**Respuesta esperada:** 15 %|15%
+**Respuesta esperada:** types: [closed] y cancel-in-progress: false
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Completa la evolución profesional del track CI/CD:
-- Configura un workflow de Pull Request con matriz por rutas modificadas, entorno efímero y limpieza obligatoria al `closed`;
-- Migra credenciales estáticas a `id-token: write` (OIDC) fijando todas las GitHub Actions externas por SHA completo;
-- Registra marcas temporales de `deploy` para calcular *Lead Time* y *CFR* reales de tu proyecto.
+Cierra el módulo verificando tus workflows OCI y efímeros:
+1. Confirma el uso de `cache-to: type=gha,mode=max` y captura de `outputs.digest` sin `push` en PRs.
+2. Verifica tu `Dockerfile.multi` usando `$BUILDPLATFORM` y `$TARGETARCH` sin usar `load: true` junto a múltiples plataformas.
+3. Revisa la pareja `preview-up.yml` + `preview-cleanup.yml` asegurando `types: [closed]` y bloqueo contra forks no confiables.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Workflow de build OCI multi-arch con caché remota, digest inmutable y preview environments* en `~/labs/cicd/m4`. En el [Módulo 5: Despliegues y Flags](/curso/cicd/5) tomarás exactamente esta base para construir **Estrategias de despliegue continuo y Feature Flags**.

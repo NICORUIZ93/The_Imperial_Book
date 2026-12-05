@@ -6,125 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 11,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Dockerfile multi-stage",
+     "title": "Virtualización frente a contenedores (namespaces y cgroups)",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-dockerfile-multi-stage"
+      "fragment": "tema-1-virtualizacion-frente-a-contenedores-namespaces-y-cgroups"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Capas e invalidación de caché",
+     "title": "Ciclo de vida práctico: `run`, `ps`, `logs`, `exec`, `stop` y `rm`",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-capas-e-invalidacion-de-cache"
+      "fragment": "tema-2-ciclo-de-vida-practico-run-ps-logs-exec-stop-y-rm"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Imágenes base distroless/alpine",
+     "title": "Inspección de recursos, variables de entorno y limpieza del sistema",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-imagenes-base-distroless-alpine"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Volúmenes vs bind mounts",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-volumenes-vs-bind-mounts"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Redes en Docker",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-redes-en-docker"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Registries — Docker Hub, AWS ECR, Azure Container Registry, Harbor",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-registries-docker-hub-aws-ecr-azure-container-registry-harbor"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Operación diaria: inspect, stats, events y respaldo de volúmenes",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 7,
-      "fragment": "tema-7-operacion-diaria-inspect-stats-events-y-respaldo-de-volumenes"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Contenedores sin privilegios: usuario no root, sistema de archivos de solo lectura y capacidades mínimas",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 8,
-      "fragment": "tema-8-contenedores-sin-privilegios-usuario-no-root-sistema-de-archivos-de-solo-lectura-y-capacidades-minimas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Elegir el motor de contenedores local: Docker Desktop, Podman, Colima y Rancher Desktop",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 9,
-      "fragment": "tema-9-elegir-el-motor-de-contenedores-local-docker-desktop-podman-colima-y-rancher-desktop"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "BuildKit y Buildx: builds más rápidos, secretos seguros y varias arquitecturas",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 10,
-      "fragment": "tema-10-buildkit-y-buildx-builds-mas-rapidos-secretos-seguros-y-varias-arquitecturas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Seguridad de la cadena de contenedores: Docker Scout, Trivy y Falco",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 11,
-      "fragment": "tema-11-seguridad-de-la-cadena-de-contenedores-docker-scout-trivy-y-falco"
+      "fragment": "tema-3-inspeccion-de-recursos-variables-de-entorno-y-limpieza-del-sistema"
      },
      "sources": [],
      "courseSources": []
@@ -135,48 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Servicios, dependencias y healthchecks",
+     "title": "Anatomía de una imagen en capas y sistema de archivos en unión (OverlayFS)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-servicios-dependencias-y-healthchecks"
+      "fragment": "tema-1-anatomia-de-una-imagen-en-capas-y-sistema-de-archivos-en-union-overlayfs"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Variables de entorno y .env",
+     "title": "Escribir tu primer `Dockerfile` limpio (`FROM`, `WORKDIR`, `COPY`, `RUN`, `EXPOSE`)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-variables-de-entorno-y-env"
+      "fragment": "tema-2-escribir-tu-primer-dockerfile-limpio-from-workdir-copy-run-expose"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Redes y descubrimiento por nombre de servicio",
+     "title": "`CMD` vs `ENTRYPOINT` (forma exec vs shell) y `.dockerignore`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-redes-y-descubrimiento-por-nombre-de-servicio"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Perfiles para distintos entornos",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 4,
-      "fragment": "tema-4-perfiles-para-distintos-entornos"
+      "fragment": "tema-3-cmd-vs-entrypoint-forma-exec-vs-shell-y-dockerignore"
      },
      "sources": [],
      "courseSources": []
@@ -187,59 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Virtualización vs contenedores",
+     "title": "Por qué mueren los datos dentro del contenedor y tipos de montaje",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-virtualizacion-vs-contenedores"
+      "fragment": "tema-1-por-que-mueren-los-datos-dentro-del-contenedor-y-tipos-de-montaje"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Imágenes y capas",
+     "title": "Permisos de usuario (`UID/GID`) en volúmenes y bind mounts",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-imagenes-y-capas"
+      "fragment": "tema-2-permisos-de-usuario-uid-gid-en-volumenes-y-bind-mounts"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Registros de contenedores (Docker Hub)",
+     "title": "Respaldo, restauración y migración portátil de volúmenes",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-registros-de-contenedores-docker-hub"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Comandos esenciales de Docker",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 4,
-      "fragment": "tema-4-comandos-esenciales-de-docker"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Docker Compose — servicios, redes y volúmenes",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 5,
-      "fragment": "tema-5-docker-compose-servicios-redes-y-volumenes"
+      "fragment": "tema-3-respaldo-restauracion-y-migracion-portatil-de-volumenes"
      },
      "sources": [],
      "courseSources": []
@@ -253,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Redes Docker, DNS embebido y aislamiento backend-frontend",
+     "title": "Por qué `localhost` falla entre contenedores: red `bridge` por defecto vs red de usuario",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-redes-docker-dns-embebido-y-aislamiento-backend-frontend"
+      "fragment": "tema-1-por-que-localhost-falla-entre-contenedores-red-bridge-por-defecto-vs-red-de-usuario"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Seguridad en ejecución: `USER`, `cap_drop`, `read_only` y límites de recursos",
+     "title": "Modos `host`, `none`, publicación segura (`127.0.0.1`) e `internal: true`",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-seguridad-en-ejecucion-user-cap-drop-read-only-y-limites-de-recursos"
+      "fragment": "tema-2-modos-host-none-publicacion-segura-127-0-0-1-e-internal-true"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "BuildKit avanzado: cache mounts, secretos en build y `.dockerignore`",
+     "title": "Diagnóstico real de red y comunicación entre contenedores",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-buildkit-avanzado-cache-mounts-secretos-en-build-y-dockerignore"
+      "fragment": "tema-3-diagnostico-real-de-red-y-comunicacion-entre-contenedores"
      },
      "sources": [],
      "courseSources": []
@@ -294,34 +173,157 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Builds multi-arquitectura con `buildx`, digest inmutables y OCI",
+     "title": "`compose.yaml`, redes automáticas y `depends_on` con `service_healthy`",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-builds-multi-arquitectura-con-buildx-digest-inmutables-y-oci"
+      "fragment": "tema-1-compose-yaml-redes-automaticas-y-depends-on-con-service-healthy"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "SBOM, escaneo de vulnerabilidades y firma criptográfica (Cosign / Trivy)",
+     "title": "Variables con `.env`, perfiles por entorno y `compose watch`",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-sbom-escaneo-de-vulnerabilidades-y-firma-criptografica-cosign-trivy"
+      "fragment": "tema-2-variables-con-env-perfiles-por-entorno-y-compose-watch"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Operación en vivo: Healthchecks reales, rotación de logs y depuración",
+     "title": "Pila local completa con servicios cloud emulados (Floci AWS en Docker)",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-operacion-en-vivo-healthchecks-reales-rotacion-de-logs-y-depuracion"
+      "fragment": "tema-3-pila-local-completa-con-servicios-cloud-emulados-floci-aws-en-docker"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Compilación Multi-Stage: separar herramientas de build del runtime final",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-compilacion-multi-stage-separar-herramientas-de-build-del-runtime-final"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Elección de imagen base: `debian-slim` vs `alpine` vs `distroless` vs `scratch`",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-eleccion-de-imagen-base-debian-slim-vs-alpine-vs-distroless-vs-scratch"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "BuildKit moderno: `--mount=type=cache` y `--mount=type=secret`",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-buildkit-moderno-mount-type-cache-y-mount-type-secret"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Mínimo privilegio en runtime: `USER` sin root, `--cap-drop=ALL` y `--read-only`",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-minimo-privilegio-en-runtime-user-sin-root-cap-drop-all-y-read-only"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cuotas de recursos (`memory`, `cpus`, `pids-limit`) contra agotamiento",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-cuotas-de-recursos-memory-cpus-pids-limit-contra-agotamiento"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Escaneo de vulnerabilidades (CVEs) y generación de SBOM con Trivy",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-escaneo-de-vulnerabilidades-cves-y-generacion-de-sbom-con-trivy"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Builds multi-arquitectura (`docker buildx`), digests `@sha256` y firma Cosign",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-builds-multi-arquitectura-docker-buildx-digests-sha256-y-firma-cosign"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "PID 1, apagado limpio (`SIGTERM`) y `HEALTHCHECK` sin herramientas pesadas",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-pid-1-apagado-limpio-sigterm-y-healthcheck-sin-herramientas-pesadas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Operación en vivo: rotación de logs, `docker stats`, `events` y proyecto final",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-operacion-en-vivo-rotacion-de-logs-docker-stats-events-y-proyecto-final"
      },
      "sources": [],
      "courseSources": []

@@ -10,6 +10,8 @@ Este capítulo conecta programación con mediciones físicas. Empieza por unidad
 
 **Progresión profesional:** primero predice la salida; después ejecuta, cambia una entrada y explica el efecto. Solo avanza si puedes justificar unidades, supuestos y el límite del modelo. Una simulación que imprime un número no demuestra que un dispositivo funcione.
 
+> **De dónde venimos:** En el [Módulo 28: Simulacro final](/curso/control-1/28) cerraste *Simulacro resuelto, corregido con script y plan de repaso*. Ahora abres `~/labs/control-1/m29` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Electrónica, sensores y control para software e IoT**.
+
 ## Aprende construyendo
 
 
@@ -46,6 +48,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: arrancas limpio en `~/labs/control-1/m29` tras completar la preparación inicial del capítulo · Ejecución: `python3 matematicas.py`.
+
 ```python
 tiempos = [0, 1, 2, 3]
 corrientes = [2 * t for t in tiempos]
@@ -115,6 +120,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m29` · Ejecución: `python3 circuitos.py`.
+
 ```python
 fuente, r1, r2, carga = 5.0, 1000.0, 1000.0, 1000.0
 vth = fuente * r2 / (r1 + r2)
@@ -183,6 +191,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m29` · Ejecución: `python3 analogica.py`.
+
 ```python
 vin, rf, rg, alimentacion = 0.2, 9000, 1000, 3.3
 ganancia = 1 + rf / rg
@@ -251,6 +262,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m29` · Ejecución: `python3 digital.py`.
+
 ```python
 for paquete in (False, True):
     for cerrada in (False, True):
@@ -321,6 +335,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/control-1/m29` · Ejecución: `python3 microcontroladores.py`.
+
 ```python
 bits, referencia, voltaje = 12, 3.3, 1.65
 maximo = 2 ** bits - 1
@@ -390,6 +407,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/control-1/m29` · Ejecución: `python3 comunicaciones.py`.
+
 ```python
 dato = 0b10110010
 paridad = bin(dato).count("1") % 2
@@ -458,6 +478,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/control-1/m29` · Ejecución: `python3 senales.py`.
+
 ```python
 import math
 fs = 10
@@ -526,6 +549,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/control-1/m29` · Ejecución: `python3 dsp.py`.
+
 ```python
 muestras = [20, 20, 29, 20, 20]
 ventana = 3
@@ -594,6 +620,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 8** dentro de `~/labs/control-1/m29` · Ejecución: `python3 sensores.py`.
+
 ```python
 raw_frio, raw_caliente = 102, 902
 ref_frio, ref_caliente = 0.0, 100.0
@@ -662,6 +691,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 9** dentro de `~/labs/control-1/m29` · Ejecución: `python3 control.py`.
+
 ```python
 temperatura, referencia = 20.0, 25.0
 for _ in range(100):
@@ -730,6 +762,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 10** dentro de `~/labs/control-1/m29` · Ejecución: `python3 potencia.py`.
+
 ```python
 vin, vout, corriente, eficiencia = 12, 5, 1, 0.9
 duty = vout / vin
@@ -797,6 +832,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 11** dentro de `~/labs/control-1/m29` · Ejecución: `python3 pcb.py`.
+
 ```python
 centros_mm, ancho_a, ancho_b, minimo = 0.50, 0.30, 0.30, 0.25
 # Distancia de centros menos ambas mitades de pista.
@@ -862,6 +900,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 12** dentro de `~/labs/control-1/m29` · Ejecución: `python3 embebidos.py`.
+
 ```python
 def simular_rms(tareas, horizonte_ms):
     """Planificación por prioridad fija Rate Monotonic (menor periodo = mayor
@@ -950,6 +991,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 13** dentro de `~/labs/control-1/m29` · Ejecución: `python3 bajo-nivel.py`.
+
 ```python
 import struct
 medicion = 513
@@ -1017,6 +1061,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 14** dentro de `~/labs/control-1/m29` · Ejecución: `python3 electromagnetismo.py`.
+
 ```python
 area, cambio_campo, intervalo = 0.001, 0.01, 0.001
 # Campo uniforme y perpendicular; una sola vuelta.
@@ -1082,6 +1129,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 15** dentro de `~/labs/control-1/m29` · Ejecución: `python3 gestion.py`.
+
 ```python
 referencias = [0, 25, 50]
 medidas = [0.2, 25.4, 49.7]
@@ -1149,6 +1199,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m29` · Archivo/entorno `diodos.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 16** dentro de `~/labs/control-1/m29` · Ejecución: `python3 plc.py`.
+
 ```python
 entradas = {"marcha": True, "puerta_cerrada": False, "alarma": False}
 # Interlock: marcha solicitada no basta para habilitar motor.
@@ -1219,3 +1272,5 @@ Un PLC con tiempo de *scan* fijo de \(10\text{ ms}\) evalúa `motor = marcha and
 </details>
 
 </details>
+
+> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *Portafolio de modelos reproducibles y especificación del sensor de temperatura de RutaFlow con unidades, fallos, calibración, consumo y criterios de aceptación* cierras el proyecto integral **Control del nivel de un tanque** en `~/labs/control-1`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.

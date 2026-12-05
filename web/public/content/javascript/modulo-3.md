@@ -1,6 +1,8 @@
 # Módulo 3: Objetos, prototipos y clases
 
 
+> **De dónde venimos:** En el [Módulo 2: Closures](/curso/javascript/2) cerraste *Implementación de un contador privado y un módulo con estado usando closures*. Ahora abres `~/labs/javascript/m3` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Objetos, prototipos y clases**.
+
 ## Aprende construyendo
 
 
@@ -43,6 +45,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m3` · Archivo/entorno `src/prototipos.js` · Estado previo: arrancas limpio en `~/labs/javascript/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-prototipos`.
+
 
 ```bash
 mkdir ejemplo-prototipos
@@ -129,6 +134,9 @@ classDiagram
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m3` · Archivo/entorno `src/clases.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m3` · Ejecución: `mkdir ejemplo-clases`.
+
+
 ```bash
 mkdir ejemplo-clases
 cd ejemplo-clases
@@ -210,6 +218,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m3` · Archivo/entorno `src/propiedades.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m3` · Ejecución: `mkdir ejemplo-propiedades`.
+
 
 ```bash
 mkdir ejemplo-propiedades
@@ -294,6 +305,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m3` · Archivo/entorno `src/encapsulacion.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m3` · Ejecución: `mkdir ejemplo-encapsulacion`.
+
 ```javascript
 const configuracion = Object.freeze({ reintentos: 3, limites: { porMinuto: 60 } });
 configuracion.reintentos = 10; // ignorado en modo no estricto, TypeError en modo estricto
@@ -392,6 +406,9 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m3` · Archivo/entorno `iterables.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m3` · Ejecución: `mkdir iterables && cd iterables`.
+
+
 ```bash
 mkdir iterables && cd iterables
 ```
@@ -466,3 +483,5 @@ En `iterables.js`, ¿por qué `Symbol('a') === Symbol('a')` imprime `false` mien
 **Respuesta esperada:** `Symbol('a')` crea cada vez un símbolo local distinto cuya cadena `'a'` es solo una descripción, mientras `Symbol.for('a')` registra y reutiliza el símbolo desde el registro global de símbolos; `JSON.stringify` ignora por especificación todas las propiedades cuya clave sea un `Symbol`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Jerarquía de clases con herencia y encapsulación real (campos privados)* en `~/labs/javascript/m3`. En el [Módulo 4: Arrays funcionales](/curso/javascript/4) tomarás exactamente esta base para construir **Arrays y estructuras de datos funcionales**.

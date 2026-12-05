@@ -2,6 +2,8 @@
 
 > Aprende a consumir APIs REST en Angular con tipado seguro, integrar respuestas con signals sin suscripciones colgadas, centralizar autenticación y manejo de errores mediante interceptores funcionales y probar todo sin red usando `HttpTestingController`.
 
+> **De dónde venimos:** En el [Módulo 6: RxJS](/curso/angular/6) cerraste *Buscador con debounce y cancelación de peticiones previas usando switchMap*. Ahora abres `~/labs/angular/m7` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **HttpClient e interceptores**.
+
 ## Aprende construyendo
 
 ### Tema 1: HttpClient y peticiones tipadas con signals · Intermedio · 40 min
@@ -67,6 +69,9 @@ Respuesta: `provideHttpClient()` dentro del arreglo `providers` de `ApplicationC
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m7` · Archivo/entorno `app.config.ts` · Estado previo: arrancas limpio en `~/labs/angular/m7` tras completar la preparación inicial del capítulo · Ejecución: `npx tsx app.config.ts`.
+
 
 #### Paso 1 · Prueba el servicio sin red
 Configura `provideHttpClient()` junto con `provideHttpClientTesting()` en tu prueba unitaria, dispara la lectura del servicio y usa `httpTesting.expectOne('/api/usuarios').flush([...])` seguido de `httpTesting.verify()`.
@@ -143,6 +148,9 @@ Respuesta: Porque `HttpRequest` es inmutable; `req.clone()` crea una nueva insta
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m7` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m7` · Ejecución: `npx tsx src/app/app.ts`.
+
 
 #### Paso 1 · Verifica la cabecera con HttpTestingController
 Registra `provideHttpClient(withInterceptors([authInterceptor]))` en tu test, llama `/api/perfil` y verifica `expect(testReq.request.headers.get('Authorization')).toBe('Bearer ...')`.
@@ -221,6 +229,9 @@ Respuesta: `segundo` procesa la respuesta antes que `primero` (orden LIFO en el 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m7` · Archivo/entorno `app.config.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m7` · Ejecución: `npx tsx app.config.ts`.
+
+
 #### Paso 1 · Registra la cadena completa en `app.config.ts`
 Configura `provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))` y verifica con dos interceptores espía en test unitario el orden `[ 'auth-req', 'err-req', 'err-res', 'auth-res' ]`.
 
@@ -245,3 +256,5 @@ Intermedio. ¿Qué función pasas dentro de `provideHttpClient(...)` para regist
 Centralizar autenticación, encabezados de correlación (`X-Request-Id`) y traducción de `HttpErrorResponse` en interceptores probados con `HttpTestingController` elimina código repetido y evita regresiones silenciosas en cada pantalla.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cliente HTTP con interceptor de autenticación y manejo centralizado de errores 401/500* en `~/labs/angular/m7`. En el [Módulo 8: Arquitectura Standalone](/curso/angular/8) tomarás exactamente esta base para construir **Standalone components y arquitectura sin NgModules**.

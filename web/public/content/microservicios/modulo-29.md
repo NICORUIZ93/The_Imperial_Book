@@ -1,294 +1,276 @@
-# Módulo 29 · Capstone: Tienda Aurora en producción (Java / Spring Boot)
+# Módulo 29: Ruta Spring · Proyecto final: capstone Spring microservicios (aurora-ms)
 
-Este capstone consolida todo el recorrido de microservicios Java sobre **Tienda Aurora**: pasar de decisiones aisladas a un sistema coherente, verificable y defendible ante un **Architecture Review Board (ARB)**. Trabajarás cuatro ejes integrados bajo restricciones productivas reales: trazar límites con **Bounded Contexts** y **database-per-service**, proteger consistencia multi-servicio mediante **Outbox + Sagas + Idempotencia**, operar producción con **observabilidad, seguridad y despliegue declarativo**, y defender recortes de coste (**-30%**) protegiendo **SLOs (`p95 < 300 ms`, `error < 1%`)** con evidencia cuantitativa.
-
-## Objetivos del módulo
-
-- Diseñar el mapa de servicios (`catalog`, `orders`, `billing`, `notifications`) con propiedad de datos exclusiva y cero dependencias compartidas.
-- Blindar flujos críticos frente a reintentos y entregas repetidas mediante **Transactional Outbox**, **Inbox idempotente** y **Sagas compensables**.
-- Integrar controles productivos transversales: **readiness/liveness**, trazas W3C **`traceparent`**, seguridad JWT + RBAC/Ownership y rollouts seguros.
-- Sustentar decisiones y respuestas ante restricciones sobrevenidas frente al comité **ARB** apoyado en **ADRs**, pruebas de carga y métricas concretas.
-
-## Arquitectura base del Capstone (`tienda-aurora-capstone`)
-
-```text
-tienda-aurora-capstone/
-├── settings.gradle.kts        # catalog-service, orders-service, billing-service, notifications-service
-├── build.gradle.kts           # Java 25, Spring Boot 3.5.0, Actuator
-└── docker-compose.yml         # postgres:16, redis:7-alpine, apache/kafka:3.9.0 (KRaft)
-```
-
-```yaml
-# Extracto docker-compose.yml (Kafka KRaft sin ZooKeeper)
-services:
-  postgres:
-    image: postgres:16
-    environment: { POSTGRES_DB: aurora, POSTGRES_USER: aurora, POSTGRES_PASSWORD: aurora }
-    ports: ["5432:5432"]
-  redis:
-    image: redis:7-alpine
-    ports: ["6379:6379"]
-  kafka:
-    image: apache/kafka:3.9.0
-    ports: ["9092:9092"]
-    environment:
-      KAFKA_NODE_ID: 1
-      KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
-      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-```
+> **De dónde venimos:** En el [Módulo 28: Spring · Migración y anti-patrones](/curso/microservicios/28) dejaste funcionando *Plan de extracción incremental Strangler Fig desde monolito a catalogo-service con tráfico sombra y rollback*. Ahora abres `~/labs/microservicios/aurora-ms/m29` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Proyecto final: capstone Spring microservicios (aurora-ms)**.
 
 ## Aprende construyendo
 
-### Tema 1: Diseño de límites y propiedad de datos (`database-per-service`) · Experto · 360 min
+### Tema 1: Orquestación completa de aurora-ms (4 microservicios + PostgreSQL + Redis + Kafka) · Avanzado · 50 min
 
-> **Problema real:** El proyecto arranca creando 10 repositorios y pipelines CI antes de validar límites de negocio; a las tres semanas cualquier funcionalidad cruza 4 servicios y dos equipos compiten modificando la misma tabla SQL compartida.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** Traza primero los **Bounded Contexts** mínimos necesarios (`catalog`, `orders`, `billing`, `notifications`) con regla inquebrantable de **un esquema/BD privado por servicio** y un equipo responsable end-to-end de cada código, despliegue y guardia (*Stream-Aligned Ownership*).
+#### Objetivos
+Al finalizar este tema podrás:
+- unir `gateway-service` (:8080), `catalogo-service` (:8081), `pedidos-service` (:8082) y `pagos-service` (:8083) en un solo `compose.yaml`;
+- verificar la independencia de bases de datos (`aurora_catalogo`, `aurora_pedidos`, `aurora_pagos`) y healthchecks de arranque;
+- comprobar el flujo de compra completo desde `:8080` hasta confirmación de pago;
 
-<details>
-<summary>Capa 1: Versión esencial — Verificación programática del diseño de servicios</summary>
+> **Antes de seguir:** En este capstone conectas todos los bloques construidos desde el Módulo 0 hasta el Módulo 28 en un sistema distribuido reproducible en tu propia máquina.
 
-```java
-import java.util.*;
+> **Problema real:** Muchos estudiantes conocen teoría de microservicios pero nunca han visto una petición real cruzar Gateway -> Pedidos -> Catalogo -> Outbox -> Kafka -> Pagos con bases aisladas y pruebas de fallo.
 
-public class CapstoneDesignExample {
-  record ServiceSpec(String name, String ownerTeam, String dbSchema) {}
+> **Modelo mental:** `compose.yaml` es el escenario de ensayo general completo de `aurora-ms`: con un comando levantas la flota entera, creas pedidos, apagas un servicio a propósito y observas cómo el resto sobrevive.
 
-  static boolean validDesign(List<ServiceSpec> services) {
-    Set<String> dbs = new HashSet<>();
-    for (ServiceSpec s : services) {
-      if (s.ownerTeam().isBlank() || !dbs.add(s.dbSchema())) return false;
-    }
-    return true;
-  }
+#### Cómo funciona
 
-  public static void main(String[] args) {
-    List<ServiceSpec> specs = List.of(
-        new ServiceSpec("orders-service", "team-orders", "orders_db"),
-        new ServiceSpec("catalog-service", "team-catalog", "catalog_db"),
-        new ServiceSpec("billing-service", "team-billing", "billing_db"),
-        new ServiceSpec("notifications-service", "team-notifications", "notifications_db")
-    );
-    System.out.println("services=" + specs.size() + ", valid-design=" + validDesign(specs));
-  }
-}
+```mermaid
+flowchart LR
+  Cli["curl :8080"] --> GW["gateway :8080 (Rate Limit Redis)"]
+  GW --> Cat["catalogo :8081 (Redis + PG)"]
+  GW --> Ped["pedidos :8082 (Resilience4j + Outbox PG)"]
+  Ped -->|"Kafka aurora.pedidos"| Pag["pagos :8083 (Inbox PG)"]
 ```
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Qué queda fuera para no sobre-fragmentar</summary>
-
-En Tienda Aurora justificamos los 4 servicios por ritmos distintos de escala/criticidad: `catalog` escala en lecturas con Redis; `orders` coordina ciclo del pedido y outbox; `billing` aísla cumplimiento financiero y PCI/auditoría; `notifications` absorbe reintentos SMTP/push lentos sin frenar ventas. No agregues microservicios menores ("email-template-service") sin frontera ni carga real.
-
-</details>
-
-> **Trampa común:** Crear servicios diminutos sin ownership claro o compartir una base PostgreSQL única sin aislamiento de esquemas ni credenciales independientes.
+1. **Definir redes y healthchecks en `compose.yaml`:** Cada servicio arranca solo cuando su base y Kafka están `service_healthy`.
+2. **Inyectar configuración por variables de entorno:** Cero contraseñas ni `localhost` fijos en los JARs compilados.
+3. **Verificar todos los `/actuator/health`:** Los 4 servicios reportan `UP` antes de disparar el flujo de compra.
 
 #### Glosario del tema
-
-- **Mapa de Contextos (Context Map)**: representación explícita de qué servicio publica eventos, qué APIs síncronas ofrece y qué datos posee de forma exclusiva.
-- **Sobre-fragmentación**: división prematura que multiplica latencias y coordinación superando las ganancias de autonomía.
-
-#### Ejercicio verificable
-
-Si `notifications-service` necesita mostrar el nombre del producto en el email de confirmación, ¿debe abrir conexión JDBC contra `catalog_db`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-**Jamás.** El evento `OrderCreated` / `OrderConfirmed` emitido desde `orders` lleva un snapshot con los ítems y títulos comprados en ese momento (además captura el nombre histórico exacto en la fecha de compra aunque mañana se edite en el catálogo).
+- **Topología multi-servicio:** Mapa completo de servicios, bases de datos exclusivas, caché y broker que conforman `aurora-ms`.
+- **Prueba de humo distribuida:** Verificación rápida punta a punta que confirma que todos los servicios se comunican correctamente tras levantar el entorno.
 
 </details>
 
----
-
-### Tema 2: Contratos, Idempotencia, Outbox y Sagas en Checkout · Experto · 360 min
-
-> **Problema real:** Bajo un microcorte de red durante el checkout, el cliente móvil reintenta `POST /orders` y Kafka entrega dos veces `OrderCreated` tras un rebalanceo: el usuario recibe dos cobros y dos correos de bienvenida.
-
-> **Modelo mental:** Garantiza cero duplicados combinando tres eslabones: **`Idempotency-Key`** en la puerta HTTP `POST /orders`, **Transactional Outbox** para emitir eventos atómicamente con el pedido en `orders_db`, y **consumidores idempotentes (Inbox SQL)** más **compensaciones idempotentes de Saga** en `billing` y stock.
-
 <details>
-<summary>Capa 1: Versión esencial — Flujo idempotente multi-paso</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-```java
-import java.util.*;
+#### Implementación paso a paso
 
-public class CapstoneFlowExample {
-  record Event(String eventId, String orderId) {}
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m29` · Archivo `compose-aurora-ms.yaml` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m29` con tu entorno verificado · Ejecución: `docker compose -f compose-aurora-ms.yaml config`.
 
-  static class IdempotentProcessor {
-    private final Set<String> inbox = new HashSet<>();
-    private final List<String> effects = new ArrayList<>();
+En `~/labs/microservicios/aurora-ms/m29`, declara la topología completa en `compose-aurora-ms.yaml`:
 
-    String process(Event e, String action) {
-      if (!inbox.add(e.eventId())) return "duplicate-ignored";
-      effects.add(action + ":" + e.orderId());
-      return "processed";
-    }
-
-    int effectCount() { return effects.size(); }
-  }
-
-  public static void main(String[] args) {
-    IdempotentProcessor p = new IdempotentProcessor();
-    Event e = new Event("evt-101", "ord-55");
-    System.out.println("first=" + p.process(e, "charge"));
-    System.out.println("retry=" + p.process(e, "charge"));
-    System.out.println("effects=" + p.effectCount());
-  }
-}
+```yaml
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
+  pedidos-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: aurora_pedidos, POSTGRES_USER: pedidos, POSTGRES_PASSWORD: pedidos }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pedidos -d aurora_pedidos"]
+      interval: 5s
+      retries: 5
+  gateway-service:
+    image: aurora-gateway:1.0.0
+    ports: ["8080:8080"]
+    environment:
+      CATALOGO_URI: http://catalogo-service:8081
+      PEDIDOS_URI: http://pedidos-service:8082
+    depends_on:
+      redis: { condition: service_healthy }
 ```
 
-</details>
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m29`:
 
-<details>
-<summary>Capa 2: Profundización profesional — Compatibilidad de contratos en evolución</summary>
-
-Protege todos los eventos Kafka/HTTP de Tienda Aurora con **Pact / Schema Registry (`BACKWARD` o `FULL`)**, manteniendo las notificaciones y envío de recibo **siempre después del punto pivote de pago confirmado** (nunca envíes emails si aún puede fallar el cobro y revertirse la orden).
-
-</details>
-
-> **Trampa común:** Confiar en "no habrá duplicados en pruebas locales" y diferir idempotencia, Outbox y DLQ para después del lanzamiento.
-
-#### Glosario del tema
-
-- **Punto Pivote (Saga)**: paso irreversible o decisivo (p. ej. captura de pago confirmada) tras el cual las acciones restantes solo se reintentan hasta completarse.
-- **Snapshot en Evento**: incluir los atributos clave necesarios dentro del payload del evento para evitar consultas síncronas de regreso al servicio emisor.
-
-#### Ejercicio verificable
-
-¿Por qué un cambio aditivo en `OrderCreated` (añadir campo opcional `discountCode` con default) mantiene funcionando sin caídas tanto a `billing-service` v1 como a `notifications-service` v2 durante un rollout?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque los consumidores antiguos ignoran campos extra desconocidos (Tolerant Reader / backward-forward compatible), permitiendo despliegues independientes entre servicios sin *lockstep deployment*.
-
-</details>
-
----
-
-### Tema 3: Operabilidad productiva: Observabilidad, Seguridad y Entrega · Experto · 240 min
-
-> **Problema real:** Una aplicación pasa los tests locales, pero en producción un deploy produce errores `503`, una caída no puede rastrearse entre 4 servicios porque faltan `traceId`, y un endpoint interno acepta modificaciones sin validar propiedad del usuario.
-
-> **Modelo mental:** Un servicio no está "terminado" hasta superar la lista de operabilidad en producción: **`readiness`/`liveness` separadas + Graceful Shutdown**, **OAuth2/JWT + comprobación de ownership contra BOLA**, **W3C `traceparent` + logs JSON + métricas RED p99**, **Circuit Breaker con fallback en llamadas síncronas a catálogo** y despliegue progresivo vía **GitOps**.
-
-<details>
-<summary>Capa 1: Versión esencial — Puerta mínima de readiness y autorización</summary>
-
-```java
-public class CapstoneOpsExample {
-  static boolean isReady(boolean dbUp, boolean brokerUp) { return dbUp && brokerUp; }
-  static boolean isAlive(boolean processHealthy) { return processHealthy; } // sin depender de externos
-
-  static boolean authorized(String role, String resourceOwner, String currentUser, String action) {
-    if ("ADMIN".equals(role)) return true;
-    return "USER".equals(role) && resourceOwner.equals(currentUser) && "read".equals(action);
-  }
-
-  public static void main(String[] args) {
-    System.out.println("alive=" + isAlive(true) + ", ready=" + isReady(true, false));
-    System.out.println("idor-blocked=" + authorized("USER", "u1", "u2", "read"));
-  }
-}
+```bash
+docker compose -f compose-aurora-ms.yaml config
 ```
 
-</details>
+Usar `condition: service_healthy` evita fallos de carrera al arrancar y garantiza comunicación interna limpia por DNS de Docker.
 
-<details>
-<summary>Capa 2: Profundización profesional — Drenaje sin 502 en rollouts</summary>
+> **Salida esperada:**
+> ```text
+> Topología compose-aurora-ms.yaml validada sin errores
+> ```
 
-Combina `readinessProbe` (`/actuator/health/readiness`), `server.shutdown=graceful` (`25s`), límites de memoria JVM (`-XX:MaxRAMPercentage=75`) e imagen multi-stage `USER 1000` sin root para lograr cero errores `502`/`503` durante escalados HPA o despliegues Canary diarios.
+> **Trampa común:** Publicar los puertos de todas las bases de datos y servicios internos hacia `0.0.0.0` en producción: solo `gateway-service` debe exponerse al exterior.
 
-</details>
+> **Si algo falla:**
+> - **Un microservicio se reinicia 2 veces antes de conectar a PostgreSQL:** Asegúrate de que `depends_on` usa `condition: service_healthy` y no solo el nombre del servicio.
 
-> **Trampa común:** Acoplar `livenessProbe` al broker Kafka o Redis, provocando que toda la flota entre en `CrashLoopBackOff` durante cualquier mantenimiento breve del broker.
+> **Dudas frecuentes:**
+> - *¿Cuánta RAM necesita correr esto en local?* Con `-Xmx256m` por servicio Java y contenedores Alpine, toda la pila corre holgadamente en 4–6 GB de RAM.
 
-#### Glosario del tema
+#### Ejercicio verificable 1
+En `aurora-ms` en producción, ¿cuál de los 4 servicios debe exponerse al tráfico externo de clientes y por qué?
 
-- **Production Readiness Review (PRR)**: auditoría técnica previa a producción que valida sondas, observabilidad, runbooks, seguridad, límites de recursos y rollback.
-- **Tolerant Reader**: patrón donde los consumidores extraen solo campos necesarios tolerando adiciones futuras sin fallar deserialización.
-
-#### Ejercicio verificable
-
-¿Por qué en `CapstoneOpsExample` cuando falla el broker (`brokerUp = false`) `isAlive` sigue devolviendo `true` mientras `isReady` devuelve `false`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Para que Kubernetes saque temporalmente al pod del balanceador sin enviarle nuevas peticiones (`readiness=false`), pero **no lo mate ni reinicie en bucle (`liveness=true`)**, permitiéndole recuperarse al instante en cuanto vuelva Kafka.
+**Respuesta esperada:** Solo gateway-service, para centralizar TLS, rate limiting y control de borde manteniendo aislados los servicios internos
 
 </details>
 
----
+### Tema 2: Prueba de caos controlada: apagar catalogo-service y verificar resiliencia + idempotencia · Avanzado · 50 min
 
-### Tema 4: Prueba de carga, restricción sobrevenida y defensa ARB · Experto · 240 min
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** El comité de arquitectura (**ARB**) impone dos semanas antes de lanzar: *"Recorta el gasto mensual un 30% y soporta pico 5x sin romper `p95 < 300 ms` ni `error rate < 1%`"*. Un equipo sin cifras ni ADRs improvisa opiniones y su arquitectura es rechazada.
+#### Objetivos
+Al finalizar este tema podrás:
+- detener deliberadamente `catalogo-service` (`docker compose stop catalogo-service`) mientras `aurora-ms` recibe peticiones;
+- observar la apertura del Circuit Breaker en `pedidos-service` sin caídas en cascada;
+- verificar que reenviar la misma `Idempotency-Key` y eventos duplicados en Kafka mantiene cero duplicados en `pagos-service`;
 
-> **Modelo mental:** Una defensa **ARB** ganadora presenta **datos reproducibles y trade-offs honestos**: baseline de k6/Gatling, palancas concretas para bajar el 30% de gasto (p. ej. **Right-Sizing de réplicas/BD, Redis caché para absorber lecturas 5x de catálogo, Tail Sampling de trazas para bajar el Observability Tax**), impacto medido y plan de rollback.
+> **Antes de seguir:** La resiliencia que nunca se prueba con un fallo real solo existe en los diagramas.
 
-<details>
-<summary>Capa 1: Versión esencial — Evaluador automático de cumplimiento ARB</summary>
+> **Problema real:** Un equipo configura Resilience4j y Outbox pero jamás ensaya apagar un contenedor; el día de un incidente real descubren que el timeout era demasiado largo y el fallback lanzaba `NullPointerException`.
 
-```java
-public class CapstoneArbExample {
-  record Constraints(int p95Ms, double errorRate, double costDelta) {}
+> **Modelo mental:** Una prueba de caos controlada es un simulacro de incendio: apagas `catalogo-service` a propósito en local para comprobar en vivo que el Circuit Breaker abre a tiempo y que, al encenderlo de nuevo, el sistema se autorrecupera solo (`HALF_OPEN -> CLOSED`).
 
-  static String evaluateArb(Constraints c) {
-    if (c.p95Ms() >= 300) return "FAIL: p95 exceeded";
-    if (c.errorRate() >= 0.01) return "FAIL: error budget exceeded";
-    if (c.costDelta() > -0.30) return "FAIL: cost target (-30%) not met";
-    return "APPROVED";
-  }
+#### Cómo funciona
 
-  public static void main(String[] args) {
-    System.out.println(evaluateArb(new Constraints(185, 0.002, -0.32)));
-    System.out.println(evaluateArb(new Constraints(420, 0.002, -0.35)));
-  }
-}
+```mermaid
+flowchart LR
+  Run["1. Flujo sano (201 Created)"] --> Kill["2. docker compose stop catalogo-service"]
+  Kill --> Obs["3. CircuitBreaker OPEN + fallback controlado"]
+  Obs --> Rec["4. docker compose start catalogo-service -> autorrecuperación CLOSED"]
 ```
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Cómo recortar 30% sin sacrificar disponibilidad</summary>
-
-1. **Redis Cache-Aside en `catalog`** evita multiplicar instancias caras de PostgreSQL ante lecturas 5x.
-2. **Tail-Based Sampling (OTel Collector) + baja cardinalidad**: recorta 60–75% del coste de almacenamiento de telemetría conservando el 100% de errores.
-3. **Right-Sizing + Consolidación pragmática**: fusionar `notifications` como worker ligero o ajustar CPU/RAM al consumo real p95 elimina recursos ociosos.
-4. Todo cambio crítico queda registrado en un **ADR** explícito indicando riesgos remanentes y métricas de seguimiento.
-
-</details>
-
-> **Trampa común:** Reducir costes apagando pruebas, eliminando logs de errores o reduciendo réplicas de bases críticas a punto único de fallo para presentar un Excel bonito sin prueba de carga k6/Gatling detrás.
+1. **Ejecutar compra normal con `Idempotency-Key`:** Confirmar `201 Created`, evento en Kafka y registro único en `pagos-service`.
+2. **Provocar fallo controlado:** `docker compose stop catalogo-service` y observar métricas `/actuator/circuitbreakers`.
+3. **Validar recuperación automática:** Arrancar `catalogo-service` y comprobar que tras `waitDurationInOpenState` el tráfico vuelve a fluir sin reiniciar `pedidos-service`.
 
 #### Glosario del tema
-
-- **ARB (Architecture Review Board)**: foro técnico encargado de revisar decisiones sistémicas de alto impacto validando riesgos, costes, seguridad y operabilidad.
-- **Restricción sobrevenida**: cambio realista en requisitos de negocio (presupuesto, residencia de datos EU/GDPR, picos 10x) usado para validar la adaptabilidad del diseño.
-
-#### Ejercicio verificable
-
-Ante la restricción sobrevenida *"los datos personales de facturación deben permanecer físicamente en la región UE mientras el catálogo es global"*, ¿qué cambio te facilita esa adaptación en Tienda Aurora?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Gracias a **`database-per-service`**, `billing-service` y `billing_db` ya están aislados y pueden desplegarse exclusivamente en un clúster/región EU (con sus backups y Vault locales), mientras `catalog` replica catálogos públicos globales sin PII con impacto mínimo en el resto de servicios.
+- **Chaos Engineering (Game Day):** Experimentación controlada inyectando fallos reales (detener un contenedor, inyectar latencia) para verificar hipótesis de resiliencia.
+- **Autorrecuperación (*self-healing*):** Capacidad del sistema de volver a estado normal automáticamente una vez que la dependencia caída regresa.
 
 </details>
 
----
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-## Cierre del módulo
+#### Implementación paso a paso
 
-El capstone de Tienda Aurora en Java demuestra ingeniería integral de microservicios: límites por Bounded Context, consistencia fiable por Outbox/Sagas/Idempotencia, observabilidad y seguridad de extremo a extremo, entrega declarativa reproducible y decisiones económicas y técnicas defendibles con números reales ante cualquier ARB.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m29` · Archivo `scripts/game-day-aurora.sh` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m29` · Ejecución: `bash -n scripts/game-day-aurora.sh`.
+
+Crea `scripts/game-day-aurora.sh` para ejecutar la verificación de flujo, idempotencia y resiliencia:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "1. Verificar salud a través del Gateway"
+curl -sf http://localhost:8080/api/v1/productos/CAF-001 && echo ""
+
+echo "2. Crear pedido con Idempotency-Key (2 envíos -> 1 solo pedido)"
+curl -sf -X POST http://localhost:8080/api/v1/pedidos \
+  -H "Content-Type: application/json" -H "Idempotency-Key: gameday-001" \
+  -d '{"sku":"CAF-001","unidades":2,"precioUnitarioCentavos":1490}' && echo ""
+
+curl -sf -X POST http://localhost:8080/api/v1/pedidos \
+  -H "Content-Type: application/json" -H "Idempotency-Key: gameday-001" \
+  -d '{"sku":"CAF-001","unidades":2,"precioUnitarioCentavos":1490}' && echo ""
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m29`:
+
+```bash
+bash -n scripts/game-day-aurora.sh
+```
+
+El script valida el camino feliz y la idempotencia; tras confirmar que pasa, detienes `catalogo-service` para verificar la apertura del Circuit Breaker y su posterior recuperación.
+
+> **Salida esperada:**
+> ```text
+> Sintaxis verificada; en ejecución ambas llamadas con gameday-001 retornan el mismo pedidoId
+> ```
+
+> **Trampa común:** Probar solo en un entorno perfecto donde nada falla y asumir que Resilience4j o Outbox funcionarán el día del incidente.
+
+> **Si algo falla:**
+> - **El Circuit Breaker no se recupera solo:** Revisa `waitDurationInOpenState` y `automaticTransitionFromOpenToHalfOpenEnabled: true`.
+
+> **Dudas frecuentes:**
+> - *¿Debo hacer pruebas de caos en producción desde el primer día?* Empieza siempre en local y staging hasta tener observabilidad completa y confianza en los runbooks.
+
+#### Ejercicio verificable 2
+¿Qué dos comportamientos demuestra una prueba de caos al detener y luego reiniciar `catalogo-service`?
+
+**Respuesta esperada:** Que el Circuit Breaker aísla el fallo sin tumbar pedidos-service y que el sistema se autorrecupera solo al volver catalogo-service
+
+</details>
+
+### Tema 3: Auditoría final de la Ruta Spring y cierre de portafolio · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- verificar la matriz completa de producción: seguridad Zero-Trust, trazas W3C, Outbox/Inbox, ArchUnit y manifiestos Kubernetes;
+- documentar la arquitectura C2, los ADRs y el reporte del Game Day en el repositorio final;
+- presentar decisiones técnicas reales (por qué Outbox, por qué REST vs gRPC, por qué Canary) con criterio de ingeniero senior;
+
+> **Antes de seguir:** Al terminar estos 16 módulos de la Ruta Spring has construido cada capa desde tu primer microservicio `:8081` hasta una arquitectura distribuida observable, resiliente y desplegable en Kubernetes.
+
+> **Problema real:** Muchos portafolios muestran solo un CRUD sin pruebas de fallo, sin ADRs ni observabilidad, fallando en entrevistas técnicas de arquitectura backend.
+
+> **Modelo mental:** Tu diferenciador como ingeniero senior no es saber 20 anotaciones de memoria: es saber explicar **qué falla en red**, **qué compromiso arquitectónico elegiste** y **cómo demostrarlo con pruebas reproducibles**.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Done["aurora-ms completado"] --> A["Contratos + BD propia + Testcontainers"]
+  Done --> B["Resilience4j + Gateway + Zero-Trust"]
+  Done --> C["Outbox/CDC + Sagas + OpenTelemetry + K8s"]
+```
+
+1. **Ejecutar `./gradlew clean check` en los 4 servicios:** Asegura que unitarios, ArchUnit, MockMvc y Testcontainers pasan al 100 %.
+2. **Adjuntar el diagrama C2 y ADRs en `README.md`:** Resume la arquitectura de `aurora-ms` en una lectura de 2 minutos.
+3. **Conservar evidencias del Game Day:** Captura de una traza `traceId` cruzando `gateway -> pedidos -> catalogo` y estado del Circuit Breaker.
+
+#### Glosario del tema
+- **Entrevista de diseño de sistemas:** Evaluación técnica centrada en límites de dominio, consistencia, escalabilidad, resiliencia y trade-offs reales.
+- **Runbook operativo:** Guía paso a paso para diagnosticar y mitigar incidentes (DLT creciendo, Circuit Breaker abierto, réplicas OOMKilled).
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m29` · Archivo `README.md` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m29` · Ejecución: `cat README.md`.
+
+Resumen ejecutivo recomendado para el `README.md` raíz de `~/labs/microservicios/aurora-ms`:
+
+```markdown
+# Tienda Aurora Microservicios (aurora-ms - Ruta Spring)
+- **Servicios:** `gateway-service` (:8080), `catalogo-service` (:8081), `pedidos-service` (:8082), `pagos-service` (:8083).
+- **Patrones aplicados:** Database per Service, Idempotency-Key, Resilience4j, Zero-Trust JWT/JWKS, Transactional Outbox + Debezium CDC, Sagas, OpenTelemetry y Kubernetes Canary.
+- **Verificación:** `./gradlew clean check` + `docker compose -f compose-aurora-ms.yaml up -d` + `bash scripts/game-day-aurora.sh`.
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m29`:
+
+```bash
+cat README.md
+```
+
+Con este repositorio completo y verificable cierras la Ruta Spring de Microservicios de cero a nivel profesional.
+
+> **Salida esperada:**
+> ```text
+> Documentación final de aurora-ms lista
+> ```
+
+> **Trampa común:** Presentar una arquitectura compleja sin saber justificar por qué cada componente existe y qué costo operativo introduce.
+
+> **Si algo falla:**
+> - **Duda sobre siguiente paso:** Puedes profundizar en [Kubernetes](/curso/kubernetes/0), [Observabilidad](/curso/observabilidad/0) o comparar con la Ruta Node de este mismo curso.
+
+> **Dudas frecuentes:**
+> - *¿Qué fue lo más importante aprendido en esta ruta?* Que los microservicios resuelven problemas de escala organizacional y técnica a cambio de consistencia eventual y operación distribuida, y que cada fallo de red debe diseñarse y probarse desde el principio.
+
+#### Ejercicio verificable 3
+¿Qué tres elementos en tu repositorio demuestran madurez real en microservicios más allá de que el código compile?
+
+**Respuesta esperada:** Pruebas automatizadas con Testcontainers/ArchUnit, ADRs con trade-offs y una prueba de caos verificando resiliencia e idempotencia
+
+</details>
+
+> **Hacia dónde vamos:** ¡Curso completado de cero a experto! Con *Sistema distribuido aurora-ms levantado con docker compose up verificando flujo completo, fallback ante caída de catalogo y trazabilidad OpenTelemetry* terminas **Tienda Aurora Microservicios (aurora-ms)** en `~/labs/microservicios/aurora-ms`, listo para ejecutar, probar y presentar en entrevistas o proyectos reales.

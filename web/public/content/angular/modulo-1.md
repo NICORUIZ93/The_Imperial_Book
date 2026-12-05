@@ -1,6 +1,8 @@
 # Módulo 1: Componentes, plantillas y data binding
 
 
+> **De dónde venimos:** En el [Módulo 0: Fundamentos](/curso/angular/0) cerraste *Proyecto Angular nuevo con un componente propio renderizando datos dinámicos*. Ahora abres `~/labs/angular/m1` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Componentes, plantillas y data binding**.
+
 ## Aprende construyendo
 
 Cada tema verifica su garantía con código real: el error genuino de Angular al faltar un input requerido, una comprobación real de identidad de nodos del DOM con `track`, contenido proyectado real verificado sobre `fixture.nativeElement`, y un espía real confirmando el orden exacto de los hooks de ciclo de vida.
@@ -61,6 +63,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `src/app/tarjeta-pedido.component.ts` · Estado previo: arrancas limpio en `~/labs/angular/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir demo-input-output`.
+
 
 ```ts
 @Component({ selector: 'app-tarjeta', template: `
@@ -199,6 +204,9 @@ En `@for (item of lista(); track clave)`, Angular exige `track` de manera obliga
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `src/app/lista-pedidos.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m1` · Ejecución: `mkdir -p src/app`.
+
 ```
 ┌── track tarea.id ─────┐   reordenar → Angular RECONOCE el mismo elemento
 └──────────────────────────┘             (reposiciona el nodo DOM existente)
@@ -334,6 +342,9 @@ Angular evalúa los nodos hijos directos escritos dentro de `<app-modal-generico
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `src/app/modal-generico.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m1` · Ejecución: `mkdir -p src/app`.
+
 ```
 ┌── padre ───────────────────────┐
 │  <span encabezado>...</span>   │──┐
@@ -509,6 +520,9 @@ En las pruebas unitarias, `TestBed.createComponent(...)` solo ejecuta el `constr
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `src/app/seguimiento-conductor.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m1` · Ejecución: `mkdir -p src/app`.
+
+
 ```ts
 export class MiComponente implements OnChanges, OnInit, AfterViewInit, OnDestroy {
   ngOnChanges(cambios: SimpleChanges) { /* un input cambió */ }
@@ -646,6 +660,9 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `src/app/features/tracking/tracking-panel.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/angular/m1` · Ejecución: `ng new ejemplo`.
+
+
 ```bash
 ng new ejemplo
 cd ejemplo
@@ -771,6 +788,9 @@ El pipe `DistanciaPipe` toma un número de metros y lo formatea en cada cambio d
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno `distancia.pipe.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/angular/m1` · Ejecución: `ng new ejemplo`.
+
 ```bash
 ng new ejemplo
 cd ejemplo
@@ -877,6 +897,9 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m1` · Archivo/entorno terminal en `~/labs/angular/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/angular/m1` · Ejecución: `mkdir angular-pipes && cd angular-pipes`.
+
 
 ```bash
 mkdir angular-pipes && cd angular-pipes
@@ -1000,3 +1023,5 @@ Básico. En el componente `Carga`, tras llamar a `agregarMutando(...)` (que hace
 **Respuesta esperada:** Porque .push() muta el array sin cambiar su referencia y el pipe puro solo reejecuta cuando cambia la referencia de entrada
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Componente reutilizable (tarjeta/lista) parametrizado con inputs y outputs* en `~/labs/angular/m1`. En el [Módulo 2: Signals](/curso/angular/2) tomarás exactamente esta base para construir **Signals — el nuevo modelo de reactividad**.

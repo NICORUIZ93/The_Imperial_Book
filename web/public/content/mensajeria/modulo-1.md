@@ -1,390 +1,282 @@
-# Módulo 1: Event-Driven Architecture en Tienda Aurora
+# Módulo 1: Fundamentos de RabbitMQ: Exchanges, Bindings, colas y ACK manual
 
-> Aprende cómo desacoplar servicios mediante eventos reales con Kafka y RabbitMQ: particiones para preservar orden, colas DLQ ante mensajes venenosos, evolución segura de esquemas con Schema Registry y consumidores idempotentes ante duplicados.
+> **Tu punto de partida real:** Ya sabes por qué existen las colas y qué separa a un comando de un evento. Ahora entras a tu primer broker real de propósito general: **RabbitMQ** (protocolo AMQP 0-9-1), entendiendo su arquitectura de **Exchange -> Binding -> Queue**, sus tipos de enrutamiento y cómo evitar perder mensajes con **ACK manual** y durabilidad.
+
+> **De dónde venimos:** En el [Módulo 0: Colas y asincronía](/curso/mensajeria/0) cerraste *Prototipo productor-cola-consumidor funcionando con separación clara entre comandos y eventos*. Ahora abres `~/labs/mensajeria/m1` dentro del proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** para dar el siguiente paso lógico: **Fundamentos de RabbitMQ: Exchanges, Bindings, colas y ACK manual**.
 
 ## Aprende construyendo
 
-### Tema 1: Kafka, particiones y consumer groups · Avanzado · 150 min
+### Tema 1: Modelo AMQP en RabbitMQ: Productor, Exchange, Binding y Queue · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- explicar por qué Kafka solo garantiza orden estricto dentro de una partición y no globalmente entre particiones;
-- usar una clave de particionado consistente (`orderId`) para mantener el orden por entidad agregada;
-- calcular qué partición recibe cada clave determinista con `Math.floorMod`.
+Al finalizar este tema podrás:
+- describir la regla central de RabbitMQ: **el productor nunca publica directamente a una cola, sino a un Exchange**;
+- conectar Exchanges y Colas mediante reglas declarativas llamadas **Bindings**;
+- diferenciar papel del **Virtual Host (`vhost`)**, **Channel** y conexión TCP en AMQP.
 
-**Conceptos clave:** `topic`, `partición`, `consumer group`, `partition key`
+> **Antes de seguir:** En sistemas sencillos de cola única, productor y consumidor comparten un buzón; en RabbitMQ existe una oficina postal intermedia (**Exchange**) que decide a qué buzones copiar cada sobre.
 
-> **Problema real:** `orders-service` publica `OrderCreated` y enseguida `OrderCancelled` sin clave de partición. Caen en particiones distintas y dos instancias del consumidor los procesan al revés: facturación intenta cancelar un pedido que todavía no existe.
+> **Problema real:** Un servicio de pagos empieza enviando eventos a una cola llamada `facturas`. Luego Marketing y Auditoría también quieren copia. Sin un Exchange, el código de Pagos tiene que editarse cada vez para escribir en tres colas distintas.
 
-> **Modelo mental:** Un topic de Kafka con 3 particiones funciona como 3 cajas de supermercado en paralelo: cada fila conserva orden estricto de llegada, pero dos clientes en filas distintas pueden ser atendidos en diferente orden. Para que todos los trámites de un mismo pedido vayan en orden, mandas todo lo de ese `orderId` a la misma caja.
+> **Modelo mental:** En AMQP, el **Productor** deposita cartas en una mesa de clasificación (**Exchange**) pegándoles una etiqueta (**`routing_key`**). Las **Bindings** son las instrucciones colgadas en la pared que dicen «todo sobre con etiqueta `pago.ok` cópialo hacia la bandeja `facturacion` y hacia la bandeja `auditoria`». Los consumidores únicamente leen de sus bandejas (**Queues**).
 
-#### Glosario del tema
-
-**partición (Kafka)**
-- **Definición técnica:** Subdivisión ordenada e inmutable de un *topic* que permite paralelismo entre consumidores y garantiza orden estricto de mensajes dentro de ese segmento.
-- **En palabras sencillas:** Cada carril ordenado dentro de una autopista de mensajes por el que viajan eventos en fila india.
-- **Dónde se rompe la comparación:** Dos mensajes con distinta clave en particiones distintas no mantienen orden relativo entre sí.
-- **Ejemplo:** Enviar `OrderCreated` y `OrderCancelled` con la clave `"order-1"` los dirige siempre a la misma partición.
-- **Error típico:** Publicar eventos sin `key` (round-robin) cuando el orden causal por entidad sí importa.
-
-#### CÓMO FUNCIONA
+#### Cómo funciona
 
 ```mermaid
 flowchart LR
-  P["orders-service<br/>key = order-1"] --> P0["Partición 0: Created → Cancelled"]
-  P2["key = order-2"] --> P1["Partición 1: Created"]
-  P0 --> C1["billing-consumer-1"]
-  P1 --> C2["billing-consumer-2"]
+  P["Productor"] -->|"Publica con routing_key='pedido.pagado'"| Ex["Exchange (ej. pedidos.events)"]
+  Ex -->|"Binding: pedido.pagado"| Q1["Queue: facturacion"]
+  Ex -->|"Binding: pedido.*"| Q2["Queue: notificaciones"]
+  Q1 --> C1["Consumidor Facturación"]
+  Q2 --> C2["Consumidor Emails"]
 ```
 
-```java
-public class KafkaPartitionExample {
-    static int partition(String key, int partitions) {
-        return Math.floorMod(key.hashCode(), partitions);
-    }
+1. **Publicación en el Exchange:** El productor solo conoce el nombre del Exchange; si no hay ninguna cola enlazada aún, el mensaje simplemente se descarta salvo que configures rutas alternativas.
+2. **Enlazado con Bindings:** Cada consumidor declara su propia cola y la enlaza al Exchange mediante un `binding_key`.
+3. **Canales sobre una conexión TCP:** Abrir una conexión TCP por petición HTTP es carísimo; un proceso mantiene 1 conexión TCP AMQP por servicio y abre **Channels** ligeros multiplexados dentro de ella.
 
-    public static void main(String[] args) {
-        int p1 = partition("order-1", 3);
-        int p2 = partition("order-1", 3);
-        System.out.println("in-range=" + (p1 >= 0 && p1 < 3));
-        System.out.println("deterministic=" + (p1 == p2));
-    }
-}
-```
-
-> **Trampa común:** Nunca asumas orden global en un topic multi-partición. Si el orden entre dos eventos importa, deben compartir exactamente la misma clave de partición (*partition key*).
-
-#### Checkpoint 1.1
-¿Qué garantiza que `OrderCreated` y `OrderCancelled` del pedido `ord-77` lleguen al mismo orden de lectura en Kafka?
-
-Respuesta: Publicar ambos eventos usando el mismo identificador (`"ord-77"`) como clave de partición (*key*), enviándolos a la misma partición.
+#### Glosario del tema
+- **Exchange:** Componente de RabbitMQ que recibe mensajes de los productores y los enruta hacia cero o más colas según su tipo y las reglas de *Binding*.
+- **Binding:** Vínculo declarativo entre un Exchange y una Queue, opcionalmente filtrado por una `binding_key` o cabeceras.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Ejecuta el cálculo determinista de partición
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m1` · Archivo/entorno terminal en `~/labs/mensajeria/m1` · Estado previo: arrancas limpio en `~/labs/mensajeria/m1` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+
+Simula el enrutamiento declarativo Exchange -> Bindings -> Queues y verifica cómo declarar una topología AMQP mediante `rabbitmqadmin` o un script local reproducible:
+
 ```bash
-javac KafkaPartitionExample.java
-java KafkaPartitionExample
+python3 - << 'EOF'
+# Simulación fiel del modelo AMQP Exchange + Bindings + Queues
+bindings = [
+    {"exchange": "pedidos.events", "pattern": "pedido.pagado", "queue": "facturacion"},
+    {"exchange": "pedidos.events", "pattern": "pedido.pagado", "queue": "auditoria"},
+    {"exchange": "pedidos.events", "pattern": "pedido.cancelado", "queue": "reembolsos"},
+]
+queues = {"facturacion": [], "auditoria": [], "reembolsos": []}
+
+def publish(exchange, routing_key, payload):
+    entregados = 0
+    for b in bindings:
+        if b["exchange"] == exchange and b["pattern"] == routing_key:
+            queues[b["queue"]].append(payload)
+            entregados += 1
+    return entregados
+
+print("Enrutados para pedido.pagado:", publish("pedidos.events", "pedido.pagado", {"id": "P-1"}))
+print("Estado de colas:", queues)
+EOF
 ```
 
-```text
-in-range=true
-deterministic=true
-```
+> **Salida esperada:** Imprime `Enrutados para pedido.pagado: 2` y coloca el mensaje tanto en `facturacion` como en `auditoria`, sin tocar `reembolsos` y sin que el productor conozca el nombre de ninguna cola.
 
-**Requisito del entorno:** Este demo valida el hash determinista con Java puro; para probar consumer groups en vivo levanta el broker Kafka de `docker-compose.yml`.
+> **Trampa común:** Abrir y cerrar una conexión TCP nueva hacia RabbitMQ dentro de cada petición HTTP: agotarás descriptores de archivo y saturarás el handshake TLS/TCP del broker en segundos. Reutiliza conexiones largas y usa canales.
+
+> **Si algo falla:**
+> - **Al publicar a un Exchange con RabbitMQ en Docker el mensaje desaparece:** Verifica que la cola existe y tiene un `binding` activo hacia ese Exchange **antes** de que el productor publique.
+
+> **Dudas frecuentes:**
+> - *¿Qué es el Exchange por defecto `""` (vacío) en RabbitMQ?* Es un Exchange `direct` especial predefinido donde cada cola queda enlazada automáticamente usando como `routing_key` exactamente el nombre de la cola.
 
 #### Ejercicio verificable 1
-Avanzado. En Apache Kafka, ¿qué debes asignar con el ID del pedido o agregado al producir eventos para garantizar que se ordenen juntos en una misma partición?
+En el modelo AMQP de RabbitMQ, ¿qué componente recibe los mensajes publicados por el productor y decide hacia qué colas copiarlos?
 
-<details>
-<summary>Ver solución comentada</summary>
-
-La **clave de partición** (`key`) permite al particionador asignar siempre la misma partición a eventos de un mismo agregado, manteniendo su secuencia causal.
-
+**Respuesta esperada:** Exchange
 </details>
 
-**Respuesta esperada:** key
-
-</details>
-
-### Tema 2: RabbitMQ, acks y DLQ para mensajes venenosos · Intermedio · 120 min
+### Tema 2: Tipos de Exchange en acción: Direct, Fanout, Topic y enrutamiento por `routing_key` · Básico · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- diferenciar `auto-ack` frente a `manual ack/nack` en colas de trabajo;
-- prevenir bucles infinitos de reintento mediante límites claros y **Dead-Letter Queue (DLQ)**;
-- simular el enrutamiento de un mensaje malformado hacia la DLQ.
+Al finalizar este tema podrás:
+- elegir con criterio entre **Direct**, **Fanout** y **Topic** según el patrón de distribución necesario;
+- escribir patrones con comodines **`*`** (exactamente una palabra) y **`#`** (cero o más palabras) en Exchanges `topic`;
+- evitar el acoplamiento de enrutar por contenido dentro del Exchange cuando basta una clave limpia.
 
-**Conceptos clave:** `ack manual`, `nack`, `poison pill`, `DLQ`
+> **Antes de seguir:** No todos los mensajes necesitan difusión masiva ni filtros complejos; RabbitMQ ofrece distintos tipos de Exchange optimizados para cada caso.
 
-> **Problema real:** Llega un mensaje con JSON corrupto. El worker lo procesa, lanza excepción, RabbitMQ lo reencola al instante y el worker vuelve a fallar 50 veces por segundo saturando CPU, logs y bloqueando los miles de pagos legítimos detrás.
+> **Problema real:** Un equipo crea un Exchange `fanout` para todo, obligando a diez microservicios a recibir, parsear y descartar miles de mensajes que no les interesan, desperdiciando CPU y red.
 
-> **Modelo mental:** Una **DLQ** es el buzón de paquetes con dirección ilegible en correos: en vez de dejar que el cartero intente entregar el mismo paquete roto todo el día paralizando el camión, tras 3 intentos lo aparta al buzón de incidencias para revisión humana.
+> **Modelo mental:** Los tres tipos de Exchange principales corresponden a tres formas de repartir correo: **`Direct`** entrega solo a quien coincida exactamente en nombre (`pagos.tarjeta`); **`Fanout`** fotocopia la carta para todos los suscriptores sin mirar etiquetas; **`Topic`** usa filtros por patrones jerárquicos con puntos (`pedidos.*.es` o `logs.#`).
 
-#### Glosario del tema
-
-**DLQ (Dead-Letter Queue)**
-- **Definición técnica:** Cola dedicada que recibe mensajes rechazados definitivamente, expirados por TTL o cuyo límite de reintentos se agotó.
-- **En palabras sencillas:** La bandeja de cuarentena donde terminan los mensajes imposibles de procesar después de un máximo de intentos.
-- **Dónde se rompe la comparación:** Enviar mensajes a la DLQ sin monitorización ni proceso de inspección/reprocesado solo esconde pérdidas de negocio silenciosas.
-- **Ejemplo:** Reintentar 3 veces con backoff y luego publicar o enrutar por `x-dead-letter-exchange` a `pagos.dlq`.
-- **Error típico:** Usar `auto-ack=true` (se pierde el mensaje si el worker se cae a mitad) o reencolar (`requeue=true`) sin límite de reintentos.
-
-#### CÓMO FUNCIONA
+#### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Q["Cola principal (pagos)"] --> W["Consumer (ack manual)"]
-  W -->|"Éxito"| A["ACK: borra mensaje"]
-  W -->|"Falla &lt; maxRetries"| R["Reintento con pausa"]
-  W -->|"Agota maxRetries"| DLQ["DLQ (pagos.dlq)"]
+  Topic["Exchange Topic (routing: pedido.es.pagado)"] -->|"* = 1 palabra: pedido.*.pagado"| Q1["Queue: pagos-global"]
+  Topic -->|"# = N palabras: pedido.es.#"| Q2["Queue: espana-todo"]
+  Fanout["Exchange Fanout"] -->|"Copia sin filtrar"| Q3["Todas las colas enlazadas"]
 ```
 
-```java
-import java.util.*;
+1. **`Direct`:** Coincidencia exacta `routing_key === binding_key`. Ideal para enrutamiento por comando concreto o colas de trabajo segmentadas.
+2. **`Fanout`:** Ignora la `routing_key` y copia el mensaje a todas las colas conectadas. Ideal para eventos de broadcast puro.
+3. **`Topic`:** Divide la `routing_key` por puntos (`.`); `*` sustituye exactamente una palabra y `#` sustituye cero o más palabras. Ideal para taxonomías como `<dominio>.<pais>.<accion>`.
 
-public class RabbitDlqExample {
-    static List<String> q = new ArrayList<>(List.of("m1", "m2"));
-    static List<String> dlq = new ArrayList<>();
-    static int maxRetries = 3;
-
-    static void process(String msg, boolean willFail) {
-        if (willFail) {
-            if (maxRetries <= 0) dlq.add(msg);
-            else maxRetries--;
-        }
-    }
-
-    public static void main(String[] args) {
-        process("m1", true); process("m1", true); process("m1", true); process("m1", true);
-        System.out.println("queue=" + q.size());
-        System.out.println("dlq=" + dlq.size());
-        System.out.println("dlq-contains-m1=" + dlq.contains("m1"));
-    }
-}
-```
-
-> **Trampa común:** Nunca dejes `auto-ack` activado en procesos financieros o de negocio críticos: si el proceso muere justo tras recibir el mensaje de red, el broker ya lo dio por entregado y desaparecerá para siempre.
-
-#### Checkpoint 2.1
-¿Qué riesgo ocurre si un consumidor configura `auto-ack` y el contenedor muere antes de guardar en base de datos?
-
-Respuesta: Pérdida definitiva del mensaje, porque el broker lo eliminó de la cola en el instante de enviarlo sin esperar confirmación real de procesamiento.
+#### Glosario del tema
+- **Exchange `topic`:** Exchange de RabbitMQ que enruta mensajes comparando la `routing_key` delimitada por puntos contra patrones con comodines `*` y `#`.
+- **`routing_key`:** Etiqueta corta adjuntada por el productor al publicar un mensaje para guiar su enrutamiento en el Exchange.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Simula límite de reintentos y envío a DLQ
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m1` · Archivo/entorno terminal en `~/labs/mensajeria/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/mensajeria/m1` · Ejecución: `python3 - << 'EOF'`.
+
+Implementa en Python un evaluador exacto de reglas AMQP `topic` (`*` y `#`) y comprueba qué colas reciben `pedido.mx.pagado` frente a `pedido.es.creado`:
+
 ```bash
-javac RabbitDlqExample.java
-java RabbitDlqExample
+python3 - << 'EOF'
+def match_topic(pattern, routing_key):
+    p_parts = pattern.split(".")
+    k_parts = routing_key.split(".")
+    def dp(i, j):
+        if i == len(p_parts) and j == len(k_parts): return True
+        if i == len(p_parts): return False
+        if p_parts[i] == "#":
+            return dp(i + 1, j) or (j < len(k_parts) and dp(i, j + 1))
+        if j < len(k_parts) and (p_parts[i] == "*" or p_parts[i] == k_parts[j]):
+            return dp(i + 1, j + 1)
+        return False
+    return dp(0, 0)
+
+bindings = {"pagos_all": "pedido.*.pagado", "solo_mx": "pedido.mx.#", "audit": "#"}
+for rk in ["pedido.mx.pagado", "pedido.es.creado"]:
+    destinos = [q for q, pat in bindings.items() if match_topic(pat, rk)]
+    print(f"{rk:18} -> {destinos}")
+EOF
 ```
 
-```text
-queue=2
-dlq=1
-dlq-contains-m1=true
-```
+> **Salida esperada:** `pedido.mx.pagado -> ['pagos_all', 'solo_mx', 'audit']` y `pedido.es.creado -> ['audit']`, verificando la semántica exacta de `*` y `#`.
+
+> **Trampa común:** Confundir `*` con `#` en `topic`: el patrón `pedido.*` **no** coincide con `pedido.es.pagado` porque tiene dos palabras tras `pedido.`; para múltiples niveles debes usar `pedido.#`.
+
+> **Si algo falla:**
+> - **Un mensaje no llega a una cola `topic`:** Verifica que no haya espacios ni mayúsculas inconsistentes y que usaste `.` (punto) como separador de segmentos en vez de `/` o `:`.
+
+> **Dudas frecuentes:**
+> - *¿Existe un Exchange `headers`?* Sí, enruta según cabeceras clave-valor, pero `topic` suele ser mucho más rápido, claro y suficiente para el 95 % de arquitecturas.
 
 #### Ejercicio verificable 2
-Intermedio. ¿Cómo se llama el modo donde el consumidor confirma explícitamente al broker únicamente después de haber persistido con éxito el trabajo?
+En un Exchange `topic` de RabbitMQ, ¿cuál de los patrones `logs.*` o `logs.#` coincide con la clave `logs.api.error`?
 
-<details>
-<summary>Ver solución comentada</summary>
-
-Con **ack manual** el broker retiene el mensaje como *unacked* hasta recibir confirmación positiva tras completar la transacción local.
-
+**Respuesta esperada:** logs.#
 </details>
 
-**Respuesta esperada:** ack manual
-
-</details>
-
-### Tema 3: Schema Registry y evolución de esquemas · Avanzado · 120 min
+### Tema 3: Confirmación manual (`basic_ack` / `basic_nack`), durabilidad de mensajes y prefetch · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- distinguir compatibilidad **Backward**, **Forward** y **Full** al evolucionar eventos;
-- decidir qué cambios de esquema rompen consumidores y cuáles son seguros;
-- validar reglas de compatibilidad antes de publicar un productor en producción.
+Al finalizar este tema podrás:
+- desactivar `autoAck` y usar **confirmación manual (`basic_ack`)** únicamente tras completar el trabajo;
+- distinguir entre **`basic_nack(requeue=true)`** y descartar hacia DLQ (`requeue=false`) para evitar bucles infinitos;
+- configurar colas **`durable: true`**, mensajes **`persistent` (`deliveryMode: 2`)** y **`prefetch` (`basic_qos`)**.
 
-**Conceptos clave:** `Schema Registry`, `Backward`, `Forward`, `Full compatibility`
+> **Antes de seguir:** Si activas `autoAck: true`, RabbitMQ borra el mensaje de su memoria en el instante exacto en que lo empuja por el socket TCP hacia tu consumidor, aunque tu consumidor explote un milisegundo después.
 
-> **Problema real:** El equipo de pedidos elimina o renombra un campo en `OrderCreated` y despliega primero su microservicio. Tres consumidores heredados fallan al deserializar todos los mensajes nuevos y llenan las colas DLQ.
+> **Problema real:** Un worker toma un mensaje de pago con `autoAck: true`. Justo antes de guardar en PostgreSQL, Kubernetes reinicia el pod por falta de memoria. Para RabbitMQ el mensaje ya estaba completado y el pago desaparece para siempre.
 
-> **Modelo mental:** Un Schema Registry es un árbitro aduanero entre productor y consumidor: antes de dejar subir un paquete nuevo (versión v2 de un evento), comprueba automáticamente si cumple las reglas de compatibilidad acordadas para no romper a los receptores existentes.
+> **Modelo mental:** **`autoAck`** es firmar la entrega de un paquete antes de abrir la puerta: si el repartidor tropieza en la escalera y rompe la caja, ya consta como entregado. Con **ACK manual**, firmas (`basic_ack`) **después** de guardar el resultado en tu base de datos; y con **`durable` + `deliveryMode: 2`**, el paquete se anota en el disco del almacén para sobrevivir si el propio RabbitMQ se reinicia.
 
-#### Glosario del tema
+#### Cómo funciona
 
-**compatibilidad backward**
-- **Definición técnica:** Regla según la cual un consumidor con la nueva versión del esquema (`v2`) puede leer eventos escritos con versiones anteriores (`v1`).
-- **En palabras sencillas:** Tu lector moderno entiende también los mensajes antiguos que todavía quedan en la cola o histórico.
-- **Dónde se rompe la comparación:** Añadir un campo obligatorio sin valor por defecto en `v2` rompe la lectura de eventos `v1` que no traen ese campo.
-- **Ejemplo:** Agregar el campo opcional `status` con valor por defecto `"CREATED"` mantiene compatibilidad backward.
-- **Error típico:** Borrar un campo obligatorio o cambiar un entero por string sin versionar el esquema/topic.
-
-#### CÓMO FUNCIONA
-
-```java
-import java.util.*;
-
-public class SchemaCompatExample {
-    static boolean backwardCompatible(Set<String> oldFields, Set<String> newFields) {
-        return newFields.containsAll(oldFields);
-    }
-
-    static boolean forwardCompatible(Set<String> oldFields, Set<String> newFields) {
-        return oldFields.containsAll(newFields);
-    }
-
-    public static void main(String[] args) {
-        Set<String> v1 = Set.of("id");
-        Set<String> v2 = Set.of("id", "status");
-        System.out.println("backward-v1-to-v2=" + backwardCompatible(v1, v2));
-        System.out.println("backward-v2-to-v1=" + backwardCompatible(v2, v1));
-        System.out.println("forward-v1-to-v2=" + forwardCompatible(v1, v2));
-    }
-}
+```mermaid
+flowchart LR
+  Q["Queue durable (deliveryMode=2)"] -->|"Entrega hasta N mensajes (prefetch=10)"| W["Worker (noAck=false)"]
+  W -->|"1. Procesa + guarda DB"| OK{"¿Éxito?"}
+  OK -->|"Sí"| Ack["basic_ack -> RabbitMQ borra mensaje"]
+  OK -->|"Fallo temporal"| Nack["basic_nack -> Reintento / DLQ"]
 ```
 
-> **Trampa común:** Agregar un nuevo campo sin valor `default` en Avro/Protobuf suele romper compatibilidad cuando lectores antiguos o nuevos validan campos faltantes.
+1. **Durabilidad en tres piezas:** Para que un mensaje sobreviva a un reinicio del broker necesitas **Exchange durable**, **Queue durable (`durable: true`)** y **mensaje persistente (`deliveryMode: 2` / `persistent: true`)**.
+2. **ACK manual al final:** Ejecuta `channel.ack(msg)` solo cuando tu transacción en base de datos haya hecho `COMMIT`.
+3. **Control de flujo (`basic_qos`):** Fija `channel.prefetch(10)` para que RabbitMQ no inunde a un solo worker con 50.000 mensajes en RAM mientras otros workers están libres.
 
-#### Checkpoint 3.1
-Si un consumidor actualizado a `v2` puede leer mensajes viejos generados con `v1`, ¿qué tipo de compatibilidad cumple el esquema?
-
-Respuesta: Compatibilidad **Backward** (*hacia atrás*).
+#### Glosario del tema
+- **ACK manual (`basic_ack`):** Señal explícita del consumidor confirmando al broker que procesó con éxito el mensaje y puede eliminarlo de la cola.
+- **Prefetch (`basic_qos`):** Límite máximo de mensajes sin confirmar que RabbitMQ envía simultáneamente a un consumidor o canal.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Ejecuta las comprobaciones de compatibilidad
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m1` · Archivo/entorno terminal en `~/labs/mensajeria/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/mensajeria/m1` · Ejecución: `node - << 'EOF'`.
+
+Escribe y verifica una máquina de ciclo de vida de entrega RabbitMQ en Node.js simulando caída del worker sin ACK vs confirmación exitosa con ACK manual:
+
 ```bash
-javac SchemaCompatExample.java
-java SchemaCompatExample
+node - << 'EOF'
+class ColaRabbitSim {
+  constructor() { this.pendientes = [{ id: 1, body: 'Cobro #10', persistent: true }]; this.enVuelo = []; }
+  entregar(autoAck) {
+    const msg = this.pendientes.shift();
+    if (!msg) return null;
+    if (!autoAck) this.enVuelo.push(msg);
+    return msg;
+  }
+  ack(id) { this.enVuelo = this.enVuelo.filter((m) => m.id !== id); }
+  simularCaidaWorker() {
+    // Los mensajes sin ACK regresan a la cola
+    this.pendientes.unshift(...this.enVuelo);
+    this.enVuelo = [];
+  }
+}
+
+const colaAuto = new ColaRabbitSim();
+colaAuto.entregar(true); // autoAck=true -> borrado antes de procesar
+colaAuto.simularCaidaWorker();
+console.log('Tras caída con autoAck=true (perdido!):', colaAuto.pendientes.length);
+
+const colaManual = new ColaRabbitSim();
+const m = colaManual.entregar(false); // manual ACK
+colaManual.simularCaidaWorker(); // Muere antes de ack()
+console.log('Tras caída con ACK manual (recuperado!):', colaManual.pendientes.length);
+const m2 = colaManual.entregar(false);
+colaManual.ack(m2.id);
+console.log('Tras procesar y ack():', colaManual.pendientes.length + colaManual.enVuelo.length);
+EOF
 ```
 
-```text
-backward-v1-to-v2=true
-backward-v2-to-v1=false
-forward-v1-to-v2=false
-```
+> **Salida esperada:** Muestra `Tras caída con autoAck=true (perdido!): 0`, `Tras caída con ACK manual (recuperado!): 1` y `Tras procesar y ack(): 0`.
+
+> **Trampa común:** Configurar `durable: true` en la cola, pero olvidar `persistent: true` (`deliveryMode: 2`) en el mensaje al publicar: la definición de la cola sobrevive a un reinicio del broker, pero los mensajes dentro de ella desaparecen.
+
+> **Si algo falla:**
+> - **RabbitMQ cierra el canal con `PRECONDITION_FAILED: inequivalent arg 'durable'`:** Intentaste redeclarar una cola existente cambiando `durable: false` a `true`. Borra la cola de pruebas vacía o crea una con nuevo nombre.
+
+> **Dudas frecuentes:**
+> - *¿Qué valor de `prefetch` debo usar?* Empieza con valores pequeños (`1` a `20`) si cada mensaje tarda cientos de milisegundos (PDFs, llamadas API), o `50–200` para tareas muy rápidas en base de datos, midiendo latencia y memoria.
 
 #### Ejercicio verificable 3
-Avanzado. ¿Qué nivel de compatibilidad exige que los esquemas sean compatibles tanto *backward* como *forward* simultáneamente?
+Si marcas una cola como `durable: true`, ¿qué propiedad adicional debe incluir el productor en cada mensaje para que sobreviva a un reinicio del servidor RabbitMQ?
 
-<details>
-<summary>Ver solución comentada</summary>
-
-La compatibilidad **Full** garantiza que consumidores nuevos lean datos viejos y consumidores viejos lean datos nuevos, permitiendo actualizar productores y consumidores en cualquier orden.
-
-</details>
-
-**Respuesta esperada:** Full
-
-</details>
-
-### Tema 4: Idempotencia en consumidores ante redeliveries · Avanzado · 120 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- explicar por qué en mensajería distribuida la garantía práctica base es *at-least-once*;
-- diseñar un patrón **Inbox / Deduplicación** por `eventId` para evitar efectos duplicados;
-- elegir almacenamiento persistente frente a estructuras volátiles en memoria.
-
-**Conceptos clave:** `at-least-once`, `exactly-once`, `inbox pattern`, `eventId`
-
-> **Problema real:** Un consumidor termina de cobrar una tarjeta, pero pierde la conexión antes de enviar el `ACK` al broker. El broker reentrega el mismo evento `evt-1` a otro consumidor y el cliente termina pagando dos veces.
-
-> **Modelo mental:** La idempotencia en consumidores es un sello indeleble de «ya procesado»: guardas el `eventId` en tu propia base de datos dentro de la misma transacción del negocio; si la carta llega duplicada mañana, el sello ya existe y se ignora sin daño.
-
-#### Glosario del tema
-
-**at-least-once**
-- **Definición técnica:** Garantía de entrega de un broker según la cual ningún mensaje confirmado se pierde, pero un mismo mensaje puede entregarse más de una vez ante fallos de red o reinicios.
-- **En palabras sencillas:** «Seguro que llega, pero puede llegar repetido si algo parpadea en el camino».
-- **Dónde se rompe la comparación:** Asumir que «Kafka tiene exactly-once» protege tus efectos externos (emails, APIs de pago) sin clave de idempotencia; esas llamadas externas siguen requiriendo deduplicación.
-- **Ejemplo:** Tabla `inbox_events(event_id PK, processed_at)` dentro de la misma transacción SQL que inserta la factura.
-- **Error típico:** Confiar en que el broker nunca enviará dos veces un mismo `eventId`.
-
-#### CÓMO FUNCIONA
-
-```java
-import java.util.*;
-
-public class ConsumerIdempotencyExample {
-    record InboxEvent(String eventId, String orderId) {}
-
-    static class IdempotentConsumer {
-        private final Set<String> inbox = new HashSet<>();
-        private final List<String> effects = new ArrayList<>();
-
-        String handle(InboxEvent e) {
-            if (!inbox.add(e.eventId())) return "duplicate-ignored";
-            effects.add("charge:" + e.orderId());
-            return "processed";
-        }
-
-        int effectCount() { return effects.size(); }
-    }
-
-    public static void main(String[] args) {
-        IdempotentConsumer c = new IdempotentConsumer();
-        InboxEvent e = new InboxEvent("evt-1", "ord-1");
-        System.out.println(c.handle(e));
-        System.out.println(c.handle(e));
-        System.out.println("effects=" + c.effectCount());
-    }
-}
-```
-
-> **Trampa común:** En producción no basta guardar los IDs en un `HashSet` en memoria RAM; usa una tabla persistente con `PRIMARY KEY` / `UNIQUE (event_id)` dentro de la misma transacción que actualiza el estado del negocio.
-
-#### Checkpoint 4.1
-Ante entrega *at-least-once*, ¿qué ocurre si el consumidor procesa por segunda vez el mismo `eventId` teniendo patrón Inbox persistente?
-
-Respuesta: La inserción o búsqueda detecta el duplicado y lo ignora (`duplicate-ignored`), ejecutando el efecto real una única vez.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Verifica la deduplicación en Java
-```bash
-javac ConsumerIdempotencyExample.java
-java ConsumerIdempotencyExample
-```
-
-```text
-processed
-duplicate-ignored
-effects=1
-```
-
-#### Resumen
-- Orden por clave de agregado (`partition key`) cuando el orden causal importa.
-- `ack` manual + retries acotados + DLQ para mensajes venenosos.
-- Evolución controlada con Schema Registry y consumidores idempotentes persistentes.
-
-#### Ejercicio verificable 4
-Avanzado. ¿Qué campo único del evento registra el patrón Inbox en base de datos para ignorar entregas duplicadas?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-El `eventId` único generado al producir el hecho permite detectar redeliveries idénticos con una clave única en base de datos, sin depender de que el payload sea idéntico en estructura.
-
-</details>
-
-**Respuesta esperada:** eventId
-
-#### En el trabajo
-Una arquitectura orientada a eventos en producción combina brokers confiables con disciplina de contratos en cada servicio: claves de partición conscientes, DLQ con alertas, esquemas compatibles y deduplicación transaccional.
-
+**Respuesta esperada:** deliveryMode: 2|persistent: true|persistente
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Al terminar este módulo debes poder elegir clave de partición en Kafka, diseñar reintentos con DLQ en RabbitMQ, validar compatibilidad de esquemas y blindar un consumidor con deduplicación persistente por `eventId`.
+Revisa tu diseño RabbitMQ comprobando estos tres puntos:
+1. Que los productores publican hacia un **Exchange** (`direct`, `fanout` o `topic`) con `routing_key` clara y nunca conocen colas concretas.
+2. Que tus colas críticas son `durable: true` y los mensajes se publican como persistentes (`deliveryMode: 2`).
+3. Que todos los consumidores usan ACK manual (`noAck: false`) y `prefetch` acotado.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Topología RabbitMQ declarativa con Exchanges Topic/Direct, colas durables y ACK manual* en `~/labs/mensajeria/m1`. En el [Módulo 2: Kafka y particiones](/curso/mensajeria/2) tomarás exactamente esta base para construir **Fundamentos de Apache Kafka: Topics, particiones, offsets y Consumer Groups**.

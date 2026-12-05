@@ -1,262 +1,254 @@
-# Módulo 28 · Anti-patrones arquitectónicos y evolución en Tienda Aurora
+# Módulo 28: Ruta Spring · Anti-patrones y migración segura con Strangler Fig
 
-Migrar a microservicios es fácil de anunciar y muy difícil de sostener sin erosión progresiva. Este módulo diagnostica los fallos organizativos y técnicos más destructivos tras la extracción: caer en un **monolito distribuido** (20 repositorios acoplados en esquema y releases), usar **Sagas pesadas donde basta una transacción ACID local**, ejecutar reescrituras "big bang" en vez de **Strangler Fig con coexistencia de datos**, y medir evolución real mediante el tablero equilibrado de las **métricas DORA** junto a un pago constante de deuda técnica.
-
-## Objetivos del módulo
-
-- Detectar tempranamente señales cuantitativas de **monolito distribuido** y saber cuándo consolidar servicios en vez de seguir partiendo.
-- Evitar **sagas innecesarias** dentro de una misma base de datos y romper cadenas síncronas largas con acoplamiento temporal.
-- Ejecutar migraciones **Strangler Fig** paso a paso con backfill, reconciliación por checksums y reversión rápida garantizada.
-- Evaluar mejoras reales equilibrando las cuatro **métricas DORA** (frecuencia y lead time junto con tasa de fallos y MTTR).
-
-## Proyecto base: `tienda-aurora-evolution`
-
-```text
-tienda-aurora-evolution/
-├── build.gradle.kts        # Java 25, Spring Boot 3.5.0
-├── docs/adr/0010-migration-strategy.md
-└── src/main/java/com/aurora/evolution/analysis/
-    ├── SmellDetector.java
-    └── DoraMetrics.java
-```
+> **De dónde venimos:** En el [Módulo 26: Spring · Gobernanza y FinOps](/curso/microservicios/26) dejaste funcionando *ADR versionado en Git, Fitness Function ArchUnit en CI y análisis FinOps de observabilidad y cómputo*. Ahora abres `~/labs/microservicios/aurora-ms/m28` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Anti-patrones y migración segura con Strangler Fig**.
 
 ## Aprende construyendo
 
-### Tema 1: Monolito distribuido y sobre-descomposición · Avanzado · 120 min
+### Tema 1: Detectar el monolito distribuido, la BD compartida y los nano-servicios · Intermedio · 45 min
 
-> **Problema real:** Un sistema presume de tener "20 microservicios", pero cualquier cambio menor exige coordinar PRs en 8 repositorios a la vez, comparten tablas en PostgreSQL y una compra atraviesa 7 saltos HTTP en cadena con latencia impredecible.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** Un **monolito distribuido** suma todos los inconvenientes de la distribución (red, timeouts, trazas complejas) manteniendo el acoplamiento rígido de un monolito mal estructurado. El éxito no se mide en cantidad de repositorios ni servicios, sino en **autonomía real de despliegue con coste operativo acotado**.
+#### Objetivos
+Al finalizar este tema podrás:
+- identificar los síntomas del **monolito distribuido** (tener que desplegar 5 servicios juntos para liberar 1 cambio);
+- explicar por qué compartir tablas SQL entre servicios destruye la autonomía;
+- corregir servicios demasiado granulares (*nano-servicios*) fusionando contextos fuertemente acoplados;
 
-<details>
-<summary>Capa 1: Versión esencial — Detector objetivo de anti-patrones</summary>
+> **Antes de seguir:** El peor resultado posible en arquitectura es un **monolito distribuido**: tienes toda la complejidad operativa de la red y Kubernetes, pero el mismo acoplamiento rígido de un monolito.
 
-```java
-public class DistributedMonolithExample {
-  static int countSmells(boolean sharedDb, boolean lockstepDeploy, int syncChainHops, boolean diffuseOwnership) {
-    int smells = 0;
-    if (sharedDb) smells++;
-    if (lockstepDeploy) smells++;
-    if (syncChainHops > 3) smells++;
-    if (diffuseOwnership) smells++;
-    return smells;
-  }
+> **Problema real:** Un equipo divide en 20 microservicios de una tabla cada uno; cada nueva funcionalidad exige modificar 6 repositorios y coordinar 6 despliegues el domingo.
 
-  public static void main(String[] args) {
-    System.out.println("critical=" + countSmells(true, true, 5, true));
-    System.out.println("clean=" + countSmells(false, false, 1, false));
-  }
-}
+> **Modelo mental:** Si dos servicios siempre cambian juntos y conversan en cada petición (*chatty*), en realidad son **un solo servicio** artificialmente partido por la mitad: júntalos de nuevo.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Bad["Monolito distribuido: A <-> B <-> C comparten BD y despliegan juntos"] -.-> Pain["Lento + frágil"]
+  Good["Servicios cohesivos: límites claros + BD propia + despliegue independiente"] --> Fast["Rápido + resiliente"]
 ```
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Fusionar servicios como señal de madurez</summary>
-
-Si dos microservicios (`orders-validator` y `orders-core`) se despliegan casi siempre en pareja, leen entidades mutuamente y pertenecen al mismo equipo de 5 personas, **recombinarlos** dentro de un mismo despliegue modular (con fronteras Spring Modulith claras) reduce latencia de red, simplifica debugging y dispara productividad en semanas.
-
-</details>
-
-> **Trampa común:** Negarse a consolidar dos servicios mal trazados por "miedo a retroceder al monolito", perpetuando latencias multiplicativas y despliegues bloqueados (*lockstep deployments*).
+1. **Auditar acoplamiento de despliegue:** Si A no puede desplegarse sin desplegar B al mismo tiempo, revisa el contrato o fusiona ambos servicios.
+2. **Eliminar lecturas directas a tablas ajenas:** Sustituye accesos SQL cruzados por una API versionada o vista replicada por eventos.
+3. **Preferir menos servicios pero más cohesivos:** 3–5 servicios bien delimitados rinden mejor que 25 nano-servicios chatty.
 
 #### Glosario del tema
-
-- **Sobre-descomposición**: fraccionamiento artificial por entidad o capa técnica generando demasiados microservicios diminutos con alta sobrecarga de red y coordinación.
-- **Lockstep Deploy**: necesidad recurrente de desplegar simultáneamente múltiples servicios para evitar roturas por contratos frágiles o tablas compartidas.
-
-#### Ejercicio verificable
-
-¿Cuál es la causa raíz habitual cuando un cambio en una sola regla fiscal exige abrir Pull Requests simultáneos en 4 microservicios?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-O bien los límites se trazaron por capa técnica en vez de Bounded Context de negocio, o existe fuga de lógica de dominio compartida/tablas comunes obligando acoplamiento en cadena entre servicios.
+- **Monolito distribuido:** Antipatrón donde servicios separados en red siguen acoplados en datos o despliegue, sumando lo peor de ambos mundos.
+- **Nano-servicio:** Microservicio excesivamente pequeño cuya sobrecarga de red y operación supera el valor de su responsabilidad.
 
 </details>
 
----
-
-### Tema 2: Sagas innecesarias y acoplamiento temporal · Avanzado · 120 min
-
-> **Problema real:** Un equipo implementa una Saga asíncrona con compensaciones, cola y estados intermedios para actualizar `orders` y `order_audit` que ya residen en la misma base de datos del mismo microservicio, multiplicando complejidad y bugs sin necesidad alguna.
-
-> **Modelo mental:** Una Saga compleja con compensaciones solo existe para resolver consistencia entre **fronteras independientes con bases separadas**. Si ambas tablas viven bajo la propiedad de un único servicio y motor SQL, usa **una transacción ACID local** simple y veloz; reserva las Sagas para procesos genuinamente distribuidos.
-
 <details>
-<summary>Capa 1: Versión esencial — Criterio de necesidad Saga vs ACID local</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-```java
-public class SagaNecessityExample {
-  static String choose(boolean crossesServiceBoundary, boolean singleDatabase) {
-    if (singleDatabase && !crossesServiceBoundary) return "local-acid-transaction";
-    if (crossesServiceBoundary) return "evaluate-outbox-or-saga";
-    return "local-acid-transaction";
-  }
+#### Implementación paso a paso
 
-  static boolean hasTemporalCoupling(int syncHops) { return syncHops > 3; }
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m28` · Archivo `docs/diagnostico-antipatrones.md` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m28` con tu entorno verificado · Ejecución: `cat docs/diagnostico-antipatrones.md`.
 
-  public static void main(String[] args) {
-    System.out.println("same-service=" + choose(false, true));
-    System.out.println("cross-boundary=" + choose(true, false));
-    System.out.println("high-sync-hops=" + hasTemporalCoupling(5));
-  }
-}
+Matriz práctica de diagnóstico rápido para detectar anti-patrones en cualquier arquitectura Spring:
+
+```markdown
+| Síntoma observado | Anti-patrón | Corrección recomendada |
+|---|---|---|
+| 4 servicios deben desplegarse a la vez | Monolito distribuido | Aplicar Expand & Contract o fusionar servicios |
+| Servicio A lee tabla de Servicio B | Base de datos compartida | Exponer API/eventos y migrar propiedad de tabla |
+| 1 petición dispara 15 llamadas HTTP en serie | Nano-servicios chatty | Consolidar capacidades del mismo Bounded Context |
 ```
 
-</details>
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m28`:
 
-<details>
-<summary>Capa 2: Profundización profesional — Romper el acoplamiento temporal síncrono</summary>
-
-Si al confirmar compra necesitas avisar a 4 servicios distintos síncronamente vía HTTP (`temporal coupling`), tu disponibilidad conjunta cae en picado. Pasa los pasos diferibles a **eventos Outbox** tras el commit local y deja en línea síncrona únicamente aquello sin lo cual el usuario no puede recibir respuesta segura.
-
-</details>
-
-> **Trampa común:** Copiar plantillas complejas de Saga/CQRS/Event Sourcing para flujos simples que caben en una única transacción `@Transactional`.
-
-#### Glosario del tema
-
-- **Acoplamiento temporal**: dependencia crítica donde la indisponibilidad instantánea de un receptor hace fallar al instante la transacción del emisor.
-- **Sobrecarga de Saga**: coste operativo en compensaciones, idempotencia y ausencia de aislamiento intermedio aceptable únicamente cuando cruza múltiples servicios.
-
-#### Ejercicio verificable
-
-¿Cuándo conviene reemplazar una llamada REST síncrona interna por una proyección local alimentada por eventos?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Cuando el servicio llamador consulta repetidamente datos de catálogo/clientes de otro dominio tolerando cientos de milisegundos de eventualidad: proyectar una copia de lectura local elimina por completo el acoplamiento temporal y protege el servicio ante caídas del dueño original.
-
-</details>
-
----
-
-### Tema 3: Strangler Fig y coexistencia segura de datos · Avanzado · 120 min
-
-> **Problema real:** Un equipo lanza un reemplazo completo tras 6 meses aislado para sustituir un módulo legado de facturación; al activar tráfico fallan casos fiscales ocultos que el monolito manejaba hace años y no hay marcha atrás porque la base ya divergió.
-
-> **Modelo mental:** **Strangler Fig** evita reescrituras "big bang" migrando **una sola capacidad por iteración** en paralelo detrás de una pasarela (**Feature Flag + Backfill + Reconciliación CDC + Rollback instantáneo**), apagando el módulo heredado únicamente tras validar paridad al 100% en producción real.
-
-<details>
-<summary>Capa 1: Versión esencial — Control de enrutamiento y criterios de cutover</summary>
-
-```java
-import java.util.*;
-
-public class StranglerExample {
-  static String route(String capability, Set<String> migrated) {
-    return migrated.contains(capability) ? "new-service" : "legacy-monolith";
-  }
-
-  static boolean safeCutover(boolean backfillDone, boolean checksumsMatch, boolean rollbackReady) {
-    return backfillDone && checksumsMatch && rollbackReady;
-  }
-
-  public static void main(String[] args) {
-    Set<String> migrated = Set.of("catalog");
-    System.out.println("catalog=" + route("catalog", migrated));
-    System.out.println("billing=" + route("billing", migrated));
-    System.out.println("safe=" + safeCutover(true, true, true));
-  }
-}
+```bash
+cat docs/diagnostico-antipatrones.md
 ```
 
-</details>
+Usar esta matriz en revisiones de arquitectura evita caer en sobre-descomposición antes de que el daño sea costoso.
 
-<details>
-<summary>Capa 2: Profundización profesional — Estrategia de lectura en sombra (*Dark Launching*)</summary>
+> **Salida esperada:**
+> ```text
+> Matriz de anti-patrones documentada
+> ```
 
-Antes de servir respuestas de la nueva implementación a clientes reales, duplica peticiones idempotentes de lectura (*shadow reads* o *scientist pattern*), compara automáticamente diffs entre respuesta legada y nueva en logs sin impactar al usuario, y corrige discrepancias sutiles hasta lograr paridad del 99.99%.
+> **Trampa común:** Dividir servicios guiándose por capas técnicas (`servicio-validacion`, `servicio-db`) en lugar de capacidades de negocio (`catalogo`, `pedidos`, `pagos`).
 
-</details>
+> **Si algo falla:**
+> - **Ya tenemos BD compartida en producción:** No la separes de golpe; empieza prohibiendo nuevas queries cruzadas, extrae APIs de acceso y mueve las tablas gradualmente.
 
-> **Trampa común:** Migrar tráfico escribiendo datos nuevos únicamente en el servicio nuevo sin sincronización inversa hacia el legado antes de estar listos para retirar definitivamente la tabla heredada (impide volver atrás si hay fallo).
+> **Dudas frecuentes:**
+> - *¿Fusionar dos microservicios es un retroceso?* No: corregir un límite equivocado reduciendo latencia y complejidad operativa es una señal de madurez arquitectónica.
 
-#### Glosario del tema
+#### Ejercicio verificable 1
+¿Cuál es la señal más clara de que un equipo ha construido un «monolito distribuido»?
 
-- **Dark Launching / Shadow Reads**: técnica de validación silenciosa en producción enviando copias de peticiones reales al nuevo servicio para comparar paridad sin afectar respuestas del usuario.
-- **Reconciliación por Checksum**: verificación automática que compara sumas/conteos críticos entre tabla origen legada y nueva proyección migrada.
-
-#### Ejercicio verificable
-
-¿Por qué el patrón Strangler Fig prohíbe apagar el sistema legado antes de demostrar paridad de datos (`checksumsMatch`) y plan probado de rollback?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque en sistemas con años de reglas históricas siempre existen casos borde documentados solo en comportamiento vivo; conservar rollback instantáneo mientras validas paridad real convierte un potencial desastre de negocio en un ajuste reversible sin downtime.
+**Respuesta esperada:** Que un cambio funcional obliga a coordinar y desplegar múltiples servicios juntos en el mismo momento
 
 </details>
 
----
+### Tema 2: Migración sin riesgo con el patrón Strangler Fig · Avanzado · 50 min
 
-### Tema 4: Métricas DORA y gestión real de Deuda Técnica · Intermedio · 90 min
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Problema real:** Tras pasar a microservicios el equipo despliega más veces a la semana (*Deployment Frequency* sube), pero los incidentes con clientes (**Change Failure Rate**) pasan del 5% al 28% y resolver cada caída (**MTTR**) tarda 4 veces más.
+#### Objetivos
+Al finalizar este tema podrás:
+- extraer una capacidad de un monolito paso a paso colocando un Gateway/proxy delante;
+- validar el nuevo microservicio en silencio con tráfico paralelo (*shadow/dark launch*) antes de cambiar el tráfico real;
+- mantener un interruptor de vuelta atrás instantáneo en el Gateway durante toda la migración;
 
-> **Modelo mental:** Las **cuatro métricas DORA** forman dos parejas inseparables: **Velocidad** (*Deployment Frequency* + *Lead Time for Changes*) y **Estabilidad** (*Change Failure Rate* + *MTTR*). Mejorar velocidad destrozando estabilidad empeora la entrega; medir ambas antes y después demuestra si cada cambio arquitectónico realmente ayudó.
+> **Antes de seguir:** Reescribir un monolito entero desde cero durante 18 meses («Big Rewrite») casi siempre fracasa porque el negocio sigue cambiando mientras reescribes.
 
-<details>
-<summary>Capa 1: Versión esencial — Evaluación equilibrada DORA antes/después</summary>
+> **Problema real:** Un equipo intenta reemplazar un sistema de ventas de 8 años en un solo lanzamiento nocturno y tiene que abortar tras 4 horas de caída.
 
-```java
-public class DoraExample {
-  record DoraMetrics(double changeFailRate, int mttrHours, double deployFreqPerWeek) {}
+> **Modelo mental:** La **higuera estranguladora (*Strangler Fig*)** crece poco a poco alrededor del árbol viejo: colocas `gateway-service` delante del monolito, migras solo `/api/v1/productos/**` al nuevo `catalogo-service`, verificas en producción, y solo después pasas a la siguiente ruta.
 
-  static boolean healthy(DoraMetrics m) {
-    return m.changeFailRate() < 0.15 && m.mttrHours() < 24;
-  }
+#### Cómo funciona
 
-  static String assessment(DoraMetrics before, DoraMetrics after) {
-    if (after.deployFreqPerWeek() > before.deployFreqPerWeek()
-        && after.changeFailRate() < before.changeFailRate()
-        && after.mttrHours() < before.mttrHours()) return "improved";
-    if (after.deployFreqPerWeek() > before.deployFreqPerWeek()
-        && (after.changeFailRate() >= before.changeFailRate()
-            || after.mttrHours() >= before.mttrHours())) return "degraded-stability";
-    return "neutral";
-  }
-
-  public static void main(String[] args) {
-    var before = new DoraMetrics(0.20, 12, 2);
-    var after = new DoraMetrics(0.08, 4, 8);
-    System.out.println("healthy=" + healthy(after) + ", assessment=" + assessment(before, after));
-  }
-}
+```mermaid
+flowchart LR
+  Cli["Clientes"] --> GW["gateway-service (Strangler Proxy)"]
+  GW -->|"/api/v1/productos/** (migrado)"| New["catalogo-service (nuevo)"]
+  GW -->|"Resto de rutas (legado)"| Old["Monolito legado (se reduce gradualmente)"]
 ```
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Pagar deuda técnica con presupuesto fijo</summary>
-
-Asigna de forma explícita capacidad continua por ciclo/sprint (p. ej. 15–20% del esfuerzo de ingeniería) a reducir deuda con mayor fricción DORA (tests lentos, acoplamientos de despliegue, actualizaciones de Spring/JDK) en vez de esperar míticos "sprints exclusivos de refactorización" que siempre se cancelan ante urgencias comerciales.
-
-</details>
-
-> **Trampa común:** Usar las métricas DORA para evaluar o sancionar rendimiento individual de desarrolladores en lugar de diagnosticar cuellos de botella del sistema y pipeline CI/CD del equipo.
+1. **Poner el Gateway delante del monolito:** Inicialmente el 100 % del tráfico sigue yendo al monolito sin que los clientes noten nada.
+2. **Extraer el borde más simple y de mayor valor primero:** Normalmente una capacidad de alta lectura y bajo acoplamiento como `catalogo-service`.
+3. **Migrar tráfico gradualmente (5 % -> 25 % -> 100 %):** Si aparece cualquier anomalía, devuelves la ruta al monolito en segundos cambiando 1 regla del Gateway.
 
 #### Glosario del tema
-
-- **Lead Time for Changes**: tiempo transcurrido desde el commit aprobado hasta que el cambio opera sano en producción.
-- **Change Failure Rate (CFR)**: porcentaje de despliegues en producción que provocan degradación y requieren rollback o hotfix inmediato.
-
-#### Ejercicio verificable
-
-Si tu `Lead Time` cayó a 2 horas tras automatizar CI/CD pero tu `Change Failure Rate` subió de 4% a 25%, ¿qué prioridad técnica debería tomar el equipo antes de añadir nuevas features?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Invertir en calidad automatizada de integración: contract tests (Pact), slices WebMVC, migraciones retrocompatibles y Canary con rollback automático para recuperar estabilidad (`< 10–15%`) sin sacrificar velocidad lograda.
+- **Patrón Strangler Fig:** Migración incremental donde nuevas capacidades se construyen en microservicios y un proxy redirige progresivamente rutas desde el monolito legado hasta retirarlo.
+- **Dark Launch / Shadow Traffic:** Envío de copias de peticiones de lectura al servicio nuevo para comparar resultados contra el legado sin afectar al usuario.
 
 </details>
 
----
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-## Cierre del módulo
+#### Implementación paso a paso
 
-Evolucionar arquitecturas en producción requiere pragmatismo medible: detecta monolitos distribuidos y consolida límites mal partidos, reserva Sagas para fronteras reales entre bases separadas, migra sistemas heredados paso a paso vía Strangler Fig y valida cada transformación equilibrando velocidad y estabilidad en el tablero DORA.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m28` · Archivo `gateway-service/src/main/resources/application-strangler.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m28` · Ejecución: `cat gateway-service/src/main/resources/application-strangler.yml`.
+
+Ejemplo de enrutamiento Strangler Fig en `gateway-service` desviando solo `/api/v1/productos/**` al microservicio nuevo:
+
+```yaml
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: nuevo-catalogo
+          uri: ${CATALOGO_URI:http://catalogo-service:8081}
+          predicates:
+            - Path=/api/v1/productos/**
+        - id: monolito-legado-fallback
+          uri: ${MONOLITO_URI:http://monolito-legado:8090}
+          predicates:
+            - Path=/api/**
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m28`:
+
+```bash
+cat gateway-service/src/main/resources/application-strangler.yml
+```
+
+Como Spring Cloud Gateway evalúa rutas en orden, `/api/v1/productos/**` va al nuevo `catalogo-service` y todo el resto (`/api/**`) continúa funcionando intacto en el monolito.
+
+> **Salida esperada:**
+> ```text
+> Enrutamiento Strangler Fig listo con rollback en 1 línea
+> ```
+
+> **Trampa común:** Empezar una migración Strangler Fig extrayendo el núcleo más enredado y crítico del monolito (como facturación acoplada a 40 tablas) en vez de un módulo de borde más limpio.
+
+> **Si algo falla:**
+> - **Sesiones de usuario no se comparten entre monolito y nuevo servicio:** Migra primero a autenticación stateless JWT emitida por un proveedor común antes de extraer rutas autenticadas.
+
+> **Dudas frecuentes:**
+> - *¿Cuándo retiro el monolito?* Cuando todas las rutas relevantes han migrado, o si el resto legado es estable y apenas cambia, puedes dejarlo en paz sin gastar tiempo innecesario.
+
+#### Ejercicio verificable 2
+¿Por qué el patrón Strangler Fig es mucho más seguro que una reescritura total (*Big Rewrite*)?
+
+**Respuesta esperada:** Porque migra y valida capacidades pequeñas una a una en producción con rollback inmediato en el Gateway
+
+</details>
+
+### Tema 3: Coexistencia segura de datos durante una extracción (CDC y sincronización) · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- sincronizar datos entre la base legada y la nueva base del microservicio durante la transición sin cortes;
+- definir un único «dueño de escritura» en cada fase para evitar conflictos *split-brain*;
+- cortar las escrituras hacia la tabla legada solo tras verificar paridad de datos al 100 %;
+
+> **Antes de seguir:** Mover código con Strangler Fig es la mitad fácil; mover los datos de una tabla compartida sin perder una sola venta requiere disciplina de fases.
+
+> **Problema real:** Durante la migración, tanto el monolito como el nuevo servicio escriben sobre los mismos productos en dos bases distintas y los precios se desincronizan.
+
+> **Modelo mental:** Nunca tengas dos capitanes girando el timón a la vez: primero el monolito es el dueño de escritura y CDC replica hacia el nuevo servicio (lectura); luego pasas la escritura al nuevo servicio y replicas de vuelta solo si el legado aún necesita leer; al final cortas el puente.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  P1["Fase 1: Monolito escribe -> CDC -> Nuevo servicio lee"] --> P2["Fase 2: Verificar paridad 100%"]
+  P2 --> P3["Fase 3: Nuevo servicio es único dueño de escritura -> retirar tabla legada"]
+```
+
+1. **Hacer backfill inicial + CDC:** Cargas datos históricos y activas Debezium para mantener al día la nueva BD en tiempo real.
+2. **Comparar lecturas en paralelo:** Auditas diferencias entre la base legada y la nueva hasta lograr 0 discrepancias.
+3. **Cambiar el dueño de escritura en un corte breve controlado:** A partir de ahí, solo el nuevo microservicio escribe su tabla.
+
+#### Glosario del tema
+- **Backfill:** Carga inicial de datos históricos desde el sistema legado hacia la base de datos del nuevo microservicio.
+- **Split-brain de datos:** Inconsistencia grave causada cuando dos sistemas escriben concurrentemente sobre copias separadas de la misma entidad sin árbitro único.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m28` · Archivo `docs/plan-migracion-datos.md` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m28` · Ejecución: `cat docs/plan-migracion-datos.md`.
+
+Plan verificable en 4 pasos para migrar una tabla del monolito a un microservicio:
+
+```markdown
+1. Crear esquema propio en nuevo microservicio (Flyway) y poblar histórico (backfill).
+2. Activar replicación CDC (monolito -> nuevo) y verificar paridad de 100% de filas.
+3. Redirigir lecturas GET al nuevo servicio vía Gateway y observar p99/errores.
+4. Redirigir escrituras POST/PUT al nuevo servicio (único dueño) y retirar tabla legada.
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m28`:
+
+```bash
+cat docs/plan-migracion-datos.md
+```
+
+Este orden garantiza que en ningún momento existen dos dueños de escritura simultáneos ni ventanas largas de mantenimiento.
+
+> **Salida esperada:**
+> ```text
+> Plan de migración de datos sin split-brain documentado
+> ```
+
+> **Trampa común:** Hacer doble escritura desde el código de aplicación sin reconciliación ni CDC: cualquier fallo parcial deja diferencias silenciosas entre ambas bases.
+
+> **Si algo falla:**
+> - **Aparecen filas faltantes en la auditoría de paridad:** Ejecuta un script de reconciliación idempotente antes de mover las escrituras.
+
+> **Dudas frecuentes:**
+> - *¿Cuánto suele durar esta coexistencia?* Desde unos días hasta varias semanas según el volumen y criticidad de la tabla.
+
+#### Ejercicio verificable 3
+¿Por qué durante una migración de datos entre un monolito y un microservicio siempre debe haber un único «dueño de escritura» a la vez?
+
+**Respuesta esperada:** Para evitar conflictos de escritura concurrente y corrupción de datos (split-brain) entre ambas bases
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Plan de extracción incremental Strangler Fig desde monolito a catalogo-service con tráfico sombra y rollback* en `~/labs/microservicios/aurora-ms/m28`. En el [Módulo 29: Spring · Capstone Spring](/curso/microservicios/29) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Proyecto final: capstone Spring microservicios (aurora-ms)**.

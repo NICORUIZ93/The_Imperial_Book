@@ -6,103 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 9,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Del código fuente a la JVM",
+     "title": "Instalar el JDK y ejecutar tu primer programa con main",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-del-codigo-fuente-a-la-jvm"
+      "fragment": "tema-1-instalar-el-jdk-y-ejecutar-tu-primer-programa-con-main"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "JDK, JRE y JVM",
+     "title": "Variables, tipos primitivos y cálculo exacto de dinero",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-jdk-jre-y-jvm"
+      "fragment": "tema-2-variables-tipos-primitivos-y-calculo-exacto-de-dinero"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "public static void main — qué significa cada palabra",
+     "title": "Cadenas con String: inmutabilidad, métodos útiles y equals",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-public-static-void-main-que-significa-cada-palabra"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Tipos primitivos vs referencias",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-tipos-primitivos-vs-referencias"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Variables, conversiones y `String`",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-variables-conversiones-y-string"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Operadores, precedencia y control de flujo",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-operadores-precedencia-y-control-de-flujo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Arreglos, wrappers y paso de argumentos",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 7,
-      "fragment": "tema-7-arreglos-wrappers-y-paso-de-argumentos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Entrada, `java.time` y por qué evitar las APIs obsoletas (`Date`/`Calendar`)",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 8,
-      "fragment": "tema-8-entrada-java-time-y-por-que-evitar-las-apis-obsoletas-date-calendar"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Java 25 para programas pequeños: `IO`, archivos compactos e `import module`",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 9,
-      "fragment": "tema-9-java-25-para-programas-pequenos-io-archivos-compactos-e-import-module"
+      "fragment": "tema-3-cadenas-con-string-inmutabilidad-metodos-utiles-y-equals"
      },
      "sources": [],
      "courseSources": []
@@ -113,70 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Clases, objetos, constructores y encapsulación",
+     "title": "Decisiones claras con if/else y switch expresión",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-clases-objetos-constructores-y-encapsulacion"
+      "fragment": "tema-1-decisiones-claras-con-if-else-y-switch-expresion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Herencia y sobreescritura",
+     "title": "Bucles (for, while, for-each) y métodos reutilizables",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-herencia-y-sobreescritura"
+      "fragment": "tema-2-bucles-for-while-for-each-y-metodos-reutilizables"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Interfaces, clases abstractas y cuándo usar cada una",
+     "title": "Arreglos (arrays): índices, recorrido seguro y copias defensivas",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-interfaces-clases-abstractas-y-cuando-usar-cada-una"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Sobrecarga vs sobreescritura, y modificadores de acceso",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 4,
-      "fragment": "tema-4-sobrecarga-vs-sobreescritura-y-modificadores-de-acceso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "record — modelos inmutables sin boilerplate",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 5,
-      "fragment": "tema-5-record-modelos-inmutables-sin-boilerplate"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Constructores flexibles (Java 25): validar y preparar antes de super(...)",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 6,
-      "fragment": "tema-6-constructores-flexibles-java-25-validar-y-preparar-antes-de-super"
+      "fragment": "tema-3-arreglos-arrays-indices-recorrido-seguro-y-copias-defensivas"
      },
      "sources": [],
      "courseSources": []
@@ -187,70 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "List, Set, Map y sus implementaciones",
+     "title": "Clases, objetos, constructores y encapsulación real",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-list-set-map-y-sus-implementaciones"
+      "fragment": "tema-1-clases-objetos-constructores-y-encapsulacion-real"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El contrato de equals y hashCode",
+     "title": "Modelos inmutables sin boilerplate con record",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-el-contrato-de-equals-y-hashcode"
+      "fragment": "tema-2-modelos-inmutables-sin-boilerplate-con-record"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Claves mutables y el mapa que pierde entradas",
+     "title": "Interfaces, polimorfismo y composición sobre herencia",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-claves-mutables-y-el-mapa-que-pierde-entradas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Genéricos, wildcards y type erasure",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 4,
-      "fragment": "tema-4-genericos-wildcards-y-type-erasure"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Comparable vs Comparator, e iteración",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 5,
-      "fragment": "tema-5-comparable-vs-comparator-e-iteracion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Colas y pilas: Queue, Deque, ArrayDeque y PriorityQueue",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 6,
-      "fragment": "tema-6-colas-y-pilas-queue-deque-arraydeque-y-priorityqueue"
+      "fragment": "tema-3-interfaces-polimorfismo-y-composicion-sobre-herencia"
      },
      "sources": [],
      "courseSources": []
@@ -264,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Checked vs unchecked exceptions",
+     "title": "Elegir entre List, Set y Map según el acceso real",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-checked-vs-unchecked-exceptions"
+      "fragment": "tema-1-elegir-entre-list-set-y-map-segun-el-acceso-real"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "try-with-resources",
+     "title": "El contrato equals y hashCode y el peligro de claves mutables",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-try-with-resources"
+      "fragment": "tema-2-el-contrato-equals-y-hashcode-y-el-peligro-de-claves-mutables"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Excepciones personalizadas y no tragar excepciones",
+     "title": "Excepciones, excepciones de dominio y try-with-resources",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-excepciones-personalizadas-y-no-tragar-excepciones"
+      "fragment": "tema-3-excepciones-excepciones-de-dominio-y-try-with-resources"
      },
      "sources": [],
      "courseSources": []
@@ -302,48 +170,37 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Stream API — map, filter, reduce, collect",
+     "title": "Genéricos seguros: clases, métodos y comodines (? extends / ? super)",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-stream-api-map-filter-reduce-collect"
+      "fragment": "tema-1-genericos-seguros-clases-metodos-y-comodines-extends-super"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Optional — evitar null explícitamente",
+     "title": "Lambdas e interfaces funcionales: Predicate, Function, Consumer y Supplier",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-optional-evitar-null-explicitamente"
+      "fragment": "tema-2-lambdas-e-interfaces-funcionales-predicate-function-consumer-y-supplier"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Stream Gatherers (Java 24)",
+     "title": "Composición funcional con and, negate y andThen",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-stream-gatherers-java-24"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Streams paralelos y referencias a métodos",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 4,
-      "fragment": "tema-4-streams-paralelos-y-referencias-a-metodos"
+      "fragment": "tema-3-composicion-funcional-con-and-negate-y-andthen"
      },
      "sources": [],
      "courseSources": []
@@ -354,81 +211,37 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "ExecutorService y gestión de hilos",
+     "title": "Tuberías Stream: filter, map, sorted y toList",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-executorservice-y-gestion-de-hilos"
+      "fragment": "tema-1-tuberias-stream-filter-map-sorted-y-tolist"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "CompletableFuture",
+     "title": "Agrupaciones y reportes con Collectors.groupingBy y summarizingLong",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-completablefuture"
+      "fragment": "tema-2-agrupaciones-y-reportes-con-collectors-groupingby-y-summarizinglong"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Virtual threads",
+     "title": "Optional sin abusos: ausencia explícita en retornos",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-virtual-threads"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Condiciones de carrera y sincronización",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 4,
-      "fragment": "tema-4-condiciones-de-carrera-y-sincronizacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Structured Concurrency (StructuredTaskScope, Java 25)",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 5,
-      "fragment": "tema-5-structured-concurrency-structuredtaskscope-java-25"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Scoped Values frente a ThreadLocal (Java 25)",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 6,
-      "fragment": "tema-6-scoped-values-frente-a-threadlocal-java-25"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Timeouts y cancelación cooperativa sin abandonar recursos",
-     "status": "actual",
-     "current": {
-      "module": "5",
-      "order": 7,
-      "fragment": "tema-7-timeouts-y-cancelacion-cooperativa-sin-abandonar-recursos"
+      "fragment": "tema-3-optional-sin-abusos-ausencia-explicita-en-retornos"
      },
      "sources": [],
      "courseSources": []
@@ -442,34 +255,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "NIO.2 — Path y Files",
+     "title": "NIO.2 moderno: Path, Files y UTF-8 explícito",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-nio-2-path-y-files"
+      "fragment": "tema-1-nio-2-moderno-path-files-y-utf-8-explicito"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Serialización con Jackson",
+     "title": "Procesar archivos grandes en streaming con Files.lines",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-serializacion-con-jackson"
+      "fragment": "tema-2-procesar-archivos-grandes-en-streaming-con-files-lines"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Archivos grandes y recursos del classpath",
+     "title": "Contratos JSON seguros: mapeo limpio y escape de caracteres",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-archivos-grandes-y-recursos-del-classpath"
+      "fragment": "tema-3-contratos-json-seguros-mapeo-limpio-y-escape-de-caracteres"
      },
      "sources": [],
      "courseSources": []
@@ -483,34 +296,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "sealed — jerarquías cerradas y exhaustividad",
+     "title": "ExecutorService y cierre ordenado sin fugas de hilos",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-sealed-jerarquias-cerradas-y-exhaustividad"
+      "fragment": "tema-1-executorservice-y-cierre-ordenado-sin-fugas-de-hilos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pattern matching exhaustivo y para instanceof",
+     "title": "Coordinación asíncrona con CompletableFuture",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-pattern-matching-exhaustivo-y-para-instanceof"
+      "fragment": "tema-2-coordinacion-asincrona-con-completablefuture"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Unnamed variables y patterns (_, Java 22)",
+     "title": "Virtual Threads (Java 21+): alta concurrencia en E/S con código simple",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-unnamed-variables-y-patterns-java-22"
+      "fragment": "tema-3-virtual-threads-java-21-alta-concurrencia-en-e-s-con-codigo-simple"
      },
      "sources": [],
      "courseSources": []
@@ -521,48 +334,37 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "pom.xml vs build.gradle.kts",
+     "title": "Jerarquías cerradas con sealed interface y record",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-pom-xml-vs-build-gradle-kts"
+      "fragment": "tema-1-jerarquias-cerradas-con-sealed-interface-y-record"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ciclo de vida de build y scopes",
+     "title": "Pattern matching con guardas (when) y desestructuración de records",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-ciclo-de-vida-de-build-y-scopes"
+      "fragment": "tema-2-pattern-matching-con-guardas-when-y-desestructuracion-de-records"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Proyectos multi-módulo",
+     "title": "Enums enriquecidos con atributos y reglas de negocio",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-proyectos-multi-modulo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Maven y Gradle lado a lado — el mismo proyecto en dos herramientas",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 4,
-      "fragment": "tema-4-maven-y-gradle-lado-a-lado-el-mismo-proyecto-en-dos-herramientas"
+      "fragment": "tema-3-enums-enriquecidos-con-atributos-y-reglas-de-negocio"
      },
      "sources": [],
      "courseSources": []
@@ -573,48 +375,37 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "JUnit Jupiter 5.13.4 — anotaciones y ciclo de vida",
+     "title": "Inmutabilidad real en records que contienen colecciones",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-junit-jupiter-5-13-4-anotaciones-y-ciclo-de-vida"
+      "fragment": "tema-1-inmutabilidad-real-en-records-que-contienen-colecciones"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Mockito — aislar dependencias",
+     "title": "Copia superficial frente a copia profunda (wither pattern)",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-mockito-aislar-dependencias"
+      "fragment": "tema-2-copia-superficial-frente-a-copia-profunda-wither-pattern"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tests parametrizados y cobertura",
+     "title": "Clases anidadas estáticas frente a internas (fuga de this$0)",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-tests-parametrizados-y-cobertura"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Pruebas basadas en propiedades: reglas que se cumplen para cualquier entrada",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 4,
-      "fragment": "tema-4-pruebas-basadas-en-propiedades-reglas-que-se-cumplen-para-cualquier-entrada"
+      "fragment": "tema-3-clases-anidadas-estaticas-frente-a-internas-fuga-de-this-0"
      },
      "sources": [],
      "courseSources": []
@@ -628,34 +419,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "module-info.java y encapsulación fuerte",
+     "title": "Fechas y zonas horarias sin errores con java.time",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-module-info-java-y-encapsulacion-fuerte"
+      "fragment": "tema-1-fechas-y-zonas-horarias-sin-errores-con-java-time"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Migración incremental y cuándo JPMS aporta valor",
+     "title": "Dinero y tasas exactas con BigDecimal y RoundingMode",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-migracion-incremental-y-cuando-jpms-aporta-valor"
+      "fragment": "tema-2-dinero-y-tasas-exactas-con-bigdecimal-y-roundingmode"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "opens para acceso reflexivo controlado de frameworks",
+     "title": "Expresiones regulares eficientes con Pattern precompilado",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-opens-para-acceso-reflexivo-controlado-de-frameworks"
+      "fragment": "tema-3-expresiones-regulares-eficientes-con-pattern-precompilado"
      },
      "sources": [],
      "courseSources": []
@@ -666,48 +457,37 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Generaciones de memoria y recolectores",
+     "title": "Estructura estándar de proyecto y build.gradle.kts desde cero",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-generaciones-de-memoria-y-recolectores"
+      "fragment": "tema-1-estructura-estandar-de-proyecto-y-build-gradle-kts-desde-cero"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Java Flight Recorder y JIT compilation",
+     "title": "Wrapper reproducible (./gradlew), dependencias transitivas y Maven",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-java-flight-recorder-y-jit-compilation"
+      "fragment": "tema-2-wrapper-reproducible-gradlew-dependencias-transitivas-y-maven"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Referencias especiales y heap dumps",
+     "title": "Proyectos multi-módulo sin dependencias circulares",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-referencias-especiales-y-heap-dumps"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Foreign Function & Memory API (Java 22)",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 4,
-      "fragment": "tema-4-foreign-function-memory-api-java-22"
+      "fragment": "tema-3-proyectos-multi-modulo-sin-dependencias-circulares"
      },
      "sources": [],
      "courseSources": []
@@ -718,59 +498,37 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Builder — configuración paso a paso y validación",
+     "title": "Anatomía de un test JUnit 5: Arrange-Act-Assert y ciclo de vida",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-builder-configuracion-paso-a-paso-y-validacion"
+      "fragment": "tema-1-anatomia-de-un-test-junit-5-arrange-act-assert-y-ciclo-de-vida"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Factory Method y Strategy",
+     "title": "Aislar dependencias externas con Mockito y dobles de prueba",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-factory-method-y-strategy"
+      "fragment": "tema-2-aislar-dependencias-externas-con-mockito-y-dobles-de-prueba"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Abstract Factory — familias de objetos compatibles",
+     "title": "Pruebas parametrizadas (@ParameterizedTest) para cubrir casos borde",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-abstract-factory-familias-de-objetos-compatibles"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "SOLID, patrones estructurales y cuándo NO aplicar un patrón",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 4,
-      "fragment": "tema-4-solid-patrones-estructurales-y-cuando-no-aplicar-un-patron"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Prototype: copiar un objeto sin compartir sus datos",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 5,
-      "fragment": "tema-5-prototype-copiar-un-objeto-sin-compartir-sus-datos"
+      "fragment": "tema-3-pruebas-parametrizadas-parameterizedtest-para-cubrir-casos-borde"
      },
      "sources": [],
      "courseSources": []
@@ -781,26 +539,37 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Arquitectura por capas del proyecto integrador",
+     "title": "Conexión JDBC, PreparedStatement y prevención real de SQL Injection",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-arquitectura-por-capas-del-proyecto-integrador"
+      "fragment": "tema-1-conexion-jdbc-preparedstatement-y-prevencion-real-de-sql-injection"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Build reproducible e integrando concurrencia, modelado y testing",
+     "title": "El patrón DAO: aislar el SQL del resto de tu aplicación",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-build-reproducible-e-integrando-concurrencia-modelado-y-testing"
+      "fragment": "tema-2-el-patron-dao-aislar-el-sql-del-resto-de-tu-aplicacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Transacciones ACID en JDBC: autoCommit(false), commit y rollback",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 3,
+      "fragment": "tema-3-transacciones-acid-en-jdbc-autocommit-false-commit-y-rollback"
      },
      "sources": [],
      "courseSources": []
@@ -811,70 +580,37 @@
    "id": "14",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Compartir memoria requiere orden y visibilidad",
+     "title": "Entidades JPA, @Id y ciclo de vida del EntityManager",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-compartir-memoria-requiere-orden-y-visibilidad"
+      "fragment": "tema-1-entidades-jpa-id-y-ciclo-de-vida-del-entitymanager"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "La JVM optimiza y puede invalidar un cronómetro ingenuo",
+     "title": "Relaciones (@ManyToOne / @OneToMany) y FetchType.LAZY por defecto",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-la-jvm-optimiza-y-puede-invalidar-un-cronometro-ingenuo"
+      "fragment": "tema-2-relaciones-manytoone-onetomany-y-fetchtype-lazy-por-defecto"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Deserializar es permitir construcción y comportamiento",
+     "title": "El problema N+1 y su solución con JOIN FETCH y proyecciones DTO",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 3,
-      "fragment": "tema-3-deserializar-es-permitir-construccion-y-comportamiento"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "El runtime es parte del artefacto y necesita ciclo de vida",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 4,
-      "fragment": "tema-4-el-runtime-es-parte-del-artefacto-y-necesita-ciclo-de-vida"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Arranque reproducible con CDS y el límite de AOT",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 5,
-      "fragment": "tema-5-arranque-reproducible-con-cds-y-el-limite-de-aot"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Migrar entre versiones LTS: de 17 a 21 y 25 con jdeprscan y jdeps",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 6,
-      "fragment": "tema-6-migrar-entre-versiones-lts-de-17-a-21-y-25-con-jdeprscan-y-jdeps"
+      "fragment": "tema-3-el-problema-n-1-y-su-solucion-con-join-fetch-y-proyecciones-dto"
      },
      "sources": [],
      "courseSources": []
@@ -885,70 +621,37 @@
    "id": "15",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Maven avanzado",
+     "title": "Builder fluido para configuraciones con múltiples parámetros opcionales",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 1,
-      "fragment": "tema-1-maven-avanzado"
+      "fragment": "tema-1-builder-fluido-para-configuraciones-con-multiples-parametros-opcionales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Gradle y builds reproducibles",
+     "title": "Strategy y Factory idiomáticos con lambdas y Map",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 2,
-      "fragment": "tema-2-gradle-y-builds-reproducibles"
+      "fragment": "tema-2-strategy-y-factory-idiomaticos-con-lambdas-y-map"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Proyectos multi-módulo sin ciclos",
+     "title": "Decorator componible para auditoría, reintentos y métricas",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 3,
-      "fragment": "tema-3-proyectos-multi-modulo-sin-ciclos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "JUnit 6, Mockito y assertions expresivas",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 4,
-      "fragment": "tema-4-junit-6-mockito-y-assertions-expresivas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Pruebas de integración reproducibles",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 5,
-      "fragment": "tema-5-pruebas-de-integracion-reproducibles"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "SLF4J, Logback, MDC y logging estructurado",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 6,
-      "fragment": "tema-6-slf4j-logback-mdc-y-logging-estructurado"
+      "fragment": "tema-3-decorator-componible-para-auditoria-reintentos-y-metricas"
      },
      "sources": [],
      "courseSources": []
@@ -959,92 +662,37 @@
    "id": "16",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Entidades y relaciones JPA",
+     "title": "Consumir APIs con java.net.http.HttpClient y timeouts obligatorios",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 1,
-      "fragment": "tema-1-entidades-y-relaciones-jpa"
+      "fragment": "tema-1-consumir-apis-con-java-net-http-httpclient-y-timeouts-obligatorios"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Relaciones uno a uno, muchos a muchos y herencia",
+     "title": "Integridad y autenticación de mensajes con SHA-256 y HMAC",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 2,
-      "fragment": "tema-2-relaciones-uno-a-uno-muchos-a-muchos-y-herencia"
+      "fragment": "tema-2-integridad-y-autenticacion-de-mensajes-con-sha-256-y-hmac"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ciclo de vida, EntityManager y consultas tipadas",
+     "title": "Cifrado autenticado con AES-256-GCM y SecureRandom",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 3,
-      "fragment": "tema-3-ciclo-de-vida-entitymanager-y-consultas-tipadas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Búsquedas dinámicas con Criteria y Querydsl",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 4,
-      "fragment": "tema-4-busquedas-dinamicas-con-criteria-y-querydsl"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "FetchType.LAZY, EAGER y el problema N+1",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 5,
-      "fragment": "tema-5-fetchtype-lazy-eager-y-el-problema-n-1"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "EntityGraph y cachés de persistencia",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 6,
-      "fragment": "tema-6-entitygraph-y-caches-de-persistencia"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Concurrencia, transacciones y propagación",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 7,
-      "fragment": "tema-7-concurrencia-transacciones-y-propagacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Migraciones y pruebas JPA con Testcontainers",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 8,
-      "fragment": "tema-8-migraciones-y-pruebas-jpa-con-testcontainers"
+      "fragment": "tema-3-cifrado-autenticado-con-aes-256-gcm-y-securerandom"
      },
      "sources": [],
      "courseSources": []
@@ -1055,26 +703,37 @@
    "id": "17",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "JDBC, PreparedStatement y DAO",
+     "title": "Minimizar la superficie pública y encapsular paquetes internos",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 1,
-      "fragment": "tema-1-jdbc-preparedstatement-y-dao"
+      "fragment": "tema-1-minimizar-la-superficie-publica-y-encapsular-paquetes-internos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Transacciones, ACID y aislamiento",
+     "title": "Compatibilidad binaria frente a compatibilidad de código fuente",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 2,
-      "fragment": "tema-2-transacciones-acid-y-aislamiento"
+      "fragment": "tema-2-compatibilidad-binaria-frente-a-compatibilidad-de-codigo-fuente"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Evolucionar interfaces con default methods y @Deprecated(since, forRemoval)",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 3,
+      "fragment": "tema-3-evolucionar-interfaces-con-default-methods-y-deprecated-since-forremoval"
      },
      "sources": [],
      "courseSources": []
@@ -1088,34 +747,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "HttpClient, REST, timeouts y fallos",
+     "title": "Encapsulación fuerte: module-info.java, exports y requires",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 1,
-      "fragment": "tema-1-httpclient-rest-timeouts-y-fallos"
+      "fragment": "tema-1-encapsulacion-fuerte-module-info-java-exports-y-requires"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tokens, validación y límites de seguridad",
+     "title": "Acceso reflexivo controlado con opens para frameworks (Jackson/JPA)",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 2,
-      "fragment": "tema-2-tokens-validacion-y-limites-de-seguridad"
+      "fragment": "tema-2-acceso-reflexivo-controlado-con-opens-para-frameworks-jackson-jpa"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Criptografía con la JCA: SHA-256, HMAC y AES-GCM sin inventar algoritmos",
+     "title": "Desacoplamiento con ServiceLoader (provides / uses)",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 3,
-      "fragment": "tema-3-criptografia-con-la-jca-sha-256-hmac-y-aes-gcm-sin-inventar-algoritmos"
+      "fragment": "tema-3-desacoplamiento-con-serviceloader-provides-uses"
      },
      "sources": [],
      "courseSources": []
@@ -1126,103 +785,37 @@
    "id": "19",
    "kind": "current",
    "title": null,
-   "topicCount": 9,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Reflexión y anotaciones en tiempo de ejecución",
+     "title": "Anatomía de memoria JVM: Stack, Heap generacional y Metaspace",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 1,
-      "fragment": "tema-1-reflexion-y-anotaciones-en-tiempo-de-ejecucion"
+      "fragment": "tema-1-anatomia-de-memoria-jvm-stack-heap-generacional-y-metaspace"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Expresiones regulares con Pattern y Matcher",
+     "title": "Garbage Collectors (G1 vs ZGC) y compilación JIT",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 2,
-      "fragment": "tema-2-expresiones-regulares-con-pattern-y-matcher"
+      "fragment": "tema-2-garbage-collectors-g1-vs-zgc-y-compilacion-jit"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Dinero exacto con BigDecimal",
+     "title": "Profiling de bajo impacto en producción con Java Flight Recorder (JFR)",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 3,
-      "fragment": "tema-3-dinero-exacto-con-bigdecimal"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Assertions y diseño por contrato",
-     "status": "actual",
-     "current": {
-      "module": "19",
-      "order": 4,
-      "fragment": "tema-4-assertions-y-diseno-por-contrato"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "ServiceLoader: plugins sin acoplar implementaciones",
-     "status": "actual",
-     "current": {
-      "module": "19",
-      "order": 5,
-      "fragment": "tema-5-serviceloader-plugins-sin-acoplar-implementaciones"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Internacionalización: números, monedas, fechas y orden de texto",
-     "status": "actual",
-     "current": {
-      "module": "19",
-      "order": 6,
-      "fragment": "tema-6-internacionalizacion-numeros-monedas-fechas-y-orden-de-texto"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Proxies dinámicos: así funcionan @Transactional y los mocks",
-     "status": "actual",
-     "current": {
-      "module": "19",
-      "order": 7,
-      "fragment": "tema-7-proxies-dinamicos-asi-funcionan-transactional-y-los-mocks"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Carga de clases: cargadores, delegación y plugins con URLClassLoader",
-     "status": "actual",
-     "current": {
-      "module": "19",
-      "order": 8,
-      "fragment": "tema-8-carga-de-clases-cargadores-delegacion-y-plugins-con-urlclassloader"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "MethodHandles y VarHandles: invocar métodos y cambiar campos con acceso tipado",
-     "status": "actual",
-     "current": {
-      "module": "19",
-      "order": 9,
-      "fragment": "tema-9-methodhandles-y-varhandles-invocar-metodos-y-cambiar-campos-con-acceso-tipado"
+      "fragment": "tema-3-profiling-de-bajo-impacto-en-produccion-con-java-flight-recorder-jfr"
      },
      "sources": [],
      "courseSources": []
@@ -1233,147 +826,37 @@
    "id": "20",
    "kind": "current",
    "title": null,
-   "topicCount": 13,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Las cuatro formas: Predicate, Function, Consumer y Supplier",
+     "title": "Visibilidad entre hilos: volatile y relación happens-before",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 1,
-      "fragment": "tema-1-las-cuatro-formas-predicate-function-consumer-y-supplier"
+      "fragment": "tema-1-visibilidad-entre-hilos-volatile-y-relacion-happens-before"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Function y BiFunction: transformar uno o dos datos",
+     "title": "Concurrencia sin carreras: Atomic, ConcurrentHashMap y ReentrantLock",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 2,
-      "fragment": "tema-2-function-y-bifunction-transformar-uno-o-dos-datos"
+      "fragment": "tema-2-concurrencia-sin-carreras-atomic-concurrenthashmap-y-reentrantlock"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Componer sin anidar: andThen, compose, negate y reglas encadenadas",
+     "title": "Por qué System.nanoTime() engaña y cómo medir con JMH",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 3,
-      "fragment": "tema-3-componer-sin-anidar-andthen-compose-negate-y-reglas-encadenadas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Streams como composición: pereza, orden y efectos que se esconden",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 4,
-      "fragment": "tema-4-streams-como-composicion-pereza-orden-y-efectos-que-se-esconden"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "UnaryOperator y BinaryOperator: la salida conserva el tipo",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 5,
-      "fragment": "tema-5-unaryoperator-y-binaryoperator-la-salida-conserva-el-tipo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Referencias a métodos: escribir la operación sin repetirla",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 6,
-      "fragment": "tema-6-referencias-a-metodos-escribir-la-operacion-sin-repetirla"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Optional: buscar un envío que puede no existir",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 7,
-      "fragment": "tema-7-optional-buscar-un-envio-que-puede-no-existir"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Streams intermedios: filtrar, transformar, aplanar y ordenar",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 8,
-      "fragment": "tema-8-streams-intermedios-filtrar-transformar-aplanar-y-ordenar"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Streams terminales: encontrar, contar y combinar resultados",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 9,
-      "fragment": "tema-9-streams-terminales-encontrar-contar-y-combinar-resultados"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Collectors: formar listas, mapas, grupos y texto",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 10,
-      "fragment": "tema-10-collectors-formar-listas-mapas-grupos-y-texto"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Streams paralelos: comparar antes de acelerarlos",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 11,
-      "fragment": "tema-11-streams-paralelos-comparar-antes-de-acelerarlos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Pureza y efectos: calcular separado de guardar o imprimir",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 12,
-      "fragment": "tema-12-pureza-y-efectos-calcular-separado-de-guardar-o-imprimir"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Flow API: publicar datos con demanda y cierre",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 13,
-      "fragment": "tema-13-flow-api-publicar-datos-con-demanda-y-cierre"
+      "fragment": "tema-3-por-que-system-nanotime-engana-y-como-medir-con-jmh"
      },
      "sources": [],
      "courseSources": []
@@ -1384,59 +867,37 @@
    "id": "21",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Qué es la superficie pública de una API",
+     "title": "Crear runtimes mínimos con jdeps y jlink para contenedores ligeros",
      "status": "actual",
      "current": {
       "module": "21",
       "order": 1,
-      "fragment": "tema-1-que-es-la-superficie-publica-de-una-api"
+      "fragment": "tema-1-crear-runtimes-minimos-con-jdeps-y-jlink-para-contenedores-ligeros"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Compatibilidad binaria frente a compatibilidad de fuente",
+     "title": "Acelerar el arranque con AppCDS (Class Data Sharing)",
      "status": "actual",
      "current": {
       "module": "21",
       "order": 2,
-      "fragment": "tema-2-compatibilidad-binaria-frente-a-compatibilidad-de-fuente"
+      "fragment": "tema-2-acelerar-el-arranque-con-appcds-class-data-sharing"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Evolucionar sin romper: default methods, deprecación y retirada",
+     "title": "Diagnóstico clínico en vivo: jcmd, thread dumps y apagado limpio SIGTERM",
      "status": "actual",
      "current": {
       "module": "21",
       "order": 3,
-      "fragment": "tema-3-evolucionar-sin-romper-default-methods-deprecacion-y-retirada"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Genéricos, borrado y métodos puente en la superficie pública",
-     "status": "actual",
-     "current": {
-      "module": "21",
-      "order": 4,
-      "fragment": "tema-4-genericos-borrado-y-metodos-puente-en-la-superficie-publica"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Verificar la compatibilidad en el build, no de memoria",
-     "status": "actual",
-     "current": {
-      "module": "21",
-      "order": 5,
-      "fragment": "tema-5-verificar-la-compatibilidad-en-el-build-no-de-memoria"
+      "fragment": "tema-3-diagnostico-clinico-en-vivo-jcmd-thread-dumps-y-apagado-limpio-sigterm"
      },
      "sources": [],
      "courseSources": []
@@ -1450,34 +911,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Copia defensiva, igualdad y claves de hash",
+     "title": "Arquitectura del núcleo de dominio inmutable y sellado",
      "status": "actual",
      "current": {
       "module": "22",
       "order": 1,
-      "fragment": "tema-1-copia-defensiva-igualdad-y-claves-de-hash"
+      "fragment": "tema-1-arquitectura-del-nucleo-de-dominio-inmutable-y-sellado"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Copia superficial, profunda, enums y switch exhaustivo",
+     "title": "Auditoría de calidad: pruebas, cobertura y cierre sin fugas",
      "status": "actual",
      "current": {
       "module": "22",
       "order": 2,
-      "fragment": "tema-2-copia-superficial-profunda-enums-y-switch-exhaustivo"
+      "fragment": "tema-2-auditoria-de-calidad-pruebas-cobertura-y-cierre-sin-fugas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Clases anidadas, `this$0` y retención",
+     "title": "Empaquetado final y puente directo hacia Spring Boot",
      "status": "actual",
      "current": {
       "module": "22",
       "order": 3,
-      "fragment": "tema-3-clases-anidadas-this-0-y-retencion"
+      "fragment": "tema-3-empaquetado-final-y-puente-directo-hacia-spring-boot"
      },
      "sources": [],
      "courseSources": []

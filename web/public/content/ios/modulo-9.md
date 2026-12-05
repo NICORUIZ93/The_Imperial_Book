@@ -44,6 +44,8 @@ Project › App* con *Testing System: Swift Testing*, y después *File › New �
 copia a `app/App/Nucleo` antes de compilar (lo hace `mac.sh`), así la app no depende de referencias a paquetes.
 
 
+> **De dónde venimos:** En el [Módulo 8: MVVM](/curso/ios/8) cerraste *App reestructurada en capas (vista/viewmodel/datos) con dependencias inyectadas*. Ahora abres `~/labs/ios/m9` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Testing en iOS**.
+
 ## Aprende construyendo
 
 
@@ -518,6 +520,9 @@ independiente.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m9` · Archivo/entorno `demo_fallo.sh` · Estado previo: arrancas limpio en `~/labs/ios/m9` tras completar la preparación inicial del capítulo · Ejecución: `copia="${TMPDIR:-/tmp}/nucleo-fallo"`.
+
 
 #### Paso 1 · Crea el paquete
 Crea `Package.swift`, `Entrega.swift` y `Tarifa.swift` en `nucleo`, y ejecuta `swift build`.
@@ -1092,6 +1097,9 @@ Respuesta: 12 (3 × 4) y 3: `zip` se detiene en la colección más corta (las 3 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m9` · Archivo/entorno `AsincronasTests.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m9` · Ejecución: `copia="${TMPDIR:-/tmp}/nucleo-$1"`.
+
 
 #### Paso 1 · La guía y su tabla
 Crea `Guia.swift` y `ParametrizadasTests.swift` y ejecuta `swift test --filter Parametrizadas`.
@@ -1728,6 +1736,9 @@ Respuesta: un stub que falle con `.sinConexion` y un fake vacío; la prueba comp
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m9` · Archivo/entorno `CargadorRuta.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m9` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Protocolos y cargador
 Crea `CargadorRuta.swift` con los dos protocolos y el cargador, y `Dobles.swift` en las pruebas.
@@ -2837,6 +2848,9 @@ texto visible podría repetirse (en el título del detalle, por ejemplo) o cambi
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m9` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m9` · Ejecución: `rm -rf app/App/Nucleo app/Pruebas/Nucleo app/Referencias`.
+
+
 #### Paso 1 · El comparador
 Crea `ComparadorPixeles.swift` y `ComparadorTests.swift` en el núcleo y ejecuta `swift test --filter Comparador`.
 
@@ -2928,3 +2942,5 @@ de las ejecuciones (incluida la de la regresión con su mapa de diferencias); y 
 prueba, qué dobles usa y cuánto tarda cada grupo.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de tests sobre la capa de dominio usando Swift Testing* en `~/labs/ios/m9`. En el [Módulo 10: Performance y HIG](/curso/ios/10) tomarás exactamente esta base para construir **Performance, accesibilidad y HIG**.

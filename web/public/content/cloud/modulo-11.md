@@ -1,45 +1,25 @@
-# Módulo 11: Observabilidad con CloudWatch: logs, métricas y alarmas
+# Módulo 11: APIs con API Gateway
 
+> **De dónde venimos:** En el [Módulo 10: Lambda](/curso/cloud/10) cerraste *Función Lambda desplegada, invocada y actualizada al menos una vez con un cambio de código real*. Ahora abres `~/labs/cloud/m11` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **APIs con API Gateway**.
 
 ## Aprende construyendo
 
-
-### Tema 1: Log groups, log streams y correlation ID · Intermedio · 45 min
+### Tema 1: Qué es API Gateway y tipos de API — REST, HTTP, WebSocket · Avanzado · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+Al finalizar este tema podrás: diferenciar APIs REST, HTTP y WebSocket en API Gateway y crear el contenedor inicial de la API REST para exponer `confirmar-entrega` como endpoint HTTP. Prerrequisitos: Módulo 5 completo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Elegir una API REST completa cuando solo necesitas un proxy HTTP ligero hacia Lambda o intentar hacer streaming bidireccional sobre REST en lugar de WebSocket dispara costos innecesarios o obliga a implementar *polling* ineficiente desde el cliente.
 
-- Organizar trazas de ejecución en CloudWatch Logs mediante log groups y log streams bien estructurados.
-- Propagar `shipmentId` como correlation ID real a través de API Gateway, la Lambda `confirmar-entrega`, SQS y workers asíncronos en RutaFlow.
-- Filtrar eventos de log por correlation ID con `aws logs filter-log-events` para reconstruir el recorrido exacto de una entrega.
-
-*Prerrequisitos: Módulo 5 completo.*
-
-> **Problema real:** Un cliente de RutaFlow reporta que su envío `env-4471` nunca recibió confirmación, pero hay miles de peticiones concurrentes por minuto. Sin un identificador común en cada línea de log, es imposible saber qué invocación de Lambda o qué mensaje en SQS correspondió a esa entrega específica.
-
-> **Modelo mental:** Un log group es el archivador de un servicio (`/rutaflow/confirmar-entrega`), cada log stream es una carpeta de una instancia o ejecución concreta, y el correlation ID es el número de expediente impreso en cada hoja para poder reunir toda la historia de una transacción con una sola búsqueda.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    AG["API Gateway\nlog: shipmentId=env-4471"] --> L["Lambda confirmar-entrega\nlog: shipmentId=env-4471"]
-    L --> Q["SQS DeliveryCommands\nmensaje: shipmentId=env-4471"]
-    Q --> W["Worker asíncrono\nlog: shipmentId=env-4471"]
-```
-
-1. **Inyección en la frontera:** API Gateway recibe la solicitud y registra el primer log con `shipmentId=env-4471`, propagando ese mismo identificador hacia la Lambda `confirmar-entrega`.
-2. **Continuidad a través de la cola:** La Lambda registra su ejecución con `shipmentId=env-4471` e incluye ese atributo dentro del mensaje enviado a `SQS DeliveryCommands`.
-3. **Trazabilidad extremo a extremo:** Cuando el worker asíncrono procesa el mensaje segundos después, vuelve a imprimir `shipmentId=env-4471`, permitiendo reconstruir en CloudWatch Logs todo el recorrido distribuido con una sola búsqueda.
+> **Modelo mental:** API Gateway funciona como la puerta de entrada gestionada frente a tus backends: termina conexiones TLS, enruta peticiones por método y ruta, aplica límites de tráfico (*throttling*) y traduce peticiones web en eventos hacia Lambda u otros servicios.
 
 #### Glosario del tema
-
-- **Log group:** Contenedor lógico en CloudWatch Logs que agrupa streams de una misma aplicación o función y comparte configuración de retención y permisos.
-- **Log stream:** Secuencia cronológica de eventos de log emitidos por una misma fuente concreta (por ejemplo, una instancia de contenedor o ejecución de Lambda).
-- **Correlation ID:** Identificador único (como `shipmentId` o un UUID) generado al inicio de una operación y propagado en todos los logs, encabezados y mensajes derivados para correlacionar una transacción distribuida.
+- **REST API (v1):** Modalidad completa de API Gateway con soporte para modelos de validación JSON Schema, plantillas VTL, llaves de API y caché por stage.
+- **HTTP API (v2):** Alternativa optimizada más económica y de menor latencia para integraciones proxy directas con Lambda o backends HTTP con autenticación JWT/OIDC.
+- **WebSocket API:** Canal bidireccional persistente basado en rutas de conexión (`$connect`, `$disconnect`, `$default`) para chats o notificaciones en tiempo real.
 
 </details>
 
@@ -47,108 +27,50 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```bash
-aws logs create-log-group --log-group-name /mi-app/backend
-aws logs create-log-stream --log-group-name /mi-app/backend --log-stream-name app-001
-AHORA_MS=$(( $(date +%s) * 1000 ))   # CloudWatch Logs espera milisegundos desde 1970
-aws logs put-log-events --log-group-name /mi-app/backend --log-stream-name app-001 --log-events "[{\"timestamp\":$AHORA_MS,\"message\":\"ERROR request_id=abc tarea_id=001 msg=fallo\"}]"
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m11` · Archivo/entorno terminal en `~/labs/cloud/m11` · Estado previo: arrancas limpio en `~/labs/cloud/m11` tras completar la preparación inicial del capítulo · Ejecución: `API_ID=$(aws apigateway create-rest-api --name "API RutaFlow" --query id --output text)`.
+
+> **Trampa común:** Confundir los comandos de `aws apigateway` (para REST API v1) con `aws apigatewayv2` (para HTTP y WebSocket APIs); los IDs generados no son intercambiables entre ambos CLI subcommands.
+
 ```
-
-En la aplicación, el mismo identificador acompaña cada línea de log de la petición (`java CorrelationId.java`):
-
-```java
-// CorrelationId.java — un identificador por petición, repetido en cada línea de log
-import java.util.UUID;
-import java.util.logging.*;
-
-public class CorrelationId {
-    public static void main(String[] args) {
-        System.setProperty("java.util.logging.SimpleFormatter.format", "%4$s %5$s%n");
-        Logger log = Logger.getLogger("tareas");
-        String correlationId = UUID.randomUUID().toString();
-        log.info("correlation_id=" + correlationId + " accion=procesar_tarea");
-        log.info("correlation_id=" + correlationId + " accion=tarea_guardada");
-    }
-}
-```
-
-```text
-INFO correlation_id=5e4cb908-9175-4b8d-a8b7-089ac5e2e211 accion=procesar_tarea
-INFO correlation_id=5e4cb908-9175-4b8d-a8b7-089ac5e2e211 accion=tarea_guardada
+┌─────────────┐        ┌───────────────────────┐        ┌──────────────┐
+│  Cliente HTTP  │ ────▶ │      API Gateway         │ ────▶ │   Lambda        │
+│ (navegador,     │◀──── │  (REST / HTTP / WebSocket)│◀──── │  (tu backend)   │
+│  app móvil, etc)│        └───────────────────────┘        └──────────────┘
+└─────────────┘
+   REST/HTTP: petición → respuesta, conexión termina
+   WebSocket: conexión persistente, datos en ambas direcciones en cualquier momento
 ```
 
 ```bash
-aws logs create-log-group --log-group-name /rutaflow/confirmar-entrega
-aws logs create-log-stream --log-group-name /rutaflow/confirmar-entrega --log-stream-name invocacion-001
-aws logs put-log-events --log-group-name /rutaflow/confirmar-entrega --log-stream-name invocacion-001 \
-  --log-events "[{\"timestamp\":$(date +%s000),\"message\":\"shipmentId=env-4471 accion=confirmar status=delivered\"}]"
-aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "env-4471"
+API_ID=$(aws apigateway create-rest-api --name "API RutaFlow" --query id --output text)
+ROOT_ID=$(aws apigateway get-resources --rest-api-id "$API_ID" --query 'items[0].id' --output text)
+echo "API_ID=$API_ID ROOT_ID=$ROOT_ID"
 ```
-
-> **Trampa común:** Enviar el `timestamp` en segundos (`date +%s`) en lugar de milisegundos al invocar `put-log-events`, o registrar mensajes de texto libre sin incluir el `shipmentId` de forma consistente. CloudWatch Logs rechaza timestamps fuera de rango o los ubica en 1970, haciendo que los filtros por ventana temporal no encuentren nada.
 
 #### Ejercicio verificable 1
+Lista las APIs REST registradas con `aws apigateway get-rest-apis --query "items[?id=='$API_ID'].{id:id,name:name}"` para confirmar el `API_ID` y el `ROOT_ID` obtenidos.
 
-Si registras dos eventos en `/rutaflow/confirmar-entrega` —uno con `shipmentId=env-4471` y otro con `shipmentId=env-5002`— ¿por qué `aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "env-4471"` devuelve solo la traza del primer envío sin necesidad de especificar el nombre del log stream?
-
-**Respuesta esperada:** Porque `filter-log-events` busca a través de todos los log streams que pertenecen al log group `/rutaflow/confirmar-entrega` y filtra únicamente los eventos cuyo mensaje coincide con el patrón `"env-4471"`, permitiendo reconstruir la traza aunque la transacción haya pasado por múltiples streams.
+**Respuesta esperada:** La CLI devuelve un JSON con el `id` coincidente con `$API_ID` y `"name": "API RutaFlow"`, y `ROOT_ID` corresponde al recurso raíz `/`.
 
 </details>
 
-### Tema 2: Metric filters y alarmas · Intermedio · 45 min
+### Tema 2: Recursos, métodos y stages · Avanzado · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+Al finalizar este tema podrás: estructurar recursos y métodos HTTP en API Gateway, crear el recurso `/entregas` con su método `POST` y comprender por qué API Gateway necesita permiso explícito en la política de recursos de Lambda para invocarla. Prerrequisitos: Tema 1 de este módulo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Configurar una integración entre API Gateway y Lambda olvidando agregar el permiso `lambda:InvokeFunction` para el principal `apigateway.amazonaws.com` hace que cada llamada HTTP del cliente falle con `500` o `403` por falta de autorización entre servicios.
 
-- Transformar el error real de validación de `confirmar-entrega` (`"comando de entrega inválido"`) en una métrica numérica mediante un metric filter de CloudWatch Logs.
-- Configurar una alarma de CloudWatch con agregación (`Sum`), período, umbral (`--threshold`) y períodos de evaluación (`--evaluation-periods`).
-- Consultar el conteo derivado con `aws cloudwatch get-metric-statistics` para verificar que el pipeline de alerta funciona de extremo a extremo.
-
-*Prerrequisitos: Tema 1 de este módulo.*
-
-> **Problema real:** Una actualización defectuosa de la app móvil de conductores empezó a enviar PINs de 4 dígitos en lugar de 6. La Lambda `confirmar-entrega` rechazó cientos de entregas escribiendo `"comando de entrega inválido"` en los logs, pero nadie se enteró hasta que soporte recibió decenas de llamadas porque no existía ninguna métrica ni alarma sobre ese error.
-
-> **Modelo mental:** Un metric filter es un lector automático que vigila el flujo de logs y presiona un contador cada vez que detecta una frase clave; la alarma es el timbre conectado a ese contador que suena cuando el ritmo de fallos cruza el umbral definido.
-
-#### LA ANALOGÍA
-Un metric filter transforma una marca de texto repetida en los logs en un contador numérico observable, sin que tengas que instrumentar manualmente cada punto del código.
-
-**Conceptos clave:** convertir patrones de texto en logs a métricas numéricas monitoreables, más económico que métricas custom manuales.
-
-```bash
-aws logs put-metric-filter --log-group-name /mi-app/backend --filter-name ContarErrores --filter-pattern "ERROR" --metric-transformations metricName=Errores,metricNamespace=MiApp,metricValue=1
-aws cloudwatch put-metric-alarm --alarm-name MuchosErrores --metric-name Errores --namespace MiApp --statistic Sum --period 60 --threshold 5 --comparison-operator GreaterThanThreshold --evaluation-periods 1
-```
-
-En el primer comando, `--filter-name` identifica el filtro; `--filter-pattern` es el texto o patrón que buscás dentro de cada línea de log (acá, literalmente `"ERROR"`); `--metric-transformations` define cómo ese patrón se convierte en métrica: `--namespace` (dentro del mismo flag) agrupa métricas relacionadas, `--metric-name` es el nombre de la métrica resultante, y su valor es cuánto suma cada coincidencia. En el segundo comando, `--alarm-name` identifica la alarma; `--statistic` es la agregación que evalúa (`Sum`, `Average`...); `--period` es la ventana de tiempo en segundos sobre la que se calcula esa agregación; `--threshold` es el valor límite; `--comparison-operator` define la comparación (por ejemplo, "mayor que"); y `--evaluation-periods` es cuántos períodos consecutivos deben cumplir esa condición antes de disparar la alarma. En resumen: `--metric-transformations` es la bandera que define cómo se deriva la métrica desde el patrón de log, y `--evaluation-periods` es la bandera que fija cuántos períodos consecutivos se exigen antes de disparar la alarma.
-
-Un metric filter examina continuamente los logs entrantes de un log group buscando un patrón específico (`"ERROR"`), incrementando una métrica numérica cada vez que ese patrón aparece, sin que la aplicación necesite emitir explícitamente una métrica custom por separado además del log de error mismo: la métrica se deriva automáticamente del log ya existente, aprovechando información que la aplicación ya está registrando de todas formas por razones de depuración, en vez de duplicar ese esfuerzo instrumentando manualmente un contador de métricas custom adicional para el mismo propósito, lo que hace a los metric filters considerablemente más económicos en esfuerzo de instrumentación que las métricas custom manuales.
-
-Una alarma configurada sobre esa métrica derivada (`threshold=5`, `evaluation-periods=1`) dispara una notificación automáticamente cuando el conteo de errores supera el umbral definido dentro del período configurado, permitiendo que el equipo de desarrollo se entere de un problema de producción de forma proactiva (antes de que múltiples usuarios reporten el mismo problema por otros canales), cerrando el ciclo completo desde "el código registra un error" hasta "el equipo responsable recibe una notificación automática accionable".
-
-**Analogía:** un metric filter es como un sistema de conteo automático que registra cuántas veces aparece una palabra clave específica en los reportes diarios ya existentes de una oficina, sin requerir un formulario de conteo separado adicional; una alarma es como una campana automática que suena cuando ese conteo supera un umbral preocupante dentro de un período específico, alertando al supervisor antes de que el problema se vuelva evidente por sus consecuencias visibles.
-
-**¿Por qué es importante?** Un metric filter es más barato que una métrica custom porque deriva la métrica automáticamente de logs que la aplicación ya emite, sin instrumentación manual adicional; las alarmas permiten detectar problemas proactivamente antes de que los usuarios los reporten por otros canales.
-
-#### CÓMO FUNCIONA
-
-```mermaid
-flowchart LR
-    A["Log #quot;ERROR ...#quot; emitido"] --> B["metric filter cuenta ocurrencias"] --> C["métrica #quot;Errores#quot; incrementa"]
-    C --> D["métrica #quot;Errores#quot; > 5 en 60s"] --> E["alarma se dispara"] --> F["notificación automática al equipo"]
-```
-
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Genera un error controlado al confirmar una entrega y haz que active el filtro y la alarma definidos. Registra la demora observada y el enlace al diagnóstico que recibirá la persona de guardia.
+> **Modelo mental:** Una API REST se organiza como un árbol de rutas (recursos padre e hijo a partir de `ROOT_ID`) donde cada nodo soporta métodos HTTP (`GET`, `POST`, `PUT`, `DELETE`) y cada ruta desplegada exige tanto enrutamiento en API Gateway como permiso de invocación otorgado en el lado de la función Lambda.
 
 #### Glosario del tema
-
-- **Metric filter:** Regla de CloudWatch Logs que evalúa cada línea de log entrante contra un patrón y publica un punto de dato en una métrica de CloudWatch por cada coincidencia.
-- **Namespace (de métricas):** Contenedor lógico (como `RutaFlow` o `MiApp`) que aísla las métricas de una aplicación para evitar colisiones de nombres con otros servicios.
-- **Evaluation periods:** Número de períodos consecutivos durante los cuales la métrica debe infringir el umbral para que una alarma cambie al estado `ALARM`, evitando falsos positivos por picos aislados.
+- **Recurso (`create-resource`):** Segmento de ruta URL (por ejemplo `/entregas` o `{id}`) anidado bajo el recurso raíz `/` u otro recurso padre.
+- **Método (`put-method`):** Verbo HTTP (`POST`, `GET`, etc.) habilitado sobre un recurso junto con su tipo de autorización (`NONE`, `AWS_IAM`, `COGNITO_USER_POOLS`).
+- **Política basada en recursos (`add-permission`):** Regla adjunta directamente a la función Lambda que autoriza a un servicio específico (`apigateway.amazonaws.com`) y `source-arn` a invocarla.
 
 </details>
 
@@ -156,68 +78,104 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```bash
-aws logs put-metric-filter --log-group-name /mi-app/backend --filter-name ContarErrores --filter-pattern "ERROR" --metric-transformations metricName=Errores,metricNamespace=MiApp,metricValue=1
-aws cloudwatch put-metric-alarm --alarm-name MuchosErrores --metric-name Errores --namespace MiApp --statistic Sum --period 60 --threshold 5 --comparison-operator GreaterThanThreshold --evaluation-periods 1
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m11` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m11` · Ejecución: `aws apigateway put-integration --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" \`.
+
+> **Trampa común:** Olvidar el método `OPTIONS` y las cabeceras `Access-Control-Allow-*` cuando un frontend web en navegador llama al endpoint (fallo CORS preflight), o definir mal el `source-arn` en `add-permission` bloqueando la invocación en otro stage o método.
+
+```error-output
+User: arn:aws:apigateway:us-east-1:000000000000:invoke-api is not authorized to perform: lambda:InvokeFunction on resource: arn:aws:lambda:us-east-1:000000000000:function:confirmar-entrega
 ```
 
 ```bash
-aws logs put-metric-filter --log-group-name /rutaflow/confirmar-entrega --filter-name ComandosInvalidos \
-  --filter-pattern "\"comando de entrega inválido\"" \
-  --metric-transformations metricName=ComandosInvalidos,metricNamespace=RutaFlow,metricValue=1
-aws logs put-log-events --log-group-name /rutaflow/confirmar-entrega --log-stream-name invocacion-001 \
-  --log-events "[{\"timestamp\":$(date +%s000),\"message\":\"shipmentId=env-6001 comando de entrega inválido\"}]"
-aws cloudwatch get-metric-statistics --namespace RutaFlow --metric-name ComandosInvalidos \
-  --start-time "$(date -u -v-5M +%Y-%m-%dT%H:%M:%S)" --end-time "$(date -u +%Y-%m-%dT%H:%M:%S)" --period 60 --statistics Sum
+# ❌ INCORRECTO: Integración sin permiso
+aws apigateway put-integration --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" \
+  --http-method POST --type AWS_PROXY --integration-http-method POST \
+  --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/.../confirmar-entrega/invocations
+
+# Ahora invocas POST /entregas → 403 Forbidden (sin permiso)
+
+# ✅ CORRECTO: Agregar permiso PRIMERO
+aws lambda add-permission --function-name confirmar-entrega \
+  --statement-id apigw-entregas \
+  --action lambda:InvokeFunction \
+  --principal apigateway.amazonaws.com \
+  --source-arn "arn:aws:execute-api:us-east-1:000000000000:$API_ID/*/POST/entregas"
+
+# LUEGO de add-permission, la integración funciona
 ```
 
-> **Trampa común:** Olvidar escapar las comillas dobles al buscar una frase con espacios en `--filter-pattern` (por ejemplo, pasar `"comando de entrega inválido"` sin comillas literales internas). Sin comillas literales, CloudWatch trata cada palabra como términos independientes en lugar de la frase exacta, provocando coincidencias inesperadas.
+```bash
+aws lambda get-policy --function-name confirmar-entrega
+```
+
+```
+API: "Sistema de Tareas"
+├── /tareas
+│    ├── GET    → listar todas las tareas
+│    └── POST   → crear una tarea nueva
+└── /tareas/{id}
+     ├── GET    → obtener una tarea específica
+     ├── PUT    → actualizar una tarea específica
+     └── DELETE → eliminar una tarea específica
+
+Desplegado en stages:
+  /dev/tareas   → apunta a Lambda de desarrollo
+  /prod/tareas  → apunta a Lambda de producción
+```
+
+```bash
+ENTREGAS_ID=$(aws apigateway create-resource --rest-api-id "$API_ID" --parent-id "$ROOT_ID" --path-part entregas --query id --output text)
+aws apigateway put-method --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST --authorization-type NONE
+```
 
 #### Ejercicio verificable 2
+Inspecciona los recursos registrados en tu API con `aws apigateway get-resources --rest-api-id "$API_ID"` y verifica que `/entregas` tiene configurado `POST` con `aws apigateway get-method --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST`.
 
-Con la alarma `MuchosErrores` configurada con `--statistic Sum --period 60 --threshold 5 --comparison-operator GreaterThanThreshold --evaluation-periods 1`, ¿se dispara la alarma si llegan exactamente 5 logs con `"ERROR"` en un minuto? ¿Qué valor cambiarías si quisieras exigir 2 minutos seguidos de errores antes de alertar?
-
-**Respuesta esperada:** No se dispara con exactamente 5 errores porque el operador es `GreaterThanThreshold` (estrictamente mayor que 5, es decir, 6 o más). Para exigir 2 minutos consecutivos superando el umbral, cambiarías `--evaluation-periods 1` a `--evaluation-periods 2`.
+**Respuesta esperada:** `get-resources` lista `/` y `/entregas` con su `id` coincidiendo con `$ENTREGAS_ID`, y `get-method` muestra `"httpMethod": "POST"` y `"authorizationType": "NONE"`.
 
 </details>
 
-### Tema 3: Diagnóstico sistemático y X-Ray · Intermedio · 45 min
+### Tema 3: Integración con Lambda (proxy) · Avanzado · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
+![App serverless: API Gateway invoca Lambda, que escribe en DynamoDB, mientras los estáticos salen de la CDN](content/figures/animados/serverless-aws.svg)
+
+*Figura animada. La función solo existe, y se cobra, mientras atiende la petición.*
+
 #### Objetivos
+Al finalizar este tema podrás: conectar el método `POST /entregas` con `confirmar-entrega` mediante integración `AWS_PROXY` y otorgar el permiso `lambda:InvokeFunction` necesario en la política de la función. Prerrequisitos: Tema 2 de este módulo, Módulo 5 completo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Usar integración no-proxy (`AWS`) sin plantillas VTL o devolver un payload sin `statusCode` en integración `AWS_PROXY` rompe la respuesta HTTP con `502 Bad Gateway`, dificultando leer cabeceras, query params y cuerpo original desde Lambda.
 
-- Aplicar un flujo ordenado de 4 pasos (logs de error, correlation ID, métricas y trazas distribuidas) para investigar incidentes desde cero.
-- Aislar primero las líneas `ERROR` y luego reconstruir la secuencia completa de una transacción afectada usando su `shipmentId`.
-- Identificar cuándo es necesario pasar de logs y métricas a AWS X-Ray para ubicar cuellos de botella por segmento de latencia.
-
-*Prerrequisitos: Node.js y Docker; verifica `node --version`.*
-
-> **Problema real:** Ante una alerta de latencia alta en producción, un equipo empieza a reiniciar contenedores y revisar código al azar sin saber si el fallo está en API Gateway, en la Lambda o en DynamoDB. Ese enfoque improvisado alarga el tiempo de recuperación (MTTR) y suele ocultar la evidencia original del incidente.
-
-> **Modelo mental:** Diagnosticar un incidente es como enfocar un microscopio paso a paso: primero detectas el síntoma global (patrón `ERROR`), luego aíslas una muestra completa (`shipmentId`), revisas los signos vitales del sistema (métricas) y finalmente mides cuánto tardó cada órgano en la cadena (segmentos de X-Ray).
+> **Modelo mental:** En `AWS_PROXY`, API Gateway actúa como un túnel transparente: empaqueta toda la petición HTTP (método, ruta, cabeceras, query string y `body` en bruto) dentro del `event` de Lambda, y espera exactamente `{ statusCode, headers, body }` de regreso para construir la respuesta HTTP al cliente.
 
 #### CÓMO FUNCIONA
 ```mermaid
-flowchart TD
-    A["1. Filtrar logs por patrón de error"] --> A1["¿cuándo y con qué frecuencia?"]
-    A1 --> B["2. Extraer correlation ID"] --> B1["reconstruir el recorrido completo de la transacción afectada"]
-    B1 --> C["3. Consultar dashboard de métricas"] --> C1["contexto general del sistema en ese momento"]
-    C1 --> D["4. X-Ray trace"] --> D1["latencia exacta por segmento de la solicitud"]
+sequenceDiagram
+  participant Cliente
+  participant APIGW as API Gateway (Floci)
+  participant Lambda as Función Lambda
+  participant DynamoDB
+
+  Cliente->>APIGW: GET /tareas
+  APIGW->>Lambda: invoke (integración proxy, event = petición completa)
+  Lambda->>DynamoDB: get-item / query
+  DynamoDB-->>Lambda: item(s) encontrados
+  Lambda-->>APIGW: {statusCode: 200, body: JSON}
+  APIGW-->>Cliente: respuesta HTTP 200
 ```
 
-1. **Acotar el síntoma en logs:** Empiezas filtrando los logs por patrón de error para determinar cuándo comenzó el fallo y con qué frecuencia se repite, y de ahí extraes un `correlation ID` representativo.
-2. **Reconstruir la transacción y su contexto:** Con ese `correlation ID` sigues la secuencia completa entre servicios y consultas el dashboard de métricas para verificar si el pico coincide con saturación de CPU, errores 5xx o un despliegue reciente.
-3. **Aislar el cuello de botella con X-Ray:** Finalmente abres la traza de X-Ray para ver la latencia exacta por segmento (API Gateway, Lambda, DynamoDB) y señalar qué componente provocó la degradación.
+1. **Reenvío íntegro por integración proxy:** Cuando el cliente envía `GET /tareas`, API Gateway en Floci empaqueta método, ruta, cabeceras, query params y cuerpo dentro de un único objeto `event` y se lo pasa directo a la función Lambda sin plantillas de mapeo intermedias.
+2. **Consulta al almacenamiento:** La función Lambda lee el `event`, ejecuta `get-item` o `query` sobre DynamoDB y recibe los items encontrados.
+3. **Respuesta HTTP controlada por Lambda:** Lambda devuelve un JSON con contrato estricto (`{ statusCode: 200, body: JSON }`) y API Gateway lo traduce literalmente a la respuesta HTTP 200 que recibe el cliente.
 
 #### Glosario del tema
-
-- **Diagnóstico sistemático:** Metodología paso a paso basada en evidencia (síntoma → traza de entidad → contexto de métricas → perfil de latencia) para encontrar la causa raíz sin adivinar.
-- **AWS X-Ray:** Servicio de trazado distribuido que registra el viaje completo de una solicitud a través de múltiples microservicios y desglosa el tiempo consumido por cada segmento y subsegmento.
-- **Segmento (en X-Ray):** Registro de trabajo realizado por un servicio concreto dentro de una traza, incluyendo hora de inicio, duración, estado HTTP y posibles errores o reintentos.
+- **Integración `AWS_PROXY`:** Modo donde API Gateway reenvía el request HTTP íntegro a Lambda sin transformaciones VTL y delega en Lambda el código de estado y cabeceras de respuesta.
+- **`integration-http-method POST`:** Método HTTP interno que API Gateway usa siempre al invocar el endpoint Invoke de AWS Lambda, sin importar si la ruta pública es `GET`, `PUT` o `POST`.
+- **URI de invocación de Lambda:** Dirección ARN interna con formato `arn:aws:apigateway:<region>:lambda:path/2015-03-31/functions/<lambda-arn>/invocations`.
 
 </details>
 
@@ -226,23 +184,163 @@ flowchart TD
 
 #### Implementación paso a paso
 
-```bash
-mkdir ejemplo-incidente && cd ejemplo-incidente
-aws logs create-log-group --log-group-name /rutaflow/confirmar-entrega
-aws logs create-log-stream --log-group-name /rutaflow/confirmar-entrega --log-stream-name incidente-001
-AHORA_MS=$(( $(date +%s) * 1000 ))
-aws logs put-log-events --log-group-name /rutaflow/confirmar-entrega --log-stream-name incidente-001 --log-events \
-  "[{\"timestamp\":$AHORA_MS,\"message\":\"INFO shipmentId=env-4471 accion=recibir\"},{\"timestamp\":$((AHORA_MS+1)),\"message\":\"ERROR shipmentId=env-4471 msg=tabla no encontrada\"},{\"timestamp\":$((AHORA_MS+2)),\"message\":\"INFO shipmentId=env-5002 accion=recibir\"}]"
-aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern "ERROR" --query 'events[].message' --output text
-aws logs filter-log-events --log-group-name /rutaflow/confirmar-entrega --filter-pattern '"env-4471"' --query 'events[].message' --output text
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m11` · Archivo/entorno terminal en `~/labs/cloud/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m11` · Ejecución: `--type AWS_PROXY --integration-http-method POST \`.
+
+> **Trampa común:** Configurar `--integration-http-method GET` en una ruta pública `GET` hacia Lambda; la API de invocación de AWS Lambda siempre exige `POST`, así que cualquier otro valor falla al desplegar o invocar la integración.
+
+```
+Integración PROXY (AWS_PROXY):                Integración NO PROXY (AWS):
+Petición HTTP completa                         Petición HTTP
+      │                                              │
+      ▼ (sin transformar)                            ▼ (plantilla VTL transforma)
+event = { httpMethod, path,                     event = { solo los campos
+          headers, body, ... }                          que la plantilla decida exponer }
+      │                                              │
+      ▼                                              ▼
+Lambda debe devolver                            Lambda devuelve lo que sea,
+{statusCode, headers, body}                     otra plantilla VTL lo transforma
 ```
 
-> **Trampa común:** Quedarse únicamente con el filtro `ERROR` y no hacer la segunda consulta por el `shipmentId` afectado. Al ver solo la línea de error pierdes los eventos `INFO` previos (como parámetros recibidos o pasos completados antes del fallo) que explican por qué se produjo la excepción.
+```bash
+aws apigateway put-integration --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST \
+  --type AWS_PROXY --integration-http-method POST \
+  --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:000000000000:function:confirmar-entrega/invocations
+aws lambda add-permission --function-name confirmar-entrega --statement-id apigw-entregas \
+  --action lambda:InvokeFunction --principal apigateway.amazonaws.com \
+  --source-arn "arn:aws:execute-api:us-east-1:000000000000:$API_ID/*/POST/entregas"
+```
 
 #### Ejercicio verificable 3
+Verifica la integración configurada con `aws apigateway get-integration --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST` y confirma con `aws lambda get-policy --function-name confirmar-entrega` que el permiso `apigw-entregas` quedó registrado.
 
-Al ejecutar las dos consultas `filter-log-events` sobre `/rutaflow/confirmar-entrega`, ¿qué diferencia clave obtienes entre filtrar por `"ERROR"` y filtrar por `'"env-4471"'`, y por qué `env-5002` queda fuera de ambos resultados?
-
-**Respuesta esperada:** El filtro `"ERROR"` devuelve solo la línea del fallo (`ERROR shipmentId=env-4471 msg=tabla no encontrada`), revelando el `shipmentId` afectado; el filtro `'"env-4471"'` reconstruye toda la secuencia de ese envío (tanto el `INFO` inicial como el `ERROR`). `env-5002` queda fuera porque solo registró un evento `INFO` y pertenece a otro correlation ID.
+**Respuesta esperada:** `get-integration` muestra `"type": "AWS_PROXY"` y `"httpMethod": "POST"`, y `get-policy` incluye la sentencia `"Sid": "apigw-entregas"` para `apigateway.amazonaws.com`.
 
 </details>
+
+### Tema 4: Mapeo de entrada/salida y validación con modelos · Avanzado · 35 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: definir un modelo JSON Schema en API Gateway, asociar un validador de cuerpo (`RequestValidator`) al método `POST /entregas` y rechazar peticiones malformadas en el borde antes de invocar y facturar Lambda. Prerrequisitos: Tema 3 de este módulo.
+
+> **Problema real:** Si un bug en un cliente o un escáner automatizado envía millones de peticiones sin campos obligatorios, dejar que todas lleguen hasta Lambda genera invocaciones inútiles, consumo de memoria y sobrecarga en logs y facturación.
+
+> **Modelo mental:** Los Modelos y `RequestValidator` convierten a API Gateway en un guardia de frontera: evalúa el esquema JSON declarado *antes* de llamar a la integración; si el cuerpo no cumple, responde `400 Bad Request` inmediatamente sin despertar la función Lambda.
+
+#### Glosario del tema
+- **Modelo (`create-model`):** Contrato JSON Schema Draft 04 asociado a un `Content-Type` que describe propiedades obligatorias y tipos permitidos del payload.
+- **`RequestValidator`:** Componente de API Gateway que habilita la validación automática del cuerpo (`--validate-request-body`) y/o parámetros de ruta y query antes de la integración.
+- **`--patch-operations`:** Sintaxis JSON Patch (`op=replace,path=...`) usada para enlazar el `requestValidatorId` y los `requestModels` sobre un método existente.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m11` · Archivo/entorno terminal en `~/labs/cloud/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m11` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+
+> **Trampa común:** Crear el modelo y el `RequestValidator` pero olvidar asociar ambos al método (`requestModels` + `requestValidatorId`) o no volver a ejecutar `create-deployment` después del cambio, haciendo que la API siga aceptando cuerpos inválidos.
+
+```
+Petición POST /tareas con cuerpo malformado
+      │
+      ▼
+┌───────────────────────┐
+│ API Gateway valida       │
+│ contra el modelo JSON     │  ──▶ Si NO cumple: rechaza con 400,
+│ Schema asociado al método │       Lambda nunca se invoca
+└───────────────────────┘
+      │  Si SÍ cumple
+      ▼
+   Invoca Lambda con el cuerpo ya validado estructuralmente
+```
+
+```bash
+aws apigateway create-model --rest-api-id "$API_ID" --name EntregaModel --content-type application/json --schema \
+  '{"$schema":"http://json-schema.org/draft-04/schema#","title":"EntregaModel","type":"object","required":["shipmentId","recipientPin"],"properties":{"shipmentId":{"type":"string"},"recipientPin":{"type":"string"}}}'
+aws apigateway update-method --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST \
+  --patch-operations op=replace,path=/requestValidatorId,value="$(aws apigateway create-request-validator --rest-api-id "$API_ID" --name validar-body --validate-request-body --query id --output text)"
+```
+
+#### Ejercicio verificable 4
+Vincula el modelo `EntregaModel` al método `POST` mediante `--patch-operations op=replace,path=/requestModels/application~1json,value=EntregaModel`, redespliega la API y verifica con `get-method` que `requestValidatorId` y `requestModels` están presentes.
+
+**Respuesta esperada:** `aws apigateway get-method` muestra el `requestValidatorId` asignado y `"requestModels": { "application/json": "EntregaModel" }`.
+
+</details>
+
+### Tema 5: Despliegue y variables de stage · Avanzado · 35 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: publicar una instantánea de tu API REST en un stage (`dev`), configurar variables de stage (como `lambdaAlias=produccion`) y verificar el flujo HTTP completo de extremo a extremo contra Floci. Prerrequisitos: Temas 1-4 de este módulo.
+
+> **Problema real:** Modificar rutas, validadores o integraciones en API Gateway y probar inmediatamente la URL publicada produce frustración porque el tráfico sigue viendo la versión anterior hasta que se crea un nuevo `Deployment` asociado al stage.
+
+> **Modelo mental:** Un stage (`dev`, `prod`) es un entorno publicado que apunta a una instantánea inmutable (`Deployment`) de la configuración de la API; sus *Stage Variables* funcionan como variables de entorno por etapa (por ejemplo para apuntar al alias de Lambda correspondiente) sin duplicar la definición de rutas.
+
+#### Glosario del tema
+- **Deployment (`create-deployment`):** Instantánea compilada de recursos, métodos e integraciones en un momento dado para hacerlos accesibles por red.
+- **Stage (`dev`, `prod`):** Entorno nombrado con URL propia y métricas/límites independientes que apunta a un `Deployment` específico.
+- **Variables de stage:** Pares clave-valor asociados al stage (`stageVariables.lambdaAlias`) que permiten parametrizar integraciones por entorno.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m11` · Archivo/entorno terminal en `~/labs/cloud/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m11` · Ejecución: `aws apigateway create-deployment --rest-api-id "$API_ID" --stage-name dev`.
+
+> **Trampa común:** Editar un método o modelo y olvidar ejecutar `aws apigateway create-deployment --stage-name dev` de nuevo; en REST APIs los cambios quedan en borrador y nunca llegan al endpoint publicado sin un nuevo despliegue explícito.
+
+```
+Configuración actual (recursos, métodos, integraciones)
+        │
+        │  create-deployment --stage-name dev
+        ▼
+   Stage "dev" ahora refleja esta configuración
+        │
+   (sigues editando la configuración: nuevos cambios)
+        │
+        │  create-deployment --stage-name dev   ← hay que repetirlo
+        ▼
+   Stage "dev" refleja los nuevos cambios
+```
+
+```bash
+aws apigateway create-deployment --rest-api-id "$API_ID" --stage-name dev
+aws apigateway update-stage --rest-api-id "$API_ID" --stage-name dev \
+  --patch-operations op=replace,path=/variables/lambdaAlias,value=produccion
+curl -X POST "http://localhost:4566/restapis/$API_ID/dev/_user_request_/entregas" \
+  -d '{"shipmentId":"env-4471","recipientPin":"837201"}'
+```
+
+#### Ejercicio verificable 5
+Ejecuta `aws apigateway get-stage --rest-api-id "$API_ID" --stage-name dev` para comprobar la variable de stage y lanza dos peticiones `curl -i -X POST` con `-H "Content-Type: application/json"`: una válida y otra sin `recipientPin`.
+
+**Respuesta esperada:** `get-stage` muestra `"variables": { "lambdaAlias": "produccion" }`, la petición válida responde HTTP `200` con `status: "delivered"` y la petición sin `recipientPin` responde HTTP `400`.
+
+</details>
+
+#### Laboratorio 6.1 — Construir y desplegar el endpoint HTTP
+
+Expón la función Lambda tras un API Gateway HTTP API, crea la ruta `POST /entregas` y verifica los códigos `201` y `400` con `curl`:
+
+```bash
+API_ID=$(aws apigatewayv2 create-api --name rutaflow-http --protocol-type HTTP \
+  --target arn:aws:lambda:us-east-1:000000000000:function:validar-envio \
+  --query 'ApiId' --output text)
+aws apigatewayv2 get-apis --query "Items[?ApiId=='$API_ID'].ApiEndpoint" --output text
+curl -i -X POST "$AWS_ENDPOINT_URL/restapis/$API_ID/local/_user_request_/entregas" \
+  -H "Content-Type: application/json" -d '{"envioId":"RF-601"}'
+```
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Endpoint HTTP público (local) que invoca la Lambda del módulo anterior y responde con datos reales* en `~/labs/cloud/m11`. En el [Módulo 12: RDS](/curso/cloud/12) tomarás exactamente esta base para construir **Bases de datos relacionales con RDS (PostgreSQL real)**.

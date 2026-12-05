@@ -77,6 +77,8 @@ En la Mac, crea la app con **File ▸ New ▸ Project ▸ iOS ▸ App**, nombre 
 copia de `nucleo/Sources/Entregas` en `App/Nucleo/`.
 
 
+> **De dónde venimos:** En el [Módulo 5: Networking](/curso/ios/5) cerraste *Cliente de red que consume una API real con manejo de errores tipado*. Ahora abres `~/labs/ios/m6` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Persistencia con SwiftData**.
+
 ## Aprende construyendo
 
 
@@ -999,6 +1001,9 @@ aplica completo o no se aplica.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m6` · Archivo/entorno `DatosApp.swift` · Estado previo: arrancas limpio en `~/labs/ios/m6` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+
+
 #### Paso 1 · Escribe el núcleo
 Crea `EstadoEntrega.swift`, `EntregaDatos.swift` y `AlmacenJSON.swift`, y las pruebas `Apoyo.swift` y
 `Tema1AlmacenTests.swift`. Ejecuta `swift test --filter Tema1AlmacenTests`.
@@ -1679,6 +1684,9 @@ cuando cambian el interruptor o la búsqueda, y con ella la consulta.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m6` · Archivo/entorno `ejemplos_que_fallan/PredicadosNoSoportados.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m6` · Ejecución: `swift run`.
+
+
 #### Paso 1 · Predicados en Linux
 Crea `Tema2PredicadosTests.swift` y ejecútalo con `swift test --filter Tema2PredicadosTests`.
 
@@ -2007,6 +2015,9 @@ módulo se mantiene `.cascade` y la regla de negocio iría en la acción de borr
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m6` · Archivo/entorno `Esquemas.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m6` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Declara las relaciones
 En `EsquemaV2`, agrega `Conductor` y las relaciones con sus reglas.
@@ -2652,6 +2663,9 @@ orden: no hace falta (ni conviene) escribir una etapa directa de la 1 a la 3.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m6` · Archivo/entorno `Esquemas.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m6` · Ejecución: `set -u`.
+
+
 #### Paso 1 · Versiona el JSON
 Crea `VersionesJSON.swift` y `Tema4VersionesTests.swift` y ejecútalos con `swift test --filter Tema4VersionesTests`.
 
@@ -2739,3 +2753,5 @@ capturas de la lista, el filtro y la app relanzada; y `persistencia.md` con la c
 (tamaños y tiempos medidos en tu equipo) y la tabla de relaciones con su regla de borrado y el porqué.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *App con persistencia local en SwiftData y una vista que reacciona a cambios* en `~/labs/ios/m6`. En el [Módulo 7: Combine](/curso/ios/7) tomarás exactamente esta base para construir **Combine y programación reactiva**.

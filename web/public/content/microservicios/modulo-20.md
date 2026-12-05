@@ -9,6 +9,8 @@ La mensajería asíncrona desacopla disponibilidad y carga entre microservicios 
 - Orquestar Sagas con pasos compensatorios seguros ante múltiples reintentos (`refund` / `release` idempotente).
 - Evaluar cuándo **Event Sourcing**, **Proyecciones materializadas** y **CQRS** resuelven dolor real frente a CRUD estándar.
 
+> **De dónde venimos:** En el [Módulo 19: Node · Gateway y BFF](/curso/microservicios/19) cerraste *Edge fino, observable y resiliente*. Ahora abres `~/labs/microservicios/m20` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Mensajería y patrones de datos en Node**.
+
 ## Aprende construyendo
 
 ### Tema 1: RabbitMQ: Publisher Confirms y Consumer Acks · Avanzado · 150 min
@@ -19,6 +21,9 @@ La mensajería asíncrona desacopla disponibilidad y carga entre microservicios 
 
 <details>
 <summary>Capa 1: Versión esencial — Simulación Confirm + Ack/Nack + DLQ en Node</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m20` · Archivo/entorno `ack.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m20` tras completar la preparación inicial del capítulo · Ejecución: `node ack.mjs`.
 
 ```js
 // ack.mjs
@@ -92,6 +97,9 @@ Sin `prefetch`, RabbitMQ empuja todos los mensajes pendientes en la cola hacia l
 <details>
 <summary>Capa 1: Versión esencial — Claim atómico por clave de evento</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m20` · Archivo/entorno `dedup.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m20` · Ejecución: `node dedup.mjs`.
+
 ```js
 // dedup.mjs
 class DedupStore {
@@ -151,6 +159,9 @@ El reintento verá la clave ya marcada y lo descartará creyendo que se procesó
 <details>
 <summary>Capa 1: Versión esencial — Flujo Saga con compensación explícita</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m20` · Archivo/entorno `saga.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m20` · Ejecución: `node saga.mjs`.
+
 ```js
 // saga.mjs
 async function runOrderSaga() {
@@ -207,6 +218,9 @@ Si el proceso orquestador o worker Node se reinicia entre pasos por un deploy o 
 <details>
 <summary>Capa 1: Versión esencial — Compensación segura ante reintentos</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m20` · Archivo/entorno `comp.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m20` · Ejecución: `node comp.mjs`.
+
 ```js
 // comp.mjs
 const releasedReservations = new Set();
@@ -261,6 +275,9 @@ Porque ante entregas duplicadas del evento `OrderCancelled`, cada reintento suma
 
 <details>
 <summary>Capa 1: Versión esencial — Stream Append-Only y reducción determinista</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m20` · Archivo/entorno `es.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/microservicios/m20` · Ejecución: `node es.mjs`.
 
 ```js
 // es.mjs
@@ -323,6 +340,9 @@ Emitiendo un **evento correctivo nuevo** (ej. `OrderPriceAdjusted` con diferenci
 <details>
 <summary>Capa 1: Versión esencial — Proyector idempotente de vista de lectura</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m20` · Archivo/entorno `proj.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/microservicios/m20` · Ejecución: `node proj.mjs`.
+
 ```js
 // proj.mjs
 const readView = new Map();
@@ -381,6 +401,9 @@ Porque ante cambios de diseño de dashboard (ej. nuevo índice o campo calculado
 <details>
 <summary>Capa 1: Versión esencial — Separación lógica Comando vs Consulta</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m20` · Archivo/entorno `cqrs.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/microservicios/m20` · Ejecución: `node cqrs.mjs`.
+
 ```js
 // cqrs.mjs
 const writeStore = new Map();
@@ -434,3 +457,5 @@ Usar tus servicios/modelos de dominio ricos exclusivamente para las escrituras (
 ## Cierre del módulo
 
 Construir sistemas dirigidos por mensajes fiables en Node.js requiere disciplina en toda la cadena: confirms y `ack` manual post-commit en RabbitMQ, claim atómico en Redis o tabla Inbox contra duplicados, Sagas persistentes con compensaciones idempotentes, y uso pragmático de Event Sourcing, proyecciones materializadas y CQRS únicamente allí donde aporten valor medible.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Patrones avanzados de datos distribuidos en Node* en `~/labs/microservicios/m20`. En el [Módulo 21: Spring · Outbox y Sagas](/curso/microservicios/21) tomarás exactamente esta base para construir **Ruta Spring · Consistencia distribuida en Spring**.

@@ -3,6 +3,8 @@
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria, contra un servidor HTTP real —no una simulación— para que cada afirmación sobre networking sea verificable, no solo descrita.
 
 
+> **De dónde venimos:** En el [Módulo 1: Lógica compartida](/curso/kotlin-multiplatform/1) cerraste *Capa de dominio compartida (modelos + casos de uso) sin código específico de plataforma*. Ahora abres `~/labs/kotlin-multiplatform/m2` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Networking compartido con Ktor Client**.
+
 ## Aprende construyendo
 
 
@@ -54,6 +56,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m2` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
 
 ```kotlin
 package com.academia.kmp
@@ -172,6 +177,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m2` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m2` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
 ```
 ┌── obtenerTareasSeguro(): Resultado<List<TareaDTO>> ──┐
 │  servidor responde  -> Resultado.Exito(datos)           │
@@ -315,6 +323,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m2` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m2` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
+
 ```kotlin
 package com.academia.kmp
 
@@ -434,6 +445,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m2` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m2` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
 ```
 ┌─ intento 1 (falla) ─┐espera 0.05s┌─ intento 2 (falla) ─┐espera 0.10s┌─ intento 3 (éxito) ─┐
 └────────────────────┘───────────>└────────────────────┘───────────>└────────────────────┘
@@ -572,6 +586,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m2` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/kotlin-multiplatform/m2` · Ejecución: `./gradlew :shared:allTests`.
+
 ```kotlin
 import kotlinx.serialization.*
 import kotlinx.serialization.json.Json
@@ -611,3 +628,5 @@ Buscará `"recipient_pin"`, porque `@SerialName` sobrescribe el nombre de la pro
 **Respuesta esperada:** recipient_pin
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cliente HTTP compartido que consume una API real desde Android e iOS* en `~/labs/kotlin-multiplatform/m2`. En el [Módulo 3: SQLDelight](/curso/kotlin-multiplatform/3) tomarás exactamente esta base para construir **Persistencia compartida con SQLDelight**.

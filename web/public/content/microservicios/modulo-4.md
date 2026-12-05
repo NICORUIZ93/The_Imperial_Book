@@ -1,252 +1,255 @@
-# Módulo 4 · Testing profesional en Node.js
+# Módulo 4 · Persistencia y aislamiento de datos en Node.js
 
-Probar un microservicio en Node.js exige equilibrio entre velocidad y confianza: pruebas unitarias rápidas con **Jest** (o `node:test` nativo en Node 24) para reglas puras de dominio, **Supertest** para verificar middlewares, validación y códigos HTTP sin levantar puertos manuales, **Contract Testing (Pact)** contra rupturas entre equipos y **Testcontainers** para validar queries reales contra PostgreSQL o Redis en lugar de simular el SQL en memoria.
+La persistencia en microservicios Node.js no consiste solo en conectar un driver; define la frontera de propiedad de los datos (`database-per-service`), la disciplina sobre consultas SQL generadas por ORMs/ODMs para evitar N+1, el dimensionamiento estricto del pool de conexiones bajo concurrencia y los límites de las transacciones ACID locales frente a flujos distribuidos.
 
 ## Objetivos del módulo
 
-- Diseñar pruebas unitarias aisladas y rápidas para reglas de negocio evitando abusar de mocks sobre la lógica propia.
-- Verificar contratos HTTP completos (rutas, headers, payloads inválidos `400`, status `201`) mediante Supertest o `fetch` contra puertos efímeros cerrando siempre recursos.
-- Proteger integraciones entre servicios Node.js independientes usando Pact consumer-driven contracts.
-- Validar consultas reales, índices y migraciones levantando PostgreSQL efímero con Testcontainers for Node.
+- Aplicar validación de contrato en MongoDB/Mongoose sin caer en el mito de "todo vale sin esquema".
+- Operar PostgreSQL desde Node.js (Prisma / Drizzle / Sequelize) vigilando el SQL real, migraciones y consultas N+1.
+- Defender la regla **database-per-service** evitando tablas compartidas entre microservicios independientes.
+- Dimensionar pools de conexiones entre réplicas y usar transacciones locales vs Sagas/Outbox entre servicios.
+
+> **De dónde venimos:** En el [Módulo 3: Node · Express y NestJS](/curso/microservicios/3) cerraste *API Node con contrato, validación y estructura mantenible*. Ahora abres `~/labs/microservicios/m4` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Persistencia en Node.js**.
 
 ## Aprende construyendo
 
-### Tema 1: Pruebas unitarias con Jest / `node:test` · Intermedio · 120 min
+### Tema 1: MongoDB + Mongoose con validación estricta · Intermedio · 150 min
 
-> **Problema real:** Un desarrollador mockea la función de impuestos, el formateador y el repositorio para probar una función de facturación de 10 líneas; el test simplemente repite lo que hace el mock y pasa verde incluso con la fórmula de cálculo rota.
+> **Problema real:** Aprovechando la flexibilidad "schemaless" de MongoDB, distintos endpoints insertan órdenes con `qty` como string `"2"`, entero `2` o campo ausente, rompiendo los reportes analíticos y procesos de cobro semanas después.
 
-> **Modelo mental:** Reserva los tests unitarios para funciones puras, políticas y casos de borde (cero, negativos, redondeos, desbordamientos) donde el código real se ejecuta tal cual en menos de un milisegundo.
+> **Modelo mental:** MongoDB es flexible a nivel de almacenamiento BSON, pero tu negocio exige estructura firme. Usa Mongoose (u otro ODM + Zod en frontera) como aduana estricta antes de tocar la colección, e indexa los campos de consulta frecuentes.
 
 <details>
-<summary>Capa 1: Versión esencial — Aserciones puras y casos de borde en Node 24</summary>
+<summary>Capa 1: Versión esencial — Validación explícita de documentos</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m4` · Archivo/entorno `shape.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m4` tras completar la preparación inicial del capítulo · Ejecución: `node shape.mjs`.
 
 ```js
-// calc.mjs
-export function total(qty, price) {
-  if (!Number.isInteger(qty) || qty <= 0) throw new Error('qty must be positive integer');
-  return qty * price;
+// shape.mjs
+function validateOrder(doc) {
+  return typeof doc.sku === 'string' && doc.sku.length > 0 && Number.isInteger(doc.qty) && doc.qty > 0;
 }
+console.log(validateOrder({ sku: 'A1', qty: 2 }));
+console.log(validateOrder({ sku: 'A1', qty: 0 }));
 ```
 
-```js
-// calc.test.mjs
-import assert from 'node:assert/strict';
-import { total } from './calc.mjs';
-
-assert.equal(total(2, 10), 20);
-assert.throws(() => total(0, 10), /positive/);
-console.log('ok');
-```
-
-En Node.js 24 el runner integrado `node --test` (y con Jest `npx jest`) descubre automáticamente `*.test.mjs` sin configuración pesada cuando solo necesitas lógica pura y mocks puntuales.
+En Mongoose, define tipos estrictos (`required: true`, `min: 1`), desactiva campos no declarados (`strict: true`) y declara explícitamente índices (`schema.index({ sku: 1 })`).
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Pirámide equilibrada y mutación</summary>
+<summary>Capa 2: Profundización profesional — `.lean()` en lecturas y tamaño de documento</summary>
 
-- **Regla práctica**: nunca hagas mock de lo que estás intentando validar ni de estructuras simples de datos. Simula únicamente dependencias con efectos externos (reloj del sistema `Date.now`, clientes HTTP externos, random UUID).
-- Cuida el tiempo del suite unitario: debe ejecutarse completo en < 2 segundos para mantener el flujo TDD en cada guardado.
+1. En consultas de solo lectura masiva con Mongoose, usa **`.lean()`** para recibir objetos JavaScript planos en vez de instancias pesadas con tracking interno de Mongoose, ahorrando CPU y memoria.
+2. Nunca incrustes colecciones sin cota dentro de un documento (p. ej. miles de eventos o comentarios en un solo documento): MongoDB impone un límite duro de **16 MB por documento** y las reasignaciones frecuentes fragmentan almacenamiento.
 
 </details>
 
-> **Trampa común:** Alcanzar 100% de cobertura en Jest mockeando completamente Prisma/HTTP sin probar jamás una petición ni una consulta SQL real.
+> **Trampa común:** Tratar MongoDB como cajón de sastre sin esquema ni índices: tarde o temprano las lecturas escanean la colección entera (`COLLSCAN`) y los campos inconsistentes provocan caídas en serialización.
 
 #### Glosario del tema
 
-- **`node:test` / Jest**: ejecutores de pruebas unitarias con soporte de aserciones, timers falsos y reporting de cobertura.
-- **Caso borde**: entrada límite (cero, negativo, string vacío, fecha bisiesta) donde fallan la mayoría de los cálculos reales.
+- **BSON**: formato binario JSON enriquecido usado internamente por MongoDB con tipos como `ObjectId`, fechas e ints exactos.
+- **`.lean()` (Mongoose)**: modificador de consulta que omite hidratar métodos y estado de documento ODM para acelerar lecturas.
 
 #### Ejercicio verificable
 
-¿Qué dos casos límite mínimos debería validar siempre una prueba unitaria de `applyDiscount(amount, percent)`?
+¿Cuándo conviene embeber subdocumentos en MongoDB frente a referenciar otra colección?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Al menos `percent < 0` o `percent > 100` (debe rechazar con error explícito), `amount <= 0` y redondeo monetario exacto en decimales (preferiblemente trabajando internamente en centavos enteros antes que `float`).
+Embebe cuando los hijos pertenecen al ciclo de vida del padre, se leen juntos y su cardinalidad está acotada (ej. dirección de envío o 5 líneas de un pedido). Referencia cuando el volumen crece sin cota (ej. historial completo de auditoría o reseñas de producto) o se actualiza independientemente.
 
 </details>
 
 ---
 
-### Tema 2: Pruebas de integración HTTP con Supertest · Intermedio · 90 min
+### Tema 2: PostgreSQL con Prisma o Sequelize · Intermedio · 150 min
 
-> **Problema real:** Los tests HTTP arrancan el servidor fijo en el puerto `3000`, chocan cuando corren en paralelo (`EADDRINUSE`) y dejan handles abiertos que congelan el pipeline CI hasta agotar los 10 minutos de timeout.
+> **Problema real:** Un listado de 100 pedidos tarda 3 segundos porque el ORM ejecuta `SELECT * FROM order_items WHERE order_id = ?` dentro de un `for` en memoria para cada pedido sin que el equipo lo note en pruebas locales con 3 filas.
 
-> **Modelo mental:** Importa tu instancia `app` de Express/NestJS **sin llamar a `app.listen(3000)` dentro del código exportado**. Supertest (o `server.listen(0)` en Node) enlaza un puerto efímero libre asignado por el sistema operativo, ejecuta la petición y cierra ordenadamente al terminar.
+> **Modelo mental:** Un ORM (Prisma, Sequelize) o query builder (Drizzle, Knex) te ahorra boilerplate SQL, nunca la responsabilidad de entender qué SQL se envía a PostgreSQL, qué índices existen y cuándo ocurre un problema N+1.
 
 <details>
-<summary>Capa 1: Versión esencial — Servidor efímero en puerto `0` y cierre limpio</summary>
+<summary>Capa 1: Versión esencial — Queries parametrizadas y prevención de N+1</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m4` · Archivo/entorno `sql-contract.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m4` · Ejecución: `node sql-contract.mjs`.
 
 ```js
-// app.test.mjs
-import assert from 'node:assert/strict';
-import http from 'node:http';
-
-const server = http.createServer((req, res) => {
-  if (req.url === '/health') {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ ok: true }));
-    return;
-  }
-  res.writeHead(404).end();
-});
-
-server.listen(0, '127.0.0.1', async () => {
-  try {
-    const { port } = server.address();
-    const r = await fetch(`http://127.0.0.1:${port}/health`);
-    assert.equal(r.status, 200);
-    assert.deepEqual(await r.json(), { ok: true });
-    console.log('ok');
-  } finally {
-    server.close();
-  }
-});
+// sql-contract.mjs
+const sql = 'INSERT INTO orders(sku, qty) VALUES ($1, $2) RETURNING id';
+const params = ['A1', 2];
+console.log(sql.includes('RETURNING id'), params.length);
 ```
 
-Con Supertest (`npm i -D supertest`): `await request(app).post('/orders').send({ sku: '' }).expect(400)`.
+En **Prisma**, carga relaciones en bloque usando `include: { items: true }` (o `relationLoadStrategy: 'join'` en PostgreSQL) y mantén los archivos de migración (`prisma migrate deploy`) versionados en Git sin usar `db push` en producción.
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Separar `app.js` de `server.js`</summary>
+<summary>Capa 2: Profundización profesional — Pooling en serverless/Node y logging de queries</summary>
 
-Separa `createApp()` (configuración de rutas, middlewares, error handlers) de `server.ts` (donde llamas `listen()`). Así Supertest y Jest pueden cargar `app` limpiamente en paralelo sin colisiones de puertos ni timers colgantes (`afterAll(() => pool.end())`).
+- Activa logs de consultas lentas o query logging en desarrollo (`log: ['query', 'warn', 'error']` en `PrismaClient`) para detectar ráfagas repetitivas (`N+1`) antes de fusionar PRs.
+- Reutiliza una sola instancia `PrismaClient` singleton por proceso Node.js: instanciar `new PrismaClient()` en cada petición HTTP crea pools nuevos hasta agotar `max_connections` en PostgreSQL.
 
 </details>
 
-> **Trampa común:** Ejecutar `app.listen(3000)` como efecto secundario al importar el módulo principal, provocando colisiones de puerto en CI y procesos colgados al acabar los tests.
+> **Trampa común:** Crear un `new PrismaClient()` o `new Sequelize()` dentro de cada request handler o usar `SELECT` sin límite ni paginación bajo tráfico creciente.
 
 #### Glosario del tema
 
-- **Supertest**: librería Node.js sobre `superagent` que inyecta peticiones HTTP contra una app Express/Koa/NestJS administrando el ciclo del socket automáticamente.
-- **Handle abierto**: timer, socket o pool activo que impide salir limpiamente a Node.js al finalizar las aserciones.
+- **N+1 Queries**: ejecutar 1 consulta principal seguida de N consultas individuales por cada fila relacionada dentro de un bucle o carga diferida.
+- **Migración declarativa (`prisma migrate`)**: historial SQL versionado que evoluciona el esquema de forma reproducible entre desarrollo, CI y producción.
 
 #### Ejercicio verificable
 
-Si Jest muestra el aviso `Jest did not exit one second after the test run has completed`, ¿qué olvidaste cerrar probablemente en tus pruebas?
+¿Por qué debes reutilizar una única instancia singleton de `PrismaClient` (o `Pool` de `pg`) a lo largo de la vida de un servidor Express/NestJS?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Un recurso abierto en background: conexiones de PostgreSQL/Prisma (`await prisma.$disconnect()`), clientes Redis, servidores HTTP iniciados a mano sin `server.close()` o intervalos `setInterval` sin `clearInterval`.
+Cada instancia mantiene su propio pool de conexiones TCP abiertas hacia PostgreSQL. Crearla por petición multiplica conexiones inactivas y provoca el error `FATAL: remaining connection slots are reserved` bajo carga concurrente.
 
 </details>
 
 ---
 
-### Tema 3: Contract Testing con Pact en Node.js · Avanzado · 120 min
+### Tema 3: Patrón `database-per-service` y propiedad de datos · Intermedio · 90 min
 
-> **Problema real:** El BFF en Node.js espera `{ id: "102" }` como string; el microservicio proveedor en Java cambia `id` a número entero `102` y rompe silenciosamente las comparaciones estrictas `===` en JavaScript.
+> **Problema real:** `billing-service` empieza haciendo un `SELECT` directo sobre la tabla `orders` de `orders-service` "para ahorrar un endpoint"; seis meses después `orders-service` renombra una columna y tumba la facturación entera en producción sin enterarse.
 
-> **Modelo mental:** Pact genera un archivo JSON de contrato desde el test del consumidor Node (`@pact-foundation/pact`) especificando exactamente forma y tipo esperado (`Matchers.string('102')`), que el proveedor verifica automáticamente contra su código en su propio pipeline CI.
+> **Modelo mental:** En microservicios la base de datos es almacenamiento **privado de implementación**, igual que un campo `private` en una clase. Ningún servicio externo lee ni escribe en las tablas de otro: la comunicación cruza únicamente APIs públicas o eventos de dominio.
 
 ```mermaid
 flowchart LR
-  C[Consumer Node Test] --> PACT[Archivo Pact JSON]
-  PACT --> V[Verificacion en Provider CI]
+  O[Orders Service] --> ODB[(Orders DB)]
+  B[Billing Service] --> BDB[(Billing DB)]
+  O -->|Evento OrderCreated / API| B
 ```
 
 <details>
-<summary>Capa 1: Versión esencial — Verificar forma y tipo en frontera</summary>
+<summary>Capa 1: Versión esencial — Regla de ownership estricto</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m4` · Archivo/entorno `ownership.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m4` · Ejecución: `node ownership.mjs`.
 
 ```js
-// contract.mjs
-const expectedShape = { path: '/orders/1', status: 200, body: { id: '1' } };
-const providerResponse = { id: '1', createdAt: '2026-12-05T10:00:00Z' };
-
-const matches =
-  typeof providerResponse.id === typeof expectedShape.body.id;
-
-console.log('contract-valid:', matches); // true incluso con campos aditivos
+// ownership.mjs
+const dbOwners = { orders: 'orders-service', billing: 'billing-service' };
+function canAccessTable(service, table) { return dbOwners[table] === service; }
+console.log(canAccessTable('orders-service', 'orders'));   // true
+console.log(canAccessTable('billing-service', 'orders'));  // false
 ```
+
+Si `billing-service` necesita saber el cliente o total de una orden para sus informes, `orders-service` emite `OrderCreated` y `billing` proyecta localmente sus propios campos relevantes (patrón **CQRS / Read Model local**).
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Evitar pruebas E2E acopladas</summary>
+<summary>Capa 2: Profundización profesional — Migración gradual desde base compartida</summary>
 
-No uses Pact para probar lógica interna ni secuencias complejas de negocio de diez pasos; limítalo a asegurar la forma y reglas de serialización/deserialización de peticiones REST y mensajes Kafka/RabbitMQ entre productor y consumidor reales.
+En monolitos en transición basta al principio separar **schemas lógicos** distintos dentro del mismo clúster PostgreSQL (`schema orders`, `schema billing` con credenciales y roles aislados que prohíben `SELECT` cruzado) antes de mover servidores físicos, logrando el mismo desacoplamiento de código con menor costo operativo inicial.
 
 </details>
 
-> **Trampa común:** Asertar igualdad rígida sobre fechas o IDs generados (`"2026-12-05..."`) en contratos en vez de matchers estructurales de formato (`Matchers.iso8601DateTime()` / `Matchers.uuid()`).
+> **Trampa común:** Compartir tablas SQL o librerías de modelos ORM comunes entre cinco microservicios: obtienes lo peor de dos mundos (**monolito distribuido** con acoplamiento en esquema más latencia de red).
 
 #### Glosario del tema
 
-- **Matcher de Pact**: regla declarativa por tipo/patrón (`integer`, `string`, `iso8601`) que evita fragilidad por valores aleatorios en contratos.
-- **Consumer-Driven Contract**: mecanismo donde el cliente define qué necesita y el servidor demuestra en cada commit que no lo rompe.
+- **`database-per-service`**: principio arquitectónico donde cada microservicio es dueño exclusivo de su esquema de datos y su ciclo de migraciones.
+- **Monolito distribuido**: antipatrón donde múltiples servicios se despliegan por separado pero siguen acoplados mediante tablas compartidas o llamadas síncronas encadenadas.
 
 #### Ejercicio verificable
 
-¿Por qué falla un contrato en Node.js cuando el proveedor añade un campo opcional nuevo si escribiste mal el test del consumidor?
+Si `shipping-service` necesita mostrar en una pantalla la dirección del cliente junto al estado del envío, ¿cuál es la solución correcta respetando `database-per-service`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Si el consumidor compara `assert.deepEqual(res.body, { id: '1' })` (estricto de propiedades), cualquier campo nuevo agregado por el proveedor rompe el test aunque el consumidor real lo ignore sin problemas (violación del Principio de Robustez de Postel). Los contratos deben comprobar presencia y tipo de los campos consumidos, no ausencia de campos extras.
+O bien `shipping-service` guarda una copia proyectada actualizada mediante eventos (`CustomerAddressUpdated` / `OrderPlaced` -> autonomía total aunque caiga `customers-service`), o realiza composición mediante API Gateway / cliente HTTP con caché y fallback controlado — nunca con `JOIN` directo entre tablas de distintos servicios.
 
 </details>
 
 ---
 
-### Tema 4: Testcontainers para Node.js · Avanzado · 120 min
+### Tema 4: Connection pooling y transacciones locales vs distribuidas · Avanzado · 120 min
 
-> **Problema real:** Al simular consultas con arrays en memoria dentro de tests unitarios en Node, jamás descubres que tu índice único compuesto en PostgreSQL permite duplicados con `NULL` o que tu migración Prisma tiene un sintaxis SQL inválido.
+> **Problema real:** Despliegas 20 réplicas Node.js con `poolMax: 20` cada una sobre una base PostgreSQL con límite de 150 conexiones (`400 > 150`), provocando errores masivos de conexión al escalar; y un bloque `try/catch` sin `rollback` deja saldo descontado sin abono al fallar a mitad.
 
-> **Modelo mental:** Con `@testcontainers/postgresql`, tu suite de integración levanta un contenedor Docker real y desechable de PostgreSQL en segundos, aplica todas las migraciones (`prisma migrate deploy`) y valida tus consultas SQL y transacciones reales en un entorno limpio.
+> **Modelo mental:** El pool de conexiones es un estacionamiento limitado cuyo tamaño total (**réplicas $\times$ pool por réplica**) jamás puede exceder las plazas del servidor SQL (dejando margen para migraciones y admins). Las transacciones ACID protegen invariantes **dentro de una sola BD**; entre dos servicios distintos usas **Outbox y Sagas**.
 
 <details>
-<summary>Capa 1: Versión esencial — Matriz de decisión y configuración Node</summary>
+<summary>Capa 1: Versión esencial — Control de pool y rollback atómico</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m4` · Archivo/entorno `pool-and-tx.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m4` · Ejecución: `node pool-and-tx.mjs`.
 
 ```js
-// level.mjs
-function testLevel(needsRealDb) {
-  return needsRealDb ? 'testcontainers-postgres' : 'unit-pure';
+// pool-and-tx.mjs
+class Pool {
+  constructor(max) { this.max = max; this.used = 0; }
+  acquire() {
+    if (this.used >= this.max) return null;
+    this.used++;
+    return { release: () => this.used-- };
+  }
 }
-console.log(testLevel(true));
-console.log(testLevel(false));
+
+function transfer(from, to, amount) {
+  const snapshot = { from: from.balance, to: to.balance };
+  try {
+    if (from.balance < amount) throw new Error('insufficient');
+    from.balance -= amount;
+    to.balance += amount;
+    return 'commit';
+  } catch {
+    from.balance = snapshot.from;
+    to.balance = snapshot.to;
+    return 'rollback';
+  }
+}
+
+const pool = new Pool(1);
+const conn = pool.acquire();
+console.log('second-blocked:', pool.acquire() === null);
+conn.release();
+console.log('reacquired:', Boolean(pool.acquire()));
+
+const a = { balance: 10 }, b = { balance: 0 };
+console.log(transfer(a, b, 20), a.balance, b.balance);
 ```
 
-Ejemplo básico en Vitest / Jest con `npm i -D testcontainers @testcontainers/postgresql`:
-
-```js
-import { PostgreSqlContainer } from '@testcontainers/postgresql';
-
-// en beforeAll con timeout generoso (60_000 ms) para pull/arranque inicial:
-const container = await new PostgreSqlContainer('postgres:16-alpine').start();
-const connectionString = container.getConnectionUri();
-// Aplicar migraciones sobre connectionString y probar repositorios reales...
-// en afterAll: await container.stop();
-```
+En `pg`, usa siempre `try { await client.query('BEGIN'); ... await client.query('COMMIT'); } catch (e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }` (o `prisma.$transaction(...)`).
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Aislamiento y velocidad en suites Node</summary>
+<summary>Capa 2: Profundización profesional — Fórmula de pooling y PgBouncer</summary>
 
-1. Arranca el contenedor PostgreSQL una sola vez en un `globalSetup` o suite padre en lugar de crear un contenedor por cada archivo `.test.js`.
-2. Aísla cada test truncando tablas (`TRUNCATE ... RESTART IDENTITY CASCADE`) o ejecutando cada prueba dentro de una transacción que hace `ROLLBACK` al terminar.
+1. Regla práctica de PostgreSQL: conexiones activas eficientes están cerca de `(núcleos CPU $\times$ 2) + discos`, no en miles de hilos compitiendo por locks.
+2. Si escalas decenas de réplicas o funciones serverless efímeras, intercala un pooler externo en modo transacción (**PgBouncer** o **RDS Proxy**) entre Node.js y PostgreSQL.
+3. Nunca mantengas una transacción SQL abierta esperando a una llamada HTTP `fetch()` lenta a un tercero (ej. pasarela de pagos): retiene locks y conexiones del pool durante segundos.
 
 </details>
 
-> **Trampa común:** Dejar el timeout por defecto de Jest (5 segundos) en pruebas Testcontainers: la primera descarga o arranque de PostgreSQL tarda unos segundos extra y fallará por timeout falsamente.
+> **Trampa común:** Olvidar `client.release()` en el bloque `finally` al usar un `Pool` manual de `pg`, fugando conexiones ante cualquier excepción hasta colgar todo el microservicio.
 
 #### Glosario del tema
 
-- **`@testcontainers/postgresql`**: paquete oficial para controlar contenedores PostgreSQL efímeros mediante la API Node de Testcontainers.
-- **Aislamiento entre tests**: garantía de que los registros creados por un caso de prueba no contaminan las aserciones de pruebas posteriores.
+- **Connection Pool**: conjunto reutilizable de conexiones TCP autenticadas para evitar el coste de handshake TLS/SQL en cada petición.
+- **PgBouncer**: proxy ligero de pooling para PostgreSQL que multiplexa miles de conexiones de aplicación sobre decenas de conexiones reales de servidor.
 
 #### Ejercicio verificable
 
-¿Cómo garantizas que 30 pruebas de integración en Node contra un mismo PostgreSQL Testcontainer no fallen al correr por datos residuales entre tests?
+Tienes PostgreSQL configurado con `max_connections = 100` (y reservas 20 para administración/migraciones). Si tu servicio corre con hasta 8 réplicas en Kubernetes, ¿qué `poolMax` máximo debe configurar cada réplica en Node.js?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Limpiando tablas explícitamente en `beforeEach` (`TRUNCATE orders, outbox RESTART IDENTITY CASCADE`) o generando identificadores/tenants únicos por test mientras cada suite cierra sus clientes al terminar (`afterAll`).
+Disponibles: $100 - 20 = 80$ conexiones para pods de aplicación. Dividido entre 8 réplicas da un tope estricto de **`poolMax = 10`** por réplica (o un pooler intermedio como PgBouncer si necesitas escalar dinámicamente por encima de ese número de pods).
 
 </details>
 
@@ -254,4 +257,6 @@ Limpiando tablas explícitamente en `beforeEach` (`TRUNCATE orders, outbox RESTA
 
 ## Cierre del módulo
 
-Un pipeline de testing fiable en Node.js combina ejecución instantánea en lógica pura con Jest/`node:test`, cobertura de borde HTTP mediante Supertest en puertos efímeros, contratos Pact para integraciones desacopladas y Testcontainers con motores reales allí donde el mock oculta bugs de SQL o migraciones.
+La persistencia sostenible en Node.js descansa en cuatro pilares: esquemas validados también en bases documentales, vigilancia activa sobre SQL y N+1 en ORMs relacionales, fronteras estrictas `database-per-service` y dimensionamiento matemático del pool junto con transacciones locales breves.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Módulo de persistencia con trade-offs y notas de consistencia* en `~/labs/microservicios/m4`. En el [Módulo 5: Node · Config y discovery Node](/curso/microservicios/5) tomarás exactamente esta base para construir **Ruta Node · Config y service discovery en Node**.

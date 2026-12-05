@@ -1,311 +1,250 @@
-# Módulo 19 · Observabilidad en Node.js
+# Módulo 19 · API Gateway, BFF y políticas de edge en Node.js
 
-Un microservicio Node.js sin observabilidad es una caja negra ante fallos distribuidos. Este módulo implementa telemetría moderna conectando **OpenTelemetry SDK (`@opentelemetry/sdk-node`)** con sus límites de cardinalidad, propagación explícita del estándar **W3C `traceparent`** sobre colas AMQP/Kafka (donde la red no lo hace sola), logging JSON ultrarrápido con **Pino/Winston**, almacenamiento económico en **Grafana Loki vs ELK** y métricas RED/USE con **`prom-client`**, vigilando además bloqueos del Event Loop.
+Cuando múltiples clientes (móvil, web, socios externos) consumen decenas de microservicios internos, exponer cada servicio directamente multiplica problemas de CORS, tokens JWT duplicados, rate limiting disperso y chats de red lentos. Este módulo enseña a diseñar la frontera **edge** con criterio: **API Gateway** delgado para políticas transversales, **BFF (Backend for Frontend)** adaptado por canal sin duplicar dominio, **Auth + Rate Limit + Request Shaping** en el borde y **Agregación resiliente con timeouts parciales**.
 
 ## Objetivos del módulo
 
-- Instrumentar trazas y spans en Node.js con **OpenTelemetry** cuidando atributos de baja cardinalidad.
-- Inyectar y extraer manualmente o mediante wrappers la cabecera W3C **`traceparent`** en productores y consumidores RabbitMQ/Kafka.
-- Emitir logs JSON estructurados con **Pino** incluyendo `traceId` y reglas estrictas de **redacción** de secretos/PII.
-- Diseñar etiquetas indexadas económicas para **Grafana Loki / ELK** y métricas **`prom-client`** (incluyendo saturación del Event Loop).
+- Diferenciar las responsabilidades exactas de un **API Gateway** (infraestructura transversal) frente a un **BFF** (adaptación de UX).
+- Proteger el clúster en la frontera mediante validación JWT, **rate limiting (`429`)** y límites de tamaño/payload (`413`).
+- Evitar la suplantación de cabeceras internas (`X-User-Id`) mediante fronteras de confianza explícitas (**trust boundary**).
+- Orquestar agregaciones paralelas en edge con `Promise.allSettled` y degradación parcial para no tumbar toda la pantalla ante un fallo secundario.
+
+> **De dónde venimos:** En el [Módulo 18: Spring · Cloud avanzado](/curso/microservicios/18) cerraste *Conjunto de servicios con gateway, resiliencia, comunicación HTTP/gRPC, trazas y contratos verificables*. Ahora abres `~/labs/microservicios/m19` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · API Gateway, BFF y edge en Node**.
 
 ## Aprende construyendo
 
-### Tema 1: OpenTelemetry SDK para Node.js · Avanzado · 150 min
+### Tema 1: Patrón API Gateway sin lógica de dominio · Intermedio · 120 min
 
-> **Problema real:** Una petición entra al BFF Node, llama a `inventory` y falla tras 4 segundos; nadie sabe si tardó la red, un parser interno o una query SQL — o peor: el desarrollador mete `userId` y `url` completa en atributos indexados disparando la factura del colector.
+> **Problema real:** La aplicación móvil conoce 12 URLs de microservicios internos, y cuando el equipo mueve un módulo o cambia la verificación de JWT tiene que coordinar cambios en cada cliente y microservicio a la vez.
 
-> **Modelo mental:** OpenTelemetry envuelve peticiones HTTP, PostgreSQL y Redis en **Spans** anidados bajo un único **`traceId`**. Inicializa el SDK **antes de importar `express`, `http` o `pg`** (usando `--import ./tracing.mjs` en Node 24) para que el parcheo de instrumentación funcione correctamente.
+> **Modelo mental:** El **API Gateway** (Kong, Envoy, Nginx o Node Edge Proxy) actúa como la puerta de control única de entrada: autentica, limita abusos, inyecta `X-Request-Id` y enruta al microservicio correspondiente — jamás calcula precios ni aplica reglas de negocio.
 
 <details>
-<summary>Capa 1: Versión esencial — Modelo de Trace, Span padre/hijo y cardinalidad</summary>
+<summary>Capa 1: Versión esencial — Tabla de enrutamiento limpia en borde</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m19` · Archivo/entorno `gateway.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m19` tras completar la preparación inicial del capítulo · Ejecución: `node gateway.mjs`.
 
 ```js
-// trace.mjs
-import { randomUUID } from 'node:crypto';
+// gateway.mjs
+const routes = {
+  '/orders': 'http://orders:3001',
+  '/catalog': 'http://catalog:3002',
+};
 
-function startSpan(name, parent) {
+function resolveTarget(path) {
+  return routes[path] ?? null;
+}
+
+console.log(resolveTarget('/orders'));
+console.log(resolveTarget('/unknown') === null);
+```
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Separar routing de negocio</summary>
+
+Señal clara de mala arquitectura: cada vez que el equipo de producto pide una regla nueva de checkout o descuentos hay que abrir un Pull Request en el repositorio del API Gateway. Mantén en el edge solo políticas transversales (TLS, AuthN, Rate Limiting, CORS, logging de acceso, routing por versión/path).
+
+</details>
+
+> **Trampa común:** Meter lógica condicional de negocio o transformaciones pesadas de entidad dentro del gateway central convirtiéndolo en un monolito cuello de botella compartido por toda la empresa.
+
+#### Glosario del tema
+
+- **API Gateway**: punto único de entrada HTTP que centraliza políticas transversales (routing, TLS, auth, rate limiting, observabilidad) hacia backends internos.
+- **Cross-cutting concern**: preocupación técnica compartida por todos los servicios (autorización, logs, throttling) mejor gestionada de manera uniforme en infraestructura.
+
+#### Ejercicio verificable
+
+¿Por qué un bug en una regla de validación de facturas jamás debería vivir dentro del código del API Gateway?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque mezcla dominio de negocio (`billing`) con infraestructura de tráfico compartida por todos los equipos, impidiendo despliegues independientes de facturación y aumentando el riesgo de tumbar el acceso completo del resto de la tienda.
+
+</details>
+
+---
+
+### Tema 2: Patrón BFF (Backend for Frontend) · Intermedio · 120 min
+
+> **Problema real:** Un mismo endpoint `GET /orders/123` devuelve un objeto gigante de 45 campos pensado para un panel admin web, penalizando ancho de banda y batería en la app móvil, mientras el equipo duplica cálculos de totales en el BFF web y móvil.
+
+> **Modelo mental:** Un **BFF** es un adaptador dedicado a un tipo de experiencia (móvil, web pública, partners) que consulta servicios internos en paralelo, proyecta solo los campos necesarios y traduce formatos — mientras la **fuente única de verdad de reglas de negocio sigue en los microservicios**.
+
+<details>
+<summary>Capa 1: Versión esencial — Proyección por canal</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m19` · Archivo/entorno `bff.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m19` · Ejecución: `node bff.mjs`.
+
+```js
+// bff.mjs
+const order = { id: 'o1', total: 100, items: [{ sku: 'A1' }], internalNote: 'auditoria-interna' };
+
+const toMobileDto = ({ id, total }) => ({ id, total });
+const toWebDto = ({ id, total, items }) => ({ id, total, items });
+
+console.log('mobile-keys:', Object.keys(toMobileDto(order)));
+console.log('web-has-items:', Object.keys(toWebDto(order)).includes('items'));
+```
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Evitar BFF por cada pantalla</summary>
+
+Construye BFFs por **canal o experiencia diferenciada** (p. ej. `mobile-bff`, `web-bff`), propiedad directa del equipo frontend/producto de ese canal. Evita crear un micro-BFF por cada vista o pantalla, ya que multiplica infraestructura y despliegues sin beneficio.
+
+</details>
+
+> **Trampa común:** Corregir un cálculo de impuestos solo en el `mobile-bff` olvidando el `web-bff`, provocando que al usuario le cobren cifras distintas según desde qué dispositivo compre.
+
+#### Glosario del tema
+
+- **Over-fetching**: enviar decenas de atributos innecesarios al cliente desperdiciando red y tiempo de deserialización móvil.
+- **BFF (Backend for Frontend)**: capa adaptadora específica por canal cliente mantenida junto a su cliente para agregar y simplificar llamadas.
+
+#### Ejercicio verificable
+
+¿Quién debe ser dueño del repositorio de un `mobile-bff` en equipos multidisciplinares?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+El equipo que construye el cliente móvil (con soporte de backend para estándares), ya que el BFF existe precisamente para evolucionar rápido al ritmo de las pantallas y necesidades del cliente móvil sin bloquear APIs de dominio compartidas.
+
+</details>
+
+---
+
+### Tema 3: Autenticación en edge, Rate Limiting y Request Shaping · Avanzado · 120 min
+
+![Rate limiter en el borde: Redis cuenta las peticiones por ventana y el limitador responde 429 sin tocar la API](content/figures/animados/limitador-de-peticiones.svg)
+
+*Figura animada. La segunda petición desborda la ventana y se rechaza antes de llegar a los servidores.*
+
+> **Problema real:** Un scraper o ataque envía 10.000 peticiones/segundo con payloads JSON de 50 MB contra tus endpoints de cálculo, o falsifica la cabecera `X-User-Id: admin` llamando directo a una ruta mal protegida detrás del borde.
+
+> **Modelo mental:** El edge actúa como escudo triple: **Autentica** credenciales en la puerta (`401`), limita caudal por cliente/IP en Redis devolviendo **`429 Too Many Requests`** + `Retry-After` (**Rate Limiting**), y recorta tamaño máximo de body (`413`) o cabeceras (**Request Shaping**). Además, los servicios internos solo confían en cabeceras `X-User-Id` cuando vienen firmadas o vía red privada **mTLS**.
+
+<details>
+<summary>Capa 1: Versión esencial — Pipeline defensivo de entrada</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m19` · Archivo/entorno `edge.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m19` · Ejecución: `node edge.mjs`.
+
+```js
+// edge.mjs
+function evaluateEdgePolicy(req) {
+  if (!req.authValid) return { status: 401 };
+  if (req.rateExceeded) return { status: 429, headers: { 'Retry-After': '30' } };
+  if (req.bodyBytes > 1024 * 64) return { status: 413 };
   return {
-    traceId: parent?.traceId ?? randomUUID(),
-    spanId: randomUUID(),
-    parentId: parent?.spanId ?? null,
-    name,
-    start: performance.now(),
-    attrs: {},
+    status: 200,
+    forwardedHeaders: { 'x-authenticated-user': req.userId },
+    targetPath: req.path,
   };
 }
 
-function endSpan(span, ok = true) {
-  return { ...span, durationMs: +(performance.now() - span.start).toFixed(2), status: ok ? 'OK' : 'ERROR' };
-}
-
-const root = startSpan('POST /orders');
-const child = startSpan('inventory.reserve', root);
-const finished = endSpan(child, true);
-
-console.log('same-trace:', root.traceId === finished.traceId);
-console.log('linked-parent:', finished.parentId === root.spanId, finished.status);
+console.log(evaluateEdgePolicy({ authValid: false }).status);
+console.log(evaluateEdgePolicy({ authValid: true, rateExceeded: true }).status);
+console.log(evaluateEdgePolicy({ authValid: true, rateExceeded: false, bodyBytes: 120, userId: 'u1', path: '/orders' }).status);
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Orden de carga ESM (`--import`) en Node 24</summary>
+<summary>Capa 2: Profundización profesional — Trust Boundary y autorización fina</summary>
 
-1. En proyectos ESM modernos de Node.js, carga `opentelemetry/sdk-node` mediante **`node --import ./telemetry.mjs dist/server.js`** antes del entrypoint para asegurar intercepción de módulos HTTP/Express/Undici.
-2. **Regla de cardinalidad**: en spans y métricas usa nombres parametrizados (`/orders/:id`), jamás URLs con IDs ni emails en métricas/labels de Prometheus/Loki.
+1. **Sanitizar cabeceras entrantes**: en el Gateway externo **elimina o sobrescribe siempre** cualquier cabecera `X-User-Id` / `X-Roles` enviada por el cliente de Internet antes de inyectar la verificada desde el JWT.
+2. **Autorización de recurso siempre en el servicio dueño**: validar en el edge que el JWT es válido (AuthN) **no reemplaza** comprobar dentro de `orders-service` que el usuario `u1` realmente es dueño del pedido `ord-99` (AuthZ / BOLA protection).
 
 </details>
 
-> **Trampa común:** Llamar `sdk.start()` al final del archivo `index.ts` después de `import express from 'express'`: en JavaScript ESM los módulos importados estáticamente ya quedan enlazados antes de ejecutar código, perdiendo la auto-instrumentación HTTP.
+> **Trampa común:** Aceptar la cabecera HTTP `X-User-Id` dentro de un microservicio interno sin verificar mTLS/JWT ni limpiar esa cabecera en la puerta externa: cualquier atacante puede suplantar a cualquier usuario inyectando `X-User-Id`.
 
 #### Glosario del tema
 
-- **Span**: unidad nombrada de trabajo cronometrada con `startTime`, `duration`, atributos clave/valor y enlace `parentSpanId`.
-- **OTLP (OpenTelemetry Protocol)**: protocolo binario/HTTP estándar (puertos `4317` gRPC / `4318` HTTP) para exportar señales hacia OTel Collector.
+- **Trust Boundary**: límite arquitectónico que separa tráfico público no confiable de comunicación interna verificada.
+- **Rate Limiting (`429`)**: restricción distribuida (usualmente Token Bucket / Sliding Window sobre Redis) para proteger servicios contra picos abusivos o DoS.
 
 #### Ejercicio verificable
 
-¿Por qué falla silenciosamente la auto-instrumentación HTTP de OpenTelemetry en Node si colocas `sdk.start()` después de `import express`?
+¿Por qué validar el JWT únicamente en el API Gateway no basta para evitar vulnerabilidades BOLA/IDOR (`GET /orders/otro-usuario`)?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Porque la auto-instrumentación envuelve las librerías HTTP/Express en el instante en que se cargan; en módulos ESM es obligatorio inicializar el registro/hook OTel previamente usando el flag `--import ./instrumentation.mjs`.
+Porque el JWT solo certifica *quién* eres (`sub = u1`), no si el registro `ord-99` te pertenece. El Gateway desconoce las relaciones entre entidades; esa verificación de propiedad debe ejecutarse en `orders-service`.
 
 </details>
 
 ---
 
-### Tema 2: Propagación de `traceparent` sobre Kafka y RabbitMQ · Avanzado · 120 min
+### Tema 4: Agregación resiliente, Version Routing y degradación parcial · Avanzado · 120 min
 
-> **Problema real:** Las trazas distribuidas se ven perfectas entre Gateway -> Orders por HTTP, pero cuando Orders publica `OrderCreated` en Kafka/RabbitMQ el servicio de Facturación genera un **`traceId` completamente nuevo** rompiendo el historial de extremo a extremo.
+> **Problema real:** El endpoint agregado del BFF usa `await Promise.all([orders, catalog, recommendations])`; cuando el servicio secundario `recommendations` falla o tarda 10 segundos, el checkout completo devuelve error `500` aunque el usuario podía comprar perfectamente sin recomendaciones.
 
-> **Modelo mental:** A diferencia de HTTP donde las cabeceras viajan automáticamente si instrumentas `fetch`, los mensajes en brokers asíncronos cruzan colas en forma de objetos de evento. El productor debe **inyectar** el `traceparent` activo W3C dentro de `msg.headers` y el consumidor debe **extraerlo** para iniciar su span hijo vinculado al `traceId` original.
+> **Modelo mental:** Agrega llamadas paralelas con `Promise.allSettled` + **timeouts individuales por dependencia**: si falla lo esencial (`orders`), fallas; si falla lo accesorio (`recommendations`), devuelves **respuesta parcial degradada** (`recommendations: []`) y sigues operando. El Version Routing (`/v1/`, `/v2/` o cabecera) dirige gradualmente clientes sin romper integraciones antiguas.
 
 <details>
-<summary>Capa 1: Versión esencial — Inyectar y extraer `traceparent` W3C en Node</summary>
+<summary>Capa 1: Versión esencial — Agregación con fallback y enrutamiento por versión</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m19` · Archivo/entorno `agg.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m19` · Ejecución: `node agg.mjs`.
 
 ```js
-// propagate.mjs
-function injectTraceparent(traceId, spanId) {
-  return `00-${traceId}-${spanId}-01`; // version-traceId-parentSpanId-sampledFlag
+// agg.mjs
+async function aggregateWithFallback() {
+  const [orderRes, recoRes] = await Promise.allSettled([
+    Promise.resolve({ id: 'o1', sku: 'A1' }),
+    Promise.reject(new Error('recommendations timeout')),
+  ]);
+
+  if (orderRes.status !== 'fulfilled') throw orderRes.reason;
+
+  return {
+    ...orderRes.value,
+    recommendations: recoRes.status === 'fulfilled' ? recoRes.value : [],
+  };
 }
 
-function extractTraceparent(traceparent) {
-  const [version, traceId, parentSpanId, flags] = traceparent.split('-');
-  return { version, traceId, parentSpanId, flags };
+function routeVersion(v) {
+  return v === '2' ? 'orders-v2' : 'orders-v1';
 }
 
-const header = injectTraceparent('4bf92f3577b34da6a3ce929d0e0e4736', '00f067aa0ba902b7');
-const kafkaMsg = { headers: { traceparent: header }, value: JSON.stringify({ orderId: 'o1' }) };
-const extracted = extractTraceparent(kafkaMsg.headers.traceparent);
-
-console.log('traceId-ok:', extracted.traceId === '4bf92f3577b34da6a3ce929d0e0e4736');
-console.log('parentSpan-ok:', extracted.parentSpanId === '00f067aa0ba902b7');
-```
-
-En aplicaciones Node con `@opentelemetry/api`, usa directamente `propagation.inject(context.active(), message.headers)` al publicar y `const parentCtx = propagation.extract(ROOT_CONTEXT, message.headers)` antes de envolver el procesamiento en `context.with(parentCtx, ...)`.
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Link vs Child en procesamiento batch</summary>
-
-Si un consumidor KafkaJS lee **lotes de 50 mensajes** de golpe para hacer un bulk insert, en lugar de escoger el `traceId` de un solo mensaje usa **OpenTelemetry Span Links** (`links: msgs.map(m => extractContext(m.headers))`) en el span del lote para mantener trazabilidad exacta hacia los 50 productores originales.
-
-</details>
-
-> **Trampa común:** Meter `traceId` en el cuerpo de negocio JSON en vez de cabeceras de transporte del mensaje o olvidar convertir Buffers de cabeceras KafkaJS (`headerVal.toString('utf8')`) antes de extraer contexto.
-
-#### Glosario del tema
-
-- **`propagation.inject` / `extract`**: primitivas estándar de la API OpenTelemetry para serializar y restaurar contexto distribuido W3C en mapas de cabeceras agnósticos al protocolo.
-- **Span Link**: relación en OpenTelemetry que conecta un único span de procesamiento batch con múltiples trazas productoras independientes.
-
-#### Ejercicio verificable
-
-¿Por qué al leer `headers.traceparent` en KafkaJS es habitual que falle `propagation.extract` si no normalizas tipos primero?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque `kafkajs` entrega los valores de `message.headers` como **`Buffer`** binarios en lugar de strings planos; hay que convertir explícitamente `Buffer.isBuffer(val) ? val.toString('utf8') : val` antes de pasarlo al extractor W3C.
-
-</details>
-
----
-
-### Tema 3: Logging estructurado de alto rendimiento con Pino / Winston · Intermedio · 90 min
-
-> **Problema real:** Los logs se imprimen con `console.log("Error en pedido " + id)` en varias líneas que se intercalan cuando llegan 100 peticiones concurrentes, mientras un bug imprime cabeceras `Authorization` completas exponiendo tokens JWT de usuarios.
-
-> **Modelo mental:** Emite siempre **un objeto JSON por evento hacia stdout** (sin archivos locales manuales rotados por Node: la plataforma recoge stdout) usando **Pino** (bajo overhead sobre el Event Loop), enriquecido automáticamente con `traceId` / `requestId` y **redacción estricta (`redact`)** de campos sensibles.
-
-<details>
-<summary>Capa 1: Versión esencial — Logger JSON seguro y redacción obligatoria</summary>
-
-```js
-// log.mjs
-const SENSITIVE_KEYS = new Set(['password', 'authorization', 'token']);
-
-function log(level, msg, fields = {}) {
-  const safeFields = Object.fromEntries(
-    Object.entries(fields).map(([k, v]) => [k, SENSITIVE_KEYS.has(k.toLowerCase()) ? '[REDACTED]' : v])
-  );
-  console.log(JSON.stringify({
-    ts: new Date().toISOString(),
-    level,
-    service: 'orders',
-    ...safeFields,
-    msg,
-  }));
-}
-
-log('info', 'order.created', { orderId: 'o1', traceId: 't1' });
-log('error', 'auth.failed', { traceId: 't1', authorization: 'Bearer secreto123' });
-```
-
-En **Pino** real configura `redact: ['req.headers.authorization', '*.password', '*.token']` y `pino-http` para inyectar `req.id` automáticamente.
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Por qué Pino supera a `console.log` bajo carga</summary>
-
-Escribir logs sincronizados/pesados en el Event Loop bloquea las siguientes peticiones HTTP en Node. **Pino** delega el formateo rápido JSON y puede enviar logs de forma asíncrona mediante worker transports sin robar milisegundos preciosos al hilo único principal. Además combina con `@opentelemetry/instrumentation-pino` para inyectar `trace_id` y `span_id` automáticamente sin pasarlo a mano en cada línea.
-
-</details>
-
-> **Trampa común:** Habilitar `pino-pretty` (colores bonitos en texto multilínea) en producción: degrada rendimiento en Node y rompe el parsing JSON de Loki/Elasticsearch.
-
-#### Glosario del tema
-
-- **Pino**: logger JSON de bajísima sobrecarga diseñado para microservicios Node.js orientados a streaming de stdout.
-- **`redact` paths**: configuración declarativa en Pino para censurar automáticamente campos secretos antes de serializar cualquier entrada de log.
-
-#### Ejercicio verificable
-
-¿Por qué los microservicios Node en Docker/Kubernetes escriben sus logs JSON a `stdout`/`stderr` en lugar de rotar archivos `.log` en disco dentro del contenedor?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Los contenedores son efímeros; si el pod muere o se reescala se pierden los logs en disco local, y llenar el disco del contenedor puede provocar evicción del pod. Emitir a `stdout` permite a FluentBit / Grafana Alloy / CloudWatch recolectar en tiempo real de forma desacoplada.
-
-</details>
-
----
-
-### Tema 4: Centralización económica: Grafana Loki vs ELK · Intermedio · 90 min
-
-> **Problema real:** Al activar agregación de logs centralizada en 30 microservicios, el equipo configura **Grafana Loki** poniendo `traceId` y `userId` como *stream labels*: el índice explota a millones de streams diminutos y Loki cae o bloquea ingesta.
-
-> **Modelo mental:** **ELK (Elasticsearch)** indexa *todas las palabras dentro del texto/JSON* (búsquedas flexibles, pero costoso en RAM/disco). **Grafana Loki** solo indexa **etiquetas estructurales de bajísima cardinalidad** (`{service="orders", env="prod", level="error"}`) guardando los bloques JSON comprimidos; filtras primero por etiqueta y luego haces parsing rápido dentro del contenido (`| json | traceId="t1"`).
-
-<details>
-<summary>Capa 1: Versión esencial — Consulta por etiquetas estables + filtro JSON</summary>
-
-```js
-// labels.mjs
-const logStreams = [
-  { labels: { service: 'orders', level: 'error' }, line: { traceId: 't1', msg: 'db timeout' } },
-  { labels: { service: 'orders', level: 'info' }, line: { traceId: 't2', msg: 'created' } },
-  { labels: { service: 'billing', level: 'error' }, line: { traceId: 't3', msg: 'declined' } },
-];
-
-// Simula LogQL: {service="orders", level="error"} | json | traceId="t1"
-const matched = logStreams.filter(
-  s => s.labels.service === 'orders' && s.labels.level === 'error' && s.line.traceId === 't1'
-);
-console.log(matched.length, matched[0].line.msg);
+console.log(await aggregateWithFallback());
+console.log(routeVersion('1'), routeVersion('2'));
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Regla de oro para labels en Loki</summary>
+<summary>Capa 2: Profundización profesional — Presupuesto de latencia del BFF</summary>
 
-Etiquetas válidas (decenas de valores acotados): `cluster`, `namespace`, `service`, `env`, `level`. Etiquetas **prohibidas** en Loki: `userId`, `ip`, `traceId`, `orderId`, `url`: esas siempre permanecen **dentro del JSON del cuerpo del log**, consultables rápidamente con LogQL (`| json | orderId="o1"`).
+En agregaciones de BFF la latencia del endpoint equivale al **servicio más lento** del grupo paralelo (`max(latencia_i)`). Aplica timeouts individuales estrictos a cada subllamada (`AbortSignal.timeout(300)`) para que un downstream degradado corte a los 300 ms y no arrastre la experiencia de toda la pantalla.
 
 </details>
 
-> **Trampa común:** Indexar identificadores dinámicos por petición como etiquetas de stream en Loki (`stream explosion`), multiplicando miles de veces los archivos chunk e índices.
+> **Trampa común:** Usar `Promise.all(...)` sin `Promise.allSettled` ni timeouts individuales sobre servicios secundarios opcionales: convierte cualquier servicio periférico no crítico en un punto único de fallo para toda la aplicación.
 
 #### Glosario del tema
 
-- **LogQL**: lenguaje de consultas de Grafana Loki para seleccionar streams por etiquetas estáticas y filtrar/extraer campos JSON al vuelo (`| json`).
-- **Stream Cardinality**: número total de combinaciones únicas de labels activas enviadas simultáneamente a un sistema de logs.
+- **Degradación elegante (Graceful Degradation)**: capacidad del sistema para continuar sirviendo su funcionalidad esencial devolviendo datos por defecto u omitiendo secciones secundarias cuando falla una dependencia no crítica.
+- **`Promise.allSettled`**: primitiva estándar de JavaScript que espera todas las promesas indicando individualmente `fulfilled` o `rejected` sin abortar el lote ante el primer rechazo.
 
 #### Ejercicio verificable
 
-En LogQL sobre Grafana Loki, ¿dónde debes buscar un `userId = "u-9921"` que sufrió un error en `orders`?
+¿Por qué `Promise.allSettled` es casi siempre superior a `Promise.all` dentro de un endpoint BFF de inicio o ficha de producto?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Primero seleccionas el stream de baja cardinalidad `{service="orders", level="error"}` y después aplicas filtro en pipeline sobre el JSON del cuerpo: `| json | userId="u-9921"`.
-
-</details>
-
----
-
-### Tema 5: Métricas con `prom-client` y salud del Event Loop · Intermedio · 120 min
-
-> **Problema real:** Un microservicio Node deja de responder a nuevos usuarios durante 4 segundos cada minuto aunque su CPU marca solo 25% en un host de 4 núcleos (`1 núcleo al 100%` ejecutando un parsing JSON gigante bloquea todo el Event Loop sin métricas visibles).
-
-> **Modelo mental:** En Node.js monitorizar únicamente uso global de CPU engaña porque JavaScript corre en un solo hilo: necesitas métricas **RED** (`prom-client` `Histogram` + `Counter` con rutas parametrizadas) combinadas con **Event Loop Lag** (`collectDefaultMetrics` -> `nodejs_eventloop_lag_p99_seconds`) para detectar bloqueos síncronos en segundos.
-
-<details>
-<summary>Capa 1: Versión esencial — Counter / Histogram limpios con `prom-client`</summary>
-
-```js
-// metrics.mjs
-class Counter {
-  constructor() { this.values = new Map(); }
-  inc(labels = {}, n = 1) {
-    const key = JSON.stringify(labels);
-    this.values.set(key, (this.values.get(key) || 0) + n);
-  }
-  get(labels = {}) { return this.values.get(JSON.stringify(labels)) || 0; }
-}
-
-const httpRequests = new Counter();
-httpRequests.inc({ route: '/orders/:id', status: '200' });
-httpRequests.inc({ route: '/orders/:id', status: '500' });
-httpRequests.inc({ route: '/orders/:id', status: '200' });
-
-console.log('200:', httpRequests.get({ route: '/orders/:id', status: '200' }));
-console.log('500:', httpRequests.get({ route: '/orders/:id', status: '500' }));
-```
-
-Activa `collectDefaultMetrics()` en `prom-client` para exponer gratis en `/metrics` métricas vitales de runtime V8/libuv (`process_resident_memory_bytes`, `nodejs_heap_size_used_bytes`, `nodejs_eventloop_lag_seconds` y handles activos).
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Proteger `/metrics` y normalizar rutas</summary>
-
-1. Asegúrate de usar `req.route?.path` (`'/orders/:id'`) en lugar de `req.originalUrl` (`'/orders/83910'`) para evitar explosión de series Prometheus en rutas dinámicas (y usa etiqueta `'/unmatched'` para `404` evitando escaneos aleatorios de bots).
-2. Sirve `/metrics` únicamente dentro de la red interna o puerto de administración separado para no filtrar topología ni tráfico a Internet.
-
-</details>
-
-> **Trampa común:** Usar `req.url` como etiqueta `path` en métricas Express/Fastify: un bot escaneando 100.000 URLs falsas `404` creará 100.000 series temporales y colapsará tu instancia Node y Prometheus.
-
-#### Glosario del tema
-
-- **Event Loop Lag**: retraso medido entre el instante en que un timer debería dispararse y cuando el Event Loop queda libre para atenderlo; indicador directo de código síncrono bloqueante o presión GC.
-- **`collectDefaultMetrics()`**: helper oficial de `prom-client` que instrumenta automáticamente memoria, Garbage Collector y Event Loop de Node.js.
-
-#### Ejercicio verificable
-
-¿Por qué un microservicio Node corriendo en una máquina de 4 vCPU puede sufrir graves timeouts HTTP marcando un `25%` de CPU total del contenedor?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque el hilo único del Event Loop solo puede saturar **1 vCPU completo (`100% / 4 = 25%`)**. Si alguien ejecuta hashing síncrono, compresión pesada sin `Worker` o regex catastrófico (ReDoS), el único núcleo que atiende el Event Loop queda al 100% bloqueando todas las conexiones mientras los otros 3 vCPUs están ociosos.
+Porque en pantallas compuestas (datos de producto + stock + reseñas + recomendaciones personalizadas), la indisponibilidad de reseñas o recomendaciones jamás debería impedir que la ficha de producto cargue con `200 OK` degradando solo el bloque caído.
 
 </details>
 
@@ -313,4 +252,6 @@ Porque el hilo único del Event Loop solo puede saturar **1 vCPU completo (`100%
 
 ## Cierre del módulo
 
-La observabilidad completa en Node.js enlaza OpenTelemetry inicializado antes de los imports HTTP (`--import`), propagación manual/OTel de `traceparent` entre colas Kafka/AMQP, logging JSON rápido y redactado con Pino hacia Loki/ELK sin labels de alta cardinalidad, y métricas `prom-client` que miden tanto latencia p99 HTTP como Event Loop Lag.
+Un borde sólido en microservicios Node.js mantiene un **API Gateway** delgado (auth, rate limit `429`, límites de cuerpo `413`, sanitización de cabeceras), **BFFs** por experiencia sin duplicar lógica de dominio y **agregaciones paralelas** protegidas por timeouts individuales y degradación elegante (`Promise.allSettled`).
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Edge fino, observable y resiliente* en `~/labs/microservicios/m19`. En el [Módulo 20: Node · Mensajería y datos Node](/curso/microservicios/20) tomarás exactamente esta base para construir **Ruta Node · Mensajería y patrones de datos en Node**.

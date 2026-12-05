@@ -55,6 +55,8 @@ flowchart LR
 | 22 | Integración | [Simulacro y formulario](/curso/control-1/22) |
 | 28 | Integración | [Simulacro de examen final](/curso/control-1/28) |
 
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Control del nivel de un tanque**. Crea tu espacio de trabajo con `mkdir -p ~/labs/control-1/m0 && cd ~/labs/control-1/m0` (herramientas base: Cuaderno, Calculadora); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+
 ## Aprende construyendo
 
 ### Tema 1: Cómo está armado cada capítulo · Básico · 30 min
@@ -102,6 +104,9 @@ Respuesta: El Módulo 20 (Respuesta en frecuencia y diagramas de Bode).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m0` · Archivo/entorno `academia-labs/control-1/verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m0` tras completar la preparación inicial del capítulo · Ejecución: `cd academia-labs/control-1`.
+
+
 #### Paso 1 · Prepara el entorno de verificación en Python
 ```python
 # academia-labs/control-1/verificacion.py
@@ -142,3 +147,5 @@ El **Módulo 9** (etapa Experto) cubre la linealización mediante expansión de 
 En ingeniería de control real (robótica, aeroespacial, electrónica de potencia), validar analíticamente la estabilidad antes de simular en código evita destruir actuadores físicos o saturar plantas reales.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Plan de estudio personal con los módulos ordenados* en `~/labs/control-1/m0`. En el [Módulo 1: Complejos](/curso/control-1/1) tomarás exactamente esta base para construir **Números complejos**.

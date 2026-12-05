@@ -2,6 +2,8 @@
 
 **Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64. Todas las capturas se generaron ejecutando los programas con `java Archivo.java` y las transcripciones son literales. Los ejemplos solo usan la biblioteca estándar de Java. En macOS y Windows los comandos son los mismos; los números que dependen del equipo (direcciones, tiempos) cambian.
 
+> **De dónde venimos:** En el [Módulo 0: Computador y terminal](/curso/foundations/0) cerraste *Carpeta de trabajo creada desde terminal con primer programa ejecutado, error diagnosticado y README de evidencia*. Ahora abres `~/labs/foundations/m1` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Pensamiento computacional y programación**.
+
 ## Aprende construyendo
 
 ### Tema 1: Del problema al algoritmo y a los casos de prueba · Básico · 45 min
@@ -243,6 +245,9 @@ Respuesta: no devuelve nada: lanza `IllegalArgumentException` en el envío 2, po
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m1` · Archivo/entorno `Envio.java` · Estado previo: arrancas limpio en `~/labs/foundations/m1` tras completar la preparación inicial del capítulo · Ejecución: `javac Envio.java && java Envio`.
+
+
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/algoritmo` y entra con `cd ~/labs/algoritmo`.
 
@@ -465,6 +470,9 @@ Respuesta: `8`. Antes de esa línea `paquetes` vale `4` por la reasignación ant
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m1` · Archivo/entorno `Variables.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m1` · Ejecución: `javac Variables.java && java Variables`.
+
 
 #### Paso 1 · Prepara la carpeta
 Crea la carpeta `~/labs/variables` y entra con `cd ~/labs/variables`.
@@ -724,6 +732,9 @@ Respuesta: cero veces en ambos casos. El `for` no tiene elementos que recorrer y
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m1` · Archivo/entorno `Tarifa.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m1` · Ejecución: `javac Tarifa.java && java Tarifa`.
+
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/control` y entra con `cd ~/labs/control`.
@@ -1025,6 +1036,9 @@ con `'void' type not allowed here`. Para mostrar el total basta llamar `Costo.mo
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m1` · Archivo/entorno `PruebaPendientes.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m1` · Ejecución: `javac PruebaPendientes.java && java PruebaPendientes`.
+
+
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/funciones` y entra con `cd ~/labs/funciones`. Escribe `Saludo.java` y `UsaSaludo.java` y comprueba qué
 `main` corre en cada caso.
@@ -1284,6 +1298,9 @@ Respuesta: 6 caracteres y 7 bytes, porque la `á` ocupa 2 bytes. `Integer.parseI
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m1` · Archivo/entorno `Representacion.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/foundations/m1` · Ejecución: `javac Representacion.java && java Representacion`.
+
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/representacion` y entra con `cd ~/labs/representacion`.
@@ -1603,6 +1620,9 @@ Respuesta: `entregado`. `Envio b = a;` no copia el envío: las dos variables apu
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m1` · Archivo/entorno `Envio.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/foundations/m1` · Ejecución: `javac Envio.java && java Envio`.
+
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/clases` y entra con `cd ~/labs/clases`.
@@ -1946,6 +1966,9 @@ composición, un atributo con la lista de envíos que transporta.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m1` · Archivo/entorno `Herencia.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/foundations/m1` · Ejecución: `mkdir -p proyecto-presupuesto/src`.
+
+
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/herencia` y entra con `cd ~/labs/herencia`.
 
@@ -2033,3 +2056,5 @@ java proyecto-presupuesto/src/Presupuesto.java
 ```
 
 Salida esperada: `Saldo neto: $1229.50` sin excepciones de aserción.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Calculadora de presupuesto por consola, dividida en funciones, validada con una tabla de casos y documentada* en `~/labs/foundations/m1`. En el [Módulo 2: Datos y algoritmos](/curso/foundations/2) tomarás exactamente esta base para construir **Estructuras de datos, algoritmos y complejidad**.

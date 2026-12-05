@@ -1,36 +1,60 @@
-# Módulo 30: Proyecto integrador: API multi-nube con AWS, Azure y GCP
+# Módulo 30: FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS
 
+> **De dónde venimos:** En el [Módulo 29: Azure y GCP](/curso/cloud/29) cerraste *El mismo archivo subido y recuperado en Blob Storage (Azure) y Cloud Storage (GCP), documentado en una tabla comparativa*. Ahora abres `~/labs/cloud/m30` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS**.
 
 ## Aprende construyendo
 
-
-### Tema 1: Arquitectura multi-nube y portabilidad de conocimiento · Avanzado · 45 min
+### Tema 1: Cost Explorer — costos sintetizados a partir de tu estado real · Avanzado · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: escribir y probar un caso de uso `confirmDelivery` de RutaFlow diseñado contra el puerto `DeliveryRepository` —independiente de AWS, Azure o GCP— y validarlo con un adaptador en memoria antes de conectarlo a proveedores reales. Prerrequisitos: Módulo 5 completo y Node.js.
+Al finalizar este tema podrás: comprobar que el costo sintetizado en Floci con Cost Explorer varía al crear y eliminar un bucket real, en lugar de devolver cifras estáticas inventadas. Prerrequisitos: Módulo 2 completo.
 
-> **Problema real:** Acoplar las reglas de negocio directamente a `@aws-sdk/client-dynamodb`, `@azure/cosmos` o `@google-cloud/firestore` impide correr pruebas unitarias rápidas sin red y convierte cualquier estrategia multi-nube o cambio de base de datos en una reescritura costosa.
+> **Problema real:** Detectar sobrecostos inesperados o recursos huérfanos en la nube sin dominar la agrupación por dimensiones (`SERVICE`, `TAG`, granularidad diaria o mensual) hace que los equipos descubran desviaciones presupuestarias cuando la factura mensual ya cerró.
 
-> **Modelo mental:** La **arquitectura hexagonal (Puertos y Adaptadores)** mantiene el dominio (`confirmDelivery`) y sus contratos (`DeliveryRepository`) libres de SDKs externos; los principios de validación e idempotencia por `commandId` son 100 % portables entre AWS, Azure y GCP aunque cambie la sintaxis de cada adaptador.
+> **Modelo mental:** Cost Explorer lee el inventario vivo de tus recursos mediante enumeradores por servicio (`ResourceUsageEnumerator`), cruza ese uso con el catálogo de tarifas de referencia y agrupa `UnblendedCost` por rango temporal (`Start` inclusivo, `End` exclusivo), granularidad y dimensión.
 
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    A["Principio: #quot;desacoplar productor y consumidor con una cola#quot;"] --> A1["PORTABLE"]
-    B["Sintaxis: aws sqs send-message vs az servicebus queue send"] --> B1["ESPECÍFICO de cada proveedor"]
+#### LA ANALOGÍA
+Cost Explorer es un libro contable que agrupa el consumo real por dimensiones (servicio, tag, fecha) — un contador que revisa qué tenés encendido ahora mismo, no una factura ficticia desconectada de tu estado real.
+
+**Conceptos clave:** `GetCostAndUsage`, enumerador de uso de recursos, agrupación por dimensión.
+
+Cost Explorer en Floci no factura dinero real —obviamente, no hay tarjeta de crédito involucrada—, pero tampoco devuelve números inventados al azar: sintetiza sus respuestas a partir del estado real de tus recursos en Floci, multiplicado por la instantánea de precios incluida del servicio Pricing. Esto significa que si creas una tabla DynamoDB o lanzas una instancia EC2 y luego consultas `GetCostAndUsage`, verás ese recurso reflejado en el desglose de costo — y si lo eliminas, tu próxima consulta lo refleja también. Cada servicio de Floci que quiere participar en este reporte de costos implementa un pequeño componente (`ResourceUsageEnumerator`) que describe qué tiene actualmente en uso; los servicios sin un modelo de precio específico simplemente aparecen en el catálogo con cantidad cero, visibles pero sin costo asociado.
+
+Puedes agrupar y filtrar exactamente como en AWS real: por servicio, por tipo de recurso, por rango de fechas y granularidad (diaria, mensual). Lo que todavía no está implementado son las funcionalidades más avanzadas — previsión de costos futuros, recomendaciones de dimensionamiento, o el cálculo completo de utilización de instancias reservadas y planes de ahorro, que devuelven estructuras vacías o en cero.
+
+**Analogía:** Cost Explorer en Floci es como un contador que revisa exactamente qué máquinas tienes encendidas en tu taller ahora mismo y te dice cuánto costarían según la tarifa de mercado, en vez de mostrarte una factura ficticia desconectada de lo que realmente tienes funcionando.
+
+**¿Por qué es importante?** Practicar la lectura de reportes de costo agrupados por servicio y dimensión —la habilidad central de FinOps— sin el riesgo de generar una factura real mientras aprendes es exactamente el tipo de práctica segura que un emulador local debe ofrecer.
+
+**Practícalo tú:**
+
+```bash
+
+# archivo: src/labs/modulo-29/tema-1-cost-explorer.sh — ejecutar con: bash tema-1-cost-explorer.sh
+aws s3 mb s3://demo-costo-antes 2>/dev/null
+aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
+  --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE
 ```
 
-1. **Principio arquitectónico portable:** El patrón de desacoplar productor y consumidor con una cola (protegiendo contra picos y caídas) se transfiere intacto entre AWS, Azure, GCP o infraestructura propia.
-2. **Sintaxis y CLI específicas del proveedor:** En cambio, los comandos concretos (`aws sqs send-message` frente a `az servicebus queue send`) cambian de nombre, flags y SDK según la nube elegida.
-3. **Estrategia de aprendizaje:** Dominar primero el patrón arquitectónico hace que cambiar de proveedor sea solo cuestión de consultar documentación de sintaxis, no de reaprender ingeniería cloud desde cero.
+En el comando, `--time-period` es la bandera que acota el rango de fechas a analizar; `--granularity` es la bandera que define si el desglose es diario o mensual; `--metrics` es la bandera que elige qué métrica de costo devolver (aquí, costo no combinado); `--group-by` es la bandera que indica por qué dimensión agrupar la respuesta (aquí, por servicio).
+
+**Resultado esperado:** el desglose incluye `S3` con un costo distinto de cero, reflejando el bucket que acabas de crear — la prueba de que Cost Explorer sintetiza sobre tu estado real, no sobre datos inventados.
+
+**Modifica esto:** elimina el bucket con `aws s3 rb s3://demo-costo-antes` y vuelve a consultar `get-cost-and-usage`: confirma que el costo de S3 cambia en la siguiente consulta.
+
+**Cuándo no usarlo:** no uses estos números para decisiones de presupuesto reales; son sintéticos a partir de una instantánea de precios mínima, no una factura real de AWS.
+
+**Cómo crece tu proyecto:** este reporte te permite estimar, mientras desarrollas, cuánto costaría en AWS real la infraestructura que el proyecto va acumulando módulo a módulo.
+
+**Transferencia al proyecto integrador «Cloud local multi-nube»:** Genera el reporte local de costes del entorno de entregas y relaciona sus filas con recursos creados. Etiquétalo como estimación sintetizada: no es una factura ni predice el gasto real.
 
 #### Glosario del tema
-- **Puerto (*Port*):** Interfaz definida por el dominio (`DeliveryRepository`) que declara qué operaciones necesita la lógica de negocio sin revelar cómo se implementan.
-- **Adaptador (*Adapter*):** Implementación concreta de un puerto para un proveedor o entorno específico (en memoria para tests, DynamoDB en AWS, Cosmos DB en Azure o Firestore en GCP).
-- **Idempotencia por `commandId`:** Garantía de que reintentar el mismo comando devuelve el resultado previo sin duplicar efectos secundarios en el repositorio.
+- **`GetCostAndUsage`:** Operación principal de Cost Explorer para consultar costos y uso agregados por periodo, granularidad y dimensiones.
+- **`UnblendedCost`:** Métrica de costo asignada en el momento en que se consume el recurso, sin prorrateos de descuentos por volumen o reservas.
+- **`ResourceUsageEnumerator`:** Componente interno de Floci mediante el cual cada servicio reporta sus recursos activos para sintetizar el cálculo de costo.
 
 </details>
 
@@ -39,386 +63,343 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Trampa común:** Filtrar tipos de respuesta propios del SDK de AWS/Azure/GCP (como `AttributeValue` de DynamoDB) dentro de la interfaz del puerto, o comprobar `findCommandResult(commandId)` después de ejecutar la escritura en lugar de hacerlo antes de confirmar.
-```
-AWS: API Gateway → Lambda → DynamoDB / SQS / S3, protegido con Cognito, desplegado con CloudFormation
-Azure: Functions → Cosmos DB / Service Bus / Blob Storage local
-GCP: Firestore + Cloud Storage + Pub/Sub local (solo lectura)
-```
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m30` · Archivo/entorno `src/labs/modulo-29/tema-1-cost-explorer.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m30` tras completar la preparación inicial del capítulo · Ejecución: `aws s3 mb s3://demo-costo-antes 2>/dev/null`.
 
+
+> **Trampa común:** Tratar la fecha `End` de `--time-period` como inclusiva cuando en AWS Cost Explorer es exclusiva (`Start=2026-01-01,End=2026-02-01` consulta únicamente enero), o usar las cifras sintetizadas locales como si representaran una factura real de AWS con impuestos y transferencia de datos.
 ```bash
-mkdir rutaflow-puertos
-cd rutaflow-puertos
-npm init -y
-npm install --save-dev tsx
-mkdir src tests
+# archivo: src/labs/modulo-29/tema-1-cost-explorer.sh — ejecutar con: bash tema-1-cost-explorer.sh
+aws s3 mb s3://demo-costo-antes 2>/dev/null
+aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
+  --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE
 ```
-
-```ts
-export type ConfirmDeliveryCommand = {
-  shipmentId: string;
-  commandId: string;
-  recipientPin: string;
-};
-
-export type DeliveryResult = {
-  shipmentId: string;
-  commandId: string;
-  status: 'confirmed';
-};
-
-export interface DeliveryRepository {
-  findCommandResult(commandId: string): Promise<DeliveryResult | undefined>;
-  confirm(command: ConfirmDeliveryCommand): Promise<DeliveryResult>;
-}
-
-export async function confirmDelivery(
-  command: ConfirmDeliveryCommand,
-  repository: DeliveryRepository
-): Promise<DeliveryResult> {
-  if (!command.shipmentId) throw new TypeError('shipmentId es obligatorio');
-  if (!/^\d{6}$/.test(command.recipientPin)) {
-    throw new TypeError('recipientPin debe tener 6 dígitos');
-  }
-
-  const previous = await repository.findCommandResult(command.commandId);
-  if (previous) return previous;
-  return repository.confirm(command);
-}
-```
-
-```ts
-import type {
-  ConfirmDeliveryCommand,
-  DeliveryRepository,
-  DeliveryResult
-} from './confirm-delivery';
-
-export class MemoryDeliveryRepository implements DeliveryRepository {
-  private readonly results = new Map<string, DeliveryResult>();
-  confirmCalls = 0;
-
-  async findCommandResult(commandId: string): Promise<DeliveryResult | undefined> {
-    return this.results.get(commandId);
-  }
-
-  async confirm(command: ConfirmDeliveryCommand): Promise<DeliveryResult> {
-    this.confirmCalls += 1;
-    const result: DeliveryResult = {
-      shipmentId: command.shipmentId,
-      commandId: command.commandId,
-      status: 'confirmed'
-    };
-    this.results.set(command.commandId, result);
-    return result;
-  }
-}
-```
-
-```ts
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { confirmDelivery } from '../src/confirm-delivery';
-import { MemoryDeliveryRepository } from '../src/memory-delivery-repository';
-
-const command = {
-  shipmentId: 'env-4471',
-  commandId: 'cmd-001',
-  recipientPin: '837201'
-};
-
-test('confirma una sola vez por commandId', async () => {
-  const repository = new MemoryDeliveryRepository();
-  const first = await confirmDelivery(command, repository);
-  const second = await confirmDelivery(command, repository);
-  assert.deepEqual(second, first);
-  assert.equal(repository.confirmCalls, 1);
-});
-
-test('rechaza un PIN inválido antes de escribir', async () => {
-  const repository = new MemoryDeliveryRepository();
-  await assert.rejects(
-    confirmDelivery({ ...command, recipientPin: '1234' }, repository),
-    /6 dígitos/
-  );
-  assert.equal(repository.confirmCalls, 0);
-});
-```
-
-#### Ejercicio verificable 1
-Guarda los archivos en `src/confirm-delivery.ts`, `src/memory-delivery-repository.ts` y `tests/confirm-delivery.test.ts` dentro de `rutaflow-puertos` y ejecuta la suite de pruebas con `tsx`.
-
-```bash
-npx tsx --test tests/*.test.ts
-```
-
-**Respuesta esperada:** La ejecución finaliza con código de salida `0` reportando `2` pruebas superadas (`confirma una sola vez por commandId` y `rechaza un PIN inválido antes de escribir`) y `0` fallos.
-
-</details>
-
-### Tema 2: Arquitectura interna de cloud local y su uso en CI/CD · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: automatizar pruebas de integración contra motores cloud reales en un flujo efímero de CI/CD con contenedores Floci aislados. Prerrequisitos: Docker, y JDK 21 con Gradle o Node.js según el lenguaje; verifica `java --version` o `node --version`.
-
-> **Problema real:** Ejecutar pruebas de integración contra una cuenta compartida de desarrollo genera colisiones entre ramas paralelas, costos residuales por recursos sin limpiar y falsos negativos cuando dos pipelines modifican el mismo bucket o tabla al mismo tiempo.
-
-> **Modelo mental:** En CI/CD, un emulador con motores reales funciona como un **sandbox efímero por ejecución**: el script levanta el contenedor (`docker run`), espera el endpoint de salud (`_floci/health`), valida contra motores reales (PostgreSQL, ECS, Lambda en Docker) y destruye el contenedor con `trap ... EXIT` al terminar.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    A["RDS (cloud local)"] --> A1["PostgreSQL REAL corriendo"]
-    B["ECS (cloud local)"] --> B1["contenedores Docker REALES"]
-    C["Lambda (cloud local)"] --> C1["runtime REAL en contenedor Docker"]
-```
-
-1. **Motores reales detrás del endpoint emulado:** En cloud local (Floci), las llamadas de control traducen los servicios AWS a procesos reales: `RDS` levanta un PostgreSQL real, `ECS` ejecuta contenedores Docker reales y `Lambda` corre tu código dentro de un runtime real en contenedor.
-2. **Fidelidad en pruebas de integración:** Como las consultas SQL, las variables de entorno y el aislamiento del contenedor se ejecutan en motores genuinos y no en simulaciones en memoria, los errores de sintaxis, timeouts y drivers aparecen antes de llegar a AWS.
-3. **Uso directo en CI/CD:** Puedes ejecutar toda tu suite contra el mismo entorno local en cada Pull Request sin cuentas compartidas ni costos de nube.
-
-#### Glosario del tema
-- **Healthcheck (`/_floci/health`):** Endpoint HTTP de verificación que confirma cuándo el emulador y sus servicios internos están listos para recibir llamadas CLI/SDK.
-- **`trap ... EXIT`:** Mecanismo de Bash que garantiza la detención y limpieza del contenedor de pruebas aunque un comando intermedio aborte con error (`set -euo pipefail`).
-- **Motor real en contenedor:** Ejecución de procesos reales (PostgreSQL, Lambda runtime, contenedores ECS) en lugar de respuestas mockeadas en memoria.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Ejecutar `aws s3 mb` inmediatamente después de `docker run -d` sin esperar a que `/_floci/health` responda HTTP 200, u olvidar el `trap` de limpieza dejando contenedores huérfanos bloqueando el puerto `4566` en runners autoalojados.
-
-```bash
-mkdir ejemplo-ci && cd ejemplo-ci
-```
-
-Crea el archivo `ci-integracion.sh`:
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-NOMBRE=floci-ci-$$
-docker run -d --rm --name "$NOMBRE" -p 4566:4566 floci/floci:2.2.0 > /dev/null
-trap 'docker stop "$NOMBRE" > /dev/null; echo "limpieza: $NOMBRE detenido"' EXIT
-for intento in $(seq 1 30); do
-  curl -sf http://localhost:4566/_floci/health > /dev/null && break
-  sleep 1
-done
-export AWS_ENDPOINT_URL=http://localhost:4566 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1
-aws s3 mb "s3://ci-evidencias-$$"
-aws s3 ls | grep -q "ci-evidencias-$$" && echo "prueba de integración: ok"
-```
-
-```bash
-bash ci-integracion.sh
-```
-
-#### Ejercicio verificable 2
-Ejecuta `bash ci-integracion.sh` y comprueba inmediatamente después con `docker ps` que no quedó ningún contenedor `floci-ci-*` residual en ejecución.
-
-```bash
-bash ci-integracion.sh && docker ps --filter "name=floci-ci-" --format "{{.Names}}"
-```
-
-**Respuesta esperada:** El script imprime `prueba de integración: ok` seguido de `limpieza: floci-ci-... detenido`, y el comando `docker ps` final no devuelve ninguna línea (limpieza garantizada).
-
-</details>
-
-### Tema 3: Migración desde otros emuladores, y límites de un emulador · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: levantar Floci con un único `docker-compose.yml` unificando emulación multi-nube y comprobar en vivo un límite real documentado en vez de asumir paridad total con los proveedores en producción. Prerrequisitos: Módulo 30 completo.
-
-> **Problema real:** Mantener múltiples emuladores independientes (LocalStack, Azurite y gcloud emulators) consume mucha memoria, fragmenta los scripts de arranque y suele generar falsa seguridad cuando los equipos asumen que el emulador reproduce el 100 % de políticas IAM, latencias y cuotas reales.
-
-> **Modelo mental:** Un emulador unificado acelera el **desarrollo local y la validación de contratos SDK** de AWS, Azure y GCP desde un único punto de entrada, pero siempre existe una **frontera de paridad documentada** (cuotas, IAM estricto, planos de datos específicos) que debe validarse en entornos cloud de staging antes de producción.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    A["LocalStack + Azurite + gcloud emulators (3 herramientas separadas)"] -->|migración| B["cloud local (1 único endpoint, AWS + Azure + GCP)"]
-```
-
-1. **Consolidación de herramientas fragmentadas:** En lugar de instalar, configurar puertos y mantener versiones compatibles de tres emuladores separados (`LocalStack` para AWS, `Azurite` para Azure y los emuladores de `gcloud` para GCP), migras hacia un único entorno local.
-2. **Un solo endpoint multi-nube:** Cloud local expone servicios de AWS, Azure y GCP detrás de un punto de entrada unificado, simplificando `docker compose`, scripts de CI y la incorporación de nuevos desarrolladores.
-3. **Conciencia de límites:** Aun consolidando el desarrollo diario y las pruebas de contrato, sigues validando en la nube real los límites físicos, cuotas, latencias y permisos IAM finos que ningún emulador reproduce al 100 %.
-
-#### Glosario del tema
-- **Endpoint unificado multi-nube:** Punto único de acceso local que expone superficies compatibles con APIs de AWS, Azure y GCP desde una sola instancia.
-- **Límite de paridad:** Diferencia documentada entre un servicio emulado localmente y su homólogo gestionado en la nube real (por ejemplo, evaluación IAM estricta o tiempos de aprovisionamiento).
-- **Consolidación de stack:** Sustitución de múltiples contenedores emuladores heterogéneos por una única configuración declarativa de `docker-compose.yml`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Asumir que porque una operación no falla por permisos IAM en el emulador local tampoco fallará en AWS/Azure/GCP real, o conservar variables `AWS_ENDPOINT_URL` / `AZURITE_*` de emuladores previos apuntando a puertos antiguos tras migrar a `eval $(floci env)`.
 
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
 ```
 
 ```bash
-docker compose up -d
-eval $(floci env)
-aws s3 mb s3://demo-multi-nube
+aws s3 mb s3://demo-costo-antes
+aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
+  --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE
+```
+
+#### Ejercicio verificable 1
+Elimina el bucket `s3://demo-costo-antes` y vuelve a consultar `get-cost-and-usage` agrupando por `SERVICE` para verificar el cambio respecto al reporte anterior con el bucket activo.
+
+```bash
+aws s3 rb s3://demo-costo-antes
+aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
+  --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE \
+  --query 'ResultsByTime[0].Groups[].{Servicio:Keys[0],Monto:Metrics.UnblendedCost.Amount}' --output table
+```
+
+**Respuesta esperada:** Tras eliminar el bucket, la tabla devuelta refleja la actualización de estado (el servicio S3 desaparece o reduce su `Monto` frente a la consulta previa con el bucket creado), confirmando el vínculo directo con el inventario vivo.
+
+</details>
+
+### Tema 2: Pricing — catálogo de tarifas de referencia · Avanzado · 35 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: consultar el catálogo de tarifas de referencia en AWS Pricing que el Tema 1 utiliza internamente para sintetizar el costo de la infraestructura de RutaFlow. Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Calcular presupuestos de arquitectura buscando precios manualmente en páginas web por cada región introduce errores humanos e impide automatizar estimaciones de costo dentro de pipelines de Infraestructura como Código (FinOps *shift-left*).
+
+> **Modelo mental:** El servicio AWS Pricing expone una base consultable de SKUs y atributos técnicos (`describe-services`, `get-products`) donde filtras por código de servicio y condiciones `TERM_MATCH` (por ejemplo, `instanceType` y `regionCode`) para recuperar el documento JSON con la tarifa unitaria.
+
+#### Glosario del tema
+- **`ServiceCode`:** Identificador canónico de servicio en el catálogo de precios de AWS (por ejemplo, `AmazonEC2`, `AmazonS3`, `AmazonRDS`).
+- **`TERM_MATCH`:** Tipo de filtro de `get-products` que exige coincidencia exacta entre un atributo del producto y el valor especificado.
+- **`PriceList`:** Lista de documentos JSON devueltos por Pricing que combinan atributos técnicos del SKU con sus términos de precio (*OnDemand* / *Reserved*).
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m30` · Archivo/entorno `src/labs/modulo-29/tema-2-pricing.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m30` · Ejecución: `aws pricing describe-services --service-code AmazonEC2`.
+
+
+> **Trampa común:** Invocar la API de AWS Pricing en regiones como `eu-west-1` o `sa-east-1` en AWS real (el endpoint del catálogo solo vive en `us-east-1` y `ap-south-1`, aunque consultes tarifas de cualquier `regionCode`), o pasar filtros con nombres de campo incorrectos como `region` en lugar de `regionCode`.
+```bash
+# archivo: src/labs/modulo-29/tema-2-pricing.sh — ejecutar con: bash tema-2-pricing.sh
+aws pricing describe-services --service-code AmazonEC2
+aws pricing get-products --service-code AmazonEC2 \
+  --filters 'Type=TERM_MATCH,Field=instanceType,Value=t3.micro' 'Type=TERM_MATCH,Field=regionCode,Value=us-east-1' \
+  --query 'PriceList[0]' --output text
+```
+
+```bash
+mkdir ejemplo && cd ejemplo && floci start
+```
+
+```bash
+aws pricing describe-services --service-code AmazonEC2
+aws pricing get-products --service-code AmazonEC2 \
+  --filters 'Type=TERM_MATCH,Field=instanceType,Value=t3.micro' 'Type=TERM_MATCH,Field=regionCode,Value=us-east-1' \
+  --query 'PriceList[0]' --output text
+```
+
+#### Ejercicio verificable 2
+Consulta el SKU de `t3.micro` en `us-east-1` y extrae del JSON devuelto el `sku`, `vcpu`, `memory` y `regionCode` para verificar los metadatos del catálogo de tarifas.
+
+```bash
+aws pricing get-products --service-code AmazonEC2 \
+  --filters 'Type=TERM_MATCH,Field=instanceType,Value=t3.micro' 'Type=TERM_MATCH,Field=regionCode,Value=us-east-1' \
+  --query 'PriceList[0]' --output text | python3 -c "import sys,json; p=json.load(sys.stdin)['product']; print(p['sku'], p['attributes'].get('vcpu'), p['attributes'].get('memory'), p['attributes'].get('regionCode'))"
+```
+
+**Respuesta esperada:** La salida imprime el identificador `sku` seguido de los atributos técnicos de la instancia (por ejemplo `2 1 GiB us-east-1`), comprobando la estructura consultable de `PriceList`.
+
+</details>
+
+### Tema 3: BCM Data Exports — reportes de costo en formato estándar · Avanzado · 35 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: generar el reporte de costo de RutaFlow en formato Parquet bajo el esquema abierto FOCUS 1.2 mediante BCM Data Exports para integrarlo con herramientas externas de FinOps. Prerrequisitos: Temas 1-2 de este módulo.
+
+> **Problema real:** Cada proveedor cloud (AWS CUR, Azure Exports, GCP Billing Export) entrega sus datos de facturación con columnas, nombres y granularidades incompatibles, obligando a los equipos FinOps a mantener tuberías ETL frágiles para consolidar el gasto multi-nube.
+
+> **Modelo mental:** BCM Data Exports actúa como un canal de publicación programada hacia S3 que normaliza el consumo en archivos columnares **Parquet** conformes a **FOCUS 1.2** (generados en Floci por el sidecar DuckDB `floci-duck`), transitando por `INITIATION_IN_PROCESS` hasta `DELIVERY_SUCCESS`.
+
+#### LA ANALOGÍA
+Exportar es pedirle al contador que entregue el reporte siempre en el mismo formato estándar de la industria, no un PDF de formato libre que cada quien interpreta distinto.
+
+**Conceptos clave:** `CreateExport`, formato Parquet, esquema FOCUS, ciclo de vida de ejecución.
+
+BCM Data Exports resuelve la necesidad de sacar tus datos de costo hacia un formato estándar que herramientas de analítica externas puedan consumir directamente: creas una exportación (`CreateExport`) especificando un destino S3 y un formato de salida —Parquet es el único formato de emisión implementado actualmente en Floci—, y el servicio genera archivos siguiendo el esquema FOCUS 1.2 (FinOps Open Cost and Usage Specification), un estándar de la industria para reportes de costo que no es exclusivo de AWS. Cada ejecución exitosa transiciona de `INITIATION_IN_PROCESS` a `DELIVERY_SUCCESS` (o `DELIVERY_FAILURE`), y produce un archivo Parquet real en tu bucket S3 mediante el mismo motor DuckDB sidecar (`floci-duck`) que ya conociste con Athena en el Módulo 19.
+
+Un detalle importante: aunque le pasas una consulta SQL en `DataQuery.QueryStatement`, Floci no evalúa ese SQL —lo almacena fielmente para que tu código de infraestructura funcione sin cambios, pero la forma de salida real está determinada por el esquema FOCUS incluido, no por tu consulta personalizada.
+
+**Analogía:** BCM Data Exports es como pedirle a tu contador que te entregue el reporte financiero siempre en el mismo formato estándar de la industria, en vez de un PDF con formato libre que cada quien interpreta distinto: la estandarización es lo que permite que herramientas externas lo procesen automáticamente sin adaptación caso por caso.
+
+**¿Por qué es importante?** El esquema FOCUS es un estándar cada vez más adoptado en la industria de FinOps precisamente porque permite comparar costos entre proveedores de nube distintos con el mismo formato — practicar su generación aquí te familiariza con un formato que vas a encontrar en herramientas de análisis de costo reales.
+
+**Practícalo tú:**
+
+```bash
+
+# archivo: src/labs/modulo-29/tema-3-bcm-export.sh — ejecutar con: bash tema-3-bcm-export.sh
+aws s3 mb s3://demo-facturacion
+aws bcm-data-exports create-export --export \
+  '{"Name":"demo-reporte","DataQuery":{"QueryStatement":"SELECT * FROM COST_AND_USAGE_REPORT"},"DestinationConfigurations":{"S3Destination":{"S3Bucket":"demo-facturacion","S3Prefix":"focus","S3Region":"us-east-1","S3OutputConfigurations":{"Format":"PARQUET","Compression":"PARQUET","OutputType":"CUSTOM","Overwrite":"OVERWRITE_REPORT"}}},"RefreshCadence":{"Frequency":"SYNCHRONOUS"}}'
+aws s3 ls s3://demo-facturacion/focus/ --recursive
+```
+
+`--export` es la bandera que recibe el objeto JSON completo que describe la exportación: nombre, consulta, destino S3 y formato de salida — es el único argumento del comando, pero concentra toda la configuración.
+
+**Resultado esperado:** `create-export` devuelve un `ExportArn`; `s3 ls` muestra un archivo `.parquet` real generado por el motor DuckDB sidecar, siguiendo el esquema FOCUS 1.2.
+
+**Modifica esto:** cambia `"Format"` a `"CSV"` y confirma que `create-export` falla con `ValidationException` — solo Parquet está implementado en Floci hoy.
+
+**Cuándo no usarlo:** no esperes que el `QueryStatement` que pasaste filtre el contenido del reporte; Floci lo almacena pero no lo evalúa, la salida siempre sigue el esquema FOCUS completo.
+
+**Cómo crece tu proyecto:** este export es el que El proyecto enviaría a una herramienta externa de FinOps para comparar su costo en AWS, Azure y GCP con el mismo formato estándar.
+
+**Transferencia al proyecto integrador «Cloud local multi-nube»:** Exporta el coste de laboratorio y valida columnas, moneda y periodo antes de agregarlo. Una fila con unidad distinta debe detectarse en vez de sumarse silenciosamente al total.
+
+#### Glosario del tema
+- **FOCUS 1.2 (*FinOps Open Cost and Usage Specification*):** Especificación abierta e inter-proveedor para normalizar columnas, monedas, recursos y etiquetas de facturación cloud.
+- **Formato Parquet:** Formato columnar comprimido optimizado para lecturas analíticas rápidas desde Athena, DuckDB o Spark sin escanear columnas innecesarias.
+- **Estado de ejecución (`DELIVERY_SUCCESS`):** Marcador del ciclo de vida en BCM Data Exports que confirma que el archivo de exportación se escribió correctamente en el destino S3.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m30` · Archivo/entorno `src/labs/modulo-29/tema-3-bcm-export.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m30` · Ejecución: `aws s3 mb s3://demo-facturacion`.
+
+
+> **Trampa común:** Especificar `"Format":"CSV"` cuando Floci únicamente soporta emisión `"PARQUET"` (provocando `ValidationException`), asumir que `DataQuery.QueryStatement` aplica filtros personalizados en Floci cuando solo se persiste para compatibilidad, o apuntar `S3Bucket` a un bucket que aún no existe.
+```bash
+# archivo: src/labs/modulo-29/tema-3-bcm-export.sh — ejecutar con: bash tema-3-bcm-export.sh
+aws s3 mb s3://demo-facturacion
+aws bcm-data-exports create-export --export \
+  '{"Name":"demo-reporte","DataQuery":{"QueryStatement":"SELECT * FROM COST_AND_USAGE_REPORT"},"DestinationConfigurations":{"S3Destination":{"S3Bucket":"demo-facturacion","S3Prefix":"focus","S3Region":"us-east-1","S3OutputConfigurations":{"Format":"PARQUET","Compression":"PARQUET","OutputType":"CUSTOM","Overwrite":"OVERWRITE_REPORT"}}},"RefreshCadence":{"Frequency":"SYNCHRONOUS"}}'
+aws s3 ls s3://demo-facturacion/focus/ --recursive
+```
+
+```bash
+aws s3 mb s3://demo-facturacion
+aws bcm-data-exports create-export --export \
+  '{"Name":"demo-reporte","DataQuery":{"QueryStatement":"SELECT * FROM COST_AND_USAGE_REPORT"},"DestinationConfigurations":{"S3Destination":{"S3Bucket":"demo-facturacion","S3Prefix":"focus","S3Region":"us-east-1","S3OutputConfigurations":{"Format":"PARQUET","Compression":"PARQUET","OutputType":"CUSTOM","Overwrite":"OVERWRITE_REPORT"}}},"RefreshCadence":{"Frequency":"SYNCHRONOUS"}}'
+aws s3 ls s3://demo-facturacion/focus/ --recursive
 ```
 
 #### Ejercicio verificable 3
-Verifica el estado de salud del endpoint unificado en `http://localhost:4566/_floci/health` y lista el bucket `demo-multi-nube` para confirmar que las variables exportadas por `eval $(floci env)` apuntan al contenedor activo.
+Lista las exportaciones registradas en BCM Data Exports, consulta el historial de ejecuciones del primer export y verifica la existencia del archivo `.parquet` generado en S3.
 
 ```bash
-curl -fsS http://localhost:4566/_floci/health
-aws s3 ls | grep demo-multi-nube
+EXPORT_ARN=$(aws bcm-data-exports list-exports --query 'Exports[0].ExportArn' --output text)
+aws bcm-data-exports list-executions --export-arn "$EXPORT_ARN" \
+  --query 'Executions[].{Id:ExecutionId,Estado:ExecutionStatus.StatusCode}'
+aws s3 ls s3://demo-facturacion/focus/ --recursive | grep '\.parquet$'
 ```
 
-**Respuesta esperada:** El endpoint `/_floci/health` devuelve una respuesta JSON saludable (`200 OK`) y `aws s3 ls` muestra el bucket `demo-multi-nube` creado en el entorno unificado.
+**Respuesta esperada:** `list-executions` muestra `Estado: "DELIVERY_SUCCESS"` para la ejecución generada y `aws s3 ls` lista al menos un archivo terminado en `.parquet` bajo el prefijo `focus/`.
 
 </details>
 
-### Tema 4: Testcontainers — pruebas de integración automatizadas · Avanzado · 45 min
+### Tema 4: Resource Groups Tagging API — descubrimiento centralizado por etiqueta · Avanzado · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: aislar suites de pruebas de integración desde cero usando los módulos oficiales de Testcontainers para Floci (`FlociContainer`) en Java o Node.js, sin puertos fijos ni estado compartido entre ejecuciones. Prerrequisitos: Docker, y JDK 21 con Gradle o Node.js según el lenguaje; verifica `java --version` o `node --version`.
+Al finalizar este tema podrás: etiquetar recursos de dos servicios distintos con `Proyecto=rutaflow` (y `Proyecto=demo`) y descubrirlos en una sola consulta transversal mediante Resource Groups Tagging API. Prerrequisitos: Módulos 2 y 4.
 
-> **Problema real:** Ejecutar suites de integración contra un servidor Floci único y persistente en el puerto `4566` filtra buckets y registros creados por pruebas anteriores y provoca fallos por conflicto de puertos cuando varias suites corren en paralelo en CI.
+> **Problema real:** Cuando una plataforma acumula recursos repartidos entre S3, DynamoDB, SQS, Lambda y EC2, auditar qué pertenece a cada proyecto o detectar recursos huérfanos consultando la API de cada servicio por separado resulta lento y propenso a omisiones.
 
-> **Modelo mental:** Testcontainers acopla un contenedor Floci limpio al ciclo de vida de cada suite (`@Container static` en JUnit 5 o `beforeAll`/`afterAll` en Jest), asigna un puerto dinámico aleatorio expuesto vía `floci.getEndpoint()` y destruye el contenedor al concluir las pruebas.
+> **Modelo mental:** Resource Groups Tagging API actúa como un índice transversal por etiqueta sobre toda la cuenta: `tag-resources` asocia pares clave-valor a listas de ARNs de cualquier servicio, y `get-resources` / `get-tag-keys` / `get-tag-values` permiten consultar e inventariar recursos heterogéneos con una sola llamada.
 
 #### LA ANALOGÍA
-El módulo gestiona ciclo de vida como un técnico que prepara y limpia el laboratorio.
+Un tag es una etiqueta contable que conecta un recurso con su responsable o proyecto; Resource Groups Tagging API es la búsqueda universal que cruza todos los servicios a la vez.
 
-**Conceptos clave:** módulo Testcontainers oficial por lenguaje, ciclo de vida gestionado automáticamente, sin puerto fijo ni contenedor persistente entre suites.
+**Conceptos clave:** `TagResources`, `GetResources`, filtro de tipo de recurso, ARN arbitrario.
 
-Floci publica módulos Testcontainers propios para los lenguajes SDK principales: `io.floci:testcontainers-floci` en Maven Central (Java) y `@floci/testcontainers` en npm (Node.js/TypeScript); también hay versiones para Python y .NET. Cada módulo expone una clase `FlociContainer` que envuelve la imagen `floci/floci:latest`: al arrancar, espera a que el puerto 4566 esté listo dentro del contenedor y expone cuatro métodos — `getEndpoint()`, `getRegion()`, `getAccessKey()` y `getSecretKey()` — que se pasan directamente al cliente del SDK que estés probando, sin variables de entorno ni configuración manual del endpoint.
+Ya has etiquetado recursos individualmente en varios módulos de este curso — un bucket S3 aquí, una tabla DynamoDB allá. Resource Groups Tagging API resuelve el problema de descubrir todos tus recursos etiquetados de una forma específica, sin importar a qué servicio pertenecen, con una sola consulta: `GetResources` con un filtro como `Key=Environment,Values=dev` te devuelve una lista de ARNs de cualquier servicio —Lambda, EC2, S3, lo que sea— que tenga esa etiqueta, algo que de otra forma requeriría consultar cada servicio por separado y cruzar los resultados tú mismo.
 
-La diferencia frente a levantar Floci con `floci start` o Docker Compose (como hiciste en el resto del track) es el ciclo de vida: Testcontainers arranca un contenedor Floci **nuevo y aislado** para cada suite de pruebas (o para toda la sesión de pruebas, según el scope que elijas) y lo destruye automáticamente al terminar. Esto elimina dos problemas típicos de compartir un único Floci de larga duración entre suites de test: estado que se filtra de una prueba a otra (un bucket creado en el test A todavía existe cuando corre el test B), y conflictos de puerto cuando varias suites corren en paralelo (Testcontainers asigna un puerto de host aleatorio y disponible en cada arranque, expuesto vía `getEndpoint()`).
+El servicio acepta ARNs de recursos completamente arbitrarios —no valida que el recurso exista realmente en otro servicio emulado antes de aceptar sus etiquetas—, lo que lo hace útil incluso para etiquetar conceptualmente recursos que gestionas fuera de Floci. `GetTagKeys` y `GetTagValues` te permiten además descubrir qué claves y valores de etiqueta existen actualmente en tu cuenta, útil para auditar consistencia de tu esquema de etiquetado (¿todo el mundo usa `Environment` o algunos usan `env`?).
 
-**Ejemplo en Java (JUnit 5):**
+**Analogía:** Resource Groups Tagging API es como un sistema de búsqueda universal en un edificio de oficinas que te permite preguntar "muéstrame todo lo etiquetado como 'urgente'", sin importar si está en el departamento de finanzas, recursos humanos o logística — una sola pregunta que cruza todos los departamentos a la vez.
 
-```java
-import io.floci.testcontainers.FlociContainer;
-import org.junit.jupiter.api.Test;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
-import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
-import software.amazon.awssdk.regions.Region;
-import software.amazon.awssdk.services.s3.S3Client;
+**¿Por qué es importante?** A medida que una cuenta crece a decenas o cientos de recursos repartidos entre múltiples servicios, tener una forma centralizada de descubrimiento por etiqueta —en vez de recordar consultar cada servicio individualmente— es lo que hace posible auditorías de costo, seguridad o cumplimiento a escala.
 
-import java.net.URI;
+**Practícalo tú:**
 
-import static org.assertj.core.api.Assertions.assertThat;
+```bash
 
-@Testcontainers
-class S3IntegrationTest {
-
-    @Container
-    static FlociContainer floci = new FlociContainer();
-
-    @Test
-    void shouldCreateBucket() {
-        S3Client s3 = S3Client.builder()
-                .endpointOverride(URI.create(floci.getEndpoint()))
-                .region(Region.of(floci.getRegion()))
-                .credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(floci.getAccessKey(), floci.getSecretKey())))
-                .forcePathStyle(true)
-                .build();
-
-        s3.createBucket(b -> b.bucket("my-bucket"));
-
-        assertThat(s3.listBuckets().buckets())
-                .anyMatch(b -> b.name().equals("my-bucket"));
-    }
-}
+# archivo: src/labs/modulo-29/tema-4-tagging.sh — ejecutar con: bash tema-4-tagging.sh
+aws resourcegroupstaggingapi tag-resources \
+  --resource-arn-list arn:aws:s3:::demo-facturacion --tags Proyecto=demo
+aws resourcegroupstaggingapi tag-resources \
+  --resource-arn-list arn:aws:dynamodb:us-east-1:000000000000:table/demo-entregas --tags Proyecto=demo
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=demo
 ```
 
-**Ejemplo en Node.js (Jest):**
+`--resource-arn-list` es la bandera que indica a qué recurso (o recursos, separados por espacio) aplicar las etiquetas; `--tags` es la bandera con los pares clave-valor a asignar; en la consulta, `--tag-filters` es la bandera que acota la búsqueda a los recursos que tengan la etiqueta indicada.
 
-```typescript
-import { FlociContainer } from "@floci/testcontainers";
-import { S3Client, CreateBucketCommand, ListBucketsCommand } from "@aws-sdk/client-s3";
+**Resultado esperado:** `get-resources` devuelve ambos ARNs —el del bucket S3 y el de la tabla DynamoDB— en una sola respuesta, aunque pertenecen a servicios completamente distintos.
 
-describe("S3", () => {
-    let floci: FlociContainer;
+**Modifica esto:** usa `get-tag-keys` y `get-tag-values` para auditar qué claves y valores de etiqueta existen en tu cuenta, y confirma que `Proyecto`/`demo` aparece en ambos listados.
 
-    beforeAll(async () => {
-        floci = await new FlociContainer().start();
-    });
+**Cuándo no usarlo:** no confíes en `tag-resources` para validar que el recurso existe realmente; acepta ARNs arbitrarios sin verificar el servicio referenciado.
 
-    afterAll(async () => {
-        await floci.stop();
-    });
+**Cómo crece tu proyecto:** esta etiqueta común permite auditar de un vistazo todos los recursos que pertenecen al proyecto integrador, sin importar el servicio.
 
-    it("should create and list a bucket", async () => {
-        const s3 = new S3Client({
-            endpoint: floci.getEndpoint(),
-            region: floci.getRegion(),
-            credentials: {
-                accessKeyId: floci.getAccessKey(),
-                secretAccessKey: floci.getSecretKey(),
-            },
-            forcePathStyle: true,
-        });
+#### Glosario del tema
+- **ARN (*Amazon Resource Name*):** Identificador único canónico de un recurso en AWS (`arn:aws:servicio:region:cuenta:recurso`) usado como clave en Tagging API.
+- **Tagging Taxonómico:** Convención uniforme de claves y valores (por ejemplo, `Proyecto`, `Environment`, `Owner`) que habilita atribución de costos y gobierno automático.
+- **`GetResources`:** Operación centralizada que devuelve todos los ARNs coincidentes con un filtro `--tag-filters` sin consultar servicio por servicio.
 
-        await s3.send(new CreateBucketCommand({ Bucket: "my-bucket" }));
+</details>
 
-        const { Buckets } = await s3.send(new ListBucketsCommand({}));
-        expect(Buckets?.some(b => b.Name === "my-bucket")).toBe(true);
-    });
-});
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m30` · Archivo/entorno `src/labs/modulo-29/tema-4-tagging.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m30` · Ejecución: `aws resourcegroupstaggingapi tag-resources \`.
+
+
+> **Trampa común:** Dar por hecho que `tag-resources` valida la existencia real del recurso en el servicio destino (acepta ARNs arbitrarios o mal escritos sin error), o usar variantes inconsistentes como `Proyecto` frente a `proyecto` o `env` frente a `Environment`, rompiendo los filtros y la atribución de costos.
+```bash
+# archivo: src/labs/modulo-29/tema-4-tagging.sh — ejecutar con: bash tema-4-tagging.sh
+aws resourcegroupstaggingapi tag-resources \
+  --resource-arn-list arn:aws:s3:::demo-facturacion --tags Proyecto=demo
+aws resourcegroupstaggingapi tag-resources \
+  --resource-arn-list arn:aws:dynamodb:us-east-1:000000000000:table/demo-entregas --tags Proyecto=demo
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=demo
 ```
 
-Fíjate en el patrón compartido por los dos lenguajes: el contenedor se declara una sola vez con alcance de clase o de suite (`@Container static` en Java, `beforeAll`/`afterAll` en Jest), no dentro de cada test individual — arrancar un contenedor Docker por cada test sería innecesariamente lento. El módulo Go equivalente (`testcontainers-floci-go`) está en desarrollo activo en el momento de escribir esto; para Go, sigue usando el patrón manual del Módulo 1 (`floci start` + variables de entorno) en tus pruebas de integración.
-
-**Analogía:** un Floci levantado con `floci start` para desarrollo diario es como la cocina de tu propia casa: siempre está ahí, acumula lo que vas dejando en ella entre una comida y otra. Un Floci gestionado por Testcontainers es como una cocina de alquiler por horas que llega completamente limpia y vacía para cada evento, y se desmonta por completo al terminar — ideal precisamente porque ninguna prueba puede heredar por accidente algo que dejó la prueba anterior.
-
-**¿Por qué es importante?** Los módulos Testcontainers oficiales convierten "prueba de integración contra Floci" en una línea de configuración dentro del propio código de test, sin depender de que un Floci externo esté corriendo de antemano (ni en tu máquina ni en el runner de CI) ni de gestionar manualmente su ciclo de vida — el mismo patrón que ya usaste conceptualmente en el Módulo 9 al mencionar CI/CD, pero ahora con el contenedor arrancando y destruyéndose automáticamente alrededor de cada suite.
-
-**Diagrama:**
-
-```mermaid
-flowchart TD
-    subgraph SIN["Sin Testcontainers"]
-        S1["CI arranca Floci manualmente"] --> S2["corren las suites"] --> S3["CI apaga Floci manualmente"]
-        S3 -.-> N1["estado compartido entre suites, puerto fijo, arranque/apagado a mano"]
-    end
-    subgraph CON["Con Testcontainers"]
-        A1["Suite A: FlociContainer.start()"] --> A2["prueba"] --> A3["stop() (aislado, puerto aleatorio)"]
-        B1["Suite B: FlociContainer.start()"] --> B2["prueba"] --> B3["stop() (aislado, puerto aleatorio)"]
-    end
+```bash
+mkdir ejemplo && cd ejemplo && floci start
 ```
+
+```bash
+aws resourcegroupstaggingapi tag-resources \
+  --resource-arn-list arn:aws:s3:::demo-facturacion --tags Proyecto=rutaflow
+aws resourcegroupstaggingapi tag-resources \
+  --resource-arn-list arn:aws:dynamodb:us-east-1:000000000000:table/ShipmentEvents --tags Proyecto=rutaflow
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=rutaflow
+```
+
+#### Ejercicio verificable 4
+Audita el catálogo de claves y valores de etiquetas de la cuenta usando `get-tag-keys` y `get-tag-values` y lista únicamente las etiquetas cuyo valor para `Proyecto` sea `rutaflow`.
+
+```bash
+aws resourcegroupstaggingapi get-tag-keys --query 'TagKeys'
+aws resourcegroupstaggingapi get-tag-values --key Proyecto --query 'TagValues'
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=rutaflow \
+  --query 'ResourceTagMappingList[].ResourceARN'
+```
+
+**Respuesta esperada:** `get-tag-keys` incluye `"Proyecto"`, `get-tag-values` devuelve los valores distintos (`"demo"`, `"rutaflow"`), y `get-resources` lista en una sola respuesta los ARNs de S3 y DynamoDB etiquetados con `Proyecto=rutaflow`.
+
+</details>
+
+### Tema 5: STS en profundidad — identidad temporal y aislamiento multi-cuenta · Avanzado · 35 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: confirmar con STS en qué cuenta simulada opera tu sesión antes de desplegar infraestructura y comprobar el aislamiento real entre dos cuentas distintas. Prerrequisitos: Módulo 7 completo.
+
+> **Problema real:** Mantener credenciales permanentes de amplio alcance en estaciones de trabajo o ejecutar despliegues en la cuenta equivocada (producción en vez de staging) causa incidentes graves de seguridad, contaminación de datos y costos no autorizados.
+
+> **Modelo mental:** AWS STS (*Security Token Service*) emite credenciales temporales acotadas por rol y expiración (`AssumeRole`), expone `GetCallerIdentity` como verificación de identidad sin efectos secundarios, y en Floci resuelve el aislamiento por cuenta directamente desde cada `AWS_ACCESS_KEY_ID` de 12 dígitos.
+
+#### LA ANALOGÍA
+`GetCallerIdentity` es mostrar tu credencial actual; `AssumeRole` es cambiar de pase temporalmente, con un alcance distinto al tuyo.
+
+**Conceptos clave:** `GetCallerIdentity`, `AssumeRole`, resolución de cuenta por AKID de 12 dígitos.
+
+Ya usaste STS de forma implícita en el Módulo 7 al hablar de roles IAM, pero vale la pena profundizar en su rol central: `GetCallerIdentity` es la forma más simple y confiable de verificar que tus credenciales funcionan contra un endpoint —AWS real o Floci— antes de ejecutar lógica más compleja, y por eso es una verificación de humo (smoke test) tan común al inicio de pipelines de CI. `AssumeRole` es el mecanismo central para obtener credenciales temporales con permisos distintos a los tuyos —el patrón que ya usaste para dar permisos a instancias EC2 vía IMDS en el Módulo 21—, y Floci también soporta `AssumeRoleWithWebIdentity` (para flujos OIDC) y `AssumeRoleWithSAML` (para federación empresarial).
+
+Recordarás del Módulo 0 que Floci resuelve el ID de cuenta a partir del `AWS_ACCESS_KEY_ID`: si tiene exactamente 12 dígitos, Floci lo usa directamente como cuenta; de lo contrario, cae al `FLOCI_DEFAULT_ACCOUNT_ID` (`000000000000` por defecto). Lo que quizás no viste en detalle es que las credenciales temporales generadas por `AssumeRole` se resuelven correctamente en esta misma cadena: si asumes un rol en la "cuenta" `222222222222`, los recursos que crees con esas credenciales temporales quedan aislados de los de la cuenta `111111111111`, replicando fielmente el aislamiento multi-cuenta de AWS real — el mismo patrón "assume-role-then-provision" que usarías en una organización AWS real con múltiples cuentas.
+
+**Analogía:** `AssumeRole` es como un guardia de seguridad que te entrega una credencial temporal con un nivel de acceso distinto al tuyo habitual —válida solo por un tiempo limitado— después de verificar que tienes permiso para solicitarla, en vez de darte una llave maestra permanente que tendrías que recordar devolver.
+
+**¿Por qué es importante?** El patrón de credenciales temporales con alcance limitado en vez de credenciales permanentes de amplio alcance es el principio de seguridad más importante de todo este curso, y STS es el servicio que lo hace posible en cada rincón de AWS: desde instancias EC2 hasta pipelines de CI/CD multi-cuenta.
+
+**Practícalo tú:**
+
+```bash
+
+# archivo: src/labs/modulo-29/tema-5-sts.sh — ejecutar con: bash tema-5-sts.sh
+aws sts get-caller-identity
+AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
+  aws sts get-caller-identity --query 'Account' --output text
+```
+
+**Resultado esperado:** la primera llamada confirma tu cuenta actual (por defecto `000000000000`); la segunda, con un `AWS_ACCESS_KEY_ID` de 12 dígitos distinto, devuelve `222222222222` — la prueba de que Floci resuelve la cuenta directamente desde ese identificador.
+
+**Modifica esto:** crea un bucket S3 con las credenciales de la cuenta `222222222222` y confirma que no aparece al listar buckets con las credenciales de la cuenta por defecto — el aislamiento multi-cuenta es real, no cosmético.
+
+**Cuándo no usarlo:** no uses `GetCallerIdentity` como sustituto de una prueba de permisos real; confirma que las credenciales son válidas, no que tienen permiso para la acción específica que vas a ejecutar después.
+
+**Cómo crece tu proyecto:** este patrón de aislamiento por cuenta es el que El proyecto usaría para separar completamente el entorno de staging del de producción dentro del mismo Floci.
 
 ---
 
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Crea recursos únicos por prueba de integración y consulta una evidencia recién almacenada. Ejecuta dos pruebas en paralelo y demuestra que no comparten nombres ni dejan recursos tras un fallo.
-
-#### CÓMO FUNCIONA
-
-1. **Riesgo del flujo manual sin Testcontainers:** Cuando CI arranca un único Floci en un puerto fijo antes de todas las suites y lo apaga al final, las pruebas comparten estado global: un bucket o cola olvidado por la Suite A puede romper o contaminar silenciosamente a la Suite B.
-2. **Ciclo de vida aislado con Testcontainers:** Cada suite declara su propio `FlociContainer.start()` y `stop()`, obteniendo un contenedor limpio en un puerto aleatorio del host sin colisiones.
-3. **Paralelismo reproducible:** Gracias a ese aislamiento total, `Suite A` y `Suite B` corren en paralelo tanto en tu portátil como en CI sin preparación manual previa ni recursos huérfanos tras un fallo.
+**Transferencia al proyecto integrador «Cloud local multi-nube»:** Asume el rol de prueba del consumidor y registra identidad y expiración sin imprimir el secreto. Comprueba aislamiento entre cuentas del laboratorio y documenta la validación adicional requerida en producción.
 
 #### Glosario del tema
-- **`FlociContainer`:** Clase del módulo Testcontainers oficial (`io.floci:testcontainers-floci` / `@floci/testcontainers`) que gestiona el arranque, espera de puerto y apagado de Floci.
-- **Puerto dinámico de host:** Puerto aleatorio asignado por Docker/Testcontainers en cada ejecución para evitar colisiones entre suites paralelas, consultado con `getEndpoint()`.
-- **Aislamiento de suite:** Garantía de que cada clase o archivo de pruebas parte de un estado vacío y utiliza nombres únicos (por ejemplo con `UUID`) por caso de prueba.
+- **`GetCallerIdentity`:** Llamada STS sin permisos requeridos que devuelve `UserId`, `Account` y `Arn` de las credenciales activas en la sesión.
+- **`AssumeRole`:** Operación STS que intercambia identidad origen por credenciales temporales (`AccessKeyId`, `SecretAccessKey`, `SessionToken`) asociadas a un rol IAM.
+- **Aislamiento multi-cuenta:** Separación lógica de recursos y permisos por ID de cuenta de 12 dígitos (por defecto `000000000000` en Floci).
 
 </details>
 
@@ -427,372 +408,52 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Trampa común:** Declarar `FlociContainer` como campo no estático por cada método `@Test` (arrancando un contenedor Docker completo en cada prueba y multiplicando la duración del build), o olvidar `.forcePathStyle(true)` en `S3Client` al conectarse al puerto aleatorio de `floci.getEndpoint()`.
-```java
-import io.floci.testcontainers.FlociContainer;
-import org.junit.jupiter.api.Test;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
-import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
-import software.amazon.awssdk.regions.Region;
-import software.amazon.awssdk.services.s3.S3Client;
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m30` · Archivo/entorno `src/labs/modulo-29/tema-5-sts.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m30` · Ejecución: `aws sts get-caller-identity`.
 
-import java.net.URI;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-@Testcontainers
-class S3IntegrationTest {
-
-    @Container
-    static FlociContainer floci = new FlociContainer();
-
-    @Test
-    void shouldCreateBucket() {
-        S3Client s3 = S3Client.builder()
-                .endpointOverride(URI.create(floci.getEndpoint()))
-                .region(Region.of(floci.getRegion()))
-                .credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(floci.getAccessKey(), floci.getSecretKey())))
-                .forcePathStyle(true)
-                .build();
-
-        s3.createBucket(b -> b.bucket("my-bucket"));
-
-        assertThat(s3.listBuckets().buckets())
-                .anyMatch(b -> b.name().equals("my-bucket"));
-    }
-}
-```
-
-```typescript
-import { FlociContainer } from "@floci/testcontainers";
-import { S3Client, CreateBucketCommand, ListBucketsCommand } from "@aws-sdk/client-s3";
-
-describe("S3", () => {
-    let floci: FlociContainer;
-
-    beforeAll(async () => {
-        floci = await new FlociContainer().start();
-    });
-
-    afterAll(async () => {
-        await floci.stop();
-    });
-
-    it("should create and list a bucket", async () => {
-        const s3 = new S3Client({
-            endpoint: floci.getEndpoint(),
-            region: floci.getRegion(),
-            credentials: {
-                accessKeyId: floci.getAccessKey(),
-                secretAccessKey: floci.getSecretKey(),
-            },
-            forcePathStyle: true,
-        });
-
-        await s3.send(new CreateBucketCommand({ Bucket: "my-bucket" }));
-
-        const { Buckets } = await s3.send(new ListBucketsCommand({}));
-        expect(Buckets?.some(b => b.Name === "my-bucket")).toBe(true);
-    });
-});
-```
-
-Crea el proyecto con este `build.gradle.kts`:
-
-```kotlin
-plugins { java }
-
-java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
-
-repositories { mavenCentral() }
-
-dependencies {
-    testImplementation(platform("software.amazon.awssdk:bom:2.55.6"))
-    testImplementation("software.amazon.awssdk:s3")
-    testImplementation("io.floci:testcontainers-floci:2.11.0")
-    testImplementation("org.testcontainers:testcontainers-junit-jupiter:2.0.5")
-    testImplementation(platform("org.junit:junit-bom:5.13.4"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-tasks.test { useJUnitPlatform() }
-```
-
-Y la prueba en `src/test/java/AisladoTest.java`:
-
-```java
-import io.floci.testcontainers.FlociContainer;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
-import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
-import software.amazon.awssdk.core.sync.RequestBody;
-import software.amazon.awssdk.regions.Region;
-import software.amazon.awssdk.services.s3.S3Client;
-
-import java.net.URI;
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-@Testcontainers
-class AisladoTest {
-
-    @Container
-    static FlociContainer floci = new FlociContainer();   // un contenedor para toda la clase
-
-    static S3Client s3;
-
-    @BeforeAll
-    static void cliente() {
-        s3 = S3Client.builder()
-                .endpointOverride(URI.create(floci.getEndpoint()))
-                .region(Region.of(floci.getRegion()))
-                .credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(floci.getAccessKey(), floci.getSecretKey())))
-                .forcePathStyle(true)
-                .build();
-    }
-
-    /** Cada prueba usa su propio bucket: ninguna depende de lo que dejó otra. */
-    static String bucketUnico() {
-        return "evidencias-" + UUID.randomUUID().toString().substring(0, 12);
-    }
-
-    @Test
-    void guardaEvidencia() {
-        String bucket = bucketUnico();
-        s3.createBucket(b -> b.bucket(bucket));
-        s3.putObject(b -> b.bucket(bucket).key("RF-101.json"), RequestBody.fromString("{\"estado\":\"entregado\"}"));
-        String leido = s3.getObjectAsBytes(b -> b.bucket(bucket).key("RF-101.json")).asUtf8String();
-        assertEquals("{\"estado\":\"entregado\"}", leido);
-    }
-
-    @Test
-    void bucketNuevoEstaVacio() {
-        String bucket = bucketUnico();
-        s3.createBucket(b -> b.bucket(bucket));
-        assertEquals(0, s3.listObjectsV2(b -> b.bucket(bucket)).keyCount());
-    }
-}
+> **Trampa común:** Creer que `sts get-caller-identity` valida permisos IAM de lectura/escritura sobre S3 o DynamoDB (solo valida que las credenciales son reconocidas), o exportar `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` tras un `assume-role` olvidando `AWS_SESSION_TOKEN`, lo que invalida la firma temporal.
+```bash
+# archivo: src/labs/modulo-29/tema-5-sts.sh — ejecutar con: bash tema-5-sts.sh
+aws sts get-caller-identity
+AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
+  aws sts get-caller-identity --query 'Account' --output text
 ```
 
 ```bash
-mkdir -p ejemplo-isolated-tests/src/test/java && cd ejemplo-isolated-tests
-touch settings.gradle.kts            # proyecto de un solo módulo
-gradle wrapper && ./gradlew test     # con Docker en marcha
-```
-
-Las dos pruebas pasan aunque se ejecuten en cualquier orden: cada una crea su bucket con un nombre aleatorio y
-`bucketNuevoEstaVacio` no ve el objeto que guardó `guardaEvidencia`.
-
-#### Ejercicio verificable 4
-Ejecuta la suite `AisladoTest` con Gradle forzando la re-ejecución de pruebas (`--rerun-tasks`) para verificar que ambas pruebas pasan de forma repetible e independiente sobre un contenedor nuevo.
-
-```bash
-cd ejemplo-isolated-tests
-./gradlew test --rerun-tasks --info | grep -E "guardaEvidencia|bucketNuevoEstaVacio|BUILD SUCCESSFUL"
-```
-
-**Respuesta esperada:** La salida confirma que `guardaEvidencia` y `bucketNuevoEstaVacio` pasaron sin depender del orden de ejecución y finaliza con `BUILD SUCCESSFUL`, destruyendo el contenedor `FlociContainer` automáticamente al terminar.
-
-</details>
-
-### Tema 5: Migrar a la nube: las 7 R para decidir qué hacer con cada aplicación · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: clasificar un inventario real de aplicaciones usando el árbol de decisión de las 7 R para elegir entre retirar, retener, recomprar, refactorizar, replataformar o rehospedar cada carga de trabajo. Prerrequisitos: JDK 21 o superior (`java --version`), carpeta `academia-labs/cloud/migracion` y una lista de aplicaciones de tu organización (o la del ejemplo).
-
-> **Problema real:** Abordar una migración masiva aplicando *Rehost* (*lift-and-shift*) a todo el inventario traslada ineficiencias y costos heredados a la nube, mientras que intentar *Refactor* cloud-native en todas las aplicaciones simultáneamente agota presupuesto y retrasa meses los beneficios de la migración.
-
-> **Modelo mental:** El marco de las 7 R ordena las decisiones de migración como un **árbol de costo y retorno de inversión**: primero elimina lo obsoleto (**Retire**), respeta restricciones físicas (**Retain**), adopta SaaS donde no hay ventaja competitiva (**Repurchase**), e invierte **Refactor** solo donde el negocio cambia rápido, dejando **Replatform** y **Rehost** para acelerar el resto.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TB
-    A["¿Se usa?"] -->|no| R1["Retirar"]
-    A -->|sí| B["¿Depende de algo local?"]
-    B -->|sí| R2["Retener"]
-    B -->|no| C["¿Hay SaaS equivalente?"]
-    C -->|sí| R3["Recomprar"]
-    C -->|no| D["¿Cambia seguido?"]
-    D -->|sí| R4["Refactorizar"]
-    D -->|no| E["¿SO soportado?"]
-    E -->|no| R5["Replataformar"]
-    E -->|sí| R6["Rehospedar"]
-```
-
-1. **Descarte y contención inicial:** El árbol empieza preguntando si la aplicación aún se usa (`Retirar` si nadie la necesita) y si tiene dependencias legales o de hardware local inamovibles (`Retener` en sitio).
-2. **Sustitución o rediseño de valor:** Si existe un producto comercial equivalente conviene `Recomprar` (SaaS); si el sistema cambia con frecuencia y da ventaja competitiva merece `Refactorizar` hacia arquitectura cloud-native.
-3. **Migración práctica de sistemas estables:** Para aplicaciones estables, si su sistema operativo ya no tiene soporte se actualiza la plataforma (`Replataformar`), y si está soportado se traslada tal cual con menor riesgo (`Rehospedar` / *lift-and-shift*).
-
-#### Glosario del tema
-- **Rehospedar (*Rehost / Lift-and-Shift*):** Mover una carga de trabajo a máquinas virtuales en la nube sin modificar su arquitectura ni código fuente.
-- **Replataformar (*Replatform*):** Ajustar la plataforma base (por ejemplo, migrar a RDS gestionado o contenedores) manteniendo intacta la lógica central de la aplicación.
-- **Refactorizar (*Refactor / Re-architect*):** Rediseñar la aplicación con servicios nativos cloud (serverless, colas, eventos) cuando la velocidad de cambio del negocio justifica la inversión.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Migrar servidores sin validar antes si la aplicación sigue en uso (desperdiciando dinero en la nube por cargas candidatas a *Retire*), o confundir *Replatform* con *Refactor* elevando innecesariamente el alcance técnico de una migración de plataforma.
-
-```java
-// SieteR.java — decide qué hacer con cada aplicación al migrar, de la pregunta más barata a la más cara
-import java.util.List;
-
-public class SieteR {
-    record Aplicacion(String nombre, boolean seUsa, boolean tieneSaasEquivalente, boolean cambiaSeguido,
-                      boolean dependeDeHardwareLocal, boolean sistemaOperativoSoportado) {}
-
-    static String decidir(Aplicacion app) {
-        if (!app.seUsa()) return "Retirar (retire)";
-        if (app.dependeDeHardwareLocal()) return "Retener (retain): revisar en 12 meses";
-        if (app.tieneSaasEquivalente()) return "Recomprar (repurchase): reemplazar por SaaS";
-        if (app.cambiaSeguido()) return "Refactorizar (refactor): rediseñar para la nube";
-        if (!app.sistemaOperativoSoportado()) return "Replataformar (replatform): cambiar la base, no el código";
-        return "Rehospedar (rehost): mover tal cual";
-    }
-
-    public static void main(String[] args) {
-        List<Aplicacion> inventario = List.of(
-                new Aplicacion("reportes-2015", false, false, false, false, true),
-                new Aplicacion("impresora-etiquetas", true, false, false, true, true),
-                new Aplicacion("correo-interno", true, true, false, false, true),
-                new Aplicacion("api-rutas", true, false, true, false, true),
-                new Aplicacion("facturacion", true, false, false, false, false),
-                new Aplicacion("intranet", true, false, false, false, true));
-        for (Aplicacion app : inventario) System.out.printf("%-20s -> %s%n", app.nombre(), decidir(app));
-    }
-}
+mkdir ejemplo && cd ejemplo && floci start
 ```
 
 ```bash
-cd academia-labs/cloud/migracion
-java SieteR.java
-```
-
-```text
-reportes-2015        -> Retirar (retire)
-impresora-etiquetas  -> Retener (retain): revisar en 12 meses
-correo-interno       -> Recomprar (repurchase): reemplazar por SaaS
-api-rutas            -> Refactorizar (refactor): rediseñar para la nube
-facturacion          -> Replataformar (replatform): cambiar la base, no el código
-intranet             -> Rehospedar (rehost): mover tal cual
+aws sts get-caller-identity
+AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
+  aws sts get-caller-identity --query 'Account' --output text
 ```
 
 #### Ejercicio verificable 5
-Añade al inventario de `SieteR.java` una aplicación adicional llamada `legacy-almacen` (`seUsa=true`, `tieneSaasEquivalente=false`, `cambiaSeguido=false`, `dependeDeHardwareLocal=false`, `sistemaOperativoSoportado=false`), ejecuta `java SieteR.java` y verifica la estrategia asignada.
+Crea un bucket `s3://aislado-cuenta-222` bajo la cuenta `222222222222` y confirma que es visible en esa cuenta pero invisible al ejecutar `aws s3 ls` desde la cuenta por defecto.
 
 ```bash
-cd academia-labs/cloud/migracion
-java SieteR.java
+AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test aws s3 mb s3://aislado-cuenta-222
+AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test aws s3 ls | grep aislado-cuenta-222
+aws s3 ls | grep aislado-cuenta-222 || echo "no visible en cuenta por defecto"
 ```
 
-**Respuesta esperada:** La salida imprime las 6 clasificaciones originales más `legacy-almacen       -> Replataformar (replatform): cambiar la base, no el código`, confirmando que el árbol prioriza la compatibilidad del sistema operativo antes de rehospedar.
+**Respuesta esperada:** El primer `aws s3 ls` con `222222222222` muestra `aislado-cuenta-222`, mientras que el segundo listado bajo la cuenta por defecto imprime `no visible en cuenta por defecto`, demostrando aislamiento multi-cuenta real.
 
 </details>
 
-### Tema 6: Nube híbrida: conectar el centro de datos con la nube de forma segura y medible · Avanzado · 45 min
+#### Laboratorio 29.1 y 29.2 — Costo FOCUS y descubrimiento por etiquetas (`Resource Groups`)
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: diseñar y validar con Terraform una conexión de nube híbrida VPN Site-to-Site IPsec con enrutamiento acotado de mínimo privilegio entre una bodega local y una VPC de RutaFlow. Prerrequisitos: Terraform instalado con el proveedor AWS; la VPN real requiere un equipo o software VPN local (por ejemplo, strongSwan), aunque puedes practicar el plan y el diseño de rutas sin él.
-
-> **Problema real:** Exponer servicios internos on-premise (servidores de impresión o bases locales) directamente a Internet para conectarlos con la nube amplía la superficie de ataque, mientras que anunciar todo el rango `/24` de la oficina por una VPN permite movimientos laterales hacia equipos que la nube nunca necesita alcanzar.
-
-> **Modelo mental:** Una conexión híbrida Site-to-Site en AWS enlaza un **Virtual Private Gateway (VGW)** en la VPC con un **Customer Gateway (CGW)** en la sede física a través de dos túneles IPsec redundantes, restringiendo el alcance mediante rutas explícitas de host (`/32`) en la tabla de rutas privada de la VPC.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    B["Bodega 192.168.10.0/24<br/>servidor de impresión"] -->|"túnel 1 y túnel 2 (IPsec)"| V["VGW"]
-    V --> P["VPC 10.20.0.0/16<br/>API RutaFlow"]
-    P -. "solo 192.168.10.50/32" .-> B
-```
-
-1. **Conectividad cifrada y redundante:** La red de la bodega (`192.168.10.0/24`, donde vive el servidor de impresión) se enlaza al `Virtual Private Gateway (VGW)` de la `VPC 10.20.0.0/16` mediante dos túneles IPsec simultáneos, evitando pérdida de servicio si cae un túnel.
-2. **Segmentación estricta de retorno:** Aunque las dos redes quedan conectadas privadamente, las reglas de ruteo y firewall limitan el acceso desde la `API RutaFlow` únicamente al host exacto `192.168.10.50/32`.
-3. **Principio de mínimo alcance híbrido:** Ningún otro equipo de la bodega queda expuesto a la nube y ningún recurso en la VPC puede escanear lateralmente la subred local.
-
-#### Glosario del tema
-- **Virtual Private Gateway (VGW):** Extremo VPN gestionado en el lado de la VPC de AWS al que se asocian los túneles IPsec y la propagación de rutas.
-- **Customer Gateway (CGW):** Recurso que representa el dispositivo o software VPN físico en la red local mediante su IP pública y su ASN BGP.
-- **Mínimo privilegio de red (`/32`):** Regla de enrutamiento que expone únicamente una dirección IP específica (`192.168.10.50/32`) en lugar de toda la subred local (`192.168.10.0/24`).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Configurar `aws_vpn_connection_route` olvidando añadir la ruta correspondiente en `aws_route` dentro de la `aws_route_table` privada de la VPC (el tráfico nunca sale hacia el VGW), o usar rangos CIDR solapados entre la VPC (`10.20.0.0/16`) y la sede local impidiendo el enrutamiento IPsec.
-
-```hcl
-resource "aws_vpn_gateway" "vgw" {
-  vpc_id = aws_vpc.principal.id # VPC 10.20.0.0/16
-}
-
-resource "aws_customer_gateway" "bodega" {
-  bgp_asn    = 65010
-  ip_address = "203.0.113.20" # IP pública del equipo VPN de la bodega
-  type       = "ipsec.1"
-}
-
-resource "aws_vpn_connection" "bodega" {
-  vpn_gateway_id      = aws_vpn_gateway.vgw.id
-  customer_gateway_id = aws_customer_gateway.bodega.id
-  type                = "ipsec.1"
-  static_routes_only  = true
-}
-
-# Solo el servidor de impresión, no toda la red de la bodega.
-resource "aws_vpn_connection_route" "impresion" {
-  vpn_connection_id      = aws_vpn_connection.bodega.id
-  destination_cidr_block = "192.168.10.50/32"
-}
-
-resource "aws_route" "hacia_impresion" {
-  route_table_id         = aws_route_table.privada.id
-  destination_cidr_block = "192.168.10.50/32"
-  gateway_id             = aws_vpn_gateway.vgw.id
-}
-```
+Consulta recursos etiquetados con `Proyecto=RutaFlow` para inventariar costos compartidos y verificar que ningún recurso huérfano queda sin dueño:
 
 ```bash
-terraform -chdir=infra plan
-# después del apply, descarga la configuración de los dos túneles para el equipo local:
-aws ec2 describe-vpn-connections --query "VpnConnections[0].VgwTelemetry[].[OutsideIpAddress,Status]" --output table
+aws resourcegroupstaggingapi get-resources \
+  --tag-filters Key=Proyecto,Values=RutaFlow \
+  --query 'ResourceTagMappingList[].{ARN:ResourceARN,Tags:Tags}'
+
+aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 \
+  --granularity MONTHLY --metrics UnblendedCost \
+  --group-by Type=TAG,Key=Proyecto
 ```
 
-```text
-terraform plan: «Plan: 5 to add» (VGW, CGW, conexión VPN, ruta de la VPN y ruta de la tabla).
-describe-vpn-connections muestra dos filas, una por túnel, con estado UP cuando el equipo local está configurado.
-```
-
-#### Ejercicio verificable 6
-Valida la sintaxis del directorio `infra` y ejecuta el plan de Terraform comprobando que la ruta declarada hacia el servidor de impresión de bodega utiliza exclusivamente la máscara `/32`.
-
-```bash
-terraform -chdir=infra validate
-terraform -chdir=infra plan -no-color | grep -E "Plan:|192\.168\.10\.50/32"
-```
-
-**Respuesta esperada:** `terraform validate` devuelve `Success! The configuration is valid.`, y el filtro sobre `plan` muestra `Plan: 5 to add, 0 to change, 0 to destroy.` junto a las referencias exactas a `192.168.10.50/32` sin abrir el bloque `/24`.
-
-</details>
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Un desglose de costo real de tus recursos, una exportación FOCUS en Parquet, y recursos de dos servicios distintos descubiertos con una sola consulta por etiqueta* en `~/labs/cloud/m30`. En el [Módulo 31: Resiliencia cloud](/curso/cloud/31) tomarás exactamente esta base para construir **Arquitectura cloud resiliente: redes, landing zones y recuperación**.

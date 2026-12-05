@@ -2,6 +2,8 @@
 
 Los dos parciales del curso, resueltos paso a paso. Intenta cada punto en papel antes de abrir la solución.
 
+> **De dónde venimos:** En el [Módulo 20: Bode](/curso/control-1/20) cerraste *Diagrama de Bode con márgenes calculados*. Ahora abres `~/labs/control-1/m21` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Parciales resueltos**.
+
 ## Aprende construyendo
 
 
@@ -204,6 +206,9 @@ Respuesta: queda \(G(0)=-R_2/R_1=-10\). El condensador abierto elimina el camino
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m21` · Archivo/entorno `circuito_opamp.py` · Estado previo: arrancas limpio en `~/labs/control-1/m21` tras completar la preparación inicial del capítulo · Ejecución: `python3 circuito_opamp.py`.
+
 
 #### Paso 1 · Resolver el primer orden con retardo
 Con \(G(s)=2e^{-0{,}5s}/(3s+1)\), la salida ante un escalón unitario es cero hasta \(0{,}5\) s y después \(2(1-e^{-(t-0{,}5)/3})\). A los \(3\) s del retardo, alcanza el \(63\) %; a los \(9\) s, el \(95\) %.
@@ -503,6 +508,9 @@ Respuesta: porque el criterio simple supone un solo cruce de magnitud. Con vario
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m21` · Archivo/entorno `parcial2_lugar.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m21` · Ejecución: `python3 parcial2_lugar.py`.
+
+
 #### Paso 1 · Sintonizar el PID
 Con \(K_u=8\) y \(T_u=2\) s, aplica la tabla: \(K_p=4{,}8\), \(T_i=1\), \(T_d=0{,}25\). Convierte a la forma paralela para implementar: \(K_i=4{,}8\) y \(K_d=1{,}2\).
 
@@ -576,3 +584,5 @@ El segundo parcial refleja decisiones reales: elegir una ganancia, medir un marg
 La verificación es lo que separa un cálculo de un diseño. Un margen de fase positivo en el papel no sirve si el actuador satura o si el retardo real es mayor que el modelado. Comprobar con simulación y con datos de planta es parte del trabajo.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Los dos parciales resueltos por ti y corregidos* en `~/labs/control-1/m21`. En el [Módulo 22: Simulacro](/curso/control-1/22) tomarás exactamente esta base para construir **Simulacro y formulario**.

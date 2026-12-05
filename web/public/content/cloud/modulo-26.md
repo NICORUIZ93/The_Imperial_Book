@@ -1,23 +1,33 @@
-# Módulo 26: APIs GraphQL con AppSync y correo transaccional con SES
+# Módulo 26: CI/CD nativo de AWS con CodeBuild y CodeDeploy
+
+> **De dónde venimos:** En el [Módulo 25: Bedrock / IA](/curso/cloud/25) cerraste *API que procesa documentos con Textract, guarda el texto en DynamoDB y genera un resumen con Bedrock*. Ahora abres `~/labs/cloud/m26` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **CI/CD nativo de AWS con CodeBuild y CodeDeploy**.
 
 ## Aprende construyendo
 
-### Tema 1: AppSync — APIs GraphQL gestionadas · Avanzado · 45 min
+### Tema 1: CodeBuild — compilaciones reales dentro de contenedores Docker · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: definir, publicar y verificar por introspección una API GraphQL gestionada en AWS AppSync desde cero. Prerrequisitos: Node.js y Docker; verifica `node --version`.
 
-> **Problema real:** En aplicaciones web y móviles donde distintas pantallas requieren combinaciones específicas de campos sin over-fetching ni múltiples llamadas REST encadenadas, operar un servidor GraphQL propio obliga a mantener escalado, autenticación, validación de esquemas y caché por cuenta propia.
+Al finalizar este tema podrás:
 
-> **Modelo mental:** AWS AppSync desacopla el **contrato tipado (Schema SDL)** de la **autenticación** (`API_KEY`, Cognito, IAM, OIDC) y de los **resolvers por campo**: primero registras la API y luego publicas el esquema de forma asíncrona esperando a que su estado pase a `SUCCESS` antes de exponer consultas.
+- Crear un bucket de artefactos S3 y un proyecto de CodeBuild (`demo-build`) configurado con una imagen Docker real (`alpine:latest`).
+- Disparar una compilación mediante `start-build` con `--buildspec-override` y consultar su estado con `batch-get-builds`.
+- Verificar que la compilación genera y publica el artefacto resultante (`salida.txt`) en S3 sin depender de la máquina del desarrollador.
+
+Prerrequisitos: Módulo 2 completo.
+
+> **Problema real:** Un servicio compila en el portátil de un desarrollador porque tiene una versión antigua de OpenSSL instalada globalmente, pero falla al desplegarse porque nunca se ejecutó en un entorno de compilación limpio y reproducible.
+
+> **Modelo mental:** CodeBuild es un ejecutor efímero basado en contenedores: cada `start-build` levanta una imagen Docker limpia, ejecuta tus comandos de compilación en aislamiento, sube únicamente los artefactos declarados a S3 y destruye el contenedor al terminar.
 
 #### Glosario del tema
-- **Schema SDL (Schema Definition Language):** Lenguaje declarativo de GraphQL usado para definir tipos, `Query`, `Mutation` y argumentos aceptados por la API.
-- **API_KEY Authentication:** Modo de autenticación de AppSync basado en claves con fecha de expiración explícita, útil para pruebas locales y APIs públicas controladas.
-- **Introspection:** Capacidad nativa de GraphQL (y comando `get-introspection-schema`) para consultar el esquema publicado directamente desde la API viva.
+
+- **Proyecto de CodeBuild:** Definición reutilizable que vincula origen del código (`--source`), imagen de compilación (`--environment`), rol de servicio IAM y destino de artefactos (`--artifacts`).
+- **Artefacto de compilación:** Archivo o paquete resultante de la build (por ejemplo `salida.txt` o un `.zip`) que CodeBuild empaqueta y almacena en S3 para las etapas posteriores de despliegue.
+- **`--buildspec-override`:** Parámetro de `start-build` que permite suministrar o sustituir en línea las instrucciones de compilación para esa ejecución puntual.
 
 </details>
 
@@ -26,65 +36,79 @@ Al finalizar este tema podrás: definir, publicar y verificar por introspección
 
 #### Implementación paso a paso
 
-> **Trampa común:** Ejecutar comandos de creación de resolvers inmediatamente después de `start-schema-creation` sin validar que `get-schema-creation-status` haya alcanzado `SUCCESS`, o usar `file://` en lugar de `fileb://` en `--definition`, lo que falla al enviar el esquema como bytes en AWS CLI.
-```bash
-# archivo: src/labs/modulo-27/tema-1-appsync-api.sh — ejecutar con: bash tema-1-appsync-api.sh
-API_ID=$(aws appsync create-graphql-api --name demo-api --authentication-type API_KEY --query 'graphqlApi.apiId' --output text)
-printf 'type Query { estadoEntrega(guia: String!): String }\n' > schema.graphql
-aws appsync start-schema-creation --api-id "$API_ID" --definition fileb://schema.graphql
-```
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m26` · Archivo/entorno `src/labs/modulo-24/tema-1-codebuild-real.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m26` tras completar la preparación inicial del capítulo · Ejecución: `aws s3 mb s3://demo-artefactos`.
 
 ```bash
-mkdir -p ejemplo-graphql/src && cd ejemplo-graphql
-```
-
-Crea el archivo `src/schema.graphql`:
-
-```text
-type Query {
-  estadoEntrega(guia: String!): String
-}
+# archivo: src/labs/modulo-24/tema-1-codebuild-real.sh — ejecutar con: bash tema-1-codebuild-real.sh
+aws s3 mb s3://demo-artefactos
+aws codebuild create-project --name demo-build --source type=NO_SOURCE \
+  --artifacts type=S3,location=demo-artefactos \
+  --environment type=LINUX_CONTAINER,image=public.ecr.aws/docker/library/alpine:latest,computeType=BUILD_GENERAL1_SMALL \
+  --service-role arn:aws:iam::000000000000:role/codebuild-role
+ID=$(aws codebuild start-build --project-name demo-build \
+  --buildspec-override 'version: 0.2
+phases:
+  build:
+    commands:
+      - echo hola desde Floci > salida.txt
+artifacts:
+  files:
+    - salida.txt' --query 'build.id' --output text)
+aws codebuild batch-get-builds --ids "$ID" --query 'builds[0].buildStatus'
 ```
 
 ```bash
-API_ID=$(aws appsync create-graphql-api --name demo-api-esquema --authentication-type API_KEY \
-  --query 'graphqlApi.apiId' --output text)
-aws appsync start-schema-creation --api-id "$API_ID" --definition fileb://src/schema.graphql
-aws appsync get-schema-creation-status --api-id "$API_ID" --query status --output text
-aws appsync get-introspection-schema --api-id "$API_ID" --format SDL esquema-publicado.graphql
-grep estadoEntrega esquema-publicado.graphql
+aws s3 mb s3://demo-artefactos
+aws codebuild create-project --name demo-build --source type=NO_SOURCE \
+  --artifacts type=S3,location=demo-artefactos \
+  --environment type=LINUX_CONTAINER,image=public.ecr.aws/docker/library/alpine:latest,computeType=BUILD_GENERAL1_SMALL \
+  --service-role arn:aws:iam::000000000000:role/codebuild-role
+ID=$(aws codebuild start-build --project-name demo-build \
+  --buildspec-override 'version: 0.2
+phases:
+  build:
+    commands:
+      - echo servicio-de-seguimiento-compilado > salida.txt
+artifacts:
+  files:
+    - salida.txt' --query 'build.id' --output text)
+aws codebuild batch-get-builds --ids "$ID" --query 'builds[0].buildStatus'
 ```
+
+> **Trampa común:** Lanzar `start-build` antes de crear el bucket `demo-artefactos` o consultar `batch-get-builds` de inmediato asumiendo que `IN_PROGRESS` es un fallo en lugar de esperar a que `buildComplete` sea `True`.
 
 #### Ejercicio verificable 1
-Lista las APIs GraphQL registradas en tu entorno y descarga el esquema de introspección en formato `JSON` para confirmar que el campo `estadoEntrega` existe bajo `Query`.
 
-```bash
-API_ID=$(aws appsync list-graphql-apis --query "graphqlApis[?name=='demo-api-esquema'].apiId | [0]" --output text)
-aws appsync get-schema-creation-status --api-id "$API_ID"
-aws appsync get-introspection-schema --api-id "$API_ID" --format JSON introspection.json
-grep -o '"estadoEntrega"' introspection.json
-```
+¿Qué papel cumple `--artifacts type=S3,location=demo-artefactos` en `demo-build`, y por qué `batch-get-builds` puede devolver `IN_PROGRESS` justo después de `start-build`?
 
-**Respuesta esperada:** `get-schema-creation-status` devuelve `"status": "SUCCESS"` y `grep` imprime `"estadoEntrega"`, confirmando que el contrato GraphQL quedó publicado e inspeccionable.
+**Respuesta esperada:** `--artifacts` indica a CodeBuild que empaquete los archivos listados en la sección `artifacts:` del buildspec (`salida.txt`) y los suba al bucket S3 `demo-artefactos`. `start-build` es asíncrono porque levanta y ejecuta el contenedor Docker en segundo plano, así que el estado pasa de `IN_PROGRESS` a `SUCCEEDED` (o `FAILED`) al finalizar.
 
 </details>
 
-### Tema 2: Fuentes de datos y resolvers · Avanzado · 45 min
+### Tema 2: buildspec.yml — fases y artefactos · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: conectar el campo `estadoEntrega` de `demo-api` (Tema 1) a un data source local de tipo `NONE` mediante un resolver, desacoplando el contrato GraphQL antes de tener lista la tabla DynamoDB real detrás. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Los equipos de frontend suelen quedar bloqueados mientras backend termina las tablas DynamoDB o los microservicios, o acaban filtrando detalles físicos de almacenamiento en la API pública por falta de una capa de resolución intermedia.
+Al finalizar este tema podrás:
 
-> **Modelo mental:** En AppSync, cada campo del esquema GraphQL es independiente de su almacenamiento: un **Resolver** enlaza un par `(TypeName, FieldName)` con un **Data Source** (`AMAZON_DYNAMODB`, `AWS_LAMBDA`, `HTTP` o `NONE` para transformaciones y respuestas locales sin origen externo).
+- Estructurar un archivo `buildspec.yml` (`version: 0.2`) separando las fases `install`, `pre_build`, `build` y `post_build`.
+- Configurar `artifacts.base-directory` y `artifacts.files` para publicar únicamente los archivos finales (`app.txt` y `app.sha256`) en S3.
+- Esperar la finalización de una build mediante un bucle sobre `buildComplete` y comprobar los artefactos generados en S3.
+
+Prerrequisitos: Docker y Node.js; verifica `node --version`.
+
+> **Problema real:** Un `buildspec.yml` incluye `files: ['**/*']` sin `base-directory`; cada compilación empaqueta `node_modules`, archivos `.git` y temporales de 400 MB en S3, ralentizando todos los despliegues y exponiendo archivos internos que no debían publicarse.
+
+> **Modelo mental:** `buildspec.yml` es una línea de montaje determinista en cuatro estaciones ordenadas (`install → pre_build → build → post_build`): cada fase prepara el terreno para la siguiente y al final solo lo seleccionado por `base-directory` + `files` sale empaquetado hacia S3.
 
 #### Glosario del tema
-- **Data Source (`NONE`):** Origen de datos de AppSync que no llama a ningún servicio externo y permite devolver respuestas directas o mocks desde el resolver.
-- **Resolver:** Pieza asociada a un campo (`Query.estadoEntrega`) que traduce la petición GraphQL al formato del data source y formatea la respuesta.
-- **API Key:** Credencial asociada a la API AppSync que debe enviarse en la cabecera `x-api-key` para autorizar consultas en modo `API_KEY`.
+
+- **`buildspec.yml`:** Especificación YAML versionada junto al código fuente que declara las fases, comandos y artefactos de una compilación de CodeBuild.
+- **Fases (`install`, `pre_build`, `build`, `post_build`):** Etapas secuenciales que separan instalación de herramientas, preparación/autenticación, compilación principal y empaquetado/verificación (como `sha256sum`).
+- **`base-directory`:** Carpeta raíz relativa desde la que CodeBuild recolecta los archivos listados en `artifacts.files`, evitando arrastrar rutas intermedias o código fuente innecesario.
 
 </details>
 
@@ -93,91 +117,136 @@ Al finalizar este tema podrás: conectar el campo `estadoEntrega` de `demo-api` 
 
 #### Implementación paso a paso
 
-> **Trampa común:** Crear el resolver con un `--type-name` o `--field-name` que no respeta exactamente la capitalización del esquema SDL (`Query` / `estadoEntrega`), o reutilizar una API Key vencida (en AWS real caducan a los 7 días por defecto), provocando errores `401 Unauthorized`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m26` · Archivo/entorno `buildspec.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m26` · Ejecución: `mkdir ejemplo-buildspec && cd ejemplo-buildspec`.
+
 ```bash
-# archivo: src/labs/modulo-27/tema-2-resolver-local.sh — ejecutar con: bash tema-2-resolver-local.sh
-# El apiId se recupera por nombre, no de la sesión de terminal del Tema 1.
-API_ID=$(aws appsync list-graphql-apis --query "graphqlApis[?name=='demo-api'].apiId | [0]" --output text)
-aws appsync create-data-source --api-id "$API_ID" --name origen-local --type NONE
-aws appsync create-resolver --api-id "$API_ID" --type-name Query --field-name estadoEntrega \
-  --data-source-name origen-local
-aws appsync create-api-key --api-id "$API_ID" --description "clave de prueba"
+mkdir ejemplo-buildspec && cd ejemplo-buildspec
+```
+
+Crea el archivo `buildspec.yml`:
+
+```yaml
+version: 0.2
+phases:
+  install:
+    commands:
+      - echo "instalando dependencias"
+  pre_build:
+    commands:
+      - mkdir -p dist
+  build:
+    commands:
+      - echo "servicio-de-seguimiento 1.0" > dist/app.txt
+  post_build:
+    commands:
+      - sha256sum dist/app.txt > dist/app.sha256
+artifacts:
+  base-directory: dist
+  files:
+    - app.txt
+    - app.sha256
 ```
 
 ```bash
-API_ID=$(aws appsync list-graphql-apis --query "graphqlApis[?name=='demo-api'].apiId | [0]" --output text)
-aws appsync create-data-source --api-id "$API_ID" --name origen-local --type NONE
-aws appsync create-resolver --api-id "$API_ID" --type-name Query --field-name estadoEntrega \
-  --data-source-name origen-local
+ID=$(aws codebuild start-build --project-name demo-build --buildspec-override "$(cat buildspec.yml)" \
+  --query 'build.id' --output text)
+until [ "$(aws codebuild batch-get-builds --ids "$ID" --query 'builds[0].buildComplete' --output text)" = "True" ]; do sleep 3; done
+aws codebuild batch-get-builds --ids "$ID" --query 'builds[0].buildStatus' --output text
+aws s3 ls s3://demo-artefactos/ --recursive
 ```
+
+```bash
+# archivo: src/labs/modulo-24/tema-2-fases.sh — ejecutar con: bash tema-2-fases.sh
+aws codebuild start-build --project-name demo-build \
+  --buildspec-override 'version: 0.2
+phases:
+  install:
+    commands:
+      - echo "instalando dependencias"
+  pre_build:
+    commands:
+      - echo "paso previo"
+  build:
+    commands:
+      - echo "compilando" > build.log
+  post_build:
+    commands:
+      - echo "empaquetando" >> build.log
+artifacts:
+  files:
+    - build.log'
+```
+
+> **Trampa común:** Indentar incorrectamente el YAML del `buildspec.yml` o listar `dist/app.txt` dentro de `files:` cuando ya definiste `base-directory: dist`, lo que provoca que CodeBuild no encuentre el archivo en `dist/dist/app.txt` y falle la fase `UPLOAD_ARTIFACTS`.
 
 #### Ejercicio verificable 2
-Verifica mediante CLI que el data source `origen-local`, el resolver sobre `Query.estadoEntrega` y la API Key creada quedaron correctamente enlazados a `demo-api`.
 
-```bash
-API_ID=$(aws appsync list-graphql-apis --query "graphqlApis[?name=='demo-api'].apiId | [0]" --output text)
-aws appsync list-data-sources --api-id "$API_ID" --query 'dataSources[].{Nombre:name,Tipo:type}'
-aws appsync list-resolvers --api-id "$API_ID" --type-name Query --query 'resolvers[].{Campo:fieldName,Origen:dataSourceName}'
-aws appsync list-api-keys --api-id "$API_ID" --query 'apiKeys[].{Id:id,Desc:description}'
-```
+En el `buildspec.yml` del tema, ¿en qué orden se ejecutan `mkdir -p dist`, `echo ... > dist/app.txt` y `sha256sum`, y por qué `files:` lista `app.txt` en lugar de `dist/app.txt`?
 
-**Respuesta esperada:** `list-data-sources` devuelve `Nombre: "origen-local"` con `Tipo: "NONE"`, `list-resolvers` muestra `Campo: "estadoEntrega"` vinculado a `Origen: "origen-local"`, y `list-api-keys` lista al menos una clave con descripción `"clave de prueba"`.
+**Respuesta esperada:** Se ejecutan en el orden de sus fases: `pre_build` (`mkdir -p dist`), luego `build` (`echo ... > dist/app.txt`) y finalmente `post_build` (`sha256sum`). `files:` usa `app.txt` porque `base-directory: dist` ya fija `dist/` como directorio raíz de empaquetado.
 
 </details>
 
-### Tema 3: SES — identidades, envío y plantillas · Avanzado · 45 min
+### Tema 3: CodeDeploy — aplicaciones, grupos y configuraciones predefinidas · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: crear y utilizar la plantilla transaccional real de Amazon SES con la que RutaFlow notifica por correo cuando un paquete se marca entregado. Prerrequisitos: Módulo 20 (ya viste SMS vía Bedrock; esto es el equivalente por correo).
 
-> **Problema real:** Enviar notificaciones transaccionales concatenando cadenas HTML dentro del código de negocio o usando servidores SMTP sin verificación de identidad provoca plantillas inconsistentes, errores de escape, fallos ante cambios de diseño y rechazos por falta de autorización del remitente.
+Al finalizar este tema podrás:
 
-> **Modelo mental:** Amazon SES separa tres responsabilidades independientes: la **identidad verificada** (quién tiene permiso para enviar), la **plantilla almacenada** (estructura con marcadores `{{clave}}` versionada en el servicio) y la **llamada de envío** (`SendEmail` / `SendTemplatedEmail` compartiendo estado entre SES v1 y v2).
+- Crear una aplicación CodeDeploy (`demo-app`) con `--compute-platform Lambda` y un grupo de implementación (`demo-grupo`) con estrategia canary.
+- Listar las 17 configuraciones de despliegue predefinidas y comparar el perfil de riesgo entre `AllAtOnce`, `Canary` y `Linear`.
+- Configurar `--deployment-style BLUE_GREEN` con `WITH_TRAFFIC_CONTROL` asociando el rol de servicio IAM correspondiente.
+
+Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Un equipo despliega una nueva versión de una función de pagos con `CodeDeployDefault.LambdaAllAtOnce`; un error de deserialización impacta al 100 % de los clientes en el primer segundo en vez de quedar contenido en un 10 % durante una ventana canary.
+
+> **Modelo mental:** CodeDeploy separa **dónde despliegas** (la aplicación y su `computePlatform`: `Server`, `Lambda` o `ECS`) de **cómo y con cuánto riesgo despliegas** (el grupo de implementación y su configuración de tráfico `AllAtOnce`, `Canary` o `Linear`).
 
 #### LA ANALOGÍA
-Verificar una identidad es registrar quién puede enviar en nombre de ese remitente; una plantilla es un formato reutilizable con marcadores, no un string armado a mano en cada envío.
+El grupo de implementación es la flota a reemplazar; la configuración de despliegue decide qué tan rápido (o cuidadosamente) se reemplaza.
 
-**Conceptos clave:** `VerifyEmailIdentity`, `SendEmail`, plantilla de correo, SES v1 vs v2.
+**Conceptos clave:** `computePlatform`, grupo de implementación, configuración de despliegue, las 17 configuraciones integradas.
 
-Enviar correo transaccional desde una aplicación —confirmaciones de pedido, restablecimiento de contraseña, notificaciones— requiere primero verificar la identidad remitente: en AWS real, esto implica probar que controlas esa dirección o dominio (mediante un enlace de confirmación o un registro DNS); en Floci, `VerifyEmailIdentity` y `VerifyDomainIdentity` marcan la identidad como verificada de inmediato, sin ese flujo de validación real, para que puedas iterar rápido en desarrollo. A partir de ahí, `SendEmail` envía un correo estructurado con asunto y cuerpo de texto o HTML, `SendRawEmail` acepta un mensaje MIME completo para casos con adjuntos o estructura compleja, y `SendTemplatedEmail` resuelve una plantilla previamente creada con `CreateTemplate` contra los datos que le pases, útil cuando el mismo tipo de correo se envía con distintos valores miles de veces.
+CodeDeploy organiza el trabajo en dos niveles: una aplicación (`CreateApplication`) define la plataforma de cómputo objetivo —`Server`, `Lambda` o `ECS`—, y un grupo de implementación (`CreateDeploymentGroup`) dentro de esa aplicación define la configuración concreta del despliegue: qué configuración de despliegue usar, y para ECS específicamente, a qué servicio y grupos objetivo de balanceador apunta. AWS —y Floci, fielmente— provee 17 configuraciones de despliegue predefinidas que no puedes eliminar: desde `AllAtOnce` (todo de una vez) hasta variantes canary y lineales con distintos porcentajes y ventanas de tiempo, tanto para Lambda como para ECS.
 
-SES existe en dos versiones de API en Floci: la consulta clásica v1 (la que usan los comandos `aws ses ...`) y la REST JSON v2 (`aws sesv2 ...`), pero comparten el mismo estado subyacente — una identidad o plantilla creada con v1 es completamente visible y utilizable desde v2, y viceversa, así que puedes mezclar ambas superficies según lo que tu SDK o código existente use.
+Elegir entre estas configuraciones predefinidas es una decisión de riesgo: `AllAtOnce` es la más rápida pero la más arriesgada si el nuevo código tiene un bug, mientras que una estrategia canary (por ejemplo, `LambdaCanary10Percent5Minutes`) envía solo el 10% del tráfico a la versión nueva durante 5 minutos antes de decidir si continuar, limitando el impacto de un despliegue defectuoso a una fracción pequeña de usuarios durante poco tiempo.
 
-**Analogía:** verificar una identidad de correo es como validar tu remitente en un servicio postal antes de que acepten enviar cartas en tu nombre: en Floci ese trámite se aprueba al instante para que puedas concentrarte en probar el contenido y el flujo de tus correos, no el papeleo de verificación.
+**Analogía:** las configuraciones de despliegue predefinidas son como los ajustes de velocidad de una cinta transportadora en una fábrica: puedes elegir "máxima velocidad, todo de una vez" o "arranque lento, verificando calidad en cada tramo antes de acelerar" — la decisión depende de cuánto te puedes permitir arriesgar si algo sale mal.
 
-**¿Por qué es importante?** Practicar plantillas y envío estructurado desde el principio —en vez de concatenar strings de HTML manualmente en cada llamada— es el hábito que evita correos inconsistentes o rotos cuando tu aplicación crece y empieza a enviar decenas de tipos distintos de notificación.
+**¿Por qué es importante?** La elección de estrategia de despliegue es una de las decisiones de ingeniería con mayor impacto directo en la disponibilidad de un sistema en producción; entender las opciones disponibles —no solo memorizar el comando para crear un despliegue— es la habilidad real que se evalúa aquí.
 
 **Practícalo tú:**
 
 ```bash
 
-# archivo: src/labs/modulo-27/tema-3-ses-plantilla.sh — ejecutar con: bash tema-3-ses-plantilla.sh
-aws ses verify-email-identity --email-address notificaciones@demo.example.com
-aws ses create-template --template '{"TemplateName":"entrega-confirmada","SubjectPart":"Tu pedido {{guia}} fue entregado","TextPart":"Hola {{nombre}}, tu paquete {{guia}} llegó."}'
-aws ses send-templated-email --source notificaciones@demo.example.com \
-  --destination ToAddresses=success@simulator.amazonses.com \
-  --template entrega-confirmada --template-data '{"guia":"RF-001","nombre":"Ana"}'
+# archivo: src/labs/modulo-24/tema-3-aplicacion-y-grupo.sh — ejecutar con: bash tema-3-aplicacion-y-grupo.sh
+aws deploy create-application --application-name demo-app --compute-platform Lambda
+aws deploy create-deployment-group --application-name demo-app --deployment-group-name demo-grupo \
+  --deployment-config-name CodeDeployDefault.LambdaCanary10Percent5Minutes \
+  --service-role-arn arn:aws:iam::000000000000:role/codedeploy-role \
+  --deployment-style deploymentType=BLUE_GREEN,deploymentOption=WITH_TRAFFIC_CONTROL
+aws deploy list-deployment-configs --query "deploymentConfigsList" --output text | wc -w
 ```
 
-`--destination` (con `ToAddresses=...`) es a quién le llega el correo; `--template` elige qué plantilla usar de las ya creadas; `--template-data` es el JSON con los valores que rellenan los `{{marcadores}}` de esa plantilla (acá, la guía y el nombre). En resumen: `--email-address` es la bandera que fija qué dirección verificar como remitente, y `--destination` es la bandera que fija a quién le llega el correo.
+`--application-name` nombra la aplicación; `--compute-platform` fija dónde despliega (`Lambda`, `Server` o `ECS`). Al crear el grupo, `--deployment-group-name` lo nombra; `--deployment-config-name` elige cuál de las 17 estrategias predefinidas usar; `--service-role-arn` es el rol de IAM con el que CodeDeploy opera; `--deployment-style` fija el tipo de despliegue (acá, `BLUE_GREEN` con control de tráfico, en vez de reemplazar todo de una vez in-place). En resumen: `--application-name` es la bandera que nombra la aplicación, `--compute-platform` es la bandera que fija dónde despliega, y `--deployment-group-name` es la bandera que nombra el grupo de despliegue.
 
-**Resultado esperado:** la identidad queda verificada de inmediato; la plantilla se crea; `send-templated-email` devuelve un `MessageId` y el correo resuelto con los datos de Ana llega al buzón de inspección local.
+**Resultado esperado:** `create-application` y `create-deployment-group` devuelven confirmación con sus IDs; `list-deployment-configs` lista las 17 configuraciones predefinidas, incluida `LambdaCanary10Percent5Minutes` que acabas de usar.
 
-**Modifica esto:** reenvía el mismo correo pero con `template-data` distinto (`{"guia":"RF-002","nombre":"Luis"}`) y confirma en el buzón de inspección que cada mensaje muestra su propio contenido resuelto, sin mezclarse.
+**Modifica esto:** crea un segundo grupo usando `CodeDeployDefault.LambdaAllAtOnce` en vez de canary, y compara en la documentación qué diferencia de riesgo implica frente al que acabas de crear.
 
-**Cuándo no usarlo:** no uses `SendEmail` con strings concatenados a mano para el mismo tipo de correo que envías cientos de veces; ahí es exactamente donde una plantilla evita inconsistencias.
+**Cuándo no usarlo:** no elijas `AllAtOnce` para una función crítica sin un plan de rollback probado; resérvalo para funciones de bajo impacto o entornos donde un rollback rápido no es crítico.
 
-**Cómo crece tu proyecto:** esta plantilla es la que El proyecto usa para notificar automáticamente a cada cliente cuando su paquete se marca como entregado.
-
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Prepara una plantilla de aviso de entrega con datos de prueba. Verifica identidad remitente, destinatario y escape de variables antes de habilitar envíos desde el flujo operativo.
+**Cómo crece tu proyecto:** `demo-app` es la aplicación CodeDeploy que gestionará todos los despliegues canary de las funciones Lambda del proyecto integrador.
 
 #### Glosario del tema
-- **Identidad verificada:** Dirección de correo o dominio validado en SES (vía enlace o DNS en AWS; inmediato en Floci) autorizado como remitente (`Source` / `From`).
-- **Plantilla SES (`CreateTemplate`):** Recurso reutilizable con `SubjectPart`, `TextPart` y `HtmlPart` parametrizados mediante llaves dobles `{{variable}}`.
-- **SES v1 vs v2:** Dos superficies de API (Query XML v1 y REST JSON v2) que operan sobre el mismo estado interno de identidades, plantillas y mensajes.
+
+- **Aplicación CodeDeploy:** Contenedor lógico vinculado a una plataforma de cómputo fija (`Server`, `Lambda` o `ECS`).
+- **Grupo de implementación (Deployment Group):** Recurso dentro de la aplicación que define el estilo (`BLUE_GREEN` / `IN_PLACE`), el rol IAM y la estrategia de cambio de tráfico.
+- **Configuración de despliegue (`deployment-config`):** Regla que controla la velocidad y el porcentaje del cambio de tráfico (por ejemplo `CodeDeployDefault.LambdaCanary10Percent5Minutes`).
 
 </details>
 
@@ -186,55 +255,96 @@ aws ses send-templated-email --source notificaciones@demo.example.com \
 
 #### Implementación paso a paso
 
-> **Trampa común:** Intentar enviar un correo desde una dirección `--source` que no ha sido verificada previamente con `verify-email-identity` (rechazado con `MessageRejected`), u omitir alguna clave referenciada como `{{variable}}` dentro de `--template-data`, lo que en AWS SES genera un fallo silencioso de renderizado (`Rendering Failure`) sin entregar el mensaje.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m26` · Archivo/entorno `src/labs/modulo-24/tema-3-aplicacion-y-grupo.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m26` · Ejecución: `aws deploy create-application --application-name demo-app --compute-platform Lambda`.
+
 ```bash
-# archivo: src/labs/modulo-27/tema-3-ses-plantilla.sh — ejecutar con: bash tema-3-ses-plantilla.sh
-aws ses verify-email-identity --email-address notificaciones@demo.example.com
-aws ses create-template --template '{"TemplateName":"entrega-confirmada","SubjectPart":"Tu pedido {{guia}} fue entregado","TextPart":"Hola {{nombre}}, tu paquete {{guia}} llegó."}'
-aws ses send-templated-email --source notificaciones@demo.example.com \
-  --destination ToAddresses=success@simulator.amazonses.com \
-  --template entrega-confirmada --template-data '{"guia":"RF-001","nombre":"Ana"}'
+# archivo: src/labs/modulo-24/tema-3-aplicacion-y-grupo.sh — ejecutar con: bash tema-3-aplicacion-y-grupo.sh
+aws deploy create-application --application-name demo-app --compute-platform Lambda
+aws deploy create-deployment-group --application-name demo-app --deployment-group-name demo-grupo \
+  --deployment-config-name CodeDeployDefault.LambdaCanary10Percent5Minutes \
+  --service-role-arn arn:aws:iam::000000000000:role/codedeploy-role \
+  --deployment-style deploymentType=BLUE_GREEN,deploymentOption=WITH_TRAFFIC_CONTROL
+aws deploy list-deployment-configs --query "deploymentConfigsList" --output text | wc -w
 ```
 
 ```bash
-aws ses verify-email-identity --email-address notificaciones@demo.example.com
-aws ses create-template --template '{"TemplateName":"entrega-confirmada","SubjectPart":"Tu pedido {{guia}} fue entregado","TextPart":"Hola {{nombre}}, tu paquete {{guia}} llegó."}'
-aws ses send-templated-email --source notificaciones@demo.example.com \
-  --destination ToAddresses=success@simulator.amazonses.com \
-  --template entrega-confirmada --template-data '{"guia":"RF-001","nombre":"Ana"}'
+aws deploy create-application --application-name demo-app --compute-platform Lambda
+aws deploy create-deployment-group --application-name demo-app --deployment-group-name demo-grupo \
+  --deployment-config-name CodeDeployDefault.LambdaCanary10Percent5Minutes \
+  --service-role-arn arn:aws:iam::000000000000:role/codedeploy-role \
+  --deployment-style deploymentType=BLUE_GREEN,deploymentOption=WITH_TRAFFIC_CONTROL
 ```
+
+> **Trampa común:** Asociar una configuración de despliegue pensada para ECS (como `CodeDeployDefault.ECSAllAtOnce`) a una aplicación creada con `--compute-platform Lambda`, o intentar eliminar una de las 17 configuraciones predefinidas.
 
 #### Ejercicio verificable 3
-Lista las identidades y plantillas registradas en SES y envía un segundo correo usando la misma plantilla `entrega-confirmada` con los datos `{"guia":"RF-002","nombre":"Luis"}` para validar la parametrización.
 
-```bash
-aws ses list-identities --query 'Identities'
-aws ses list-templates --query 'TemplatesMetadata[].Name'
-aws ses send-templated-email --source notificaciones@demo.example.com \
-  --destination ToAddresses=success@simulator.amazonses.com \
-  --template entrega-confirmada --template-data '{"guia":"RF-002","nombre":"Luis"}'
-```
+¿Qué número devuelve `aws deploy list-deployment-configs ... | wc -w` en un entorno limpio y cuál es la diferencia operativa entre elegir `CodeDeployDefault.LambdaCanary10Percent5Minutes` y `CodeDeployDefault.LambdaAllAtOnce`?
 
-**Respuesta esperada:** `list-identities` incluye `"notificaciones@demo.example.com"`, `list-templates` devuelve `["entrega-confirmada"]`, y `send-templated-email` devuelve un nuevo `"MessageId"` único distinto al del envío de Ana.
+**Respuesta esperada:** Devuelve `17` (las configuraciones predefinidas inmutables). `LambdaCanary10Percent5Minutes` envía solo el 10 % del tráfico a la nueva versión durante 5 minutos antes de pasar al 100 %, limitando el radio de impacto ante fallos, mientras que `LambdaAllAtOnce` mueve el 100 % del tráfico de golpe.
 
 </details>
 
-### Tema 4: El simulador de buzones y el punto de inspección local · Avanzado · 45 min
+### Tema 4: Despliegue Blue/Green de Lambda — cambio de tráfico por alias · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: provocar a propósito un rebote de correo controlado usando el simulador oficial de buzones de SES y comprobar el evento capturado en el punto de inspección local de Floci para probar el manejador de rebotes de RutaFlow. Prerrequisitos: Tema 3 de este módulo.
 
-> **Problema real:** Probar manejadores de rebotes (`bounce`) y quejas (`complaint`) enviando correos de prueba a direcciones inventadas (`falso@gmail.com`) genera rebotes reales hacia dominios externos, deteriora la reputación de envío y puede provocar la suspensión de la cuenta SES si la tasa de rebote supera el 5 %.
+Al finalizar este tema podrás:
 
-> **Modelo mental:** SES ofrece direcciones reservadas del **Mailbox Simulator** (`success@`, `bounce@`, `complaint@simulator.amazonses.com`) que simulan comportamientos de entrega sin dañar métricas ni enviar tráfico real, mientras que Floci expone el buzón de inspección local en `http://localhost:4566/_aws/ses` para verificar remitentes, destinatarios y cuerpos renderizados en pruebas.
+- Iniciar un despliegue canary de Lambda mediante `create-deployment` con un `AppSpecContent` que mueve el alias `live` de `CurrentVersion: 1` a `TargetVersion: 2`.
+- Comprender cómo CodeDeploy actualiza el `RoutingConfig` del alias durante la ventana canary antes de promover el 100 % del tráfico.
+- Explicar cómo los lifecycle hooks (`BeforeAllowTraffic` / `AfterAllowTraffic`) disparan una reversión automática del alias cuando reportan `Failed`.
+
+Prerrequisitos: Tema 3 de este módulo, Módulo 5 (versiones y alias).
+
+> **Problema real:** Un script propio de CI actualiza el alias `live` de una función Lambda directamente a la versión 2 sin pruebas de humo ni rollback automático; la nueva versión carece de una variable de entorno y el 100 % de las confirmaciones de entrega fallan hasta que alguien revierte el alias a mano.
+
+> **Modelo mental:** En Lambda Blue/Green, las versiones `1` y `2` son artefactos inmutables y el alias `live` es una válvula con porcentaje (`RoutingConfig`): CodeDeploy gira gradualmente la válvula y, si un lifecycle hook de validación reporta `Failed`, la devuelve al 100 % en la versión `1` automáticamente.
+
+#### LA ANALOGÍA
+El alias Lambda es el puntero que CodeDeploy mueve gradualmente; los lifecycle hooks son catadores que prueban cada lote antes de dejarlo avanzar al resto del tráfico.
+
+**Conceptos clave:** alias Lambda, `RoutingConfig`, lifecycle hook `BeforeAllowTraffic`/`AfterAllowTraffic`, reversión automática.
+
+Para `computePlatform: Lambda`, `CreateDeployment` ejecuta un cambio de tráfico real sobre el alias de tu función: lee la estrategia configurada en el grupo de implementación (todo a la vez, canary o lineal), y si es canary o lineal, actualiza gradualmente el `RoutingConfig` del alias para enrutar un porcentaje del tráfico hacia la nueva versión, espera el intervalo configurado, y luego completa el cambio al 100%. Si configuraste lifecycle hooks —funciones Lambda adicionales que se invocan en puntos específicos del despliegue, como `BeforeAllowTraffic` o `AfterAllowTraffic`—, CodeDeploy las invoca y espera a que reporten éxito vía `PutLifecycleEventHookExecutionStatus` antes de continuar.
+
+El detalle más importante de este flujo es la reversión automática: si cualquier lifecycle hook reporta `Failed`, CodeDeploy revierte automáticamente el alias a la versión anterior y marca el despliegue completo como `Failed` — sin que tengas que intervenir manualmente para deshacer un despliegue problemático. Este es exactamente el tipo de red de seguridad que justifica usar una herramienta de despliegue dedicada en vez de cambiar el alias manualmente con un script propio.
+
+**Analogía:** un lifecycle hook que valida el despliegue es como un catador que prueba cada lote antes de que salga a la venta: si algo sale mal, ese lote específico se retira automáticamente antes de que llegue a más clientes, en vez de esperar a que se quejen después.
+
+**¿Por qué es importante?** La combinación de cambio de tráfico gradual más validación automática con reversión es el patrón de despliegue de más bajo riesgo que existe para funciones serverless; dominarlo aquí te prepara directamente para operar Lambda en producción con confianza.
+
+**Practícalo tú:**
+
+```bash
+
+# archivo: src/labs/modulo-24/tema-4-canary-lambda.sh — ejecutar con: bash tema-4-canary-lambda.sh
+ID=$(aws deploy create-deployment --application-name demo-app --deployment-group-name demo-grupo \
+  --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"miFuncion\":{\"Type\":\"AWS::Lambda::Function\",\"Properties\":{\"Name\":\"demo-tracking\",\"Alias\":\"live\",\"CurrentVersion\":\"1\",\"TargetVersion\":\"2\"}}}]}"}' \
+  --query 'deploymentId' --output text)
+aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
+```
+
+`--revision` es el contenido que describe qué desplegar — acá, un AppSpec inline que dice qué alias mover de la versión 1 a la versión 2; `--deployment-id` (usado después con `get-deployment`) identifica ese despliegue puntual para consultar su estado. En resumen: `--deployment-id` es la bandera que identifica ese despliegue específico.
+
+**Resultado esperado:** el estado empieza en `InProgress` mientras el 10% del tráfico se enruta a la versión 2 durante la ventana de 5 minutos configurada, y termina en `Succeeded` con el alias `live` apuntando al 100% a la versión nueva.
+
+**Modifica esto:** simula un lifecycle hook fallido devolviendo `Failed` con `put-lifecycle-event-hook-execution-status` y confirma que CodeDeploy revierte automáticamente el alias a la versión 1, sin que tú hagas el rollback manualmente.
+
+**Cuándo no usarlo:** no uses una ventana canary de 5 minutos para una función con tráfico muy bajo; si recibe pocas invocaciones, esos 5 minutos podrían no acumular suficiente señal para detectar un problema real antes de completar el despliegue.
+
+**Cómo crece tu proyecto:** este es el despliegue exacto que promueve una nueva versión del servicio de seguimiento sin interrumpir a los repartidores que ya están usando la versión anterior.
+
+**Transferencia al proyecto integrador «Cloud local multi-nube»:** Publica dos versiones de la función de confirmación y usa un alias para seleccionar tráfico. Envía peticiones identificables, observa la versión ejecutada y practica volver a la anterior.
 
 #### Glosario del tema
-- **Mailbox Simulator:** Conjunto de direcciones reservadas de Amazon SES (`@simulator.amazonses.com`) destinadas a probar entregas exitosas, rebotes duros, listas de supresión y quejas sin penalización de reputación.
-- **Bounce (Rebote):** Fallo de entrega devuelto por el servidor receptor; un hard bounce exige suprimir esa dirección para no seguir intentando envíos futuros.
-- **Endpoint de inspección (`_aws/ses`):** Ruta HTTP local de Floci (`http://localhost:4566/_aws/ses`) que expone en JSON todos los correos capturados para verificación en tests.
+
+- **`RoutingConfig` de alias Lambda:** Configuración que reparte un porcentaje de invocaciones hacia una versión secundaria durante un despliegue canary o lineal.
+- **AppSpec (`AppSpecContent`):** Documento de despliegue que especifica la función, el alias, `CurrentVersion`, `TargetVersion` y opcionalmente los hooks de validación.
+- **Lifecycle Hook (`BeforeAllowTraffic` / `AfterAllowTraffic`):** Función Lambda de verificación que debe llamar a `PutLifecycleEventHookExecutionStatus` con `Succeeded` o `Failed` para autorizar o revertir el despliegue.
 
 </details>
 
@@ -243,48 +353,153 @@ Al finalizar este tema podrás: provocar a propósito un rebote de correo contro
 
 #### Implementación paso a paso
 
-> **Trampa común:** Probar alertas de rebote con direcciones reales inexistentes en lugar de `bounce@simulator.amazonses.com` (poniendo en riesgo la cuota y reputación de producción), o consultar `http://localhost:4566/_aws/ses` esperando ver correos enviados sin haber verificado antes el remitente `--from`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m26` · Archivo/entorno `src/labs/modulo-24/tema-4-canary-lambda.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m26` · Ejecución: `--query 'deploymentId' --output text)`.
+
 ```bash
-# archivo: src/labs/modulo-27/tema-4-simulador.sh — ejecutar con: bash tema-4-simulador.sh
-aws ses send-email --from notificaciones@demo.example.com \
-  --destination ToAddresses=bounce@simulator.amazonses.com \
-  --message "Subject={Data=Prueba rebote},Body={Text={Data=Hola}}"
-curl -s http://localhost:4566/_aws/ses | grep -o '"bounce@simulator.amazonses.com"'
+# archivo: src/labs/modulo-24/tema-4-canary-lambda.sh — ejecutar con: bash tema-4-canary-lambda.sh
+ID=$(aws deploy create-deployment --application-name demo-app --deployment-group-name demo-grupo \
+  --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"miFuncion\":{\"Type\":\"AWS::Lambda::Function\",\"Properties\":{\"Name\":\"demo-tracking\",\"Alias\":\"live\",\"CurrentVersion\":\"1\",\"TargetVersion\":\"2\"}}}]}"}' \
+  --query 'deploymentId' --output text)
+aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
 ```
 
 ```bash
-mkdir ejemplo && cd ejemplo && floci start
+ID=$(aws deploy create-deployment --application-name demo-app --deployment-group-name demo-grupo \
+  --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"miFuncion\":{\"Type\":\"AWS::Lambda::Function\",\"Properties\":{\"Name\":\"demo-tracking\",\"Alias\":\"live\",\"CurrentVersion\":\"1\",\"TargetVersion\":\"2\"}}}]}"}' \
+  --query 'deploymentId' --output text)
+aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
 ```
 
-```bash
-aws ses send-email --from notificaciones@demo.example.com \
-  --destination ToAddresses=bounce@simulator.amazonses.com \
-  --message "Subject={Data=Prueba rebote},Body={Text={Data=Hola}}"
-curl -s http://localhost:4566/_aws/ses | grep -o '"bounce@simulator.amazonses.com"'
-```
+> **Trampa común:** Escribir una función de lifecycle hook que verifica la nueva versión pero olvida invocar `PutLifecycleEventHookExecutionStatus`: CodeDeploy quedará esperando hasta agotar el timeout y abortará el despliegue aunque la función nueva esté sana.
 
 #### Ejercicio verificable 4
-Envía un segundo correo de prueba hacia la dirección simulada de queja (`complaint@simulator.amazonses.com`) y consulta `http://localhost:4566/_aws/ses` para confirmar que tanto `bounce` como `complaint` quedaron capturados en el punto de inspección local.
 
-```bash
-aws ses send-email --from notificaciones@demo.example.com \
-  --destination ToAddresses=complaint@simulator.amazonses.com \
-  --message "Subject={Data=Prueba queja},Body={Text={Data=Verificación de complaint}}"
-curl -s http://localhost:4566/_aws/ses | grep -Eo '"(bounce|complaint)@simulator\.amazonses\.com"' | sort -u
-```
+Si durante el despliegue canary de `demo-tracking` (de versión `1` a versión `2`), el hook `BeforeAllowTraffic` llama a `put-lifecycle-event-hook-execution-status` con `Failed`, ¿qué sucede con el alias `live` y con el estado final del despliegue?
 
-**Respuesta esperada:** El filtro sobre la respuesta JSON de `http://localhost:4566/_aws/ses` imprime ambas líneas: `"bounce@simulator.amazonses.com"` y `"complaint@simulator.amazonses.com"`.
+**Respuesta esperada:** CodeDeploy aborta la promoción, revierte automáticamente el alias `live` al 100 % sobre la versión `1` y marca el despliegue como `Failed` sin intervención manual.
 
 </details>
 
-#### Laboratorio 27.1 y 27.2 — GraphQL con AppSync y simulación de rebotes en SES
+### Tema 5: Despliegue Blue/Green de ECS — cambio de tráfico por listener ELB · Avanzado · 40 min
 
-Inspecciona el esquema GraphQL registrado y prueba la ruta de manejo de rebotes (`bounce`) usando las direcciones simuladas oficiales de SES antes de enviar correos reales:
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Crear una aplicación CodeDeploy para ECS (`demo-app-ecs`) y un grupo de implementación Blue/Green vinculado al listener de `demo-alb` y a la pareja de grupos objetivo azul y verde.
+- Lanzar un despliegue de ECS con un `AppSpecContent` que apunta a una nueva revisión de `TaskDefinition`.
+- Explicar el requisito `deploymentController.type: EXTERNAL` y el ciclo de promoción del conjunto verde a `PRIMARY` antes de retirar el azul.
+
+Prerrequisitos: Módulo 22 completo, Módulo 14 (ECS).
+
+> **Problema real:** Un equipo intenta desplegar Blue/Green sobre un servicio ECS creado con el controlador nativo `ECS`; CodeDeploy rechaza el despliegue porque no tiene autoridad sobre el servicio ni una pareja de Target Groups separada para conmutar el listener del ALB.
+
+> **Modelo mental:** En ECS Blue/Green, CodeDeploy levanta en paralelo una flota verde completa con la nueva `TaskDefinition`, conmuta atómicamente el listener del ALB del Target Group azul al verde cuando supera validación, y solo elimina el conjunto azul después de promover el verde a `PRIMARY`.
+
+#### LA ANALOGÍA
+Blue/Green es mantener dos flotas completas y mover el letrero del listener hacia la nueva recién cuando está lista, en vez de reemplazar tareas una por una mientras siguen atendiendo tráfico real.
+
+**Conceptos clave:** conjunto de tareas verde, `TargetService`, promoción a PRIMARY, AppSpec.
+
+Para `computePlatform: ECS`, el despliegue Blue/Green es más elaborado: CodeDeploy analiza un AppSpec en formato JSON que describe la nueva definición de tarea, crea un "conjunto de tareas verde" en tu servicio ECS apuntando a esa nueva definición, ejecuta los lifecycle hooks configurados, y luego cambia atómicamente la regla de reenvío por defecto del listener ELB v2 para dirigir tráfico hacia el grupo objetivo verde —de forma inmediata (`AllAtOnce`), gradual por pasos (`Canary`) o en incrementos lineales (`Linear`), según la configuración elegida. Al finalizar exitosamente, el conjunto de tareas verde se promueve a `PRIMARY` y el conjunto azul original se elimina.
+
+Este flujo asume que tu servicio ECS fue creado con `deploymentController.type: EXTERNAL` —delegando el control del despliegue a CodeDeploy en vez de al mecanismo de actualización continua nativo de ECS— y que ya tienes un listener ELB v2 con grupos objetivo azul y verde configurados, lo que conecta directamente con lo que practicaste en el Módulo 22.
+
+**Analogía:** un despliegue Blue/Green de ECS es como preparar un segundo turno completo de personal (verde) entrenado y listo antes de rotar la asignación de clientes hacia ellos, en vez de reemplazar al personal actual (azul) uno por uno mientras siguen atendiendo — si algo sale mal con el turno nuevo, el turno anterior sigue disponible para retomar sin fricción.
+
+**¿Por qué es importante?** Blue/Green es la estrategia de despliegue con menor riesgo de tiempo de inactividad porque el entorno anterior sigue existiendo intacto durante todo el proceso, listo para recibir tráfico de vuelta si algo falla — la diferencia entre esto y un despliegue in-place es central para entender por qué las arquitecturas críticas prefieren Blue/Green.
+
+**Practícalo tú:**
 
 ```bash
-aws appsync list-graphql-apis --query 'graphqlApis[].{Nombre:name,Id:apiId,Endpoint:uris.GRAPHQL}'
 
-aws sesv2 send-email --from-email-address avisos@rutaflow.local \
-  --destination '{"ToAddresses":["bounce@simulator.amazonses.com"]}' \
-  --content '{"Simple":{"Subject":{"Data":"Prueba rebote"},"Body":{"Text":{"Data":"Verificación de cola de rebotes"}}}}'
+# archivo: src/labs/modulo-24/tema-5-blue-green-ecs.sh — ejecutar con: bash tema-5-blue-green-ecs.sh
+# El listener se recupera por nombre del ALB del Módulo 22 — no hace falta
+# haber conservado ninguna variable de esa sesión de terminal.
+LB_ARN=$(aws elbv2 describe-load-balancers --names demo-alb --query 'LoadBalancers[0].LoadBalancerArn' --output text)
+LISTENER_ARN=$(aws elbv2 describe-listeners --load-balancer-arn "$LB_ARN" --query 'Listeners[0].ListenerArn' --output text)
+
+aws deploy create-application --application-name demo-app-ecs --compute-platform ECS
+aws deploy create-deployment-group --application-name demo-app-ecs --deployment-group-name demo-grupo-ecs \
+  --deployment-config-name CodeDeployDefault.ECSAllAtOnce \
+  --service-role-arn arn:aws:iam::000000000000:role/codedeploy-role \
+  --ecs-services serviceName=demo-service,clusterName=demo-cluster \
+  --load-balancer-info targetGroupPairInfoList='[{prodTrafficRoute={listenerArns=["'"$LISTENER_ARN"'"]},targetGroups=[{name=demo-objetivos-azul},{name=demo-objetivos-verde}]}]'
 ```
+
+`--ecs-services` identifica qué servicio y cluster de ECS gestiona este grupo de implementación; `--load-balancer-info` describe la pareja de grupos objetivo (azul y verde) y el listener del ALB entre los que CodeDeploy va a mover el tráfico — la misma infraestructura que creaste en el Módulo 22. En resumen: `--ecs-services` es la bandera que identifica servicio y cluster, y `--load-balancer-info` es la bandera que describe los grupos objetivo azul/verde y el listener.
+
+**Resultado esperado:** el grupo de implementación queda creado con `deploymentType=BLUE_GREEN`; al iniciar un despliegue real sobre este grupo, `describe-services` en ECS mostraría temporalmente dos conjuntos de tareas (azul y verde) hasta que el verde se promueve a `PRIMARY`.
+
+**Modifica esto:** cambia `CodeDeployDefault.ECSAllAtOnce` por `CodeDeployDefault.ECSLinear10PercentEvery1Minutes` y compara cuánto tarda en completarse un despliegue de prueba con cada configuración.
+
+**Cuándo no usarlo:** no configures Blue/Green en un servicio ECS que sigue usando `deploymentController.type` nativo (`ECS` en vez de `EXTERNAL`); CodeDeploy no puede tomar control de un servicio que no delegó su despliegue explícitamente.
+
+**Cómo crece tu proyecto:** este grupo Blue/Green es el que usará el servicio ECS en producción para desplegar sin interrumpir el tráfico del ALB creado en el Módulo 22.
+
+---
+
+**Transferencia al proyecto integrador «Cloud local multi-nube»:** Prepara dos revisiones del servicio de seguimiento con grupos objetivo separados. Cambia el listener en laboratorio y demuestra que puedes restaurar el destino anterior sin reconstruir la imagen.
+
+#### Glosario del tema
+
+- **`deploymentController.type: EXTERNAL`:** Configuración del servicio ECS que delega la gestión de conjuntos de tareas y el cambio de tráfico a CodeDeploy en lugar del controlador rolling nativo.
+- **`targetGroupPairInfoList`:** Par de grupos objetivo (azul y verde) más el listener de producción del ALB entre los cuales CodeDeploy conmuta el tráfico.
+- **Promoción a `PRIMARY`:** Paso final en el que el conjunto de tareas verde pasa a ser el activo principal y el conjunto azul anterior puede drenarse y eliminarse.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m26` · Archivo/entorno `buildspec.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m26` · Ejecución: `aws deploy create-application --application-name demo-app-ecs --compute-platform ECS`.
+
+```bash
+# archivo: src/labs/modulo-24/tema-5-blue-green-ecs.sh — ejecutar con: bash tema-5-blue-green-ecs.sh
+# El listener se recupera por nombre del ALB del Módulo 22 — no hace falta
+# haber conservado ninguna variable de esa sesión de terminal.
+LB_ARN=$(aws elbv2 describe-load-balancers --names demo-alb --query 'LoadBalancers[0].LoadBalancerArn' --output text)
+LISTENER_ARN=$(aws elbv2 describe-listeners --load-balancer-arn "$LB_ARN" --query 'Listeners[0].ListenerArn' --output text)
+
+aws deploy create-application --application-name demo-app-ecs --compute-platform ECS
+aws deploy create-deployment-group --application-name demo-app-ecs --deployment-group-name demo-grupo-ecs \
+  --deployment-config-name CodeDeployDefault.ECSAllAtOnce \
+  --service-role-arn arn:aws:iam::000000000000:role/codedeploy-role \
+  --ecs-services serviceName=demo-service,clusterName=demo-cluster \
+  --load-balancer-info targetGroupPairInfoList='[{prodTrafficRoute={listenerArns=["'"$LISTENER_ARN"'"]},targetGroups=[{name=demo-objetivos-azul},{name=demo-objetivos-verde}]}]'
+```
+
+```bash
+LB_ARN=$(aws elbv2 describe-load-balancers --names demo-alb --query 'LoadBalancers[0].LoadBalancerArn' --output text)
+aws deploy create-deployment --application-name demo-app --deployment-group-name demo-grupo-ecs \
+  --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"TargetService\":{\"Type\":\"AWS::ECS::Service\",\"Properties\":{\"TaskDefinition\":\"arn:aws:ecs:us-east-1:000000000000:task-definition/rutaflow-planificador-task:2\"}}}]}"}'
+```
+
+> **Trampa común:** Apuntar `create-deployment` al nombre de aplicación de Lambda (`demo-app`) en vez de la aplicación ECS (`demo-app-ecs`) donde vive `demo-grupo-ecs`, o intentar adjuntar un servicio ECS que no fue creado con `deploymentController.type: EXTERNAL`.
+
+#### Ejercicio verificable 5
+
+¿Por qué un despliegue Blue/Green de ECS necesita dos Target Groups (`demo-objetivos-azul` y `demo-objetivos-verde`) además del listener del ALB, y qué ventaja ofrece esto si detectas un fallo justo después de mover tráfico al verde?
+
+**Respuesta esperada:** Cada Target Group aísla una revisión distinta del servicio (la versión actual en azul y la nueva en verde) para que el listener del ALB pueda conmutar el tráfico atómicamente. Si el verde falla, el conjunto azul sigue vivo y listo para recibir tráfico de vuelta al instante sin reconstruir imágenes.
+
+</details>
+
+#### Laboratorio 24.1 y 24.2 — Compilación en CodeBuild y despliegue canary con CodeDeploy
+
+Dispara la compilación a partir del `buildspec.yml` y verifica un despliegue progresivo (`Canary10Percent5Minutes`) sobre alias de Lambda antes de promover el 100% del tráfico:
+
+```bash
+BUILD_ID=$(aws codebuild start-build --project-name rutaflow-api-build --query 'build.id' --output text)
+aws codebuild batch-get-builds --ids "$BUILD_ID" --query 'builds[0].buildStatus'
+
+aws deploy get-deployment-config --deployment-config-name CodeDeployDefault.LambdaCanary10Percent5Minutes \
+  --query 'deploymentConfigInfo.trafficRoutingConfig'
+```
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Una compilación real con artefacto en S3, y un despliegue canary de Lambda completado exitosamente con CodeDeploy* en `~/labs/cloud/m26`. En el [Módulo 27: Config, AppConfig y Backup](/curso/cloud/27) tomarás exactamente esta base para construir **Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup**.

@@ -47,6 +47,8 @@ no compilan a propósito. En Xcode 16 o posterior las carpetas del proyecto est�
 `mac.sh` antes de compilar) y `Captura.swift` a `app/Pruebas/`.
 
 
+> **De dónde venimos:** En el [Módulo 0: Fundamentos](/curso/ios/0) cerraste *Modelo de dominio usando structs, enums con valores asociados y sin force-unwrap*. Ahora abres `~/labs/ios/m1` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **SwiftUI: vistas y layout declarativo**.
+
 ## Aprende construyendo
 
 
@@ -657,6 +659,9 @@ queda `Optional<Image>` dentro del `TupleView`.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m1` · Archivo/entorno `errores/t1-ramas.swift` · Estado previo: arrancas limpio en `~/labs/ios/m1` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+
+
 #### Paso 1 · Crea el núcleo
 Crea `Envio.swift` en `nucleo/Sources/Nucleo` y ejecuta `swift test` en `nucleo/` (el archivo de pruebas está en el
 Tema 4). Copia la carpeta a `app/App/Nucleo`.
@@ -1039,6 +1044,9 @@ pones un fondo entre ellos, como en C, sí se distinguen.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m1` · Archivo/entorno `errores/t2-resizable.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m1` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Crea el medidor
 Crea `Medidor.swift`. `medir(_:)` es un modificador propio: una extensión de `View` que aplica `onGeometryChange`.
@@ -1484,6 +1492,9 @@ largo la fila se vería desigual con las demás, pero nada se saldría de la pan
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m1` · Archivo/entorno `T3Stacks.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m1` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Maqueta la fila
 Crea `T3Stacks.swift`. Abre las vistas previas «Paradas» y «Paradas con texto AX3».
@@ -2215,6 +2226,9 @@ pruebas del núcleo).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m1` · Archivo/entorno `Montaje.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m1` · Ejecución: `PASOS="${PASOS:-pruebas}"`.
+
+
 #### Paso 1 · Escribe el núcleo del tablero
 Crea `Cuadricula.swift`, `Metrica.swift` y `Formato.swift` y sus pruebas; ejecuta `swift test` en `nucleo/`.
 
@@ -2359,3 +2373,5 @@ componentes y de pantalla completa; y `diseno.md` con, para cada error de maquet
 antes, la del después y una línea con la causa.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pantalla SwiftUI compuesta a partir de al menos 3 vistas reutilizables propias* en `~/labs/ios/m1`. En el [Módulo 2: Estado](/curso/ios/2) tomarás exactamente esta base para construir **Estado y data flow**.

@@ -1,184 +1,268 @@
-# Módulo 23 · Entrega continua y despliegue en producción de Tienda Aurora
+# Módulo 23: Ruta Spring · Contenedores multi-stage, Kubernetes, Helm y Canary
 
-Un microservicio no termina cuando compila en tu portátil: termina cuando se empaqueta en una imagen mínima segura sin privilegios root, sobrevive en Kubernetes con sondas diferenciadas (`startup`, `readiness`, `liveness`), autoescala con métricas claras (**HPA**) junto a rollouts progresivos (**Canary / Helm**), mantiene su estado real sincronizado con Git mediante **GitOps (ArgoCD)** y elige su runtime Java (**JVM + AOT Cache, CRaC o GraalVM Native Image**) respaldado por benchmarks reales.
-
-## Objetivos del módulo
-
-- Construir imágenes Docker **multi-stage** minimalistas (~220 MB, usuario no-root, `.dockerignore`).
-- Configurar manifiestos Kubernetes con `requests`/`limits`, **readiness** para tráfico y **liveness** local sin depender de base de datos.
-- Escalar con **HPA** y desplegar versiones **Canary** evaluadas mediante gates SLO antes de completar el 100%.
-- Eliminar cambios manuales ad-hoc en producción (`drift`) mediante reconciliación **GitOps (ArgoCD)** y elegir el perfil de runtime JVM adecuado.
-
-## Proyecto base: `tienda-aurora-deploy`
-
-```text
-tienda-aurora-deploy/
-├── build.gradle.kts        # Java 25, Spring Boot 3.5.0, Actuator
-├── Dockerfile              # Multi-stage JDK build -> JRE runtime USER 1000
-├── .dockerignore           # build/, .git/, .idea/, *.log
-└── k8s/
-    ├── deployment.yaml
-    ├── service.yaml
-    └── hpa.yaml
-```
+> **De dónde venimos:** En el [Módulo 22: Spring · Sagas y contratos](/curso/microservicios/22) dejaste funcionando *Máquina de estados de Saga Pedido -> Stock -> Pago con compensación automática ante rechazo de pago*. Ahora abres `~/labs/microservicios/aurora-ms/m23` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Contenedores multi-stage, Kubernetes, Helm y Canary**.
 
 ## Aprende construyendo
 
-### Tema 1: Dockerfile multi-stage y usuario no-root en Java · Intermedio · 120 min
+### Tema 1: Manifiesto Kubernetes completo para un microservicio Spring Boot · Intermedio · 50 min
 
-> **Problema real:** Un servicio empaca el JDK entero, Gradle y el código fuente dentro de la imagen de producción: ocupa 1.2 GB, tarda minutos en desplegar y corre como `root`, exponiendo herramientas de compilación y decenas de CVEs a cualquier intruso.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** En la fase de cocina (**stage 1: JDK + Gradle**) preparas y compilas el JAR; en la fase de servicio (**stage 2: JRE ligero + capas**) solo copias el plato terminado y corres como usuario sin privilegios (`USER 1000`).
+#### Objetivos
+Al finalizar este tema podrás:
+- escribir un `Deployment` y `Service` real para `pedidos-service` con `readinessProbe`, `livenessProbe` y `startupProbe`;
+- configurar `resources.requests` y `limits` coherentes con `-XX:MaxRAMPercentage=75.0`;
+- endurecer el pod con `runAsNonRoot: true` y `readOnlyRootFilesystem: true`;
 
-<details>
-<summary>Capa 1: Versión esencial — Dockerfile multi-stage y `.dockerignore` limpio</summary>
+> **Antes de seguir:** Kubernetes gestiona el ciclo de vida de cada microservicio basándose en lo que declares en el YAML: si faltan probes, envía tráfico a un pod Spring Boot que aún está arrancando.
 
-```dockerfile
-FROM eclipse-temurin:25-jdk AS build
-WORKDIR /app
-COPY . .
-RUN ./gradlew bootJar -x test
+> **Problema real:** Al desplegar una nueva versión de `pedidos-service`, durante 15 segundos los usuarios reciben `502 Bad Gateway` porque Kubernetes envió tráfico antes de que Tomcat terminara de arrancar.
 
-FROM eclipse-temurin:25-jre
-WORKDIR /app
-COPY --from=build /app/build/libs/*.jar app.jar
-RUN useradd -r -u 1000 appuser
-USER 1000
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+> **Modelo mental:** `startupProbe` espera pacientemente a que Spring Boot arranque; `readinessProbe` avisa cuándo abrir la puerta al tráfico; y `livenessProbe` detecta si el proceso se quedó congelado y necesita reinicio.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Pod["Pod pedidos-service"] --> S["startupProbe -> espera arranque JVM"]
+  S --> R["readinessProbe (/actuator/health/readiness) -> recibe tráfico"]
+  S --> L["livenessProbe (/actuator/health/liveness) -> reinicia si se cuelga"]
 ```
 
-```text
-# .dockerignore
-build/
-.git/
-.idea/
-*.log
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Separar capas Spring Boot y cachear dependencias</summary>
-
-En proyectos reales copia primero `gradle/`, `gradlew`, `build.gradle.kts` y resuelve dependencias antes de hacer `COPY src/`, y usa `layertools` (`java -Djarmode=tools -jar app.jar extract --layers`) en la etapa JRE final para no re-subir dependencias Maven cada vez que cambia una línea de código Java.
-
-</details>
-
-> **Trampa común:** Olvidar `.dockerignore` (enviando carpetas `.git/` y `build/` al daemon Docker) o correr el contenedor Java como `root` por defecto.
+1. **Añadir `startupProbe`:** Evita que `livenessProbe` mate pods Spring Boot antes de que acaben de arrancar.
+2. **Igualar `requests` y `limits` de memoria:** Otorga calidad de servicio predecible y evita expulsiones inesperadas (`OOMKilled`).
+3. **Añadir `preStop` breve + `graceful shutdown`:** Da tiempo a `kube-proxy`/Ingress a sacar el pod de la rotación antes de cerrar conexiones.
 
 #### Glosario del tema
-
-- **Multi-stage build**: construcción Docker en dos o más etapas `FROM` donde la imagen final descarta compiladores, SDKs y código fuente.
-- **Usuario no-root (`USER 1000`)**: restricción de seguridad en contenedor que impide escalar privilegios dentro del filesystem del host si el proceso sufre vulnerabilidad.
-
-#### Ejercicio verificable
-
-¿Por qué copiar primero `build.gradle.kts` / `pom.xml` antes que `src/` mejora dramáticamente los tiempos de build CI en Docker?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque Docker reutiliza la caché de capas mientras las entradas de esa instrucción no cambien; descargar dependencias solo se re-ejecuta si cambia el archivo de dependencias, mientras editar código Java únicamente reconstruye las últimas capas ligeras.
+- **`startupProbe`:** Sonda inicial que desactiva `liveness` y `readiness` hasta confirmar que el contenedor arrancó por primera vez.
+- **`OOMKilled` (código 137):** Terminación forzada por el kernel cuando el contenedor supera su `limits.memory`.
 
 </details>
 
----
-
-### Tema 2: Kubernetes Deployments, Services, ConfigMaps y Probes · Avanzado · 150 min
-
-> **Problema real:** Un servicio tarda 25 segundos en calentar caché e inicializar conexiones al arrancar, Kubernetes le envía peticiones al segundo 5 devolviendo errores `500`, y cuando cae PostgreSQL brevemente la sonda `liveness` depende de BD y reinicia toda la flota en cascada.
-
-> **Modelo mental:** Kubernetes pregunta tres cosas distintas: **`startupProbe`** ("¿ya terminaste de arrancar?"), **`readinessProbe`** ("¿puedes recibir tráfico ahora mismo?") y **`livenessProbe`** ("¿sigue vivo el proceso JVM o hace falta matarlo?"). Nunca metas dependencias externas en `liveness`.
-
 <details>
-<summary>Capa 1: Versión esencial — Manifiestos Deployment y Service con probes separadas</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m23` · Archivo `k8s/pedidos-deployment.yaml` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m23` con tu entorno verificado · Ejecución: `kubectl apply --dry-run=client -f k8s/pedidos-deployment.yaml`.
+
+En `~/labs/microservicios/aurora-ms/m23`, crea `k8s/pedidos-deployment.yaml` listo para producción:
 
 ```yaml
-# k8s/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: orders-api }
+metadata:
+  name: pedidos-service
 spec:
   replicas: 2
-  selector: { matchLabels: { app: orders-api } }
+  selector:
+    matchLabels: { app: pedidos-service }
   template:
-    metadata: { labels: { app: orders-api } }
+    metadata:
+      labels: { app: pedidos-service }
     spec:
+      terminationGracePeriodSeconds: 35
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
       containers:
-        - name: api
-          image: ghcr.io/acme/orders-api:1.0.0
-          ports: [{ containerPort: 8080 }]
-          readinessProbe:
-            httpGet: { path: /actuator/health/readiness, port: 8080 }
-          livenessProbe:
-            httpGet: { path: /actuator/health/liveness, port: 8080 }
+        - name: pedidos
+          image: aurora-pedidos:1.0.0
+          ports: [{ containerPort: 8082 }]
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=75.0"
           resources:
-            requests: { cpu: "100m", memory: "256Mi" }
-            limits: { cpu: "500m", memory: "512Mi" }
+            requests: { cpu: "250m", memory: "512Mi" }
+            limits:   { cpu: "1000m", memory: "512Mi" }
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8082 }
+            failureThreshold: 30
+            periodSeconds: 2
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8082 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8082 }
+            periodSeconds: 10
 ```
 
-```yaml
-# k8s/service.yaml
-apiVersion: v1
-kind: Service
-metadata: { name: orders-api }
-spec:
-  selector: { app: orders-api }
-  ports: [{ port: 80, targetPort: 8080 }]
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m23`:
+
+```bash
+kubectl apply --dry-run=client -f k8s/pedidos-deployment.yaml
 ```
+
+Fíjate en la coherencia: `memory: 512Mi` + `MaxRAMPercentage=75.0` deja ~384 MiB para Heap y ~128 MiB para Metaspace/Stacks, evitando `OOMKilled`; `terminationGracePeriodSeconds: 35` cubre holgadamente el `graceful shutdown` de 30 s.
+
+> **Salida esperada:**
+> ```text
+> deployment.apps/pedidos-service configured (dry run)
+> ```
+
+> **Trampa común:** Poner `image: aurora-pedidos:latest` en Kubernetes: hace imposible saber qué versión corre o hacer un rollback fiable.
+
+> **Si algo falla:**
+> - **Pod entra en `CrashLoopBackOff` por `OOMKilled`:** Sube `limits.memory` o baja `-XX:MaxRAMPercentage` (por ejemplo a `70.0`).
+
+> **Dudas frecuentes:**
+> - *¿Por qué `replicas: 2` y un `PodDisruptionBudget` (`minAvailable: 1`)?* Para que un mantenimiento de nodos en Kubernetes nunca tumbe la última réplica viva.
+
+#### Ejercicio verificable 1
+¿Por qué es importante incluir `startupProbe` en un `Deployment` de Spring Boot en Kubernetes?
+
+**Respuesta esperada:** Para evitar que livenessProbe reinicie prematuramente el pod mientras Spring Boot aún está arrancando
 
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Memoria JVM vs Limits y Graceful Shutdown</summary>
+### Tema 2: Empaquetado repetible con Helm y separación de entornos · Intermedio · 45 min
 
-1. Ajusta `resources.requests` y `limits.memory` alineados con `-XX:MaxRAMPercentage=75.0` dejando margen suficiente para metaspace, threads y direct buffers evitando **`OOMKilled (Exit 137)`**.
-2. Configura `server.shutdown: graceful` + `terminationGracePeriodSeconds: 30` para completar peticiones activas antes de apagar el contenedor durante despliegues.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al finalizar este tema podrás:
+- evitar copiar y pegar YAML entre `dev`, `staging` y `prod` usando un chart Helm parametrizado;
+- separar `values.yaml` base de `values-prod.yaml` (réplicas, recursos, hosts);
+- validar el YAML generado antes de aplicar con `helm template` y `helm upgrade --atomic`;
 
-> **Trampa común:** Apuntar `livenessProbe` y `readinessProbe` al mismo `/actuator/health` global conectado a base de datos o Redis: un microcorte externo provoca reinicios en cadena de todos tus pods.
+> **Antes de seguir:** Mantener 12 archivos YAML casi idénticos por cada microservicio y entorno acaba provocando que un cambio de seguridad en `staging` nunca llegue a `prod`.
+
+> **Problema real:** Un ingeniero copia el `Deployment` de `dev` a `prod` y olvida cambiar `replicas: 1` y el nivel de log `DEBUG`.
+
+> **Modelo mental:** Un **Helm Chart** es una plantilla de microservicio (`templates/`) combinada con un archivo corto de parámetros por entorno (`values-prod.yaml`): un solo molde para toda la flota.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Chart["Chart aurora-service (templates/)"] --> Merge["helm upgrade --atomic"]
+  Val["values-prod.yaml (replicas=3, tag=1.2.0)"] --> Merge
+  Merge --> K8s["Despliegue en Kubernetes (rollback automático si falla)"]
+```
+
+1. **Parametrizar tag inmutable:** `--set image.tag=$GIT_SHA` asegura trazabilidad exacta al commit.
+2. **Usar `helm upgrade --install --atomic`:** Si los nuevos pods no pasan `readinessProbe`, Helm hace rollback automático a la versión anterior sana.
+3. **Auditar con `helm template` en CI:** Permite pasar linters como `kubeconform` o `conftest` antes de tocar el clúster.
 
 #### Glosario del tema
-
-- **`requests` vs `limits` (K8s)**: recursos mínimos garantizados por el scheduler (`requests`) frente al techo duro (`limits`) donde el kernel mata el contenedor por OOM o aplica CPU throttling.
-- **Liveness vs Readiness**: liveness decide reinicio del pod; readiness decide inclusión o retiro en el balanceador de tráfico del `Service`.
-
-#### Ejercicio verificable
-
-Si tu aplicación Java sufre `Exit Code 137` (`OOMKilled`) recurrentemente al recibir tráfico aunque configuraste `-Xmx512m` dentro de un pod con `limits.memory: 512Mi`, ¿cuál es la causa?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-El `-Xmx512m` solo acota el *Heap* Java; la JVM además consume Metaspace, pilas de hilos, código JIT compilado y memoria nativa directa (Netty/off-heap), superando juntos los `512Mi` totales del cgroup y provocando la terminación inmediata por el kernel Linux. Hay que fijar `-Xmx` / `MaxRAMPercentage` alrededor del 70–75% del límite del contenedor.
+- **Helm Chart:** Paquete de plantillas Kubernetes parametrizables con historial de releases y rollback integrado.
+- **`helm upgrade --atomic`:** Despliegue Helm que revierte automáticamente a la release previa si la actualización no llega a estado saludable dentro del timeout.
 
 </details>
 
----
-
-### Tema 3: HPA, Helm y despliegues progresivos (Canary) · Avanzado · 120 min
-
-> **Problema real:** Durante una campaña promocional 2 réplicas fijas colapsan a los dos minutos, y en la siguiente actualización un deploy "all-at-once" con un fallo sutil afecta al 100% de los compradores antes de que nadie reaccione.
-
-> **Modelo mental:** **HPA (Horizontal Pod Autoscaler)** ajusta el número de réplicas según consumo real (`requests` CPU/RPS); **Helm** parametriza manifiestos repetitivos por entorno; y un despliegue **Canary** expone la nueva versión primero al 5–10% del tráfico midiendo errores/p99 antes de promocionar o revertir automáticamente.
-
 <details>
-<summary>Capa 1: Versión esencial — HPA v2 declarativo</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m23` · Archivo `helm/pedidos/values-prod.yaml` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m23` · Ejecución: `cat helm/pedidos/values-prod.yaml`.
+
+Ejemplo conciso de `helm/pedidos/values-prod.yaml` para producción:
 
 ```yaml
-# k8s/hpa.yaml
+replicaCount: 3
+image:
+  repository: ghcr.io/aurora/pedidos-service
+  tag: "1.0.0"
+resources:
+  requests: { cpu: "500m", memory: "768Mi" }
+  limits:   { cpu: "1500m", memory: "768Mi" }
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m23`:
+
+```bash
+cat helm/pedidos/values-prod.yaml
+```
+
+Todas las diferencias de producción (3 réplicas mínimas, HPA hasta 10, tag inmutable `1.0.0`) viven en 12 líneas limpias.
+
+> **Salida esperada:**
+> ```text
+> Archivo values-prod.yaml parametrizado y listo para helm upgrade --atomic
+> ```
+
+> **Trampa común:** Guardar contraseñas reales en texto plano dentro de `values-prod.yaml` en Git: inyecta referencias a External Secrets Operator / Vault.
+
+> **Si algo falla:**
+> - **`helm upgrade` se queda bloqueado:** Usa `--timeout 3m --atomic` y revisa `kubectl describe pod` para ver por qué no pasó `readinessProbe`.
+
+> **Dudas frecuentes:**
+> - *¿Helm o Kustomize?* Helm brilla cuando empaquetas muchos microservicios con la misma plantilla; Kustomize brilla cuando prefieres parches YAML puros sin sintaxis Go template.
+
+#### Ejercicio verificable 2
+¿Qué efecto tiene pasar la bandera `--atomic` a `helm upgrade` cuando la nueva versión falla su `readinessProbe`?
+
+**Respuesta esperada:** Helm revierte automáticamente el despliegue a la release anterior sana
+
+</details>
+
+### Tema 3: Autoescalado HPA y entregas progresivas Canary sin cortes · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- configurar un `HorizontalPodAutoscaler` (HPA) con `requests` definidos para escalar bajo picos;
+- reducir el radio de impacto de un bug liberando la v2 primero al 10 % del tráfico (Canary);
+- automatizar el rollback si la tasa de errores `5xx` del Canary supera el umbral SLO;
+
+> **Antes de seguir:** En un Rolling Update estándar, si v2 tiene un bug sutil de lógica que pasa `readiness`, llega al 100 % de los clientes en un minuto.
+
+> **Problema real:** Se despliega v2 de `pedidos-service` con un bug en descuentos de cupones y afecta al 100 % de las ventas antes de que nadie reaccione.
+
+> **Modelo mental:** Un despliegue **Canary** prueba la v2 primero con el 10 % del tráfico durante 5 minutos mirando Prometheus (`5xx` y `p99`): si todo va bien sube a 50 % y 100 %; si suben errores, regresa a 0 % automáticamente.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Tr["Tráfico entrante"] -->|"90%"| V1["pedidos v1 (estable)"]
+  Tr -->|"10%"| V2["pedidos v2 (Canary)"]
+  V2 -->|"¿5xx < 0.5% en Prometheus?"| Prom{"Argo Rollouts"}
+  Prom -->|"Sí"| Full["Promover 100%"]
+  Prom -->|"No"| Back["Rollback automático a v1"]
+```
+
+1. **Declarar `resources.requests.cpu`:** Sin `requests`, el HPA no puede calcular el porcentaje de uso y permanece inactivo.
+2. **Separar métricas por versión (`version=v1|v2`):** Permite comparar `5xx` y latencia del Canary frente a la versión estable.
+3. **Automatizar promoción/rollback:** Herramientas como Argo Rollouts o Flagger evalúan PromQL automáticamente en cada etapa (10 % -> 30 % -> 100 %).
+
+#### Glosario del tema
+- **Canary Deployment:** Estrategia de entrega progresiva que desvía un pequeño porcentaje inicial de tráfico a la nueva versión antes de promoverla al 100 %.
+- **HPA (HorizontalPodAutoscaler):** Controlador de Kubernetes que ajusta automáticamente el número de réplicas según CPU, memoria o métricas personalizadas.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m23` · Archivo `k8s/pedidos-hpa.yaml` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m23` · Ejecución: `kubectl apply --dry-run=client -f k8s/pedidos-hpa.yaml`.
+
+Crea `k8s/pedidos-hpa.yaml` escalando automáticamente `pedidos-service` de 2 a 8 réplicas:
+
+```yaml
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
-metadata: { name: orders-api }
+metadata:
+  name: pedidos-service-hpa
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: orders-api
+    name: pedidos-service
   minReplicas: 2
-  maxReplicas: 10
+  maxReplicas: 8
   metrics:
     - type: Resource
       resource:
@@ -188,141 +272,32 @@ spec:
           averageUtilization: 70
 ```
 
-</details>
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m23`:
 
-<details>
-<summary>Capa 2: Profundización profesional — Rollouts Canary guiados por SLO</summary>
-
-Un Canary real con Argo Rollouts o Flagger mide automáticamente métricas Prometheus (`errorRate < 1%`, `p99 < 300ms`) comparando el grupo canary frente a la línea base estable (`v1`). Si los KPIs se degradan, el controlador revierte pesos de inmediato hacia la versión sana sin esperar intervención manual humana.
-
-</details>
-
-> **Trampa común:** Configurar un HPA basado en CPU (`averageUtilization: 70`) sin haber definido `resources.requests.cpu` en el Deployment: el HPA mostrará `<unknown>` y jamás escalará.
-
-#### Glosario del tema
-
-- **HPA (`autoscaling/v2`)**: controlador de Kubernetes que observa utilización CPU/RAM o métricas custom Prometheus para ajustar réplicas automáticamente dentro de `minReplicas..maxReplicas`.
-- **Canary Release**: estrategia de despliegue progresivo que desvía un porcentaje pequeño inicial hacia la nueva versión validando métricas antes de generalizarla.
-
-#### Ejercicio verificable
-
-¿Por qué un HPA puede ser insuficiente ante un pico masivo repentino por llamada a un servicio I/O lento si solo escala por CPU?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque un microservicio esperando respuestas HTTP externas o queries lentas puede agotar todos sus hilos de Tomcat con apenas 15% de CPU. En cargas intensivas en I/O conviene escalar también por latencia, peticiones activas (KEDA / Prometheus adapter) o concurrencia en vuelo.
-
-</details>
-
----
-
-### Tema 4: GitOps y reconciliación continua con ArgoCD · Avanzado · 120 min
-
-> **Problema real:** Un ingeniero arregla de urgencia un bug editando una réplica o variable en vivo mediante `kubectl edit deployment`; dos semanas después el siguiente despliegue pisa el cambio manual y el incidente reaparece sin que nadie sepa por qué.
-
-> **Modelo mental:** En **GitOps**, un repositorio Git declarado es la **única fuente de verdad** del estado deseado en producción. Un agente dentro del clúster (**ArgoCD / Flux**) compara continuamente Git vs clúster (`desired` vs `actual`), detectando o revirtiendo automáticamente cualquier *configuration drift* manual.
-
-<details>
-<summary>Capa 1: Versión esencial — Detección automática de Drift</summary>
-
-```java
-import java.util.*;
-
-public class GitOpsDriftExample {
-  public static void main(String[] args) {
-    Map<String, Object> desiredGit = Map.of("image", "orders:1.0.0", "replicas", 2);
-    Map<String, Object> actualCluster = Map.of("image", "orders:0.9.0", "replicas", 2);
-    boolean drift = !desiredGit.equals(actualCluster);
-    System.out.println("drift-detected=" + drift);
-  }
-}
+```bash
+kubectl apply --dry-run=client -f k8s/pedidos-hpa.yaml
 ```
 
-</details>
+Cuando el consumo medio de CPU supera el 70 % de los `250m` solicitados en `requests`, Kubernetes añade réplicas hasta un techo seguro de `8`.
 
-<details>
-<summary>Capa 2: Profundización profesional — Repositorio de código vs repositorio de configuración</summary>
+> **Salida esperada:**
+> ```text
+> horizontalpodautoscaler.autoscaling/pedidos-service-hpa configured (dry run)
+> ```
 
-Separa el repo de código fuente de la app (CI genera y etiqueta imagen immutable `sha-a1b2c3`) del repo GitOps de manifiestos Kustomize/Helm (`gitops-infra`): así los rollbacks consisten en hacer un simple `git revert` con pista completa de auditoría sin recompilar artefactos Java.
+> **Trampa común:** Olvidar que el Canary requiere migraciones de base de datos compatibles con v1 y v2 simultáneamente (*Expand & Contract* del Módulo 22).
 
-</details>
+> **Si algo falla:**
+> - **HPA muestra `<unknown>/70%`:** Verifica que el `Deployment` tiene `resources.requests.cpu` definido y que `metrics-server` está instalado en el clúster.
 
-> **Trampa común:** Referenciar etiquetas mutables como `image: orders-api:latest` dentro de manifiestos GitOps: Git no registra qué binario concreto corre ni puede garantizar rollbacks deterministas.
+> **Dudas frecuentes:**
+> - *¿Qué diferencia hay entre Blue-Green y Canary?* Blue-Green mantiene dos entornos completos al 100 % y cambia el tráfico de golpe; Canary mueve el tráfico gradualmente (10 % -> 50 % -> 100 %) con menos coste de infraestructura.
 
-#### Glosario del tema
+#### Ejercicio verificable 3
+¿Por qué un `HorizontalPodAutoscaler` basado en CPU no puede funcionar si el `Deployment` omite `resources.requests.cpu`?
 
-- **Configuration Drift**: divergencia entre los archivos versionados en Git y la configuración viva desplegada en el clúster tras modificaciones manuales.
-- **GitOps**: modelo operativo declarativo donde todo cambio de infraestructura se aprueba por Pull Request y un reconciliador continuo sincroniza el clúster.
-
-#### Ejercicio verificable
-
-¿Por qué en GitOps siempre se despliegan imágenes Docker etiquetadas por versión semántica o SHA inmutable (`1.4.2-a91f3c`) en vez de `:latest`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque `:latest` cambia silenciosamente con cada build sin generar diff en Git: impide auditoría real, vuelve imposible un `git revert` seguro y provoca que distintos nodos ejecuten imágenes distintas según cuándo hicieron pull.
+**Respuesta esperada:** Porque el porcentaje objetivo (ej. 70 %) se calcula respecto al valor declarado en resources.requests.cpu
 
 </details>
 
----
-
-### Tema 5: Runtime Java en contenedores (JVM + AOT Cache, CRaC y Native Image) · Avanzado · 120 min
-
-> **Problema real:** Un servicio escala rápido a 30 pods durante picos; alguien adopta GraalVM Native Image a ciegas por leer que arranca rápido y termina sufriendo excepciones de reflexión en runtime y menor throughput sostenido en procesos largos.
-
-> **Modelo mental:** Cada runtime Java responde a un perfil de carga medido: **JVM + Tuning** para tráfico estable 24/7 con máximo rendimiento JIT; **JVM + AOT Cache (JDK 25 / Leyden)** para acelerar arranque sin restricciones de reflexión; **CRaC** cuando controlas checkpoints de sockets/BD; y **GraalVM Native Image** para funciones *scale-to-zero* o memoria muy acotada.
-
-<details>
-<summary>Capa 1: Versión esencial — Decisión por métricas medidas</summary>
-
-```java
-public class RuntimeChoiceExample {
-  static String choose(int coldStartMs, boolean dynamicReflection, boolean canCheckpoint) {
-    if (coldStartMs <= 500) return "JVM_TUNED";
-    if (!dynamicReflection) return "NATIVE_IMAGE";
-    if (canCheckpoint) return "CRAC";
-    return "JVM_TUNED_WITH_AOT_CACHE";
-  }
-
-  public static void main(String[] args) {
-    System.out.println("low-latency-service=" + choose(200, true, false));
-    System.out.println("serverless-zero-to-n=" + choose(8000, false, false));
-    System.out.println("checkpoint-ready=" + choose(8000, true, true));
-  }
-}
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Validar con pruebas en el artefacto final</summary>
-
-Nunca elijas Native Image o CRaC por intuición: mide en staging arranque real hasta HTTP `200`, consumo RSS bajo tráfico constante, latencia p99 tras 5 minutos de calentamiento JIT y pasa la suite completa de tests funcionales ejecutada dentro del binario nativo o restaurado.
-
-</details>
-
-> **Trampa común:** Comparar únicamente el segundo `0.1 s` de "Started Application" sin medir consumo de memoria pico ni latencia p99 bajo carga sostenida en JVM frente a binario nativo.
-
-#### Glosario del tema
-
-- **RSS (Resident Set Size)**: memoria física total real ocupada por el proceso en el contenedor (Heap + Metaspace + memoria nativa).
-- **AOT Cache (Project Leyden)**: caché generada en fase de entrenamiento sobre JVM estándar para eliminar trabajo repetitivo de carga de clases al arrancar.
-
-#### Ejercicio verificable
-
-¿Por qué un servicio backend que corre 24 horas al día con tráfico intenso suele rendir igual o mejor sobre JVM estándar + AOT Cache que compilado como binario Native Image sin PGO?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque el compilador JIT dinámico (C2) observa los caminos de código calientes reales en producción (desvirtualización especulativa, inlining dinámico) alcanzando mayor throughput y menor latencia p99 sostenida, sin los límites de compilación estática cerrada ni coste de build de Native Image.
-
-</details>
-
----
-
-## Cierre del módulo
-
-Entregar microservicios Java con madurez operativa consiste en empaquetar imágenes multi-stage seguras sin root, blindar Kubernetes con probes `startup`/`readiness`/`liveness` y `requests`/`limits`, automatizar autoescalado y rollouts Canary con métricas SLO, mantener trazabilidad total mediante GitOps y elegir runtime Java guiado por mediciones reales.
+> **Hacia dónde vamos:** Ya tienes listo *Manifiestos Kubernetes completos para pedidos-service con probes Actuator, PDB y estrategia Canary* en `~/labs/microservicios/aurora-ms/m23`. En el [Módulo 26: Spring · Gobernanza y FinOps](/curso/microservicios/26) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Gobernanza técnica: ADRs, C4, Spring Modulith y FinOps**.

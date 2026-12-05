@@ -83,6 +83,8 @@ ios8/
 ```
 
 
+> **De dónde venimos:** En el [Módulo 7: Combine](/curso/ios/7) cerraste *Buscador con debounce implementado con Combine*. Ahora abres `~/labs/ios/m8` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Arquitectura MVVM**.
+
 ## Aprende construyendo
 
 
@@ -580,6 +582,9 @@ cuando `marcar` cambia `envios`, Observation avisa. La prueba lo muestra: 1 avis
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m8` · Archivo/entorno `MensajesError.swift` · Estado previo: arrancas limpio en `~/labs/ios/m8` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+
 
 #### Paso 1 · Crea el paquete y el dominio mínimo
 Crea `Package.swift`, `Envio.swift` y `RepositorioEnvios.swift`.
@@ -1125,6 +1130,9 @@ pantalla, pero no dice dónde van las reglas compartidas; para eso se agregó la
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m8` · Archivo/entorno `MensajesError.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m8` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Extrae la regla
 Crea `MarcarEntregado.swift` en `Dominio` y cambia `marcar` del view model para usarlo.
@@ -1803,6 +1811,9 @@ ejecute en Linux, donde ese código ni siquiera compilaría, y revisa las vistas
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m8` · Archivo/entorno `Package.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m8` · Ejecución: `swift run`.
+
+
 #### Paso 1 · Escribe la prueba
 Crea `ArquitecturaTests.swift` y ejecuta `swift test --filter ArquitecturaTests`.
 
@@ -2358,6 +2369,9 @@ cambian, y la prueba de arquitectura vigila que el cambio no se filtre a otra ca
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m8` · Archivo/entorno `URL.applicationSupportDirectory/envios.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m8` · Ejecución: `set -u`.
+
+
 #### Paso 1 · Crea la app
 En Xcode, `EnviosApp` (iOS 18, SwiftUI, Swift Testing). Agrega las carpetas `Dominio`, `Datos` y `Presentacion`
 con copias de `nucleo/Sources` (sin los `import` entre capas), o agrega el paquete con **File ▸ Add Package
@@ -2448,3 +2462,5 @@ una violación provocada y su corrección); las capturas; y `arquitectura.md` co
 reglas y una línea por cada caso de uso (qué regla tiene y qué pantallas lo usan).
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *App reestructurada en capas (vista/viewmodel/datos) con dependencias inyectadas* en `~/labs/ios/m8`. En el [Módulo 9: Testing](/curso/ios/9) tomarás exactamente esta base para construir **Testing en iOS**.

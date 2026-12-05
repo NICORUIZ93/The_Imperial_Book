@@ -1,2406 +1,2230 @@
-# Módulo 8: Algoritmos clásicos
+# Módulo 8: Sistemas operativos, concurrencia, Linux y contenedores
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64, solo con la biblioteca
-estándar de Java (`PriorityQueue`, `ArrayDeque`, `Random`, `System.nanoTime`). Todas las salidas se obtuvieron
-ejecutando el código mostrado. Los **conteos** de comparaciones, distancias y rutas son exactos y deben coincidir
-con los tuyos. Los **tiempos** en milisegundos cambian de una máquina a otra y, en Java, también entre la primera
-medición y las siguientes, porque el compilador JIT optimiza mientras el programa corre (Módulo 6, Tema 4); lo que
-se mantiene son los conteos.
+**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 (con `jcmd`) y bash 5.2.21 en Linux (Ubuntu 24.04, x86_64, 2 núcleos), procps-ng 4.0.4 (`ps`, `top`, `free`), strace 6.8, lsof 4.95.0, curl 8.5.0, H2 2.3.232, Docker Engine 29.9.3 y Docker Compose v5.7.1. Todas las transcripciones son literales y se ejecutaron como el usuario sin privilegios `estudiante`, en `/home/estudiante/labs/m8` (tu `~/labs/m8`). Los PID, las fechas, los identificadores de contenedor y los tiempos medidos cambian en cada máquina. El equipo de referencia no tenía acceso a Docker Hub: por eso la imagen base de las capturas, `rutaflow/jdk-base:25`, se creó localmente con `jlink` a partir del mismo OpenJDK 25.0.5.1. En tu equipo usa `eclipse-temurin:25-jdk`; las salidas de `docker build` con esa imagen no se capturaron. El `compose.yaml` del proyecto se validó con `docker compose config`, pero no se levantó.
 
-## Apertura del módulo
+Hasta ahora construiste un inventario, lo protegiste con pruebas y seguridad y separaste su arquitectura. En este
+módulo miras **debajo** del código: quién entrega CPU y memoria, cómo dos tareas se estorban, cómo investigar un
+servicio en Linux y qué hace realmente Docker. El objetivo no es memorizar comandos, sino formar un modelo mental
+para diagnosticar sistemas reales.
 
-#### Objetivos del módulo
 Al terminar este módulo podrás:
-- trazar a mano quick sort, Kruskal, Prim, Dijkstra, Bellman-Ford y KMP sobre datos pequeños;
-- contar comparaciones de tres ordenamientos y explicar por qué quick sort puede caer en `O(n²)`;
-- refutar una elección codiciosa con un contraejemplo y justificar cuándo sí es correcta;
-- calcular y reconstruir rutas de tiempo mínimo, y detectar un ciclo negativo;
-- explicar qué significa NP-completo y medir la calidad de una heurística contra la solución exacta.
+- inspeccionar un proceso, sus descriptores y sus llamadas al sistema, y detenerlo con la señal adecuada;
+- reproducir una condición de carrera con hilos y corregirla con una sección crítica mínima;
+- diagnosticar un servicio Linux por sus permisos, su puerto, su memoria y su log;
+- construir una imagen que se ejecuta sin root, guarda datos en un volumen y respeta un límite de memoria;
+- provocar un interbloqueo y eliminarlo con un orden global de recursos.
 
-#### Esquema del módulo
-1. Ordenamientos: insertion, merge y quick sort.
-2. Algoritmos codiciosos y árbol de expansión mínima.
-3. Caminos más cortos con Dijkstra.
-4. Búsqueda en cadenas: de la fuerza bruta a KMP.
-5. Problemas intratables: P, NP y heurísticas.
-6. Proyecto 12: planificador de entregas de RutaFlow.
+**Qué necesitas saber antes:** sistema operativo, programa, proceso, PID, terminal y comando (Módulo 0, Tema 1);
+shell, argumento y código de salida (Módulo 0, Tema 4); entrada y salida estándar y tubería (Módulo 0, Tema 5);
+métodos, clases y records (Módulo 1); puerto, localhost, cliente y servidor y `jwebserver` (Módulo 3, Tema 1); JDBC
+con H2 y registro con `java.util.logging` (Módulo 4).
 
-#### Qué necesitas saber antes
-Este módulo construye sobre el Módulo 2 y **no redefine** sus términos; los enlaza:
-- **estructura de datos**, arreglo, `List`, `Map`, `Set` y record (Módulo 2, Tema 1);
-- **pila**, **cola** y `ArrayDeque` (Módulo 2, Tema 2);
-- **búsqueda lineal** y **búsqueda binaria** (Módulo 2, Tema 3);
-- **complejidad temporal y espacial**, **peor caso**, **notación O grande**, **logaritmo**, **ordenamiento**,
-  **recursión** y **caso base**; además, el ordenamiento por inserción y el de mezcla (Módulo 2, Tema 4,
-  Problema resuelto 4.4);
-- **árbol**, **nodo** y **raíz** (Módulo 2, Tema 5);
-- **grafo**, **vértice**, **arista**, **lista de adyacencia**, **BFS**, **DFS** y **camino más corto** (Módulo 2, Tema 7);
-- **memoización**, **programación dinámica** y **algoritmo voraz** (Módulo 2, Tema 8);
-- métodos, lambdas y streams (Módulos 1 y 2).
+**Esquema del módulo:**
+1. El sistema operativo como administrador y frontera.
+2. Memoria y concurrencia sin magia.
+3. Linux como entorno observable.
+4. Contenedores: aislamiento reproducible.
+5. Problemas clásicos de concurrencia: filósofos y lectores-escritores.
+6. Proyecto 8: inventario operable en un contenedor.
 
-Todos los programas se guardan en una carpeta `~/labs/algoritmos` y se ejecutan con `java Archivo.java`.
+
+> **De dónde venimos:** En el [Módulo 7: Patrones de diseño](/curso/foundations/7) cerraste *Núcleo de envíos con estados, validadores encadenados, notificaciones decoradas, deshacer, reportes y tarifas por visitante, con README que justifica cada patrón*. Ahora abres `~/labs/foundations/m8` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Sistemas operativos, concurrencia, Linux y contenedores**.
 
 ## Aprende construyendo
 
-### Tema 1: Ordenamientos: insertion, merge y quick sort · Intermedio · 60 min
+
+### Tema 1: El sistema operativo como administrador y frontera · Avanzado · 60 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- trazar en una tabla la partición de quick sort y predecir dónde queda el pivote;
-- contar las comparaciones de inserción, mezcla y quick sort con 100, 1000 y 3000 datos;
-- explicar por qué quick sort cae en `O(n²)` con un pivote fijo y cómo lo evita un pivote al azar;
-- elegir un ordenamiento estable cuando el orden de los empates importa.
+- explicar qué hace el núcleo y por qué un programa le pide todo mediante llamadas al sistema;
+- lanzar un proceso en segundo plano, inspeccionarlo con `ps` y listar sus descriptores en `/proc`;
+- detenerlo con una señal y deducir qué señal recibió a partir de su código de salida;
+- escribir un programa que atienda `SIGTERM` y se apague sin dejar trabajo a medias.
 
-**Conceptos clave:** divide y vencerás, quick sort, pivote, partición, ordenamiento in situ, ordenamiento estable
+**Conceptos clave:** núcleo, llamada al sistema, descriptor de archivo, redirección, proceso en segundo plano, señal, ps, kill
 
 #### El problema
-Cada mañana RutaFlow recibe hasta 3000 paradas y debe ordenarlas por distancia al depósito. En el Módulo 2
-implementaste inserción y mezcla. Un compañero propone quick sort «porque es el más rápido». Lo prueba con el
-histórico del mes, que ya venía ordenado, y el programa se cae. Además, dos paradas a la misma distancia
-cambian de lugar entre ejecuciones. ¿Qué hace quick sort por dentro y cuándo conviene usarlo?
+El cálculo de rutas de RutaFlow tarda varios minutos con miles de paradas. La coordinadora lo deja corriendo en el
+servidor y sigue trabajando en la misma terminal. Luego necesita saber si sigue vivo, dónde escribe sus mensajes y
+cómo detenerlo sin dañar los datos. Ver solo el archivo `.java` no responde ninguna de esas preguntas.
 
-El **ordenamiento por inserción** y el **ordenamiento por mezcla** ya están explicados e implementados en el
-Módulo 2, Tema 4 (Problema resuelto 4.4), junto con la **recursión** y la **notación O grande**. Aquí se reúsan.
+Este tema usa lo que ya conoces: **sistema operativo**, **proceso**, **PID** y **terminal** tienen ficha en el
+Módulo 0, Tema 1; **shell** y **código de salida**, en el Módulo 0, Tema 4; **entrada estándar y salida estándar**,
+en el Módulo 0, Tema 5. Aquí no se redefinen.
 
 #### Glosario del tema
 
-**divide y vencerás**
-- **Definición técnica:** estrategia que parte un problema en subproblemas independientes del mismo tipo, los resuelve con recursión y combina sus resultados.
-- **En palabras sencillas:** repartir una pila grande de guías en montones pequeños, resolver cada montón y juntar.
-- **Dónde se rompe la comparación:** en la vida real repartes entre personas en paralelo; aquí una sola función resuelve un montón después de otro.
-- **Ejemplo:** la mezcla parte la lista por la mitad; quick sort la parte alrededor de un pivote.
-- **Error típico:** partir en pedazos que no se achican, como una mitad vacía y otra de `n - 1`: la recursión se alarga.
+**núcleo (kernel)**
+- **Definición técnica:** parte del sistema operativo que se ejecuta con privilegio máximo; controla CPU, memoria y dispositivos y atiende las peticiones de los procesos.
+- **En palabras sencillas:** el único empleado con llave de todas las salas; los demás le piden lo que necesitan.
+- **Dónde se rompe la comparación:** no aparece en `ps` como un proceso más; trabaja por debajo de todos ellos.
+- **Ejemplo:** `uname -r` muestra su versión; en el equipo de referencia, `6.18.44-fc-v819`.
+- **Error típico:** creer que Java escribe directamente en el disco; la JVM siempre se lo pide al núcleo.
 
-**quick sort**
-- **Definición técnica:** ordenamiento de divide y vencerás que elige un pivote, deja a su izquierda los menores y a su derecha los demás, y ordena cada lado recursivamente.
-- **En palabras sencillas:** escoger una parada de referencia y separar las más cercanas de las más lejanas; repetir en cada grupo.
-- **Dónde se rompe la comparación:** el trabajo duro está **antes** de la recursión (partir); en la mezcla está **después** (combinar).
-- **Ejemplo:** con `[7, 2, 9, 4, 3, 8, 5]` y pivote `5`, la primera partición deja `[2, 4, 3, 5, 9, 8, 7]`.
-- **Error típico:** usar siempre el último elemento como pivote con datos ya ordenados: cae en `O(n²)` y en `StackOverflowError`.
+**llamada al sistema**
+- **Definición técnica:** petición formal que un proceso hace al núcleo para usar un recurso protegido: abrir un archivo (`openat`), escribir (`write`), cerrar (`close`) o crear procesos.
+- **En palabras sencillas:** un trámite en ventanilla: el proceso no entra al archivero; pide y el núcleo responde.
+- **Dónde se rompe la comparación:** un trámite tarda minutos; una llamada tarda microsegundos, aunque cuesta más que una suma.
+- **Ejemplo:** `IO.println("registro guardado")` terminó en `write(1</dev/pts/0>, "registro guardado\n", 18) = 18` (Problema resuelto 1.2).
+- **Error típico:** buscar el fallo en Java cuando lo rechazó el núcleo: `AccessDeniedException` es la respuesta del núcleo, traducida por Java.
 
-**pivote**
-- **Definición técnica:** elemento elegido en cada llamada de quick sort; al terminar la partición queda en su posición final definitiva.
-- **En palabras sencillas:** la parada que sirve de línea divisoria: «más cerca que esta» o «más lejos que esta».
-- **Dónde se rompe la comparación:** una línea divisoria mala no se nota en el resultado, solo en el tiempo.
-- **Ejemplo:** el pivote `5` termina en la posición 3, que es justo su lugar en la lista ordenada.
-- **Error típico:** creer que el pivote debe ser la mediana exacta; basta con que no sea casi siempre el mínimo o el máximo.
+**descriptor de archivo**
+- **Definición técnica:** número entero que el núcleo entrega a un proceso al abrir un archivo, una terminal o una conexión; el proceso lo usa en las llamadas siguientes.
+- **En palabras sencillas:** la ficha del guardarropa: entregas la ficha 3 y te devuelven tu abrigo.
+- **Dónde se rompe la comparación:** cada proceso tiene su propia numeración; el 3 de un proceso no es el 3 de otro.
+- **Ejemplo:** todo proceso nace con 0 (entrada estándar), 1 (salida estándar) y 2 (salida de errores, *stderr*); el siguiente archivo abierto recibe el menor número libre. La JVM ya ocupa el 3 con sus propios módulos.
+- **Error típico:** abrir archivos sin cerrarlos; al llegar al límite aparece `FileSystemException: a.txt: Too many open files`. Usa `try (...)` para cerrarlos siempre.
 
-**partición**
-- **Definición técnica:** recorrido que reordena un tramo de la lista para que los menores que el pivote queden antes de él y los demás después; cuesta `O(n)`.
-- **En palabras sencillas:** pasar una vez por las paradas y mandar cada una a «antes» o «después» del pivote.
-- **Dónde se rompe la comparación:** cada lado queda separado, pero **no** ordenado por dentro.
-- **Ejemplo:** el esquema de Lomuto usa un índice `frontera`: todo lo que está antes de él ya es menor que el pivote.
-- **Error típico:** recorrer hasta `fin` incluido y comparar el pivote consigo mismo; el bucle va hasta `fin - 1`.
+**redirección**
+- **Definición técnica:** instrucción del shell que conecta un descriptor del proceso con un archivo antes de ejecutarlo: `>` redirige el 1, `2>` el 2 y `2>&1` envía el 2 adonde ya apunta el 1.
+- **En palabras sencillas:** cambiar la dirección del correo: lo que iba a la terminal llega a un archivo.
+- **Dónde se rompe la comparación:** el programa no se entera del cambio; sigue escribiendo en su descriptor 1.
+- **Ejemplo:** con `java Lento.java > proceso.log 2>&1 &`, los descriptores 1 y 2 apuntan a `proceso.log`.
+- **Error típico:** invertir el orden (`2>&1 > proceso.log`): los errores siguen saliendo por la terminal.
 
-**ordenamiento in situ**
-- **Definición técnica:** ordenamiento que reorganiza los elementos dentro de la misma lista, con memoria extra `O(1)` o `O(log n)` (*in-place*).
-- **En palabras sencillas:** ordenar las cajas en el mismo estante, sin bajar todo a un estante auxiliar.
-- **Dónde se rompe la comparación:** la recursión sí usa memoria en la pila de llamadas, aunque no copie la lista.
-- **Ejemplo:** `particionar` mueve elementos con `intercambiar(datos, a, b)`, dentro del mismo arreglo; la mezcla, en cambio, crea arreglos nuevos.
-- **Error típico:** esperar que la lista original quede intacta después de un ordenamiento in situ.
+**proceso en segundo plano**
+- **Definición técnica:** proceso lanzado con `&` al final del comando; el shell no espera a que termine y devuelve el control de inmediato. La variable `$!` guarda su PID.
+- **En palabras sencillas:** dejar la lavadora funcionando mientras haces otra cosa en la casa.
+- **Dónde se rompe la comparación:** si cierras la terminal, el shell suele terminar también sus procesos en segundo plano.
+- **Ejemplo:** al lanzar `Lento.java`, bash respondió `[1] 7629`: trabajo número 1, PID 7629.
+- **Error típico:** escribir con un `BufferedWriter` sin `flush()` ni `close()` y ver el log vacío: el texto se queda en memoria hasta acumular suficiente.
 
-**ordenamiento estable**
-- **Definición técnica:** ordenamiento que conserva el orden relativo original de los elementos con la misma clave.
-- **En palabras sencillas:** si dos paradas están a la misma distancia, siguen en el orden en que se registraron.
-- **Dónde se rompe la comparación:** la estabilidad solo se ve cuando ordenas por una parte del dato y el resto es distinto.
-- **Ejemplo:** `lista.sort(Comparator.comparingInt(Parada::km))` es estable; la mezcla con `<=` también; quick sort con Lomuto no.
-- **Error típico:** ordenar por distancia con un método inestable y luego culpar a los datos porque las guías «se desordenan».
+**señal**
+- **Definición técnica:** notificación asíncrona que el núcleo entrega a un proceso. Cada una tiene nombre y número: `SIGINT` (2) es Ctrl+C, `SIGKILL` (9) obliga a terminar y `SIGTERM` (15) lo pide.
+- **En palabras sencillas:** un timbre: `SIGTERM` dice «por favor, cierra»; `SIGKILL` es cortar la luz.
+- **Dónde se rompe la comparación:** `SIGKILL` no se puede atender ni ignorar; el proceso no alcanza a guardar nada.
+- **Ejemplo:** tras `kill -TERM`, `echo $?` mostró `143`, es decir 128 + 15.
+- **Error típico:** usar `kill -9` como primera opción: el proceso muere sin cerrar archivos ni terminar el envío en curso.
+
+**ps y kill**
+- **Definición técnica:** `ps` lista procesos con las columnas que pides (`-o pid,ppid,stat,etime,command`); `kill` envía una señal a un PID, por defecto `SIGTERM`.
+- **En palabras sencillas:** `ps` es la lista de asistencia; `kill` es el timbre de una puerta concreta.
+- **Dónde se rompe la comparación:** pese al nombre, `kill` solo entrega la señal; el proceso decide qué hacer, salvo con `SIGKILL`.
+- **Ejemplo:** `ps -o pid,ppid,stat,etime,command -p "$PID"` mostró el estado `Sl` (dormido, con varios hilos) y como padre el PID de la terminal.
+- **Error típico:** usar un PID viejo: `kill -TERM 999999` responde `bash: kill: (999999) - No such process`.
 
 #### CÓMO FUNCIONA
-**Paso 1: partir alrededor de un pivote.** Toma las distancias `[7, 2, 9, 4, 3, 8, 5]` y el último valor, `5`,
-como pivote. Recorre con `j` de izquierda a derecha. Cuando `datos[j]` es menor que `5`, lo intercambias con la
-posición `frontera` y avanzas la frontera. Al final pones el pivote en `frontera`.
+El sistema operativo tiene dos zonas. En la zona de usuario viven los procesos: tu programa, la terminal, el shell.
+En la zona del núcleo vive el único código que toca el hardware. La frontera entre ambas son las llamadas al sistema.
 
-| `j` | `datos[j]` | ¿menor que 5? | Lista después del paso | `frontera` |
-|---|---|---|---|---|
-| 0 | 7 | no | `[7, 2, 9, 4, 3, 8, 5]` | 0 |
-| 1 | 2 | sí: cambia posiciones 0 y 1 | `[2, 7, 9, 4, 3, 8, 5]` | 1 |
-| 2 | 9 | no | `[2, 7, 9, 4, 3, 8, 5]` | 1 |
-| 3 | 4 | sí: cambia posiciones 1 y 3 | `[2, 4, 9, 7, 3, 8, 5]` | 2 |
-| 4 | 3 | sí: cambia posiciones 2 y 4 | `[2, 4, 3, 7, 9, 8, 5]` | 3 |
-| 5 | 8 | no | `[2, 4, 3, 7, 9, 8, 5]` | 3 |
-| fin | 5 | pivote a la posición 3 | `[2, 4, 3, 5, 9, 8, 7]` | 3 |
-
-**Paso 2: recursión.** El `5` ya está en su sitio. Quedan dos tramos independientes: `[2, 4, 3]` y
-`[9, 8, 7]`. Cada uno se parte igual hasta que tiene 0 o 1 elementos, el **caso base**.
-
-**Paso 3: contar.** Partir un tramo de `m` elementos cuesta `m - 1` comparaciones. En cada nivel de la
-recursión los tramos juntos suman como mucho `n` elementos.
-- **Caso bueno:** si el pivote parte cerca de la mitad, hay unos `log2(n)` niveles. Total: `O(n log n)`.
-- **Peor caso:** si el pivote es siempre el máximo, un lado queda vacío. Las comparaciones son
-  `(n-1) + (n-2) + … + 1 = n(n-1)/2`, es decir `O(n²)`. Con `n = 900` son exactamente 404 550.
-- **Pivote al azar:** ninguna entrada concreta provoca el peor caso de forma sistemática. El costo
-  **esperado** vuelve a ser `O(n log n)`.
-
-**Paso 4: memoria.** Quick sort es in situ, pero cada llamada pendiente ocupa la pila de llamadas: `O(log n)`
-en el caso bueno y `O(n)` en el peor. La mezcla crea listas nuevas: `O(n)` de memoria extra.
-
-| Algoritmo | Mejor caso | Peor caso | Memoria extra | Estable |
-|---|---|---|---|---|
-| inserción (Módulo 2) | `O(n)` | `O(n²)` | `O(1)` | sí |
-| mezcla (Módulo 2) | `O(n log n)` | `O(n log n)` | `O(n)` | sí, con `<=` |
-| quick sort, Lomuto | `O(n log n)` | `O(n²)` | `O(log n)` a `O(n)` | no |
+1. El shell pide al núcleo crear un proceso y, si hay redirección, conecta sus descriptores 1 y 2 a un archivo.
+2. La JVM abre archivos con `openat`; el núcleo comprueba permisos y devuelve el menor descriptor libre.
+3. Cada `IO.println` o escritura en un archivo se convierte en una llamada `write` sobre un descriptor.
+4. Cuando llega una señal, el núcleo interrumpe al proceso: si tiene un manejador, lo ejecuta; si no, lo termina. La JVM trae su propio manejador para `SIGTERM` y `SIGINT`: ejecuta los *shutdown hooks* del programa y luego sale.
+5. Al terminar, el núcleo informa al padre un código: si murió por la señal N, el shell muestra 128 + N. La JVM imita esa regla: tras `SIGTERM` sale con 143 aunque haya cerrado ordenadamente.
 
 ```mermaid
-flowchart TD
-    A["[7, 2, 9, 4, 3, 8, 5] · pivote 5"] --> P["partición: [2, 4, 3] 5 [9, 8, 7]"]
-    P --> L["[2, 4, 3] · pivote 3"]
-    P --> R["[9, 8, 7] · pivote 7"]
-    L --> L2["[2] 3 [4]"]
-    R --> R2["[] 7 [8, 9]"]
-    R2 --> R3["[8, 9] · pivote 9 → [8, 9]"]
-    L2 --> F["[2, 3, 4, 5, 7, 8, 9]"]
-    R3 --> F
+flowchart LR
+    SHELL["shell (bash)"] -->|"crea y redirige 1 y 2"| PROC["proceso java Lento.java"]
+    PROC -->|"openat / write / close"| KERNEL["núcleo"]
+    KERNEL -->|"descriptor 3"| PROC
+    KERNEL --> DISK["disco: proceso.log"]
+    KERNEL --> CPU["CPU y memoria"]
+    KILL["kill -TERM PID"] -->|"señal 15"| KERNEL
+    KERNEL -->|"entrega la señal"| PROC
+    PROC -->|"código 143 = 128 + 15"| SHELL
 ```
 
 #### Problema resuelto 1.1
-Implementa quick sort in situ con la partición de Lomuto y muestra la traza de la tabla anterior.
+Lanza un cálculo de ruta largo en segundo plano, comprueba que vive, mira adónde escribe y detenlo con `SIGTERM`.
 
 **Razonamiento:**
-1. `particionar` recibe la lista y un tramo `[inicio..fin]`; devuelve la posición final del pivote.
-2. `quickSort` llama a `particionar` y luego se llama a sí mismo con cada lado.
-3. El caso base es un tramo con 0 o 1 elementos: `inicio >= fin`.
-4. Un parámetro `nivel` agrega sangría para ver qué llamada está trabajando.
+1. Hace falta un programa que tarde: el cálculo `vecinoMasCercano` con miles de paradas y una pausa inicial.
+2. El `&` lo deja en segundo plano; `$!` guarda su PID para no copiarlo a mano.
+3. `ps -p` informa su estado; `/proc/PID/fd` muestra a qué apunta cada descriptor.
+4. `kill -TERM` lo detiene y `wait` recupera su código de salida.
 
-Pseudocódigo:
+```java
+// Ruta.java — cálculo de ruta mínimo de RutaFlow
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
-```text
-QUICK_SORT(lista, inicio, fin):
-  SI inicio >= fin: TERMINAR                      ← caso base
-  p = PARTICIONAR(lista, inicio, fin)              ← el pivote queda en p
-  QUICK_SORT(lista, inicio, p - 1)
-  QUICK_SORT(lista, p + 1, fin)
+class Ruta {
+    record Parada(String guia, double latitud, double longitud) {}
+
+    /** Heurística educativa O(n²); no afirma encontrar la ruta óptima. */
+    static List<Parada> vecinoMasCercano(double origenLat, double origenLon, List<Parada> paradas) {
+        List<Parada> pendientes = new ArrayList<>(paradas);
+        List<Parada> ordenadas = new ArrayList<>();
+        double lat = origenLat, lon = origenLon;
+        while (!pendientes.isEmpty()) {
+            final double desdeLat = lat, desdeLon = lon;
+            Parada elegida = pendientes.stream()
+                    .min(Comparator.comparingDouble(p -> Math.hypot(p.latitud() - desdeLat, p.longitud() - desdeLon)))
+                    .orElseThrow();
+            ordenadas.add(elegida);
+            pendientes.remove(elegida);
+            lat = elegida.latitud();
+            lon = elegida.longitud();
+        }
+        return ordenadas;
+    }
+}
 ```
 
 ```java
-// QuickTraza.java — quick sort in situ con partición de Lomuto, paso a paso
-void intercambiar(int[] datos, int a, int b) {
-    int temporal = datos[a];
-    datos[a] = datos[b];
-    datos[b] = temporal;
-}
-
-int particionar(int[] datos, int inicio, int fin, boolean traza) {
-    int pivote = datos[fin];                 // el último elemento es el pivote
-    int frontera = inicio;                   // datos[inicio..frontera-1] ya son < pivote
-    for (int j = inicio; j < fin; j++) {
-        boolean menor = datos[j] < pivote;
-        if (menor) {
-            intercambiar(datos, frontera, j);
-            frontera++;
-        }
-        if (traza) {
-            IO.println("j=%d  %s  %s  frontera=%d".formatted(j, menor ? "menor" : "mayor", Arrays.toString(datos), frontera));
-        }
+// Lento.java — un cálculo de ruta que tarda lo suficiente para observarlo
+void main() throws InterruptedException {
+    List<Ruta.Parada> paradas = new ArrayList<>();
+    for (int i = 0; i < 3000; i++) {
+        paradas.add(new Ruta.Parada("RF-" + i, i * 0.01, i * 0.01));
     }
-    intercambiar(datos, frontera, fin);      // pivote a su lugar
-    return frontera;
-}
-
-void quickSort(int[] datos, int inicio, int fin, int nivel) {
-    if (inicio >= fin) return;               // caso base: 0 o 1 elementos
-    int p = particionar(datos, inicio, fin, false);
-    IO.println("%s[%d..%d] pivote=%d -> %s".formatted("  ".repeat(nivel), inicio, fin, datos[p],
-            Arrays.toString(Arrays.copyOfRange(datos, inicio, fin + 1))));
-    quickSort(datos, inicio, p - 1, nivel + 1);
-    quickSort(datos, p + 1, fin, nivel + 1);
-}
-
-void main() {
-    int[] km = {7, 2, 9, 4, 3, 8, 5};        // distancias del depósito a 7 paradas
-    IO.println("Partición de " + Arrays.toString(km) + " con pivote " + km[km.length - 1]);
-    int[] copia = km.clone();
-    int posicion = particionar(copia, 0, copia.length - 1, true);
-    IO.println("pivote en la posición " + posicion + " -> " + Arrays.toString(copia));
-    IO.println();
-    IO.println("Llamadas recursivas:");
-    quickSort(km, 0, km.length - 1, 0);
-    IO.println("ordenada: " + Arrays.toString(km));
+    IO.println("pid=" + ProcessHandle.current().pid() + " paradas=" + paradas.size());
+    Thread.sleep(30_000);
+    List<Ruta.Parada> ruta = Ruta.vecinoMasCercano(0, 0, paradas);
+    IO.println("primera parada: " + ruta.getFirst().guia());
 }
 ```
 
 ```text
-$ java QuickTraza.java
-Partición de [7, 2, 9, 4, 3, 8, 5] con pivote 5
-j=0  mayor  [7, 2, 9, 4, 3, 8, 5]  frontera=0
-j=1  menor  [2, 7, 9, 4, 3, 8, 5]  frontera=1
-j=2  mayor  [2, 7, 9, 4, 3, 8, 5]  frontera=1
-j=3  menor  [2, 4, 9, 7, 3, 8, 5]  frontera=2
-j=4  menor  [2, 4, 3, 7, 9, 8, 5]  frontera=3
-j=5  mayor  [2, 4, 3, 7, 9, 8, 5]  frontera=3
-pivote en la posición 3 -> [2, 4, 3, 5, 9, 8, 7]
-
-Llamadas recursivas:
-[0..6] pivote=5 -> [2, 4, 3, 5, 9, 8, 7]
-  [0..2] pivote=3 -> [2, 3, 4]
-  [4..6] pivote=7 -> [7, 8, 9]
-    [5..6] pivote=9 -> [8, 9]
-ordenada: [2, 3, 4, 5, 7, 8, 9]
+$ echo $$
+7624
+$ java Lento.java > proceso.log 2>&1 &
+[1] 7629
+$ PID=$!
+$ sleep 2
+$ ps -o pid,ppid,stat,etime,command -p "$PID"
+  PID  PPID STAT     ELAPSED COMMAND
+ 7629  7624 Sl         00:04 java Lento.java
+$ cat proceso.log
+pid=7629 paradas=3000
+$ ls -l /proc/$PID/fd
+total 0
+lrwx------ 1 estudiante estudiante 64 Nov 24 23:22 0 -> /dev/pts/0
+l-wx------ 1 estudiante estudiante 64 Nov 24 23:22 1 -> /home/estudiante/labs/m8/proceso.log
+l-wx------ 1 estudiante estudiante 64 Nov 24 23:22 2 -> /home/estudiante/labs/m8/proceso.log
+lr-x------ 1 estudiante estudiante 64 Nov 24 23:22 3 -> /usr/lib/jvm/java-25-openjdk-amd64/lib/modules
+$ kill -TERM "$PID"
+$ wait "$PID"
+[1]+  Exit 143                java Lento.java > proceso.log 2>&1
+$ echo $?
+143
 ```
 
 **Explicación por partes.**
-- Líneas 2–6: `intercambiar` cambia dos posiciones del arreglo con una variable temporal.
-- Línea 9: el pivote es el último elemento del tramo.
-- Línea 10: `frontera` marca dónde termina la zona de menores; empieza vacía.
-- Líneas 13–16: si el elemento es menor, lo intercambias con la frontera y la avanzas. Es la tabla del Paso 1.
-- Línea 21: el pivote pasa a la frontera, su posición definitiva.
-- Línea 26: caso base; un tramo de 0 o 1 elementos ya está ordenado.
-- Líneas 30–31: las dos llamadas recursivas; el pivote ya no se toca.
-- Salida: el tramo `[0..2]` y el `[4..6]` se ordenan por separado. El `[4..4]` no aparece: es un caso base.
+- `Ruta.java`: es el cálculo de ruta del curso. Con 3000 paradas compara cada parada pendiente en cada paso. Es una clase normal porque `Lento.java` la usa desde otro archivo.
+- `Lento.java`, líneas 3–6: crea 3000 paradas en diagonal. Línea 7: `ProcessHandle.current().pid()` es el PID que el núcleo le asignó al proceso.
+- `Lento.java`, línea 8: la pausa de 30 segundos te da tiempo de observar el proceso antes de que calcule.
+- `echo $$` muestra el PID de la terminal (`7624`); `ps` confirma que es el padre (columna `PPID`).
+- `STAT` vale `Sl`: `S`, el proceso duerme dentro de `Thread.sleep`; `l`, tiene varios hilos, porque la JVM arranca los suyos además de `main`. `ELAPSED` cuenta el tiempo vivo.
+- `/proc/7629/fd` muestra los descriptores: el 0 sigue en la terminal (`/dev/pts/0`), el 1 y el 2 van al log y el 3 es el archivo de módulos del JDK, que la JVM abre al arrancar.
+- `wait` espera al hijo y deja su código en `$?`: `143` significa «terminó por la señal 15». Bash escribe `Exit 143` y no `Terminated` porque la JVM atendió la señal y salió por su cuenta con ese código.
 
-> **Error común.** Usar el último elemento como pivote con una lista ya ordenada. Cada partición deja un lado
-> vacío y la recursión baja un nivel por elemento. Con 3000 paradas Java todavía termina, aunque hace 4,5 millones de
-> comparaciones; con 30 000 el programa se cae con `StackOverflowError`: la pila de llamadas de Java tiene un tamaño
-> fijo (Módulo 6, Tema 2). El programa siguiente lo reproduce; de la salida se muestran las tres primeras líneas.
+> **Error común.** Enviar una señal a un proceso ajeno. `kill -TERM 1` responde
+> `bash: kill: (1) - Operation not permitted`. El PID existe, pero pertenece a otro usuario y el núcleo rechaza la
+> petición. Si el mensaje es `No such process`, el problema es otro: ese PID ya no existe.
 
-```java
-// PivoteFijo.java — quick sort con el último elemento como pivote y una lista ya ordenada
-void ordenar(int[] lista, int inicio, int fin) {
-    if (inicio >= fin) return;
-    int pivote = lista[fin], frontera = inicio;
-    for (int j = inicio; j < fin; j++) {
-        if (lista[j] < pivote) {
-            int temporal = lista[frontera];
-            lista[frontera] = lista[j];
-            lista[j] = temporal;
-            frontera++;
-        }
-    }
-    int temporal = lista[frontera];
-    lista[frontera] = lista[fin];
-    lista[fin] = temporal;
-    ordenar(lista, inicio, frontera - 1);
-    ordenar(lista, frontera + 1, fin);
-}
-
-void main() {
-    int[] paradas = IntStream.range(0, 30_000).toArray();   // ya vienen ordenadas por distancia
-    ordenar(paradas, 0, paradas.length - 1);
-    IO.println("listo");
-}
-```
-
-```text
-$ java PivoteFijo.java
-Exception in thread "main" java.lang.StackOverflowError
-	at PivoteFijo.ordenar(PivoteFijo.java:16)
-	at PivoteFijo.ordenar(PivoteFijo.java:16)
-	... (cientos de líneas iguales omitidas aquí)
-```
-
-> **Prevenir errores.** Prueba todo ordenamiento con cuatro entradas: vacía, de un elemento, ya ordenada y en
-> orden inverso. Las dos últimas son justamente las que derriban a un quick sort con pivote fijo.
+> **Prevenir errores.** Guarda el PID con `PID=$!` justo después del `&`. Copiar el número a mano es la forma más
+> común de detener el proceso equivocado.
 
 #### Problema resuelto 1.2
-Cuenta las comparaciones de inserción, mezcla y quick sort con 100, 1000 y 3000 distancias al azar. Después,
-compara el pivote fijo con el pivote al azar sobre una lista ya ordenada.
+Comprueba con evidencia que Java no escribe directamente en el disco ni en la terminal: le pide al núcleo.
 
 **Razonamiento:**
-1. Los tres métodos devuelven un `Resultado` con el arreglo ordenado y el número de comparaciones entre elementos.
-2. Cada resultado se compara con `Arrays.sort`: si un algoritmo falla, el programa se detiene.
-3. La predicción: inserción crece cerca de 9 veces al triplicar `n` (`O(n²)`); mezcla y quick sort, poco más de 3.
-4. Con 900 datos ya ordenados y pivote fijo deben salir `900 · 899 / 2 = 404 550` comparaciones.
+1. `strace` registra cada llamada al sistema de un proceso con sus argumentos y su resultado; `-f` sigue también a los hilos, y la JVM tiene muchos.
+2. Un programa pequeño que abre un archivo, escribe y avisa en la terminal produce pocas llamadas interesantes.
+3. Con `-o traza.txt` la traza va a un archivo; `grep` filtra las líneas del registro y las escrituras.
+4. `-y` muestra a qué ruta apunta cada descriptor, así no hay que adivinarlo.
 
 ```java
-// Ordenamientos.java — tres ordenamientos con contador de comparaciones
-record Resultado(int[] lista, long comp) {}
-
-long comp;                                   // contador compartido; cada algoritmo lo pone en 0
-final Random azar = new Random(12);
-
-Resultado insercion(int[] valores) {
-    int[] lista = valores.clone();
-    comp = 0;
-    for (int i = 1; i < lista.length; i++) {
-        int actual = lista[i], j = i - 1;
-        while (j >= 0) {
-            comp++;
-            if (lista[j] <= actual) break;
-            lista[j + 1] = lista[j];
-            j--;
-        }
-        lista[j + 1] = actual;
-    }
-    return new Resultado(lista, comp);
-}
-
-int[] mezclar(int[] valores) {
-    if (valores.length <= 1) return valores.clone();
-    int medio = valores.length / 2;
-    int[] izq = mezclar(Arrays.copyOfRange(valores, 0, medio));
-    int[] der = mezclar(Arrays.copyOfRange(valores, medio, valores.length));
-    int[] res = new int[valores.length];
-    int i = 0, j = 0, k = 0;
-    while (i < izq.length && j < der.length) {
-        comp++;
-        if (izq[i] <= der[j]) res[k++] = izq[i++];   // <= conserva el orden de los iguales
-        else res[k++] = der[j++];
-    }
-    while (i < izq.length) res[k++] = izq[i++];
-    while (j < der.length) res[k++] = der[j++];
-    return res;
-}
-
-Resultado mezcla(int[] valores) {
-    comp = 0;
-    int[] lista = mezclar(valores);
-    return new Resultado(lista, comp);
-}
-
-void ordenarRapido(int[] lista, int inicio, int fin, boolean pivoteAzar) {
-    if (inicio >= fin) return;
-    if (pivoteAzar) {                        // mueve un elemento al azar al final
-        int k = azar.nextInt(inicio, fin + 1);
-        int t = lista[k]; lista[k] = lista[fin]; lista[fin] = t;
-    }
-    int pivote = lista[fin], frontera = inicio;
-    for (int j = inicio; j < fin; j++) {
-        comp++;
-        if (lista[j] < pivote) {
-            int t = lista[frontera]; lista[frontera] = lista[j]; lista[j] = t;
-            frontera++;
-        }
-    }
-    int t = lista[frontera]; lista[frontera] = lista[fin]; lista[fin] = t;
-    ordenarRapido(lista, inicio, frontera - 1, pivoteAzar);
-    ordenarRapido(lista, frontera + 1, fin, pivoteAzar);
-}
-
-Resultado rapido(int[] valores, boolean pivoteAzar) {
-    int[] lista = valores.clone();
-    comp = 0;
-    ordenarRapido(lista, 0, lista.length - 1, pivoteAzar);
-    return new Resultado(lista, comp);
-}
-
-void main() {
-    IO.println("%5s %10s %7s %7s   tiempos en ms (ins/mez/ráp)".formatted("n", "inserción", "mezcla", "rápido"));
-    List<Function<int[], Resultado>> algoritmos = List.of(this::insercion, this::mezcla, v -> rapido(v, true));
-    for (int n : new int[] {100, 1000, 3000}) {
-        int[] km = new int[n];
-        for (int i = 0; i < n; i++) km[i] = azar.nextInt(1, 30_001);   // metros hasta cada parada
-        int[] esperado = km.clone();
-        Arrays.sort(esperado);
-        long[] fila = new long[3];
-        double[] tiempos = new double[3];
-        for (int a = 0; a < 3; a++) {
-            long inicio = System.nanoTime();
-            Resultado r = algoritmos.get(a).apply(km);
-            tiempos[a] = (System.nanoTime() - inicio) / 1e6;
-            if (!Arrays.equals(r.lista(), esperado)) throw new AssertionError("ordenamiento incorrecto");
-            fila[a] = r.comp();
-        }
-        IO.println(String.format(Locale.ROOT, "%5d %,10d %,7d %,7d   %.1f / %.1f / %.1f",
-                n, fila[0], fila[1], fila[2], tiempos[0], tiempos[1], tiempos[2]));
-    }
-    int[] yaOrdenada = IntStream.range(0, 900).toArray();
-    IO.println(String.format(Locale.ROOT, "rápido, pivote fijo, lista ordenada n=900: %,d", rapido(yaOrdenada, false).comp()));
-    IO.println(String.format(Locale.ROOT, "rápido, pivote al azar, misma lista:       %,d", rapido(yaOrdenada, true).comp()));
+// Guardar.java — registra una entrega en un archivo y avisa en la terminal
+void main() throws IOException {
+    Files.writeString(Path.of("entregas.txt"), "RF-4471 entregado\n",
+            StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+    IO.println("registro guardado");
 }
 ```
 
 ```text
-$ java Ordenamientos.java
-    n  inserción  mezcla  rápido   tiempos en ms (ins/mez/ráp)
-  100      2,684     546     673   0.1 / 0.1 / 0.1
- 1000    254,915   8,696  10,133   2.7 / 0.7 / 0.5
- 3000  2,215,653  30,911  39,017   4.8 / 0.6 / 0.3
-rápido, pivote fijo, lista ordenada n=900: 404,550
-rápido, pivote al azar, misma lista:       9,800
+$ strace -f -y -o traza.txt -e trace=openat,write,close java Guardar.java
+registro guardado
+$ grep -E 'entregas|registro' traza.txt
+7688  openat(AT_FDCWD</home/estudiante/labs/m8>, "entregas.txt", O_WRONLY|O_CREAT|O_APPEND, 0666) = 4</home/estudiante/labs/m8/entregas.txt>
+7688  write(4</home/estudiante/labs/m8/entregas.txt>, "RF-4471 entregado\n", 18) = 18
+7688  close(4</home/estudiante/labs/m8/entregas.txt>) = 0
+7688  write(1</dev/pts/0>, "registro guardado\n", 18) = 18
+$ wc -l traza.txt
+270 traza.txt
+$ grep -c 'openat' traza.txt
+134
 ```
 
 **Explicación por partes.**
-- Línea 2: un record para devolver dos cosas juntas: el arreglo ordenado y su conteo.
-- Línea 4: `comp` es un campo del programa. Los métodos recursivos (`mezclar`, `ordenarRapido`) lo incrementan sin
-  tener que devolverlo en cada llamada; los métodos `insercion`, `mezcla` y `rapido` lo ponen en 0 al empezar.
-- Línea 5: un único generador con semilla 12: los datos y los pivotes al azar salen iguales en cada ejecución.
-- Líneas 7–43: inserción y mezcla del Módulo 2 con el contador.
-- Líneas 48–51: con `pivoteAzar`, un elemento elegido al azar se cambia al final y hace de pivote.
-- Línea 74: `this::insercion` y la lambda `v -> rapido(v, true)` permiten recorrer los tres algoritmos con un `for`.
-- Línea 86: comprueba que los tres algoritmos ordenan bien antes de comparar su costo. No se usa `assert` porque
-  Java lo ignora salvo que ejecutes con `java -ea`.
-- Salida, tabla: de 1000 a 3000 datos, inserción multiplica sus comparaciones por 8,7; mezcla, por 3,6; quick sort, por 3,9.
-- Salida, dos últimas líneas: el pivote fijo hace exactamente `n(n-1)/2`; el pivote al azar, 41 veces menos.
-- Los tiempos no siguen la misma proporción que los conteos: la primera medición incluye el trabajo del compilador
-  JIT. Para comparar algoritmos, fíate de los conteos; para medir tiempos, calienta antes (Módulo 6, Tema 4).
+- Líneas 3–4: `Files.writeString` con `CREATE` y `APPEND` se convierte en `openat` con `O_CREAT` (crear si falta) y `O_APPEND` (agregar al final).
+- El núcleo responde `= 4`: el menor descriptor libre. El 3 lo tiene la JVM, como viste en `/proc`.
+- `write(4, ...)` es la escritura del texto; el `= 18` confirma que escribió 18 bytes. Después, `close(4)` libera el descriptor.
+- Línea 5: `IO.println` es un `write` sobre el descriptor 1, que apunta a la terminal.
+- El número al inicio de cada línea (`7688`) es el hilo que hizo la llamada; con `-f`, `strace` los distingue así.
+- `wc -l` cuenta 270 líneas y 134 son `openat`: casi todas son la JVM abriendo sus propias bibliotecas y compilando el archivo.
 
-> **Rendimiento.** Con 3000 datos, `n · log2(n)` vale cerca de 34 650. Mezcla hizo 30 911 comparaciones y quick
-> sort 39 017: el mismo orden de magnitud. Inserción hizo 2,2 millones, que es del orden de `n²/4`.
-
-> **Buena práctica.** En producción usa `Arrays.sort` o `List.sort`. Para objetos usan Timsort: `O(n log n)` en el
-> peor caso, estable y rápido con datos casi ordenados. Para arreglos de `int`, `Arrays.sort` usa un quick sort de
-> doble pivote, que no necesita estabilidad porque dos `int` iguales son indistinguibles. Escribe quick sort para
-> entender y para entrevistas.
+> **Buena práctica.** Cuando un programa «no encuentra» un archivo que sí existe, mira la llamada `openat` en la
+> traza. Muestra la ruta exacta que pidió y la respuesta del núcleo, sin suposiciones.
 
 #### Problema resuelto 1.3
-Ordena seis paradas por distancia y comprueba qué métodos conservan el orden de registro de los empates.
+Haz que el procesador de envíos atienda `SIGTERM`: debe terminar el envío en curso, informar y salir ordenadamente.
 
 **Razonamiento:**
-1. Cada parada es un record `Parada(km, guia)`; se ordena **solo** por los kilómetros.
-2. Las guías `RF-01`, `RF-03` y `RF-06` están a 4 km. Un método estable las deja en ese orden.
-3. Se comparan `List.sort` con un `Comparator`, la mezcla con `<=` y quick sort con Lomuto.
+1. Java no registra manejadores de señales directamente. Ofrece algo más portable: un *shutdown hook*, un hilo
+   que la JVM ejecuta cuando recibe `SIGTERM` o `SIGINT`, o cuando el programa termina normalmente.
+2. El hook no corta el trabajo: marca `detener = true` y espera a que `main` avise que cerró su envío.
+3. El bucle revisa la marca entre envíos; así nunca se interrumpe un envío a la mitad.
+4. Para comparar, se envía `SIGKILL` a `Lento.java`, que no puede atenderla.
 
 ```java
-// Estable.java — ¿conserva cada algoritmo el orden de registro de las paradas empatadas?
-record Parada(int km, String guia) {}
+// Apagado.java — procesa envíos y se detiene limpio al recibir SIGTERM
+import java.util.concurrent.CountDownLatch;
 
-final List<Parada> paradas = List.of(new Parada(4, "RF-01"), new Parada(2, "RF-02"), new Parada(4, "RF-03"),
-        new Parada(1, "RF-04"), new Parada(2, "RF-05"), new Parada(4, "RF-06"));
+volatile boolean detener = false;
+int procesados = 0;
 
-List<Parada> mezclaPorKm(List<Parada> lista) {
-    if (lista.size() <= 1) return new ArrayList<>(lista);
-    int medio = lista.size() / 2;
-    List<Parada> izq = mezclaPorKm(lista.subList(0, medio)), der = mezclaPorKm(lista.subList(medio, lista.size()));
-    List<Parada> res = new ArrayList<>();
-    int i = 0, j = 0;
-    while (i < izq.size() && j < der.size()) {
-        if (izq.get(i).km() <= der.get(j).km()) res.add(izq.get(i++));   // empate: gana la izquierda
-        else res.add(der.get(j++));
-    }
-    res.addAll(izq.subList(i, izq.size()));
-    res.addAll(der.subList(j, der.size()));
-    return res;
-}
-
-void ordenarRapido(List<Parada> lista, int inicio, int fin) {
-    if (inicio >= fin) return;
-    int pivote = lista.get(fin).km(), frontera = inicio;
-    for (int j = inicio; j < fin; j++) {
-        if (lista.get(j).km() < pivote) {                  // compara solo los kilómetros
-            Collections.swap(lista, frontera, j);
-            frontera++;
+void main() throws InterruptedException {
+    CountDownLatch terminado = new CountDownLatch(1);
+    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+        IO.println("apagado pedido; termino el envío actual");
+        detener = true;
+        try {
+            terminado.await();                       // espera a que main cierre su envío
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
         }
+    }));
+    IO.println("pid=" + ProcessHandle.current().pid() + " procesando envíos");
+    while (!detener) {
+        Thread.sleep(500);                           // simula procesar un envío
+        procesados++;
     }
-    Collections.swap(lista, frontera, fin);
-    ordenarRapido(lista, inicio, frontera - 1);
-    ordenarRapido(lista, frontera + 1, fin);
-}
-
-List<Parada> rapidoPorKm(List<Parada> original) {
-    List<Parada> lista = new ArrayList<>(original);
-    ordenarRapido(lista, 0, lista.size() - 1);
-    return lista;
-}
-
-void mostrar(String nombre, List<Parada> lista) {
-    IO.println("%-9s %s".formatted(nombre,
-            lista.stream().map(p -> p.km() + ":" + p.guia()).collect(Collectors.joining(" "))));
-}
-
-void main() {
-    List<Parada> conSort = new ArrayList<>(paradas);
-    conSort.sort(Comparator.comparingInt(Parada::km));
-    mostrar("registro", paradas);
-    mostrar("sort", conSort);
-    mostrar("mezcla", mezclaPorKm(paradas));
-    mostrar("rápido", rapidoPorKm(paradas));
+    IO.println("apagado limpio: " + procesados + " envíos procesados");
+    terminado.countDown();
 }
 ```
 
 ```text
-$ java Estable.java
-registro  4:RF-01 2:RF-02 4:RF-03 1:RF-04 2:RF-05 4:RF-06
-sort      1:RF-04 2:RF-02 2:RF-05 4:RF-01 4:RF-03 4:RF-06
-mezcla    1:RF-04 2:RF-02 2:RF-05 4:RF-01 4:RF-03 4:RF-06
-rápido    1:RF-04 2:RF-05 2:RF-02 4:RF-06 4:RF-01 4:RF-03
+$ java Apagado.java > apagado.log &
+[1] 7728
+$ PID=$!
+$ sleep 3
+$ kill -TERM "$PID"
+$ wait "$PID"
+[1]+  Exit 143                java Apagado.java > apagado.log
+$ echo $?
+143
+$ cat apagado.log
+pid=7728 procesando envíos
+apagado pedido; termino el envío actual
+apagado limpio: 10 envíos procesados
+$ java Lento.java > proceso.log 2>&1 &
+[1] 7768
+$ PID=$!
+$ sleep 2
+$ kill -KILL "$PID"
+$ wait "$PID"
+[1]+  Killed                  java Lento.java > proceso.log 2>&1
+$ echo $?
+137
 ```
 
 **Explicación por partes.**
-- Línea 14: con `<=`, en un empate gana el elemento de la mitad izquierda, que se registró antes. Por eso la mezcla es estable.
-- Línea 26: Lomuto compara solo `km()`, igual que los otros dos métodos. `Collections.swap` intercambia dos posiciones de una lista.
-- Línea 49: `Comparator.comparingInt(Parada::km)` le dice a `sort` que compare solo los kilómetros.
-- Salida: `sort` y `mezcla` dejan `RF-01 RF-03 RF-06`; quick sort deja `RF-06 RF-01 RF-03`. Los intercambios
-  largos de la partición saltan por encima de elementos iguales.
+- Línea 4: `volatile` garantiza que `main` vea el cambio que hace otro hilo, el del hook. Sin esa palabra, `main` podría seguir viendo `false` (lo estudiarás en el Tema 2).
+- Línea 8: `CountDownLatch(1)` es una puerta con un cerrojo: `await` espera hasta que alguien llame `countDown` una vez.
+- Líneas 9–17: registra el hook. Al llegar `SIGTERM`, la JVM lo arranca: avisa, marca `detener` y espera en la línea 13.
+- Líneas 19–22: el bucle revisa `detener` antes de cada envío; el envío en curso siempre termina.
+- Líneas 23–24: `main` informa y abre la puerta; el hook termina y la JVM sale.
+- `Exit 143`: aunque el cierre fue ordenado, la JVM sale con 128 + 15 para avisar que la detuvo una señal. Docker y los orquestadores tratan 143 como un apagado normal.
+- `Killed` y `137` (128 + 9): esta vez lo terminó el núcleo, sin ejecutar nada del programa.
+
+> **Error común.** Esperar que `SIGKILL` ejecute el hook. Bash informa `Killed` y el código es `137`; la línea
+> «apagado limpio» nunca se escribe. Ningún programa puede atender `SIGKILL`.
+
+> **Buena práctica.** Detén servicios con `SIGTERM`, espera unos segundos y usa `SIGKILL` solo si no responde.
+> Docker y los orquestadores siguen la misma secuencia al apagar un contenedor.
 
 #### Checkpoint 1.1
-¿Qué devuelve `particionar` con el arreglo `{3, 1, 2}`, de 0 a 2, y cómo queda el arreglo?
+Un proceso de RutaFlow termina y `echo $?` muestra `137`. ¿Qué señal recibió y quién pudo enviarla?
 
-Respuesta: devuelve `1` y la lista queda `[1, 2, 3]`. El pivote es `2`; solo el `1` es menor, así que la frontera
-termina en 1 y el `2` se cambia a esa posición.
-
-#### Checkpoint 1.2
-¿Por qué quick sort puede degradarse a `O(n²)` y cómo se evita?
-
-Respuesta: si el pivote es siempre el mínimo o el máximo, cada partición quita un solo elemento y las
-comparaciones suman `n(n-1)/2`. Se evita eligiendo el pivote al azar o con la mediana de tres valores.
+Respuesta: `SIGKILL` (137 − 128 = 9). La envió alguien con `kill -KILL` o el propio núcleo, por ejemplo al superar
+un límite de memoria (lo verás en el Tema 4).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m8` · Archivo/entorno `Lento.java` · Estado previo: arrancas limpio en `~/labs/foundations/m8` tras completar la preparación inicial del capítulo · Ejecución: `javac Lento.java && java Lento`.
+
 
 #### Paso 1 · Prepara la carpeta
-Crea `~/labs/algoritmos` y entra con `cd ~/labs/algoritmos`. Todos los archivos del módulo van ahí.
+Ejecuta `mkdir -p ~/labs/m8 && cd ~/labs/m8`. Crea `Ruta.java` y `Lento.java` con el código del Problema resuelto 1.1.
 
-#### Paso 2 · Traza a mano antes de ejecutar
-Copia en papel la tabla del Paso 1 con la lista `[6, 1, 8, 3, 5]`. Después escribe `QuickTraza.java`, cambia `km`
-por ese arreglo y compara tu tabla con la traza.
+#### Paso 2 · Lanza y observa
+Ejecuta `echo $$`, luego `java Lento.java > proceso.log 2>&1 &` y `PID=$!`. Ejecuta el `ps` del problema resuelto y
+comprueba que el `PPID` coincide con el número de `echo $$`.
 
-#### Paso 3 · Mide los tres ordenamientos
-Escribe `Ordenamientos.java` y ejecútalo. Tus conteos deben ser idénticos a los del Problema resuelto 1.2; tus
-tiempos, no.
+#### Paso 3 · Mira los descriptores
+Ejecuta `ls -l /proc/$PID/fd` antes de que pasen 30 segundos. Comprueba que el 1 y el 2 apuntan a `proceso.log`.
+En macOS no existe `/proc`; usa `lsof -p $PID`.
 
-#### Paso 4 · Derriba el pivote fijo
-Escribe `PivoteFijo.java`, ejecútalo y lee la primera línea del error. Luego cambia `30_000` por `3_000` y comprueba
-que termina: la profundidad, no el arreglo, era el problema.
+#### Paso 4 · Detén y lee el código
+Ejecuta `kill -TERM "$PID"`, `wait "$PID"` y `echo $?`. Debes ver `143`.
 
-#### Paso 5 · Comprueba la estabilidad
-Escribe `Estable.java` y agrega una séptima parada `new Parada(2, "RF-07")`. Predice dónde la deja cada método antes de ejecutar.
+#### Paso 5 · Traza las llamadas al sistema
+Crea `Guardar.java` y ejecuta el `strace` del Problema resuelto 1.2. Si responde `command not found`, instálalo con
+`sudo apt install strace`. En macOS no hay `strace`; el equivalente aproximado es `dtruss`, que exige permisos extra.
+
+#### Paso 6 · Apaga limpio
+Crea `Apagado.java`, lánzalo en segundo plano y envíale `SIGTERM` a los tres segundos. Revisa `apagado.log` y el código.
 
 #### Resumen
-- **Divide y vencerás** parte el problema, resuelve cada parte con recursión y combina.
-- **Quick sort** hace el trabajo al **partir**; la mezcla lo hace al **combinar**.
-- La **partición** de Lomuto deja el **pivote** en su posición final con `n - 1` comparaciones.
-- Quick sort cuesta `O(n log n)` con pivotes equilibrados y `O(n²)` si el pivote es siempre un extremo.
-- Un pivote al azar hace que el peor caso sea improbable para cualquier entrada.
-- Un **ordenamiento in situ** no copia la lista; uno **estable** respeta el orden de los empates.
-- `List.sort` es estable y `O(n log n)`: es la opción por defecto en código real.
+- El **núcleo** es la parte privilegiada del sistema operativo; los procesos le piden todo con **llamadas al sistema**.
+- Un **descriptor de archivo** es el número que identifica un archivo abierto dentro de un proceso: 0, 1 y 2 vienen de fábrica.
+- La **redirección** (`>`, `2>&1`) cambia adónde apuntan los descriptores sin que el programa se entere.
+- Un **proceso en segundo plano** (`&`) libera la terminal; `$!` guarda su PID.
+- Una **señal** pide (`SIGTERM`) u obliga (`SIGKILL`) a terminar; el código 128 + N delata la señal N. En Java, `SIGTERM` y `SIGINT` se atienden con un *shutdown hook*.
+- **ps** muestra estado y padre de un proceso; **kill** entrega una señal, no necesariamente lo mata.
 
 #### Ejercicio verificable 1
-Básico. Ejecuta `particionar` con el arreglo `{6, 1, 8, 3, 5}`, de 0 a 4, sin traza, y escribe el arreglo resultante
-y el valor devuelto.
+Básico. Ejecuta `java Lento.java` en primer plano y pulsa Ctrl+C antes de 30 segundos. ¿Qué código de salida
+muestra `echo $?` y por qué?
 
-Respuesta esperada: devuelve `2` y la lista queda `[1, 3, 5, 6, 8]`. El `1` y el `3` son menores que `5`; la
-frontera llega a 2 y allí queda el pivote.
+Respuesta esperada: `130`. Ctrl+C envía `SIGINT` (2) y 128 + 2 = 130. La JVM no imprime ninguna traza de pila: atiende
+la señal, ejecuta los hooks que haya (aquí ninguno) y sale.
 
 #### Ejercicio verificable 2
-Intermedio. Sin ejecutar, predice cuántas comparaciones hace `rapido(IntStream.range(0, 100).toArray(), false)`. Después compruébalo.
+Intermedio. Con `Lento.java` corriendo en segundo plano, ejecuta `ls /proc/$PID/fd | wc -l` y luego
+`ls /proc/$PID/task | wc -l`. ¿Qué cuenta cada uno y por qué el segundo es mucho mayor que 1?
 
-Respuesta esperada: `4950`, que es `100 · 99 / 2`. Con pivote fijo y lista ordenada, cada partición compara todo el
-tramo y deja un lado vacío.
+Respuesta esperada: el primero cuenta descriptores abiertos (4: los tres de fábrica y los módulos del JDK). El
+segundo cuenta hilos: la JVM arranca, además de `main`, hilos para el recolector de basura, el compilador JIT y otras
+tareas internas. Por eso `ps` mostró la `l` en `Sl`. El número exacto depende de tu máquina.
 
 #### Ejercicio verificable 3
-Reto. Escribe un quick sort de **tres listas**: `menores`, `iguales` y `mayores` que el pivote
-`lista.get(lista.size() / 2).km()`, construidas con `filter`. Ordena por kilómetros las paradas de `Estable.java`.
-¿Es estable? ¿Es in situ?
+Reto. Ejecuta `Apagado.java` en primer plano y pulsa Ctrl+C. ¿Se ejecuta el hook? ¿Qué código de salida obtienes?
 
-Respuesta esperada: el orden `RF-04, RF-02, RF-05, RF-01, RF-03, RF-06`, con kilómetros 1, 2, 2, 4, 4, 4. Es
-estable, porque cada `filter` recorre la lista en orden. No es in situ: crea listas nuevas, memoria `O(n)`.
+Respuesta esperada: sí. La JVM ejecuta los mismos hooks con `SIGINT` que con `SIGTERM`: se imprime
+`apagado pedido; termino el envío actual`, luego «apagado limpio», y el código es `130` (128 + 2). No hace falta
+registrar nada más.
 
 #### En el trabajo
-Los lenguajes ya traen ordenamientos afinados: Java usa Timsort para objetos y un quick sort de doble pivote para tipos primitivos; C++ usa introsort, un
-quick sort que cambia a otro método si la recursión se hace muy profunda. Tu trabajo es elegir la **clave** y
-saber si necesitas **estabilidad**. Por ejemplo, para ordenar por barrio y, dentro del barrio, por hora: ordenas
-primero por hora y luego, con un método estable, por barrio.
+En los servidores de RutaFlow, los servicios se detienen con `SIGTERM` durante cada despliegue. Un servicio que no lo
+atiende pierde los envíos en curso o deja archivos a medias. En Java, eso significa registrar un *shutdown hook*
+o usar un framework, como Spring Boot, que lo registra por ti. Ante un fallo raro, el equipo de operaciones revisa
+`ps`, los descriptores en `/proc` y, si hace falta, una traza con `strace`.
 
 </details>
 
-### Tema 2: Algoritmos codiciosos y árbol de expansión mínima · Intermedio · 60 min
+### Tema 2: Memoria y concurrencia sin magia · Avanzado · 70 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- refutar una elección codiciosa con un contraejemplo verificado por programación dinámica;
-- explicar la propiedad que hace correcta una elección codiciosa;
-- construir un árbol de expansión mínima con Kruskal y con Prim, y trazar cada decisión en una tabla;
-- justificar la complejidad de ambos algoritmos.
+- demostrar que los hilos de un proceso comparten memoria y que dos procesos no;
+- distinguir concurrencia de paralelismo midiendo el mismo trabajo con hilos y con procesos;
+- provocar una condición de carrera real con hilos de Java y explicar el valor incorrecto;
+- corregirla con un cerrojo alrededor de la sección crítica mínima, con un contador atómico y con una actualización atómica en la base de datos.
 
-**Conceptos clave:** grafo ponderado, contraejemplo, propiedad de elección codiciosa, árbol de expansión mínima, algoritmo de Kruskal, conjuntos disjuntos, algoritmo de Prim
+**Conceptos clave:** hilo, memoria compartida, concurrencia, paralelismo, visibilidad y atomicidad, condición de carrera, sección crítica, cerrojo
 
 #### El problema
-RutaFlow tiene seis bodegas en Bogotá y quiere unirlas con enlaces de radio para compartir el inventario. Cada
-enlace posible tiene un costo de instalación distinto. Basta con que cada bodega se comunique con las demás,
-directo o pasando por otras. ¿Qué enlaces instalar para conectar todo con el menor costo total?
+Un vehículo de RutaFlow tiene 10 lugares. Diez repartidores reservan un lugar al mismo tiempo desde la aplicación.
+Cada reserva lee los lugares libres, resta uno y guarda el resultado. Al final deberían quedar 0 lugares, pero el
+sistema dice que quedan 9. Nadie cambió el código: solo llegaron todos a la vez.
 
-Un **algoritmo voraz** (o codicioso) toma en cada paso la opción que parece mejor y no la reconsidera. Su ficha
-está en el Módulo 2, Tema 8. **Grafo**, **vértice** y **arista** están en el Módulo 2, Tema 7.
+Este tema usa **proceso** y **PID** (Módulo 0, Tema 1), **método** (Módulo 1, Tema 4), **`System.nanoTime`** para
+medir (Módulo 2, Tema 4) y el ***shutdown hook*** con `volatile` del Tema 1. Aquí no se redefinen.
 
 #### Glosario del tema
 
-**grafo ponderado**
-- **Definición técnica:** grafo en el que cada arista tiene un número asociado, su peso, que representa un costo, una distancia o un tiempo.
-- **En palabras sencillas:** un mapa de carreteras donde cada carretera tiene escrito su precio o sus minutos.
-- **Dónde se rompe la comparación:** un peso no tiene que ser una distancia física; puede ser dinero, riesgo o incluso negativo.
-- **Ejemplo:** `new Enlace(4, "Usaquen", "Chapinero")`: el enlace entre esas bodegas cuesta 4 millones.
-- **Error típico:** usar BFS del Módulo 2 en un grafo ponderado: BFS minimiza tramos, no la suma de pesos.
+**hilo**
+- **Definición técnica:** secuencia de ejecución dentro de un proceso; todos los hilos de un proceso comparten su memoria y sus descriptores, pero cada uno tiene su propia pila de llamadas.
+- **En palabras sencillas:** varios cocineros en la misma cocina, usando la misma despensa.
+- **Dónde se rompe la comparación:** los cocineros se ven y se avisan; los hilos no saben nada del otro salvo que tú los coordines.
+- **Ejemplo:** `new Thread(() -> registrar("RF-1"))` crea un hilo que ejecuta `registrar("RF-1")` al llamar a `start()`.
+- **Error típico:** olvidar `join()`: el programa principal imprime el resultado antes de que los hilos terminen.
 
-**contraejemplo**
-- **Definición técnica:** entrada concreta para la que un algoritmo produce un resultado incorrecto; basta uno para refutar que el algoritmo es correcto en general.
-- **En palabras sencillas:** un solo caso en que la regla falla demuestra que la regla no sirve siempre.
-- **Dónde se rompe la comparación:** mil casos que funcionan no demuestran que la regla sea correcta; uno que falla sí demuestra que no lo es.
-- **Ejemplo:** pagar 6 con fichas de 4, 3 y 1: la regla codiciosa usa `[4, 1, 1]`; lo óptimo es `[3, 3]`.
-- **Error típico:** probar solo con monedas colombianas, donde la regla codiciosa sí acierta, y concluir que siempre acierta.
+**memoria compartida**
+- **Definición técnica:** región de memoria que varios flujos de ejecución pueden leer y escribir; los hilos de un proceso la comparten por defecto, los procesos no.
+- **En palabras sencillas:** una pizarra en la pared de la cocina: lo que uno escribe, los demás lo ven.
+- **Dónde se rompe la comparación:** en una pizarra ves a alguien escribiendo; en memoria, dos escrituras pueden pisarse sin rastro.
+- **Ejemplo:** en `Memoria.java`, el hilo agrega `RF-1` y el principal lo ve; el proceso hijo agrega `RF-2` y el principal no.
+- **Error típico:** esperar que un proceso hijo modifique una lista del padre: trabaja en su propia memoria.
 
-**propiedad de elección codiciosa**
-- **Definición técnica:** propiedad de un problema según la cual existe una solución óptima que contiene la elección localmente mejor; el resto se resuelve igual sobre lo que queda.
-- **En palabras sencillas:** tomar lo mejor ahora nunca te cierra el camino a la mejor solución final.
-- **Dónde se rompe la comparación:** «parece obvio que conviene» no es una demostración; la propiedad se prueba para cada problema.
-- **Ejemplo:** en un árbol de expansión mínima, la arista más barata que cruza entre dos grupos siempre puede formar parte de la solución.
-- **Error típico:** suponer la propiedad sin buscar un contraejemplo, como en el cambio con fichas de 4, 3 y 1.
+**concurrencia**
+- **Definición técnica:** propiedad de un programa con varias tareas en curso cuyos pasos pueden intercalarse en cualquier orden, avancen o no al mismo instante.
+- **En palabras sencillas:** un cocinero que alterna entre tres ollas: todas avanzan, pero atiende una a la vez.
+- **Dónde se rompe la comparación:** el cocinero elige cuándo cambiar de olla; el planificador del sistema decide por ti.
+- **Ejemplo:** diez hilos que reservan un lugar son concurrentes aunque el equipo tenga un solo núcleo: sus pasos se intercalan.
+- **Error típico:** creer que más hilos siempre terminan antes.
 
-**árbol de expansión mínima**
-- **Definición técnica:** subconjunto de aristas de un grafo conexo, no dirigido y ponderado que une todos los vértices, no forma ciclos y tiene la menor suma de pesos posible (*minimum spanning tree*, MST).
-- **En palabras sencillas:** la red más barata de cables que deja a todas las bodegas comunicadas.
-- **Dónde se rompe la comparación:** no da la ruta más corta entre dos bodegas; minimiza el costo **total** de la red.
-- **Ejemplo:** con 6 bodegas el árbol tiene 5 enlaces; en este tema cuesta 17 millones.
-- **Error típico:** confundirlo con los caminos de Dijkstra (Tema 3), que minimizan la distancia desde un origen.
+**paralelismo**
+- **Definición técnica:** ejecución simultánea de varias tareas en distintos núcleos de CPU en el mismo instante.
+- **En palabras sencillas:** dos cocineros con dos estufas: cada uno cocina su olla al mismo tiempo.
+- **Dónde se rompe la comparación:** repartir y juntar el trabajo cuesta tiempo; dos núcleos casi nunca dan la mitad exacta.
+- **Ejemplo:** en `Paralelo.java`, dos hilos hicieron en 1.57 s lo que en secuencia tardó 3.40 s.
+- **Error típico:** esperar paralelismo de una tarea que espera disco o red; ahí la CPU no es el límite.
 
-**algoritmo de Kruskal**
-- **Definición técnica:** algoritmo codicioso que ordena las aristas de menor a mayor peso y acepta cada una si no forma un ciclo con las ya aceptadas.
-- **En palabras sencillas:** recorrer la lista de enlaces del más barato al más caro e instalar cada uno solo si une dos grupos aún separados.
-- **Dónde se rompe la comparación:** «formar un ciclo» no se ve mirando un enlace aislado; hay que saber a qué grupo pertenece cada bodega.
-- **Ejemplo:** `Suba-Chapinero (5)` se descarta porque Suba y Chapinero ya estaban unidas a través de Usaquén.
-- **Error típico:** aceptar la arista más barata sin comprobar ciclos: el resultado deja de ser un árbol y cuesta más.
+**visibilidad y atomicidad**
+- **Definición técnica:** dos garantías distintas entre hilos. **Visibilidad**: que un hilo vea el valor que otro escribió (`volatile` la da). **Atomicidad**: que una operación de varios pasos, como `total++` (leer, sumar, escribir), ocurra entera sin que otro hilo se meta en medio (`AtomicInteger` o un cerrojo la dan).
+- **En palabras sencillas:** visibilidad es que todos lean la misma pizarra; atomicidad es que nadie escriba en ella mientras tú borras y reescribes.
+- **Dónde se rompe la comparación:** en la pizarra ambas cosas vienen juntas; en Java son independientes y una no trae la otra.
+- **Ejemplo:** con `volatile int total`, cuatro hilos que hacen `total++` un millón de veces cada uno dieron `2,472,248`, no `4,000,000`.
+- **Error típico:** creer que `volatile` hace segura una suma compartida; solo garantiza ver el último valor, no que el `++` sea indivisible.
 
-**conjuntos disjuntos**
-- **Definición técnica:** estructura de datos que mantiene grupos sin elementos en común y ofrece dos operaciones: encontrar el representante (raíz) de un elemento y unir dos grupos (*union-find*).
-- **En palabras sencillas:** cada bodega apunta a un «jefe de grupo»; dos bodegas están conectadas si tienen el mismo jefe.
-- **Dónde se rompe la comparación:** el jefe no es especial: es solo la bodega en la que termina la cadena de apuntadores.
-- **Ejemplo:** `for (String n : nodos) padre.put(n, n);`: al inicio cada bodega es su propio jefe.
-- **Error típico:** unir `padre.put(a, b)` en vez de unir las raíces: grupos que ya estaban unidos se separan.
+**condición de carrera**
+- **Definición técnica:** defecto en el que el resultado depende del orden en que se intercalan operaciones concurrentes sobre un dato compartido.
+- **En palabras sencillas:** dos personas leen «quedan 10», cada una escribe «quedan 9», y una reserva desaparece.
+- **Dónde se rompe la comparación:** entre personas se nota; en un programa el error aparece a veces y casi nunca en tu equipo.
+- **Ejemplo:** `java Carrera.java 1` mostró `lugares disponibles: 9 (esperado: 0)` en una de sus ejecuciones.
+- **Error típico:** dar por correcto un programa porque pasó tres ejecuciones seguidas.
 
-**algoritmo de Prim**
-- **Definición técnica:** algoritmo codicioso que hace crecer un solo árbol desde un vértice inicial; en cada paso agrega la arista más barata que conecta un vértice del árbol con uno de fuera.
-- **En palabras sencillas:** empezar en una bodega y, en cada paso, instalar el enlace más barato que suma una bodega nueva a la red.
-- **Dónde se rompe la comparación:** el orden de los enlaces cambia según la bodega inicial, pero el costo total mínimo es el mismo.
-- **Ejemplo:** desde Chapinero agrega Usaquén (4), Suba (3), Engativá (5), Kennedy (2) y Bosa (3): total 17.
-- **Error típico:** aplicarlo a un grafo no conexo: no hay arista que cruce y `min` no tiene qué devolver.
+**sección crítica**
+- **Definición técnica:** fragmento de código que accede a un dato compartido y debe ejecutarse por un solo hilo a la vez para mantener el dato válido.
+- **En palabras sencillas:** el baño con una sola llave: mientras alguien está adentro, los demás esperan.
+- **Dónde se rompe la comparación:** la sección debe incluir lectura y escritura juntas; proteger solo una no sirve.
+- **Ejemplo:** en `CarreraLock.java`, las líneas 11–13 (leer, pausar, escribir) forman la sección crítica.
+- **Error típico:** hacerla enorme: si incluye trabajo que no toca el dato, los hilos esperan sin necesidad.
+
+**cerrojo (lock)**
+- **Definición técnica:** objeto de sincronización (`ReentrantLock`) con dos operaciones: `lock` lo toma o espera hasta que esté libre, y `unlock` lo libera. Java también tiene la forma corta `synchronized (objeto) { ... }`, que toma y libera el cerrojo propio de un objeto.
+- **En palabras sencillas:** la llave del baño: quien la tiene entra; los demás hacen fila.
+- **Dónde se rompe la comparación:** solo quien tomó la llave puede devolverla; si otro hilo lo intenta, Java lo trata como error.
+- **Ejemplo:** `candado.lock()` con `unlock()` en un `finally` deja `lugares disponibles: 0 (esperado: 0)` en `CarreraLock.java`.
+- **Error típico:** liberar un cerrojo que el hilo no tiene: `unlock()` lanza `IllegalMonitorStateException`.
 
 #### CÓMO FUNCIONA
-**Paso 1: refutar con un contraejemplo.** La regla «usa siempre la moneda más grande» paga 1700 pesos con
-`[1000, 500, 200]`, que es óptimo. Con fichas de 4, 3 y 1, para pagar 6 usa `[4, 1, 1]`, tres fichas, cuando
-`[3, 3]` usa dos. Un solo caso basta para refutar la regla. La programación dinámica del Módulo 2 da el óptimo verdadero.
+Restar un lugar parece una sola operación, pero son tres: **leer** el valor, **calcular** el nuevo y **escribirlo**.
+Si un hilo pierde la CPU entre leer y escribir, otro hilo lee el mismo valor viejo. Las dos escrituras guardan el
+mismo resultado y una reserva se pierde.
 
-**Paso 2: por qué en el MST la regla sí funciona.** Parte las bodegas en dos grupos cualesquiera. Entre todos
-los enlaces que **cruzan** de un grupo al otro, el más barato siempre cabe en algún árbol mínimo. Si un árbol no
-lo usara, podrías cambiar el enlace que cruza en ese árbol por el más barato sin desconectar nada, y el costo
-no subiría. Esta es la **propiedad del corte**, la forma que toma aquí la propiedad de elección codiciosa.
+1. El hilo A lee 10 y el planificador lo pausa.
+2. El hilo B lee 10, calcula 9 y escribe 9.
+3. El hilo A despierta, calcula 9 con su valor viejo y escribe 9.
+4. Hubo dos reservas, pero el contador solo bajó una vez.
 
-**Paso 3: Kruskal.** Ordena los nueve enlaces por costo y decide uno por uno. Los grupos los lleva la estructura
-de conjuntos disjuntos. Se detiene al aceptar `V - 1 = 5` enlaces.
-
-| Orden | Enlace (costo) | ¿Mismo grupo? | Decisión | Grupos después | Total |
-|---|---|---|---|---|---|
-| 1 | Engativá–Kennedy (2) | no | acepta | {Eng, Ken} | 2 |
-| 2 | Kennedy–Bosa (3) | no | acepta | {Eng, Ken, Bos} | 5 |
-| 3 | Usaquén–Suba (3) | no | acepta | {Eng, Ken, Bos} {Usa, Sub} | 8 |
-| 4 | Usaquén–Chapinero (4) | no | acepta | {Eng, Ken, Bos} {Usa, Sub, Cha} | 12 |
-| 5 | Suba–Chapinero (5) | **sí** | descarta: ciclo | sin cambio | 12 |
-| 6 | Suba–Engativá (5) | no | acepta: 5 enlaces, termina | un solo grupo | 17 |
-
-**Paso 4: Prim.** Empieza en Chapinero. En cada paso mira solo los enlaces que cruzan entre «ya conectadas» y
-«por conectar», y toma el más barato.
-
-| Paso | Conectadas antes | Enlace más barato que cruza | Bodega nueva | Total |
-|---|---|---|---|---|
-| 1 | Cha | Usaquén–Chapinero (4) | Usaquén | 4 |
-| 2 | Cha, Usa | Usaquén–Suba (3) | Suba | 7 |
-| 3 | Cha, Usa, Sub | Suba–Engativá (5) | Engativá | 12 |
-| 4 | + Eng | Engativá–Kennedy (2) | Kennedy | 14 |
-| 5 | + Ken | Kennedy–Bosa (3) | Bosa | 17 |
-
-**Paso 5: complejidad.** Sea `V` el número de vértices y `A` el de aristas.
-- **Kruskal:** ordenar cuesta `O(A log A)`. Cada consulta de raíz, con el acortamiento de caminos, cuesta casi
-  `O(1)` en promedio. Total: `O(A log A)`.
-- **Prim de este tema:** `V - 1` pasos y en cada uno revisa las `A` aristas. Total: `O(V · A)`. Con la cola de
-  prioridad del Tema 3 baja a `O(A log V)`.
+Un cerrojo convierte los tres pasos en una sección crítica: B no puede leer hasta que A haya escrito.
 
 ```mermaid
-graph LR
-    U[Usaquen] -- 3 --- S[Suba]
-    U -- 4 --- C[Chapinero]
-    S -- 5 --- E[Engativa]
-    E -- 2 --- K[Kennedy]
-    K -- 3 --- B[Bosa]
-    S -. 5 ciclo .- C
-    C -. 6 .- E
-    C -. 7 .- K
-    C -. 9 .- B
+sequenceDiagram
+    participant A as Hilo A
+    participant S as disponible
+    participant B as Hilo B
+    A->>S: leer 10
+    Note over A: pausa (sleep o cambio de hilo)
+    B->>S: leer 10
+    B->>S: escribir 9
+    A->>S: escribir 9
+    Note over S: incorrecto 9, esperado 8
 ```
-
-Las líneas continuas son el árbol de 17 millones; las punteadas, los enlaces que no se instalan.
 
 #### Problema resuelto 2.1
-Refuta la regla «usa siempre la moneda más grande» con un contraejemplo y compárala con el óptimo.
+Demuestra que un hilo ve los cambios del programa principal y que un proceso hijo no.
 
 **Razonamiento:**
-1. `cambioCodicioso` ordena las monedas de mayor a menor y resta mientras pueda.
-2. `cambioOptimo` usa la tabulación del Módulo 2, Tema 8: `mejor[v]` es el mínimo de monedas para pagar `v`.
-3. Si ambas cuentas difieren para algún monto, ese monto es el contraejemplo.
+1. Una lista en un campo del programa sirve de dato compartido.
+2. Un hilo y un proceso hijo ejecutan el mismo método, que agrega una guía y muestra cuántas ve.
+3. Java no puede copiar un proceso en marcha: un proceso hijo es otra JVM que arranca desde cero. El mismo archivo
+   sirve para los dos papeles: si recibe los argumentos `hijo RF-2`, solo registra y termina.
+4. Al final, el principal muestra la lista: solo contendrá lo que agregaron quienes comparten su memoria.
 
 ```java
-// Codiciosos.java — una elección codiciosa que funciona y otra que falla
-List<Integer> cambioCodicioso(int monto, List<Integer> monedas) {
-    List<Integer> usadas = new ArrayList<>();
-    for (int moneda : monedas.stream().sorted(Comparator.reverseOrder()).toList()) {   // la más grande primero
-        while (monto >= moneda) {
-            monto -= moneda;
-            usadas.add(moneda);
-        }
-    }
-    return usadas;
+// Memoria.java — los hilos comparten memoria; los procesos no
+List<String> entregas = new ArrayList<>();
+
+void registrar(String guia) {
+    entregas.add(guia);
+    IO.println("PID " + ProcessHandle.current().pid() + " agregó " + guia + "; ve " + entregas.size() + " entrega(s)");
 }
 
-Integer cambioOptimo(int monto, List<Integer> monedas) {
-    // programación dinámica: mejor[v] = mínimo de monedas para pagar v (null: todavía no se sabe pagar)
-    Integer[] mejor = new Integer[monto + 1];
-    mejor[0] = 0;
-    for (int valor = 1; valor <= monto; valor++) {
-        for (int m : monedas) {
-            if (m <= valor && mejor[valor - m] != null
-                    && (mejor[valor] == null || mejor[valor - m] + 1 < mejor[valor])) {
-                mejor[valor] = mejor[valor - m] + 1;
-            }
-        }
+void main(String[] args) throws Exception {
+    if (args.length == 2 && args[0].equals("hijo")) {
+        registrar(args[1]);                                  // así trabaja el proceso hijo
+        return;
     }
-    return mejor[monto];
-}
-
-void main() {
-    List<Integer> colombianas = List.of(1000, 500, 200, 100, 50);
-    IO.println("1700 con monedas colombianas: " + cambioCodicioso(1700, colombianas)
-            + " | óptimo: " + cambioOptimo(1700, colombianas) + " monedas");
-    List<Integer> fichas = List.of(4, 3, 1);           // fichas de peaje de un sistema inventado
-    IO.println("6 con fichas [4, 3, 1]: " + cambioCodicioso(6, fichas)
-            + " | óptimo: " + cambioOptimo(6, fichas) + " fichas");
+    IO.println("proceso principal PID " + ProcessHandle.current().pid());
+    Thread hilo = new Thread(() -> registrar("RF-1"));
+    hilo.start();
+    hilo.join();
+    Process hijo = new ProcessBuilder("java", "Memoria.java", "hijo", "RF-2").inheritIO().start();
+    hijo.waitFor();
+    IO.println("el principal ve: " + entregas);
 }
 ```
 
 ```text
-$ java Codiciosos.java
-1700 con monedas colombianas: [1000, 500, 200] | óptimo: 3 monedas
-6 con fichas [4, 3, 1]: [4, 1, 1] | óptimo: 2 fichas
+$ java Memoria.java
+proceso principal PID 7937
+PID 7937 agregó RF-1; ve 1 entrega(s)
+PID 7958 agregó RF-2; ve 1 entrega(s)
+el principal ve: [RF-1]
 ```
 
 **Explicación por partes.**
-- Línea 4: `sorted(Comparator.reverseOrder())` recorre de la moneda más grande a la más pequeña.
-- Líneas 5–8: mientras el monto alcance, usa esa moneda. Nunca reconsidera.
-- Línea 15: un arreglo de `Integer` (no `int`) para poder guardar `null`, que marca montos que todavía no se saben pagar.
-- Línea 16: `mejor[0] = 0` es el caso base.
-- Líneas 18–22: para cada valor prueba todas las monedas y se queda con la opción de menos monedas.
-- Salida: con monedas colombianas ambos dan 3; con fichas de 4, 3 y 1, la regla codiciosa usa 3 y el óptimo, 2.
+- Líneas 15–17: el hilo corre dentro del mismo proceso; por eso informa el mismo PID 7937.
+- Línea 18: `ProcessBuilder` arranca otra JVM (PID 7958) con `java Memoria.java hijo RF-2`; `inheritIO` hace que escriba en la misma terminal.
+- Líneas 10–13: el hijo entra por esta rama. Su memoria es nueva: su lista empieza vacía y por eso ve una sola entrega, la suya.
+- Línea 20: el principal ve `[RF-1]`. Lo que hizo el hijo desapareció al terminar.
+- En otros lenguajes, un proceso hijo puede nacer como **copia** del padre (llamada `fork`) y vería también `RF-1`. Pero ni siquiera así comparte: sus cambios tampoco volverían al padre.
 
 #### Problema resuelto 2.2
-Conecta las seis bodegas con Kruskal y con Prim, y comprueba que ambos llegan al mismo costo mínimo.
+Mide si dos hilos o dos procesos terminan antes que hacer dos cálculos seguidos en una CPU de 2 núcleos.
 
 **Razonamiento:**
-1. Los enlaces son records `Enlace(costo, a, b)`; un `Comparator` los ordena por costo y, en empate, por nombre.
-2. Kruskal necesita saber si dos bodegas ya están en el mismo grupo: conjuntos disjuntos con un mapa `padre`.
-3. Prim necesita saber qué bodegas ya están conectadas: un conjunto `conectadas`.
-4. Un árbol con 6 vértices tiene 5 aristas: Kruskal puede detenerse al llegar a 5.
+1. Un cálculo que solo usa CPU (sumar restos) evita esperas de disco o red.
+2. Se mide primero en secuencia, luego con dos hilos y luego con dos procesos.
+3. Si los hilos son paralelos, deberían tardar cerca de la mitad.
+4. Una vuelta de calentamiento antes de medir deja que el compilador JIT optimice `calcular` (Módulo 2, Tema 4).
 
 ```java
-// RedMinima.java — conectar las seis bodegas de RutaFlow al menor costo (Kruskal y Prim)
-record Enlace(int costo, String a, String b) {}
-
-final Comparator<Enlace> MAS_BARATO =
-        Comparator.comparingInt(Enlace::costo).thenComparing(Enlace::a).thenComparing(Enlace::b);
-final List<String> bodegas = List.of("Usaquen", "Suba", "Chapinero", "Engativa", "Kennedy", "Bosa");
-final List<Enlace> enlaces = List.of(   // costo en millones de pesos
-        new Enlace(4, "Usaquen", "Chapinero"), new Enlace(3, "Usaquen", "Suba"), new Enlace(5, "Suba", "Chapinero"),
-        new Enlace(5, "Suba", "Engativa"), new Enlace(6, "Chapinero", "Engativa"), new Enlace(7, "Chapinero", "Kennedy"),
-        new Enlace(2, "Engativa", "Kennedy"), new Enlace(3, "Kennedy", "Bosa"), new Enlace(9, "Chapinero", "Bosa"));
-
-String raiz(Map<String, String> padre, String n) {
-    while (!padre.get(n).equals(n)) {
-        padre.put(n, padre.get(padre.get(n)));      // acorta el camino hacia la raíz
-        n = padre.get(n);
-    }
-    return n;
-}
-
-int kruskal(List<String> nodos, List<Enlace> aristas) {
-    Map<String, String> padre = new HashMap<>();
-    for (String n : nodos) padre.put(n, n);          // cada bodega empieza sola en su grupo
-    List<Enlace> arbol = new ArrayList<>();
-    int total = 0;
-    for (Enlace e : aristas.stream().sorted(MAS_BARATO).toList()) {   // la más barata primero
-        String ra = raiz(padre, e.a()), rb = raiz(padre, e.b());
-        if (ra.equals(rb)) {
-            IO.println("  %s-%s (%d): descartada, cerraría un ciclo".formatted(e.a(), e.b(), e.costo()));
-            continue;
-        }
-        padre.put(ra, rb);                           // une los dos grupos
-        arbol.add(e);
-        total += e.costo();
-        IO.println("  %s-%s (%d): aceptada, total=%d".formatted(e.a(), e.b(), e.costo(), total));
-        if (arbol.size() == nodos.size() - 1) break; // un árbol con V vértices tiene V-1 aristas
+// Paralelo.java — mismo trabajo en secuencia, con hilos y con procesos
+long calcular() {
+    long total = 0;
+    for (long i = 0; i < 2_000_000_000L; i++) {
+        total += i % 7;
     }
     return total;
 }
 
-int prim(List<String> nodos, List<Enlace> aristas, String inicio) {
-    Set<String> conectadas = new HashSet<>(Set.of(inicio));
-    int total = 0;
-    while (conectadas.size() < nodos.size()) {
-        Enlace e = aristas.stream()
-                .filter(x -> conectadas.contains(x.a()) != conectadas.contains(x.b()))
-                .min(MAS_BARATO).orElseThrow();      // elección codiciosa: el cruce más barato
-        String nueva = conectadas.contains(e.a()) ? e.b() : e.a();
-        conectadas.add(nueva);
-        total += e.costo();
-        IO.println("  %s-%s (%d): agrega %s, total=%d".formatted(e.a(), e.b(), e.costo(), nueva, total));
-    }
-    return total;
+double medirHilos() throws InterruptedException {
+    long inicio = System.nanoTime();
+    Thread a = new Thread(this::calcular);
+    Thread b = new Thread(this::calcular);
+    a.start();
+    b.start();
+    a.join();
+    b.join();
+    return (System.nanoTime() - inicio) / 1e9;
 }
 
-void main() {
-    IO.println("Kruskal:");
-    int totalK = kruskal(bodegas, enlaces);
-    IO.println("Prim desde Chapinero:");
-    int totalP = prim(bodegas, enlaces, "Chapinero");
-    IO.println("costo total Kruskal: " + totalK + " | Prim: " + totalP);
+double medirProcesos() throws Exception {
+    long inicio = System.nanoTime();
+    Process a = new ProcessBuilder("java", "Paralelo.java", "uno").start();
+    Process b = new ProcessBuilder("java", "Paralelo.java", "uno").start();
+    a.waitFor();
+    b.waitFor();
+    return (System.nanoTime() - inicio) / 1e9;
+}
+
+void main(String[] args) throws Exception {
+    if (args.length == 1) {                     // modo hijo: un solo cálculo
+        calcular();
+        return;
+    }
+    calcular();                                 // calentamiento: deja que el JIT compile calcular
+    long inicio = System.nanoTime();
+    calcular();
+    calcular();
+    IO.println(String.format(Locale.ROOT, "secuencial:   %.2f s", (System.nanoTime() - inicio) / 1e9));
+    IO.println(String.format(Locale.ROOT, "dos hilos:    %.2f s", medirHilos()));
+    IO.println(String.format(Locale.ROOT, "dos procesos: %.2f s", medirProcesos()));
 }
 ```
 
 ```text
-$ java RedMinima.java
-Kruskal:
-  Engativa-Kennedy (2): aceptada, total=2
-  Kennedy-Bosa (3): aceptada, total=5
-  Usaquen-Suba (3): aceptada, total=8
-  Usaquen-Chapinero (4): aceptada, total=12
-  Suba-Chapinero (5): descartada, cerraría un ciclo
-  Suba-Engativa (5): aceptada, total=17
-Prim desde Chapinero:
-  Usaquen-Chapinero (4): agrega Usaquen, total=4
-  Usaquen-Suba (3): agrega Suba, total=7
-  Suba-Engativa (5): agrega Engativa, total=12
-  Engativa-Kennedy (2): agrega Kennedy, total=14
-  Kennedy-Bosa (3): agrega Bosa, total=17
-costo total Kruskal: 17 | Prim: 17
+$ nproc
+2
+$ java Paralelo.java
+secuencial:   3.40 s
+dos hilos:    1.57 s
+dos procesos: 3.19 s
 ```
 
 **Explicación por partes.**
-- Líneas 4–5: `MAS_BARATO` compara primero el costo y, si empatan, los nombres. Así el orden es siempre el mismo.
-- Línea 22: cada bodega empieza como su propia raíz: seis grupos de uno.
-- Líneas 12–18: `raiz` sube por los apuntadores hasta una bodega que se apunta a sí misma. La línea 14 hace que
-  cada bodega apunte a su abuelo; así las cadenas se acortan para las consultas siguientes.
-- Líneas 27–30: si las dos raíces coinciden, el enlace cerraría un ciclo y se descarta.
-- Línea 31: une las **raíces**, no las bodegas, para fusionar los grupos completos.
-- Línea 35: con `V - 1` enlaces el árbol está completo y el bucle termina.
-- Línea 45: `conectadas.contains(a) != conectadas.contains(b)` es verdadero cuando el enlace cruza: un extremo dentro y otro fuera.
-- Línea 46: `min(MAS_BARATO)` elige el cruce más barato; devuelve un `Optional` y `orElseThrow` lo abre.
-- Salida: Kruskal y Prim instalan los mismos cinco enlaces en distinto orden; ambos cuestan 17.
+- Línea 4: 2000 millones de vueltas; el contador es `long` porque no cabe en un `int`.
+- Líneas 10–19: dos hilos ejecutan `calcular` a la vez; `this::calcular` pasa el método como tarea.
+- Líneas 21–28: dos procesos hijos, cada uno una JVM con `java Paralelo.java uno`.
+- Dos hilos tardan menos de la mitad de la secuencia: los hilos de Java son paralelos de verdad y cada uno usó un núcleo.
+- Dos procesos casi no mejoran: cada JVM nueva tiene que arrancar, compilar el archivo y calentar su JIT desde cero, y eso cuesta más de un segundo.
 
-> **Error común.** Aplicar Prim a un grafo que no es conexo. Si agregas `"Soacha"` a `bodegas` sin ningún
-> enlace, después de conectar las otras seis no queda arista que cruce: `min` devuelve un `Optional` vacío y el
-> programa termina con `java.util.NoSuchElementException: No value present`, en `RedMinima.prim(RedMinima.java:46)`.
-> Kruskal no falla, pero devuelve solo 5 enlaces para 7 bodegas.
+> **Rendimiento.** En Java, para trabajo de CPU dentro de un programa, usa hilos (o un `ExecutorService`, que
+> los reparte por ti). Los procesos separados convienen cuando necesitas aislamiento: que el fallo de uno no tumbe
+> al otro, o límites de memoria distintos.
 
-> **Prevenir errores.** Después de Kruskal, comprueba `arbol.size() == nodos.size() - 1`. Si no se cumple, el grafo
-> no es conexo y alguna bodega quedó aislada.
+#### Problema resuelto 2.3
+Reproduce la reserva simultánea del vehículo y obtén un resultado incorrecto con hilos reales de Java.
 
-> **Ingeniería de software.** Tanto Kruskal como Prim dan **un** árbol mínimo. Si hay empates de costo pueden dar
-> árboles distintos con el mismo total. No escribas pruebas que exijan un árbol concreto; prueba el costo y la cantidad de enlaces.
+**Razonamiento:**
+1. Diez hilos ejecutan la reserva: leer, esperar un instante, escribir.
+2. La pausa entre leer y escribir representa cualquier trabajo intermedio (consultar otra tabla, registrar un log).
+3. Un argumento permite elegir la pausa en milisegundos y repetir el experimento.
+4. Como segundo caso, un contador sin pausas: cuatro hilos que suman 1 un millón de veces cada uno.
+
+```java
+// Carrera.java — diez repartidores reservan un lugar del mismo vehículo a la vez
+int disponible = 10;
+long pausaMs;
+
+void reservarLugar() {
+    int actual = disponible;                    // 1. leer
+    dormir(pausaMs);                            // 2. el hilo puede ser interrumpido aquí
+    disponible = actual - 1;                    // 3. escribir
+}
+
+void dormir(long milisegundos) {
+    try {
+        Thread.sleep(milisegundos);
+    } catch (InterruptedException error) {
+        Thread.currentThread().interrupt();
+    }
+}
+
+void main(String[] args) throws InterruptedException {
+    pausaMs = args.length > 0 ? Long.parseLong(args[0]) : 0;
+    List<Thread> hilos = new ArrayList<>();
+    for (int i = 0; i < 10; i++) {
+        hilos.add(new Thread(this::reservarLugar));
+    }
+    for (Thread h : hilos) h.start();
+    for (Thread h : hilos) h.join();
+    IO.println("lugares disponibles: " + disponible + " (esperado: 0)");
+}
+```
+
+```java
+// Contador.java — cuatro hilos suman 1 un millón de veces cada uno, sin pausas
+int total = 0;
+
+void sumar() {
+    for (int i = 0; i < 1_000_000; i++) {
+        total++;
+    }
+}
+
+void main() throws InterruptedException {
+    List<Thread> hilos = new ArrayList<>();
+    for (int i = 0; i < 4; i++) {
+        hilos.add(new Thread(this::sumar));
+    }
+    for (Thread h : hilos) h.start();
+    for (Thread h : hilos) h.join();
+    IO.println(String.format(Locale.ROOT, "total = %,d (esperado: 4,000,000)", total));
+}
+```
+
+```text
+$ java Carrera.java
+lugares disponibles: 5 (esperado: 0)
+$ for i in 1 2 3 4 5; do java Carrera.java 1; done
+lugares disponibles: 6 (esperado: 0)
+lugares disponibles: 8 (esperado: 0)
+lugares disponibles: 6 (esperado: 0)
+lugares disponibles: 9 (esperado: 0)
+lugares disponibles: 7 (esperado: 0)
+$ for i in 1 2 3; do java Contador.java; done
+total = 3,990,285 (esperado: 4,000,000)
+total = 3,986,195 (esperado: 4,000,000)
+total = 3,986,507 (esperado: 4,000,000)
+```
+
+**Explicación por partes.**
+- `Carrera.java`, línea 20: `args[0]` es la pausa en milisegundos; sin argumento vale `0`.
+- Líneas 6–8: los tres pasos separados. Durante `Thread.sleep`, otro hilo lee el mismo valor viejo.
+- Líneas 11–17: `dormir` envuelve `Thread.sleep`, que obliga a atender `InterruptedException`; si llega, se restaura la marca de interrupción.
+- Con pausa `0` quedaron 5: hasta `sleep(0)` cede el turno, y el resultado cambia en cada ejecución.
+- Con pausa `1`, varios hilos leen el mismo valor antes de que otro escriba. El resultado varía según cuánto tardó en arrancar cada hilo.
+- `Contador.java` perdió unas 10 000 sumas cada vez, sin ninguna pausa: `total++` son tres pasos y los hilos corren a la vez en los dos núcleos.
+
+> **Error común.** Marcar el contador como `volatile` y creer que con eso basta. Con `volatile int total`, el mismo
+> `Contador.java` dio `total = 2,472,248 (esperado: 4,000,000)`: `volatile` asegura que cada hilo lea el último valor,
+> pero no que leer, sumar y escribir ocurran juntos. Para un contador usa `AtomicInteger` y `incrementAndGet()`, que
+> da `4,000,000` siempre.
+
+> **Prevenir errores.** Para probar código concurrente, agranda la ventana a propósito con una pausa entre leer y
+> escribir, y repite la prueba muchas veces. Un error que aparece «a veces» en producción aparece siempre así.
+
+#### Problema resuelto 2.4
+Corrige `Carrera.java` para que cualquier pausa deje 0 lugares, y mide el costo de la corrección.
+
+**Razonamiento:**
+1. El dato compartido es `disponible`; leerlo y escribirlo debe ocurrir sin interrupciones de otro hilo.
+2. Un `ReentrantLock` compartido protege esos tres pasos: es la sección crítica mínima.
+3. Con la pausa dentro de la sección, los hilos se forman en fila: el tiempo debería ser cercano a 10 × pausa.
+
+```java
+// CarreraLock.java — la misma reserva, protegida con un cerrojo
+import java.util.concurrent.locks.ReentrantLock;
+
+int disponible = 10;
+long pausaMs;
+final ReentrantLock candado = new ReentrantLock();
+
+void reservarLugar() {
+    candado.lock();                             // solo un hilo a la vez pasa de aquí
+    try {
+        int actual = disponible;
+        dormir(pausaMs);
+        disponible = actual - 1;
+    } finally {
+        candado.unlock();                       // se libera aunque haya una excepción
+    }
+}
+
+void dormir(long milisegundos) {
+    try {
+        Thread.sleep(milisegundos);
+    } catch (InterruptedException error) {
+        Thread.currentThread().interrupt();
+    }
+}
+
+void main(String[] args) throws InterruptedException {
+    pausaMs = args.length > 0 ? Long.parseLong(args[0]) : 0;
+    List<Thread> hilos = new ArrayList<>();
+    for (int i = 0; i < 10; i++) {
+        hilos.add(new Thread(this::reservarLugar));
+    }
+    long inicio = System.nanoTime();
+    for (Thread h : hilos) h.start();
+    for (Thread h : hilos) h.join();
+    IO.println("lugares disponibles: " + disponible + " (esperado: 0)");
+    IO.println(String.format(Locale.ROOT, "tiempo: %.3f s", (System.nanoTime() - inicio) / 1e9));
+}
+```
+
+```text
+$ for i in 1 2 3; do java CarreraLock.java 1; done
+lugares disponibles: 0 (esperado: 0)
+tiempo: 0.014 s
+lugares disponibles: 0 (esperado: 0)
+tiempo: 0.015 s
+lugares disponibles: 0 (esperado: 0)
+tiempo: 0.014 s
+```
+
+**Explicación por partes.**
+- Línea 6: un único cerrojo compartido por todos los hilos. Un cerrojo por hilo no protegería nada.
+- Línea 9: `lock()` toma el cerrojo o espera a que se libere.
+- Líneas 10–13: leer, pausar y escribir quedan juntos; ningún otro hilo lee un valor viejo.
+- Líneas 14–16: `unlock()` va en `finally`, así se libera aunque el código de adentro lance una excepción.
+- El tiempo, unos 0.014 s, se acerca a 10 × 0.001 s: la corrección convierte la concurrencia en una fila.
+
+> **Buena práctica.** Escribe siempre `candado.lock();` seguido de `try { ... } finally { candado.unlock(); }`. Si
+> el código de adentro lanza una excepción y el `unlock` no está en `finally`, el cerrojo queda tomado para siempre y
+> los demás hilos esperan sin fin. La forma `synchronized (candado) { ... }` libera sola.
+
+#### Problema resuelto 2.5
+El inventario guarda el stock en una base H2, como en el Módulo 4. Doce pedidos retiran una unidad de un producto
+con 10 en stock. Garantiza que se acepten exactamente 10 y que el stock nunca sea negativo.
+
+**Razonamiento:**
+1. Leer el stock en Java y luego escribirlo repetiría la carrera de `Carrera.java`.
+2. Un solo `UPDATE ... WHERE stock >= ?` lee, compara y escribe dentro de la base, en una sola sentencia atómica.
+3. Si ninguna fila cumple la condición, `executeUpdate` devuelve 0: el pedido se rechaza.
+4. Cada hilo abre su propia conexión; los contadores de resultados también son compartidos y son `AtomicInteger`.
+5. El programa necesita el jar de H2 en el classpath. Descárgalo una vez de Maven Central
+   (`com.h2database:h2:2.3.232`) y guárdalo en `~/herramientas`.
+
+```java
+// RetiroSql.java — doce pedidos retiran stock de la misma fila en H2
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.concurrent.atomic.AtomicInteger;
+
+final String URL = "jdbc:h2:./stock";
+final AtomicInteger aceptados = new AtomicInteger();
+final AtomicInteger rechazados = new AtomicInteger();
+
+boolean retirar(Connection conexion, int productoId, int cantidad) throws SQLException {
+    String sql = "UPDATE productos SET stock = stock - ? WHERE id = ? AND stock >= ?";
+    try (PreparedStatement orden = conexion.prepareStatement(sql)) {
+        orden.setInt(1, cantidad);
+        orden.setInt(2, productoId);
+        orden.setInt(3, cantidad);
+        return orden.executeUpdate() == 1;               // filas cambiadas: 1 o 0
+    }
+}
+
+void pedido() {
+    try (Connection conexion = DriverManager.getConnection(URL)) {
+        if (retirar(conexion, 1, 1)) {
+            aceptados.incrementAndGet();
+        } else {
+            rechazados.incrementAndGet();
+        }
+    } catch (SQLException error) {
+        throw new IllegalStateException(error);
+    }
+}
+
+void main() throws Exception {
+    try (Connection base = DriverManager.getConnection(URL); Statement sql = base.createStatement()) {
+        sql.execute("DROP TABLE IF EXISTS productos");
+        sql.execute("CREATE TABLE productos (id INT PRIMARY KEY, stock INT NOT NULL)");
+        sql.execute("INSERT INTO productos VALUES (1, 10)");
+    }
+    List<Thread> hilos = new ArrayList<>();
+    for (int i = 0; i < 12; i++) {
+        hilos.add(new Thread(this::pedido));
+    }
+    for (Thread h : hilos) h.start();
+    for (Thread h : hilos) h.join();
+    try (Connection base = DriverManager.getConnection(URL); Statement sql = base.createStatement()) {
+        var fila = sql.executeQuery("SELECT stock FROM productos WHERE id = 1");
+        fila.next();
+        IO.println("aceptados=" + aceptados + " rechazados=" + rechazados + " stock final: " + fila.getInt(1));
+    }
+}
+```
+
+```text
+$ java -cp ~/herramientas/h2-2.3.232.jar RetiroSql.java
+aceptados=10 rechazados=2 stock final: 0
+$ java -cp ~/herramientas/h2-2.3.232.jar RetiroSql.java
+aceptados=10 rechazados=2 stock final: 0
+```
+
+**Explicación por partes.**
+- Línea 9: `jdbc:h2:./stock` guarda la base en el archivo `stock.mv.db` de la carpeta actual.
+- Líneas 14–19: la condición `stock >= ?` va dentro del `UPDATE`; la base nunca deja el stock en negativo. `PreparedStatement` llena los `?` con valores, sin pegar texto.
+- Línea 19: `executeUpdate` devuelve cuántas filas cambió; 0 significa que no había stock.
+- Línea 24: cada hilo abre su propia conexión y la cierra al terminar.
+- Líneas 10–11 y 26–28: los contadores son `AtomicInteger`; `incrementAndGet` suma sin carrera.
+- La condición en SQL protege incluso contra otros procesos; un cerrojo de Java solo coordinaría los hilos de este proceso.
 
 #### Checkpoint 2.1
-Si el enlace Suba–Chapinero bajara de 5 a 2 millones, ¿cuánto costaría la nueva red mínima?
+En `CarreraLock.java` mueves `dormir(pausaMs)` fuera del cerrojo, antes de `lock()`. ¿Sigue siendo correcto el
+resultado? ¿Cambia el tiempo?
 
-Respuesta: 15. Kruskal acepta Engativá–Kennedy (2), Suba–Chapinero (2), Kennedy–Bosa (3), Usaquén–Suba (3) y
-Suba–Engativá (5). Usaquén–Chapinero (4) se descarta porque ya forma ciclo.
-
-#### Checkpoint 2.2
-¿Cuándo es correcta una elección codiciosa?
-
-Respuesta: cuando el problema tiene la propiedad de elección codiciosa (siempre existe una solución óptima que
-incluye la mejor elección local) y subestructura óptima. Se demuestra para cada problema; un contraejemplo la refuta.
+Respuesta: sigue siendo correcto, porque leer y escribir quedan juntos dentro del cerrojo. El tiempo baja, porque las
+pausas ocurren a la vez fuera de la sección crítica. Con `10` ms, el equipo de referencia pasó de `0.104 s` a
+`0.020 s`: por eso conviene que la sección sea mínima.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Refuta la regla
-En `~/labs/algoritmos` escribe `Codiciosos.java`, ejecútalo y busca a mano otro monto que falle con fichas de 4, 3 y 1.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m8` · Archivo/entorno `Memoria.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m8` · Ejecución: `javac Memoria.java && java Memoria`.
 
-#### Paso 2 · Dibuja la red
-Dibuja las seis bodegas y los nueve enlaces. Llena la tabla de Kruskal en papel antes de programar.
 
-#### Paso 3 · Implementa Kruskal y Prim
-Escribe `RedMinima.java` y compara la salida con tus tablas.
+#### Paso 1 · Comparte y separa memoria
+En `~/labs/m8`, crea `Memoria.java` y ejecútalo. Comprueba que el hilo informa el mismo PID que el principal.
 
-#### Paso 4 · Rompe la conexión
-Agrega `"Soacha"` a `bodegas` sin enlaces y lee el error de Prim. Luego agrega `new Enlace(8, "Bosa", "Soacha")` y
-comprueba que ambos algoritmos dan 25.
+#### Paso 2 · Mide concurrencia y paralelismo
+Ejecuta `nproc` para saber cuántos núcleos tienes y luego `java Paralelo.java`. Con un solo núcleo, los hilos no
+mejoran; con cuatro, agrega dos hilos más en `medirHilos` y compara.
+
+#### Paso 3 · Provoca la carrera
+Crea `Carrera.java` y `Contador.java`, y ejecuta los bucles `for` (la carrera con pausa `1`). Anota los resultados.
+
+#### Paso 4 · Corrígela
+Crea `CarreraLock.java` y repite el bucle. Todos los resultados deben ser 0. Luego cambia el contador por `AtomicInteger` y comprueba `4,000,000`.
+
+#### Paso 5 · Deja que la base decida
+Crea `RetiroSql.java` y ejecútalo dos veces. Consulta la base con la consola que trae H2:
+`java -cp ~/herramientas/h2-2.3.232.jar org.h2.tools.Shell -url jdbc:h2:./stock -sql "SELECT * FROM productos"`.
+Debe mostrar `1  | 0`: el stock es 0.
 
 #### Resumen
-- Un **grafo ponderado** asigna un peso a cada arista.
-- Un **contraejemplo** basta para refutar una regla codiciosa; mil aciertos no la demuestran.
-- La **propiedad de elección codiciosa** se demuestra para cada problema; en el MST la da la propiedad del corte.
-- El **árbol de expansión mínima** une todos los vértices sin ciclos con el menor costo total.
-- **Kruskal** ordena aristas y usa **conjuntos disjuntos** para evitar ciclos: `O(A log A)`.
-- **Prim** hace crecer un árbol desde un vértice: `O(V · A)` en su versión simple.
+- Un **hilo** ejecuta dentro de un proceso y comparte su memoria; un proceso hijo trabaja sobre una copia.
+- La **memoria compartida** es lo que permite a los hilos colaborar y, a la vez, estorbarse.
+- **Concurrencia** es intercalar tareas; **paralelismo** es ejecutarlas en el mismo instante en varios núcleos.
+- Los hilos de Java son paralelos de verdad: aceleran trabajo de CPU y, por lo mismo, se estorban sin coordinación. `volatile` da **visibilidad**; la **atomicidad** la dan `AtomicInteger` o un cerrojo.
+- Una **condición de carrera** aparece cuando leer y escribir un dato compartido pueden intercalarse.
+- Un **cerrojo** alrededor de la **sección crítica** mínima la elimina; en una base, una sentencia `UPDATE ... WHERE` atómica.
 
 #### Ejercicio verificable 1
-Básico. ¿Qué devuelven `cambioCodicioso(900, colombianas)` y `cambioOptimo(900, colombianas)`?
+Básico. Ejecuta `java CarreraLock.java 10`. Antes, predice el tiempo.
 
-Respuesta esperada: `[500, 200, 200]` y `3`. Con monedas colombianas la regla codiciosa coincide con el óptimo.
+Respuesta esperada: `lugares disponibles: 0 (esperado: 0)` y un tiempo cercano a 0.1 s (en el equipo de
+referencia, `0.104 s`): diez hilos en fila con 10 ms cada uno.
 
 #### Ejercicio verificable 2
-Intermedio. Ejecuta `prim(bodegas, enlaces, "Bosa")`. Escribe el orden en que se agregan las bodegas y el total.
+Intermedio. En `RetiroSql.java`, cambia `i < 12` por `i < 15`. ¿Cuántos pedidos se aceptan y cuántos se
+rechazan?
 
-Respuesta esperada: Kennedy, Engativá, Suba, Usaquén y Chapinero, con total 17. Cambia el orden respecto a
-empezar en Chapinero, pero no el costo.
+Respuesta esperada: `aceptados=10 rechazados=5 stock final: 0`. El stock inicial es 10; la condición del `UPDATE`
+rechaza los cinco pedidos sobrantes.
 
 #### Ejercicio verificable 3
-Reto. Escribe un bucle que encuentre todos los montos entre 1 y 29 en los que la regla codiciosa con fichas
-`List.of(4, 3, 1)` usa más fichas que el óptimo.
+Reto. En `CarreraLock.java`, alguien protege con el cerrojo **solo la lectura** y deja fuera la pausa y la
+escritura. Escribe esa versión, ejecútala con `10` y explica el resultado.
 
-Respuesta esperada: `[6, 10, 14, 18, 22, 26]`. Todos dejan resto 2 al dividir entre 4: la regla toma un 4 de
-más y paga el resto con unos, cuando dos fichas de 3 lo cubren mejor.
+Respuesta esperada: muestra `lugares disponibles: 9 (esperado: 0)`. El cerrojo impide leer a la vez, pero cada hilo
+lee 10 y lo suelta antes de escribir; la sección crítica debe incluir lectura y escritura.
 
 #### En el trabajo
-Los árboles de expansión mínima diseñan redes de fibra, tuberías y cableado eléctrico. Los protocolos de
-red como *Spanning Tree Protocol* evitan ciclos entre switches con la misma idea. Kruskal también agrupa datos:
-si te detienes antes de unir todo, los grupos que quedan son clústeres de puntos cercanos.
+Las reservas de cupos, el stock y los saldos son los lugares típicos de una condición de carrera en una empresa
+de envíos. Casi nunca aparecen en pruebas locales y sí en un día de alta demanda. Los equipos las previenen con
+actualizaciones atómicas en la base y con pruebas concurrentes que agrandan la ventana a propósito.
 
 </details>
 
-### Tema 3: Caminos más cortos con Dijkstra · Intermedio · 60 min
+### Tema 3: Linux como entorno observable · Avanzado · 60 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- usar `PriorityQueue` como cola de prioridad y explicar por qué sacar el mínimo cuesta `O(log n)`;
-- calcular con Dijkstra los minutos mínimos desde el depósito y reconstruir cada ruta;
-- trazar en una tabla cada extracción y cada relajación de Dijkstra;
-- explicar por qué Dijkstra falla con pesos negativos y detectar un ciclo negativo con Bellman-Ford.
+- leer los permisos de un archivo en `ls -l` y cambiarlos con `chmod` para ejecutar un script o proteger un secreto;
+- comprobar qué usuario ejecuta un proceso y qué puede hacer otro usuario con tus archivos;
+- diagnosticar un servicio por su proceso, su puerto en escucha, su memoria y su log;
+- leer el estado del equipo con `free`, `top` y el sistema de archivos `/proc`.
 
-**Conceptos clave:** cola de prioridad, montículo binario, relajación, algoritmo de Dijkstra, ciclo negativo, algoritmo de Bellman-Ford
+**Conceptos clave:** usuario, grupo, permisos, chmod, sistema de archivos, /proc, RSS, top, free, lsof
 
 #### El problema
-En el Módulo 2, BFS encontró la ruta con **menos tramos**. Pero un tramo por la Autopista puede tardar 40
-minutos y dos tramos por calles internas, 25. El despachador de RutaFlow necesita los **minutos** mínimos desde el
-depósito a cada barrio y la ruta exacta para el conductor. ¿Cómo se calcula eso en un **grafo ponderado** (Tema 2)?
+El servicio de seguimiento de RutaFlow dejó de responder en el servidor. Hay tres sospechas: el script de
+comprobación no se ejecuta, el puerto lo ocupa otro proceso o el servicio se quedó sin memoria. Además, un archivo
+con un token de mapas quedó legible para todos. Necesitas evidencia para cada sospecha, no intuiciones.
 
-La **cola** FIFO es del Módulo 2, Tema 2; el **árbol** y la **raíz**, del Módulo 2, Tema 5; **BFS** y **camino más
-corto** en tramos, del Módulo 2, Tema 7.
+Este tema usa **proceso** y **PID** (Módulo 0, Tema 1), **ruta** (Módulo 0, Tema 3), **puerto**, **localhost** y
+**curl** (Módulo 3, Tema 1), **registro** (Módulo 5, Tema 1) y las **señales** del Tema 1 de este módulo.
 
 #### Glosario del tema
 
-**cola de prioridad**
-- **Definición técnica:** tipo abstracto de datos que guarda elementos con una prioridad y siempre entrega primero el de prioridad mínima (o máxima), sin importar el orden de llegada.
-- **En palabras sencillas:** la fila de urgencias: pasa primero el más grave, no el que llegó primero.
-- **Dónde se rompe la comparación:** en urgencias alguien decide la gravedad; aquí la prioridad es un número que tú pones al insertar.
-- **Ejemplo:** la parada con plazo de 5 minutos sale antes que la de 40, aunque haya llegado después.
-- **Error típico:** usar una lista y buscar el mínimo cada vez: sacarlo cuesta `O(n)` en lugar de `O(log n)`.
+**usuario y grupo**
+- **Definición técnica:** un usuario es una identidad numérica (UID) con la que el núcleo decide qué puede hacer cada proceso; un grupo (GID) reúne usuarios para darles permisos en común.
+- **En palabras sencillas:** el carné de cada empleado y el área a la que pertenece.
+- **Dónde se rompe la comparación:** el núcleo no lee nombres, solo números; el nombre es una traducción guardada en `/etc/passwd`.
+- **Ejemplo:** `id` mostró `uid=30033(estudiante) gid=30033(estudiante) groups=30033(estudiante),996(docker)`.
+- **Error típico:** trabajar siempre como `root` (UID 0): el núcleo no le niega nada y un error borra lo que sea.
 
-**montículo binario**
-- **Definición técnica:** árbol binario completo guardado en un arreglo, en el que cada padre es menor o igual que sus hijos; el hijo de la posición `i` está en `2i + 1` y `2i + 2` (*binary heap*).
-- **En palabras sencillas:** una pirámide de números donde cada uno es menor que los dos que tiene debajo; el menor de todos queda arriba.
-- **Dónde se rompe la comparación:** la pirámide no está ordenada por pisos: dos hermanos pueden estar en cualquier orden.
-- **Ejemplo:** `[5, 15, 30, 40, 20]` es un montículo válido aunque el arreglo no esté ordenado.
-- **Error típico:** creer que recorrer la cola con un `for` o imprimirla da los elementos en orden; solo `peek()` (la raíz) tiene garantía.
+**permisos**
+- **Definición técnica:** nueve bits por archivo, en tres grupos de lectura (`r`), escritura (`w`) y ejecución (`x`): para el dueño, para su grupo y para los demás.
+- **En palabras sencillas:** tres listas de quién puede leer, cambiar o usar algo: tú, tu área y el resto.
+- **Dónde se rompe la comparación:** en una carpeta, `x` no significa ejecutar, sino poder entrar a ella.
+- **Ejemplo:** `-rwxr--r--` en `estado.sh`: el dueño lee, escribe y ejecuta; grupo y demás solo leen.
+- **Error típico:** ejecutar un script sin `x`: `bash: ./estado.sh: Permission denied`.
 
-**relajación**
-- **Definición técnica:** operación que, para una arista `u → v` con peso `p`, actualiza `distancia[v] = distancia[u] + p` si ese valor es menor que el actual.
-- **En palabras sencillas:** «si llegar a Kennedy pasando por Chapinero es más rápido que lo que ya sabía, me quedo con eso».
-- **Dónde se rompe la comparación:** «relajar» no significa aflojar; es un nombre histórico para «mejorar una cota».
-- **Ejemplo:** Kennedy tenía 25; por Chapinero da `15 + 5 = 20`, así que pasa a 20.
-- **Error típico:** actualizar la distancia y olvidar actualizar `anterior`: el tiempo sale bien y la ruta sale mal.
+**chmod**
+- **Definición técnica:** comando que cambia los bits de permiso; acepta forma simbólica (`u+x`) u octal (`600`), donde cada cifra suma 4 (r), 2 (w) y 1 (x).
+- **En palabras sencillas:** el candado con tres diales: uno para ti, uno para tu área y uno para el resto.
+- **Dónde se rompe la comparación:** solo el dueño (o `root`) puede girar los diales de un archivo.
+- **Ejemplo:** `chmod 600 secreto.env` deja `-rw-------`: solo el dueño lee y escribe.
+- **Error típico:** «arreglar» todo con `chmod 777`: cualquier usuario del equipo puede cambiar el archivo.
 
-**algoritmo de Dijkstra**
-- **Definición técnica:** algoritmo que calcula los caminos de peso mínimo desde un origen en un grafo con pesos no negativos; extrae de una cola de prioridad el vértice pendiente más cercano, lo da por definitivo y relaja sus aristas.
-- **En palabras sencillas:** un BFS que, en vez de avanzar por niveles, avanza siempre hacia el barrio que está a menos minutos.
-- **Dónde se rompe la comparación:** BFS usa una cola FIFO; Dijkstra necesita una cola de prioridad porque los tramos pesan distinto.
-- **Ejemplo:** desde el depósito, Bosa queda a 30 minutos por `Deposito -> Chapinero -> Kennedy -> Bosa`.
-- **Error típico:** usarlo con pesos negativos: da una respuesta incorrecta sin ningún error.
+**sistema de archivos**
+- **Definición técnica:** estructura con la que el núcleo organiza datos en un dispositivo como un árbol de carpetas y archivos, con dueño, permisos y fechas. Cada uno se monta en una carpeta del árbol.
+- **En palabras sencillas:** el sistema de estanterías y etiquetas de una bodega.
+- **Dónde se rompe la comparación:** algunos no guardan nada en disco: `/proc` los inventa el núcleo cuando los lees.
+- **Ejemplo:** `df -hT /home /proc` mostró `ext4` montado en `/` y `proc` montado en `/proc`.
+- **Error típico:** buscar en el disco un archivo de `/proc`: desaparece en cuanto termina el proceso.
 
-**ciclo negativo**
-- **Definición técnica:** ciclo de un grafo dirigido cuya suma de pesos es menor que cero; si es alcanzable, no existe camino mínimo, porque cada vuelta baja el costo.
-- **En palabras sencillas:** una vuelta que te paga por darla; podrías dar vueltas para siempre y «ganar».
-- **Dónde se rompe la comparación:** en minutos de viaje no existe; aparece en costos con reembolsos o en tasas de cambio.
-- **Ejemplo:** `Kennedy -> Chapinero` con `-4` y `Chapinero -> Kennedy` con `1` suman `-3` por vuelta.
-- **Error típico:** buscar un camino mínimo sin comprobar antes que no haya ciclos negativos.
+**`/proc`**
+- **Definición técnica:** sistema de archivos virtual de Linux que expone como texto el estado del núcleo y de cada proceso, en `/proc/PID/`.
+- **En palabras sencillas:** una ventana a la oficina del núcleo, con una carpeta por proceso.
+- **Dónde se rompe la comparación:** la ventana muestra el instante actual; si vuelves a leer, los números cambian.
+- **Ejemplo:** `grep -E 'State|VmRSS|Threads' /proc/$PID/status` mostró `State: S (sleeping)`.
+- **Error típico:** buscarlo en macOS; allí no existe y se usan `ps` y `lsof`.
 
-**algoritmo de Bellman-Ford**
-- **Definición técnica:** algoritmo de caminos mínimos que relaja todas las aristas `V - 1` veces; admite pesos negativos y detecta ciclos negativos con una ronda extra.
-- **En palabras sencillas:** repasar todos los tramos una y otra vez hasta que nada mejore; si después de tantas rondas algo sigue mejorando, hay un ciclo que paga.
-- **Dónde se rompe la comparación:** no elige el más cercano como Dijkstra; repasa todo, por eso es más lento.
-- **Ejemplo:** con el reembolso de 4, encuentra que Chapinero cuesta 1 por `Deposito -> Kennedy -> Chapinero`.
-- **Error típico:** hacer solo `V - 2` rondas: un camino de `V - 1` tramos queda sin terminar de mejorar.
+**RSS (memoria residente)**
+- **Definición técnica:** *Resident Set Size*; cantidad de memoria RAM física que ocupa un proceso en este momento, en kilobytes.
+- **En palabras sencillas:** cuánto espacio de la mesa de trabajo está usando ese proceso ahora.
+- **Dónde se rompe la comparación:** la memoria compartida con otros procesos se cuenta en cada uno; la suma de RSS exagera.
+- **Ejemplo:** el servidor de prueba tenía `RSS 19912` en `ps` y `VmRSS: 19912 kB` en `/proc`.
+- **Error típico:** confundir RSS con `VIRT` de `top`: la memoria virtual reservada casi nunca está toda en uso.
+
+**top y free**
+- **Definición técnica:** `top` muestra carga, tareas, CPU y memoria del sistema y la lista de procesos; con `-b -n1` imprime una sola vez. `free -h` resume la RAM total, usada y disponible.
+- **En palabras sencillas:** el tablero de control del equipo: cuánto trabaja y cuánta mesa queda libre.
+- **Dónde se rompe la comparación:** `free` baja aunque nada falle: Linux usa la RAM libre como caché y la devuelve al pedirla.
+- **Ejemplo:** `free -h` mostró `available 7.3Gi`; esa columna, no `free`, dice cuánta memoria pueden pedir los procesos.
+- **Error típico:** leer `load average: 0.46` como porcentaje; es el promedio de procesos listos o en ejecución.
+
+**lsof**
+- **Definición técnica:** *list open files*; lista descriptores abiertos de los procesos, incluidos los sockets de red. Con `-iTCP:PUERTO -sTCP:LISTEN` muestra quién escucha en un puerto.
+- **En palabras sencillas:** preguntar quién tiene la llave del apartamento 8765.
+- **Dónde se rompe la comparación:** solo ve los procesos de tu usuario, salvo que lo ejecutes como `root`.
+- **Ejemplo:** `lsof -nP -iTCP:8765 -sTCP:LISTEN` mostró `jwebserve 9027 estudiante ... TCP 127.0.0.1:8765 (LISTEN)`.
+- **Error típico:** arrancar un segundo servidor en un puerto ocupado: `java.net.BindException: Address already in use`.
 
 #### CÓMO FUNCIONA
-**Paso 1: la cola de prioridad.** `PriorityQueue` guarda el montículo en un arreglo interno. `add` agrega al final
-y hace **subir** el valor mientras sea menor que su padre. `poll` saca la raíz, pone el último en su lugar y lo
-hace **bajar**. Un montículo de `n` elementos tiene altura `log2(n)`: cada operación cuesta `O(log n)`.
+Cada vez que un proceso toca un archivo, el núcleo compara el UID del proceso con el dueño del archivo. Si coinciden,
+usa los permisos del dueño; si el proceso pertenece al grupo, los del grupo; si no, los de los demás. Cuando un
+servicio no responde, se recorre la cadena desde afuera hacia adentro.
 
-| Operación | Lista interna | Qué pasó |
-|---|---|---|
-| push 40 | `[40]` | primer elemento: es la raíz |
-| push 15 | `[15, 40]` | 15 < 40: sube y queda de raíz |
-| push 30 | `[15, 40, 30]` | 30 > 15: se queda como hijo derecho |
-| push 5 | `[5, 15, 30, 40]` | sube dos niveles: pasa a 40 y a 15 |
-| push 20 | `[5, 15, 30, 40, 20]` | 20 > 15: se queda |
-| pop | `[15, 20, 30, 40]` | sale 5; 20 va arriba y baja hasta su lugar |
-
-**Paso 2: Dijkstra.** Todas las distancias empiezan en infinito, salvo el origen en 0. Mientras la cola tenga
-algo: saca el pendiente más cercano, márcalo como **finalizado** y relaja cada tramo que sale de él. Si un
-barrio ya finalizado vuelve a salir de la cola, es una entrada vieja y se descarta.
-
-| Saca | Minutos | Relajaciones | Cola después (ordenada) |
-|---|---|---|---|
-| Deposito | 0 | Chapinero=15, Kennedy=25 | (15, Cha), (25, Ken) |
-| Chapinero | 15 | Usaquén=35, Kennedy=20 | (20, Ken), (25, Ken), (35, Usa) |
-| Kennedy | 20 | Bosa=30 | (25, Ken), (30, Bos), (35, Usa) |
-| Kennedy | 25 | ninguna: entrada vieja, se descarta | (30, Bos), (35, Usa) |
-| Bosa | 30 | ninguna | (35, Usa) |
-| Usaquén | 35 | ninguna | vacía |
-
-**Paso 3: por qué es correcto.** Cuando Dijkstra saca un barrio con `d` minutos, todos los demás pendientes
-están a `d` o más. Con pesos **no negativos**, ningún desvío por ellos puede llegar antes. Por eso `d` ya es
-definitivo. Con un peso negativo este argumento se cae: un desvío largo puede terminar en un tramo que resta.
-
-**Paso 4: complejidad.** Cada tramo puede provocar a lo sumo un `add`; hay como mucho `A` entradas en la
-cola. Cada `add` y cada `poll` cuestan `O(log A)`, y `log A <= 2 log V`. Total: `O((V + A) log V)`.
-Bellman-Ford hace `V - 1` rondas sobre las `A` aristas: `O(V · A)`.
+1. **Petición:** `curl` contra el puerto dice si alguien responde.
+2. **Puerto:** `lsof` dice qué proceso escucha ahí.
+3. **Proceso:** `ps` y `/proc/PID/status` dicen su estado, su usuario y su memoria.
+4. **Log:** la salida redirigida dice qué peticiones llegaron y qué errores hubo.
+5. **Equipo:** `free` y `top` dicen si el problema es de todo el servidor.
 
 ```mermaid
-flowchart TD
-    I["distancia: origen 0, resto infinito"] --> Q{"¿cola vacía?"}
-    Q -- sí --> F["fin: distancias mínimas"]
-    Q -- no --> P["poll: el pendiente más cercano"]
-    P --> V{"¿ya finalizado?"}
-    V -- sí --> Q
-    V -- no --> M["marcar finalizado"]
-    M --> R["relajar cada tramo: si mejora, actualizar y add"]
-    R --> Q
+flowchart LR
+    REQ["curl a 127.0.0.1:8765"] --> PORT["puerto 8765<br/>lsof"]
+    PORT --> PROC["proceso jwebserver<br/>ps, /proc/PID/status"]
+    PROC --> LOG["servicio.log<br/>stdout y stderr"]
+    PROC --> RES["CPU y memoria<br/>top, free"]
+    PROC --> FILES["archivos<br/>permisos y dueño"]
 ```
 
 #### Problema resuelto 3.1
-Atiende cinco paradas por plazo, la más urgente primero, con `PriorityQueue`, y observa el arreglo interno del montículo.
+El script `estado.sh` no se ejecuta y `secreto.env` es legible por cualquiera. Arregla ambos y comprueba qué ve
+otro usuario del servidor, `repartidor`.
 
 **Razonamiento:**
-1. La prioridad son los minutos que faltan para el plazo; un `Comparator` dice que se compara por `minutos`.
-2. Imprimir solo los minutos del arreglo interno permite comparar con la tabla del Paso 1.
-3. `poll` debe entregar los plazos en orden creciente aunque el arreglo interno no esté ordenado.
+1. `ls -l` muestra los permisos actuales; `id` muestra quién eres.
+2. Para ejecutar `./estado.sh` falta el bit `x` del dueño: `chmod u+x`.
+3. El secreto solo debe leerlo su dueño: `chmod 600`.
+4. La prueba real es intentar leer y escribir como el otro usuario.
 
-```java
-// ColaPrioridad.java — paradas urgentes primero, con el montículo de PriorityQueue
-record Pendiente(int minutos, String guia) {}
-
-void main() {
-    List<Pendiente> llegadas = List.of(new Pendiente(40, "RF-11"), new Pendiente(15, "RF-12"),
-            new Pendiente(30, "RF-13"), new Pendiente(5, "RF-14"), new Pendiente(20, "RF-15"));
-    // minutos que faltan para el plazo: el comparador decide quién es «menor»
-    PriorityQueue<Pendiente> monticulo = new PriorityQueue<>(Comparator.comparingInt(Pendiente::minutos));
-    for (Pendiente p : llegadas) {
-        monticulo.add(p);
-        IO.println("push (%2d, %s)  lista=%s".formatted(p.minutos(), p.guia(), interna(monticulo)));
-    }
-    IO.println("raíz (el mínimo): " + monticulo.peek());
-    while (!monticulo.isEmpty()) {
-        Pendiente p = monticulo.poll();          // saca siempre el plazo más cercano
-        IO.println("pop  (%2d, %s)  quedan=%s".formatted(p.minutos(), p.guia(), interna(monticulo)));
-    }
-}
-
-/** Los minutos en el orden del arreglo interno del montículo (el iterador lo recorre así). */
-List<Integer> interna(PriorityQueue<Pendiente> monticulo) {
-    return monticulo.stream().map(Pendiente::minutos).toList();
-}
+```bash
+#!/bin/bash
+# estado.sh — informa si el servicio de RutaFlow responde
+curl --fail --silent http://127.0.0.1:8765/ > /dev/null && echo "servicio sano" || echo "servicio caído"
 ```
 
 ```text
-$ java ColaPrioridad.java
-push (40, RF-11)  lista=[40]
-push (15, RF-12)  lista=[15, 40]
-push (30, RF-13)  lista=[15, 40, 30]
-push ( 5, RF-14)  lista=[5, 15, 30, 40]
-push (20, RF-15)  lista=[5, 15, 30, 40, 20]
-raíz (el mínimo): Pendiente[minutos=5, guia=RF-14]
-pop  ( 5, RF-14)  quedan=[15, 20, 30, 40]
-pop  (15, RF-12)  quedan=[20, 40, 30]
-pop  (20, RF-15)  quedan=[30, 40]
-pop  (30, RF-13)  quedan=[40]
-pop  (40, RF-11)  quedan=[]
+$ id
+uid=30033(estudiante) gid=30033(estudiante) groups=30033(estudiante),996(docker)
+$ ls -l
+total 8
+-rw-r--r-- 1 estudiante estudiante 178 Nov 24 07:33 estado.sh
+-rw-r--r-- 1 estudiante estudiante  19 Nov 24 07:33 secreto.env
+$ ./estado.sh
+bash: ./estado.sh: Permission denied
+$ chmod u+x estado.sh
+$ ls -l estado.sh
+-rwxr--r-- 1 estudiante estudiante 178 Nov 24 07:33 estado.sh
+$ ./estado.sh
+servicio caído
+$ chmod 600 secreto.env
+$ ls -l secreto.env
+-rw------- 1 estudiante estudiante 19 Nov 24 07:33 secreto.env
+```
+
+Ahora, en una sesión del usuario `repartidor`:
+
+```text
+$ whoami
+repartidor
+$ cat /home/estudiante/labs/m8/servicio/secreto.env
+cat: /home/estudiante/labs/m8/servicio/secreto.env: Permission denied
+$ head -2 /home/estudiante/labs/m8/servicio/estado.sh
+#!/bin/bash
+# estado.sh — informa si el servicio de RutaFlow responde
+$ echo "otra línea" >> /home/estudiante/labs/m8/servicio/estado.sh
+bash: /home/estudiante/labs/m8/servicio/estado.sh: Permission denied
 ```
 
 **Explicación por partes.**
-- Línea 8: la cola recibe el criterio de orden. «Menor» significa «menos minutos para el plazo».
-- Línea 10: `add` inserta y hace subir; cuesta `O(log n)`.
-- Línea 13: `peek` muestra la raíz, siempre el mínimo; leerla cuesta `O(1)`.
-- Línea 15: `poll` saca el mínimo y reacomoda; cuesta `O(log n)`.
-- Líneas 20–23: el iterador de `PriorityQueue` recorre el arreglo interno tal como está, sin ordenarlo.
-- Salida: el arreglo interno nunca está ordenado, pero los `poll` salen en orden 5, 15, 20, 30, 40.
+- `estado.sh`, línea 1: `#!/bin/bash` indica qué intérprete ejecuta el archivo cuando lo llamas como `./estado.sh`.
+- `estado.sh`, línea 3: `&&` ejecuta el `echo` sano si `curl` termina con 0; `||` ejecuta el otro si falla.
+- La primera columna de `ls -l` empieza con `-` (archivo normal) y sigue con los nueve bits: dueño, grupo, demás.
+- «servicio caído» es correcto: todavía no hay servidor. El script ya se ejecuta.
+- `repartidor` cae en «demás»: con `600` no lee el secreto; con `r--` lee el script, pero no puede escribirlo.
+- El grupo `docker` de `id` permite usar Docker en el Tema 4.
 
-> **Error común.** Crear la cola sin `Comparator` para un tipo que no sabe compararse: `new PriorityQueue<>()` con
-> records `Pendiente`. Compila, pero el primer `add` que necesita comparar termina con
-> `java.lang.ClassCastException: class ColaPrioridad$Pendiente cannot be cast to class java.lang.Comparable`. La cola
-> no sabe cuál es menor. Pásale un `Comparator`, como en la línea 8, o haz que el record implemente `Comparable`.
+> **Error común.** Corregir `Permission denied` con `sudo`. Si `./estado.sh` falla, el problema es el bit `x`, no
+> tus privilegios; con `sudo` el script corre como `root` y oculta el error real.
+
+> **Buena práctica.** Los archivos con secretos (`.env`, claves) van con `600` y fuera del repositorio. Revísalo con
+> `stat -c "%A %a %U %G %n" secreto.env`, que mostró
+> `-rw------- 600 estudiante estudiante secreto.env`.
 
 #### Problema resuelto 3.2
-Calcula los minutos mínimos desde el depósito a cada barrio y reconstruye la ruta de cada uno.
+Diagnostica el servicio de seguimiento de principio a fin: arráncalo, comprueba que responde y ubica su proceso,
+su puerto, su memoria y su log. Luego provoca y lee el error de puerto ocupado.
 
 **Razonamiento:**
-1. El mapa es un `Map` de mapas: `mapa.get("Chapinero").get("Kennedy")` son los minutos de ese tramo. Se usan
-   `LinkedHashMap` para que el orden de recorrido sea el de escritura y la traza salga igual siempre.
-2. `distancia` guarda el mejor tiempo conocido; `anterior` guarda desde dónde se llegó, para reconstruir la ruta.
-3. La traza imprime una fila por extracción para compararla con la tabla del Paso 2.
-4. Para reconstruir, se sigue `anterior` desde el destino hasta el origen y se invierte la lista.
-
-```java
-// Rutas.java — tiempos mínimos desde el depósito con Dijkstra
-record Entrada(int d, String nodo) {
-    @Override
-    public String toString() {
-        return "(" + d + ", " + nodo + ")";
-    }
-}
-
-final Comparator<Entrada> MAS_CERCANA = Comparator.comparingInt(Entrada::d).thenComparing(Entrada::nodo);
-final int INFINITO = Integer.MAX_VALUE;
-
-/** Arma los tramos que salen de un barrio, conservando el orden en que se escriben. */
-Map<String, Integer> tramos(Object... pares) {
-    Map<String, Integer> salida = new LinkedHashMap<>();
-    for (int i = 0; i < pares.length; i += 2) salida.put((String) pares[i], (Integer) pares[i + 1]);
-    return salida;
-}
-
-Map<String, Map<String, Integer>> crearMapa() {   // minutos de viaje por tramo (dirigido y ponderado)
-    Map<String, Map<String, Integer>> mapa = new LinkedHashMap<>();
-    mapa.put("Deposito", tramos("Chapinero", 15, "Kennedy", 25));
-    mapa.put("Chapinero", tramos("Usaquen", 20, "Kennedy", 5));
-    mapa.put("Kennedy", tramos("Bosa", 10, "Usaquen", 40));
-    mapa.put("Usaquen", tramos("Bosa", 30));
-    mapa.put("Bosa", tramos());
-    return mapa;
-}
-
-void dijkstra(Map<String, Map<String, Integer>> grafo, String origen,
-              Map<String, Integer> distancia, Map<String, String> anterior) {
-    for (String nodo : grafo.keySet()) distancia.put(nodo, INFINITO);
-    distancia.put(origen, 0);
-    PriorityQueue<Entrada> pendientes = new PriorityQueue<>(MAS_CERCANA);
-    pendientes.add(new Entrada(0, origen));
-    Set<String> finalizados = new HashSet<>();
-    while (!pendientes.isEmpty()) {
-        Entrada e = pendientes.poll();
-        if (finalizados.contains(e.nodo())) {      // entrada vieja: ya tiene su mínimo
-            IO.println("descarta " + e + ": entrada vieja");
-            continue;
-        }
-        finalizados.add(e.nodo());
-        List<String> cambios = new ArrayList<>();
-        for (var tramo : grafo.get(e.nodo()).entrySet()) {
-            String vecino = tramo.getKey();
-            int nueva = e.d() + tramo.getValue();
-            if (!finalizados.contains(vecino) && nueva < distancia.get(vecino)) {
-                distancia.put(vecino, nueva);      // relajación: encontramos algo mejor
-                anterior.put(vecino, e.nodo());
-                pendientes.add(new Entrada(nueva, vecino));
-                cambios.add(vecino + "=" + nueva);
-            }
-        }
-        String mejora = cambios.isEmpty() ? "-" : String.join(", ", cambios);
-        IO.println("saca %-9s d=%-3d mejora: %-23s cola=%s".formatted(e.nodo(), e.d(), mejora,
-                pendientes.stream().sorted(MAS_CERCANA).toList()));
-    }
-}
-
-List<String> camino(Map<String, String> anterior, String destino) {
-    List<String> ruta = new ArrayList<>(List.of(destino));
-    while (anterior.containsKey(ruta.getLast())) {   // retrocede hasta el origen
-        ruta.add(anterior.get(ruta.getLast()));
-    }
-    return ruta.reversed();
-}
-
-void main() {
-    Map<String, Integer> distancia = new LinkedHashMap<>();
-    Map<String, String> anterior = new HashMap<>();
-    dijkstra(crearMapa(), "Deposito", distancia, anterior);
-    IO.println();
-    for (String destino : List.of("Chapinero", "Kennedy", "Usaquen", "Bosa")) {
-        IO.println("%-9s %3d min  ruta: %s".formatted(destino, distancia.get(destino),
-                String.join(" -> ", camino(anterior, destino))));
-    }
-}
-```
+1. `jwebserver`, el servidor de archivos del JDK (Módulo 3), sirve la carpeta; basta un `index.html` con `ok`.
+2. Se recorre la cadena del Cómo funciona: petición, puerto, proceso, log.
+3. Un segundo servidor en el mismo puerto reproduce el fallo típico de un reinicio a medias.
+4. Al final se detiene con `SIGTERM` y el script debe decir «caído».
 
 ```text
-$ java Rutas.java
-saca Deposito  d=0   mejora: Chapinero=15, Kennedy=25 cola=[(15, Chapinero), (25, Kennedy)]
-saca Chapinero d=15  mejora: Usaquen=35, Kennedy=20  cola=[(20, Kennedy), (25, Kennedy), (35, Usaquen)]
-saca Kennedy   d=20  mejora: Bosa=30                 cola=[(25, Kennedy), (30, Bosa), (35, Usaquen)]
-descarta (25, Kennedy): entrada vieja
-saca Bosa      d=30  mejora: -                       cola=[(35, Usaquen)]
-saca Usaquen   d=35  mejora: -                       cola=[]
-
-Chapinero  15 min  ruta: Deposito -> Chapinero
-Kennedy    20 min  ruta: Deposito -> Chapinero -> Kennedy
-Usaquen    35 min  ruta: Deposito -> Chapinero -> Usaquen
-Bosa       30 min  ruta: Deposito -> Chapinero -> Kennedy -> Bosa
+$ echo "ok" > index.html
+$ jwebserver -p 8765 > servicio.log 2>&1 &
+[1] 9027
+$ PID=$!
+$ sleep 2
+$ curl --fail --silent http://127.0.0.1:8765/ && echo "sano"
+ok
+sano
+$ ./estado.sh
+servicio sano
+$ lsof -nP -iTCP:8765 -sTCP:LISTEN
+COMMAND    PID       USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
+jwebserve 9027 estudiante    5u  IPv4  40034      0t0  TCP 127.0.0.1:8765 (LISTEN)
+$ ps -o pid,user,stat,%cpu,%mem,rss,command -p "$PID"
+  PID USER     STAT %CPU %MEM   RSS COMMAND
+ 9027 estudia+ Sl    4.3  0.7 61332 jwebserver -p 8765
+$ grep -E 'State|VmRSS|Threads' /proc/$PID/status
+State:	S (sleeping)
+VmRSS:	   61332 kB
+Threads:	22
+$ cat servicio.log
+Binding to loopback by default. For all interfaces use "-b 0.0.0.0" or "-b ::".
+Serving /home/estudiante/labs/m8/servicio and subdirectories on 127.0.0.1 port 8765
+URL http://127.0.0.1:8765/
+127.0.0.1 - - [24/Nov/2026:23:28:33 +0000] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Nov/2026:23:28:34 +0000] "GET / HTTP/1.1" 200 -
+$ jwebserver -p 8765 2>&1 | tail -1
+Error: server config failed: java.net.BindException: Address already in use
+$ kill -TERM "$PID"
+$ wait "$PID"
+[1]+  Exit 143                jwebserver -p 8765 > servicio.log 2>&1
+$ ./estado.sh
+servicio caído
 ```
 
 **Explicación por partes.**
-- Líneas 2–7: cada entrada de la cola es un record `(minutos, barrio)`.
-- Línea 9: la cola ordena por minutos y, si empatan, por nombre.
-- Línea 10: `Integer.MAX_VALUE` hace de infinito: cualquier tiempo real es menor que él. Nunca se le suma nada,
-  porque solo se relaja desde barrios ya finalizados, que tienen una distancia real.
-- Líneas 13–17: `tramos` arma un `LinkedHashMap` a partir de pares nombre–minutos.
-- Líneas 38–41: si el barrio ya está finalizado, la entrada es vieja y se descarta. Es la fila «descarta (25, Kennedy)».
-- Línea 42: al sacarlo por primera vez, su distancia es definitiva (Paso 3).
-- Líneas 47–52: la relajación. Si el tiempo por este barrio mejora, se actualizan `distancia` y `anterior`, y se mete a la cola.
-- Línea 56: ordena una copia solo para imprimir; la cola interna sigue siendo un montículo.
-- Líneas 60–66: `camino` sigue `anterior` hacia atrás; el origen no tiene anterior y detiene el bucle. `reversed()` la invierte.
-- Salida: Kennedy queda en 20, no en 25: el tramo directo pierde contra `15 + 5`.
+- `lsof`: la columna `FD` vale `5u`: el socket que escucha es el descriptor 5, abierto para leer y escribir. `jwebserve` es el nombre recortado a nueve letras.
+- `TCP 127.0.0.1:8765 (LISTEN)`: escucha solo en localhost. El propio log lo avisa en su primera línea: para todas las interfaces hace falta `-b 0.0.0.0`.
+- `ps`: `estudia+` es `estudiante` recortado; `RSS 61332` son unos 60 MB de RAM física. Una JVM con el servidor cargado ocupa más que un programa pequeño en C, aunque no haga nada.
+- `/proc/PID/status` confirma lo mismo desde el núcleo y añade que el servidor tiene 22 hilos: los de la JVM más los que atienden peticiones.
+- El log tiene, después de las tres líneas de arranque, una línea por la petición de `curl` y otra por la de `estado.sh`. El `200` es «correcto».
+- El segundo servidor falla al pedir el puerto: el núcleo ya se lo había dado al PID 9027.
+- `Exit 143`: igual que en el Tema 1, la JVM atendió `SIGTERM` y salió con 128 + 15.
 
-> **Error común.** Olvidar un barrio sin salidas como clave del mapa. Si borras la línea `mapa.put("Bosa", tramos());`,
-> Bosa no recibe distancia inicial y la relajación desde Kennedy termina con
-> `java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of
-> "java.util.Map.get(Object)" is null`. El mensaje dice que `distancia.get(...)` devolvió `null`. Todo vértice debe
-> ser clave, aunque su mapa de vecinos esté vacío.
+> **Error común.** Reiniciar un servicio sin detener el anterior. El nuevo termina con
+> `Error: server config failed: java.net.BindException: Address already in use`. Busca al dueño del puerto con `lsof -nP -iTCP:8765 -sTCP:LISTEN`
+> y detenlo con `SIGTERM` antes de arrancar otra vez.
 
 #### Problema resuelto 3.3
-Un tramo con reembolso tiene peso negativo. Muestra que Dijkstra da una respuesta incorrecta, que Bellman-Ford
-da la correcta y que Bellman-Ford detecta un ciclo negativo.
+Antes de culpar al servicio, comprueba si el servidor completo tiene problemas de memoria, de carga o de disco.
 
 **Razonamiento:**
-1. Pesos en miles de pesos: `Kennedy -> Chapinero` paga un reembolso de 4, peso `-4`.
-2. Dijkstra finaliza Chapinero con 2 antes de mirar Kennedy. Luego el camino `5 + (-4) = 1` ya no puede corregirlo.
-3. Bellman-Ford no finaliza nada: repasa todas las aristas `V - 1` veces.
-4. Si se agrega `Chapinero -> Kennedy` con peso 1, la vuelta suma `-3`; la ronda extra lo detecta.
-
-Traza de Dijkstra con el reembolso:
-
-| Saca | Costo | Relajaciones | Qué falla |
-|---|---|---|---|
-| Deposito | 0 | Chapinero=2, Kennedy=5 | — |
-| Chapinero | 2 | Bosa=3 | Chapinero queda finalizado con 2 |
-| Bosa | 3 | ninguna | — |
-| Kennedy | 5 | `Kennedy -> Chapinero` daría 1, pero Chapinero ya está finalizado | Chapinero y Bosa quedan mal |
-
-Traza de Bellman-Ford, primera ronda, en el orden de las aristas del mapa:
-
-| Arista | Cálculo | Resultado |
-|---|---|---|
-| Deposito → Chapinero (2) | 0 + 2 < inf | Chapinero = 2 |
-| Deposito → Kennedy (5) | 0 + 5 < inf | Kennedy = 5 |
-| Kennedy → Chapinero (-4) | 5 - 4 = 1 < 2 | Chapinero = 1 |
-| Chapinero → Bosa (1) | 1 + 1 < inf | Bosa = 2 |
-
-Las rondas 2 y 3 no cambian nada: las distancias ya son mínimas.
-
-```java
-// Negativos.java — un reembolso (peso negativo) engaña a Dijkstra; Bellman-Ford no se deja
-record Arista(String a, String b, int peso) {}
-
-final int INFINITO = Integer.MAX_VALUE;
-
-Map<String, Integer> tramos(Object... pares) {
-    Map<String, Integer> salida = new LinkedHashMap<>();
-    for (int i = 0; i < pares.length; i += 2) salida.put((String) pares[i], (Integer) pares[i + 1]);
-    return salida;
-}
-
-Map<String, Integer> dijkstra(Map<String, Map<String, Integer>> grafo, String origen) {
-    Map<String, Integer> distancia = new LinkedHashMap<>();
-    for (String n : grafo.keySet()) distancia.put(n, INFINITO);
-    distancia.put(origen, 0);
-    PriorityQueue<Map.Entry<String, Integer>> pendientes = new PriorityQueue<>(Map.Entry.comparingByValue());
-    pendientes.add(Map.entry(origen, 0));
-    Set<String> finalizados = new HashSet<>();
-    while (!pendientes.isEmpty()) {
-        var e = pendientes.poll();
-        String nodo = e.getKey();
-        int d = e.getValue();
-        if (!finalizados.add(nodo)) continue;    // add devuelve false si ya estaba: entrada vieja
-        // al finalizar, Dijkstra supone que d ya no puede bajar
-        for (var tramo : grafo.get(nodo).entrySet()) {
-            String vecino = tramo.getKey();
-            if (!finalizados.contains(vecino) && d + tramo.getValue() < distancia.get(vecino)) {
-                distancia.put(vecino, d + tramo.getValue());
-                pendientes.add(Map.entry(vecino, d + tramo.getValue()));
-            }
-        }
-    }
-    return distancia;
-}
-
-Map<String, Integer> bellmanFord(Map<String, Map<String, Integer>> grafo, String origen) {
-    Map<String, Integer> distancia = new LinkedHashMap<>();
-    for (String n : grafo.keySet()) distancia.put(n, INFINITO);
-    distancia.put(origen, 0);
-    List<Arista> aristas = new ArrayList<>();
-    grafo.forEach((a, vecinos) -> vecinos.forEach((b, p) -> aristas.add(new Arista(a, b, p))));
-    for (int ronda = 0; ronda < grafo.size() - 1; ronda++) {   // V - 1 rondas bastan sin ciclos negativos
-        for (Arista x : aristas) {
-            if (distancia.get(x.a()) == INFINITO) continue;     // aún no se sabe llegar a x.a()
-            if (distancia.get(x.a()) + x.peso() < distancia.get(x.b())) {
-                distancia.put(x.b(), distancia.get(x.a()) + x.peso());
-            }
-        }
-    }
-    for (Arista x : aristas) {                   // ronda extra: si aún mejora, hay ciclo negativo
-        if (distancia.get(x.a()) != INFINITO && distancia.get(x.a()) + x.peso() < distancia.get(x.b())) {
-            throw new IllegalStateException(
-                    "ciclo negativo alcanzable: el tramo " + x.a() + " -> " + x.b() + " sigue bajando");
-        }
-    }
-    return distancia;
-}
-
-void main() {
-    Map<String, Map<String, Integer>> costos = new LinkedHashMap<>();   // miles de pesos por tramo
-    costos.put("Deposito", tramos("Chapinero", 2, "Kennedy", 5));
-    costos.put("Kennedy", tramos("Chapinero", -4));                     // reembolso de 4
-    costos.put("Chapinero", tramos("Bosa", 1));
-    costos.put("Bosa", tramos());
-
-    IO.println("Dijkstra:     " + dijkstra(costos, "Deposito"));
-    IO.println("Bellman-Ford: " + bellmanFord(costos, "Deposito"));
-
-    costos.get("Chapinero").put("Kennedy", 1);   // Kennedy -> Chapinero -> Kennedy suma -3
-    try {
-        bellmanFord(costos, "Deposito");
-    } catch (IllegalStateException error) {
-        IO.println("Bellman-Ford: " + error.getMessage());
-    }
-}
-```
+1. `free -h` responde «¿queda memoria?».
+2. Las primeras cinco líneas de `top` resumen carga, tareas, CPU y memoria.
+3. `df -hT` muestra los sistemas de archivos y su espacio libre.
+4. `/proc/loadavg` da la carga en crudo, útil para scripts.
 
 ```text
-$ java Negativos.java
-Dijkstra:     {Deposito=0, Kennedy=5, Chapinero=2, Bosa=3}
-Bellman-Ford: {Deposito=0, Kennedy=5, Chapinero=1, Bosa=2}
-Bellman-Ford: ciclo negativo alcanzable: el tramo Kennedy -> Chapinero sigue bajando
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       564Mi       6.1Gi        13Mi       1.4Gi       7.3Gi
+Swap:             0B          0B          0B
+$ top -b -n1 | head -5
+top - 07:33:12 up 21 min,  0 user,  load average: 0.46, 0.31, 0.16
+Tasks:  79 total,   1 running,  78 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   8023.6 total,   6288.9 free,    564.4 used,   1440.0 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.   7459.2 avail Mem 
+$ df -hT /home /proc
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda       ext4  252G   13G   30G  30% /
+proc           proc     0     0     0    - /proc
+$ cat /proc/loadavg
+0.58 0.34 0.18 1/132 5195
 ```
 
 **Explicación por partes.**
-- Línea 16: aquí la cola guarda pares `Map.entry(barrio, costo)` ordenados por su valor: otra forma de no escribir un record.
-- Línea 23: `Set.add` devuelve `false` si el barrio ya estaba: así se descartan las entradas viejas en una línea.
-- Línea 24: el comentario resume la suposición de Dijkstra; con pesos negativos es falsa.
-- Línea 27: `!finalizados.contains(vecino)` impide corregir a Chapinero desde Kennedy.
-- Línea 41: la lista de aristas como records `Arista(origen, destino, peso)`, sacada del mapa.
-- Líneas 42–49: `V - 1` rondas de relajación. Un camino mínimo sin ciclos tiene como mucho `V - 1` tramos. La línea 44
-  salta los barrios a los que aún no se sabe llegar: sumarle a `Integer.MAX_VALUE` se desbordaría y daría un negativo.
-- Líneas 50–55: si en la ronda extra algo todavía mejora, hay un ciclo negativo alcanzable.
-- Línea 69: se agrega el tramo de vuelta y aparece el ciclo `Kennedy -> Chapinero -> Kennedy`.
-- Salida: Dijkstra dice 2 y 3; los valores correctos son 1 y 2. Sin el `try`, la `IllegalStateException` detendría el programa.
+- `free`: de 7.8 GiB hay 7.3 GiB disponibles; los 1.4 GiB de `buff/cache` se devuelven si un proceso los pide.
+- `top`, línea 1: los tres números de `load average` son promedios de 1, 5 y 15 minutos; con 2 núcleos, 0.46 es poca carga.
+- `top`, línea 3: `100.0 id` significa CPU ociosa; `wa` alto indicaría procesos esperando disco.
+- `df`: `/home` vive en el sistema `ext4` montado en `/`; `/proc` mide 0 porque no ocupa disco.
+- `/proc/loadavg`: además de las tres cargas, `1/132` son procesos en ejecución sobre el total y `5195` el último PID creado.
 
-> **Buena práctica.** Antes de elegir algoritmo, valida los datos: si algún peso es negativo, usa Bellman-Ford o
-> lanza un error explícito. Dijkstra con pesos negativos no avisa: entrega números equivocados.
+> **Prevenir errores.** Guarda estas cinco salidas cuando abras un incidente. Comparar con la foto de un día normal
+> vale más que cualquier umbral memorizado.
 
 #### Checkpoint 3.1
-Si el tramo `Chapinero -> Kennedy` pasara de 5 a 12 minutos, ¿cuánto tardaría llegar a Bosa y por qué ruta?
+`ls -l reporte.csv` muestra `-rw-r-----`, con dueño `estudiante` y grupo `rutaflow`. ¿Puede leerlo `repartidor`,
+que pertenece al grupo `rutaflow`? ¿Puede modificarlo?
 
-Respuesta: 35 minutos por `Deposito -> Kennedy -> Bosa`. Por Chapinero, Kennedy costaría `15 + 12 = 27`, peor que el directo de 25.
-
-#### Checkpoint 3.2
-¿Por qué Dijkstra falla con pesos negativos?
-
-Respuesta: porque da por definitiva la distancia del vértice que saca de la cola. Esa decisión supone que
-ningún desvío posterior puede bajarla, y un peso negativo sí la baja.
+Respuesta: puede leerlo, porque el grupo tiene `r--`. No puede modificarlo: el grupo no tiene `w`.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Observa el montículo
-En `~/labs/algoritmos` escribe `ColaPrioridad.java`. Antes de ejecutar, dibuja la pirámide después de cada `push`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m8` · Archivo/entorno `estado.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m8` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
 
-#### Paso 2 · Traza Dijkstra en papel
-Copia la tabla del Paso 2 con las columnas vacías y llénala tú. Luego escribe `Rutas.java` y compara.
 
-#### Paso 3 · Provoca los dos errores
-Borra la línea `mapa.put("Bosa", tramos());` y lee la `NullPointerException`. Restaura la línea. Después reproduce
-la `ClassCastException` de `ColaPrioridad.java` quitando el `Comparator`.
+#### Paso 1 · Prepara la carpeta del servicio
+Ejecuta `mkdir -p ~/labs/m8/servicio && cd ~/labs/m8/servicio`. Crea `estado.sh` y un `secreto.env` con una línea
+inventada, por ejemplo `TOKEN_MAPAS=abc123`.
 
-#### Paso 4 · Rompe Dijkstra con un reembolso
-Escribe `Negativos.java`, ejecútalo y explica la diferencia con las dos trazas del Problema resuelto 3.3.
+#### Paso 2 · Arregla los permisos
+Intenta `./estado.sh`, lee el error y corrígelo con `chmod u+x`. Protege el secreto con `chmod 600` y compruébalo
+con `ls -l`.
+
+#### Paso 3 · Prueba con otro usuario
+Si tienes permisos de administrador, crea un usuario de prueba con `sudo useradd -m repartidor` y entra con
+`sudo -iu repartidor`. Repite los tres intentos del Problema resuelto 3.1. Si no puedes crear usuarios, omite este paso.
+
+#### Paso 4 · Diagnostica el servicio
+Ejecuta la secuencia del Problema resuelto 3.2 en orden. Anota el PID, el puerto, el RSS y las líneas del log.
+
+#### Paso 5 · Toma la foto del equipo
+Ejecuta `free -h`, `top -b -n1 | head -5` y `df -hT /home`. En macOS, `free` no existe; usa `vm_stat` y `top -l 1 | head -10`.
 
 #### Resumen
-- Una **cola de prioridad** entrega siempre el mínimo; en Java es `PriorityQueue`.
-- Un **montículo binario** guarda un árbol completo en un arreglo; insertar y sacar cuestan `O(log n)`.
-- La **relajación** mejora la distancia de un vértice si un tramo ofrece un camino más corto.
-- **Dijkstra** finaliza el pendiente más cercano y relaja sus tramos: `O((V + A) log V)`.
-- La ruta se reconstruye siguiendo `anterior` desde el destino.
-- Con pesos negativos, Dijkstra falla en silencio; **Bellman-Ford** acierta en `O(V · A)`.
-- Un **ciclo negativo** alcanzable hace que no exista camino mínimo; Bellman-Ford lo detecta con una ronda extra.
+- Cada proceso actúa como un **usuario** y un **grupo**; el núcleo decide con números (UID y GID), no con nombres.
+- Los **permisos** `rwx` se aplican al dueño, al grupo y a los demás; **chmod** los cambia en forma simbólica u octal.
+- Un **sistema de archivos** se monta en una carpeta del árbol; **`/proc`** es uno virtual con el estado de cada proceso.
+- **RSS** es la RAM física que usa un proceso ahora; **top** y **free** muestran la carga y la memoria del equipo.
+- **lsof** dice qué proceso escucha en un puerto; `Address already in use` significa que ya hay uno.
+- Diagnostica de afuera hacia adentro: petición, puerto, proceso, log y equipo.
 
 #### Ejercicio verificable 1
-Básico. ¿Qué imprime `new PriorityQueue<>(List.of(30, 10, 20, 5))`? ¿En qué orden salen con `poll`?
+Básico. Cambia los permisos de `secreto.env` para que tu grupo también pueda leerlo, sin dar escritura a nadie más.
 
-Respuesta esperada: `[5, 10, 20, 30]` y salen `5, 10, 20, 30`. Al recibir una colección, el constructor arma el
-montículo de una vez, en `O(n)`. Que el arreglo interno quede ordenado aquí es casualidad: con otros datos no pasa.
+Respuesta esperada: `chmod 640 secreto.env`; `ls -l` muestra `-rw-r-----`. Vuelve a `600` al terminar.
 
 #### Ejercicio verificable 2
-Intermedio. Agrega al mapa un tramo directo `"Deposito" -> "Usaquen"` de 30 minutos. ¿Qué cambia?
+Intermedio. Con el servidor de la Capa 2 corriendo, obtén **solo** el PID del proceso que escucha en 8765, sin
+columnas extra.
 
-Respuesta esperada: Usaquén pasa de 35 a 30 minutos con ruta `Deposito -> Usaquen`. Los demás barrios no cambian.
+Respuesta esperada: `lsof -t -iTCP:8765 -sTCP:LISTEN` imprime solo el número, por ejemplo `9027`. La opción `-t`
+existe para usarlo en otros comandos.
 
 #### Ejercicio verificable 3
-Reto. Agrega a `bellmanFord` un mapa `anterior` y un método `camino`, como en `Rutas.java`. Con los costos
-originales de `Negativos.java`, ¿cuál es la ruta más barata a Bosa?
+Reto. Detén el servidor con una sola línea que no use el PID escrito a mano y comprueba con `estado.sh` que cayó.
 
-Respuesta esperada: `Deposito -> Kennedy -> Chapinero -> Bosa`, con costo 2. Haz `anterior.put(x.b(), x.a())` justo donde
-mejoras la distancia de `x.b()`.
+Respuesta esperada: `kill -TERM "$(lsof -t -iTCP:8765 -sTCP:LISTEN)"`. Bash informa `Exit 143` para el trabajo
+y `./estado.sh` muestra `servicio caído`.
 
 #### En el trabajo
-Los servicios de mapas y las plataformas de domicilios calculan rutas con variantes de Dijkstra, como A*, que
-agrega una estimación de la distancia restante. Los enrutadores de internet usan Dijkstra en el protocolo OSPF.
-Bellman-Ford aparece en el protocolo RIP y en la detección de arbitraje entre tasas de cambio, que es un ciclo negativo.
+Cuando un servicio de RutaFlow cae en la madrugada, la persona de guardia sigue un *runbook*: una lista de comandos
+como los de este tema, en orden. Primero confirma el síntoma con `curl`, luego busca puerto, proceso, log y recursos.
+Las auditorías de seguridad revisan además permisos de secretos y servicios que corren como `root`.
 
 </details>
 
-### Tema 4: Búsqueda en cadenas: de la fuerza bruta a KMP · Intermedio · 50 min
+### Tema 4: Contenedores: aislamiento reproducible · Avanzado · 75 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- implementar la búsqueda ingenua de un patrón y contar sus comparaciones en el peor caso;
-- construir a mano la tabla de fallos de un patrón y comprobarla con código;
-- trazar el recorrido de KMP sobre un texto y explicar por qué nunca retrocede;
-- comparar `O(n · m)` con `O(n + m)` en un caso adversario.
+- escribir un `Dockerfile` para el cálculo de rutas en Java y construir una imagen capa por capa;
+- ejecutar el contenedor con un usuario sin privilegios y guardar sus datos en un volumen que sobrevive al contenedor;
+- demostrar con PID y versión del núcleo qué aísla un contenedor y qué comparte con el equipo;
+- limitar su memoria y reconocer cuándo el núcleo lo terminó por superarla.
 
-**Conceptos clave:** patrón, búsqueda ingenua, caso adversario, borde, tabla de fallos, algoritmo KMP
+**Conceptos clave:** contenedor, imagen, Dockerfile, capa, variable de entorno, volumen, namespace, cgroup
 
 #### El problema
-Los escáneres de RutaFlow escriben un registro de texto con millones de caracteres al día. Auditoría necesita
-encontrar todas las apariciones de un código dentro de ese registro. La primera versión compara letra por letra
-desde cada posición y, con ciertos registros, tarda muchísimo. ¿Se puede buscar sin volver a mirar caracteres
-que ya revisaste?
+El cálculo de rutas funciona en el portátil de quien lo escribió, pero falla en el servidor: otra versión de
+Java, otra carpeta de datos, otro usuario. Además, si se descontrola, puede consumir toda la memoria del servidor.
+RutaFlow necesita empaquetarlo con todo lo que requiere, ejecutarlo sin `root`, conservar sus datos y ponerle un tope.
 
-Las cadenas (`String`), `charAt` y `substring` son del Módulo 1. La **búsqueda lineal** y la **notación O
-grande** están en el Módulo 2, Temas 3 y 4.
+Este tema usa **núcleo**, **señal** y el código de salida 128 + N (Tema 1), y **usuario**, **permisos** y
+**sistema de archivos** (Tema 3) de este módulo.
 
 #### Glosario del tema
 
-**patrón**
-- **Definición técnica:** cadena de longitud `m` cuyas apariciones se buscan dentro de un texto de longitud `n`.
-- **En palabras sencillas:** la palabra que buscas con Ctrl+F.
-- **Dónde se rompe la comparación:** Ctrl+F suele ignorar mayúsculas; el algoritmo compara caracteres exactos.
-- **Ejemplo:** buscar `"RF-1"` en `"RF-10RF-10RF-1"` da las posiciones 0, 5 y 10.
-- **Error típico:** buscar un patrón vacío: no tiene sentido y algunas implementaciones fallan con `StringIndexOutOfBoundsException`.
+**contenedor**
+- **Definición técnica:** proceso del equipo al que el núcleo le da una vista aislada de procesos, red, nombre de equipo y sistema de archivos, y unos límites de recursos.
+- **En palabras sencillas:** un proceso dentro de una habitación con paredes: cree que la casa entera es esa habitación.
+- **Dónde se rompe la comparación:** no es una máquina virtual; comparte el núcleo del equipo con todos los demás procesos.
+- **Ejemplo:** dentro del contenedor el programa informa `pid=1`; desde el equipo, `ps` lo ve como el PID 14598.
+- **Error típico:** guardar datos dentro del contenedor y borrarlo con `--rm`: los datos se van con él.
 
-**búsqueda ingenua**
-- **Definición técnica:** algoritmo que prueba cada posición inicial `i` del texto y compara el patrón carácter por carácter hasta la primera diferencia; cuesta `O(n · m)` en el peor caso (fuerza bruta).
-- **En palabras sencillas:** poner la palabra debajo del texto, comparar, correrla un espacio y volver a empezar.
-- **Dónde se rompe la comparación:** con textos normales suele cortar en el primer carácter y parece rápida; el peor caso se esconde.
-- **Ejemplo:** con 20 001 caracteres y un patrón de 51, hace 1 017 501 comparaciones.
-- **Error típico:** recorrer `i < texto.length()` en vez de `i < texto.length() - patron.length() + 1`: `texto.charAt(i + j)` se sale del texto y puede producir `StringIndexOutOfBoundsException`.
+**imagen**
+- **Definición técnica:** paquete de solo lectura con un sistema de archivos (programas, bibliotecas, tu código) y la configuración de arranque; cada contenedor se crea a partir de una imagen.
+- **En palabras sencillas:** el molde; los contenedores son las piezas que salen de él.
+- **Dónde se rompe la comparación:** de un molde salen piezas iguales; cada contenedor puede escribir cambios propios que el molde nunca ve.
+- **Ejemplo:** `docker build -t rutaflow-app:2 .` crea la imagen `rutaflow-app` con la etiqueta `2`.
+- **Error típico:** cambiar `App.java` y ejecutar el contenedor sin reconstruir: corre el código viejo copiado en la imagen.
 
-**caso adversario**
-- **Definición técnica:** entrada construida a propósito para provocar el peor caso de un algoritmo.
-- **En palabras sencillas:** el examen diseñado para que el método falle o se demore lo máximo.
-- **Dónde se rompe la comparación:** no hace falta un atacante; registros con muchos caracteres repetidos aparecen solos.
-- **Ejemplo:** texto `"AAA…AB"` y patrón `"AA…AB"`: en cada posición casi todo coincide hasta el último carácter.
-- **Error típico:** medir solo con texto al azar y concluir que la búsqueda ingenua siempre basta.
+**Dockerfile**
+- **Definición técnica:** archivo de texto con las instrucciones para construir una imagen: `FROM` (imagen base), `WORKDIR`, `COPY`, `RUN`, `USER`, `ENV` y `CMD`, entre otras.
+- **En palabras sencillas:** la receta del molde, paso por paso.
+- **Dónde se rompe la comparación:** `RUN` se ejecuta al construir, una vez; `CMD` se ejecuta cada vez que arranca un contenedor.
+- **Ejemplo:** `USER 10001:10001` hace que todo lo que sigue, y el contenedor, corra con UID 10001.
+- **Error típico:** olvidar `USER`: el proceso corre como `root` dentro del contenedor.
 
-**borde**
-- **Definición técnica:** cadena que es a la vez prefijo propio y sufijo propio de otra; «propio» significa que no es la cadena completa.
-- **En palabras sencillas:** un pedazo con el que la palabra empieza y también termina.
-- **Dónde se rompe la comparación:** el prefijo y el sufijo pueden solaparse: en `"AAA"` el borde más largo es `"AA"`.
-- **Ejemplo:** en `"ABAB"` el borde más largo es `"AB"`, de largo 2.
-- **Error típico:** contar la cadena completa como borde de sí misma; entonces la tabla nunca avanza.
+**capa**
+- **Definición técnica:** conjunto de cambios de archivos que produce una instrucción del Dockerfile; la imagen es la pila de capas, y Docker reutiliza las que no cambiaron.
+- **En palabras sencillas:** hojas transparentes apiladas: cada una agrega o tapa algo de las de abajo.
+- **Dónde se rompe la comparación:** borrar un archivo en una capa superior no lo quita de la de abajo; la imagen sigue pesando lo mismo.
+- **Ejemplo:** `docker history rutaflow-app:2` mostró `COPY Ruta.java App.java ./` con `16.4kB` y `USER 10001:10001` con `0B`.
+- **Error típico:** copiar un secreto en una capa y borrarlo en la siguiente: sigue dentro de la imagen.
 
-**tabla de fallos**
-- **Definición técnica:** arreglo `fallo` del mismo largo que el patrón, donde `fallo[i]` es el largo del borde más largo de los primeros `i + 1` caracteres; se construye en `O(m)`.
-- **En palabras sencillas:** una chuleta que dice «si fallas aquí, ya tienes estas letras ganadas; sigue desde ahí».
-- **Dónde se rompe la comparación:** depende solo del patrón, nunca del texto; se calcula una vez y sirve para cualquier texto.
-- **Ejemplo:** para `"ABABC"` es `[0, 0, 1, 2, 0]`.
-- **Error típico:** usar `fallo[k]` en lugar de `fallo[k - 1]` al fallar: se desplaza una posición y salta coincidencias.
+**variable de entorno**
+- **Definición técnica:** par nombre-valor de texto que el sistema operativo entrega a un proceso al crearlo; Java lo lee con `System.getenv`.
+- **En palabras sencillas:** una nota pegada en la puerta que el programa lee al entrar.
+- **Dónde se rompe la comparación:** la nota se copia al crear el proceso; cambiarla después no afecta a los que ya corren.
+- **Ejemplo:** `ENV RUTAS_ARCHIVO=/data/calculos.txt` en el Dockerfile; `System.getenv().getOrDefault("RUTAS_ARCHIVO", "calculos.txt")` la lee en `App.java`.
+- **Error típico:** leerla con `System.getenv("RUTAS_ARCHIVO")` cuando puede faltar: devuelve `null` y `Path.of(null)` termina con `NullPointerException`.
 
-**algoritmo KMP**
-- **Definición técnica:** algoritmo de Knuth, Morris y Pratt que recorre el texto una sola vez; ante una diferencia, usa la tabla de fallos para decidir cuánto del patrón ya coincide, sin retroceder en el texto. Cuesta `O(n + m)`.
-- **En palabras sencillas:** buscar sin volver atrás en el texto, recordando cuántas letras del patrón ya llevas.
-- **Dónde se rompe la comparación:** en textos comunes no gana mucho; su ventaja aparece con repeticiones.
-- **Ejemplo:** en el caso adversario hace 39 951 comparaciones contra 1 017 501 de la ingenua.
-- **Error típico:** reiniciar `k = 0` tras encontrar una aparición: se pierden apariciones solapadas.
+**volumen**
+- **Definición técnica:** almacenamiento administrado por Docker que se monta en una carpeta del contenedor y existe aparte de él; sobrevive cuando el contenedor se borra.
+- **En palabras sencillas:** un disco externo que conectas a cada pieza nueva que sale del molde.
+- **Dónde se rompe la comparación:** dos contenedores pueden conectar el mismo volumen a la vez; un disco físico, no.
+- **Ejemplo:** con `-v rutas-datos:/data`, el contador pasó de 1 a 2 aunque cada contenedor era nuevo.
+- **Error típico:** montar un volumen en una carpeta que el usuario del contenedor no puede escribir: `java.nio.file.AccessDeniedException: /data/calculos.txt`.
+
+**namespace**
+- **Definición técnica:** mecanismo del núcleo Linux que da a un grupo de procesos su propia vista de un recurso: PID, red, nombre de equipo, puntos de montaje o usuarios.
+- **En palabras sencillas:** las paredes de la habitación: desde adentro no ves a los vecinos.
+- **Dónde se rompe la comparación:** las paredes son de vidrio por un lado: desde el equipo sí ves todo lo de adentro.
+- **Ejemplo:** dentro, `/proc` lista solo `[1, 24]`; afuera, `ps` muestra el mismo proceso con PID 14598.
+- **Error típico:** creer que el aislamiento es total: un fallo del núcleo afecta a todos los contenedores.
+
+**cgroup**
+- **Definición técnica:** *control group*; mecanismo del núcleo que limita y mide los recursos (memoria, CPU, procesos) de un grupo de procesos.
+- **En palabras sencillas:** el contador de luz con interruptor automático de cada apartamento.
+- **Dónde se rompe la comparación:** al superar el límite de memoria no se corta solo un aparato: el núcleo termina el proceso.
+- **Ejemplo:** con `--memory 64m` y `-Xmx300m`, reservar 100 MB terminó con código `137` y `OOMKilled=true`.
+- **Error típico:** poner un límite menor que lo que la aplicación necesita para arrancar y ver reinicios sin mensaje de error.
 
 #### CÓMO FUNCIONA
-**Paso 1: el costo de la fuerza bruta.** Hay `n - m + 1` posiciones de inicio. En el caso adversario cada una
-compara los `m` caracteres. Total: `(n - m + 1) · m`. Con `n = 20 001` y `m = 51` da `19 951 · 51 = 1 017 501`.
+Docker no inventa un sistema operativo nuevo. Pide al núcleo del equipo tres cosas para un proceso normal.
 
-**Paso 2: la tabla de fallos de `"ABABC"`.** `k` es el largo del borde actual. Si el carácter sigue el borde,
-`k` crece; si no, `k` baja al borde del borde, `fallo[k - 1]`.
+1. **Un sistema de archivos propio:** las capas de la imagen apiladas, más una capa de escritura para ese contenedor.
+2. **Namespaces:** su propia numeración de procesos (él es el PID 1), su nombre de equipo y su red.
+3. **Un cgroup:** los límites de memoria y CPU que indiques al ejecutarlo.
 
-| `i` | `patron[i]` | Compara con `patron[k]` | `k` después | `fallo[i]` |
-|---|---|---|---|---|
-| 0 | A | — (siempre 0) | 0 | 0 |
-| 1 | B | `patron[0]` = A: distinto | 0 | 0 |
-| 2 | A | `patron[0]` = A: igual | 1 | 1 |
-| 3 | B | `patron[1]` = B: igual | 2 | 2 |
-| 4 | C | `patron[2]` = A: distinto → `k = fallo[1] = 0`; `patron[0]` = A: distinto | 0 | 0 |
-
-**Paso 3: KMP sobre el texto `"ABABABC"`.** `k` cuenta cuántos caracteres del patrón coinciden ya. El índice
-`i` del texto avanza siempre de uno en uno.
-
-| `i` | carácter | `k` antes | Qué pasa | `k` después |
-|---|---|---|---|---|
-| 0 | A | 0 | coincide con `patron[0]` | 1 |
-| 1 | B | 1 | coincide con `patron[1]` | 2 |
-| 2 | A | 2 | coincide con `patron[2]` | 3 |
-| 3 | B | 3 | coincide con `patron[3]` | 4 |
-| 4 | A | 4 | `patron[4]` = C: falla → `k = fallo[3] = 2`; `patron[2]` = A: coincide | 3 |
-| 5 | B | 3 | coincide con `patron[3]` | 4 |
-| 6 | C | 4 | coincide con `patron[4]`: aparición en `6 - 5 + 1 = 2` | 5 |
-
-En `i = 4` la búsqueda ingenua volvería al carácter 1 del texto. KMP sabe que `"AB"` ya coincide y sigue.
-
-**Paso 4: por qué es `O(n + m)`.** En la búsqueda, `k` sube como mucho 1 por cada carácter del texto: `n` subidas
-en total. Cada vuelta del `while` baja `k` al menos en 1, y nunca puede bajar más de lo que subió. Entonces el
-`while` da como mucho `n` vueltas en todo el recorrido: hay a lo sumo `2n` comparaciones. Con la tabla, `O(m)`
-más, el total es `O(n + m)`.
+Los volúmenes se montan encima, en la carpeta que indiques. Cuando borras el contenedor, se van su capa de
+escritura y su proceso; la imagen y los volúmenes quedan.
 
 ```mermaid
-flowchart TD
-    C["lee texto[i]"] --> Q{"¿texto[i] == patron[k]?"}
-    Q -- sí --> K["k = k + 1"]
-    Q -- "no y k > 0" --> T["k = fallo[k - 1]"]
-    T --> Q
-    Q -- "no y k = 0" --> N["siguiente i"]
-    K --> M{"¿k == m?"}
-    M -- sí --> A["aparición en i - m + 1; k = fallo[k - 1]"]
-    M -- no --> N
-    A --> N
-    N --> C
+flowchart TB
+    KERNEL["núcleo Linux del equipo (compartido)"]
+    KERNEL --> NS["namespaces: PID 1, hostname propio"]
+    KERNEL --> CG["cgroup: memoria máx. 64 MB"]
+    NS --> C1["contenedor: java App.java<br/>UID 10001"]
+    CG --> C1
+    IMG["imagen rutaflow-app:2<br/>capas de solo lectura"] --> C1
+    C1 --> VOL["volumen rutas-datos<br/>montado en /data"]
 ```
 
 #### Problema resuelto 4.1
-Busca un código en un registro adversario con la búsqueda ingenua y con KMP, cuenta sus comparaciones y
-muestra la traza del Paso 3.
+Empaqueta el cálculo de rutas con un programa que guarda cuántas veces se ha ejecutado en un archivo. Ejecútalo sin
+`root` y lee el primer error.
 
 **Razonamiento:**
-1. Los dos métodos devuelven un record `Busqueda` con la lista de posiciones y el número de comparaciones de caracteres.
-2. `tablaFallos` se prueba con `"ABABC"`: debe dar `[0, 0, 1, 2, 0]`, como en la tabla del Paso 2.
-3. El registro adversario tiene 20 000 letras `A` y una `B`; el patrón, 50 `A` y una `B`.
-4. `String.indexOf` sirve para comprobar que la posición es correcta.
+1. `App.java` calcula una ruta con `Ruta.java` (Tema 1), agrega una línea a un archivo cuya ruta llega por la variable
+   `RUTAS_ARCHIVO`, cuenta las líneas y muestra host, PID y UID.
+2. Primero se prueba fuera del contenedor: si falla aquí, no es culpa de Docker.
+3. El Dockerfile parte de una imagen con el JDK 25, copia los dos archivos y cambia a un usuario sin privilegios. El
+   contenedor ejecuta `java App.java`, igual que tú en la terminal.
+4. El archivo irá en `/data`, la carpeta pensada para el volumen.
 
 ```java
-// Cadenas.java — búsqueda ingenua frente a KMP, contando comparaciones
-record Busqueda(List<Integer> posiciones, long comparaciones) {}
+// App.java — calcula una ruta y guarda cuántas veces se ha calculado
+import com.sun.security.auth.module.UnixSystem;
+import java.net.InetAddress;
+import java.nio.file.StandardOpenOption;
 
-Busqueda busquedaIngenua(String texto, String patron) {
-    List<Integer> posiciones = new ArrayList<>();
-    long comparaciones = 0;
-    for (int i = 0; i < texto.length() - patron.length() + 1; i++) {   // cada posible punto de inicio
-        int j = 0;
-        while (j < patron.length()) {
-            comparaciones++;
-            if (texto.charAt(i + j) != patron.charAt(j)) break;
-            j++;
-        }
-        if (j == patron.length()) posiciones.add(i);
-    }
-    return new Busqueda(posiciones, comparaciones);
+void main() throws IOException {
+    Path archivo = Path.of(System.getenv().getOrDefault("RUTAS_ARCHIVO", "calculos.txt"));
+    List<Ruta.Parada> paradas = List.of(
+            new Ruta.Parada("RF-3", 3, 3), new Ruta.Parada("RF-1", 1, 1), new Ruta.Parada("RF-2", 2, 2));
+    List<String> orden = Ruta.vecinoMasCercano(0, 0, paradas).stream().map(Ruta.Parada::guia).toList();
+
+    Files.writeString(archivo, String.join(",", orden) + "\n",
+            StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+    int total = Files.readAllLines(archivo).size();
+
+    IO.println("host=" + InetAddress.getLocalHost().getHostName()
+            + " pid=" + ProcessHandle.current().pid() + " uid=" + new UnixSystem().getUid());
+    IO.println("ruta=" + orden + " cálculos guardados=" + total);
 }
+```
 
-int[] tablaFallos(String patron) {
-    // fallo[i] = largo del prefijo propio más largo que también es sufijo de patron[0..i]
-    int[] fallo = new int[patron.length()];
-    int k = 0;
-    for (int i = 1; i < patron.length(); i++) {
-        while (k > 0 && patron.charAt(i) != patron.charAt(k)) {
-            k = fallo[k - 1];                        // prueba un borde más corto
-        }
-        if (patron.charAt(i) == patron.charAt(k)) k++;
-        fallo[i] = k;
-    }
-    return fallo;
+```dockerfile
+FROM rutaflow/jdk-base:25
+WORKDIR /app
+COPY Ruta.java App.java ./
+USER 10001:10001
+ENV RUTAS_ARCHIVO=/data/calculos.txt
+CMD ["java", "App.java"]
+```
+
+```text
+$ java App.java
+host=vm pid=13996 uid=30033
+ruta=[RF-1, RF-2, RF-3] cálculos guardados=1
+$ docker build -t rutaflow-app:1 . 2>&1 | tail -3
+#8 naming to docker.io/library/rutaflow-app:1 done
+#8 unpacking to docker.io/library/rutaflow-app:1 0.0s done
+#8 DONE 0.1s
+$ docker run --rm rutaflow-app:1 2>&1 | head -1
+Exception in thread "main" java.nio.file.NoSuchFileException: /data/calculos.txt
+$ docker run --rm -v rutas-datos:/data rutaflow-app:1 2>&1 | head -1
+Exception in thread "main" java.nio.file.AccessDeniedException: /data/calculos.txt
+```
+
+**Explicación por partes.**
+- `App.java`, línea 7: lee `RUTAS_ARCHIVO`; fuera del contenedor no existe y usa `calculos.txt` en la carpeta actual.
+- Líneas 12–14: agrega la ruta como una línea nueva (`APPEND`) y cuenta cuántas líneas tiene el archivo.
+- Líneas 16–17: muestran el nombre del equipo, el PID y el UID. `UnixSystem` está en el módulo `jdk.security.auth` del JDK; funciona en Linux y en macOS.
+- Dockerfile, línea 1: la imagen base de las capturas. En tu equipo escribe `FROM eclipse-temurin:25-jdk`. Debe ser un JDK y no solo un JRE, porque `java App.java` compila el archivo al arrancar.
+- Línea 2: `WORKDIR /app` crea la carpeta y la vuelve la carpeta de trabajo de las instrucciones siguientes.
+- Línea 4: el usuario 10001 no necesita existir en `/etc/passwd`; el núcleo solo usa el número.
+- Primer error: `/data` no existe en la imagen (`NoSuchFileException`). Segundo error: Docker crea `/data` para el volumen, pero con dueño `root`, y UID 10001 no puede escribir ahí (`AccessDeniedException`).
+
+> **Error común.** Montar un volumen en una carpeta que el usuario del contenedor no puede escribir. Java responde
+> `java.nio.file.AccessDeniedException: /data/calculos.txt`: el núcleo rechazó a UID 10001 al crear el archivo en
+> `/data`, que pertenece a `root`.
+
+#### Problema resuelto 4.2
+Crea `/data` en la imagen con dueño 10001 y comprueba que los datos sobreviven a borrar y recrear el contenedor.
+
+**Razonamiento:**
+1. La carpeta debe existir en la imagen, con el dueño correcto, **antes** de `USER`.
+2. `COPY --chown=10001:10001 datos/ /data/` copia una carpeta vacía del proyecto y crea `/data` con ese dueño. No
+   necesita un shell dentro de la imagen; con una imagen que sí lo tiene, también sirve
+   `RUN mkdir /data && chown 10001:10001 /data`.
+3. Un volumen nuevo se inicializa con el contenido y el dueño de esa carpeta de la imagen.
+4. `--rm` borra el contenedor al terminar: si el contador sube igual, los datos están en el volumen.
+
+```dockerfile
+FROM rutaflow/jdk-base:25
+WORKDIR /app
+COPY Ruta.java App.java ./
+COPY --chown=10001:10001 datos/ /data/
+USER 10001:10001
+ENV RUTAS_ARCHIVO=/data/calculos.txt
+CMD ["java", "App.java"]
+```
+
+```text
+$ docker volume rm rutas-datos
+rutas-datos
+$ docker build -t rutaflow-app:2 . 2>&1 | grep -E '^#[0-9]+ \['
+#1 [internal] load build definition from Dockerfile
+#2 [internal] load metadata for docker.io/rutaflow/jdk-base:25
+#3 [internal] load .dockerignore
+#4 [internal] load build context
+#5 [1/4] FROM docker.io/rutaflow/jdk-base:25@sha256:9929ce794483ddaedcaf20a7f7addda8959db0572038c368fe01a886d7b4bb03
+#6 [2/4] WORKDIR /app
+#7 [3/4] COPY Ruta.java App.java ./
+#8 [4/4] COPY --chown=10001:10001 datos/ /data/
+$ docker run --rm -v rutas-datos:/data rutaflow-app:2
+host=e436092b57b8 pid=1 uid=10001
+ruta=[RF-1, RF-2, RF-3] cálculos guardados=1
+$ docker run --rm -v rutas-datos:/data rutaflow-app:2
+host=4361b0eaa646 pid=1 uid=10001
+ruta=[RF-1, RF-2, RF-3] cálculos guardados=2
+$ docker volume ls
+DRIVER    VOLUME NAME
+local     rutas-datos
+$ docker history rutaflow-app:2 --format '{{.CreatedBy}} | {{.Size}}' | head -6
+CMD ["java" "App.java"] | 0B
+ENV RUTAS_ARCHIVO=/data/calculos.txt | 0B
+USER 10001:10001 | 0B
+COPY --chown=10001:10001 datos/ /data/ # bui… | 8.19kB
+COPY Ruta.java App.java ./ # buildkit | 16.4kB
+WORKDIR /app | 8.19kB
+```
+
+**Explicación por partes.**
+- Primero se borra `rutas-datos`: ese volumen se creó vacío y con dueño `root` en el Problema resuelto 4.1. Un volumen nuevo copia el contenido y el dueño de `/data` de la imagen.
+- Línea 4: `COPY --chown` crea `/data` con dueño 10001. La carpeta `datos` del proyecto está vacía: solo sirve de molde. Créala con `mkdir datos`.
+- La construcción tiene 4 pasos numerados `[1/4]` a `[4/4]`, uno por instrucción que cambia archivos.
+- Cada ejecución tiene otro `host` (otro contenedor), pero el contador sube de 1 a 2: el archivo vive en el volumen.
+- `pid=1`: dentro de su namespace, la JVM de `App.java` es el primer proceso. `uid=10001`: no corre como `root`.
+- `docker history` lista las capas de arriba abajo; `USER`, `ENV` y `CMD` solo cambian configuración y pesan `0B`.
+
+> **Buena práctica.** Declara un UID numérico fijo con `USER` y dale a ese UID solo las carpetas que debe escribir.
+> Si alguien compromete la aplicación, queda sin privilegios dentro del contenedor.
+
+> **Prevenir errores.** Prueba el programa fuera del contenedor antes de construir la imagen. Si `java App.java`
+> falla en tu equipo, el problema no es Docker.
+
+#### Problema resuelto 4.3
+Demuestra qué aísla el contenedor y qué comparte con el equipo: procesos, usuario y núcleo.
+
+**Razonamiento:**
+1. Un contenedor que duerme 120 segundos da tiempo de mirarlo desde adentro y desde afuera.
+2. Adentro, `docker exec` ejecuta un programa Java que muestra su PID, los procesos visibles en `/proc` y la versión del núcleo.
+3. Los dos programas auxiliares van en una carpeta `mirar` que se monta en el contenedor con `-v`, en modo solo
+   lectura (`:ro`); así no hay que reconstruir la imagen.
+4. Afuera, `docker inspect` da el PID real y `ps` lo muestra como cualquier otro proceso.
+5. `uname -r` en el equipo debe coincidir con la versión que se vio adentro.
+
+```java
+// Espera.java — duerme dos minutos para observar el contenedor
+void main() throws InterruptedException {
+    Thread.sleep(120_000);
 }
+```
 
-Busqueda kmp(String texto, String patron, boolean traza) {
-    int[] fallo = tablaFallos(patron);
-    List<Integer> posiciones = new ArrayList<>();
-    int k = 0;
-    long comparaciones = 0;
-    for (int i = 0; i < texto.length(); i++) {      // i nunca retrocede
-        char c = texto.charAt(i);
-        int antes = k;
-        while (k > 0 && c != patron.charAt(k)) {
-            comparaciones++;
-            k = fallo[k - 1];                        // salta usando la tabla
-        }
-        comparaciones++;
-        if (c == patron.charAt(k)) k++;
-        if (traza) IO.println("i=%d c=%c k: %d -> %d".formatted(i, c, antes, k));
-        if (k == patron.length()) {
-            posiciones.add(i - k + 1);
-            k = fallo[k - 1];
-        }
+```java
+// Mirar.java — muestra qué ve un proceso desde dentro del contenedor
+void main() throws IOException {
+    IO.println("PID dentro: " + ProcessHandle.current().pid() + " kernel: " + System.getProperty("os.version"));
+    try (var entradas = Files.list(Path.of("/proc"))) {
+        List<String> procesos = entradas.map(p -> p.getFileName().toString())
+                .filter(nombre -> nombre.chars().allMatch(Character::isDigit))
+                .sorted(Comparator.comparingInt(Integer::parseInt))
+                .toList();
+        IO.println("procesos visibles: " + procesos);
     }
-    return new Busqueda(posiciones, comparaciones);
-}
-
-void main() {
-    IO.println("tabla de fallos de 'ABABC': " + Arrays.toString(tablaFallos("ABABC")));
-    IO.println(kmp("ABABABC", "ABABC", true));
-
-    String registro = "A".repeat(20_000) + "B";      // caso adversario: casi coincide en cada posición
-    String patron = "A".repeat(50) + "B";
-    IO.println("ingenua: " + busquedaIngenua(registro, patron));
-    IO.println("kmp:     " + kmp(registro, patron, false));
-    IO.println("indexOf: " + registro.indexOf(patron));
 }
 ```
 
 ```text
-$ java Cadenas.java
-tabla de fallos de 'ABABC': [0, 0, 1, 2, 0]
-i=0 c=A k: 0 -> 1
-i=1 c=B k: 1 -> 2
-i=2 c=A k: 2 -> 3
-i=3 c=B k: 3 -> 4
-i=4 c=A k: 4 -> 3
-i=5 c=B k: 3 -> 4
-i=6 c=C k: 4 -> 5
-Busqueda[posiciones=[2], comparaciones=8]
-ingenua: Busqueda[posiciones=[19950], comparaciones=1017501]
-kmp:     Busqueda[posiciones=[19950], comparaciones=39951]
-indexOf: 19950
+$ docker run -d --name ruta-lenta -v "$PWD/mirar:/mirar:ro" rutaflow-app:2 java /mirar/Espera.java
+e89bbe79821c9d03bf56856874a4379fc19c497f7f08fbd411d847ecd4ba2e06
+$ sleep 3
+$ docker exec ruta-lenta java /mirar/Mirar.java
+PID dentro: 24 kernel: 6.18.44-fc-v819
+procesos visibles: [1, 24]
+$ docker inspect -f '{{.State.Pid}}' ruta-lenta
+14598
+$ ps -o pid,user,command -p "$(docker inspect -f '{{.State.Pid}}' ruta-lenta)"
+  PID USER     COMMAND
+14598 10001    java /mirar/Espera.java
+$ uname -r
+6.18.44-fc-v819
+$ docker rm -f ruta-lenta
+ruta-lenta
 ```
 
 **Explicación por partes.**
-- Línea 7: las posiciones válidas de inicio van de 0 a `n - m`; por eso el `+ 1`.
-- Líneas 9–13: compara hasta la primera diferencia; `break` corta el `while`.
-- Líneas 24–26: si el carácter no extiende el borde, prueba el borde del borde, más corto.
-- Líneas 27–28: si coincide, el borde crece en 1 y se anota en la tabla.
-- Línea 38: el índice `i` del texto solo avanza; el `for` nunca retrocede.
-- Líneas 41–44: ante una diferencia, `k` baja con la tabla en vez de mover `i` hacia atrás.
-- Líneas 48–51: al completar el patrón, registra la posición y sigue con `fallo[k - 1]`, lo que permite apariciones solapadas.
-- Salida: la traza coincide con la tabla del Paso 3. En el caso adversario, KMP hace 25 veces menos comparaciones.
+- `-d` ejecuta el contenedor en segundo plano y muestra su identificador completo.
+- Dentro solo existen dos procesos: el 1 (la JVM de `Espera.java`) y el 24 (la JVM de `docker exec`). Los demás del equipo no se ven.
+- Fuera, el mismo proceso es el PID 14598 y su usuario es `10001`, sin nombre porque el equipo no tiene esa cuenta.
+- La versión del núcleo es idéntica adentro y afuera: el contenedor no trae núcleo propio. `System.getProperty("os.version")` la lee del núcleo.
+- `docker rm -f` envía la señal de parada y borra el contenedor.
 
-> **Error común.** Buscar un patrón vacío con KMP. `kmp("RF-100", "", false)` termina con
-> `java.lang.StringIndexOutOfBoundsException: Index 0 out of bounds for length 0`, porque `patron.charAt(0)` no
-> existe. Valida al inicio: `if (patron.isEmpty()) throw new IllegalArgumentException("el patrón no puede estar vacío");`.
+> **Error común.** Usar Docker con un usuario que no tiene acceso al servicio. La respuesta es
+> `permission denied while trying to connect to the docker API at unix:///var/run/docker.sock`. Pertenecer al grupo
+> `docker` lo resuelve, pero equivale a tener privilegios de `root` en el equipo: dalo solo a quien lo necesite.
 
-> **Buena práctica.** En código real usa `texto.indexOf(patron)`, `texto.contains(patron)` o `java.util.regex`.
-> Están optimizados para casos comunes. Implementa KMP para entender la idea de no repetir trabajo.
+#### Problema resuelto 4.4
+Limita el contenedor a 64 MB de memoria y comprueba qué pasa cuando el programa pide más.
 
-> **Rendimiento.** La búsqueda ingenua es `O(n · m)` solo en casos como este. Con texto al azar suele cortar en el
-> primer carácter y se comporta casi como `O(n)`. Mide con tus datos reales antes de cambiar de algoritmo.
+**Razonamiento:**
+1. `--memory 64m` crea un cgroup con ese tope.
+2. `new byte[N]` llena de ceros N megabytes: obliga a usar memoria real de inmediato.
+3. La JVM lee el límite del cgroup y fija el tamaño máximo de su *heap* (la zona donde viven los objetos) a una
+   fracción de él. Así puede fallar por su cuenta antes de que el núcleo la mate.
+4. Para ver al núcleo actuar, `-Xmx300m` le permite a la JVM un heap mayor que el límite del contenedor.
+5. Sin `--rm`, ese contenedor queda registrado y `docker inspect` puede decir por qué terminó.
+
+```java
+// Reservar.java — pide N megabytes de memoria de una vez
+void main(String[] args) {
+    int megas = Integer.parseInt(args[0]);
+    byte[] datos = new byte[megas * 1024 * 1024];
+    IO.println("reservé " + datos.length / (1024 * 1024) + " MB; máximo del heap: "
+            + Runtime.getRuntime().maxMemory() / (1024 * 1024) + " MB");
+}
+```
+
+```text
+$ docker run --rm --memory 64m -v "$PWD/mirar:/mirar:ro" rutaflow-app:2 java /mirar/Reservar.java 10
+reservé 10 MB; máximo del heap: 30 MB
+$ docker run --rm --memory 64m -v "$PWD/mirar:/mirar:ro" rutaflow-app:2 java /mirar/Reservar.java 200 2>&1 | head -2
+Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
+	at Reservar.main(Reservar.java:4)
+$ docker run --name sin-memoria --memory 64m -v "$PWD/mirar:/mirar:ro" rutaflow-app:2 java -Xmx300m /mirar/Reservar.java 100
+$ echo $?
+137
+$ docker inspect -f 'OOMKilled={{.State.OOMKilled}} ExitCode={{.State.ExitCode}}' sin-memoria
+OOMKilled=true ExitCode=137
+$ docker rm sin-memoria
+sin-memoria
+```
+
+**Explicación por partes.**
+- Con 10 MB el programa termina normal. Su heap máximo es de 30 MB: la JVM lo calculó a partir de los 64 MB del contenedor.
+- Con 200 MB, la JVM se niega antes de pasarse del límite: `OutOfMemoryError: Java heap space`, código 1. El contenedor sigue sano; el error es del programa.
+- Con `-Xmx300m`, la JVM cree que puede crecer y el núcleo la detiene: no imprime nada, código `137` (128 + 9, `SIGKILL`, como en el Checkpoint 1.1).
+- `OOMKilled=true` confirma la causa: el cgroup superó su límite (*out of memory*).
+- Nunca fijes `-Xmx` por encima del límite del contenedor; deja que la JVM lo calcule o usa `-XX:MaxRAMPercentage`.
+
+> **Rendimiento.** Un límite de memoria convierte un problema de todo el servidor en un problema de un contenedor.
+> Mide primero cuánto usa tu servicio (RSS, Tema 3) y deja un margen sobre esa cifra.
 
 #### Checkpoint 4.1
-¿Cuál es la tabla de fallos de `"AAAA"`?
+Ejecutas `docker run --rm rutaflow-app:2` tres veces **sin** `-v`. ¿Qué número de cálculos guardados muestra la
+tercera ejecución? ¿Por qué?
 
-Respuesta: `[0, 1, 2, 3]`. Cada prefijo de largo `i + 1` tiene como borde más largo el mismo prefijo sin su último carácter.
+Respuesta: `1`. Sin volumen, el archivo vive en la capa de escritura del contenedor, que `--rm` borra al terminar.
+Cada contenedor nuevo parte de la imagen, donde `/data` está vacía.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Construye la tabla a mano
-En papel, llena la tabla del Paso 2 para `"ABAAB"`. Después compárala con `tablaFallos("ABAAB")`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m8` · Archivo/entorno `App.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m8` · Ejecución: `javac App.java && java App`.
 
-#### Paso 2 · Implementa las dos búsquedas
-En `~/labs/algoritmos` escribe `Cadenas.java`, ejecútalo y compara la traza con la tabla del Paso 3.
 
-#### Paso 3 · Mide el caso adversario
-Cambia el largo del patrón a 100 `A` y una `B`. Predice con la fórmula `(n - m + 1) · m` las comparaciones de la
-búsqueda ingenua antes de ejecutar.
+#### Paso 1 · Prepara la carpeta
+Ejecuta `mkdir -p ~/labs/m8/contenedor && cd ~/labs/m8/contenedor`. Copia `Ruta.java` del Tema 1 y crea `App.java`.
+Ejecuta `java App.java` y borra el `calculos.txt` que se crea.
 
-#### Paso 4 · Provoca el error
-Llama `kmp("RF-100", "", false)`, lee la `StringIndexOutOfBoundsException` y agrega la validación del recuadro.
+#### Paso 2 · Comprueba Docker
+Ejecuta `docker version`. Si ves `permission denied while trying to connect to the docker API`, pide acceso al grupo
+`docker` o usa Docker Desktop.
+
+#### Paso 3 · Construye la primera versión
+Escribe el Dockerfile del Problema resuelto 4.1 con `FROM eclipse-temurin:25-jdk` en la línea 1. Construye con
+`docker build -t rutaflow-app:1 .` y ejecuta los dos `docker run`. Lee el error.
+
+#### Paso 4 · Corrige y prueba la persistencia
+Crea la carpeta vacía `datos`, agrega la línea `COPY --chown` del Problema resuelto 4.2, borra el volumen con `docker volume rm rutas-datos`, construye
+`rutaflow-app:2` y ejecuta dos veces con `-v rutas-datos:/data`.
+
+#### Paso 5 · Mira adentro y afuera
+Crea la carpeta `mirar` con `Espera.java` y `Mirar.java` y repite el Problema resuelto 4.3. En Docker Desktop (macOS o Windows), el `ps` del equipo no muestra el proceso:
+los contenedores corren en una máquina virtual Linux.
+
+#### Paso 6 · Pon un límite
+Agrega `Reservar.java` a `mirar`, repite el Problema resuelto 4.4 y confirma `OOMKilled=true`.
 
 #### Resumen
-- Un **patrón** de largo `m` se busca en un texto de largo `n`.
-- La **búsqueda ingenua** cuesta `O(n · m)` en un **caso adversario**.
-- Un **borde** es un prefijo propio que también es sufijo.
-- La **tabla de fallos** guarda el borde más largo de cada prefijo del patrón y se construye en `O(m)`.
-- **KMP** no retrocede en el texto: cuesta `O(n + m)`.
-- En producción se usan `indexOf`, `contains` o `java.util.regex`; KMP explica por qué se puede buscar sin repetir trabajo.
+- Un **contenedor** es un proceso del equipo con vista aislada y límites; comparte el núcleo.
+- Una **imagen** es el molde de solo lectura; el **Dockerfile** es su receta y cada instrucción produce una **capa**.
+- Un **volumen** guarda datos fuera del contenedor; debe montarse en una carpeta que el usuario del contenedor pueda escribir.
+- Los **namespaces** dan al contenedor su propio PID 1 y su nombre de equipo; desde afuera se ve como un proceso más.
+- Un **cgroup** limita sus recursos; al superar la memoria, el núcleo lo termina con `SIGKILL` (código 137). La JVM lee ese límite y ajusta su heap para fallar antes con un `OutOfMemoryError`.
+- `USER` con un UID fijo evita que el proceso corra como `root`; una **variable de entorno** (`ENV`) le indica dónde guardar los datos.
 
 #### Ejercicio verificable 1
-Básico. ¿Qué devuelve `tablaFallos("ABAAB")`?
+Básico. Después de los dos `docker run` del Problema resuelto 4.2, ejecuta uno más con el mismo volumen. ¿Qué
+muestra?
 
-Respuesta esperada: `[0, 0, 1, 1, 2]`. En la posición 3, el `A` no extiende el borde `"A"` hacia `"AB"`; baja a 0 y
-vuelve a coincidir con la primera `A`.
+Respuesta esperada: `cálculos guardados=3`, con otro `host` y otra vez `pid=1 uid=10001`.
 
 #### Ejercicio verificable 2
-Intermedio. Ejecuta `kmp("RF-10RF-10RF-1", "RF-1", false)` y `busquedaIngenua` con los mismos datos. Compara
-posiciones y comparaciones.
+Intermedio. Ejecuta el contenedor con un volumen nuevo, `-v rutas-nuevo:/data`. ¿Qué número muestra y qué pasó
+con el volumen anterior?
 
-Respuesta esperada: ambas dan `[0, 5, 10]`; KMP hace 14 comparaciones y la ingenua 20. La tabla de `"RF-1"` es
-`[0, 0, 0, 0]`: sin bordes, KMP ahorra poco.
+Respuesta esperada: `cálculos guardados=1`. Docker creó un volumen vacío nuevo; `rutas-datos` sigue intacto con su
+cuenta, como muestra `docker volume ls`.
 
 #### Ejercicio verificable 3
-Reto. Demuestra que el conteo de la ingenua en el caso adversario es exactamente `(n - m + 1) · m` y comprueba la
-cifra de la salida.
+Reto. Ejecuta el contenedor con `--read-only` y el volumen `rutas-datos`. ¿Funciona? Luego, con `--read-only`,
+ejecuta un `Escribir.java` montado en `/mirar` que intente crear `/app/x.txt`, y lee el error.
 
-Respuesta esperada: en cada una de las `n - m + 1` posiciones, las 50 `A` coinciden y la diferencia o el éxito
-llega en el carácter 51: `m` comparaciones. `(20 001 - 51 + 1) · 51 = 19 951 · 51 = 1 017 501`.
+Respuesta esperada: funciona (`cálculos guardados` sube), porque solo escribe en el volumen y `java App.java`
+compila en memoria. Escribir en `/app` falla con
+`java.nio.file.FileSystemException: /app/x.txt: Read-only file system`. Un sistema de archivos de solo lectura limita
+el daño de un atacante.
 
 #### En el trabajo
-Los editores de texto, `grep` y los motores de bases de datos buscan cadenas todo el tiempo. Las herramientas de
-bioinformática buscan secuencias de ADN, que son textos largos con un alfabeto de solo cuatro letras y muchas
-repeticiones, un caso parecido al adversario. Los sistemas de detección de intrusos buscan miles de patrones a la
-vez con Aho-Corasick, una generalización de la tabla de fallos.
+En RutaFlow, cada servicio se publica como una imagen etiquetada y el mismo molde corre en pruebas y en producción.
+Los equipos de plataforma exigen usuario no `root`, volúmenes para los datos y límites de memoria en todos los
+contenedores. Un `OOMKilled` en el panel de monitoreo es una de las alertas más frecuentes de la guardia.
 
 </details>
 
-### Tema 5: Problemas intratables: P, NP y heurísticas · Intermedio · 60 min
+### Tema 5: Problemas clásicos de concurrencia: filósofos y lectores-escritores · Avanzado · 60 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- distinguir entre resolver un problema y verificar una solución, y ubicar un problema en P o en NP;
-- explicar qué significa que un problema sea NP-completo, con el problema del viajante como ejemplo;
-- medir el crecimiento factorial de la búsqueda exhaustiva y estimar cuándo deja de ser viable;
-- aplicar vecino más cercano y 2-opt, y medir su calidad contra la ruta exacta.
+- reproducir un interbloqueo real con la cena de los filósofos y detectarlo sin colgar el programa;
+- eliminarlo imponiendo un orden global de recursos y explicar qué condición rompe;
+- permitir lecturas simultáneas con exclusión de escritores (lectores-escritores);
+- medir la inanición de un escritor y proponer cómo evitarla.
 
-**Conceptos clave:** problema de decisión, clase P, certificado, clase NP, NP-completo, problema del viajante, heurística, 2-opt
+**Conceptos clave:** interbloqueo, espera circular, orden global de recursos, hilo daemon, lectores-escritores, inanición
 
 #### El problema
-Un conductor de RutaFlow sale del depósito, visita nueve paradas y vuelve. El equipo prueba todos los órdenes
-posibles y obtiene la ruta perfecta en menos de un segundo. El lunes llegan 19 paradas y el programa no
-termina. Nadie encuentra un error en el código. ¿Qué pasó y qué se hace cuando la respuesta exacta es imposible
-de calcular a tiempo?
+Cinco mensajeros de RutaFlow se sientan en círculo y comparten cinco radios, una entre cada par. Para coordinar una
+entrega, cada uno necesita las dos radios a su lado. Si todos toman la de su izquierda al mismo tiempo, todos
+esperan la de la derecha para siempre. El programa no falla ni avisa: simplemente se queda quieto.
 
-El **algoritmo voraz** y la **programación dinámica** son del Módulo 2, Tema 8; la **notación O grande**, del
-Módulo 2, Tema 4. La **matriz de distancias** es una lista de listas: `d[a][b]` son los km de `a` a `b`.
+Además, el tablero de estados lo consultan muchos a la vez, pero solo uno debe cambiarlo. ¿Cómo dejas leer a
+muchos sin que un cambio a medias se vea?
+
+Este tema usa **hilo**, **cerrojo**, **sección crítica** y **condición de carrera** del Tema 2 de este módulo, y el
+**código de salida** (Módulo 0, Tema 4).
 
 #### Glosario del tema
 
-**problema de decisión**
-- **Definición técnica:** problema cuya respuesta es solo sí o no; las clases P y NP se definen sobre este tipo de problemas.
-- **En palabras sencillas:** una pregunta de sí o no, como «¿hay una ruta de 22 km o menos?».
-- **Dónde se rompe la comparación:** a RutaFlow le interesa la mejor ruta, no un sí o un no; pero si sabes responder la pregunta para cada límite, encuentras el óptimo.
-- **Ejemplo:** «¿existe una ruta que visite las 4 paradas y vuelva con 22 km o menos?» → sí.
-- **Error típico:** comparar la dificultad de un problema de optimización con uno de decisión sin convertirlos al mismo formato.
+**interbloqueo (deadlock)**
+- **Definición técnica:** situación en la que un grupo de hilos o procesos espera indefinidamente, porque cada uno retiene un recurso que otro del grupo necesita.
+- **En palabras sencillas:** cuatro carros en un cruce, cada uno esperando a que pase el de su derecha.
+- **Dónde se rompe la comparación:** en el cruce alguien termina cediendo; los hilos nunca ceden por su cuenta.
+- **Ejemplo:** `FilosofosBloqueo.java` termina con `rondas=[0, 0, 0, 0, 0] hilos bloqueados=5`.
+- **Error típico:** buscar un mensaje de error: un interbloqueo no imprime nada; el programa simplemente deja de avanzar. En Java, `jcmd PID Thread.print` sí lo detecta y lo describe.
 
-**clase P**
-- **Definición técnica:** conjunto de problemas de decisión que un algoritmo resuelve en tiempo polinomial, `O(n^k)` para alguna constante `k`.
-- **En palabras sencillas:** problemas que se resuelven rápido incluso con muchos datos.
-- **Dónde se rompe la comparación:** un `O(n^10)` está en P y en la práctica es lentísimo; «polinomial» es una frontera teórica.
-- **Ejemplo:** «¿hay ruta de Deposito a Bosa en 30 minutos o menos?» se responde con Dijkstra en `O((V + A) log V)`.
-- **Error típico:** creer que P significa «problemas pequeños»; significa que el tiempo crece como un polinomio.
+**espera circular**
+- **Definición técnica:** cadena cerrada de esperas: A espera un recurso de B, B uno de C… y el último, uno de A. Es una de las cuatro condiciones necesarias del interbloqueo, junto con exclusión mutua, retener y esperar, y no expropiación.
+- **En palabras sencillas:** una ronda en la que cada persona mira la mano de la siguiente.
+- **Dónde se rompe la comparación:** basta con que una persona mire en otra dirección para que la ronda se rompa.
+- **Ejemplo:** mensajero 0 retiene la radio 0 y espera la 1; el 4 retiene la 4 y espera la 0.
+- **Error típico:** agregar más cerrojos para «proteger mejor»: cada lock nuevo es otra oportunidad de cerrar un círculo.
 
-**certificado**
-- **Definición técnica:** dato que acompaña a una respuesta «sí» y permite comprobarla en tiempo polinomial.
-- **En palabras sencillas:** la prueba que te muestran: no tienes que encontrarla, solo revisarla.
-- **Dónde se rompe la comparación:** un certificado prueba el «sí», pero no existe uno corto que pruebe en general el «no».
-- **Ejemplo:** la ruta `Deposito -> Kennedy -> Bosa -> Usaquen -> Chapinero -> Deposito` prueba que existe una de 22 km.
-- **Error típico:** confundir verificar con encontrar: revisar la ruta es `O(n)`, encontrarla puede ser exponencial.
+**orden global de recursos**
+- **Definición técnica:** regla que numera los recursos y obliga a todo hilo a adquirirlos en orden creciente; con ella no puede formarse una espera circular.
+- **En palabras sencillas:** todos toman primero la radio con el número menor; nadie puede quedar mirando hacia atrás.
+- **Dónde se rompe la comparación:** solo funciona si **todos** los hilos respetan el orden; uno que no lo haga rompe la garantía.
+- **Ejemplo:** `int primero = Math.min(izquierda, derecha), segundo = Math.max(izquierda, derecha);` dio `rondas por mensajero=[50, 50, 50, 50, 50]`.
+- **Error típico:** ordenar por nombre en un módulo y por número en otro: dos órdenes distintos vuelven a permitir el círculo.
 
-**clase NP**
-- **Definición técnica:** conjunto de problemas de decisión cuyas respuestas «sí» tienen un certificado verificable en tiempo polinomial (*nondeterministic polynomial*).
-- **En palabras sencillas:** problemas donde comprobar una solución que te dan es fácil, aunque encontrarla pueda ser difícil.
-- **Dónde se rompe la comparación:** NP **no** significa «no polinomial»; todo problema de P también está en NP.
-- **Ejemplo:** la pregunta del viajante con un límite está en NP: `verificar` revisa la ruta en `O(n)`.
-- **Error típico:** decir «este problema es NP» como sinónimo de «es imposible»; muchos problemas de NP son fáciles.
+**hilo daemon**
+- **Definición técnica:** hilo marcado con `setDaemon(true)` antes de arrancarlo; la JVM no espera a que termine para cerrar el programa.
+- **En palabras sencillas:** un ayudante que se va a casa cuando cierra la tienda, haya terminado o no.
+- **Dónde se rompe la comparación:** el ayudante recoge sus cosas; un hilo daemon se corta sin limpiar nada.
+- **Ejemplo:** en `FilosofosBloqueo.java`, los hilos bloqueados son daemon y el programa termina con código 0.
+- **Error típico:** usar hilos daemon para escribir archivos: el programa puede cerrar a mitad de una escritura.
 
-**NP-completo**
-- **Definición técnica:** problema que está en NP y al que se puede reducir en tiempo polinomial cualquier otro problema de NP; si uno se resolviera en tiempo polinomial, todos los de NP también.
-- **En palabras sencillas:** los más difíciles de NP: resolver rápido uno de ellos sería resolver rápido todos.
-- **Dónde se rompe la comparación:** nadie ha demostrado que sean imposibles de resolver rápido; es la pregunta abierta «¿P = NP?».
-- **Ejemplo:** el viajante en versión de decisión, SAT y la mochila en versión de decisión son NP-completos.
-- **Error típico:** concluir «no hay nada que hacer»: se resuelven casos pequeños exactos y casos grandes con heurísticas.
+**lectores-escritores**
+- **Definición técnica:** problema clásico de sincronización: muchos lectores pueden acceder a la vez a un dato, pero un escritor necesita acceso exclusivo, sin lectores ni otros escritores.
+- **En palabras sencillas:** muchos pueden mirar el tablero a la vez; para cambiarlo, el tablero debe quedar solo.
+- **Dónde se rompe la comparación:** en la vida real alguien avisa «voy a escribir»; aquí debes programar ese aviso.
+- **Ejemplo:** el `Tablero` de `ConcurrenciaClasica.java` alcanzó `Lectores simultáneos máximos: 8`.
+- **Error típico:** proteger cada lectura con el mismo cerrojo del escritor: es correcto, pero los lectores hacen fila sin necesidad.
 
-**problema del viajante**
-- **Definición técnica:** dado un conjunto de ciudades y sus distancias, encontrar el recorrido de menor longitud que visita cada ciudad una vez y vuelve al inicio (*traveling salesman problem*, TSP).
-- **En palabras sencillas:** el orden de entregas que hace recorrer menos kilómetros al conductor.
-- **Dónde se rompe la comparación:** en la calle hay ventanas horarias, capacidad del vehículo y tráfico; el TSP básico no las incluye.
-- **Ejemplo:** con 10 paradas y el depósito fijo hay `9! = 362 880` órdenes posibles.
-- **Error típico:** confundirlo con Dijkstra: Dijkstra va de un punto a otro; el viajante debe pasar por **todos**.
-
-**heurística**
-- **Definición técnica:** método que encuentra una solución buena en tiempo razonable, sin garantizar que sea óptima.
-- **En palabras sencillas:** una regla práctica que casi siempre funciona bien, como «ve siempre a la parada más cercana».
-- **Dónde se rompe la comparación:** «buena» se mide: sin comparar contra el óptimo o contra una cota, no sabes cuánto pierdes.
-- **Ejemplo:** el vecino más cercano da 24 km donde el óptimo es 22 km: 9 % más.
-- **Error típico:** presentar el resultado de una heurística como «la ruta óptima».
-
-**2-opt**
-- **Definición técnica:** heurística de búsqueda local para el viajante que elige dos tramos de la ruta, invierte el segmento entre ellos y acepta el cambio si la longitud baja; repite hasta que ninguna inversión mejore.
-- **En palabras sencillas:** buscar en la ruta dos tramos que se cruzan y «desenredarlos».
-- **Dónde se rompe la comparación:** al terminar, ninguna inversión mejora, pero puede existir una ruta mejor que requiera cambios más grandes: es un óptimo local.
-- **Ejemplo:** invertir las posiciones 3 y 4 cambia `… Chapinero -> Usaquen …` por `… Usaquen -> Chapinero …` y baja de 24 a 22 km.
-- **Error típico:** invertir un segmento que incluye el depósito: la ruta deja de empezar y terminar en él.
+**inanición (starvation)**
+- **Definición técnica:** situación en la que un hilo listo para avanzar nunca obtiene el recurso, porque otros lo obtienen siempre antes que él.
+- **En palabras sencillas:** quedarte en la fila mientras otros se cuelan una y otra vez.
+- **Dónde se rompe la comparación:** a diferencia del interbloqueo, el sistema sí avanza; solo uno se queda atrás.
+- **Ejemplo:** en `Inanicion.java`, el escritor esperó `0.95 s`, casi todo el tiempo que hubo lectores.
+- **Error típico:** confundirla con lentitud general: el resto del sistema responde bien y solo una operación tarda.
 
 #### CÓMO FUNCIONA
-**Paso 1: contar los órdenes.** Con el depósito fijo y `n - 1` paradas, hay `(n - 1)!` órdenes. Cada uno se suma
-en `O(n)`. La búsqueda exhaustiva cuesta `O(n!)`.
+Un interbloqueo necesita cuatro condiciones a la vez: exclusión mutua (un cerrojo lo tiene uno solo), retener y
+esperar (tienes uno y pides otro), no expropiación (nadie te lo quita) y espera circular. Rompe cualquiera y
+desaparece. La más fácil de romper en código es la espera circular: si todos piden los recursos en el mismo orden,
+el último de la cadena nunca puede esperar al primero.
 
-| Puntos `n` | Órdenes `(n - 1)!` |
-|---|---|
-| 6 | 120 |
-| 10 | 362 880 |
-| 12 | 39 916 800 |
-| 15 | 87 178 291 200 |
-| 20 | 121 645 100 408 832 000 |
-
-**Paso 2: verificar es fácil.** Dada una ruta y un límite, basta revisar que empieza y termina en el depósito,
-que visita cada parada una vez y que su suma no pasa el límite. Es `O(n)`. Por eso el viajante de decisión está en
-NP. Además es NP-completo: no se conoce ningún algoritmo polinomial para él.
-
-**Paso 3: vecino más cercano.** Desde el punto actual, ve a la parada pendiente más cercana. Son `n` pasos y cada
-uno revisa hasta `n` candidatos: `O(n²)`.
-
-| Paso | Desde | Parada pendiente más cercana | Km | Ruta acumulada |
-|---|---|---|---|---|
-| 1 | Deposito | Kennedy | 2 | Dep → Ken |
-| 2 | Kennedy | Bosa | 3 | Dep → Ken → Bos |
-| 3 | Bosa | Chapinero | 7 | … → Cha |
-| 4 | Chapinero | Usaquén | 3 | … → Usa |
-| 5 | Usaquén | vuelve al depósito | 9 | total 24 km |
-
-**Paso 4: 2-opt.** Prueba cada par de posiciones `i < j` sin tocar el depósito. Invierte `ruta[i..j]` y mide.
-Si baja, acepta y sigue buscando. Cada pasada revisa `O(n²)` pares y mide cada ruta en `O(n)`: `O(n³)` por pasada.
-
-| Ruta antes | Inversión | Ruta después | Km |
-|---|---|---|---|
-| Dep, Ken, Bos, **Cha, Usa**, Dep | posiciones 3..4 | Dep, Ken, Bos, **Usa, Cha**, Dep | 24 → 22 |
-
-Bosa → Chapinero (7) más Usaquén → Depósito (9) suman 16. Bosa → Usaquén (9) más Chapinero → Depósito (5) suman 14.
-Por eso baja 2 km.
+En lectores-escritores, un contador de lectores protegido por un cerrojo propio decide quién bloquea al escritor: el
+primer lector que entra toma el permiso de escritura y el último que sale lo suelta.
 
 ```mermaid
-flowchart TD
-    Q["¿cuántas paradas?"] --> S{"n <= 10"}
-    S -- sí --> E["búsqueda exacta: (n-1)! órdenes, óptimo garantizado"]
-    S -- no --> H["vecino más cercano: O(n²)"]
-    H --> O["2-opt: desenreda cruces"]
-    O --> M["medir contra el óptimo en casos pequeños"]
-    E --> M
+flowchart LR
+    M0["mensajero 0"] -- tiene --> R0["radio 0"]
+    M0 -. espera .-> R1["radio 1"]
+    M1["mensajero 1"] -- tiene --> R1
+    M1 -. espera .-> R2["radio 2"]
+    M4["mensajero 4"] -- tiene --> R4["radio 4"]
+    M4 -. espera .-> R0
+    FIX["orden global: el mensajero 4 pide primero la radio 0"] -.->|rompe el círculo| M4
 ```
 
 #### Problema resuelto 5.1
-Construye la ruta de cinco puntos con vecino más cercano, mejórala con 2-opt y verifica el certificado.
+Reproduce el interbloqueo de los cinco mensajeros y detéctalo sin que el programa se quede colgado.
 
 **Razonamiento:**
-1. Las distancias salen de coordenadas en km: la línea recta redondeada al km.
-2. `vecinoMasCercano` imprime cada decisión para compararla con la tabla del Paso 3.
-3. `dosOpt` imprime cada inversión aceptada, como en la tabla del Paso 4.
-4. `verificar` es el algoritmo polinomial que comprueba un certificado contra un límite.
+1. Cinco `ReentrantLock` representan las cinco radios; el mensajero `i` usa la `i` y la `(i + 1) % 5`.
+2. Cada uno toma la izquierda, espera un instante y pide la derecha: la pausa asegura que todos tengan una.
+3. `join(2000)` deja de esperar a los dos segundos; `isAlive()` dice cuántos siguen atascados.
+4. Los hilos son daemon para que el programa pueda terminar aunque ellos sigan bloqueados.
+5. Cada hilo lleva un nombre (`mensajero-0`…); así se reconoce en las herramientas de diagnóstico.
 
 ```java
-// Heuristica.java — vecino más cercano y mejora 2-opt sobre cinco puntos de RutaFlow
-final List<String> nombres = List.of("Deposito", "Bosa", "Kennedy", "Chapinero", "Usaquen");
-final int[][] coordenadas = {{2, 9}, {1, 4}, {1, 7}, {7, 7}, {10, 6}};   // posición en km sobre un plano
-final int[][] d = distancias(coordenadas);
+// FilosofosBloqueo.java — cinco mensajeros toman primero la radio izquierda y luego la derecha
+import java.util.concurrent.locks.ReentrantLock;
 
-int[][] distancias(int[][] p) {                      // distancia en línea recta, redondeada al km
-    int[][] m = new int[p.length][p.length];
-    for (int a = 0; a < p.length; a++)
-        for (int b = 0; b < p.length; b++)
-            m[a][b] = (int) Math.round(Math.hypot(p[a][0] - p[b][0], p[a][1] - p[b][1]));
-    return m;
-}
+final int N = 5;
+final ReentrantLock[] radios = new ReentrantLock[N];
+final int[] rondas = new int[N];
 
-int costo(List<Integer> ruta) {
-    int total = 0;
-    for (int i = 0; i + 1 < ruta.size(); i++) total += d[ruta.get(i)][ruta.get(i + 1)];
-    return total;
-}
-
-List<Integer> vecinoMasCercano() {
-    List<Integer> ruta = new ArrayList<>(List.of(0));
-    TreeSet<Integer> pendientes = new TreeSet<>();
-    for (int i = 1; i < d.length; i++) pendientes.add(i);
-    while (!pendientes.isEmpty()) {
-        int actual = ruta.getLast(), siguiente = -1;
-        for (int c : pendientes) {                   // en orden: en un empate gana el menor índice
-            if (siguiente == -1 || d[actual][c] < d[actual][siguiente]) siguiente = c;
+void mensajero(int i) {
+    int izquierda = i, derecha = (i + 1) % N;
+    radios[izquierda].lock();
+    try {
+        dormir(100);                         // todos alcanzan a tomar su radio izquierda
+        radios[derecha].lock();
+        try {
+            rondas[i]++;
+        } finally {
+            radios[derecha].unlock();
         }
-        IO.println("  desde %-9s va a %-9s (%d km)".formatted(nombres.get(actual), nombres.get(siguiente), d[actual][siguiente]));
-        ruta.add(siguiente);
-        pendientes.remove(siguiente);
+    } finally {
+        radios[izquierda].unlock();
     }
-    ruta.add(0);                                     // vuelve al depósito
-    return ruta;
 }
 
-List<Integer> invertir(List<Integer> ruta, int i, int j) {
-    List<Integer> nueva = new ArrayList<>(ruta);
-    Collections.reverse(nueva.subList(i, j + 1));    // invierte el tramo i..j
-    return nueva;
-}
-
-List<Integer> dosOpt(List<Integer> ruta) {
-    boolean mejoro = true;
-    while (mejoro) {
-        mejoro = false;
-        for (int i = 1; i < ruta.size() - 2; i++) {
-            for (int j = i + 1; j < ruta.size() - 1; j++) {
-                List<Integer> nueva = invertir(ruta, i, j);
-                if (costo(nueva) < costo(ruta)) {
-                    IO.println("  invierte posiciones %d..%d: %d -> %d km".formatted(i, j, costo(ruta), costo(nueva)));
-                    ruta = nueva;
-                    mejoro = true;
-                }
-            }
-        }
+void dormir(long milisegundos) {
+    try {
+        Thread.sleep(milisegundos);
+    } catch (InterruptedException error) {
+        Thread.currentThread().interrupt();
     }
-    return ruta;
 }
 
-boolean verificar(List<Integer> ruta, int limite) {
-    // comprobar un certificado es rápido: O(n)
-    List<Integer> interior = ruta.subList(1, ruta.size() - 1).stream().sorted().toList();
-    boolean visitaTodo = interior.equals(IntStream.range(1, d.length).boxed().toList());
-    return ruta.getFirst() == 0 && ruta.getLast() == 0 && visitaTodo && costo(ruta) <= limite;
-}
-
-String mostrar(List<Integer> ruta) {
-    return ruta.stream().map(nombres::get).collect(Collectors.joining(" -> ")) + " = " + costo(ruta) + " km";
-}
-
-void main() {
-    IO.println("Vecino más cercano:");
-    List<Integer> inicial = vecinoMasCercano();
-    IO.println("  " + mostrar(inicial));
-    IO.println("2-opt:");
-    List<Integer> mejorada = dosOpt(inicial);
-    IO.println("  " + mostrar(mejorada));
-    IO.println("¿ruta de 22 km o menos? " + verificar(mejorada, 22) + " | ¿de 21 o menos? " + verificar(mejorada, 21));
+void main() throws InterruptedException {
+    for (int i = 0; i < N; i++) radios[i] = new ReentrantLock();
+    List<Thread> hilos = new ArrayList<>();
+    for (int i = 0; i < N; i++) {
+        final int numero = i;
+        Thread hilo = new Thread(() -> mensajero(numero), "mensajero-" + i);
+        hilo.setDaemon(true);
+        hilos.add(hilo);
+    }
+    for (Thread h : hilos) h.start();
+    for (Thread h : hilos) h.join(2000);
+    long bloqueados = hilos.stream().filter(Thread::isAlive).count();
+    IO.println("rondas=" + Arrays.toString(rondas) + " hilos bloqueados=" + bloqueados);
 }
 ```
 
+Sin daemon (archivo `FilosofosColgado.java`, idéntico salvo la línea `hilo.setDaemon(true);`), el programa no termina
+nunca. `timeout 5` lo detiene a los cinco segundos. Y mientras sigue colgado, `jcmd`, una herramienta del JDK, le pide
+a la JVM un informe de sus hilos:
+
 ```text
-$ java Heuristica.java
-Vecino más cercano:
-  desde Deposito  va a Kennedy   (2 km)
-  desde Kennedy   va a Bosa      (3 km)
-  desde Bosa      va a Chapinero (7 km)
-  desde Chapinero va a Usaquen   (3 km)
-  Deposito -> Kennedy -> Bosa -> Chapinero -> Usaquen -> Deposito = 24 km
-2-opt:
-  invierte posiciones 3..4: 24 -> 22 km
-  Deposito -> Kennedy -> Bosa -> Usaquen -> Chapinero -> Deposito = 22 km
-¿ruta de 22 km o menos? true | ¿de 21 o menos? false
+$ java FilosofosBloqueo.java
+rondas=[0, 0, 0, 0, 0] hilos bloqueados=5
+$ echo $?
+0
+$ timeout 5 java FilosofosColgado.java
+$ echo $?
+124
+$ java FilosofosColgado.java &
+[1] 15408
+$ PID=$!
+$ sleep 4
+$ jcmd "$PID" Thread.print | grep -A 12 'Found one Java-level deadlock'
+Found one Java-level deadlock:
+=============================
+"mensajero-0":
+  waiting for ownable synchronizer 0x00000000a3e24380, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
+  which is held by "mensajero-1"
+
+"mensajero-1":
+  waiting for ownable synchronizer 0x00000000a3e243b0, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
+  which is held by "mensajero-2"
+
+"mensajero-2":
+  waiting for ownable synchronizer 0x00000000a3e243e0, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
+  which is held by "mensajero-3"
+$ kill -KILL "$PID"
 ```
 
 **Explicación por partes.**
-- Líneas 4–12: la matriz `d` se calcula una vez; `Math.hypot` da la distancia en línea recta y `Math.round` la redondea al km.
-- Líneas 14–18: el costo suma los tramos: cada punto con el siguiente.
-- Líneas 26–28: el `TreeSet` recorre las paradas pendientes de menor a mayor índice; con `<` estricto, en un empate de km gana la primera.
-- Línea 39: `Collections.reverse` sobre una `subList` invierte el tramo dentro de la copia; los lados quedan igual.
-- Líneas 47–48: `i` empieza en 1 y `j` termina antes del último: el depósito nunca se mueve.
-- Líneas 61–66: verificar es `O(n)`: ordenar unos pocos índices y una suma.
-- Salida: el certificado prueba que hay una ruta de 22 km; responder «no» para 21 km exige otro argumento.
+- Línea 9: el mensajero 4 usa la radio 4 y la `(4 + 1) % 5 = 0`; así se cierra el círculo.
+- Líneas 10–13: con la pausa de la línea 12, los cinco tienen su radio izquierda antes de pedir la derecha.
+- Líneas 37–38: el hilo se crea con nombre y se marca como daemon antes de `start()`.
+- Línea 42: `join(2000)` vuelve aunque el hilo no haya terminado; con cinco hilos atascados, `main` espera 2 s por cada uno.
+- Línea 43: `isAlive()` vale `true` para los cinco: ninguno completó una ronda.
+- `124` es el código que usa `timeout` para decir «lo detuve yo».
+- `jcmd PID Thread.print` imprime la pila de cada hilo y, al final, el análisis de la JVM: `Found one Java-level deadlock`, con quién espera a quién. La salida sigue con los mensajeros 3 y 4 y cierra el círculo.
+
+> **Error común.** Esperar una traza de pila de un interbloqueo. No hay ninguna: la terminal queda quieta y `echo $?`
+> no se puede consultar hasta que alguien detiene el proceso. Si un programa concurrente deja de imprimir sin
+> error, sospecha primero un interbloqueo.
+
+> **Prevenir errores.** En pruebas de código concurrente, usa siempre `join(milisegundos)` y verifica `isAlive()`.
+> Una prueba que se cuelga no informa nada; una que falla por tiempo te dice dónde mirar.
 
 #### Problema resuelto 5.2
-Mide la búsqueda exacta con 6, 8 y 10 puntos al azar, compara la heurística y estima el tiempo para 15 y 20.
+Elimina el interbloqueo con un orden global de recursos y permite que muchos lean el tablero de estados a la vez,
+con un escritor exclusivo.
 
 **Razonamiento:**
-1. `siguientePermutacion` recorre los `(n - 1)!` órdenes de las paradas sin guardarlos; el depósito es el punto 0.
-2. Se mide el tiempo de la exacta y se divide entre `9!` para obtener el costo de un orden.
-3. Multiplicar ese costo por `(n - 1)!` da una estimación para tamaños que no se pueden ejecutar.
+1. Si cada mensajero toma primero la radio de menor número, el mensajero 4 pide la 0 antes que la 4 y el círculo no se cierra.
+2. Para medir que funciona, cada mensajero hace 50 rondas; todas deben completarse y ningún hilo debe quedar vivo.
+3. El tablero usa dos piezas: un `ReentrantLock` protege el contador de lectores y un `Semaphore` de un permiso da
+   exclusión a la escritura.
+4. El primer lector toma el permiso de escritura; el último lo devuelve. Pueden ser hilos distintos, y por eso se usa
+   un semáforo: un `ReentrantLock` solo puede liberarlo el hilo que lo tomó.
+5. El `Tablero` va en su propio archivo porque el Problema resuelto 5.3 lo reutiliza.
 
 ```java
-// NpRutas.java — la ruta exacta crece en factorial; la heurística no
-int[][] puntosDeEntrega(int n, long semilla) {
-    Random azar = new Random(semilla);
-    int[][] p = new int[n][2];
-    for (int[] punto : p) {
-        punto[0] = azar.nextInt(0, 101);
-        punto[1] = azar.nextInt(0, 101);
-    }
-    int[][] d = new int[n][n];
-    for (int a = 0; a < n; a++)
-        for (int b = 0; b < n; b++)
-            d[a][b] = (int) Math.round(Math.hypot(p[a][0] - p[b][0], p[a][1] - p[b][1]));
-    return d;
-}
+// ConcurrenciaClasica.java — filósofos con orden global y tablero de lectores y escritores
+import java.util.concurrent.locks.ReentrantLock;
 
-int costo(int[] ruta, int[][] d) {
-    int total = 0;
-    for (int i = 0; i + 1 < ruta.length; i++) total += d[ruta[i]][ruta[i + 1]];
-    return total;
-}
+final int N = 5;
+final ReentrantLock[] radios = new ReentrantLock[N];
+final int[] comidas = new int[N];
 
-/** Pasa al siguiente orden en orden lexicográfico; devuelve false después del último. */
-boolean siguientePermutacion(int[] a) {
-    int i = a.length - 2;
-    while (i >= 0 && a[i] >= a[i + 1]) i--;
-    if (i < 0) return false;
-    int j = a.length - 1;
-    while (a[j] <= a[i]) j--;
-    int t = a[i]; a[i] = a[j]; a[j] = t;
-    for (int x = i + 1, y = a.length - 1; x < y; x++, y--) {
-        t = a[x]; a[x] = a[y]; a[y] = t;
-    }
-    return true;
-}
-
-int[] exacta(int[][] d) {
-    int n = d.length;
-    int[] orden = IntStream.range(1, n).toArray();   // empieza en el orden 1, 2, …, n-1
-    int[] mejor = null;
-    int mejorCosto = Integer.MAX_VALUE;
-    do {                                             // (n-1)! órdenes posibles
-        int[] ruta = new int[n + 1];                 // ruta[0] y ruta[n] quedan en 0: el depósito
-        System.arraycopy(orden, 0, ruta, 1, n - 1);
-        int c = costo(ruta, d);
-        if (c < mejorCosto) {
-            mejor = ruta;
-            mejorCosto = c;
-        }
-    } while (siguientePermutacion(orden));
-    return mejor;
-}
-
-int[] vecinoMasCercano(int[][] d) {
-    int n = d.length;
-    int[] ruta = new int[n + 1];
-    boolean[] visitado = new boolean[n];
-    visitado[0] = true;
-    for (int paso = 1; paso < n; paso++) {
-        int actual = ruta[paso - 1], siguiente = -1;
-        for (int c = 1; c < n; c++) {
-            if (!visitado[c] && (siguiente == -1 || d[actual][c] < d[actual][siguiente])) siguiente = c;
-        }
-        ruta[paso] = siguiente;
-        visitado[siguiente] = true;
-    }
-    return ruta;                                     // ruta[n] es 0: vuelve al depósito
-}
-
-int[] dosOpt(int[] ruta, int[][] d) {
-    boolean mejoro = true;
-    while (mejoro) {
-        mejoro = false;
-        for (int i = 1; i < ruta.length - 2; i++) {
-            for (int j = i + 1; j < ruta.length - 1; j++) {
-                int[] nueva = ruta.clone();
-                for (int x = i, y = j; x < y; x++, y--) {
-                    int t = nueva[x]; nueva[x] = nueva[y]; nueva[y] = t;
-                }
-                if (costo(nueva, d) < costo(ruta, d)) {
-                    ruta = nueva;
-                    mejoro = true;
-                }
+void mensajero(int i) {
+    int izquierda = i, derecha = (i + 1) % N;
+    // Orden global de recursos: siempre tomar primero el de menor número rompe la espera circular
+    int primero = Math.min(izquierda, derecha), segundo = Math.max(izquierda, derecha);
+    for (int ronda = 0; ronda < 50; ronda++) {
+        radios[primero].lock();
+        try {
+            dormir(1);                           // tiene una radio en la mano y espera la otra
+            radios[segundo].lock();
+            try {
+                comidas[i]++;
+            } finally {
+                radios[segundo].unlock();
             }
+        } finally {
+            radios[primero].unlock();
         }
     }
-    return ruta;
 }
 
-long factorial(int n) {
-    long r = 1;
-    for (int i = 2; i <= n; i++) r *= i;
-    return r;
-}
-
-void main() {
-    IO.println(" n  órdenes    exacta   tiempo     vecino  +2-opt");
-    double ms = 0;
-    for (int n : new int[] {6, 8, 10}) {
-        int[][] d = puntosDeEntrega(n, 1);
-        long inicio = System.nanoTime();
-        int optima = costo(exacta(d), d);
-        ms = (System.nanoTime() - inicio) / 1e6;
-        int[] vecino = vecinoMasCercano(d);
-        int[] mejorada = dosOpt(vecino, d);
-        IO.println(String.format(Locale.ROOT, "%2d %,8d %8d %8.1f ms %6d %7d",
-                n, factorial(n - 1), optima, ms, costo(vecino, d), costo(mejorada, d)));
+void dormir(long milisegundos) {
+    try {
+        Thread.sleep(milisegundos);
+    } catch (InterruptedException error) {
+        Thread.currentThread().interrupt();
     }
-    double porOrden = ms / factorial(9);             // costo medido de un orden con n=10
-    for (int n : new int[] {15, 20}) {
-        double dias = porOrden * factorial(n - 1) / 1000 / 3600 / 24;
-        IO.println(String.format(Locale.ROOT, "estimado exacta n=%d: %,.1f días", n, dias));
+}
+
+void main() throws InterruptedException {
+    for (int i = 0; i < N; i++) radios[i] = new ReentrantLock();
+    List<Thread> hilos = new ArrayList<>();
+    for (int i = 0; i < N; i++) {
+        final int numero = i;
+        hilos.add(new Thread(() -> mensajero(numero)));
+    }
+    for (Thread h : hilos) h.start();
+    for (Thread h : hilos) h.join(3000);
+    long vivos = hilos.stream().filter(Thread::isAlive).count();
+    IO.println("Filósofos: rondas por mensajero=" + Arrays.toString(comidas) + ", hilos bloqueados=" + vivos);
+
+    Tablero tablero = new Tablero();
+    List<Thread> lectores = new ArrayList<>();
+    for (int i = 0; i < 8; i++) {
+        lectores.add(Thread.ofPlatform().unstarted(() -> {
+            try {
+                tablero.leer("BO-1");
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+            }
+        }));
+    }
+    for (Thread h : lectores) h.start();
+    for (Thread h : lectores) h.join();
+    tablero.escribir("BO-1", "entregado");
+    IO.println("Lectores simultáneos máximos: " + tablero.maxSimultaneos + ", estado final: " + tablero.leer("BO-1"));
+}
+```
+
+```java
+// Tablero.java — muchos leen el tablero a la vez, uno solo escribe
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.locks.ReentrantLock;
+
+class Tablero {
+    private final Map<String, String> datos = new HashMap<>(Map.of("BO-1", "en ruta"));
+    private int lectores = 0;
+    private final ReentrantLock mutex = new ReentrantLock();       // protege el contador de lectores
+    private final Semaphore escritura = new Semaphore(1);          // exclusión para escritores
+    int maxSimultaneos = 0;
+
+    String leer(String guia) throws InterruptedException {
+        mutex.lock();
+        try {
+            lectores++;
+            if (lectores == 1) escritura.acquire();                // el primer lector bloquea escritores
+            maxSimultaneos = Math.max(maxSimultaneos, lectores);
+        } finally {
+            mutex.unlock();
+        }
+        Thread.sleep(10);
+        String valor = datos.get(guia);
+        mutex.lock();
+        try {
+            lectores--;
+            if (lectores == 0) escritura.release();                // el último lector libera
+        } finally {
+            mutex.unlock();
+        }
+        return valor;
+    }
+
+    void escribir(String guia, String estado) throws InterruptedException {
+        escritura.acquire();
+        try {
+            datos.put(guia, estado);
+        } finally {
+            escritura.release();
+        }
     }
 }
 ```
 
 ```text
-$ java NpRutas.java
- n  órdenes    exacta   tiempo     vecino  +2-opt
- 6      120      250      1.1 ms    271     269
- 8    5,040      271      1.1 ms    300     288
-10  362,880      275     37.4 ms    345     275
-estimado exacta n=15: 0.1 días
-estimado exacta n=20: 144,934.0 días
+$ java ConcurrenciaClasica.java
+Filósofos: rondas por mensajero=[50, 50, 50, 50, 50], hilos bloqueados=0
+Lectores simultáneos máximos: 8, estado final: entregado
 ```
 
 **Explicación por partes.**
-- Líneas 23–34: `siguientePermutacion` transforma el arreglo en el siguiente orden lexicográfico, en el mismo
-  arreglo: así se recorren millones de órdenes sin guardarlos todos en memoria. Devuelve `false` tras el último.
-- Línea 40: `Integer.MAX_VALUE` hace de infinito; la primera ruta siempre lo mejora.
-- Líneas 41–49: un `do … while` revisa el orden inicial y después cada siguiente, y guarda el más corto.
-- Línea 108: estima con el tiempo medido para `n = 10`; la línea 110 pasa de milisegundos a días.
-- Salida: de 8 a 10 puntos los órdenes se multiplican por 72. El tiempo creció menos (34 veces) porque, en Java, las
-  primeras mediciones incluyen a la JVM optimizando el código (Módulo 6, Tema 4): la estimación es solo un orden de
-  magnitud, y aun así habla de siglos para 20 puntos.
-- Salida: el vecino más cercano quedó entre 8 % y 25 % por encima del óptimo. 2-opt alcanzó el óptimo con 10
-  puntos, pero no con 6 ni con 8: se quedó en un óptimo local, 8 % y 6 % por encima.
+- `ConcurrenciaClasica.java`, línea 11: para el mensajero 4, `Math.min(4, 0)` es 0: pide primero la radio 0, igual que el mensajero 0. Uno de los dos espera sin retener nada.
+- Líneas 12–25: 50 rondas con una radio en la mano y la pausa que antes causaba el bloqueo; ahora todas terminan.
+- Líneas 51–57: `Thread.ofPlatform().unstarted(...)` crea cada lector sin arrancarlo; el `try` atiende la `InterruptedException` de `leer`.
+- `Tablero.java`, línea 10: `mutex` protege `lectores`, que es memoria compartida, igual que en el Tema 2.
+- Líneas 15–21: el primer lector toma el permiso de `escritura`; mientras haya lectores, `escribir` espera en la línea 36.
+- Líneas 25–31: el último lector en salir devuelve el permiso. Ocho lectores estuvieron adentro a la vez.
+- `ConcurrenciaClasica.java`, línea 61: el escritor cambia el estado cuando ya no hay lectores; la lectura final ve `entregado`.
 
-> **Error común.** Generar las paradas con `IntStream.range(1, n + 1)` en la línea 38. La última no existe en la
-> matriz y, ya con `n = 6`, el programa termina con
-> `java.lang.ArrayIndexOutOfBoundsException: Index 6 out of bounds for length 6`, en `costo`. Si `d` tiene `n` filas,
-> los puntos van de `0` a `n - 1`.
+> **Error común.** Usar un `ReentrantLock` para `escritura`. El último lector suele ser otro hilo, y al llamar
+> `unlock()` Java responde `Exception in thread "Thread-12" java.lang.IllegalMonitorStateException`. Ese hilo muere,
+> el cerrojo queda tomado y el escritor espera para siempre: el programa se cuelga. Cuando quien toma y quien suelta
+> pueden ser hilos distintos, usa un `Semaphore`.
 
-> **Rendimiento.** Ninguna máquina más rápida salva la búsqueda exacta. Una 1000 veces más veloz divide la
-> estimación de `n = 20` entre 1000 y sigue tardando años. El crecimiento factorial le gana a cualquier mejora constante.
+#### Problema resuelto 5.3
+Mide cuánto espera un escritor cuando llegan lectores sin pausa durante un segundo.
 
-> **Ingeniería de software.** Cuando uses una heurística, documenta qué garantiza y qué no. Incluye una prueba que la
-> compare con la solución exacta en casos pequeños y reporte el porcentaje de diferencia.
+**Razonamiento:**
+1. Cuatro lectores leen en bucle durante 1 s; mientras uno siga adentro, el permiso de escritura está tomado.
+2. El escritor llega a los 0.05 s, cuando ya hay lectores.
+3. Si el escritor espera casi todo el segundo, hay inanición: los lectores nuevos siempre entran antes que él.
+4. Se reutiliza la clase `Tablero`: Java la encuentra en `Tablero.java`, en la misma carpeta, sin ejecutar nada más.
+
+```java
+// Inanicion.java — un escritor espera mientras llegan lectores sin pausa
+void main() throws InterruptedException {
+    Tablero tablero = new Tablero();
+    long finLectores = System.nanoTime() + 1_000_000_000L;
+    List<Thread> lectores = new ArrayList<>();
+    for (int i = 0; i < 4; i++) {
+        lectores.add(new Thread(() -> {
+            try {
+                while (System.nanoTime() < finLectores) {
+                    tablero.leer("BO-1");
+                }
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+            }
+        }));
+    }
+    for (Thread h : lectores) h.start();
+    Thread.sleep(50);                            // el escritor llega cuando ya hay lectores
+    long inicio = System.nanoTime();
+    tablero.escribir("BO-1", "entregado");
+    IO.println(String.format(Locale.ROOT, "el escritor esperó %.2f s", (System.nanoTime() - inicio) / 1e9));
+    for (Thread h : lectores) h.join();
+}
+```
+
+```text
+$ java Inanicion.java
+el escritor esperó 0.95 s
+```
+
+**Explicación por partes.**
+- Líneas 7–13: cada lector vuelve a entrar apenas sale; siempre hay al menos uno adentro.
+- Línea 20: el escritor pide `escritura`, pero el primer lector tomó el permiso y ningún «último lector» llega a devolverlo.
+- `0.95 s` es prácticamente el segundo completo menos los 0.05 s iniciales: el escritor solo entró cuando los lectores pararon.
+- A diferencia de otros lenguajes, usar `Tablero` desde otro archivo no ejecuta la demostración de `ConcurrenciaClasica.java`: cada archivo tiene su propio `main`.
+
+> **Ingeniería de software.** Esta versión prioriza a los lectores. Si las escrituras son urgentes (un envío
+> marcado como entregado), usa una variante con prioridad de escritor: cuando un escritor espera, los lectores
+> nuevos hacen fila detrás de él. Java ya la trae: `ReentrantReadWriteLock` (Ejercicio verificable 3).
 
 #### Checkpoint 5.1
-¿Cuántos órdenes revisa la búsqueda exacta con 12 puntos y cuántas veces más que con 10?
+En `FilosofosBloqueo.java` cambias solo el mensajero 4 para que tome primero la radio 0 y luego la 4. Los demás
+siguen tomando izquierda y luego derecha. ¿Puede haber interbloqueo?
 
-Respuesta: `11! = 39 916 800`, que son `11 · 10 = 110` veces los 362 880 de `n = 10`.
-
-#### Checkpoint 5.2
-¿Qué significa que un problema sea NP-completo?
-
-Respuesta: que está en NP (un «sí» se verifica en tiempo polinomial) y que todo problema de NP se reduce a él.
-Si alguien lo resolviera en tiempo polinomial, resolvería así todos los de NP.
+Respuesta: no. El mensajero 4 ahora pide los recursos en orden creciente, igual que todos los demás; nadie puede
+retener la radio 4 y esperar la 0, así que la espera circular no puede cerrarse.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Traza la heurística a mano
-Con la matriz de `Heuristica.java`, llena en papel la tabla del Paso 3. Luego escribe el archivo y compara.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m8` · Archivo/entorno `FilosofosBloqueo.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/foundations/m8` · Ejecución: `javac FilosofosBloqueo.java && java FilosofosBloqueo`.
 
-#### Paso 2 · Verifica certificados
-Llama `verificar` con la ruta inicial y límites de 24 y 23. Explica por qué una da `true` y la otra `false`.
 
-#### Paso 3 · Mide el crecimiento
-Escribe `NpRutas.java` y ejecútalo. Agrega `11` al arreglo `{6, 8, 10}` y cambia `factorial(9)` por
-`factorial(10)` en la línea 108. Los órdenes se multiplican por 11; el tiempo crece algo menos, porque la JVM sigue
-optimizando el código durante las primeras mediciones. Ejecuta dos veces y anota cuánto cambian los tiempos.
+#### Paso 1 · Prepara la carpeta
+Ejecuta `mkdir -p ~/labs/m8/concurrencia && cd ~/labs/m8/concurrencia`.
 
-#### Paso 4 · Busca dónde falla 2-opt
-Cambia la semilla de `puntos_de_entrega` y anota en qué casos `+2-opt` no alcanza el valor de `exacta`.
+#### Paso 2 · Provoca el interbloqueo
+Crea `FilosofosBloqueo.java` y ejecútalo. Comprueba `hilos bloqueados=5` y el código 0.
+
+#### Paso 3 · Comprueba que sin daemon se cuelga
+Copia el archivo como `FilosofosColgado.java`, quita la línea `hilo.setDaemon(true);` y ejecútalo con `timeout 5`.
+Debes ver `124`. Luego lánzalo en segundo plano y diagnostícalo con `jcmd "$PID" Thread.print`. En macOS, `timeout`
+no viene instalado: usa `gtimeout` (de `brew install coreutils`) o detenlo con Ctrl+C.
+
+#### Paso 4 · Ordena los recursos y comparte la lectura
+Crea `Tablero.java` y `ConcurrenciaClasica.java` y ejecuta el segundo. Las dos líneas deben coincidir con el Problema resuelto 5.2.
+
+#### Paso 5 · Mide la inanición
+Crea `Inanicion.java` en la misma carpeta y ejecútalo. Anota cuánto esperó el escritor.
 
 #### Resumen
-- Un **problema de decisión** responde sí o no; P y NP se definen sobre ellos.
-- La **clase P** reúne los problemas que se resuelven en tiempo polinomial.
-- La **clase NP** reúne los que tienen un **certificado** verificable en tiempo polinomial.
-- Un problema **NP-completo** es de los más difíciles de NP; el **problema del viajante** es el ejemplo de RutaFlow.
-- La búsqueda exacta del viajante cuesta `O(n!)`: con 20 puntos ya no termina en una vida.
-- Una **heurística** como vecino más cercano, `O(n²)`, da rutas buenas sin garantía.
-- **2-opt** desenreda cruces hasta un óptimo local, que no siempre es el óptimo; su calidad se mide contra el óptimo en casos pequeños.
+- Un **interbloqueo** ocurre cuando hay exclusión mutua, retener y esperar, no expropiación y **espera circular** a la vez.
+- No imprime error: se detecta con `join(milisegundos)` e `isAlive()`, o con `jcmd PID Thread.print`, que lo describe.
+- Un **orden global de recursos** (siempre el número menor primero) rompe la espera circular.
+- Un **hilo daemon** no impide que el programa termine; sirve para diagnosticar, no para trabajo que deba completarse.
+- **Lectores-escritores** permite muchas lecturas a la vez y una escritura exclusiva con un cerrojo, un semáforo y un contador, o con `ReentrantReadWriteLock`.
+- La prioridad para lectores puede causar **inanición** del escritor; se mide con el tiempo de espera.
 
 #### Ejercicio verificable 1
-Básico. Con `Heuristica.java`, ¿cuánto mide la ruta `List.of(0, 1, 2, 3, 4, 0)` y qué devuelve `verificar` con límite 30?
+Básico. De las cuatro condiciones del interbloqueo, ¿cuál rompe `ConcurrenciaClasica.java` y en qué línea?
 
-Respuesta esperada: 26 km y `true`: empieza y termina en el depósito, visita todo y no pasa de 30.
+Respuesta esperada: la espera circular, en la línea 11, donde `Math.min` y `Math.max` fijan el orden en que se piden las
+radios. Las otras tres siguen presentes.
 
 #### Ejercicio verificable 2
-Intermedio. Recorre las 24 permutaciones de `1, 2, 3, 4` en `Heuristica.java` y encuentra la ruta exacta. ¿Llegó 2-opt al óptimo?
+Intermedio. Corrige `FilosofosBloqueo.java` aplicando el orden global de recursos en el método `mensajero`, sin
+tocar la pausa. Guárdalo como `FilosofosOrden.java` y ejecútalo.
 
-Respuesta esperada: la ruta `[0, 2, 1, 4, 3, 0]` con 22 km. Sí: es la misma que dejó 2-opt.
+Respuesta esperada: agrega `int primero = Math.min(izquierda, derecha), segundo = Math.max(izquierda, derecha);` y
+usa `radios[primero]` y `radios[segundo]`. La salida es `rondas=[1, 1, 1, 1, 1] hilos bloqueados=0`.
 
 #### Ejercicio verificable 3
-Reto. En `NpRutas.java` usa la semilla `2` con `n = 10`. Compara exacta, vecino más cercano y 2-opt. Después
-explica qué pasó con la semilla `1` y `n = 8` en la tabla del Problema resuelto 5.2.
+Reto. Reescribe `Tablero` con `ReentrantReadWriteLock`: `readLock()` alrededor de la lectura y `writeLock()`
+alrededor de la escritura, cada uno con `lock()` y `unlock()` en `finally`. Ejecuta `Inanicion.java` con esa versión.
+¿Cuánto espera ahora el escritor?
 
-Respuesta esperada: exacta 334, vecino 336 y 2-opt 334: aquí el vecino queda apenas 0,6 % por encima y 2-opt
-alcanza el óptimo. Con la semilla 1 y `n = 8`, en cambio, 2-opt se detuvo en 288 contra un óptimo de 271: un
-óptimo local del que ninguna inversión de un tramo lo saca. Por eso la calidad se mide en muchos casos, no en uno.
+Respuesta esperada: `el escritor esperó 0.01 s` (o `0.00 s`). En cuanto un escritor hace fila, `ReentrantReadWriteLock`
+no deja entrar lectores nuevos delante de él: espera solo a que salgan los que ya estaban. Con
+`new ReentrantReadWriteLock(true)` el orden es estrictamente el de llegada.
 
 #### En el trabajo
-Las empresas de logística resuelven variantes del viajante con ventanas horarias y capacidad de vehículos. Usan
-bibliotecas de optimización como OR-Tools, que combinan heurísticas iniciales, búsqueda local tipo 2-opt y
-límites de tiempo. En una entrevista, decir «es NP-completo» no cierra la conversación: se espera que
-propongas una heurística y una forma de medir su calidad.
+Los interbloqueos aparecen en bases de datos cuando dos transacciones actualizan las mismas filas en distinto orden;
+PostgreSQL los detecta y cancela una de ellas. La regla práctica es la misma de este tema: actualizar siempre en el
+mismo orden, por ejemplo por identificador. Los cachés de lectura intensa usan locks de lectores-escritores.
 
 </details>
 
-### Proyecto 12: planificador de entregas de RutaFlow
+### Proyecto 8 — Inventario operable en un contenedor
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### Qué vas a construir
-Un planificador que recibe las paradas del día y produce tres cosas: los minutos mínimos entre barrios, la ruta
-del conductor y el orden en que se cargan los paquetes en el camión. No hay técnicas nuevas: cada decisión remite
-al tema donde se explicó.
-
-#### Decisiones de diseño
-| Necesidad | Algoritmo | Justificación |
-|---|---|---|
-| Minutos mínimos entre cada par de barrios | Dijkstra desde cada barrio | pesos no negativos; `O(V · (V + A) log V)` (Tema 3) |
-| Ruta exacta con pocas paradas | búsqueda exhaustiva | 5 barrios dan `5! = 120` órdenes (Tema 5) |
-| Ruta cuando crezcan las paradas | vecino más cercano + 2-opt | rápida y medida contra la exacta (Tema 5) |
-| Orden de carga | `List.sort` con un `Comparator` invertido | estable: los empates conservan el orden de registro (Tema 1) |
-
-El camión se carga por atrás: lo que se entrega de último entra primero. Dos guías del mismo barrio deben quedar
-en el orden en que se registraron, para que el conductor las encuentre como dice la planilla.
+El proyecto une los cinco temas en el inventario acumulativo del curso. El servicio del Módulo 4 pasa a correr en
+un contenedor sin `root`, con datos persistentes, límites, apagado limpio y una prueba concurrente. No hay técnicas
+nuevas: cada entregable remite al tema donde se explicó. La única pieza nueva es `docker compose`, que guarda en un
+archivo las opciones de `docker run` que ya conoces.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Prepara la carpeta
-Crea `~/labs/planificador` y entra con `cd ~/labs/planificador`.
+#### Entregables
+1. **Apagado limpio.** El servicio atiende `SIGTERM` con un *shutdown hook*, termina la operación en curso y lo registra en el log antes de salir (Tema 1, Problema resuelto 1.3).
+2. **Prueba concurrente.** Una prueba lanza al menos 12 retiros simultáneos sobre el mismo producto y comprueba que el stock nunca queda negativo (Tema 2, Problema resuelto 2.5).
+3. **Runbook operativo.** Un `RUNBOOK.md` con los comandos de diagnóstico en orden: petición, puerto, proceso, log y equipo (Tema 3).
+4. **Imagen no root.** Un `Dockerfile` con UID fijo en `USER` y `/data` como única carpeta escribible (Tema 4, Problema resuelto 4.2).
+5. **Persistencia.** Evidencia de que los datos sobreviven a `docker compose down` y `docker compose up` con el volumen `inventory-data` (Tema 4).
+6. **Healthcheck y límites.** Un archivo `Healthcheck.java`, copiado en `/app`, que termina con código 0 si el servicio responde y con 1 si no (`System.exit(1)`); límites de memoria y CPU en `compose.yaml`.
+7. **Sin interbloqueos.** Si el servicio usa más de un cerrojo, un comentario documenta el orden global en que se adquieren (Tema 5).
 
-#### Paso 2 · Escribe el programa
-
-```java
-// Planificador.java — tiempos mínimos, ruta del día y orden de carga de RutaFlow
-record Tramo(String a, String b, int minutos) {}
-
-record Parada(String guia, String barrio) {}
-
-final List<Tramo> tramos = List.of(   // cada tramo sirve en ambos sentidos
-        new Tramo("Deposito", "Chapinero", 15), new Tramo("Deposito", "Kennedy", 25), new Tramo("Chapinero", "Kennedy", 5),
-        new Tramo("Chapinero", "Usaquen", 20), new Tramo("Kennedy", "Bosa", 10), new Tramo("Usaquen", "Suba", 12),
-        new Tramo("Suba", "Engativa", 14), new Tramo("Engativa", "Kennedy", 18), new Tramo("Engativa", "Chapinero", 22));
-final List<Parada> paradas = List.of(   // en orden de registro
-        new Parada("RF-501", "Suba"), new Parada("RF-502", "Bosa"), new Parada("RF-503", "Usaquen"),
-        new Parada("RF-504", "Bosa"), new Parada("RF-505", "Engativa"), new Parada("RF-506", "Kennedy"));
-
-Map<String, Map<String, Integer>> construirMapa(List<Tramo> lista) {
-    Map<String, Map<String, Integer>> mapa = new LinkedHashMap<>();
-    for (Tramo x : lista) {
-        mapa.computeIfAbsent(x.a(), k -> new LinkedHashMap<>()).put(x.b(), x.minutos());
-        mapa.computeIfAbsent(x.b(), k -> new LinkedHashMap<>()).put(x.a(), x.minutos());
-    }
-    return mapa;
-}
-
-Map<String, Integer> dijkstra(Map<String, Map<String, Integer>> grafo, String origen) {
-    Map<String, Integer> distancia = new HashMap<>();
-    for (String n : grafo.keySet()) distancia.put(n, Integer.MAX_VALUE);
-    distancia.put(origen, 0);
-    PriorityQueue<Map.Entry<String, Integer>> pendientes = new PriorityQueue<>(Map.Entry.comparingByValue());
-    pendientes.add(Map.entry(origen, 0));
-    Set<String> finalizados = new HashSet<>();
-    while (!pendientes.isEmpty()) {
-        var e = pendientes.poll();
-        if (!finalizados.add(e.getKey())) continue;
-        for (var tramo : grafo.get(e.getKey()).entrySet()) {
-            int nueva = e.getValue() + tramo.getValue();
-            if (nueva < distancia.get(tramo.getKey())) {
-                distancia.put(tramo.getKey(), nueva);
-                pendientes.add(Map.entry(tramo.getKey(), nueva));
-            }
-        }
-    }
-    return distancia;
-}
-
-int costo(List<String> ruta, Map<String, Map<String, Integer>> t) {
-    int total = 0;
-    for (int i = 0; i + 1 < ruta.size(); i++) total += t.get(ruta.get(i)).get(ruta.get(i + 1));
-    return total;
-}
-
-List<String> rutaExacta(List<String> barrios, Map<String, Map<String, Integer>> t) {
-    List<String> mejor = null;
-    for (List<String> orden : permutaciones(barrios)) {
-        List<String> ruta = new ArrayList<>(List.of("Deposito"));
-        ruta.addAll(orden);
-        ruta.add("Deposito");
-        if (mejor == null || costo(ruta, t) < costo(mejor, t)) mejor = ruta;
-    }
-    return mejor;
-}
-
-/** Todos los órdenes de la lista; si la lista viene ordenada, salen en orden lexicográfico. */
-List<List<String>> permutaciones(List<String> xs) {
-    if (xs.isEmpty()) return List.of(List.of());
-    List<List<String>> r = new ArrayList<>();
-    for (String x : xs) {
-        List<String> resto = new ArrayList<>(xs);
-        resto.remove(x);
-        for (List<String> p : permutaciones(resto)) {
-            List<String> fila = new ArrayList<>(List.of(x));
-            fila.addAll(p);
-            r.add(fila);
-        }
-    }
-    return r;
-}
-
-List<String> rutaHeuristica(List<String> barrios, Map<String, Map<String, Integer>> t) {
-    List<String> ruta = new ArrayList<>(List.of("Deposito"));
-    TreeSet<String> pendientes = new TreeSet<>(barrios);
-    while (!pendientes.isEmpty()) {                       // vecino más cercano
-        String actual = ruta.getLast(), siguiente = null;
-        for (String b : pendientes) {                     // en orden alfabético: en empate gana el primero
-            if (siguiente == null || t.get(actual).get(b) < t.get(actual).get(siguiente)) siguiente = b;
-        }
-        ruta.add(siguiente);
-        pendientes.remove(siguiente);
-    }
-    ruta.add("Deposito");
-    boolean mejoro = true;
-    while (mejoro) {                                      // mejora 2-opt
-        mejoro = false;
-        for (int i = 1; i < ruta.size() - 2; i++) {
-            for (int j = i + 1; j < ruta.size() - 1; j++) {
-                List<String> nueva = new ArrayList<>(ruta);
-                Collections.reverse(nueva.subList(i, j + 1));
-                if (costo(nueva, t) < costo(ruta, t)) {
-                    ruta = nueva;
-                    mejoro = true;
-                }
-            }
-        }
-    }
-    return ruta;
-}
-
-void main() {
-    Map<String, Map<String, Integer>> mapa = construirMapa(tramos);
-    Map<String, Map<String, Integer>> t = new HashMap<>();   // minutos mínimos entre todo par
-    for (String barrio : mapa.keySet()) t.put(barrio, dijkstra(mapa, barrio));
-    List<String> barrios = paradas.stream().map(Parada::barrio).distinct().sorted().toList();
-    Map<String, Integer> desdeDeposito = new LinkedHashMap<>();
-    for (String b : barrios) desdeDeposito.put(b, t.get("Deposito").get(b));
-    IO.println("minutos desde el depósito: " + desdeDeposito);
-
-    List<String> exacta = rutaExacta(barrios, t);
-    List<String> heuristica = rutaHeuristica(barrios, t);
-    IO.println("ruta exacta:     " + String.join(" -> ", exacta) + " (" + costo(exacta, t) + " min)");
-    IO.println("ruta heurística: " + String.join(" -> ", heuristica) + " (" + costo(heuristica, t) + " min)");
-
-    List<String> enOrden = exacta.subList(1, exacta.size() - 1);
-    List<Parada> carga = new ArrayList<>(paradas);
-    carga.sort(Comparator.comparingInt((Parada p) -> enOrden.indexOf(p.barrio())).reversed());   // estable
-    IO.println("orden de carga (entra primero lo que se entrega de último):");
-    for (Parada p : carga) IO.println("  " + p.guia() + " " + p.barrio());
-}
+#### Archivo de Compose
+```yaml
+services:
+  inventory:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["inventory-data:/data"]
+    init: true
+    healthcheck:
+      test: ["CMD", "java", "/app/Healthcheck.java"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    mem_limit: 256m
+    cpus: 0.50
+volumes:
+  inventory-data:
 ```
 
-#### Paso 3 · Ejecuta y lee el resultado
-
 ```text
-$ java Planificador.java
-minutos desde el depósito: {Bosa=30, Engativa=37, Kennedy=20, Suba=47, Usaquen=35}
-ruta exacta:     Deposito -> Bosa -> Kennedy -> Engativa -> Suba -> Usaquen -> Deposito (119 min)
-ruta heurística: Deposito -> Kennedy -> Bosa -> Engativa -> Suba -> Usaquen -> Deposito (119 min)
-orden de carga (entra primero lo que se entrega de último):
-  RF-503 Usaquen
-  RF-501 Suba
-  RF-505 Engativa
-  RF-506 Kennedy
-  RF-502 Bosa
-  RF-504 Bosa
+$ docker compose config --quiet && echo "compose.yaml válido"
+compose.yaml válido
+$ docker compose version
+Docker Compose version v5.7.1
 ```
 
 **Explicación por partes.**
-- Líneas 17–18: `computeIfAbsent(a, …)` devuelve el mapa de vecinos de `a` y lo crea vacío si no existe. Cada
-  tramo se anota en los dos sentidos.
-- Línea 109: Dijkstra desde cada barrio arma la tabla `t` con los minutos mínimos entre todo par, aunque no haya
-  tramo directo.
-- Línea 110: `distinct().sorted()` deja cada barrio una vez y en orden alfabético; así las permutaciones salen en
-  orden lexicográfico y, entre rutas empatadas, la exacta elige siempre la misma.
-- Líneas 50–75 y 77–104: la ruta exacta y la heurística usan la misma tabla `t` y el mismo método `costo`.
-- Línea 122: `reversed()` invierte el comparador, pero `List.sort` sigue siendo estable: `RF-502` queda antes que `RF-504`.
-- Salida: las dos rutas son distintas y miden lo mismo, 119 minutos; con empates hay más de una ruta óptima.
-
-> **Prevenir errores.** Si agregas la parada `new Parada("RF-507", "Soacha")` y Soacha no aparece en `tramos`, la
-> primera línea ya muestra `Soacha=null` y luego el programa termina con
-> `java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of
-> "java.util.Map.get(Object)" is null`, en `Planificador.costo`. Valida al inicio que cada barrio de `paradas` sea
-> clave de `mapa` y reporta las guías inválidas.
-
-#### Entregables
-1. **Programa.** `Planificador.java` con las tres salidas, ejecutable con `java Planificador.java`.
-2. **Prueba de la heurística.** Una clase de pruebas JUnit (Módulo 4) que compare la ruta heurística con la exacta en al menos
-   cinco juegos de paradas y reporte el porcentaje de diferencia (Tema 5).
-3. **Prueba de estabilidad.** Una prueba con tres guías del mismo barrio que confirme que conservan su orden de registro (Tema 1).
-4. **Validación de pesos.** Un error explícito si algún tramo tiene minutos negativos, con su prueba (Tema 3).
-5. **README.** La complejidad de cada parte, el número máximo de paradas para la ruta exacta en tu máquina y lo que la
-   heurística **no** garantiza.
+- `build: .` construye la imagen con el `Dockerfile` de la carpeta, como `docker build`.
+- `ports` publica el 8000 solo en `127.0.0.1`: desde otros equipos no se puede entrar.
+- `volumes` monta `inventory-data` en `/data`; el bloque final `volumes:` lo declara.
+- `init: true` agrega un proceso PID 1 mínimo que reenvía las señales a tu programa y recoge procesos terminados.
+- `healthcheck` ejecuta `java /app/Healthcheck.java` cada 10 s, con 5 s de plazo porque compilar el archivo tarda un poco; tras 3 fallos seguidos, Docker marca el contenedor como `unhealthy`.
+- `mem_limit` y `cpus` crean el cgroup del Tema 4: 256 MB y medio núcleo. La JVM lee ese límite y ajusta su heap, como viste en el Problema resuelto 4.4.
+- `docker compose config --quiet` valida la sintaxis sin construir nada. Este archivo no se levantó en el equipo de referencia: tu evidencia es `docker compose up -d` y `docker compose ps` mostrando `healthy`.
 
 #### Criterio de terminado
-Con las paradas del ejemplo, el programa imprime exactamente la salida del Paso 3. Las pruebas pasan, y el
-README explica con números por qué la ruta exacta deja de usarse a partir de cierto tamaño.
+Desde un clon limpio, `docker compose up -d --build` deja el servicio `healthy`. `docker compose down` seguido de
+`up` conserva los datos, y `docker compose stop` muestra en el log el mensaje de apagado limpio. El código de salida
+será 143: es lo normal en Java tras `SIGTERM`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Inventario contenerizado con usuario no root, almacenamiento persistente, healthcheck, límites, apagado limpio, prueba concurrente y runbook operativo* en `~/labs/foundations/m8`. En el [Módulo 9: Razonamiento cuantitativo](/curso/foundations/9) tomarás exactamente esta base para construir **Matemáticas discretas, lógica y probabilidad para software**.

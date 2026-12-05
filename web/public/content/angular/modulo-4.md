@@ -1,6 +1,8 @@
 # Módulo 4: Routing y navegación
 
 
+> **De dónde venimos:** En el [Módulo 3: DI](/curso/angular/3) cerraste *Servicio compartido de estado consumido por al menos tres componentes distintos*. Ahora abres `~/labs/angular/m4` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Routing y navegación**.
+
 ## Aprende construyendo
 
 Cada tema verifica su garantía con navegación real (`RouterTestingHarness` oficial de Angular): el orden real del array de rutas, la invocación directa de un guard como función pura, un espía real confirmando que `loadComponent` no descarga hasta navegar, y el input binding real de parámetros de ruta.
@@ -40,6 +42,9 @@ Al finalizar podrás confirmar, con navegación real vía `RouterTestingHarness`
 **Conocimiento previo:** Módulo 3 de este track (inyección de dependencias); Módulo 8 (standalone y `provideRouter`).
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno `app.routes.ts` · Estado previo: arrancas limpio en `~/labs/angular/m4` tras completar la preparación inicial del capítulo · Ejecución: `npx tsx app.routes.ts`.
+
 
 ```ts
 // src/app/app.routes.ts
@@ -115,6 +120,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno `auth.guard.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m4` · Ejecución: `mkdir -p src/app`.
+
 ```typescript
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
@@ -232,6 +240,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno `app.routes.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m4` · Ejecución: `mkdir -p src/app`.
+
 ```
 carga inicial de la app
       │
@@ -372,6 +383,9 @@ export class Detalle {
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m4` · Ejecución: `npx tsx src/app/app.ts`.
+
+
 #### Objetivo observable
 Al finalizar podrás confirmar, navegando con `RouterTestingHarness` hacia una URL con un parámetro dinámico, que Angular llena automáticamente un `input()` del componente de destino con el valor real de ese parámetro — sin ninguna suscripción manual a `ActivatedRoute`.
 
@@ -416,6 +430,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno terminal en `~/labs/angular/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/angular/m4` · Ejecución: `cd borrador-demo`.
+
 ```bash
 npx @angular/cli@21 new borrador-demo --standalone --routing --style=css --skip-tests --skip-git --defaults
 cd borrador-demo
@@ -531,6 +548,9 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m4` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/angular/m4` · Ejecución: `ng serve`.
+
+
 ```ts
 import { Injectable } from '@angular/core';
 import { of, delay } from 'rxjs';
@@ -600,3 +620,5 @@ ng serve
 **Respuesta esperada:** `EnviosService.obtener('ENV-99')` emite `null`, `envioResolver` lo transforma en `new RedirectCommand(router.parseUrl('/no-encontrado'))`, el Router cancela la activación de `DetalleEnvio` (que nunca llega a instanciarse) y carga `NoEncontrado`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación con al menos 4 rutas, una protegida por guard y una cargada de forma perezosa* en `~/labs/angular/m4`. En el [Módulo 5: Formularios](/curso/angular/5) tomarás exactamente esta base para construir **Formularios reactivos y template-driven**.

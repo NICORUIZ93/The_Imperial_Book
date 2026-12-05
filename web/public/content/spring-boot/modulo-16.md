@@ -1,300 +1,282 @@
-# Módulo 16: Seguridad avanzada: OIDC, autorización fina, secretos y tokenización
+# Módulo 16: Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos
 
-> Profundiza la seguridad en escenarios empresariales reales: delegación de identidad con OAuth2/OIDC, autorización por recurso en backend con `@PreAuthorize`, integración SSO SAML2, gestión profesional de secretos y **tokenización de tarjetas** para minimizar alcance PCI DSS.
+> **De dónde venimos:** En el [Módulo 15: Spring GraphQL](/curso/spring-boot/15) dejaste funcionando *Esquema schema.graphqls de Tienda Aurora con @QueryMapping, @BatchMapping sin N+1 y GraphQlTester*. Ahora abres `~/labs/spring-boot/aurora-api/m16` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos**.
 
 ## Aprende construyendo
 
-### Tema 1: OAuth2 y OpenID Connect (OIDC) con Spring Security · Avanzado · 45 min
+### Tema 1: Prevenir BOLA/IDOR con @EnableMethodSecurity y @PreAuthorize por propietario · Avanzado · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- distinguir el propósito exacto de **OAuth2** (autorización) frente a **OpenID Connect / OIDC** (autenticación e identidad);
-- diferenciar **Access Token** frente a **ID Token** sin usarlos al revés;
-- delegar el inicio de sesión a un *Identity Provider* (Keycloak, Auth0, Entra ID) evitando gestionar contraseñas propias cuando no hace falta.
+Al finalizar este tema podrás:
+- entender por qué comprobar solo «está autenticado» permite a un usuario leer pedidos ajenos (OWASP API1: BOLA);
+- validar propiedad real del recurso (`pedido.duenoId == jwt.subject`) mediante `@PreAuthorize` o consulta filtrada por dueño;
+- escribir pruebas de seguridad automatizadas verificando que otro usuario recibe `403 Forbidden`;
 
-**Conceptos clave:** `OAuth2`, `OIDC`, `Access Token`, `ID Token`, `Identity Provider`
+> **Antes de seguir:** Autenticarte demuestra *quién eres*; **autorización por recurso** demuestra si *ese pedido concreto te pertenece* (o si tienes rol `ADMIN`).
 
-> **Problema real:** Un backend intenta autenticar usuarios usando el `ID Token` como si fuera un `Access Token` hacia microservicios aguas abajo, o acepta tokens sin validar `audience` ni emisor (`issuer`).
+> **Problema real:** Ana está autenticada y llama a `GET /api/pedidos/PED-999` (que pertenece a Luis); el servidor solo comprobó que su JWT era válido y le entrega la dirección y compras de Luis.
 
-> **Modelo mental:** En un edificio corporativo, el **ID Token** es tu credencial con foto que dice quién eres al entrar por recepción; el **Access Token** es la llave magnética temporal con permisos concretos para abrir únicamente las salas autorizadas.
+> **Modelo mental:** Tener llave del edificio (JWT válido) no te da derecho a entrar en el apartamento del vecino (`PED-999`): en cada consulta verificas que el propietario del pedido coincide con `authentication.name`.
 
-#### Glosario del tema
-
-**OpenID Connect (OIDC)**
-- **Definición técnica:** Capa de identidad estandarizada sobre OAuth 2.0 que entrega un **ID Token** (JWT firmado) con la identidad verificada del usuario y endpoints como `/userinfo`.
-- **En palabras sencillas:** El estándar que añade «quién inició sesión» encima de OAuth 2.0, que originalmente solo resolvía «a qué recursos doy permiso».
-- **Dónde se rompe la comparación:** Enviar el ID Token del frontend hacia tus APIs en lugar del Access Token viola los contratos de `aud` (audiencia) y mezcla identidad del cliente con autorización de APIs.
-- **Ejemplo:** `spring-boot-starter-oauth2-client` redirige al login de Keycloak y valida el ID Token recibido.
-- **Error típico:** Confundir Access Token con ID Token o usar OAuth2 sin validación estricta de `issuer` y `audience`.
-
-#### CÓMO FUNCIONA
-
-- **OAuth2 Client (`oauth2Login()`):** gestiona el flujo Authorization Code + PKCE contra tu IdP y establece la sesión del usuario.
-- **Resource Server (`oauth2ResourceServer()`):** recibe el **Access Token** Bearer y valida firma, `exp` y `scope` / roles.
-
-**Requisito del entorno:** Para probar el flujo completo contra un IdP real levanta Keycloak o un IdP en contenedor Docker configurando `issuer-uri`.
-
-> **Trampa común:** Nunca confíes en el `sub` o `email` de un token sin verificar que tu servidor validó firma criptográfica, vigencia y `aud` esperado.
-
-#### Checkpoint 1.1
-¿Cuál de los dos tokens estándar de OIDC está diseñado para viajar hacia tus APIs de backend demostrando permisos de acceso?
-
-Respuesta: El **Access Token** (mientras que el **ID Token** está destinado al cliente que autentica la identidad del usuario).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Revisa el flujo de roles y tokens
-Verifica en tu cliente que `oauth2Login()` conserve sesión segura y que las llamadas a APIs externas reciban únicamente el Access Token con sus scopes acotados.
-
-#### Ejercicio verificable 1
-Avanzado. En OpenID Connect, ¿cómo se llama el token JWT dirigido al cliente cuya función es informar **quién** es el usuario autenticado (no autorizar APIs externas)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-El **ID Token** certifica la identidad del usuario autenticado ante la aplicación cliente mediante claims como `sub`, `iss` y `aud`.
-
-</details>
-
-**Respuesta esperada:** ID Token
-
-</details>
-
-### Tema 2: Autorización por recurso y método con @PreAuthorize · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- activar autorización a nivel de método con `@EnableMethodSecurity`;
-- evitar vulnerabilidades **IDOR / BOLA** comprobando propiedad del recurso (`@authz.esDueno(#id, authentication)`) y no solo roles globales;
-- aplicar defensa en profundidad verificando permisos siempre en servidor aunque la UI oculte botones.
-
-**Conceptos clave:** `@PreAuthorize`, `@EnableMethodSecurity`, `BOLA / IDOR`, `autorización por recurso`
-
-> **Problema real:** El endpoint `GET /api/guias/1042` solo exige estar autenticado (`USER`), sin comprobar si la guía `1042` pertenece al usuario actual. Cualquier usuario registrado cambia el número en la URL y lee guías privadas de otros clientes (**IDOR**).
-
-> **Modelo mental:** Pedir solo «¿tienes entrada al museo?» (`authenticated()`) en la puerta general no basta si existen bóvedas privadas: `@PreAuthorize` pone un control junto a la caja fuerte verificando que la llave coincide con el dueño exacto del recurso `#id`.
-
-#### CÓMO FUNCIONA
-
-```java
-@PreAuthorize("hasRole('ADMIN') or @authz.esDueno(#id, authentication)")
-public GuiaDto obtenerGuia(String id) {
-  return repo.buscar(id);
-}
-```
-
-> **Trampa común:** Ocultar botones en Angular o React cuando un usuario no tiene permiso es solo UX, **no seguridad**; la verificación por rol y propiedad debe ejecutarse siempre en el backend.
-
-#### Checkpoint 2.1
-¿Qué anotación de Spring Security habilita el soporte para `@PreAuthorize` y `@PostAuthorize` en tus servicios?
-
-Respuesta: `@EnableMethodSecurity` en una clase `@Configuration`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Implementa una regla de propiedad evaluable
-Activa `@EnableMethodSecurity`, crea un bean `@Component("authz")` con `esDueno(String id, Authentication auth)` y escribe pruebas `@WebMvcTest` / `@SpringBootTest` que verifiquen `403 Forbidden` cuando el dueño no coincide.
-
-#### Ejercicio verificable 2
-Avanzado. ¿Qué anotación en un método de servicio evalúa expresiones SpEL (como comprobar `hasRole` o propiedad del recurso `#id`) **antes** de ejecutar el cuerpo del método?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`@PreAuthorize("...")` intercepta la llamada antes de entrar al método y devuelve acceso denegado (`403`) si la expresión evalúa a `false`.
-
-</details>
-
-**Respuesta esperada:** @PreAuthorize
-
-</details>
-
-### Tema 3: SAML 2.0 y hardening profesional de secretos · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- identificar cuándo usar **SAML 2.0** (`spring-security-saml2-service-provider`) en integraciones SSO corporativas heredadas frente a OIDC;
-- gestionar secretos fuera de Git mediante gestores dedicados, variables inyectadas y rotación;
-- aplicar endurecimiento (*hardening*): TLS, exposición mínima de Actuator y escaneo automático de secretos en CI.
-
-**Conceptos clave:** `SAML 2.0`, `SSO`, `secret manager`, `hardening`
-
-> **Problema real:** Un equipo guarda la contraseña de base de datos o un secreto JWT dentro de `application.yml` en un repositorio «privado»; meses después el repositorio cambia de permisos o un respaldo filtra las credenciales comprometiendo todos los datos.
-
-> **Modelo mental:** Guardar secretos en un repositorio «privado» es como esconder la llave debajo del tapete porque la calle es tranquila: en cuanto alguien entra una vez, todas las puertas quedan abiertas. Los secretos se inyectan al arrancar desde un gestor aislado (Vault / AWS Secrets Manager / variables de entorno cifradas) y se rotan sin cambiar código.
-
-#### CÓMO FUNCIONA
-
-- **SAML 2.0:** valida firma XML de las *assertions*, metadatos del IdP, ventanas temporales (`clock skew`) y audiencia exacta.
-- **Hardening de secretos:** cero secretos en `.yml` o historial Git, TLS obligatorio en tránsito, rotación periódica y restricción de endpoints operativos (`/actuator/**`).
-
-> **Trampa común:** Borrar una contraseña en un commit posterior NO la elimina del historial de Git; si alguna vez se subió un secreto, debe **rotarse e invalidarse inmediatamente** en el proveedor.
-
-#### Checkpoint 3.1
-Si por accidente subiste una clave privada a una rama remota y luego hiciste otro commit borrándola, ¿basta con ese segundo commit?
-
-Respuesta: No; el secreto sigue visible en el historial anterior de Git, por lo que es obligatorio **revocar y rotar** esa credencial de inmediato.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Revisa tu archivo de configuración
-Asegura que `application.yml` use placeholders `${DB_PASSWORD}` sin valores secretos literales por defecto y activa escaneo de secretos en tu pipeline CI.
-
-#### Ejercicio verificable 3
-Avanzado. ¿Qué protocolo basado en XML soporta `spring-security-saml2-service-provider` para integraciones de Single Sign-On corporativo legado?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-**SAML 2.0** (*Security Assertion Markup Language*) intercambia aserciones XML firmadas entre un Identity Provider y un Service Provider.
-
-</details>
-
-**Respuesta esperada:** SAML
-
-</details>
-
-### Tema 4: Tokenización de datos de tarjeta y reducción de PCI DSS · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- distinguir **tokenización aleatoria en bóveda** frente a cifrado reversible o hashing determinista;
-- comprender cómo evitar que tu backend reciba números de tarjeta (PAN) reduce drásticamente el alcance **PCI DSS**;
-- construir y probar una bóveda conceptual en Java puro con `SecureRandom`.
-
-**Conceptos clave:** `tokenización`, `bóveda`, `PCI DSS`, `SecureRandom`
-
-> **Problema real:** Una tienda en crecimiento guarda números de tarjeta cifrados en su propia base de datos PostgreSQL. Toda su infraestructura entra en auditoría PCI DSS costosa y el robo de la clave compromete miles de tarjetas.
-
-> **Modelo mental:** Tokenizar es entregar el abrigo en un guardarropa certificado y recibir un boleto numerado aleatorio (`tok_8f3a...`): aunque alguien te robe el boleto en la calle, el número del boleto no tiene relación matemática con tu abrigo, y solo dentro de la bóveda autorizada pueden intercambiarlo para cobrar.
-
-#### Glosario del tema
-
-**tokenización**
-- **Definición técnica:** Sustitución de un dato altamente sensible (como un número PAN de tarjeta) por un identificador opaco aleatorio sin derivación matemática, vinculado al valor real únicamente dentro de una bóveda aislada y auditada.
-- **En palabras sencillas:** Cambiar el número real de tarjeta por un código aleatorio temporal emitido por la pasarela de pago para que tu tienda nunca almacene ni toque los dígitos reales.
-- **Dónde se rompe la comparación:** Usar un hash como `SHA-256(tarjeta)` como «token» es inseguro porque los 16 dígitos de una tarjeta tienen baja entropía conocida (BIN + dígito Luhn) y se revierten por fuerza bruta en minutos.
-- **Ejemplo:** El navegador envía la tarjeta al SDK de Stripe/Wompi/Mercado Pago; tu backend recibe `tok_...` y últimos 4 dígitos (`****1111`).
-- **Error típico:** Enviar la tarjeta primero a tu backend REST «para reenviarla a la pasarela» o guardar hashes como sustituto de tokens aleatorios.
-
-#### CÓMO FUNCIONA
+#### Cómo funciona
 
 ```mermaid
-sequenceDiagram
-  participant N as Navegador (SDK Pasarela)
-  participant P as Pasarela / Bóveda
-  participant T as Backend de Tienda
-  N->>P: Número real de tarjeta (directo)
-  P-->>N: Token opaco tok_...
-  N->>T: Pedido + tok_...
-  T->>P: Cobrar con tok_...
-  P-->>T: Pago aprobado
-  T->>T: Guarda pedido + tok_... + últimos 4 dígitos
+flowchart LR
+  Req["Ana (sub=user-1) -> GET /api/pedidos/PED-999 (dueno=user-2)"] --> Check{"¿dueno == user-1 o ADMIN?"}
+  Check -->|"No"| R403["403 Forbidden (BOLA bloqueado)"]
+  Check -->|"Sí"| Ok["200 OK Pedido"]
 ```
 
-```java
-import java.security.SecureRandom;
-import java.util.HashMap;
-import java.util.HexFormat;
-import java.util.Map;
+1. **Activar `@EnableMethodSecurity`:** Habilita `@PreAuthorize` y `@PostAuthorize` en tus `@Service`.
+2. **Filtrar por dueño desde la consulta SQL cuando sea posible:** `findByCodigoAndUsuarioId(codigo, usuarioId)` ni siquiera carga registros ajenos en memoria.
+3. **Comprobar en pruebas automatizadas:** Cada endpoint de recurso privado debe tener un test con `user-1` intentando leer un recurso de `user-2` esperando `403`/`404`.
 
-public class Tokenizacion {
-  static class Boveda {
-    private final Map<String, String> tarjetaPorToken = new HashMap<>();
-    private final SecureRandom azar = new SecureRandom();
-
-    String tokenizar(String numeroTarjeta) {
-      byte[] bytes = new byte[12];
-      azar.nextBytes(bytes);
-      String token = "tok_" + HexFormat.of().formatHex(bytes);
-      tarjetaPorToken.put(token, numeroTarjeta);
-      return token;
-    }
-
-    String recuperar(String token) {
-      String tarjeta = tarjetaPorToken.get(token);
-      if (tarjeta == null) throw new IllegalArgumentException("token desconocido");
-      return tarjeta;
-    }
-  }
-
-  record PedidoGuardado(String id, String tokenTarjeta, String ultimos4) {}
-
-  public static void main(String[] args) {
-    var boveda = new Boveda();
-    String tarjeta = "4111111111111111";
-    String token = boveda.tokenizar(tarjeta);
-    var pedido = new PedidoGuardado("P-1", token, tarjeta.substring(12));
-    System.out.println("La tienda guarda: " + pedido.id() + ", token de "
-      + pedido.tokenTarjeta().length() + " caracteres, tarjeta ****" + pedido.ultimos4());
-    System.out.println("¿El token contiene la tarjeta? " + pedido.tokenTarjeta().contains(tarjeta));
-    System.out.println("La bóveda la recupera: " + boveda.recuperar(token).equals(tarjeta));
-  }
-}
-```
-
-> **Trampa común:** Nunca derives un token aplicando `SHA-256` sobre el número de tarjeta: usa siempre generación aleatoria criptográfica (`SecureRandom`) o el SDK directo de tu procesador de pagos.
-
-#### Checkpoint 4.1
-¿Por qué la generación de tokens debe usar `SecureRandom` en vez de un hash SHA-256 sobre el número PAN?
-
-Respuesta: Porque un número de tarjeta (16 dígitos con prefijo BIN conocido y checksum Luhn) tiene pocas combinaciones reales y un hash determinista puede revertirse por fuerza bruta rápidamente, mientras un token aleatorio no guarda ninguna relación con el número.
+#### Glosario del tema
+- **BOLA / IDOR:** Vulnerabilidad *Broken Object Level Authorization* (OWASP API #1) donde un usuario autenticado accede a recursos de otro manipulando el ID.
+- **`@EnableMethodSecurity`:** Anotación de Spring Security 6 que habilita expresiones `@PreAuthorize` / `@PostAuthorize` a nivel de método.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Ejecuta la bóveda mínima en Java
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m16` · Archivo `src/main/java/com/aurora/api/security/PedidoAutorizacionService.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m16` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+
+En `~/labs/spring-boot/aurora-api/m16`, crea `PedidoAutorizacionService.java` aplicando `@PreAuthorize`:
+
+```java
+package com.aurora.api.security;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PedidoAutorizacionService {
+    public record PedidoPrivado(String codigo, String duenoId, long totalCentavos) {}
+
+    @PreAuthorize("#duenoId == authentication.name or hasRole('ADMIN')")
+    public PedidoPrivado consultarDeUsuario(String codigo, String duenoId) {
+        return new PedidoPrivado(codigo, duenoId, 14900L);
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m16`:
+
 ```bash
-java Tokenizacion.java
+./gradlew compileJava
 ```
 
-```text
-La tienda guarda: P-1, token de 28 caracteres, tarjeta ****1111
-¿El token contiene la tarjeta? false
-La bóveda la recupera: true
+Antes de ejecutar el método, Spring Security evalúa la expresión SpEL `#duenoId == authentication.name or hasRole('ADMIN')`; si es falsa, lanza `AccessDeniedException` (HTTP `403`).
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Aceptar `duenoId` desde el JSON enviado por el cliente en lugar de obtenerlo del registro almacenado en BD y compararlo contra `authentication.name` del JWT.
+
+> **Si algo falla:**
+> - **`@PreAuthorize` no bloquea nada:** Olvidaste anotar `@EnableMethodSecurity` en `SecurityConfig`.
+
+> **Dudas frecuentes:**
+> - *¿Devolver `403` o `404` cuando un usuario intenta leer un ID ajeno?* Devolver `404` evita incluso confirmar al atacante si ese ID existe o no en el sistema.
+
+#### Ejercicio verificable 1
+¿Qué vulnerabilidad OWASP API #1 ocurre cuando un usuario autenticado accede a `/api/pedidos/999` de otro usuario simplemente cambiando el número en la URL?
+
+**Respuesta esperada:** BOLA (Broken Object Level Authorization) o IDOR
+
+</details>
+
+### Tema 2: Flujo OAuth 2.1 + OIDC con PKCE y separación de roles · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- distinguir autenticación (**OIDC** -> `ID Token`) de autorización (**OAuth 2.1** -> `Access Token`);
+- entender por qué SPAs y apps móviles usan **Authorization Code + PKCE (S256)** y nunca el viejo *Implicit Flow*;
+- validar claims `aud` (audiencia) además de `iss` y `exp` en tu Resource Server;
+
+> **Antes de seguir:** Tu API Spring Boot no debería inventar su propio protocolo de login si formas parte de un ecosistema con identidad centralizada (Keycloak, Auth0, Cognito, Entra ID).
+
+> **Problema real:** Una API acepta cualquier JWT firmado por el proveedor de identidad sin validar `aud` (audiencia), permitiendo usar un token emitido para otra aplicación interna.
+
+> **Modelo mental:** Un `ID Token` es tu pasaporte (dice quién eres para el frontend); un `Access Token` es tu boleto de entrada a una sala concreta (`aud: aurora-api`, `scope: pedidos:read`).
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  App["App Web/Móvil (PKCE S256)"] -->|"1. Login"| IdP["Identity Provider (OIDC)"]
+  IdP -->|"2. Access Token (aud=aurora-api)"| App
+  App -->|"3. Bearer Token"| Api["aurora-api valida iss + aud + exp + firma JWKS"]
 ```
 
-#### Resumen
-- OIDC provee identidad (`ID Token`) sobre OAuth2 (`Access Token`).
-- `@PreAuthorize` protege acceso por recurso/dueño en el backend contra IDOR/BOLA.
-- Nunca guardes secretos en Git ni recibas tarjetas crudas: tokeniza directamente con el SDK de tu pasarela.
+1. **Validar audiencia (`aud`):** Configura un `OAuth2TokenValidator<Jwt>` personalizado en tu `JwtDecoder` exigiendo `aud.contains("aurora-api")`.
+2. **Mantener tokens de acceso cortos:** Expiración corta (5–15 min) con renovación mediante Refresh Token rotativo.
+3. **Separar scopes mínimos:** `pedidos:read` no debe permitir `pedidos:delete`.
 
-#### Ejercicio verificable 4
-Avanzado. En Java estándar, ¿qué clase criptográficamente segura debes usar para generar los bytes aleatorios de un token opaco en lugar de `java.util.Random`?
+#### Glosario del tema
+- **PKCE (Proof Key for Code Exchange):** Extensión obligatoria de OAuth 2.1 que protege el intercambio de código de autorización contra robo en apps móviles y SPAs.
+- **Claim `aud` (Audience):** Identificador de la API destinataria para la cual fue emitido el token JWT.
+
+</details>
 
 <details>
-<summary>Ver solución comentada</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-`java.security.SecureRandom` genera aleatoriedad criptográficamente impredecible apta para tokens y claves de seguridad.
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m16` · Archivo `src/main/java/com/aurora/api/security/ValidadorAudienciaJwt.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m16` · Ejecución: `./gradlew compileJava`.
+
+Crea `ValidadorAudienciaJwt.java` asegurando que solo tokens emitidos para `aurora-api` sean aceptados:
+
+```java
+package com.aurora.api.security;
+
+import org.springframework.security.oauth2.core.*;
+import org.springframework.security.oauth2.jwt.Jwt;
+
+public class ValidadorAudienciaJwt implements OAuth2TokenValidator<Jwt> {
+    private final String audienciaEsperada;
+    public ValidadorAudienciaJwt(String audienciaEsperada) { this.audienciaEsperada = audienciaEsperada; }
+
+    @Override
+    public OAuth2TokenValidatorResult validate(Jwt jwt) {
+        if (jwt.getAudience().contains(audienciaEsperada)) {
+            return OAuth2TokenValidatorResult.success();
+        }
+        return OAuth2TokenValidatorResult.failure(
+            new OAuth2Error("invalid_token", "La audiencia del token no corresponde a " + audienciaEsperada, null)
+        );
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m16`:
+
+```bash
+./gradlew compileJava
+```
+
+Combinando este validador con `JwtValidators.createDefaultWithIssuer(issuer)` mediante `DelegatingOAuth2TokenValidator`, rechazas cualquier token destinado a otro servicio.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Usar `Implicit Flow` (`response_type=token` en la URL) o guardar tokens de acceso en `localStorage` sin protección contra XSS.
+
+> **Si algo falla:**
+> - **Todos los tokens son rechazados con `invalid_token`:** Verifica que el proveedor de identidad esté configurando el claim `aud` exactamente como `"aurora-api"`.
+
+> **Dudas frecuentes:**
+> - *¿Qué pasa si la clave privada del proveedor rota?* Al usar `jwk-set-uri`, `NimbusJwtDecoder` refresca automáticamente las claves públicas según el encabezado `kid` del JWT.
+
+#### Ejercicio verificable 2
+¿Qué claim de un JWT confirma que el token fue emitido específicamente para tu API y no para otra aplicación del mismo proveedor?
+
+**Respuesta esperada:** aud (audience)
 
 </details>
 
-**Respuesta esperada:** SecureRandom
+### Tema 3: Secretos rotables, cabeceras de endurecimiento y cero credenciales en Git · Intermedio · 40 min
 
-#### En el trabajo
-Combinar delegación en un IdP estándar, verificación de propiedad en cada endpoint (`@PreAuthorize`), gestión de secretos fuera de Git y tokenización directa en el cliente reduce drásticamente tanto la superficie de ataque como el esfuerzo de cumplimiento regulatorio.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- mantener cero contraseñas, claves JWT ni tokens en `application.yml` o historial Git;
+- añadir cabeceras de seguridad HTTP (`X-Content-Type-Options`, `Strict-Transport-Security`, `Cache-Control`);
+- automatizar la detección de secretos filtrados en CI antes de cada merge;
+
+> **Antes de seguir:** Una credencial committeada una sola vez en Git queda en el historial para siempre aunque la borres en el siguiente commit: hay que rotarla de inmediato.
+
+> **Problema real:** Un desarrollador sube una API key de pagos en `application-dev.yml` a un repositorio y en minutos bots automatizados la extraen y generan cargos.
+
+> **Modelo mental:** El código en Git es público para cualquiera que tenga acceso al repo o al CI; los secretos entran únicamente en tiempo de ejecución desde Vault, AWS Secrets Manager o variables inyectadas por Kubernetes.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Git["Código + application.yml (solo ${VAR})"] --> CI["CI escanea secretos (gitleaks)"]
+  Vault["Secrets Manager / K8s Secret"] -->|"Inyección en runtime"| Pod["aurora-api (nunca en disco Git)"]
+```
+
+1. **Inyectar todo secreto vía `${...}`:** En `application-prod.yml`: `password: ${DB_PASSWORD}` sin valor por defecto.
+2. **Verificar cabeceras seguras por defecto:** Spring Security añade `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Strict-Transport-Security` automáticamente en HTTPS.
+3. **Rotar claves sin caídas:** Soporta dos claves activas (actual + previa) durante la ventana de rotación.
+
+#### Glosario del tema
+- **HSTS (`Strict-Transport-Security`):** Cabecera HTTP que obliga al navegador a comunicarse únicamente por HTTPS con tu dominio.
+- **Rotación sin caídas:** Cambio periódico de contraseñas o claves de firma aceptando temporalmente clave nueva y anterior antes de revocar la vieja.
 
 </details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m16` · Archivo `src/main/resources/application-prod.yml` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m16` · Ejecución: `./gradlew compileJava`.
+
+Plantilla segura de `application-prod.yml` sin ningún secreto literal:
+
+```yaml
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+server:
+  forward-headers-strategy: framework
+  error:
+    include-stacktrace: never
+    include-message: never
+```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m16`:
+
+```bash
+./gradlew compileJava
+```
+
+`include-stacktrace: never` y `include-message: never` impiden fugas accidentales de detalles internos en respuestas de error de producción.
+
+> **Salida esperada:**
+> ```text
+> Configuración de producción endurecida y libre de secretos en código
+> ```
+
+> **Trampa común:** Dejar `server.error.include-stacktrace: always` en producción: le entrega al atacante la arquitectura exacta de clases y versiones de librerías.
+
+> **Si algo falla:**
+> - **El servicio falla al arrancar en `prod` por `${DB_PASSWORD}`:** Es lo esperado (fail-fast); inyecta la variable en el entorno del contenedor/servidor.
+
+> **Dudas frecuentes:**
+> - *¿Qué herramienta gratuita detecta secretos antes de subir a Git?* `gitleaks` o `trufflehog` como hook pre-commit y en GitHub Actions.
+
+#### Ejercicio verificable 3
+¿Qué dos propiedades bajo `server.error` evitan filtrar stack traces y mensajes internos de excepción en producción?
+
+**Respuesta esperada:** include-stacktrace: never e include-message: never
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Autorización por propiedad de recurso con @EnableMethodSecurity y pruebas de bloqueo BOLA (403)* en `~/labs/spring-boot/aurora-api/m16`. En el [Módulo 17: Modulith y despliegue](/curso/spring-boot/17) reutilizarás exactamente estos conceptos para construir **Arquitectura Hexagonal, Spring Modulith y despliegue de producción**.

@@ -3,6 +3,8 @@
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria, verificado contra SQLite real (el motor que SQLDelight envuelve) para que cada afirmación sea comprobable, no solo descrita.
 
 
+> **De dónde venimos:** En el [Módulo 2: Ktor Client](/curso/kotlin-multiplatform/2) cerraste *Cliente HTTP compartido que consume una API real desde Android e iOS*. Ahora abres `~/labs/kotlin-multiplatform/m3` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Persistencia compartida con SQLDelight**.
+
 ## Aprende construyendo
 
 
@@ -53,6 +55,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m3` · Archivo/entorno `shared/src/jvmTest/kotlin/com/academia/kmp/TareaQueriesTest.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/sqldelight/com/academia/kmp`.
+
 
 ```bash
 mkdir -p academia-kmp/shared/src/commonMain/sqldelight/com/academia/kmp
@@ -189,6 +194,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m3` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/Driver.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m3` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
+
 ```bash
 mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp
 mkdir -p academia-kmp/shared/src/androidMain/kotlin/com/academia/kmp
@@ -307,6 +315,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m3` · Archivo/entorno `shared/src/jvmTest/kotlin/com/academia/kmp/MigracionTest.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m3` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/sqldelight/com/academia/kmp/migrations`.
+
 ```
 ┌── esquema v1: Tarea(id, titulo, completada) ──┐
 │  datos existentes del usuario                    │
@@ -424,6 +435,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m3` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/Transacciones.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m3` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/sqldelight/com/academia/kmp`.
+
 ```
 ┌── transacción { insertar tarea; incrementar contador } ──┐
 │  AMBAS escrituras se aplican  ──>  COMMIT (ambas persisten)  │
@@ -590,6 +604,9 @@ flowchart TB
 ```
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m3` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/AlmacenSecreto.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/kotlin-multiplatform/m3` · Ejecución: `./gradlew :shared:allTests`.
+
 No necesitas dependencias extra: en Android se usa el Android Keystore del sistema y en iOS el Keychain con `platform.Security`. (La librería `androidx.security:security-crypto` y su EncryptedSharedPreferences quedaron obsoletas en 2025; no la uses en código nuevo.) Trabajarás en `shared/src/{commonMain,androidMain,iosMain}`.
 
 ```kotlin
@@ -649,3 +666,5 @@ Avanzado. En iOS, ¿qué atributo de Keychain evita que un secreto guardado (com
 **Respuesta esperada:** kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Capa de persistencia compartida con al menos una migración de esquema* en `~/labs/kotlin-multiplatform/m3`. En el [Módulo 4: Compose Multiplatform](/curso/kotlin-multiplatform/4) tomarás exactamente esta base para construir **Compose Multiplatform — UI compartida**.

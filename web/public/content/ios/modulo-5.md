@@ -92,6 +92,8 @@ pruebas con Swift Testing e iOS 18.0 como versión mínima. Arrastra a su carpet
 (en el laboratorio, `mac.sh` la copia en `app/App/Nucleo/` antes de compilar).
 
 
+> **De dónde venimos:** En el [Módulo 4: Concurrencia](/curso/ios/4) cerraste *Función async que combina dos llamadas de red en paralelo con TaskGroup*. Ahora abres `~/labs/ios/m5` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Networking con URLSession**.
+
 ## Aprende construyendo
 
 
@@ -937,6 +939,9 @@ Respuesta: no. `Codable` ignora las claves del JSON que no están en el tipo. So
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m5` · Archivo/entorno `ejemplos_que_fallan/SinFoundationNetworking.swift` · Estado previo: arrancas limpio en `~/labs/ios/m5` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+
+
 #### Paso 1 · Crea el paquete y el servidor
 Crea `nucleo/` con el `Package.swift` de arriba, el servidor (`ServidorEnvios.swift`, `Datos.swift`, `main.swift`) y
 ejecuta `swift run servidor 8221`.
@@ -1382,6 +1387,9 @@ espera cuerpo (por ejemplo, devolver `Void`) en lugar de decodificar.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m5` · Archivo/entorno `ClienteEnvios.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m5` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Escribe el tipo de error
 Crea `ErrorRed.swift` con los casos, la traducción de `URLError`, `esTransitorio` y `mensajeParaPersona`.
@@ -1969,6 +1977,9 @@ Respuesta: unos 0,6 s (200 ms + 400 ms de espera, más lo que tarde cada respues
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m5` · Archivo/entorno `ejemplos_que_fallan/ContadorIntentos.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m5` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Pon el tiempo de espera en la sesión
 Agrega `configuracion(tiempoEspera:)` a `ClienteEnvios` y crea la sesión con ella.
@@ -2708,6 +2719,9 @@ convierte en `.cancelado`; `cargar()` sale sin cambiar el estado. No se muestra 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m5` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m5` · Ejecución: `set -u`.
+
+
 #### Paso 1 · Crea la app
 En Xcode, crea `RedApp` (iOS 18, SwiftUI, Swift Testing) y agrega una copia de `nucleo/Sources/Red` en `Nucleo/`.
 
@@ -2797,3 +2811,5 @@ macOS) y en el simulador; las capturas de los estados y de la app real en tres m
 la tabla de errores (caso, ¿se reintenta?, mensaje para la persona, ¿se registra?).
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cliente de red que consume una API real con manejo de errores tipado* en `~/labs/ios/m5`. En el [Módulo 6: SwiftData](/curso/ios/6) tomarás exactamente esta base para construir **Persistencia con SwiftData**.

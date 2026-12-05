@@ -1,6 +1,8 @@
 # Módulo 6: Data fetching moderno
 
 
+> **De dónde venimos:** En el [Módulo 5: React Router](/curso/react/5) cerraste *Aplicación con rutas anidadas, un loader y una ruta protegida probada*. Ahora abres `~/labs/react/m6` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Data fetching moderno**.
+
 ## Aprende construyendo
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev`; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0 dentro de `mi-react`). Si el puerto cambia, usa el que imprima la terminal.
@@ -62,6 +64,9 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m6` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m6` tras completar la preparación inicial del capítulo · Ejecución: `npm create vite@8 consulta-envios -- --template react`.
+
 
 ```jsx
 const { data, isLoading, error } = useQuery({
@@ -187,6 +192,9 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m6` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m6` · Ejecución: `npm install @tanstack/react-query@5`.
+
 
 ```jsx
 const queryClient = useQueryClient();
@@ -322,6 +330,9 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m6` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m6` · Ejecución: `npm test -- useMarcarEntregado`.
+
 ```jsx
 useMutation({
   mutationFn: actualizarTarea,
@@ -415,3 +426,5 @@ En `PanelEnvios`, ¿qué observa el usuario exactamente durante los 1500 ms post
 **Respuesta esperada:** Al instante, `RF-4472` pasa a mostrar `entregado` y su botón se deshabilita gracias a `onMutate`. A los 1500 ms, `marcarEntregado` lanza el error, `onError` restaura `contexto.anterior` devolviendo `RF-4472` a `en ruta` (con el botón habilitado de nuevo), y `onSettled` invalida `['envios']` para resincronizar con el servidor.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Lista de datos con fetching, cache y mutaciones optimistas usando TanStack Query* en `~/labs/react/m6`. En el [Módulo 7: Estado global](/curso/react/7) tomarás exactamente esta base para construir **Gestión de estado global**.

@@ -2,6 +2,8 @@
 
 Un parcial nuevo con el estilo de los anteriores y el formulario completo para el examen.
 
+> **De dónde venimos:** En el [Módulo 21: Parciales resueltos](/curso/control-1/21) cerraste *Los dos parciales resueltos por ti y corregidos*. Ahora abres `~/labs/control-1/m22` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Simulacro y formulario**.
+
 ## Aprende construyendo
 
 
@@ -230,6 +232,9 @@ Respuesta: porque son cortos y verificables en pocos minutos. Asegurar esos punt
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m22` · Archivo/entorno `p5_lugar.py` · Estado previo: arrancas limpio en `~/labs/control-1/m22` tras completar la preparación inicial del capítulo · Ejecución: `python3 p5_lugar.py`.
+
 
 #### Paso 1 · Resolver el simulacro con cronómetro
 Copia los siete enunciados en una hoja, sin soluciones, y pon 90 minutos. Marca cada punto al terminarlo y anota el tiempo. Al final, compara con las soluciones del tema y clasifica cada error.
@@ -534,6 +539,9 @@ Respuesta: debe ser estable. Si algún polo del lazo cerrado tiene parte real no
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m22` · Archivo/entorno `formulario.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m22` · Ejecución: `python3 formulario.py`.
+
+
 #### Paso 1 · Armar la hoja de una página
 Organiza el formulario en seis bloques: Laplace, primer y segundo orden, errores, lugar de raíces, Bode y sintonía. En cada fórmula anota la condición de aplicación al margen.
 
@@ -588,3 +596,5 @@ Los formularios de ingeniería son documentos vivos: se amplían con cada proyec
 La disciplina de anotar condiciones evita el error más caro: aplicar una fórmula correcta a un problema que no cumple sus supuestos. Esa distinción entre fórmula y condición es la que se lleva del curso al trabajo.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Simulacro resuelto y corregido con plan de repaso* en `~/labs/control-1/m22`. En el [Módulo 23: Nyquist](/curso/control-1/23) tomarás exactamente esta base para construir **Criterio de Nyquist**.

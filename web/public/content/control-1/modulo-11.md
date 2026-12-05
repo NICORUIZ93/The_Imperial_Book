@@ -2,6 +2,8 @@
 
 > El modelo dinámico más simple de la naturaleza: un tanque que se llena, un circuito RC o un horno que se calienta. Aprende a leer \(K\) y \(\tau\) de cualquier ecuación o gráfica experimental y a manejar sistemas con tiempo muerto \(e^{-Ts}\).
 
+> **De dónde venimos:** En el [Módulo 10: Espacio de estados](/curso/control-1/10) cerraste *Modelo en estados equivalente a una G(s) conocida*. Ahora abres `~/labs/control-1/m11` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Sistemas de primer orden y retardo**.
+
 ## Aprende construyendo
 
 ### Tema 1: Forma estándar de primer orden: K y τ · Intermedio · 45 min
@@ -45,6 +47,9 @@ Respuesta: Dividiendo entre 3 queda \(\frac{4}{2s + 1}\), luego \(K = 4\) y \(\t
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m11` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m11` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+
 
 #### Código y verificación
 ```python
@@ -112,6 +117,9 @@ Respuesta: \(t_s \approx 4\tau = 4 \times 0.5 = 2\text{ s}\).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m11` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m11` · Ejecución: `python3 verificacion.py`.
+
+
 #### Código y verificación
 ```python
 # verificacion.py
@@ -176,6 +184,9 @@ Respuesta: \(y(1.0) = 0\), porque todavía no ha transcurrido el tiempo muerto \
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m11` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m11` · Ejecución: `python3 verificacion.py`.
+
+
 #### Código y verificación
 ```python
 # verificacion.py
@@ -239,6 +250,9 @@ Respuesta: \(K = 12/2 = 6\), y como \(7.58/12 \approx 0.632\), \(\tau \approx 3\
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m11` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m11` · Ejecución: `python3 verificacion.py`.
+
+
 #### Código y verificación
 ```python
 # verificacion.py
@@ -273,3 +287,5 @@ Intermedio. Si aplicas un escalón de amplitud \(A = 2\) y la salida estabiliza 
 **Respuesta esperada:** 5
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Modelo identificado de primer orden con retardo* en `~/labs/control-1/m11`. En el [Módulo 12: Segundo orden](/curso/control-1/12) tomarás exactamente esta base para construir **Sistemas de segundo orden**.

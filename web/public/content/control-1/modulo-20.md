@@ -8,6 +8,8 @@ Otra forma de ver un sistema: qué le hace a una entrada senoidal de cada frecue
 - Trazar Bode asintótico de polos, ceros e integradores.
 - Calcular el margen de fase y relacionarlo con \(\zeta\).
 
+> **De dónde venimos:** En el [Módulo 19: Compensadores](/curso/control-1/19) cerraste *Compensador diseñado y verificado por simulación*. Ahora abres `~/labs/control-1/m20` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Respuesta en frecuencia y diagramas de Bode**.
+
 ## Aprende construyendo
 
 ### Tema 1: Qué es la respuesta en frecuencia · Avanzado · 45 min
@@ -57,6 +59,9 @@ G(j10) = \frac{10}{10 + j10} = \frac{1}{1 + j} \;\Longrightarrow\; |G(j10)| = \f
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m20` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m20` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import I, Abs, arg, deg, N
@@ -143,6 +148,9 @@ Una **década** es un factor de \(10\) en frecuencia (de \(1\) a \(10\), de \(10
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m20` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m20` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import log, N
@@ -228,6 +236,9 @@ Las contribuciones asintóticas de cada bloque elemental son:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m20` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m20` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import log, N
@@ -313,6 +324,9 @@ Para un lazo robusto y bien amortiguado suelen exigirse \(MF \in [45^\circ,\;60^
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m20` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m20` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import I, Abs, log, N
@@ -375,3 +389,5 @@ MF = 180^\circ + (-135^\circ) = 45^\circ, \qquad \zeta \approx \frac{45^\circ}{1
 **Respuesta esperada:** \(K = 16\sqrt{2} \approx 22.63\), \(MF = 45^\circ\), \(\zeta \approx 0.45\).
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diagrama de Bode con márgenes calculados* en `~/labs/control-1/m20`. En el [Módulo 21: Parciales resueltos](/curso/control-1/21) tomarás exactamente esta base para construir **Parciales resueltos**.

@@ -9,6 +9,8 @@ El proyecto final integra todo el recorrido avanzado en Node.js sobre **RutaFlow
 - Integrar controles productivos transversales: sondas `readiness`/`liveness` diferenciadas, Circuit Breaker + timeouts (`AbortSignal.timeout`), JWT criptográfico y trazabilidad OpenTelemetry.
 - Justificar recortes de costo (**-30%**) y adaptaciones regionales/regulatorias ante el comité **ARB** apoyado en pruebas de carga y métricas DORA/SLO.
 
+> **De dónde venimos:** En el [Módulo 29: Spring · Capstone Spring](/curso/microservicios/29) cerraste *Capstone con evidencia operativa y defensa arquitectónica*. Ahora abres `~/labs/microservicios/m30` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Proyecto final: capstone Node microservicios**.
+
 ## Aprende construyendo
 
 ### Tema 1: Alcance arquitectónico y Bounded Contexts en `RutaFlow` · Avanzado · 240 min
@@ -19,6 +21,9 @@ El proyecto final integra todo el recorrido avanzado en Node.js sobre **RutaFlow
 
 <details>
 <summary>Capa 1: Versión esencial — Definición verificable de fronteras del sistema</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m30` · Archivo/entorno `arch.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m30` tras completar la preparación inicial del capítulo · Ejecución: `node arch.mjs`.
 
 ```js
 // arch.mjs
@@ -75,6 +80,9 @@ Porque validar precio/disponibilidad inicial para confirmar el checkout necesita
 <details>
 <summary>Capa 1: Versión esencial — Consumidor Node con validación e idempotencia</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m30` · Archivo/entorno `consumer.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m30` · Ejecución: `node consumer.mjs`.
+
 ```js
 // consumer.mjs
 const processed = new Set();
@@ -129,6 +137,9 @@ Un duplicado con `eventId` ya procesado es un comportamiento normal de entrega *
 <details>
 <summary>Capa 1: Versión esencial — Verificación de probes separadas y auth</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m30` · Archivo/entorno `ops.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m30` · Ejecución: `node ops.mjs`.
+
 ```js
 // ops.mjs
 function readinessStatus({ dbUp, brokerUp }) { return dbUp && brokerUp ? 200 : 503; }
@@ -179,6 +190,9 @@ Porque las peticiones HTTP o mensajes de cola que todavía están a mitad de pro
 
 <details>
 <summary>Capa 1: Versión esencial — Evaluador cuantitativo de criterios ARB</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m30` · Archivo/entorno `arch.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m30` · Ejecución: `node arch.mjs`.
 
 ```js
 // arb.mjs
@@ -235,3 +249,5 @@ Primero **`nodejs_eventloop_lag_seconds`** (para comprobar si algún parsing/val
 ## Cierre del módulo
 
 Con este capstone cierras el dominio completo de microservicios modernos en Node.js: diseño estricto por Bounded Contexts y `database-per-service`, mensajería resiliente con Outbox, Sagas e idempotencia real, observabilidad OpenTelemetry + Pino + `prom-client`, seguridad multicapa y defensa técnica cuantitativa basada en métricas SLO, FinOps y ADRs.
+
+> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *Capstone con defensa arquitectónica* cierras el proyecto integral **Tienda Aurora distribuida** en `~/labs/microservicios`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.

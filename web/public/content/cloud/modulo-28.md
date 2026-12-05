@@ -1,58 +1,25 @@
-# Módulo 28: FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS
+# Módulo 28: Transferencia de archivos gestionada con Transfer Family
+
+> **De dónde venimos:** En el [Módulo 27: Config, AppConfig y Backup](/curso/cloud/27) cerraste *Una configuración desplegada y leída dinámicamente con AppConfig, y un plan de respaldo funcionando con un punto de recuperación real para una tabla DynamoDB*. Ahora abres `~/labs/cloud/m28` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Transferencia de archivos gestionada con Transfer Family**.
 
 ## Aprende construyendo
 
-### Tema 1: Cost Explorer — costos sintetizados a partir de tu estado real · Avanzado · 35 min
+### Tema 1: Qué resuelve Transfer Family · Avanzado · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: comprobar que el costo sintetizado en Floci con Cost Explorer varía al crear y eliminar un bucket real, en lugar de devolver cifras estáticas inventadas. Prerrequisitos: Módulo 2 completo.
+Al finalizar este tema podrás: crear un servidor SFTP gestionado en AWS Transfer Family para que un socio logístico externo deposite manifiestos hacia S3 sin operar servidores SSH propios ni exponer credenciales de bucket. Prerrequisitos: Módulo 2 completo.
 
-> **Problema real:** Detectar sobrecostos inesperados o recursos huérfanos en la nube sin dominar la agrupación por dimensiones (`SERVICE`, `TAG`, granularidad diaria o mensual) hace que los equipos descubran desviaciones presupuestarias cuando la factura mensual ya cerró.
+> **Problema real:** Socios logísticos, bancos y ERPs legacy suelen intercambiar archivos exclusivamente por SFTP y no soportan APIs REST de S3 ni firma SigV4; operar instancias EC2 con OpenSSH, sincronización `s3fs`, parches de seguridad y alta disponibilidad genera un punto único de fallo y deuda operativa constante.
 
-> **Modelo mental:** Cost Explorer lee el inventario vivo de tus recursos mediante enumeradores por servicio (`ResourceUsageEnumerator`), cruza ese uso con el catálogo de tarifas de referencia y agrupa `UnblendedCost` por rango temporal (`Start` inclusivo, `End` exclusivo), granularidad y dimensión.
-
-#### LA ANALOGÍA
-Cost Explorer es un libro contable que agrupa el consumo real por dimensiones (servicio, tag, fecha) — un contador que revisa qué tenés encendido ahora mismo, no una factura ficticia desconectada de tu estado real.
-
-**Conceptos clave:** `GetCostAndUsage`, enumerador de uso de recursos, agrupación por dimensión.
-
-Cost Explorer en Floci no factura dinero real —obviamente, no hay tarjeta de crédito involucrada—, pero tampoco devuelve números inventados al azar: sintetiza sus respuestas a partir del estado real de tus recursos en Floci, multiplicado por la instantánea de precios incluida del servicio Pricing. Esto significa que si creas una tabla DynamoDB o lanzas una instancia EC2 y luego consultas `GetCostAndUsage`, verás ese recurso reflejado en el desglose de costo — y si lo eliminas, tu próxima consulta lo refleja también. Cada servicio de Floci que quiere participar en este reporte de costos implementa un pequeño componente (`ResourceUsageEnumerator`) que describe qué tiene actualmente en uso; los servicios sin un modelo de precio específico simplemente aparecen en el catálogo con cantidad cero, visibles pero sin costo asociado.
-
-Puedes agrupar y filtrar exactamente como en AWS real: por servicio, por tipo de recurso, por rango de fechas y granularidad (diaria, mensual). Lo que todavía no está implementado son las funcionalidades más avanzadas — previsión de costos futuros, recomendaciones de dimensionamiento, o el cálculo completo de utilización de instancias reservadas y planes de ahorro, que devuelven estructuras vacías o en cero.
-
-**Analogía:** Cost Explorer en Floci es como un contador que revisa exactamente qué máquinas tienes encendidas en tu taller ahora mismo y te dice cuánto costarían según la tarifa de mercado, en vez de mostrarte una factura ficticia desconectada de lo que realmente tienes funcionando.
-
-**¿Por qué es importante?** Practicar la lectura de reportes de costo agrupados por servicio y dimensión —la habilidad central de FinOps— sin el riesgo de generar una factura real mientras aprendes es exactamente el tipo de práctica segura que un emulador local debe ofrecer.
-
-**Practícalo tú:**
-
-```bash
-
-# archivo: src/labs/modulo-29/tema-1-cost-explorer.sh — ejecutar con: bash tema-1-cost-explorer.sh
-aws s3 mb s3://demo-costo-antes 2>/dev/null
-aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
-  --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE
-```
-
-En el comando, `--time-period` es la bandera que acota el rango de fechas a analizar; `--granularity` es la bandera que define si el desglose es diario o mensual; `--metrics` es la bandera que elige qué métrica de costo devolver (aquí, costo no combinado); `--group-by` es la bandera que indica por qué dimensión agrupar la respuesta (aquí, por servicio).
-
-**Resultado esperado:** el desglose incluye `S3` con un costo distinto de cero, reflejando el bucket que acabas de crear — la prueba de que Cost Explorer sintetiza sobre tu estado real, no sobre datos inventados.
-
-**Modifica esto:** elimina el bucket con `aws s3 rb s3://demo-costo-antes` y vuelve a consultar `get-cost-and-usage`: confirma que el costo de S3 cambia en la siguiente consulta.
-
-**Cuándo no usarlo:** no uses estos números para decisiones de presupuesto reales; son sintéticos a partir de una instantánea de precios mínima, no una factura real de AWS.
-
-**Cómo crece tu proyecto:** este reporte te permite estimar, mientras desarrollas, cuánto costaría en AWS real la infraestructura que el proyecto va acumulando módulo a módulo.
-
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Genera el reporte local de costes del entorno de entregas y relaciona sus filas con recursos creados. Etiquétalo como estimación sintetizada: no es una factura ni predice el gasto real.
+> **Modelo mental:** AWS Transfer Family actúa como una **puerta de protocolo gestionada** (SFTP, FTPS, FTP, AS2) sobre almacenamiento nativo en S3 o EFS: el socio usa un cliente SFTP estándar, mientras el servicio autentica su identidad y traduce lecturas/escrituras de archivos a operaciones S3 usando un rol IAM dedicado.
 
 #### Glosario del tema
-- **`GetCostAndUsage`:** Operación principal de Cost Explorer para consultar costos y uso agregados por periodo, granularidad y dimensiones.
-- **`UnblendedCost`:** Métrica de costo asignada en el momento en que se consume el recurso, sin prorrateos de descuentos por volumen o reservas.
-- **`ResourceUsageEnumerator`:** Componente interno de Floci mediante el cual cada servicio reporta sus recursos activos para sintetizar el cálculo de costo.
+- **`ServerId`:** Identificador único generado por Transfer Family (formato `s-...`) al aprovisionar un servidor gestionado.
+- **Protocolo SFTP gestionado:** Servidor SSH File Transfer Protocol administrado por AWS sin máquinas EC2 visibles ni mantenimiento de sistema operativo.
+- **`EndpointType` (`PUBLIC` / `VPC`):** Define si el servidor expone un endpoint público en Internet o queda restringido dentro de subredes de una VPC.
 
 </details>
 
@@ -61,54 +28,51 @@ En el comando, `--time-period` es la bandera que acota el rango de fechas a anal
 
 #### Implementación paso a paso
 
-> **Trampa común:** Tratar la fecha `End` de `--time-period` como inclusiva cuando en AWS Cost Explorer es exclusiva (`Start=2026-01-01,End=2026-02-01` consulta únicamente enero), o usar las cifras sintetizadas locales como si representaran una factura real de AWS con impuestos y transferencia de datos.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m28` · Archivo/entorno `src/labs/modulo-30/tema-1-por-que-transfer-family.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m28` tras completar la preparación inicial del capítulo · Ejecución: `aws s3 mb s3://demo-intercambio-socios`.
+
+
+> **Trampa común:** Dejar servidores de Transfer Family en estado `ONLINE` tras terminar pruebas en AWS real (AWS factura por hora cada protocolo habilitado aunque no transfiera archivos), o buscar un parámetro `--server-name` en `create-server` que la API no posee.
 ```bash
-# archivo: src/labs/modulo-29/tema-1-cost-explorer.sh — ejecutar con: bash tema-1-cost-explorer.sh
-aws s3 mb s3://demo-costo-antes 2>/dev/null
-aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
-  --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE
+# archivo: src/labs/modulo-30/tema-1-por-que-transfer-family.sh — ejecutar con: bash tema-1-por-que-transfer-family.sh
+aws s3 mb s3://demo-intercambio-socios
+aws transfer create-server --protocols SFTP --endpoint-type PUBLIC \
+  --query 'ServerId' --output text
 ```
 
 ```bash
-mkdir ejemplo && cd ejemplo && floci start
-```
-
-```bash
-aws s3 mb s3://demo-costo-antes
-aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
-  --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE
+aws s3 mb s3://demo-intercambio-socios
+aws transfer create-server --protocols SFTP --endpoint-type PUBLIC --query 'ServerId' --output text
 ```
 
 #### Ejercicio verificable 1
-Elimina el bucket `s3://demo-costo-antes` y vuelve a consultar `get-cost-and-usage` agrupando por `SERVICE` para verificar el cambio respecto al reporte anterior con el bucket activo.
+Lista los servidores Transfer Family creados y consulta sus metadatos completos con `describe-server` para comprobar el `ServerId`, `State`, `Protocols` y `EndpointType`.
 
 ```bash
-aws s3 rb s3://demo-costo-antes
-aws ce get-cost-and-usage --time-period Start=2026-01-01,End=2026-02-01 \
-  --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE \
-  --query 'ResultsByTime[0].Groups[].{Servicio:Keys[0],Monto:Metrics.UnblendedCost.Amount}' --output table
+SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
+aws transfer describe-server --server-id "$SERVER_ID" \
+  --query 'Server.{Id:ServerId,Estado:State,Protocolos:Protocols,Endpoint:EndpointType}'
 ```
 
-**Respuesta esperada:** Tras eliminar el bucket, la tabla devuelta refleja la actualización de estado (el servicio S3 desaparece o reduce su `Monto` frente a la consulta previa con el bucket creado), confirmando el vínculo directo con el inventario vivo.
+**Respuesta esperada:** `describe-server` devuelve un objeto JSON con `Id` (prefijo `s-...`), `Estado: "ONLINE"`, `Protocolos: ["SFTP"]` y `Endpoint: "PUBLIC"`.
 
 </details>
 
-### Tema 2: Pricing — catálogo de tarifas de referencia · Avanzado · 35 min
+### Tema 2: Ciclo de vida del servidor y modelo de usuarios · Avanzado · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: consultar el catálogo de tarifas de referencia en AWS Pricing que el Tema 1 utiliza internamente para sintetizar el costo de la infraestructura de RutaFlow. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: administrar el ciclo de vida de un servidor etiquetado (`demo-transfer`), dar de alta al usuario `socio-logistico` con su directorio S3 restringido y comprobar las transiciones de estado al detener el servidor. Prerrequisitos: Tema 1 de este módulo.
 
-> **Problema real:** Calcular presupuestos de arquitectura buscando precios manualmente en páginas web por cada región introduce errores humanos e impide automatizar estimaciones de costo dentro de pipelines de Infraestructura como Código (FinOps *shift-left*).
+> **Problema real:** Compartir una sola cuenta SFTP entre distintos socios impide auditar qué tercero subió cada manifiesto o aislar sus carpetas en S3; además, intentar destruir infraestructura mientras un servidor sigue `ONLINE` provoca errores en despliegues y scripts de limpieza.
 
-> **Modelo mental:** El servicio AWS Pricing expone una base consultable de SKUs y atributos técnicos (`describe-services`, `get-products`) donde filtras por código de servicio y condiciones `TERM_MATCH` (por ejemplo, `instanceType` y `regionCode`) para recuperar el documento JSON con la tarifa unitaria.
+> **Modelo mental:** Cada servidor Transfer Family se localiza por `ServerId` o etiqueta `Name`, sigue un ciclo de vida explícito (`ONLINE ↔ OFFLINE`), y cada usuario creado en él asocia un `UserName`, un `HomeDirectory` en S3 y un rol IAM (`--role`) que acota los permisos efectivos de ese socio.
 
 #### Glosario del tema
-- **`ServiceCode`:** Identificador canónico de servicio en el catálogo de precios de AWS (por ejemplo, `AmazonEC2`, `AmazonS3`, `AmazonRDS`).
-- **`TERM_MATCH`:** Tipo de filtro de `get-products` que exige coincidencia exacta entre un atributo del producto y el valor especificado.
-- **`PriceList`:** Lista de documentos JSON devueltos por Pricing que combinan atributos técnicos del SKU con sus términos de precio (*OnDemand* / *Reserved*).
+- **`HomeDirectory`:** Ruta base dentro de S3 (`/bucket/carpeta`) en la que queda enjaulado el usuario al conectarse por SFTP.
+- **Ciclo de vida (`ONLINE` / `OFFLINE`):** Estados operativos controlados con `start-server` y `stop-server` que gobiernan disponibilidad y operaciones permitidas como el borrado.
+- **Rol IAM de usuario Transfer:** Rol asumido por el servicio cuando ese usuario específico lee o escribe objetos en el bucket S3 destino.
 
 </details>
 
@@ -117,91 +81,60 @@ Al finalizar este tema podrás: consultar el catálogo de tarifas de referencia 
 
 #### Implementación paso a paso
 
-> **Trampa común:** Invocar la API de AWS Pricing en regiones como `eu-west-1` o `sa-east-1` en AWS real (el endpoint del catálogo solo vive en `us-east-1` y `ap-south-1`, aunque consultes tarifas de cualquier `regionCode`), o pasar filtros con nombres de campo incorrectos como `region` en lugar de `regionCode`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m28` · Archivo/entorno `src/labs/modulo-30/tema-2-ciclo-de-vida.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m28` · Ejecución: `SERVER_ID=$(aws transfer create-server --protocols SFTP --endpoint-type PUBLIC \`.
+
+
+> **Trampa común:** Intentar ejecutar `delete-server` sobre un servidor en estado `ONLINE` o antes de detenerlo (o dejar usuarios huérfanos en flujos estrictos), u olvidar etiquetar el servidor con `--tags Key=Name,Value=demo-transfer` y luego no poder distinguir múltiples `ServerId` generados en pruebas sucesivas.
 ```bash
-# archivo: src/labs/modulo-29/tema-2-pricing.sh — ejecutar con: bash tema-2-pricing.sh
-aws pricing describe-services --service-code AmazonEC2
-aws pricing get-products --service-code AmazonEC2 \
-  --filters 'Type=TERM_MATCH,Field=instanceType,Value=t3.micro' 'Type=TERM_MATCH,Field=regionCode,Value=us-east-1' \
-  --query 'PriceList[0]' --output text
+# archivo: src/labs/modulo-30/tema-2-ciclo-de-vida.sh — ejecutar con: bash tema-2-ciclo-de-vida.sh
+# Etiqueta el servidor: Transfer Family no tiene un campo "nombre", así que
+# la etiqueta Name es lo que te permite volver a encontrarlo en otro tema.
+SERVER_ID=$(aws transfer create-server --protocols SFTP --endpoint-type PUBLIC \
+  --tags Key=Name,Value=demo-transfer --query 'ServerId' --output text)
+aws transfer create-user --server-id "$SERVER_ID" --user-name socio-logistico \
+  --role arn:aws:iam::000000000000:role/transfer-role --home-directory /uploads
+aws transfer stop-server --server-id "$SERVER_ID"
+aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.State'
 ```
 
 ```bash
-mkdir ejemplo && cd ejemplo && floci start
-```
-
-```bash
-aws pricing describe-services --service-code AmazonEC2
-aws pricing get-products --service-code AmazonEC2 \
-  --filters 'Type=TERM_MATCH,Field=instanceType,Value=t3.micro' 'Type=TERM_MATCH,Field=regionCode,Value=us-east-1' \
-  --query 'PriceList[0]' --output text
+SERVER_ID=$(aws transfer create-server --protocols SFTP --endpoint-type PUBLIC \
+  --tags Key=Name,Value=demo-transfer --query 'ServerId' --output text)
+aws transfer create-user --server-id "$SERVER_ID" --user-name socio-logistico \
+  --role arn:aws:iam::000000000000:role/transfer-role --home-directory /uploads
+aws transfer stop-server --server-id "$SERVER_ID"
+aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.State'
 ```
 
 #### Ejercicio verificable 2
-Consulta el SKU de `t3.micro` en `us-east-1` y extrae del JSON devuelto el `sku`, `vcpu`, `memory` y `regionCode` para verificar los metadatos del catálogo de tarifas.
+Lista los usuarios registrados en el servidor `SERVER_ID`, comprueba que su estado pasó a `OFFLINE` tras `stop-server`, y reactívalo con `start-server` verificando nuevamente su estado.
 
 ```bash
-aws pricing get-products --service-code AmazonEC2 \
-  --filters 'Type=TERM_MATCH,Field=instanceType,Value=t3.micro' 'Type=TERM_MATCH,Field=regionCode,Value=us-east-1' \
-  --query 'PriceList[0]' --output text | python3 -c "import sys,json; p=json.load(sys.stdin)['product']; print(p['sku'], p['attributes'].get('vcpu'), p['attributes'].get('memory'), p['attributes'].get('regionCode'))"
+aws transfer list-users --server-id "$SERVER_ID" --query 'Users[].{Usuario:UserName,Directorio:HomeDirectory}'
+aws transfer start-server --server-id "$SERVER_ID"
+aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.State' --output text
 ```
 
-**Respuesta esperada:** La salida imprime el identificador `sku` seguido de los atributos técnicos de la instancia (por ejemplo `2 1 GiB us-east-1`), comprobando la estructura consultable de `PriceList`.
+**Respuesta esperada:** `list-users` muestra `Usuario: "socio-logistico"` con `Directorio: "/uploads"`, y tras `start-server` la consulta `describe-server` vuelve a reportar `ONLINE` (o estado de arranque activo).
 
 </details>
 
-### Tema 3: BCM Data Exports — reportes de costo en formato estándar · Avanzado · 35 min
+### Tema 3: Claves públicas SSH y autenticación de usuarios · Avanzado · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: generar el reporte de costo de RutaFlow en formato Parquet bajo el esquema abierto FOCUS 1.2 mediante BCM Data Exports para integrarlo con herramientas externas de FinOps. Prerrequisitos: Temas 1-2 de este módulo.
+Al finalizar este tema podrás: generar un par de claves SSH, importar la clave pública real al usuario `socio-logistico` (Tema 2) y verificar su registro para habilitar autenticación sin contraseñas. Prerrequisitos: Tema 2 de este módulo.
 
-> **Problema real:** Cada proveedor cloud (AWS CUR, Azure Exports, GCP Billing Export) entrega sus datos de facturación con columnas, nombres y granularidades incompatibles, obligando a los equipos FinOps a mantener tuberías ETL frágiles para consolidar el gasto multi-nube.
+> **Problema real:** Entregar contraseñas SFTP estáticas por correo a proveedores externos facilita filtraciones, reutilización de credenciales y rotación traumática cada vez que cambia el equipo técnico del socio.
 
-> **Modelo mental:** BCM Data Exports actúa como un canal de publicación programada hacia S3 que normaliza el consumo en archivos columnares **Parquet** conformes a **FOCUS 1.2** (generados en Floci por el sidecar DuckDB `floci-duck`), transitando por `INITIATION_IN_PROCESS` hasta `DELIVERY_SUCCESS`.
-
-#### LA ANALOGÍA
-Exportar es pedirle al contador que entregue el reporte siempre en el mismo formato estándar de la industria, no un PDF de formato libre que cada quien interpreta distinto.
-
-**Conceptos clave:** `CreateExport`, formato Parquet, esquema FOCUS, ciclo de vida de ejecución.
-
-BCM Data Exports resuelve la necesidad de sacar tus datos de costo hacia un formato estándar que herramientas de analítica externas puedan consumir directamente: creas una exportación (`CreateExport`) especificando un destino S3 y un formato de salida —Parquet es el único formato de emisión implementado actualmente en Floci—, y el servicio genera archivos siguiendo el esquema FOCUS 1.2 (FinOps Open Cost and Usage Specification), un estándar de la industria para reportes de costo que no es exclusivo de AWS. Cada ejecución exitosa transiciona de `INITIATION_IN_PROCESS` a `DELIVERY_SUCCESS` (o `DELIVERY_FAILURE`), y produce un archivo Parquet real en tu bucket S3 mediante el mismo motor DuckDB sidecar (`floci-duck`) que ya conociste con Athena en el Módulo 19.
-
-Un detalle importante: aunque le pasas una consulta SQL en `DataQuery.QueryStatement`, Floci no evalúa ese SQL —lo almacena fielmente para que tu código de infraestructura funcione sin cambios, pero la forma de salida real está determinada por el esquema FOCUS incluido, no por tu consulta personalizada.
-
-**Analogía:** BCM Data Exports es como pedirle a tu contador que te entregue el reporte financiero siempre en el mismo formato estándar de la industria, en vez de un PDF con formato libre que cada quien interpreta distinto: la estandarización es lo que permite que herramientas externas lo procesen automáticamente sin adaptación caso por caso.
-
-**¿Por qué es importante?** El esquema FOCUS es un estándar cada vez más adoptado en la industria de FinOps precisamente porque permite comparar costos entre proveedores de nube distintos con el mismo formato — practicar su generación aquí te familiariza con un formato que vas a encontrar en herramientas de análisis de costo reales.
-
-**Practícalo tú:**
-
-```bash
-
-# archivo: src/labs/modulo-29/tema-3-bcm-export.sh — ejecutar con: bash tema-3-bcm-export.sh
-aws s3 mb s3://demo-facturacion
-aws bcm-data-exports create-export --export \
-  '{"Name":"demo-reporte","DataQuery":{"QueryStatement":"SELECT * FROM COST_AND_USAGE_REPORT"},"DestinationConfigurations":{"S3Destination":{"S3Bucket":"demo-facturacion","S3Prefix":"focus","S3Region":"us-east-1","S3OutputConfigurations":{"Format":"PARQUET","Compression":"PARQUET","OutputType":"CUSTOM","Overwrite":"OVERWRITE_REPORT"}}},"RefreshCadence":{"Frequency":"SYNCHRONOUS"}}'
-aws s3 ls s3://demo-facturacion/focus/ --recursive
-```
-
-`--export` es la bandera que recibe el objeto JSON completo que describe la exportación: nombre, consulta, destino S3 y formato de salida — es el único argumento del comando, pero concentra toda la configuración.
-
-**Resultado esperado:** `create-export` devuelve un `ExportArn`; `s3 ls` muestra un archivo `.parquet` real generado por el motor DuckDB sidecar, siguiendo el esquema FOCUS 1.2.
-
-**Modifica esto:** cambia `"Format"` a `"CSV"` y confirma que `create-export` falla con `ValidationException` — solo Parquet está implementado en Floci hoy.
-
-**Cuándo no usarlo:** no esperes que el `QueryStatement` que pasaste filtre el contenido del reporte; Floci lo almacena pero no lo evalúa, la salida siempre sigue el esquema FOCUS completo.
-
-**Cómo crece tu proyecto:** este export es el que El proyecto enviaría a una herramienta externa de FinOps para comparar su costo en AWS, Azure y GCP con el mismo formato estándar.
-
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Exporta el coste de laboratorio y valida columnas, moneda y periodo antes de agregarlo. Una fila con unidad distinta debe detectarse en vez de sumarse silenciosamente al total.
+> **Modelo mental:** Transfer Family implementa autenticación asimétrica por clave pública SSH gestionada por usuario: el socio conserva su **clave privada** de forma exclusiva y entrega únicamente la **clave pública (`.pub`)**, que se registra con `import-ssh-public-key` generando un `SshPublicKeyId` para permitir múltiples claves simultáneas y rotación sin corte de servicio.
 
 #### Glosario del tema
-- **FOCUS 1.2 (*FinOps Open Cost and Usage Specification*):** Especificación abierta e inter-proveedor para normalizar columnas, monedas, recursos y etiquetas de facturación cloud.
-- **Formato Parquet:** Formato columnar comprimido optimizado para lecturas analíticas rápidas desde Athena, DuckDB o Spark sin escanear columnas innecesarias.
-- **Estado de ejecución (`DELIVERY_SUCCESS`):** Marcador del ciclo de vida en BCM Data Exports que confirma que el archivo de exportación se escribió correctamente en el destino S3.
+- **Clave pública SSH (`.pub`):** Mitad pública no secreta de un par criptográfico RSA o Ed25519 registrada en el servidor para verificar la firma del cliente.
+- **`import-ssh-public-key`:** Operación de Transfer Family que asocia una clave pública a un usuario concreto y devuelve un `SshPublicKeyId`.
+- **Rotación sin tiempo muerto:** Capacidad de mantener dos claves públicas activas en un mismo usuario mientras el socio migra de la antigua a la nueva antes de revocar la primera.
 
 </details>
 
@@ -210,87 +143,62 @@ aws s3 ls s3://demo-facturacion/focus/ --recursive
 
 #### Implementación paso a paso
 
-> **Trampa común:** Especificar `"Format":"CSV"` cuando Floci únicamente soporta emisión `"PARQUET"` (provocando `ValidationException`), asumir que `DataQuery.QueryStatement` aplica filtros personalizados en Floci cuando solo se persiste para compatibilidad, o apuntar `S3Bucket` a un bucket que aún no existe.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m28` · Archivo/entorno `src/labs/modulo-30/tema-3-clave-ssh.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m28` · Ejecución: `SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)`.
+
+
+> **Trampa común:** Pasar el archivo de clave **privada** (`/tmp/clave-socio`) en lugar de la clave **pública** (`/tmp/clave-socio.pub`) en `--ssh-public-key-body` (exponiendo el secreto y fallando la validación de formato OpenSSH), o incluir saltos de línea extra que rompan el parsing de la clave pública.
 ```bash
-# archivo: src/labs/modulo-29/tema-3-bcm-export.sh — ejecutar con: bash tema-3-bcm-export.sh
-aws s3 mb s3://demo-facturacion
-aws bcm-data-exports create-export --export \
-  '{"Name":"demo-reporte","DataQuery":{"QueryStatement":"SELECT * FROM COST_AND_USAGE_REPORT"},"DestinationConfigurations":{"S3Destination":{"S3Bucket":"demo-facturacion","S3Prefix":"focus","S3Region":"us-east-1","S3OutputConfigurations":{"Format":"PARQUET","Compression":"PARQUET","OutputType":"CUSTOM","Overwrite":"OVERWRITE_REPORT"}}},"RefreshCadence":{"Frequency":"SYNCHRONOUS"}}'
-aws s3 ls s3://demo-facturacion/focus/ --recursive
+# archivo: src/labs/modulo-30/tema-3-clave-ssh.sh — ejecutar con: bash tema-3-clave-ssh.sh
+# Si tienes varios servidores, filtra por la etiqueta Name=demo-transfer
+# con `list-tags-for-resource`; aquí asumimos uno solo para simplificar.
+SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
+ssh-keygen -t rsa -f /tmp/clave-socio -N "" -q
+aws transfer import-ssh-public-key --server-id "$SERVER_ID" --user-name socio-logistico \
+  --ssh-public-key-body "$(cat /tmp/clave-socio.pub)"
+aws transfer describe-user --server-id "$SERVER_ID" --user-name socio-logistico --query 'User.SshPublicKeys'
 ```
 
 ```bash
-aws s3 mb s3://demo-facturacion
-aws bcm-data-exports create-export --export \
-  '{"Name":"demo-reporte","DataQuery":{"QueryStatement":"SELECT * FROM COST_AND_USAGE_REPORT"},"DestinationConfigurations":{"S3Destination":{"S3Bucket":"demo-facturacion","S3Prefix":"focus","S3Region":"us-east-1","S3OutputConfigurations":{"Format":"PARQUET","Compression":"PARQUET","OutputType":"CUSTOM","Overwrite":"OVERWRITE_REPORT"}}},"RefreshCadence":{"Frequency":"SYNCHRONOUS"}}'
-aws s3 ls s3://demo-facturacion/focus/ --recursive
+mkdir ejemplo && cd ejemplo && floci start
+```
+
+```bash
+SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
+ssh-keygen -t rsa -f /tmp/clave-socio -N "" -q
+aws transfer import-ssh-public-key --server-id "$SERVER_ID" --user-name socio-logistico \
+  --ssh-public-key-body "$(cat /tmp/clave-socio.pub)"
+aws transfer describe-user --server-id "$SERVER_ID" --user-name socio-logistico --query 'User.SshPublicKeys'
 ```
 
 #### Ejercicio verificable 3
-Lista las exportaciones registradas en BCM Data Exports, consulta el historial de ejecuciones del primer export y verifica la existencia del archivo `.parquet` generado en S3.
+Inspecciona el usuario `socio-logistico` filtrando su nombre, directorio base y la cantidad y prefijo de sus claves públicas SSH registradas.
 
 ```bash
-EXPORT_ARN=$(aws bcm-data-exports list-exports --query 'Exports[0].ExportArn' --output text)
-aws bcm-data-exports list-executions --export-arn "$EXPORT_ARN" \
-  --query 'Executions[].{Id:ExecutionId,Estado:ExecutionStatus.StatusCode}'
-aws s3 ls s3://demo-facturacion/focus/ --recursive | grep '\.parquet$'
+SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
+aws transfer describe-user --server-id "$SERVER_ID" --user-name socio-logistico \
+  --query 'User.{Usuario:UserName,Directorio:HomeDirectory,TotalClaves:length(SshPublicKeys),Ids:SshPublicKeys[].SshPublicKeyId}'
 ```
 
-**Respuesta esperada:** `list-executions` muestra `Estado: "DELIVERY_SUCCESS"` para la ejecución generada y `aws s3 ls` lista al menos un archivo terminado en `.parquet` bajo el prefijo `focus/`.
+**Respuesta esperada:** La respuesta JSON confirma `Usuario: "socio-logistico"`, `Directorio: "/uploads"`, `TotalClaves: 1` (o mayor si repetiste la importación) y un arreglo `Ids` con al menos un identificador `key-...`.
 
 </details>
 
-### Tema 4: Resource Groups Tagging API — descubrimiento centralizado por etiqueta · Avanzado · 35 min
+### Tema 4: Los límites de la Fase 1 — plano de gestión completo, plano de datos pendiente · Avanzado · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: etiquetar recursos de dos servicios distintos con `Proyecto=rutaflow` (y `Proyecto=demo`) y descubrirlos en una sola consulta transversal mediante Resource Groups Tagging API. Prerrequisitos: Módulos 2 y 4.
+Al finalizar este tema podrás: comprobar en vivo, mediante un intento de conexión SFTP contra `demo-transfer`, dónde termina el plano de gestión implementado en Floci y qué parte corresponde al plano de datos pendiente. Prerrequisitos: Temas 1-3 de este módulo.
 
-> **Problema real:** Cuando una plataforma acumula recursos repartidos entre S3, DynamoDB, SQS, Lambda y EC2, auditar qué pertenece a cada proyecto o detectar recursos huérfanos consultando la API de cada servicio por separado resulta lento y propenso a omisiones.
+> **Problema real:** Dar por sentado que la respuesta exitosa de las APIs de aprovisionamiento en un emulador garantiza también la existencia del socket de red real (como el puerto 22 SFTP) lleva a diseñar pruebas de integración end-to-end que fallan por suposiciones no verificadas de paridad.
 
-> **Modelo mental:** Resource Groups Tagging API actúa como un índice transversal por etiqueta sobre toda la cuenta: `tag-resources` asocia pares clave-valor a listas de ARNs de cualquier servicio, y `get-resources` / `get-tag-keys` / `get-tag-values` permiten consultar e inventariar recursos heterogéneos con una sola llamada.
-
-#### LA ANALOGÍA
-Un tag es una etiqueta contable que conecta un recurso con su responsable o proyecto; Resource Groups Tagging API es la búsqueda universal que cruza todos los servicios a la vez.
-
-**Conceptos clave:** `TagResources`, `GetResources`, filtro de tipo de recurso, ARN arbitrario.
-
-Ya has etiquetado recursos individualmente en varios módulos de este curso — un bucket S3 aquí, una tabla DynamoDB allá. Resource Groups Tagging API resuelve el problema de descubrir todos tus recursos etiquetados de una forma específica, sin importar a qué servicio pertenecen, con una sola consulta: `GetResources` con un filtro como `Key=Environment,Values=dev` te devuelve una lista de ARNs de cualquier servicio —Lambda, EC2, S3, lo que sea— que tenga esa etiqueta, algo que de otra forma requeriría consultar cada servicio por separado y cruzar los resultados tú mismo.
-
-El servicio acepta ARNs de recursos completamente arbitrarios —no valida que el recurso exista realmente en otro servicio emulado antes de aceptar sus etiquetas—, lo que lo hace útil incluso para etiquetar conceptualmente recursos que gestionas fuera de Floci. `GetTagKeys` y `GetTagValues` te permiten además descubrir qué claves y valores de etiqueta existen actualmente en tu cuenta, útil para auditar consistencia de tu esquema de etiquetado (¿todo el mundo usa `Environment` o algunos usan `env`?).
-
-**Analogía:** Resource Groups Tagging API es como un sistema de búsqueda universal en un edificio de oficinas que te permite preguntar "muéstrame todo lo etiquetado como 'urgente'", sin importar si está en el departamento de finanzas, recursos humanos o logística — una sola pregunta que cruza todos los departamentos a la vez.
-
-**¿Por qué es importante?** A medida que una cuenta crece a decenas o cientos de recursos repartidos entre múltiples servicios, tener una forma centralizada de descubrimiento por etiqueta —en vez de recordar consultar cada servicio individualmente— es lo que hace posible auditorías de costo, seguridad o cumplimiento a escala.
-
-**Practícalo tú:**
-
-```bash
-
-# archivo: src/labs/modulo-29/tema-4-tagging.sh — ejecutar con: bash tema-4-tagging.sh
-aws resourcegroupstaggingapi tag-resources \
-  --resource-arn-list arn:aws:s3:::demo-facturacion --tags Proyecto=demo
-aws resourcegroupstaggingapi tag-resources \
-  --resource-arn-list arn:aws:dynamodb:us-east-1:000000000000:table/demo-entregas --tags Proyecto=demo
-aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=demo
-```
-
-`--resource-arn-list` es la bandera que indica a qué recurso (o recursos, separados por espacio) aplicar las etiquetas; `--tags` es la bandera con los pares clave-valor a asignar; en la consulta, `--tag-filters` es la bandera que acota la búsqueda a los recursos que tengan la etiqueta indicada.
-
-**Resultado esperado:** `get-resources` devuelve ambos ARNs —el del bucket S3 y el de la tabla DynamoDB— en una sola respuesta, aunque pertenecen a servicios completamente distintos.
-
-**Modifica esto:** usa `get-tag-keys` y `get-tag-values` para auditar qué claves y valores de etiqueta existen en tu cuenta, y confirma que `Proyecto`/`demo` aparece en ambos listados.
-
-**Cuándo no usarlo:** no confíes en `tag-resources` para validar que el recurso existe realmente; acepta ARNs arbitrarios sin verificar el servicio referenciado.
-
-**Cómo crece tu proyecto:** esta etiqueta común permite auditar de un vistazo todos los recursos que pertenecen al proyecto integrador, sin importar el servicio.
+> **Modelo mental:** Todo servicio gestionado separa dos planos: el **plano de control/gestión** (APIs REST/CLI para definir servidores, usuarios, roles y claves SSH) y el **plano de datos** (el daemon de red SFTP que acepta conexiones TCP/22 y escribe bytes en S3); la Fase 1 de Transfer Family en Floci cubre el plano de control completo mientras el plano de datos permanece pendiente.
 
 #### Glosario del tema
-- **ARN (*Amazon Resource Name*):** Identificador único canónico de un recurso en AWS (`arn:aws:servicio:region:cuenta:recurso`) usado como clave en Tagging API.
-- **Tagging Taxonómico:** Convención uniforme de claves y valores (por ejemplo, `Proyecto`, `Environment`, `Owner`) que habilita atribución de costos y gobierno automático.
-- **`GetResources`:** Operación centralizada que devuelve todos los ARNs coincidentes con un filtro `--tag-filters` sin consultar servicio por servicio.
+- **Plano de gestión (*Control Plane*):** Conjunto de APIs administrativas (`create-server`, `create-user`, `import-ssh-public-key`) que modelan configuración y estado del servicio.
+- **Plano de datos (*Data Plane*):** Capa de ejecución y red que recibe conexiones reales de clientes (sesiones SFTP sobre TCP/22) y transfiere archivos hacia el almacenamiento.
+- **Límite documentado de paridad:** Frontera explícita entre capacidades ya emuladas en Floci y funciones aún no implementadas que deben validarse en AWS real o contenedores auxiliares.
 
 </details>
 
@@ -299,14 +207,15 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=dem
 
 #### Implementación paso a paso
 
-> **Trampa común:** Dar por hecho que `tag-resources` valida la existencia real del recurso en el servicio destino (acepta ARNs arbitrarios o mal escritos sin error), o usar variantes inconsistentes como `Proyecto` frente a `proyecto` o `env` frente a `Environment`, rompiendo los filtros y la atribución de costos.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m28` · Archivo/entorno `src/labs/modulo-30/tema-4-limites-fase-1.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m28` · Ejecución: `SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)`.
+
+
+> **Trampa común:** Configurar pipelines automatizados esperando que `sftp -i /tmp/clave-socio socio-logistico@localhost` complete una transferencia de archivos contra Floci Fase 1, en lugar de usar Floci para validar IaC/gestión de usuarios y probar la transferencia SFTP real contra un servidor OpenSSH de pruebas o AWS Transfer Family.
 ```bash
-# archivo: src/labs/modulo-29/tema-4-tagging.sh — ejecutar con: bash tema-4-tagging.sh
-aws resourcegroupstaggingapi tag-resources \
-  --resource-arn-list arn:aws:s3:::demo-facturacion --tags Proyecto=demo
-aws resourcegroupstaggingapi tag-resources \
-  --resource-arn-list arn:aws:dynamodb:us-east-1:000000000000:table/demo-entregas --tags Proyecto=demo
-aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=demo
+# archivo: src/labs/modulo-30/tema-4-limites-fase-1.sh — ejecutar con: bash tema-4-limites-fase-1.sh
+SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
+aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.{Estado:State,Protocolos:Protocols}'
+sftp -i /tmp/clave-socio socio-logistico@localhost 2>&1 | head -3 || true
 ```
 
 ```bash
@@ -314,127 +223,33 @@ mkdir ejemplo && cd ejemplo && floci start
 ```
 
 ```bash
-aws resourcegroupstaggingapi tag-resources \
-  --resource-arn-list arn:aws:s3:::demo-facturacion --tags Proyecto=rutaflow
-aws resourcegroupstaggingapi tag-resources \
-  --resource-arn-list arn:aws:dynamodb:us-east-1:000000000000:table/ShipmentEvents --tags Proyecto=rutaflow
-aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=rutaflow
+SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
+aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.{Estado:State,Protocolos:Protocols}'
 ```
 
 #### Ejercicio verificable 4
-Audita el catálogo de claves y valores de etiquetas de la cuenta usando `get-tag-keys` y `get-tag-values` y lista únicamente las etiquetas cuyo valor para `Proyecto` sea `rutaflow`.
+Ejecuta una comprobación combinada que consulte el estado del servidor en el plano de gestión y pruebe una conexión SSH/SFTP con timeout de 2 segundos hacia `localhost` para evidenciar la frontera entre ambos planos.
 
 ```bash
-aws resourcegroupstaggingapi get-tag-keys --query 'TagKeys'
-aws resourcegroupstaggingapi get-tag-values --key Proyecto --query 'TagValues'
-aws resourcegroupstaggingapi get-resources --tag-filters Key=Proyecto,Values=rutaflow \
-  --query 'ResourceTagMappingList[].ResourceARN'
+SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
+aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.{Id:ServerId,Estado:State,Protocolos:Protocols}'
+sftp -o ConnectTimeout=2 -o BatchMode=yes -i /tmp/clave-socio socio-logistico@localhost 2>&1 || echo "Plano de datos SFTP no expuesto en Fase 1"
 ```
 
-**Respuesta esperada:** `get-tag-keys` incluye `"Proyecto"`, `get-tag-values` devuelve los valores distintos (`"demo"`, `"rutaflow"`), y `get-resources` lista en una sola respuesta los ARNs de S3 y DynamoDB etiquetados con `Proyecto=rutaflow`.
+**Respuesta esperada:** `describe-server` responde correctamente desde el plano de gestión con `"Estado": "ONLINE"` y `"Protocolos": ["SFTP"]`, mientras que el cliente `sftp` falla al conectar al puerto 22 local y dispara el mensaje de confirmación del límite de Fase 1.
 
 </details>
 
-### Tema 5: STS en profundidad — identidad temporal y aislamiento multi-cuenta · Avanzado · 35 min
+#### Laboratorio 30.1 — Alta de usuario SFTP con clave pública SSH y carpeta restringida
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: confirmar con STS en qué cuenta simulada opera tu sesión antes de desplegar infraestructura y comprobar el aislamiento real entre dos cuentas distintas. Prerrequisitos: Módulo 7 completo.
-
-> **Problema real:** Mantener credenciales permanentes de amplio alcance en estaciones de trabajo o ejecutar despliegues en la cuenta equivocada (producción en vez de staging) causa incidentes graves de seguridad, contaminación de datos y costos no autorizados.
-
-> **Modelo mental:** AWS STS (*Security Token Service*) emite credenciales temporales acotadas por rol y expiración (`AssumeRole`), expone `GetCallerIdentity` como verificación de identidad sin efectos secundarios, y en Floci resuelve el aislamiento por cuenta directamente desde cada `AWS_ACCESS_KEY_ID` de 12 dígitos.
-
-#### LA ANALOGÍA
-`GetCallerIdentity` es mostrar tu credencial actual; `AssumeRole` es cambiar de pase temporalmente, con un alcance distinto al tuyo.
-
-**Conceptos clave:** `GetCallerIdentity`, `AssumeRole`, resolución de cuenta por AKID de 12 dígitos.
-
-Ya usaste STS de forma implícita en el Módulo 7 al hablar de roles IAM, pero vale la pena profundizar en su rol central: `GetCallerIdentity` es la forma más simple y confiable de verificar que tus credenciales funcionan contra un endpoint —AWS real o Floci— antes de ejecutar lógica más compleja, y por eso es una verificación de humo (smoke test) tan común al inicio de pipelines de CI. `AssumeRole` es el mecanismo central para obtener credenciales temporales con permisos distintos a los tuyos —el patrón que ya usaste para dar permisos a instancias EC2 vía IMDS en el Módulo 21—, y Floci también soporta `AssumeRoleWithWebIdentity` (para flujos OIDC) y `AssumeRoleWithSAML` (para federación empresarial).
-
-Recordarás del Módulo 0 que Floci resuelve el ID de cuenta a partir del `AWS_ACCESS_KEY_ID`: si tiene exactamente 12 dígitos, Floci lo usa directamente como cuenta; de lo contrario, cae al `FLOCI_DEFAULT_ACCOUNT_ID` (`000000000000` por defecto). Lo que quizás no viste en detalle es que las credenciales temporales generadas por `AssumeRole` se resuelven correctamente en esta misma cadena: si asumes un rol en la "cuenta" `222222222222`, los recursos que crees con esas credenciales temporales quedan aislados de los de la cuenta `111111111111`, replicando fielmente el aislamiento multi-cuenta de AWS real — el mismo patrón "assume-role-then-provision" que usarías en una organización AWS real con múltiples cuentas.
-
-**Analogía:** `AssumeRole` es como un guardia de seguridad que te entrega una credencial temporal con un nivel de acceso distinto al tuyo habitual —válida solo por un tiempo limitado— después de verificar que tienes permiso para solicitarla, en vez de darte una llave maestra permanente que tendrías que recordar devolver.
-
-**¿Por qué es importante?** El patrón de credenciales temporales con alcance limitado en vez de credenciales permanentes de amplio alcance es el principio de seguridad más importante de todo este curso, y STS es el servicio que lo hace posible en cada rincón de AWS: desde instancias EC2 hasta pipelines de CI/CD multi-cuenta.
-
-**Practícalo tú:**
+Crea el usuario en AWS Transfer Family restringido a su directorio S3 (`HomeDirectory`) y adjunta únicamente la clave pública SSH (nunca la privada):
 
 ```bash
-
-# archivo: src/labs/modulo-29/tema-5-sts.sh — ejecutar con: bash tema-5-sts.sh
-aws sts get-caller-identity
-AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
-  aws sts get-caller-identity --query 'Account' --output text
+aws transfer create-user --server-id "$SERVER_ID" \
+  --user-name socio-logistica \
+  --role arn:aws:iam::000000000000:role/transfer-s3-socio \
+  --home-directory /rutaflow-intercambio/socio-logistica \
+  --ssh-public-key-body "$(cat ~/.ssh/id_ed25519.pub)"
 ```
 
-**Resultado esperado:** la primera llamada confirma tu cuenta actual (por defecto `000000000000`); la segunda, con un `AWS_ACCESS_KEY_ID` de 12 dígitos distinto, devuelve `222222222222` — la prueba de que Floci resuelve la cuenta directamente desde ese identificador.
-
-**Modifica esto:** crea un bucket S3 con las credenciales de la cuenta `222222222222` y confirma que no aparece al listar buckets con las credenciales de la cuenta por defecto — el aislamiento multi-cuenta es real, no cosmético.
-
-**Cuándo no usarlo:** no uses `GetCallerIdentity` como sustituto de una prueba de permisos real; confirma que las credenciales son válidas, no que tienen permiso para la acción específica que vas a ejecutar después.
-
-**Cómo crece tu proyecto:** este patrón de aislamiento por cuenta es el que El proyecto usaría para separar completamente el entorno de staging del de producción dentro del mismo Floci.
-
----
-
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Asume el rol de prueba del consumidor y registra identidad y expiración sin imprimir el secreto. Comprueba aislamiento entre cuentas del laboratorio y documenta la validación adicional requerida en producción.
-
-#### Glosario del tema
-- **`GetCallerIdentity`:** Llamada STS sin permisos requeridos que devuelve `UserId`, `Account` y `Arn` de las credenciales activas en la sesión.
-- **`AssumeRole`:** Operación STS que intercambia identidad origen por credenciales temporales (`AccessKeyId`, `SecretAccessKey`, `SessionToken`) asociadas a un rol IAM.
-- **Aislamiento multi-cuenta:** Separación lógica de recursos y permisos por ID de cuenta de 12 dígitos (por defecto `000000000000` en Floci).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Creer que `sts get-caller-identity` valida permisos IAM de lectura/escritura sobre S3 o DynamoDB (solo valida que las credenciales son reconocidas), o exportar `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` tras un `assume-role` olvidando `AWS_SESSION_TOKEN`, lo que invalida la firma temporal.
-```bash
-# archivo: src/labs/modulo-29/tema-5-sts.sh — ejecutar con: bash tema-5-sts.sh
-aws sts get-caller-identity
-AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
-  aws sts get-caller-identity --query 'Account' --output text
-```
-
-```bash
-mkdir ejemplo && cd ejemplo && floci start
-```
-
-```bash
-aws sts get-caller-identity
-AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test \
-  aws sts get-caller-identity --query 'Account' --output text
-```
-
-#### Ejercicio verificable 5
-Crea un bucket `s3://aislado-cuenta-222` bajo la cuenta `222222222222` y confirma que es visible en esa cuenta pero invisible al ejecutar `aws s3 ls` desde la cuenta por defecto.
-
-```bash
-AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test aws s3 mb s3://aislado-cuenta-222
-AWS_ACCESS_KEY_ID=222222222222 AWS_SECRET_ACCESS_KEY=test aws s3 ls | grep aislado-cuenta-222
-aws s3 ls | grep aislado-cuenta-222 || echo "no visible en cuenta por defecto"
-```
-
-**Respuesta esperada:** El primer `aws s3 ls` con `222222222222` muestra `aislado-cuenta-222`, mientras que el segundo listado bajo la cuenta por defecto imprime `no visible en cuenta por defecto`, demostrando aislamiento multi-cuenta real.
-
-</details>
-
-#### Laboratorio 29.1 y 29.2 — Costo FOCUS y descubrimiento por etiquetas (`Resource Groups`)
-
-Consulta recursos etiquetados con `Proyecto=RutaFlow` para inventariar costos compartidos y verificar que ningún recurso huérfano queda sin dueño:
-
-```bash
-aws resourcegroupstaggingapi get-resources \
-  --tag-filters Key=Proyecto,Values=RutaFlow \
-  --query 'ResourceTagMappingList[].{ARN:ResourceARN,Tags:Tags}'
-
-aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 \
-  --granularity MONTHLY --metrics UnblendedCost \
-  --group-by Type=TAG,Key=Proyecto
-```
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Un servidor Transfer Family con un usuario, una clave SSH importada, y el ciclo de vida ONLINE/OFFLINE verificado* en `~/labs/cloud/m28`. En el [Módulo 29: Azure y GCP](/curso/cloud/29) tomarás exactamente esta base para construir **Azure y GCP con Floci**.

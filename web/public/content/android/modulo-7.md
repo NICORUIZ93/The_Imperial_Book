@@ -1,6 +1,8 @@
 # Módulo 7: Trabajo en segundo plano
 
 
+> **De dónde venimos:** En el [Módulo 6: Hilt](/curso/android/6) cerraste *App con todas sus dependencias (repos, servicios) inyectadas vía Hilt*. Ahora abres `~/labs/android/m7` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Trabajo en segundo plano**.
+
 ## Aprende construyendo
 
 > **Antes de empezar este módulo.** Con el catálogo del Módulo 0 (Tema 3), añade en `app/build.gradle.kts`, dentro de `dependencies { }`:
@@ -67,6 +69,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m7` · Archivo/entorno `app/src/main/kotlin/com/academia/android/SincronizarWorker.kt` · Estado previo: arrancas limpio en `~/labs/android/m7` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── viewModelScope.launch { sincronizar() } ────┐
 │ se CANCELA si el ViewModel se destruye              │
@@ -228,6 +233,9 @@ Las constraints declaran condiciones del sistema que deben cumplirse antes de ej
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m7` · Archivo/entorno `app/src/main/kotlin/com/academia/android/ConstraintsSincronizacion.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m7` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── Constraints ─────────────────────────────┐
 │  setRequiredNetworkType(CONNECTED)              │
@@ -345,6 +353,9 @@ Disparar una notificación local desde dentro de `doWork()` al completar la sinc
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m7` · Archivo/entorno `app/src/main/kotlin/com/academia/android/SincronizarWorkerConNotificacion.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m7` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── CoroutineWorker.doWork() completa exitosamente ──┐
 └──────────┬───────────────────────────────┘
@@ -412,3 +423,5 @@ En Android 8+ (API 26+), si el `NotificationChannel` con ID `"canal_sincronizaci
 **Respuesta esperada:** No haber creado el `NotificationChannel` `"canal_sincronizacion"` (API 26+) o no tener concedido el permiso `POST_NOTIFICATIONS` (API 33+), además de requerir `setSmallIcon(...)` en la notificación.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tarea periódica con WorkManager que sincroniza datos con constraints de red* en `~/labs/android/m7`. En el [Módulo 8: Android como plataforma](/curso/android/8) tomarás exactamente esta base para construir **Android como plataforma — Intents, broadcasts, servicios y content providers**.

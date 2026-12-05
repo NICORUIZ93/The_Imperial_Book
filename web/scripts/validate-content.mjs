@@ -48,6 +48,51 @@ for (const { courseId, ids } of trackEntries) {
   }
 }
 
+// 1b. Linealidad académica estricta (0 -> Experto, sin retrocesos, sin proyectos finales adelantados ni títulos duplicados)
+const LEVEL_RANK = { Fundamentos: 0, 'Aplicación': 1, 'Integración': 2, Experto: 3 };
+const tracksSrcDir = path.join(webDir, 'src', 'app', 'tracks');
+for (const file of fs.readdirSync(tracksSrcDir).filter(f => f.endsWith('.track.ts')).sort()) {
+  const courseId = file.replace('.track.ts', '');
+  const ts = fs.readFileSync(path.join(tracksSrcDir, file), 'utf8');
+  const mods = [];
+  const modRe = /\bm\(\s*(\d+)\s*,\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']/g;
+  let match;
+  while ((match = modRe.exec(ts)) !== null) {
+    mods.push({ id: Number(match[1]), title: match[2], short: match[3], level: match[4], rank: LEVEL_RANK[match[4]] });
+  }
+  if (!mods.length) {
+    errors.push(`Track sin módulos declarados: ${courseId}.track.ts`);
+    continue;
+  }
+  if (mods[0].rank !== 0) {
+    errors.push(`Linealidad rota en ${courseId}: el módulo 0 empieza en "${mods[0].level}" en lugar de "Fundamentos".`);
+  }
+  const seenTitles = new Set();
+  const seenShorts = new Set();
+  for (let i = 0; i < mods.length; i++) {
+    const cur = mods[i];
+    if (cur.id !== i) {
+      errors.push(`Numeración no contigua en ${courseId}: esperado módulo ${i}, encontrado ${cur.id}.`);
+    }
+    if (cur.rank === undefined) {
+      errors.push(`Nivel inválido "${cur.level}" en ${courseId} módulo ${cur.id}.`);
+    } else if (i > 0 && mods[i - 1].rank !== undefined && cur.rank < mods[i - 1].rank) {
+      errors.push(`Retroceso de nivel en ${courseId}: módulo ${i - 1} (${mods[i - 1].level}) -> módulo ${i} (${cur.level}).`);
+    }
+    if (seenTitles.has(cur.title)) {
+      errors.push(`Título de módulo duplicado en ${courseId}: "${cur.title}" (módulo ${cur.id}).`);
+    }
+    seenTitles.add(cur.title);
+    if (seenShorts.has(cur.short)) {
+      errors.push(`Título corto duplicado en ${courseId}: "${cur.short}" (módulo ${cur.id}).`);
+    }
+    seenShorts.add(cur.short);
+    if (/proyecto\s+final|capstone/i.test(`${cur.short} ${cur.title}`) && cur.id < mods.length - 2) {
+      errors.push(`Proyecto final/Capstone adelantado en ${courseId}: módulo ${cur.id} de ${mods.length - 1} ("${cur.short}").`);
+    }
+  }
+}
+
 // 2. Enlaces de imágenes/figuras/archivos locales rotos, HTML crudo peligroso, rutas locales y fechas imposibles
 const mdImgRe = /!\[[^\]]*\]\(([^)]+)\)|<(?:img|source|iframe)\b[^>]*src=["']([^"']+)["']/g;
 const mdLinkRe = /(?<!!)\[[^\]]+\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
@@ -108,6 +153,14 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
 
     if (/Este tema es principalmente conceptual en esta versión/i.test(raw)) {
       errors.push(`Plantilla conceptual genérica prohibida en ${entry.name}/${file}`);
+    }
+
+    if (/sin volver a explicarlo|vuelve a su cap[ií]tulo/i.test(raw)) {
+      errors.push(`Mensaje disuasorio de prerrequisito externo prohibido en ${entry.name}/${file}`);
+    }
+
+    if (entry.name === 'sql' && /```java\b/i.test(raw)) {
+      errors.push(`Bloque Java prohibido en el curso de SQL puro (${entry.name}/${file})`);
     }
 
     if (entry.name !== 'java' && /Experto<br\/>módulos 9–22/i.test(raw)) {
@@ -200,6 +253,9 @@ for (const { courseId, ids } of trackEntries) {
     const hasProblem = /Problema real|#### El problema/i.test(raw);
     const hasMental = /Modelo mental|En palabras sencillas/i.test(raw);
     const hasTrap = /Trampa com[uú]n|Error t[ií]pico/i.test(raw);
+    const hasBridgePrev = />\s*\*\*De d[óo]nde venimos:\*\*/i.test(raw);
+    const hasOrigin = />\s*\*\*Origen del ejemplo:\*\*/i.test(raw);
+    const hasBridgeNext = />\s*\*\*Hacia d[óo]nde vamos:\*\*/i.test(raw);
     if (hasLayers) withLayers += 1; else errors.push(`Faltan Capas 1/2 en ${courseId}/modulo-${id}.md`);
     if (hasGlossary) withGlossary += 1; else errors.push(`Falta Glosario del tema en ${courseId}/modulo-${id}.md`);
     if (hasExercises) withExercises += 1; else errors.push(`Falta Ejercicio verificable en ${courseId}/modulo-${id}.md`);
@@ -207,6 +263,9 @@ for (const { courseId, ids } of trackEntries) {
     if (hasProblem) withProblem += 1; else errors.push(`Falta Problema real / El problema en ${courseId}/modulo-${id}.md`);
     if (hasMental) withMental += 1; else errors.push(`Falta Modelo mental / En palabras sencillas en ${courseId}/modulo-${id}.md`);
     if (hasTrap) withTrap += 1; else errors.push(`Falta Trampa común / Error típico en ${courseId}/modulo-${id}.md`);
+    if (!hasBridgePrev) errors.push(`Falta puente "De dónde venimos" en ${courseId}/modulo-${id}.md`);
+    if (!hasOrigin) errors.push(`Falta ficha "Origen del ejemplo" en ${courseId}/modulo-${id}.md`);
+    if (!hasBridgeNext) errors.push(`Falta cierre "Hacia dónde vamos" en ${courseId}/modulo-${id}.md`);
     if (/\[Video apoyo\s*\([^)]+\)\]/i.test(raw)) withVideo += 1;
     const capaRe = /<details[^>]*>\s*<summary>\s*<strong>\s*Capa\s+[12][^<]*<\/strong>\s*<\/summary>([\s\S]*?)<\/details>/gi;
     let m;
@@ -225,6 +284,22 @@ for (const { courseId, ids } of trackEntries) {
       if (proseOnly.length < 40) {
         errors.push(`Sección "Cómo funciona" sin explicación didáctica (<40 chars fuera de Mermaid) en ${courseId}/modulo-${id}.md`);
         break;
+      }
+    }
+    const rawLines = raw.split('\n');
+    let inFencePre = false;
+    let firstTopicIdx = -1;
+    for (let li = 0; li < rawLines.length; li++) {
+      if (/^```/.test(rawLines[li])) inFencePre = !inFencePre;
+      if (!inFencePre && /^### Tema 1\b/.test(rawLines[li])) { firstTopicIdx = li; break; }
+    }
+    if (firstTopicIdx > -1) {
+      const preTopic = rawLines.slice(0, firstTopicIdx).join('\n');
+      if (firstTopicIdx > 250) {
+        errors.push(`Bloque previo a Tema 1 demasiado largo (${firstTopicIdx} líneas) en ${courseId}/modulo-${id}.md`);
+      }
+      if (/^## (?:Proyecto desde cero|Proyecto del m[óo]dulo|C[óo]digo completo|Los 13 temas aplicados)/m.test(preTopic)) {
+        errors.push(`Proyecto/código completo ubicado antes de Tema 1 en ${courseId}/modulo-${id}.md`);
       }
     }
   }

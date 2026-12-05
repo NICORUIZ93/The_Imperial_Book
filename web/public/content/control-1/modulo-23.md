@@ -12,6 +12,8 @@ El diagrama de Bode (módulo 20) te dio los márgenes. El criterio de Nyquist ex
 
 **Laboratorio.** Trabajas en `academia-labs/control-1` con el entorno del módulo 0. Si aún no tienes `python-control`, instálalo con `python3 -m pip install control` (este módulo se verificó con `control 0.10.2`).
 
+> **De dónde venimos:** En el [Módulo 22: Simulacro](/curso/control-1/22) cerraste *Simulacro resuelto y corregido con plan de repaso*. Ahora abres `~/labs/control-1/m23` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Criterio de Nyquist**.
+
 ## Aprende construyendo
 
 ### Tema 1: Del Bode al diagrama polar · Intermedio · 30 min
@@ -57,6 +59,9 @@ Para \(L(s) = \dfrac{K}{(s+1)(s+2)(s+3)}\), evaluar en \(s = j\omega\) produce \
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m23` · Archivo/entorno `nyquist_puntos.py` · Estado previo: arrancas limpio en `~/labs/control-1/m23` tras completar la preparación inicial del capítulo · Ejecución: `python3 nyquist_puntos.py`.
+
 ```python
 # nyquist_puntos.py
 import numpy as np
@@ -153,6 +158,9 @@ La ecuación característica del lazo cerrado es \(F(s) = 1 + L(s) = 0\). Los po
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m23` · Archivo/entorno `nyquist_criterio.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m23` · Ejecución: `python3 nyquist_criterio.py`.
+
 ```python
 # nyquist_criterio.py
 import numpy as np
@@ -253,6 +261,9 @@ En el sistema de tipo 1 \(L(s) = \dfrac{K}{s(s+1)(s+2)}\), para \(\omega \to 0^+
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m23` · Archivo/entorno `nyquist_integrador.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m23` · Ejecución: `python3 nyquist_integrador.py`.
+
 ```python
 # nyquist_integrador.py
 import numpy as np
@@ -310,3 +321,5 @@ Para la planta con integrador \(L(s) = \dfrac{K}{s(s+1)(s+2)}\) (\(K > 0\)), cal
 </details>
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Rango de K de tres lazos verificado con Nyquist, Routh y los polos del lazo cerrado* en `~/labs/control-1/m23`. En el [Módulo 24: Compensación en frecuencia](/curso/control-1/24) tomarás exactamente esta base para construir **Compensación en el dominio de la frecuencia**.

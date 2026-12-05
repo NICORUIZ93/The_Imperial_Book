@@ -1,5 +1,7 @@
 # Módulo 5: Formularios reactivos y template-driven
 
+> **De dónde venimos:** En el [Módulo 4: Routing](/curso/angular/4) cerraste *Aplicación con al menos 4 rutas, una protegida por guard y una cargada de forma perezosa*. Ahora abres `~/labs/angular/m5` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Formularios reactivos y template-driven**.
+
 ## Aprende construyendo
 
 ### Tema 1: Reactive Forms — FormGroup y FormControl · Intermedio · 45 min
@@ -31,6 +33,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m5` · Archivo/entorno `delivery-form.model.spec.ts` · Estado previo: arrancas limpio en `~/labs/angular/m5` tras completar la preparación inicial del capítulo · Ejecución: `npx -y @angular/cli@22 new demo-forms --standalone --skip-git --defaults`.
+
 ```
 FormGroup { nombre, email }
         │
@@ -180,6 +185,9 @@ new FormControl('', { asyncValidators: [emailDisponibleValidator(servicio)] });
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m5` · Archivo/entorno `email-disponible.validator.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m5` · Ejecución: `mkdir -p src/app`.
+
 ```
 setValue('ocupado@x.com')
         │
@@ -307,6 +315,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m5` · Archivo/entorno `telefonos-form.model.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m5` · Ejecución: `mkdir -p src/app`.
+
 ```
 FormArray inicial: [ tel0 ]
         │ push(new FormControl(''))
@@ -420,6 +431,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m5` · Archivo/entorno `busqueda-template.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m5` · Ejecución: `mkdir -p src/app`.
+
 ```
 ┌────────────────┐   usuario escribe   ┌───────────────────┐
 │  <input>  (DOM)  │ ───────────────────▶│ componente.busqueda│
@@ -520,6 +534,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m5` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/angular/m5` · Ejecución: `npx ng test --watch=false`.
+
 ```ts
 import { Component, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
@@ -707,3 +724,5 @@ En `FormularioEntrega`, ¿qué sucede con `registrada()` y con `formulario.guia(
 **Respuesta esperada:** `submission.action` no se ejecuta (por lo que `registrada()` permanece `null`), pero `[formRoot]` marca automáticamente todos los campos como tocados (`formulario.guia().touched()` pasa a `true`) para que los mensajes de error en `@if (...touched() && ...invalid())` se hagan visibles de inmediato.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Formulario multi-paso con validación reactiva y mensajes de error claros* en `~/labs/angular/m5`. En el [Módulo 6: RxJS](/curso/angular/6) tomarás exactamente esta base para construir **RxJS esencial para Angular**.

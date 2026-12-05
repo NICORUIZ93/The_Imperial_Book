@@ -27,6 +27,23 @@
 .topic-search input::placeholder { color: $mu; }
 .topic-search-empty { margin: 0 6px 14px; color: $mu; font: 400 12.5px/1.5 $sans; }
 
+.index-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: -6px 4px 12px;
+}
+.index-expand-all {
+  padding: 5px 10px;
+  border: 1px solid $bd;
+  border-radius: 8px;
+  background: $bg2;
+  color: $i3;
+  font: 600 11.5px/1.2 $sans;
+  cursor: pointer;
+  transition: border-color $transition, color $transition, background $transition;
+}
+.index-expand-all:hover { border-color: $p; color: $p; background: $pl; }
+
 .stack-filter {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -113,6 +130,30 @@
 .topic-number { color: $mu; font: 500 10.5px $mono; }
 
 .module-entry { margin-bottom: 2px; }
+.module-row-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.module-row-head .lesson-index-item {
+  flex: 1;
+  min-width: 0;
+}
+.module-expand-btn {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: $mu;
+  font: 700 14px/1 $mono;
+  cursor: pointer;
+  transition: border-color $transition, color $transition, background $transition;
+}
+.module-expand-btn:hover { border-color: $bd; background: $bg2; color: $p; }
 .module-topics { margin: 2px 4px 10px 30px; }
 .module-topics a {
   display: block;

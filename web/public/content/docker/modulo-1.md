@@ -1,45 +1,44 @@
-# Módulo 1: Docker Compose y orquestación local
+# Módulo 1: Imágenes, capas (UnionFS) y tu primer `Dockerfile` desde cero
 
+> **Tu punto de partida real:** Ya manejas contenedores existentes descargados de Docker Hub. Ahora aprenderás cómo se fabrican las imágenes por dentro capa por capa, escribirás tu primer `Dockerfile` paso a paso, distinguirás `CMD` de `ENTRYPOINT` y evitarás copiar secretos locales usando `.dockerignore`.
+
+> **De dónde venimos:** En el [Módulo 0: Ciclo de vida y CLI](/curso/docker/0) cerraste *Contenedor web levantado, inspeccionado en vivo con logs/exec y limpiado sin dejar basura en disco*. Ahora abres `~/labs/docker/m1` dentro del proyecto **Pila contenerizada de Tienda Aurora** para dar el siguiente paso lógico: **Imágenes, capas (UnionFS) y tu primer Dockerfile desde cero**.
 
 ## Aprende construyendo
 
-
-### Tema 1: Servicios, dependencias y healthchecks · Básico · 30 min
+### Tema 1: Anatomía de una imagen en capas y sistema de archivos en unión (OverlayFS) · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-
 Al finalizar este tema podrás:
-- Definir un `healthcheck` real dentro de `compose.yaml` que valide la disponibilidad operativa del servicio y no solo que el proceso haya arrancado.
-- Orquestar el arranque secuencial de servicios dependientes con `depends_on: condition: service_healthy`.
+- explicar cómo se apilan capas de solo lectura mediante **OverlayFS / UnionFS** y por qué se reutilizan entre imágenes;
+- inspeccionar exactamente cada capa y tamaño individual mediante `docker history`;
+- anticipar qué instrucciones de un `Dockerfile` invalidan la caché de las líneas posteriores.
 
-> **Problema real:** Una API arranca con `depends_on: [db]` simple; Docker inicia `postgres`, el contenedor aparece como `running` en 100 ms, pero la base de datos aún tarda 3 segundos en inicializar su almacenamiento e inicia la escucha TCP después. La API falla al conectar en el arranque y entra en bucle de reinicios.
+> **Antes de seguir:** Una imagen Docker no es un archivo `.zip` gigante único; es una **pila de capas ordenadas** donde cada instrucción (`FROM`, `COPY`, `RUN`) añade únicamente la diferencia respecto a la capa anterior.
 
-> **Modelo mental:** En Compose, `depends_on` sin condición solo ordena el inicio de contenedores (*started*), no su disponibilidad lógica. Al añadir `healthcheck` con un comando real (`pg_isready`) y `condition: service_healthy`, Compose ejecuta una máquina de estados (`starting` -> `healthy`) y retiene a los consumidores hasta recibir éxito real.
+> **Problema real:** Cada vez que cambias una coma en un archivo fuente de tu app, `docker build` vuelve a descargar e instalar los 300 MB de librerías desde internet durante 3 minutos porque pusiste `COPY . .` *antes* de instalar dependencias.
 
-#### Glosario del tema
-- **`healthcheck`:** Sonda periódica ejecutada por el motor de contenedores dentro del servicio (`test`, `interval`, `retries`) para evaluar su salud funcional.
-- **`condition: service_healthy`:** Regla en `depends_on` que bloquea el arranque del servicio dependiente hasta que la dependencia supera su `healthcheck`.
-- **`CMD-SHELL`:** Formato de instrucción en `healthcheck.test` que ejecuta la sonda a través de `/bin/sh -c`, permitiendo usar variables o redirecciones.
+> **Modelo mental:** Imagina hojas de acetato transparentes apiladas sobre un proyector: la base (`FROM`) dibuja el sistema, la segunda instala Node/Python, la tercera copia `package.json` y corre `npm install`, y solo la última hoja arriba del todo contiene tu código fuente. Si modificas tu código, Docker reutiliza al instante todas las hojas inferiores desde caché y reconstruye únicamente la última hoja en 1 segundo.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
+
 ```mermaid
 flowchart LR
-    subgraph SinHC["Sin healthcheck"]
-        direction LR
-        S1["db arranca"] --> S2["app arranca, intenta conectar (puede fallar si db no lista)"]
-    end
-    subgraph ConHC["Con condition: service_healthy"]
-        direction LR
-        C1["db arranca"] --> C2{"healthcheck verifica ¿pg_isready OK?"}
-        C2 -->|Sí| C3["app arranca"]
-        C2 -->|No| C4["reintenta"]
-    end
+  L1["Capa 1: FROM node:22-alpine (base SO + Node)"] --> L2["Capa 2: COPY package*.json (rara vez cambia)"]
+  L2 --> L3["Capa 3: RUN npm ci (caché reutilizada si package no cambió)"]
+  L3 --> L4["Capa 4: COPY src/ . (solo cambia al editar código)"]
 ```
 
-Sin una sonda configurada, `depends_on` solo espera a que el contenedor `db` cambie a estado `running`, lanzando `app` antes de que PostgreSQL termine de inicializar su almacenamiento y provocando fallos de conexión en bucle. Al declarar un `healthcheck` que ejecuta `pg_isready` periódicamente junto a `condition: service_healthy`, Compose evalúa la disponibilidad real de `db` y reintenta si falla hasta alcanzar `healthy`. Solo tras ese resultado positivo arranca `app`, evitando caídas prematuras durante despliegues en frío.
+1. **Inmutabilidad y caché por hash:** Si una instrucción y los archivos que copia no han cambiado respecto al build previo, Docker salta la ejecución (`CACHED`).
+2. **Invalidación en cascada:** En cuanto **una sola capa** cambia o se invalida, **todas las líneas debajo de ella** también deben ejecutarse de nuevo.
+3. **Deduplicación en disco:** Diez imágenes distintas basadas en `node:22-alpine` comparten en disco la misma Capa 1 física una sola vez.
+
+#### Glosario del tema
+- **Capa de imagen (Layer):** Cambio inmutable en el sistema de archivos generado por instrucciones como `FROM`, `RUN` o `COPY`, identificado por un hash criptográfico.
+- **Invalidación de caché:** Efecto por el cual modificar un archivo o instrucción obliga a reconstruir esa capa y todas las instrucciones posteriores del `Dockerfile`.
 
 </details>
 
@@ -48,74 +47,65 @@ Sin una sonda configurada, `depends_on` solo espera a que el contenedor `db` cam
 
 #### Implementación paso a paso
 
-```bash
-mkdir -p academia-devops/src/modulo3/healthcheck && cd academia-devops/src/modulo3/healthcheck
-```
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m1` · Archivo/entorno `package.json` · Estado previo: arrancas limpio en `~/labs/docker/m1` tras completar la preparación inicial del capítulo · Ejecución: `docker pull alpine:3.20`.
 
-Crea el archivo `compose.yaml`:
-
-```yaml
-services:
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_PASSWORD: demo
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 2s
-      retries: 10
-  app:
-    image: postgres:16-alpine
-    depends_on:
-      db:
-        condition: service_healthy
-    command: ["sh", "-c", "pg_isready -h db -U postgres && echo 'app arrancó DESPUES de que db reportara healthy'"]
-```
+Inspecciona las capas reales de una imagen existente y comprueba cuánto ocupa cada una:
 
 ```bash
-docker compose up -d
-docker compose logs app
-docker compose ps
+docker pull alpine:3.20
+docker history alpine:3.20
+docker image ls alpine:3.20
 ```
 
-> **Trampa común:** Definir un `healthcheck` con un `curl http://localhost` que solo verifica una ruta estática o que usa una herramienta (`curl`) que no está instalada dentro de una imagen mínima como `alpine` o `distroless`, dejando el contenedor atascado en estado `unhealthy` para siempre.
+> **Salida esperada:** `docker history` lista las capas exactas que originaron `alpine:3.20` (la descarga base de sistema de ~7.8 MB y el metadato `CMD ["/bin/sh"]` de `0B`).
+
+> **Trampa común:** Encadenar `RUN apt-get update` y `RUN apt-get install -y curl` en dos líneas separadas de `RUN`: Docker cachea para siempre la lista vieja de paquetes en la primera capa y semanas después falla el `apt-get install` con HTTP 404. Combínalos siempre en un solo `RUN`: `RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*`.
+
+> **Si algo falla:**
+> - **Un cambio en el comando `RUN` usó datos cacheados obsoletos cuando no querías:** Fuerza reconstrucción limpia puntual ejecutando `docker build --no-cache -t mi-img .`.
+
+> **Dudas frecuentes:**
+> - *¿Puedo borrar un archivo pesado de 200 MB añadiendo `RUN rm archivo.tar` en la línea siguiente?* No ahorra tamaño! La capa previa ya quedó sellada con los 200 MB dentro; el `rm` en la siguiente capa solo lo oculta visualmente (por eso descargas y borrados temporales deben ocurrir dentro del **mismo** `RUN` unido por `&&`).
 
 #### Ejercicio verificable 1
-En el `compose.yaml` de este tema, ¿qué sucede con el arranque del servicio `app` si `db` falla 10 veces seguidas la ejecución de `pg_isready -U postgres` cada 2 segundos?
+Si modificas únicamente un archivo en `src/app.js`, pero tu `Dockerfile` tiene `COPY . .` en la línea 3 y `RUN npm ci` en la línea 4, ¿qué ocurre con la caché de `npm ci` al recompilar?
 
-**Respuesta esperada:** El servicio `db` pasa de estado `starting` a `unhealthy` tras los 10 reintentos, y Docker Compose cancela el arranque de `app` reportando que la dependencia no alcanzó el estado `healthy`.
-
+**Respuesta esperada:** Se invalida|se pierde y vuelve a ejecutar npm ci
 </details>
 
-### Tema 2: Variables de entorno y .env · Básico · 30 min
+### Tema 2: Escribir tu primer `Dockerfile` limpio (`FROM`, `WORKDIR`, `COPY`, `RUN`, `EXPOSE`) · Básico · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-
 Al finalizar este tema podrás:
-- Separar secretos y parámetros de entorno fuera de `compose.yaml` usando interpolación desde `.env`.
-- Versionar únicamente una plantilla `.env.example` segura protegiendo el archivo `.env` real con `.gitignore`.
-- Verificar los valores efectivos resueltos por Compose mediante `docker compose config`.
+- construir desde una carpeta vacía un `Dockerfile` funcional con `FROM`, `WORKDIR`, `COPY`, `RUN` y `EXPOSE`;
+- diferenciar `COPY` (copia directa y predecible) de `ADD` (auto-extrae tar/URLs de forma implícita);
+- compilar tu propia imagen con `docker build -t nombre:version .` y probarla al instante.
 
-> **Problema real:** Un desarrollador coloca `POSTGRES_PASSWORD=prod_pass_99` directamente en `compose.yaml` o sube el archivo `.env` al repositorio público de GitHub; minutos después bots automatizados extraen la credencial del historial Git.
+> **Antes de seguir:** El punto `.` al final de `docker build -t mi-app:1.0 .` **no** es la ruta del `Dockerfile`; es el **contexto de build** (la carpeta cuyo contenido se envía al demonio Docker para que `COPY` pueda leerlo).
 
-> **Modelo mental:** Docker Compose lee automáticamente el archivo `.env` del directorio del proyecto para interpolar `${VARIABLE:-default}` dentro de `compose.yaml` **en el cliente antes de crear los contenedores**. El código y la plantilla de nombres van a Git; los valores reales se inyectan en cada entorno de ejecución.
+> **Problema real:** Un principiante ejecuta `RUN cd /app` seguido de `COPY index.html .`, esperando que el archivo caiga dentro de `/app`; como cada `RUN` corre en su propia subshell temporal, `COPY` lo deja tirado en `/` y falla al arrancar.
 
-#### Glosario del tema
-- **Interpolación de variables (`${VAR:-default}`):** Sintaxis que sustituye `VAR` desde el entorno o `.env` y aplica `default` si no está definida o está vacía.
-- **`.env.example`:** Plantilla versionada que documenta las claves obligatorias del proyecto con valores vacíos o de ejemplo sin exponer secretos.
-- **`docker compose config`:** Subcomando que valida la sintaxis de `compose.yaml` y muestra el manifiesto final con todas las variables ya resueltas.
+> **Modelo mental:** En un `Dockerfile` no navegas con `cd` de una instrucción a la siguiente: fijar la carpeta actual se hace con **`WORKDIR /app`** (crea el directorio si no existe y fija la ruta para todas las instrucciones siguientes: `RUN`, `COPY`, `CMD`). Y el orden correcto de oro siempre pone lo que **menos cambia arriba** (dependencias) y lo que **más cambia abajo** (código de app).
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
+
 ```mermaid
 flowchart LR
-    E1[".env.example (SÍ se versiona)<br/>POSTGRES_PASSWORD="]
-    E2[".env (NO se versiona, en .gitignore)<br/>POSTGRES_PASSWORD=real-secreto-123"]
+  Ctx["Contexto local (carpeta .)"] -->|"Filtrado por .dockerignore"| Daemon["Docker Build Daemon"]
+  Daemon -->|"Lee Dockerfile línea a línea"| Build["FROM -> WORKDIR -> COPY deps -> RUN install -> COPY app"]
+  Build --> Img["Imagen lista: mi-app:1.0"]
 ```
 
-Antes de levantar contenedores, `docker compose` lee el archivo `.env` local para interpolar expresiones como `${POSTGRES_PASSWORD:-sin-configurar}` directamente dentro de `compose.yaml`. Para no filtrar credenciales, el repositorio solo versiona la plantilla `.env.example` con claves vacías, mientras `.env` queda listado en `.gitignore` con los secretos reales de cada entorno. Puedes auditar el resultado final resuelto con `docker compose config`, asegurando portabilidad entre máquinas sin exponer contraseñas en el historial de Git.
+1. **Base explícita (`FROM`):** Evita tags vagos sin versión; fija versión menor o mayor (`python:3.12-alpine`, `node:22-alpine`).
+2. **Directorio de trabajo (`WORKDIR /app`):** Crea la carpeta automáticamente y evita rutas sueltas en la raíz `/`.
+3. **Copia explícita (`COPY` frente a `ADD`):** Usa siempre `COPY` salvo que necesites explícitamente descomprimir un `.tar.gz` local en el mismo paso.
+
+#### Glosario del tema
+- **Contexto de build:** Carpeta indicada al final de `docker build ... .` que Docker comprime y envía al motor de compilación para ejecutar instrucciones `COPY`.
+- **`WORKDIR`:** Instrucción que define el directorio de trabajo activo dentro de la imagen para todos los `RUN`, `COPY`, `CMD` y `ENTRYPOINT` posteriores.
 
 </details>
 
@@ -124,146 +114,80 @@ Antes de levantar contenedores, `docker compose` lee el archivo `.env` local par
 
 #### Implementación paso a paso
 
-```bash
-mkdir -p academia-devops/src/modulo3/env-demo && cd academia-devops/src/modulo3/env-demo
-echo "POSTGRES_PASSWORD=" > .env.example
-echo "POSTGRES_PASSWORD=desarrollo123" > .env
-echo ".env" > .gitignore
-```
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m1` · Archivo/entorno `Dockerfile` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/docker/m1` · Ejecución: `mkdir -p lab-docker-m1 && cd lab-docker-m1`.
 
-Crea el archivo `compose.yaml`:
-
-```yaml
-services:
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sin-configurar}
-```
+Crea un servidor mínimo sin dependencias externas en Python o Node, compila su imagen Docker propia con buen orden de capas y pruébalo en vivo:
 
 ```bash
-docker compose config | grep POSTGRES_PASSWORD
-mv .env .env.bak
-docker compose config | grep POSTGRES_PASSWORD
-mv .env.bak .env
+mkdir -p lab-docker-m1 && cd lab-docker-m1
+cat <<'EOF' > index.html
+<h1>Hola desde mi propia imagen Docker</h1>
+EOF
+
+cat <<'EOF' > Dockerfile
+FROM python:3.12-alpine
+WORKDIR /srv/web
+COPY index.html .
+EXPOSE 8000
+CMD ["python3", "-m", "http.server", "8000"]
+EOF
+
+docker build -t mi-web-local:1.0 .
+docker run -d --rm --name test-web -p 127.0.0.1:8090:8000 mi-web-local:1.0
+curl -s http://127.0.0.1:8090/
+docker stop test-web
 ```
 
-> **Trampa común:** Confundir el archivo `.env` usado por Compose para interpolar variables dentro de `compose.yaml` con `env_file:` que inyecta variables directamente en el entorno interno del contenedor; además, olvidar que las variables ya definidas en tu shell del host tienen prioridad sobre `.env`.
+> **Salida esperada:** `docker build` etiqueta `mi-web-local:1.0`, `curl` devuelve `<h1>Hola desde mi propia imagen Docker</h1>` y `docker stop` detiene y auto-elimina el contenedor.
+
+> **Trampa común:** Creer que `EXPOSE 8000` publica automáticamente el puerto hacia tu máquina. `EXPOSE` es únicamente **documentación** declarada en los metadatos de la imagen; el puerto solo se abre hacia tu máquina cuando añades `-p 8090:8000` en `docker run` o `ports:` en Compose.
+
+> **Si algo falla:**
+> - **`COPY failed: file not found in build context`:** El archivo que intentas copiar está *fuera* de la carpeta `.` o está listado dentro de `.dockerignore`.
+> - **`curl` tarda 10 segundos cuando haces `docker stop`:** El módulo `http.server` no maneja señales con rapidez salvo usar forma exec JSON correcta; en el Módulo 7 verás el manejo fino de `SIGTERM` en PID 1.
+
+> **Dudas frecuentes:**
+> - *¿Puedo tener varios archivos de Dockerfile (ej. `Dockerfile.dev`)?* Sí, indicando la ruta con la bandera `-f Dockerfile.dev` dentro de `docker build -f Dockerfile.dev -t ... .`.
 
 #### Ejercicio verificable 2
-En el laboratorio mueves temporalmente `.env` a `.env.bak` y ejecutas `docker compose config | grep POSTGRES_PASSWORD`. ¿Qué valor muestra antes y después de mover `.env`?
+Si escribes `EXPOSE 8000` en tu `Dockerfile` y luego ejecutas `docker run -d mi-web-local:1.0` **sin** `-p`, ¿podrás entrar desde tu navegador en `http://127.0.0.1:8000`?
 
-**Respuesta esperada:** Con `.env` presente muestra `POSTGRES_PASSWORD: desarrollo123`; sin `.env` aplica el valor de respaldo de la expresión `${POSTGRES_PASSWORD:-sin-configurar}` y muestra `POSTGRES_PASSWORD: sin-configurar`.
-
+**Respuesta esperada:** No
 </details>
 
-### Tema 3: Redes y descubrimiento por nombre de servicio · Básico · 30 min
+### Tema 3: `CMD` vs `ENTRYPOINT` (forma exec vs shell) y `.dockerignore` · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-
 Al finalizar este tema podrás:
-- Explicar el funcionamiento del DNS interno de Docker Compose para resolver contenedores por su nombre de servicio.
-- Comprender el aislamiento automático de redes por proyecto (`<proyecto>_default`) cuando dos stacks coexisten en el mismo host.
+- distinguir exactamente qué hace **`ENTRYPOINT`** (comando fijo de la imagen) frente a **`CMD`** (argumentos por defecto reemplazables);
+- escribir ambos siempre en formato arreglo JSON (`["bin", "arg"]`, *exec form*) para no ocultar señales del SO bajo `/bin/sh -c`;
+- proteger tus imágenes contra filtración de `.env`, `.git` y `node_modules` pesados creando un `.dockerignore` desde el primer minuto.
 
-> **Problema real:** Un desarrollador levanta dos proyectos distintos en el mismo equipo, ambos con un servicio llamado `db`; asume que ambos comparten base de datos o teme colisiones de puertos internos, sin notar que uno está leyendo una instancia completamente distinta o que no logra comunicarse entre proyectos.
+> **Antes de seguir:** Cada vez que agregas algo al final de `docker run mi-imagen arg1 arg2`, estás sobrescribiendo el **`CMD`** del `Dockerfile`, no el `ENTRYPOINT`.
 
-> **Modelo mental:** Cada proyecto Compose crea su propia red bridge dedicada (`<nombre-carpeta>_default`). Dentro de esa red, el servidor DNS embebido de Docker (`127.0.0.11`) resuelve el nombre de cada servicio (`db`, `cache`) a la IP privada del contenedor en esa red, aislando el tráfico respecto a otros proyectos salvo que se declare una red `external: true`.
+> **Problema real:** Un equipo construye su imagen sin `.dockerignore`; `COPY . .` copia adentro toda la carpeta `.git` (con historial de secretos antiguos), el `.env` de desarrollo y `node_modules` compilados para macOS dentro de una imagen Linux Alpine, inflando el build a 1.4 GB y rompiendo librerías nativas.
 
-#### Glosario del tema
-- **Red por defecto del proyecto:** Red bridge creada automáticamente por Compose para aislar los servicios declarados en un mismo proyecto.
-- **Descubrimiento de servicios por DNS:** Mecanismo mediante el cual el DNS interno de Docker traduce nombres de servicio (`db`) a la IP actual del contenedor sin usar IPs fijas.
-- **Red externa (`external: true`):** Red preexistente declarada en `compose.yaml` para comunicar intencionalmente servicios pertenecientes a proyectos Compose separados.
+> **Modelo mental:** Combina **`ENTRYPOINT` + `CMD`** como un programa CLI con flags por defecto: `ENTRYPOINT ["ping"]` convierte tu imagen en la herramienta `ping`, y `CMD ["-c", "3", "1.1.1.1"]` aporta sus argumentos predeterminados si el usuario no pasa otros en `docker run`. Mientras tanto, **`.dockerignore`** actúa igual que `.gitignore`: filtra la entrada *antes* de enviarla al compilador.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
+
 ```mermaid
 flowchart LR
-    subgraph P1["Proyecto &quot;app-principal&quot; (red: app-principal_default)"]
-        direction LR
-        A1["app"] -->|por nombre| D1["db"]
-        A1 -->|por nombre| Cc1["cache"]
-    end
-    subgraph P2["Proyecto &quot;otro-proyecto&quot; (red: otro-proyecto_default)"]
-        direction LR
-        W1["web"] -->|SU PROPIO db, sin relación con el otro proyecto| D2["db"]
-    end
+  Files["Carpeta proyecto local"] -->|".dockerignore filtra .git/.env/node_modules"| Build["Build rápido y seguro"]
+  Run1["docker run img"] --> Exec1["ENTRYPOINT + CMD por defecto"]
+  Run2["docker run img --port 9000"] --> Exec2["ENTRYPOINT + [--port 9000] (reemplaza solo CMD)"]
 ```
 
-Cada invocación de `docker compose up` crea automáticamente una red bridge aislada por proyecto (`app-principal_default` y `otro-proyecto_default`). Dentro de cada red, el servidor DNS embebido de Docker (`127.0.0.11`) resuelve los nombres lógicos de servicio: `app` alcanza a `db` y `cache` por nombre, mientras `web` en `otro-proyecto` resuelve únicamente a su propio `db`. Este aislamiento evita colisiones entre stacks que comparten nombres de servicio en un mismo host y elimina la necesidad de usar IPs fijas o `localhost`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-mkdir -p academia-devops/src/modulo3/proyecto-a academia-devops/src/modulo3/proyecto-b
-```
-
-Crea el archivo `academia-devops/src/modulo3/proyecto-a/compose.yaml`:
-
-```yaml
-services:
-  db:
-    image: alpine
-    command: sleep 300
-  cliente:
-    image: alpine
-    depends_on: [db]
-    command: sh -c "ping -c 2 db"
-```
-
-```bash
-cp academia-devops/src/modulo3/proyecto-a/compose.yaml academia-devops/src/modulo3/proyecto-b/compose.yaml
-cd academia-devops/src/modulo3/proyecto-a && docker compose up -d db
-cd ../proyecto-b && docker compose up -d db
-cd ../proyecto-a && docker compose run --rm cliente
-```
-
-> **Trampa común:** Configurar la URL de conexión dentro de una aplicación apuntando a `localhost:5432` cuando Postgres corre en otro servicio llamado `db`: dentro del contenedor `app`, `localhost` es el propio contenedor `app`, no la red de Compose ni el host; debes usar `db:5432`.
-
-#### Ejercicio verificable 3
-Si tanto `proyecto-a` como `proyecto-b` tienen un servicio llamado `db` corriendo al mismo tiempo, ¿a qué contenedor responde el comando `ping -c 2 db` ejecutado desde `cliente` dentro de `proyecto-a` y por qué no hay conflicto de nombres?
-
-**Respuesta esperada:** Responde únicamente al `db` de `proyecto-a`, porque Compose asigna a cada proyecto su propia red aislada (`proyecto-a_default` vs `proyecto-b_default`) y el DNS interno solo resuelve nombres dentro de la red compartida por cada proyecto.
-
-</details>
-
-### Tema 4: Perfiles para distintos entornos · Básico · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-- Segmentar servicios opcionales (administración, semillas de datos, depuración) usando `profiles` en `compose.yaml`.
-- Controlar qué servicios se levantan por defecto frente a los activados explícitamente con `--profile` o `COMPOSE_PROFILES`.
-
-> **Problema real:** Un repositorio tiene un único `compose.yaml` con 9 servicios incluyendo pgAdmin, Mailhog, un generador de datos de prueba y Grafana; los desarrolladores que solo quieren correr el backend consumen 8 GB de RAM innecesarios cada vez que ejecutan `docker compose up`.
-
-> **Modelo mental:** Los servicios sin `profiles` pertenecen al conjunto base y arrancan siempre. Todo servicio etiquetado con `profiles: ["debug"]` queda excluido del ciclo de vida normal hasta que el usuario o entorno solicita ese perfil de forma explícita, manteniendo una única fuente de verdad sin duplicar archivos Compose.
+1. **`.dockerignore` obligatorio:** Incluye siempre `.git`, `.env*`, `node_modules`, `dist`, `target`, `.venv` y archivos temporales de IDE.
+2. **Exec form (`["ejecutable", "arg"]`) frente a Shell form (`ejecutable arg`):** La forma JSON arranca directamente tu proceso como **PID 1** sin envolverlo en `/bin/sh -c`, respetando señales `SIGTERM` limpiamente.
+3. **`ENTRYPOINT` vs `CMD`:** En imágenes de servicio web suele bastar `CMD ["node", "server.js"]`; en imágenes CLI utilitarias combinas `ENTRYPOINT ["curl"]` + `CMD ["--help"]`.
 
 #### Glosario del tema
-- **`profiles`:** Atributo de servicio en Compose que condiciona su creación y arranque a la activación de al menos uno de los perfiles listados.
-- **`--profile <nombre>`:** Bandera CLI de `docker compose` (equivalente a la variable `COMPOSE_PROFILES`) que habilita un grupo de servicios opcionales.
-- **`docker compose ps --services`:** Subcomando útil para inspeccionar los nombres lógicos de los servicios activos o definidos en el proyecto.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    C["docker-compose.yml"]
-    C --> A["app (sin perfil → siempre se levanta)"]
-    C --> D["db (sin perfil → siempre se levanta)"]
-    C --> AD["admin-db (profiles: [&quot;debug&quot;] → solo con --profile debug)"]
-    C --> G["generador (profiles: [&quot;seed&quot;] → solo con --profile seed)"]
-```
-
-Por defecto, `docker compose up` levanta únicamente los servicios base sin etiqueta de perfil (`app` y `db`) y omite por completo los servicios opcionales. Aquellos marcados con `profiles: ["debug"]` como `admin-db` o `profiles: ["seed"]` como `generador` solo se crean cuando los activas explícitamente con `--profile debug`, `--profile seed` o la variable `COMPOSE_PROFILES`. Así mantienes un único manifiesto para todo el equipo sin consumir gigabytes de RAM en herramientas auxiliares cuando solo necesitas el núcleo del sistema.
+- **`.dockerignore`:** Archivo en la raíz del contexto de build que excluye archivos y directorios para acelerar `docker build` y evitar empaquetar secretos (`.env`, `.git`).
+- **Exec form (`["...", "..."]`):** Sintaxis de arreglo JSON para `CMD` y `ENTRYPOINT` que ejecuta el proceso directamente como PID 1 sin invocar un shell intermedio.
 
 </details>
 
@@ -272,38 +196,54 @@ Por defecto, `docker compose up` levanta únicamente los servicios base sin etiq
 
 #### Implementación paso a paso
 
-```bash
-mkdir -p academia-devops/src/modulo3/perfiles && cd academia-devops/src/modulo3/perfiles
-```
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m1` · Archivo/entorno `Dockerfile` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/docker/m1` · Ejecución: `.git`.
 
-Crea el archivo `compose.yaml`:
-
-```yaml
-services:
-  app:
-    image: alpine
-    command: sleep 300
-  admin-db:
-    image: alpine
-    command: sleep 300
-    profiles: ["debug"]
-```
+Crea un `.dockerignore` protector y verifica cómo `CMD` permite pasar argumentos alternativos sobre un `ENTRYPOINT` fijo:
 
 ```bash
-docker compose up -d
-docker compose ps --services
+cat <<'EOF' > .dockerignore
+.git
+.env
+.env.*
+node_modules
+__pycache__
+dist
+EOF
+
+cat <<'EOF' > Dockerfile.cli
+FROM alpine:3.20
+ENTRYPOINT ["echo", "Saludo fijo:"]
+CMD ["mundo por defecto"]
+EOF
+
+docker build -f Dockerfile.cli -t mi-echo:1.0 .
+docker run --rm mi-echo:1.0
+docker run --rm mi-echo:1.0 "desde parametro CLI"
 ```
 
-```bash
-docker compose --profile debug up -d
-docker compose ps --services
-```
+> **Salida esperada:** La primera ejecución imprime `Saludo fijo: mundo por defecto`; la segunda reemplaza únicamente `CMD` e imprime `Saludo fijo: desde parametro CLI`.
 
-> **Trampa común:** Ejecutar `docker compose down` esperando detener también los servicios opcionales que levantaste antes con `--profile debug`, sin pasar `--profile debug` al comando `down` (o usar `COMPOSE_PROFILES`): en versiones y flujos sin el perfil activo, algunos subcomandos ignoran los servicios perfilados si no especificas el perfil.
+> **Trampa común:** Usar el formato string simple (`CMD python app.py` en lugar de `CMD ["python", "app.py"]`). Aunque parece más corto, Docker ejecuta `/bin/sh -c "python app.py"`: `sh` se queda como PID 1, a menudo no reenvía `SIGTERM` a Python y obliga a esperar los 10 segundos enteros de timeout hasta que `SIGKILL` mata tu contenedor en cada despliegue.
 
-#### Ejercicio verificable 4
-En el `compose.yaml` de este tema, ¿qué servicios aparecen activos al ejecutar `docker compose up -d` sin banderas adicionales, y cuál se añade al pasar `--profile debug`?
+> **Si algo falla:**
+> - **Al poner variables como `$PORT` en forma JSON exec `["node", "$PORT"]` no las expande:** Como el exec form no pasa por `/bin/sh`, las variables `$VAR` literales en comandos no se interpolan salvo que el propio programa las lea desde `process.env` / `os.environ` (que es lo recomendable).
 
-**Respuesta esperada:** Sin banderas solo arranca `app` (que no tiene `profiles` asignado); al añadir `--profile debug` arranca también `admin-db`.
+> **Dudas frecuentes:**
+> - *¿Puedo tener varios `CMD` en el mismo `Dockerfile`?* Solo tiene efecto el **último** `CMD` declarado; los anteriores quedan ignorados.
 
+#### Ejercicio verificable 3
+Si tu `Dockerfile` define `ENTRYPOINT ["echo", "Hola"]` y `CMD ["Mundo"]`, ¿qué imprime ejecutar `docker run --rm mi-img "Docker"`?
+
+**Respuesta esperada:** Hola Docker
 </details>
+
+## Construcción guiada del capítulo
+
+### Comprueba lo construido
+
+Construye en una carpeta limpia:
+1. Un `.dockerignore` que excluya `.git`, `.env*`, `node_modules` y archivos temporales.
+2. Un `Dockerfile` usando `WORKDIR`, buen orden de caché de dependencias (`COPY` selectivo antes de código) y forma JSON exec en `CMD`.
+3. Construye dos veces seguidas comprobando que la segunda compilación usa `CACHED` y mide el resultado con `docker history`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Imagen propia compilada en dos iteraciones con caché conservada y .dockerignore protector* en `~/labs/docker/m1`. En el [Módulo 2: Volúmenes y permisos](/curso/docker/2) tomarás exactamente esta base para construir **Persistencia real: Volúmenes nombrados, Bind Mounts, tmpfs y permisos**.

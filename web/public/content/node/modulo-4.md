@@ -1,5 +1,7 @@
 # Módulo 4: Express/Fastify — routing y middleware
 
+> **De dónde venimos:** En el [Módulo 3: HTTP nativo](/curso/node/3) cerraste *Servidor HTTP nativo con 3 rutas y manejo de errores, sin frameworks*. Ahora abres `~/labs/node/m4` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Express/Fastify — routing y middleware**.
+
 ## Aprende construyendo
 
 Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escribe manualmente todos los archivos indicados; no copies archivos prefabricados ni reutilices el código de otro tema. `npm init -y` crea el `package.json` de cada proyecto y `npm install` reconstruye las dependencias a partir de ese manifiesto.
@@ -48,6 +50,9 @@ Al entrar una petición, Express recorre en orden de declaración los middleware
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m4` · Archivo/entorno `src/server.js` · Estado previo: arrancas limpio en `~/labs/node/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-middleware-express`.
+
 ```js
 app.use(express.json());                    // 1: parsea el body
 app.use((req, res, next) => {                 // 2: logging propio
@@ -165,6 +170,9 @@ Al montar `app.use("/api/tareas", tareasRouter)`, una petición a `GET /api/tare
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m4` · Archivo/entorno `app.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m4` · Ejecución: `mkdir ejemplo-routers-express`.
+
 ```js
 // routers/tareas.js
 const router = Router();
@@ -295,6 +303,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m4` · Archivo/entorno `src/server.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m4` · Ejecución: `mkdir ejemplo-zod-errores`.
+
 ```js
 const TareaSchema = z.object({ titulo: z.string().min(1), prioridad: z.enum(["baja", "alta"]) });
 app.post("/tareas", (req, res) => {
@@ -430,6 +441,9 @@ Elige Express si el equipo ya conoce su middleware lineal (`app.use`) y quieres 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m4` · Archivo/entorno terminal en `~/labs/node/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m4` · Ejecución: `mkdir ejemplo-express-vs-fastify`.
+
 ```text
 Express: middleware lineal (app.use), validación externa (Zod), ecosistema de middleware
 Fastify: hooks granulares (onRequest/preHandler), JSON Schema integrado,
@@ -565,6 +579,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m4` · Archivo/entorno `server.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m4` · Ejecución: `mkdir ejemplo-websocket-entregas`.
+
 ```bash
 mkdir ejemplo-websocket-entregas
 cd ejemplo-websocket-entregas
@@ -667,6 +684,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m4` · Archivo/entorno `../../src/server.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m4` · Ejecución: `mkdir ejemplo-subida-segura`.
+
 ```bash
 mkdir ejemplo-subida-segura
 cd ejemplo-subida-segura
@@ -760,3 +780,5 @@ curl -i -F "foto=@falso.txt;type=text/plain" http://localhost:3000/entregas/RF-4
 ```
 
 La primera petición debe responder `201 Created`; la segunda `415 Unsupported Media Type` o `400 Bad Request` sin guardar archivos huérfanos en disco.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *API REST con middleware de logging, validación y manejo de errores centralizado* en `~/labs/node/m4`. En el [Módulo 5: Bases de datos](/curso/node/5) tomarás exactamente esta base para construir **Bases de datos — drivers y ORMs**.

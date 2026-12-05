@@ -1,5 +1,7 @@
 # Módulo 1: Módulos, npm/pnpm y gestión de dependencias
 
+> **De dónde venimos:** En el [Módulo 0: Runtime de Node](/curso/node/0) cerraste *Script que demuestra el orden de ejecución entre setImmediate, setTimeout y process.nextTick*. Ahora abres `~/labs/node/m1` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Módulos, npm/pnpm y gestión de dependencias**.
+
 ## Aprende construyendo
 
 ### Tema 1: package.json y semver · Básico · 45 min
@@ -46,6 +48,9 @@ El versionado semántico (`MAJOR.MINOR.PATCH`) comunica el riesgo de actualizar:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package.json` · Estado previo: arrancas limpio en `~/labs/node/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-package-json`.
+
 ```bash
 mkdir ejemplo-package-json
 cd ejemplo-package-json
@@ -156,6 +161,9 @@ Cuando ejecutas `npm ci`, npm elimina `node_modules` por completo, lee exclusiva
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package-lock.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m1` · Ejecución: `mkdir ejemplo-lockfile`.
+
 ```bash
 mkdir ejemplo-lockfile
 cd ejemplo-lockfile
@@ -270,6 +278,9 @@ flowchart TD
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m1` · Ejecución: `mkdir esm-y-cjs`.
+
+
 ```bash
 mkdir esm-y-cjs
 cd esm-y-cjs
@@ -363,6 +374,9 @@ Al ejecutar `npm install` o `npm ci`, npm recorre fases predefinidas (`preinstal
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m1` · Ejecución: `mkdir ejemplo-hooks-npm`.
+
 ```bash
 mkdir ejemplo-hooks-npm
 cd ejemplo-hooks-npm
@@ -474,6 +488,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m1` · Ejecución: `mkdir ejemplo-workspaces`.
+
 
 ```bash
 mkdir ejemplo-workspaces
@@ -589,6 +606,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m1` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m1` · Ejecución: `mkdir paquete-npm`.
+
 
 ```bash
 mkdir paquete-npm
@@ -819,3 +839,5 @@ npm ci --ignore-scripts
 npm run generate
 npm test --workspaces --if-present
 ```
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Monorepo con dos paquetes propios enlazados vía workspaces* en `~/labs/node/m1`. En el [Módulo 2: FS y streams](/curso/node/2) tomarás exactamente esta base para construir **Sistema de archivos y streams**.

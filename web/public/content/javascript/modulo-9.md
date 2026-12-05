@@ -1,5 +1,7 @@
 # Módulo 9: Testing y calidad de código
 
+> **De dónde venimos:** En el [Módulo 8: Módulos y build](/curso/javascript/8) cerraste *Proyecto multi-módulo construido con Vite con bundle final auditado*. Ahora abres `~/labs/javascript/m9` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Testing y calidad de código**.
+
 ## Aprende construyendo
 
 ### Tema 1: Unit testing con Vitest · Intermedio · 40 min
@@ -31,6 +33,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m9` · Archivo/entorno `crearGuia.test.js` · Estado previo: arrancas limpio en `~/labs/javascript/m9` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-vitest`.
+
 ```bash
 mkdir ejemplo-vitest
 cd ejemplo-vitest
@@ -109,6 +114,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m9` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m9` · Ejecución: `npm install --save-dev eslint @eslint/js prettier @vitest/coverage-v8`.
+
 ```bash
 npm install --save-dev eslint @eslint/js prettier @vitest/coverage-v8
 ```
@@ -205,6 +213,9 @@ Usar mocks y spies con moderación es importante: sobre-mockear una prueba (reem
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m9` · Archivo/entorno terminal en `~/labs/javascript/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m9` · Ejecución: `mkdir ejemplo-mocks`.
+
 ```bash
 mkdir ejemplo-mocks
 cd ejemplo-mocks
@@ -284,6 +295,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m9` · Archivo/entorno terminal en `~/labs/javascript/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m9` · Ejecución: `mkdir ejemplo-fetch-mock`.
+
 ```bash
 mkdir ejemplo-fetch-mock
 cd ejemplo-fetch-mock
@@ -348,3 +362,5 @@ Ejecuta la batería de pruebas sobre el cliente HTTP simulando respuestas `200`,
 ```bash
 npm test -- src/api/cliente-guias.test.js
 ```
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de pruebas con cobertura >80% sobre la biblioteca de funciones del módulo 1* en `~/labs/javascript/m9`. En el [Módulo 10: Rendimiento](/curso/javascript/10) tomarás exactamente esta base para construir **Patrones avanzados y rendimiento**.

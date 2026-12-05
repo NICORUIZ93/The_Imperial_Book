@@ -9,6 +9,8 @@ Con impedancias en Laplace, un circuito se resuelve como si solo tuviera resiste
 - Hallar \(G(s)\) de un op-amp inversor y de etapas en cascada.
 - Reconocer qué acción de control (P, I, D, PI, PD) implementa cada circuito.
 
+> **De dónde venimos:** En el [Módulo 6: Bloques y Mason](/curso/control-1/6) cerraste *Dos diagramas resueltos por dos métodos con el mismo resultado*. Ahora abres `~/labs/control-1/m7` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Circuitos y amplificadores operacionales**.
+
 ## Aprende construyendo
 
 ### Tema 1: Impedancias de resistencia, bobina y condensador en s · Intermedio · 45 min
@@ -55,6 +57,9 @@ Z_{\text{serie}}(s) = Z_1(s) + Z_2(s), \qquad Z_{\text{paralelo}}(s) = \frac{Z_1
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m7` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m7` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import symbols
@@ -138,6 +143,9 @@ Este circuito es un sistema de primer orden con ganancia estática \(K = 1\), co
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m7` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m7` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import symbols, simplify, Rational
@@ -229,6 +237,9 @@ Además, como la impedancia de salida del op-amp es idealmente nula, dos etapas 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m7` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m7` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import symbols, simplify, Rational, apart
@@ -319,6 +330,9 @@ Un **regulador serie** usa esa misma ecuación con tres piezas:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m7` · Archivo/entorno `regulador.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m7` · Ejecución: `python3 regulador.py`.
+
 **Ejemplo resuelto:** Entrada \(V_i = 36\) V. El zener de 6,2 V, polarizado con 1 kΩ, fija la entrada (+). El divisor de salida es de 30 kΩ (arriba) y 10 kΩ (abajo). ¿Cuánto vale \(V_o\)? Opciones: 12,4 V · 18,6 V · 24,8 V · 30,0 V.
 
 \[ V_o\,\frac{10}{30+10} = 6{,}2 \;\Rightarrow\; V_o = 6{,}2\left(1+\frac{30}{10}\right) = 24{,}8\ \text{V} \]
@@ -371,3 +385,4 @@ V_o = 5{,}1 \times 4 = 20{,}4\ \text{V}
 
 </details>
 
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Función de transferencia del circuito del Parcial 1 resuelta* en `~/labs/control-1/m7`. En el [Módulo 8: Sistemas físicos](/curso/control-1/8) tomarás exactamente esta base para construir **Modelado de sistemas físicos**.

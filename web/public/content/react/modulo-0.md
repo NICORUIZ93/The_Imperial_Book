@@ -82,6 +82,8 @@ afterEach(cleanup)
 
 </details>
 
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Portal de clientes**. Crea tu espacio de trabajo con `mkdir -p ~/labs/react/m0 && cd ~/labs/react/m0` (herramientas base: React); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+
 ### Tema 1: JSX es azúcar sintáctica sobre createElement · Básico · 40 min
 
 <details open>
@@ -128,6 +130,9 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m0` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m0` tras completar la preparación inicial del capítulo · Ejecución: `npm test`.
+
 
 ```jsx
 function Boton({ texto, onClick }) {
@@ -251,6 +256,9 @@ graph TD
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m0` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m0` · Ejecución: `npm run dev`.
+
+
 ```jsx
 {tareas.map(tarea => <li key={tarea.id}>{tarea.titulo}</li>)}
 // key={tarea.id}: estable sin importar el orden
@@ -365,6 +373,9 @@ graph TD
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m0` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m0` · Ejecución: `npm run dev`.
+
+
 ```jsx
 function Tarjeta({ children }) {
   return <div className="tarjeta">{children}</div>;
@@ -464,6 +475,9 @@ graph TD
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m0` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m0` · Ejecución: `npm run dev`.
+
+
 ```jsx
 function Spinner() {
   return <p role="status">Cargando envío…</p>;
@@ -501,3 +515,5 @@ En `App`, se renderizan `<EnvioCard envio={null} cargando={true} />` y `<EnvioCa
 **Respuesta esperada:** La primera tarjeta renderiza dos `<p>`: `<p role="status">Cargando envío…</p>` (por `cargando && <Spinner />`) y `<p>Sin datos todavía</p>` (por la rama falsa del ternario). La segunda tarjeta renderiza un único `<p>`: `<p>Calle Principal 123</p>`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Set de componentes de presentación reutilizables (botón, tarjeta, lista)* en `~/labs/react/m0`. En el [Módulo 1: Estado y render](/curso/react/1) tomarás exactamente esta base para construir **Estado local y el ciclo de render**.

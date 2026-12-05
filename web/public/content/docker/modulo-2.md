@@ -1,62 +1,47 @@
-# Módulo 2: Fundamentos de Docker y contenedores
+# Módulo 2: Persistencia real: Volúmenes nombrados, Bind Mounts, `tmpfs` y permisos
+
+> **Tu punto de partida real:** Ya sabes crear tus propias imágenes Docker. Ahora resolverás uno de los dolores más frecuentes al empezar: por qué los datos de una base en contenedor se pierden al actualizar o recrear el contenedor, cómo elegir entre **Volumen nombrado**, **Bind Mount** y **`tmpfs`**, cómo evitar problemas de permisos de archivos (`root` vs UID local) y cómo respaldar volúmenes.
+
+> **De dónde venimos:** En el [Módulo 1: Imágenes y Dockerfile](/curso/docker/1) cerraste *Imagen propia compilada en dos iteraciones con caché conservada y .dockerignore protector*. Ahora abres `~/labs/docker/m2` dentro del proyecto **Pila contenerizada de Tienda Aurora** para dar el siguiente paso lógico: **Persistencia real: Volúmenes nombrados, Bind Mounts, tmpfs y permisos**.
 
 ## Aprende construyendo
 
-### Tema 1: Virtualización vs contenedores · Básico · 25 min
+### Tema 1: Por qué mueren los datos dentro del contenedor y tipos de montaje · Aplicación · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-
 Al finalizar este tema podrás:
-- Distinguir la arquitectura de aislamiento de procesos por kernel compartido (contenedores) frente a la virtualización por hipervisor (máquinas virtuales).
-- Comprobar experimentalmente que un contenedor Linux hereda el kernel del host mientras aísla su espacio de usuario y árbol de procesos.
+- distinguir exactamente los tres mecanismos de montaje en Docker: **Volumen nombrado (`-v nombre:/ruta`)**, **Bind mount (`-v ./ruta:/ruta`)** y **`tmpfs`**;
+- decidir cuál usar según sea desarrollo con *hot reload*, persistencia de base de datos o secretos/caché en RAM;
+- comprobar que borrar un contenedor no borra un volumen nombrado explícitamente.
 
-> **Problema real:** Un equipo intenta ejecutar contenedores Linux compilados para `x86_64` o que requieren un módulo de kernel específico dentro de una máquina Windows/macOS antigua o con otra versión de kernel, sorprendiéndose cuando `uname -r` revela que el kernel no pertenece a la imagen Ubuntu del `FROM`.
+> **Antes de seguir:** La capa superior escribible donde corre un contenedor está ligada a la vida de ese contenedor; apenas haces `docker rm`, esos archivos desaparecen para siempre salvo que esa ruta apunte a un montaje externo.
 
-> **Modelo mental:** Una máquina virtual virtualiza hardware completo y arranca su propio sistema operativo con su propio kernel; un contenedor es simplemente un proceso (o grupo de procesos) normal en el kernel Linux del host, aislado mediante *namespaces* (qué ve: PID, red, archivos) y limitado mediante *cgroups* (cuánta CPU/RAM consume).
+> **Problema real:** Levantas PostgreSQL en Docker para trabajar todo el viernes, cargan 200 registros de prueba; el lunes actualizas la imagen de Postgres haciendo `docker stop && docker rm && docker run`, y toda la base de datos arranca completamente vacía desde cero porque nunca montaste el directorio `/var/lib/postgresql/data` en un volumen.
 
-#### Glosario del tema
-- **Hipervisor:** Capa de software o hardware que emula recursos físicos para ejecutar múltiples kernels de sistemas operativos independientes en una sola máquina.
-- **Namespace (Linux):** Mecanismo del kernel que aísla vistas de recursos globales (PID, red, montajes, usuarios) para que un proceso crea tener su propio entorno.
-- **Control Group (`cgroup`):** Mecanismo del kernel que contabiliza y limita el consumo físico de CPU, memoria y E/S de un grupo de procesos.
+> **Modelo mental:**
+> - **Volumen nombrado:** Almacén administrado por Docker ideal para **datos persistentes** de bases de datos (Postgres, Redis, uploads) — rápido, portable y seguro.
+> - **Bind mount:** Espejo directo hacia una carpeta exacta de tu proyecto local (ej. `./src:/app/src`) ideal únicamente en **desarrollo** para ver tus ediciones en vivo sin recompilar la imagen.
+> - **`tmpfs`:** Carpeta temporal alojada exclusivamente en **RAM**, ideal para `/tmp` o secretos que jamás deben tocar el disco.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
+
 ```mermaid
 flowchart LR
-    subgraph VM["VIRTUALIZACIÓN TRADICIONAL — 3 SO completos, más pesado"]
-        direction TB
-        VA["App A — SO A"]
-        VB["App B — SO B"]
-        VC["App C — SO C"]
-        VH["Hipervisor"]
-        VHW["Hardware físico"]
-        VA --> VH
-        VB --> VH
-        VC --> VH
-        VH --> VHW
-    end
-    subgraph CT["CONTENEDORES — 1 kernel compartido, más ligero"]
-        direction TB
-        CA["App A"]
-        CB["App B"]
-        CC["App C"]
-        CE["Docker Engine"]
-        CK["Kernel del host (Linux)"]
-        CHW["Hardware físico"]
-        CA --> CE
-        CB --> CE
-        CC --> CE
-        CE --> CK
-        CK --> CHW
-    end
+  Cont["Contenedor /datos"] -->|"Volumen: -v datos_db:/var/lib/..."| Vol["Área gestionada por Docker (sobrevive a docker rm)"]
+  Cont -->|"Bind mount: -v $(pwd)/src:/app/src"| Host["Tu carpeta local exacta (hot reload dev)"]
+  Cont -->|"tmpfs: --tmpfs /tmp"| RAM["Memoria RAM volátil (cero escritura en disco)"]
 ```
 
-Bajo virtualización tradicional, un **hipervisor** emula hardware físico para que cada aplicación arranque su propio sistema operativo completo con kernel independiente, multiplicando el consumo de RAM y el tiempo de inicio. Con contenedores, **Docker Engine** ejecuta `App A`, `App B` y `App C` como procesos nativos sobre el mismo **kernel Linux del host**, aislándolos con *namespaces* (PID, red, montajes) y acotándolos con *cgroups*. El resultado es un arranque casi instantáneo y mayor densidad de servicios, reservando las VMs para cuando necesitas aislar kernels distintos.
+1. **Desacoplamiento contenedor-estado:** Borras el contenedor viejo v1, arrancas el contenedor nuevo v2 apuntando al **mismo volumen nombrado**, y el estado sigue intacto.
+2. **Separación por caso de uso:** Nunca uses *bind mounts* de carpetas enteras de host para bases de datos en macOS/Windows (además de permisos distintos, el puente virtual suele ser lento comparado con un volumen Linux nativo dentro de la VM).
+3. **Limpieza explícita:** Los volúmenes nombrados **no** se eliminan con `docker rm`; solo se borran con `docker volume rm` (o `docker rm -v` si fue anónimo).
 
-#### REGLA PRÁCTICA
-Usa contenedores cuando varias apps pueden compartir el mismo kernel Linux del host; usa una VM completa cuando necesitas aislar sistemas operativos distintos entre sí o del host, no solo procesos.
+#### Glosario del tema
+- **Volumen nombrado (`docker volume`):** Unidad de almacenamiento persistente gestionada íntegramente por Docker fuera del ciclo de vida del contenedor.
+- **Bind mount:** Mapeo directo entre una ruta absoluta del host (`./src`) y una ruta dentro del contenedor (`/app/src`).
 
 </details>
 
@@ -65,57 +50,68 @@ Usa contenedores cuando varias apps pueden compartir el mismo kernel Linux del h
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m2` · Archivo/entorno terminal en `~/labs/docker/m2` · Estado previo: arrancas limpio en `~/labs/docker/m2` tras completar la preparación inicial del capítulo · Ejecución: `docker volume create datos-lab`.
+
+Demuestra la supervivencia de datos tras destruir un contenedor usando un volumen nombrado y prueba `tmpfs` en memoria:
+
 ```bash
-mkdir ejemplo-contenedores && cd ejemplo-contenedores
-uname -r
-docker run --rm ubuntu:24.04 uname -r
-docker run --rm ubuntu:24.04 sh -c '. /etc/os-release; echo "$PRETTY_NAME"'
-docker run --rm ubuntu:24.04 ps -e
+docker volume create datos-lab
+docker run --rm -v datos-lab:/datos alpine:3.20 sh -c 'echo "persistido-ok" > /datos/nota.txt'
+
+# El contenedor anterior ya murió (--rm), pero leemos el archivo desde uno NUEVO:
+docker run --rm -v datos-lab:/datos alpine:3.20 cat /datos/nota.txt
+
+# Limpiar el volumen de práctica al terminar
+docker volume rm datos-lab
 ```
 
-> **Trampa común:** Pensar que ejecutar `FROM ubuntu:24.04` en un contenedor otorga un kernel Ubuntu independiente o un aislamiento de seguridad equivalente al de una VM; una vulnerabilidad en el kernel del host afecta potencialmente a todos los contenedores que lo comparten.
+> **Salida esperada:** El segundo contenedor imprime `persistido-ok`, demostrando que los datos sobrevivieron a la destrucción completa del primer contenedor.
+
+> **Trampa común:** Montar un bind mount sobre la ruta donde instalaste `node_modules` dentro de la imagen (`-v "$(pwd):/app"`), tapando las dependencias Linux recién compiladas de `/app/node_modules` con tu carpeta vacía o con binarios de macOS/Windows del host! Añade un volumen anónimo protector `-v /app/node_modules` o monta únicamente `./src:/app/src`.
+
+> **Si algo falla:**
+> - **`Error response from daemon: volume is in use`:** Hay algún contenedor (incluso detenido!) todavía montando ese volumen; encuéntralo con `docker ps -a --filter volume=datos-lab` y elimínalo primero con `docker rm`.
+
+> **Dudas frecuentes:**
+> - *¿Qué pasa si un `VOLUME` o un volumen nuevo apunta a una carpeta vacía vs ya poblada en la imagen?* En volúmenes nombrados vacíos, Docker **copia inicialmente** el contenido que ya traía la imagen en esa carpeta; en cambio, un **bind mount** del host **tapa por completo** el contenido que tuviera la imagen en esa ruta.
 
 #### Ejercicio verificable 1
-Al ejecutar `uname -r` en el host Linux y luego `docker run --rm ubuntu:24.04 uname -r`, ¿por qué ambos comandos imprimen exactamente la misma versión de kernel aunque `PRETTY_NAME` diga Ubuntu 24.04 y `ps -e` muestre solo los procesos del contenedor?
+Si montas un **bind mount** `./codigo:/app` sobre una carpeta `/app` donde la imagen ya tenía archivos precompilados, ¿qué ve el contenedor dentro de `/app`: los archivos de la imagen o los de tu carpeta `./codigo`?
 
-**Respuesta esperada:** Porque el contenedor comparte el mismo kernel Linux del host (`uname -r`), pero corre dentro de un *mount namespace* con el sistema de archivos de Ubuntu 24.04 y un *PID namespace* aislado donde solo ve sus propios procesos.
-
+**Respuesta esperada:** Los de ./codigo|los del host|./codigo
 </details>
 
-### Tema 2: Imágenes y capas · Básico · 25 min
+### Tema 2: Permisos de usuario (`UID/GID`) en volúmenes y bind mounts · Aplicación · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-
 Al finalizar este tema podrás:
-- Construir una imagen OCI personalizada desde un `Dockerfile` entendiendo cómo cada instrucción genera capas inmutables.
-- Inspeccionar la composición e historial de capas de una imagen usando `docker history`.
+- diagnosticar por qué un contenedor crea archivos propiedad de `root` dentro de tu carpeta de proyecto en Linux;
+- ejecutar contenedores mapeando tu `UID` y `GID` real mediante `--user "$(id -u):$(id -g)"`;
+- preparar ownership (`chown`) correctamente en imágenes con usuarios no privilegiados.
 
-> **Problema real:** Un desarrollador ejecuta `apt-get install` y luego borra archivos pesados de caché en una instrucción `RUN` separada esperando reducir la imagen, pero el tamaño final sigue siendo enorme porque la capa anterior ya quedó sellada e inmutable con esos archivos dentro.
+> **Antes de seguir:** En Linux los permisos de archivos no se validan por el nombre del usuario (`"ana"`), sino por su número entero **UID** (ej. `1000` para tu usuario normal, `0` para `root`).
 
-> **Modelo mental:** Una imagen Docker es una pila de capas de solo lectura (*UnionFS / OverlayFS*). Cada instrucción `FROM`, `RUN` o `COPY` crea una capa nueva encima de la anterior; cuando ejecutas un contenedor, Docker simplemente monta una delgada capa efímera de lectura/escritura sobre esa pila inmutable.
+> **Problema real:** Ejecutas en Linux un contenedor generador de código con bind mount `-v "$(pwd):/work"`; el contenedor corre por defecto como `root` (`UID 0`) y crea la carpeta `dist/` propiedad de `root`. Luego intentas borrarla desde tu editor o git sin `sudo` y el sistema te bloquea con `Permission denied`.
 
-#### Glosario del tema
-- **Capa (*layer*):** Diferencia de sistema de archivos de solo lectura generada por una instrucción del `Dockerfile`, identificada por un digest criptográfico y reutilizable entre imágenes.
-- **`Dockerfile`:** Receta declarativa paso a paso que describe la base, dependencias, archivos copiados y comando inicial para construir una imagen.
-- **Capa escribible del contenedor:** Capa temporal superior montada con *copy-on-write* mientras el contenedor corre; se pierde al eliminarlo salvo que uses volúmenes.
+> **Modelo mental:** El kernel del host y el kernel que ve el contenedor comparten el **mismo sistema numérico de UID/GID**. Si el proceso dentro del contenedor corre con `UID 0`, todo lo que escribe en tu bind mount queda firmado con `UID 0` en tu host. Pasando **`--user "$(id -u):$(id -g)"`**, el contenedor escribe exactamente con tus propios números `1000:1000`.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
+
 ```mermaid
-flowchart TD
-    D1["FROM node:20"] --> L1["Capa 1: node:20 base"]
-    D2["RUN npm install"] --> L2["Capa 2: dependencias"]
-    D3["COPY . ."] --> L3["Capa 3: código app"]
-    D4["CMD node app.js"]
-    L1 --> L2 --> L3 --> IMG["Imagen (capas apiladas)"]
-    IMG -->|"docker run"| CNT["Contenedor (instancia en ejecución,\ncon su propio estado)"]
+flowchart LR
+  Bad["Container UID 0 (root)"] -->|"Escribe en bind mount ./out"| Lock["Archivos quedan como root en host (Permission denied al editar)"]
+  Good["Container --user 1000:1000"] -->|"Escribe en bind mount ./out"| Match["Archivos pertenecen a tu usuario local 1000"]
 ```
 
-1. Cada instrucción del `Dockerfile` que altera archivos (`FROM node:20`, `RUN npm install`, `COPY . .`) produce una capa inmutable de solo lectura en **OverlayFS**, mientras `CMD node app.js` añade metadatos de arranque.
-2. Docker apila estas diferencias criptográficas para formar la **imagen** final, que puedes auditar paso a paso con `docker history`.
-3. Al ejecutar `docker run`, el motor monta una fina capa escribible (*copy-on-write*) sobre la pila inmutable para instanciar el contenedor, garantizando builds reproducibles y compartición eficiente de disco entre instancias.
+1. **Paridad numérica:** `id -u` devuelve tu UID numérico y `id -g` tu grupo; al pasarlo con `--user`, los archivos generados coinciden 1:1 con tu usuario host.
+2. **Volúmenes nombrados:** Si creas una imagen con `USER appuser` (`UID 10001`) y montas un volumen nuevo vacío, asegúrate de crear y asignar el directorio dentro del `Dockerfile` (`mkdir -p /data && chown 10001:10001 /data`) *antes* de cambiar a `USER 10001`.
+
+#### Glosario del tema
+- **UID / GID:** Identificadores numéricos de usuario y grupo primario usados por el kernel Linux para autorizar lectura, escritura y ejecución en archivos.
+- **`--user`:** Bandera de `docker run` que fuerza al proceso del contenedor a correr bajo un UID:GID específico en vez de `root`.
 
 </details>
 
@@ -124,65 +120,65 @@ flowchart TD
 
 #### Implementación paso a paso
 
-```bash
-mkdir -p ejemplo-imagen/src && cd ejemplo-imagen
-printf '#!/bin/sh\necho "Hola desde la imagen ejemplo-imagen:1.0"\n' > src/saludo.sh
-```
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m2` · Archivo/entorno `Dockerfile` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/docker/m2` · Ejecución: `mkdir -p lab-perms && cd lab-perms`.
 
-Crea el archivo `Dockerfile`:
-
-```dockerfile
-FROM ubuntu:24.04
-WORKDIR /app
-COPY src/saludo.sh .
-CMD ["sh", "saludo.sh"]
-```
+Compara la propiedad de un archivo generado desde bind mount con tu `UID:GID` frente al usuario por defecto:
 
 ```bash
-docker build -t ejemplo-imagen:1.0 .
-docker run --rm ejemplo-imagen:1.0
-docker history ejemplo-imagen:1.0
+mkdir -p lab-perms && cd lab-perms
+docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/work" -w /work alpine:3.20 touch creado-sin-root.txt
+ls -ln creado-sin-root.txt
 ```
 
-> **Trampa común:** Guardar cambios manuales dentro de un contenedor en ejecución (`docker exec ... apt install`) o escribir secretos en un `COPY` y borrarlos en un `RUN rm` posterior; la capa previa conserva el archivo intacto en `docker history` y cualquier usuario puede extraerlo.
+> **Salida esperada:** La tercera y cuarta columna numérica de `ls -ln` muestran exactamente tu propio `UID` y `GID` (por ejemplo `1000 1000` o `501 20` en macOS), nunca `0 0`.
+
+> **Trampa común:** Añadir `--user 10001:10001` a una imagen que exige escribir su caché en `/root/.cache` o abrir `/var/run/app.sock` propiedad de `root`, haciendo que falle al arrancar con `Permission denied` en un directorio interno. Usa `WORKDIR /app`, establece `ENV HOME=/tmp` si el proceso necesita escribir temporales en `$HOME` o concede permisos a `/app/data` en build.
+
+> **Si algo falla:**
+> - **Al pasar `--user "$(id -u):$(id -g)"` una herramienta dice `I have no name!` o falla mirando `/etc/passwd`:** Algunos programas viejos buscan el UID en `/etc/passwd`; en ese caso define un usuario real en el `Dockerfile` con `adduser -u 10001 -D appuser` o pasa `-e HOME=/tmp`.
+
+> **Dudas frecuentes:**
+> - *¿Docker Desktop en macOS sufre lo mismo?* Docker Desktop mapea permisos de forma más flexible mediante VirtioFS, pero en CI Linux (GitHub Actions) o servidores Linux reales este conflicto de `UID 0` es un clásico real que conviene dominar desde hoy.
 
 #### Ejercicio verificable 2
-En el `Dockerfile` de este tema, ¿cuántas capas de datos adicionales añades sobre `ubuntu:24.04` con `WORKDIR /app`, `COPY src/saludo.sh .` y `CMD ["sh", "saludo.sh"]`, y qué comando te permite comprobar los metadatos de cada paso?
+En un servidor Linux, si ejecutas `docker run --rm -v "$(pwd):/work" alpine touch /work/salida.txt` **sin** la bandera `-u` / `--user`, ¿con qué `UID` numérico queda creado `salida.txt`?
 
-**Respuesta esperada:** `COPY src/saludo.sh .` añade la capa con el archivo copiado y `WORKDIR`/`CMD` registran metadatos de configuración en la imagen (visibles como pasos con tamaño `0B`); puedes verificar cada capa y metadato ejecutando `docker history ejemplo-imagen:1.0`.
-
+**Respuesta esperada:** 0
 </details>
 
-### Tema 3: Registros de contenedores (Docker Hub) · Básico · 25 min
+### Tema 3: Respaldo, restauración y migración portátil de volúmenes · Aplicación · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-
 Al finalizar este tema podrás:
-- Etiquetar imágenes locales con convenciones explícitas de usuario, repositorio y versión (`docker tag`) evitando depender de `:latest`.
-- Inspeccionar el *digest* inmutable (`RepoDigests`) de una imagen descargada desde Docker Hub para garantizar reproducibilidad.
+- empaquetar todo el contenido de cualquier volumen nombrado en un archivo `.tar.gz` sin detener Docker Desktop ni hurgar en `/var/lib/docker`;
+- restaurar ese archivo `.tar.gz` hacia un volumen limpio verificando que los datos reaparecen íntegros;
+- aplicar la regla de oro de backups en bases de datos (`dump lógico` vs `copia en frío`).
 
-> **Problema real:** Un Deployment en Kubernetes usa `mi-app:latest`; al escalar un nodo nuevo semanas después, descarga una nueva imagen bajo la misma etiqueta `:latest` que incluye cambios incompatibles, dejando dos versiones distintas corriendo simultáneamente en producción.
+> **Antes de seguir:** Nunca copies archivos directamente entrando como `root` al directorio interno de volúmenes dentro de `/var/lib/docker` (además en macOS/Windows ese directorio vive oculto dentro de la VM). Docker resuelve esto usando un pequeño contenedor efímero temporal con acceso al volumen.
 
-> **Modelo mental:** Una etiqueta (*tag*) como `:latest` o `:1.0` es solo un puntero mutable hacia un manifiesto en el registry; lo único verdaderamente inmutable e identificable de forma criptográfica es el **digest SHA-256** (`RepoDigests`) de la imagen.
+> **Problema real:** Necesitas migrar una base de datos de prueba o archivos subidos en un volumen Docker desde un portátil a un servidor de staging, o quieres probar un cambio destructivo pudiendo volver atrás en 5 segundos.
 
-#### Glosario del tema
-- **Tag:** Alias legible y mutable asignado a una imagen en un registry (ejemplo: `1.0`, `24.04`, `latest`).
-- **Digest (`sha256:...`):** Identificador criptográfico inmutable calculado sobre el manifiesto de la imagen; garantiza que descargas exactamente los mismos bits.
-- **Registry:** Servicio remoto (Docker Hub, ECR, Harbor) que almacena y distribuye repositorios de imágenes OCI mediante API HTTP.
+> **Modelo mental:** Para respaldar o restaurar cualquier volumen Docker usas un **contenedor mensajero desechable (`alpine`)** que monta **dos rutas**: el volumen en `/origen` (de solo lectura `:ro` para no alterarlo) y tu carpeta actual en `/backup`. Corre `tar -czf`, termina y se autodestruye (`--rm`), dejándote un `.tar.gz` limpio y portable.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
+
 ```mermaid
 flowchart LR
-    A["Tu máquina\n(construyes)"] -->|"docker push"| B["Docker Hub\nfloci/floci:latest"]
-    B -->|"docker pull"| C["Tu máquina\n(descargas)"]
+  Vol["Volumen nombrado datos-app (:ro)"] -->|"tar -czf /backup/datos.tar.gz -C /origen ."| Tar["Contenedor mensajero alpine --rm"]
+  Tar --> HostFile["./datos.tar.gz portable en tu host"]
+  HostFile -->|"tar -xzf /backup/datos.tar.gz -C /destino"| NewVol["Nuevo volumen limpio datos-app-v2"]
 ```
 
-1. Construyes una imagen en tu máquina local, le asignas una referencia explícita con `docker tag` y la subes al registro remoto (como **Docker Hub**) mediante `docker push`.
-2. El registry almacena sus capas y calcula un manifiesto identificado por un **digest SHA-256** inmutable (`RepoDigests`), aunque el puntero de etiqueta (`:latest` o `:1.0`) sea mutable.
-3. Cuando cualquier servidor ejecuta `docker pull`, descarga solo las capas faltantes; fijar versiones explícitas o digests evita que distintos nodos ejecuten código diferente bajo el mismo tag `:latest`.
+1. **Snapshot lógico vs crudo:** Para PostgreSQL/MySQL en movimiento, **primero** haz dump lógico (`pg_dump`) o detén brevemente el contenedor de BD antes de empaquetar sus binarios físicos en `.tar.gz`, evitando copias inconsistentes a mitad de escritura.
+2. **Montaje de solo lectura (`:ro`):** Protege el volumen original contra errores de escritura durante el respaldo.
+3. **Verificación obligatoria:** Restaura en un volumen de prueba y comprueba el contenido antes de dar el backup por bueno.
+
+#### Glosario del tema
+- **Montaje `:ro` (*Read-Only*):** Bandera al final de `-v volumen:/ruta:ro` que impide al contenedor modificar archivos en ese volumen durante copias o inspecciones.
+- **Copia lógica (`pg_dump`) vs copia de archivos:** La copia lógica exporta sentencias SQL consistentes mientras la base sigue encendida; empaquetar archivos crudos requiere detener la base de datos primero.
 
 </details>
 
@@ -191,234 +187,51 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Pila contenerizada de Tienda Aurora** · Carpeta `~/labs/docker/m2` · Archivo/entorno terminal en `~/labs/docker/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/docker/m2` · Ejecución: `docker volume create vol-origen`.
+
+Respalda un volumen nombrado a `.tar.gz`, borra el original, crea uno nuevo y restaura los archivos verificando su integridad:
+
 ```bash
-mkdir ejemplo-registry && cd ejemplo-registry
-docker pull ubuntu:24.04
-docker image inspect ubuntu:24.04 --format '{{index .RepoDigests 0}}'
-docker tag ubuntu:24.04 miusuario/base-rutaflow:1.0
-docker images miusuario/base-rutaflow
+docker volume create vol-origen
+docker run --rm -v vol-origen:/data alpine:3.20 sh -c 'echo "factura-2026" > /data/registro.txt'
+
+# 1. Respaldar el volumen a backup-vol.tar.gz en tu carpeta actual
+docker run --rm -v vol-origen:/origen:ro -v "$(pwd):/backup" alpine:3.20 \
+  tar -czf /backup/backup-vol.tar.gz -C /origen .
+
+# 2. Restaurar en un volumen limpio distinto y verificar contenido
+docker volume create vol-restaurado
+docker run --rm -v vol-restaurado:/destino -v "$(pwd):/backup:ro" alpine:3.20 \
+  tar -xzf /backup/backup-vol.tar.gz -C /destino
+docker run --rm -v vol-restaurado:/data alpine:3.20 cat /data/registro.txt
+
+# 3. Limpiar volúmenes de práctica
+docker volume rm vol-origen vol-restaurado
 ```
 
-> **Trampa común:** Etiquetar y desplegar en producción usando `:latest` o reutilizar el mismo tag (`:v1.0`) tras recompilar la imagen; los nodos con caché local no volverán a descargar la nueva versión y los logs no distinguirán qué artefacto está corriendo realmente.
+> **Salida esperada:** Tras restaurar, la lectura sobre `vol-restaurado` imprime exactamente `factura-2026`.
+
+> **Trampa común:** Copiar con `tar` los archivos internos físicos de `/var/lib/postgresql/data` **mientras PostgreSQL está encendido recibiendo escrituras**: sin punto de chequeo coordinado ni WAL completo, al restaurar el archivo puedes obtener páginas corruptas. Detén primero el contenedor (`docker stop db`) o usa `docker exec db pg_dump`.
+
+> **Si algo falla:**
+> - **Al comprimir `tar` empaqueta la ruta `/origen/registro.txt` en lugar de `./registro.txt`:** Asegúrate de usar `-C /origen .` (con espacio y punto al final) para guardar rutas relativas desde la raíz del volumen.
+
+> **Dudas frecuentes:**
+> - *¿Cómo veo el listado de archivos dentro de un volumen sin borrar nada?* Lanza `docker run --rm -v mi-vol:/v:ro alpine ls -la /v`.
 
 #### Ejercicio verificable 3
-Al ejecutar `docker image inspect ubuntu:24.04 --format '{{index .RepoDigests 0}}'` y luego `docker tag ubuntu:24.04 miusuario/base-rutaflow:1.0`, ¿ocupas el doble de espacio en disco o qué ocurre internamente?
+Al montar un volumen origen en un contenedor temporal de backup (`-v datos:/origen:...`), ¿qué sufijo de dos letras tras los dos puntos asegura que ese contenedor no pueda alterar ni borrar accidentalmente los datos originales?
 
-**Respuesta esperada:** No ocupas el doble de espacio: `docker tag` solo crea una nueva referencia apuntando al mismo ID y capas ya almacenadas en disco; `RepoDigests` muestra el identificador SHA-256 inmutable asociado al registry de origen.
-
+**Respuesta esperada:** ro|:ro
 </details>
 
-### Tema 4: Comandos esenciales de Docker · Básico · 25 min
+## Construcción guiada del capítulo
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+### Comprueba lo construido
 
-#### Objetivos
+Completa en tu terminal:
+1. Crea un volumen nombrado `tienda-data`, escribe dos archivos dentro y confirma que sobreviven tras eliminar el contenedor que los creó.
+2. Usa `-u "$(id -u):$(id -g)"` con un bind mount local comprobando con `ls -ln` que los archivos creados pertenecen a tu usuario y no a `root`.
+3. Exporta `tienda-data` a `tienda-data.tar.gz`, restaura en `tienda-data-test` y verifica los archivos antes de limpiar ambos volúmenes.
 
-Al finalizar este tema podrás:
-- Controlar el ciclo de vida completo de un contenedor (`run`, `ps`, `logs`, `exec`, `stop`, `rm`).
-- Inspeccionar procesos y salida estándar de contenedores en segundo plano (`-d`) sin perder visibilidad operativa.
-
-> **Problema real:** Un servicio en contenedor falla silenciosamente en producción y un operador ejecuta `docker rm -f` de inmediato para recrearlo; al eliminar el contenedor sin capturar `docker logs` ni inspeccionar su código de salida (`docker ps -a`), destruye toda la evidencia del incidente.
-
-> **Modelo mental:** Un contenedor existe como proceso vivo mientras su proceso principal (PID 1) siga corriendo. `docker logs` lee lo que el PID 1 envía a `stdout`/`stderr`; `docker exec` lanza un proceso secundario dentro de los mismos namespaces del contenedor para depurar sin reiniciar el servicio.
-
-#### Glosario del tema
-- **Modo detached (`-d`):** Ejecución del contenedor en segundo plano liberando la terminal mientras el PID 1 sigue activo.
-- **`docker logs`:** Comando que consulta el driver de logging del motor para leer `stdout` y `stderr` emitidos por el contenedor.
-- **`docker exec`:** Comando que ejecuta un proceso adicional dentro de los namespaces de un contenedor ya en ejecución.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    P["docker pull"] --> IMG["imagen en disco"]
-    IMG --> R["docker run"]
-    R --> C["contenedor corriendo"]
-    C --> PS["docker ps\n(ver si corre)"]
-    C --> LOGS["docker logs\n(ver su salida)"]
-    C --> EXEC["docker exec\n(entrar dentro)"]
-    C --> STOP["docker stop\n(apagarlo)"]
-    STOP --> RM["docker rm\n(eliminarlo)"]
-```
-
-1. El ciclo arranca descargando la imagen al disco local con `docker pull` e instanciando su proceso principal (PID 1) mediante `docker run`.
-2. Mientras corre, operas sobre él sin reiniciarlo: `docker ps` confirma su estado, `docker logs` lee `stdout`/`stderr` del PID 1 y `docker exec` abre procesos secundarios dentro de sus mismos *namespaces* para depurar.
-3. Al finalizar, `docker stop` envía `SIGTERM` dejando el contenedor en estado `Exited` y `docker rm` libera su capa escribible y nombre, evitando borrar evidencia antes de revisar logs o fallar por nombres ocupados.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-mkdir ejemplo-comandos && cd ejemplo-comandos
-docker run -d --name rutaflow-demo ubuntu:24.04 sh -c 'echo "servicio iniciado"; sleep 300'
-docker ps --filter name=rutaflow-demo
-docker logs rutaflow-demo
-docker exec rutaflow-demo cat /etc/os-release
-docker stop rutaflow-demo
-docker ps -a --filter name=rutaflow-demo
-docker rm rutaflow-demo
-```
-
-> **Trampa común:** Ejecutar `docker rm <nombre>` sobre un contenedor aún en ejecución sin detenerlo primero, o bien lanzar `docker run -d` con un comando que termina de inmediato (como `echo hola` sin bucle/servidor): el contenedor pasa a `Exited (0)` en milisegundos y no aparece en `docker ps` sin `-a`.
-
-#### Ejercicio verificable 4
-Tras ejecutar `docker stop rutaflow-demo`, ¿por qué `docker ps` deja de mostrar el contenedor pero `docker ps -a --filter name=rutaflow-demo` todavía lo lista y no permite reutilizar el nombre `rutaflow-demo` hasta ejecutar `docker rm`?
-
-**Respuesta esperada:** Porque `docker stop` envía `SIGTERM` para detener el proceso manteniendo el contenedor detenido (estado `Exited`) y su capa escribible/nombre reservados en disco; solo `docker rm` (o usar `--rm` al crearlo) libera el contenedor y su nombre.
-
-</details>
-
-### Tema 5: Docker Compose — servicios, redes y volúmenes · Básico · 25 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-- Orquestar múltiples servicios con dependencias de finalización (`service_completed_successfully`) en `compose.yaml`.
-- Comprobar el ciclo de persistencia de un volumen nombrado frente a `docker compose down` y `docker compose down -v`.
-
-> **Problema real:** En un entorno de desarrollo con base de datos en Compose, alguien ejecuta `docker compose down -v` para "reiniciar todo limpio" sin notar la bandera `-v`, borrando el volumen nombrado con todos los datos y migraciones cargadas durante días.
-
-> **Modelo mental:** Docker Compose separa el ciclo de vida del cómputo (contenedores y redes efímeras que se recrean con `up`/`down`) del ciclo de vida del estado (volúmenes nombrados declarados en `volumes:`, que sobreviven a `down` y solo se destruyen explícitamente con `-v`).
-
-#### Glosario del tema
-- **`condition: service_completed_successfully`:** Condición de `depends_on` ideal para contenedores tipo tarea (migraciones, semillas) que deben terminar con código `0` antes de arrancar los servicios consumidores.
-- **Volumen nombrado (`volumes:`):** Almacenamiento persistente administrado por Docker cuyo contenido sobrevive al borrado de contenedores y a `docker compose down`.
-- **`docker compose down -v`:** Comando destructivo que además de detener y eliminar contenedores y redes del stack, elimina los volúmenes nombrados declarados en el archivo Compose.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    subgraph YML["docker-compose.yml"]
-        Y1["services:"]
-        Y2["floci:"]
-        Y3["image: floci/floci:latest"]
-        Y4["ports: 4566 to 4566"]
-        Y5["persistent volume: ./data to /state"]
-    end
-    YML -->|"docker compose up"| NET["Red compartida compose_default"]
-    NET --> CNT["Contenedor: floci\nPuerto 4566 expuesto\nVolumen ./data ↔ /state"]
-```
-
-1. Partiendo de un manifiesto declarativo `docker-compose.yml` (con imagen `floci/floci:latest`, mapeo de puerto `4566:4566` y montaje `./data` en `/state`), `docker compose up` coordina toda la topología en un solo paso.
-2. Compose crea primero la red compartida `compose_default` para la comunicación entre servicios y después arranca el contenedor enlazando puertos y almacenamiento.
-3. El servicio queda accesible en el puerto `4566` con estado persistente desacoplado del contenedor, evitando perder datos tras `docker compose down` salvo que invoques explícitamente `down -v`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```yaml
-services:
-  escritor:
-    image: ubuntu:24.04
-    command: sh -c 'date -u +%FT%TZ >> /datos/registro.txt && echo "escribí una línea"'
-    volumes:
-      - datos-entregas:/datos
-  lector:
-    image: ubuntu:24.04
-    command: sh -c 'wc -l < /datos/registro.txt'
-    volumes:
-      - datos-entregas:/datos
-    depends_on:
-      escritor:
-        condition: service_completed_successfully
-
-volumes:
-  datos-entregas:
-```
-
-```bash
-docker compose run --rm lector
-docker compose run --rm lector
-docker compose down
-docker compose run --rm lector
-docker compose down -v
-docker compose run --rm lector
-```
-
-> **Trampa común:** Olvidar el sufijo `-v` cuando realmente quieres resetear el estado de inicialización de una base de datos (por ejemplo tras cambiar `POSTGRES_PASSWORD` en `compose.yaml`), o usarlo por costumbre en comandos rutinarios destruyendo datos persistentes.
-
-#### Ejercicio verificable 5
-En el último bloque de comandos ejecutas `docker compose run --rm lector` dos veces, luego `docker compose down` y otra vez `lector`, y finalmente `docker compose down -v` seguido de `lector`. ¿Qué cambia en la salida de `wc -l < /datos/registro.txt` después de `down` frente a después de `down -v`?
-
-**Respuesta esperada:** Tras `docker compose down`, el volumen `datos-entregas` se conserva, por lo que `escritor` añade una nueva línea y el conteo sigue incrementándose (3 líneas). Tras `docker compose down -v`, el volumen se elimina y se crea uno vacío nuevo, reiniciando el conteo a 1 línea.
-
-</details>
-
-#### Laboratorio 1.1 — Comandos esenciales con una imagen de prueba
-
-Ejecuta un contenedor efímero, inspecciona sus procesos y logs, y comprueba que `--rm` lo limpia al salir:
-
-```bash
-docker pull alpine:3.21
-docker run --rm --name prueba-env -e APP_ENV=local alpine:3.21 sh -c 'echo "Entorno=$APP_ENV"; uname -a'
-docker ps -a --filter "name=prueba-env"
-docker images alpine:3.21
-```
-
-#### Laboratorio 1.2 — Instalar `floci-cli` y levantar Floci
-
-Instala la CLI local (o verifica el servicio mediante Docker Compose en el laboratorio 1.3) y comprueba la respuesta de salud en el puerto `4566`:
-
-```bash
-docker run -d --name floci-local -p 4566:4566 floci/floci:2.2.0
-curl -fsS http://localhost:4566/_floci/health || docker logs --tail 20 floci-local
-docker stop floci-local && docker rm floci-local
-```
-
-#### Laboratorio 1.3 — Probar la AWS CLI contra Floci
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```yaml
-services:
-  aws-local:
-    image: floci/floci:2.2.0@sha256:e97cd0c1dc2aa14e7697fb5ef5018404c4d6345169dbd276315f0bed2c7b0520
-    container_name: floci-aws
-    ports:
-      - "${AWS_LOCAL_PORT:-4566}:4566"
-```
-
-```bash
-docker compose up -d aws-local
-# equivalente manual a `eval $(floci env)`:
-export AWS_ENDPOINT_URL=http://localhost:4566
-export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1
-```
-
-</details>
-
-#### Laboratorio 1.4 — Usar StackPort y Floci UI
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-docker compose up -d aws-local stackport
-```
-
-```bash
-git clone https://github.com/floci-io/floci-ui.git
-cd floci-ui
-docker compose up -d
-docker compose ps
-```
-
-```bash
-aws --endpoint-url=http://localhost:4566 s3 mb s3://mi-primer-bucket-visual
-```
-
-</details>
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Estrategia de persistencia, corrección de ownership UID/GID y respaldo restaurable verificado* en `~/labs/docker/m2`. En el [Módulo 3: Redes y DNS interno](/curso/docker/3) tomarás exactamente esta base para construir **Redes en Docker: Bridge, DNS embebido, aislamiento y diagnóstico**.

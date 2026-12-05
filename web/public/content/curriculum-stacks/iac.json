@@ -6,103 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 9,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Providers, resources y data sources",
+     "title": "Por qué declarativo supera a los scripts imperativos",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-providers-resources-y-data-sources"
+      "fragment": "tema-1-por-que-declarativo-supera-a-los-scripts-imperativos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "State remoto y locking",
+     "title": "Anatomía HCL: bloques `terraform`, `provider` y `resource`",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-state-remoto-y-locking"
+      "fragment": "tema-2-anatomia-hcl-bloques-terraform-provider-y-resource"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Módulos reutilizables",
+     "title": "Ciclo `init`, `plan` y `apply` sobre proveedor local",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-modulos-reutilizables"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "terraform plan vs apply",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-terraform-plan-vs-apply"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Workspaces para múltiples entornos",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-workspaces-para-multiples-entornos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ansible — playbooks, roles, inventory y módulos",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-ansible-playbooks-roles-inventory-y-modulos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Pulumi como alternativa a HCL",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 7,
-      "fragment": "tema-7-pulumi-como-alternativa-a-hcl"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "OpenTofu, plan y estado sin recursos cloud",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 8,
-      "fragment": "tema-8-opentofu-plan-y-estado-sin-recursos-cloud"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "terraform import y policy as code: adoptar recursos existentes y revisar planes con reglas",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 9,
-      "fragment": "tema-9-terraform-import-y-policy-as-code-adoptar-recursos-existentes-y-revisar-planes-con-reglas"
+      "fragment": "tema-3-ciclo-init-plan-y-apply-sobre-proveedor-local"
      },
      "sources": [],
      "courseSources": []
@@ -113,26 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Backend remoto, locking nativo y *blast radius*",
+     "title": "Floci en puerto 4566 y verificación en /_floci/health",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-backend-remoto-locking-nativo-y-blast-radius"
+      "fragment": "tema-1-floci-en-puerto-4566-y-verificacion-en-floci-health"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Detección y reconciliación de *drift* (`-refresh-only`)",
+     "title": "Variables de entrada, tipos estrictos y archivos `tfvars`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-deteccion-y-reconciliacion-de-drift-refresh-only"
+      "fragment": "tema-2-variables-de-entrada-tipos-estrictos-y-archivos-tfvars"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Data sources de solo lectura y outputs útiles",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-data-sources-de-solo-lectura-y-outputs-utiles"
      },
      "sources": [],
      "courseSources": []
@@ -143,26 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Por qué `for_each` supera a `count` al gestionar colecciones",
+     "title": "Qué guarda `terraform.tfstate` y por qué nunca se edita a mano",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-por-que-for-each-supera-a-count-al-gestionar-colecciones"
+      "fragment": "tema-1-que-guarda-terraform-tfstate-y-por-que-nunca-se-edita-a-mano"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Contratos estrictos con `validation`, `precondition` y módulos",
+     "title": "Backend remoto S3 contra Floci con `use_lockfile`",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-contratos-estrictos-con-validation-precondition-y-modulos"
+      "fragment": "tema-2-backend-remoto-s3-contra-floci-con-use-lockfile"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Separación de estados por entorno y capa (blast radius)",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-separacion-de-estados-por-entorno-y-capa-blast-radius"
      },
      "sources": [],
      "courseSources": []
@@ -173,26 +129,37 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Refactorización no destructiva (`moved {}`) e `import {}` declarativo",
+     "title": "Por qué `for_each` evita recreaciones destructivas frente a `count`",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-refactorizacion-no-destructiva-moved-e-import-declarativo"
+      "fragment": "tema-1-por-que-for-each-evita-recreaciones-destructivas-frente-a-count"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pruebas automatizadas de infraestructura con `terraform test`",
+     "title": "Diseño de módulos propios con variables validadas y outputs",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-pruebas-automatizadas-de-infraestructura-con-terraform-test"
+      "fragment": "tema-2-diseno-de-modulos-propios-con-variables-validadas-y-outputs"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Composición, versiones fijadas y bloques `lifecycle`",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-composicion-versiones-fijadas-y-bloques-lifecycle"
      },
      "sources": [],
      "courseSources": []
@@ -203,26 +170,160 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Protección de secretos (`sensitive` / `ephemeral`) y análisis estático",
+     "title": "Workspaces para aislar estado frente a carpetas por entorno",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-proteccion-de-secretos-sensitive-ephemeral-y-analisis-estatico"
+      "fragment": "tema-1-workspaces-para-aislar-estado-frente-a-carpetas-por-entorno"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Flujo GitOps para IaC (`plan` en PR, `apply` en `main` con OIDC)",
+     "title": "Refactorización sin recreación con `moved` e `import` declarativo",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-flujo-gitops-para-iac-plan-en-pr-apply-en-main-con-oidc"
+      "fragment": "tema-2-refactorizacion-sin-recreacion-con-moved-e-import-declarativo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pruebas automatizadas con `terraform test` y `mock_provider`",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-pruebas-automatizadas-con-terraform-test-y-mock-provider"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Infraestructura inmutable con Packer y plantillas HCL",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-infraestructura-inmutable-con-packer-y-plantillas-hcl"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ansible desde cero: inventario, playbooks idempotentes y módulos",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-ansible-desde-cero-inventario-playbooks-idempotentes-y-modulos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Roles reutilizables, Ansible Vault y puente Terraform + Ansible",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-roles-reutilizables-ansible-vault-y-puente-terraform-ansible"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "OpenTofu frente a Terraform y cifrado nativo del estado",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-opentofu-frente-a-terraform-y-cifrado-nativo-del-estado"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Variables `sensitive`, bloques `ephemeral` y cero secretos en state",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-variables-sensitive-bloques-ephemeral-y-cero-secretos-en-state"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Mínimo privilegio IAM para despliegues IaC en AWS y Floci",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-minimo-privilegio-iam-para-despliegues-iac-en-aws-y-floci"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Policy as Code sobre `terraform plan` con OPA Conftest y `tfsec`",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-policy-as-code-sobre-terraform-plan-con-opa-conftest-y-tfsec"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Detección y reconciliación de drift con `plan -refresh-only`",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-deteccion-y-reconciliacion-de-drift-con-plan-refresh-only"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pipeline GitOps CI/CD reproducible con `plan` en PR y `apply` en `main`",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-pipeline-gitops-ci-cd-reproducible-con-plan-en-pr-y-apply-en-main"
      },
      "sources": [],
      "courseSources": []

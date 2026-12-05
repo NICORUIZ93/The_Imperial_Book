@@ -1,39 +1,44 @@
-# Módulo 3: Autorización granular, prevención de IDOR/BOLA y endurecimiento de APIs
+# Módulo 3: CSRF, CORS, cabeceras de seguridad y Content Security Policy
 
-> Cierra la vulnerabilidad número uno en APIs modernas (BOLA / IDOR) aplicando comprobación de propiedad en cada consulta, diseña modelos RBAC y ABAC claros, limita abusos con *Rate Limiting* y endurece cabeceras HTTP frente a inyección y SSRF.
+> **Tu punto de partida real:** Ya cerraste las inyecciones directas en base de datos, shell y DOM. Ahora abordas la frontera propia del navegador: evitar que un sitio externo abuse de tus cookies (CSRF), abrir CORS sin regalar acceso privado y blindar la respuesta HTTP con cabeceras modernas.
+
+> **De dónde venimos:** En el [Módulo 2: Inyecciones y XSS](/curso/seguridad/2) cerraste *Suite comparativa de código vulnerable vs remediado para SQLi, Command Injection y XSS*. Ahora abres `~/labs/seguridad/m3` dentro del proyecto **Auditoría de seguridad de una API web** para dar el siguiente paso lógico: **CSRF, CORS, cabeceras de seguridad y Content Security Policy**.
 
 ## Aprende construyendo
 
-### Tema 1: Autorización RBAC/ABAC y erradicación de IDOR / BOLA · Avanzado · 40 min
+### Tema 1: Cross-Site Request Forgery (CSRF): tokens anti-CSRF y defensa con `SameSite` · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- distinguir autenticación (*quién eres*), autorización gruesa (**RBAC**) y autorización por atributos (**ABAC**);
-- prevenir *Broken Object Level Authorization* (BOLA / IDOR) desde la capa de repositorio y consulta SQL;
-- probar sistemáticamente cada endpoint sensible con pruebas de acceso cruzado entre inquilinos (*cross-tenant tests*).
+- explicar cómo un sitio externo puede disparar acciones en tu API aprovechando que el navegador adjunta cookies automáticamente;
+- combinar `SameSite=Lax` con **tokens anti-CSRF** (*Synchronizer Token* o *Double Submit*);
+- distinguir cuándo un endpoint con `Authorization: Bearer` no sufre CSRF y cuándo sí hay riesgo.
 
-> **Problema real:** el endpoint `GET /api/facturas/1042` verifica que tengas un JWT válido con rol `CLIENTE`, pero ejecuta `SELECT * FROM facturas WHERE id = 1042` sin incluir `AND cuenta_id = :authCuentaId`; cambiando un número en la URL cualquier usuario descarga facturas de toda la empresa.
+> **Antes de seguir:** Si tu sesión viaja en una cookie, el navegador la envía de manera automática sin preguntarte cuando cualquier página web hace un envío de formulario hacia tu dominio.
 
-> **Modelo mental:** verificar un rol en el middleware nunca basta para proteger un recurso individual. Toda operación sobre datos privados debe llevar implícito el filtro del dueño o inquilino (`owner_id` / `tenant_id`) dentro de la propia consulta a la base de datos.
+> **Problema real:** Tienes sesión iniciada en tu banco (`banco.local`). Visitas un blog malicioso que esconde un formulario `<form action="https://banco.local/transferir" method="POST">` y lo envía con JavaScript: tu navegador adjunta tu cookie `__Host-sid` y ejecuta la transferencia.
+
+> **Modelo mental:** Tu navegador es un mensajero muy obediente: lleva tu credencial (la cookie) en cada sobre dirigido a `banco.local`, aunque quien haya redactado la carta sea un desconocido en otra pestaña. Un **token anti-CSRF** es un código secreto dentro del formulario original de `banco.local` que el desconocido no puede leer ni adivinar desde su sitio.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Req["GET /facturas/:id (usuario B)"] --> AuthN["1. JWT válido (usuario B)"]
-  AuthN --> RBAC["2. Rol CLIENTE permitido"]
-  RBAC --> Repo["3. SQL WHERE id = :id AND tenant_id = :tenantB"]
-  Repo -->|"0 filas"| Den["404 / 403 consistente (cero fuga)"]
+  Evil["Sitio externo (evil.local)"] -->|"POST /transferir (sin leer token)"| Nav["Navegador adjunta Cookie si no hay SameSite"]
+  Nav --> Srv["Servidor verifica Cookie + X-CSRF-Token"]
+  Srv -->|"Token faltante o distinto"| Deny["403 Forbidden (Ataque bloqueado)"]
 ```
 
-Una petición `GET /facturas/:id` del usuario B supera la autenticación del **JWT** y el permiso grueso **RBAC** (`CLIENTE`), pero esos dos filtros todavía no prueban que la factura le pertenezca. La barrera real contra **BOLA/IDOR** vive en el repositorio, que inyecta el contexto autenticado directo en la consulta: `WHERE id = :id AND tenant_id = :tenantB`. Si el identificador corresponde a otro inquilino, la base devuelve `0` filas y la API responde un `404` uniforme, bloqueando tanto la lectura indebida como la enumeración de IDs ajenos.
+1. **Primera barrera (`SameSite=Lax`):** El navegador bloquea el envío automático de la cookie en peticiones `POST` o `fetch` originadas en dominios distintos.
+2. **Segunda barrera (Token anti-CSRF):** Para operaciones mutadoras (`POST`, `PUT`, `DELETE`), el servidor exige un secreto criptográfico ligado a la sesión en una cabecera personalizada (`X-CSRF-Token`) o campo oculto.
+3. **Endpoints que mutan estado:** Nunca uses `GET` para borrar datos o confirmar acciones, ya que `SameSite=Lax` sí permite cookies en navegaciones `GET` y una etiqueta `<img>` puede disparar un `GET`.
 
 #### Glosario del tema
-- **BOLA / IDOR:** vulnerabilidad crítica en la que una API confía en un identificador proporcionado por el usuario (`id`, `uuid`, nombre de archivo) sin verificar que el sujeto autenticado tenga permisos sobre ese objeto específico.
-- **ABAC (Attribute-Based Access Control):** modelo de autorización que decide en función de atributos del sujeto, recurso y entorno (por ejemplo `recurso.tenantId === usuario.tenantId && recurso.estado !== 'CERRADO'`).
+- **CSRF (Cross-Site Request Forgery):** Ataque que obliga al navegador autenticado de una víctima a enviar peticiones no deseadas hacia una aplicación donde mantiene sesión abierta.
+- **Token anti-CSRF:** Valor aleatorio impredecible verificado por el servidor en cada operación mutadora para comprobar que la orden nació dentro de la propia aplicación.
 
 </details>
 
@@ -41,67 +46,88 @@ Una petición `GET /facturas/:id` del usuario B supera la autenticación del **J
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Implementa una regla centralizada de políticas ABAC y consultas SQL acotadas al contexto autenticado:
 
-```ts
-export interface ContextoActor {
-  userId: string;
-  tenantId: string;
-  roles: ReadonlyArray<'ADMIN' | 'EDITOR' | 'LECTOR'>;
-}
+> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m3` · Archivo/entorno terminal en `~/labs/seguridad/m3` · Estado previo: arrancas limpio en `~/labs/seguridad/m3` tras completar la preparación inicial del capítulo · Ejecución: `node -e "`.
 
-export interface RecursoFactura {
-  id: string;
-  tenantId: string;
-  ownerId: string;
-}
+Levanta un servidor Node.js de prueba que exija un token anti-CSRF válido en `POST /transferir` y comprueba con `curl` el rechazo `403` sin token frente al `200` con token:
 
-export function puedeLeerFactura(actor: ContextoActor, factura: RecursoFactura): boolean {
-  if (actor.tenantId !== factura.tenantId) return false;
-  if (actor.roles.includes('ADMIN')) return true;
-  return factura.ownerId === actor.userId;
-}
+```bash
+node -e "
+const http = require('node:http');
+const crypto = require('node:crypto');
+const csrfEsperado = crypto.randomBytes(16).toString('hex');
+
+const srv = http.createServer((req, res) => {
+  if (req.method === 'POST' && req.url === '/transferir') {
+    const token = req.headers['x-csrf-token'];
+    if (token !== csrfEsperado) {
+      res.writeHead(403); return res.end('CSRF invalido');
+    }
+    res.writeHead(200); return res.end('Transferencia autorizada');
+  }
+  res.end('ok');
+});
+
+srv.listen(0, '127.0.0.1', async () => {
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  const r1 = await fetch(base + '/transferir', { method: 'POST' });
+  const r2 = await fetch(base + '/transferir', { method: 'POST', headers: { 'x-csrf-token': csrfEsperado } });
+  console.log('Sin token:', r1.status, await r1.text());
+  console.log('Con token:', r2.status, await r2.text());
+  srv.close();
+});
+"
 ```
 
-> **Trampa común:** devolver `403 Forbidden` cuando el ID existe en otro tenant y `404 Not Found` cuando el ID no existe. Esa diferencia permite enumerar si existen registros privados de otros clientes; responde `404` uniforme cuando la consulta acotada por `tenant_id` no devuelve filas.
+> **Salida esperada:** Imprime `Sin token: 403 CSRF invalido` y `Con token: 200 Transferencia autorizada`.
+
+> **Trampa común:** Desactivar la protección CSRF en toda la API pensando que basta con pedir `Content-Type: application/json`, mientras el servidor sigue aceptando `text/plain` o formularios simples sin preflight CORS.
+
+> **Si algo falla:**
+> - **El token anti-CSRF falla en pestañas paralelas:** Si regeneras el token en cada petición individual en vez de vincularlo a la sesión, la segunda pestaña abierta queda desincronizada.
+
+> **Dudas frecuentes:**
+> - *¿Una API que solo acepta `Authorization: Bearer <token>` sin cookies necesita tokens anti-CSRF?* No, porque el navegador nunca envía cabeceras `Authorization` automáticamente en peticiones de terceros; sin embargo, requiere proteger el token contra XSS.
 
 #### Ejercicio verificable 1
-¿Cuál es el nombre oficial en el OWASP API Security Top 10 de la vulnerabilidad donde un usuario accede a registros ajenos manipulando el identificador de objeto en la petición?
+¿Por qué nunca debes ejecutar cambios de estado (como cerrar cuenta o confirmar pagos) mediante una petición HTTP `GET`?
 
-**Respuesta esperada:** BOLA|Broken Object Level Authorization|IDOR
+**Respuesta esperada:** Porque SameSite=Lax permite cookies en GET|GET puede dispararse desde enlaces o imágenes externas
 </details>
 
-### Tema 2: Prevención de SSRF, Mass Assignment y validación de límites · Avanzado · 40 min
+### Tema 2: Política del mismo origen (SOP) y CORS bien configurado sin comodines peligrosos · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- bloquear *Server-Side Request Forgery* (SSRF) validando esquema HTTPS, lista de permisos y resolviendo IPs privadas (`169.254.169.254`, RFC1918);
-- eliminar *Mass Assignment* usando DTOs explícitos en lugar de pasar `req.body` directo al ORM;
-- establecer límites de tamaño de payload, paginación máxima y timeouts por petición.
+- definir qué constituye un **mismo origen** (*esquema + host + puerto*);
+- explicar por qué **CORS** relaja una protección del navegador y nunca es un firewall del servidor;
+- configurar una **lista blanca estricta de orígenes** evitando el reflejo ciego del `Origin` entrante.
 
-> **Problema real:** una funcionalidad de "importar avatar desde URL" acepta cualquier dirección; un atacante pasa `http://169.254.169.254/latest/meta-data/iam/security-credentials/` y el servidor le devuelve las credenciales temporales de AWS directamente en la respuesta.
+> **Antes de seguir:** Si `app.miweb.com:443` llama a `api.miweb.com:443`, son orígenes distintos aunque pertenezcan a la misma empresa.
 
-> **Modelo mental:** nunca trates una entrada del usuario como segura por simplemente validar una regex de dominio. En SSRF un dominio público puede resolver por DNS a `127.0.0.1` (*DNS rebinding*); resuelve la IP, bloquea rangos privados/link-local y deshabilita redirecciones automáticas.
+> **Problema real:** Un desarrollador ve un error de CORS en consola y copia de internet un middleware que responde `Access-Control-Allow-Origin: req.headers.origin` junto a `Access-Control-Allow-Credentials: true`. Ahora cualquier página maliciosa en internet puede hacer `fetch` autenticado con las cookies del usuario y leer toda la respuesta privada.
+
+> **Modelo mental:** La **Política del Mismo Origen (SOP)** es una valla que impide por defecto que un vecino lea tus cartas a través de la ventana. **CORS** es un permiso firmado en tu respuesta HTTP diciendo al navegador: «deja que **únicamente** `https://app.miweb.com` lea esta respuesta». Si copias dinámicamente el nombre de cualquiera que toque la puerta, la valla desaparece.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  URL["URL usuario"] --> Parse{"¿https:// + sin userinfo?"}
-  Parse -->|"Sí"| DNS["Resolver IP y rechazar 10/8, 172.16/12, 192.168/16, 169.254/16, ::1"]
-  DNS -->|"IP pública válida"| Fetch["Fetch sin redirects + timeout 3s"]
+  Req["Navegador envía Origin: https://app.ejemplo.com"] --> Check{"¿Origin está en lista blanca exacta?"}
+  Check -->|"Sí"| Allow["Responde Allow-Origin exacto + Vary: Origin"]
+  Check -->|"No"| Block["Omite cabeceras CORS -> Navegador bloquea lectura"]
 ```
 
-1. Cada URL suministrada por un usuario pasa primero por un parseo estricto que exige esquema `https://` y rechaza credenciales incrustadas (`userinfo`) usadas para confundir validadores de host.
-2. En seguida se resuelve el DNS a su dirección IP real y se descartan rangos privados RFC1918 (`10/8`, `172.16/12`, `192.168/16`), loopback (`::1`) y el bloque link-local `169.254/16` donde viven los metadatos cloud.
-3. Solo si la IP es pública se ejecuta el `fetch` con **redirecciones deshabilitadas** y `timeout` de `3s`, impidiendo que un `302` malicioso o *DNS rebinding* desvíe el servidor hacia la red interna (**SSRF**).
+1. **Definición de origen:** Dos URLs comparten origen solo si coinciden exactamente en protocolo (`https`), dominio (`api.ejemplo.com`) y puerto (`443`).
+2. **Preflight `OPTIONS`:** Peticiones con métodos como `PUT`/`DELETE` o cabeceras personalizadas disparan primero una consulta `OPTIONS` preguntando al servidor qué orígenes y cabeceras permite.
+3. **Regla de oro:** Usa una lista blanca exacta de orígenes permitidos, incluye siempre `Vary: Origin` para no envenenar cachés y jamás devuelvas `*` junto a `Allow-Credentials: true`.
 
 #### Glosario del tema
-- **SSRF (Server-Side Request Forgery):** fallo que permite a un atacante forzar al servidor a realizar peticiones HTTP hacia red interna o servicios de metadatos cloud.
-- **Mass Assignment:** vulnerabilidad por enlazar directamente propiedades JSON enviadas por el cliente sobre modelos internos (pudiendo sobrescribir `role: "admin"` o `balance: 99999`).
+- **Same-Origin Policy (SOP):** Regla de seguridad del navegador que impide a scripts de un origen leer respuestas de otro origen sin autorización explícita.
+- **CORS (Cross-Origin Resource Sharing):** Conjunto de cabeceras HTTP mediante las cuales un servidor indica al navegador qué orígenes externos pueden leer sus respuestas.
 
 </details>
 
@@ -109,57 +135,87 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Construye un filtro estricto de direcciones IP prohibidas antes de permitir tráfico saliente iniciado por usuarios:
 
-```ts
-export function esIpPrivadaOReservada(ip: string): boolean {
-  if (ip === '127.0.0.1' || ip === '::1' || ip === '0.0.0.0') return true;
-  if (ip.startsWith('10.') || ip.startsWith('192.168.') || ip.startsWith('169.254.')) return true;
-  const octetos = ip.split('.').map(Number);
-  if (octetos.length === 4 && octetos[0] === 172 && octetos[1] >= 16 && octetos[1] <= 31) {
-    return true;
+> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m3` · Archivo/entorno terminal en `~/labs/seguridad/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/seguridad/m3` · Ejecución: `node -e "`.
+
+Implementa un middleware CORS estricto por lista blanca exacta y verifica con `fetch` cómo responde ante un origen autorizado frente a uno malicioso:
+
+```bash
+node -e "
+const http = require('node:http');
+const PERMITIDOS = new Set(['https://app.midominio.com']);
+
+const srv = http.createServer((req, res) => {
+  const origin = req.headers.origin;
+  res.setHeader('Vary', 'Origin');
+  if (origin && PERMITIDOS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
   }
-  return ip.toLowerCase().startsWith('fc') || ip.toLowerCase().startsWith('fd') || ip.toLowerCase().startsWith('fe80:');
-}
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  res.end('datos');
+});
+
+srv.listen(0, '127.0.0.1', async () => {
+  const url = 'http://127.0.0.1:' + srv.address().port;
+  const ok = await fetch(url, { headers: { Origin: 'https://app.midominio.com' } });
+  const malo = await fetch(url, { headers: { Origin: 'https://app.midominio.com.evil.com' } });
+  console.log('Origen válido Allow-Origin:', ok.headers.get('access-control-allow-origin'));
+  console.log('Origen trampa Allow-Origin:', malo.headers.get('access-control-allow-origin'));
+  srv.close();
+});
+"
 ```
 
-> **Trampa común:** comprobar solo `url.includes('localhost')` o validar el hostname antes de seguir redirecciones HTTP `302`. Un servidor externo controlado por el atacante responde `302 Location: http://169.254.169.254/...` y el cliente HTTP sigue la redirección automáticamente.
+> **Salida esperada:** Imprime `Origen válido Allow-Origin: https://app.midominio.com` y `Origen trampa Allow-Origin: null`.
+
+> **Trampa común:** Validar el origen usando `.endsWith('midominio.com')` o `.includes('midominio.com')`: un atacante registra `midominio.com.evil.com` o `fakemidominio.com` y pasa el filtro sin esfuerzo.
+
+> **Si algo falla:**
+> - **Bloqueo CORS aunque el `Origin` está permitido:** Comprueba que respondes `204` o `200` a las peticiones `OPTIONS` con `Access-Control-Allow-Methods` y `Access-Control-Allow-Headers` incluyendo las cabeceras que envía tu frontend (ej. `Content-Type`, `Authorization`).
+
+> **Dudas frecuentes:**
+> - *¿CORS impide que alguien llame a mi endpoint desde `curl` o Python?* No. CORS lo hace cumplir únicamente el navegador del usuario; para bloquear clientes no autorizados en la API necesitas autenticación y autorización en servidor.
 
 #### Ejercicio verificable 2
-¿Qué dirección IP especial link-local suelen explotar los ataques SSRF en proveedores cloud (como AWS/GCP/Azure) para extraer tokens temporales del servicio de metadatos?
+¿Por qué la cabecera `Access-Control-Allow-Origin` debe evaluarse contra un `Set` o coincidencia exacta de origen y nunca con `.includes('midominio.com')`?
 
-**Respuesta esperada:** 169.254.169.254
+**Respuesta esperada:** Porque un atacante puede registrar un dominio que contenga esa subcadena como midominio.com.evil.com
 </details>
 
-### Tema 3: Rate Limiting, cabeceras HTTP defensivas y Content Security Policy · Intermedio · 35 min
+### Tema 3: Cabeceras defensivas en producción: HSTS, `X-Content-Type-Options` y CSP con nonce · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- diferenciar *Fixed Window*, *Sliding Window* y *Token Bucket* para proteger login, OTP y endpoints caros;
-- configurar cabeceras de defensa en profundidad (`Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy`);
-- redactar una política `Content-Security-Policy` estricta basada en `nonce` sin `'unsafe-inline'`.
+- configurar cabeceras esenciales de defensa en profundidad (**HSTS**, **`X-Content-Type-Options: nosniff`**, **`Referrer-Policy`**);
+- construir una **Content Security Policy (CSP)** restrictiva que bloquee scripts inyectados;
+- sustituir `'unsafe-inline'` por un **nonce criptográfico por petición**.
 
-> **Problema real:** el formulario `/api/login` no tiene límite por IP ni cuenta; un script realiza 40 000 intentos por minuto con contraseñas filtradas (*credential stuffing*), tumbando la CPU del servicio de hashing bcrypt y comprometiendo cuentas con claves débiles.
+> **Antes de seguir:** Las cabeceras HTTP defensivas son cinturones de seguridad: no sustituyen arreglar un fallo XSS, pero si ocurre un olvido en el código, la CSP evita que el script inyectado llegue a ejecutarse.
 
-> **Modelo mental:** el *Rate Limiting* protege tanto disponibilidad como confidencialidad en flujos críticos (autenticación, recuperación de contraseña, envío de SMS), mientras las cabeceras de seguridad instruyen al navegador del usuario sobre exactamente qué orígenes de scripts y marcos puede ejecutar.
+> **Problema real:** Un atacante logra colar `<script>robar()</script>` en una plantilla vieja o sube un archivo `.txt` que contiene HTML pensando que el navegador lo adivinará como página web. Sin cabeceras defensivas, el navegador ejecuta el script sin oponer resistencia.
+
+> **Modelo mental:** La **Content Security Policy (CSP)** es la lista de invitados en la puerta del navegador: incluso si alguien desliza un `<script>` dentro del HTML, el navegador revisa la lista de CSP y dice: «no vienes del dominio oficial ni traes el pase secreto (`nonce`) de esta petición, así que no entras».
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Req["Request cliente"] --> Lim{"Token Bucket (IP + Usuario)"}
-  Lim -->|"Quedan tokens"| API["Procesar y responder con HSTS + CSP nonce"]
-  Lim -->|"0 tokens"| R429["HTTP 429 + Retry-After"]
+  Srv["Servidor genera nonce aleatorio por respuesta"] --> Header["Header: Content-Security-Policy: script-src 'self' 'nonce-XYZ'"]
+  Srv --> Html["HTML: <script nonce='XYZ'>...</script>"]
+  Iny["Script inyectado sin nonce"] -->|"Bloqueado por navegador"| Block["Ejecución detenida + reporte CSP"]
 ```
 
-Cada petición entrante descuenta una ficha de un **Token Bucket** identificado por IP confiable y usuario, permitiendo ráfagas breves mientras acota la tasa sostenida. Si el cubo llega a `0` tokens, el borde corta el paso con `HTTP 429` y la cabecera `Retry-After`, frenando ataques de *credential stuffing* antes de saturar el hashing de contraseñas. Cuando sí hay saldo, la API procesa la solicitud y devuelve cabeceras defensivas (`Strict-Transport-Security` y `Content-Security-Policy` con `nonce`) que bloquean degradaciones de protocolo y scripts **XSS** inyectados en el navegador.
+1. **`Strict-Transport-Security` (HSTS):** Indica al navegador recordar durante meses (`max-age=31536000`) que ese dominio solo puede visitarse por HTTPS, frenando ataques de degradación en Wi-Fi públicas.
+2. **`X-Content-Type-Options: nosniff`:** Prohíbe que el navegador adivine el tipo MIME de un archivo (evita que un `.jpg` con HTML dentro se ejecute como documento).
+3. **`Content-Security-Policy` con nonce:** En lugar de habilitar `'unsafe-inline'`, genera un `nonce` distinto por respuesta HTTP; solo las etiquetas `<script nonce="...">` autorizadas pueden ejecutarse.
 
 #### Glosario del tema
-- **Token Bucket:** algoritmo de limitación de tasa que permite ráfagas cortas hasta un máximo de capacidad mientras recarga tokens a tasa constante.
-- **CSP (Content Security Policy):** cabecera HTTP que restringe desde dónde puede cargarse y ejecutarse código JavaScript, estilos o frames en el navegador, mitigando el impacto de XSS.
+- **HSTS (HTTP Strict Transport Security):** Cabecera que fuerza al navegador a transformar automáticamente cualquier enlace `http://` futuro al dominio en `https://`.
+- **CSP (Content Security Policy):** Política declarativa enviada en cabecera HTTP para restringir desde dónde puede cargar scripts, estilos, imágenes o conexiones una página.
 
 </details>
 
@@ -167,51 +223,58 @@ Cada petición entrante descuenta una ficha de un **Token Bucket** identificado 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Implementa un limitador Token Bucket en memoria (adaptable a Redis con Lua) y la plantilla básica de cabeceras seguras:
 
-```ts
-export class TokenBucket {
-  private tokens: number;
-  private ultimaRecarga = Date.now();
+> **Origen del ejemplo:** Proyecto **Auditoría de seguridad de una API web** · Carpeta `~/labs/seguridad/m3` · Archivo/entorno terminal en `~/labs/seguridad/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/seguridad/m3` · Ejecución: `node -e "`.
 
-  constructor(private readonly capacidad: number, private readonly recargaPorSeg: number) {
-    this.tokens = capacidad;
-  }
+Genera en Node.js las cabeceras defensivas completas con un nonce criptográfico único por petición y compruébalas en consola:
 
-  consumir(): boolean {
-    const ahora = Date.now();
-    const transcurridoSeg = (ahora - this.ultimaRecarga) / 1000;
-    this.tokens = Math.min(this.capacidad, this.tokens + transcurridoSeg * this.recargaPorSeg);
-    this.ultimaRecarga = ahora;
-    if (this.tokens < 1) return false;
-    this.tokens -= 1;
-    return true;
-  }
-}
+```bash
+node -e "
+const http = require('node:http');
+const crypto = require('node:crypto');
 
-export function cabecerasSeguras(nonce: string): Record<string, string> {
-  return {
-    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
-    'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Content-Security-Policy': `default-src 'self'; script-src 'self' 'nonce-${nonce}'; object-src 'none'; frame-ancestors 'none'`,
-  };
-}
+const srv = http.createServer((req, res) => {
+  const nonce = crypto.randomBytes(16).toString('base64');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Content-Security-Policy', \"default-src 'self'; script-src 'self' 'nonce-\" + nonce + \"'; object-src 'none'; base-uri 'self'\");
+  res.end('<script nonce=\"' + nonce + '\">console.log(\"legitimo\")</script>');
+});
+
+srv.listen(0, '127.0.0.1', async () => {
+  const r = await fetch('http://127.0.0.1:' + srv.address().port);
+  console.log('CSP:', r.headers.get('content-security-policy'));
+  console.log('HSTS:', r.headers.get('strict-transport-security'));
+  console.log('NoSniff:', r.headers.get('x-content-type-options'));
+  srv.close();
+});
+"
 ```
 
-> **Trampa común:** configurar `X-Rate-Limit` leyendo ciegamente el encabezado HTTP `X-Forwarded-For` enviado por el usuario cuando no hay un proxy confiable limpiándolo. El atacante simplemente cambia `X-Forwarded-For: 1.2.3.4` en cada intento y evade por completo el bloqueo.
+> **Salida esperada:** Imprime las tres cabeceras configuradas, incluyendo un `nonce-...` único distinto en cada respuesta.
+
+> **Trampa común:** Poner `'unsafe-inline'` en `script-src` para «quitar errores de consola rápido» o reutilizar el mismo `nonce` fijo para todas las peticiones (si el `nonce` es estático, el atacante lo lee y lo copia en su payload).
+
+> **Si algo falla:**
+> - **Una CSP nueva rompe widgets legítimos al activarse de golpe:** Empieza desplegando `Content-Security-Policy-Report-Only` durante unos días para recoger qué recursos reales se bloquearían antes de pasar a modo estricto.
+
+> **Dudas frecuentes:**
+> - *¿Para qué sirve `base-uri 'self'` y `object-src 'none'` en la CSP?* `object-src 'none'` desactiva plugins obsoletos como Flash/objetos embebidos, y `base-uri 'self'` evita que un atacante inyecte `<base href="https://evil.com/">` secuestrando scripts relativos.
 
 #### Ejercicio verificable 3
-¿Qué código de estado HTTP y cabecera estándar debe devolver una API cuando el cliente excede la cuota de peticiones del *rate limiter*?
+¿Qué cabecera impide que un navegador intente «adivinar» el tipo de contenido MIME de un archivo estático subido por un usuario?
 
-**Respuesta esperada:** 429 y Retry-After|429 Retry-After
+**Respuesta esperada:** X-Content-Type-Options: nosniff|nosniff
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Audita un servicio backend existente o de ejemplo añadiendo pruebas negativas de seguridad:
-- Escribe un test *cross-tenant* que compruebe que el usuario A recibe `404`/`403` al consultar o modificar recursos del usuario B;
-- Verifica que la función de fetch de URLs externas bloquea `127.0.0.1` y `169.254.169.254`;
-- Comprueba que el endpoint crítico devuelve `429` + `Retry-After` al superar el límite del `TokenBucket`.
+Audita las respuestas HTTP de tu aplicación o proxy inverso confirmando:
+1. Que las acciones que cambian datos usan métodos `POST`/`PUT`/`DELETE` y exigen protección anti-CSRF si dependen de cookies.
+2. Que CORS utiliza coincidencia exacta de origen en lista blanca junto a `Vary: Origin`.
+3. Que tus respuestas HTML envían `X-Content-Type-Options: nosniff`, `Strict-Transport-Security` y una `Content-Security-Policy` sin `'unsafe-inline'` en `script-src`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Middleware de cabeceras defensivas, lista blanca CORS y prueba negativa de protección CSRF* en `~/labs/seguridad/m3`. En el [Módulo 4: OAuth 2.1, PKCE y JWT](/curso/seguridad/4) tomarás exactamente esta base para construir **Identidad moderna: OAuth 2.1, OpenID Connect, PKCE y JWT estricto**.

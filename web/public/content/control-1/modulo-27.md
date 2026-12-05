@@ -12,6 +12,8 @@ Los módulos anteriores diseñaban «de afuera hacia adentro»: eliges un compen
 
 **Laboratorio.** Trabajas en `academia-labs/control-1` con SymPy y `python-control` (verificado con `control 0.10.2`).
 
+> **De dónde venimos:** En el [Módulo 26: Observadores](/curso/control-1/26) cerraste *Controlador con observador y su compensador equivalente verificados*. Ahora abres `~/labs/control-1/m27` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Método algebraico de diseño**.
+
 ## Aprende construyendo
 
 ### Tema 1: Igualación de modelos · Avanzado · 35 min
@@ -50,6 +52,9 @@ De \(T(s) = \dfrac{C(s)G(s)}{1 + C(s)G(s)}\) se despeja \(C(s) = \dfrac{T(s)}{G(
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m27` · Archivo/entorno `igualacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m27` tras completar la preparación inicial del capítulo · Ejecución: `python3 igualacion.py`.
+
 ```python
 # igualacion.py
 import sympy as sp
@@ -163,6 +168,9 @@ Para una planta estrictamente propia \(G(s) = \dfrac{B(s)}{A(s)}\) de grado \(n\
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m27` · Archivo/entorno `diofantica.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m27` · Ejecución: `python3 diofantica.py`.
+
 ```python
 # diofantica.py
 import sympy as sp
@@ -263,6 +271,9 @@ La ley de control de dos parámetros se escribe \(U(s) = \dfrac{M(s)}{P(s)}R(s) 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m27` · Archivo/entorno `dos_parametros.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m27` · Ejecución: `python3 dos_parametros.py`.
+
 ```python
 # dos_parametros.py
 import control as ct
@@ -309,3 +320,5 @@ Para una planta \(G(s) = \dfrac{2}{s^2 + 3s + 2}\) (\(B(s) = 2\)) con polinomio 
 </details>
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Controlador de dos parámetros con integrador y respuesta verificada* en `~/labs/control-1/m27`. En el [Módulo 28: Simulacro final](/curso/control-1/28) tomarás exactamente esta base para construir **Simulacro de examen final**.

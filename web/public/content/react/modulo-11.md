@@ -1,20 +1,14 @@
-# Módulo 11: TypeScript con React
+# Módulo 11: Server Components y Next.js
 
+
+> **De dónde venimos:** En el [Módulo 10: Performance](/curso/react/10) cerraste *Optimización medible (antes/después con el Profiler) de una vista con listas largas*. Ahora abres `~/labs/react/m11` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Server Components y Next.js**.
 
 ## Aprende construyendo
 
-**Servidor del módulo:** este módulo necesita un proyecto con TypeScript, porque las comprobaciones son errores de tipos. Créalo una vez, junto a `mi-react`:
-
-```bash
-npm create vite@latest mi-react-ts -- --template react-ts
-cd mi-react-ts
-npm install
-```
-
-Cada ejemplo reemplaza `src/App.tsx`. `npm run dev` lo sirve en `http://localhost:5173` (sin revisar tipos); `npm run build` ejecuta `tsc -b` y **es la prueba de este módulo**: falla si hay un error de tipos.
+**Servidor del módulo:** todo este módulo trabaja en el proyecto Next.js `app` que creas en el Tema 1 (Server Components, `"use client"`, streaming y Server Actions necesitan un framework con soporte de React Server Components; un proyecto Vite sin esa integración no los ejecuta). Arráncalo con `npm run dev` y abre `http://localhost:3000`; la comprobación se hace en el navegador y con `npm run build`.
 
 
-### Tema 1: Tipado de props y children · Intermedio · 40 min
+### Tema 1: Server Components por defecto · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -23,44 +17,46 @@ Cada ejemplo reemplaza `src/App.tsx`. `npm run dev` lo sirve en `http://localhos
 
 Al finalizar este tema podrás:
 
-- Definir contratos de props claros con `interface` (`EnvioCardProps`, `TarjetaProps`), diferenciando props obligatorias y opcionales (`?`).
-- Tipar contenido compuesto con `children?: React.ReactNode` para aceptar texto, elementos JSX, fragmentos o `null`.
-- Verificar errores de contrato en tiempo de compilación con `npm run build` (`tsc -b`) antes de llegar al navegador.
+- Crear un proyecto Next.js con App Router y reconocer que todo componente es un Server Component por defecto salvo que incluya `"use client"`.
+- Escribir un Server Component `async` (`PaginaTareas`) que consulta datos directamente en el servidor sin enviar lógica ni dependencias de base de datos al bundle del navegador.
+- Distinguir qué responsabilidades pertenecen al servidor (lectura de datos, secretos, acceso a BD) y cuáles requieren ejecución en cliente.
 
-> **Problema real:** En JavaScript puro, un desarrollador renderizó `<EnvioCard direccion="Calle 10" />` olvidando la prop `guia`. La pantalla compiló sin avisos y en producción apareció una tarjeta sin identificador hasta que un cliente reportó el fallo.
+> **Problema real:** En una SPA clásica, una página de listado descargaba el bundle JS, montaba el componente, disparaba un `useEffect` hacia una ruta API y recién entonces consultaba la base de datos, sumando latencia de red en cascada y enviando librerías pesadas de formateo al navegador sin necesidad.
 
-> **Modelo mental:** En React + TypeScript, la `interface` de props es el contrato público de un componente: `tsc` comprueba en cada punto de uso que todas las props requeridas estén presentes y con el tipo correcto, mientras `React.ReactNode` modela todo lo que React sabe renderizar dentro de `children`.
+> **Modelo mental:** Un Server Component se ejecuta exclusivamente en el servidor y envía al cliente solo el resultado serializado del árbol React (payload RSC), nunca su código JavaScript ni sus importaciones. Por eso puede ser `async` y acceder directo a `db.tarea.findMany()` con cero kilobytes extra en el cliente.
 
 #### Glosario del tema
 
-- **`React.ReactNode`:** Tipo unión de React que representa cualquier contenido renderizable (elementos JSX, strings, números, arrays, fragmentos, `boolean`, `null` o `undefined`).
-- **Prop opcional (`prop?: Tipo`):** Propiedad de una `interface` que el consumidor puede omitir al invocar el componente.
-- **Comprobación estática (`tsc -b`):** Análisis de tipos en compilación ejecutado por `npm run build` que detiene la publicación si un componente recibe props faltantes o incompatibles.
+- **React Server Component (RSC):** Componente que solo se ejecuta en el servidor, soporta `async/await` en su cuerpo y no se incluye en el JavaScript enviado al navegador.
+- **App Router:** Enrutador de Next.js basado en `app/` donde todos los archivos `page.tsx` y `layout.tsx` son Server Components por defecto.
+- **Payload RSC:** Representación serializada del árbol de componentes renderizado en el servidor que React reconstruye en el cliente sin re-ejecutar el código de servidor.
 
 #### CÓMO FUNCIONA
 ```mermaid
 graph TD
-    A["EnvioCard se invoca<br/>const card = &lt;EnvioCard&gt;"]
+    A["React Component"]
     
-    B["SIN TypeScript:<br/>JavaScript puro"]
-    C["✗ Olvidé pasar guia<br/>✗ Error solo en runtime<br/>✗ El usuario lo ve"]
+    B["Server Component<br/>// implícito"]
+    C["Se ejecuta en servidor<br/>Sin JS en cliente<br/>Acceso a BD directo"]
     
-    D["CON TypeScript:<br/>interface EnvioCardProps"]
-    E["✓ TypeScript alerta<br/>guia es required<br/>✓ Error en dev, antes de deploy"]
+    D["'use client'<br/>Client Component"]
+    E["Se ejecuta en cliente<br/>Necesita JS enviado<br/>Interactividad: onClick, etc"]
     
-    A -->|Arriesgado| B
-    B -->|Problema| C
+    A -->|Defecto en Next.js| B
+    B -->|Resultado| C
     
-    A -->|Seguro| D
-    D -->|Ventaja| E
+    A -->|Explícitamente| D
+    D -->|Resultado| E
     
-    style C fill:#ffebee
-    style E fill:#e8f5e9
+    style B fill:#e8f5e9
+    style C fill:#4caf50
+    style D fill:#fff3e0
+    style E fill:#2196f3
 ```
 
-1. **Fallo diferido en JavaScript puro:** Al renderizar `<EnvioCard>` sin la prop obligatoria `guia`, JavaScript no valida el contrato al escribir el código; el fallo se esconde hasta que el usuario abre la pantalla en producción y la tarjeta aparece rota o vacía.
-2. **Contrato estático con `interface EnvioCardProps`:** Al declarar `guia: string` (y `children: React.ReactNode` cuando recibe contenido anidado), el compilador `tsc` verifica cada punto de invocación de `<EnvioCard>` durante el desarrollo.
-3. **Corrección antes del despliegue:** Si falta una prop requerida o tiene un tipo incompatible, el editor y el build fallan de inmediato antes de llegar al usuario.
+1. **Server Component por defecto (sin directiva):** En frameworks con RSC como Next.js, todo componente es un Server Component a menos que indiques lo contrario; se ejecuta exclusivamente en el servidor, puede usar `async/await` para consultar la base de datos (`db.tarea.findMany()`) y no suma ni un byte al bundle JavaScript del navegador.
+2. **Client Component explícito con `'use client'`:** Solo cuando una pieza necesita interactividad del navegador (`useState`, `useEffect`, manejadores `onClick`), marcas ese archivo con `'use client'` para enviar su código al cliente e hidratarlo.
+3. **Beneficio arquitectónico:** Mantener la mayoría del árbol en el servidor reduce el JavaScript descargado y evita cascadas de peticiones `fetch` desde el cliente, reservando `'use client'` para las hojas interactivas.
 
 </details>
 
@@ -69,62 +65,43 @@ graph TD
 
 #### Implementación paso a paso
 
-```typescript
-interface TarjetaProps {
-  titulo: string;
-  children: React.ReactNode;
-  onSeleccionar?: () => void;
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m11` · Archivo/entorno `page.tsx` · Estado previo: arrancas limpio en `~/labs/react/m11` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-react-m10`.
+
+
+```tsx
+async function PaginaTareas() {
+  const tareas = await db.tarea.findMany();
+  return <ListaTareas tareas={tareas} />;
 }
 ```
 
-```tsx
-interface TarjetaProps {
-  titulo: string;
-  children: React.ReactNode;
-  onSeleccionar?: () => void; // opcional
-}
-
-function Tarjeta({ titulo, children, onSeleccionar }: TarjetaProps) {
-  return <div onClick={onSeleccionar}><h2>{titulo}</h2>{children}</div>;
-}
-```
-
-```tsx
-interface EnvioCardProps {
-  guia: string;
-  direccion: string;
-  children?: React.ReactNode;
-}
-
-function EnvioCard({ guia, direccion, children }: EnvioCardProps) {
-  return <div><h3>{guia}</h3><p>{direccion}</p>{children}</div>;
-}
-
-export default function App() {
-  return (
-    <EnvioCard guia="RF-4471" direccion="Calle 10 # 5-20">
-      <p>Entrega antes de las 18:00</p>
-    </EnvioCard>
-  );
+```jsx
+// app/tareas/page.tsx — Server Component (sin "use client")
+async function PaginaTareas() {
+  const tareas = await db.tarea.findMany(); // acceso directo a datos, corre solo en el servidor
+  return <ListaTareas tareas={tareas} />;
 }
 ```
 
 ```bash
-npm run build
+mkdir ejemplo-react-m10
+cd ejemplo-react-m10
+npx create-next-app@latest app --ts --eslint --app --src-dir --no-tailwind --use-npm
+cd app
 npm run dev
 ```
 
-> **Trampa común:** Tipar `children` como `JSX.Element` en lugar de `React.ReactNode`, lo que rechaza textos planos, múltiples elementos hijos o renderizado condicional (`{mostrar && <p>...</p>}`), o olvidar que `npm run dev` en Vite no falla por errores de tipos hasta correr `npm run build`.
+> **Trampa común:** Intentar usar hooks de cliente (`useState`, `useEffect`) o manejadores como `onClick` dentro de `PaginaTareas` sin marcar el componente interactivo con `"use client"`, o asumir que un proyecto Vite estándar ejecuta Server Components igual que Next.js.
 
 #### Ejercicio verificable 1
 
-En `EnvioCardProps`, ¿qué ocurre al ejecutar `npm run build` si renderizas `<EnvioCard guia="RF-4471" />` (sin `direccion` y sin hijos)?
+En `PaginaTareas`, si importas una librería pesada de 80 kB para formatear fechas o acceder a `db.tarea.findMany()`, ¿cuántos kilobytes de esa librería se descargan en el navegador del usuario?
 
-**Respuesta esperada:** `npm run build` (`tsc -b`) falla con un error de compilación indicando que falta la propiedad obligatoria `direccion` en `EnvioCardProps`. En cambio, omitir `children` es completamente válido porque está declarada como opcional (`children?: React.ReactNode`).
+**Respuesta esperada:** Cero kilobytes. Al ser un Server Component (sin `"use client"`), `PaginaTareas` y sus dependencias se ejecutan únicamente en el servidor y solo envían al cliente el resultado renderizado para `ListaTareas`.
 
 </details>
 
-### Tema 2: Hooks genéricos · Avanzado · 45 min
+### Tema 2: use client para interactividad · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -133,65 +110,71 @@ En `EnvioCardProps`, ¿qué ocurre al ejecutar `npm run build` si renderizas `<E
 
 Al finalizar este tema podrás:
 
-- Implementar el hook genérico `useLocalStorage<T>(clave, valorInicial)` para reutilizar la misma lógica de persistencia con distintos tipos (`string`, `string[]`, uniones literales).
-- Devolver una tupla inmutable con `as const` para que TypeScript infiera el tipo exacto de `[valor, setValor]` al desestructurar.
-- Proteger `JSON.parse` dentro de un `try/catch` para evitar que datos corruptos en `localStorage` rompan el primer render.
+- Colocar la directiva `"use client"` en `BotonConfirmarEntrega` para habilitar `useState` y `onClick` manteniendo `PaginaEnvio` como Server Component.
+- Pasar props serializables (`envioId: string`) desde un Server Component hacia un Client Component a través de la frontera cliente/servidor.
+- Comprobar con `npm run build` que la frontera `"use client"` compila sin errores y minimiza el JavaScript enviado al cliente.
 
-> **Problema real:** Un hook `useLocalStorage` devolvía `[valor, setValor]` sin `as const`. TypeScript infirió el retorno como `(T | Dispatch<SetStateAction<T>>)[]`, provocando errores de tipo cada vez que un componente intentaba invocar `setZona('norte')` porque el compilador creía que `setZona` podía ser un `string`.
+> **Problema real:** Un desarrollador puso `"use client"` en la parte superior de `page.tsx` solo para añadir un botón con `useState`, convirtiendo toda la página y sus hijos en Client Components y rompiendo el acceso `async` directo a la base de datos en el servidor.
 
-> **Modelo mental:** Un parámetro de tipo genérico `<T>` actúa como una variable de tipo que fluye desde `valorInicial` hacia `useState<T>` y el valor retornado. Combinado con `as const`, garantiza que la posición `0` de la tupla siempre tenga el tipo `T` y la posición `1` sea siempre su `Dispatch<SetStateAction<T>>`, sin perder seguridad de tipos al reutilizar el hook.
+> **Modelo mental:** `"use client"` no significa "renderizar solo en el navegador"; marca la frontera de módulo a partir de la cual el código y sus importaciones se incluyen en el bundle del cliente para hidratarse y responder a eventos. Empujar esa directiva hacia las hojas interactivas (`BotonConfirmarEntrega`) conserva el resto del árbol ligero en el servidor.
 
 #### Glosario del tema
 
-- **Parámetro de tipo genérico (`<T>`):** Marcador de tipo parametrizable en funciones o hooks que conserva el tipo concreto elegido por cada consumidor.
-- **Aserción de tupla (`as const`):** Modificador de TypeScript que estrecha un array literal `[valor, setValor]` a una tupla de longitud y tipos fijos por posición.
-- **Inicializador perezoso de `useState`:** Función pasada a `useState(() => ...)` que se ejecuta solo en el montaje inicial, evitando leer `localStorage` en cada re-render.
+- **Directiva `"use client"`:** Declaración en la primera línea de un archivo que define la frontera entre código exclusivo de servidor y módulos que se empaquetan para el cliente.
+- **Props serializables:** Valores que pueden atravesar la red en el payload RSC (strings, números, booleanos, objetos planos y arrays); excluye funciones, instancias de clase o conexiones de BD.
+- **Hoja interactiva:** Componente pequeño al final del árbol que encapsula estado y eventos (`BotonConfirmarEntrega`), dejando el layout y la obtención de datos en Server Components padres.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+#### Objetivo observable
+Al finalizar vas a marcar `BotonConfirmarEntrega` con `"use client"` porque usa `useState`, mientras `PaginaEnvio` (su padre) permanece como Server Component. Prerrequisitos: Tema 1 de este módulo.
+
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m11` · Archivo/entorno `page.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m11` · Ejecución: `npm run build`.
+
+
 ```tsx
-function useLocalStorage<T>(clave: string, valorInicial: T) {
-  const [valor, setValor] = useState<T>(() => {
-    const guardado = localStorage.getItem(clave);
-    return guardado ? JSON.parse(guardado) : valorInicial;
-  });
-  useEffect(() => localStorage.setItem(clave, JSON.stringify(valor)), [clave, valor]);
-  return [valor, setValor] as const;
+// src/components/BotonConfirmarEntrega.tsx
+"use client";
+
+import { useState } from "react";
+
+interface Props {
+  envioId: string;
 }
 
-// Dentro de un componente (nunca a nivel de módulo):
-const [tema, setTema] = useLocalStorage<'claro' | 'oscuro'>('tema', 'claro');
+export function BotonConfirmarEntrega({ envioId }: Props) {
+  const [confirmado, setConfirmado] = useState(false);
+
+  return (
+    <button
+      type="button"
+      onClick={() => setConfirmado(true)}
+      disabled={confirmado}
+    >
+      {confirmado ? `Entrega ${envioId} confirmada` : "Confirmar entrega"}
+    </button>
+  );
+}
 ```
 
 ```tsx
-import { useEffect, useState } from 'react';
+// src/app/envios/[id]/page.tsx — Server Component por defecto (cero JS innecesario)
+import { BotonConfirmarEntrega } from "@/components/BotonConfirmarEntrega";
 
-function useLocalStorage<T>(clave: string, valorInicial: T) {
-  const [valor, setValor] = useState<T>(() => {
-    const guardado = localStorage.getItem(clave);
-    if (guardado === null) return valorInicial;
-    try {
-      return JSON.parse(guardado) as T;
-    } catch {
-      return valorInicial; // JSON corrupto: se descarta en vez de romper el render
-    }
-  });
-  useEffect(() => localStorage.setItem(clave, JSON.stringify(valor)), [clave, valor]);
-  return [valor, setValor] as const;
-}
+export default async function PaginaEnvio({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  // Consulta directa en servidor sin exponer credenciales ni enviar este código al navegador
+  const envio = { id, destino: "Madrid Centro" };
 
-export default function App() {
-  // Los hooks se llaman dentro de un componente, nunca a nivel de módulo.
-  const [zona, setZona] = useLocalStorage<string>('zona', 'todas');
-  const [columnas, setColumnas] = useLocalStorage<string[]>('columnas', ['guia', 'estado']);
   return (
     <main>
-      <button onClick={() => setZona('norte')}>Zona: {zona}</button>
-      <button onClick={() => setColumnas([...columnas, 'direccion'])}>Columnas: {columnas.join(', ')}</button>
+      <h1>Envío {envio.id} — {envio.destino}</h1>
+      <BotonConfirmarEntrega envioId={envio.id} />
     </main>
   );
 }
@@ -199,20 +182,19 @@ export default function App() {
 
 ```bash
 npm run build
-npm run dev
 ```
 
-> **Trampa común:** Omitir `as const` al retornar `[valor, setValor]`, o confiar ciegamente en `JSON.parse(guardado) as T` cuando el formato guardado en `localStorage` cambió tras un despliegue (en producción conviene validar el resultado con un esquema como Zod antes de aceptarlo como `T`).
+> **Trampa común:** Intentar pasar una función creada en el Server Component `PaginaEnvio` (por ejemplo, `onConfirm={() => console.log(id)}`) como prop a `BotonConfirmarEntrega`: las funciones no son serializables a través de la frontera RSC (salvo Server Actions) y provocarán un error de compilación o ejecución.
 
 #### Ejercicio verificable 2
 
-En `App`, si llamas `setColumnas(123)` sobre `const [columnas, setColumnas] = useLocalStorage<string[]>('columnas', ['guia', 'estado'])`, ¿qué detecta TypeScript y qué pasaría si quitaras `as const` del `return` del hook?
+En `PaginaEnvio`, ¿por qué el archivo no lleva `"use client"` a pesar de importar y renderizar `<BotonConfirmarEntrega envioId={envio.id} />`, y qué ocurriría si `envioId` fuera una instancia de `Date` con métodos personalizados o una función callback?
 
-**Respuesta esperada:** TypeScript rechaza `setColumnas(123)` en compilación porque `setColumnas` espera `string[]` (o una función actualizadora que devuelva `string[]`), no un `number`. Si quitaras `as const`, TypeScript inferiría una unión `(string[] | Dispatch<SetStateAction<string[]>>)[]` y marcaría error incluso al intentar llamar `setColumnas([...columnas, 'direccion'])`.
+**Respuesta esperada:** Porque un Server Component puede importar y renderizar Client Components sin convertirse en uno; la frontera `"use client"` empieza en `BotonConfirmarEntrega.tsx`. Si se pasara una función callback normal como prop desde el Server Component, Next.js lanzaría un error porque las props que cruzan la frontera deben ser serializables.
 
 </details>
 
-### Tema 3: Eventos tipados y componentes polimórficos · Avanzado · 40 min
+### Tema 3: Streaming con Suspense en el servidor · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -221,60 +203,19 @@ En `App`, si llamas `setColumnas(123)` sobre `const [columnas, setColumnas] = us
 
 Al finalizar este tema podrás:
 
-- Tipar manejadores de eventos sintéticos de React con su tipo de elemento DOM específico (`React.ChangeEvent<HTMLInputElement>`) para validar el acceso a `e.target.value`.
-- Construir un componente polimórfico `Boton<T extends React.ElementType = 'button'>` que adapta sus props válidas dinámicamente mediante `React.ComponentPropsWithoutRef<T>`.
-- Comprobar con `npm run build` que TypeScript acepta `href` cuando `as="a"` y rechaza props inválidas cuando el elemento por defecto es `'button'`.
+- Aislar una consulta lenta de servidor (`HistorialUbicaciones`) dentro de un `<Suspense fallback={...}>` para no bloquear el primer render de `PaginaEnvio`.
+- Entender cómo Next.js envía HTML inicial inmediato por streaming y sustituye el fallback cuando la promesa del Server Component se resuelve.
+- Diseñar fronteras de `Suspense` alineadas con la jerarquía visual para mejorar el tiempo hasta el primer contenido visible.
 
-> **Problema real:** Un botón compartido aceptaba `as?: string` y `[key: string]: any` para poder renderizarse como `<a>` o `<button>`. Un desarrollador escribió `<Boton href="/envios/RF-4471">Ver detalle</Boton>` olvidando `as="a"`: el código compiló sin avisos y en producción el botón no navegaba a ningún sitio.
+> **Problema real:** `PaginaEnvio` hacía `await obtenerHistorial(envioId)` (3 segundos) en el cuerpo principal de la página antes de devolver JSX; el usuario veía una pantalla en blanco durante 3 segundos completos aunque el título, destino y botón de confirmación ya estaban listos en 20 ms.
 
-> **Modelo mental:** Los eventos de React son genéricos sobre el elemento DOM que los dispara (`ChangeEvent<HTMLInputElement>`), y los componentes polimórficos usan un genérico `T extends React.ElementType` combinado con `ComponentPropsWithoutRef<T>` para proyectar exactamente los atributos HTML del elemento elegido en `as`.
+> **Modelo mental:** Con streaming SSR, el servidor no espera a que terminen todas las consultas para empezar a responder. Envía de inmediato el HTML del cascarón y el `fallback` de `<Suspense>` manteniendo la conexión HTTP abierta; en cuanto `HistorialUbicaciones` resuelve sus datos, el servidor transmite el fragmento final y React lo intercambia en su lugar sin recargar la página.
 
 #### Glosario del tema
 
-- **`React.ChangeEvent<HTMLInputElement>`:** Tipo de evento sintético de cambio cuyo `target` está estrechado a `HTMLInputElement`, garantizando propiedades como `.value` o `.checked`.
-- **Componente polimórfico:** Componente reutilizable cuya etiqueta o componente subyacente se configura con una prop `as` sin perder el tipado estricto de sus atributos nativos.
-- **`React.ComponentPropsWithoutRef<T>`:** Tipo utilitario que extrae todas las props válidas del elemento HTML o componente React `T`, excluyendo `ref`.
-
-#### LA ANALOGÍA
-Tipar un evento con el tipo específico del elemento permite que TypeScript sepa qué propiedades existen en `e.target`; un componente polimórfico renderiza distintos elementos según una prop `as`, tipado dinámicamente según cuál se indique.
-**Conceptos clave:** `React.ChangeEvent<T>`, componentes que renderizan como elemento configurable.
-
-Tipar el parámetro de un manejador de eventos con el tipo específico correspondiente (`function manejarCambio(e: React.ChangeEvent<HTMLInputElement>) { console.log(e.target.value); }`) permite que TypeScript sepa exactamente qué propiedades existen en `e.target` según el tipo de elemento involucrado (`.value` existe en un `HTMLInputElement`, pero no necesariamente de la misma forma en otros tipos de elementos), detectando en tiempo de compilación el acceso a una propiedad que no existiría realmente en ese tipo específico de evento, en vez de descubrir ese error únicamente en tiempo de ejecución con un valor `undefined` inesperado.
-
-Un componente polimórfico es aquel que puede renderizarse como distintos elementos HTML o componentes subyacentes según una prop `as` (`<Boton as="a" href="/inicio">Ir</Boton>` renderizando un `<a>` en vez de un `<button>`), y tiparlo correctamente (`type BotonProps<T extends React.ElementType> = { as?: T } & React.ComponentPropsWithoutRef<T>`) requiere que TypeScript infiera dinámicamente qué props son válidas según el elemento específico indicado en `as` (aceptando `href` cuando `as="a"`, pero rechazándolo cuando `as` es el valor por defecto `'button'`, dado que un `<button>` no tiene una prop `href` válida), un patrón de tipado avanzado que preserva la seguridad de tipos incluso para componentes deliberadamente flexibles en cuanto a qué elemento final renderizan.
-
-**Analogía:** un componente polimórfico correctamente tipado es como un formulario de pedido que ajusta automáticamente qué campos son válidos y obligatorios según qué producto específico se seleccione, en vez de mostrar siempre el mismo conjunto fijo de campos sin importar qué producto realmente se está pidiendo.
-
-**¿Por qué es importante?** Tipar eventos sintéticos correctamente detecta accesos inválidos a propiedades del evento en tiempo de compilación; tipar componentes polimórficos preserva la seguridad de tipos incluso cuando el elemento final renderizado es configurable dinámicamente.
-
-**Código del ejemplo:**
-
-```tsx
-function manejarCambio(e: React.ChangeEvent<HTMLInputElement>) {
-  console.log(e.target.value); // TypeScript sabe que .value existe
-}
-
-type BotonProps<T extends React.ElementType> = { as?: T } & React.ComponentPropsWithoutRef<T>;
-function Boton<T extends React.ElementType = 'button'>({ as, ...props }: BotonProps<T>) {
-  const Componente = as || 'button';
-  return <Componente {...props} />;
-}
-```
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    A["Boton as=?"] -->|as no definido| B["Componente = 'button'"]
-    A -->|as='a'| C["Componente = 'a', requiere href"]
-    A -->|as='label'| D["Componente = 'label', requiere htmlFor"]
-    B --> E[TypeScript infiere props válidas de ComponentPropsWithoutRef T]
-    C --> E
-    D --> E
-```
-
-1. **Elemento por defecto sin prop `as`:** Si invocas `<Boton>` sin pasar `as`, el genérico `T extends React.ElementType = 'button'` fija el componente subyacente como `'button'` y TypeScript solo acepta atributos válidos de un botón HTML.
-2. **Adaptación polimórfica según `as`:** Al pasar `as="a"`, `T` se infiere como `'a'` y `ComponentPropsWithoutRef<T>` exige y autocompleta `href`; al pasar `as="label"`, habilita `htmlFor` y rechaza props incompatibles.
-3. **Seguridad en tiempo de compilación:** El mismo componente reutilizable proyecta automáticamente las props exactas del elemento HTML elegido, impidiendo errores silenciosos como pasar `href` a un `<button>`.
+- **Streaming SSR:** Envío progresivo de la respuesta HTML desde el servidor en fragmentos conforme los componentes asíncronos terminan de resolverse.
+- **Frontera de `Suspense`:** Límite que indica a React qué parte de la pantalla puede esperar con un `fallback` sin bloquear el resto del árbol.
+- **Waterfall de datos:** Secuencia de `await` encadenados en el mismo componente que obliga a esperar una consulta lenta antes de empezar o mostrar secciones independientes.
 
 </details>
 
@@ -282,56 +223,103 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```tsx
-function manejarCambio(e: React.ChangeEvent<HTMLInputElement>) {
-  console.log(e.target.value); // TypeScript sabe que .value existe
-}
 
-type BotonProps<T extends React.ElementType> = { as?: T } & React.ComponentPropsWithoutRef<T>;
-function Boton<T extends React.ElementType = 'button'>({ as, ...props }: BotonProps<T>) {
-  const Componente = as || 'button';
-  return <Componente {...props} />;
-}
-```
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m11` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m11` · Ejecución: `npm run dev`.
 
-```bash
-npm run build
+```jsx
+<Suspense fallback={<Spinner />}>
+  <SeccionLenta /> {/* el resto de la página se muestra mientras esto carga */}
+</Suspense>
 ```
 
 ```tsx
-function manejarCambioBusqueda(e: React.ChangeEvent<HTMLInputElement>) {
-  console.log(e.target.value); // TypeScript sabe que .value existe en HTMLInputElement
-}
-
-type BotonProps<T extends React.ElementType> = { as?: T } & React.ComponentPropsWithoutRef<T>;
-
-function Boton<T extends React.ElementType = 'button'>({ as, ...props }: BotonProps<T>) {
-  const Componente = as || 'button';
-  return <Componente {...props} />;
-}
-
-export default function App() {
-  return (
-    <main>
-      <input aria-label="Buscar envío" onChange={manejarCambioBusqueda} />
-      <Boton as="a" href="/envios/RF-4471">Ver detalle</Boton>
-      <Boton onClick={() => console.log('acción')}>Marcar entregado</Boton>
-    </main>
-  );
+async function HistorialUbicaciones({ envioId }: { envioId: string }) {
+  const historial = await obtenerHistorial(envioId); // tarda 3 segundos
+  return <ul>{historial.map((punto) => <li key={punto}>{punto}</li>)}</ul>;
 }
 ```
 
+```tsx
+<Suspense fallback={<p>Cargando historial…</p>}>
+  <HistorialUbicaciones envioId={envio.id} /> {/* consulta lenta */}
+</Suspense>
+```
+
 ```bash
-npm run build
 npm run dev
 ```
 
-> **Trampa común:** Tipar `as?: React.ElementType` sin parámetro genérico `<T extends React.ElementType = 'button'>` (lo que hace perder la inferencia de `href` o `onClick`), o usar `React.ChangeEvent` sin especificar `<HTMLInputElement>` ni `<HTMLSelectElement>`.
+> **Trampa común:** Hacer `const historial = await obtenerHistorial(envio.id)` arriba en `PaginaEnvio` y pasar el array ya resuelto al hijo dentro de `<Suspense>`: el `Suspense` nunca llega a activarse porque el padre se bloqueó esperando los 3 segundos antes de renderizarlo.
 
 #### Ejercicio verificable 3
 
-Con la definición de `Boton<T extends React.ElementType = 'button'>` en `App.tsx`, ¿qué sucede en `npm run build` si escribes `<Boton href="/envios/RF-4471">Ver detalle</Boton>` sin la prop `as="a"`?
+En el ejemplo de `HistorialUbicaciones`, ¿qué debe ocurrir en la red y en pantalla durante los primeros 3 segundos tras abrir la ruta del envío?
 
-**Respuesta esperada:** `npm run build` falla con un error de tipos: al omitir `as`, el parámetro genérico `T` toma el valor por defecto `'button'`, y `React.ComponentPropsWithoutRef<'button'>` no incluye la propiedad `href`.
+**Respuesta esperada:** El servidor envía inmediatamente el HTML del encabezado y del resto de la página junto con `<p>Cargando historial…</p>` mientras la respuesta HTTP permanece abierta en streaming; a los 3 segundos, cuando `obtenerHistorial(envioId)` resuelve, llega el `<ul>` con los puntos del historial y reemplaza el texto de carga.
 
 </details>
+
+### Tema 4: Server Actions · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Implementar una Server Action (`confirmarEntregaAction`) con `"use server"` conectada directamente al atributo `action` de un `<form>` sin escribir una ruta `/api/...` manual.
+- Validar las entradas recibidas (`FormData`, como el PIN) y aplicar las mismas comprobaciones de seguridad que en cualquier endpoint HTTP público.
+- Comprender el flujo POST que genera automáticamente Next.js al invocar una Server Action desde el cliente.
+
+> **Problema real:** Un equipo creó una Server Action para marcar entregas asumiendo que, como se importaba desde un componente interno, nadie fuera de la UI podía invocarla; un atacante replicó la petición `POST` con `curl` sin pasar por el formulario y alteró estados de envíos sin validar el PIN ni la sesión.
+
+> **Modelo mental:** Una Server Action es azúcar sintáctico sobre un endpoint `POST` público que el framework expone y enlaza por ti. Aunque ahorra escribir `fetch` y rutas API repetitivas, se ejecuta en el servidor con datos que vienen de internet: debe validar siempre sus argumentos, autenticar al usuario y verificar permisos antes de tocar la base de datos.
+
+#### Glosario del tema
+
+- **Server Action (`"use server"`):** Función asíncrona que corre exclusivamente en el servidor y puede invocarse desde un `<form action={...}>` o desde un Client Component mediante una petición `POST` gestionada por React/Next.js.
+- **Endpoint POST implícito:** Ruta interna que el bundler y el servidor de Next.js asignan a cada Server Action exportada; cualquiera que conozca su identificador puede enviarle una petición HTTP directa.
+- **`FormData`:** Objeto estándar del navegador que agrupa los campos de un `<form>` y se pasa automáticamente como argumento a una Server Action al enviarlo.
+
+#### CÓMO FUNCIONA
+```mermaid
+graph LR
+    A["Cliente:<br/>Formulario"] -->|POST generado<br/>por el framework| B["Server Action<br/>endpoint público"]
+    B -->|Valida PIN| C{PIN<br/>correcto?}
+    C -->|Sí| D["Actualiza DB<br/>estado: entregado"]
+    C -->|No| E["Lanza error<br/>PIN incorrecto"]
+    D --> F["Respuesta cliente"]
+    E --> F
+    
+    style B fill:#e3f2fd
+    style D fill:#e8f5e9
+    style E fill:#ffebee
+```
+
+1. **Invocación automática por `POST`:** Al enviar el `<form>`, el framework serializa los datos y despacha una petición `POST` hacia el endpoint público que generó internamente para la Server Action (`confirmarEntregaAction`).
+2. **Validación obligatoria en el servidor:** Como cualquier cliente externo podría invocar ese endpoint con `curl` saltándose el formulario, la Server Action comprueba el PIN (y la autenticación/autorización) en el servidor antes de tocar datos.
+3. **Rama de persistencia o rechazo:** Si el PIN es correcto, actualiza la base de datos marcando el envío como `entregado` y devuelve la respuesta al cliente; si es incorrecto, lanza o devuelve un error sin modificar ningún registro.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m11` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m11` · Ejecución: `npm run dev`.
+
+
+#### Objetivo observable
+Al finalizar vas a implementar `confirmarEntregaAction` como Server Action, invocada directamente desde un `<form>` sin que escribas una ruta API propia, y a tratarla como lo que es: un endpoint POST público que Next.js crea por ti. Prerrequisitos: Tema 3 de este módulo.
+
+> **Trampa común:** Confiar en validaciones del lado del cliente (como atributos `required` o `disabled` en el botón) y omitir la validación del PIN y de la sesión dentro de `confirmarEntregaAction`, dejando el endpoint vulnerable a envíos directos fuera del navegador.
+
+#### Ejercicio verificable 4
+
+Según el diagrama de flujo de `confirmarEntregaAction`, ¿qué debe ocurrir en el servidor si alguien envía una petición `POST` directa con un PIN incorrecto, y por qué no basta con validar el PIN en el `<form>` del cliente?
+
+**Respuesta esperada:** La Server Action debe validar el PIN en el servidor, rechazar la operación lanzando o devolviendo un error de PIN incorrecto y no modificar la base de datos. La validación en cliente es solo UX porque cualquier persona puede enviar una petición `POST` directa saltándose el formulario y el JavaScript del navegador.
+
+</details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación Next.js con App Router, Server Components y al menos una Server Action* en `~/labs/react/m11`. En el [Módulo 12: Producción React](/curso/react/12) tomarás exactamente esta base para construir **React en producción — resiliencia, accesibilidad y seguridad**.

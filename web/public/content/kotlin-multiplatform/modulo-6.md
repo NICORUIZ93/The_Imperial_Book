@@ -1,6 +1,8 @@
 # Módulo 6: Testing multiplataforma
 
 
+> **De dónde venimos:** En el [Módulo 5: Interop con iOS](/curso/kotlin-multiplatform/5) cerraste *App SwiftUI consumiendo el módulo compartido KMP a través del framework generado*. Ahora abres `~/labs/kotlin-multiplatform/m6` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Testing multiplataforma**.
+
 ## Aprende construyendo
 
 
@@ -69,6 +71,9 @@ Esta capacidad de "escribir una vez, probar en ambas plataformas" es el compleme
 Al finalizar vas a escribir un test en `commonTest` que verifique `ObtenerTareasPendientesUseCase` (Módulo 4) una sola vez y lo ejecutes contra el target Android y el target iOS sin duplicar código. Prerrequisitos: JDK 25 y el Gradle Wrapper del proyecto (módulo 0, «Antes de comenzar»; comprueba con `./gradlew --version`).
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m6` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m6` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :shared:allTests`.
+
 Agrega `ObtenerTareasPendientesUseCaseTest` en `shared/src/commonTest/kotlin/` y ejecuta los tests multiplataforma con Gradle:
 
 ```bash
@@ -127,6 +132,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m6` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m6` · Ejecución: `./gradlew :shared:allTests`.
+
 
 ```kotlin
 class TareaRepositoryFake(private val datos: List<Tarea>) : TareaRepository {
@@ -189,6 +197,9 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m6` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m6` · Ejecución: `./gradlew :shared:allTests`.
+
 ```kotlin
 @Test
 fun pruebaConDelay() = runTest {
@@ -260,6 +271,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m6` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m6` · Ejecución: `./gradlew :shared:jvmBenchmark`.
+
+
 ```kotlin
 plugins {
     id("rutaflow.kmp.library")
@@ -324,3 +338,5 @@ ParadasBenchmark.buscarEnSet        thrpt    5   ~3 900   ±  120  ops/s
 **Respuesta esperada:** Porque en Kotlin todas las clases son `final` por defecto, pero JMH necesita generar subclases de las clases anotadas con `@State` para ejecutar el harness en JVM; sin `allopen`, la generación de código de JMH falla al compilar `jvmBenchmark`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de tests sobre el módulo common que corre igual en Android e iOS* en `~/labs/kotlin-multiplatform/m6`. En el [Módulo 7: CI/CD](/curso/kotlin-multiplatform/7) tomarás exactamente esta base para construir **CI/CD para KMP**.

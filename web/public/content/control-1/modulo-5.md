@@ -8,6 +8,8 @@ Qué es un sistema de control, cuáles son sus partes y cómo combinar bloques p
 - Enumerar y definir los elementos de cualquier sistema (punto 1 del Parcial 1).
 - Reducir diagramas: serie, paralelo y realimentación.
 
+> **De dónde venimos:** En el [Módulo 4: Ecuaciones y G(s)](/curso/control-1/4) cerraste *Funciones de transferencia de tres sistemas con sus polos*. Ahora abres `~/labs/control-1/m5` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Sistemas de control y diagramas de bloques**.
+
 ## Aprende construyendo
 
 ### Tema 1: ¿Qué es un sistema de control? · Básico · 45 min
@@ -62,6 +64,9 @@ Cuanto mayor es la magnitud de \(C(s)G_p(s)\), menor es la desviación causada p
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m5` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m5` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 # Compara lazo abierto vs. lazo cerrado ante una perturbación D=1,
@@ -202,6 +207,9 @@ Todo sistema de control realimentado se descompone en bloques funcionales bien d
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m5` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m5` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 sistema = {
@@ -298,6 +306,9 @@ Cuando hay lazos anidados, se reduce siempre **de adentro hacia afuera**, movien
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m5` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m5` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import symbols, simplify, together
@@ -338,3 +349,5 @@ T(0) = \frac{4}{5} = 0.8
 **Respuesta esperada:** \(T(s) = \frac{4}{s + 5}\), con ganancia estática \(T(0) = 0.8\).
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diagrama de bloques completo de un sistema propio* en `~/labs/control-1/m5`. En el [Módulo 6: Bloques y Mason](/curso/control-1/6) tomarás exactamente esta base para construir **Reducción de diagramas de bloques y regla de Mason**.

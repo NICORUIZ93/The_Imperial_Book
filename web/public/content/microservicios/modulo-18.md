@@ -1,215 +1,281 @@
-# Módulo 18 · Observabilidad de Tienda Aurora
+# Módulo 18: Ruta Spring · API Gateway, patrón BFF y rate limiting de borde
 
-Con múltiples microservicios en producción, los logs sueltos de un único servidor ya no alcanzan para diagnosticar fallos de checkout en segundos. La observabilidad madura responde tres preguntas usando los tres pilares correlacionados por contexto W3C: **¿qué falla o se degrada?** (Métricas RED/USE con **Micrometer + Prometheus**), **¿dónde exactamente ocurre el cuello de botella?** (Trazas distribuidas con **OpenTelemetry + `traceId`**) y **¿por qué ocurrió?** (Logs JSON estructurados correlacionados con MDC), todo gobernado por **SLOs y alertas basadas en Error Budget**.
-
-## Objetivos del módulo
-
-- Instrumentar métricas RED/USE con **Micrometer + Prometheus** cuidando baja cardinalidad en etiquetas (`labels`).
-- Propagar trazas distribuidas (**OpenTelemetry** y cabecera estándar W3C **`traceparent`**) entre Gateway, servicios REST y consumidores Kafka/RabbitMQ.
-- Configurar logs JSON estructurados con **`traceId`/`spanId`** vía MDC evitando filtrar PII y credenciales.
-- Sustituir alertas ruidosas de CPU por **SLOs, Error Budget y Burn Rate** centrados en impacto real al usuario.
-
-## Proyecto base: `tienda-aurora-observability`
-
-```text
-tienda-aurora-observability/
-├── build.gradle.kts        # actuator + micrometer-registry-prometheus + micrometer-tracing-bridge-otel
-├── docker-compose.yml      # prometheus + grafana + otel-collector
-└── src/main/resources/application.yml
-```
-
-```yaml
-# application.yml
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,prometheus
-  tracing:
-    sampling:
-      probability: 1.0
-```
+> **De dónde venimos:** En el [Módulo 16: Spring · Observabilidad](/curso/microservicios/16) dejaste funcionando *Propagación automática de traceId/spanId entre gateway, pedidos y catalogo con logs JSON y métricas RED*. Ahora abres `~/labs/microservicios/aurora-ms/m18` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · API Gateway, patrón BFF y rate limiting de borde**.
 
 ## Aprende construyendo
 
-### Tema 1: Métricas con Micrometer y Prometheus · Intermedio · 150 min
+### Tema 1: Construir gateway-service (:8080) con Spring Cloud Gateway · Intermedio · 50 min
 
-> **Problema real:** Un microservicio responde lento tras un deploy; CPU y RAM parecen normales y cada desarrollador discute por intuición dónde está el fallo — hasta que alguien añade etiquetas `userId` a Prometheus, disparando millones de series y tumbando el servidor de monitoreo por OOM.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** Las métricas son el tablero de instrumentos del servicio: siguen patrones **RED** (Rate, Errors, Duration de peticiones) y **USE** (Utilization, Saturation, Errors de CPU/pools/BD). Toda etiqueta (`tag`/`label`) debe tener **baja cardinalidad** (`status=500`, `route=/orders/{id}`), **nunca** identificadores únicos (`userId`, `orderId`).
+#### Objetivos
+Al finalizar este tema podrás:
+- exponer un único punto de entrada (`:8080`) que enruta hacia `catalogo-service` (:8081) y `pedidos-service` (:8082);
+- aplicar filtros transversales de borde (cabeceras de trazabilidad, CORS único, reescritura de rutas);
+- evitar el antipatrón de meter lógica de negocio compleja dentro del API Gateway;
+
+> **Antes de seguir:** Sin un API Gateway, el frontend web y la app móvil tendrían que conocer 10 URLs distintas, gestionar CORS en 10 sitios y coordinar tokens por separado.
+
+> **Problema real:** Cambias la ubicación interna de `catalogo-service` y tienes que publicar una actualización forzada de las apps Android e iOS porque llamaban directo a su puerto.
+
+> **Modelo mental:** `gateway-service` es la recepción principal del centro comercial: los clientes solo conocen una dirección (`https://api.aurora.com`), y recepción dirige `/api/v1/productos/**` a Catálogo y `/api/v1/pedidos/**` a Pedidos.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Cli["Web / App Móvil (:8080)"] --> GW["gateway-service (Spring Cloud Gateway)"]
+  GW -->|"/api/v1/productos/**"| Cat["catalogo-service :8081"]
+  GW -->|"/api/v1/pedidos/**"| Ped["pedidos-service :8082"]
+```
+
+1. **Declarar rutas en `application.yml`:** Define `id`, `uri`, `predicates` (`Path=...`) y `filters` (`AddRequestHeader`, `CircuitBreaker`).
+2. **Mantener el Gateway delgado:** Enrutamiento, TLS, CORS, rate limiting y validación inicial JWT sí; reglas de negocio de pedidos NO.
+3. **Configurar timeouts de borde:** Asegura que el timeout del Gateway es mayor que el de los servicios internos.
+
+#### Glosario del tema
+- **API Gateway:** Componente de borde que unifica el acceso a los microservicios manejando enrutamiento, rate limiting, CORS y observabilidad inicial.
+- **Predicado de ruta:** Regla (`Path`, `Method`, `Header`) que decide a qué microservicio destino enviar una petición entrante.
+
+</details>
 
 <details>
-<summary>Capa 1: Versión esencial — Contadores y baja cardinalidad</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m18` · Archivo `gateway-service/src/main/resources/application.yml` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m18` con tu entorno verificado · Ejecución: `curl -s http://localhost:8080/api/v1/productos/CAF-001`.
+
+En `~/labs/microservicios/aurora-ms/m18`, configura las rutas de `gateway-service` (:8080):
+
+```yaml
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      routes:
+        - id: catalogo-route
+          uri: ${CATALOGO_URI:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/productos/**
+        - id: pedidos-route
+          uri: ${PEDIDOS_URI:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/pedidos/**
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m18`:
+
+```bash
+curl -s http://localhost:8080/api/v1/productos/CAF-001
+```
+
+El cliente llama siempre a `:8080` sin saber en qué puerto o host corren internamente `catalogo-service` y `pedidos-service`.
+
+> **Salida esperada:**
+> ```text
+> {"sku":"CAF-001","nombre":"Café Aurora 500g","precioCentavos":1490,"activo":true}
+> ```
+
+> **Trampa común:** Convertir el API Gateway en un ESB monolítico lleno de transformaciones de negocio y llamadas a base de datos: lo vuelve un cuello de botella y punto único de fallo.
+
+> **Si algo falla:**
+> - **Conflicto entre `spring-boot-starter-web` y `spring-cloud-starter-gateway` (reactivo):** El Gateway reactivo usa Netty (WebFlux); si quieres Gateway sobre MVC + Virtual Threads usa `spring-cloud-starter-gateway-mvc`.
+
+> **Dudas frecuentes:**
+> - *¿Spring Cloud Gateway MVC o Reactivo?* En Spring Boot 3.2+ existe `spring-cloud-starter-gateway-mvc` (ideal con Virtual Threads) y el reactivo clásico sobre Netty; ambos comparten la misma sintaxis de rutas YAML.
+
+#### Ejercicio verificable 1
+¿Qué tipo de responsabilidades SÍ pertenecen al API Gateway y cuáles NO deben colocarse allí?
+
+**Respuesta esperada:** Sí: enrutamiento, rate limiting, CORS, TLS y trazas de borde; No: reglas de negocio ni acceso directo a bases de datos de dominio
+
+</details>
+
+### Tema 2: Rate Limiting distribuido con Token Bucket en Redis (429 Too Many Requests) · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- proteger todos los microservicios contra picos abusivos o bots limitando tráfico en el borde con `RequestRateLimiter`;
+- configurar `replenishRate` y `burstCapacity` respaldados por Redis;
+- definir una `KeyResolver` limpia por cliente autenticado (`principal`) o IP real;
+
+> **Antes de seguir:** Sin rate limiting en el borde, un solo script con un bucle `while true` puede saturar `pedidos-service` y dejar fuera a miles de compradores legítimos.
+
+> **Problema real:** Un bot realiza 5,000 consultas por segundo sobre `/api/v1/productos` tumbando la caché y la base de datos de toda la tienda.
+
+> **Modelo mental:** El algoritmo **Token Bucket** en Redis entrega a cada cliente un balde con fichas (`burstCapacity: 20`) que se rellena a ritmo constante (`replenishRate: 10/s`): cada petición gasta 1 ficha y, si el balde se vacía, el Gateway responde `429 Too Many Requests` antes de molestar a los microservicios.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Bot["Cliente / Bot"] --> RL{"Token Bucket Redis (10/s, burst 20)"}
+  RL -->|"Tiene ficha"| Svc["catalogo-service (200 OK)"]
+  RL -->|"Sin fichas"| R429["429 Too Many Requests"]
+```
+
+1. **Definir `KeyResolver` segura:** Usa `userId` del JWT (o IP si es anónimo), nunca una cabecera libre falsificable.
+2. **Ajustar `replenishRate` y `burstCapacity`:** Permite ráfagas cortas legítimas al cargar una pantalla pero frena abusos sostenidos.
+3. **Devolver cabecera `Retry-After`:** Indica a clientes bien comportados cuántos segundos esperar antes de reintentar.
+
+#### Glosario del tema
+- **Token Bucket:** Algoritmo de control de tasa que permite ráfagas acotadas (`burstCapacity`) manteniendo una tasa media sostenida (`replenishRate`).
+- **`429 Too Many Requests`:** Código HTTP estándar devuelto cuando un cliente excede su cuota permitida de peticiones.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m18` · Archivo `gateway-service/src/main/java/com/aurora/gateway/RateLimitConfig.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m18` · Ejecución: `./gradlew compileJava`.
+
+Crea `RateLimitConfig.java` definiendo el `KeyResolver` por IP o usuario para el filtro `RequestRateLimiter`:
 
 ```java
-import java.util.*;
+package com.aurora.gateway;
 
-public class MetricsExample {
-  static final Map<String, Integer> counter = new HashMap<>();
-  static void inc(String route, String status) {
-    String key = route + ":" + status;
-    counter.put(key, counter.getOrDefault(key, 0) + 1);
-  }
+import java.util.Objects;
+import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import reactor.core.publisher.Mono;
 
-  public static void main(String[] args) {
-    inc("/orders/{id}", "200");
-    inc("/orders/{id}", "500");
-    inc("/orders/{id}", "200");
-    System.out.println("200s=" + counter.get("/orders/{id}:200"));
-    System.out.println("500s=" + counter.get("/orders/{id}:500"));
-  }
+@Configuration
+public class RateLimitConfig {
+    @Bean
+    KeyResolver clienteKeyResolver() {
+        return exchange -> Mono.just(
+            Objects.requireNonNull(exchange.getRequest().getRemoteAddress()).getAddress().getHostAddress()
+        );
+    }
 }
 ```
 
-En Spring Boot + Actuator, `micrometer-registry-prometheus` expone `/actuator/prometheus` automáticamente normalizando rutas con patrones (`/orders/{id}` en lugar de `/orders/12345`).
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m18`:
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Histogramas p95/p99 y métricas de pools</summary>
-
-1. **Nunca uses solo promedios de latencia**: un promedio de 40 ms oculta un p99 de 4.2 segundos que frustra a compradores reales. Usa **Histogramas** (`Timer` con buckets `.publishPercentileHistogram()`) para calcular `histogram_quantile(0.99, ...)` agregable entre réplicas en PromQL.
-2. Vigila métricas USE de infraestructura críticas como `hikaricp_connections_pending` (siempre > 0 indica pool agotado) y `executor_queued_tasks`.
-
-</details>
-
-> **Trampa común:** Emitir percentiles pre-calculados localmente (`p99` por pod) o añadir `orderId` / rutas sin parametrizar como etiqueta de Prometheus (**explosión de cardinalidad**).
-
-#### Glosario del tema
-
-- **RED / USE Metrics**: marcos estándar de instrumentación orientados a experiencia de petición (Rate, Errors, Duration) y recursos internos (Utilization, Saturation, Errors).
-- **Alta cardinalidad**: número desbordado de combinaciones únicas en etiquetas de métrica que destruye la memoria de series temporales (TSDB).
-
-#### Ejercicio verificable
-
-Si necesitas alertar sobre latencia en un servicio desplegado con 8 pods detrás de un balanceador, ¿por qué debes publicar histogramas acumulativos en Micrometer en lugar de promedios o percentiles precalculados por pod?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Los promedios y percentiles individuales (`p99` por pod) **no se pueden promediar matemáticamente entre pods**; en cambio, los cubos (`le` buckets) de un histograma de Prometheus sí se suman con `sum(rate(..._bucket[5m])) by (le)` antes de extraer el `histogram_quantile(0.99, ...)` global exacto.
-
-</details>
-
----
-
-### Tema 2: OpenTelemetry y trazas distribuidas (`traceparent`) · Avanzado · 150 min
-
-> **Problema real:** Un checkout de 5 pasos devuelve `500`: cada microservicio tiene sus propios logs en archivos y relojes distintos, y diagnosticar en qué salto HTTP o consulta SQL se perdió el tiempo toma 40 minutos a tres ingenieros.
-
-> **Modelo mental:** OpenTelemetry estampa un identificador global **`traceId`** en la frontera (API Gateway) y lo propaga en la cabecera estándar W3C **`traceparent`** (`00-<traceId>-<spanId>-<flags>`). Cada llamada HTTP, consulta JPA y consumo Kafka añade un **`span` hijo** permitiendo ver el diagrama de cascada completo en Grafana Tempo/Jaeger.
-
-<details>
-<summary>Capa 1: Versión esencial — Correlación padre-hijo y propagación W3C</summary>
-
-```java
-import java.util.*;
-
-public class TraceExample {
-  static Map<String, String> span(String traceId, String name) {
-    return Map.of("traceId", traceId, "name", name);
-  }
-
-  public static void main(String[] args) {
-    var root = span("t1", "POST /checkout");
-    var child = span(root.get("traceId"), "postgres.query");
-    System.out.println("same-trace=" + root.get("traceId").equals(child.get("traceId")));
-    System.out.println("child-name=" + child.get("name"));
-  }
-}
+```bash
+./gradlew compileJava
 ```
 
-Con `micrometer-tracing-bridge-otel` + `opentelemetry-exporter-otlp`, Spring Boot 3.5+ propaga `traceparent` automáticamente en `RestClient`, `WebClient` y `@HttpExchange`, e integra soporte para observación en Kafka listeners (`spring.kafka.listener.observation-enabled=true`).
+Al conectar `clienteKeyResolver` al filtro `RequestRateLimiter` en `application.yml`, Redis mantiene los contadores consistentes aunque corran múltiples réplicas de `gateway-service`.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL (exceder la cuota responde HTTP 429)
+> ```
+
+> **Trampa común:** Usar la cabecera `X-Forwarded-For` sin confiar solo en tu balanceador frontal: un atacante puede enviar `X-Forwarded-For: 1.2.3.<aleatorio>` y saltarse el límite.
+
+> **Si algo falla:**
+> - **El rate limiter bloquea a todos los usuarios juntos:** Tu `KeyResolver` está devolviendo siempre la misma IP del balanceador o una constante fija; identifica por `principal`/`sub` del JWT para usuarios autenticados.
+
+> **Dudas frecuentes:**
+> - *¿Qué pasa si Redis falla en el Rate Limiter?* Puedes elegir *fail-open* (dejar pasar tráfico registrando alerta) o *fail-closed* (rechazar) según la criticidad de seguridad del endpoint.
+
+#### Ejercicio verificable 2
+¿Qué código HTTP debe devolver el API Gateway cuando un cliente supera su cuota en el algoritmo Token Bucket?
+
+**Respuesta esperada:** 429 Too Many Requests
 
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Muestreo (Head vs Tail Sampling)</summary>
+### Tema 3: Patrón BFF (Backend for Frontend) para web y móvil sin inflar servicios internos · Avanzado · 40 min
 
-- En producción con alto volumen (ej. 10.000 req/s), capturar 100% de trazas satura almacenamiento y red.
-- Usa **Tail-based Sampling** en el **OpenTelemetry Collector**: retiene 100% de trazas que contengan errores `5xx` o latencia alta (`> 1s`), y solo un 1–5% representativo de peticiones `200 OK` rápidas.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al finalizar este tema podrás:
+- entender cuándo separar un BFF específico (`mobile-bff`, `web-bff`) frente a un único Gateway genérico;
+- componer respuestas de `catalogo` y `pedidos` en paralelo con degradación parcial;
+- mantener los microservicios de dominio agnósticos a las pantallas concretas de Android, iOS o Web;
 
-> **Trampa común:** Usar `new Thread(...)` manual o executors sin envolver contexto (`ContextPropagatingTaskDecorator`), cortando la traza en mitad y dejando spans huérfanos en servicios asíncronos.
+> **Antes de seguir:** Una pantalla móvil de detalle de pedido quiere datos resumidos en 1 sola llamada (batería y red lenta), mientras el panel administrativo web requiere tablas densas con auditoría.
 
-#### Glosario del tema
+> **Problema real:** Para satisfacer a Web y Móvil, `pedidos-service` añade 12 flags tipo `?includeCatalogo=true&compactMobile=true` volviéndose inmantenible.
 
-- **W3C `traceparent`**: cabecera HTTP estándar que transporta versión, `traceId` de 16 bytes, `parentSpanId` y bandera de muestreo entre procesos.
-- **Tail-based Sampling**: estrategia en el OTel Collector que decide si guardar una traza *después* de terminar completa, conservando siempre los errores y respuestas lentas.
+> **Modelo mental:** Un **BFF (Backend for Frontend)** es un mesero dedicado a cada cliente (`mobile-bff` para Flutter/iOS/Android, `web-bff` para Angular): consulta en paralelo a los microservicios limpios y sirve el plato exacto para esa pantalla.
 
-#### Ejercicio verificable
+#### Cómo funciona
 
-¿Por qué cuando añades `@Async` o un hilo manual en Spring desaparece el `traceId` en los logs ejecutados dentro del hilo secundario si no configuras propagación?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-El contexto de traza y MDC vive ligado al hilo actual (`ThreadLocal` / `ScopedValue`). Un hilo nuevo del pool nace vacío salvo que configures un `ContextSnapshot` / `TaskDecorator` o uses `Context.wrap(...)` / executors gestionados e instrumentados por Spring Boot.
-
-</details>
-
----
-
-### Tema 3: Logs estructurados JSON y alertas basadas en SLOs · Intermedio · 120 min
-
-> **Problema real:** Un equipo busca `"error pedido"` entre 12.000 líneas de texto plano sin IDs mientras recibe 200 alertas falsas al día de "CPU > 75%" (**alert fatigue**), hasta que un fallo real de checkout pasa desapercibido entre tanto ruido.
-
-> **Modelo mental:** Combina **logs JSON en flujo único hacia stdout** enriquecidos por MDC (`traceId`, `spanId`, `service`, sin PII ni contraseñas) con **alertas orientadas al síntoma de usuario (SLOs y Error Budget)**: despierta al guardia únicamente cuando la tasa de error o p99 queman rápido el acuerdo de disponibilidad (`burn rate`).
-
-<details>
-<summary>Capa 1: Versión esencial — Log JSON correlacionado y regla de alerta SLO</summary>
-
-```java
-public class LogAndSloExample {
-  static String jsonLog(String level, String msg, String traceId) {
-    return "{\"level\":\"" + level + "\",\"traceId\":\"" + traceId + "\",\"msg\":\"" + msg + "\"}";
-  }
-
-  static boolean shouldPageOnCall(int p99Ms, double errorRate) {
-    return p99Ms > 300 || errorRate > 0.01;
-  }
-
-  public static void main(String[] args) {
-    System.out.println(jsonLog("ERROR", "payment_timeout", "4bf92f35"));
-    System.out.println("healthy-alert=" + shouldPageOnCall(180, 0.001)); // false
-    System.out.println("slo-breach-alert=" + shouldPageOnCall(450, 0.001)); // true
-  }
-}
+```mermaid
+flowchart LR
+  Mob["App Flutter"] --> MBFF["mobile-bff (payload compacto)"]
+  Web["Panel Angular"] --> WBFF["web-bff (tabla completa)"]
+  MBFF & WBFF --> Cat["catalogo-service"]
+  MBFF & WBFF --> Ped["pedidos-service"]
 ```
 
-Desde Spring Boot 3.4+, puedes activar salida JSON estructurada nativa sin librerías pesadas extras usando `logging.structured.format.console: logstash` (o `ecs`) en `application.yml`, incluyendo automáticamente campos MDC de OpenTelemetry.
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Error Budget y Runbooks</summary>
-
-1. Si tu **SLO mensual** de checkout es `99.9%` exitoso, tu **Error Budget** mensual es `0.1%` (~43 minutos equivalentes de error total).
-2. Alerta por **Burn Rate** (ej. consumiendo el 2% del presupuesto mensual en 1 hora) con vínculo directo al **Runbook** de remediación; envía picos temporales breves de CPU a tickets/gráficas de capacidad en vez de despertar ingenieros a las 3 AM.
-
-</details>
-
-> **Trampa común:** Volcar cuerpos enteros de `HttpServletRequest` / tokens JWT / tarjetas / emails personales en los logs JSON para depurar más cómodo, violando privacidad (GDPR/PCI) y exponiendo sesiones activas.
+1. **Mantener servicios internos puros:** `catalogo` y `pedidos` nunca añaden lógica específica de una pantalla móvil.
+2. **Agregar en paralelo con timeouts cortos:** El BFF lanza `catalogo` y `pedidos` a la vez (Virtual Threads o `CompletableFuture`) reduciendo la latencia al máximo de los dos, no a la suma.
+3. **Permitir degradación parcial:** Si recomendaciones falla, el BFF devuelve el pedido + catálogo intactos sin romper la pantalla.
 
 #### Glosario del tema
-
-- **SLO (Service Level Objective)**: meta cuantitativa de fiabilidad para indicadores de usuario (`99.9%` respuestas exitosas y `< 300 ms` p99).
-- **Error Budget / Alert Fatigue**: margen máximo de fallos tolerado en una ventana de tiempo; alertar por causas ruidosas (CPU puntual) sin impacto usuario provoca saturación humana e ignorar alertas reales.
-
-#### Ejercicio verificable
-
-Si activas `logging.structured.format.console=logstash` en Spring Boot y correlacionas con OpenTelemetry, ¿qué campo permite saltar desde un pico de latencia `500` en Prometheus/Grafana directo a los logs exactos de todos los microservicios que participaron en esa compra?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-El **`traceId`** compartido: mediante *Exemplars* de métricas o un span lento en Grafana Tempo copias el `traceId` y filtras `{service=~".*"} |= "<traceId>"` en Grafana Loki para leer toda la secuencia cronológica de todos los servicios en una sola pantalla.
+- **BFF (Backend for Frontend):** Servicio intermediario diseñado a medida de una experiencia cliente concreta (móvil o web) que agrega y adapta respuestas de microservicios internos.
+- **Composición en paralelo:** Ejecución concurrente de consultas independientes para reducir la latencia total de una vista compuesta.
 
 </details>
 
----
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-## Cierre del módulo
+#### Implementación paso a paso
 
-La observabilidad real convierte discusiones subjetivas en diagnóstico rápido: métricas RED/USE con baja cardinalidad muestran el síntoma, OpenTelemetry (`traceparent`) muestra el salto culpable y logs JSON con `traceId` en MDC revelan el motivo — guiados siempre por alertas accionables basadas en SLOs de usuario y Error Budget.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m18` · Archivo `gateway-service/src/main/java/com/aurora/gateway/DetalleCompraBff.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m18` · Ejecución: `./gradlew compileJava`.
+
+Ejemplo de DTO compuesto limpio devuelto por un BFF móvil tras consultar `pedidos` y `catalogo` en paralelo:
+
+```java
+package com.aurora.gateway;
+
+import java.util.List;
+
+public record DetalleCompraBff(
+    String pedidoId,
+    String nombreProducto,
+    long totalCentavos,
+    String estado,
+    List<String> sugerencias // vacío si recomendaciones degrada
+) {}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m18`:
+
+```bash
+./gradlew compileJava
+```
+
+La app móvil hace 1 solo viaje de red al BFF y recibe exactamente los 5 campos que dibuja en pantalla.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Duplicar reglas de negocio (cálculo de impuestos o validación de stock) dentro del BFF: el BFF solo compone y adapta presentación, nunca decide reglas de dominio.
+
+> **Si algo falla:**
+> - **El BFF se vuelve lento:** Mide cada llamada con OpenTelemetry (Módulo 16) y confirma que las consultas independientes corren en paralelo, no en serie.
+
+> **Dudas frecuentes:**
+> - *¿Necesito un BFF desde el inicio?* No: empieza con un API Gateway sencillo y crea un BFF solo cuando las necesidades de móvil y web divergen claramente.
+
+#### Ejercicio verificable 3
+¿Cuál es la responsabilidad principal de un BFF (Backend for Frontend) y qué NO debe duplicar?
+
+**Respuesta esperada:** Agregar y adaptar datos a medida de un cliente concreto (web o móvil), sin duplicar reglas de negocio de los microservicios de dominio
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Servicio gateway-service (:8080) enrutando /api/v1/productos y /api/v1/pedidos con rate limiting en Redis* en `~/labs/microservicios/aurora-ms/m18`. En el [Módulo 21: Spring · Outbox e idempotencia](/curso/microservicios/21) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Consistencia distribuida: Transactional Outbox, CDC e idempotencia**.

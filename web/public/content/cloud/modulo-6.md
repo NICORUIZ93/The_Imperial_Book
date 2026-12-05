@@ -1,25 +1,44 @@
-# Módulo 6: Identidad y acceso con IAM
+# Módulo 6: Bases de datos NoSQL con DynamoDB
 
+> **De dónde venimos:** En el [Módulo 5: S3](/curso/cloud/5) cerraste *Bucket con versionado activo y al menos dos versiones de un mismo archivo subidas y verificadas*. Ahora abres `~/labs/cloud/m6` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Bases de datos NoSQL con DynamoDB**.
 
 ## Aprende construyendo
 
-
-### Tema 1: Principio de mínimo privilegio · Avanzado · 30 min
+### Tema 1: Qué es NoSQL y cuándo usarlo · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: escribir la política real de mínimo privilegio que necesita el rol de `confirmar-entrega` (Módulo 5), concediendo ni más ni menos acciones y recursos de los que esa función ejecuta. Prerrequisitos: Módulo 5 completo.
+Al finalizar este tema podrás: justificar cuándo usar DynamoDB (NoSQL) frente a SQL, crear una tabla con facturación bajo demanda y comprobar que dos ítems distintos pueden tener atributos diferentes. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).
 
-> **Problema real:** En incidentes reales de AWS, una función Lambda comprometida por una dependencia vulnerable o un log filtrado con un token STS permite al atacante leer o borrar tablas completas si el rol tenía `dynamodb:*` sobre `Resource: "*"`. Reducir el alcance a acciones y ARNs exactos convierte un incidente catastrófico en un evento contenido.
+> **Problema real:** En aplicaciones con picos masivos de tráfico o eventos heterogéneos (como telemetría de entregas con campos opcionales según el tipo de paquete), las migraciones `ALTER TABLE` y los `JOIN` de bases relacionales tradicionales bloquean escrituras y generan cuellos de botella difíciles de escalar horizontalmente.
 
-> **Modelo mental:** IAM evalúa cada llamada a la API por denegación por defecto: nada está permitido a menos que un `Allow` explícito coincida con la terna `(Principal, Action, Resource)` y no exista un `Deny` explícito. Aplicar mínimo privilegio significa recortar esas ternas hasta que coincidan exactamente con las llamadas que tu código ejecuta en runtime.
+> **Modelo mental:** DynamoDB organiza los datos en particiones físicas distribuidas usando un hash de la clave de partición; cada ítem es un documento independiente sin esquema fijo (excepto sus atributos clave) diseñado alrededor de los patrones de acceso conocidos de antemano.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    subgraph SQL["Base de datos relacional (SQL) — esquema fijo, todas las filas tienen las mismas columnas"]
+        direction TB
+        R1["id=1, titulo=A, estado=pendiente"]
+        R2["id=2, titulo=B, estado=hecho"]
+    end
+    subgraph DDB["DynamoDB (NoSQL)"]
+        direction TB
+        D1["id: 1 · titulo: A · estado: pendiente"]
+        D2["id: 2 · titulo: B · estado: hecho · prioridad: alta (atributo extra)"]
+    end
+```
+
+1. **Esquema rígido en SQL:** En una base relacional todas las filas comparten exactamente las mismas columnas definidas de antemano; agregar `prioridad` requiere una migración `ALTER TABLE` que afecta a toda la tabla.
+2. **Esquema flexible por item en DynamoDB:** Cada item solo debe cumplir la clave primaria obligatoria (`id`), permitiendo que el item `2` incluya `prioridad: alta` sin modificar el item `1` ni detener el servicio.
+3. **Causa y efecto en arquitectura:** Esta flexibilidad acelera la evolución de modelos de datos y facilita el particionamiento horizontal, siempre que diseñes las claves según tus consultas reales desde el principio.
 
 #### Glosario del tema
-- **Principio de mínimo privilegio:** Práctica de otorgar a una identidad únicamente las acciones específicas sobre los ARNs exactos necesarios para cumplir su tarea.
-- **Evaluación por denegación implícita:** Regla base de IAM donde toda acción no autorizada explícitamente por una política queda bloqueada automáticamente (`implicitDeny`).
-- **IAM Policy Simulator:** Herramienta (`simulate-custom-policy`) que evalúa políticas JSON antes de adjuntarlas a producción para verificar decisiones `allowed` o `implicitDeny`.
+- **Esquema flexible (*Schemaless*):** Propiedad por la cual solo los atributos de la clave primaria deben declararse al crear la tabla; los demás atributos pueden variar entre ítems.
+- **Modo `PAY_PER_REQUEST`:** Modalidad *on-demand* de DynamoDB donde pagas por cada lectura/escritura consumida sin aprovisionar capacidad fija previa.
+- **Partición física:** Unidad interna de almacenamiento SSD respaldada por una clave hash que permite lecturas y escrituras en milisegundos sin importar el tamaño total de la tabla.
 
 </details>
 
@@ -28,59 +47,70 @@ Al finalizar este tema podrás: escribir la política real de mínimo privilegio
 
 #### Implementación paso a paso
 
-> **Trampa común:** Usar `"Action": "sqs:*"` o `"Resource": "*"` "para que funcione rápido" o olvidar incluir `sqs:DeleteMessage` junto a `sqs:ReceiveMessage` (lo que provoca que el mensaje vuelva a aparecer tras el `VisibilityTimeout` y se procese en bucle infinito).
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: arrancas limpio en `~/labs/cloud/m6` tras completar la preparación inicial del capítulo · Ejecución: `aws dynamodb put-item --table-name ShipmentEvents --item \`.
 
-```
-Sin mínimo privilegio:                  Con mínimo privilegio:
-┌─────────────────────┐               ┌─────────────────────┐
-│ Usuario con acceso      │               │ Usuario con acceso      │
-│ TOTAL a todos los         │               │ SOLO a lo que necesita   │
-│ servicios y recursos       │               │ para su función especifica│
-└─────────────────────┘               └─────────────────────┘
-Si se compromete:                       Si se compromete:
-  daño potencial = TODO                    daño potencial = LIMITADO
-```
+> **Trampa común:** Elegir un atributo con baja cardinalidad como clave de partición (por ejemplo `estado="pendiente"`) concentra casi todo el tráfico en una sola partición física (*hot key*), generando estrangulamiento (*throttling*) incluso cuando el resto de la tabla está ociosa.
 
-Crea el archivo `politica-minima.json`:
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    { "Effect": "Allow", "Action": "dynamodb:PutItem", "Resource": "arn:aws:dynamodb:us-east-1:000000000000:table/ShipmentEvents" },
-    { "Effect": "Allow", "Action": ["sqs:ReceiveMessage","sqs:DeleteMessage"], "Resource": "arn:aws:sqs:us-east-1:000000000000:delivery-commands" }
-  ]
-}
+```error-output
+An error occurred (ValidationException) when calling the PutItem operation: One or more parameter values were invalid: Missing the key sequence in the item
 ```
 
 ```bash
-POLICY_ARN=$(aws iam create-policy --policy-name RutaFlowMinimoPrivilegio --policy-document file://politica-minima.json --query Policy.Arn --output text)
-aws iam simulate-custom-policy --policy-input-list file://politica-minima.json --action-names dynamodb:PutItem --resource-arns arn:aws:dynamodb:us-east-1:000000000000:table/ShipmentEvents
+# ❌ INCORRECTO: falta 'sequence'
+aws dynamodb put-item --table-name ShipmentEvents --item \
+  '{"shipmentId":{"S":"env-4471"},"tipo":{"S":"creado"}}'
+
+# ✅ CORRECTO: ambas claves presentes
+aws dynamodb put-item --table-name ShipmentEvents --item \
+  '{"shipmentId":{"S":"env-4471"},"sequence":{"N":"1"},"tipo":{"S":"creado"}}'
+```
+
+```bash
+aws dynamodb create-table --table-name ShipmentEvents \
+  --attribute-definitions AttributeName=shipmentId,AttributeType=S AttributeName=sequence,AttributeType=N \
+  --key-schema AttributeName=shipmentId,KeyType=HASH AttributeName=sequence,KeyType=RANGE \
+  --billing-mode PAY_PER_REQUEST
+aws dynamodb put-item --table-name ShipmentEvents --item \
+  '{"shipmentId":{"S":"env-4471"},"sequence":{"N":"1"},"tipo":{"S":"creado"},"origen":{"S":"bodega-norte"}}'
+aws dynamodb put-item --table-name ShipmentEvents --item \
+  '{"shipmentId":{"S":"env-4471"},"sequence":{"N":"2"},"tipo":{"S":"entregado"},"fotoKey":{"S":"envio-4471/entrega-001.jpg"},"firmaCliente":{"BOOL":true}}'
 ```
 
 #### Ejercicio verificable 1
-Simula con `aws iam simulate-custom-policy` la acción `dynamodb:DeleteItem` (y también `sqs:SendMessage`) contra `politica-minima.json` sobre los ARNs de `ShipmentEvents` y `delivery-commands` para comprobar que el rol de `confirmar-entrega` no puede borrar registros ni inyectar mensajes arbitrarios.
+Inserta un tercer ítem en `ShipmentEvents` para `shipmentId="env-4471"` con `sequence=3` y un atributo nuevo `notaReceptor` que no existe en los ítems 1 y 2, y luego lee todos los ítems de `env-4471` con `query`.
 
-**Respuesta esperada:** En ambos casos, `EvaluationResults[].EvalDecision` debe devolver `implicitDeny` (ningún `allowed`), confirmando que `politica-minima.json` bloquea operaciones destructivas o fuera de alcance mientras mantiene `allowed` para `dynamodb:PutItem`.
+**Respuesta esperada:** `put-item` finaliza sin errores sin haber modificado el esquema de la tabla, y `query` devuelve los 3 ítems mostrando atributos distintos en cada uno.
 
 </details>
 
-### Tema 2: Modelo de responsabilidad compartida · Avanzado · 30 min
+### Tema 2: Tablas, items y atributos · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: comprobar, mediante un error real provocado a propósito, qué parte de la seguridad de `ShipmentEvents` depende de AWS/Floci y qué parte depende exclusivamente de la configuración de RutaFlow. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: distinguir en la tabla `ShipmentEvents` qué atributos forman parte obligatoria del esquema de claves, leer ítems puntuales con `get-item` e inspeccionar el `KeySchema` de la tabla. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`), Tema 1 de este módulo.
 
-> **Problema real:** Muchos equipos asumen que "estar en AWS o en una base gestionada como DynamoDB" protege sus datos contra borrados accidentales o filtraciones. Sin embargo, si un desarrollador adjunta una política con `dynamodb:*` y un script o atacante ejecuta `DeleteTable`, el proveedor cumple la orden autorizada y no asume culpa por una política mal configurada.
+> **Problema real:** Declarar todos los atributos en `--attribute-definitions` durante `create-table` (por costumbre SQL) falla con `ValidationException` porque DynamoDB solo permite definir ahí los atributos que realmente participan en la clave primaria o en índices.
 
-> **Modelo mental:** La seguridad cloud es una frontera dividida: el proveedor protege la seguridad *de* la nube (hardware, red física, hipervisor, parches del motor administrado), mientras el cliente protege la seguridad *en* la nube (políticas IAM, clasificación de datos, cifrado en tránsito/reposo y gestión de secretos).
+> **Modelo mental:** Una tabla DynamoDB es una colección de ítems (máximo 400 KB por ítem); cada ítem es un mapa de atributos donde la clave primaria identifica unívocamente al registro y `put-item` sobre la misma clave reemplaza el ítem completo si no hay expresión condicional.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    T["Tabla: Tareas (clave primaria: id)"]
+    T --> I1["Item 1: id t-001, Comprar leche, pendiente"]
+    T --> I2["Item 2: id t-002, Pagar factura, hecho, prioridad alta"]
+```
+
+1. **Tabla definida por su clave primaria:** Al crear la tabla `Tareas` solo declaras el nombre y tipo de la clave primaria (`id`); DynamoDB usa ese atributo para ubicar y distribuir cada registro en sus particiones.
+2. **Items con atributos variables:** `Item 1` (`t-001`) guarda tres atributos básicos y `Item 2` (`t-002`) añade `prioridad: alta` en la misma tabla sin exigir valores nulos en el resto de items.
+3. **Acceso directo por clave:** Gracias a que cada `id` es único, `get-item` localiza cualquier tarea en tiempo constante independientemente de cuántos millones de tareas haya almacenadas.
 
 #### Glosario del tema
-- **Seguridad de la nube:** Capa bajo control del proveedor cloud (centros de datos, aislamiento físico, disponibilidad de los planos de control y datos).
-- **Seguridad en la nube:** Capa bajo control del cliente (permisos IAM, reglas de red, políticas de buckets y protección contra borrado lógico).
-- **Wildcard (`*`):** Comodín en `Action` o `Resource` que expande permisos a todas las operaciones o recursos de una cuenta, ampliando drásticamente el radio de impacto.
+- **Ítem:** Registro individual dentro de una tabla DynamoDB, equivalente conceptual a una fila o documento JSON, limitado a 400 KB incluyendo nombres y valores.
+- **`KeySchema`:** Definición de los atributos obligatorios de clave (`HASH` y opcionalmente `RANGE`) que debe incluir todo ítem al insertarse o consultarse por clave exacta.
+- **`get-item`:** Operación de lectura directa por clave primaria completa que recupera un único ítem en tiempo constante (O(1)).
 
 </details>
 
@@ -89,58 +119,67 @@ Al finalizar este tema podrás: comprobar, mediante un error real provocado a pr
 
 #### Implementación paso a paso
 
-> **Trampa común:** Confiar en que un entorno administrado impedirá `DeleteTable` o la exposición pública de datos por defecto; si la política IAM del cliente autoriza `dynamodb:*` sobre `*`, la API aceptará la destrucción inmediata de la tabla sin confirmación adicional.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno terminal en `~/labs/cloud/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m6` · Ejecución: `aws dynamodb list-tables`.
+
+> **Trampa común:** Llamar a `get-item` enviando únicamente `shipmentId` cuando la tabla tiene clave compuesta (`shipmentId` + `sequence`), o usar `put-item` para cambiar un solo campo olvidando que `put-item` sobrescribe todo el ítem existente en esa clave (a diferencia de `update-item`).
 
 ```
-┌───────────────────────────────────────────────────┐
-│  RESPONSABILIDAD DEL CLIENTE                          │
-│  Configuración de IAM, políticas de bucket, datos,      │
-│  gestión de credenciales, cifrado de aplicación           │
-├───────────────────────────────────────────────────┤
-│  RESPONSABILIDAD DEL PROVEEDOR                        │
-│  Infraestructura física, virtualización, disponibilidad  │
-│  del servicio, seguridad del software base                │
-└───────────────────────────────────────────────────┘
+Clave elegida (Primaria o GSI): ________
+HASH: ________
+RANGE: ________ (o NONE si solo HASH)
+Justificación en 2 líneas: ________
+Unidades de lectura Scan vs Query: ________ vs ________
 ```
 
 ```bash
-mkdir ejemplo && cd ejemplo && floci start
-```
-
-Crea el archivo `politica-excesiva.json`:
-
-```json
-{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"dynamodb:*","Resource":"*"}]}
-```
-
-```bash
-aws iam simulate-custom-policy --policy-input-list file://politica-excesiva.json \
-  --action-names dynamodb:DeleteTable --resource-arns "arn:aws:dynamodb:us-east-1:000000000000:table/ShipmentEvents"
+aws dynamodb list-tables
+aws dynamodb describe-table --table-name ShipmentEvents --query "Table.KeySchema"
+aws dynamodb get-item --table-name ShipmentEvents \
+  --key '{"shipmentId":{"S":"env-4471"},"sequence":{"N":"1"}}'
 ```
 
 #### Ejercicio verificable 2
-Ejecuta la simulación con `politica-excesiva.json` para `dynamodb:DeleteTable`, luego reemplaza el archivo por `politica-minima.json` del Tema 1 y repite exactamente el mismo comando `simulate-custom-policy` sobre `ShipmentEvents`.
+Ejecuta `get-item` pasando solo `{"shipmentId":{"S":"env-4471"}}` (sin `sequence`) para observar el error de clave incompleta, y luego repítelo con ambos atributos de clave más `--projection-expression "tipo, origen"`.
 
-**Respuesta esperada:** Con `politica-excesiva.json`, la salida muestra `EvalDecision: allowed` (evidenciando el riesgo bajo responsabilidad del cliente); al simular con `politica-minima.json`, la decisión cambia a `implicitDeny`, demostrando cómo la configuración IAM del cliente bloquea el borrado accidental.
+**Respuesta esperada:** La primera llamada falla con `ValidationException` por falta del elemento clave `sequence`; la segunda devuelve únicamente los atributos `tipo` y `origen` del ítem `sequence=1`.
 
 </details>
 
-### Tema 3: Usuarios, grupos y roles · Avanzado · 30 min
+### Tema 3: Tipos de datos — S, N, B, BOOL, NULL, L, M · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: crear el rol IAM real que `confirmar-entrega` debe asumir en lugar de depender de un usuario IAM con claves estáticas de larga duración. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: modelar estructuras anidadas en DynamoDB usando descriptores de tipo explícitos (`S`, `N`, `B`, `BOOL`, `NULL`, `L`, `M`) y prevenir errores de ordenamiento numérico causados por guardar números como cadenas. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`), Temas 1-2 de este módulo.
 
-> **Problema real:** Incrustar `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` de un usuario IAM dentro de variables de entorno de una Lambda o en un repositorio Git provoca fugas persistentes que no caducan hasta que alguien las revoca manualmente. Un rol asumido vía STS entrega credenciales efímeras que rotan automáticamente cada pocas horas.
+> **Problema real:** Si un servicio guarda un campo numérico como string (`{"S":"2"}` y `{"S":"10"}`) en un atributo de ordenamiento, las consultas de rango fallan silenciosamente ordenando `"10"` antes que `"2"` por orden alfabético en lugar de numérico.
 
-> **Modelo mental:** Un Rol IAM tiene dos documentos distintos: la *trust policy* (quién tiene permiso de llamar a `sts:AssumeRole` para ponerse la insignia temporal) y la *permissions policy* (qué acciones puede hacer quien porte esa insignia). Sin credenciales fijas almacenadas en código, el servicio de cómputo solicita tokens temporales al arrancar.
+> **Modelo mental:** La API base de DynamoDB es explícitamente tipada en JSON mediante envoltorios de un carácter (`S` texto, `N` número serializado como string, `BOOL` booleano, `L` lista heterogénea, `M` mapa anidado); incluso cuando `N` viaja entre comillas en JSON, DynamoDB lo indexa y compara aritméticamente.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    I["Item con distintos tipos de dato"]
+    I --> A1["id: S = &quot;t-001&quot;"]
+    I --> A2["prioridad: N = 3"]
+    I --> A3["completada: BOOL = false"]
+    I --> A4["etiquetas: L"]
+    A4 --> A4a["S = &quot;urgente&quot;"]
+    A4 --> A4b["S = &quot;casa&quot;"]
+    I --> A5["direccion: M"]
+    A5 --> A5a["ciudad: S = &quot;Bogotá&quot;"]
+    A5 --> A5b["cp: S = &quot;110111&quot;"]
+```
+
+1. **Escalares con descriptor de tipo explícito:** A nivel de API/CLI de DynamoDB cada valor lleva su etiqueta de tipo: `S` para cadenas (`"t-001"`), `N` para números enviados como texto de precisión exacta (`"3"`) y `BOOL` para booleanos (`false`).
+2. **Colecciones anidadas (`L` y `M`):** El atributo `etiquetas` usa una lista ordenada `L` con elementos tipados (`"urgente"`, `"casa"`), mientras `direccion` usa un mapa `M` para agrupar subatributos con nombre (`ciudad`, `cp`) dentro del mismo item.
+3. **Por qué importa el tipado:** Mantener tipos coherentes evita fallos silenciosos al comparar rangos u ordenar, y permite actualizar un campo anidado (`direccion.ciudad`) sin reescribir el item entero.
 
 #### Glosario del tema
-- **Trust Policy (Política de confianza):** Documento JSON que define qué entidad (`Service`, cuenta o identidad federada) puede asumir un rol mediante `sts:AssumeRole`.
-- **STS (Security Token Service):** Servicio encargado de emitir credenciales temporales (`AccessKeyId`, `SecretAccessKey` y `SessionToken`) con tiempo de expiración limitado.
-- **IAM Group:** Contenedor lógico para asignar políticas uniformes a varios usuarios humanos (por ejemplo, `operadores` o `auditores`), evitando permisos individuales dispersos.
+- **Descriptor de tipo (`S`, `N`, `BOOL`):** Etiqueta explícita del protocolo de DynamoDB que indica cómo almacenar, validar y ordenar cada valor escalar.
+- **Tipos documento (`L` y `M`):** Estructuras anidadas de lista ordenada (`L`) y mapa clave-valor (`M`) soportadas hasta 32 niveles de profundidad dentro de un mismo ítem.
+- **`ExpressionAttributeNames` (`#s`):** Mapa de alias obligatorio cuando un nombre de atributo coincide con palabras reservadas de DynamoDB (como `sequence`, `status` o `timestamp`).
 
 </details>
 
@@ -149,132 +188,127 @@ Al finalizar este tema podrás: crear el rol IAM real que `confirmar-entrega` de
 
 #### Implementación paso a paso
 
-> **Trampa común:** Confundir la política de confianza (`--assume-role-policy-document`) con la política de permisos: si intentas poner acciones de DynamoDB dentro de `trust-lambda.json`, `create-role` falla o el servicio Lambda no podrá asumir el rol porque falta `"Principal": {"Service": "lambda.amazonaws.com"}` con `"Action": "sts:AssumeRole"`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno terminal en `~/labs/cloud/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m6` · Ejecución: `aws dynamodb put-item --table-name ShipmentEvents --item \`.
+
+> **Trampa común:** Usar palabras reservadas de DynamoDB (como `status`, `data` o `timestamp`) directamente en expresiones sin alias `#campo` provoca `ValidationException`, y enviar números en JSON sin comillas dentro de `{"N": 2}` falla porque el protocolo exige `{"N": "2"}`.
 
 ```
-Usuario IAM                    Grupo IAM                    Rol IAM
-┌───────────────┐             ┌───────────────┐           ┌───────────────┐
-│ Credenciales de   │             │ Colección de       │           │ Sin credenciales   │
-│ larga duración      │             │ usuarios que          │           │ propias; se "asume"  │
-│ (persona, o app     │             │ comparten políticas    │           │ y da credenciales     │
-│  con menos           │             │                       │           │ TEMPORALES             │
-│  recomendación)      │             │                       │           │ (Lambda, servicios)    │
-└───────────────┘             └───────────────┘           └───────────────┘
+Foto 1: { formato: "jpg", tamaño: 1243 bytes, timestamp: "2026-10-06T14:23:15Z", resolucion: "1920x1080" }
+Foto 2: { formato: "webp", tamaño: 891 bytes, timestamp: "2026-10-06T14:23:22Z", resolucion: "1920x1080" }
 ```
-
-Crea el archivo `trust-lambda.json`:
-
-```json
-{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}
-```
-
-```bash
-ROLE_ARN=$(aws iam create-role --role-name RutaFlowConfirmarEntregaRole --assume-role-policy-document file://trust-lambda.json --query Role.Arn --output text)
-aws iam attach-role-policy --role-name RutaFlowConfirmarEntregaRole --policy-arn "$POLICY_ARN"
-aws lambda update-function-configuration --function-name confirmar-entrega --role "$ROLE_ARN"
-```
-
-#### Ejercicio verificable 3
-Inspecciona el rol recién creado con `aws iam get-role --role-name RutaFlowConfirmarEntregaRole` y lista sus políticas adjuntas con `aws iam list-attached-role-policies --role-name RutaFlowConfirmarEntregaRole` para comprobar que el trust policy y la política mínima quedaron vinculados correctamente.
-
-**Respuesta esperada:** `get-role` devuelve `AssumeRolePolicyDocument` con `"Service": "lambda.amazonaws.com"` y `"Action": "sts:AssumeRole"`, mientras `list-attached-role-policies` lista exactamente `RutaFlowMinimoPrivilegio` en `AttachedPolicies`.
-
-</details>
-
-### Tema 4: Estructura de una política — acciones, recursos y condiciones · Avanzado · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: leer, interpretar y evaluar desde cero la estructura de una política IAM (`Version`, `Statement`, `Effect`, `Action`, `Resource` y condiciones) distinguiendo cómo interactúan `Allow` y `Deny`. Prerrequisitos: AWS CLI y Node.js; verifica `node --version`.
-
-> **Problema real:** Al compartir un bucket S3 entre áreas (documentos públicos para clientes y nóminas o comprobantes internos en un prefijo privado), añadir un `Allow` amplio suele abrir accidentalmente carpetas confidenciales si no existe una regla de `Deny` explícita o una restricción por prefijo/condición.
-
-> **Modelo mental:** Cada evaluación de IAM sigue un orden estricto de tres pasos: 1) si hay algún `Deny` explícito aplicable, la petición se rechaza de inmediato y termina la evaluación; 2) si no hay `Deny`, busca al menos un `Allow` explícito; 3) si no encuentra ningún `Allow`, aplica `implicitDeny`. Por eso un `Deny` explícito siempre prevalece sobre cualquier `Allow`.
-
-#### Glosario del tema
-- **Statement:** Bloque individual dentro de una política IAM que agrupa `Effect` (`Allow` o `Deny`), `Action`, `Resource` y opcionalmente `Condition`.
-- **Explicit Deny:** Regla con `"Effect": "Deny"` que anula cualquier `Allow` presente en la misma política o en otras políticas adjuntas al principal.
-- **Condition:** Bloque opcional que restringe cuándo aplica un statement según contexto de la petición (por ejemplo, IP origen, prefijo S3 o uso de MFA).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Olvidar el sufijo `/*` al escribir el ARN de objetos S3 (`arn:aws:s3:::mi-bucket` en lugar de `arn:aws:s3:::mi-bucket/*`): el ARN sin barra apunta al bucket en sí (operaciones como `s3:ListBucket`), mientras que las operaciones sobre objetos como `s3:GetObject` requieren `/*` para coincidir con las claves internas.
-
-```
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::mi-bucket/*"
-    },
-    {
-      "Effect": "Deny",
-      "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::mi-bucket/privado/*"
-    }
-  ]
-}
-   → Permite leer cualquier objeto de "mi-bucket",
-     EXCEPTO los que estén bajo el prefijo "privado/"
-     (el Deny explícito gana sobre el Allow general)
-```
-
-```bash
-mkdir -p ejemplo-policy/src && cd ejemplo-policy
-```
-
-Crea el archivo `src/policy.json`:
 
 ```json
 {
-  "Version": "2012-10-17",
-  "Statement": [
-    {"Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::mi-bucket/*"},
-    {"Effect": "Deny", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::mi-bucket/privado/*"}
-  ]
+  "shipmentId": { "S": "env-4471" },
+  "fotos": {
+    "L": [
+      {
+        "M": {
+          "ruta": { "S": "envio-4471/entrega-001.jpg" },
+          "formato": { "S": "jpg" },
+          "tamaño": { "N": "1243" },
+          "timestamp": { "S": "2026-10-06T14:23:15Z" },
+          "resolucion": { "S": "1920x1080" }
+        }
+      },
+      ...
+    ]
+  }
 }
 ```
 
+```error-output
+# Sin error en put-item (DynamoDB lo acepta)
+# Pero error cuando intentas ordenar:
+aws dynamodb query --table-name ShipmentEvents \
+  --key-condition-expression "shipmentId = :id AND #s BETWEEN :start AND :end" \
+  --expression-attribute-names '{"#s":"sequence"}' \
+  --expression-attribute-values '{":id":{"S":"env-4471"},":start":{"N":"1"},":end":{"N":"10"}}' 
+
+# El problema: si guardaste sequence como {"S":"2"} en vez de {"N":"2"},
+# el BETWEEN falla en comparar números correctamente (ordena "10" < "2" lexicográficamente)
+```
+
 ```bash
-for objeto in publico/guia.pdf privado/nomina.pdf; do
-  aws iam simulate-custom-policy --policy-input-list file://src/policy.json \
-    --action-names s3:GetObject --resource-arns "arn:aws:s3:::mi-bucket/$objeto" \
-    --query 'EvaluationResults[0].ResourceSpecificResults[0].[EvalResourceName,EvalResourceDecision]' --output text
+# ❌ INCORRECTO: tipo mismatch
+aws dynamodb put-item --table-name ShipmentEvents --item \
+  '{"shipmentId":{"S":"env-4471"},"sequence":{"S":"2"}}'  # String, no número!
+
+# ✅ CORRECTO: tipo correcto
+aws dynamodb put-item --table-name ShipmentEvents --item \
+  '{"shipmentId":{"S":"env-4471"},"sequence":{"N":"2"}}'  # Número
+```
+
+```bash
+# Si guardaste sequence como S y luego haces:
+aws dynamodb query --table-name ShipmentEvents \
+  --key-condition-expression "sequence BETWEEN :s1 AND :s10" \
+  --expression-attribute-values '{":s1":{"N":"1"},":s10":{"N":"10"}}'
+
+# Resultado INCORRECTO: ordena lexicográficamente
+# Devuelve: "1", "10", "2", "3", etc. (como strings)
+# Esperado: 1, 2, 3, ..., 10 (números)
+```
+
+```bash
+# Scan para traer items problemáticos
+aws dynamodb scan --table-name ShipmentEvents \
+  --projection-expression "shipmentId, #s" \
+  --expression-attribute-names '{"#s":"sequence"}' > items.json
+
+# Reescribir con el tipo correcto: cada item vuelve con sequence como número (N)
+jq -c '.Items[] | {shipmentId, sequence: {N: (.sequence.S // .sequence.N)}}' items.json |
+while read -r item; do
+  aws dynamodb put-item --table-name ShipmentEvents --item "$item"
 done
 ```
 
-#### Ejercicio verificable 4
-Agrega un tercer archivo de prueba `contratos/contrato-2026.pdf` al bucle `for` de simulación sobre `src/policy.json` y además simula la acción `s3:PutObject` sobre `arn:aws:s3:::mi-bucket/publico/guia.pdf`.
+#### Ejercicio verificable 3
+Inserta en `ShipmentEvents` un ítem con `shipmentId="env-4471"`, `sequence={"N":"10"}`, y un atributo `fotos` de tipo lista (`L`) que contenga dos mapas (`M`) completos usando los datos de Foto 1 y Foto 2 del ejemplo, y ejecuta la consulta `BETWEEN 1 AND 10`.
 
-**Respuesta esperada:** `publico/guia.pdf` y `contratos/contrato-2026.pdf` devuelven `allowed` para `s3:GetObject`; `privado/nomina.pdf` devuelve `explicitDeny` para `s3:GetObject`; y `s3:PutObject` sobre `publico/guia.pdf` devuelve `implicitDeny` porque la política solo autoriza lectura.
+**Respuesta esperada:** `query` con `BETWEEN :start AND :end` (`1` a `10`) devuelve los ítems ordenados numéricamente (`1`, `2`, ..., `10`) e incluye el atributo `fotos` como lista de dos mapas.
 
 </details>
 
-### Tema 5: Buenas prácticas — roles sobre usuarios, políticas restrictivas, rotación de credenciales · Avanzado · 30 min
+### Tema 4: Clave primaria simple (HASH) vs compuesta (HASH + RANGE) · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: rotar de forma controlada las credenciales de acceso de `usuario-de-prueba`, desactivar y eliminar la clave anterior y confirmar que la clave vieja deja de tener acceso sin causar interrupción. Prerrequisitos: Tema 3 de este módulo.
+Al finalizar este tema podrás: diferenciar cuándo modelar una tabla con clave primaria simple (`HASH`) y cuándo usar clave compuesta (`HASH` + `RANGE`) para consultar colecciones de ítems ordenados en `ShipmentEvents`. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`), Temas 1-3 de este módulo.
 
-> **Problema real:** Cuando una empresa sospecha que una Access Key antigua estuvo expuesta en logs de CI/CD o laptops de excolaboradores, borrarla de golpe sin transición rompe integraciones activas, pero dejarla `Active` indefinidamente mantiene abierta la puerta a accesos no autorizados. La rotación en dos pasos (crear nueva, validar, desactivar vieja, eliminar) evita caídas y cierra la brecha.
+> **Problema real:** Si `ShipmentEvents` usara únicamente `shipmentId` como clave simple `HASH`, cada nuevo evento (`asignado`, `en camino`, `entregado`) sobrescribiría el evento anterior y perderías por completo la línea de tiempo del envío.
 
-> **Modelo mental:** Cada usuario IAM soporta un máximo de dos Access Keys simultáneas precisamente para habilitar rotación sin downtime: coexisten brevemente la clave saliente y la entrante mientras actualizas tus consumidores, luego marcas la saliente como `Inactive` para verificar que nada falle y finalmente la eliminas con `delete-access-key`.
+> **Modelo mental:** La clave `HASH` (Partition Key) decide en qué partición física vive el grupo de ítems (colección de ítems), mientras que la clave `RANGE` (Sort Key) los mantiene ordenados físicamente dentro de esa partición para habilitar consultas por prefijo o rango (`BETWEEN`, `>=`, `begins_with`).
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    subgraph SIMP["Clave simple (solo HASH) — Tabla: Usuarios — cada id es único"]
+        direction TB
+        U1["id (HASH) = u-001"]
+        U2["id (HASH) = u-002"]
+    end
+    subgraph COMP["Clave compuesta (HASH + RANGE) — Tabla: Pedidos"]
+        direction TB
+        P1["usuario_id=u-001, fecha_pedido=2026-01-05"]
+        P2["usuario_id=u-001, fecha_pedido=2026-02-14 ← mismo HASH, distinto RANGE"]
+        P3["usuario_id=u-002, fecha_pedido=2026-01-20"]
+    end
+```
+
+1. **Clave simple (solo `HASH`):** En `Usuarios`, el `id` (`u-001`, `u-002`) identifica de forma única cada item; no pueden existir dos usuarios con el mismo `HASH` y el acceso es uno a uno.
+2. **Clave compuesta (`HASH` + `RANGE`):** En `Pedidos`, la partición la determina `usuario_id` y el orden dentro de ella lo define `fecha_pedido`, de modo que `u-001` puede tener varios pedidos distintos mientras la pareja `(usuario_id, fecha_pedido)` sea única.
+3. **Causa y efecto al consultar:** Con clave compuesta puedes recuperar todos los pedidos de `u-001` en un rango de fechas en una sola `Query` ordenada y eficiente, sin escanear pedidos de otros usuarios.
+
+#### REGLA PRÁCTICA
+Usa clave simple (solo HASH) cuando cada entidad es un único ítem identificado por un valor único, como Usuarios; usa clave compuesta (HASH + RANGE) cuando un mismo HASH agrupa varios ítems relacionados que necesitas ordenar o filtrar, como los pedidos de un mismo usuario por fecha.
 
 #### Glosario del tema
-- **Rotación de credenciales:** Proceso periódico de emitir una nueva clave de acceso, migrar los clientes a ella, desactivar la anterior y finalmente borrarla.
-- **Estado `Inactive`:** Estado reversible de una Access Key IAM que bloquea todas las llamadas API firmadas con esa clave antes de proceder a su eliminación definitiva.
-- **MFA (Multi-Factor Authentication):** Segundo factor de verificación exigido a usuarios humanos (especialmente consola y cuenta root) para que una contraseña filtrada no sea suficiente.
+- **Partition Key (`HASH`):** Atributo cuyo valor pasa por una función hash interna para ubicar la partición física del ítem; en consultas `Query` siempre exige igualdad exacta (`=`).
+- **Sort Key (`RANGE`):** Segundo atributo opcional de la clave primaria que ordena los ítems con el mismo `HASH` y permite filtros de rango eficaces.
+- **Colección de ítems (*Item Collection*):** Conjunto de todos los ítems que comparten exactamente el mismo valor de Partition Key dentro de una tabla o índice.
 
 </details>
 
@@ -283,31 +317,182 @@ Al finalizar este tema podrás: rotar de forma controlada las credenciales de ac
 
 #### Implementación paso a paso
 
-> **Trampa común:** Intentar crear una tercera Access Key sin haber eliminado una de las dos existentes: IAM impone un límite estricto de 2 Access Keys por usuario y rechazará la solicitud con `LimitExceeded`. Además, dejar claves en estado `Inactive` sin limpiarlas luego impide futuras rotaciones automáticas.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno terminal en `~/labs/cloud/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m6` · Ejecución: `aws dynamodb query --table-name ShipmentEvents \`.
 
+> **Trampa común:** Intentar cambiar la clave primaria (`HASH` o `RANGE`) de una tabla DynamoDB después de crearla; el `KeySchema` de la tabla base es inmutable tras su creación, por lo que cualquier error de diseño en la clave obliga a crear una tabla nueva y migrar los datos.
+
+```bash
+aws dynamodb query --table-name ShipmentEvents \
+  --key-condition-expression "shipmentId = :id" \
+  --expression-attribute-values '{":id":{"S":"env-4471"}}'
 ```
-┌──────────────────────────────────────────────────────┐
-│           Defensa en profundidad de IAM                   │
-├──────────────────────────────────────────────────────┤
-│  Mínimo privilegio     → limita el daño si algo falla       │
-│  Roles sobre usuarios   → credenciales temporales, no       │
-│                            permanentes, para servicios        │
-│  Rotación de credenciales → reduce ventana de exposición      │
-│  MFA                    → una contraseña filtrada no basta    │
-│  Auditoría periódica    → detecta permisos de más con tiempo  │
-└──────────────────────────────────────────────────────┘
+
+#### Ejercicio verificable 4
+Consulta todos los eventos de `env-4471` ordenados de forma descendente usando `--no-scan-index-forward` y filtrando únicamente los de `sequence >= 2` dentro de `--key-condition-expression`.
+
+**Respuesta esperada:** `query` devuelve los ítems de `env-4471` con `sequence >= 2` ordenados de mayor a menor secuencia sin necesidad de leer otros `shipmentId`.
+
+</details>
+
+### Tema 5: Índices secundarios globales (GSI) y locales (LSI) · Intermedio · 30 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: diferenciar índices secundarios globales (GSI) y locales (LSI), crear el índice `EstadoIndex` sobre `ShipmentEvents` y consultar eficientemente por `estado` sin recorrer toda la tabla. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`), Tema 4 de este módulo.
+
+> **Problema real:** Cuando el equipo de operaciones pide listar "todos los envíos en estado `entregado`" y tu tabla solo tiene clave `shipmentId`, no puedes usar `Query` sobre la tabla base y terminas ejecutando un `Scan` costoso y lento cada vez que carga el panel.
+
+> **Modelo mental:** Un GSI crea una réplica asíncrona (consistencia eventual) proyectada con un nuevo par `HASH`/`RANGE` independiente de la tabla base; un LSI reutiliza exactamente el mismo `HASH` con otro `RANGE` (consistencia fuerte posible, pero solo se puede crear al nacer la tabla y limita cada colección a 10 GB).
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    Primary["Tabla base<br/>HASH: shipmentId<br/>RANGE: sequence"]
+    Primary -->|"eventual consistency"| GSI["GSI EstadoIndex<br/>HASH: estado<br/>RANGE: sequence"]
+    Primary -->|"strong consistency"| LSI["LSI opcional<br/>Misma HASH<br/>RANGE distinto<br/>Límite 10GB"]
+```
+
+1. **Tabla base orientada al patrón principal:** La tabla almacena los eventos agrupados por `shipmentId` (`HASH`) y ordenados por `sequence` (`RANGE`), ideal para reconstruir la historia de un envío concreto.
+2. **GSI (`EstadoIndex`) para consultas por otro eje:** Crea una estructura independiente con `estado` como nueva `HASH`; DynamoDB replica los cambios de forma asíncrona (*eventual consistency*), permitiéndote listar todos los envíos en cierto estado sin hacer `Scan`.
+3. **LSI para orden alternativo en la misma partición:** Mantiene el mismo `shipmentId` (`HASH`) pero cambia la `RANGE`, admite lecturas fuertemente consistentes y debe declararse al crear la tabla respetando el límite de 10 GB por colección de partición.
+
+#### Glosario del tema
+- **GSI (*Global Secondary Index*):** Índice que puede agregarse después de crear la tabla, con Partition Key y Sort Key propias, replicado de forma asíncrona desde la tabla base.
+- **LSI (*Local Secondary Index*):** Índice con la misma Partition Key que la tabla base y distinta Sort Key; debe definirse obligatoriamente en `create-table`.
+- **Proyección (`ProjectionType`):** Conjunto de atributos copiados al índice (`ALL`, `KEYS_ONLY` o `INCLUDE`) para equilibrar costo de almacenamiento frente a necesidad de lecturas adicionales.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno terminal en `~/labs/cloud/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m6` · Ejecución: `aws dynamodb update-table --table-name ShipmentEvents \`.
+
+> **Trampa común:** Intentar pasar `--consistent-read` al consultar un GSI (lo cual falla porque los GSI solo admiten consistencia eventual) o subestimar que si un GSI tiene poca capacidad de escritura aprovisionada puede estrangular las escrituras en la tabla base.
+
+```mermaid
+flowchart TD
+    BASE["Tabla base: Pedidos (HASH: usuario_id, RANGE: fecha_pedido)"]
+    BASE --> GSI["GSI por estado: HASH estado, RANGE fecha_pedido"]
+    GSI --> GP["permite consultar pedidos enviados por fecha"]
+    BASE --> LSI["LSI por monto: HASH usuario_id, RANGE monto_total"]
+    LSI --> LP["permite consultar pedidos del usuario ordenados por monto"]
 ```
 
 ```bash
-OLD_KEY=$(aws iam create-access-key --user-name usuario-de-prueba --query 'AccessKey.AccessKeyId' --output text)
-NEW_KEY=$(aws iam create-access-key --user-name usuario-de-prueba --query 'AccessKey.AccessKeyId' --output text)
-aws iam update-access-key --user-name usuario-de-prueba --access-key-id "$OLD_KEY" --status Inactive
-aws iam list-access-keys --user-name usuario-de-prueba
+aws dynamodb update-table --table-name ShipmentEvents \
+  --attribute-definitions AttributeName=shipmentId,AttributeType=S AttributeName=sequence,AttributeType=N AttributeName=estado,AttributeType=S \
+  --global-secondary-index-updates '[{"Create":{"IndexName":"EstadoIndex","KeySchema":[{"AttributeName":"estado","KeyType":"HASH"},{"AttributeName":"sequence","KeyType":"RANGE"}],"Projection":{"ProjectionType":"ALL"}}}]'
+aws dynamodb put-item --table-name ShipmentEvents --item \
+  '{"shipmentId":{"S":"env-4471"},"sequence":{"N":"4"},"tipo":{"S":"entregado"},"estado":{"S":"entregado"}}'
+aws dynamodb query --table-name ShipmentEvents --index-name EstadoIndex \
+  --key-condition-expression "estado = :e" --expression-attribute-values '{":e":{"S":"entregado"}}'
 ```
 
 #### Ejercicio verificable 5
-Tras comprobar que `$OLD_KEY` figura con `Status: Inactive` y `$NEW_KEY` con `Status: Active`, elimina definitivamente `$OLD_KEY` con `aws iam delete-access-key --user-name usuario-de-prueba --access-key-id "$OLD_KEY"` y vuelve a consultar `aws iam list-access-keys --user-name usuario-de-prueba`.
+Inserta un ítem en `ShipmentEvents` con `shipmentId="env-4472"`, `sequence=1`, `estado="en_ruta"`, y consulta `EstadoIndex` filtrando `estado = "en_ruta"` junto con `--consistent-read` para observar el rechazo y luego sin esa bandera.
 
-**Respuesta esperada:** `list-access-keys` muestra únicamente una entrada en `AccessKeyMetadata`, correspondiente a `$NEW_KEY` con `"Status": "Active"`, dejando libre el segundo cupo para la siguiente rotación programada.
+**Respuesta esperada:** La consulta con `--consistent-read` sobre el GSI falla con `ValidationException` (consistencia fuerte no soportada en GSI), y sin esa bandera devuelve el ítem `env-4472`.
 
 </details>
+
+### Tema 6: Query vs Scan · Intermedio · 30 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: medir la diferencia real en ítems examinados y capacidad consumida entre `Query` y `Scan` sobre `ShipmentEvents`, y diagnosticar cuándo una consulta requiere crear un índice. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`), Temas 2 y 4 de este módulo.
+
+> **Problema real:** Un `Scan` con `--filter-expression` puede devolver solo 2 ítems al cliente mientras lee y factura millones de ítems de toda la tabla, disparando los costos de RCU y degradando la latencia p95 en producción.
+
+> **Modelo mental:** `Query` va directo a la partición exacta del `HASH` solicitado y lee solo esos ítems (`ScannedCount ≈ Count`); `Scan` barre secuencialmente todas las particiones de la tabla completa y aplica el filtro *después* de haber leído y cobrado cada página de datos.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    Q["Query usuario_id = u-001; lee solo items de esa particion"]
+    S["Scan estado pendiente; examina todos los items de la tabla"]
+```
+
+1. **`Query` dirigida a una partición:** Al especificar `usuario_id = u-001`, DynamoDB salta directamente a la partición física correspondiente y lee solo los items de ese usuario, manteniendo latencia y costo proporcionales únicamente a los resultados devueltos.
+2. **`Scan` sobre toda la tabla:** Al buscar `estado = pendiente` sin índice, DynamoDB lee cada página de la tabla entera y descarta lo que no coincide solo después de haber consumido capacidad de lectura.
+3. **Regla operativa:** En tablas grandes un `Scan` dispara latencia y factura; cuando necesites filtrar por un atributo que no es clave primaria, crea un GSI y reemplázalo por una `Query`.
+
+#### REGLA PRÁCTICA
+Si conoces la clave de partición que buscas, usa Query: lee solo esa partición. Si necesitas filtrar por un atributo que no es la clave, un Scan examina toda la tabla antes de filtrar — suele ser la señal de que falta un índice secundario adecuado.
+
+#### Glosario del tema
+- **`ScannedCount` vs `Count`:** `ScannedCount` indica cuántos ítems leyó y cobró DynamoDB antes de aplicar filtros; `Count` indica cuántos pasaron el filtro y llegaron en la respuesta.
+- **`FilterExpression`:** Filtro aplicado en servidor *después* de leer los ítems en un `Query` o `Scan`; reduce el ancho de banda devuelto, pero NO reduce las RCU consumidas.
+- **RCU (*Read Capacity Unit*):** Unidad que mide el consumo de lectura de una tabla DynamoDB en función del tamaño de los ítems leídos (hasta 4 KB por unidad).
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m6` · Archivo/entorno terminal en `~/labs/cloud/m6` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m6` · Ejecución: `aws dynamodb scan --table-name ShipmentEvents --select COUNT`.
+
+> **Trampa común:** Creer que añadir `--limit 10` o `--filter-expression` a un `Scan` lo vuelve rápido y barato; con `FilterExpression`, DynamoDB lee hasta 1 MB por página de toda la tabla aunque ningún ítem cumpla la condición, consumiendo RCU completas.
+
+```
+Nombre del GSI: ________
+HASH: ________
+RANGE: ________
+Justificación: ________
+Costo estimado Scan vs Query: ________
+```
+
+```bash
+aws dynamodb scan --table-name ShipmentEvents --select COUNT
+aws dynamodb query --table-name ShipmentEvents \
+  --key-condition-expression "shipmentId = :id" \
+  --expression-attribute-values '{":id":{"S":"env-4471"}}' --select COUNT
+```
+
+#### Ejercicio verificable 6
+Ejecuta un `scan` sobre `ShipmentEvents` filtrando por `shipmentId = "env-4471"` con `--filter-expression` y `--return-consumed-capacity TOTAL`, y compáralo con el `query` equivalente sobre la misma tabla comparando `ScannedCount` y `Count`.
+
+**Respuesta esperada:** El `scan` reporta `ScannedCount` igual al total de ítems de la tabla (incluyendo `env-4472`), mientras que el `query` reporta `ScannedCount` igual a `Count` (solo los ítems de `env-4471`).
+
+</details>
+
+#### Laboratorio 4.1 — CRUD completo en DynamoDB
+
+Crea la tabla `Envios` (PK `envioId`), inserta un ítem, actualízalo de forma condicional y verifica su lectura directa por clave:
+
+```bash
+aws dynamodb create-table --table-name Envios \
+  --attribute-definitions AttributeName=envioId,AttributeType=S \
+  --key-schema AttributeName=envioId,KeyType=HASH \
+  --billing-mode PAY_PER_REQUEST
+
+aws dynamodb put-item --table-name Envios \
+  --item '{"envioId":{"S":"ENV-401"},"estado":{"S":"CREADO"},"version":{"N":"1"}}'
+aws dynamodb update-item --table-name Envios \
+  --key '{"envioId":{"S":"ENV-401"}}' \
+  --update-expression "SET estado = :e, version = version + :uno" \
+  --condition-expression "version = :esperada" \
+  --expression-attribute-values '{":e":{"S":"EN_RUTA"},":uno":{"N":"1"},":esperada":{"N":"1"}}'
+aws dynamodb get-item --table-name Envios --key '{"envioId":{"S":"ENV-401"}}'
+```
+
+#### Laboratorio 4.2 — `Query` vs `Scan`
+
+Compara una lectura indexada con `Query` por clave primaria frente a `Scan` (que recorre toda la tabla y consume RCU completas), midiendo `ScannedCount` vs `Count` en la respuesta `--return-consumed-capacity TOTAL`:
+
+```bash
+aws dynamodb query --table-name Envios --key-condition-expression "envioId = :id" \
+  --expression-attribute-values '{":id":{"S":"ENV-401"}}' --return-consumed-capacity TOTAL
+aws dynamodb scan --table-name Envios --filter-expression "estado = :e" \
+  --expression-attribute-values '{":e":{"S":"EN_RUTA"}}' --return-consumed-capacity TOTAL
+```
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tabla de tareas con operaciones CRUD completas probadas por CLI* en `~/labs/cloud/m6`. En el [Módulo 7: SQS](/curso/cloud/7) tomarás exactamente esta base para construir **Mensajería asíncrona con SQS**.

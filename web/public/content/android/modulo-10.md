@@ -1,43 +1,55 @@
-# Módulo 10: Publicación en Google Play
+# Módulo 10: Testing en Android
 
+
+> **De dónde venimos:** En el [Módulo 9: Compose profesional](/curso/android/9) cerraste *Interfaz RutaFlow reutilizable, estable ante recreación y reordenamiento, accesible y medida en release*. Ahora abres `~/labs/android/m10` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Testing en Android**.
 
 ## Aprende construyendo
 
+> **Antes de empezar este módulo.** Las pruebas tienen su propia carpeta y su propio tipo de dependencia: `app/src/test` (pruebas locales en la JVM, `testImplementation`, se ejecutan con `./gradlew :app:testDebugUnitTest`) y `app/src/androidTest` (pruebas instrumentadas en el emulador, `androidTestImplementation`, se ejecutan con `./gradlew :app:connectedDebugAndroidTest`). Nada de lo que está en `app/src/main` se ejecuta como prueba: allí `org.junit` ni siquiera está en el classpath. Comprueba que `app/build.gradle.kts` tiene, dentro de `dependencies { }`:
+>
+> ```kotlin
+> testImplementation(libs.junit)                         // ya lo trae la plantilla
+> testImplementation(libs.kotlinx.coroutines.test)       // catálogo del Módulo 0 (o la línea del Módulo 0, Tema 6)
+> androidTestImplementation(platform(libs.androidx.compose.bom))   // ya lo trae la plantilla
+> androidTestImplementation(libs.androidx.ui.test.junit4)          // ya lo trae la plantilla
+> debugImplementation(libs.androidx.ui.test.manifest)              // ya lo trae la plantilla
+> ```
+>
+> Los nombres de las líneas «de la plantilla» pueden variar ligeramente según tu versión de Android Studio; si falta alguna, añádela con el nombre que aparezca en tu `gradle/libs.versions.toml`.
 
-### Tema 1: Firma de la app · Avanzado · 40 min
+
+### Tema 1: Testing de ViewModels con fakes y runTest · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Generar un archivo keystore (`.jks`) real fuera del repositorio Git usando `keytool` con algoritmo RSA de 2048 bits.
-- Configurar `signingConfigs` en `app/build.gradle.kts` leyendo rutas y contraseñas desde variables de entorno para un build `release` seguro.
-- Explicar el modelo de dos claves de Play App Signing y por qué perder la clave original sin Play App Signing bloquea las actualizaciones futuras.
+- Escribir tests unitarios locales de un `ViewModel` en `app/src/test` usando un repositorio *fake* en memoria y `runTest` de `kotlinx-coroutines-test`.
+- Configurar `Dispatchers.setMain(UnconfinedTestDispatcher())` y `Dispatchers.resetMain()` para ejecutar corrutinas de `viewModelScope` en la JVM sin emulador.
+- Explicar por qué los tests con *fakes* son deterministas y órdenes de magnitud más rápidos que probar contra una API real.
 
-> **Problema real:** Un equipo publica la versión 1.0 de su app en Google Play firmada con un archivo `.jks` guardado en el portátil de un desarrollador que luego deja la empresa o formatea el disco. Al intentar subir la versión 1.1 con una nueva keystore, Google Play rechaza el artefacto porque el certificado no coincide y los usuarios no pueden actualizar sobre la instalación existente.
+> **Problema real:** Si tu única forma de verificar si `TareasViewModelConEstado` maneja bien la carga y los errores es compilar el APK, abrir el emulador y depender de un backend externo, las pruebas tardan minutos y fallan aleatoriamente cada vez que el servidor de pruebas se cae o cambia datos. Los tests locales con *fakes* y `runTest` validan tu lógica en milisegundos dentro de cada build o CI.
 
-> **Modelo mental:** En Android, la firma criptográfica es la identidad legal del paquete: el sistema operativo solo permite instalar una actualización sobre un `applicationId` existente si la firma coincide. Con Play App Signing, tu clave local es únicamente la "clave de subida" para autenticarte ante Google, mientras Google custodia la clave de firma definitiva en su infraestructura y permite restablecer la de subida si se pierde.
+> **Modelo mental:** Un test unitario de `ViewModel` coloca tu clase en un laboratorio aislado: reemplazas `Dispatchers.Main` (el hilo de Android que no existe en la JVM) por un `TestDispatcher`, sustituyes la red/base de datos por un *fake* en memoria que responde al instante, ejecutas la acción dentro de `runTest` y verificas el valor final del `StateFlow`.
 
 #### Glosario del tema
 
-- **Keystore (`.jks` / `.p12`)**
-  - **Definición técnica:** Almacén criptográfico protegido por contraseña que contiene uno o más pares de clave privada/pública y sus certificados X.509 asociados, identificados por un alias.
-  - **En palabras sencillas:** La caja fuerte donde guardas el sello digital que demuestra que tú eres el autor de la app.
-  - **Ejemplo:** `academia-upload.jks` con alias `subida` almacenado en `$HOME/claves-android/` y excluido en `.gitignore`.
-  - **Error típico:** Comitear el `.jks` o escribir `storePassword = "..."` en texto plano dentro de `build.gradle.kts`, exponiendo la clave en el historial de Git.
-
-- **Play App Signing**
-  - **Definición técnica:** Servicio gestionado de Google Play que separa la clave de subida (*upload key*) de la clave de firma de la app (*app signing key*), encargándose de firmar los APKs entregados a los dispositivos.
-  - **En palabras sencillas:** Google guarda tu sello definitivo en una bóveda y te da una llave reemplazable para subir versiones.
-  - **Ejemplo:** Subes `app-release.aab` firmado con tu clave de subida; Play verifica tu huella SHA-256 y vuelve a firmar los splits con la clave de la app.
-  - **Error típico:** Confundir la huella SHA-1/SHA-256 de la clave de subida con la de la clave de firma de Play al registrar APIs como Google Sign-In o Maps en producción.
-
-- **Huella digital SHA-256**
-  - **Definición técnica:** Resumen criptográfico de 256 bits derivado del certificado público del par de claves, usado para verificar identidad sin exponer la clave privada.
-  - **En palabras sencillas:** El código de identificación único del certificado que puedes comparar a simple vista.
-  - **Ejemplo:** Comparar la salida `SHA256:` de `keytool -printcert -jarfile app-release.aab` contra `keytool -list -v -keystore "$KEYSTORE_PATH"`.
-  - **Error típico:** Verificar solo que el build compiló sin comprobar que el `.aab` realmente se firmó con el alias `release` y no con el certificado `debug`.
+- **Fake (`TareaRepositoryFake`)**:
+  - **Definición técnica:** Implementación real y simplificada de una interfaz (`TareaRepository`) escrita en Kotlin ordinario que opera en memoria (por ejemplo, con `MutableStateFlow`) y respeta el mismo contrato que la implementación de producción.
+  - **En palabras sencillas:** Un doble de acción funcional de tu repositorio que guarda datos en memoria para que el test corra sin internet ni SQLite.
+  - **Ejemplo:** `class TareaRepositoryFake(datosIniciales: List<Tarea>) : TareaRepository`.
+  - **Error típico:** Hacer que el `ViewModel` dependa directamente de la clase concreta `TareaRepositoryImpl` en lugar de la interfaz `TareaRepository`, imposibilitando inyectar un *fake* en los tests.
+- **`runTest`**:
+  - **Definición técnica:** Constructor de corrutinas de `kotlinx-coroutines-test` que ejecuta pruebas suspendibles con tiempo virtual (avanza automáticamente llamadas a `delay(...)`) y verifica que no queden corrutinas hijas sin terminar.
+  - **En palabras sencillas:** El entorno de pruebas de corrutinas que hace que los `suspend` y los `delay` se ejecuten al instante y de forma determinista.
+  - **Ejemplo:** `@Test fun cargaTareasCorrectamente() = runTest { ... }`.
+  - **Error típico:** Usar `runBlocking` en lugar de `runTest`, lo que espera en tiempo real cualquier `delay(...)` y puede causar condiciones de carrera con dispatchers virtuales.
+- **`Dispatchers.setMain` / `resetMain`**:
+  - **Definición técnica:** Funciones de `kotlinx-coroutines-test` que reemplazan temporalmente `Dispatchers.Main` (usado por `viewModelScope`) por un `TestDispatcher` en tests JVM locales y restauran el estado original al finalizar.
+  - **En palabras sencillas:** El adaptador que simula el hilo principal de Android durante un test en tu computadora y lo limpia al terminar.
+  - **Ejemplo:** `@Before fun usarMainDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())` y `@After fun restaurarMain() = Dispatchers.resetMain()`.
+  - **Error típico:** Olvidar `Dispatchers.setMain(...)` al testear un `ViewModel` en `src/test`, lo que lanza `IllegalStateException: Module with the Main dispatcher had failed to initialize`.
 
 </details>
 
@@ -45,113 +57,127 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m10` · Archivo/entorno `app/src/test/kotlin/com/academia/android/TareasViewModelTest.kt` · Estado previo: arrancas limpio en `~/labs/android/m10` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/test/kotlin/com/academia/android`.
+
 ```
-┌── tu clave de subida (academia-upload.jks) ──┐
-│  firma el .aab que subes a Play Console          │
-└──────────┬─────────────────────────────┘
-           │ Play comprueba la clave de subida
-           ▼
-┌── Play App Signing (clave de firma de la app) ┐
-│  Google firma los APK que instalan los usuarios    │
-│  clave de subida perdida → restablecimiento        │
-└───────────────────────────────────────────┘
+┌── Test contra API real ────────────────────┐
+│ lento, depende de red, puede fallar por razones  │
+│ AJENAS a la lógica bajo prueba (servidor caído)     │
+└─────────────────────────────────────────┘
+┌── Test con TareaRepositoryFake ────────────┐
+│ milisegundos, determinista, solo falla si la        │
+│ LÓGICA del ViewModel tiene un bug real                 │
+└─────────────────────────────────────────┘
 ```
 
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p "$HOME/claves-android"                        # fuera del proyecto: nunca se sube a Git
-export KEYSTORE_PATH="$HOME/claves-android/academia-upload.jks"
-export KEYSTORE_PASSWORD="clave-de-prueba-academia"
-export KEY_PASSWORD="clave-de-prueba-academia"
-keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -alias subida \
-  -keyalg RSA -keysize 2048 -validity 10000 \
-  -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
-  -dname "CN=The Imperial Book, OU=Desarrollo, O=Academia, L=Ciudad, S=Estado, C=CL"
-# por si alguien copia una clave dentro del proyecto, que Git la ignore
-grep -qx '*.jks' .gitignore 2>/dev/null || echo '*.jks' >> .gitignore
+mkdir -p app/src/test/kotlin/com/academia/android
 ```
+
+Crea el archivo `app/src/test/kotlin/com/academia/android/TareasViewModelTest.kt`:
 
 ```kotlin
-android {
-    // ...lo que ya tienes...
-    signingConfigs {
-        create("release") {
-            storeFile = System.getenv("KEYSTORE_PATH")?.let { file(it) }
-            storePassword = System.getenv("KEYSTORE_PASSWORD")
-            keyAlias = "subida"
-            keyPassword = System.getenv("KEY_PASSWORD")
-        }
+package com.academia.android
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+
+// Fake del TareaRepository del Módulo 6; Tarea es la @Entity de Room de ese módulo
+class TareaRepositoryFake(datosIniciales: List<Tarea>) : TareaRepository {
+    override val tareas = MutableStateFlow(datosIniciales)
+    override suspend fun sincronizar() {
+        // fake en memoria: no hay ninguna API real que sincronizar
     }
-    buildTypes {
-        release {
-            // ...lo que ya tienes (isMinifyEnabled, proguardFiles)...
-            signingConfig = signingConfigs.getByName("release")
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TareasViewModelTest {
+    // viewModelScope usa Dispatchers.Main, que no existe en la JVM de las pruebas locales
+    @Before fun usarMainDePrueba() = Dispatchers.setMain(UnconfinedTestDispatcher())
+    @After fun restaurarMain() = Dispatchers.resetMain()
+
+    @Test
+    fun cargaTareasCorrectamente() = runTest {
+        val repo = TareaRepositoryFake(listOf(Tarea(id = "1", titulo = "Comprar leche", completada = false)))
+        // adapta el repositorio del Módulo 6 a la FuenteDeTareas que espera el ViewModel del Módulo 4
+        val fuente = object : FuenteDeTareas {
+            override suspend fun obtenerTareas() = repo.tareas.first().map { it.titulo }
         }
+        val viewModel = TareasViewModelConEstado(fuente)
+        viewModel.cargar()
+        assertEquals(EstadoUI.Exito(listOf("Comprar leche")), viewModel.estado.value)
     }
 }
 ```
 
 ```bash
-./gradlew :app:bundleRelease
-keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep "SHA256:"
+./gradlew :app:testDebugUnitTest --tests "com.academia.android.TareasViewModelTest"
 ```
 
-```bash
-keytool -list -v -keystore "$KEYSTORE_PATH" -alias subida -storepass "$KEYSTORE_PASSWORD" | grep "SHA256:"
-```
+La prueba termina en milisegundos porque `TareaRepositoryFake` responde en memoria, sin red ni base de datos. El
+informe de Gradle lo muestra: abre `app/build/reports/tests/testDebugUnitTest/index.html` y mira la columna de
+duración de `cargaTareasCorrectamente`.
 
-```bash
-keytool -list -v -keystore "$HOME/claves-android/otra.jks" -alias subida -storepass "otra-clave" | grep "SHA256:"
-keytool -list -v -keystore "$KEYSTORE_PATH" -alias subida -storepass "$KEYSTORE_PASSWORD" | grep "SHA256:"
-```
-
-> **Trampa común:** Usar `file(System.getenv("KEYSTORE_PATH"))` sin manejo de nulos hace que cualquier sincronización de Gradle en una máquina local sin esa variable (por ejemplo, al abrir el proyecto en otro equipo) falle con `NullPointerException`. Usa el operador seguro `?.let { file(it) }` como en el bloque anterior y valida las variables solo en la tarea de release en CI.
+> **Trampa común:** Usar `UnconfinedTestDispatcher()` cuando necesitas verificar estados intermedios (como comprobar que `estado.value` pasó por `EstadoUI.Cargando` antes de llegar a `EstadoUI.Exito`). `UnconfinedTestDispatcher` ejecuta las corrutinas ansiosamente (*eagerly*) hasta el primer punto de suspensión real; para inspeccionar estados intermedios usa `StandardTestDispatcher()` junto con `advanceUntilIdle()`.
 
 #### Ejercicio verificable 1
-Ejecutas `./gradlew :app:bundleRelease` tras exportar `KEYSTORE_PATH`, `KEYSTORE_PASSWORD` y `KEY_PASSWORD`, y luego comparas la huella `SHA256:` del `.aab` con la de tu keystore. Si otro desarrollador genera una segunda keystore `otra.jks` con exactamente el mismo `-alias subida` y el mismo `-dname`, ¿producirá la misma huella SHA-256 o será rechazada al intentar actualizar la app en Play?
+Si eliminas las líneas `@Before fun usarMainDePrueba()` y `@After fun restaurarMain()` de `TareasViewModelTest` y ejecutas `./gradlew :app:testDebugUnitTest`, ¿por qué falla la prueba incluso si `TareaRepositoryFake` no usa Android?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Cada invocación de `keytool -genkeypair` genera un par de claves RSA criptográficamente distinto al azar, incluso si el alias, la contraseña y el Distinguished Name (`-dname`) son idénticos. Por eso la huella `SHA256:` del certificado será completamente diferente y Google Play rechazará el `.aab` firmado con `otra.jks` salvo que se tramite un restablecimiento oficial de la clave de subida en Play Console.
+Porque `TareasViewModelConEstado.cargar()` lanza su corrutina en `viewModelScope`, el cual usa `Dispatchers.Main.immediate` internamente. En las pruebas unitarias locales (`app/src/test`), el código corre sobre la JVM de escritorio donde no existe el `Looper` principal de Android, por lo que sin `Dispatchers.setMain(...)` falla con `Module with the Main dispatcher had failed to initialize`.
 
 </details>
 
-**Respuesta esperada:** La huella SHA-256 será distinta porque el par de claves RSA se genera aleatoriamente; Play Console rechazará el artefacto hasta que se firme con la keystore original o se restablezca la clave de subida mediante Play App Signing.
+**Respuesta esperada:** Falla porque `viewModelScope` utiliza `Dispatchers.Main`, el cual no existe en la JVM local de `src/test` a menos que se reemplace con `Dispatchers.setMain(...)`.
 
 </details>
 
-### Tema 2: App Bundle vs APK · Avanzado · 40 min
+### Tema 2: Compose UI Testing · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Explicar por qué Google Play exige Android App Bundle (`.aab`) en lugar de un APK universal para nuevas publicaciones.
-- Describir cómo Dynamic Delivery genera Split APKs específicos por arquitectura de CPU (ABI), densidad de pantalla e idioma.
-- Cuantificar la reducción real de tamaño de descarga que obtiene un usuario final frente a un paquete universal.
+- Escribir un test instrumentado de Jetpack Compose con `createComposeRule()` para montar un composable aislado y verificar lo que se renderiza en pantalla.
+- Explicar qué es el árbol semántico (*Semantics Tree*) y cómo los *finders* (`onNodeWithText`, `onNodeWithTag`) y *assertions* (`assertIsDisplayed`) interactúan con él.
+- Diferenciar qué valida un test de `ViewModel` frente a qué valida un test de Compose UI.
 
-> **Problema real:** Una app Android con soporte para español, inglés y portugués, recursos gráficos para `hdpi`/`xhdpi`/`xxhdpi` y librerías nativas para `arm64-v8a` y `armeabi-v7a` crece rápidamente por encima de los 80 MB si se empaqueta en un APK universal. En redes móviles con datos limitados, cada megabyte innecesario aumenta la tasa de abandono antes de completar la instalación.
+> **Problema real:** Un `ViewModel` puede emitir `EstadoUI.Exito(listOf("Comprar leche"))` con un test unitario en verde, pero si un bug en el composable oculta el texto por un `if` invertido, un color idéntico al fondo o un recorte de layout, el usuario verá una pantalla rota. Los tests de Compose UI verifican que el estado realmente se traduzca en elementos visibles e interactivos.
 
-> **Modelo mental:** Un `.aab` no es un instalador ejecutable para un teléfono: es un formato de publicación estructurado que entrega a Google Play los módulos y recursos por separado para que la tienda ensamble a medida el conjunto mínimo de Split APKs que necesita cada dispositivo concreto.
-
-#### REGLA PRÁCTICA
-Para publicar en Google Play, sube siempre el App Bundle (`.aab`), nunca un APK universal: Play genera y firma por ti los APKs optimizados por idioma, densidad de pantalla y arquitectura de CPU, así que cada usuario descarga solo los recursos que su dispositivo necesita, no los de los tres idiomas y las tres densidades que el APK universal empaqueta para todos.
+> **Modelo mental:** Compose mantiene en paralelo al árbol visual un **árbol semántico** que describe cada nodo para accesibilidad y testing (texto, etiquetas `testTag`, acciones de clic, estado marcado). `createComposeRule()` monta tu composable en un contenedor mínimo y te permite consultar ese árbol semántico con tres pasos: *Finder* (encontrar nodo) -> *Action* (opcional, tocar/escribir) -> *Assertion* (comprobar).
 
 #### Glosario del tema
 
-- **Android App Bundle (`.aab`)**
-  - **Definición técnica:** Formato de publicación que empaqueta código compilado, recursos y manifiestos organizados por módulo, difiriendo la generación y firma de los APKs finales a Google Play.
-  - **En palabras sencillas:** El paquete maestro que subes a la tienda para que esta corte y entregue solo las piezas necesarias a cada teléfono.
-  - **Ejemplo:** `app/build/outputs/bundle/release/app-release.aab` generado por `./gradlew :app:bundleRelease`.
-  - **Error típico:** Intentar instalar un archivo `.aab` directamente con `adb install app-release.aab` sin convertirlo primero a APKs con `bundletool`.
-
-- **Split APKs (Configuration APKs)**
-  - **Definición técnica:** Conjunto de paquetes parciales generados a partir de un `.aab` (un APK base más APKs de configuración para ABI, densidad de pantalla e idioma) que Android instala de forma atómica.
-  - **En palabras sencillas:** Las piezas exactas de tu app que corresponden al idioma, pantalla y procesador del usuario.
-  - **Ejemplo:** Un teléfono ARM64 en español con pantalla `xxhdpi` descarga `base.apk` + `config.arm64_v8a.apk` + `config.es.apk` + `config.xxhdpi.apk`.
-  - **Error típico:** Asumir que todos los idiomas están presentes en el dispositivo tras instalar desde Play y cambiar de idioma en tiempo de ejecución sin usar `Play Core` / `AppCompatDelegate.setApplicationLocales` o deshabilitar el split de idioma cuando el caso de uso lo exige.
+- **`createComposeRule()`**:
+  - **Definición técnica:** Regla JUnit (`ComposeContentTestRule`) de `androidx.compose.ui.test.junit4` que provee `setContent { ... }` y sincronización automática del reloj de Compose para probar composables aislados sin lanzar la `MainActivity` completa.
+  - **En palabras sencillas:** Un escenario vacío de pruebas donde montas un solo botón o tarjeta para comprobar cómo se ve y reacciona.
+  - **Ejemplo:** `@get:Rule val composeTestRule = createComposeRule()`.
+  - **Error típico:** Escribir `@Rule` en lugar de `@get:Rule` en Kotlin, provocando `ValidationError: The @Rule 'composeTestRule' must be public` porque Kotlin aplica `@Rule` al campo privado en vez del getter.
+- **Árbol semántico (*Semantics Tree*)**:
+  - **Definición técnica:** Representación paralela a la jerarquía de composición que expone propiedades semánticas (`Text`, `ContentDescription`, `TestTag`, `OnClick`) consumidas tanto por TalkBack como por `ComposeTestRule`.
+  - **En palabras sencillas:** La ficha descriptiva de cada elemento en pantalla que leen tanto los lectores de pantalla como tus tests de UI.
+  - **Ejemplo:** `composeTestRule.onNodeWithText("Comprar leche").assertIsDisplayed()`.
+  - **Error típico:** Buscar textos traducibles que cambian por idioma o formato en tests frágiles cuando el nodo podría identificarse de forma estable con `Modifier.testTag("...")` o recursos string.
+- **Sincronización automática de Compose Test**:
+  - **Definición técnica:** Mecanismo mediante el cual `ComposeTestRule` espera automáticamente a que terminen recomposiciones pendientes y animaciones antes de evaluar cada *assertion*.
+  - **En palabras sencillas:** El test espera solo a que Compose termine de redibujar, sin que tengas que meter `Thread.sleep(1000)`.
+  - **Ejemplo:** Tras `performClick()`, `assertIsDisplayed()` espera a que Compose recomponga el nuevo estado antes de comprobar.
+  - **Error típico:** Insertar `Thread.sleep(...)` dentro de tests de Compose UI, volviéndolos lentos e inestables (*flaky*) en CI.
 
 </details>
 
@@ -159,176 +185,191 @@ Para publicar en Google Play, sube siempre el App Bundle (`.aab`), nunca un APK 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m10` · Archivo/entorno `app/src/androidTest/kotlin/com/academia/android/TarjetaTareaUiTest.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m10` · Ejecución: `mkdir -p app/src/androidTest/kotlin/com/academia/android`.
+
 ```
-┌── app-release.aab (UN único artefacto) ──────┐
-└──────────┬─────────────────────────────┘
-           │ Google Play genera automáticamente
-     ┌─────┼──────────┬──────────────┐
-     ▼                 ▼               ▼
-APK (ARM64,      APK (x86,        APK (ARM64,
- español,          inglés,          portugués,
- xxhdpi)           hdpi)            xhdpi)
-```
-
-```bash
-# modela lo que Gradle produciría con ./gradlew bundleRelease, antes de medir el efecto real
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app/src
-mkdir -p simulacion-bundle/recursos-es simulacion-bundle/recursos-en simulacion-bundle/recursos-pt
-# genera contenido real (no solo metadatos) para medir tamaño real en disco
-for idioma in es en pt; do
-  head -c $((50 * 1024)) /dev/urandom > "simulacion-bundle/recursos-$idioma/strings.dat"
-done
-cat simulacion-bundle/recursos-es/strings.dat simulacion-bundle/recursos-en/strings.dat simulacion-bundle/recursos-pt/strings.dat > simulacion-bundle/apk-universal-simulado.dat
-ls -la simulacion-bundle/*.dat simulacion-bundle/recursos-*/*.dat
-```
-
-```bash
-./gradlew assembleDebug
-./gradlew test
-```
-
-```bash
-tamano_universal=$(stat -c%s simulacion-bundle/apk-universal-simulado.dat 2>/dev/null || stat -f%z simulacion-bundle/apk-universal-simulado.dat)
-tamano_optimizado=$(stat -c%s simulacion-bundle/recursos-es/strings.dat 2>/dev/null || stat -f%z simulacion-bundle/recursos-es/strings.dat)
-echo "tamaño del 'APK universal' (los 3 idiomas): $tamano_universal bytes"
-echo "tamaño del 'APK optimizado' (solo español, generado por Play): $tamano_optimizado bytes"
-awk -v u="$tamano_universal" -v o="$tamano_optimizado" 'BEGIN { printf "reducción real: %.1f%%\n", (1 - o/u) * 100 }'
-```
-
-> **Trampa común:** Probar únicamente el build `assembleDebug` y subir el `.aab` a producción sin verificarlo localmente con `bundletool build-apks` e `install-apks`. Los problemas de recursos faltantes por split de densidad o idioma, o de reglas R8 sobre clases cargadas por reflexión, solo se manifiestan al instalar los Split APKs reales generados desde el bundle.
-
-#### Ejercicio verificable 2
-En la simulación anterior se crean tres archivos de recursos de 50 KiB (`es`, `en`, `pt`). ¿Qué tamaño exacto en bytes reportará el APK universal simulado, qué tamaño el APK optimizado para español y qué porcentaje de reducción imprimirá `awk`? ¿Por qué este mismo principio escala aún más cuando incluyes librerías nativas `.so`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Cada archivo tiene `50 * 1024 = 51200` bytes. Al concatenar los tres idiomas, `apk-universal-simulado.dat` pesa `153600` bytes, mientras `recursos-es/strings.dat` pesa `51200` bytes. El cálculo `(1 - 51200/153600) * 100` arroja exactamente `66.7%` de reducción. Con librerías nativas (`.so` para `arm64-v8a`, `armeabi-v7a`, `x86_64`), el ahorro en megabytes es mucho mayor porque cada arquitectura duplica binarios pesados que un dispositivo nunca ejecutará.
-
-</details>
-
-**Respuesta esperada:** Universal = `153600` bytes, optimizado = `51200` bytes, reducción = `66.7%`; con librerías nativas el ahorro crece aún más porque cada dispositivo solo descarga los binarios de su propia arquitectura de CPU.
-
-</details>
-
-### Tema 3: Versionado, tracks y políticas · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Distinguir el rol técnico de `versionCode` (entero estrictamente creciente) frente a `versionName` (cadena legible para el usuario con versionado semántico).
-- Diseñar un flujo de promoción progresiva a través de los tracks de Google Play Console (pruebas internas, cerradas, abiertas y producción).
-- Validar automáticamente el esquema de versionado antes de subir un release para evitar rechazos en Play Console.
-
-> **Problema real:** Un equipo lanza un hotfix urgente en producción directamente sin pasar por pruebas internas ni cerradas, y además intenta subir el `.aab` manteniendo el mismo `versionCode = 12` de la versión anterior porque "solo era un arreglo pequeño". Google Play bloquea la subida por `versionCode` duplicado y, al reintentar sin validación previa, el hotfix introduce un crash para el 100 % de los usuarios.
-
-> **Modelo mental:** `versionCode` es el reloj monotónico que Android y Play usan para decidir si una compilación es más reciente que otra; `versionName` es la etiqueta comercial para humanos. Los tracks de Play Console funcionan como compuertas de riesgo: promueves exactamente el mismo artefacto `.aab` ya firmado y probado de un anillo pequeño a uno mayor, en lugar de recompilar desde cero para producción.
-
-#### Glosario del tema
-
-- **`versionCode`**
-  - **Definición técnica:** Entero positivo (`Int`) en `defaultConfig` que Android y Google Play comparan numéricamente para determinar elegibilidad de actualización y evitar degradaciones (*downgrades*).
-  - **En palabras sencillas:** El número de serie interno que siempre debe subir en cada nueva entrega.
-  - **Ejemplo:** Pasar de `versionCode = 12` a `versionCode = 13` en un hotfix `1.3.1`.
-  - **Error típico:** Intentar reutilizar el mismo `versionCode` tras corregir un bug en un track interno o decrementarlo al hacer rollback (Play exige publicar un `versionCode` superior).
-
-- **`versionName`**
-  - **Definición técnica:** Cadena arbitraria (`String`) mostrada en Google Play y en los ajustes del sistema; por convención sigue SemVer (`MAJOR.MINOR.PATCH`).
-  - **En palabras sencillas:** El nombre público de la versión que ven los usuarios.
-  - **Ejemplo:** `"1.3.0"` para una nueva funcionalidad compatible hacia atrás, `"1.3.1"` para corrección de errores.
-  - **Error típico:** Usar `versionName` para lógica de migración o comparación de versiones con orden lexicográfico (donde `"1.10.0"` sería menor que `"1.2.0"`).
-
-- **Tracks de lanzamiento (*Release Tracks*)**
-  - **Definición técnica:** Canales escalonados en Play Console (Pruebas internas, Pruebas cerradas, Pruebas abiertas y Producción con *staged rollout*) que controlan la audiencia y el tiempo de revisión de un mismo App Bundle.
-  - **En palabras sencillas:** Las etapas de prueba por las que pasa tu app antes de llegar a todos los usuarios.
-  - **Ejemplo:** Subir `versionCode = 13` a Pruebas internas (disponible en minutos para QA), promoverlo a Pruebas cerradas y luego a Producción al 10 % inicial.
-  - **Error típico:** Subir un artefacto distinto a producción en lugar de promover el `.aab` ya validado en el track anterior, rompiendo la trazabilidad de lo probado.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```
-┌── versionCode: 11 → 12 → 13 ── entero, SIEMPRE incremental, uso interno de Play ┐
-└─────────────────────────────────────────────────────────┘
-┌── versionName: "1.2.0" → "1.3.0" ── string semver, visible al usuario ────────┐
-└─────────────────────────────────────────────────────────┘
-┌── Pruebas internas → Pruebas cerradas → Pruebas abiertas → Producción ────────┐
-└─────────────────────────────────────────────────────────┘
+┌── Test de ViewModel ──────────────────────┐
+│ viewModel.estado.value == Exito(datos correctos) │
+│ (verifica SOLO el estado interno)                    │
+└─────────────────────────────────────────┘
+┌── Test de Compose UI ─────────────────────┐
+│ onNodeWithText("Comprar leche").assertIsDisplayed() │
+│ (verifica lo que el USUARIO efectivamente ve)         │
+└─────────────────────────────────────────┘
 ```
 
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app
+mkdir -p app/src/androidTest/kotlin/com/academia/android
 ```
 
-Crea el archivo `app/build.gradle.kts.fragmento-version`:
+Crea el archivo `app/src/androidTest/kotlin/com/academia/android/TarjetaTareaUiTest.kt`:
 
-```text
-android {
-    defaultConfig {
-        versionCode = 12
-        versionName = "1.3.0"
+```kotlin
+package com.academia.android
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import org.junit.Rule
+import org.junit.Test
+
+class TarjetaTareaUiTest {
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    @Test
+    fun muestraElTituloDeLaTarea() {
+        composeTestRule.setContent { TarjetaTarea(titulo = "Comprar leche", completada = false) }
+        composeTestRule.onNodeWithText("Comprar leche").assertIsDisplayed()
     }
 }
 ```
 
 ```bash
-version_code=$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts.fragmento-version | grep -oE '[0-9]+')
-version_name=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts.fragmento-version | sed -E 's/versionName = "(.*)"/\1/')
-echo "versionCode actual: $version_code"
-echo "versionName actual: $version_name"
-if [[ "$version_name" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "versionName sigue semver correctamente (MAJOR.MINOR.PATCH)"
-else
-  echo "versionName NO sigue MAJOR.MINOR.PATCH" >&2
-  exit 1
-fi
+./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="com.academia.android.TarjetaTareaUiTest"
 ```
 
-```bash
-./gradlew assembleDebug
-./gradlew test
-```
+> **Trampa común:** Olvidar `debugImplementation(libs.androidx.ui.test.manifest)` en `app/build.gradle.kts`. `createComposeRule()` necesita una `ComponentActivity` de prueba registrada en el manifiesto de debug para hospedar `setContent { ... }`; sin esa dependencia, el test falla al arrancar con `ActivityNotFoundException`.
 
-```bash
-releases_ya_publicados=(10 11 12)  # versionCode ya subidos a Play
-
-play_console_acepta_upload() {
-  local nuevo_version_code="$1"
-  local ultimo_publicado=0
-  for vc in "${releases_ya_publicados[@]}"; do
-    (( vc > ultimo_publicado )) && ultimo_publicado=$vc
-  done
-  (( nuevo_version_code > ultimo_publicado ))
-}
-
-for candidato in 12 13 5; do
-  if play_console_acepta_upload "$candidato"; then
-    echo "versionCode $candidato: ACEPTADO"
-  else
-    echo "versionCode $candidato: RECHAZADO"
-  fi
-done
-```
-
-> **Trampa común:** Olvidar cumplir los requisitos de políticas de Play Console antes de promover a producción —como `targetSdk` vigente, declaración de seguridad de datos (*Data Safety*), permisos sensibles justificados o el requisito de pruebas cerradas en cuentas personales nuevas— provoca rechazos en revisión aunque el `versionCode` y la firma sean válidos.
-
-#### Ejercicio verificable 3
-Si el último artefacto publicado en Play Console tiene `versionCode = 12` y `versionName = "1.3.0"`, ¿qué resultado devuelve el script `play_console_acepta_upload` para los candidatos `12`, `13` y `5`? Y si detectas un fallo crítico en la versión `13` ya desplegada al 10 % en producción, ¿cuál es la forma correcta de revertir o corregir el despliegue?
+#### Ejercicio verificable 2
+En `TarjetaTareaUiTest`, ¿qué diferencia existe entre `onNodeWithText("Comprar leche").assertExists()` y `onNodeWithText("Comprar leche").assertIsDisplayed()` si la tarjeta está fuera de la pantalla (por ejemplo, al final de una `LazyColumn` sin hacer scroll)?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-El script imprime `RECHAZADO` para `12` (igual al máximo publicado), `ACEPTADO` para `13` (estrictamente mayor que `12`) y `RECHAZADO` para `5` (menor que `12`). Si `13` falla al 10 % en producción, primero detienes el *staged rollout* en Play Console para impedir que llegue al 90 % restante y, para corregir a los usuarios ya afectados, publicas un nuevo `.aab` con `versionCode = 14` (nunca puedes bajar de nuevo a `12`).
+`assertExists()` comprueba únicamente que el nodo existe en el árbol semántico (incluso si está oculto o recortado fuera de los límites visibles), mientras que `assertIsDisplayed()` verifica además que al menos una parte del nodo es efectivamente visible dentro del viewport actual de la pantalla. Si el elemento está fuera de vista, `assertIsDisplayed()` falla aunque `assertExists()` pudiera pasar.
 
 </details>
 
-**Respuesta esperada:** `12` RECHAZADO, `13` ACEPTADO, `5` RECHAZADO; ante un fallo en producción al 10 %, se detiene el despliegue gradual y se publica una corrección con `versionCode = 14` (siempre incremental).
+**Respuesta esperada:** `assertExists()` solo valida que el nodo esté en el árbol semántico, mientras que `assertIsDisplayed()` verifica además que sea visible en pantalla dentro del área mostrada al usuario.
 
 </details>
+
+### Tema 3: Testing end-to-end con Activity real, y fakes vs mocks · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Implementar un test end-to-end (E2E) en Jetpack Compose con `createAndroidComposeRule<MainActivity>()` que recorra un flujo completo entre múltiples pantallas.
+- Explicar qué defectos de integración detecta un test E2E (navegación, inyección de dependencias, cableado real) que ni un test de `ViewModel` ni un test de composable aislado detectan.
+- Decidir con criterio técnico cuándo escribir un *fake* en Kotlin frente a cuándo usar un *mock*.
+
+> **Problema real:** Puedes tener 100 % de cobertura en los tests de `ViewModel` y en cada pantalla por separado, y aun así romper producción porque el botón `"boton_agregar"` olvidó invocar `navController.navigate(...)` o porque una ruta del `NavHost` está mal cableada. Un test E2E con `createAndroidComposeRule<MainActivity>()` valida que toda la app conectada de punta a punta realmente complete el flujo crítico del usuario.
+
+> **Modelo mental:** Piensa en la pirámide de pruebas de Android: muchos tests unitarios rápidos de `ViewModel` en la base (con *fakes*), tests medianos de Compose UI aislado en el medio (`createComposeRule()`), y unos pocos tests E2E críticos en la cima (`createAndroidComposeRule<MainActivity>()`) que recorren el camino real del usuario de principio a fin.
+
+#### LA ANALOGÍA
+**Conceptos clave:** validación de flujos completos de usuario lanzando la Activity real, código Kotlin ordinario frente a proxies generados.
+
+`createAndroidComposeRule<ComponentActivity>()` —a diferencia de `createComposeRule()` del Tema 2, que monta un único composable aislado con `setContent`— lanza la Activity real de la app con su `NavHost` y todas sus pantallas activas, permitiendo que un mismo test navegue de una pantalla a otra exactamente como lo haría un usuario real, usando los mismos finders de Compose (`onNodeWithTag`, `onNodeWithText`) ya vistos en el Tema 2, ahora contra la app completa en vez de un composable suelto. Esta app es 100% Jetpack Compose, sin ninguna View clásica ni layout XML, por lo que Espresso (diseñado para localizar Views por `R.id`) no tiene ningún nodo que encontrar aquí; `ComposeTestRule` es la única herramienta que puede recorrer el árbol semántico de Compose, tanto para un composable aislado (Tema 2) como para la app completa (este Tema). Preferir un fake (código Kotlin ordinario) sobre un mock (un proxy generado dinámicamente por Mockito) es apropiado cuando se quiere una implementación reutilizable con comportamiento consistente; un mock es más conveniente para verificar interacciones puntuales muy específicas.
+
+**Analogía:** un test de Compose UI aislado (Tema 2) es como inspeccionar una única pieza recién fabricada; un test end-to-end con la Activity real es como un inspector de calidad que recorre el proceso completo de fabricación de principio a fin, verificando el producto final tal como llega al cliente. Un fake es como un modelo de práctica funcional reutilizable en múltiples ejercicios; un mock es una simulación puntual configurada para verificar un único gesto específico.
+
+**Diagrama:**
+
+```
+┌── Test de ViewModel ──────────────────────────┐  verifica la lógica de estado aislada
+├── Test de Compose UI, Tema 2 (setContent) ─────┤  verifica un único composable aislado
+└── Test E2E, createAndroidComposeRule (Activity)─┘  verifica el flujo COMPLETO, múltiples pantallas
+
+┌── Fake (código Kotlin ordinario) ──┐  reutilizable, comportamiento consistente
+└── Mock (proxy generado, Mockito) ──┘  verificación puntual de interacciones específicas
+```
+
+#### REGLA PRÁCTICA
+Prefiere un fake por defecto: es código Kotlin reutilizable con comportamiento consistente entre tests. Recurre a un mock solo cuando lo que quieres verificar es una interacción puntual muy específica (que se llamó un método exacto, con esos argumentos exactos, esa cantidad de veces) y no el comportamiento general del colaborador.
+
+#### Glosario del tema
+
+- **`createAndroidComposeRule<MainActivity>()`**:
+  - **Definición técnica:** Regla JUnit (`AndroidComposeTestRule`) que inicia la `Activity` real de producción con su grafo de navegación, tema y dependencias, permitiendo interactuar con toda la app mediante el árbol semántico de Compose.
+  - **En palabras sencillas:** Arranca tu app de verdad en el emulador y deja que el test pulse botones y navegue entre pantallas igual que un usuario.
+  - **Ejemplo:** `@get:Rule val compose = createAndroidComposeRule<MainActivity>()`.
+  - **Error típico:** Intentar llamar `compose.setContent { ... }` sobre `createAndroidComposeRule<MainActivity>()` cuando `MainActivity.onCreate` ya llamó a `setContent`, provocando `IllegalStateException: Cannot set content twice`.
+- **`Modifier.testTag(...)` y `onNodeWithTag`**:
+  - **Definición técnica:** Propiedad semántica de Compose que asigna un identificador estable independiente del texto traducido para localizar nodos en tests con `onNodeWithTag("...")`.
+  - **En palabras sencillas:** Una etiqueta interna invisible para el usuario que le dice al test exactamente qué botón o campo tocar.
+  - **Ejemplo:** `Button(modifier = Modifier.testTag("boton_guardar"), ...) { ... }` verificado con `compose.onNodeWithTag("boton_guardar").performClick()`.
+  - **Error típico:** Abusar de `testTag` cuando el nodo ya tiene un texto o `contentDescription` accesible claro, perdiendo la oportunidad de validar también la accesibilidad en el mismo test.
+- **Fake vs. Mock**:
+  - **Definición técnica:** Un *fake* es una implementación funcional ligera en memoria que verifica estado/comportamiento; un *mock* es un doble programable (ej. MockK/Mockito) que verifica expectativas de invocación (*behavior verification*).
+  - **En palabras sencillas:** El *fake* funciona de verdad en memoria; el *mock* finge respuestas y vigila exactamente qué método llamaste.
+  - **Ejemplo:** `TareaRepositoryFake` para tests de `ViewModel` frente a un mock de `AnalyticsTracker` para comprobar que `track("tarea_creada")` se llamó exactamente una vez.
+  - **Error típico:** Mockear cada método interno de un repositorio con `every { ... } returns ...` en 20 tests distintos: al refactorizar un detalle interno del repositorio, todos los tests se rompen aunque el comportamiento siga siendo correcto.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m10` · Archivo/entorno `app/src/androidTest/kotlin/com/academia/android/FlujoCrearTareaTest.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m10` · Ejecución: `mkdir -p app/src/androidTest/kotlin/com/academia/android`.
+
+```
+┌── Test de ViewModel ──────────────────────────┐  verifica la lógica de estado aislada
+├── Test de Compose UI, Tema 2 (setContent) ─────┤  verifica un único composable aislado
+└── Test E2E, createAndroidComposeRule (Activity)─┘  verifica el flujo COMPLETO, múltiples pantallas
+
+┌── Fake (código Kotlin ordinario) ──┐  reutilizable, comportamiento consistente
+└── Mock (proxy generado, Mockito) ──┘  verificación puntual de interacciones específicas
+```
+
+```bash
+# Este test instrumentado lanza la Activity real y navega la app completa con finders de Compose
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+mkdir -p app/src/androidTest/kotlin/com/academia/android
+```
+
+Crea el archivo `app/src/androidTest/kotlin/com/academia/android/FlujoCrearTareaTest.kt`:
+
+```kotlin
+package com.academia.android
+
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import org.junit.Rule
+import org.junit.Test
+
+class FlujoCrearTareaTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>() // lanza la MainActivity de la app, no un composable aislado
+
+    @Test
+    fun creaUnaTareaYLaVeEnLaLista() {
+        compose.onNodeWithTag("boton_agregar").performClick()
+        compose.onNodeWithTag("campo_titulo").performTextInput("Nueva tarea")
+        compose.onNodeWithTag("boton_guardar").performClick()
+        compose.onNodeWithText("Nueva tarea").assertExists()
+    }
+}
+```
+
+```bash
+./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="com.academia.android.FlujoCrearTareaTest"
+```
+
+> **Trampa común:** Escribir docenas de tests E2E lentos para cada caso borde (validaciones de strings, códigos HTTP 404/500) en lugar de cubrir esos casos con tests unitarios de `ViewModel` y reservar `createAndroidComposeRule<MainActivity>()` para los flujos críticos de punta a punta. Una suite E2E sobredimensionada tarda demasiado y genera falsos negativos en CI.
+
+#### Ejercicio verificable 3
+Necesitas verificar dos cosas distintas: (A) que `TareasViewModel` actualiza correctamente su lista al crear y filtrar tareas en 10 escenarios diferentes, y (B) que al crear una tarea se envió exactamente una llamada a `AnalyticsLogger.registrarEvento("tarea_creada")`. ¿En cuál caso elegirías un *fake* y en cuál un *mock*, y por qué?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Para **(A)** conviene un **fake** (`TareaRepositoryFake`) porque ofrece comportamiento real y consistente en memoria reutilizable en los 10 tests, verificando el estado resultante sin acoplarse a llamadas internas. Para **(B)** conviene un **mock** (o *spy*) de `AnalyticsLogger`, porque un servicio de analítica no tiene estado observable que consultar: lo único que necesitas verificar es la interacción puntual de que `registrarEvento("tarea_creada")` se invocó una vez con ese argumento exacto.
+
+</details>
+
+**Respuesta esperada:** Un **fake** para (A) porque modela estado y comportamiento reutilizable sin acoplarse a detalles internos, y un **mock** para (B) porque solo necesitas verificar una interacción puntual (`registrarEvento("tarea_creada")`).
+
+</details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de tests: ViewModel con coroutines test + al menos un test de Compose UI* en `~/labs/android/m10`. En el [Módulo 11: Performance y UX](/curso/android/11) tomarás exactamente esta base para construir **Performance, Material 3 y accesibilidad**.

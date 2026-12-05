@@ -9,6 +9,8 @@ Sistemas mecánicos, motores, hornos y tanques se describen con las mismas ecuac
 - Modelar sistemas térmicos e hidráulicos de primer orden.
 - Usar las analogías entre dominios.
 
+> **De dónde venimos:** En el [Módulo 7: Circuitos y op-amps](/curso/control-1/7) cerraste *Función de transferencia del circuito del Parcial 1 resuelta*. Ahora abres `~/labs/control-1/m8` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Modelado de sistemas físicos**.
+
 ## Aprende construyendo
 
 ### Tema 1: Mecánico de traslación · Avanzado · 40 min
@@ -55,6 +57,9 @@ En estado estacionario (\(s \to 0\)), la masa queda quieta (\(\dot x = \ddot x =
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m8` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import sqrt, Rational, N
@@ -146,6 +151,9 @@ Si la variable controlada es la **velocidad angular** \(\omega(t) = \dot\theta(t
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m8` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import sqrt, Rational, N
@@ -230,6 +238,9 @@ Y la de posición angular añade un integrador puro: \(\frac{\Theta(s)}{V_a(s)} 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m8` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import symbols, solve, N
@@ -313,6 +324,9 @@ En ambos casos, el sistema no oscila por sí solo: responde exponencialmente con
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m8` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import symbols
@@ -394,6 +408,9 @@ Así, en un RLC serie, \(\omega_n = \sqrt{\frac{1/C}{L}} = \frac{1}{\sqrt{LC}}\)
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/control-1/m8` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import sqrt, Rational, N
@@ -504,6 +521,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m8` · Archivo/entorno `rlc_dos_fuentes.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/control-1/m8` · Ejecución: `python3 rlc_dos_fuentes.py`.
+
 **Archivo:** `rlc_dos_fuentes.py`
 
 ```python
@@ -554,3 +574,4 @@ Como \(0 < \zeta < 1\), el sistema es **subamortiguado**.
 
 </details>
 
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Modelo de un sistema físico con su G(s) y su respuesta* en `~/labs/control-1/m8`. En el [Módulo 9: Linealización](/curso/control-1/9) tomarás exactamente esta base para construir **Linealización**.

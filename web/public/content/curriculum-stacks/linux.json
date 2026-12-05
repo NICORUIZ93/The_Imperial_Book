@@ -6,125 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 11,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Sistema de archivos y permisos (chmod/chown)",
+     "title": "El shell, rutas absolutas y relativas y navegación básica",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-sistema-de-archivos-y-permisos-chmod-chown"
+      "fragment": "tema-1-el-shell-rutas-absolutas-y-relativas-y-navegacion-basica"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Procesos, señales y jobs en segundo plano",
+     "title": "Crear, copiar, mover y borrar archivos y carpetas sin accidentes",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-procesos-senales-y-jobs-en-segundo-plano"
+      "fragment": "tema-2-crear-copiar-mover-y-borrar-archivos-y-carpetas-sin-accidentes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pipes, redirección y filtros (grep, awk, sed)",
+     "title": "Leer archivos y buscar ayuda real con `man`, `--help` y `less`",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-pipes-redireccion-y-filtros-grep-awk-sed"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Variables de entorno y scripts bash robustos (set -euo pipefail)",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-variables-de-entorno-y-scripts-bash-robustos-set-euo-pipefail"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Cron y tareas programadas",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-cron-y-tareas-programadas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Hardening básico — SSH sin contraseña, firewalls, SELinux/AppArmor",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-hardening-basico-ssh-sin-contrasena-firewalls-selinux-apparmor"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Redes — modelo OSI, TCP/IP, DNS y balanceadores de carga",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 7,
-      "fragment": "tema-7-redes-modelo-osi-tcp-ip-dns-y-balanceadores-de-carga"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Cultura DevOps y el ciclo Plan→Code→Build→Test→Release→Deploy→Operate→Monitor",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 8,
-      "fragment": "tema-8-cultura-devops-y-el-ciclo-plan-code-build-test-release-deploy-operate-monitor"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "NGINX y proxies desde cero",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 9,
-      "fragment": "tema-9-nginx-y-proxies-desde-cero"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Usuarios, grupos, permisos compartidos y sudo con mínimo privilegio",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 10,
-      "fragment": "tema-10-usuarios-grupos-permisos-compartidos-y-sudo-con-minimo-privilegio"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "systemd: servicios, timers y logs con journalctl",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 11,
-      "fragment": "tema-11-systemd-servicios-timers-y-logs-con-journalctl"
+      "fragment": "tema-3-leer-archivos-y-buscar-ayuda-real-con-man-help-y-less"
      },
      "sources": [],
      "courseSources": []
@@ -135,48 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Aprovisionar y endurecer: usuario, SSH, firewall y parches",
+     "title": "Usuarios, grupos, `root` y ejecución segura con `sudo`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-aprovisionar-y-endurecer-usuario-ssh-firewall-y-parches"
+      "fragment": "tema-1-usuarios-grupos-root-y-ejecucion-segura-con-sudo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Dominio, TLS y borde: DNS, Let's Encrypt y Cloudflare",
+     "title": "Permisos POSIX `rwx`, notación octal (`754`/`600`) y `chmod`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-dominio-tls-y-borde-dns-let-s-encrypt-y-cloudflare"
+      "fragment": "tema-2-permisos-posix-rwx-notacion-octal-754-600-y-chmod"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Despliegue y rollback: systemd, nginx y artefactos versionados",
+     "title": "Propiedad (`chown`), `umask` y permisos especiales (`SUID` y `sticky bit`)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-despliegue-y-rollback-systemd-nginx-y-artefactos-versionados"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Respaldos que se restauran: restic, RPO/RTO y simulacro",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 4,
-      "fragment": "tema-4-respaldos-que-se-restauran-restic-rpo-rto-y-simulacro"
+      "fragment": "tema-3-propiedad-chown-umask-y-permisos-especiales-suid-y-sticky-bit"
      },
      "sources": [],
      "courseSources": []
@@ -190,34 +91,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Discos, particiones, inodos y volúmenes lógicos (LVM)",
+     "title": "Entrada/salida estándar (`stdin`, `stdout`, `stderr`) y redirecciones",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-discos-particiones-inodos-y-volumenes-logicos-lvm"
+      "fragment": "tema-1-entrada-salida-estandar-stdin-stdout-stderr-y-redirecciones"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pila de red Linux con `iproute2`, sockets con `ss` y resolución DNS",
+     "title": "Pipes y búsqueda exacta con `grep`, `find` y `sort`/`uniq`",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-pila-de-red-linux-con-iproute2-sockets-con-ss-y-resolucion-dns"
+      "fragment": "tema-2-pipes-y-busqueda-exacta-con-grep-find-y-sort-uniq"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Captura de paquetes con `tcpdump` y ajustes de kernel con `sysctl`",
+     "title": "Transformar texto y logs en línea con `sed` y `awk`",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-captura-de-paquetes-con-tcpdump-y-ajustes-de-kernel-con-sysctl"
+      "fragment": "tema-3-transformar-texto-y-logs-en-linea-con-sed-y-awk"
      },
      "sources": [],
      "courseSources": []
@@ -231,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Diagnóstico de CPU, *load average* y procesos con `vmstat` y `pidstat`",
+     "title": "Ciclo de vida de procesos, `PID`, `ps`, `top`/`htop` y trabajos (`&`, `fg`, `bg`)",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-diagnostico-de-cpu-load-average-y-procesos-con-vmstat-y-pidstat"
+      "fragment": "tema-1-ciclo-de-vida-de-procesos-pid-ps-top-htop-y-trabajos-fg-bg"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Presión de memoria, page cache, swap y OOM Killer",
+     "title": "Señales reales: `SIGTERM` frente a `SIGKILL` y gestión con `kill`",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-presion-de-memoria-page-cache-swap-y-oom-killer"
+      "fragment": "tema-2-senales-reales-sigterm-frente-a-sigkill-y-gestion-con-kill"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Análisis de discos con `iostat`, descriptores (`lsof`) y logs con `journalctl`",
+     "title": "Servicios y temporizadores con `systemd` (`systemctl`) y logs en `journalctl`",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-analisis-de-discos-con-iostat-descriptores-lsof-y-logs-con-journalctl"
+      "fragment": "tema-3-servicios-y-temporizadores-con-systemd-systemctl-y-logs-en-journalctl"
      },
      "sources": [],
      "courseSources": []
@@ -272,34 +173,157 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Bash de nivel producción: `getopts`, `trap`, `mktemp` y `flock`",
+     "title": "Variables, expansión segura con comillas y códigos de salida",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-bash-de-nivel-produccion-getopts-trap-mktemp-y-flock"
+      "fragment": "tema-1-variables-expansion-segura-con-comillas-y-codigos-de-salida"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Aprovisionamiento inicial con `cloud-init`",
+     "title": "Modo estricto (`set -euo pipefail`), funciones y argumentos `getopts`",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-aprovisionamiento-inicial-con-cloud-init"
+      "fragment": "tema-2-modo-estricto-set-euo-pipefail-funciones-y-argumentos-getopts"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Gestión de configuración idempotente con Ansible",
+     "title": "Scripts idempotentes con `trap EXIT`, `mktemp` y bloqueos `flock`",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-gestion-de-configuracion-idempotente-con-ansible"
+      "fragment": "tema-3-scripts-idempotentes-con-trap-exit-mktemp-y-bloqueos-flock"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Particiones, montaje, `df -h` y agotamiento silencioso de inodos (`df -i`)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-particiones-montaje-df-h-y-agotamiento-silencioso-de-inodos-df-i"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Archivos abiertos borrados (`lsof +L1`) y uso de disco con `du`/`ncdu`",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-archivos-abiertos-borrados-lsof-l1-y-uso-de-disco-con-du-ncdu"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Volúmenes dinámicos con LVM (`PV`, `VG`, `LV`) y extensión en caliente",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-volumenes-dinamicos-con-lvm-pv-vg-lv-y-extension-en-caliente"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Interfaces, rutas y sockets en escucha con `ip` y `ss`",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-interfaces-rutas-y-sockets-en-escucha-con-ip-y-ss"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Resolución DNS con `dig`, `curl` de diagnóstico y captura con `tcpdump`",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-resolucion-dns-con-dig-curl-de-diagnostico-y-captura-con-tcpdump"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Endurecimiento SSH (llaves, sin `root`) y firewall con `ufw`/`nftables`",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-endurecimiento-ssh-llaves-sin-root-y-firewall-con-ufw-nftables"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Triage de 60 segundos: `load average`, `vmstat`, `iostat` y presión de RAM",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-triage-de-60-segundos-load-average-vmstat-iostat-y-presion-de-ram"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Inspección profunda con `strace`, `perf` y límites con `ulimit`/`cgroups`",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-inspeccion-profunda-con-strace-perf-y-limites-con-ulimit-cgroups"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Parámetros del kernel con `sysctl` y automatización reproducible sin sorpresas",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-parametros-del-kernel-con-sysctl-y-automatizacion-reproducible-sin-sorpresas"
      },
      "sources": [],
      "courseSources": []

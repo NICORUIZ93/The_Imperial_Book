@@ -8,6 +8,8 @@ Es la herramienta central del curso. Convierte funciones del tiempo en funciones
 - Usar las propiedades: linealidad, desplazamiento, retardo, derivada e integral.
 - Calcular el valor final de una salida sin resolverla completa.
 
+> **De dónde venimos:** En el [Módulo 1: Complejos](/curso/control-1/1) cerraste *Hoja de ejercicios de complejos resuelta y verificada*. Ahora abres `~/labs/control-1/m2` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Transformada de Laplace**.
+
 ## Aprende construyendo
 
 
@@ -189,6 +191,9 @@ Respuesta: \(\mathcal{L}\{3e^{-2t}\}=3/(s+2)\), por linealidad. El polo sigue en
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m2` · Archivo/entorno `laplace_basicas.py` · Estado previo: arrancas limpio en `~/labs/control-1/m2` tras completar la preparación inicial del capítulo · Ejecución: `python3 laplace_basicas.py`.
+
 
 #### Paso 1 · Transformar una constante y una rampa
 Para \(f(t)=1\), la integral es \(\int_0^\infty e^{-st}dt=1/s\). Para \(f(t)=t\), se integra por partes y se obtiene \(1/s^2\). Ambos resultados valen para \(\operatorname{Re}(s)>0\).
@@ -440,6 +445,9 @@ Respuesta: \(\mathcal{L}\{e^{-4t}\}=1/(s+4)\), con un polo simple en \(-4\). La 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m2` · Archivo/entorno `tabla_desplazamiento.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m2` · Ejecución: `python3 tabla_desplazamiento.py`.
+
 
 #### Paso 1 · Leer la tabla por familias
 Agrupa las entradas en tres familias: potencias y escalones (\(1/s^n\)), exponenciales (\(1/(s+a)^n\)) y oscilaciones (\(\omega/(s^2+\omega^2)\) y \(s/(s^2+\omega^2)\)). Cada familia tiene una firma de polos distinta.
@@ -707,6 +715,9 @@ Respuesta: agrega \(5/(s+4)\) a la respuesta. Al transformar, \(\mathcal{L}\{\do
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m2` · Archivo/entorno `propiedades_fracciones.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m2` · Ejecución: `python3 propiedades_fracciones.py`.
+
+
 #### Paso 1 · Ordenar la transformación
 Para transformar una ecuación, sigue siempre el mismo orden: linealidad, derivadas, agrupar \(Y(s)\), despejar y descomponer. Ese orden evita saltarse condiciones iniciales.
 
@@ -960,6 +971,9 @@ Respuesta: porque \(sY(s)=s/(s^2+1)\) tiene polos en \(s=\pm j\), sobre el eje i
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m2` · Archivo/entorno `valor_inicial_final.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m2` · Ejecución: `python3 valor_inicial_final.py`.
+
+
 #### Paso 1 · Comprobar la condición antes del límite
 Escribe \(sY(s)\), factoriza el denominador y mira la parte real de cada polo. Solo si todos están a la izquierda, o hay un polo simple en el origen, el valor final es válido.
 
@@ -1016,3 +1030,5 @@ En la puesta en marcha de un lazo, el valor final calculado sirve para verificar
 El teorema también evita perder tiempo: no hace falta simular horas para saber si un nivel llega a la consigna. Basta comprobar los polos y evaluar un límite.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tabla de Laplace propia con cada fila demostrada* en `~/labs/control-1/m2`. En el [Módulo 3: Inversa](/curso/control-1/3) tomarás exactamente esta base para construir **Transformada inversa**.

@@ -1,47 +1,38 @@
-# Módulo 35: Laboratorio DevOps con Floci: ejercicios verificables
+# Módulo 35: Proyecto integrador: API multi-nube con AWS, Azure y GCP
+
+
+> **De dónde venimos:** En el [Módulo 34: Proyecto: tareas](/curso/cloud/34) cerraste *Sistema de Gestión de Tareas funcional: CRUD de tareas, adjuntos en S3, cola de procesamiento y API documentada*. Ahora abres `~/labs/cloud/m35` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Proyecto integrador: API multi-nube con AWS, Azure y GCP**.
 
 ## Aprende construyendo
 
-Los módulos 19 a 21 explicaron cómo dividir un sistema, publicar hechos y operar servicios. Este módulo los lleva a un laboratorio local: una nube emulada donde puedes crear un bucket, enviar un mensaje a una cola, construir una imagen y reproducir infraestructura con Terraform sin una cuenta real y sin generar una factura. Floci emula AWS, Azure, GCP y OCI; aquí usaremos su emulador AWS porque es el que aparece en el Compose del repositorio y el que permite practicar los mismos comandos de la CLI de AWS.
 
-El objetivo no es memorizar comandos, sino aprender a **verificar el entorno antes de culpar al código**. La mayoría de los fallos de un laboratorio local no están en S3 ni en SQS: están en un endpoint que apunta a otro sitio, en credenciales reales que se colaron en la terminal o en un contenedor que intenta llegar a `localhost` cuando `localhost` es él mismo. Cada tema termina con una prueba que distingue esas causas.
-
-**Alcance de verificación:** los comandos y rutas se contrastaron con la documentación oficial de Floci, con la documentación de AWS, Docker y Terraform, y con `docs/floci.md` del repositorio. Este entorno de redacción no tiene la CLI de Floci ni la CLI de AWS instaladas, así que la ejecución completa queda como **revisión manual pendiente**. No presentes estas lecciones como un laboratorio ya ejecutado.
-
-La progresión de ejercicios se inspira en el índice público [bregman-arie/devops-exercises](https://github.com/bregman-arie/devops-exercises), distribuido bajo CC BY-NC-SA. Este módulo no reproduce ni traduce su texto: las explicaciones, el código y las prácticas son redacción original adaptada a RutaFlow y a Floci.
-
-
-### Tema 1: Floci desde cero: instalar, aislar y verificar · Avanzado · 45 min
+### Tema 1: Arquitectura multi-nube y portabilidad de conocimiento · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: instalar la CLI de Floci, iniciar el emulador local, comprobar su endpoint de salud y ejecutar un script de verificación en Node.js que rechaza cualquier endpoint que no sea local. Conocimiento previo: terminal, Docker o Podman en ejecución, Node.js 22 o superior y nociones de variables de entorno.
+Al finalizar este tema podrás: escribir y probar un caso de uso `confirmDelivery` de RutaFlow diseñado contra el puerto `DeliveryRepository` —independiente de AWS, Azure o GCP— y validarlo con un adaptador en memoria antes de conectarlo a proveedores reales. Prerrequisitos: Módulo 5 completo y Node.js.
 
-> **Problema real:** Ejecutar pruebas de integración o scripts de Terraform creyendo que apuntan al emulador local cuando `AWS_ENDPOINT_URL` quedó vacío o sobreescrito por un perfil real crea buckets y colas facturables en la cuenta AWS corporativa o falla con errores confusos de permisos.
+> **Problema real:** Acoplar las reglas de negocio directamente a `@aws-sdk/client-dynamodb`, `@azure/cosmos` o `@google-cloud/firestore` impide correr pruebas unitarias rápidas sin red y convierte cualquier estrategia multi-nube o cambio de base de datos en una reescritura costosa.
 
-> **Modelo mental:** Antes de probar lógica de aplicación, la terminal debe funcionar como una compuerta de aislamiento explícito: `eval $(floci env)` fija el endpoint local y credenciales ficticias, y una función validadora (`validarEndpoint`) garantiza en código que ninguna petición salga hacia `amazonaws.com`.
+> **Modelo mental:** La **arquitectura hexagonal (Puertos y Adaptadores)** mantiene el dominio (`confirmDelivery`) y sus contratos (`DeliveryRepository`) libres de SDKs externos; los principios de validación e idempotencia por `commandId` son 100 % portables entre AWS, Azure y GCP aunque cambie la sintaxis de cada adaptador.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-  T["Terminal"] -->|"floci start"| D["Docker o Podman"]
-  D --> E["Emulador AWS<br/>:4566"]
-  T -->|"eval $(floci env)"| V["AWS_ENDPOINT_URL<br/>credenciales test"]
-  V --> C["AWS CLI / SDK / Terraform"]
-  C -->|"HTTP local"| E
-  E -->|"health"| H["/_localstack/health"]
+    A["Principio: #quot;desacoplar productor y consumidor con una cola#quot;"] --> A1["PORTABLE"]
+    B["Sintaxis: aws sqs send-message vs az servicebus queue send"] --> B1["ESPECÍFICO de cada proveedor"]
 ```
 
-1. **Arranque aislado del emulador:** Al ejecutar `floci start` desde la terminal, Docker o Podman levanta el contenedor del emulador AWS exponiendo su API compatible en el puerto `:4566`.
-2. **Redirección de entorno en la shell:** Correr `eval $(floci env)` exporta `AWS_ENDPOINT_URL` y las credenciales ficticias `test`, logrando que `AWS CLI`, SDKs y Terraform envíen tráfico HTTP local a `:4566` sin tocar ninguna cuenta real de AWS.
-3. **Verificación de salud antes de trabajar:** Consultar el endpoint de salud (`/_localstack/health`) confirma que los servicios internos terminaron de arrancar y están listos para recibir comandos.
+1. **Principio arquitectónico portable:** El patrón de desacoplar productor y consumidor con una cola (protegiendo contra picos y caídas) se transfiere intacto entre AWS, Azure, GCP o infraestructura propia.
+2. **Sintaxis y CLI específicas del proveedor:** En cambio, los comandos concretos (`aws sqs send-message` frente a `az servicebus queue send`) cambian de nombre, flags y SDK según la nube elegida.
+3. **Estrategia de aprendizaje:** Dominar primero el patrón arquitectónico hace que cambiar de proveedor sea solo cuestión de consultar documentación de sintaxis, no de reaprender ingeniería cloud desde cero.
 
 #### Glosario del tema
-- **Aislamiento de endpoint:** Práctica de validar explícitamente que `AWS_ENDPOINT_URL` apunte a hosts permitidos (`localhost`, `127.0.0.1`, `aws-local`) antes de ejecutar operaciones SDK.
-- **Endpoint de salud (`/_localstack/health`):** Ruta HTTP local que expone el estado de inicialización de los servicios emulados dentro del contenedor.
-- **Credenciales ficticias (`test`/`test`):** Pares clave-secreto requeridos sintácticamente por la firma SigV4 de AWS CLI y SDKs sin otorgar acceso a cuentas reales.
+- **Puerto (*Port*):** Interfaz definida por el dominio (`DeliveryRepository`) que declara qué operaciones necesita la lógica de negocio sin revelar cómo se implementan.
+- **Adaptador (*Adapter*):** Implementación concreta de un puerto para un proveedor o entorno específico (en memoria para tests, DynamoDB en AWS, Cosmos DB en Azure o Firestore en GCP).
+- **Idempotencia por `commandId`:** Garantía de que reintentar el mismo comando devuelve el resultado previo sin duplicar efectos secundarios en el repositorio.
 
 </details>
 
@@ -50,126 +41,229 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Trampa común:** Abrir una nueva pestaña de terminal sin volver a ejecutar `eval $(floci env)` o tener `AWS_PROFILE` exportado en el shell, haciendo que el SDK ignore el endpoint local o intente resolver perfiles de `~/.aws/credentials`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `src/confirm-delivery.ts` · Estado previo: arrancas limpio en `~/labs/cloud/m35` tras completar la preparación inicial del capítulo · Ejecución: `mkdir rutaflow-puertos`.
+
+
+> **Trampa común:** Filtrar tipos de respuesta propios del SDK de AWS/Azure/GCP (como `AttributeValue` de DynamoDB) dentro de la interfaz del puerto, o comprobar `findCommandResult(commandId)` después de ejecutar la escritura en lugar de hacerlo antes de confirmar.
+```
+AWS: API Gateway → Lambda → DynamoDB / SQS / S3, protegido con Cognito, desplegado con CloudFormation
+Azure: Functions → Cosmos DB / Service Bus / Blob Storage local
+GCP: Firestore + Cloud Storage + Pub/Sub local (solo lectura)
+```
 
 ```bash
-mkdir -p laboratorio-floci/modulo-22/tema-1-entorno/{src,test,scripts}
-cd laboratorio-floci/modulo-22/tema-1-entorno
+mkdir rutaflow-puertos
+cd rutaflow-puertos
 npm init -y
-npm pkg set type=module
-curl --fail --location --show-error --output floci-install.sh https://floci.io/install.sh
-less floci-install.sh
-sh floci-install.sh
-floci --version
+npm install --save-dev tsx
+mkdir src tests
 ```
 
-```bash
-floci doctor
-floci start
-eval $(floci env)
-printf 'AWS_ENDPOINT_URL=%s\n' "$AWS_ENDPOINT_URL"
-curl --fail --show-error http://localhost:4566/_localstack/health
-```
+```ts
+export type ConfirmDeliveryCommand = {
+  shipmentId: string;
+  commandId: string;
+  recipientPin: string;
+};
 
-```javascript
-// Valida que el laboratorio apunte a un endpoint local y consulta su salud.
-const HOSTS_PERMITIDOS = new Set(['localhost', '127.0.0.1', 'aws-local', 'host.docker.internal']);
+export type DeliveryResult = {
+  shipmentId: string;
+  commandId: string;
+  status: 'confirmed';
+};
 
-export function validarEndpoint(endpoint) {
-  if (!endpoint) throw new Error('AWS_ENDPOINT_URL no está definido');
-  if (/amazonaws\.com/i.test(endpoint)) {
-    throw new Error(`endpoint real detectado: ${endpoint}`);
-  }
-  const url = new URL(endpoint);
-  if (!HOSTS_PERMITIDOS.has(url.hostname)) {
-    throw new Error(`host no permitido para el laboratorio: ${url.hostname}`);
-  }
-  return url;
+export interface DeliveryRepository {
+  findCommandResult(commandId: string): Promise<DeliveryResult | undefined>;
+  confirm(command: ConfirmDeliveryCommand): Promise<DeliveryResult>;
 }
 
-export async function verificarSalud({ endpoint, fetchImpl = fetch }) {
-  const url = validarEndpoint(endpoint);
-  const respuesta = await fetchImpl(new URL('/_localstack/health', url));
-  if (!respuesta.ok) {
-    throw new Error(`salud falló (${respuesta.status}) en ${url.origin}`);
+export async function confirmDelivery(
+  command: ConfirmDeliveryCommand,
+  repository: DeliveryRepository
+): Promise<DeliveryResult> {
+  if (!command.shipmentId) throw new TypeError('shipmentId es obligatorio');
+  if (!/^\d{6}$/.test(command.recipientPin)) {
+    throw new TypeError('recipientPin debe tener 6 dígitos');
   }
-  const cuerpo = await respuesta.json();
-  return { origen: url.origin, servicios: cuerpo.services ?? {} };
+
+  const previous = await repository.findCommandResult(command.commandId);
+  if (previous) return previous;
+  return repository.confirm(command);
 }
 ```
 
-```javascript
-import { verificarSalud } from '../src/verificar.mjs';
+```ts
+import type {
+  ConfirmDeliveryCommand,
+  DeliveryRepository,
+  DeliveryResult
+} from './confirm-delivery';
 
-const resultado = await verificarSalud({ endpoint: process.env.AWS_ENDPOINT_URL });
-console.log(JSON.stringify(resultado, null, 2));
+export class MemoryDeliveryRepository implements DeliveryRepository {
+  private readonly results = new Map<string, DeliveryResult>();
+  confirmCalls = 0;
+
+  async findCommandResult(commandId: string): Promise<DeliveryResult | undefined> {
+    return this.results.get(commandId);
+  }
+
+  async confirm(command: ConfirmDeliveryCommand): Promise<DeliveryResult> {
+    this.confirmCalls += 1;
+    const result: DeliveryResult = {
+      shipmentId: command.shipmentId,
+      commandId: command.commandId,
+      status: 'confirmed'
+    };
+    this.results.set(command.commandId, result);
+    return result;
+  }
+}
 ```
 
-```javascript
+```ts
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validarEndpoint, verificarSalud } from '../src/verificar.mjs';
+import { confirmDelivery } from '../src/confirm-delivery';
+import { MemoryDeliveryRepository } from '../src/memory-delivery-repository';
 
-test('rechaza un endpoint de AWS real', () => {
-  assert.throws(() => validarEndpoint('https://s3.us-east-1.amazonaws.com'), /endpoint real/);
+const command = {
+  shipmentId: 'env-4471',
+  commandId: 'cmd-001',
+  recipientPin: '837201'
+};
+
+test('confirma una sola vez por commandId', async () => {
+  const repository = new MemoryDeliveryRepository();
+  const first = await confirmDelivery(command, repository);
+  const second = await confirmDelivery(command, repository);
+  assert.deepEqual(second, first);
+  assert.equal(repository.confirmCalls, 1);
 });
 
-test('acepta un endpoint local y conserva el puerto', () => {
-  const url = validarEndpoint('http://localhost:4566');
-  assert.equal(url.hostname, 'localhost');
-  assert.equal(url.port, '4566');
-});
-
-test('incluye el origen cuando la salud falla', async () => {
-  const fetchImpl = async () => ({ ok: false, status: 404 });
+test('rechaza un PIN inválido antes de escribir', async () => {
+  const repository = new MemoryDeliveryRepository();
   await assert.rejects(
-    () => verificarSalud({ endpoint: 'http://localhost:4567', fetchImpl }),
-    /salud falló \(404\) en http:\/\/localhost:4567/,
+    confirmDelivery({ ...command, recipientPin: '1234' }, repository),
+    /6 dígitos/
   );
+  assert.equal(repository.confirmCalls, 0);
 });
 ```
 
 #### Ejercicio verificable 1
-Ejecuta la suite unitaria con `node --test` en `tema-1-entorno` y luego prueba `validarEndpoint('https://s3.us-east-1.amazonaws.com')` desde Node para comprobar que aborta antes de enviar tráfico de red.
+Guarda los archivos en `src/confirm-delivery.ts`, `src/memory-delivery-repository.ts` y `tests/confirm-delivery.test.ts` dentro de `rutaflow-puertos` y ejecuta la suite de pruebas con `tsx`.
 
-**Respuesta esperada:** Los tres tests en `node --test` pasan con estado `pass` y la invocación contra el dominio real lanza `Error: endpoint real detectado: https://s3.us-east-1.amazonaws.com`.
+```bash
+npx tsx --test tests/*.test.ts
+```
+
+**Respuesta esperada:** La ejecución finaliza con código de salida `0` reportando `2` pruebas superadas (`confirma una sola vez por commandId` y `rechaza un PIN inválido antes de escribir`) y `0` fallos.
 
 </details>
 
-### Tema 2: S3 y diagnóstico de red: objetos, metadatos y errores · Avanzado · 45 min
+### Tema 2: Arquitectura interna de cloud local y su uso en CI/CD · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: crear un bucket S3, subir un objeto con metadatos personalizados, consultarlo con `head-object` y clasificar sistemáticamente los errores más frecuentes de S3 (`NoSuchBucket`, `AccessDenied`, `SignatureDoesNotMatch`, `PermanentRedirect`, `ECONNREFUSED`) en causa probable y acción. Conocimiento previo: Tema 1, CLI de AWS instalada y el emulador en ejecución.
+Al finalizar este tema podrás: automatizar pruebas de integración contra motores cloud reales en un flujo efímero de CI/CD con contenedores Floci aislados. Prerrequisitos: Docker, y JDK 21 con Gradle o Node.js según el lenguaje; verifica `java --version` o `node --version`.
 
-> **Problema real:** Cuando una aplicación falla al leer o escribir en S3, los desarrolladores suelen asumir un bug de código o de permisos IAM cuando la causa real puede ser un puerto caído (`ECONNREFUSED`), una región distinta (`PermanentRedirect`) o un bucket no inicializado (`NoSuchBucket`).
+> **Problema real:** Ejecutar pruebas de integración contra una cuenta compartida de desarrollo genera colisiones entre ramas paralelas, costos residuales por recursos sin limpiar y falsos negativos cuando dos pipelines modifican el mismo bucket o tabla al mismo tiempo.
 
-> **Modelo mental:** Diagnosticar errores de almacenamiento en la nube sigue un árbol de descarte de cuatro capas de red a dato: conectividad HTTP al endpoint -> validez de firma SigV4 y región -> existencia del contenedor/bucket -> existencia exacta de la clave y metadatos del objeto.
+> **Modelo mental:** En CI/CD, un emulador con motores reales funciona como un **sandbox efímero por ejecución**: el script levanta el contenedor (`docker run`), espera el endpoint de salud (`_floci/health`), valida contra motores reales (PostgreSQL, ECS, Lambda en Docker) y destruye el contenedor con `trap ... EXIT` al terminar.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    A["RDS (cloud local)"] --> A1["PostgreSQL REAL corriendo"]
+    B["ECS (cloud local)"] --> B1["contenedores Docker REALES"]
+    C["Lambda (cloud local)"] --> C1["runtime REAL en contenedor Docker"]
+```
+
+1. **Motores reales detrás del endpoint emulado:** En cloud local (Floci), las llamadas de control traducen los servicios AWS a procesos reales: `RDS` levanta un PostgreSQL real, `ECS` ejecuta contenedores Docker reales y `Lambda` corre tu código dentro de un runtime real en contenedor.
+2. **Fidelidad en pruebas de integración:** Como las consultas SQL, las variables de entorno y el aislamiento del contenedor se ejecutan en motores genuinos y no en simulaciones en memoria, los errores de sintaxis, timeouts y drivers aparecen antes de llegar a AWS.
+3. **Uso directo en CI/CD:** Puedes ejecutar toda tu suite contra el mismo entorno local en cada Pull Request sin cuentas compartidas ni costos de nube.
+
+#### Glosario del tema
+- **Healthcheck (`/_floci/health`):** Endpoint HTTP de verificación que confirma cuándo el emulador y sus servicios internos están listos para recibir llamadas CLI/SDK.
+- **`trap ... EXIT`:** Mecanismo de Bash que garantiza la detención y limpieza del contenedor de pruebas aunque un comando intermedio aborte con error (`set -euo pipefail`).
+- **Motor real en contenedor:** Ejecución de procesos reales (PostgreSQL, Lambda runtime, contenedores ECS) en lugar de respuestas mockeadas en memoria.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `ci-integracion.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m35` · Ejecución: `mkdir ejemplo-ci && cd ejemplo-ci`.
+
+
+> **Trampa común:** Ejecutar `aws s3 mb` inmediatamente después de `docker run -d` sin esperar a que `/_floci/health` responda HTTP 200, u olvidar el `trap` de limpieza dejando contenedores huérfanos bloqueando el puerto `4566` en runners autoalojados.
+
+```bash
+mkdir ejemplo-ci && cd ejemplo-ci
+```
+
+Crea el archivo `ci-integracion.sh`:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+NOMBRE=floci-ci-$$
+docker run -d --rm --name "$NOMBRE" -p 4566:4566 floci/floci:2.2.0 > /dev/null
+trap 'docker stop "$NOMBRE" > /dev/null; echo "limpieza: $NOMBRE detenido"' EXIT
+for intento in $(seq 1 30); do
+  curl -sf http://localhost:4566/_floci/health > /dev/null && break
+  sleep 1
+done
+export AWS_ENDPOINT_URL=http://localhost:4566 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1
+aws s3 mb "s3://ci-evidencias-$$"
+aws s3 ls | grep -q "ci-evidencias-$$" && echo "prueba de integración: ok"
+```
+
+```bash
+bash ci-integracion.sh
+```
+
+#### Ejercicio verificable 2
+Ejecuta `bash ci-integracion.sh` y comprueba inmediatamente después con `docker ps` que no quedó ningún contenedor `floci-ci-*` residual en ejecución.
+
+```bash
+bash ci-integracion.sh && docker ps --filter "name=floci-ci-" --format "{{.Names}}"
+```
+
+**Respuesta esperada:** El script imprime `prueba de integración: ok` seguido de `limpieza: floci-ci-... detenido`, y el comando `docker ps` final no devuelve ninguna línea (limpieza garantizada).
+
+</details>
+
+### Tema 3: Migración desde otros emuladores, y límites de un emulador · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: levantar Floci con un único `docker-compose.yml` unificando emulación multi-nube y comprobar en vivo un límite real documentado en vez de asumir paridad total con los proveedores en producción. Prerrequisitos: Módulo 30 completo.
+
+> **Problema real:** Mantener múltiples emuladores independientes (LocalStack, Azurite y gcloud emulators) consume mucha memoria, fragmenta los scripts de arranque y suele generar falsa seguridad cuando los equipos asumen que el emulador reproduce el 100 % de políticas IAM, latencias y cuotas reales.
+
+> **Modelo mental:** Un emulador unificado acelera el **desarrollo local y la validación de contratos SDK** de AWS, Azure y GCP desde un único punto de entrada, pero siempre existe una **frontera de paridad documentada** (cuotas, IAM estricto, planos de datos específicos) que debe validarse en entornos cloud de staging antes de producción.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
-  E["Error al operar S3"] --> A{"¿Responde el endpoint?"}
-  A -->|"no"| A1["Revisa floci start, puerto y red del contenedor"]
-  A -->|"sí"| B{"¿Firma o permisos?"}
-  B -->|"SignatureDoesNotMatch / AccessDenied"| B1["Revisa credenciales test/test y región"]
-  B -->|"firma correcta"| C{"¿Existe el bucket?"}
-  C -->|"NoSuchBucket"| C1["Crea el bucket o corrige el nombre"]
-  C -->|"existe"| D{"¿Existe la clave?"}
-  D -->|"404 en head-object"| D1["Revisa prefijo y clave exacta"]
-  D -->|"existe"| F["Revisa metadatos y contenido"]
+    A["LocalStack + Azurite + gcloud emulators (3 herramientas separadas)"] -->|migración| B["cloud local (1 único endpoint, AWS + Azure + GCP)"]
 ```
 
-1. **Diagnóstico por capas desde red hasta objeto:** Ante un error en S3, primero descartas conectividad (¿responde `:4566`? Si no, revisas `floci start`, puerto y red del contenedor) y después firmas/permisos (`SignatureDoesNotMatch` o `AccessDenied` apuntan a credenciales `test/test` o región equivocada).
-2. **Verificación de existencia de recursos:** Superada la autenticación, compruebas si falla el bucket (`NoSuchBucket` → créalo o corrige el nombre) o la clave exacta (`404` en `head-object` → revisa prefijo y nombre).
-3. **Inspección de contenido como último paso:** Solo cuando red, firma, bucket y clave están confirmados revisas metadatos y cuerpo del objeto, ahorrando horas de prueba y error desordenado.
+1. **Consolidación de herramientas fragmentadas:** En lugar de instalar, configurar puertos y mantener versiones compatibles de tres emuladores separados (`LocalStack` para AWS, `Azurite` para Azure y los emuladores de `gcloud` para GCP), migras hacia un único entorno local.
+2. **Un solo endpoint multi-nube:** Cloud local expone servicios de AWS, Azure y GCP detrás de un punto de entrada unificado, simplificando `docker compose`, scripts de CI y la incorporación de nuevos desarrolladores.
+3. **Conciencia de límites:** Aun consolidando el desarrollo diario y las pruebas de contrato, sigues validando en la nube real los límites físicos, cuotas, latencias y permisos IAM finos que ningún emulador reproduce al 100 %.
 
 #### Glosario del tema
-- **`head-object`:** Operación ligera de la API S3 que recupera únicamente encabezados HTTP y metadatos personalizados (`x-amz-meta-*`) sin descargar el cuerpo del objeto.
-- **`SignatureDoesNotMatch`:** Error devuelto por S3 cuando la firma criptográfica SigV4 calculada por el cliente no coincide con la esperada por el servidor (clave secreta, región o payload).
-- **Prefijo en S3:** Subcadena inicial de la clave de un objeto (por ejemplo `envios/`) que simula carpetas lógicas aunque S3 almacena objetos en un espacio plano.
+- **Endpoint unificado multi-nube:** Punto único de acceso local que expone superficies compatibles con APIs de AWS, Azure y GCP desde una sola instancia.
+- **Límite de paridad:** Diferencia documentada entre un servicio emulado localmente y su homólogo gestionado en la nube real (por ejemplo, evaluación IAM estricta o tiempos de aprovisionamiento).
+- **Consolidación de stack:** Sustitución de múltiples contenedores emuladores heterogéneos por una única configuración declarativa de `docker-compose.yml`.
 
 </details>
 
@@ -178,263 +272,164 @@ flowchart TD
 
 #### Implementación paso a paso
 
-> **Trampa común:** Confundir `NoSuchBucket` con un error `404` de clave inexistente en `head-object`, o añadir una barra inicial `/` en `--key /envios/RF-1.json` creando una ruta distinta a `envios/RF-1.json`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `docker-compose.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m35` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+
+
+> **Trampa común:** Asumir que porque una operación no falla por permisos IAM en el emulador local tampoco fallará en AWS/Azure/GCP real, o conservar variables `AWS_ENDPOINT_URL` / `AZURITE_*` de emuladores previos apuntando a puertos antiguos tras migrar a `eval $(floci env)`.
 
 ```bash
-mkdir -p laboratorio-floci/modulo-22/tema-2-s3/{src,test,datos}
-cd laboratorio-floci/modulo-22/tema-2-s3
-npm init -y
-npm pkg set type=module
-floci start
+mkdir ejemplo && cd ejemplo && floci start
+```
+
+```bash
+docker compose up -d
 eval $(floci env)
-aws s3 mb s3://rutaflow-labs
-printf '{"envio":"RF-1","estado":"confirmado"}\n' > datos/RF-1.json
-aws s3 cp datos/RF-1.json s3://rutaflow-labs/envios/RF-1.json
-aws s3 ls s3://rutaflow-labs/envios/
-```
-
-```javascript
-// Traduce errores frecuentes de S3 a una causa probable y una acción.
-const GUIA = {
-  NoSuchBucket: ({ bucket }) => `El bucket "${bucket}" no existe en este endpoint.`,
-  AccessDenied: ({ bucket }) => `Acceso denegado a "${bucket}": revisa credenciales y política.`,
-  SignatureDoesNotMatch: () => 'La firma no coincide: revisa clave secreta, región y cuerpo enviado.',
-  PermanentRedirect: ({ region }) => `La petición llegó a otra región; configura ${region}.`,
-  ECONNREFUSED: ({ endpoint }) => `No hay nada escuchando en ${endpoint}; inicia Floci o corrige el puerto.`,
-};
-
-export function explicarErrorS3(error, contexto) {
-  const nombre = error?.name ?? error?.code ?? 'ErrorDesconocido';
-  const guia = GUIA[nombre];
-  return {
-    nombre,
-    endpoint: contexto.endpoint,
-    bucket: contexto.bucket,
-    key: contexto.key,
-    detalle: guia ? guia(contexto) : `Error no clasificado: ${error?.message ?? nombre}`,
-  };
-}
-```
-
-```javascript
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { explicarErrorS3 } from '../src/diagnostico.mjs';
-
-const contexto = { endpoint: 'http://localhost:4566', bucket: 'rutaflow-labs', key: 'envios/RF-1.json' };
-
-test('un bucket inexistente se explica con su nombre', () => {
-  const salida = explicarErrorS3({ name: 'NoSuchBucket' }, contexto);
-  assert.match(salida.detalle, /rutaflow-labs/);
-});
-
-test('una firma incorrecta no se confunde con permisos', () => {
-  const salida = explicarErrorS3({ name: 'SignatureDoesNotMatch' }, contexto);
-  assert.match(salida.detalle, /firma/i);
-  assert.doesNotMatch(salida.detalle, /política/i);
-});
-
-test('una conexión rechazada muestra el endpoint', () => {
-  const salida = explicarErrorS3({ code: 'ECONNREFUSED' }, contexto);
-  assert.match(salida.detalle, /localhost:4566/);
-});
-
-test('un error desconocido conserva el mensaje original', () => {
-  const salida = explicarErrorS3({ name: 'AlgoRaro', message: 'respuesta inesperada' }, contexto);
-  assert.match(salida.detalle, /respuesta inesperada/);
-});
-```
-
-```bash
-aws s3api put-object \
-  --bucket rutaflow-labs \
-  --key envios/RF-1.json \
-  --body datos/RF-1.json \
-  --metadata origen=laboratorio,tema=s3
-aws s3api head-object \
-  --bucket rutaflow-labs \
-  --key envios/RF-1.json \
-  --query 'Metadata'
-node --test
-```
-
-#### Ejercicio verificable 2
-Sube `datos/RF-1.json` con `--metadata origen=laboratorio,tema=s3`, ejecuta `aws s3api head-object --bucket rutaflow-labs --key envios/RF-1.json --query 'Metadata'` y corre `node --test` para validar los cuatro casos de `explicarErrorS3`.
-
-**Respuesta esperada:** `head-object` devuelve `{"origen": "laboratorio", "tema": "s3"}` y `node --test` reporta los 4 tests en estado `pass` clasificando correctamente `NoSuchBucket`, `SignatureDoesNotMatch`, `ECONNREFUSED` y errores desconocidos.
-
-</details>
-
-### Tema 3: Contenedores y CI: una imagen que se prueba contra Floci · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: empaquetar una prueba de humo en una imagen Docker sin dependencias externas, esperar activamente a que el endpoint de salud de Floci responda desde otro contenedor dentro de la red de Compose y diagnosticar fallos de resolución de nombres. Conocimiento previo: Temas 1 y 2, Docker y Docker Compose instalados.
-
-> **Problema real:** Un error clásico en pipelines con Docker Compose es asumir que porque el contenedor del emulador o base de datos ya inició (`depends_on`), la API HTTP ya escucha peticiones, provocando fallos intermitentes (`ECONNREFUSED`) o llamadas erróneas a `localhost` desde dentro de otro contenedor.
-
-> **Modelo mental:** Dentro de un contenedor Docker, `localhost` apunta al propio contenedor y no al host ni a contenedores vecinos; la comunicación entre servicios usa el nombre del servicio Compose (`http://aws-local:4566`), y la disponibilidad real solo se confirma haciendo polling sobre el endpoint de salud (`esperarSalud`).
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  B["docker compose build"] --> I["Imagen del verificador"]
-  F["Servicio aws-local<br/>Floci :4566"] --> N["Red de Compose"]
-  I --> N
-  N --> T["Pruebas dentro del contenedor"]
-  T -->|"verde"| R["Informe / artefacto"]
-  T -->|"rojo"| L["Logs y limpieza"]
-  L --> D["docker compose down -v"]
-```
-
-1. **Empaquetado y red aislada de Compose:** `docker compose build` construye la imagen del verificador y la conecta, junto con el servicio `aws-local` (`Floci :4566`), dentro de la red interna de Compose donde ambos se resuelven por nombre de servicio.
-2. **Ejecución de pruebas reproducibles:** Las pruebas corren dentro del contenedor verificador contra Floci sin depender de dependencias instaladas en la máquina anfitriona.
-3. **Salida limpia en éxito o fallo:** Si las pruebas pasan (`verde`) se genera el informe o artefacto; si fallan (`rojo`) se recolectan logs y siempre se cierra con `docker compose down -v` para borrar contenedores y volúmenes temporales.
-
-#### Glosario del tema
-- **Red de Docker Compose:** Red bridge aislada donde cada servicio declarado en `docker-compose.yml` es resoluble por su nombre de servicio mediante DNS interno.
-- **Sondeo de disponibilidad (Readiness polling):** Bucle acotado de reintentos con espera exponencial o fija hasta que una API responde HTTP `200`, distinto al arranque del proceso.
-- **Prueba de humo (Smoke test):** Verificación mínima y rápida que confirma que el entorno integrado responde antes de ejecutar suites extensas.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Configurar `AWS_ENDPOINT_URL=http://localhost:4566` dentro de un contenedor de pruebas en Compose en lugar de `http://aws-local:4566`, haciendo que el verificador intente conectarse a sí mismo y agote los reintentos con `ECONNREFUSED`.
-
-```bash
-mkdir -p laboratorio-floci/modulo-22/tema-3-contenedor/{src,test}
-cd laboratorio-floci/modulo-22/tema-3-contenedor
-npm init -y
-npm pkg set type=module
-docker --version
-docker compose version
-```
-
-```javascript
-// Espera a que la salud responda; no confunde "contenedor iniciado" con "API lista".
-export async function esperarSalud({
-  endpoint,
-  intentos = 30,
-  esperaMs = 500,
-  fetchImpl = fetch,
-  dormir = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-}) {
-  let ultimoError;
-  for (let intento = 1; intento <= intentos; intento += 1) {
-    try {
-      const respuesta = await fetchImpl(new URL('/_localstack/health', endpoint));
-      if (respuesta.ok) return { intento, endpoint };
-      ultimoError = new Error(`HTTP ${respuesta.status}`);
-    } catch (error) {
-      ultimoError = error;
-    }
-    if (intento < intentos) await dormir(esperaMs);
-  }
-  throw new Error(`salud no disponible en ${endpoint}: ${ultimoError?.message}`);
-}
-```
-
-```javascript
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { esperarSalud } from '../src/esperar.mjs';
-
-test('reintenta hasta que la salud responde', async () => {
-  let llamadas = 0;
-  const fetchImpl = async () => {
-    llamadas += 1;
-    if (llamadas < 3) throw new Error('ECONNREFUSED');
-    return { ok: true, status: 200 };
-  };
-  const resultado = await esperarSalud({
-    endpoint: 'http://aws-local:4566',
-    fetchImpl,
-    dormir: async () => {},
-  });
-  assert.equal(resultado.intento, 3);
-  assert.equal(llamadas, 3);
-});
-
-test('falla con el endpoint cuando se agotan los intentos', async () => {
-  await assert.rejects(
-    () => esperarSalud({
-      endpoint: 'http://aws-local:4566',
-      intentos: 2,
-      fetchImpl: async () => { throw new Error('ECONNREFUSED'); },
-      dormir: async () => {},
-    }),
-    /salud no disponible en http:\/\/aws-local:4566/,
-  );
-});
-```
-
-```javascript
-import test from 'node:test';
-import { esperarSalud } from '../src/esperar.mjs';
-
-test('el contenedor alcanza Floci por el nombre del servicio', async () => {
-  const endpoint = process.env.AWS_ENDPOINT_URL;
-  const resultado = await esperarSalud({ endpoint, intentos: 10, esperaMs: 200 });
-  assert.equal(resultado.endpoint, 'http://aws-local:4566');
-});
-```
-
-```dockerfile
-FROM node:22-alpine
-WORKDIR /app
-COPY package.json ./
-COPY src ./src
-COPY test ./test
-CMD ["node", "--test"]
+aws s3 mb s3://demo-multi-nube
 ```
 
 #### Ejercicio verificable 3
-Construye la imagen del verificador con `docker build -t verificador-floci .` y ejecuta las pruebas unitarias de `esperarSalud` con `docker run --rm verificador-floci` (o conectado a la red de Compose con `-e AWS_ENDPOINT_URL=http://aws-local:4566`).
+Verifica el estado de salud del endpoint unificado en `http://localhost:4566/_floci/health` y lista el bucket `demo-multi-nube` para confirmar que las variables exportadas por `eval $(floci env)` apuntan al contenedor activo.
 
-**Respuesta esperada:** La imagen construye sin instalar paquetes externos (`npm` vacío) y `node --test` confirma que `esperarSalud` reintenta ante `ECONNREFUSED`, resuelve al tercer intento y lanza el mensaje con el endpoint exacto cuando agota intentos.
+```bash
+curl -fsS http://localhost:4566/_floci/health
+aws s3 ls | grep demo-multi-nube
+```
+
+**Respuesta esperada:** El endpoint `/_floci/health` devuelve una respuesta JSON saludable (`200 OK`) y `aws s3 ls` muestra el bucket `demo-multi-nube` creado en el entorno unificado.
 
 </details>
 
-### Tema 4: Terraform, SQS y operación: infraestructura reproducible y ejercicios · Avanzado · 45 min
+### Tema 4: Testcontainers — pruebas de integración automatizadas · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: declarar un bucket S3 y una cola SQS en Terraform apuntando a Floci, revisar y guardar un plan de ejecución, aplicar la infraestructura, enviar y consumir un mensaje JSON con AWS CLI y destruir todos los recursos sin dejar residuos. Conocimiento previo: Temas 1 a 3, Terraform instalado y el emulador en ejecución.
+Al finalizar este tema podrás: aislar suites de pruebas de integración desde cero usando los módulos oficiales de Testcontainers para Floci (`FlociContainer`) en Java o Node.js, sin puertos fijos ni estado compartido entre ejecuciones. Prerrequisitos: Docker, y JDK 21 con Gradle o Node.js según el lenguaje; verifica `java --version` o `node --version`.
 
-> **Problema real:** Ejecutar `terraform apply` contra un emulador local sin las banderas de omisión de metadatos (`skip_credentials_validation`, `s3_use_path_style`) bloquea el `plan` durante minutos intentando contactar al servicio STS o IMDS de AWS real, o falla al resolver subdominios `<bucket>.localhost`.
+> **Problema real:** Ejecutar suites de integración contra un servidor Floci único y persistente en el puerto `4566` filtra buckets y registros creados por pruebas anteriores y provoca fallos por conflicto de puertos cuando varias suites corren en paralelo en CI.
 
-> **Modelo mental:** Terraform gestiona un grafo de estado declarativo (`plan` -> `apply` -> `output` -> `destroy`) donde el bloque `provider "aws"` traduce llamadas CRUD hacia `http://localhost:4566` usando acceso *path-style* para S3, manteniendo idempotencia entre infraestructura y estado guardado.
+> **Modelo mental:** Testcontainers acopla un contenedor Floci limpio al ciclo de vida de cada suite (`@Container static` en JUnit 5 o `beforeAll`/`afterAll` en Jest), asigna un puerto dinámico aleatorio expuesto vía `floci.getEndpoint()` y destruye el contenedor al concluir las pruebas.
 
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  H["main.tf"] --> P["terraform plan"]
-  P --> S["Estado local"]
-  P --> A["terraform apply"]
-  A --> R["Provider AWS"]
-  R -->|"endpoints"| F["Floci :4566"]
-  F --> Q["SQS"]
-  F --> B["S3"]
-  A --> O["Outputs"]
-  D["terraform destroy"] --> R
+#### LA ANALOGÍA
+El módulo gestiona ciclo de vida como un técnico que prepara y limpia el laboratorio.
+
+**Conceptos clave:** módulo Testcontainers oficial por lenguaje, ciclo de vida gestionado automáticamente, sin puerto fijo ni contenedor persistente entre suites.
+
+Floci publica módulos Testcontainers propios para los lenguajes SDK principales: `io.floci:testcontainers-floci` en Maven Central (Java) y `@floci/testcontainers` en npm (Node.js/TypeScript); también hay versiones para Python y .NET. Cada módulo expone una clase `FlociContainer` que envuelve la imagen `floci/floci:latest`: al arrancar, espera a que el puerto 4566 esté listo dentro del contenedor y expone cuatro métodos — `getEndpoint()`, `getRegion()`, `getAccessKey()` y `getSecretKey()` — que se pasan directamente al cliente del SDK que estés probando, sin variables de entorno ni configuración manual del endpoint.
+
+La diferencia frente a levantar Floci con `floci start` o Docker Compose (como hiciste en el resto del track) es el ciclo de vida: Testcontainers arranca un contenedor Floci **nuevo y aislado** para cada suite de pruebas (o para toda la sesión de pruebas, según el scope que elijas) y lo destruye automáticamente al terminar. Esto elimina dos problemas típicos de compartir un único Floci de larga duración entre suites de test: estado que se filtra de una prueba a otra (un bucket creado en el test A todavía existe cuando corre el test B), y conflictos de puerto cuando varias suites corren en paralelo (Testcontainers asigna un puerto de host aleatorio y disponible en cada arranque, expuesto vía `getEndpoint()`).
+
+**Ejemplo en Java (JUnit 5):**
+
+```java
+import io.floci.testcontainers.FlociContainer;
+import org.junit.jupiter.api.Test;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+
+import java.net.URI;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@Testcontainers
+class S3IntegrationTest {
+
+    @Container
+    static FlociContainer floci = new FlociContainer();
+
+    @Test
+    void shouldCreateBucket() {
+        S3Client s3 = S3Client.builder()
+                .endpointOverride(URI.create(floci.getEndpoint()))
+                .region(Region.of(floci.getRegion()))
+                .credentialsProvider(StaticCredentialsProvider.create(
+                        AwsBasicCredentials.create(floci.getAccessKey(), floci.getSecretKey())))
+                .forcePathStyle(true)
+                .build();
+
+        s3.createBucket(b -> b.bucket("my-bucket"));
+
+        assertThat(s3.listBuckets().buckets())
+                .anyMatch(b -> b.name().equals("my-bucket"));
+    }
+}
 ```
 
-1. **Planificación y estado declarativo:** `terraform plan` lee `main.tf` y lo compara contra el estado local (`terraform.tfstate`) para previsualizar exactamente qué recursos se crearán o modificarán antes de ejecutar cambios.
-2. **Aprovisionamiento contra Floci `:4566`:** Al ejecutar `terraform apply`, el `Provider AWS` redirige sus *endpoints* hacia `Floci :4566`, aprovisiona las colas `SQS` y buckets `S3` declarados y expone sus URLs/ARNs en `Outputs`.
-3. **Destrucción reproducible:** Cuando termina el ejercicio o la prueba, `terraform destroy` usa el mismo proveedor y estado para desmontar cada recurso creado sin dejar residuos.
+**Ejemplo en Node.js (Jest):**
+
+```typescript
+import { FlociContainer } from "@floci/testcontainers";
+import { S3Client, CreateBucketCommand, ListBucketsCommand } from "@aws-sdk/client-s3";
+
+describe("S3", () => {
+    let floci: FlociContainer;
+
+    beforeAll(async () => {
+        floci = await new FlociContainer().start();
+    });
+
+    afterAll(async () => {
+        await floci.stop();
+    });
+
+    it("should create and list a bucket", async () => {
+        const s3 = new S3Client({
+            endpoint: floci.getEndpoint(),
+            region: floci.getRegion(),
+            credentials: {
+                accessKeyId: floci.getAccessKey(),
+                secretAccessKey: floci.getSecretKey(),
+            },
+            forcePathStyle: true,
+        });
+
+        await s3.send(new CreateBucketCommand({ Bucket: "my-bucket" }));
+
+        const { Buckets } = await s3.send(new ListBucketsCommand({}));
+        expect(Buckets?.some(b => b.Name === "my-bucket")).toBe(true);
+    });
+});
+```
+
+Fíjate en el patrón compartido por los dos lenguajes: el contenedor se declara una sola vez con alcance de clase o de suite (`@Container static` en Java, `beforeAll`/`afterAll` en Jest), no dentro de cada test individual — arrancar un contenedor Docker por cada test sería innecesariamente lento. El módulo Go equivalente (`testcontainers-floci-go`) está en desarrollo activo en el momento de escribir esto; para Go, sigue usando el patrón manual del Módulo 1 (`floci start` + variables de entorno) en tus pruebas de integración.
+
+**Analogía:** un Floci levantado con `floci start` para desarrollo diario es como la cocina de tu propia casa: siempre está ahí, acumula lo que vas dejando en ella entre una comida y otra. Un Floci gestionado por Testcontainers es como una cocina de alquiler por horas que llega completamente limpia y vacía para cada evento, y se desmonta por completo al terminar — ideal precisamente porque ninguna prueba puede heredar por accidente algo que dejó la prueba anterior.
+
+**¿Por qué es importante?** Los módulos Testcontainers oficiales convierten "prueba de integración contra Floci" en una línea de configuración dentro del propio código de test, sin depender de que un Floci externo esté corriendo de antemano (ni en tu máquina ni en el runner de CI) ni de gestionar manualmente su ciclo de vida — el mismo patrón que ya usaste conceptualmente en el Módulo 9 al mencionar CI/CD, pero ahora con el contenedor arrancando y destruyéndose automáticamente alrededor de cada suite.
+
+**Diagrama:**
+
+```mermaid
+flowchart TD
+    subgraph SIN["Sin Testcontainers"]
+        S1["CI arranca Floci manualmente"] --> S2["corren las suites"] --> S3["CI apaga Floci manualmente"]
+        S3 -.-> N1["estado compartido entre suites, puerto fijo, arranque/apagado a mano"]
+    end
+    subgraph CON["Con Testcontainers"]
+        A1["Suite A: FlociContainer.start()"] --> A2["prueba"] --> A3["stop() (aislado, puerto aleatorio)"]
+        B1["Suite B: FlociContainer.start()"] --> B2["prueba"] --> B3["stop() (aislado, puerto aleatorio)"]
+    end
+```
+
+---
+
+**Transferencia al proyecto integrador «Cloud local multi-nube»:** Crea recursos únicos por prueba de integración y consulta una evidencia recién almacenada. Ejecuta dos pruebas en paralelo y demuestra que no comparten nombres ni dejan recursos tras un fallo.
+
+#### CÓMO FUNCIONA
+
+1. **Riesgo del flujo manual sin Testcontainers:** Cuando CI arranca un único Floci en un puerto fijo antes de todas las suites y lo apaga al final, las pruebas comparten estado global: un bucket o cola olvidado por la Suite A puede romper o contaminar silenciosamente a la Suite B.
+2. **Ciclo de vida aislado con Testcontainers:** Cada suite declara su propio `FlociContainer.start()` y `stop()`, obteniendo un contenedor limpio en un puerto aleatorio del host sin colisiones.
+3. **Paralelismo reproducible:** Gracias a ese aislamiento total, `Suite A` y `Suite B` corren en paralelo tanto en tu portátil como en CI sin preparación manual previa ni recursos huérfanos tras un fallo.
 
 #### Glosario del tema
-- **`s3_use_path_style`:** Opción del proveedor AWS de Terraform que envía peticiones a `http://localhost:4566/<bucket>` en lugar de `<bucket>.localhost:4566`, evitando fallos de resolución DNS local.
-- **Plan guardado (`-out=laboratorio.tfplan`):** Instantánea binaria del plan revisado que garantiza que `terraform apply` ejecutará exactamente los cambios aprobados y no otros posteriores.
-- **Ciclo completo IaC (`apply` / `destroy`):** Validación de punta a punta que demuestra no solo que la infraestructura se crea de cero, sino también que puede desmontarse limpiamente sin dependencias colgadas.
+- **`FlociContainer`:** Clase del módulo Testcontainers oficial (`io.floci:testcontainers-floci` / `@floci/testcontainers`) que gestiona el arranque, espera de puerto y apagado de Floci.
+- **Puerto dinámico de host:** Puerto aleatorio asignado por Docker/Testcontainers en cada ejecución para evitar colisiones entre suites paralelas, consultado con `getEndpoint()`.
+- **Aislamiento de suite:** Garantía de que cada clase o archivo de pruebas parte de un estado vacío y utiliza nombres únicos (por ejemplo con `UUID`) por caso de prueba.
 
 </details>
 
@@ -443,80 +438,383 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Trampa común:** Omitir `s3_use_path_style = true` o `skip_requesting_account_id = true` en el bloque `provider "aws"` al trabajar con emuladores locales, o ejecutar `terraform destroy` sin comprobar que el bucket S3 esté vacío cuando no se habilitó `force_destroy`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m35` · Ejecución: `mkdir -p ejemplo-isolated-tests/src/test/java && cd ejemplo-isolated-tests`.
 
-```bash
-mkdir -p laboratorio-floci/modulo-22/tema-4-terraform
-cd laboratorio-floci/modulo-22/tema-4-terraform
-terraform version
-floci start
-eval $(floci env)
-curl --fail --show-error http://localhost:4566/_localstack/health
-```
 
-```hcl
-terraform {
-  required_version = ">= 1.6"
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.0"
+> **Trampa común:** Declarar `FlociContainer` como campo no estático por cada método `@Test` (arrancando un contenedor Docker completo en cada prueba y multiplicando la duración del build), o olvidar `.forcePathStyle(true)` en `S3Client` al conectarse al puerto aleatorio de `floci.getEndpoint()`.
+```java
+import io.floci.testcontainers.FlociContainer;
+import org.junit.jupiter.api.Test;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+
+import java.net.URI;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@Testcontainers
+class S3IntegrationTest {
+
+    @Container
+    static FlociContainer floci = new FlociContainer();
+
+    @Test
+    void shouldCreateBucket() {
+        S3Client s3 = S3Client.builder()
+                .endpointOverride(URI.create(floci.getEndpoint()))
+                .region(Region.of(floci.getRegion()))
+                .credentialsProvider(StaticCredentialsProvider.create(
+                        AwsBasicCredentials.create(floci.getAccessKey(), floci.getSecretKey())))
+                .forcePathStyle(true)
+                .build();
+
+        s3.createBucket(b -> b.bucket("my-bucket"));
+
+        assertThat(s3.listBuckets().buckets())
+                .anyMatch(b -> b.name().equals("my-bucket"));
     }
-  }
+}
+```
+
+```typescript
+import { FlociContainer } from "@floci/testcontainers";
+import { S3Client, CreateBucketCommand, ListBucketsCommand } from "@aws-sdk/client-s3";
+
+describe("S3", () => {
+    let floci: FlociContainer;
+
+    beforeAll(async () => {
+        floci = await new FlociContainer().start();
+    });
+
+    afterAll(async () => {
+        await floci.stop();
+    });
+
+    it("should create and list a bucket", async () => {
+        const s3 = new S3Client({
+            endpoint: floci.getEndpoint(),
+            region: floci.getRegion(),
+            credentials: {
+                accessKeyId: floci.getAccessKey(),
+                secretAccessKey: floci.getSecretKey(),
+            },
+            forcePathStyle: true,
+        });
+
+        await s3.send(new CreateBucketCommand({ Bucket: "my-bucket" }));
+
+        const { Buckets } = await s3.send(new ListBucketsCommand({}));
+        expect(Buckets?.some(b => b.Name === "my-bucket")).toBe(true);
+    });
+});
+```
+
+Crea el proyecto con este `build.gradle.kts`:
+
+```kotlin
+plugins { java }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+repositories { mavenCentral() }
+
+dependencies {
+    testImplementation(platform("software.amazon.awssdk:bom:2.55.6"))
+    testImplementation("software.amazon.awssdk:s3")
+    testImplementation("io.floci:testcontainers-floci:2.11.0")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter:2.0.5")
+    testImplementation(platform("org.junit:junit-bom:5.13.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-provider "aws" {
-  region                      = "us-east-1"
-  access_key                  = "test"
-  secret_key                  = "test"
-  skip_credentials_validation = true
-  skip_metadata_api_check     = true
-  skip_requesting_account_id  = true
-  s3_use_path_style           = true
+tasks.test { useJUnitPlatform() }
+```
 
-  endpoints {
-    s3  = "http://localhost:4566"
-    sqs = "http://localhost:4566"
-  }
-}
+Y la prueba en `src/test/java/AisladoTest.java`:
 
-resource "aws_s3_bucket" "evidencias" {
-  bucket = "rutaflow-evidencias-tf"
-}
+```java
+import io.floci.testcontainers.FlociContainer;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
 
-resource "aws_sqs_queue" "eventos" {
-  name = "rutaflow-eventos"
-}
+import java.net.URI;
+import java.util.UUID;
 
-output "cola_url" {
-  value = aws_sqs_queue.eventos.url
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@Testcontainers
+class AisladoTest {
+
+    @Container
+    static FlociContainer floci = new FlociContainer();   // un contenedor para toda la clase
+
+    static S3Client s3;
+
+    @BeforeAll
+    static void cliente() {
+        s3 = S3Client.builder()
+                .endpointOverride(URI.create(floci.getEndpoint()))
+                .region(Region.of(floci.getRegion()))
+                .credentialsProvider(StaticCredentialsProvider.create(
+                        AwsBasicCredentials.create(floci.getAccessKey(), floci.getSecretKey())))
+                .forcePathStyle(true)
+                .build();
+    }
+
+    /** Cada prueba usa su propio bucket: ninguna depende de lo que dejó otra. */
+    static String bucketUnico() {
+        return "evidencias-" + UUID.randomUUID().toString().substring(0, 12);
+    }
+
+    @Test
+    void guardaEvidencia() {
+        String bucket = bucketUnico();
+        s3.createBucket(b -> b.bucket(bucket));
+        s3.putObject(b -> b.bucket(bucket).key("RF-101.json"), RequestBody.fromString("{\"estado\":\"entregado\"}"));
+        String leido = s3.getObjectAsBytes(b -> b.bucket(bucket).key("RF-101.json")).asUtf8String();
+        assertEquals("{\"estado\":\"entregado\"}", leido);
+    }
+
+    @Test
+    void bucketNuevoEstaVacio() {
+        String bucket = bucketUnico();
+        s3.createBucket(b -> b.bucket(bucket));
+        assertEquals(0, s3.listObjectsV2(b -> b.bucket(bucket)).keyCount());
+    }
 }
 ```
 
 ```bash
-terraform init
-terraform fmt
-terraform validate
-terraform plan -out=laboratorio.tfplan
-terraform apply laboratorio.tfplan
-terraform output -raw cola_url
+mkdir -p ejemplo-isolated-tests/src/test/java && cd ejemplo-isolated-tests
+touch settings.gradle.kts            # proyecto de un solo módulo
+gradle wrapper && ./gradlew test     # con Docker en marcha
 ```
 
-```bash
-COLA="$(terraform output -raw cola_url)"
-aws sqs send-message \
-  --queue-url "$COLA" \
-  --message-body '{"tipo":"EntregaConfirmada","envio":"RF-1"}'
-aws sqs receive-message \
-  --queue-url "$COLA" \
-  --max-number-of-messages 1 \
-  --query 'Messages[0].Body'
-terraform destroy -auto-approve
-```
+Las dos pruebas pasan aunque se ejecuten en cualquier orden: cada una crea su bucket con un nombre aleatorio y
+`bucketNuevoEstaVacio` no ve el objeto que guardó `guardaEvidencia`.
 
 #### Ejercicio verificable 4
-Aplica `laboratorio.tfplan`, envía el mensaje `{"tipo":"EntregaConfirmada","envio":"RF-1"}` a la URL devuelta por `terraform output -raw cola_url`, léelo con `receive-message` y finalmente ejecuta `terraform destroy -auto-approve` comprobando con `terraform show` que no quedan recursos gestionados.
+Ejecuta la suite `AisladoTest` con Gradle forzando la re-ejecución de pruebas (`--rerun-tasks`) para verificar que ambas pruebas pasan de forma repetible e independiente sobre un contenedor nuevo.
 
-**Respuesta esperada:** `aws sqs receive-message` imprime `"{\"tipo\":\"EntregaConfirmada\",\"envio\":\"RF-1\"}"`, `terraform destroy` reporta `Destroy complete! Resources: 2 destroyed.` y `terraform show` no lista recursos activos.
+```bash
+cd ejemplo-isolated-tests
+./gradlew test --rerun-tasks --info | grep -E "guardaEvidencia|bucketNuevoEstaVacio|BUILD SUCCESSFUL"
+```
+
+**Respuesta esperada:** La salida confirma que `guardaEvidencia` y `bucketNuevoEstaVacio` pasaron sin depender del orden de ejecución y finaliza con `BUILD SUCCESSFUL`, destruyendo el contenedor `FlociContainer` automáticamente al terminar.
 
 </details>
+
+### Tema 5: Migrar a la nube: las 7 R para decidir qué hacer con cada aplicación · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: clasificar un inventario real de aplicaciones usando el árbol de decisión de las 7 R para elegir entre retirar, retener, recomprar, refactorizar, replataformar o rehospedar cada carga de trabajo. Prerrequisitos: JDK 21 o superior (`java --version`), carpeta `academia-labs/cloud/migracion` y una lista de aplicaciones de tu organización (o la del ejemplo).
+
+> **Problema real:** Abordar una migración masiva aplicando *Rehost* (*lift-and-shift*) a todo el inventario traslada ineficiencias y costos heredados a la nube, mientras que intentar *Refactor* cloud-native en todas las aplicaciones simultáneamente agota presupuesto y retrasa meses los beneficios de la migración.
+
+> **Modelo mental:** El marco de las 7 R ordena las decisiones de migración como un **árbol de costo y retorno de inversión**: primero elimina lo obsoleto (**Retire**), respeta restricciones físicas (**Retain**), adopta SaaS donde no hay ventaja competitiva (**Repurchase**), e invierte **Refactor** solo donde el negocio cambia rápido, dejando **Replatform** y **Rehost** para acelerar el resto.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TB
+    A["¿Se usa?"] -->|no| R1["Retirar"]
+    A -->|sí| B["¿Depende de algo local?"]
+    B -->|sí| R2["Retener"]
+    B -->|no| C["¿Hay SaaS equivalente?"]
+    C -->|sí| R3["Recomprar"]
+    C -->|no| D["¿Cambia seguido?"]
+    D -->|sí| R4["Refactorizar"]
+    D -->|no| E["¿SO soportado?"]
+    E -->|no| R5["Replataformar"]
+    E -->|sí| R6["Rehospedar"]
+```
+
+1. **Descarte y contención inicial:** El árbol empieza preguntando si la aplicación aún se usa (`Retirar` si nadie la necesita) y si tiene dependencias legales o de hardware local inamovibles (`Retener` en sitio).
+2. **Sustitución o rediseño de valor:** Si existe un producto comercial equivalente conviene `Recomprar` (SaaS); si el sistema cambia con frecuencia y da ventaja competitiva merece `Refactorizar` hacia arquitectura cloud-native.
+3. **Migración práctica de sistemas estables:** Para aplicaciones estables, si su sistema operativo ya no tiene soporte se actualiza la plataforma (`Replataformar`), y si está soportado se traslada tal cual con menor riesgo (`Rehospedar` / *lift-and-shift*).
+
+#### Glosario del tema
+- **Rehospedar (*Rehost / Lift-and-Shift*):** Mover una carga de trabajo a máquinas virtuales en la nube sin modificar su arquitectura ni código fuente.
+- **Replataformar (*Replatform*):** Ajustar la plataforma base (por ejemplo, migrar a RDS gestionado o contenedores) manteniendo intacta la lógica central de la aplicación.
+- **Refactorizar (*Refactor / Re-architect*):** Rediseñar la aplicación con servicios nativos cloud (serverless, colas, eventos) cuando la velocidad de cambio del negocio justifica la inversión.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `SieteR.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m35` · Ejecución: `cd academia-labs/cloud/migracion`.
+
+
+> **Trampa común:** Migrar servidores sin validar antes si la aplicación sigue en uso (desperdiciando dinero en la nube por cargas candidatas a *Retire*), o confundir *Replatform* con *Refactor* elevando innecesariamente el alcance técnico de una migración de plataforma.
+
+```java
+// SieteR.java — decide qué hacer con cada aplicación al migrar, de la pregunta más barata a la más cara
+import java.util.List;
+
+public class SieteR {
+    record Aplicacion(String nombre, boolean seUsa, boolean tieneSaasEquivalente, boolean cambiaSeguido,
+                      boolean dependeDeHardwareLocal, boolean sistemaOperativoSoportado) {}
+
+    static String decidir(Aplicacion app) {
+        if (!app.seUsa()) return "Retirar (retire)";
+        if (app.dependeDeHardwareLocal()) return "Retener (retain): revisar en 12 meses";
+        if (app.tieneSaasEquivalente()) return "Recomprar (repurchase): reemplazar por SaaS";
+        if (app.cambiaSeguido()) return "Refactorizar (refactor): rediseñar para la nube";
+        if (!app.sistemaOperativoSoportado()) return "Replataformar (replatform): cambiar la base, no el código";
+        return "Rehospedar (rehost): mover tal cual";
+    }
+
+    public static void main(String[] args) {
+        List<Aplicacion> inventario = List.of(
+                new Aplicacion("reportes-2015", false, false, false, false, true),
+                new Aplicacion("impresora-etiquetas", true, false, false, true, true),
+                new Aplicacion("correo-interno", true, true, false, false, true),
+                new Aplicacion("api-rutas", true, false, true, false, true),
+                new Aplicacion("facturacion", true, false, false, false, false),
+                new Aplicacion("intranet", true, false, false, false, true));
+        for (Aplicacion app : inventario) System.out.printf("%-20s -> %s%n", app.nombre(), decidir(app));
+    }
+}
+```
+
+```bash
+cd academia-labs/cloud/migracion
+java SieteR.java
+```
+
+```text
+reportes-2015        -> Retirar (retire)
+impresora-etiquetas  -> Retener (retain): revisar en 12 meses
+correo-interno       -> Recomprar (repurchase): reemplazar por SaaS
+api-rutas            -> Refactorizar (refactor): rediseñar para la nube
+facturacion          -> Replataformar (replatform): cambiar la base, no el código
+intranet             -> Rehospedar (rehost): mover tal cual
+```
+
+#### Ejercicio verificable 5
+Añade al inventario de `SieteR.java` una aplicación adicional llamada `legacy-almacen` (`seUsa=true`, `tieneSaasEquivalente=false`, `cambiaSeguido=false`, `dependeDeHardwareLocal=false`, `sistemaOperativoSoportado=false`), ejecuta `java SieteR.java` y verifica la estrategia asignada.
+
+```bash
+cd academia-labs/cloud/migracion
+java SieteR.java
+```
+
+**Respuesta esperada:** La salida imprime las 6 clasificaciones originales más `legacy-almacen       -> Replataformar (replatform): cambiar la base, no el código`, confirmando que el árbol prioriza la compatibilidad del sistema operativo antes de rehospedar.
+
+</details>
+
+### Tema 6: Nube híbrida: conectar el centro de datos con la nube de forma segura y medible · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: diseñar y validar con Terraform una conexión de nube híbrida VPN Site-to-Site IPsec con enrutamiento acotado de mínimo privilegio entre una bodega local y una VPC de RutaFlow. Prerrequisitos: Terraform instalado con el proveedor AWS; la VPN real requiere un equipo o software VPN local (por ejemplo, strongSwan), aunque puedes practicar el plan y el diseño de rutas sin él.
+
+> **Problema real:** Exponer servicios internos on-premise (servidores de impresión o bases locales) directamente a Internet para conectarlos con la nube amplía la superficie de ataque, mientras que anunciar todo el rango `/24` de la oficina por una VPN permite movimientos laterales hacia equipos que la nube nunca necesita alcanzar.
+
+> **Modelo mental:** Una conexión híbrida Site-to-Site en AWS enlaza un **Virtual Private Gateway (VGW)** en la VPC con un **Customer Gateway (CGW)** en la sede física a través de dos túneles IPsec redundantes, restringiendo el alcance mediante rutas explícitas de host (`/32`) en la tabla de rutas privada de la VPC.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    B["Bodega 192.168.10.0/24<br/>servidor de impresión"] -->|"túnel 1 y túnel 2 (IPsec)"| V["VGW"]
+    V --> P["VPC 10.20.0.0/16<br/>API RutaFlow"]
+    P -. "solo 192.168.10.50/32" .-> B
+```
+
+1. **Conectividad cifrada y redundante:** La red de la bodega (`192.168.10.0/24`, donde vive el servidor de impresión) se enlaza al `Virtual Private Gateway (VGW)` de la `VPC 10.20.0.0/16` mediante dos túneles IPsec simultáneos, evitando pérdida de servicio si cae un túnel.
+2. **Segmentación estricta de retorno:** Aunque las dos redes quedan conectadas privadamente, las reglas de ruteo y firewall limitan el acceso desde la `API RutaFlow` únicamente al host exacto `192.168.10.50/32`.
+3. **Principio de mínimo alcance híbrido:** Ningún otro equipo de la bodega queda expuesto a la nube y ningún recurso en la VPC puede escanear lateralmente la subred local.
+
+#### Glosario del tema
+- **Virtual Private Gateway (VGW):** Extremo VPN gestionado en el lado de la VPC de AWS al que se asocian los túneles IPsec y la propagación de rutas.
+- **Customer Gateway (CGW):** Recurso que representa el dispositivo o software VPN físico en la red local mediante su IP pública y su ASN BGP.
+- **Mínimo privilegio de red (`/32`):** Regla de enrutamiento que expone únicamente una dirección IP específica (`192.168.10.50/32`) en lugar de toda la subred local (`192.168.10.0/24`).
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m35` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m35` · Ejecución: `terraform -chdir=infra plan`.
+
+
+> **Trampa común:** Configurar `aws_vpn_connection_route` olvidando añadir la ruta correspondiente en `aws_route` dentro de la `aws_route_table` privada de la VPC (el tráfico nunca sale hacia el VGW), o usar rangos CIDR solapados entre la VPC (`10.20.0.0/16`) y la sede local impidiendo el enrutamiento IPsec.
+
+```hcl
+resource "aws_vpn_gateway" "vgw" {
+  vpc_id = aws_vpc.principal.id # VPC 10.20.0.0/16
+}
+
+resource "aws_customer_gateway" "bodega" {
+  bgp_asn    = 65010
+  ip_address = "203.0.113.20" # IP pública del equipo VPN de la bodega
+  type       = "ipsec.1"
+}
+
+resource "aws_vpn_connection" "bodega" {
+  vpn_gateway_id      = aws_vpn_gateway.vgw.id
+  customer_gateway_id = aws_customer_gateway.bodega.id
+  type                = "ipsec.1"
+  static_routes_only  = true
+}
+
+# Solo el servidor de impresión, no toda la red de la bodega.
+resource "aws_vpn_connection_route" "impresion" {
+  vpn_connection_id      = aws_vpn_connection.bodega.id
+  destination_cidr_block = "192.168.10.50/32"
+}
+
+resource "aws_route" "hacia_impresion" {
+  route_table_id         = aws_route_table.privada.id
+  destination_cidr_block = "192.168.10.50/32"
+  gateway_id             = aws_vpn_gateway.vgw.id
+}
+```
+
+```bash
+terraform -chdir=infra plan
+# después del apply, descarga la configuración de los dos túneles para el equipo local:
+aws ec2 describe-vpn-connections --query "VpnConnections[0].VgwTelemetry[].[OutsideIpAddress,Status]" --output table
+```
+
+```text
+terraform plan: «Plan: 5 to add» (VGW, CGW, conexión VPN, ruta de la VPN y ruta de la tabla).
+describe-vpn-connections muestra dos filas, una por túnel, con estado UP cuando el equipo local está configurado.
+```
+
+#### Ejercicio verificable 6
+Valida la sintaxis del directorio `infra` y ejecuta el plan de Terraform comprobando que la ruta declarada hacia el servidor de impresión de bodega utiliza exclusivamente la máscara `/32`.
+
+```bash
+terraform -chdir=infra validate
+terraform -chdir=infra plan -no-color | grep -E "Plan:|192\.168\.10\.50/32"
+```
+
+**Respuesta esperada:** `terraform validate` devuelve `Success! The configuration is valid.`, y el filtro sobre `plan` muestra `Plan: 5 to add, 0 to change, 0 to destroy.` junto a las referencias exactas a `192.168.10.50/32` sin abrir el bloque `/24`.
+
+</details>
+
+> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *API completa con los mismos endpoints funcionando en AWS local, Azure local y GCP local* cierras el proyecto integral **Cloud local multi-nube** en `~/labs/cloud`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.

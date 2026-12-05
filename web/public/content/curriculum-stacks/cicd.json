@@ -6,59 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Jobs, steps y matrices de build",
+     "title": "Integración continua, entrega continua y despliegue continuo",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-jobs-steps-y-matrices-de-build"
+      "fragment": "tema-1-integracion-continua-entrega-continua-y-despliegue-continuo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Caché de dependencias en CI",
+     "title": "Anatomía de un workflow YAML: `triggers`, `jobs`, `runners` y `steps`",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-cache-de-dependencias-en-ci"
+      "fragment": "tema-2-anatomia-de-un-workflow-yaml-triggers-jobs-runners-y-steps"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Artifacts y reportes de cobertura",
+     "title": "Tu primer pipeline con lint, pruebas y bloqueo de Pull Requests",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-artifacts-y-reportes-de-cobertura"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Pipelines como código (GitHub Actions/GitLab CI)",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-pipelines-como-codigo-github-actions-gitlab-ci"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Promoción entre entornos con quality gates: el mismo artefacto de pruebas a producción",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-promocion-entre-entornos-con-quality-gates-el-mismo-artefacto-de-pruebas-a-produccion"
+      "fragment": "tema-3-tu-primer-pipeline-con-lint-pruebas-y-bloqueo-de-pull-requests"
      },
      "sources": [],
      "courseSources": []
@@ -69,92 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Blue-green deployment",
+     "title": "Estrategias de caché de dependencias sin invalidaciones rotas",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-blue-green-deployment"
+      "fragment": "tema-1-estrategias-de-cache-de-dependencias-sin-invalidaciones-rotas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Canary releases",
+     "title": "Matrices de ejecución paralela por versión y sistema operativo",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-canary-releases"
+      "fragment": "tema-2-matrices-de-ejecucion-paralela-por-version-y-sistema-operativo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Rolling updates",
+     "title": "Artefactos entre jobs, reportes de cobertura y promoción única",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-rolling-updates"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Feature flags vs branches por entorno",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 4,
-      "fragment": "tema-4-feature-flags-vs-branches-por-entorno"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Rollback automático por métricas",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 5,
-      "fragment": "tema-5-rollback-automatico-por-metricas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Rollback ensayado y compatibilidad del artefacto anterior",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 6,
-      "fragment": "tema-6-rollback-ensayado-y-compatibilidad-del-artefacto-anterior"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "A/B testing y shadow traffic: medir sin convertir usuarios en cobayas",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 7,
-      "fragment": "tema-7-a-b-testing-y-shadow-traffic-medir-sin-convertir-usuarios-en-cobayas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Mapa de decisión: las siete estrategias de despliegue",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 8,
-      "fragment": "tema-8-mapa-de-decision-las-siete-estrategias-de-despliegue"
+      "fragment": "tema-3-artefactos-entre-jobs-reportes-de-cobertura-y-promocion-unica"
      },
      "sources": [],
      "courseSources": []
@@ -168,34 +91,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "El pipeline completo — de commit a producción verificada",
+     "title": "Reutilización en GitHub Actions: Composite Actions y Reusable Workflows",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-el-pipeline-completo-de-commit-a-produccion-verificada"
+      "fragment": "tema-1-reutilizacion-en-github-actions-composite-actions-y-reusable-workflows"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Uniendo cada módulo del track en un solo flujo",
+     "title": "GitLab CI declarativo: `stages`, `rules`, `needs` y pipelines DAG",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-uniendo-cada-modulo-del-track-en-un-solo-flujo"
+      "fragment": "tema-2-gitlab-ci-declarativo-stages-rules-needs-y-pipelines-dag"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cierre del track — checklist final y reflexión",
+     "title": "Monorepos inteligentes con `path filters` y detección de cambios",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-cierre-del-track-checklist-final-y-reflexion"
+      "fragment": "tema-3-monorepos-inteligentes-con-path-filters-y-deteccion-de-cambios"
      },
      "sources": [],
      "courseSources": []
@@ -206,70 +129,37 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Postman y Newman — tu primera colección contra una API real",
+     "title": "Pruebas de contrato API con colecciones Postman y Newman CLI",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-postman-y-newman-tu-primera-coleccion-contra-una-api-real"
+      "fragment": "tema-1-pruebas-de-contrato-api-con-colecciones-postman-y-newman-cli"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Scripts y assertions — pruebas automatizadas sobre datos reales",
+     "title": "Jenkins Declarative Pipeline: `Jenkinsfile`, `stages` y agente Docker",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-scripts-y-assertions-pruebas-automatizadas-sobre-datos-reales"
+      "fragment": "tema-2-jenkins-declarative-pipeline-jenkinsfile-stages-y-agente-docker"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Newman en profundidad — reportes y el contrato del código de salida",
+     "title": "Reportes JUnit, códigos de salida y quality gates que bloquean fallos",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-newman-en-profundidad-reportes-y-el-contrato-del-codigo-de-salida"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Jenkins — instalación, jobs y el linter real de pipelines declarativos",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 4,
-      "fragment": "tema-4-jenkins-instalacion-jobs-y-el-linter-real-de-pipelines-declarativos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Integración completa — Newman dentro de un pipeline Jenkins",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 5,
-      "fragment": "tema-5-integracion-completa-newman-dentro-de-un-pipeline-jenkins"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Bruno y Postman, evaluar con el mismo contrato",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 6,
-      "fragment": "tema-6-bruno-y-postman-evaluar-con-el-mismo-contrato"
+      "fragment": "tema-3-reportes-junit-codigos-de-salida-y-quality-gates-que-bloquean-fallos"
      },
      "sources": [],
      "courseSources": []
@@ -283,34 +173,157 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Pipelines incrementales en monorepos y entornos efímeros por PR",
+     "title": "BuildKit en CI con caché remota y etiquetas semánticas inmutables",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-pipelines-incrementales-en-monorepos-y-entornos-efimeros-por-pr"
+      "fragment": "tema-1-buildkit-en-ci-con-cache-remota-y-etiquetas-semanticas-inmutables"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Seguridad de Supply Chain: OIDC cloud, SLSA Provenance y Cosign",
+     "title": "Publicación multi-arquitectura con `buildx` hacia registros privados",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-seguridad-de-supply-chain-oidc-cloud-slsa-provenance-y-cosign"
+      "fragment": "tema-2-publicacion-multi-arquitectura-con-buildx-hacia-registros-privados"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Métricas DORA reales y mejora continua de entrega",
+     "title": "Entornos efímeros por Pull Request y limpieza automática al cerrar",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-metricas-dora-reales-y-mejora-continua-de-entrega"
+      "fragment": "tema-3-entornos-efimeros-por-pull-request-y-limpieza-automatica-al-cerrar"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "`Rolling Update` frente a `Blue-Green` para cero tiempo de caída",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-rolling-update-frente-a-blue-green-para-cero-tiempo-de-caida"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "`Canary releases` progresivos y validación con tráfico real",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-canary-releases-progresivos-y-validacion-con-trafico-real"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "`Feature flags` y `trunk-based development` para desacoplar release de deploy",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-feature-flags-y-trunk-based-development-para-desacoplar-release-de-deploy"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Separar CI (artefacto) de CD (reconciliación GitOps Pull)",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-separar-ci-artefacto-de-cd-reconciliacion-gitops-pull"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Entregas progresivas con `Argo Rollouts` y análisis de métricas",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-entregas-progresivas-con-argo-rollouts-y-analisis-de-metricas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Instrumentación real de las 4 métricas DORA sobre tu pipeline",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-instrumentacion-real-de-las-4-metricas-dora-sobre-tu-pipeline"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Federación OIDC sin secretos estáticos y Actions fijadas por SHA",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-federacion-oidc-sin-secretos-estaticos-y-actions-fijadas-por-sha"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "SBOM CycloneDX, escaneo de vulnerabilidades y firma SLSA con `Cosign`",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-sbom-cyclonedx-escaneo-de-vulnerabilidades-y-firma-slsa-con-cosign"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Canary/Blue-Green verificado con rollback automático por tasa de error",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-canary-blue-green-verificado-con-rollback-automatico-por-tasa-de-error"
      },
      "sources": [],
      "courseSources": []

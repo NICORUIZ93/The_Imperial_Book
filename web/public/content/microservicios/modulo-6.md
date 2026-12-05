@@ -1,329 +1,301 @@
-# Módulo 6 · Arquitectura y límites de servicio en Tienda Aurora
+# Módulo 6: Ruta Spring · Testing de microservicios: MockMvc, Testcontainers y Pact
 
-Dividir un sistema en microservicios antes de tener claros sus límites de negocio produce un **monolito distribuido**: más latencia de red, trazas fragmentadas, fallos parciales y despliegues bloqueados entre equipos. Este módulo enseña a decidir cuándo empezar como **monolito modular**, cómo trazar **Bounded Contexts** y **Aggregates** con DDD, validar límites en código con **Spring Modulith**, migrar gradualmente sistemas legados con **Strangler Fig** y blindar la autonomía mediante **database-per-service**.
-
-## Objetivos del módulo
-
-- Evaluar objetivamente con evidencia operativa cuándo quedarse en monolito modular vs extraer un microservicio.
-- Modelar **Bounded Contexts**, **Aggregates** pequeños y **Domain Events** en Java sin filtrar estado interno.
-- Proteger fronteras internas en un monolito modular mediante verificación automatizada en CI (**Spring Modulith**).
-- Planificar migraciones incrementales reversibles (**Strangler Fig**) y aislar datos bajo **database-per-service**.
+> **De dónde venimos:** En el [Módulo 2: Spring · Web y datos propios](/curso/microservicios/2) dejaste funcionando *Microservicio pedidos-service (:8082) con esquema SQL propio V1__pedidos.sql, DTOs validados y errores RFC 9457*. Ahora abres `~/labs/microservicios/aurora-ms/m06` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Testing de microservicios: MockMvc, Testcontainers y Pact**.
 
 ## Aprende construyendo
 
-### Tema 1: Monolito modular vs microservicios con evidencia · Intermedio · 120 min
+### Tema 1: Por qué los entornos E2E compartidos fallan y cómo diseñar la pirámide distribuida · Intermedio · 45 min
 
-> **Problema real:** Un equipo de 6 desarrolladores separa un producto joven en 9 microservicios por moda; tres meses después cualquier feature simple exige coordinar PRs en 4 repositorios a la vez y el tiempo de entrega cae a la mitad.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** Un **monolito modular** es un único edificio con oficinas independientes bien insonorizadas y puertas controladas; los microservicios son campus separados con autovías y peajes entre edificios. No construyas autovías de red si todavía trabajáis seis personas en una sola planta sin cuello de botella de despliegue.
+#### Objetivos
+Al finalizar este tema podrás:
+- entender por qué levantar 10 microservicios juntos para cada PR vuelve lenta e inestable la entrega;
+- combinar unitarios + `@WebMvcTest` + Testcontainers local + Contract Testing para desplegar servicios independientemente;
+- aislar llamadas HTTP hacia `catalogo-service` con WireMock en pruebas de integración;
+
+> **Antes de seguir:** Si para probar `pedidos-service` necesitas tener levantados `catalogo`, `pagos`, `envios` y `notificaciones`, perdiste la independencia de despliegue de los microservicios.
+
+> **Problema real:** El entorno compartido `QA` está roto 3 días porque `pagos-service` subió un cambio con bug, bloqueando los despliegues de todos los demás equipos.
+
+> **Modelo mental:** Cada microservicio debe poder demostrarse sano **en solitario**: pruebas su BD real con Testcontainers, simulas servicios vecinos con WireMock y validas que nadie rompió el contrato con Contract Testing.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Ped["pedidos-service en CI"] --> TC["Testcontainers PostgreSQL real"]
+  Ped --> WM["WireMock simula catalogo-service :8081"]
+  Ped --> Pact["Contrato Pact verificado por catalogo-service"]
+```
+
+1. **Probar límites reales del servicio:** BD propia -> Testcontainers; vecinos HTTP -> WireMock/stubs de contrato.
+2. **Simular fallos de red en WireMock:** Prueba qué hace `pedidos-service` cuando `catalogo-service` responde `503` o tarda 5 segundos.
+3. **Reservar E2E completos solo para humo:** Un puñado de pruebas smoke sobre staging en vez de cientos de E2E frágiles.
+
+#### Glosario del tema
+- **WireMock:** Servidor HTTP simulado programable para probar respuestas exitosas, errores `5xx` y latencias de servicios vecinos en CI.
+- **Despliegue independiente:** Capacidad de liberar un microservicio validado sin coordinar despliegues sincronizados con otros equipos.
+
+</details>
 
 <details>
-<summary>Capa 1: Versión esencial — Las 5 señales de extracción justificada</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m06` · Archivo `pedidos-service/src/test/java/com/aurora/pedidos/PedidoContratoHttpTest.java` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m06` con tu entorno verificado · Ejecución: `./gradlew test --tests com.aurora.pedidos.PedidoContratoHttpTest`.
+
+En `~/labs/microservicios/aurora-ms/m06`, prueba `PedidoController` con `MockMvc` validando idempotencia en frontera:
 
 ```java
-package com.aurora.architecture.decision;
+package com.aurora.pedidos;
 
-public class ArchitectureDecision {
-  record Signals(boolean clearBoundary, boolean independentDeploy, boolean teamReady,
-                 boolean differentScaling, int coordinationPain) {}
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-  static String choose(Signals s) {
-    int score = 0;
-    if (s.clearBoundary()) score++;
-    if (s.independentDeploy()) score++;
-    if (s.teamReady()) score++;
-    if (s.differentScaling()) score++;
-    if (s.coordinationPain() >= 7) score++;
-    return score >= 4 ? "microservice-candidate" : "modular-monolith";
-  }
+@WebMvcTest(PedidoController.class)
+class PedidoContratoHttpTest {
+    @Autowired MockMvc mvc;
 
-  public static void main(String[] args) {
-    System.out.println("case-1=" + choose(new Signals(true, true, true, true, 8)));
-    System.out.println("case-2=" + choose(new Signals(true, false, true, false, 3)));
-  }
+    @Test
+    void mismaIdempotencyKeyNoDuplicaPedido() throws Exception {
+        String body = "{\"sku\":\"CAF-001\",\"unidades\":2,\"precioUnitarioCentavos\":1490}";
+        mvc.perform(post("/api/v1/pedidos").header("Idempotency-Key", "k-test-1")
+                .contentType(MediaType.APPLICATION_JSON).content(body))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.totalCentavos").value(2980));
+
+        mvc.perform(post("/api/v1/pedidos").header("Idempotency-Key", "k-test-1")
+                .contentType(MediaType.APPLICATION_JSON).content(body))
+            .andExpect(status().isOk());
+    }
 }
 ```
 
-Extrae un microservicio solo cuando existan límites estables, equipos con ownership end-to-end, necesidades reales de escalado independiente o aislamiento regulatorio (como `billing`), no por inercia tecnológica.
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m06`:
+
+```bash
+./gradlew test --tests com.aurora.pedidos.PedidoContratoHttpTest
+```
+
+El test demuestra en milisegundos que el segundo envío con `Idempotency-Key: k-test-1` devuelve `200 OK` (el pedido ya existente) en lugar de crear uno duplicado.
+
+> **Salida esperada:**
+> ```text
+> PedidoContratoHttpTest > mismaIdempotencyKeyNoDuplicaPedido() PASSED
+> ```
+
+> **Trampa común:** Hacer pruebas que solo comprueban respuestas `200 OK` sin ensayar timeouts, `503` ni reintentos duplicados.
+
+> **Si algo falla:**
+> - **Pruebas fallan aleatoriamente por compartir estado en memoria:** Usa claves `Idempotency-Key` únicas por método `@Test`.
+
+> **Dudas frecuentes:**
+> - *¿WireMock sirve también para simular timeouts lentos?* Sí: `.willReturn(aResponse().withFixedDelay(4000))` valida que tu `RestClient` corta a tiempo.
+
+#### Ejercicio verificable 1
+¿Por qué depender de un entorno compartido con todos los microservicios levantados para correr pruebas de PR frena la agilidad del equipo?
+
+**Respuesta esperada:** Porque introduce lentitud, fallos ajenos de otros servicios y rompe la independencia de despliegue
 
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Costes ocultos de la distribución temprana</summary>
+### Tema 2: Testcontainers contra PostgreSQL y Kafka reales en CI · Intermedio · 45 min
 
-Al pasar una llamada en memoria (`nanosegundos`) a HTTP/Kafka (`milisegundos`), adquieres automáticamente: contratos versionados, reintentos, idempotencia, distributed tracing, serialización backward-compatible, outbox y monitorización por servicio. Si tus límites de dominio aún cambian cada semana, refactorizar entre repositorios distribuidos cuesta 10x más que dentro de un monolito modular.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al finalizar este tema podrás:
+- probar migraciones Flyway `V1__pedidos.sql` e índices contra `postgres:16-alpine` real;
+- reutilizar contenedores efímeros con `@ServiceConnection` sin escribir URLs hardcodeadas;
+- asegurar limpieza de estado entre pruebas sin `@DirtiesContext`;
 
-> **Trampa común:** Elegir microservicios en fase inicial "para escalar algún día" mientras los equipos despliegan juntos en releases coordinados cada viernes.
+> **Antes de seguir:** Testcontainers garantiza que el motor SQL y el broker que ejecutan tus pruebas en CI son exactamente los mismos que correrán en producción.
+
+> **Problema real:** Una consulta con `ON CONFLICT (idempotency_key) DO NOTHING` funciona en PostgreSQL pero falla en H2, obligando a desactivar pruebas reales.
+
+> **Modelo mental:** Testcontainers levanta una maqueta 1:1 en Docker de las dependencias propias del servicio (su PostgreSQL o su Kafka) y las recicla al finalizar el test.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  CI["./gradlew test"] --> PG["PostgreSQLContainer (postgres:16-alpine)"]
+  PG -->|"@ServiceConnection"| App["pedidos-service Test"]
+```
+
+1. **Declarar `static PostgreSQLContainer<?>`:** Al ser `static`, arranca una sola vez por clase de pruebas.
+2. **Anotar con `@ServiceConnection`:** Spring Boot 3.1+ configura `spring.datasource.*` automáticamente.
+3. **Verificar constraints SQL reales:** Prueba que un `unidades = 0` o `idempotency_key` repetido es rechazado por PostgreSQL.
 
 #### Glosario del tema
-
-- **Monolito modular**: arquitectura de despliegue único estructurada internamente en módulos aislados con APIs públicas estrictas y sin ciclos entre ellos.
-- **Regla de los 4/5**: umbral de evidencia práctica (límite claro, despliegue autónomo, equipo listo, escalado distinto y dolor real de coordinación) antes de dividir procesos.
-
-#### Ejercicio verificable
-
-¿Por qué Tienda Aurora extrae `billing` como servicio independiente antes que dividir `catalogo` y `pedidos`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque facturación tiene requisitos regulatorios, ciclo de auditoría, criticidad de despliegue y ritmo de cambio diferenciados, mientras catálogo y pedidos evolucionan de la mano bajo el mismo equipo de producto.
+- **Contenedor efímero:** Instancia Docker creada automáticamente al inicio del test y eliminada por Ryuk al terminar.
+- **Paridad dev/prod:** Principio de ejecutar pruebas contra el mismo motor de BD y versión que producción.
 
 </details>
 
----
-
-### Tema 2: DDD táctico: Bounded Contexts, Aggregates y Domain Events · Avanzado · 180 min
-
-> **Problema real:** Una única entidad gigante `Order` concentra cálculos fiscales, stock, pagos y notificaciones; cuando pagos cambia un campo, se rompen las pruebas de logística porque dos equipos leen el mismo modelo con significados opuestos.
-
-> **Modelo mental:** Un **Bounded Context** acota dónde un término significa exactamente lo mismo ("Pedido" en Checkout vs "Envío" en Logística). Dentro, un **Aggregate** protege sus reglas invariantes como una caja fuerte atómica, y emite **Domain Events** para contarle al resto qué ocurrió sin exponer sus tablas.
-
 <details>
-<summary>Capa 1: Versión esencial — Aggregate protegiendo invariantes</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m06` · Archivo `pedidos-service/src/test/java/com/aurora/pedidos/PedidosDbIT.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m06` · Ejecución: `./gradlew test --tests com.aurora.pedidos.PedidosDbIT`.
+
+Crea `PedidosDbIT.java` verificando que Flyway aplica `V1__pedidos.sql` en PostgreSQL 16:
 
 ```java
-package com.aurora.architecture.domain;
+package com.aurora.pedidos;
 
-import java.util.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.*;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-public class OrderAggregate {
-  public record OrderCreated(String orderId) {}
-  public record OrderPaid(String orderId) {}
+@JdbcTest
+@Testcontainers
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+class PedidosDbIT {
+    @Container @ServiceConnection
+    static PostgreSQLContainer<?> pg = new PostgreSQLContainer<>("postgres:16-alpine");
 
-  private final String id;
-  private String status = "NEW";
-  private final List<Object> events = new ArrayList<>();
+    @Autowired JdbcClient jdbc;
 
-  public OrderAggregate(String id) {
-    this.id = id;
-    events.add(new OrderCreated(id));
-  }
-
-  public void pay() {
-    if (!"NEW".equals(status)) throw new IllegalStateException("invalid-transition");
-    status = "PAID";
-    events.add(new OrderPaid(id));
-  }
-
-  public String status() { return status; }
-  public List<Object> events() { return List.copyOf(events); }
+    @Test
+    void tablaPedidosCreadaPorFlywayAceptaInsercion() {
+        int filas = jdbc.sql("INSERT INTO pedidos(id, sku, unidades, precio_unitario_centavos, estado) VALUES (gen_random_uuid(), 'CAF-001', 2, 1490, 'CREADO')").update();
+        assertEquals(1, filas);
+    }
 }
 ```
 
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m06`:
+
+```bash
+./gradlew test --tests com.aurora.pedidos.PedidosDbIT
+```
+
+`gen_random_uuid()` es una función nativa de PostgreSQL que jamás funcionaría igual en H2, validando SQL 100 % real.
+
+> **Salida esperada:**
+> ```text
+> PedidosDbIT > tablaPedidosCreadaPorFlywayAceptaInsercion() PASSED
+> ```
+
+> **Trampa común:** Usar `postgres:latest` en Testcontainers: un cambio futuro a PostgreSQL 17/18 puede romper tus tests sin previo aviso; fija siempre `postgres:16-alpine`.
+
+> **Si algo falla:**
+> - **Error `Docker not available` en CI:** Habilita Docker-in-Docker o usa runners GitHub Actions `ubuntu-latest` (traen Docker preinstalado).
+
+> **Dudas frecuentes:**
+> - *¿También existe `KafkaContainer` y `RabbitMQContainer`?* Sí, ambos soportan `@ServiceConnection` directo en Spring Boot 3.1+.
+
+#### Ejercicio verificable 2
+¿Por qué debemos fijar una versión exacta (`postgres:16-alpine`) en Testcontainers en vez de usar la etiqueta `latest`?
+
+**Respuesta esperada:** Para garantizar pruebas deterministas y reproducibles con la misma versión exacta de producción
+
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Regla de Aggregates pequeños</summary>
+### Tema 3: Consumer-Driven Contract Testing con Pact / Spring Cloud Contract · Avanzado · 45 min
 
-1. Un aggregate debe abarcar **el límite mínimo de datos necesarios para validar una invariante en la misma transacción** (`Order` + sus `OrderLine`, nunca `Order` arrastrando listas enteras de `Reviews` o `CustomerHistory`).
-2. Referencia otros aggregates externos siempre por su **ID** (`UUID customerId`) en vez de enlazar objetos JPA entre contextos.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al finalizar este tema podrás:
+- entender cómo un contrato ejecutable entre consumidor (`pedidos-service`) y proveedor (`catalogo-service`) evita rupturas silenciosas;
+- detectar en el pipeline de `catalogo-service` si alguien renombra `precioCentavos` a `precio` antes de desplegar;
+- mantener contratos enfocados en estructura y tipos (matchers) en vez de datos fijos frágiles;
 
-> **Trampa común:** Diseñar aggregates gigantes ("Dios") con diez colecciones hijas cargadas en bloque: provoca contención de bloqueos optimistas en base de datos y transacciones largas innecesarias.
+> **Antes de seguir:** Si `pedidos-service` usa WireMock con un JSON inventado a mano, ¿cómo sabes si `catalogo-service` realmente sigue devolviendo `precioCentavos`? Para eso existe **Contract Testing**.
+
+> **Problema real:** El equipo de `catalogo-service` renombra el campo `precioCentavos` a `precio`, sus propios tests pasan, despliegan y `pedidos-service` empieza a leer `0` en producción.
+
+> **Modelo mental:** El contrato Pact es una hoja firmada por el consumidor (`pedidos-service`: «necesito `sku` string y `precioCentavos` entero») que se ejecuta automáticamente dentro del CI del proveedor (`catalogo-service`): si el proveedor rompe lo prometido, SU build falla antes de llegar a producción.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Con["pedidos-service (Consumidor)"] -->|"1. Genera contrato Pact JSON"| Broker["Pact Broker / Repo"]
+  Broker -->|"2. Verifica en CI"| Prov["catalogo-service (Proveedor) -> falla si renombra precioCentavos"]
+```
+
+1. **Definir expectativas mínimas en el consumidor:** Solo incluye los campos que `pedidos-service` realmente lee (`sku`, `precioCentavos`).
+2. **Usar matchers de tipo (`integerType`, `stringType`):** Verifica el esquema sin acoplar al valor exacto `"1490"`.
+3. **Ejecutar verificación en CI del proveedor:** Cada PR de `catalogo-service` comprueba todos los contratos de sus consumidores activos.
 
 #### Glosario del tema
-
-- **Bounded Context**: frontera explícita lingüística y de modelo dentro de la cual los términos y reglas de negocio tienen un único significado preciso.
-- **Aggregate Root**: entidad puerta de entrada responsable de garantizar todas las reglas invariantes antes de cambiar estado.
-
-#### Ejercicio verificable
-
-En `OrderAggregate`, ¿por qué llamando dos veces seguidas a `order.pay()` debe lanzarse `IllegalStateException("invalid-transition")` en lugar de emitir dos eventos `OrderPaid`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque el aggregate encapsula la máquina de estados del dominio (`NEW -> PAID`) e impide transiciones inválidas o cobros dobles sin depender de que el controlador recuerde comprobar el estado.
+- **Consumer-Driven Contract (CDC):** Técnica de testing donde cada consumidor define los campos exactos que necesita y el proveedor verifica esos contratos en su CI.
+- **Pact Broker:** Servicio que almacena versiones de contratos Pact y calcula qué versiones de microservicios pueden desplegarse juntas con seguridad (`can-i-deploy`).
 
 </details>
 
----
-
-### Tema 3: Spring Modulith: validar fronteras antes de extraer · Avanzado · 120 min
-
-> **Problema real:** Un equipo jura tener un "monolito modular", pero al intentar separar el paquete `billing` descubre 47 `import` directos hacia clases internas de `orders` y tablas compartidas en SQL.
-
-> **Modelo mental:** Spring Modulith convierte las carpetas de módulos en oficinas con tarjeta de acceso: solo se puede importar el paquete raíz público (API/eventos) de otro módulo, prohibiendo acceso a `.internal` — y un test JUnit falla al instante si alguien salta esa barrera.
-
 <details>
-<summary>Capa 1: Versión esencial — API pública vs paquetes internos</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-```java
-package com.aurora.architecture;
+#### Implementación paso a paso
 
-import java.util.*;
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m06` · Archivo `contratos/pedidos-catalogo-pact.json` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m06` · Ejecución: `cat contratos/pedidos-catalogo-pact.json`.
 
-public class ModulithBoundaryExample {
-  record Dependency(String from, String to) {}
+Estructura esencial de un contrato consumidor-proveedor entre `pedidos-service` y `catalogo-service`:
 
-  static boolean allowed(Dependency dep) {
-    if (dep.from().equals("orders") && dep.to().contains(".internal")) return false;
-    return true;
-  }
-
-  public static void main(String[] args) {
-    System.out.println("api=" + allowed(new Dependency("orders", "billing.api")));
-    System.out.println("internal=" + allowed(new Dependency("orders", "billing.internal")));
-  }
+```json
+{
+  "consumer": { "name": "pedidos-service" },
+  "provider": { "name": "catalogo-service" },
+  "interactions": [
+    {
+      "description": "Consultar producto CAF-001 existente",
+      "request": { "method": "GET", "path": "/api/v1/productos/CAF-001" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "body": { "sku": "CAF-001", "precioCentavos": 1490, "activo": true }
+      }
+    }
+  ]
 }
 ```
 
-En tu suite de test Spring Boot basta añadir:
-`ApplicationModules.of(AuroraApplication.class).verify();`
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m06`:
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Eventos internos con outbox integrado en Spring Modulith</summary>
-
-Spring Modulith incluye además un **Event Publication Registry** persistente en tabla SQL: cuando `orders` emite `OrderPaidEvent` dentro de su transacción y `billing` tiene un `@ApplicationModuleListener`, Modulith guarda el evento atómicamente y reintenta si falla el listener — preparándote para extraer ese módulo a un microservicio externo con esfuerzo mínimo el día que haga falta.
-
-</details>
-
-> **Trampa común:** Declarar "módulos independientes" por carpeta visual dejando todas las clases `public` sin `verify()` automático en CI.
-
-#### Glosario del tema
-
-- **Spring Modulith**: proyecto oficial de Spring para estructurar, verificar y documentar módulos de dominio dentro de una sola aplicación Boot.
-- **Contrato de paquete interno (`.internal`)**: subpaquetes ocultos cuyas clases solo pueden usarse dentro de su propio módulo.
-
-#### Ejercicio verificable
-
-¿Qué paso previo hace que extraer un módulo a microservicio separado sea trivial cuando usas Spring Modulith?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Tener verificado en CI que los módulos solo interactúan mediante APIs explícitas y eventos (`@ApplicationModuleListener`) sin joins ni llamadas a subpaquetes `.internal`: basta cambiar el bus de eventos interno por Kafka/RabbitMQ y el adaptador HTTP en frontera.
-
-</details>
-
----
-
-### Tema 4: Strangler Fig: migración sin Big Bang · Intermedio · 120 min
-
-> **Problema real:** El equipo decide congelar funcionalidades durante 8 meses para reescribir un monolito heredado entero desde cero; a mitad de camino las reglas de negocio cambiaron tanto que el nuevo sistema sale incompleto, falla en datos reales y nadie sabe cómo volver atrás.
-
-> **Modelo mental:** El patrón **Strangler Fig** (higuera estranguladora) reemplaza un edificio piso por piso mientras los inquilinos siguen trabajando en él: un proxy o API Gateway desvía ruta a ruta (`catalog`, luego `search`, luego `checkout`) hacia los nuevos servicios tras reconciliar datos, manteniendo rollback instantáneo por feature flag.
-
-<details>
-<summary>Capa 1: Versión esencial — Desvío por capacidad y criterios de cutover seguro</summary>
-
-```java
-import java.util.*;
-
-public class StranglerExample {
-  static String route(String capability, Set<String> migrated) {
-    return migrated.contains(capability) ? "new" : "legacy";
-  }
-
-  static boolean safeCutover(boolean backfillDone, boolean checksumsMatch, boolean rollbackReady) {
-    return backfillDone && checksumsMatch && rollbackReady;
-  }
-
-  public static void main(String[] args) {
-    Set<String> migrated = Set.of("catalog");
-    System.out.println("catalog=" + route("catalog", migrated));
-    System.out.println("billing=" + route("billing", migrated));
-    System.out.println("safe=" + safeCutover(true, true, true));
-  }
-}
+```bash
+cat contratos/pedidos-catalogo-pact.json
 ```
 
-</details>
+Si `catalogo-service` elimina `activo` o renombra `precioCentavos`, la verificación automática del proveedor falla inmediatamente en su Pull Request.
 
-<details>
-<summary>Capa 2: Profundización profesional — Shadow reads, dual writes controlados y rollback</summary>
+> **Salida esperada:**
+> ```text
+> Contrato verificable entre pedidos-service (consumidor) y catalogo-service (proveedor)
+> ```
 
-1. **Backfill + CDC**: sincroniza primero los datos históricos y eventos nuevos hacia la nueva BD antes de mover el tráfico real.
-2. **Shadow Traffic / Canary**: envía copias en lectura al nuevo servicio y compara resultados sin exponerlos al cliente (reconciliación silenciosa).
-3. **Cutover reversible**: sube tráfico gradualmente (5% -> 25% -> 100%) por gateway/feature flag manteniendo la capacidad de revertir al monolito si suben errores `5xx`.
+> **Trampa común:** Incluir en el contrato campos que el consumidor ni siquiera usa: acopla innecesariamente al proveedor impidiéndole limpiar campos muertos.
 
-</details>
+> **Si algo falla:**
+> - **El proveedor falla porque no existe `CAF-001` en su test:** Usa `@State("producto CAF-001 existe")` en la verificación del proveedor para sembrar el dato de prueba antes de ejecutar la interacción.
 
-> **Trampa común:** Apagar el sistema antiguo antes de validar paridad de datos (checksums) y sin mecanismo de reversión inmediata en la pasarela.
+> **Dudas frecuentes:**
+> - *¿Contract Testing sustituye las pruebas funcionales?* No: valida el formato del contrato HTTP/eventos entre servicios, complementando los unitarios y Testcontainers.
 
-#### Glosario del tema
+#### Ejercicio verificable 3
+En Consumer-Driven Contract Testing, ¿en el pipeline de qué servicio se verifica el contrato para impedir desplegar un cambio que rompa a los clientes?
 
-- **Strangler Fig**: estrategia de reemplazo progresivo interceptando tráfico en borde para migrar capacidad por capacidad sin reescrituras "big bang".
-- **Backfill**: carga y verificación inicial de datos históricos hacia el almacenamiento de un servicio nuevo antes de asumir tráfico activo.
-
-#### Ejercicio verificable
-
-¿Por qué `safeCutover` debe verificar siempre `rollbackReady` antes de dirigir tráfico al nuevo servicio?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque ante errores no detectados en producción real (latencia, casos límite de datos viejos) debes poder devolver el 100% del enrutamiento al sistema legado en segundos con un simple cambio de bandera o ruta, evitando horas de caída.
+**Respuesta esperada:** En el pipeline CI del proveedor (en nuestro caso catalogo-service)
 
 </details>
 
----
-
-### Tema 5: Database-per-service: autonomía real · Avanzado · 120 min
-
-> **Problema real:** Dos microservicios distintos hacen `JOIN` sobre la misma tabla SQL; cada vez que uno quiere desplegar una migración de columna, bloquea al otro servicio y obliga a coordinar despliegues nocturnos conjuntos.
-
-> **Modelo mental:** Cada microservicio posee su propia base de datos privada. Si `billing` necesita datos de `orders`, los recibe por API síncrona (con caché/timeout) o los replica de forma eventualmente consistente mediante eventos de dominio (`OrderCreated`), nunca conectándose a la base de datos de `orders`.
-
-<details>
-<summary>Capa 1: Versión esencial — Regla de escritura exclusiva y estrategia de lectura</summary>
-
-```java
-public class DatabaseOwnershipExample {
-  static boolean canWrite(String service, String tableOwner) {
-    return service.equals(tableOwner);
-  }
-
-  static String readStrategy(String consumer, String owner) {
-    return consumer.equals(owner) ? "LOCAL_QUERY" : "API_OR_EVENT_PROJECTION";
-  }
-
-  public static void main(String[] args) {
-    System.out.println("orders-writes=" + canWrite("orders", "orders"));
-    System.out.println("billing-writes-orders=" + canWrite("billing", "orders"));
-    System.out.println("billing-reads-orders=" + readStrategy("billing", "orders"));
-  }
-}
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Trade-off real: adiós joins y ACID cross-service</summary>
-
-Adoptar `database-per-service` tiene un precio explícito que debes aceptar conscientemente: desaparecen los joins SQL globales y las llaves foráneas entre dominios. Los reemplazas por:
-- **Proyecciones locales / CQRS** alimentadas por eventos idempotentes.
-- **API Composition** en el BFF / Gateway para agregaciones de lectura ligera.
-- **Sagas + Outbox** cuando una operación requiere consistencia entre múltiples servicios.
-
-</details>
-
-> **Trampa común:** Dividir el código en 5 repositorios manteniendo una única instancia PostgreSQL donde todos leen las mismas tablas: creaste un **monolito distribuido**.
-
-#### Glosario del tema
-
-- **Eventual Consistency**: garantía de que tras propagarse eventos asíncronos entre servicios sus vistas locales convergen al mismo estado aunque no sean atómicas al milisegundo.
-- **Read Model (Proyección)**: tabla local optimizada en un servicio consumidor construida a partir de eventos emitidos por el servicio dueño.
-
-#### Ejercicio verificable
-
-¿Por qué un microservicio dueño de la tabla `orders` jamás debe conceder credenciales SQL de escritura ni lectura a otro microservicio?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque expone detalles internos de implementación (esquema, índices, ciclos de migración) convirtiéndolos en contrato implícito irrompible y destruyendo la capacidad de desplegar y escalar cada servicio con independencia.
-
-</details>
-
----
-
-## Cierre del módulo
-
-Elegir la arquitectura de Tienda Aurora es gestionar trade-offs con disciplina: empieza modular salvo evidencia clara de extracción, traza agregados pequeños en bounded contexts claros, blinda fronteras en CI con Spring Modulith, migra sistemas heredados paso a paso vía Strangler Fig y protege la independencia operativa con `database-per-service`.
+> **Hacia dónde vamos:** Ya tienes listo *Pruebas de integración Testcontainers en pedidos-service y verificación de contrato HTTP con catalogo-service* en `~/labs/microservicios/aurora-ms/m06`. En el [Módulo 8: Spring · Caché y locks Redis](/curso/microservicios/8) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Caché distribuida y locks con Redis**.

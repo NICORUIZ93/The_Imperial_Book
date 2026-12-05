@@ -1,12 +1,14 @@
-# Módulo 14: Angular en producción — accesibilidad, seguridad e internacionalización
+# Módulo 14: Pruebas de signals, E2E, animación y TransferState
 
-El proyecto anterior demuestra integración técnica, pero una aplicación productiva debe funcionar para personas que navegan con teclado o lector, resistir datos hostiles, expresar correctamente idioma y tiempo y actualizarse sin degradar la experiencia. Este módulo convierte esas cualidades en pruebas y presupuestos automatizados.
+
+> **De dónde venimos:** En el [Módulo 13: Producción frontend](/curso/angular/13) cerraste *Aplicación Angular auditada con flujo accesible, CSP y Trusted Types, dos locales, RTL, budgets de build, estrategia de actualización y evidencia de rendimiento real*. Ahora abres `~/labs/angular/m14` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Pruebas de signals, E2E, animación y TransferState**.
 
 ## Aprende construyendo
 
-Cada tema verifica su garantía con herramientas reales del ecosistema: `vitest-axe` para accesibilidad automatizada, `DomSanitizer` real de Angular para sanitización, `Intl.PluralRules` real para pluralización correcta, y la API oficial de test de bloques `@defer` para rendimiento diferido.
+Este módulo reúne cuatro técnicas que no aparecen antes en el curso, cada una verificada con la herramienta real (Vitest, Playwright, transiciones CSS con `prefers-reduced-motion` y `TransferState`). `TestBed` y `ComponentFixture` se enseñan en el Módulo 10, Tema 1; SSR, hidratación e `isPlatformBrowser`, en el Módulo 11, Temas 1 y 2.
 
-### Tema 1: Accesibilidad es comportamiento, no una puntuación · Avanzado · 45 min
+
+### Tema 1: Pruebas de Signals · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -15,30 +17,43 @@ Cada tema verifica su garantía con herramientas reales del ecosistema: `vitest-
 
 Al finalizar este tema podrás:
 
-- Asociar mensajes de error de formulario al `<input>` correspondiente usando `[attr.aria-describedby]` condicional y `role="alert"`.
-- Ejecutar auditorías reales de accesibilidad en tests unitarios con `vitest-axe` verificando `resultados.violations` vacío.
-- Tratar la accesibilidad como comportamiento automatizable en CI y no como una revisión visual puntual.
+- Comprobar mediante un espía (`vi.fn`) que `computed()` memoiza su valor y no reejecuta su función mientras sus señales fuente no cambien.
+- Verificar que `computed()` solo recalcula de forma perezosa cuando una dependencia real cambia y vuelve a ser leída.
+- Probar un `effect()` fuera de un componente usando `TestBed.runInInjectionContext()` y `TestBed.tick()` para vaciar la cola de efectos.
 
-> **Problema real:** Un formulario marca en rojo un campo obligatorio sin vincular el `<p>` del error con `aria-describedby` ni usar un `<label for="...">`; visualmente parece claro, pero un lector de pantalla solo anuncia «cuadro de texto» sin informar qué campo es ni por qué falló el envío.
+> **Problema real:** Un test unitario de un servicio con `effect()` falla con `NG0203` al llamarlo sin contexto de inyección, o pasa en falso porque el desarrollador modifica un `signal` y hace el `expect(...)` sin llamar antes a `TestBed.tick()`, leyendo un array vacío antes de que el efecto se ejecute.
 
-> **Modelo mental:** La accesibilidad vive en el árbol de accesibilidad (*AOM*) que el navegador deriva del DOM semántico y los atributos ARIA. Usar `[attr.aria-describedby]="mostrarError() ? 'destino-error' : null"` garantiza que el atributo solo exista cuando el nodo `#destino-error` realmente está en el DOM, evitando referencias rotas que `axe-core` marca como violaciones.
+> **Modelo mental:** Los signals de Angular son *pull-based* para `computed()` (solo recalculan cuando alguien los lee y alguna dependencia fue marcada como sucia) y *scheduled* para `effect()` (se registran en un contexto de inyección y se ejecutan cuando Angular vacía los efectos con `TestBed.tick()` o detección de cambios).
 
 #### Glosario del tema
 
-- **`aria-describedby`:** Atributo ARIA que vincula un control interactivo con el `id` del texto descriptivo o mensaje de error que el lector de pantalla debe anunciar.
-- **`vitest-axe` / `axe-core`:** Motor automatizado de reglas WCAG que inspecciona el DOM renderizado en un test y reporta violaciones concretas de accesibilidad.
-- **Atributo condicional (`[attr.x]="cond ? val : null"`):** Sintaxis de Angular que elimina completamente el atributo HTML cuando la expresión evalúa a `null`.
+- **Evaluación perezosa (*lazy*) y memoización:** Estrategia de `computed()` por la cual solo ejecuta su cálculo al ser leído y reutiliza el resultado cacheado hasta que cambie alguna señal leída en su interior.
+- **`TestBed.tick()`:** Método de testing de Angular que ejecuta la detección de cambios pendiente y vacía la cola de `effect()` registrados en el entorno de pruebas.
+- **Espía (`vi.fn`):** Función instrumentada de Vitest que registra cuántas veces y con qué argumentos fue invocada una función real.
 
-#### CÓMO FUNCIONA
+#### LA ANALOGÍA
+**Conceptos clave:** memoización de `computed()`, `effect()` dentro de un contexto de inyección, `TestBed.runInInjectionContext`.
+
+`computed(() => ...)` solo reevalúa su función cuando alguna de las señales que lee internamente cambió desde la última evaluación; leerlo repetidamente sin que sus dependencias cambien devuelve el valor cacheado sin re-ejecutar la función. `effect()` necesita un contexto de inyección de Angular para registrarse correctamente; en un test sin componente, `TestBed.runInInjectionContext(() => effect(...))` provee ese contexto.
+
+**Analogía:** un `computed()` es como un asistente que solo recalcula el total de una factura cuando alguna línea de la factura realmente cambió, en vez de repetir la suma completa cada vez que alguien simplemente pregunta el total.
+
+**Diagrama:**
+
 ```mermaid
 flowchart LR
-  A["input sin aria-describedby"] --> X[axe: violación real]
-  B["input con aria-describedby='error-id'"] --> Y[axe: sin violaciones]
+  S["signal(precio)"] --> C["computed(() => calcular(precio))"]
+  C -->|primera lectura| E1[ejecuta la función, cachea]
+  C -->|lecturas repetidas SIN cambio| E2[devuelve el valor cacheado, NO reejecuta]
+  S -->|cambia| C
+  C -->|siguiente lectura| E3[reejecuta: dependencia cambió]
 ```
 
-1. **Campo desconectado del mensaje de error:** Cuando un `<input>` inválido carece de `aria-describedby`, el árbol de accesibilidad (*AOM*) no vincula el mensaje visual con el control, por lo que los lectores de pantalla omiten la causa del error y `axe-core` reporta una violación real.
-2. **Enlace semántico condicional en Angular:** Al vincular `[attr.aria-describedby]="mostrarError() ? 'error-id' : null"` apuntando al `id` del mensaje de error, Angular solo inserta el atributo cuando el error está realmente en el DOM.
-3. **Verificación automatizada:** Con la relación semántica presente, el lector anuncia el error al enfocar el campo y la auditoría con `vitest-axe` / `axe-core` pasa sin violaciones.
+#### CÓMO FUNCIONA
+
+1. **Evaluación perezosa y memoización inicial:** Cuando declaras `computed(() => calcular(precio()))`, la función no corre hasta la primera lectura; al leerlo por primera vez, Angular ejecuta `calcular`, registra `precio` como dependencia y cachea el resultado.
+2. **Reutilización sin recalcular:** En lecturas repetidas mientras `precio` no haya cambiado, `computed()` devuelve inmediatamente el valor almacenado sin volver a invocar `calcular`.
+3. **Invalidación dirigida al mutar el signal:** Cuando `precio.set(...)` cambia el valor, el `computed` queda marcado como sucio y solo en la siguiente lectura vuelve a ejecutar la función con el valor actualizado (y si hay un `effect()`, requiere contexto de inyección y `TestBed.tick()` en pruebas).
 
 </details>
 
@@ -47,64 +62,57 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m14` · Archivo/entorno `carrito.signals.spec.ts` · Estado previo: arrancas limpio en `~/labs/angular/m14` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p src/app`.
+
+
 ```bash
-mkdir demo-a11y
-cd demo-a11y
-npx -y @angular/cli@22 new . --standalone --style=css --routing=false --skip-git --defaults
-npm install -D vitest-axe axe-core
 mkdir -p src/app
 ```
 
 ```ts
-// src/app/campo-con-error.component.ts
-import { Component, input } from '@angular/core';
-
-@Component({
-  selector: 'app-campo-con-error',
-  standalone: true,
-  template: `
-    <label for="destino">Dirección de destino</label>
-    <input id="destino" type="text" [attr.aria-describedby]="mostrarError() ? 'destino-error' : null" />
-    @if (mostrarError()) {
-      <p id="destino-error" role="alert">La dirección es obligatoria</p>
-    }
-  `,
-})
-export class CampoConErrorComponent {
-  mostrarError = input(false);
-}
-```
-
-```ts
-// src/app/campo-con-error.component.spec.ts
+// src/app/carrito.signals.spec.ts
+import { signal, computed, effect } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { axe } from 'vitest-axe';
-import { CampoConErrorComponent } from './campo-con-error.component';
 
-describe('CampoConErrorComponent', () => {
-  it('sin errores axe no reporta ninguna violacion de accesibilidad', async () => {
-    await TestBed.configureTestingModule({ imports: [CampoConErrorComponent] }).compileComponents();
-    const fixture = TestBed.createComponent(CampoConErrorComponent);
-    fixture.detectChanges();
+describe('computed() memoiza su resultado real', () => {
+  it('no reejecuta la función si la dependencia no cambió', () => {
+    const calculo = vi.fn((precio: number, cantidad: number) => precio * cantidad);
+    const precio = signal(10);
+    const cantidad = signal(2);
+    const total = computed(() => calculo(precio(), cantidad()));
 
-    const resultados = await axe(fixture.nativeElement);
-    expect(resultados.violations).toEqual([]); // auditoria REAL de axe-core: la lista de violaciones debe quedar vacia
+    expect(total()).toBe(20);
+    expect(total()).toBe(20); // segunda lectura, SIN cambiar ninguna dependencia
+    expect(total()).toBe(20); // tercera lectura, tampoco cambia nada
+
+    expect(calculo).toHaveBeenCalledTimes(1); // memoización real: la función solo se ejecutó UNA vez
   });
 
-  it('con error visible el mensaje esta asociado correctamente al input', async () => {
-    await TestBed.configureTestingModule({ imports: [CampoConErrorComponent] }).compileComponents();
-    const fixture = TestBed.createComponent(CampoConErrorComponent);
-    fixture.componentRef.setInput('mostrarError', true);
-    fixture.detectChanges();
+  it('reejecuta solo cuando la dependencia real cambia', () => {
+    const calculo = vi.fn((precio: number) => precio * 2);
+    const precio = signal(10);
+    const doble = computed(() => calculo(precio()));
 
-    const input = fixture.nativeElement.querySelector('input');
-    const describedBy = input.getAttribute('aria-describedby');
-    const mensaje = fixture.nativeElement.querySelector(`#${describedBy}`);
+    expect(doble()).toBe(20);
+    precio.set(15); // AHORA sí cambia la dependencia real
+    expect(doble()).toBe(30);
 
-    expect(mensaje.textContent).toContain('La dirección es obligatoria');
+    expect(calculo).toHaveBeenCalledTimes(2); // una ejecución por cada cambio real de dependencia
+  });
 
-    const resultados = await axe(fixture.nativeElement);
-    expect(resultados.violations).toEqual([]);
+  it('effect() requiere un contexto de inyección real de Angular', () => {
+    TestBed.runInInjectionContext(() => {
+      const contador = signal(0);
+      const valoresObservados: number[] = [];
+
+      effect(() => valoresObservados.push(contador()));
+
+      TestBed.tick();
+      contador.set(5);
+      TestBed.tick();
+
+      expect(valoresObservados).toEqual([0, 5]);
+    });
   });
 });
 ```
@@ -114,21 +122,20 @@ npx ng test --watch=false
 ```
 
 ```ts
-const resultados = await ____(fixture.nativeElement);
-expect(resultados.violations).toEqual([]);
+expect(calculo).____(1);
 ```
 
-> **Trampa común:** Dejar `aria-describedby="destino-error"` fijo en el `<input>` incluso cuando `@if (mostrarError())` oculta el `<p id="destino-error">`: el atributo apunta a un `id` inexistente en el DOM y rompe la semántica de accesibilidad. En Angular, enlaza `[attr.aria-describedby]` a `null` cuando el error no está visible.
+> **Trampa común:** Olvidar llamar a `TestBed.tick()` después de `contador.set(5)` al testear un `effect()`: los efectos en Angular se ejecutan de forma diferida en el ciclo de sincronización, no síncronamente dentro de `.set()`, por lo que `valoresObservados` aún no contendrá el `5` sin el `tick()`.
 
 #### Ejercicio verificable 1
 
-En `campo-con-error.component.ts`, ¿qué ocurre en el DOM y en el test de `vitest-axe` si reemplazas `[attr.aria-describedby]="mostrarError() ? 'destino-error' : null"` por `aria-describedby=""` y eliminas el `<label for="destino">`?
+En `carrito.signals.spec.ts`, si en el segundo test ejecutas `precio.set(15)` pero NO vuelves a leer `doble()`, ¿cuántas veces habrá sido invocada la función espía `calculo` y qué método completa el hueco `expect(calculo).____(1)`?
 
-**Respuesta esperada:** Sin `<label for="destino">` el `<input>` queda sin nombre accesible y `await axe(fixture.nativeElement)` devuelve una violación real (`label`), haciendo fallar `expect(resultados.violations).toEqual([])`; además, en el bloque de rellenar el hueco, la función que ejecuta la auditoría es `axe`.
+**Respuesta esperada:** `calculo` solo habrá sido invocada `1` vez (la lectura inicial `doble()`), porque `computed()` es perezoso y no recalcula hasta que alguien vuelve a leerlo; el hueco se completa con `toHaveBeenCalledTimes`.
 
 </details>
 
-### Tema 2: La seguridad automática tiene fronteras explícitas · Avanzado · 45 min
+### Tema 2: Cypress y Playwright · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -137,91 +144,19 @@ En `campo-con-error.component.ts`, ¿qué ocurre en el DOM y en el test de `vite
 
 Al finalizar este tema podrás:
 
-- Explicar cómo `DomSanitizer` y `SecurityContext` limpian automáticamente etiquetas peligrosas (`<script>`, `onerror`) en bindings como `[innerHTML]`.
-- Distinguir cuándo es legítimo usar `bypassSecurityTrustHtml` frente al riesgo de XSS al aplicarlo sobre datos provenientes de usuarios o APIs externas.
-- Verificar el contraste entre un binding sanitizado automáticamente y un valor marcado explícitamente como `SafeHtml`.
+- Escribir un test E2E con Playwright que navega a una ruta real y verifica un flujo completo de usuario.
+- Localizar elementos mediante roles accesibles (`getByRole('button', { name: ... })` y `getByRole('status')`) en lugar de selectores CSS frágiles.
+- Aprovechar el *auto-waiting* integrado de las aserciones web-first (`await expect(boton).toBeVisible()`) para evitar `sleep` arbitrarios y tests inestables.
 
-> **Problema real:** Un desarrollador que renderiza notas de entrega en HTML ve que Angular elimina un estilo o atributo y decide envolver el campo del usuario en `sanitizer.bypassSecurityTrustHtml(nota)`; al día siguiente, un comentario con `<img src=x onerror=alert(1)>` ejecuta JavaScript arbitrario en las sesiones de todos los operadores.
+> **Problema real:** Una suite E2E se rompe en cada sprint porque los tests buscan `.btn-confirm-3 > span` y usan `waitForTimeout(2000)`; en cuanto diseño cambia una clase CSS o el servidor tarda 2.1 segundos en CI, decenas de pruebas fallan aunque la funcionalidad siga intacta para el usuario.
 
-> **Modelo mental:** El compilador de plantillas de Angular clasifica cada binding según su `SecurityContext` (`HTML`, `STYLE`, `URL`, `RESOURCE_URL`) y pasa cualquier valor no confiable por `DomSanitizer` antes de tocar el DOM. `bypassSecurityTrust*` no limpia el texto: simplemente lo envuelve en una marca interna que le dice a Angular «confía ciegamente en esta cadena y omite la sanitización».
-
-#### Glosario del tema
-
-- **`DomSanitizer`:** Servicio interno de Angular que neutraliza contenido potencialmente peligroso antes de insertarlo en el DOM según su contexto de seguridad.
-- **`SecurityContext`:** Enumeración (`HTML`, `STYLE`, `URL`, `RESOURCE_URL`, `SCRIPT`) que determina qué reglas de sanitización aplica Angular a cada binding.
-- **`bypassSecurityTrustHtml`:** Método de escape que envuelve una cadena como `SafeHtml` para saltarse la sanitización automática; solo es seguro con HTML estático o previamente sanitizado en servidor/librería confiable.
-
-#### LA ANALOGÍA
-**Conceptos clave:** `SecurityContext`, sanitización automática, `bypassSecurityTrustHtml`.
-
-Angular trata los valores enlazados como no confiables y sanitiza según el contexto (HTML, URL, etc.); `[innerHTML]` sanitiza automáticamente contenido peligroso como `<script>`. `bypassSecurityTrustHtml(...)` NO "sanitiza mejor": desactiva la protección por completo, afirmando que el valor ya fue revisado — debe usarse únicamente cerca de una fuente controlada, nunca sobre contenido de usuario sin revisión real.
-
-**Analogía:** Angular ofrece un cinturón de seguridad automático; `bypassSecurityTrust...` es desabrocharlo deliberadamente. Puede existir una situación controlada para hacerlo, pero eso no vuelve el choque seguro.
-
-**Diagrama:**
-
-```
-┌── [innerHTML] normal ─────────────┐  <script> ELIMINADO automáticamente
-└──────────────────────────┘
-┌── bypassSecurityTrustHtml ────────┐  <script> PASA sin ninguna protección
-└──────────────────────────┘
-```
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Objetivo observable
-Al finalizar podrás confirmar, con el `DomSanitizer` real de Angular, que un binding `[innerHTML]` normal elimina contenido peligroso (como una etiqueta `<script>`), y contrastarlo con `bypassSecurityTrustHtml`, que deliberadamente desactiva esa protección.
-
-**Conocimiento previo:** Módulo 7 de este track (HttpClient, datos externos).
-
-> **Trampa común:** Creer que `bypassSecurityTrustHtml(html)` «sanitiza de forma segura» una cadena para poder usarla en `[innerHTML]`: hace exactamente lo contrario, desactiva la sanitización de Angular y expone la app a XSS si `html` contiene entrada de usuario no depurada.
-
-#### Ejercicio verificable 2
-
-Si enlazas `<div [innerHTML]="contenido"></div>` con `contenido = '<p>Hola</p><script>window.hacked = true</script>'` sin llamar a `bypassSecurityTrustHtml`, ¿qué conserva Angular en el DOM y qué elimina?
-
-**Respuesta esperada:** Angular conserva `<p>Hola</p>` y elimina automáticamente la etiqueta `<script>...</script>` (emitiendo una advertencia de sanitización en desarrollo), impidiendo que el script malicioso se inserte o ejecute.
-
-</details>
-
-### Tema 3: Internacionalizar implica significado, no reemplazo de texto · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Utilizar `Intl.PluralRules('es')` para seleccionar categorías gramaticales (`'one'`, `'other'`) según reglas CLDR reales del idioma.
-- Escribir pruebas unitarias que validen el caso borde del `0` en español (`'0 tareas pendientes'`, categoría `'other'`) frente a `1` (`'1 tarea pendiente'`).
-- Evitar concatenaciones frágiles de cadenas (`cantidad === 1 ? ...`) que se rompen al añadir idiomas con múltiples formas plurales.
-
-> **Problema real:** Una interfaz traduce literales concatenando `cantidad + (cantidad === 1 ? ' tarea' : ' tareas')`; al internacionalizar la app a polaco o árabe (que tienen categorías `few`, `many`, `zero` y `two`), las traducciones se vuelven gramaticalmente incorrectas porque el código asumió que todos los idiomas solo tienen dos formas.
-
-> **Modelo mental:** La pluralización es una función del *locale* y no una simple comparación `n === 1`. `Intl.PluralRules(locale).select(n)` delega al estándar Unicode CLDR del navegador la clasificación de cualquier número en su categoría plural exacta (`zero`, `one`, `two`, `few`, `many`, `other`), desacoplando la lógica numérica de las cadenas traducidas.
+> **Modelo mental:** Un test E2E de Playwright interactúa con la aplicación desde el mismo contrato que un usuario real y un lector de pantalla: roles ARIA y nombres accesibles. Además, cada locator y aserción `await expect(...)` reintenta automáticamente hasta que el DOM alcanza el estado esperado o expira el timeout, eliminando condiciones de carrera.
 
 #### Glosario del tema
 
-- **`Intl.PluralRules`:** API estándar de internacionalización de JavaScript que determina la categoría plural correspondiente a un número para un *locale* dado.
-- **Categorías CLDR:** Conjunto estándar de reglas lingüísticas (`zero`, `one`, `two`, `few`, `many`, `other`) mantenidas por Unicode para pluralizar correctamente todos los idiomas.
-- ***Locale*:** Identificador de idioma y región (como `'es'`, `'es-CO'`, `'en-US'`) que gobierna formatos de fechas, números, monedas y plurales.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  N[cantidad = 0] --> R["Intl.PluralRules('es').select(0)"]
-  R --> C["'other' -> '0 tareas'"]
-  N2[cantidad = 1] --> R2["Intl.PluralRules('es').select(1)"]
-  R2 --> C2["'one' -> '1 tarea'"]
-```
-
-1. **Clasificación delegada a `Intl.PluralRules`:** En lugar de escribir `cantidad === 1 ? 'tarea' : 'tareas'`, llamas a `new Intl.PluralRules('es').select(cantidad)` para que el motor ICU/CLDR del navegador determine la categoría gramatical del número.
-2. **Mapeo por categoría plural del *locale*:** Para `0`, el español devuelve `'other'` (produciendo `'0 tareas'`); para `1`, devuelve `'one'` (produciendo `'1 tarea'`).
-3. **Escalabilidad real a otros idiomas:** Al basar la lógica en categorías CLDR (`zero`, `one`, `two`, `few`, `many`, `other`) y no en condicionales rígidos, la misma función se adapta a idiomas con múltiples formas plurales simplemente cambiando el *locale* y su mapa de plantillas.
+- **Locator por rol (`getByRole`):** Estrategia de búsqueda de Playwright basada en el rol ARIA y nombre accesible del elemento, resistente a refactors de CSS y validación implícita de accesibilidad.
+- ***Auto-waiting*:** Mecanismo de Playwright que espera automáticamente a que un elemento esté visible, estable y habilitado antes de hacer clic o evaluar aserciones.
+- **Región de estado (`role="status"`):** Contenedor semántico con `aria-live="polite"` usado para anunciar confirmaciones («Entrega confirmada») sin robar el foco del usuario.
 
 </details>
 
@@ -230,43 +165,154 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m14` · Archivo/entorno `e2e/confirmar-entrega.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m14` · Ejecución: `npm install -D @playwright/test`.
+
+```
+┌── Selector CSS frágil ────────────┐  .btn-confirm-3 — se rompe con refactors de estilo
+└──────────────────────────┘
+┌── Locator accesible ──────────────┐  getByRole('button', {name:'Confirmar'}) — estable
+└──────────────────────────┘
+```
+
+```bash
+npm install -D @playwright/test
+mkdir -p e2e
+```
+
+```ts
+// e2e/confirmar-entrega.spec.ts
+import { test, expect } from '@playwright/test';
+
+test('un conductor puede confirmar una entrega desde la interfaz real', async ({ page }) => {
+  await page.goto('http://localhost:4200/entregas/PED-001');
+
+  // locator por ROL accesible, no por clase CSS frágil
+  const boton = page.getByRole('button', { name: 'Confirmar entrega' });
+  await expect(boton).toBeVisible(); // auto-waiting real: espera hasta que sea visible
+
+  await boton.click();
+
+  const estado = page.getByRole('status'); // región con aria-live, anunciada a lectores de pantalla
+  await expect(estado).toHaveText('Entrega confirmada');
+});
+```
+
+```bash
+npx playwright test e2e/confirmar-entrega.spec.ts
+```
+
+```ts
+const boton = page.____('button', { name: 'Confirmar entrega' });
+```
+
+> **Trampa común:** Usar `await page.waitForTimeout(3000)` antes de comprobar el mensaje de confirmación o buscar elementos con `page.locator('.btn-primary')`: los tiempos fijos vuelven lenta y frágil la suite en CI, y las clases visuales acoplan el test al estilo en lugar del comportamiento.
+
+#### Ejercicio verificable 2
+
+En `e2e/confirmar-entrega.spec.ts`, ¿qué método completa `page.____('button', { name: 'Confirmar entrega' })` y qué doble ventaja aporta localizar el mensaje final con `page.getByRole('status')` en lugar de `page.locator('.toast')`?
+
+**Respuesta esperada:** El método es `getByRole`. Usar `page.getByRole('status')` evita que el test se rompa si cambia la clase CSS `.toast` y, al mismo tiempo, verifica que la confirmación usa una región accesible anunciable por lectores de pantalla.
+
+</details>
+
+### Tema 3: Animaciones accesibles · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Consultar `window.matchMedia('(prefers-reduced-motion: reduce)')` de forma segura para SSR (comprobando `typeof window !== 'undefined'`).
+- Derivar la duración de una transición CSS mediante un `computed()` que reduce la duración a `1` ms cuando el usuario prefiere movimiento reducido.
+- Testear ambas ramas de la preferencia del sistema operativo sin depender de la configuración real del navegador en CI.
+
+> **Problema real:** Una notificación deslizante con `transition-duration: 300ms` ignora la preferencia de accesibilidad del sistema operativo (causando mareo a usuarios con sensibilidad vestibular) o lanza `ReferenceError: window is not defined` durante el renderizado en servidor (SSR) al acceder directamente a `window.matchMedia`.
+
+> **Modelo mental:** La preferencia `prefers-reduced-motion: reduce` es una señal del entorno del usuario que debe alimentar el estado reactivo de la animación. Al leerla detrás de una guarda de entorno (`typeof window !== 'undefined'`) y derivar `duracionMs` con `computed()`, el componente degrada con gracia en SSR, respeta la accesibilidad en el navegador y sigue siendo 100 % determinista en tests unitarios.
+
+#### Glosario del tema
+
+- **`prefers-reduced-motion: reduce`:** Media query estándar del sistema operativo y navegador que indica que el usuario solicita minimizar animaciones y transiciones.
+- **`window.matchMedia`:** API del DOM que evalúa una media query CSS desde JavaScript y devuelve un `MediaQueryList` con la propiedad booleana `.matches`.
+- **Guarda SSR (`typeof window !== 'undefined'`):** Comprobación defensiva que evita fallos al ejecutar código que toca APIs exclusivas del navegador en entornos de servidor Node.js.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  M["matchMedia('prefers-reduced-motion: reduce')"] --> D{"¿matches === true?"}
+  D -->|sí| R[duración de animación = 1ms]
+  D -->|no| N[duración de animación normal]
+```
+
+1. **Consulta segura de la preferencia del sistema:** El componente consulta `window.matchMedia('(prefers-reduced-motion: reduce)')` (protegido con `typeof window !== 'undefined'` para no fallar en SSR) y almacena el resultado en un signal.
+2. **Derivación reactiva de la duración:** Un `computed()` evalúa `matches === true`: si el usuario activó movimiento reducido, colapsa la duración a `1ms` (prácticamente instantánea, preservando eventos `transitionend`); si es `false`, mantiene la duración normal.
+3. **Respeto dinámico de accesibilidad:** Al reflejar ese valor en la plantilla, evitas mareos vestibulares sin deshabilitar la funcionalidad ni romper el renderizado en servidor.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m14` · Archivo/entorno `src/app/notificacion-animada.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m14` · Ejecución: `mkdir -p src/app`.
+
+
 ```bash
 mkdir -p src/app
 ```
 
 ```ts
-// src/app/pluralizar-tareas.ts
-const reglasEspanol = new Intl.PluralRules('es');
+// src/app/notificacion-animada.component.ts
+import { Component, computed, signal } from '@angular/core';
 
-export function pluralizarTareas(cantidad: number): string {
-  const categoria = reglasEspanol.select(cantidad); // 'one' | 'other' en español
+@Component({
+  selector: 'app-notificacion-animada',
+  standalone: true,
+  template: `<div class="notificacion" [style.transition-duration.ms]="duracionMs()">Entrega confirmada</div>`,
+})
+export class NotificacionAnimadaComponent {
+  private prefiereMovimientoReducido = signal(
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
 
-  switch (categoria) {
-    case 'one':
-      return `${cantidad} tarea pendiente`;
-    case 'other':
-      return `${cantidad} tareas pendientes`;
-    default:
-      return `${cantidad} tareas pendientes`;
+  duracionMs = computed(() => (this.prefiereMovimientoReducido() ? 1 : 300));
+
+  // expuesto para testing: permite inyectar la preferencia sin depender del entorno real del navegador de CI
+  establecerPreferenciaParaTest(valor: boolean) {
+    this.prefiereMovimientoReducido.set(valor);
   }
 }
 ```
 
 ```ts
-// src/app/pluralizar-tareas.spec.ts
-import { pluralizarTareas } from './pluralizar-tareas';
+// src/app/notificacion-animada.component.spec.ts
+import { TestBed } from '@angular/core/testing';
+import { NotificacionAnimadaComponent } from './notificacion-animada.component';
 
-describe('pluralizarTareas', () => {
-  it('usa la forma singular real para exactamente 1', () => {
-    expect(pluralizarTareas(1)).toBe('1 tarea pendiente');
+describe('NotificacionAnimadaComponent', () => {
+  it('usa una duracion minima cuando el usuario prefiere movimiento reducido', async () => {
+    await TestBed.configureTestingModule({ imports: [NotificacionAnimadaComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(NotificacionAnimadaComponent);
+
+    fixture.componentInstance.establecerPreferenciaParaTest(true); // simula prefers-reduced-motion: reduce
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.duracionMs()).toBe(1);
   });
 
-  it('usa la forma plural real para 0', () => {
-    expect(pluralizarTareas(0)).toBe('0 tareas pendientes'); // en español, 0 usa la forma plural, NO singular
-  });
+  it('usa la duracion normal cuando el usuario NO prefiere movimiento reducido', async () => {
+    await TestBed.configureTestingModule({ imports: [NotificacionAnimadaComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(NotificacionAnimadaComponent);
 
-  it('usa la forma plural real para cantidades mayores a 1', () => {
-    expect(pluralizarTareas(5)).toBe('5 tareas pendientes');
+    fixture.componentInstance.establecerPreferenciaParaTest(false);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.duracionMs()).toBe(300);
   });
 });
 ```
@@ -276,20 +322,20 @@ npx ng test --watch=false
 ```
 
 ```ts
-const categoria = reglasEspanol.____(cantidad);
+window.matchMedia('____').matches
 ```
 
-> **Trampa común:** Instanciar `new Intl.PluralRules('es')` dentro de un pipe impuro o de un método llamado en cada ciclo de detección de cambios para cientos de filas: crear formateadores `Intl` repetidamente es costoso; instáncialos una vez por *locale* (a nivel de módulo o servicio) y reutilízalos.
+> **Trampa común:** Usar `0ms` en lugar de `1ms` cuando tu código depende del evento `transitionend` para desmontar un elemento del DOM: con `0ms` el navegador no dispara `transitionend` y el nodo puede quedar huérfano; usar `1ms` elimina el movimiento perceptible manteniendo intacto el ciclo de eventos CSS.
 
 #### Ejercicio verificable 3
 
-En `pluralizar-tareas.ts`, ¿qué método completa el hueco `reglasEspanol.____(cantidad)` y qué categoría devuelve para `cantidad = 0` en el locale `'es'`?
+En `NotificacionAnimadaComponent`, ¿qué cadena completa el hueco `window.matchMedia('____').matches` y qué valor devuelve `duracionMs()` cuando el componente se instancia en un entorno SSR donde `window` es `undefined`?
 
-**Respuesta esperada:** El método es `select` (`reglasEspanol.select(cantidad)`), y para `0` en español devuelve `'other'`, lo que produce `'0 tareas pendientes'`.
+**Respuesta esperada:** La cadena es `'(prefers-reduced-motion: reduce)'`. En SSR (`typeof window === 'undefined'`), `prefiereMovimientoReducido` se inicializa en `false`, por lo que `duracionMs()` devuelve `300` sin lanzar `ReferenceError`.
 
 </details>
 
-### Tema 4: Rendimiento y actualización son contratos de experiencia · Avanzado · 45 min
+### Tema 4: SSR y TransferState · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -298,19 +344,35 @@ En `pluralizar-tareas.ts`, ¿qué método completa el hueco `reglasEspanol.____(
 
 Al finalizar este tema podrás:
 
-- Diferir la carga y renderización de secciones pesadas con `@defer (on interaction)` y `@placeholder` para reducir el bundle inicial.
-- Inspeccionar y controlar bloques diferidos en tests unitarios con `fixture.getDeferBlocks()` y `DeferBlockState.Complete`.
-- Verificar que el contenido diferido no existe en el DOM inicial y solo aparece cuando se cumple su disparador.
+- Crear claves tipadas con `makeStateKey<T>('...')` para serializar datos obtenidos en el servidor SSR dentro del HTML inicial.
+- Leer datos transferidos mediante `TransferState.get(key, defaultValue)` y comprobar su presencia con `hasKey(key)` sin repetir la petición HTTP en el cliente.
+- Verificar en tests unitarios tanto la recuperación de un valor transferido como el retorno seguro del valor por defecto cuando la clave no existe.
 
-> **Problema real:** Un dashboard de entregas carga al inicio un panel de métricas con librerías de gráficos que el 80 % de los usuarios nunca abre, disparando el *Total Blocking Time* y degradando el *Interaction to Next Paint* (INP) incluso antes de interactuar con la página.
+> **Problema real:** Una página SSR consulta la lista de entregas en el servidor y envía el HTML ya renderizado, pero al hidratarse en el navegador el servicio vuelve a ejecutar la misma petición HTTP, provocando un parpadeo de carga innecesario y duplicando el tráfico hacia el backend.
 
-> **Modelo mental:** `@defer` instruye al compilador de Angular a dividir en un chunk separado los componentes standalone usados exclusivamente dentro del bloque y a retrasar tanto su descarga como su instanciación hasta que el disparador (`on interaction`, `on viewport`, `on idle`) se cumpla, mostrando mientras tanto el `@placeholder` liviano.
+> **Modelo mental:** `TransferState` es un mapa clave-valor compartido entre servidor y cliente a través de una etiqueta `<script id="ng-state" type="application/json">` incrustada en el HTML. Lo que el servidor guarda con `state.set(KEY, datos)` viaja serializado junto al documento y queda disponible de inmediato para `state.get(KEY, default)` durante la hidratación.
 
 #### Glosario del tema
 
-- **`@defer`:** Bloque de control de plantillas de Angular que habilita *lazy loading* declarativo a nivel de subárbol de plantilla.
-- **`@placeholder`:** Contenido ligero que se renderiza inicialmente en lugar del bloque diferido hasta que el disparador se activa.
-- **`fixture.getDeferBlocks()`:** API de testing de Angular que devuelve manejadores (`DeferBlockFixture`) para transicionar bloques `@defer` a estados como `Placeholder`, `Loading`, `Complete` o `Error`.
+- **`TransferState`:** Servicio de `@angular/core` que transfiere datos serializables en JSON desde el renderizado en servidor (SSR) hacia la aplicación hidratada en el cliente.
+- **`makeStateKey<T>`:** Función fábrica que crea una clave tipada única para leer y escribir entradas en `TransferState` con seguridad de tipos.
+- **Doble fetch en hidratación:** Antipatron en SSR donde el cliente repite al arrancar una petición HTTP que el servidor ya había resuelto segundos antes.
+
+#### CÓMO FUNCIONA
+```mermaid
+sequenceDiagram
+  participant SV as Servidor (SSR)
+  participant HTML as HTML enviado
+  participant CL as Cliente (hidratación)
+  SV->>SV: fetch entregas + state.set(KEY, datos)
+  SV->>HTML: embebe datos serializados
+  HTML->>CL: cliente lee state.get(KEY, default)
+  CL->>CL: NO repite la petición HTTP
+```
+
+1. **Escritura en el servidor durante SSR:** El servidor obtiene las entregas desde la API y las guarda en `TransferState` mediante `state.set(KEY, datos)` usando una clave tipada creada con `makeStateKey`.
+2. **Serialización incrustada en el HTML:** Al renderizar la respuesta, Angular serializa ese mapa dentro de `<script id="ng-state" type="application/json">` en el mismo documento HTML enviado al navegador.
+3. **Reutilización sin doble petición al hidratar:** Cuando la aplicación se hidrata en el cliente, consulta `state.get(KEY, default)` y consume los datos ya presentes en memoria, evitando repetir la llamada HTTP y eliminando el parpadeo de carga.
 
 </details>
 
@@ -318,67 +380,44 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```
-┌── Carga inicial ──────────────────┐  contenido crítico + placeholder del @defer
-└──────────────────────────┘
-┌── Disparador cumplido ────────────┐  Angular carga y renderiza el bloque diferido
-└──────────────────────────┘
-```
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m14` · Archivo/entorno `entregas-transfer-state.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m14` · Ejecución: `mkdir -p src/app`.
+
 
 ```bash
 mkdir -p src/app
 ```
 
 ```ts
-// src/app/panel-metricas.component.ts
-import { Component } from '@angular/core';
+// src/app/entregas-transfer-state.spec.ts
+import { TestBed } from '@angular/core/testing';
+import { TransferState, makeStateKey } from '@angular/core';
 
-@Component({
-  selector: 'app-panel-metricas',
-  standalone: true,
-  template: `
-    <h2>Panel de entregas</h2>
-    @defer (on interaction) {
-      <section data-testid="metricas-pesadas">Métricas detalladas cargadas</section>
-    } @placeholder {
-      <button type="button">Ver métricas detalladas</button>
-    }
-  `,
-})
-export class PanelMetricasComponent {}
-```
+const ENTREGAS_KEY = makeStateKey<string[]>('entregas-pendientes');
 
-```ts
-// src/app/panel-metricas.component.spec.ts
-import { DeferBlockState, TestBed } from '@angular/core/testing';
-import { PanelMetricasComponent } from './panel-metricas.component';
+describe('TransferState evita repetir la peticion HTTP original', () => {
+  it('el cliente lee el valor transferido por el servidor sin pedirlo de nuevo', () => {
+    TestBed.configureTestingModule({ providers: [TransferState] });
+    const state = TestBed.inject(TransferState);
 
-describe('PanelMetricasComponent', () => {
-  it('el contenido diferido NO se renderiza en la carga inicial', async () => {
-    await TestBed.configureTestingModule({ imports: [PanelMetricasComponent] }).compileComponents();
-    const fixture = TestBed.createComponent(PanelMetricasComponent);
-    fixture.detectChanges();
+    // simula lo que el servidor habria hecho: guardar el resultado de una peticion HTTP real
+    state.set(ENTREGAS_KEY, ['PED-001', 'PED-002']);
 
-    const metricas = fixture.nativeElement.querySelector('[data-testid="metricas-pesadas"]');
-    expect(metricas).toBeNull(); // el bloque @defer aun no se disparo: NO esta en el DOM
+    // simula la lectura del cliente al hidratarse: NO hay ninguna llamada HTTP aqui
+    const entregasRecibidas = state.get(ENTREGAS_KEY, [] as string[]);
 
-    const placeholder = fixture.nativeElement.querySelector('button');
-    expect(placeholder.textContent).toContain('Ver métricas detalladas');
+    expect(entregasRecibidas).toEqual(['PED-001', 'PED-002']);
+    expect(state.hasKey(ENTREGAS_KEY)).toBe(true);
   });
 
-  it('tras disparar la interaccion, el bloque diferido SI se renderiza', async () => {
-    await TestBed.configureTestingModule({ imports: [PanelMetricasComponent] }).compileComponents();
-    const fixture = TestBed.createComponent(PanelMetricasComponent);
-    fixture.detectChanges();
+  it('si la clave nunca fue transferida, get devuelve el valor por defecto explicito', () => {
+    TestBed.configureTestingModule({ providers: [TransferState] });
+    const state = TestBed.inject(TransferState);
 
-    // API oficial para inspeccionar y controlar bloques @defer en tests
-    const [bloqueDeferido] = await fixture.getDeferBlocks();
+    const CLAVE_INEXISTENTE = makeStateKey<string[]>('nunca-transferida');
+    const resultado = state.get(CLAVE_INEXISTENTE, ['valor-por-defecto']);
 
-    await bloqueDeferido.render(DeferBlockState.Complete); // fuerza el estado "completo" sin esperar el disparador real
-    fixture.detectChanges();
-
-    const metricas = fixture.nativeElement.querySelector('[data-testid="metricas-pesadas"]');
-    expect(metricas.textContent).toContain('Métricas detalladas cargadas');
+    expect(resultado).toEqual(['valor-por-defecto']); // el default explicito, no un error ni undefined
   });
 });
 ```
@@ -388,243 +427,17 @@ npx ng test --watch=false
 ```
 
 ```ts
-const [bloqueDeferido] = await fixture.getDeferBlocks();
-await bloqueDeferido.____();
+const entregas = state.____(ENTREGAS_KEY, [] as string[]);
 ```
 
-> **Trampa común:** Referenciar el mismo componente pesado tanto dentro de `@defer` como fuera de él (o en un `@ViewChild` estático del mismo componente): al existir una referencia ansiosa fuera del `@defer`, el bundler no puede extraerlo a un chunk diferido y se descarga igual en la carga inicial.
+> **Trampa común:** Guardar en `TransferState` objetos no serializables en JSON (como instancias de `Date`, `Map`, `Set` o funciones) o olvidar limpiar la clave con `state.remove(ENTREGAS_KEY)` cuando el usuario navega a otra vista que sí debe refrescar los datos: los tipos no JSON se corrompen al serializar y una clave vieja puede servir datos desactualizados en navegaciones posteriores.
 
 #### Ejercicio verificable 4
 
-En `panel-metricas.component.spec.ts`, ¿qué llamada completa el bloque `await bloqueDeferido.____()` para renderizar el contenido diferido en el test y qué contiene el DOM antes de ejecutarla?
+En `entregas-transfer-state.spec.ts`, ¿qué método completa `state.____(ENTREGAS_KEY, [] as string[])` y qué devuelve exactamente cuando se consulta `CLAVE_INEXISTENTE` con `['valor-por-defecto']`?
 
-**Respuesta esperada:** Se completa con `render(DeferBlockState.Complete)`. Antes de esa llamada, `[data-testid="metricas-pesadas"]` es `null` y solo está renderizado el `<button>` del `@placeholder` con el texto `'Ver métricas detalladas'`.
-
-</details>
-
-### Tema 5: Perfilar con Angular DevTools y el panel Performance de Chrome · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Grabar ciclos de detección de cambios con Angular DevTools Profiler y localizar el componente más ancho en el *flame graph*.
-- Reemplazar cálculos costosos invocados desde la plantilla por un `computed()` memoizado que solo se recalcula cuando cambia `filtro()`.
-- Habilitar `enableProfiling()` en el arranque de Angular 20+ para correlacionar eventos del framework directamente en el panel Performance de Chrome.
-
-> **Problema real:** Al escribir una letra en el buscador de `ListaEnvios`, la interfaz se congela cientos de milisegundos porque la plantilla llama a un método `puntaje(envio)` que recorre 500 envíos × 200 paradas con `Math.sqrt` en cada ciclo de detección de cambios, incluso cuando los datos no cambiaron.
-
-> **Modelo mental:** Cualquier método llamado en una expresión de plantilla se vuelve a ejecutar en cada ciclo de verificación del componente. Al mover el filtrado y el `reduce` a un `computed()`, Angular cachea el array resultante y solo lo recalcula cuando `envios()` o `filtro()` emiten un cambio real, reduciendo drásticamente el ancho de la barra de `ListaEnvios` en el *flame graph*.
-
-#### Glosario del tema
-
-- ***Flame graph* (gráfico de llamas):** Visualización del Profiler de Angular DevTools donde el ancho de cada barra representa el tiempo consumido por ese componente durante un ciclo de detección de cambios.
-- **`enableProfiling()`:** Función de `@angular/core` (Angular 20+) que emite marcas de rendimiento de Angular visibles en la línea de tiempo del panel Performance de Chrome DevTools.
-- **Memoización con `computed()`:** Almacenamiento automático del resultado derivado de una o más señales hasta que alguna dependencia cambia.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    G["Grabar en Profiler"] --> C["Elegir el ciclo más alto"]
-    C --> F["Flame graph: componente más ancho"]
-    F --> H["Hipótesis: método en plantilla"]
-    H --> X["Cambiar a computed"]
-    X --> G2["Grabar otra vez y comparar"]
-```
-
-1. **Medición antes de tocar código:** Graba la interacción lenta en el Profiler de Angular DevTools y selecciona la barra de ciclo de detección de cambios más alta.
-2. **Identificación del cuello de botella en el *flame graph*:** El bloque más ancho señala el componente responsable y revela la hipótesis concreta: un método llamado directamente desde la plantilla (como `puntaje(envio)`) se recalcula para todas las filas en cada ciclo.
-3. **Refactorización a `computed()` y verificación:** Reemplazar el método en plantilla por un `computed()` memoriza el resultado mientras los signals de entrada no cambien; volver a grabar en el Profiler te confirma con cifras reales cuánto cayó el tiempo de ejecución.
+**Respuesta esperada:** El método es `get` (`state.get(ENTREGAS_KEY, [] as string[])`). Cuando la clave nunca fue guardada con `set`, `state.get(...)` no lanza error ni devuelve `undefined`, sino que retorna exactamente el valor por defecto pasado como segundo argumento (`['valor-por-defecto']`).
 
 </details>
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```ts
-import { Component, computed, signal } from '@angular/core';
-
-interface Envio { codigo: string; paradas: number[]; }
-
-@Component({
-  selector: 'app-lista-envios',
-  template: `
-    <input (input)="filtro.set($any($event.target).value)" placeholder="Buscar" />
-    <!-- ANTES: puntaje(envio) corría en cada ciclo, para cada fila -->
-    @for (fila of filas(); track fila.codigo) {
-      <p>{{ fila.codigo }} · puntaje {{ fila.puntaje }}</p>
-    }
-  `,
-})
-export class ListaEnvios {
-  readonly filtro = signal('');
-  private readonly envios = signal<Envio[]>(
-    Array.from({ length: 500 }, (_, i) => ({ codigo: `ENV-${i}`, paradas: Array.from({ length: 200 }, (_, j) => j * i) })),
-  );
-  // DESPUÉS: el cálculo se hace una vez por cambio de filtro, no en cada ciclo.
-  readonly filas = computed(() =>
-    this.envios()
-      .filter((e) => e.codigo.includes(this.filtro().toUpperCase()))
-      .map((e) => ({ codigo: e.codigo, puntaje: e.paradas.reduce((a, b) => a + Math.sqrt(b), 0).toFixed(0) })),
-  );
-}
-```
-
-```ts
-import { enableProfiling } from '@angular/core';
-import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
-
-enableProfiling(); // Angular 20+: eventos de Angular en el panel Performance de Chrome
-bootstrapApplication(App, appConfig);
-```
-
-```bash
-ng serve
-# 1) abre Angular DevTools > Profiler > Start recording
-# 2) escribe "ENV-1" en el buscador y detén la grabación
-# 3) elige el ciclo más alto y busca ListaEnvios en el flame graph
-```
-
-```text
-Antes: el flame graph muestra ListaEnvios como el bloque más ancho de cada ciclo al escribir.
-Después: el ciclo al escribir baja de forma visible y ListaEnvios deja de ser el bloque dominante.
-```
-
-> **Trampa común:** Optimizar a ciegas basándose en intuiciones o dejar `enableProfiling()` activado sin evaluar su sobrecarga, o intentar abrir el Profiler de Angular DevTools sobre un build de producción (`ng build`), donde las utilidades de depuración están desactivadas. Mide primero en desarrollo, aplica un cambio a la vez y vuelve a grabar para confirmar la mejora.
-
-#### Ejercicio verificable 5
-
-En `ListaEnvios`, si en lugar de `readonly filas = computed(...)` vuelves a llamar a un método `calcularFilas()` directamente en `@for (fila of calcularFilas(); track fila.codigo)`, ¿qué efecto observable verás en Angular DevTools Profiler al dispararse cualquier otro evento del componente?
-
-**Respuesta esperada:** El *flame graph* volverá a mostrar `ListaEnvios` como un bloque ancho en cada ciclo de detección de cambios aunque `filtro()` no haya cambiado, porque `calcularFilas()` recalcula las 500 × 200 iteraciones de `Math.sqrt` en cada chequeo en lugar de devolver el resultado memoizado por `computed()`.
-
-</details>
-
-### Tema 6: CSP con nonce y Trusted Types en Angular · Experto · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Generar un `nonce` criptográfico único por petición en SSR (`randomBytes(16).toString('base64')`) e inyectarlo tanto en la cabecera `Content-Security-Policy` como en `ngCspNonce`.
-- Configurar `require-trusted-types-for 'script'` junto a las políticas `trusted-types angular angular#unsafe-bypass` para frenar XSS basado en DOM.
-- Verificar en las DevTools (Network y Console) que los scripts legítimos con nonce corren sin errores mientras un `<script>` inyectado sin nonce es bloqueado.
-
-> **Problema real:** Un equipo activa una cabecera CSP genérica con `'unsafe-inline'` para evitar que fallen los estilos de Angular, dejando abierta la puerta a la ejecución de scripts inyectados; o bien reutiliza el mismo `nonce` fijo en todas las respuestas HTML, permitiendo que un atacante lo lea y lo copie en un ataque XSS.
-
-> **Modelo mental:** Una CSP estricta con `nonce` por respuesta funciona como un pase de un solo uso emitido por el servidor: el navegador solo ejecuta scripts y estilos etiquetados con ese valor aleatorio irrepetible. Al pasar el mismo valor mediante `ngCspNonce` en `<app-root>`, Angular lo propaga automáticamente a los estilos en línea que inyecta en tiempo de ejecución, mientras `Trusted Types` obliga a que cualquier escritura en sinks peligrosos del DOM (`innerHTML`) pase por las políticas aprobadas de Angular.
-
-#### Glosario del tema
-
-- **CSP (`Content-Security-Policy`):** Cabecera HTTP que restringe qué scripts, estilos y recursos puede ejecutar o cargar el navegador en el documento.
-- **`nonce` criptográfico (`ngCspNonce`):** Valor aleatorio de un solo uso generado por petición en el servidor; `ngCspNonce` informa a Angular qué nonce aplicar a sus estilos dinámicos.
-- **Trusted Types:** API de seguridad del navegador que bloquea la asignación de cadenas sin validar a sinks peligrosos del DOM (como `innerHTML`), exigiendo objetos creados por políticas declaradas (`angular`).
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    S["Servidor: genera nonce aleatorio"] -->|"cabecera CSP + index.html con nonce"| N["Navegador"]
-    N --> A{"¿El script tiene el nonce?"}
-    A -->|sí| OK["se ejecuta"]
-    A -->|no| B["bloqueado y reportado"]
-    N --> T{"¿innerHTML con TrustedHTML?"}
-    T -->|no| B
-```
-
-1. **Emisión de un `nonce` único por respuesta:** El servidor genera bytes aleatorios (`randomBytes`) en cada solicitud HTTP, los incluye en la cabecera `Content-Security-Policy` y los inyecta en `index.html` y en `ngCspNonce` para Angular.
-2. **Filtrado de scripts en el navegador:** Cuando el navegador encuentra un `<script>`, comprueba si porta exactamente el `nonce` de esa respuesta; cualquier script inyectado por XSS carece del token y queda bloqueado y reportado antes de ejecutarse.
-3. **Defensa en DOM con Trusted Types:** Con `require-trusted-types-for 'script'`, cualquier escritura peligrosa en sumideros como `innerHTML` exige un objeto `TrustedHTML` producido por una política autorizada (como la de Angular), bloqueando cadenas crudas no sanitizadas.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```text
-Content-Security-Policy: script-src 'nonce-R4nd0m' 'strict-dynamic'; object-src 'none'; base-uri 'self';
-  require-trusted-types-for 'script'; trusted-types angular angular#unsafe-bypass
-```
-
-```ts
-import { AngularNodeAppEngine, createNodeRequestHandler, writeResponseToNodeResponse } from '@angular/ssr/node';
-import express from 'express';
-import { randomBytes } from 'node:crypto';
-
-const app = express();
-const angularApp = new AngularNodeAppEngine();
-
-app.use(async (req, res, next) => {
-  const nonce = randomBytes(16).toString('base64'); // uno distinto por respuesta
-  res.setHeader('Content-Security-Policy', [
-    `script-src 'nonce-${nonce}' 'strict-dynamic'`,
-    "object-src 'none'",
-    "base-uri 'self'",
-    "require-trusted-types-for 'script'",
-    'trusted-types angular angular#unsafe-bypass',
-  ].join('; '));
-  const respuesta = await angularApp.handle(req);
-  if (!respuesta) return next();
-  // Reemplaza el marcador del index.html por el nonce real.
-  const html = (await respuesta.text()).replaceAll('RANDOM_NONCE', nonce);
-  const cabeceras = new Headers(respuesta.headers);
-  cabeceras.delete('content-length'); // el tamaño cambió al reemplazar el marcador
-  await writeResponseToNodeResponse(new Response(html, { status: respuesta.status, headers: cabeceras }), res);
-});
-
-export const reqHandler = createNodeRequestHandler(app);
-```
-
-```html
-<!doctype html>
-<html lang="es">
-  <body>
-    <!-- Angular usa este nonce para sus estilos en línea. -->
-    <app-root ngCspNonce="RANDOM_NONCE"></app-root>
-  </body>
-</html>
-```
-
-```bash
-ng build
-npm run serve:ssr:academia-ssr
-# en DevTools > Network, revisa la cabecera Content-Security-Policy del documento
-```
-
-```text
-La cabecera Content-Security-Policy del documento muestra un nonce distinto en cada recarga.
-La aplicación funciona sin errores de CSP en la consola.
-Un <script> inyectado sin nonce aparece en consola como «Refused to execute inline script because it violates the following Content Security Policy directive».
-```
-
-> **Trampa común:** Reemplazar `RANDOM_NONCE` en el HTML del servidor SSR olvidando eliminar la cabecera `content-length` (`cabeceras.delete('content-length')`) o reutilizando el mismo `nonce` cacheado en una CDN: si `content-length` no coincide con el nuevo tamaño del cuerpo la respuesta se trunca, y si el `nonce` se cachea entre usuarios pierde toda su protección criptográfica.
-
-#### Ejercicio verificable 6
-
-En el middleware SSR de Express, ¿por qué se ejecuta `cabeceras.delete('content-length')` después de `replaceAll('RANDOM_NONCE', nonce)` y qué ocurriría en el navegador si el `nonce` de la cabecera `Content-Security-Policy` no coincidiera con el atributo `ngCspNonce` del `<app-root>`?
-
-**Respuesta esperada:** `cabeceras.delete('content-length')` se ejecuta porque la longitud en bytes del `nonce` en Base64 difiere de la de `'RANDOM_NONCE'`, evitando respuestas truncadas; si el nonce de la cabecera no coincidiera con `ngCspNonce`, el navegador bloquearía los estilos en línea inyectados por Angular y reportaría violaciones de CSP en la consola.
-
-</details>
-
-#### Criterios de adopción en Angular 21+ / v22 y auditoría integral
-
-1. **Adopción por estabilidad:** usa `standalone`, `@if`/`@for`, `input()`/`output()`, `computed()`, `@defer` y Zoneless donde ya son estables; mantén las APIs experimentales encapsuladas tras un adaptador para poder actualizarlas con `ng update` sin reescribir vistas.
-2. **Auditoría de seguridad, accesibilidad y rendimiento:** ejecuta las pruebas de contraste, navegación por teclado y perfilado en producción antes de aprobar un release:
-
-```bash
-npx ng build --configuration production
-npx ng test --watch=false
-```
-
-3. **Proyecto de ampliación:** añade CSP estricta con `nonce` por petición, cabecera `Trusted-Types: angular` y reporte Core Web Vitals (INP < 200 ms) sobre una ruta pesada cargada con `@defer (on viewport)`.
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación Angular con pruebas de signals y E2E, animación accesible y datos transferidos del servidor sin doble petición* en `~/labs/angular/m14`. En el [Módulo 15: Angular Native (opcional)](/curso/angular/15) tomarás exactamente esta base para construir **Opcional: Angular Native, componentes Angular como vistas nativas reales**.

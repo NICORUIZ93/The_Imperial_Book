@@ -1,28 +1,46 @@
-# Módulo 1: Logging centralizado
+# Módulo 1: Logging centralizado con Loki, Promtail y LogQL
 
+> **Tu punto de partida real:** Ya emites logs JSON limpios con `request_id`, pero si tu sistema corre en doce contenedores distintos o en Kubernetes, entrar uno por uno ejecutando `docker logs` o `kubectl logs` durante una caída es lento y se pierde cuando un Pod muere. Aquí centralizas todos los logs con **Grafana Loki + Promtail** en Docker Compose, entiendes por qué Loki indexa solo etiquetas, y escribes consultas **LogQL** para filtrar campos JSON y calcular tasas de error.
+
+> **De dónde venimos:** En el [Módulo 0: Logs estructurados JSON](/curso/observabilidad/0) cerraste *Servicio instrumentado con logs JSON estructurados, rotación acotada y propagación de request_id*. Ahora abres `~/labs/observabilidad/m1` dentro del proyecto **Operar Tienda Aurora con SLO** para dar el siguiente paso lógico: **Logging centralizado con Loki, Promtail y LogQL**.
 
 ## Aprende construyendo
 
-
-### Tema 1: Logging estructurado (JSON) · Avanzado · 40 min
+### Tema 1: Arquitectura de Loki: indexar etiquetas y no el cuerpo completo · Básico · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-
 Al finalizar este tema podrás:
-- Emitir logs estructurados en formato JSON desde una aplicación con campos semánticos consistentes (`level`, `service`, `timestamp`, `msg`).
-- Consultar y filtrar eventos de error directamente sobre los campos JSON con `jq` sin depender de expresiones regulares frágiles sobre texto libre.
+- explicar la diferencia arquitectónica clave entre **Elasticsearch/OpenSearch** (indexación de texto completo) y **Grafana Loki** (indexación exclusiva de etiquetas de flujo);
+- elegir qué campos son seguros como **labels** de Loki (`service`, `env`, `namespace`) y qué campos pertenecen al cuerpo JSON (`request_id`, `user_id`, `path`);
+- prevenir la **explosión de cardinalidad** en Loki antes de colapsar el almacén.
 
-> **Problema real:** Una API escribe logs en texto libre multilínea con trazas en español e inglés mezcladas; durante un incidente de base de datos, `grep "Error"` arroja falsos positivos de mensajes de usuario y los pipelines de ingesta parten los stack traces en docenas de eventos rotos.
+> **Antes de seguir:** Buscar logs no debería costar más en servidores y RAM que la propia aplicación que estás monitoreando.
 
-> **Modelo mental:** Tratar los logs como **flujos de eventos estructurados** (un objeto JSON por línea en `stdout`, formato NDJSON) transforma la depuración de un problema de búsqueda de texto a una consulta de base de datos: cada atributo (`level`, `componente`, `correlationId`) queda indexable y tipado desde el origen.
+> **Problema real:** Un equipo despliega Elasticsearch para indexar cada palabra de 200 GB diarios de logs y pronto gasta más dinero en nodos de Elasticsearch con mucha RAM que en sus microservicios. Luego migran a Loki, pero el desarrollador mete `request_id` y `ip_cliente` como *labels* indexados: crean millones de flujos (*streams*) únicos y Loki se cae igualmente por falta de memoria.
+
+> **Modelo mental:**
+> - **Elasticsearch** es como crear un **índice alfabético detallado de absolutamente cada palabra** en todos los libros de una biblioteca: encuentras cualquier palabra al instante, pero ese índice ocupa casi tanto espacio y memoria como los propios libros.
+> - **Grafana Loki** es como clasificar los libros únicamente por **estantería y etiqueta en el lomo** (`service="pagos"`, `env="prod"`), guardando el texto comprimido en bloques económicos tipo S3. Cuando buscas `request_id="req-99"`, Loki abre solo la estantería de `pagos + prod` y escanea en paralelo ese texto comprimido en segundos con una fracción mínima de memoria y coste.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  App["Contenedores emitiendo JSON"] --> Promtail["Promtail / Alloy (agente recolector)"]
+  Promtail -->|"Asigna labels bajos: service, env"| Loki["Grafana Loki (solo indexa labels + chunks comprimidos)"]
+  Loki -->|"LogQL: {service='pagos'} | json | level='error'"| Graf["Grafana Explore"]
+```
+
+1. **Regla de oro de etiquetas (*low cardinality*):** Un *label* de Loki debe tener pocos valores acotados y estables (`service`, `env`, `cluster`, `container`).
+2. **Cardinalidad prohibida en labels:** Jamás pongas `request_id`, `trace_id`, `user_id`, `order_id`, `ip` ni marcas de tiempo como labels de Loki; déjalos dentro del cuerpo JSON donde LogQL los extrae al vuelo con `| json`.
+3. **Agente recolector (`Promtail` / `Grafana Alloy`):** Corre como contenedor o DaemonSet en cada nodo leyendo `/var/lib/docker/containers` o API de Docker/Kubernetes y enviando lotes comprimidos hacia Loki HTTP (`:3100/loki/api/v1/push`).
 
 #### Glosario del tema
-- **Log estructurado (NDJSON):** Registro donde cada evento se imprime como una única línea JSON válida hacia `stdout`, evitando ambigüedad en saltos de línea o delimitadores.
-- **Campo de contexto:** Atributo clave-valor explícito (como `componente: "conexion-db"`) que permite filtrar y agregar eventos sin parsear texto en tiempo de consulta.
-- **`jq -rR 'fromjson?'`:** Patrón de consola que lee líneas de texto arbitrario e ignora de forma segura aquellas que no sean JSON válido antes de aplicar filtros.
+- **Grafana Loki:** Sistema de agregación de logs horizontal inspirado en Prometheus que indexa únicamente metadatos (*labels*) en lugar del texto completo de los mensajes.
+- **Explosión de cardinalidad:** Crecimiento descontrolado del número de series o flujos únicos causado por incluir valores de alta variabilidad (UUIDs, usuarios, URLs) dentro de etiquetas indexadas.
 
 </details>
 
@@ -30,78 +48,98 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```
-┌── Texto libre ──────────────────┐   ┌── Estructurado (JSON) ────────────────┐
-│ "Error conectando a la BD a las 14:32" │   │ {"level":"error","service":"api",         │
-│ Solo buscable por coincidencia de texto │   │  "timestamp":"14:32","msg":"timeout db"}    │
-└─────────────────────────┘   │ Filtrable por CADA campo independientemente  │
-                                 └───────────────────────────────┘
-```
+
+> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m1` · Archivo/entorno `loki-config.yaml` · Estado previo: arrancas limpio en `~/labs/observabilidad/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/obs-lab-m1/loki-stack && cd ~/obs-lab-m1/loki-stack`.
+
+Comprueba las buenas y malas etiquetas diseñando la configuración mínima válida de `loki-config.yaml` (almacenamiento local en disco/chunks TSDB moderno) y revisando qué labels extrae Promtail:
 
 ```bash
-mkdir -p academia-devops/src/modulo10/logging-estructurado
-cd academia-devops/src/modulo10/logging-estructurado
+mkdir -p ~/obs-lab-m1/loki-stack && cd ~/obs-lab-m1/loki-stack
+cat <<'EOF' > loki-config.yaml
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+schema_config:
+  configs:
+    - from: 2024-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+EOF
+
+grep -nE "http_listen_port:|store:|schema:" loki-config.yaml
 ```
 
-Crea el archivo `app.js`:
+> **Salida esperada:** Configuración limpia de Loki v3 usando el esquema moderno **`tsdb` (`v13`)** con retención de índice cada 24h listo para arrancar sin base externa en Compose.
 
-```js
-const http = require('node:http');
-function logTextoLibre(msg) { console.log(`[${new Date().toISOString()}] ${msg}`); }
-function logEstructurado(nivel, campos) {
-  console.log(JSON.stringify({ level: nivel, service: 'api', timestamp: new Date().toISOString(), ...campos }));
-}
-http.createServer((req, res) => {
-  logTextoLibre(`peticion recibida en ${req.url}`);
-  logEstructurado('info', { msg: 'peticion recibida', ruta: req.url });
-  if (req.url === '/error') {
-    logTextoLibre('Error conectando a la base de datos');
-    logEstructurado('error', { msg: 'timeout conectando a db', componente: 'conexion-db' });
-  }
-  res.end('ok');
-}).listen(3000);
-```
+> **Trampa común:** Crear una regla en `promtail` (`pipeline_stages: - json: ... - labels: { request_id: "" }`) pensando que así las búsquedas por `request_id` serán más rápidas: destruirás el rendimiento de Loki creando un stream distinto en disco por cada petición individual. Usa `| json | request_id="abc"` en la consulta, **nunca** promociones `request_id` a label.
 
-```bash
-docker run -d --name logging-app -p 3020:3000 -v "$(pwd)":/app -w /app node:22-alpine node app.js
-```
+> **Si algo falla:**
+> - **Loki falla al iniciar con `schema_config` incompatible en imágenes Loki 3.x:** Las imágenes Loki 3+ exigen `store: tsdb` con `schema: v13` (el esquema antiguo `boltdb-shipper` fue deprecado).
 
-```bash
-curl -s http://localhost:3020/ >/dev/null
-curl -s http://localhost:3020/error >/dev/null
-docker logs logging-app 2>&1 | grep "level.*error"
-# -R lee cada línea como texto; fromjson? descarta las que no son JSON
-docker logs logging-app 2>&1 | jq -rR 'fromjson? | select(.level == "error") | "\(.componente) -> \(.msg)"'
-```
-
-> **Trampa común:** Volcar objetos enormes no acotados o datos sensibles (tokens JWT, contraseñas, PII de clientes) dentro de `JSON.stringify`, o cambiar el tipo de un mismo campo entre logs (a veces `status: 500` numérico y otras `status: "500"` string), provocando fallos de mapeo en el indexador.
+> **Dudas frecuentes:**
+> - *¿Promtail sigue manteniéndose o qué recomienda Grafana actualmente?* Promtail sigue funcionando ampliamente, y Grafana impulsa **Grafana Alloy** como agente unificado moderno capaz de recolectar logs para Loki, métricas para Prometheus y trazas OpenTelemetry en un solo binario.
 
 #### Ejercicio verificable 1
-Observa `app.js` en este tema: el servidor imprime tanto `logTextoLibre(...)` como `logEstructurado(...)` en `stdout`. ¿Por qué el comando `jq -rR 'fromjson? | select(.level == "error") | "\(.componente) -> \(.msg)"'` no falla al encontrarse con las líneas de texto libre?
+Tienes un log JSON con `{ "service": "pagos", "env": "prod", "level": "error", "user_id": "u-98234", "request_id": "f47ac10b" }`. ¿Cuáles de esos campos **NO** debes convertir nunca en etiquetas indexadas (*labels*) de Loki para evitar explosión de cardinalidad?
 
-**Respuesta esperada:** Porque `fromjson?` (con el operador `?` de supresión de errores) convierte en vacío/descarta silenciosamente cualquier línea que no pueda parsearse como JSON válido, procesando únicamente las líneas emitidas por `logEstructurado`.
-
+**Respuesta esperada:** user_id y request_id
 </details>
 
-### Tema 2: Pipeline ELK/EFK · Avanzado · 40 min
+### Tema 2: Pila local Compose con app JSON, Promtail y Grafana Loki · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-
 Al finalizar este tema podrás:
-- Describir las tres responsabilidades de un pipeline de logging centralizado: recolección, indexación y visualización.
-- Diagnosticar en qué etapa del flujo (agente recolector, Elasticsearch o Kibana) se pierde o retrasa un evento de log.
+- levantar una pila completa de logging centralizado en Docker Compose: **Generador JSON + Promtail/Alloy + Loki + Grafana**;
+- configurar `promtail-config.yaml` con `docker_sd_configs` para descubrir automáticamente contenedores locales y etiquetarlos con su nombre de servicio Compose;
+- enviar logs directos o recolectados hacia Loki y verificar su ingesta real por API HTTP.
 
-> **Problema real:** Un contenedor muere por `OOMKilled` y Kubernetes lo reemplaza en segundos; si los logs solo vivían en el nodo local sin un recolector enviándolos fuera, al investigar el incidente minutos después ya no queda rastro de qué ocurrió antes de la caída.
+> **Antes de seguir:** Entender Loki sobre diapositivas no basta; levantar el stack en un único `compose.yaml` de 50 líneas te deja un laboratorio real que puedes probar en segundos en tu portátil.
 
-> **Modelo mental:** La observabilidad de logs desacopla **producción** (la app escribe rápido a `stdout` sin saber dónde se guarda) de **transporte** (Filebeat/Fluentd lee el disco del nodo con tolerancia a caídas), **almacenamiento/indexación** (Elasticsearch invierte todos los campos para búsqueda rápida) y **exploración** (Kibana).
+> **Problema real:** Levantas Loki y Grafana en Compose, entras a Grafana Explore y no aparece ningún log de tu aplicación porque faltaba el puente recolector (`Promtail`), o Promtail no tenía permisos para leer el socket de Docker y nadie configuró el *datasource* en Grafana automáticamente.
+
+> **Modelo mental:** La tubería local tiene cuatro piezas ordenadas:
+> 1. **App emisora** escribe JSON puro a `stdout`.
+> 2. **Promtail** lee el socket Docker (`/var/run/docker.sock`), descubre cada contenedor activo, lee su flujo `stdout`/`stderr`, añade los labels limpios (`service`, `container`) y los empuja por HTTP hacia Loki.
+> 3. **Loki (`:3100`)** recibe, comprime y almacena los bloques de logs.
+> 4. **Grafana (`:3000`)** viene preconfigurada (*provisioning*) apuntando a `http://loki:3100` para explorar al instante sin clics manuales.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  App["Contenedor App (JSON stdout)"] -->|"Leído vía Docker Socket"| PT["Promtail (:9080)"]
+  PT -->|"POST /loki/api/v1/push"| Loki["Loki (:3100)"]
+  Graf["Grafana (:3000)"] -->|"Consulta LogQL"| Loki
+```
+
+1. **Autodiscovery en Compose (`docker_sd_configs`):** Promtail consulta al demonio Docker qué contenedores existen y extrae automáticamente la etiqueta `com.docker.compose.service` como label `service`.
+2. **Provisioning de Grafana:** Colocar un archivo `datasources.yaml` montado en `/etc/grafana/provisioning/datasources/` registra Loki automáticamente al arrancar Grafana.
+3. **Healthcheck antes de consultar:** Verifica `/ready` en Loki (`http://127.0.0.1:3100/ready`) antes de lanzar consultas para evitar falsos errores en el arranque frío (Loki tarda ~10s en inicializar el ring).
 
 #### Glosario del tema
-- **Agente recolector (Filebeat / Fluentd / Fluent Bit):** Demonio por nodo que lee los logs de contenedores desde disco, añade metadatos (pod, namespace) y los envía en lotes al backend.
-- **Índice invertido:** Estructura de datos usada por Elasticsearch que mapea cada término del documento a la lista de logs donde aparece para búsquedas de texto completo.
-- **Estado de clúster (`_cluster/health`):** Indicador de salud (`green`, `yellow`, `red`) que refleja si los shards primarios y réplicas de Elasticsearch están asignados.
+- **Grafana Provisioning:** Mecanismo declarativo mediante archivos YAML montados en `/etc/grafana/provisioning/` para preconfigurar orígenes de datos (Loki, Prometheus, Tempo) y tableros sin clics manuales.
+- **`docker_sd_configs`:** Configuración de descubrimiento de servicios en Promtail que detecta automáticamente contenedores Docker en ejecución a través del socket `/var/run/docker.sock`.
 
 </details>
 
@@ -109,68 +147,155 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```
-┌──────────────────────────┐
-│ App (genera logs JSON)      │
-└──────────┬───────────────┘
-           │
-┌──────────▼───────────────┐
-│ Filebeat/Fluentd (recolecta) │
-└──────────┬───────────────┘
-           │
-┌──────────▼───────────────┐
-│ Elasticsearch (indexa todo)  │
-└──────────┬───────────────┘
-           │
-┌──────────▼───────────────┐
-│ Kibana (búsqueda y visual.)  │
-└──────────────────────────┘
-```
+
+> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m1` · Archivo/entorno `promtail-config.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/observabilidad/m1` · Ejecución: `cd ~/obs-lab-m1/loki-stack`.
+
+Completa la pila en `~/obs-lab-m1/loki-stack` añadiendo `promtail-config.yaml`, `grafana-datasources.yaml` y `compose.yaml`, levanta los servicios, verifica `/ready` en Loki y consulta por API que los logs JSON de la app ya llegaron a Loki:
 
 ```bash
-mkdir -p academia-devops/src/modulo10/elk && cd academia-devops/src/modulo10/elk
-docker run -d --name elasticsearch-demo -p 9200:9200 \
-  -e "discovery.type=single-node" -e "xpack.security.enabled=false" \
-  elasticsearch:8.15.0
-sleep 25
-curl -s http://localhost:9200/_cluster/health | jq . | grep status
-curl -s -X POST http://localhost:9200/logs-app/_doc -H "Content-Type: application/json" \
-  -d '{"level":"error","service":"api","msg":"timeout conectando a db","timestamp":"2026-01-01T14:32:00Z"}'
+cd ~/obs-lab-m1/loki-stack
+cat <<'EOF' > promtail-config.yaml
+server:
+  http_listen_port: 9080
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: docker-containers
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 5s
+    relabel_configs:
+      - source_labels: ['__meta_docker_container_name']
+        regex: '/(.*)'
+        target_label: 'container'
+      - source_labels: ['__meta_docker_container_label_com_docker_compose_service']
+        target_label: 'service'
+    pipeline_stages:
+      - docker: {}
+EOF
+
+cat <<'EOF' > grafana-datasources.yaml
+apiVersion: 1
+datasources:
+  - name: Loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    isDefault: true
+EOF
+
+cat <<'EOF' > compose.yaml
+services:
+  loki:
+    image: grafana/loki:3.2.0
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./loki-config.yaml:/etc/loki/local-config.yaml:ro
+    ports:
+      - "127.0.0.1:3100:3100"
+
+  promtail:
+    image: grafana/promtail:3.2.0
+    command: -config.file=/etc/promtail/config.yml
+    volumes:
+      - ./promtail-config.yaml:/etc/promtail/config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    volumes:
+      - ./grafana-datasources.yaml:/etc/grafana/provisioning/datasources/loki.yaml:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - loki
+
+  app-emisora:
+    image: alpine:3.20
+    command:
+      - sh
+      - -c
+      - |
+        i=1
+        while true; do
+          lvl="info"; st=200
+          [ $((i % 4)) -eq 0 ] && lvl="error" && st=502
+          printf '{"ts":"%s","level":"%s","service":"pagos","request_id":"req-%d","status":%d,"duration_ms":%d}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$lvl" "$i" "$st" "$((i*15))"
+          i=$((i+1))
+          sleep 2
+        done
+EOF
+
+docker compose up -d
+sleep 12
+curl -sf http://127.0.0.1:3100/ready && echo ""
+curl -sG 'http://127.0.0.1:3100/loki/api/v1/query' --data-urlencode 'query={service="app-emisora"}' | head -c 400 && echo ""
 ```
 
-```bash
-sleep 2
-curl -s -X GET "http://localhost:9200/logs-app/_search?q=timeout" | jq . | grep -A2 '"_source"'
-```
+> **Salida esperada:** `http://127.0.0.1:3100/ready` responde `ready`, y la consulta directa a `/loki/api/v1/query` devuelve las líneas JSON emitidas por `app-emisora` junto a sus etiquetas `service` y `container`, además de poder explorarlas visualmente en `http://127.0.0.1:3000`. Cuando termines tus pruebas del Tema 3, recuerda apagar con `docker compose down`.
 
-> **Trampa común:** Configurar la aplicación para enviar logs por red directamente a Elasticsearch de forma síncrona o sin buffer: si Elasticsearch entra en mantenimiento o sufre un pico de latencia, la propia aplicación se bloquea o pierde memoria intentando retener logs.
+> **Trampa común:** Olvidar el stage `- docker: {}` en `pipeline_stages` de Promtail al leer contenedores vía socket Docker: Promtail envía la envoltura JSON interna del driver `json-file` de Docker (`{"log":"...", "stream":"stdout", "time":"..."}`) en vez de desempaquetar la línea real emitida por tu aplicación.
+
+> **Si algo falla:**
+> - **Loki responde `404` o `Ingester not ready` justo tras `docker compose up -d`:** Loki tarda unos 10–15 segundos en inicializar su `inmemory` ring; espera unos segundos y vuelve a comprobar `/ready`.
+
+> **Dudas frecuentes:**
+> - *¿Puedo enviar logs desde mi aplicación directo hacia Loki sin Promtail?* Técnicamente sí por HTTP, pero **no es recomendable** porque acopla tu código a Loki y si Loki reinicia o se satura perderías logs o bloquearías hilos de tu app. Deja siempre que la app escriba a `stdout` y el agente externo gestione reintentos y buffer.
 
 #### Ejercicio verificable 2
-Los desarrolladores reportan que un microservicio está imprimiendo errores en `kubectl logs`, pero al buscar en Kibana no aparece ningún evento nuevo en la última hora. ¿Qué etapa del pipeline EFK debes revisar primero y cómo confirmas si Elasticsearch sí está sano e indexando?
+En la configuración de `promtail` para contenedores Docker, ¿qué paso dentro de `pipeline_stages:` extrae automáticamente el mensaje real de la app quitando la envoltura externa de Docker (`{"log":..., "stream":...}`)?
 
-**Respuesta esperada:** Hay que revisar primero el agente recolector (Filebeat/Fluentd/Fluent Bit) verificando sus logs de envío y permisos de lectura; para confirmar que Elasticsearch está sano e indexando, consultas `GET /_cluster/health` y pruebas una inserción/búsqueda directa sobre el índice.
-
+**Respuesta esperada:** - docker: {}
 </details>
 
-### Tema 3: Loki + Grafana como alternativa ligera · Avanzado · 40 min
+### Tema 3: Consultas LogQL para filtrar errores y calcular tasas desde logs · Básico · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-
 Al finalizar este tema podrás:
-- Contrastar el modelo de indexación completa de Elasticsearch frente a la indexación exclusiva de etiquetas de Grafana Loki.
-- Escribir consultas LogQL eficientes filtrando primero por selectores de flujo (*stream labels*) antes de aplicar filtros de línea (`|=`).
+- construir consultas **LogQL** combinando selectores de flujo (`{service="..."}`), filtros de línea (`|=`, `!=`) y analizadores estructurados (`| json`);
+- filtrar campos numéricos y textuales ya extraídos (`| json | level="error" | status >= 500`);
+- transformar flujos de logs en **métricas numéricas** en vivo mediante `rate(...)` y `count_over_time(...)`.
 
-> **Problema real:** Un equipo guarda terabytes diarios de logs de acceso en Elasticsearch pagando más por la infraestructura de logging que por la propia aplicación, debido al costo en RAM y disco de indexar cada palabra de cada línea de log.
+> **Antes de seguir:** **LogQL** es el lenguaje hermano de PromQL diseñado por Grafana para Loki: primero seleccionas un flujo por etiquetas (barato y rápido) y después procesas el contenido solo de esos logs.
 
-> **Modelo mental:** Loki aplica la filosofía de Prometheus a los logs ("como Prometheus, pero para logs"): en lugar de indexar el texto del mensaje, solo indexa un conjunto pequeño de **etiquetas** (`{service="api", level="error"}`) y comprime los bloques de texto crudo en almacenamiento de objetos barato.
+> **Problema real:** Tienes 500.000 líneas de log mezcladas de varios servicios. Quieres saber no solo cuáles fueron los mensajes `error`, sino exactamente **cuántos errores `502` por segundo** ocurrieron en `pagos` durante los últimos 5 minutos y qué peticiones tardaron más de `100 ms`.
+
+> **Modelo mental:** Una consulta **LogQL** tiene forma de **tubería Unix (`|`)**:
+> 1. **Selector de flujo (`{service="app-emisora"}`)**: Abre el cajón exacto usando etiquetas de baja cardinalidad.
+> 2. **Filtro rápido de texto (`|= "error"`)**: Descarta por texto crudo antes de gastar CPU parseando JSON.
+> 3. **Parser estructurado (`| json`)**: Convierte cada línea superviviente en campos consultables (`status`, `duration_ms`, `request_id`).
+> 4. **Filtro de campos y formato (`| status >= 500 | line_format "{{.request_id}} fallo en {{.duration_ms}}ms"`)** o **agregación métrica (`sum(rate({service="app-emisora"} | json | level="error" [1m]))`)**.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Sel["1. Selector {service='app-emisora'}"] --> Pre["2. Prefiltro texto |= 'error'"]
+  Pre --> Parse["3. Parser | json"]
+  Parse -->|"Log Query"| Filter["4a. | status >= 500 (devuelve líneas)"]
+  Parse -->|"Metric Query"| Rate["4b. sum(rate(...[1m])) (devuelve gráfico)"]
+```
+
+1. **Prefiltrar antes de `| json`:** Poner `|= "error"` *antes* de `| json` evita parsear JSON en el 95 % de líneas `info`, acelerando la consulta hasta 10x.
+2. **Operadores de comparación:** Una vez aplicado `| json`, puedes comparar textos (`level="error"`), expresiones regulares (`path=~"/api/v[12]/.*"`) y números (`duration_ms > 100`, `status >= 500`).
+3. **Métricas desde logs (`count_over_time` / `rate`):** Envuelve tu filtro en `sum by (service) (rate({service="app-emisora"} | json | level="error" [1m]))` para dibujar gráficas de errores/segundo directamente en Grafana.
 
 #### Glosario del tema
-- **Stream de Loki:** Secuencia de líneas de log que comparten exactamente el mismo conjunto de etiquetas clave-valor (`service`, `env`, `namespace`).
-- **LogQL:** Lenguaje de consulta de Loki que combina selectores de etiquetas (`{service="api"}`) con filtros de tubería (`|= "timeout"`, `| json`).
-- **Cardinalidad de etiquetas:** Número total de combinaciones únicas de valores en las etiquetas; usar valores ilimitados como `request_id` o `user_id` como label en Loki degrada gravemente el índice.
+- **LogQL:** Lenguaje de consultas de Grafana Loki para filtrar flujos de registros, extraer campos JSON/logfmt al vuelo y calcular métricas temporales (`rate`, `count_over_time`).
+- **Pipeline Stage (`| json`):** Etapa dentro de una consulta LogQL que parsea cada línea de log JSON en tiempo de consulta convirtiendo sus claves en etiquetas temporales filtrables.
 
 </details>
 
@@ -178,128 +303,50 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```
-┌── Elasticsearch ──────────────┐   ┌── Loki ────────────────────────┐
-│ Indexa TODO el contenido completo │   │ Indexa SOLO labels (service, nivel)  │
-│ Búsqueda de texto libre: RÁPIDA    │   │ Búsqueda de texto: requiere filtrar     │
-│ Coste operativo: ALTO                │   │ por labels primero; coste: BAJO           │
-└─────────────────────────┘   └───────────────────────────┘
-```
+
+> **Origen del ejemplo:** Proyecto **Operar Tienda Aurora con SLO** · Carpeta `~/labs/observabilidad/m1` · Archivo/entorno `compose.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/observabilidad/m1` · Ejecución: `cd ~/obs-lab-m1/loki-stack`.
+
+Ejecuta consultas LogQL reales contra tu instancia Loki encendida (filtrando líneas por JSON y calculando tasa `rate` de errores en 1 minuto) y apaga el stack Compose al finalizar:
 
 ```bash
-mkdir -p academia-devops/src/modulo10/loki && cd academia-devops/src/modulo10/loki
-docker run -d --name loki-demo -p 3100:3100 grafana/loki:3.1.0
-sleep 8
-TS=$(date +%s%N)
-curl -s -X POST http://localhost:3100/loki/api/v1/push -H "Content-Type: application/json" -d "{
-  \"streams\": [{
-    \"stream\": {\"service\":\"api\",\"level\":\"error\"},
-    \"values\": [[\"$TS\", \"timeout conectando a db, componente conexion-db\"]]
-  }]
-}"
+cd ~/obs-lab-m1/loki-stack
+
+# 1. Consulta de logs filtrando JSON por status >= 500
+curl -sG 'http://127.0.0.1:3100/loki/api/v1/query_range' \
+  --data-urlencode 'query={service="app-emisora"} |= "error" | json | status >= 500' \
+  --data-urlencode 'limit=5' | jq '.data.result[0].values'
+
+# 2. Consulta métrica: errores por segundo en ventana de 1 minuto
+curl -sG 'http://127.0.0.1:3100/loki/api/v1/query' \
+  --data-urlencode 'query=sum(rate({service="app-emisora"} |= "error" | json | level="error" [1m]))' | jq '.data.result'
+
+# Limpieza del stack local
+docker compose down -v
 ```
 
-```bash
-sleep 2
-curl -s -G "http://localhost:3100/loki/api/v1/query" --data-urlencode 'query={service="api",level="error"}' | jq . | grep -A1 '"values"'
-curl -s -G "http://localhost:3100/loki/api/v1/query" --data-urlencode 'query={service="api"} |= "timeout"' | jq . | grep result
-```
+> **Salida esperada:** La primera consulta devuelve hasta 5 eventos JSON cuya clave `status` es `502` (`>= 500`); la segunda consulta devuelve un valor numérico de `errors/segundo` (aprox. `0.125` dado que 1 de cada 4 ciclos cada 2 segundos es error).
 
-> **Trampa común:** Promover campos únicos por petición como `trace_id`, `ip_cliente` o `user_id` a **labels** de Loki igual que `service`: se crean millones de streams diminutos que saturan memoria y almacenamiento de índices. Esos IDs deben ir dentro del cuerpo JSON de la línea y buscarse con `|= "id"` o `| json`.
+> **Trampa común:** Poner `| json` primero sobre un flujo enorme con millones de líneas por minuto y filtrar al final: si sabes que buscas `"error"` o `"ord-991"`, pon siempre primero el filtro de texto rápido (`|= "error" | json | level="error"`) para que Loki descarte el ruido antes de decodificar JSON.
+
+> **Si algo falla:**
+> - **La consulta `status >= 500` no devuelve nada aunque el texto dice `502`:** Revisa que `status` en el JSON emitido sea un **número** (`"status": 502`) y no un string entre comillas (`"status": "502"`), o que no haya fallado el parseo JSON (`| __error__=""` ayuda a detectar líneas mal formadas).
+
+> **Dudas frecuentes:**
+> - *¿Puedo usar LogQL para extraer campos de logs que no son JSON sino `clave=valor` (como Go/Caddy)?* Sí: sustituye `| json` por `| logfmt` o usa `| pattern "<ip> - <method> <path> <status>"` para logs HTTP clásicos sin regex complicadas.
 
 #### Ejercicio verificable 3
-Compara las dos consultas LogQL ejecutadas en el laboratorio: `{service="api",level="error"}` y `{service="api"} |= "timeout"`. ¿Qué parte de la segunda consulta usa el índice de Loki y qué parte escanea el contenido comprimido de los chunks?
+En una consulta LogQL sobre logs JSON muy voluminosos, ¿por qué conviene escribir `{service="pagos"} |= "error" | json | level="error"` en lugar de `{service="pagos"} | json | level="error"`?
 
-**Respuesta esperada:** `{service="api"}` usa el índice de etiquetas de Loki para localizar rápidamente los streams del servicio `api`; luego `|= "timeout"` descomprime y filtra secuencialmente el texto de esos streams buscando la subcadena `"timeout"`.
-
+**Respuesta esperada:** Porque el filtro de subcadena |= "error" descarta rápido las líneas sin coincidencia antes de gastar CPU parseando cada JSON
 </details>
 
-### Tema 4: Correlation ID a través de servicios · Avanzado · 40 min
+## Construcción guiada del capítulo
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+### Comprueba lo construido
 
-#### Objetivos
+Cierra tu laboratorio de logging centralizado validando:
+1. Diferencias claras de coste y cardinalidad entre indexar labels acotados en Loki (`service`, `env`) frente a prohibir `request_id`/`user_id` como labels.
+2. Arranque limpio de `compose.yaml` (Loki TSDB v13 + Promtail con stage `- docker: {}` + Grafana provisionada).
+3. Consultas LogQL ejecutadas vía API comprobando `| json | status >= 500` y `rate(...[1m])` y limpieza final con `docker compose down -v`.
 
-Al finalizar este tema podrás:
-- Generar un `correlationId` único en el punto de entrada cuando una petición llega sin identificador previo.
-- Propagar la cabecera `x-correlation-id` en llamadas salientes entre microservicios para reconstruir un flujo completo en los logs centralizados.
-
-> **Problema real:** Un checkout falla intermitentemente entre cuatro microservicios concurrentes (`api-gateway` -> `pagos` -> `inventario` -> `notificaciones`); cada servicio registra sus errores, pero con cientos de peticiones por segundo es imposible saber qué error del servicio de inventario corresponde a la petición fallida del usuario.
-
-> **Modelo mental:** Un `correlationId` (precursor del `trace_id` en trazabilidad distribuida) actúa como el número de expediente compartido de una transacción: nace en la frontera del sistema (o se respeta si ya viene de un proxy), viaja en los headers HTTP/mensajes de cola y se imprime en cada línea de log estructurado.
-
-#### Glosario del tema
-- **Correlation ID:** Identificador único por petición de negocio que permite agrupar todos los logs generados a través de múltiples servicios.
-- **Propagación de contexto:** Reenvío explícito de metadatos de trazabilidad (como `x-correlation-id` o `traceparent` W3C) en cada llamada HTTP o evento asíncrono saliente.
-- **`crypto.randomUUID()`:** API estándar de Node.js para generar identificadores UUID v4 con bajísima probabilidad de colisión entre peticiones concurrentes.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```
-Petición del usuario ──▶ Servicio A (correlationId: abc-123, genera nuevo)
-                              │  propaga la cabecera x-correlation-id
-                              ▼
-                         Servicio B (correlationId: abc-123, mismo ID)
-
-Buscar "abc-123" en el sistema centralizado
-   ──▶ reconstruye el flujo completo: A ──▶ B, con tiempos de cada etapa
-```
-
-```bash
-mkdir -p academia-devops/src/modulo10/correlation-id && cd academia-devops/src/modulo10/correlation-id
-```
-
-Crea el archivo `servicio-b.js`:
-
-```js
-const http = require('node:http');
-http.createServer((req, res) => {
-  const correlationId = req.headers['x-correlation-id'] ?? 'sin-id';
-  console.log(JSON.stringify({ level: 'info', service: 'B', correlationId, msg: 'procesando en B' }));
-  res.end('respuesta de B');
-}).listen(3001);
-```
-
-Crea el archivo `servicio-a.js`:
-
-```js
-const http = require('node:http');
-http.createServer((req, res) => {
-  const correlationId = req.headers['x-correlation-id'] ?? crypto.randomUUID();
-  console.log(JSON.stringify({ level: 'info', service: 'A', correlationId, msg: 'recibida, llamando a B' }));
-  http.get({ host: 'localhost', port: 3001, path: '/', headers: { 'x-correlation-id': correlationId } }, (respB) => {
-    let datos = '';
-    respB.on('data', (c) => datos += c);
-    respB.on('end', () => res.end(`A dice: ${datos}, correlationId: ${correlationId}`));
-  });
-}).listen(3000);
-const crypto = require('node:crypto');
-```
-
-```bash
-docker network create correlacion-red 2>/dev/null || true
-docker run -d --name servicio-b --network correlacion-red -v "$(pwd)":/app -w /app -p 3031:3001 node:22-alpine node servicio-b.js
-docker run -d --name servicio-a --network correlacion-red -v "$(pwd)":/app -w /app -p 3030:3000 node:22-alpine node servicio-a.js
-```
-
-```bash
-sleep 2
-curl -s http://localhost:3030/
-echo
-docker logs servicio-a 2>&1 | tail -1
-docker logs servicio-b 2>&1 | tail -1
-```
-
-> **Trampa común:** Generar un UUID nuevo en cada microservicio en lugar de reutilizar `req.headers['x-correlation-id']` cuando ya viene presente, o lanzar `servicio-a` y `servicio-b` en contenedores separados intentando que `servicio-a` llame a `host: 'localhost'` (que dentro del contenedor apunta a sí mismo, no al contenedor `servicio-b`).
-
-#### Ejercicio verificable 4
-Observa `servicio-a.js` y `servicio-b.js`: si ejecutas `curl -H "x-correlation-id: pedido-99" http://localhost:3030/`, ¿qué valor imprimen los logs de `servicio-a` y `servicio-b` en el campo `correlationId`, y por qué en Docker Compose o red compartida habría que sustituir `host: 'localhost'` por `host: 'servicio-b'` en `servicio-a.js`?
-
-**Respuesta esperada:** Ambos imprimen `"correlationId":"pedido-99"`, porque `servicio-a` respeta la cabecera entrante antes de generar un UUID nuevo y la reenvía a `B`. En contenedores separados dentro de `correlacion-red`, `localhost` dentro de `servicio-a` apunta al propio contenedor `servicio-a`, por lo que debe apuntar al nombre DNS `servicio-b` (puerto `3001`).
-
-</details>
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pila Loki + Grafana operativa con consultas LogQL filtrando campos JSON y métricas rate()* en `~/labs/observabilidad/m1`. En el [Módulo 2: Métricas Prometheus](/curso/observabilidad/2) tomarás exactamente esta base para construir **Métricas desde cero con Prometheus: modelo pull y tipos**.

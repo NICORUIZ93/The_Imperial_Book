@@ -1,300 +1,47 @@
-# Módulo 0: CI — pipelines automatizados
+# Módulo 0: Qué es CI/CD y tu primer pipeline automatizado
 
-> **Requisitos de este curso:** [Git](/curso/git), [Docker](/curso/docker). Lo que esos cursos enseñan aquí se usa sin volver a explicarlo; si algo no te suena, vuelve a su capítulo antes de seguir.
+> **Tu punto de partida real:** Empiezas desde cero absoluto sin asumir experiencia previa automatizando entregas. Si alguna vez has subido código a Git y luego alguien tuvo que compilarlo o probarlo a mano en su portátil antes de subirlo al servidor, aquí aprendes por qué ese proceso falla, qué significa realmente **CI/CD** y cómo crear tu primer pipeline automatizado que bloquea errores en Pull Requests.
 
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Pipeline de la API**. Crea tu espacio de trabajo con `mkdir -p ~/labs/cicd/m0 && cd ~/labs/cicd/m0` (herramientas base: GitHub Actions, YAML); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
 
 ## Aprende construyendo
 
-
-### Tema 1: Jobs, steps y matrices de build · Intermedio · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Escribir un workflow de GitHub Actions con un job matricial que ejecute las mismas pruebas contra varias versiones de runtime en paralelo.
-- Configurar `strategy.matrix` y verificar la sintaxis del pipeline y la ejecución por versión localmente con contenedores.
-
-> **Problema real:** Un equipo validaba su API únicamente en Node 22 dentro de CI mientras producción corría en Node 24; un cambio menor en `node:http` rompió el arranque en producción tras el despliegue porque nadie probó ambas versiones en paralelo.
-
-> **Modelo mental:** Una matriz de build multiplica un mismo job cambiando solo los parámetros declarados (`matrix.node-version`), aislando cada combinación en un runner limpio para detectar incompatibilidades de runtime antes del merge.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    W["Workflow CI"]
-    W --> L["Job &quot;lint&quot; (paralelo con &quot;test&quot;)"]
-    L --> LS["steps: checkout, deps, linter"]
-    W --> T["Job &quot;test&quot; (matriz: node 22, node 24)"]
-    T --> T20["instancia node-20: checkout, deps, test"]
-    T --> T22["instancia node-22: checkout, deps, test"]
-```
-
-Cuando se abre un `pull_request`, el workflow de CI dispara en paralelo dos jobs aislados: `lint` ejecuta sus `steps` de `actions/checkout`, instalación de dependencias y linter, mientras `test` expande `strategy.matrix` con `node-version: [22, 24]`. Cada instancia matricial arranca en su propio runner limpio con `actions/setup-node` y corre `npm test` sin compartir estado. Así verificas múltiples runtimes a la vez y detectas incompatibilidades de Node antes de llegar a producción.
-
-#### Glosario del tema
-- **Job**: Unidad de ejecución aislada dentro de un workflow que corre en su propio runner y sistema de archivos temporal.
-- **Step**: Paso secuencial dentro de un job (acción reutilizable con `uses` o comando shell con `run`).
-- **Matrix (`strategy.matrix`)**: Mecanismo declarativo para expandir un job en múltiples ejecuciones paralelas variando versiones, sistemas operativos o configuraciones.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-mkdir -p academia-devops/src/modulo4/ci-matriz/.github/workflows
-cd academia-devops/src/modulo4/ci-matriz
-```
-
-Crea el archivo `.github/workflows/ci.yml`:
-
-```yaml
-name: CI
-on: [pull_request]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [22, 24]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: ${{ matrix.node-version }}
-      - run: npm test
-```
-
-```bash
-echo '{"scripts":{"test":"node -e \"console.log(process.version)\""}}' > package.json
-```
-
-```bash
-docker run --rm -v "$(pwd)":/workdir mikefarah/yq '.' .github/workflows/ci.yml > /dev/null && echo "YAML valido"
-for version in 22 24; do
-  echo "--- instancia matriz node-version=$version ---"
-  docker run --rm -v "$(pwd)":/app -w /app "node:$version-alpine" npm test
-done
-```
-
-> **Trampa común:** Olvidar `fail-fast: false` cuando quieres ver qué versiones fallaron; por defecto, si una instancia de la matriz falla, GitHub Actions cancela las demás en curso y oculta fallos simultáneos en otros runtimes.
-
-#### Ejercicio verificable 1
-Si defines `matrix.node-version: [22, 24]` y `matrix.os: [ubuntu-latest, alpine]` en un mismo job sin `exclude`, ¿cuántos runners paralelos intenta lanzar el workflow y qué ocurre si falla la combinación `22 + alpine` con la configuración por defecto?
-
-**Respuesta esperada:** Lanza 4 runners (`2 × 2` combinaciones). Con `fail-fast: true` (el valor por defecto), en cuanto falla `22 + alpine`, GitHub Actions cancela automáticamente las otras combinaciones que sigan ejecutándose.
-
-</details>
-
-### Tema 2: Caché de dependencias en CI · Intermedio · 35 min
+### Tema 1: Integración continua, entrega continua y despliegue continuo · Básico · 25 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Configurar la caché de dependencias en CI derivada del hash del lockfile.
-- Evitar reinstalaciones innecesarias en cada ejecución del pipeline sin reutilizar dependencias obsoletas.
+- distinguir exactamente qué significa **Integración Continua (CI)** frente a **Entrega Continua (*Continuous Delivery*)** y **Despliegue Continuo (*Continuous Deployment*)**;
+- explicar por qué integrar cambios pequeños a diario evita los temidos "viernes de conflictos de merge";
+- identificar qué tareas debe automatizar un pipeline desde el primer commit.
 
-> **Problema real:** Un pipeline tardaba 9 minutos por PR descargando `node_modules` desde cero en cada commit; al activar una caché con clave fija (`npm-cache`) sin incluir el hash del lockfile, los jobs siguieron instalando versiones viejas después de actualizar una librería crítica de seguridad.
+> **Antes de seguir:** "En mi ordenador los tests pasan" no garantiza que el proyecto funcione para el resto del equipo: puede que olvidaras subir un archivo nuevo o que tengas una variable local distinta.
 
-> **Modelo mental:** La caché de CI funciona como un mapa clave-valor inmutable: si el hash criptográfico del lockfile coincide con una ejecución previa, restauras los artefactos descargados en segundos; si cambia aunque sea un byte, la clave cambia y fuerza una instalación limpia.
+> **Problema real:** Tres desarrolladores trabajan durante tres semanas en ramas separadas sin probar sus cambios juntos ni correr una suite común. El día antes del lanzamiento intentan juntar todo en `main`: pasan 12 horas resolviendo conflictos, nadie sabe qué commit rompió el login y el lanzamiento se pospone.
 
-#### Glosario del tema
-- **Lockfile (`package-lock.json`)**: Archivo que fija las versiones exactas y hashes de integridad de todo el árbol de dependencias.
-- **Cache key**: Identificador único calculado (por ejemplo, con `hashFiles('**/package-lock.json')`) para guardar y recuperar una caché exacta.
-- **`restore-keys`**: Prefijos de respaldo que permiten recuperar una caché parcial más cercana cuando no hay coincidencia exacta de clave.
+> **Modelo mental:** Imagina una **fábrica moderna de automóviles**:
+> - **Integración Continua (CI)** es la línea de inspección automática cada vez que alguien coloca una pieza nueva (cada commit o Pull Request): pasa por formato, compilación y pruebas en una máquina limpia idéntica para todos.
+> - **Entrega Continua (*Continuous Delivery*)** deja el coche empaquetado, probado y listo en la puerta de salida tras pasar cada test, esperando únicamente un botón de aprobación humana para salir a producción.
+> - **Despliegue Continuo (*Continuous Deployment*)** elimina el botón manual: si el coche supera el 100 % de las pruebas automatizadas, sale directo hacia los usuarios en producción minutos después del merge.
 
-</details>
+#### Cómo funciona
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```
-┌── Ejecución 1 (lockfile hash-A) ──┐   ┌── Ejecución 2 (mismo hash-A) ──┐
-│ npm ci (instalación completa)        │   │ restaura caché con clave "hash-A"  │
-│ guarda caché con clave "hash-A"       │   │ salta la instalación (rápido)        │
-└─────────────────────┘   └───────────────────────┘
-Ejecución 3 (lockfile hash-B, cambió) ──▶ clave no existe ──▶ npm ci de nuevo
-```
-
-```bash
-mkdir -p academia-devops/src/modulo4/cache-ci && cd academia-devops/src/modulo4/cache-ci
-echo '{"name":"demo","dependencies":{"left-pad":"1.3.0"}}' > package.json
-docker volume create npm-cache-demo
-HASH1=$(sha256sum package.json | cut -d" " -f1)
-echo "clave de cache derivada del lockfile: $HASH1"
-time docker run --rm -v "$(pwd)":/app -v npm-cache-demo:/root/.npm -w /app node:22-alpine npm install --prefer-offline
-```
-
-```bash
-time docker run --rm -v "$(pwd)":/app -v npm-cache-demo:/root/.npm -w /app node:22-alpine npm install --prefer-offline
-```
-
-> **Trampa común:** Cachear `node_modules` directamente entre distintos sistemas operativos o versiones de Node rompe binarios nativos compilados; es mucho más seguro cachear la store de paquetes (`~/.npm` o el cache de `pnpm`) y ejecutar `npm ci`.
-
-#### Ejercicio verificable 2
-¿Por qué la clave de caché en CI debe incluir `hashFiles('**/package-lock.json')` en lugar de usar simplemente el nombre de la rama?
-
-**Respuesta esperada:** Porque si la clave depende solo de la rama, al añadir o actualizar una dependencia en `package-lock.json` el pipeline seguiría restaurando la caché antigua en vez de invalidarla y descargar los paquetes actualizados.
-
-</details>
-
-### Tema 3: Artifacts y reportes de cobertura · Intermedio · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Publicar un reporte de cobertura o un binario compilado como artifact descargable desde una ejecución de CI.
-- Transferir resultados verificados entre jobs independientes que no comparten sistema de archivos.
-
-> **Problema real:** Un job de `build` compilaba el proyecto correctamente y otro job de `deploy` volvía a compilar desde cero con variables distintas; un fallo silencioso generó un paquete diferente en producción al que había pasado los tests de integración.
-
-> **Modelo mental:** Cada job de CI nace en un contenedor o máquina efímera aislada; un artifact es el buzón temporal de solo lectura gestionado por el orquestador para pasar salidas concretas (`dist/`, `coverage/`) de un job productor a un job consumidor posterior.
-
-#### Glosario del tema
-- **Artifact**: Conjunto de archivos producido por un job y almacenado temporalmente por la plataforma de CI para descarga humana o consumo en jobs dependientes.
-- **Retención (`retention-days`)**: Tiempo máximo durante el cual la plataforma conserva el artifact antes de eliminarlo automáticamente.
-- **Aislamiento de runner**: Garantía de que dos jobs no comparten disco local ni memoria, requiriendo transferencia explícita mediante artifacts o registros.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```
-┌── Job "test" ────────────────┐       ┌── Job "deploy" (posterior) ──┐
-│ ejecuta tests con --coverage      │  ───▶ │ descarga el artifact              │
-│ sube "coverage/" como artifact      │       │ "binario-compilado" del job "build" │
-└────────────────────────┘       └─────────────────────────┘
-```
-
-```bash
-mkdir -p academia-devops/src/modulo4/artifacts && cd academia-devops/src/modulo4/artifacts
-docker volume create artifacts-demo
-docker run --rm -v artifacts-demo:/artifacts alpine sh -c \
-  "mkdir -p /artifacts/coverage && echo 'lineas cubiertas: 87%' > /artifacts/coverage/resumen.txt && echo 'job build: artifact generado'"
-docker run --rm -v artifacts-demo:/artifacts alpine sh -c \
-  "echo 'job deploy: leyendo artifact del job anterior'; cat /artifacts/coverage/resumen.txt"
-```
-
-> **Trampa común:** Confundir `cache` con `artifact`: la caché es un atajo optimista que puede ser purgado en cualquier momento (no garantiza existencia), mientras que los artifacts son salidas contractuales necesarias para inspeccionar fallos o continuar el pipeline.
-
-#### Ejercicio verificable 3
-Si el job `deploy` tiene `needs: test` y necesita leer `coverage/resumen.txt` generado en `test`, ¿por qué falla si intenta abrir `./coverage/resumen.txt` directamente sin `download-artifact`?
-
-**Respuesta esperada:** Porque `test` y `deploy` se ejecutan en runners aislados con sistemas de archivos independientes; `test` debe subir `coverage/` con `upload-artifact` y `deploy` debe descargarlo explícitamente con `download-artifact`.
-
-</details>
-
-### Tema 4: Pipelines como código (GitHub Actions/GitLab CI) · Intermedio · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Explicar las ventajas operativas de versionar el pipeline de CI/CD en YAML dentro del mismo repositorio que el código.
-- Auditar, revisar por pull request y revertir cambios en la definición de un pipeline usando el historial de Git.
-
-> **Problema real:** Un ingeniero modificó manualmente la configuración de un job en la interfaz web de Jenkins para saltar los tests durante una emergencia y olvidó restaurarla; durante tres semanas llegaron bugs a producción sin rastro en Git de quién cambió el pipeline ni cuándo.
-
-> **Modelo mental:** Tratar el pipeline como código (`.github/workflows/ci.yml` o `.gitlab-ci.yml`) somete la automatización de entregas a las mismas garantías que la aplicación: revisión por pares, diffs auditables, pruebas en ramas y `git revert` instantáneo.
-
-#### Glosario del tema
-- **Pipeline as Code**: Definición declarativa de etapas, triggers y jobs en archivos versionados dentro del repositorio de código fuente.
-- **Trigger (`on:`)**: Evento de Git o programación temporal (`push`, `pull_request`, `schedule`) que dispara la ejecución automática del workflow.
-- **Trazabilidad**: Capacidad de vincular exactamente qué versión del pipeline ejecutó y validó cada commit concreto.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```
-┌── .github/workflows/ci.yml (versionado junto al código) ──┐
-│ cambios pasan por pull request, revisión, historial de Git   │
-│ on: [pull_request]  ──▶ dispara el workflow en cada PR         │
-│ on: schedule (cron) ──▶ dispara en horario programado           │
-└─────────────────────────────────────────────┘
-```
-
-```bash
-mkdir -p academia-devops/src/modulo4/pipeline-como-codigo/.github/workflows
-cd academia-devops/src/modulo4/pipeline-como-codigo
-docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/repo -w /repo --entrypoint sh alpine/git -c '
-  git init -q && git config user.email demo@academia.dev && git config user.name demo
-  echo "name: CI
-on: [push]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo solo un paso" > .github/workflows/ci.yml
-  git add . && git commit -qm "pipeline v1: solo un paso"
-  echo "name: CI
-on: [push, pull_request]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo paso 1
-      - run: echo paso 2 nuevo" > .github/workflows/ci.yml
-  git add . && git commit -qm "pipeline v2: agrega pull_request y un paso nuevo"
-  git log --oneline
-  git show HEAD~1:.github/workflows/ci.yml'
-```
-
-> **Trampa común:** Permitir que un workflow disparado por `pull_request` desde un fork acceda a secretos de producción, o usar acciones de terceros por etiqueta mutable (`@v4`) en lugar de fijarlas por SHA de commit completo.
-
-#### Ejercicio verificable 4
-¿Qué ventaja concreta ofrece `git show HEAD~1:.github/workflows/ci.yml` frente a configurar los pasos de build únicamente desde la interfaz web del servidor de CI?
-
-**Respuesta esperada:** Permite inspeccionar y restaurar exactamente qué reglas y comandos ejecutaba el pipeline en cualquier commit pasado, y obliga a que cualquier modificación pase por pull request y revisión antes de afectar a `main`.
-
-</details>
-
-### Tema 5: Promoción entre entornos con quality gates: el mismo artefacto de pruebas a producción · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Implementar un pipeline de promoción entre `staging` y `produccion` con quality gates bloqueantes (pruebas, cobertura mínima y escaneo de vulnerabilidades).
-- Promover exactamente el mismo artefacto inmutable (`@sha256:...`) validado en pruebas hacia producción tras aprobación humana.
-
-> **Problema real:** Un pipeline recompilaba la imagen Docker en el job de producción usando `npm install` sin lockfile estricto; entre la prueba en staging y el deploy a producción se publicó una versión menor rota de una librería transitiva, tumbando el servicio pese a que staging había pasado en verde.
-
-> **Modelo mental:** Construye y escanea el artefacto una sola vez, captura su digest criptográfico (`sha256`), y pásalo de entorno en entorno (`staging` -> `produccion`) detrás de compuertas automáticas y aprobaciones explícitas para que producción ejecute exactamente los mismos bytes verificados.
-
-#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    B["build: imagen @sha256:abc"] --> T["pruebas + cobertura >= 80 %"]
-    T --> S["escaneo: 0 críticas"]
-    S --> ST["deploy staging @sha256:abc"]
-    ST --> A{"aprobación"}
-    A --> P["deploy producción @sha256:abc"]
+  Commit["Push / Pull Request"] --> CI["CI: Lint + Build + Tests automáticos"]
+  CI -->|"Entrega Continua (CD manual gate)"| Gate["Aprobación humana -> Deploy Prod"]
+  CI -->|"Despliegue Continuo (CD 100% auto)"| Prod["Producción automática"]
 ```
 
-1. Un push a `main` ejecuta `npm ci`, exige pruebas con `--coverage.thresholds.branches=80`, construye la imagen con `docker/build-push-action` y exporta su digest inmutable `@sha256:...`.
-2. El job `escaneo` corre `aquasecurity/trivy-action` con `severity: CRITICAL` y `exit-code: '1'`; solo si pasa con cero críticas, `staging` despliega ese mismo digest.
-3. Tras la aprobación manual del **Protected Environment** `produccion`, se promueve exactamente el mismo `@sha256:...`, evitando que una recompilación o tag mutable como `:latest` introduzca dependencias rotas.
+1. **Feedback en minutos:** La regla de oro de CI es enterarte en 2–5 minutos si rompiste algo, mientras todavía recuerdas qué línea cambiaste.
+2. **Máquina limpia (*clean room*):** El pipeline arranca siempre en un runner recién creado; si olvidaste declarar una librería en `package.json` o `requirements.txt`, falla al instante en CI aunque en tu portátil funcionara.
+3. **Del Delivery al Deployment:** Empieza por CI + Entrega Continua (botón de promoción) y evoluciona a Despliegue Continuo cuando tu cobertura de pruebas y monitoreo automático respalden la confianza.
 
 #### Glosario del tema
-- **Quality gate**: Condición automatizada (cobertura >= 80 %, 0 CVE críticas) que aborta el pipeline si no se cumple.
-- **Image digest (`@sha256:...`)**: Identificador criptográfico inmutable del contenido exacto de una imagen OCI, a diferencia de tags mutables como `:latest`.
-- **Protected Environment**: Entorno de GitHub Actions con reglas de protección como revisores obligatorios o restricción de ramas antes de desplegar.
+- **Integración Continua (CI):** Práctica de fusionar cambios de código frecuentemente en el repositorio central, disparando compilaciones y pruebas automáticas en cada cambio.
+- **Entrega Continua vs Despliegue Continuo:** En *Delivery*, cada cambio pasa pruebas y queda listo para desplegarse con un clic humano; en *Deployment*, todo cambio que supera el pipeline pasa a producción automáticamente sin intervención manual.
 
 </details>
 
@@ -303,77 +50,269 @@ flowchart LR
 
 #### Implementación paso a paso
 
-```yaml
-name: entrega
-on: { push: { branches: [main] } }
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m0` · Archivo/entorno `package.json` · Estado previo: arrancas limpio en `~/labs/cicd/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/cicd-lab-m0 && cd ~/cicd-lab-m0`.
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    outputs:
-      digest: ${{ steps.imagen.outputs.digest }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npm ci && npm test -- --coverage --coverage.thresholds.branches=80 # puerta: pruebas y cobertura
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - id: imagen
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          push: true
-          tags: ghcr.io/rutaflow/api:${{ github.sha }}
-
-  escaneo:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      packages: read
-    steps:
-      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: ghcr.io/rutaflow/api@${{ needs.build.outputs.digest }}
-          severity: CRITICAL
-          exit-code: '1' # puerta: falla si hay críticas
-        env:
-          TRIVY_USERNAME: ${{ github.actor }} # la imagen de GHCR es privada por defecto
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-
-  staging:
-    needs: [build, escaneo]
-    environment: staging
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "desplegando ghcr.io/rutaflow/api@${{ needs.build.outputs.digest }} en staging"
-
-  produccion:
-    needs: [build, staging]
-    environment: produccion # espera la aprobación de un revisor
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "promoviendo el MISMO digest ${{ needs.build.outputs.digest }} a producción"
-```
+Comprueba localmente cómo funciona la base matemática de todo paso CI: un script de verificación devuelve código de salida `0` si pasa y distinto de `0` si falla para detener el avance:
 
 ```bash
-git commit -am "cambio" && git push
-# en la pestaña Actions: build -> escaneo -> staging -> (aprobación) -> produccion
+mkdir -p ~/cicd-lab-m0 && cd ~/cicd-lab-m0
+cat <<'EOF' > app.py
+def suma(a: int, b: int) -> int:
+    return a + b
+
+if __name__ == "__main__":
+    assert suma(2, 3) == 5, "Error en suma"
+    print("Tests OK")
+EOF
+
+python3 app.py && echo "CI Exit Code: $?"
 ```
 
-```text
-En Actions: build ✓, escaneo ✓, staging ✓ y produccion «Waiting for review».
-Tras aprobar, el log de produccion imprime el mismo digest sha256 que el de staging.
+> **Salida esperada:** Imprime `Tests OK` y `CI Exit Code: 0`, demostrando el contrato universal por el cual cualquier servidor de CI sabe si un paso tuvo éxito (`0`) o debe abortar (`!= 0`).
+
+> **Trampa común:** Envolver comandos de prueba dentro de un script Bash que termina con `echo "Terminado"` sin `set -e` ni verificación previa: el último comando (`echo`) devuelve `0` aunque los tests hayan fallado, haciendo que el pipeline aparezca en verde engañoso.
+
+> **Si algo falla:**
+> - **`python3: command not found`:** Puedes probar exactamente el mismo principio con `node -e "if (2+3 !== 5) process.exit(1); console.log('Tests OK')"` o `sh -c "test 2 -eq 2"`.
+
+> **Dudas frecuentes:**
+> - *¿Necesito pruebas end-to-end lentas para empezar con CI?* No; empieza por un linter rápido + pruebas unitarias rápidas en cada PR y añade pruebas más pesadas por etapas.
+
+#### Ejercicio verificable 1
+En cualquier plataforma de CI/CD, ¿qué código de salida numérico debe devolver un comando o script para indicar que una verificación tuvo éxito y el pipeline puede continuar?
+
+**Respuesta esperada:** 0
+</details>
+
+### Tema 2: Anatomía de un workflow YAML: `triggers`, `jobs`, `runners` y `steps` · Básico · 30 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- leer sin miedo cualquier archivo `.github/workflows/*.yml` identificando **`on`**, **`jobs`**, **`runs-on`** y **`steps`**;
+- explicar la diferencia entre un **`job`** (máquina aislada que corre en paralelo salvo `needs:`) y un **`step`** (paso secuencial en la misma máquina);
+- usar **`uses`** (acciones preconstruidas) frente a **`run`** (comandos shell propios).
+
+> **Antes de seguir:** Aunque cada herramienta tiene su dialecto (GitHub Actions, GitLab CI, CircleCI), casi todas comparten la misma estructura jerárquica escrita en **YAML**.
+
+> **Problema real:** Un principiante escribe dos `jobs` separados en un workflow: en el `job1` descarga el código y compila `dist/`, y en el `job2` intenta correr `node dist/index.js` esperando encontrar los archivos ahí. El `job2` falla con `File not found` porque no entendió que cada `job` arranca en una máquina virtual limpia distinta.
+
+> **Modelo mental:**
+> - **`on:` (Trigger)** es el timbre que despierta el pipeline (`push` a una rama, apertura de `pull_request`, o reloj `schedule`).
+> - **`jobs:`** son **salas de trabajo separadas** que por defecto arrancan **al mismo tiempo en paralelo** sobre máquinas distintas (`runs-on: ubuntu-latest`, el **runner**); no comparten disco ni memoria entre sí salvo que transfieras artefactos o los encadenes con `needs:`.
+> - **`steps:`** son los pasos numerados **uno detrás de otro** dentro de la misma sala, compartiendo la misma carpeta de trabajo y variables de entorno.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Trigger["on: pull_request / push"] --> J1["Job 1: lint (Runner ubuntu-latest)"]
+  Trigger --> J2["Job 2: test (Runner ubuntu-latest paralelo)"]
+  J1 -->|"needs: [lint, test]"| J3["Job 3: package (espera a ambos)"]
 ```
 
-> **Trampa común:** Desplegar usando un tag mutable (`api:main` o `api:latest`) en el job de `produccion` en lugar del `digest` emitido por `build`; si otro commit termina mientras el revisor aprueba, el deploy termina subiendo una imagen distinta a la probada en `staging`.
+1. **Paralelismo gratis:** `lint` y `test` en jobs separados corren simultáneamente, reduciendo el tiempo total al del job más lento.
+2. **Orden explícito (`needs`):** Cuando un job de empaquetado o despliegue depende de que las pruebas pasen primero, declaras `needs: [lint, test]`.
+3. **Acción vs Shell:** `uses: actions/checkout@...` descarga código empaquetado de terceros; `run:` ejecuta comandos Bash/PowerShell directamente sobre el runner.
 
-#### Ejercicio verificable 5
-En el workflow de promoción del tema, ¿por qué el job `produccion` referencia `ghcr.io/rutaflow/api@${{ needs.build.outputs.digest }}` en lugar de volver a ejecutar `docker build`?
-
-**Respuesta esperada:** Para garantizar inmutabilidad binaria: producción despliega exactamente la misma imagen que pasó las pruebas unitarias, el umbral de cobertura, el escaneo de Trivy y la validación en `staging`, sin riesgo de que una recompilación introduzca cambios o dependencias distintas.
+#### Glosario del tema
+- **Runner:** Máquina virtual o contenedor efímero donde se ejecutan los `steps` de un `job` y que se destruye al finalizar.
+- **`needs:`:** Palabra clave en YAML de CI que establece dependencias ordenadas entre `jobs`, impidiendo que un job arranque hasta que sus requisitos terminen en verde.
 
 </details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m0` · Archivo/entorno `.github/workflows/ci.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cicd/m0` · Ejecución: `mkdir -p ~/cicd-lab-m0/repo-ci/.github/workflows && cd ~/cicd-lab-m0/repo-ci`.
+
+Crea la estructura estándar `.github/workflows/ci.yml` con dos jobs en paralelo (`calidad` y `pruebas`) y un tercer job (`resumen`) que espera a ambos con `needs:`:
+
+```bash
+mkdir -p ~/cicd-lab-m0/repo-ci/.github/workflows && cd ~/cicd-lab-m0/repo-ci
+cat <<'EOF' > .github/workflows/ci.yml
+name: CI Basico
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar sintaxis basica
+        run: echo "Lint correcto"
+
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ejecutar suite unitaria
+        run: echo "Tests unitarios OK"
+
+  empaquetar:
+    needs: [calidad, pruebas]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Solo corro si calidad y pruebas pasaron en verde"
+EOF
+
+grep -nE "^(name|on|jobs):|runs-on:|needs:" .github/workflows/ci.yml
+```
+
+> **Salida esperada:** `grep` muestra la jerarquía completa limpia con `calidad` y `pruebas` corriendo en paralelo y `empaquetar` bloqueado detrás de `needs: [calidad, pruebas]`. Además fijamos `permissions: contents: read` por mínimo privilegio desde el primer día.
+
+> **Trampa común:** Olvidar el paso `actions/checkout` dentro de un nuevo `job` y correr `npm test` o `python3 app.py` en una carpeta completamente vacía. Cada `job` empieza con el disco vacío; si necesita el repositorio, debe hacer `checkout` primero.
+
+> **Si algo falla:**
+> - **Error de sintaxis YAML en GitHub Actions (`mapping values are not allowed in this context`):** Revisa que uses siempre espacios (2 por nivel, nunca tabuladores) y que los dos puntos `:` lleven un espacio detrás.
+
+> **Dudas frecuentes:**
+> - *¿Puedo probar workflows de GitHub Actions en mi propio portátil antes de hacer `git push`?* Sí, existen herramientas locales como `act` (que corre los steps dentro de contenedores Docker) o simplemente correr exactamente los mismos comandos `run:` en tu terminal.
+
+#### Ejercicio verificable 2
+Si declaras un workflow con dos `jobs` (`lint` y `build`) sin añadir `needs:` en ninguno de ellos, ¿en qué orden se ejecutan al dispararse el pipeline?
+
+**Respuesta esperada:** En paralelo al mismo tiempo en runners distintos
+</details>
+
+### Tema 3: Tu primer pipeline con lint, pruebas y bloqueo de Pull Requests · Básico · 30 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- escribir un pipeline CI real para una aplicación Node.js o Python con pasos de instalación limpia (`npm ci`), linter y pruebas;
+- configurar reglas de **protección de rama (*Branch Protection Rules*)** exigiendo *Status Checks* en verde antes de hacer merge;
+- verificar que un fallo intencional bloquea la integración de código roto.
+
+> **Antes de seguir:** Un pipeline que corre pruebas pero deja que cualquiera pulse igualmente el botón verde de *Merge pull request* en rojo es solo decorativo; el valor real llega cuando GitHub/GitLab **impide técnicamente el merge** hasta que CI pase.
+
+> **Problema real:** Configuras GitHub Actions para correr tests en los PRs, pero un viernes con prisa alguien ve una cruz roja en los checks, la ignora y pulsa *Merge* de todas formas. El código roto entra en `main` y bloquea a los otros diez desarrolladores del equipo.
+
+> **Modelo mental:** El pipeline CI y la **Protección de Rama** forman una cerradura de dos llaves:
+> 1. **El pipeline** emite el veredicto (`check` verde o rojo) ejecutando instalación determinista (`npm ci` en lugar de `npm install`, o `pip install -r`) + linter + tests.
+> 2. **Branch Protection (`Require status checks to pass before merging`)** en la configuración de `main` convierte ese veredicto en ley: mientras el check esté rojo o pendiente, el botón de merge permanece bloqueado.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Dev["Abre Pull Request hacia main"] --> Run["CI corre npm ci + lint + test"]
+  Run -->|"Código salida != 0"| Red["Check Rojo -> Botón Merge BLOQUEADO"]
+  Run -->|"Código salida 0"| Green["Check Verde -> Merge habilitado"]
+```
+
+1. **Instalación reproducible (`npm ci`):** Usa `npm ci` (o `pip install --require-hashes` / `poetry install --no-interaction`) en CI porque respeta el lockfile exacto y falla si `package.json` y `package-lock.json` están desincronizados.
+2. **Falla rápido (*Fail Fast*):** Pon las comprobaciones más veloces (formato y linter, 5 segundos) antes de compilar o correr pruebas pesadas.
+3. **Protección de rama sin excepciones:** Exige al menos 1 revisión aprobada + status checks obligatorios + rama actualizada (`Require branches to be up to date before merging`) en `main`.
+
+#### Glosario del tema
+- **Status Check obligatorio:** Comprobación configurada en las reglas de protección de rama (`main`) que debe finalizar con estado exitoso antes de permitir el merge de un Pull Request.
+- **`npm ci` (*Clean Install*):** Comando de Node.js pensado para CI que borra `node_modules` previo e instala estrictamente las versiones selladas en `package-lock.json`.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m0` · Archivo/entorno `package.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cicd/m0` · Ejecución: `mkdir -p ~/cicd-lab-m0/pr-gate/.github/workflows && cd ~/cicd-lab-m0/pr-gate`.
+
+Crea un proyecto Node.js mínimo con un test real y su workflow `.github/workflows/pr-gate.yml`, comprueba localmente la secuencia exacta de CI y verifica cómo un test roto devuelve salida `1`:
+
+```bash
+mkdir -p ~/cicd-lab-m0/pr-gate/.github/workflows && cd ~/cicd-lab-m0/pr-gate
+cat <<'EOF' > package.json
+{
+  "name": "demo-ci-gate",
+  "version": "1.0.0",
+  "scripts": {
+    "lint": "node --check index.js",
+    "test": "node --test"
+  }
+}
+EOF
+
+cat <<'EOF' > index.js
+export function calcularIva(monto) {
+  if (monto < 0) throw new Error('Monto negativo');
+  return Math.round(monto * 0.21 * 100) / 100;
+}
+EOF
+
+cat <<'EOF' > index.test.js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { calcularIva } from './index.js';
+
+test('calcula 21% de IVA correctamente', () => {
+  assert.equal(calcularIva(100), 21);
+});
+EOF
+
+cat <<'EOF' > .github/workflows/pr-gate.yml
+name: PR Quality Gate
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm run lint
+      - run: npm test
+EOF
+
+node --check index.js && node --test
+```
+
+> **Salida esperada:** `node --test` ejecuta `index.test.js` e imprime `pass 1, fail 0`. Si cambias temporalmente `assert.equal(calcularIva(100), 99)`, el proceso termina con código `1`, exactamente lo que bloquea el PR en GitHub cuando activas *Require status checks to pass* sobre `verify`.
+
+> **Trampa común:** Usar `npm install` dentro de CI: `npm install` puede actualizar dependencias menores silenciosamente e incluso modificar `package-lock.json` en caliente ocultando discrepancias; en CI usa `npm ci` siempre que tengas `package-lock.json`.
+
+> **Si algo falla:**
+> - **El status check aparece como opcional o nunca bloquea el PR:** Entra en *Settings -> Branches -> Branch protection rules* (o *Rulesets*) de tu repositorio y añade el nombre exacto del job (`verify`) a la lista de checks requeridos.
+
+> **Dudas frecuentes:**
+> - *¿Qué ocurre si un archivo de prueba no tiene extensión `.test.js`?* El runner nativo `node --test` descubre por defecto `*.test.js` o archivos dentro de `test/`; con Jest/Vitest sigue las mismas convenciones de patrón.
+
+#### Ejercicio verificable 3
+En un proyecto Node.js con `package-lock.json`, ¿qué comando de instalación debes preferir en CI en lugar de `npm install` para garantizar versiones idénticas y fallar si el lockfile está desfasado?
+
+**Respuesta esperada:** npm ci
+</details>
+
+## Construcción guiada del capítulo
+
+### Comprueba lo construido
+
+Cierra este primer módulo validando las bases de CI/CD:
+1. Comprueba con `node --check` y `node --test` (o `python3`) que tus scripts devuelven `0` al pasar y `!= 0` al fallar.
+2. Verifica la estructura de `.github/workflows/pr-gate.yml` con `permissions: contents: read`, `needs:` y jobs separados.
+3. Documenta en el README de tu proyecto qué check obligatorio debe activarse en la protección de `main`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Workflow CI inicial en GitHub Actions con lint, tests y protección obligatoria de rama* en `~/labs/cicd/m0`. En el [Módulo 1: Caché y artefactos](/curso/cicd/1) tomarás exactamente esta base para construir **Pipelines rápidos: caché, matrices y artefactos de build**.

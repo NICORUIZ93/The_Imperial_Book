@@ -1,6 +1,8 @@
 # Módulo 5: Interoperabilidad con iOS
 
 
+> **De dónde venimos:** En el [Módulo 4: Compose Multiplatform](/curso/kotlin-multiplatform/4) cerraste *Pantalla compartida en Compose Multiplatform renderizada en Android e iOS*. Ahora abres `~/labs/kotlin-multiplatform/m5` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Interoperabilidad con iOS**.
+
 ## Aprende construyendo
 
 
@@ -48,6 +50,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m5` · Archivo/entorno `verificar_framework.sh` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m5` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo && cd ejemplo`.
+
 
 ```bash
 mkdir ejemplo && cd ejemplo
@@ -160,6 +165,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m5` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m5` · Ejecución: `./gradlew :shared:allTests`.
+
 ```swift
 import Shared
 let usuario = SharedUsuario(nombre: "Ana", edad: 28)
@@ -246,6 +254,9 @@ Como **siguiente** paso, lleva lo aprendido al próximo tema y conéctalo con el
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m5` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m5` · Ejecución: `./gradlew :shared:allTests`.
+
 ```swift
 sharedRepository.obtenerTareas { tareas, error in
     if let tareas = tareas { mostrar(tareas) }
@@ -373,6 +384,9 @@ La jerarquía resultante combina tres capas coordinadas en un mismo árbol de ve
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m5` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m5` · Ejecución: `./gradlew :composeApp:embedAndSignAppleFrameworkForXcode   # lo llama Xcode en el build`.
+
+
 ```kotlin
 package co.rutaflow.ios
 
@@ -447,3 +461,5 @@ En `UIKitView(factory = { MKMapView() }, update = { mapa -> ... })`, ¿cuál es 
 **Respuesta esperada:** `factory` se ejecuta una sola vez para instanciar y configurar inicialmente la vista nativa `MKMapView`, mientras que `update` se invoca cada vez que cambia el estado leído por Compose para sincronizar esa misma instancia (como centrar la región en Bogotá). Si se instanciara `MKMapView` en cada recomposición fuera de `factory`, se perdería el estado interno del mapa (zoom y posición del usuario) y se degradaría el rendimiento.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *App SwiftUI consumiendo el módulo compartido KMP a través del framework generado* en `~/labs/kotlin-multiplatform/m5`. En el [Módulo 6: Testing](/curso/kotlin-multiplatform/6) tomarás exactamente esta base para construir **Testing multiplataforma**.

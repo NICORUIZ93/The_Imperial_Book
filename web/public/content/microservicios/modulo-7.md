@@ -1,346 +1,266 @@
-# Módulo 7 · Arquitectura, consistencia y evolución en Node.js
+# Módulo 7 · Testing profesional en Node.js
 
-Los frameworks y cachés no salvan una arquitectura con fronteras mal dibujadas. Este módulo consolida las decisiones de nivel experto en Node.js y TypeScript: trazar **Bounded Contexts** reales por capacidad de negocio, garantizar consistencia entre base de datos y eventos con **Transactional Outbox**, orquestar o coreografiar **Sagas con compensaciones idempotentes**, diagnosticar **anti-patrones de monolito distribuido**, migrar sistemas con **Strangler Fig + métricas DORA** y gobernar la evolución con **ADRs** y **fitness functions** en CI.
+Probar un microservicio en Node.js exige equilibrio entre velocidad y confianza: pruebas unitarias rápidas con **Jest** (o `node:test` nativo en Node 24) para reglas puras de dominio, **Supertest** para verificar middlewares, validación y códigos HTTP sin levantar puertos manuales, **Contract Testing (Pact)** contra rupturas entre equipos y **Testcontainers** para validar queries reales contra PostgreSQL o Redis en lugar de simular el SQL en memoria.
 
 ## Objetivos del módulo
 
-- Delimitar microservicios Node.js por **Bounded Contexts** de negocio en lugar de dividir por capas técnicas.
-- Garantizar entrega confiable DB -> Broker eliminando escrituras duales mediante **Outbox + Relay/CDC**.
-- Diseñar **Sagas** con pasos compensatorios idempotentes en flujos distribuidos (`order -> payment -> inventory`).
-- Medir salud arquitectónica y velocidad de entrega con anti-patrones, métricas **DORA**, **ADRs** y **fitness functions** automatizadas.
+- Diseñar pruebas unitarias aisladas y rápidas para reglas de negocio evitando abusar de mocks sobre la lógica propia.
+- Verificar contratos HTTP completos (rutas, headers, payloads inválidos `400`, status `201`) mediante Supertest o `fetch` contra puertos efímeros cerrando siempre recursos.
+- Proteger integraciones entre servicios Node.js independientes usando Pact consumer-driven contracts.
+- Validar consultas reales, índices y migraciones levantando PostgreSQL efímero con Testcontainers for Node.
+
+> **De dónde venimos:** En el [Módulo 6: Spring · Testing Java](/curso/microservicios/6) cerraste *Suite de pruebas con feedback rápido y confianza de integración*. Ahora abres `~/labs/microservicios/m7` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Testing en Node.js**.
 
 ## Aprende construyendo
 
-### Tema 1: DDD y Bounded Contexts en Node.js · Avanzado · 150 min
+### Tema 1: Pruebas unitarias con Jest / `node:test` · Intermedio · 120 min
 
-> **Problema real:** Un equipo organiza Node en `api-service`, `logic-service` y `db-service` (división horizontal por capa). Cada funcionalidad nueva requiere desplegar los tres servicios a la vez y pasar 4 saltos HTTP por petición.
+> **Problema real:** Un desarrollador mockea la función de impuestos, el formateador y el repositorio para probar una función de facturación de 10 líneas; el test simplemente repite lo que hace el mock y pasa verde incluso con la fórmula de cálculo rota.
 
-> **Modelo mental:** Divide verticalmente por **capacidad de negocio (Bounded Context)** — `orders`, `billing`, `catalog` — donde cada equipo es dueño de su API, su lógica y su base de datos, comunicándose entre sí únicamente por contratos explícitos.
+> **Modelo mental:** Reserva los tests unitarios para funciones puras, políticas y casos de borde (cero, negativos, redondeos, desbordamientos) donde el código real se ejecuta tal cual en menos de un milisegundo.
 
 <details>
-<summary>Capa 1: Versión esencial — Propiedad explícita de entidades y eventos</summary>
+<summary>Capa 1: Versión esencial — Aserciones puras y casos de borde en Node 24</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m7` · Archivo/entorno `calc.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m7` tras completar la preparación inicial del capítulo · Ejecución: `node calc.mjs`.
 
 ```js
-// context.mjs
-const contexts = {
-  orders: { owns: ['Order'], publishes: ['OrderCreated'], consumes: ['StockReserved'] },
-  billing: { owns: ['Payment'], publishes: ['PaymentCaptured'], consumes: ['OrderCreated'] },
-};
-
-function canOwn(context, entity) {
-  return contexts[context]?.owns.includes(entity) ?? false;
+// calc.mjs
+export function total(qty, price) {
+  if (!Number.isInteger(qty) || qty <= 0) throw new Error('qty must be positive integer');
+  return qty * price;
 }
-
-console.log(canOwn('orders', 'Order'));   // true
-console.log(canOwn('billing', 'Order'));  // false
 ```
+
+```js
+// calc.test.mjs
+import assert from 'node:assert/strict';
+import { total } from './calc.mjs';
+
+assert.equal(total(2, 10), 20);
+assert.throws(() => total(0, 10), /positive/);
+console.log('ok');
+```
+
+En Node.js 24 el runner integrado `node --test` (y con Jest `npx jest`) descubre automáticamente `*.test.mjs` sin configuración pesada cuando solo necesitas lógica pura y mocks puntuales.
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Anti-Corruption Layer (ACL) en TypeScript</summary>
+<summary>Capa 2: Profundización profesional — Pirámide equilibrada y mutación</summary>
 
-Cuando tu contexto `orders` consume eventos o APIs de otro contexto o de un ERP externo con nombres crípticos, tradúcelos inmediatamente en la frontera (`adapters/erp-mapper.ts`) a tipos propios de `orders`. De ese modo un cambio del modelo ajeno solo afecta al traductor, nunca al núcleo de dominio.
+- **Regla práctica**: nunca hagas mock de lo que estás intentando validar ni de estructuras simples de datos. Simula únicamente dependencias con efectos externos (reloj del sistema `Date.now`, clientes HTTP externos, random UUID).
+- Cuida el tiempo del suite unitario: debe ejecutarse completo en < 2 segundos para mantener el flujo TDD en cada guardado.
 
 </details>
 
-> **Trampa común:** Crear microservicios por capas técnicas (BFF, servicio CRUD genérico de tabla) o compartir un mismo paquete npm con modelos ORM acoplados entre todos los repos.
+> **Trampa común:** Alcanzar 100% de cobertura en Jest mockeando completamente Prisma/HTTP sin probar jamás una petición ni una consulta SQL real.
 
 #### Glosario del tema
 
-- **Bounded Context**: frontera lógica donde un modelo de dominio tiene lenguaje ubicuo y reglas consistentes sin ambigüedad.
-- **Anti-Corruption Layer (ACL)**: capa adaptadora que aísla tu dominio del modelo conceptual externo.
+- **`node:test` / Jest**: ejecutores de pruebas unitarias con soporte de aserciones, timers falsos y reporting de cobertura.
+- **Caso borde**: entrada límite (cero, negativo, string vacío, fecha bisiesta) donde fallan la mayoría de los cálculos reales.
 
 #### Ejercicio verificable
 
-¿Por qué el término `Cliente` tiene atributos distintos en el contexto `Catalog/Checkout` frente al contexto `Support`?
+¿Qué dos casos límite mínimos debería validar siempre una prueba unitaria de `applyDiscount(amount, percent)`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Checkout necesita dirección de envío, límite de crédito e historial de carrito; Soporte necesita tickets abiertos y nivel SLA. Tratar de fusionarlos en una sola entidad gigante `Customer` acopla innecesariamente dos dominios con ritmos de cambio independientes.
+Al menos `percent < 0` o `percent > 100` (debe rechazar con error explícito), `amount <= 0` y redondeo monetario exacto en decimales (preferiblemente trabajando internamente en centavos enteros antes que `float`).
 
 </details>
 
 ---
 
-### Tema 2: Patrón Outbox y consistencia eventual en Node.js · Avanzado · 150 min
+### Tema 2: Pruebas de integración HTTP con Supertest · Intermedio · 90 min
 
-> **Problema real:** Tu controlador Prisma/PostgreSQL guarda la orden y justo al hacer `await kafkaProducer.send(...)` falla la red: la base de datos hizo commit, pero ningún consumidor recibió el evento `OrderCreated`.
+> **Problema real:** Los tests HTTP arrancan el servidor fijo en el puerto `3000`, chocan cuando corren en paralelo (`EADDRINUSE`) y dejan handles abiertos que congelan el pipeline CI hasta agotar los 10 minutos de timeout.
 
-> **Modelo mental:** Como no existe transacción atómica sencilla entre PostgreSQL y Kafka/RabbitMQ, anota el evento en una tabla `outbox_events` **dentro de la misma transacción SQL local**. Después un relay o **Debezium (CDC)** lee la tabla outbox y publica al broker con reintentos seguros.
+> **Modelo mental:** Importa tu instancia `app` de Express/NestJS **sin llamar a `app.listen(3000)` dentro del código exportado**. Supertest (o `server.listen(0)` en Node) enlaza un puerto efímero libre asignado por el sistema operativo, ejecuta la petición y cierra ordenadamente al terminar.
 
 <details>
-<summary>Capa 1: Versión esencial — Transacción local + Relay en Node</summary>
+<summary>Capa 1: Versión esencial — Servidor efímero en puerto `0` y cierre limpio</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m7` · Archivo/entorno `app.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m7` · Ejecución: `node app.js`.
 
 ```js
-// outbox.mjs
-const db = { orders: [], outbox: [], published: [] };
+// app.test.mjs
+import assert from 'node:assert/strict';
+import http from 'node:http';
 
-function createOrder(order) {
-  // Simula transacción única PostgreSQL (prisma.$transaction)
-  db.orders.push(order);
-  db.outbox.push({ id: `evt-${order.id}`, type: 'OrderCreated', payload: order, published: false });
-}
-
-function relay() {
-  for (const evt of db.outbox.filter(e => !e.published)) {
-    db.published.push(evt);
-    evt.published = true;
+const server = http.createServer((req, res) => {
+  if (req.url === '/health') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+    return;
   }
-}
+  res.writeHead(404).end();
+});
 
-createOrder({ id: 'o1' });
-console.log('pending:', db.outbox.filter(e => !e.published).length);
-relay();
-console.log('published:', db.published.length, 'flag:', db.outbox[0].published);
+server.listen(0, '127.0.0.1', async () => {
+  try {
+    const { port } = server.address();
+    const r = await fetch(`http://127.0.0.1:${port}/health`);
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { ok: true });
+    console.log('ok');
+  } finally {
+    server.close();
+  }
+});
 ```
+
+Con Supertest (`npm i -D supertest`): `await request(app).post('/orders').send({ sku: '' }).expect(400)`.
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Poller `SKIP LOCKED` vs Debezium e Inbox</summary>
+<summary>Capa 2: Profundización profesional — Separar `app.js` de `server.js`</summary>
 
-- **Relay en worker**: si corres 3 workers Node haciendo polling, usa `SELECT ... FOR UPDATE SKIP LOCKED LIMIT 50` para que nunca dos workers publiquen simultáneamente la misma fila.
-- **Debezium CDC**: lee el Write-Ahead Log de Postgres con latencia mínima sin recargar la tabla con `SELECT` repetidos.
-- En consumidores, guarda `eventId` en una tabla `inbox` (`PRIMARY KEY`) porque Outbox puede entregar el mismo evento más de una vez (at-least-once).
+Separa `createApp()` (configuración de rutas, middlewares, error handlers) de `server.ts` (donde llamas `listen()`). Así Supertest y Jest pueden cargar `app` limpiamente en paralelo sin colisiones de puertos ni timers colgantes (`afterAll(() => pool.end())`).
 
 </details>
 
-> **Trampa común:** Abrir `prisma.$transaction(...)` e invocar `await producer.send(...)` dentro del callback esperando que un fallo de red deshaga el broker o bloqueando la conexión PostgreSQL mientras Kafka responde.
+> **Trampa común:** Ejecutar `app.listen(3000)` como efecto secundario al importar el módulo principal, provocando colisiones de puerto en CI y procesos colgados al acabar los tests.
 
 #### Glosario del tema
 
-- **Dual Write**: escritura independiente en BD y broker fuera de una frontera atómica única, propensa a pérdidas o mensajes fantasma.
-- **Relay / CDC**: componente encargado de leer eventos pendientes confirmados en `outbox` y emitirlos al broker de mensajería.
+- **Supertest**: librería Node.js sobre `superagent` que inyecta peticiones HTTP contra una app Express/Koa/NestJS administrando el ciclo del socket automáticamente.
+- **Handle abierto**: timer, socket o pool activo que impide salir limpiamente a Node.js al finalizar las aserciones.
 
 #### Ejercicio verificable
 
-¿Por qué un consumidor Node que lee eventos provenientes de un Outbox + Kafka debe ser obligatoriamente idempotente?
+Si Jest muestra el aviso `Jest did not exit one second after the test run has completed`, ¿qué olvidaste cerrar probablemente en tus pruebas?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Porque si el worker relay publica el evento a Kafka y cae milisegundos antes de marcar `published = true` en PostgreSQL, al reiniciar volverá a enviarlo; el patrón Outbox garantiza *al menos una entrega*, por lo que la deduplicación en destino (`inbox` por `eventId`) es obligatoria.
+Un recurso abierto en background: conexiones de PostgreSQL/Prisma (`await prisma.$disconnect()`), clientes Redis, servidores HTTP iniciados a mano sin `server.close()` o intervalos `setInterval` sin `clearInterval`.
 
 </details>
 
 ---
 
-### Tema 3: Sagas y compensaciones idempotentes · Avanzado · 120 min
+### Tema 3: Contract Testing con Pact en Node.js · Avanzado · 120 min
 
-> **Problema real:** Un checkout reserva stock en `inventory`, falla el cobro en `payments`, y al ejecutar una compensación mal diseñada o reintentada dos veces devuelve +2 unidades al stock por error o deja el stock retenido para siempre.
+> **Problema real:** El BFF en Node.js espera `{ id: "102" }` como string; el microservicio proveedor en Java cambia `id` a número entero `102` y rompe silenciosamente las comparaciones estrictas `===` en JavaScript.
 
-> **Modelo mental:** Una **Saga** reemplaza el imposible bloqueo ACID global distribuido por una secuencia de transacciones locales: si el paso 2 (`charge`) falla, se disparan acciones **compensatorias explícitas e idempotentes** para revertir semánticamente el paso 1 (`releaseStock`), guardando estado persistente por `sagaId`.
+> **Modelo mental:** Pact genera un archivo JSON de contrato desde el test del consumidor Node (`@pact-foundation/pact`) especificando exactamente forma y tipo esperado (`Matchers.string('102')`), que el proveedor verifica automáticamente contra su código en su propio pipeline CI.
 
-<details>
-<summary>Capa 1: Versión esencial — Flujo de compensación y coreografía vs orquestación</summary>
-
-```js
-// saga.mjs
-const log = [];
-async function runCheckoutSaga() {
-  log.push('1.reserve-stock:ok');
-  log.push('2.charge-payment:fail');
-  log.push('3.compensate-release-stock:ok');
-  return { completed: false, log };
-}
-console.log(await runCheckoutSaga());
+```mermaid
+flowchart LR
+  C[Consumer Node Test] --> PACT[Archivo Pact JSON]
+  PACT --> V[Verificacion en Provider CI]
 ```
 
-- **Coreografía (eventos)**: cada servicio escucha eventos y reacciona. Desacoplada en flujos pequeños (2–3 servicios), difícil de rastrear si crece a 8 pasos.
-- **Orquestación (estado central, ej. Temporal / BullMQ / máquina de estados)**: un coordinador invoca comandos y decide compensaciones. Clara en flujos complejos con timeouts y auditoría.
+<details>
+<summary>Capa 1: Versión esencial — Verificar forma y tipo en frontera</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m7` · Archivo/entorno `contract.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m7` · Ejecución: `node contract.mjs`.
+
+```js
+// contract.mjs
+const expectedShape = { path: '/orders/1', status: 200, body: { id: '1' } };
+const providerResponse = { id: '1', createdAt: '2026-12-05T10:00:00Z' };
+
+const matches =
+  typeof providerResponse.id === typeof expectedShape.body.id;
+
+console.log('contract-valid:', matches); // true incluso con campos aditivos
+```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Pivot Transaction e idempotencia</summary>
+<summary>Capa 2: Profundización profesional — Evitar pruebas E2E acopladas</summary>
 
-En toda saga distingue: pasos **compensables** (pueden revertirse: reservar inventario), una **transacción pivote** (punto de no retorno o éxito crítico) y pasos **retriables** después del pivote (enviar email, emitir factura: nunca fallan lógicamente, solo se reintentan hasta completar). Toda compensación recibe `idempotencyKey` (`sagaId + step`) para tolerar entregas duplicadas sin devolver stock dos veces.
+No uses Pact para probar lógica interna ni secuencias complejas de negocio de diez pasos; limítalo a asegurar la forma y reglas de serialización/deserialización de peticiones REST y mensajes Kafka/RabbitMQ entre productor y consumidor reales.
 
 </details>
 
-> **Trampa común:** Intentar coordinar múltiples microservicios REST usando un bloque `try/catch` en memoria sin persistir el progreso de la saga: si el proceso Node se reinicia entre pasos, nadie recuerda qué compensar.
+> **Trampa común:** Asertar igualdad rígida sobre fechas o IDs generados (`"2026-12-05..."`) en contratos en vez de matchers estructurales de formato (`Matchers.iso8601DateTime()` / `Matchers.uuid()`).
 
 #### Glosario del tema
 
-- **Saga**: secuencia de transacciones locales coordinadas por eventos o un orquestador donde cada paso antes del pivote tiene una acción compensatoria semántica.
-- **Idempotency Key**: identificador único enviado por el cliente/orquestador para asegurar que múltiples reintentos producen exactamente un único cambio de estado.
+- **Matcher de Pact**: regla declarativa por tipo/patrón (`integer`, `string`, `iso8601`) que evita fragilidad por valores aleatorios en contratos.
+- **Consumer-Driven Contract**: mecanismo donde el cliente define qué necesita y el servidor demuestra en cada commit que no lo rompe.
 
 #### Ejercicio verificable
 
-¿Por qué una acción compensatoria como "reembolsar cargo" no es un rollback SQL mágico sino una nueva operación de negocio?
+¿Por qué falla un contrato en Node.js cuando el proveedor añade un campo opcional nuevo si escribiste mal el test del consumidor?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Porque entre el paso 1 y el fallo del paso 2 ya se hicieron commit locales visibles por otros usuarios (y posiblemente cobros externos). La compensación ejecuta una transacción nueva de contrapartida (`refund` / `release`) respetando auditoría e idempotencia.
+Si el consumidor compara `assert.deepEqual(res.body, { id: '1' })` (estricto de propiedades), cualquier campo nuevo agregado por el proveedor rompe el test aunque el consumidor real lo ignore sin problemas (violación del Principio de Robustez de Postel). Los contratos deben comprobar presencia y tipo de los campos consumidos, no ausencia de campos extras.
 
 </details>
 
 ---
 
-### Tema 4: Anti-patrones y diagnóstico del monolito distribuido · Avanzado · 120 min
+### Tema 4: Testcontainers para Node.js · Avanzado · 120 min
 
-> **Problema real:** Tras un año construyendo 14 microservicios Node, el equipo despliega más lento que antes del desglose, cualquier caída menor tumban tres APIs en cadena y el MTTR pasó de 15 minutos a 3 horas.
+> **Problema real:** Al simular consultas con arrays en memoria dentro de tests unitarios en Node, jamás descubres que tu índice único compuesto en PostgreSQL permite duplicados con `NULL` o que tu migración Prisma tiene un sintaxis SQL inválido.
 
-> **Modelo mental:** Si despliegas microservicios separados pero siguen unidos en **datos compartidos**, **cadenas síncronas largas** (`A -> B -> C -> D`) o **lanzamientos sincronizados**, sufres toda la complejidad distribuida con cero autonomía real. Detecta estos síntomas con métricas objetivas.
+> **Modelo mental:** Con `@testcontainers/postgresql`, tu suite de integración levanta un contenedor Docker real y desechable de PostgreSQL en segundos, aplica todas las migraciones (`prisma migrate deploy`) y valida tus consultas SQL y transacciones reales en un entorno limpio.
 
 <details>
-<summary>Capa 1: Versión esencial — Detector de code smells arquitectónicos</summary>
+<summary>Capa 1: Versión esencial — Matriz de decisión y configuración Node</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m7` · Archivo/entorno `.test.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m7` · Ejecución: `node .test.js`.
 
 ```js
-// anti.mjs
-function detectArchitectureSmells(metrics) {
-  const smells = [];
-  if (metrics.sharedDb) smells.push('shared-db');
-  if (metrics.syncChain > 3) smells.push('chatty-sync-chain');
-  if (metrics.coordinatedDeploys) smells.push('lockstep-deploy');
-  return smells;
+// level.mjs
+function testLevel(needsRealDb) {
+  return needsRealDb ? 'testcontainers-postgres' : 'unit-pure';
 }
+console.log(testLevel(true));
+console.log(testLevel(false));
+```
 
-console.log(detectArchitectureSmells({ sharedDb: true, syncChain: 5, coordinatedDeploys: true }));
+Ejemplo básico en Vitest / Jest con `npm i -D testcontainers @testcontainers/postgresql`:
+
+```js
+import { PostgreSqlContainer } from '@testcontainers/postgresql';
+
+// en beforeAll con timeout generoso (60_000 ms) para pull/arranque inicial:
+const container = await new PostgreSqlContainer('postgres:16-alpine').start();
+const connectionString = container.getConnectionUri();
+// Aplicar migraciones sobre connectionString y probar repositorios reales...
+// en afterAll: await container.stop();
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Plan de remediación pragmático</summary>
+<summary>Capa 2: Profundización profesional — Aislamiento y velocidad en suites Node</summary>
 
-- Ante **lockstep deploys** constantes entre dos servicios pequeños acoplados: no temas **volver a fusionarlos** en un único servicio modular si su límite estaba mal trazado.
-- Ante **cadenas síncronas profundas**: rompe dependencias de lectura proyectando réplicas locales vía eventos o mueve efectos secundarios a colas asíncronas.
+1. Arranca el contenedor PostgreSQL una sola vez en un `globalSetup` o suite padre en lugar de crear un contenedor por cada archivo `.test.js`.
+2. Aísla cada test truncando tablas (`TRUNCATE ... RESTART IDENTITY CASCADE`) o ejecutando cada prueba dentro de una transacción que hace `ROLLBACK` al terminar.
 
 </details>
 
-> **Trampa común:** Fragmentar entidades muy acopladas en servicios diminutos ("nanoservicios") midiendo el éxito arquitectónico por "número de repositorios" en lugar de tiempo de entrega e independencia de equipo.
+> **Trampa común:** Dejar el timeout por defecto de Jest (5 segundos) en pruebas Testcontainers: la primera descarga o arranque de PostgreSQL tarda unos segundos extra y fallará por timeout falsamente.
 
 #### Glosario del tema
 
-- **Lockstep Deploy**: síntoma donde dos o más microservicios deben desplegarse obligatoriamente juntos porque comparten esquema o contratos frágiles.
-- **Chatty Sync Chain**: cadena larga de llamadas HTTP síncronas entre servicios donde las probabilidades de fallo y latencia p99 se multiplican en cascada.
+- **`@testcontainers/postgresql`**: paquete oficial para controlar contenedores PostgreSQL efímeros mediante la API Node de Testcontainers.
+- **Aislamiento entre tests**: garantía de que los registros creados por un caso de prueba no contaminan las aserciones de pruebas posteriores.
 
 #### Ejercicio verificable
 
-Si un cambio de regla fiscal obliga siempre a abrir PRs coordinadas en `service-a` y `service-b`, ¿qué te está diciendo la arquitectura?
+¿Cómo garantizas que 30 pruebas de integración en Node contra un mismo PostgreSQL Testcontainer no fallen al correr por datos residuales entre tests?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Que el límite entre `service-a` y `service-b` divide por la mitad una única capacidad de negocio cohesiva (mal Bounded Context): conviene consolidarlos o redefinir la frontera de responsabilidad.
-
-</details>
-
----
-
-### Tema 5: Strangler Fig y métricas DORA · Avanzado · 120 min
-
-> **Problema real:** El equipo declara "completada la migración a microservicios" tras nueve meses, pero nadie midió línea base previa y en producción los incidentes tardan el triple en resolverse.
-
-> **Modelo mental:** Migrar incrementalmente con **Strangler Fig** exige un tablero antes-y-después basado en las **4 métricas DORA**: frecuencia de despliegue, tiempo de cambio (lead time), tasa de fallo por cambio y tiempo medio de recuperación (MTTR).
-
-<details>
-<summary>Capa 1: Versión esencial — Routing progresivo y tablero DORA</summary>
-
-```js
-// strangler.mjs
-function route(capability, migrated) {
-  return migrated.has(capability) ? 'new-service' : 'legacy-monolith';
-}
-
-const migrated = new Set(['catalog']);
-console.log(route('catalog', migrated), route('orders', migrated));
-
-const doraBaseline = {
-  deploymentFrequency: 'daily',
-  leadTimeForChangesHours: 12,
-  changeFailureRate: 0.08,
-  mttrMinutes: 25,
-};
-console.log(doraBaseline);
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Operar el retiro definitivo</summary>
-
-Un Strangler Fig incompleto deja el 80% migrado y el 20% viejo encendido eternamente doblando costes de mantenimiento. Define desde el día 1 la fecha y criterio de **retiro total (decommission)** de cada módulo legado en cuanto las métricas DORA y de negocio estabilicen al 100% en el nuevo servicio.
-
-</details>
-
-> **Trampa común:** Migrar capacidades nuevas y nunca apagar las rutas legadas antiguas, duplicando bases de datos, monitoreo y deuda operativa.
-
-#### Glosario del tema
-
-- **Métricas DORA**: cuatro indicadores empíricos (Deployment Frequency, Lead Time for Changes, Change Failure Rate, MTTR) que miden el desempeño real de entrega de software.
-- **MTTR (Mean Time To Restore)**: tiempo medio desde que se detecta un incidente en producción hasta restaurar el servicio sano.
-
-#### Ejercicio verificable
-
-Si al migrar a microservicios sube tu frecuencia de despliegue pero tu `Change Failure Rate` se dispara del 5% al 35%, ¿qué falla normalmente?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Faltan pruebas de contrato entre servicios, validaciones en frontera o rollouts progresivos/canary con reversión rápida; desplegar rápido sin barreras de calidad solo entrega fallos más deprisa.
-
-</details>
-
----
-
-### Tema 6: ADRs y Fitness Functions en CI · Intermedio · 90 min
-
-> **Problema real:** Un arquitecto deja el equipo; meses después los nuevos integrantes pierden semanas debatiendo de nuevo por qué se eligió PostgreSQL + Kafka, o introducen imports prohibidos entre carpetas de dominio sin que el CI avise.
-
-> **Modelo mental:** Los **ADRs (Architecture Decision Records)** preservan la memoria del *porqué* detrás de decisiones caras de revertir (contexto, alternativas, consecuencias), mientras que las **Fitness Functions** (`dependency-cruiser` en Node, tests de tamaño de bundle o queries máximas) hacen cumplir las reglas arquitectónicas automáticamente en cada build.
-
-<details>
-<summary>Capa 1: Versión esencial — ADR conciso y fitness check ejecutable</summary>
-
-```js
-// adr-and-fitness.mjs
-const adr001 = {
-  id: 'ADR-001',
-  status: 'Accepted',
-  decision: 'Usar PostgreSQL + Outbox + Kafka para órdenes',
-  tradeOffs: ['Consistencia eventual en consumidores', 'Mayor observabilidad operativa requerida'],
-};
-
-function verifyNoSharedDb(services) {
-  return services.every(s => s.dbOwner === s.service);
-}
-
-console.log(adr001.status);
-console.log('ownership-ok:', verifyNoSharedDb([
-  { service: 'orders', dbOwner: 'orders' },
-  { service: 'billing', dbOwner: 'billing' },
-]));
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — `dependency-cruiser` en TypeScript/Node</summary>
-
-En ecosistemas Node/TypeScript, configura **`dependency-cruiser`** (`.dependency-cruiser.cjs`) dentro de `npm test` para prohibir dependencias circulares e impedir que `src/domain/**` importe `prisma`, `express`, `nestjs` o módulos internos de otro dominio. Los ADRs documentan decisiones *inmutables* (si cambias de rumbo escribes `ADR-008` que *supersede* al `ADR-001` sin borrar la historia).
-
-</details>
-
-> **Trampa común:** Escribir ADRs sin enumerar consecuencias negativas ni alternativas descartadas, o dejar reglas arquitectónicas sin automatización en pipeline CI.
-
-#### Glosario del tema
-
-- **ADR (Architecture Decision Record)**: documento breve versionado en Git (`docs/adr/0001-*.md`) que captura contexto, decisión, alternativas y consecuencias.
-- **Fitness Function**: prueba automatizada que evalúa objetivamente si el sistema mantiene una propiedad arquitectónica clave (dependencias, latencia p95, tamaño).
-
-#### Ejercicio verificable
-
-¿Qué herramienta equivalente a ArchUnit permite bloquear en CI que `domain/` importe `express` o cree ciclos en proyectos TypeScript/Node?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-**`dependency-cruiser`** (o `eslint-plugin-boundaries`): se ejecuta en segundos en CI y rompe el build si cualquier import viola las fronteras configuradas entre capas o módulos.
+Limpiando tablas explícitamente en `beforeEach` (`TRUNCATE orders, outbox RESTART IDENTITY CASCADE`) o generando identificadores/tenants únicos por test mientras cada suite cierra sus clientes al terminar (`afterAll`).
 
 </details>
 
@@ -348,4 +268,6 @@ En ecosistemas Node/TypeScript, configura **`dependency-cruiser`** (`.dependency
 
 ## Cierre del módulo
 
-La arquitectura madura en Node.js prioriza fronteras de negocio sobre modas técnicas: Bounded Contexts autónomos, consistencia fiable mediante Outbox e Inbox idempotente, Sagas con compensaciones seguras, vigilancia temprana contra monolitos distribuidos, migración incremental medida con métricas DORA y gobernanza viva basada en ADRs + fitness functions.
+Un pipeline de testing fiable en Node.js combina ejecución instantánea en lógica pura con Jest/`node:test`, cobertura de borde HTTP mediante Supertest en puertos efímeros, contratos Pact para integraciones desacopladas y Testcontainers con motores reales allí donde el mock oculta bugs de SQL o migraciones.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de pruebas Node con confianza de integración* en `~/labs/microservicios/m7`. En el [Módulo 8: Spring · Caching Redis](/curso/microservicios/8) tomarás exactamente esta base para construir **Ruta Spring · Caching con Redis en Spring**.

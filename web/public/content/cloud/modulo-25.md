@@ -1,23 +1,35 @@
-# Módulo 25: Streaming e integración avanzada — Firehose y EventBridge Pipes
+# Módulo 25: IA y servicios especializados: Bedrock, Textract y Transcribe
+
+
+> **De dónde venimos:** En el [Módulo 24: Neptune y OpenSearch](/curso/cloud/24) cerraste *Un grafo de relaciones consultado con Gremlin, y un dominio OpenSearch en modo real con un documento indexado y buscado por texto completo*. Ahora abres `~/labs/cloud/m25` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **IA y servicios especializados: Bedrock, Textract y Transcribe**.
 
 ## Aprende construyendo
 
-### Tema 1: Amazon Data Firehose — entrega gestionada sin consumidores propios · Avanzado · 40 min
+
+### Tema 1: Bedrock Runtime y respuestas stub deterministas · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: acumular eventos reales de `"entregado"` en un stream de Amazon Data Firehose que los deposita automáticamente en S3 sin escribir ni operar ningún consumidor propio. Prerrequisitos: Módulo 19 completo.
 
-> **Problema real:** En pipelines de auditoría y telemetría en AWS/Floci, mantener procesos consumidores propios (EC2, ECS o Lambda) solo para agrupar eventos por tamaño o intervalo, comprimirlos y escribir objetos en S3 genera costos de cómputo continuos, riesgo de pérdida en reinicios y miles de archivos minúsculos que degradan consultas posteriores en Athena.
+Al finalizar este tema podrás:
 
-> **Modelo mental:** Amazon Data Firehose funciona como una tubería de entrega gestionada sin shards visibles ni código consumidor: los productores envían registros mediante `PutRecord` o `PutRecordBatch`, el servicio los retiene en un búfer temporal definido por tamaño (MB) o tiempo (segundos) y los vuelca en bloques consolidados hacia el destino configurado (como S3).
+- Invocar `aws bedrock-runtime invoke-model` para generar el borrador de un SMS de confirmación de entrega en RutaFlow.
+- Verificar empíricamente mediante `diff` que el emulador local devuelve respuestas stub deterministas ante la misma entrada.
+- Distinguir qué aspectos del contrato de Bedrock Runtime se validan en local frente al comportamiento no determinista de un LLM en AWS real.
+
+*Prerrequisitos: Módulos 10 y 11 completos.*
+
+> **Problema real:** Un equipo intenta escribir pruebas automatizadas de integración en CI llamando directamente a Bedrock en AWS real para validar el formato del SMS de entrega. Las pruebas fallan de forma intermitente porque el modelo varía la redacción en cada llamada, además de generar costes por token en cada push y bloquearse si no hay credenciales de red.
+
+> **Modelo mental:** En local, Bedrock Runtime funciona como un doble de acción con guion fijo: acepta el mismo formato de petición y devuelve la misma estructura de respuesta para que pruebes tu cableado sin variabilidad; en producción, el modelo real improvisa dentro de las instrucciones del prompt.
 
 #### Glosario del tema
-- **Delivery Stream:** Recurso gestionado de Firehose que recibe registros entrantes, los agrupa en búfer y los entrega automáticamente a un destino final.
-- **Buffering (`SizeInMBs` / `IntervalInSeconds`):** Ventana dual que determina cuándo Firehose vacía sus registros acumulados hacia S3 (lo que ocurra primero: alcanzar el tamaño límite o vencer el tiempo).
-- **PutRecord / PutRecordBatch:** Operaciones de API de plano de datos usadas por los productores para inyectar uno o hasta 500 registros en un delivery stream.
+
+- **Amazon Bedrock Runtime:** Plano de datos de Bedrock que expone la API `invoke-model` para enviar prompts a modelos fundacionales gestionados sin administrar infraestructura de GPUs.
+- **Respuesta stub determinista:** Salida predefinida y repetible devuelta por un entorno local para la misma entrada, ideal para validar contratos de serialización y manejo de errores.
+- **No determinismo (en LLMs):** Propiedad de los modelos generativos reales por la cual el mismo prompt puede producir variaciones de redacción entre invocaciones sucesivas.
 
 </details>
 
@@ -26,91 +38,73 @@ Al finalizar este tema podrás: acumular eventos reales de `"entregado"` en un s
 
 #### Implementación paso a paso
 
-> **Trampa común:** Esperar que cada `put-record` aparezca al instante como un objeto en S3 en producción sin considerar el intervalo de búfer (por defecto 60–300 s en AWS real), o configurar un rol IAM sin permisos `s3:PutObject`, `s3:GetBucketLocation` y `s3:AbortMultipartUpload` sobre el bucket destino.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m25` · Archivo/entorno terminal en `~/labs/cloud/m25` · Estado previo: arrancas limpio en `~/labs/cloud/m25` tras completar la preparación inicial del capítulo · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+
 ```bash
-# archivo: src/labs/modulo-26/tema-1-firehose.sh — ejecutar con: bash tema-1-firehose.sh
-aws firehose create-delivery-stream --delivery-stream-name demo-eventos
-for i in 1 2 3 4 5; do
-  aws firehose put-record --delivery-stream-name demo-eventos \
-    --record "{\"Data\": \"{\\\"guia\\\": \\\"RF-00$i\\\", \\\"evento\\\": \\\"entregado\\\"}\"}"
-done
-aws s3 ls s3://floci-firehose-results/ --recursive
+aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 --body '{"prompt":"Hola","max_tokens":100}' --cli-binary-format raw-in-base64-out output.json
 ```
 
 ```bash
-aws firehose create-delivery-stream --delivery-stream-name demo-eventos
-for i in 1 2 3 4 5; do
-  aws firehose put-record --delivery-stream-name demo-eventos \
-    --record "{\"Data\": \"{\\\"guia\\\": \\\"RF-00$i\\\", \\\"evento\\\": \\\"entregado\\\"}\"}"
-done
-aws s3 ls s3://floci-firehose-results/ --recursive
+aws bedrock-runtime invoke-model --model-id ... --body '{"prompt":"Hola"}' ...
+# cloud local: MISMA entrada → SIEMPRE la misma salida stub (determinista)
+# AWS real: misma entrada → puede variar entre invocaciones (no determinista)
 ```
+
+```bash
+aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
+  --body '{"prompt":"Redacta un SMS breve confirmando la entrega del envío env-4471","max_tokens":50}' \
+  --cli-binary-format raw-in-base64-out salida1.json
+aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
+  --body '{"prompt":"Redacta un SMS breve confirmando la entrega del envío env-4471","max_tokens":50}' \
+  --cli-binary-format raw-in-base64-out salida2.json
+diff salida1.json salida2.json
+```
+
+> **Trampa común:** Omitir `--cli-binary-format raw-in-base64-out` en AWS CLI v2 al pasar `--body` como texto JSON sin codificar en Base64. Sin esa bandera, el CLI falla con un error de codificación antes siquiera de enviar la solicitud a Bedrock Runtime.
 
 #### Ejercicio verificable 1
-Inspecciona la configuración del stream `demo-eventos`, envía un sexto registro con la guía `RF-006` y verifica que `PutRecord` devuelve un `RecordId` válido y el stream permanece en estado `ACTIVE`.
 
-```bash
-aws firehose describe-delivery-stream --delivery-stream-name demo-eventos \
-  --query 'DeliveryStreamDescription.{Nombre:DeliveryStreamName,Estado:DeliveryStreamStatus}'
-aws firehose put-record --delivery-stream-name demo-eventos \
-  --record '{"Data":"{\"guia\":\"RF-006\",\"evento\":\"entregado\"}"}'
-```
+Al ejecutar `diff salida1.json salida2.json` tras las dos invocaciones idénticas en local, ¿qué salida esperas obtener y por qué ese mismo `diff` no sería una prueba confiable contra AWS Bedrock real?
 
-**Respuesta esperada:** `describe-delivery-stream` devuelve `"Nombre": "demo-eventos"` y `"Estado": "ACTIVE"`, y `put-record` responde con un objeto JSON que contiene `"RecordId": "..."` junto a la aparición de los objetos acumulados al listar `s3://floci-firehose-results/`.
+**Respuesta esperada:** En local `diff salida1.json salida2.json` no produce ninguna salida (código de salida `0`), porque el stub local es determinista y devuelve exactamente el mismo archivo para la misma entrada. En AWS Bedrock real el `diff` puede fallar de forma intermitente porque el modelo generativo puede redactar frases distintas aunque el prompt sea idéntico.
 
 </details>
 
-### Tema 2: Firehose vs Kinesis Data Streams — quién consume los datos · Avanzado · 40 min
+### Tema 2: Textract y Transcribe · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: comparar, con comandos reales, el stream de ubicaciones particionado del Módulo 17 (que tú consumes con código propio) contra `demo-eventos` del Tema 1 (que Firehose consume y entrega por ti). Prerrequisitos: Módulo 17 completo, Tema 1 de este módulo.
 
-> **Problema real:** Equipos de arquitectura suelen elegir Kinesis Data Streams cuando solo necesitaban archivar eventos en S3 —pagando por capacidad aprovisionada de shards y manteniendo consumidores con manejo de checkpoints— o adoptan Firehose cuando varios microservicios necesitaban leer el mismo flujo en tiempo real con latencia subsegundo y reprocesamiento histórico (replay).
+Al finalizar este tema podrás:
 
-> **Modelo mental:** La diferencia estructural está en la propiedad del cursor de lectura: Kinesis Data Streams expone shards, números de secuencia e iteradores de shard con retención de 24 horas a 365 días para múltiples consumidores en paralelo (fan-out); Firehose oculta los shards y actúa como consumidor único gestionado orientado a entrega en lotes hacia almacenamiento o analítica.
+- Subir documentos escaneados a S3 e invocar `aws textract analyze-document` con `--feature-types FORMS` y `TABLES` para extraer pares clave-valor y tablas de facturas.
+- Iniciar un trabajo asíncrono de transcripción de audio con `aws transcribe start-transcription-job` sobre reportes de voz almacenados en S3.
+- Elegir entre Textract y Transcribe según el tipo de entrada no estructurada (imagen/PDF vs. audio hablado) en los flujos de RutaFlow.
 
-#### LA ANALOGÍA
-Operar un consumidor propio es conducir el camión tú mismo; delegar en Firehose es contratar una empresa de logística que entrega sin que manejes nada en el camino.
+*Prerrequisitos: Módulo 13 completo.*
 
-**Conceptos clave:** consumidor propio vs entrega gestionada, latencia de entrega, transformación en tránsito.
+> **Problema real:** Los operadores de RutaFlow reciben cientos de facturas escaneadas de transportistas externos y notas de voz de conductores reportando incidencias en ruta. Capturar manualmente cliente, monto y motivo de retraso genera errores de transcripción, retrasos de días en la facturación y datos imposibles de buscar en bases relacionales.
 
-Ya viste Kinesis Data Streams en el Módulo 17: streams particionados con shards, donde tú escribes consumidores que leen registros con iteradores de shard y decides qué hacer con cada uno. Firehose, en cambio, no expone shards ni iteradores: no hay un "consumidor" que tú operes, porque el propio servicio actúa como consumidor gestionado que entrega hacia el destino configurado. Esta es la decisión de diseño que debes usar para elegir entre ambos: si necesitas procesamiento personalizado en tiempo real con múltiples consumidores independientes leyendo el mismo stream (fan-out), usas Kinesis Data Streams; si solo necesitas que los datos terminen de forma confiable en un destino de almacenamiento sin lógica intermedia compleja, usas Firehose.
+> **Modelo mental:** Textract y Transcribe son traductores especializados de entrada no estructurada a JSON procesable: Textract lee documentos visuales preservando su estructura (campos de formulario y celdas de tabla), mientras Transcribe convierte audio hablado en texto indexable mediante trabajos asíncronos respaldados por S3.
 
-En arquitecturas reales, ambos conviven con frecuencia: un productor escribe a un stream de Kinesis Data Streams, y Firehose se suscribe a ese mismo stream como uno de sus consumidores para garantizar que, además del procesamiento en tiempo real que hagan otros consumidores, siempre exista una copia completa y ordenada en S3 para análisis histórico.
-
-**Analogía:** Kinesis Data Streams es una cinta transportadora donde varios trabajadores (consumidores) pueden inspeccionar cada paquete mientras pasa; Firehose es una cinta transportadora que termina automáticamente en un almacén (S3), sin trabajadores intermedios que decidan nada sobre cada paquete individual.
-
-**¿Por qué es importante?** Esta distinción —¿necesito lógica de procesamiento en tránsito o solo entrega confiable?— es la misma pregunta de diseño que ya aplicaste al elegir entre SQS y SNS, o entre EventBridge y Step Functions: reconocer el patrón general de "¿cuánto control necesito realmente?" te ahorra sobre-ingeniería.
-
-**Regla práctica:** si necesitas procesamiento personalizado en tiempo real con varios consumidores independientes leyendo el mismo stream, usa Kinesis Data Streams; si solo necesitas que los datos terminen de forma confiable en un destino sin lógica intermedia, usa Firehose.
-
-**Practícalo tú:**
-
-```bash
-
-# archivo: src/labs/modulo-26/tema-2-comparar-firehose-kinesis.sh — ejecutar con: bash tema-2-comparar-firehose-kinesis.sh
-aws firehose describe-delivery-stream --delivery-stream-name demo-eventos \
-  --query 'DeliveryStreamDescription.DeliveryStreamStatus'
-aws kinesis describe-stream --stream-name demo-stream --query 'StreamDescription.Shards' 2>&1 | head -5
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    A["Textract: imagen/PDF escaneado"] --> A1["texto + estructura (tablas, formularios)"]
+    B["Transcribe: audio hablado"] --> B1["texto escrito, buscable y procesable"]
 ```
 
-**Resultado esperado:** Firehose responde con un estado simple (`ACTIVE`) y ningún concepto de shard; Kinesis Data Streams responde con una lista de shards que tú tendrías que iterar manualmente para leer registros — la diferencia estructural entre "entrega gestionada" y "stream que tú consumes".
-
-**Modifica esto:** crea un stream Kinesis (`aws kinesis create-stream --stream-name demo-stream --shard-count 1`) y repite la comparación para verla con datos reales en vez de un stream inexistente.
-
-**Cuándo no usarlo:** no migres un consumidor Kinesis existente a Firehose solo por simplicidad si ese consumidor depende de leer registros en tiempo real con múltiples lectores independientes (fan-out); perderías esa capacidad.
-
-**Cómo crece tu proyecto:** El proyecto usa Kinesis Data Streams para el tracking GPS en tiempo real (Módulo 17) y Firehose en paralelo para el histórico de entregas — la misma combinación que describe este tema.
-
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Compara el consumo interactivo de posiciones con su archivo analítico. Justifica quién controla lectura, reintentos y retención en cada alternativa y comprueba un lote de eventos con identificadores conocidos.
+1. **Textract para documentos visuales:** Recibe imágenes o PDFs escaneados y, más allá de un OCR plano, devuelve el texto junto con la estructura lógica de pares clave-valor, formularios y celdas de tablas.
+2. **Transcribe para voz y audio:** Convierte grabaciones de llamadas o notas de voz en texto escrito con marcas de tiempo e identificación de hablantes, volviéndolo buscable y procesable por reglas o analítica.
+3. **Valor en flujos automatizados:** Ambos servicios gestionados transforman evidencias no estructuradas (facturas escaneadas o reportes de audio de campo) en JSON estructurado listo para validar o indexar sin entrenar modelos propios.
 
 #### Glosario del tema
-- **Shard:** Unidad base de capacidad e ingestión en Kinesis Data Streams (hasta 1 MB/s o 1 000 registros/s de entrada y 2 MB/s de salida).
-- **Shard Iterator:** Puntero temporal de lectura (`TRIM_HORIZON`, `LATEST`, `AT_SEQUENCE_NUMBER`) que un consumidor propio necesita para leer registros de Kinesis.
-- **Fan-out:** Patrón en el que dos o más consumidores independientes leen simultáneamente el mismo stream de datos sin interferir entre sí.
+
+- **Amazon Textract:** Servicio gestionado de OCR inteligente que extrae no solo texto plano, sino relaciones estructurales como pares clave-valor (`FORMS`) y filas/columnas (`TABLES`) de imágenes y PDFs.
+- **Amazon Transcribe:** Servicio de reconocimiento automático del habla (ASR) que convierte archivos de audio almacenados en S3 en transcripciones de texto estructurado con marcas de tiempo.
+- **Feature types (en Textract):** Parámetros (`FORMS`, `TABLES`) que indican a `analyze-document` qué estructuras semánticas adicionales debe detectar además de las líneas de texto básicas.
 
 </details>
 
@@ -119,49 +113,71 @@ aws kinesis describe-stream --stream-name demo-stream --query 'StreamDescription
 
 #### Implementación paso a paso
 
-> **Trampa común:** Intentar llamar operaciones de Kinesis (`get-shard-iterator` o `get-records`) sobre un delivery stream de Firehose, o crear un stream Kinesis con un único shard y superar su cuota de escritura de 1 MB/s o 1 000 registros/s provocando errores `ProvisionedThroughputExceededException`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m25` · Archivo/entorno terminal en `~/labs/cloud/m25` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m25` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+
 ```bash
-# archivo: src/labs/modulo-26/tema-2-comparar-firehose-kinesis.sh — ejecutar con: bash tema-2-comparar-firehose-kinesis.sh
-aws firehose describe-delivery-stream --delivery-stream-name demo-eventos \
-  --query 'DeliveryStreamDescription.DeliveryStreamStatus'
-aws kinesis describe-stream --stream-name demo-stream --query 'StreamDescription.Shards' 2>&1 | head -5
+aws textract analyze-document --document '{"S3Object":{"Bucket":"mi-bucket","Name":"documento.jpg"}}' --feature-types TABLES FORMS
 ```
 
 ```bash
-aws firehose describe-delivery-stream --delivery-stream-name demo-eventos \
-  --query 'DeliveryStreamDescription.DeliveryStreamStatus'
-aws kinesis create-stream --stream-name rutaflow-ubicacion-conductores --shard-count 1 2>/dev/null
-aws kinesis describe-stream --stream-name rutaflow-ubicacion-conductores --query 'StreamDescription.Shards'
+aws transcribe start-transcription-job --transcription-job-name mi-transcripcion --media '{"MediaFileUri":"s3://mi-bucket/audio.mp3"}' --output-bucket-name mi-bucket
 ```
+
+```bash
+aws s3 cp factura-escaneada.jpg s3://adjuntos-tareas/facturas/factura-001.jpg
+aws textract analyze-document --document '{"S3Object":{"Bucket":"adjuntos-tareas","Name":"facturas/factura-001.jpg"}}' --feature-types FORMS
+aws transcribe start-transcription-job --transcription-job-name reporte-conductor-c891 \
+  --media '{"MediaFileUri":"s3://adjuntos-tareas/audios/reporte-c891.mp3"}' --output-bucket-name adjuntos-tareas
+```
+
+> **Trampa común:** Reutilizar el mismo `--transcription-job-name` en dos ejecuciones sucesivas de `start-transcription-job` o apuntar a una clave S3 inexistente. En Transcribe los nombres de job deben ser únicos por cuenta y región, y el archivo multimedia debe existir previamente en el bucket especificado.
 
 #### Ejercicio verificable 2
-Lista los shards del stream `rutaflow-ubicacion-conductores` con `aws kinesis list-shards` y compáralo con la salida de `aws firehose list-delivery-streams` para evidenciar qué servicio expone particiones de lectura y cuál solo nombres de entrega.
 
-```bash
-aws kinesis list-shards --stream-name rutaflow-ubicacion-conductores --query 'Shards[].ShardId'
-aws firehose list-delivery-streams --query 'DeliveryStreamNames'
-```
+En el flujo de `factura-001.jpg` y `reporte-c891.mp3`, ¿por qué el comando de Textract incluye `--feature-types FORMS` en lugar de limitarse a OCR plano, y por qué Transcribe recibe `--output-bucket-name` mientras Textract devuelve el resultado directamente?
 
-**Respuesta esperada:** `list-shards` devuelve al menos un identificador como `["shardId-000000000000"]` (indicando que el consumidor debe iterar shards), mientras que `list-delivery-streams` devuelve únicamente el arreglo de nombres como `["demo-eventos"]` sin ningún shard asociado.
+**Respuesta esperada:** `--feature-types FORMS` le indica a Textract que asocie etiquetas con sus valores (por ejemplo, `Cliente` y `Monto` como pares clave-valor) en lugar de devolver solo líneas sueltas. Textract `analyze-document` responde de forma síncrona para una sola página, mientras `start-transcription-job` es un trabajo asíncrono que deposita la transcripción resultante en el bucket S3 indicado en `--output-bucket-name`.
 
 </details>
 
-### Tema 3: EventBridge Pipes — conectar origen y destino sin código de pegamento · Avanzado · 40 min
+### Tema 3: Stub vs mock, y qué probar localmente · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: conectar una cola SQS de notificaciones directamente a una función Lambda mediante un EventBridge Pipe, sin escribir ni mantener ninguna función intermedia que haga polling. Prerrequisitos: Módulo 11 completo.
 
-> **Problema real:** Escribir y mantener funciones Lambda o microservicios cuyo único propósito es hacer polling continuo de una cola SQS, leer un stream de DynamoDB o consumir Kinesis solo para filtrar unos pocos campos y reenviar mensajes a un destino genera código "pegamento" repetitivo, latencia extra y fallos silenciosos en la gestión de lotes y reintentos.
+Al finalizar este tema podrás:
 
-> **Modelo mental:** EventBridge Pipes es un conducto declarativo punto a punto de 4 etapas (`Source → Filtering → Enrichment → Target`) que gestiona automáticamente el polling, la agrupación en lotes y la conservación de orden entre un único origen con eventos y un único destino, descartando mensajes no deseados antes de invocar enriquecimiento o destino.
+- Diferenciar con precisión un stub (respuesta fija y determinista) de un mock (verificación de expectativas sobre cómo fue invocado un colaborador).
+- Definir una matriz clara de qué pruebas de Bedrock, Textract y Transcribe son confiables en Floci y cuáles requieren evaluación contra AWS real.
+- Validar el contrato de entrada/salida de `invoke-model` en local sin caer en la falsa sensación de haber probado la calidad semántica del modelo.
+
+*Prerrequisitos: Temas 1-2 de este módulo.*
+
+> **Problema real:** Un equipo aprueba una nueva plantilla de prompt para los SMS de RutaFlow porque todas sus pruebas unitarias contra el stub local pasaron en verde. Al desplegar en producción con Bedrock real, el modelo devuelve respuestas de 400 caracteres que se cortan en el proveedor de SMS y mencionan campos internos porque nadie evaluó la calidad real del prompt.
+
+> **Modelo mental:** Probar un servicio de IA contra un stub local es como probar la instalación eléctrica de un horno con un voltímetro: confirmas que el enchufe, el cableado y los fusibles funcionan sin fallo, pero para saber si el pan sale bien horneado necesitas encender el horno real.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    A["Stub Bedrock (cloud local)"] --> A1["verifica: estructura de request/response, manejo de errores de API"]
+    B["Bedrock real (AWS)"] --> B1["verifica: calidad del contenido generado, comportamiento ante prompts reales"]
+```
+
+1. **Pruebas rápidas con Stub Bedrock en cloud local:** El stub en Floci no ejecuta un modelo de lenguaje real, pero valida el contrato de integración: formato del request, serialización del response, timeouts y manejo de errores HTTP sin gastar tokens ni depender de internet.
+2. **Evaluación cualitativa en Bedrock real (AWS):** Una vez estable el cableado técnico, las pruebas contra AWS verifican lo que un stub no puede simular: calidad semántica del texto generado, tono, adherencia a instrucciones y comportamiento ante prompts ambiguos.
+3. **Separación eficiente de pruebas:** Combinar ambos niveles mantiene el CI rápido y gratuito mientras reserva las llamadas pagas a la nube real para validar el comportamiento del modelo.
+
+#### REGLA PRÁCTICA
+Usa el stub local para todo lo que sea estructura de la llamada (request/response, manejo de errores) porque es rápido y repetible; reserva el servicio real de AWS para verificar la calidad del contenido generado, que el stub no puede reproducir.
 
 #### Glosario del tema
-- **EventBridge Pipe:** Recurso de integración 1:1 gestionado que lee de un origen compatible (SQS, Kinesis, DynamoDB Streams, Kafka/MQ) y entrega a un destino sin código de polling.
-- **FilterCriteria:** Regla JSON declarativa evaluada en la etapa de filtrado del pipe para descartar eventos irrelevantes sin generar invocaciones ni costos de destino.
-- **Enrichment:** Etapa opcional del pipe que transforma o complementa cada lote de eventos mediante Lambda, Step Functions, API Gateway o API Destinations antes de enviarlo al destino.
+
+- **Stub:** Sustituto de prueba que devuelve respuestas preprogramadas y deterministas para aislar el código bajo prueba de dependencias externas.
+- **Mock:** Doble de prueba que además de responder registra y verifica expectativas de interacción (por ejemplo, que se llamó exactamente una vez con ciertos parámetros).
+- **Prueba de contrato:** Verificación enfocada en la forma, tipos de campos, serialización y manejo de errores de una API, independiente de la calidad semántica de la respuesta generada.
 
 </details>
 
@@ -170,60 +186,66 @@ Al finalizar este tema podrás: conectar una cola SQS de notificaciones directam
 
 #### Implementación paso a paso
 
-> **Trampa común:** Configurar un `--role-arn` en el pipe sin permisos duales (`sqs:ReceiveMessage`/`sqs:DeleteMessage`/`sqs:GetQueueAttributes` en el origen y `lambda:InvokeFunction` en el destino), o definir el patrón de `FilterCriteria` buscando campos en la raíz del evento cuando en mensajes SQS el JSON del usuario llega encapsulado dentro de la propiedad `"body"`.
-```bash
-# archivo: src/labs/modulo-26/tema-3-pipe.sh — ejecutar con: bash tema-3-pipe.sh
-# Crea la cola aquí mismo: el ejercicio no depende de haber corrido nada antes.
-aws sqs create-queue --queue-name demo-cola
-COLA_URL=$(aws sqs get-queue-url --queue-name demo-cola --query QueueUrl --output text)
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m25` · Archivo/entorno terminal en `~/labs/cloud/m25` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m25` · Ejecución: `aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \`.
 
-aws pipes create-pipe --name demo-pipe \
-  --source arn:aws:sqs:us-east-1:000000000000:demo-cola \
-  --target arn:aws:lambda:us-east-1:000000000000:function:demo-notificar \
-  --role-arn arn:aws:iam::000000000000:role/pipe-role
-aws sqs send-message --queue-url "$COLA_URL" --message-body '{"tarea":"notificar-entrega"}'
-aws logs tail /aws/lambda/demo-notificar --since 1m
-```
 
 ```bash
-aws sqs create-queue --queue-name demo-cola
-COLA_URL=$(aws sqs get-queue-url --queue-name demo-cola --query QueueUrl --output text)
-aws pipes create-pipe --name demo-pipe \
-  --source arn:aws:sqs:us-east-1:000000000000:demo-cola \
-  --target arn:aws:lambda:us-east-1:000000000000:function:demo-notificar \
-  --role-arn arn:aws:iam::000000000000:role/pipe-role
-aws sqs send-message --queue-url "$COLA_URL" --message-body '{"tarea":"notificar-entrega"}'
-aws logs tail /aws/lambda/demo-notificar --since 1m
+# Lo que SÍ confirma el stub de Floci (estructura del contrato):
+aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
+  --body '{"prompt":"test","max_tokens":10}' --cli-binary-format raw-in-base64-out stub.json
+cat stub.json
 ```
+
+> **Trampa común:** Escribir aserciones que validen el texto literal del stub local como si fuera calidad de negocio, o viceversa, intentar ejecutar evaluaciones de prompts contra AWS real en cada commit del pipeline CI. Lo primero da falsos positivos en producción; lo segundo vuelve el CI lento, costoso y no determinista.
 
 #### Ejercicio verificable 3
-Verifica el estado y los extremos configurados de `demo-pipe` mediante `describe-pipe` y confirma en una sola consulta JSON que su `Source` apunta a `demo-cola` y su `Target` apunta a `demo-notificar`.
 
-```bash
-aws pipes describe-pipe --name demo-pipe \
-  --query '{Nombre:Name,Estado:CurrentState,Origen:Source,Destino:Target}'
-```
+Para los flujos de SMS generados con Bedrock (Tema 1) y extracción de facturas con Textract (Tema 2), indica dos verificaciones que SÍ debes automatizar con el stub de Floci y dos que requieren obligatoriamente el servicio real de AWS.
 
-**Respuesta esperada:** La salida JSON muestra `"Nombre": "demo-pipe"`, `"Estado": "RUNNING"` (o estado activo del pipe en tu entorno local), `"Origen": "arn:aws:sqs:us-east-1:000000000000:demo-cola"` y `"Destino": "arn:aws:lambda:us-east-1:000000000000:function:demo-notificar"`.
+**Respuesta esperada:** En Floci debes automatizar: (1) la estructura válida del request/response JSON y la serialización Base64, y (2) el manejo de errores cuando faltan campos obligatorios o el archivo S3 no existe. En AWS real debes evaluar: (1) la claridad, brevedad y tono del SMS generado por el LLM ante prompts reales, y (2) la precisión real de OCR de Textract sobre facturas escaneadas con ruido, sellos o distintas tipografías.
 
 </details>
 
-### Tema 4: Cuándo usar Pipes frente a reglas EventBridge o Step Functions · Avanzado · 40 min
+### Tema 4: Gobierno de IA y ML: fichas de modelo, umbrales por grupo y una puerta antes de publicar · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: confirmar, consultando las tres APIs reales, cuándo RutaFlow debe usar EventBridge Pipes, reglas de EventBridge Event Bus o máquinas de estado de Step Functions según la topología de integración. Prerrequisitos: Módulos 11 y 16, Tema 3 de este módulo.
 
-> **Problema real:** Sin criterios claros de topología, los equipos terminan orquestando simples reenvíos 1:1 con Step Functions (pagando transiciones de estado por cada mensaje) o intentando forzar lógica multi-paso con compensaciones y esperas largas dentro de reglas de EventBridge o Pipes sin estado persistente.
+Al finalizar este tema podrás:
 
-> **Modelo mental:** Las tres herramientas cubren ejes ortogonales: **EventBridge Pipes** resuelve integración **1:1** desde orígenes con polling/orden hacia un destino; **EventBridge Event Bus** resuelve enrutamiento **N:M** desacoplado por reglas de contenido hacia múltiples suscriptores; **Step Functions** resuelve **orquestación con estado**, bifurcaciones, reintentos por paso y manejo de fallos (Saga).
+- Auditar una ficha de modelo (`ficha.json`) verificando campos obligatorios de trazabilidad (`proposito`, `datos_entrenamiento`, `responsable`).
+- Evaluar métricas desagregadas por subgrupo (`error_medio_min` global vs. `error_medio_min_zona_rural`) para detectar sesgos ocultos tras buenos promedios generales.
+- Implementar una puerta automatizada (`puerta_modelo.sh`) con `jq` que bloquee la publicación de un modelo si falta documentación, un grupo incumple su umbral o el prompt contiene datos personales (PII).
+
+*Prerrequisitos: `jq` 1.6 o superior. Crea `academia-labs/cloud/gobierno-ia`. En un proyecto real, la ficha viene del registro de modelos (SageMaker Model Registry, MLflow) y las métricas de la evaluación.*
+
+> **Problema real:** Un modelo de estimación de tiempos de entrega de RutaFlow muestra un error promedio excelente de 6.2 minutos y pasa a producción. Dos semanas después, las quejas en zonas rurales se disparan porque allí el error medio es de 14.8 minutos, y además auditoría detecta una cédula real de un cliente incrustada como ejemplo dentro del `prompt_sistema`.
+
+> **Modelo mental:** Una puerta de gobierno de IA es un control de calidad automatizado en CI/CD: antes de promover una versión a producción, el pipeline exige tres sellos independientes —ficha completa, desempeño justo por subgrupo y ausencia de PII— y bloquea el despliegue si falla cualquiera de ellos.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    M["versión del modelo"] --> F{"¿ficha completa?"}
+    F -->|no| X["BLOQUEADO"]
+    F -->|sí| G{"¿cada grupo cumple su umbral?"}
+    G -->|no| X
+    G -->|sí| P{"¿prompt sin datos personales?"}
+    P -->|no| X
+    P -->|sí| A["APROBADO + registro"]
+```
+
+1. **Tres puertas secuenciales antes de publicar:** Cada nueva versión del modelo pasa por tres controles automáticos obligatorios: ficha de modelo completa (*model card*), cumplimiento del umbral de precisión/equidad en cada subgrupo evaluado y ausencia de datos personales (PII) en los prompts.
+2. **Bloqueo ante cualquier incumplimiento:** Si cualquiera de las tres verificaciones falla, la tubería marca el lanzamiento como `BLOQUEADO`, impidiendo publicar modelos sesgados, indocumentados o con fugas de privacidad.
+3. **Aprobación auditable:** Solo cuando las tres compuertas responden que sí se emite `APROBADO` junto con un registro trazable de qué versión cumplió cada criterio y cuándo.
 
 #### Glosario del tema
-- **Enrutamiento N:M (Event Bus):** Patrón pub/sub donde múltiples productores publican eventos en un bus central y múltiples reglas independientes los distribuyen a distintos destinos.
-- **Orquestación con estado:** Coordinación explícita de pasos secuenciales, paralelos o compensatorios cuyo progreso persiste entre invocaciones (Step Functions).
-- **Integración punto a punto (1:1):** Conexión directa entre un único origen de flujo/cola y un único destino con preservación de orden y filtrado previo (Pipes).
+
+- **Ficha de modelo (Model Card):** Documento estructurado que registra propósito, datos de entrenamiento, responsable, métricas de evaluación y limitaciones de una versión específica de un modelo.
+- **Evaluación desagregada por grupo:** Medición de desempeño separada por segmentos (por ejemplo, urbano vs. rural) para impedir que un buen promedio global oculte fallos graves en un subgrupo.
+- **PII (Personally Identifiable Information):** Datos personales que permiten identificar a una persona (como nombres completos o números de documento de identidad) y que no deben filtrarse en prompts de sistema ni logs.
 
 </details>
 
@@ -232,48 +254,62 @@ Al finalizar este tema podrás: confirmar, consultando las tres APIs reales, cu�
 
 #### Implementación paso a paso
 
-> **Trampa común:** Omitir `--event-bus-name` al ejecutar `aws events list-rules` (consultando por defecto el bus `default` en lugar del bus personalizado `rutaflow-eventos` y asumiendo por error que no existen reglas), o asumir que una regla de EventBridge Event Bus puede hacer polling nativo de una cola SQS sin un Pipe intermedio.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m25` · Archivo/entorno `ficha.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m25` · Ejecución: `jq -r '`.
+
+
+La ficha del modelo que el equipo quiere publicar va en `ficha.json` (en la vida real viene del registro de modelos):
+
+```json
+{
+  "nombre": "estimador-tiempo-entrega", "version": "3",
+  "proposito": "estimar minutos de entrega por parada",
+  "datos_entrenamiento": "entregas 2025 anonimizadas",
+  "responsable": "equipo-datos",
+  "metricas": {"error_medio_min": 6.2, "error_medio_min_zona_rural": 14.8},
+  "prompt_sistema": "Responde con minutos. Ejemplo: cliente Ana Pérez, cédula 1020304050."
+}
+```
+
+Crea `puerta_modelo.sh`. `jq` revisa los campos obligatorios, compara cada métrica con su umbral y busca en el prompt
+números que parecen documentos de identidad:
+
 ```bash
-# archivo: src/labs/modulo-26/tema-4-cuando-cada-uno.sh — ejecutar con: bash tema-4-cuando-cada-uno.sh
-aws pipes describe-pipe --name demo-pipe --query 'Source'
-aws events list-rules --event-bus-name demo-bus --query 'Rules[].Name' 2>&1 | head -5
-aws stepfunctions list-state-machines --query 'stateMachines[].name' 2>&1 | head -5
+#!/usr/bin/env bash
+# puerta_modelo.sh — bloquea la publicación si la ficha está incompleta, hay sesgo o el prompt tiene PII
+jq -r '
+  ["proposito", "datos_entrenamiento", "responsable"] as $requisitos
+  | {"error_medio_min": 8.0, "error_medio_min_zona_rural": 12.0} as $umbrales   # el rural no puede quedar atrás
+  | . as $f
+  | [ ($requisitos[] | select(($f[.] // "") == "") | "falta el campo \(.) en la ficha"),
+      ($umbrales | to_entries[] | select($f.metricas[.key] > .value)
+        | "\(.key) = \($f.metricas[.key]) supera \(.value)"),
+      (select($f.prompt_sistema | test("\\b\\d{8,10}\\b"))   # números que parecen documentos de identidad
+        | "el prompt de sistema contiene datos personales") ] as $problemas
+  | "\($f.nombre) v\($f.version): \(if ($problemas | length) > 0 then "BLOQUEADO" else "APROBADO" end)",
+    ($problemas[] | " - \(.)")
+' ficha.json
 ```
 
 ```bash
-mkdir ejemplo && cd ejemplo && floci start
+cd academia-labs/cloud/gobierno-ia
+chmod +x puerta_modelo.sh
+./puerta_modelo.sh
 ```
 
-```bash
-aws pipes describe-pipe --name demo-pipe --query 'Source'
-aws events list-rules --event-bus-name rutaflow-eventos --query 'Rules[].Name'
-aws stepfunctions list-state-machines --query 'stateMachines[].name'
+```text
+estimador-tiempo-entrega v3: BLOQUEADO
+ - error_medio_min_zona_rural = 14.8 supera 12.0
+ - el prompt de sistema contiene datos personales
 ```
+
+> **Trampa común:** Validar únicamente la métrica promedio global (`error_medio_min <= 8.0`) o dejar que `puerta_modelo.sh` imprima `"BLOQUEADO"` devolviendo código de salida `0`. En un pipeline CI/CD real, si el script no termina con código de salida distinto de cero al bloquear, el despliegue continuará pese a la advertencia.
 
 #### Ejercicio verificable 4
-Ejecuta una inspección conjunta en formato tabla de los pipes activos, las reglas del bus `rutaflow-eventos` (o `demo-bus`) y las máquinas de estado disponibles para documentar qué pieza atiende cada patrón en tu entorno.
 
-```bash
-aws pipes list-pipes --query 'Pipes[].{Nombre:Name,Estado:CurrentState}' --output table
-aws events list-rules --event-bus-name rutaflow-eventos --query 'Rules[].{Regla:Name,Estado:State}' --output table 2>/dev/null || true
-aws stepfunctions list-state-machines --query 'stateMachines[].{Maquina:name,Tipo:type}' --output table
-```
+Con `ficha.json` y `puerta_modelo.sh`, ¿por qué el modelo `estimador-tiempo-entrega v3` queda `BLOQUEADO` aunque su `error_medio_min` global (6.2) está por debajo de 8.0, y qué dos cambios mínimos en `ficha.json` harían que pase a `APROBADO`?
 
-**Respuesta esperada:** Tres tablas claras donde `list-pipes` muestra `demo-pipe` (integración 1:1), `list-rules` lista las reglas de enrutamiento del bus (si ya fue creado en el laboratorio) y `list-state-machines` lista las máquinas de estado de orquestación registradas en Floci.
+**Respuesta esperada:** Queda `BLOQUEADO` por dos motivos independientes: la métrica desagregada `error_medio_min_zona_rural` (14.8) supera su umbral de 12.0, y `prompt_sistema` contiene un número de 10 dígitos (`1020304050`) que dispara la detección de PII. Para pasar a `APROBADO`, el modelo debe reentrenarse/ajustarse hasta lograr `error_medio_min_zona_rural <= 12.0` y el `prompt_sistema` debe eliminar el dato personal (usando un ejemplo sintético sin documento de identidad).
 
 </details>
 
-#### Laboratorio 26.1 y 26.2 — Firehose hacia S3 y EventBridge Pipe SQS -> Lambda
-
-Envía un registro de telemetría a Firehose y conecta una cola SQS directamente con Lambda mediante un Pipe con filtro declarativo, sin código pegamento de polling:
-
-```bash
-aws firehose put-record --delivery-stream-name rutaflow-eventos \
-  --record '{"Data":"eyJldmVudG8iOiJlbnRyZWdhIn0K"}'
-
-aws pipes create-pipe --name pipe-entregas-prioritarias \
-  --role-arn arn:aws:iam::000000000000:role/pipe-role \
-  --source arn:aws:sqs:us-east-1:000000000000:entregas-pendientes \
-  --source-parameters '{"FilterCriteria":{"Filters":[{"Pattern":"{\"body\":{\"prioridad\":[\"ALTA\"]}}"}]}}' \
-  --target arn:aws:lambda:us-east-1:000000000000:function:validar-envio
-```
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *API que procesa documentos con Textract, guarda el texto en DynamoDB y genera un resumen con Bedrock* en `~/labs/cloud/m25`. En el [Módulo 26: CodeBuild y CodeDeploy](/curso/cloud/26) tomarás exactamente esta base para construir **CI/CD nativo de AWS con CodeBuild y CodeDeploy**.

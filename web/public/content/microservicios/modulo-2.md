@@ -1,246 +1,295 @@
-# Módulo 2 · Persistencia y aislamiento de datos en Node.js
+# Módulo 2: Ruta Spring · Contratos HTTP, DTOs y base de datos propia en pedidos-service
 
-La persistencia en microservicios Node.js no consiste solo en conectar un driver; define la frontera de propiedad de los datos (`database-per-service`), la disciplina sobre consultas SQL generadas por ORMs/ODMs para evitar N+1, el dimensionamiento estricto del pool de conexiones bajo concurrencia y los límites de las transacciones ACID locales frente a flujos distribuidos.
-
-## Objetivos del módulo
-
-- Aplicar validación de contrato en MongoDB/Mongoose sin caer en el mito de "todo vale sin esquema".
-- Operar PostgreSQL desde Node.js (Prisma / Drizzle / Sequelize) vigilando el SQL real, migraciones y consultas N+1.
-- Defender la regla **database-per-service** evitando tablas compartidas entre microservicios independientes.
-- Dimensionar pools de conexiones entre réplicas y usar transacciones locales vs Sagas/Outbox entre servicios.
+> **De dónde venimos:** En el [Módulo 0: Spring · Primer microservicio](/curso/microservicios/0) dejaste funcionando *Primer microservicio autónomo catalogo-service (:8081) con límites de dominio claros y /actuator/health*. Ahora abres `~/labs/microservicios/aurora-ms/m02` dentro de **Tienda Aurora Microservicios (aurora-ms)** para dar el siguiente paso natural: **Ruta Spring · Contratos HTTP, DTOs y base de datos propia en pedidos-service**.
 
 ## Aprende construyendo
 
-### Tema 1: MongoDB + Mongoose con validación estricta · Intermedio · 150 min
+### Tema 1: Crear pedidos-service (:8082) con esquema PostgreSQL exclusivo y Flyway · Intermedio · 50 min
 
-> **Problema real:** Aprovechando la flexibilidad "schemaless" de MongoDB, distintos endpoints insertan órdenes con `qty` como string `"2"`, entero `2` o campo ausente, rompiendo los reportes analíticos y procesos de cobro semanas después.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-> **Modelo mental:** MongoDB es flexible a nivel de almacenamiento BSON, pero tu negocio exige estructura firme. Usa Mongoose (u otro ODM + Zod en frontera) como aduana estricta antes de tocar la colección, e indexa los campos de consulta frecuentes.
+#### Objetivos
+Al finalizar este tema podrás:
+- levantar una base PostgreSQL aislada para `pedidos-service` (`aurora_pedidos`) separada de `catalogo-service`;
+- aplicar migraciones inmutables con Flyway (`V1__pedidos.sql`) y `ddl-auto: validate`;
+- evitar fugas de entidades JPA separando `PedidoEntity` de `CrearPedidoReq` y `PedidoRes`;
 
-<details>
-<summary>Capa 1: Versión esencial — Validación explícita de documentos</summary>
+> **Antes de seguir:** Cada microservicio administra sus propias migraciones Flyway y credenciales de base de datos, impidiendo que otro servicio toque su esquema.
 
-```js
-// shape.mjs
-function validateOrder(doc) {
-  return typeof doc.sku === 'string' && doc.sku.length > 0 && Number.isInteger(doc.qty) && doc.qty > 0;
-}
-console.log(validateOrder({ sku: 'A1', qty: 2 }));
-console.log(validateOrder({ sku: 'A1', qty: 0 }));
-```
+> **Problema real:** Dos microservicios apuntan al mismo usuario y esquema PostgreSQL; una migración Flyway del servicio A borra una columna usada por el servicio B.
 
-En Mongoose, define tipos estrictos (`required: true`, `min: 1`), desactiva campos no declarados (`strict: true`) y declara explícitamente índices (`schema.index({ sku: 1 })`).
+> **Modelo mental:** En `aurora-ms`, `pedidos-service` tiene su propia caja fuerte (`aurora_pedidos`) con su propia llave (`pedidos_user`): nadie más conoce su estructura interna de tablas.
 
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — `.lean()` en lecturas y tamaño de documento</summary>
-
-1. En consultas de solo lectura masiva con Mongoose, usa **`.lean()`** para recibir objetos JavaScript planos en vez de instancias pesadas con tracking interno de Mongoose, ahorrando CPU y memoria.
-2. Nunca incrustes colecciones sin cota dentro de un documento (p. ej. miles de eventos o comentarios en un solo documento): MongoDB impone un límite duro de **16 MB por documento** y las reasignaciones frecuentes fragmentan almacenamiento.
-
-</details>
-
-> **Trampa común:** Tratar MongoDB como cajón de sastre sin esquema ni índices: tarde o temprano las lecturas escanean la colección entera (`COLLSCAN`) y los campos inconsistentes provocan caídas en serialización.
-
-#### Glosario del tema
-
-- **BSON**: formato binario JSON enriquecido usado internamente por MongoDB con tipos como `ObjectId`, fechas e ints exactos.
-- **`.lean()` (Mongoose)**: modificador de consulta que omite hidratar métodos y estado de documento ODM para acelerar lecturas.
-
-#### Ejercicio verificable
-
-¿Cuándo conviene embeber subdocumentos en MongoDB frente a referenciar otra colección?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Embebe cuando los hijos pertenecen al ciclo de vida del padre, se leen juntos y su cardinalidad está acotada (ej. dirección de envío o 5 líneas de un pedido). Referencia cuando el volumen crece sin cota (ej. historial completo de auditoría o reseñas de producto) o se actualiza independientemente.
-
-</details>
-
----
-
-### Tema 2: PostgreSQL con Prisma o Sequelize · Intermedio · 150 min
-
-> **Problema real:** Un listado de 100 pedidos tarda 3 segundos porque el ORM ejecuta `SELECT * FROM order_items WHERE order_id = ?` dentro de un `for` en memoria para cada pedido sin que el equipo lo note en pruebas locales con 3 filas.
-
-> **Modelo mental:** Un ORM (Prisma, Sequelize) o query builder (Drizzle, Knex) te ahorra boilerplate SQL, nunca la responsabilidad de entender qué SQL se envía a PostgreSQL, qué índices existen y cuándo ocurre un problema N+1.
-
-<details>
-<summary>Capa 1: Versión esencial — Queries parametrizadas y prevención de N+1</summary>
-
-```js
-// sql-contract.mjs
-const sql = 'INSERT INTO orders(sku, qty) VALUES ($1, $2) RETURNING id';
-const params = ['A1', 2];
-console.log(sql.includes('RETURNING id'), params.length);
-```
-
-En **Prisma**, carga relaciones en bloque usando `include: { items: true }` (o `relationLoadStrategy: 'join'` en PostgreSQL) y mantén los archivos de migración (`prisma migrate deploy`) versionados en Git sin usar `db push` en producción.
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Pooling en serverless/Node y logging de queries</summary>
-
-- Activa logs de consultas lentas o query logging en desarrollo (`log: ['query', 'warn', 'error']` en `PrismaClient`) para detectar ráfagas repetitivas (`N+1`) antes de fusionar PRs.
-- Reutiliza una sola instancia `PrismaClient` singleton por proceso Node.js: instanciar `new PrismaClient()` en cada petición HTTP crea pools nuevos hasta agotar `max_connections` en PostgreSQL.
-
-</details>
-
-> **Trampa común:** Crear un `new PrismaClient()` o `new Sequelize()` dentro de cada request handler o usar `SELECT` sin límite ni paginación bajo tráfico creciente.
-
-#### Glosario del tema
-
-- **N+1 Queries**: ejecutar 1 consulta principal seguida de N consultas individuales por cada fila relacionada dentro de un bucle o carga diferida.
-- **Migración declarativa (`prisma migrate`)**: historial SQL versionado que evoluciona el esquema de forma reproducible entre desarrollo, CI y producción.
-
-#### Ejercicio verificable
-
-¿Por qué debes reutilizar una única instancia singleton de `PrismaClient` (o `Pool` de `pg`) a lo largo de la vida de un servidor Express/NestJS?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Cada instancia mantiene su propio pool de conexiones TCP abiertas hacia PostgreSQL. Crearla por petición multiplica conexiones inactivas y provoca el error `FATAL: remaining connection slots are reserved` bajo carga concurrente.
-
-</details>
-
----
-
-### Tema 3: Patrón `database-per-service` y propiedad de datos · Intermedio · 90 min
-
-> **Problema real:** `billing-service` empieza haciendo un `SELECT` directo sobre la tabla `orders` de `orders-service` "para ahorrar un endpoint"; seis meses después `orders-service` renombra una columna y tumba la facturación entera en producción sin enterarse.
-
-> **Modelo mental:** En microservicios la base de datos es almacenamiento **privado de implementación**, igual que un campo `private` en una clase. Ningún servicio externo lee ni escribe en las tablas de otro: la comunicación cruza únicamente APIs públicas o eventos de dominio.
+#### Cómo funciona
 
 ```mermaid
 flowchart LR
-  O[Orders Service] --> ODB[(Orders DB)]
-  B[Billing Service] --> BDB[(Billing DB)]
-  O -->|Evento OrderCreated / API| B
+  Ped["pedidos-service :8082"] --> Fly["Flyway V1__pedidos.sql"]
+  Fly --> DB["PostgreSQL DB: aurora_pedidos (exclusiva)"]
 ```
 
-<details>
-<summary>Capa 1: Versión esencial — Regla de ownership estricto</summary>
-
-```js
-// ownership.mjs
-const dbOwners = { orders: 'orders-service', billing: 'billing-service' };
-function canAccessTable(service, table) { return dbOwners[table] === service; }
-console.log(canAccessTable('orders-service', 'orders'));   // true
-console.log(canAccessTable('billing-service', 'orders'));  // false
-```
-
-Si `billing-service` necesita saber el cliente o total de una orden para sus informes, `orders-service` emite `OrderCreated` y `billing` proyecta localmente sus propios campos relevantes (patrón **CQRS / Read Model local**).
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Migración gradual desde base compartida</summary>
-
-En monolitos en transición basta al principio separar **schemas lógicos** distintos dentro del mismo clúster PostgreSQL (`schema orders`, `schema billing` con credenciales y roles aislados que prohíben `SELECT` cruzado) antes de mover servidores físicos, logrando el mismo desacoplamiento de código con menor costo operativo inicial.
-
-</details>
-
-> **Trampa común:** Compartir tablas SQL o librerías de modelos ORM comunes entre cinco microservicios: obtienes lo peor de dos mundos (**monolito distribuido** con acoplamiento en esquema más latencia de red).
+1. **Definir `V1__pedidos.sql`:** Crea la tabla `pedidos` con `id UUID PK`, `sku`, `unidades`, `precio_unitario_centavos`, `estado` y `creado_en`.
+2. **Usar `open-in-view: false` y `ddl-auto: validate`:** Protege conexiones HikariCP y evita modificaciones implícitas de esquema.
+3. **Separar DTO de borde y entidad:** Permite refactorizar columnas SQL sin romper a los clientes JSON.
 
 #### Glosario del tema
-
-- **`database-per-service`**: principio arquitectónico donde cada microservicio es dueño exclusivo de su esquema de datos y su ciclo de migraciones.
-- **Monolito distribuido**: antipatrón donde múltiples servicios se despliegan por separado pero siguen acoplados mediante tablas compartidas o llamadas síncronas encadenadas.
-
-#### Ejercicio verificable
-
-Si `shipping-service` necesita mostrar en una pantalla la dirección del cliente junto al estado del envío, ¿cuál es la solución correcta respetando `database-per-service`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-O bien `shipping-service` guarda una copia proyectada actualizada mediante eventos (`CustomerAddressUpdated` / `OrderPlaced` -> autonomía total aunque caiga `customers-service`), o realiza composición mediante API Gateway / cliente HTTP con caché y fallback controlado — nunca con `JOIN` directo entre tablas de distintos servicios.
+- **Esquema exclusivo:** Base de datos o esquema con credenciales propias asignado únicamente a un microservicio.
+- **DTO de frontera:** Registro inmutable (`record`) que define exactamente el payload HTTP de entrada o salida.
 
 </details>
 
----
-
-### Tema 4: Connection pooling y transacciones locales vs distribuidas · Avanzado · 120 min
-
-> **Problema real:** Despliegas 20 réplicas Node.js con `poolMax: 20` cada una sobre una base PostgreSQL con límite de 150 conexiones (`400 > 150`), provocando errores masivos de conexión al escalar; y un bloque `try/catch` sin `rollback` deja saldo descontado sin abono al fallar a mitad.
-
-> **Modelo mental:** El pool de conexiones es un estacionamiento limitado cuyo tamaño total (**réplicas $\times$ pool por réplica**) jamás puede exceder las plazas del servidor SQL (dejando margen para migraciones y admins). Las transacciones ACID protegen invariantes **dentro de una sola BD**; entre dos servicios distintos usas **Outbox y Sagas**.
-
 <details>
-<summary>Capa 1: Versión esencial — Control de pool y rollback atómico</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-```js
-// pool-and-tx.mjs
-class Pool {
-  constructor(max) { this.max = max; this.used = 0; }
-  acquire() {
-    if (this.used >= this.max) return null;
-    this.used++;
-    return { release: () => this.used-- };
-  }
-}
+#### Implementación paso a paso
 
-function transfer(from, to, amount) {
-  const snapshot = { from: from.balance, to: to.balance };
-  try {
-    if (from.balance < amount) throw new Error('insufficient');
-    from.balance -= amount;
-    to.balance += amount;
-    return 'commit';
-  } catch {
-    from.balance = snapshot.from;
-    to.balance = snapshot.to;
-    return 'rollback';
-  }
-}
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m02` · Archivo `pedidos-service/src/main/resources/db/migration/V1__pedidos.sql` · Estado previo: arrancas limpio en `~/labs/microservicios/aurora-ms/m02` con tu entorno verificado · Ejecución: `docker run -d --name aurora-pedidos-db -e POSTGRES_DB=aurora_pedidos -e POSTGRES_USER=pedidos -e POSTGRES_PASSWORD=pedidos -p 5433:5432 postgres:16-alpine`.
 
-const pool = new Pool(1);
-const conn = pool.acquire();
-console.log('second-blocked:', pool.acquire() === null);
-conn.release();
-console.log('reacquired:', Boolean(pool.acquire()));
+En `~/labs/microservicios/aurora-ms/m02`, crea `pedidos-service/src/main/resources/db/migration/V1__pedidos.sql`:
 
-const a = { balance: 10 }, b = { balance: 0 };
-console.log(transfer(a, b, 20), a.balance, b.balance);
+```sql
+CREATE TABLE pedidos (
+    id UUID PRIMARY KEY,
+    sku VARCHAR(32) NOT NULL,
+    unidades INT NOT NULL CHECK (unidades > 0),
+    precio_unitario_centavos BIGINT NOT NULL CHECK (precio_unitario_centavos > 0),
+    estado VARCHAR(24) NOT NULL,
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_pedidos_estado_fecha ON pedidos (estado, creado_en DESC);
 ```
 
-En `pg`, usa siempre `try { await client.query('BEGIN'); ... await client.query('COMMIT'); } catch (e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }` (o `prisma.$transaction(...)`).
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m02`:
+
+```bash
+docker run -d --name aurora-pedidos-db -e POSTGRES_DB=aurora_pedidos -e POSTGRES_USER=pedidos -e POSTGRES_PASSWORD=pedidos -p 5433:5432 postgres:16-alpine
+```
+
+Usamos `UUID` como clave primaria (seguro en sistemas distribuidos y sin exponer secuencias predecibles) e indexamos `(estado, creado_en DESC)` para consultas paginadas.
+
+> **Salida esperada:**
+> ```text
+> Contenedor PostgreSQL aurora-pedidos-db corriendo en puerto 5433
+> ```
+
+> **Trampa común:** Usar `BIGSERIAL` autoincremental como ID público en URLs (`/pedidos/1`, `/pedidos/2`): revela el volumen de ventas y facilita ataques de enumeración.
+
+> **Si algo falla:**
+> - **`port 5433 already in use`:** Cambia el puerto del host o reutiliza tu instancia Docker existente.
+
+> **Dudas frecuentes:**
+> - *¿En producción necesito un servidor PostgreSQL físico distinto por microservicio?* No siempre: puedes usar instancias separadas o bases/esquemas distintos con usuarios y permisos aislados según escala y presupuesto.
+
+#### Ejercicio verificable 1
+¿Por qué usar `UUID` en vez de enteros secuenciales `1, 2, 3` suele preferirse para IDs públicos de microservicios?
+
+**Respuesta esperada:** Porque evita colisiones en sistemas distribuidos y no expone el volumen de registros ni facilita enumeración
 
 </details>
 
-<details>
-<summary>Capa 2: Profundización profesional — Fórmula de pooling y PgBouncer</summary>
+### Tema 2: Validación estricta en frontera e idempotencia HTTP con Idempotency-Key · Intermedio · 50 min
 
-1. Regla práctica de PostgreSQL: conexiones activas eficientes están cerca de `(núcleos CPU $\times$ 2) + discos`, no en miles de hilos compitiendo por locks.
-2. Si escalas decenas de réplicas o funciones serverless efímeras, intercala un pooler externo en modo transacción (**PgBouncer** o **RDS Proxy**) entre Node.js y PostgreSQL.
-3. Nunca mantengas una transacción SQL abierta esperando a una llamada HTTP `fetch()` lenta a un tercero (ej. pasarela de pagos): retiene locks y conexiones del pool durante segundos.
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-</details>
+#### Objetivos
+Al finalizar este tema podrás:
+- validar el payload entrante con `@Valid`, `@NotBlank` y `@Positive` antes de tocar BD;
+- aceptar la cabecera `Idempotency-Key` en `POST /api/v1/pedidos` para absorber reintentos de red sin duplicar órdenes;
+- devolver la respuesta original si el cliente reenvía la misma `Idempotency-Key`;
 
-> **Trampa común:** Olvidar `client.release()` en el bloque `finally` al usar un `Pool` manual de `pg`, fugando conexiones ante cualquier excepción hasta colgar todo el microservicio.
+> **Antes de seguir:** En redes distribuidas los timeouts son normales: si el cliente móvil no recibe la respuesta del `POST /api/v1/pedidos`, reintentará automáticamente.
+
+> **Problema real:** Un usuario en 4G pulsa «Comprar», la red se corta justo al regresar el `201 Created`, la app reintenta y crea 2 pedidos idénticos.
+
+> **Modelo mental:** La cabecera `Idempotency-Key` (un UUID generado por el cliente) funciona como número de folio único de la orden: si llega dos veces el mismo folio, devuelves el pedido ya creado en vez de crear otro.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Req["POST /api/v1/pedidos + Idempotency-Key: k1"] --> Check{"¿k1 ya existe en BD?"}
+  Check -->|"No"| Create["INSERT pedido + k1 -> 201 Created"]
+  Check -->|"Sí"| Replay["Retorna pedido previo -> 200 OK (cero duplicados)"]
+```
+
+1. **Leer `@RequestHeader("Idempotency-Key")`:** Exige o acepta un UUID por operación de creación.
+2. **Imponer restricción `UNIQUE` en BD sobre `idempotency_key`:** Protege incluso si dos reintentos llegan en el mismo milisegundo.
+3. **Devolver el recurso ya creado:** Garantiza reintentos 100 % seguros desde móviles y gateways.
 
 #### Glosario del tema
-
-- **Connection Pool**: conjunto reutilizable de conexiones TCP autenticadas para evitar el coste de handshake TLS/SQL en cada petición.
-- **PgBouncer**: proxy ligero de pooling para PostgreSQL que multiplexa miles de conexiones de aplicación sobre decenas de conexiones reales de servidor.
-
-#### Ejercicio verificable
-
-Tienes PostgreSQL configurado con `max_connections = 100` (y reservas 20 para administración/migraciones). Si tu servicio corre con hasta 8 réplicas en Kubernetes, ¿qué `poolMax` máximo debe configurar cada réplica en Node.js?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Disponibles: $100 - 20 = 80$ conexiones para pods de aplicación. Dividido entre 8 réplicas da un tope estricto de **`poolMax = 10`** por réplica (o un pooler intermedio como PgBouncer si necesitas escalar dinámicamente por encima de ese número de pods).
+- **`Idempotency-Key`:** Cabecera HTTP con identificador único generado por el cliente para evitar duplicar mutaciones `POST` ante reintentos de red.
+- **Reintento seguro:** Repetición automática de una petición tras un timeout sin generar efectos secundarios duplicados.
 
 </details>
 
----
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-## Cierre del módulo
+#### Implementación paso a paso
 
-La persistencia sostenible en Node.js descansa en cuatro pilares: esquemas validados también en bases documentales, vigilancia activa sobre SQL y N+1 en ORMs relacionales, fronteras estrictas `database-per-service` y dimensionamiento matemático del pool junto con transacciones locales breves.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m02` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/PedidoController.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/microservicios/aurora-ms/m02` · Ejecución: `curl -i -X POST http://localhost:8082/api/v1/pedidos -H "Content-Type: application/json" -H "Idempotency-Key: k-101" -d '{"sku":"CAF-001","unidades":2,"precioUnitarioCentavos":1490}'`.
+
+Crea `PedidoController.java` en `pedidos-service` soportando `@Valid` e `Idempotency-Key`:
+
+```java
+package com.aurora.pedidos;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.net.URI;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/pedidos")
+public class PedidoController {
+    public record CrearPedidoReq(@NotBlank String sku, @Positive int unidades, @Positive long precioUnitarioCentavos) {}
+    public record PedidoRes(UUID id, String sku, int unidades, long totalCentavos, String estado) {}
+
+    private final Map<String, PedidoRes> porClaveIdempotente = new ConcurrentHashMap<>();
+
+    @PostMapping
+    public ResponseEntity<PedidoRes> crear(
+            @RequestHeader(value = "Idempotency-Key", required = false) String idemKey,
+            @Valid @RequestBody CrearPedidoReq req) {
+        if (idemKey != null && porClaveIdempotente.containsKey(idemKey)) {
+            return ResponseEntity.ok(porClaveIdempotente.get(idemKey));
+        }
+        PedidoRes creado = new PedidoRes(
+            UUID.randomUUID(), req.sku().trim().toUpperCase(), req.unidades(),
+            req.unidades() * req.precioUnitarioCentavos(), "CREADO"
+        );
+        if (idemKey != null) porClaveIdempotente.putIfAbsent(idemKey, creado);
+        return ResponseEntity.created(URI.create("/api/v1/pedidos/" + creado.id())).body(creado);
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m02`:
+
+```bash
+curl -i -X POST http://localhost:8082/api/v1/pedidos -H "Content-Type: application/json" -H "Idempotency-Key: k-101" -d '{"sku":"CAF-001","unidades":2,"precioUnitarioCentavos":1490}'
+```
+
+Enviar la misma petición dos veces con `Idempotency-Key: k-101` devuelve exactamente el mismo `UUID` sin crear un segundo pedido. En producción el mapa vive en la tabla PostgreSQL con índice `UNIQUE`.
+
+> **Salida esperada:**
+> ```text
+> Primera llamada: 201 Created {id: ..., totalCentavos: 2980}
+> Segunda llamada con misma k-101: 200 OK con el mismo id
+> ```
+
+> **Trampa común:** Guardar claves de idempotencia únicamente en memoria de la JVM cuando corres 3 réplicas detrás de un balanceador: el segundo intento caerá en otra réplica y duplicará el pedido.
+
+> **Si algo falla:**
+> - **Dos intentos simultáneos con la misma clave:** Usa `UNIQUE (idempotency_key)` en PostgreSQL para que la base de datos arbitre atómicamente.
+
+> **Dudas frecuentes:**
+> - *¿Cuánto tiempo conservar las claves de idempotencia?* Típicamente 24 a 72 horas según tu ventana máxima de reintentos.
+
+#### Ejercicio verificable 2
+¿Por qué la tabla de `Idempotency-Key` debe vivir en una base compartida (PostgreSQL/Redis) con restricción `UNIQUE` en microservicios multi-réplica?
+
+**Respuesta esperada:** Porque el reintento puede llegar a otra instancia réplica diferente o al mismo milisegundo que la primera petición
+
+</details>
+
+### Tema 3: Errores uniformes entre microservicios con ProblemDetail RFC 9457 · Intermedio · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- unificar el formato de error (`type`, `title`, `status`, `detail`, `service`) en todos los servicios de `aurora-ms`;
+- incluir `traceId` en `ProblemDetail` para rastrear fallos entre `gateway`, `pedidos` y `catalogo`;
+- mapear errores de negocio (`404`, `409 Conflict`, `422`) con semántica consistente;
+
+> **Antes de seguir:** Si `catalogo-service`, `pedidos-service` y `pagos-service` devuelven cada uno su propio formato JSON de error, el API Gateway y el frontend se llenan de condicionales frágiles.
+
+> **Problema real:** `pedidos-service` devuelve `{"msg":"error"}` y `pagos-service` devuelve `{"code":500,"err":"fail"}`; soporte no puede correlacionar qué servicio falló ni con qué `traceId`.
+
+> **Modelo mental:** `ProblemDetail` RFC 9457 es el parte médico estandarizado de toda la flota: sin importar qué microservicio falló, siempre informa `status`, `title`, `detail` y `service`.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Cat["catalogo-service"] --> PD["ProblemDetail RFC 9457 (status, title, detail, service)"]
+  Ped["pedidos-service"] --> PD
+  Pag["pagos-service"] --> PD
+```
+
+1. **Activar `spring.mvc.problemdetails.enabled: true`:** Spring Boot estandariza errores del framework automáticamente.
+2. **Adjuntar propiedad `service`:** `pd.setProperty("service", "pedidos-service")` identifica de inmediato el origen del fallo.
+3. **Usar códigos HTTP exactos:** `400` sintaxis/validación, `404` recurso ausente, `409` conflicto de estado/stock, `503` dependencia no disponible.
+
+#### Glosario del tema
+- **`409 Conflict`:** Código HTTP ideal cuando una operación choca con el estado actual del recurso (ej. stock insuficiente o pedido ya cancelado).
+- **Contrato de error uniforme:** Convención compartida (RFC 9457) que todos los microservicios cumplen al reportar fallos.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora Microservicios (aurora-ms)** · Carpeta `~/labs/microservicios/aurora-ms/m02` · Archivo `pedidos-service/src/main/java/com/aurora/pedidos/PedidosExceptionHandler.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/microservicios/aurora-ms/m02` · Ejecución: `./gradlew compileJava`.
+
+Crea `PedidosExceptionHandler.java` adjuntando `service` en cada `ProblemDetail`:
+
+```java
+package com.aurora.pedidos;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class PedidosExceptionHandler {
+    @ExceptionHandler(IllegalStateException.class)
+    public ProblemDetail handleConflict(IllegalStateException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        pd.setTitle("Conflicto de estado en pedido");
+        pd.setProperty("service", "pedidos-service");
+        return pd;
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/microservicios/aurora-ms/m02`:
+
+```bash
+./gradlew compileJava
+```
+
+Cualquier conflicto de negocio retorna `409 Conflict` con `service: "pedidos-service"`, facilitando el diagnóstico inmediato desde el cliente o Gateway.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Devolver `500 Internal Server Error` para errores de validación o falta de stock: dispara alertas falsas de disponibilidad en observabilidad.
+
+> **Si algo falla:**
+> - **El Gateway sobrescribe el `ProblemDetail`:** Configura el Gateway para propagar los cuerpos `application/problem+json` de respuestas `4xx` aguas abajo.
+
+> **Dudas frecuentes:**
+> - *¿Qué diferencia hay entre `400` y `409`?* `400` indica que el payload enviado está mal formado o incumple reglas sintácticas; `409` indica que el payload es válido pero choca con el estado actual en servidor.
+
+#### Ejercicio verificable 3
+¿Qué código HTTP es el más adecuado cuando `POST /api/v1/pedidos` tiene formato válido pero choca por falta de stock disponible?
+
+**Respuesta esperada:** 409 Conflict
+
+</details>
+
+> **Hacia dónde vamos:** Ya tienes listo *Microservicio pedidos-service (:8082) con esquema SQL propio V1__pedidos.sql, DTOs validados y errores RFC 9457* en `~/labs/microservicios/aurora-ms/m02`. En el [Módulo 6: Spring · Testing distribuido](/curso/microservicios/6) reutilizarás exactamente estos conceptos para construir **Ruta Spring · Testing de microservicios: MockMvc, Testcontainers y Pact**.

@@ -25,40 +25,42 @@ flowchart LR
 | Módulo | Etapa | Qué aprendes |
 |---|---|---|
 | 0 | Fundamentos | [Introducción y preparación](/curso/cloud/0) |
-| 1 | Fundamentos | [Fundamentos de Docker y contenedores](/curso/docker/2) |
-| 2 | Aplicación | [Almacenamiento en la nube con S3](/curso/cloud/1) |
-| 3 | Aplicación | [Mensajería asíncrona con SQS](/curso/cloud/2) |
-| 4 | Aplicación | [Bases de datos NoSQL con DynamoDB](/curso/cloud/3) |
-| 5 | Integración | [Serverless con Lambda](/curso/cloud/4) |
-| 6 | Integración | [APIs con API Gateway](/curso/cloud/5) |
-| 7 | Integración | [Identidad y acceso con IAM](/curso/cloud/6) |
-| 8 | Experto | [Azure y GCP con Floci](/curso/cloud/7) |
-| 9 | Experto | [Proyecto final: Sistema de Gestión de Tareas](/curso/cloud/8) |
-| 10 | Fundamentos | [Secretos y configuración: Secrets Manager, Key Vault y Secret Manager](/curso/cloud/9) |
-| 11 | Aplicación | [Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs](/curso/cloud/10) |
-| 12 | Aplicación | [Observabilidad con CloudWatch: logs, métricas y alarmas](/curso/cloud/11) |
+| 1 | Fundamentos | [Docker de cero a experto](/curso/docker/0) |
+| 2 | Aplicación | [Almacenamiento en la nube con S3](/curso/cloud/5) |
+| 3 | Aplicación | [Mensajería asíncrona con SQS](/curso/cloud/7) |
+| 4 | Aplicación | [Bases de datos NoSQL con DynamoDB](/curso/cloud/6) |
+| 5 | Integración | [Serverless con Lambda](/curso/cloud/10) |
+| 6 | Integración | [APIs con API Gateway](/curso/cloud/11) |
+| 7 | Integración | [Identidad y acceso con IAM](/curso/cloud/4) |
+| 8 | Experto | [Azure y GCP con Floci](/curso/cloud/29) |
+| 9 | Experto | [Proyecto final: Sistema de Gestión de Tareas](/curso/cloud/34) |
+| 10 | Fundamentos | [Secretos y configuración: Secrets Manager, Key Vault y Secret Manager](/curso/cloud/3) |
+| 11 | Aplicación | [Mensajería Pub/Sub: SNS, EventBridge y Azure Event Hubs](/curso/cloud/8) |
+| 12 | Aplicación | [Observabilidad con CloudWatch: logs, métricas y alarmas](/curso/cloud/9) |
 | 13 | Integración | [Bases de datos relacionales con RDS (PostgreSQL real)](/curso/cloud/12) |
-| 14 | Integración | [Contenedores: ECR, ECS y comparación con Cloud Run](/curso/cloud/13) |
-| 15 | Integración | [Infraestructura como código con CloudFormation](/curso/cloud/14) |
-| 16 | Integración | [Orquestación de flujos con Step Functions](/curso/cloud/15) |
-| 17 | Experto | [Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado](/curso/cloud/16) |
-| 18 | Experto | [Autenticación de usuarios con Cognito](/curso/cloud/17) |
-| 19 | Experto | [Analítica de datos con Athena y Glue](/curso/cloud/18) |
-| 20 | Experto | [IA y servicios especializados: Bedrock, Textract y Transcribe](/curso/cloud/19) |
-| 21 | Integración | [Cómputo elástico con EC2 y Auto Scaling](/curso/cloud/20) |
-| 22 | Integración | [Balanceo de carga, CDN y DNS — ELB, CloudFront, Route53 y ACM](/curso/cloud/21) |
-| 23 | Integración | [Caché en memoria con ElastiCache](/curso/cloud/22) |
-| 24 | Experto | [CI/CD nativo de AWS con CodeBuild y CodeDeploy](/curso/cloud/23) |
-| 25 | Experto | [Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup](/curso/cloud/24) |
-| 26 | Experto | [Streaming e integración avanzada — Firehose y EventBridge Pipes](/curso/cloud/25) |
-| 27 | Experto | [APIs GraphQL con AppSync y correo transaccional con SES](/curso/cloud/26) |
-| 28 | Experto | [Bases de datos de grafos y búsqueda — Neptune y OpenSearch](/curso/cloud/27) |
-| 29 | Experto | [FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS](/curso/cloud/28) |
-| 30 | Experto | [Transferencia de archivos gestionada con Transfer Family](/curso/cloud/29) |
-| 31 | Experto | [Proyecto integrador: API multi-nube con AWS, Azure y GCP](/curso/cloud/30) |
+| 14 | Integración | [Contenedores: ECR, ECS y comparación con Cloud Run](/curso/cloud/16) |
+| 15 | Integración | [Infraestructura como código con CloudFormation](/curso/cloud/17) |
+| 16 | Integración | [Orquestación de flujos con Step Functions](/curso/cloud/18) |
+| 17 | Experto | [Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado](/curso/cloud/20) |
+| 18 | Experto | [Autenticación de usuarios con Cognito](/curso/cloud/19) |
+| 19 | Experto | [Analítica de datos con Athena y Glue](/curso/cloud/23) |
+| 20 | Experto | [IA y servicios especializados: Bedrock, Textract y Transcribe](/curso/cloud/25) |
+| 21 | Integración | [Cómputo elástico con EC2 y Auto Scaling](/curso/cloud/13) |
+| 22 | Integración | [Balanceo de carga, CDN y DNS — ELB, CloudFront, Route53 y ACM](/curso/cloud/14) |
+| 23 | Integración | [Caché en memoria con ElastiCache](/curso/cloud/15) |
+| 24 | Experto | [CI/CD nativo de AWS con CodeBuild y CodeDeploy](/curso/cloud/26) |
+| 25 | Experto | [Gobierno, configuración y continuidad — AWS Config, AppConfig y Backup](/curso/cloud/27) |
+| 26 | Experto | [Streaming e integración avanzada — Firehose y EventBridge Pipes](/curso/cloud/21) |
+| 27 | Experto | [APIs GraphQL con AppSync y correo transaccional con SES](/curso/cloud/22) |
+| 28 | Experto | [Bases de datos de grafos y búsqueda — Neptune y OpenSearch](/curso/cloud/24) |
+| 29 | Experto | [FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS](/curso/cloud/30) |
+| 30 | Experto | [Transferencia de archivos gestionada con Transfer Family](/curso/cloud/28) |
+| 31 | Experto | [Proyecto integrador: API multi-nube con AWS, Azure y GCP](/curso/cloud/35) |
 | 32 | Experto | [Arquitectura cloud resiliente: redes, landing zones y recuperación](/curso/cloud/31) |
-| 33 | Experto | [Cloud Master: plataforma, seguridad, datos y FinOps](/curso/cloud/32) |
-| 34 | Experto | [Floci oficial completo: plataforma, servicios y laboratorios](/curso/cloud/33) |
+| 33 | Experto | [Cloud Master: plataforma, seguridad, datos y FinOps](/curso/cloud/33) |
+| 34 | Experto | [Floci oficial completo: plataforma, servicios y laboratorios](/curso/cloud/2) |
+
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Cloud local multi-nube**. Crea tu espacio de trabajo con `mkdir -p ~/labs/cloud/m0 && cd ~/labs/cloud/m0` (herramientas base: AWS CLI); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
 
 ## Aprende construyendo
 
@@ -86,6 +88,9 @@ Al finalizar este tema podrás: navegar entre directorios desde la línea de com
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m0` · Archivo/entorno terminal en `~/labs/cloud/m0` · Estado previo: arrancas limpio en `~/labs/cloud/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-terminal`.
+
 > **Trampa común:** Ejecutar `mkdir` o crear archivos sin entrar primero con `cd` ni verificar con `pwd` deja los archivos dispersos en `$HOME` o en `C:\Users\tu-usuario`, rompiendo rutas relativas de scripts posteriores; además, `>` sobrescribe el contenido previo del archivo sin pedir confirmación.
 
 ```bash
@@ -145,6 +150,9 @@ Al finalizar este tema podrás: distinguir entre un servidor apagado (conexión 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m0` · Archivo/entorno `server.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m0` · Ejecución: `mkdir ejemplo-red`.
+
 > **Trampa común:** Dejar el servidor escuchando únicamente en `127.0.0.1` dentro de un contenedor Docker o confundir `curl` de PowerShell (que es un alias de `Invoke-WebRequest`) con `curl.exe`, lo que cambia las banderas y el formato de salida al inspeccionar cabeceras `-i`.
 
 ```bash
@@ -218,6 +226,9 @@ Al finalizar este tema podrás: organizar tu aprendizaje cloud en una bitácora 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m0` · Archivo/entorno `mi-ruta/bitacora.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m0` · Ejecución: `mkdir mi-ruta`.
+
 > **Trampa común:** Guardar comandos sueltos sin anotar las variables de entorno activas ni el error exacto que se corrigió; cuando repites el ejercicio días después en otra terminal sin esas variables, el comando falla y no sabes por qué antes funcionaba.
 
 ```bash
@@ -271,6 +282,9 @@ Al finalizar este tema podrás: explicar el propósito de Floci como emulador cl
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m0` · Archivo/entorno `docker-compose.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m0` · Ejecución: `docker compose up -d aws-local`.
+
 > **Trampa común:** Lanzar comandos `aws` o scripts Node.js inmediatamente después de `docker compose up -d` antes de que el contenedor termine de inicializar su servidor HTTP, o olvidar que Docker Desktop debe estar ejecutándose en segundo plano.
 
 ```bash
@@ -320,6 +334,9 @@ Al finalizar este tema podrás: identificar los servicios multi-nube emulados po
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m0` · Archivo/entorno `docker-compose.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m0` · Ejecución: `docker compose config --services`.
+
 > **Trampa común:** Asumir que el puerto `4566` responde automáticamente con la API de Azure Blob Storage o Google Cloud Storage; cada cliente o CLI debe apuntar al puerto específico asignado a su proveedor en el archivo Compose.
 
 ```bash
@@ -362,6 +379,9 @@ Al finalizar este tema podrás: distinguir qué comportamientos valida fielmente
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m0` · Archivo/entorno `mi-ruta/bitacora.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m0` · Ejecución: `curl -i http://localhost:4566/_floci/health`.
+
 > **Trampa común:** Dar por probada la seguridad IAM o los tiempos de respuesta bajo carga porque el flujo pasó contra `localhost:4566`; en local muchas validaciones de permisos o cuotas son permisivas por defecto.
 
 ```bash
@@ -410,6 +430,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m0` · Archivo/entorno `src/study-log.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/cloud/m0` · Ejecución: `mkdir -p academia-cloud/src && cd academia-cloud`.
+
 > **Trampa común:** Ejecutar comandos `aws` sin pasar `--endpoint-url http://localhost:4566` (ni tener `AWS_ENDPOINT_URL` exportado), lo que intenta conectarse a AWS real y falla con `InvalidClientTokenId` o toca recursos equivocados si hay un perfil real configurado.
 
 ```bash
@@ -470,6 +493,9 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m0` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/cloud/m0` · Ejecución: `export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1`.
+
 > **Trampa común:** Crear recursos en una región distinta a la configurada en `AWS_DEFAULT_REGION` y luego creer que "desaparecieron" porque las consultas posteriores apuntan a otra región, o no considerar que los precios y servicios disponibles varían de una región a otra.
 
 ```markdown
@@ -501,3 +527,5 @@ Con las variables `AWS_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KE
 **Respuesta esperada:** La CLI devuelve los nombres de zonas de disponibilidad (por ejemplo `sa-east-1a sa-east-1b sa-east-1c`) y tu documento de decisión justifica la región elegida con mínimo 2 AZs para alta disponibilidad.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Docker, AWS CLI, Python y Node.js instalados y verificados; variables de entorno configuradas* en `~/labs/cloud/m0`. En el [Módulo 1: Laboratorio Floci](/curso/cloud/1) tomarás exactamente esta base para construir **Laboratorio DevOps con Floci: ejercicios verificables**.

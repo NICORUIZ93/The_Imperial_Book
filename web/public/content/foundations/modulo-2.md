@@ -31,6 +31,8 @@ El Módulo 1 completo: variables y tipos, condiciones y bucles (`if`, `for`, `wh
 `return`, excepciones con `throw`, `try`/`catch` y `assert`, y clases con constructor y `record`. Cada término nuevo de este
 módulo se define en el tema donde aparece por primera vez.
 
+> **De dónde venimos:** En el [Módulo 1: Lógica y programación](/curso/foundations/1) cerraste *Calculadora de presupuesto por consola, dividida en funciones, validada con una tabla de casos y documentada*. Ahora abres `~/labs/foundations/m2` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Estructuras de datos, algoritmos y complejidad**.
+
 ## Aprende construyendo
 
 ### Tema 1: Elegir estructuras según las operaciones · Básico · 50 min
@@ -278,6 +280,9 @@ Respuesta: un conjunto. Solo importa la pertenencia (`visitadas.contains(ciudad)
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m2` · Archivo/entorno `Estructuras.java` · Estado previo: arrancas limpio en `~/labs/foundations/m2` tras completar la preparación inicial del capítulo · Ejecución: `javac Estructuras.java && java Estructuras`.
+
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/estructuras` y entra con `cd ~/labs/estructuras`.
@@ -548,6 +553,9 @@ Respuesta: `deshacer = [A]` y `rehacer = [C, B]`. Sale `B` de la cima de deshace
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m2` · Archivo/entorno `Deshacer.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m2` · Ejecución: `javac Deshacer.java && java Deshacer`.
+
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/pila-cola` y entra con `cd ~/labs/pila-cola`.
@@ -922,6 +930,9 @@ Respuesta: porque cada comparación descarta la mitad del rango, no un solo elem
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m2` · Archivo/entorno `Resultado.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m2` · Ejecución: `javac Resultado.java && java Resultado`.
+
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/busqueda` y entra con `cd ~/labs/busqueda`.
@@ -1493,6 +1504,9 @@ Respuesta: 12. Duplicar `n` agrega solo una división a la mitad.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m2` · Archivo/entorno `ContarOperaciones.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m2` · Ejecución: `javac ContarOperaciones.java && java ContarOperaciones`.
+
+
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/complejidad` y entra con `cd ~/labs/complejidad`.
 
@@ -1835,6 +1849,9 @@ Respuesta: raíz `40`; hojas `10` y `60`; altura 3, por el camino `40 → 20 →
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m2` · Archivo/entorno `BstDegenerado.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/foundations/m2` · Ejecución: `javac BstDegenerado.java && java BstDegenerado`.
+
 
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/arboles` y entra con `cd ~/labs/arboles`.
@@ -2186,6 +2203,9 @@ Respuesta: `2.5`. En promedio cada cubeta guarda 2,5 elementos; ya conviene agra
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m2` · Archivo/entorno `Colisiones.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/foundations/m2` · Ejecución: `javac Colisiones.java && java Colisiones`.
+
+
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/hash` y entra con `cd ~/labs/hash`.
 
@@ -2500,6 +2520,9 @@ Respuesta: `[Deposito, E]`, con un solo tramo. BFS la encuentra en el primer niv
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m2` · Archivo/entorno `RutaCorta.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/foundations/m2` · Ejecución: `javac RutaCorta.java && java RutaCorta`.
+
+
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/grafos` y entra con `cd ~/labs/grafos`.
 
@@ -2785,6 +2808,9 @@ Respuesta: programación dinámica da 3 (`4 + 4 + 4`); voraz da 4 (`5 + 5 + 1 + 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m2` · Archivo/entorno `Fibonacci.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/foundations/m2` · Ejecución: `javac Fibonacci.java && java Fibonacci`.
+
+
 #### Paso 1 · Prepara la carpeta
 Crea `~/labs/dinamica` y entra con `cd ~/labs/dinamica`.
 
@@ -3005,3 +3031,5 @@ Un `README.md` con la tabla de decisiones, la salida de tu ejecución con dos ta
 palabras, de por qué cada tiempo creció como creció. Declara tu versión de Java (`java -version`) y tu sistema operativo.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Gestor de inventario con estructuras justificadas, búsquedas comparadas, persistencia en CSV y análisis reproducible* en `~/labs/foundations/m2`. En el [Módulo 3: Web y redes](/curso/foundations/3) tomarás exactamente esta base para construir **Fundamentos de web, redes y accesibilidad**.

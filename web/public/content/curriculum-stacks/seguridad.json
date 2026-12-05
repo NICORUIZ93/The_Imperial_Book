@@ -6,59 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Activos, amenazas, riesgos y límites de confianza",
+     "title": "Confidencialidad, integridad, disponibilidad (CIA) y límites de confianza",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-activos-amenazas-riesgos-y-limites-de-confianza"
+      "fragment": "tema-1-confidencialidad-integridad-disponibilidad-cia-y-limites-de-confianza"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Identidad, contraseñas, sesiones y autorización",
+     "title": "Modelado de amenazas práctico con STRIDE y diagramas de flujo de datos",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-identidad-contrasenas-sesiones-y-autorizacion"
+      "fragment": "tema-2-modelado-de-amenazas-practico-con-stride-y-diagramas-de-flujo-de-datos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Criptografía aplicada, TLS, claves y secretos",
+     "title": "Cómo viaja HTTP frente a HTTPS: TLS, certificados y verificación con curl y OpenSSL",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-criptografia-aplicada-tls-claves-y-secretos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Validación, vulnerabilidades web, privacidad y respuesta",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-validacion-vulnerabilidades-web-privacidad-y-respuesta"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Ingeniería social, phishing y respuesta: analizar el correo, no solo mirarlo",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-ingenieria-social-phishing-y-respuesta-analizar-el-correo-no-solo-mirarlo"
+      "fragment": "tema-3-como-viaja-http-frente-a-https-tls-certificados-y-verificacion-con-curl-y-openssl"
      },
      "sources": [],
      "courseSources": []
@@ -69,70 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Dependencias vulnerables: análisis de composición y la puerta del pipeline",
+     "title": "Hashing lento con sal (Argon2id y scrypt) frente a cifrado y hashes rápidos",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-dependencias-vulnerables-analisis-de-composicion-y-la-puerta-del-pipeline"
+      "fragment": "tema-1-hashing-lento-con-sal-argon2id-y-scrypt-frente-a-cifrado-y-hashes-rapidos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Secretos de configuración: cifrado de sobre, manipulación y rotación",
+     "title": "Sesiones con estado en servidor vs tokens firmados y ciclo de vida del login",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-secretos-de-configuracion-cifrado-de-sobre-manipulacion-y-rotacion"
+      "fragment": "tema-2-sesiones-con-estado-en-servidor-vs-tokens-firmados-y-ciclo-de-vida-del-login"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Menor privilegio en CI/CD: permisos del token, acciones fijadas y entradas no confiables",
+     "title": "Cookies endurecidas: `HttpOnly`, `Secure`, `SameSite` y prefijo `__Host-`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-menor-privilegio-en-ci-cd-permisos-del-token-acciones-fijadas-y-entradas-no-confiables"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "SBOM e integridad de artefactos: qué hay adentro y si alguien lo cambió",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 4,
-      "fragment": "tema-4-sbom-e-integridad-de-artefactos-que-hay-adentro-y-si-alguien-lo-cambio"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "SAST y DAST: buscar defectos en el código y en el servicio en ejecución",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 5,
-      "fragment": "tema-5-sast-y-dast-buscar-defectos-en-el-codigo-y-en-el-servicio-en-ejecucion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Reconocimiento de tu propio laboratorio: puertos, estados y banners",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 6,
-      "fragment": "tema-6-reconocimiento-de-tu-propio-laboratorio-puertos-estados-y-banners"
+      "fragment": "tema-3-cookies-endurecidas-httponly-secure-samesite-y-prefijo-host"
      },
      "sources": [],
      "courseSources": []
@@ -146,34 +91,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "OAuth 2.1, OpenID Connect (OIDC) y flujo con PKCE",
+     "title": "Inyección SQL (SQLi) y consultas parametrizadas frente a concatenación de texto",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-oauth-2-1-openid-connect-oidc-y-flujo-con-pkce"
+      "fragment": "tema-1-inyeccion-sql-sqli-y-consultas-parametrizadas-frente-a-concatenacion-de-texto"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Almacenamiento de tokens, cookies endurecidas y rotación de Refresh Tokens",
+     "title": "Inyección de comandos en shell y escape seguro de argumentos de proceso",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-almacenamiento-de-tokens-cookies-endurecidas-y-rotacion-de-refresh-tokens"
+      "fragment": "tema-2-inyeccion-de-comandos-en-shell-y-escape-seguro-de-argumentos-de-proceso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Validación estricta de JWT, `alg=none` y rotación de llaves JWKS",
+     "title": "Cross-Site Scripting (XSS) reflejado, almacenado y escapado contextual en DOM",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-validacion-estricta-de-jwt-alg-none-y-rotacion-de-llaves-jwks"
+      "fragment": "tema-3-cross-site-scripting-xss-reflejado-almacenado-y-escapado-contextual-en-dom"
      },
      "sources": [],
      "courseSources": []
@@ -187,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Autorización RBAC/ABAC y erradicación de IDOR / BOLA",
+     "title": "Cross-Site Request Forgery (CSRF): tokens anti-CSRF y defensa con `SameSite`",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-autorizacion-rbac-abac-y-erradicacion-de-idor-bola"
+      "fragment": "tema-1-cross-site-request-forgery-csrf-tokens-anti-csrf-y-defensa-con-samesite"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Prevención de SSRF, Mass Assignment y validación de límites",
+     "title": "Política del mismo origen (SOP) y CORS bien configurado sin comodines peligrosos",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-prevencion-de-ssrf-mass-assignment-y-validacion-de-limites"
+      "fragment": "tema-2-politica-del-mismo-origen-sop-y-cors-bien-configurado-sin-comodines-peligrosos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Rate Limiting, cabeceras HTTP defensivas y Content Security Policy",
+     "title": "Cabeceras defensivas en producción: HSTS, `X-Content-Type-Options` y CSP con nonce",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-rate-limiting-cabeceras-http-defensivas-y-content-security-policy"
+      "fragment": "tema-3-cabeceras-defensivas-en-produccion-hsts-x-content-type-options-y-csp-con-nonce"
      },
      "sources": [],
      "courseSources": []
@@ -228,34 +173,157 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Envelope Encryption, KMS y rotación sin downtime",
+     "title": "OAuth 2.1 y OpenID Connect (OIDC): roles, flujo Authorization Code y parámetro `state`",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-envelope-encryption-kms-y-rotacion-sin-downtime"
+      "fragment": "tema-1-oauth-2-1-y-openid-connect-oidc-roles-flujo-authorization-code-y-parametro-state"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Zero Trust, identidad de carga de trabajo y mTLS",
+     "title": "PKCE con S256 (`code_verifier` y `code_challenge`) contra interceptación de códigos",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-zero-trust-identidad-de-carga-de-trabajo-y-mtls"
+      "fragment": "tema-2-pkce-con-s256-code-verifier-y-code-challenge-contra-interceptacion-de-codigos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Detección, contención y respuesta a incidentes de seguridad",
+     "title": "Validación estricta de JWT: firma asimétrica (JWKS), `alg`, `iss`, `aud` y `exp`",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-deteccion-contencion-y-respuesta-a-incidentes-de-seguridad"
+      "fragment": "tema-3-validacion-estricta-de-jwt-firma-asimetrica-jwks-alg-iss-aud-y-exp"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Autorización granular (RBAC y ABAC) y erradicación de BOLA/IDOR en consultas",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-autorizacion-granular-rbac-y-abac-y-erradicacion-de-bola-idor-en-consultas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Protección contra Mass Assignment y validación estricta de esquemas de entrada",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-proteccion-contra-mass-assignment-y-validacion-estricta-de-esquemas-de-entrada"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Prevención de SSRF hacia redes privadas y metadatos cloud (`169.254.169.254`)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-prevencion-de-ssrf-hacia-redes-privadas-y-metadatos-cloud-169-254-169-254"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Cifrado autenticado AES-256-GCM y contexto AAD para evitar intercambio de registros",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-cifrado-autenticado-aes-256-gcm-y-contexto-aad-para-evitar-intercambio-de-registros"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Envelope Encryption (KEK y DEK) y rotación limpia de claves sin re-cifrar todo",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-envelope-encryption-kek-y-dek-y-rotacion-limpia-de-claves-sin-re-cifrar-todo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Zero Trust en red interna: autenticación mutua mTLS y detección de secretos en Git",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-zero-trust-en-red-interna-autenticacion-mutua-mtls-y-deteccion-de-secretos-en-git"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Seguridad de la cadena de suministro: SBOM CycloneDX, escaneo SCA/Trivy y lockfiles",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-seguridad-de-la-cadena-de-suministro-sbom-cyclonedx-escaneo-sca-trivy-y-lockfiles"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Rate limiting (Token Bucket), validación de payloads y hardening operativo de APIs",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-rate-limiting-token-bucket-validacion-de-payloads-y-hardening-operativo-de-apis"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Respuesta a incidentes, logs de auditoría sin secretos y checklist OWASP ASVS",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-respuesta-a-incidentes-logs-de-auditoria-sin-secretos-y-checklist-owasp-asvs"
      },
      "sources": [],
      "courseSources": []

@@ -1,23 +1,39 @@
-# Módulo 5: APIs con API Gateway
+# Módulo 5: Almacenamiento en la nube con S3
+
+> **De dónde venimos:** En el [Módulo 4: IAM](/curso/cloud/4) cerraste *Usuario con permisos mínimos (solo lectura sobre un bucket) verificados con simulate-principal-policy*. Ahora abres `~/labs/cloud/m5` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Almacenamiento en la nube con S3**.
 
 ## Aprende construyendo
 
-### Tema 1: Qué es API Gateway y tipos de API — REST, HTTP, WebSocket · Avanzado · 35 min
+### Tema 1: Objetos, buckets y su nomenclatura · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: diferenciar APIs REST, HTTP y WebSocket en API Gateway y crear el contenedor inicial de la API REST para exponer `confirmar-entrega` como endpoint HTTP. Prerrequisitos: Módulo 5 completo.
+Al finalizar este tema podrás: crear un bucket S3 con nomenclatura válida, almacenar un objeto desde cero y verificar su integridad local. Prerrequisitos: Docker y AWS CLI; verifica `aws --version`.
 
-> **Problema real:** Elegir una API REST completa cuando solo necesitas un proxy HTTP ligero hacia Lambda o intentar hacer streaming bidireccional sobre REST en lugar de WebSocket dispara costos innecesarios o obliga a implementar *polling* ineficiente desde el cliente.
+> **Problema real:** En AWS real, los nombres de buckets S3 son globales entre todas las cuentas del mundo; usar nombres genéricos como `imagenes` o `backups` falla con `BucketAlreadyExists`, y subir objetos a un bucket inexistente o mal nombrado rompe pipelines de despliegue con `NoSuchBucket`.
 
-> **Modelo mental:** API Gateway funciona como la puerta de entrada gestionada frente a tus backends: termina conexiones TLS, enruta peticiones por método y ruta, aplica límites de tráfico (*throttling*) y traduce peticiones web en eventos hacia Lambda u otros servicios.
+> **Modelo mental:** S3 no es un sistema de archivos jerárquico con carpetas reales, sino un almacén plano clave-valor distribuido: el bucket es el contenedor raíz global y la clave (`fotos/2024/viaje.jpg`) es el identificador único del objeto donde las `/` son solo un prefijo visual.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    B["Bucket: mi-bucket"]
+    B --> K1["hola.txt"] --> O1["objeto A"]
+    B --> K2["fotos/2024/viaje.jpg"] --> O2["objeto B"]
+    B --> K3["fotos/2024/playa.jpg"] --> O3["objeto C"]
+    B --> K4["backups/db.sql"] --> O4["objeto D"]
+```
+
+1. **Contenedor plano de objetos:** El bucket `mi-bucket` actúa como un espacio de nombres plano donde cada clave (`hola.txt`, `fotos/2024/viaje.jpg`, `backups/db.sql`) apunta directamente a su objeto binario.
+2. **Prefijos en lugar de carpetas reales:** Aunque `fotos/2024/viaje.jpg` y `fotos/2024/playa.jpg` se vean agrupados visualmente, S3 no crea directorios físicos; las barras `/` son solo caracteres dentro de la clave que permiten filtrar por prefijo.
+3. **Causa y efecto en diseño:** Porque el acceso se resuelve por clave completa (y no recorriendo un árbol de inodos), S3 escala a millones de objetos en un mismo bucket sin degradar el rendimiento de búsqueda.
 
 #### Glosario del tema
-- **REST API (v1):** Modalidad completa de API Gateway con soporte para modelos de validación JSON Schema, plantillas VTL, llaves de API y caché por stage.
-- **HTTP API (v2):** Alternativa optimizada más económica y de menor latencia para integraciones proxy directas con Lambda o backends HTTP con autenticación JWT/OIDC.
-- **WebSocket API:** Canal bidireccional persistente basado en rutas de conexión (`$connect`, `$disconnect`, `$default`) para chats o notificaciones en tiempo real.
+- **Bucket:** Contenedor lógico raíz de S3 cuyo nombre debe ser globalmente único, en minúsculas, sin espacios ni guiones bajos (`_`).
+- **Objeto:** Unidad básica almacenada en S3 compuesta por los bytes del archivo, su clave única y sus metadatos asociados.
+- **Prefijo:** Porción inicial de una clave separada por `/` (como `envio-4471/`) que simula carpetas para filtrar y organizar listados.
 
 </details>
 
@@ -25,47 +41,87 @@ Al finalizar este tema podrás: diferenciar APIs REST, HTTP y WebSocket en API G
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-> **Trampa común:** Confundir los comandos de `aws apigateway` (para REST API v1) con `aws apigatewayv2` (para HTTP y WebSocket APIs); los IDs generados no son intercambiables entre ambos CLI subcommands.
 
-```
-┌─────────────┐        ┌───────────────────────┐        ┌──────────────┐
-│  Cliente HTTP  │ ────▶ │      API Gateway         │ ────▶ │   Lambda        │
-│ (navegador,     │◀──── │  (REST / HTTP / WebSocket)│◀──── │  (tu backend)   │
-│  app móvil, etc)│        └───────────────────────┘        └──────────────┘
-└─────────────┘
-   REST/HTTP: petición → respuesta, conexión termina
-   WebSocket: conexión persistente, datos en ambas direcciones en cualquier momento
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m5` · Archivo/entorno `backups/db.sql` · Estado previo: arrancas limpio en `~/labs/cloud/m5` tras completar la preparación inicial del capítulo · Ejecución: `aws s3 cp entrega-001.jpg s3://pruebas-entrega-inexistente/envio-4471/entrega-001.jpg`.
+
+> **Trampa común:** Nombrar un bucket con mayúsculas o guiones bajos (`Pruebas_Entrega`) o intentar `aws s3 cp` sin crear primero el bucket provoca `InvalidBucketName` o `NoSuchBucket`; además, olvidar `--endpoint-url` o `eval $(floci env)` envía la petición a AWS real.
+
+```error-output
+An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist
 ```
 
 ```bash
-API_ID=$(aws apigateway create-rest-api --name "API RutaFlow" --query id --output text)
-ROOT_ID=$(aws apigateway get-resources --rest-api-id "$API_ID" --query 'items[0].id' --output text)
-echo "API_ID=$API_ID ROOT_ID=$ROOT_ID"
+# ❌ INCORRECTO: bucket no existe
+aws s3 cp entrega-001.jpg s3://pruebas-entrega-inexistente/envio-4471/entrega-001.jpg
+# NoSuchBucket error
+
+# ✅ CORRECTO: crear bucket primero
+aws s3 mb s3://pruebas-entrega  # make bucket
+aws s3 cp entrega-001.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg
+```
+
+```bash
+# 1. Revisar si bucket existe
+aws s3 ls | grep pruebas-entrega
+
+# 2. Si no existe, crearlo
+aws s3 mb s3://pruebas-entrega
+
+# 3. Luego sí, subir
+aws s3 cp entrega-001.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg
+```
+
+```bash
+mkdir ejemplo-s3 && cd ejemplo-s3
+printf 'entrega 001 firmada\n' > entrega-001.txt
+aws s3 mb s3://pruebas-entrega
+aws s3 cp entrega-001.txt s3://pruebas-entrega/envio-4471/entrega-001.txt
+aws s3 ls s3://pruebas-entrega/envio-4471/
+aws s3 cp s3://pruebas-entrega/envio-4471/entrega-001.txt descargada.txt
+diff entrega-001.txt descargada.txt && echo "contenido idéntico"
 ```
 
 #### Ejercicio verificable 1
-Lista las APIs REST registradas con `aws apigateway get-rest-apis --query "items[?id=='$API_ID'].{id:id,name:name}"` para confirmar el `API_ID` y el `ROOT_ID` obtenidos.
+Crea un bucket nuevo con nombre válido `evidencias-rutaflow-01`, sube el archivo `entrega-001.txt` bajo la clave `ruta-norte/entrega-001.txt`, descárgalo con otro nombre y comprueba que los bytes coinciden exactamente.
 
-**Respuesta esperada:** La CLI devuelve un JSON con el `id` coincidente con `$API_ID` y `"name": "API RutaFlow"`, y `ROOT_ID` corresponde al recurso raíz `/`.
+**Respuesta esperada:** `aws s3 ls s3://evidencias-rutaflow-01/ruta-norte/` lista `entrega-001.txt` y `diff entrega-001.txt ...` termina con código de salida `0` imprimiendo `contenido idéntico`.
 
 </details>
 
-### Tema 2: Recursos, métodos y stages · Avanzado · 35 min
+### Tema 2: Claves y metadatos · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: estructurar recursos y métodos HTTP en API Gateway, crear el recurso `/entregas` con su método `POST` y comprender por qué API Gateway necesita permiso explícito en la política de recursos de Lambda para invocarla. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: subir un objeto con metadatos del sistema y personalizados, inspeccionarlos sin descargar el cuerpo y comprender por qué el `Content-Type` determina cómo lo interpretan navegadores y clientes. Prerrequisitos: Módulo 1 (`floci start`, `eval $(floci env)`).
 
-> **Problema real:** Configurar una integración entre API Gateway y Lambda olvidando agregar el permiso `lambda:InvokeFunction` para el principal `apigateway.amazonaws.com` hace que cada llamada HTTP del cliente falle con `500` o `403` por falta de autorización entre servicios.
+> **Problema real:** Subir imágenes, PDFs o paquetes CSS/JS a S3 sin fijar `--content-type` hace que queden registrados como `binary/octet-stream` o un tipo genérico; al abrirlos en el navegador del cliente, en lugar de mostrarse en pantalla se descargan como archivo desconocido.
 
-> **Modelo mental:** Una API REST se organiza como un árbol de rutas (recursos padre e hijo a partir de `ROOT_ID`) donde cada nodo soporta métodos HTTP (`GET`, `POST`, `PUT`, `DELETE`) y cada ruta desplegada exige tanto enrutamiento en API Gateway como permiso de invocación otorgado en el lado de la función Lambda.
+> **Modelo mental:** Cada objeto S3 viaja acompañado de un diccionario de cabeceras HTTP inmutables tras la subida: metadatos gestionados por el sistema (`Content-Type`, `ETag`, `Content-Length`) y metadatos de usuario con prefijo `x-amz-meta-*` consultables con una petición `HEAD`.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    O["Objeto con clave &quot;facturas/2024/factura-001.pdf&quot;"]
+    O --> SYS["Metadatos del sistema\n(S3 los gestiona)"]
+    SYS --> S1["Content-Type: application/pdf"]
+    SYS --> S2["Content-Length: 245678"]
+    SYS --> S3E["ETag: &quot;9bd8a...&quot;"]
+    SYS --> S4["Last-Modified: 2026-03-10T14:22:00Z"]
+    O --> CUS["Metadatos personalizados\n(tú los defines)"]
+    CUS --> C1["x-amz-meta-usuario-id: u-4471"]
+    CUS --> C2["x-amz-meta-categoria: factura"]
+```
+
+1. **Metadatos del sistema gestionados por S3:** Al subir `facturas/2024/factura-001.pdf`, S3 registra automáticamente `Content-Type`, `Content-Length`, `ETag` (huella de integridad) y `Last-Modified` para que navegadores, cachés y clientes sepan cómo interpretar y validar el objeto.
+2. **Metadatos personalizados definidos por ti:** En la misma subida puedes adjuntar pares clave-valor con el prefijo `x-amz-meta-` (como `usuario-id` o `categoria`), que S3 almacena junto al objeto y devuelve en una consulta ligera `head-object`.
+3. **Impacto práctico:** Puedes inspeccionar a quién pertenece la factura o verificar si cambió (`ETag`) sin descargar los 245 KB del PDF, y si necesitas cambiar un metadato personalizado deberás sobrescribir o copiar el objeto sobre sí mismo.
 
 #### Glosario del tema
-- **Recurso (`create-resource`):** Segmento de ruta URL (por ejemplo `/entregas` o `{id}`) anidado bajo el recurso raíz `/` u otro recurso padre.
-- **Método (`put-method`):** Verbo HTTP (`POST`, `GET`, etc.) habilitado sobre un recurso junto con su tipo de autorización (`NONE`, `AWS_IAM`, `COGNITO_USER_POOLS`).
-- **Política basada en recursos (`add-permission`):** Regla adjunta directamente a la función Lambda que autoriza a un servicio específico (`apigateway.amazonaws.com`) y `source-arn` a invocarla.
+- **`Content-Type`:** Cabecera MIME (`image/jpeg`, `application/pdf`, `application/json`) que indica al cliente HTTP cómo interpretar los bytes del objeto.
+- **Metadatos `x-amz-meta-*`:** Pares clave-valor definidos por la aplicación al subir el objeto para adjuntar contexto de negocio (como ID de envío o conductor).
+- **`head-object`:** Operación de bajo costo que devuelve exclusivamente los metadatos del objeto sin transferir su contenido binario.
 
 </details>
 
@@ -73,255 +129,439 @@ Al finalizar este tema podrás: estructurar recursos y métodos HTTP en API Gate
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-> **Trampa común:** Olvidar el método `OPTIONS` y las cabeceras `Access-Control-Allow-*` cuando un frontend web en navegador llama al endpoint (fallo CORS preflight), o definir mal el `source-arn` en `add-permission` bloqueando la invocación en otro stage o método.
 
-```error-output
-User: arn:aws:apigateway:us-east-1:000000000000:invoke-api is not authorized to perform: lambda:InvokeFunction on resource: arn:aws:lambda:us-east-1:000000000000:function:confirmar-entrega
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m5` · Archivo/entorno `manifiesto.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m5` · Ejecución: `aws s3 mb s3://pruebas-entrega`.
+
+> **Trampa común:** Intentar modificar los metadatos de un objeto existente sin volver a copiarlo/subirlo (`put-object` o `copy-object --metadata-directive REPLACE`), o buscar claves personalizadas esperando mayúsculas cuando S3 normaliza los nombres de metadatos a minúsculas (`envioid`).
+
+```bash
+aws s3 mb s3://pruebas-entrega
+echo "contenido-simulado-de-foto" > entrega-001.jpg
+aws s3 cp entrega-001.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg \
+  --content-type image/jpeg --metadata conductor=c-891,envioId=4471
+aws s3api head-object --bucket pruebas-entrega --key envio-4471/entrega-001.jpg
 ```
 
 ```bash
-# ❌ INCORRECTO: Integración sin permiso
-aws apigateway put-integration --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" \
-  --http-method POST --type AWS_PROXY --integration-http-method POST \
-  --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/.../confirmar-entrega/invocations
-
-# Ahora invocas POST /entregas → 403 Forbidden (sin permiso)
-
-# ✅ CORRECTO: Agregar permiso PRIMERO
-aws lambda add-permission --function-name confirmar-entrega \
-  --statement-id apigw-entregas \
-  --action lambda:InvokeFunction \
-  --principal apigateway.amazonaws.com \
-  --source-arn "arn:aws:execute-api:us-east-1:000000000000:$API_ID/*/POST/entregas"
-
-# LUEGO de add-permission, la integración funciona
-```
-
-```bash
-aws lambda get-policy --function-name confirmar-entrega
-```
-
-```
-API: "Sistema de Tareas"
-├── /tareas
-│    ├── GET    → listar todas las tareas
-│    └── POST   → crear una tarea nueva
-└── /tareas/{id}
-     ├── GET    → obtener una tarea específica
-     ├── PUT    → actualizar una tarea específica
-     └── DELETE → eliminar una tarea específica
-
-Desplegado en stages:
-  /dev/tareas   → apunta a Lambda de desarrollo
-  /prod/tareas  → apunta a Lambda de producción
-```
-
-```bash
-ENTREGAS_ID=$(aws apigateway create-resource --rest-api-id "$API_ID" --parent-id "$ROOT_ID" --path-part entregas --query id --output text)
-aws apigateway put-method --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST --authorization-type NONE
+aws s3 cp entrega-001.jpg s3://pruebas-entrega/envio-4471/entrega-001-sin-tipo.jpg
+aws s3api head-object --bucket pruebas-entrega --key envio-4471/entrega-001-sin-tipo.jpg
 ```
 
 #### Ejercicio verificable 2
-Inspecciona los recursos registrados en tu API con `aws apigateway get-resources --rest-api-id "$API_ID"` y verifica que `/entregas` tiene configurado `POST` con `aws apigateway get-method --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST`.
+Sube un archivo JSON llamado `manifiesto.json` a `s3://pruebas-entrega/envio-4471/manifiesto.json` especificando `--content-type application/json` y el metadato `--metadata origen=bodega-norte`, y consulta sus cabeceras con `head-object`.
 
-**Respuesta esperada:** `get-resources` lista `/` y `/entregas` con su `id` coincidiendo con `$ENTREGAS_ID`, y `get-method` muestra `"httpMethod": "POST"` y `"authorizationType": "NONE"`.
+**Respuesta esperada:** La salida JSON de `aws s3api head-object` muestra `"ContentType": "application/json"` y dentro de `"Metadata"` aparece `"origen": "bodega-norte"`.
 
 </details>
 
-### Tema 3: Integración con Lambda (proxy) · Avanzado · 35 min
+### Tema 3: Versionado y ciclo de vida · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-![App serverless: API Gateway invoca Lambda, que escribe en DynamoDB, mientras los estáticos salen de la CDN](content/figures/animados/serverless-aws.svg)
+#### Objetivos
+Al finalizar este tema podrás: activar el versionado en un bucket S3, listar el historial de versiones de una clave y recuperar una versión anterior reemplazada o marcada como eliminada por error. Prerrequisitos: Tema 2 completo (el bucket `pruebas-entrega` ya existe).
 
-*Figura animada. La función solo existe, y se cobra, mientras atiende la petición.*
+> **Problema real:** Un script de despliegue o un operador sobrescribe por error un archivo de configuración o borra evidencias legales de entrega; sin versionado activo, la versión previa desaparece instantáneamente y no hay punto de restauración.
+
+> **Modelo mental:** Con versionado activo, cada clave se convierte en una pila cronológica de versiones inmutables con su `VersionId`: subir no destruye lo anterior sino que apila una versión nueva al frente, y borrar simplemente apila un marcador de borrado (`DeleteMarker`) que oculta las versiones previas hasta que lo retiras.
+
+#### LA ANALOGÍA
+Versionar es conservar cada edición con su propio identificador, no sobrescribir la historia.
+
+**Conceptos clave:** versionado, ID de versión, marcador de borrado (delete marker), reglas de ciclo de vida (lifecycle rules).
+
+**Definición.** Por defecto, al subir un objeto bajo una clave ya existente, S3 sobrescribe el contenido anterior sin conservar rastro: la versión previa se pierde de forma irrecuperable. El versionado modifica este comportamiento: una vez activado sobre un bucket, cada subida a una clave existente conserva ambas versiones —la anterior y la nueva—, identificadas cada una por un ID de versión único, en lugar de sobrescribir. El mecanismo permite listar el historial completo de versiones de una clave, recuperar cualquier versión anterior, o restaurar una versión antigua como versión "actual" mediante una nueva subida.
+
+Con el versionado activo, eliminar un objeto tampoco lo elimina físicamente de forma inmediata: S3 inserta un marcador de borrado (*delete marker*) como versión más reciente de esa clave. El objeto deja de aparecer en un listado estándar —el marcador oculta las versiones anteriores en las operaciones habituales—, pero el contenido real permanece almacenado y es recuperable eliminando ese marcador. Este mecanismo añade una capa de protección frente a borrados accidentales, con dos implicaciones directas: el versionado, una vez activado sobre un bucket, no admite desactivación completa —únicamente suspensión—, y un bucket versionado incrementa su consumo de almacenamiento al conservar cada versión histórica.
+
+El ciclo de vida (*lifecycle*) de un objeto se gestiona mediante reglas que S3 aplica automáticamente con el transcurso del tiempo, sin intervención manual. Una regla de ciclo de vida puede, por ejemplo, trasladar objetos con más de 30 días de antigüedad a una capa de almacenamiento de coste reducido para acceso infrecuente, eliminar versiones con más de 90 días de antigüedad, o retirar marcadores de borrado huérfanos. Estas reglas se definen sobre un bucket completo o sobre un prefijo de claves específico —por ejemplo, únicamente `logs/`— y se evalúan de forma asíncrona en segundo plano por el propio servicio.
+
+La combinación de versionado con reglas de ciclo de vida constituye un patrón habitual en producción: el versionado protege frente a sobrescrituras y borrados accidentales, mientras que una regla de ciclo de vida asociada elimina automáticamente versiones que superan cierta antigüedad, acotando el crecimiento del coste de almacenamiento que implicaría conservar indefinidamente cada versión histórica.
+
+**¿Por qué es importante?** El versionado constituye la defensa más simple y efectiva frente al error operativo más frecuente al trabajar con almacenamiento: la sobrescritura o eliminación accidental del archivo equivocado. Todo bucket que almacene datos cuya pérdida resulte inaceptable —copias de seguridad, documentos de usuario, artefactos de código empaquetado— debería, como práctica estándar de la industria, tener el versionado activo desde su creación.
+
+**Diagrama:**
+
+```mermaid
+flowchart LR
+    subgraph K["Clave: informe.pdf — versionado ACTIVO"]
+        S1["Subida 1"] --> V1["versión v1\n(contenido A)"]
+        V1 --> S2["Subida 2"] --> V2["versión v2\n(contenido B)\n← versión actual"]
+        V2 --> BR["Borrado"] --> DM["marcador de borrado\n← versión actual\n(oculta v1 y v2 del listado normal)"]
+    end
+```
+
+v1 y v2 siguen existiendo y son recuperables eliminando el marcador de borrado.
+
+En el proyecto integrador RutaFlow puedes declarar este mismo comportamiento en código, no solo
+ejecutarlo por CLI: escribe en tu propio `template.yaml` el bucket `PruebasEntrega` con
+`VersioningConfiguration: { Status: Enabled }`. Así, cualquier entorno desplegado desde esa
+plantilla nace con el versionado activo que acabás de probar a mano.
+
+#### CÓMO FUNCIONA
+
+1. **Historial inmutable por subida:** Con el versionado activo sobre la clave `informe.pdf`, la primera subida crea `v1` (contenido A) y la segunda no la destruye, sino que añade `v2` (contenido B) como versión actual.
+2. **Borrado reversible mediante marcador:** Al ejecutar un borrado sin `VersionId`, S3 inserta un *delete marker* encima de `v2`; un listado o `get-object` normal devuelve `404`, pero `v1` y `v2` siguen intactas y vuelven a ser visibles si eliminas ese marcador.
+3. **Control de costos con ciclo de vida:** Como cada versión histórica ocupa almacenamiento facturable, combinar el versionado con reglas de *lifecycle* garantiza recuperación ante errores humanos sin acumular versiones obsoletas indefinidamente.
+
+#### Glosario del tema
+- **`VersionId`:** Identificador único asignado por S3 a cada revisión guardada de una misma clave cuando el versionado está habilitado.
+- **Marcador de borrado (`DeleteMarker`):** Registro especial sin cuerpo que ocupa la posición más reciente tras un `delete-object`, haciendo que `get-object` sin `VersionId` responda `404`.
+- **Suspensión de versionado:** Estado que detiene la creación de nuevas versiones con ID (usa `null` para nuevas subidas), pero conserva intactas las versiones históricas ya existentes.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m5` · Archivo/entorno `template.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m5` · Ejecución: `echo "foto-correcta-envio-4471" > correcta.jpg`.
+
+> **Trampa común:** Asumir que ejecutar `aws s3 rm` sobre un bucket versionado libera espacio de almacenamiento y reduce la factura; en realidad crea un `DeleteMarker` y sigues pagando por todas las versiones anteriores hasta que una regla de ciclo de vida las expire definitivamente.
+
+```bash
+aws s3api put-bucket-versioning --bucket pruebas-entrega --versioning-configuration Status=Enabled
+echo "foto-correcta-envio-4471" > correcta.jpg
+aws s3 cp correcta.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg
+echo "foto-equivocada-de-otro-envio" > equivocada.jpg
+aws s3 cp equivocada.jpg s3://pruebas-entrega/envio-4471/entrega-001.jpg
+aws s3api list-object-versions --bucket pruebas-entrega --prefix envio-4471/entrega-001.jpg
+```
+
+```bash
+aws s3api get-object --bucket pruebas-entrega --key envio-4471/entrega-001.jpg \
+  --version-id <VersionId-de-la-correcta> recuperada.jpg
+cat recuperada.jpg
+```
+
+#### Ejercicio verificable 3
+Elimina la clave `envio-4471/entrega-001.jpg` con `aws s3 rm s3://pruebas-entrega/envio-4471/entrega-001.jpg`, verifica con `list-object-versions` que apareció un `DeleteMarker` y vuelve a descargar la versión `correcta.jpg` usando su `VersionId`.
+
+**Respuesta esperada:** `list-object-versions` incluye la sección `"DeleteMarkers"` con `IsLatest: true`, y `get-object --version-id ...` recupera el archivo con el contenido exacto `foto-correcta-envio-4471`.
+
+</details>
+
+### Tema 4: Transición entre capas de almacenamiento · Intermedio · 30 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: conectar el método `POST /entregas` con `confirmar-entrega` mediante integración `AWS_PROXY` y otorgar el permiso `lambda:InvokeFunction` necesario en la política de la función. Prerrequisitos: Tema 2 de este módulo, Módulo 5 completo.
+Al finalizar este tema podrás: configurar y verificar una regla de ciclo de vida en S3 para automatizar la transición de objetos hacia capas de almacenamiento más económicas según su antigüedad y prefijo. Prerrequisitos: Tema 3 completo.
 
-> **Problema real:** Usar integración no-proxy (`AWS`) sin plantillas VTL o devolver un payload sin `statusCode` en integración `AWS_PROXY` rompe la respuesta HTTP con `502 Bad Gateway`, dificultando leer cabeceras, query params y cuerpo original desde Lambda.
+> **Problema real:** Conservar millones de fotografías de entregas o logs históricos indefinidamente en clase `Standard` dispara la factura mensual de almacenamiento cuando el 95 % de esos archivos deja de consultarse después del primer mes.
 
-> **Modelo mental:** En `AWS_PROXY`, API Gateway actúa como un túnel transparente: empaqueta toda la petición HTTP (método, ruta, cabeceras, query string y `body` en bruto) dentro del `event` de Lambda, y espera exactamente `{ statusCode, headers, body }` de regreso para construir la respuesta HTTP al cliente.
+> **Modelo mental:** Las reglas de ciclo de vida son políticas declarativas que S3 evalúa periódicamente por prefijo o etiqueta: a medida que un objeto envejece, el servicio cambia automáticamente su clase física (de acceso frecuente a infrecuente o archivo profundo) o lo expira sin tocar el código de tu aplicación.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    D0["Día 0\nStandard\n(rápido, caro)"] --> D30["Día 30\nAcceso infrecuente\n(más barato, algo más de coste por acceso)"]
+    D30 --> D90["Día 90\nArchivo profundo\n(muy barato, recuperación en horas, no ms)"]
+```
+
+1. **Día 0 en Standard:** Los archivos recién creados suelen consultarse con frecuencia, por eso nacen en almacenamiento Standard con acceso en milisegundos y sin penalización por recuperación.
+2. **Día 30 a Acceso Infrecuente:** Cuando baja la probabilidad de lectura, una regla automática mueve el objeto a una clase más barata por gigabyte almacenado, a cambio de un pequeño recargo cada vez que sí se lee.
+3. **Día 90 a Archivo Profundo:** Los datos históricos o regulatorios pasan a almacenamiento frío de costo mínimo donde recuperar un objeto toma horas en vez de milisegundos, ajustando el gasto al valor operativo real de cada etapa.
+
+#### Glosario del tema
+- **Clase de almacenamiento (`StorageClass`):** Nivel tarifario y de disponibilidad de S3 (`STANDARD`, `STANDARD_IA`, `GLACIER_IR`, `DEEP_ARCHIVE`) optimizado según frecuencia de lectura.
+- **Transición (`Transitions`):** Regla que mueve automáticamente un objeto a una clase más económica al cumplirse `Days` días desde su creación.
+- **Expiración (`Expiration`):** Acción de ciclo de vida que elimina definitivamente objetos o versiones antiguas (`NoncurrentVersionExpiration`) tras un umbral de días.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m5` · Archivo/entorno `lifecycle.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m5` · Ejecución: `aws s3api get-bucket-lifecycle-configuration --bucket pruebas-entrega`.
+
+> **Trampa común:** Mover objetos muy pequeños (< 128 KB) a `STANDARD_IA` o leer frecuentemente objetos en archivo profundo; en AWS real, `STANDARD_IA` cobra un mínimo de 128 KB por objeto y 30 días de retención, además de cargos por recuperación de datos.
+
+Crea el archivo `lifecycle.json`:
+
+```json
+{
+  "Rules": [{
+    "ID": "mover-pruebas-entrega-a-infrecuente",
+    "Status": "Enabled",
+    "Filter": { "Prefix": "envio-" },
+    "Transitions": [{ "Days": 30, "StorageClass": "STANDARD_IA" }]
+  }]
+}
+```
+
+```bash
+aws s3api put-bucket-lifecycle-configuration --bucket pruebas-entrega --lifecycle-configuration file://lifecycle.json
+aws s3api get-bucket-lifecycle-configuration --bucket pruebas-entrega
+```
+
+#### Ejercicio verificable 4
+Modifica `lifecycle.json` añadiendo dentro de la regla una expiración de versiones no actuales (`"NoncurrentVersionExpiration": { "NoncurrentDays": 90 }`), aplícala con `put-bucket-lifecycle-configuration` y léela de vuelta con `get-bucket-lifecycle-configuration`.
+
+**Respuesta esperada:** El JSON devuelto por `get-bucket-lifecycle-configuration` muestra `"Status": "Enabled"`, la transición a `"STANDARD_IA"` a los `30` días y `"NoncurrentDays": 90`.
+
+</details>
+
+### Tema 5: Políticas de bucket, ACL y URLs pre-firmadas · Intermedio · 30 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: diferenciar políticas de bucket, ACLs y URLs pre-firmadas, y generar un enlace temporal firmado para compartir un objeto privado sin abrir el bucket al público. Prerrequisitos: Tema 2 completo (objeto `envio-4471/entrega-001.jpg` existente).
+
+> **Problema real:** Abrir un bucket completo como público (`public-read`) para que un usuario vea su foto de entrega expone los documentos de todos los clientes a cualquiera que adivine o enumere las claves, provocando brechas graves de privacidad.
+
+> **Modelo mental:** Una URL pre-firmada es un pase temporal criptográfico: tu backend o CLI usa sus credenciales IAM para firmar una petición específica (`GET` o `PUT` a una clave exacta) con fecha de expiración; quien recibe la URL puede usarla directamente contra S3 hasta que caduca, sin poseer credenciales AWS ni exponer el bucket.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    A["Política de bucket\n(reglas JSON sobre el bucket completo,\nauditable, flexible)"]
+    B["ACL\n(permisos directos a un objeto/bucket,\nmenos recomendado)"]
+    C["URL pre-firmada\n(acceso temporal, sin credenciales,\nexpira en el tiempo)"]
+```
+
+1. **Política de bucket (control centralizado):** Es un documento JSON adjunto al bucket que define quién puede ejecutar qué acciones y sobre qué prefijos, ideal para auditoría y reglas a escala de toda la aplicación.
+2. **ACL (mecanismo heredado):** Asigna permisos básicos directamente a un objeto o bucket puntual; suele desactivarse hoy en día porque fragmenta la seguridad y dificulta saber quién tiene acceso.
+3. **URL pre-firmada (acceso temporal acotado):** El backend firma con sus credenciales un enlace HTTP con fecha de expiración exacta, permitiendo que un cliente descargue o suba un único objeto directo a S3 sin recibir credenciales IAM ni hacer público el bucket.
+
+#### Glosario del tema
+- **Política de bucket (Bucket Policy):** Documento JSON basado en recursos que define qué identidades pueden ejecutar qué acciones sobre el bucket y sus prefijos.
+- **URL pre-firmada (`presign`):** Enlace HTTPS con firma SigV4 y parámetro `X-Amz-Expires` que delega temporalmente una operación puntual sobre un único objeto.
+- **Block Public Access:** Salvaguarda de S3 que bloquea políticas y ACLs públicas por defecto para evitar exposiciones accidentales de datos.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m5` · Archivo/entorno `build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m5` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+
+> **Trampa común:** Configurar un tiempo de expiración (`--expires-in`) demasiado largo en URLs compartidas por correo o chat, o generar la URL con un rol temporal cuya propia sesión expira antes que la firma de la URL (haciendo que el enlace deje de funcionar prematuramente).
+
+```bash
+mkdir ejemplo && cd ejemplo && floci start
+```
+
+```bash
+aws s3 presign s3://pruebas-entrega/envio-4471/entrega-001.jpg --expires-in 120
+```
+
+#### Ejercicio verificable 5
+Genera una URL pre-firmada con expiración de `60` segundos para `s3://pruebas-entrega/envio-4471/entrega-001.jpg`, guárdala en una variable `URL` y descárgala directamente usando `curl -i "$URL"` sin pasar credenciales AWS adicionales.
+
+**Respuesta esperada:** La URL generada contiene parámetros de firma (`X-Amz-Algorithm`, `X-Amz-Expires=60`, `X-Amz-Signature`) y `curl -i "$URL"` responde `HTTP/1.1 200 OK` devolviendo el contenido del objeto.
+
+</details>
+
+#### Antes de escribir código: crea tu propio proyecto
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### CÓMO FUNCIONA
 ```mermaid
 sequenceDiagram
-  participant Cliente
-  participant APIGW as API Gateway (Floci)
-  participant Lambda as Función Lambda
-  participant DynamoDB
-
-  Cliente->>APIGW: GET /tareas
-  APIGW->>Lambda: invoke (integración proxy, event = petición completa)
-  Lambda->>DynamoDB: get-item / query
-  DynamoDB-->>Lambda: item(s) encontrados
-  Lambda-->>APIGW: {statusCode: 200, body: JSON}
-  APIGW-->>Cliente: respuesta HTTP 200
+    actor Estudiante
+    participant SDK as "SDK AWS"
+    participant Floci as "Floci :4566"
+    participant S3 as "Servicio S3 local"
+    Estudiante->>SDK: Ejecuta el cliente que escribió
+    SDK->>Floci: ListBuckets + credenciales test
+    Floci->>S3: Enruta la operación
+    S3-->>Floci: Buckets[]
+    Floci-->>SDK: Respuesta compatible con AWS
+    SDK-->>Estudiante: Nombre y fecha de cada bucket
 ```
 
-1. **Reenvío íntegro por integración proxy:** Cuando el cliente envía `GET /tareas`, API Gateway en Floci empaqueta método, ruta, cabeceras, query params y cuerpo dentro de un único objeto `event` y se lo pasa directo a la función Lambda sin plantillas de mapeo intermedias.
-2. **Consulta al almacenamiento:** La función Lambda lee el `event`, ejecuta `get-item` o `query` sobre DynamoDB y recibe los items encontrados.
-3. **Respuesta HTTP controlada por Lambda:** Lambda devuelve un JSON con contrato estricto (`{ statusCode: 200, body: JSON }`) y API Gateway lo traduce literalmente a la respuesta HTTP 200 que recibe el cliente.
-
-#### Glosario del tema
-- **Integración `AWS_PROXY`:** Modo donde API Gateway reenvía el request HTTP íntegro a Lambda sin transformaciones VTL y delega en Lambda el código de estado y cabeceras de respuesta.
-- **`integration-http-method POST`:** Método HTTP interno que API Gateway usa siempre al invocar el endpoint Invoke de AWS Lambda, sin importar si la ruta pública es `GET`, `PUT` o `POST`.
-- **URI de invocación de Lambda:** Dirección ARN interna con formato `arn:aws:apigateway:<region>:lambda:path/2015-03-31/functions/<lambda-arn>/invocations`.
+1. **Llamada firmada desde tu SDK:** Tu script invoca `ListBuckets` a través del SDK oficial de AWS usando credenciales de prueba (`test`) y apuntando el endpoint hacia `Floci :4566` en lugar de los servidores públicos de AWS.
+2. **Enrutamiento en Floci hacia S3 local:** Floci recibe la petición HTTP compatible con el protocolo de AWS y la despacha internamente al motor local de S3.
+3. **Respuesta idéntica a la nube real:** S3 devuelve la lista `Buckets[]` en el mismo formato XML/JSON que AWS, por lo que el SDK la deserializa y muestra el nombre y fecha de cada bucket sin que tu código necesite ramas especiales para desarrollo local.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Implementación paso a paso
-> **Trampa común:** Configurar `--integration-http-method GET` en una ruta pública `GET` hacia Lambda; la API de invocación de AWS Lambda siempre exige `POST`, así que cualquier otro valor falla al desplegar o invocar la integración.
-
-```
-Integración PROXY (AWS_PROXY):                Integración NO PROXY (AWS):
-Petición HTTP completa                         Petición HTTP
-      │                                              │
-      ▼ (sin transformar)                            ▼ (plantilla VTL transforma)
-event = { httpMethod, path,                     event = { solo los campos
-          headers, body, ... }                          que la plantilla decida exponer }
-      │                                              │
-      ▼                                              ▼
-Lambda debe devolver                            Lambda devuelve lo que sea,
-{statusCode, headers, body}                     otra plantilla VTL lo transforma
-```
-
+#### Código y verificación
 ```bash
-aws apigateway put-integration --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST \
-  --type AWS_PROXY --integration-http-method POST \
-  --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:000000000000:function:confirmar-entrega/invocations
-aws lambda add-permission --function-name confirmar-entrega --statement-id apigw-entregas \
-  --action lambda:InvokeFunction --principal apigateway.amazonaws.com \
-  --source-arn "arn:aws:execute-api:us-east-1:000000000000:$API_ID/*/POST/entregas"
+mkdir s3-sdk-lab
+cd s3-sdk-lab
 ```
 
-#### Ejercicio verificable 3
-Verifica la integración configurada con `aws apigateway get-integration --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST` y confirma con `aws lambda get-policy --function-name confirmar-entrega` que el permiso `apigw-entregas` quedó registrado.
-
-**Respuesta esperada:** `get-integration` muestra `"type": "AWS_PROXY"` y `"httpMethod": "POST"`, y `get-policy` incluye la sentencia `"Sid": "apigw-entregas"` para `apigateway.amazonaws.com`.
+```text
+s3-sdk-lab/                 # elige UNA de estas dos estructuras
+├── package.json            # opción JavaScript
+├── s3-list-buckets.js
+├── build.gradle.kts        # opción Java
+└── src/main/java/S3ListBuckets.java
+```
 
 </details>
 
-### Tema 4: Mapeo de entrada/salida y validación con modelos · Avanzado · 35 min
+#### Opción A — JavaScript con AWS SDK v3
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Código y verificación
+```bash
+npm init -y
+npm pkg set type=module
+npm install @aws-sdk/client-s3
+```
+
+```js
+import { S3Client, ListBucketsCommand } from '@aws-sdk/client-s3';
+
+const client = new S3Client({
+  region: 'us-east-1',
+  endpoint: 'http://localhost:4566',
+  forcePathStyle: true,
+  credentials: { accessKeyId: 'test', secretAccessKey: 'test' }
+});
+
+try {
+  const result = await client.send(new ListBucketsCommand({}));
+  const buckets = result.Buckets ?? [];
+  if (buckets.length === 0) {
+    console.log('No hay buckets todavía. Crea uno con: aws s3 mb s3://mi-bucket');
+  } else {
+    console.log('Buckets:');
+    for (const bucket of buckets) {
+      console.log(`  - ${bucket.Name} (creado ${bucket.CreationDate?.toISOString()})`);
+    }
+  }
+} catch (error) {
+  console.error('No se pudo consultar S3 local:', error.message);
+  process.exitCode = 1;
+}
+```
+
+```bash
+node s3-list-buckets.js
+```
+
+```text
+No hay buckets todavía. Crea uno con: aws s3 mb s3://mi-bucket
+```
+
+```text
+Buckets:
+  - mi-bucket (creado 2026-07-19T14:20:00.000Z)
+```
+
+</details>
+
+#### Opción B — Java con AWS SDK v2
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-#### Objetivos
-Al finalizar este tema podrás: definir un modelo JSON Schema en API Gateway, asociar un validador de cuerpo (`RequestValidator`) al método `POST /entregas` y rechazar peticiones malformadas en el borde antes de invocar y facturar Lambda. Prerrequisitos: Tema 3 de este módulo.
-
-> **Problema real:** Si un bug en un cliente o un escáner automatizado envía millones de peticiones sin campos obligatorios, dejar que todas lleguen hasta Lambda genera invocaciones inútiles, consumo de memoria y sobrecarga en logs y facturación.
-
-> **Modelo mental:** Los Modelos y `RequestValidator` convierten a API Gateway en un guardia de frontera: evalúa el esquema JSON declarado *antes* de llamar a la integración; si el cuerpo no cumple, responde `400 Bad Request` inmediatamente sin despertar la función Lambda.
-
-#### Glosario del tema
-- **Modelo (`create-model`):** Contrato JSON Schema Draft 04 asociado a un `Content-Type` que describe propiedades obligatorias y tipos permitidos del payload.
-- **`RequestValidator`:** Componente de API Gateway que habilita la validación automática del cuerpo (`--validate-request-body`) y/o parámetros de ruta y query antes de la integración.
-- **`--patch-operations`:** Sintaxis JSON Patch (`op=replace,path=...`) usada para enlazar el `requestValidatorId` y los `requestModels` sobre un método existente.
+El SDK v2 de Java se divide en un módulo por servicio; el BOM fija la misma versión para todos. `endpointOverride`
+manda las llamadas a Floci en lugar de a AWS, y `forcePathStyle` pone el bucket en la ruta
+(`localhost:4566/mi-bucket`) porque un emulador local no tiene un subdominio por bucket.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Implementación paso a paso
-> **Trampa común:** Crear el modelo y el `RequestValidator` pero olvidar asociar ambos al método (`requestModels` + `requestValidatorId`) o no volver a ejecutar `create-deployment` después del cambio, haciendo que la API siga aceptando cuerpos inválidos.
+#### Código y verificación
+Crea `build.gradle.kts`:
 
-```
-Petición POST /tareas con cuerpo malformado
-      │
-      ▼
-┌───────────────────────┐
-│ API Gateway valida       │
-│ contra el modelo JSON     │  ──▶ Si NO cumple: rechaza con 400,
-│ Schema asociado al método │       Lambda nunca se invoca
-└───────────────────────┘
-      │  Si SÍ cumple
-      ▼
-   Invoca Lambda con el cuerpo ya validado estructuralmente
-```
+```kotlin
+plugins { application }
 
-```bash
-aws apigateway create-model --rest-api-id "$API_ID" --name EntregaModel --content-type application/json --schema \
-  '{"$schema":"http://json-schema.org/draft-04/schema#","title":"EntregaModel","type":"object","required":["shipmentId","recipientPin"],"properties":{"shipmentId":{"type":"string"},"recipientPin":{"type":"string"}}}'
-aws apigateway update-method --rest-api-id "$API_ID" --resource-id "$ENTREGAS_ID" --http-method POST \
-  --patch-operations op=replace,path=/requestValidatorId,value="$(aws apigateway create-request-validator --rest-api-id "$API_ID" --name validar-body --validate-request-body --query id --output text)"
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation(platform("software.amazon.awssdk:bom:2.55.6"))
+    implementation("software.amazon.awssdk:s3")
+    runtimeOnly("org.slf4j:slf4j-nop:2.0.17")   // silencia el aviso de logging del SDK
+}
+
+application { mainClass = "S3ListBuckets" }
 ```
 
-#### Ejercicio verificable 4
-Vincula el modelo `EntregaModel` al método `POST` mediante `--patch-operations op=replace,path=/requestModels/application~1json,value=EntregaModel`, redespliega la API y verifica con `get-method` que `requestValidatorId` y `requestModels` están presentes.
+Crea `src/main/java/S3ListBuckets.java`:
 
-**Respuesta esperada:** `aws apigateway get-method` muestra el `requestValidatorId` asignado y `"requestModels": { "application/json": "EntregaModel" }`.
+```java
+import java.net.URI;
+import java.util.List;
 
-</details>
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.exception.SdkException;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.Bucket;
 
-### Tema 5: Despliegue y variables de stage · Avanzado · 35 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: publicar una instantánea de tu API REST en un stage (`dev`), configurar variables de stage (como `lambdaAlias=produccion`) y verificar el flujo HTTP completo de extremo a extremo contra Floci. Prerrequisitos: Temas 1-4 de este módulo.
-
-> **Problema real:** Modificar rutas, validadores o integraciones en API Gateway y probar inmediatamente la URL publicada produce frustración porque el tráfico sigue viendo la versión anterior hasta que se crea un nuevo `Deployment` asociado al stage.
-
-> **Modelo mental:** Un stage (`dev`, `prod`) es un entorno publicado que apunta a una instantánea inmutable (`Deployment`) de la configuración de la API; sus *Stage Variables* funcionan como variables de entorno por etapa (por ejemplo para apuntar al alias de Lambda correspondiente) sin duplicar la definición de rutas.
-
-#### Glosario del tema
-- **Deployment (`create-deployment`):** Instantánea compilada de recursos, métodos e integraciones en un momento dado para hacerlos accesibles por red.
-- **Stage (`dev`, `prod`):** Entorno nombrado con URL propia y métricas/límites independientes que apunta a un `Deployment` específico.
-- **Variables de stage:** Pares clave-valor asociados al stage (`stageVariables.lambdaAlias`) que permiten parametrizar integraciones por entorno.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-> **Trampa común:** Editar un método o modelo y olvidar ejecutar `aws apigateway create-deployment --stage-name dev` de nuevo; en REST APIs los cambios quedan en borrador y nunca llegan al endpoint publicado sin un nuevo despliegue explícito.
-
-```
-Configuración actual (recursos, métodos, integraciones)
-        │
-        │  create-deployment --stage-name dev
-        ▼
-   Stage "dev" ahora refleja esta configuración
-        │
-   (sigues editando la configuración: nuevos cambios)
-        │
-        │  create-deployment --stage-name dev   ← hay que repetirlo
-        ▼
-   Stage "dev" refleja los nuevos cambios
+public class S3ListBuckets {
+    public static void main(String[] args) {
+        try (S3Client client = S3Client.builder()
+                .region(Region.US_EAST_1)
+                .endpointOverride(URI.create("http://localhost:4566"))
+                .forcePathStyle(true)
+                .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create("test", "test")))
+                .build()) {
+            List<Bucket> buckets = client.listBuckets().buckets();
+            if (buckets.isEmpty()) {
+                System.out.println("No hay buckets todavía. Crea uno con: aws s3 mb s3://mi-bucket");
+            } else {
+                System.out.println("Buckets:");
+                for (Bucket bucket : buckets) {
+                    System.out.println("  - " + bucket.name() + " (creado " + bucket.creationDate() + ")");
+                }
+            }
+        } catch (SdkException error) {
+            System.err.println("No se pudo consultar S3 local: " + error.getMessage());
+            System.exit(1);
+        }
+    }
+}
 ```
 
 ```bash
-aws apigateway create-deployment --rest-api-id "$API_ID" --stage-name dev
-aws apigateway update-stage --rest-api-id "$API_ID" --stage-name dev \
-  --patch-operations op=replace,path=/variables/lambdaAlias,value=produccion
-curl -X POST "http://localhost:4566/restapis/$API_ID/dev/_user_request_/entregas" \
-  -d '{"shipmentId":"env-4471","recipientPin":"837201"}'
+touch settings.gradle.kts          # proyecto de un solo módulo
+gradle wrapper
+./gradlew -q run
 ```
 
-#### Ejercicio verificable 5
-Ejecuta `aws apigateway get-stage --rest-api-id "$API_ID" --stage-name dev` para comprobar la variable de stage y lanza dos peticiones `curl -i -X POST` con `-H "Content-Type: application/json"`: una válida y otra sin `recipientPin`.
-
-**Respuesta esperada:** `get-stage` muestra `"variables": { "lambdaAlias": "produccion" }`, la petición válida responde HTTP `200` con `status: "delivered"` y la petición sin `recipientPin` responde HTTP `400`.
+La salida es la misma que la de la opción A. `creationDate()` es un `Instant`, que se imprime en ISO-8601:
+`  - mi-bucket (creado 2026-07-19T14:20:00Z)`.
 
 </details>
 
-#### Laboratorio 6.1 — Construir y desplegar el endpoint HTTP
+#### Provoca un fallo útil y practica CRUD + Versionado S3
 
-Expón la función Lambda tras un API Gateway HTTP API, crea la ruta `POST /entregas` y verifica los códigos `201` y `400` con `curl`:
+Comprueba en Floci (`$AWS_ENDPOINT_URL`) el comportamiento real de S3 ante una llave inexistente, operaciones CRUD y múltiples versiones de un mismo objeto:
 
 ```bash
-API_ID=$(aws apigatewayv2 create-api --name rutaflow-http --protocol-type HTTP \
-  --target arn:aws:lambda:us-east-1:000000000000:function:validar-envio \
-  --query 'ApiId' --output text)
-aws apigatewayv2 get-apis --query "Items[?ApiId=='$API_ID'].ApiEndpoint" --output text
-curl -i -X POST "$AWS_ENDPOINT_URL/restapis/$API_ID/local/_user_request_/entregas" \
-  -H "Content-Type: application/json" -d '{"envioId":"RF-601"}'
+# 1. Fallo controlado: leer una clave inexistente devuelve NoSuchKey (exit != 0)
+aws s3 cp s3://rutaflow-evidencias/no-existe.txt - || echo "Error esperado: clave ausente"
+
+# 2. Parte 1 — CRUD básico
+echo '{"estado":"recibido"}' > guia.json
+aws s3 mb s3://rutaflow-evidencias
+aws s3 cp guia.json s3://rutaflow-evidencias/guias/g-101.json
+aws s3 ls s3://rutaflow-evidencias/guias/
+
+# 3. Parte 2 — Habilitar versionado y comparar versiones v1 vs v2
+aws s3api put-bucket-versioning --bucket rutaflow-evidencias --versioning-configuration Status=Enabled
+echo '{"estado":"en-ruta"}' > guia.json
+aws s3 cp guia.json s3://rutaflow-evidencias/guias/g-101.json
+aws s3api list-object-versions --bucket rutaflow-evidencias --prefix guias/g-101.json
 ```
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Bucket con versionado activo y al menos dos versiones de un mismo archivo subidas y verificadas* en `~/labs/cloud/m5`. En el [Módulo 6: DynamoDB](/curso/cloud/6) tomarás exactamente esta base para construir **Bases de datos NoSQL con DynamoDB**.

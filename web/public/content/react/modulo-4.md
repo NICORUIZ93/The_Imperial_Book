@@ -1,6 +1,8 @@
 # Módulo 4: Context API y composición
 
 
+> **De dónde venimos:** En el [Módulo 3: Formularios](/curso/react/3) cerraste *Formulario multi-paso con validación y persistencia de datos entre pasos*. Ahora abres `~/labs/react/m4` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Context API y composición**.
+
 ## Aprende construyendo
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `mi-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
@@ -63,6 +65,9 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m4` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m4` tras completar la preparación inicial del capítulo · Ejecución: `npm run dev`.
+
 
 ```jsx
 const ThemeContext = createContext({ tema: 'claro', setTema: () => {} });
@@ -155,6 +160,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m4` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m4` · Ejecución: `npm run dev`.
+
 ```
 Context apropiado: tema, idioma, usuario autenticado (cambia poco, se lee en muchos lugares)
 Context problemático: valor de un input en cada tecla (cambia mucho, re-renderiza TODOS los consumidores)
@@ -262,6 +270,9 @@ graph TD
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m4` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m4` · Ejecución: `npm run dev`.
+
+
 ```jsx
 import { createContext, useContext, useState } from 'react';
 
@@ -305,3 +316,5 @@ En `Pestanias`, ¿qué pasaría si en `App` montaras dos grupos `<Pestanias>` in
 **Respuesta esperada:** Solo cambiaría el primer grupo `<Pestanias>`, porque cada instancia de `<Pestanias>` crea su propio `useState(0)` y su propio `<PestaniasContext.Provider>`, aislando el estado activo de cada conjunto de pestañas.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Theme switcher (claro/oscuro) implementado con Context, sin prop drilling* en `~/labs/react/m4`. En el [Módulo 5: React Router](/curso/react/5) tomarás exactamente esta base para construir **React Router — navegación**.

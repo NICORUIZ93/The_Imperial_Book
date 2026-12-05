@@ -14,6 +14,8 @@ En el módulo 25 ubicaste los polos con \(u = -Kx\), suponiendo que mides todo e
 
 \[A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 1 & 0 \end{bmatrix}, \quad K = \begin{bmatrix} 23 & 3 \end{bmatrix}\]
 
+> **De dónde venimos:** En el [Módulo 25: Controlabilidad y polos](/curso/control-1/25) cerraste *Controlador u = N̄r − Kx diseñado y verificado por simulación*. Ahora abres `~/labs/control-1/m26` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Observadores de estado**.
+
 ## Aprende construyendo
 
 ### Tema 1: El observador de orden completo · Avanzado · 35 min
@@ -52,6 +54,9 @@ Restando la ecuación del observador \(\dot{\hat{x}} = A\hat{x} + Bu + L(y - C\h
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m26` · Archivo/entorno `observador.py` · Estado previo: arrancas limpio en `~/labs/control-1/m26` tras completar la preparación inicial del capítulo · Ejecución: `python3 observador.py`.
+
 ```python
 # observador.py
 import numpy as np
@@ -146,6 +151,9 @@ Cuando la salida medida incluye ruido \(y_m = Cx + v\), la ecuación del error p
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m26` · Archivo/entorno `convergencia.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m26` · Ejecución: `python3 convergencia.py`.
+
 ```python
 # convergencia.py
 import numpy as np
@@ -244,6 +252,9 @@ El bloque inferior izquierdo nulo demuestra que \(\det(sI - A_{\text{cl}}) = \de
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m26` · Archivo/entorno `separacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m26` · Ejecución: `python3 separacion.py`.
+
 ```python
 # separacion.py
 import numpy as np
@@ -301,3 +312,5 @@ Un sistema de orden \(n = 3\) se controla con realimentación de estados estimad
 </details>
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Controlador con observador y su compensador equivalente verificados* en `~/labs/control-1/m26`. En el [Módulo 27: Método algebraico](/curso/control-1/27) tomarás exactamente esta base para construir **Método algebraico de diseño**.

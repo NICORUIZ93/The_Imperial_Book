@@ -36,6 +36,10 @@
           <span><lucide-icon [img]="icons.Clock3" /> {{ m.duration }}</span>
           <a *ngIf="officialSource() as source" [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </div>
+        <div class="lesson-methodology-strip" role="note" aria-label="Metodología de estudio del capítulo">
+          <span class="methodology-pill"><strong>Ruta académica:</strong> 1. De dónde venimos → 2. Concepto y guía → 3. Origen del ejemplo y código → 4. Ponlo a prueba → 5. Hacia dónde vamos</span>
+          <code class="methodology-dir">~/labs/{{ trackId() }}</code>
+        </div>
         <div class="reading-toolbar" role="region" aria-label="Barra de lectura">
           <span class="toolbar-progress">{{ readingProgress() | number:'1.0-0' }}% leído</span>
           <div class="reading-controls" aria-label="Controles de lectura">

@@ -9,6 +9,8 @@ El controlador decide cuánta acción aplicar según el error. Aquí verás qué
 - Mostrar con un ejemplo numérico el efecto de cada ganancia.
 - Responder el punto 4 del Parcial 1 con argumentos técnicos.
 
+> **De dónde venimos:** En el [Módulo 17: Lugar de raíces](/curso/control-1/17) cerraste *Lugar de las raíces con K elegido para una especificación*. Ahora abres `~/labs/control-1/m18` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Acciones básicas de control: P, I, D**.
+
 ## Aprende construyendo
 
 ### Tema 1: La idea de las acciones P, I y D: presente, pasado y tendencia · Avanzado · 45 min
@@ -61,6 +63,9 @@ Observa que reducir \(T_i\) **aumenta** la acción integral (\(K_i = K_p/T_i\)),
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m18` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m18` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 Kp, Ki, Kd = 4, 2, 0.5
@@ -142,6 +147,9 @@ e_{ss} = \lim_{s \to 0} s\,E(s) = \lim_{s \to 0} \frac{1}{1 + C(s)P(s)} = \frac{
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m18` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m18` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import symbols, limit
@@ -222,6 +230,9 @@ Considera el efecto numérico sobre una planta de primer orden \(P(s) = \frac{1}
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m18` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m18` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import Rational
@@ -298,6 +309,9 @@ Resumen técnico para seleccionar y justificar cada estructura:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m18` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m18` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 from sympy import symbols, limit
@@ -380,6 +394,9 @@ Estas reglas buscan una razón de decaimiento de \(1/4\) entre picos consecutivo
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m18` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/control-1/m18` · Ejecución: `python3 verificacion.py`.
+
 ```python
 # verificacion.py
 Ku, Pu = 10, 2
@@ -416,3 +433,5 @@ En una prueba en lazo cerrado con control proporcional puro sobre una planta té
 **Respuesta esperada:** Forma estándar: \(K_p = 12\), \(T_i = 2\ \text{s}\), \(T_d = 0.5\ \text{s}\); forma paralela: \(K_p = 12\), \(K_i = 6\), \(K_d = 6\).
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Respuesta del punto 4 del Parcial 1 con ejemplos numéricos* en `~/labs/control-1/m18`. En el [Módulo 19: Compensadores](/curso/control-1/19) tomarás exactamente esta base para construir **Compensadores de adelanto y atraso**.

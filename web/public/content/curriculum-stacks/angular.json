@@ -781,54 +781,13 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
-   "topics": [
-    {
-     "title": "Estructura del proyecto integrador",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 1,
-      "fragment": "tema-1-estructura-del-proyecto-integrador"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Integrando routing, store y formularios",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 2,
-      "fragment": "tema-2-integrando-routing-store-y-formularios"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "TareasStore — combinando signals, computed y HttpClient",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 3,
-      "fragment": "tema-3-tareasstore-combinando-signals-computed-y-httpclient"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "14",
-   "kind": "current",
-   "title": null,
    "topicCount": 6,
    "topics": [
     {
      "title": "Accesibilidad es comportamiento, no una puntuación",
      "status": "actual",
      "current": {
-      "module": "14",
+      "module": "13",
       "order": 1,
       "fragment": "tema-1-accesibilidad-es-comportamiento-no-una-puntuacion"
      },
@@ -839,7 +798,7 @@
      "title": "La seguridad automática tiene fronteras explícitas",
      "status": "actual",
      "current": {
-      "module": "14",
+      "module": "13",
       "order": 2,
       "fragment": "tema-2-la-seguridad-automatica-tiene-fronteras-explicitas"
      },
@@ -850,7 +809,7 @@
      "title": "Internacionalizar implica significado, no reemplazo de texto",
      "status": "actual",
      "current": {
-      "module": "14",
+      "module": "13",
       "order": 3,
       "fragment": "tema-3-internacionalizar-implica-significado-no-reemplazo-de-texto"
      },
@@ -861,7 +820,7 @@
      "title": "Rendimiento y actualización son contratos de experiencia",
      "status": "actual",
      "current": {
-      "module": "14",
+      "module": "13",
       "order": 4,
       "fragment": "tema-4-rendimiento-y-actualizacion-son-contratos-de-experiencia"
      },
@@ -872,7 +831,7 @@
      "title": "Perfilar con Angular DevTools y el panel Performance de Chrome",
      "status": "actual",
      "current": {
-      "module": "14",
+      "module": "13",
       "order": 5,
       "fragment": "tema-5-perfilar-con-angular-devtools-y-el-panel-performance-de-chrome"
      },
@@ -883,9 +842,61 @@
      "title": "CSP con nonce y Trusted Types en Angular",
      "status": "actual",
      "current": {
-      "module": "14",
+      "module": "13",
       "order": 6,
       "fragment": "tema-6-csp-con-nonce-y-trusted-types-en-angular"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "kind": "current",
+   "title": null,
+   "topicCount": 4,
+   "topics": [
+    {
+     "title": "Pruebas de Signals",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 1,
+      "fragment": "tema-1-pruebas-de-signals"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cypress y Playwright",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 2,
+      "fragment": "tema-2-cypress-y-playwright"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Animaciones accesibles",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 3,
+      "fragment": "tema-3-animaciones-accesibles"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "SSR y TransferState",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 4,
+      "fragment": "tema-4-ssr-y-transferstate"
      },
      "sources": [],
      "courseSources": []
@@ -899,62 +910,10 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Pruebas de Signals",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 1,
-      "fragment": "tema-1-pruebas-de-signals"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Cypress y Playwright",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 2,
-      "fragment": "tema-2-cypress-y-playwright"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Animaciones accesibles",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 3,
-      "fragment": "tema-3-animaciones-accesibles"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "SSR y TransferState",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 4,
-      "fragment": "tema-4-ssr-y-transferstate"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "16",
-   "kind": "current",
-   "title": null,
-   "topicCount": 4,
-   "topics": [
-    {
      "title": "Qué renderiza Angular Native y por qué no es un WebView",
      "status": "actual",
      "current": {
-      "module": "16",
+      "module": "15",
       "order": 1,
       "fragment": "tema-1-que-renderiza-angular-native-y-por-que-no-es-un-webview"
      },
@@ -965,7 +924,7 @@
      "title": "Signals, estilos nativos compilados y el preset de Tailwind",
      "status": "actual",
      "current": {
-      "module": "16",
+      "module": "15",
       "order": 2,
       "fragment": "tema-2-signals-estilos-nativos-compilados-y-el-preset-de-tailwind"
      },
@@ -976,7 +935,7 @@
      "title": "Router nativo y servicios de Expo inyectados como servicios Angular",
      "status": "actual",
      "current": {
-      "module": "16",
+      "module": "15",
       "order": 3,
       "fragment": "tema-3-router-nativo-y-servicios-de-expo-inyectados-como-servicios-angular"
      },
@@ -987,9 +946,50 @@
      "title": "Evaluar la madurez de una tecnología alpha con criterio",
      "status": "actual",
      "current": {
-      "module": "16",
+      "module": "15",
       "order": 4,
       "fragment": "tema-4-evaluar-la-madurez-de-una-tecnologia-alpha-con-criterio"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "16",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Estructura del proyecto integrador",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 1,
+      "fragment": "tema-1-estructura-del-proyecto-integrador"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Integrando routing, store y formularios",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 2,
+      "fragment": "tema-2-integrando-routing-store-y-formularios"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "TareasStore — combinando signals, computed y HttpClient",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 3,
+      "fragment": "tema-3-tareasstore-combinando-signals-computed-y-httpclient"
      },
      "sources": [],
      "courseSources": []

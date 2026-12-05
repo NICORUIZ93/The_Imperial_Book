@@ -12,6 +12,8 @@ En el módulo 19 diseñaste adelantos y atrasos con el lugar de las raíces, a p
 
 **Laboratorio.** Trabajas en `academia-labs/control-1` con `python-control` (verificado con `control 0.10.2`).
 
+> **De dónde venimos:** En el [Módulo 23: Nyquist](/curso/control-1/23) cerraste *Rango de K de tres lazos verificado con Nyquist, Routh y los polos del lazo cerrado*. Ahora abres `~/labs/control-1/m24` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Compensación en el dominio de la frecuencia**.
+
 ## Aprende construyendo
 
 ### Tema 1: Compensador de adelanto por margen de fase · Avanzado · 40 min
@@ -52,6 +54,9 @@ En la planta \(G(s) = \dfrac{4}{s(s+2)}\), fijar \(K_v = 20\text{ s}^{-1}\) obli
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m24` · Archivo/entorno `adelanto.py` · Estado previo: arrancas limpio en `~/labs/control-1/m24` tras completar la preparación inicial del capítulo · Ejecución: `python3 adelanto.py`.
+
 ```python
 # adelanto.py
 import numpy as np
@@ -153,6 +158,9 @@ Para \(G(s) = \dfrac{1}{s(s+1)(0.5s+1)}\) con \(K = 5\) (\(K_v = 5\)), el lazo s
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m24` · Archivo/entorno `atraso.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m24` · Ejecución: `python3 atraso.py`.
+
 ```python
 # atraso.py
 import numpy as np
@@ -248,6 +256,9 @@ Un compensador atraso-adelanto tiene la estructura \(G_c(s) = K \left(\dfrac{T_1
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m24` · Archivo/entorno `atraso_adelanto.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m24` · Ejecución: `python3 atraso_adelanto.py`.
+
 ```python
 # atraso_adelanto.py
 import numpy as np
@@ -322,3 +333,5 @@ Un lazo de control compensado tiene un pico de sensibilidad medido de \(M_s = 1.
 </details>
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tres compensadores diseñados por margen de fase y verificados con python-control* en `~/labs/control-1/m24`. En el [Módulo 25: Controlabilidad y polos](/curso/control-1/25) tomarás exactamente esta base para construir **Controlabilidad, observabilidad y ubicación de polos**.

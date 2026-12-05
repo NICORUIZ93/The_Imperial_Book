@@ -1,9 +1,12 @@
 # Módulo 0: Ciclo de vida: Activities y ViewModel
 
+> **Antes de seguir — Prepara tu primer proyecto Android desde cero:** Abre **Android Studio**, elige **File → New → New Project → Empty Activity** (Jetpack Compose + Kotlin) con nombre `academia-android` y paquete `com.academia.android`. Si ya lo creaste, verifica que sincroniza limpio antes de avanzar.
+
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Aplicación del repartidor Android**. Crea tu espacio de trabajo con `mkdir -p ~/labs/android/m0 && cd ~/labs/android/m0` (herramientas base: Android Architecture Components); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
 
 ## Aprende construyendo
 
-> **Antes de empezar este módulo.** Trabajas en el proyecto `academia-android` del Módulo 0, creado con el paquete `com.academia.android`. En `app/build.gradle.kts`, dentro de `dependencies { }`, añade `implementation(libs.androidx.lifecycle.viewmodel.compose)` (catálogo del Módulo 0, Tema 3) y pulsa **Sync Now**: trae `ViewModel`, `viewModelScope` y `SavedStateHandle` de forma explícita en lugar de depender de lo que llegue de forma transitiva.
+> **Dependencia ViewModel:** En `app/build.gradle.kts`, dentro de `dependencies { }`, añade `implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")` (o tu catálogo `libs.androidx.lifecycle.viewmodel.compose`) y pulsa **Sync Now** para disponer de `ViewModel`, `viewModelScope` y `SavedStateHandle`.
 
 
 ### Tema 1: Ciclo de vida de una Activity · Básico · 45 min
@@ -58,6 +61,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m0` · Archivo/entorno `AndroidManifest.xml` · Estado previo: arrancas limpio en `~/labs/android/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 
 ```bash
 # compila con Gradle el archivo Kotlin generado a continuación
@@ -160,6 +166,9 @@ Cuando ocurre una rotación, Android conserva el `ViewModelStore` asociado a la 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m0` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TareasViewModel.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m0` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── Rotación ────────────────────────────────────────────┐
 │ Activity destruida → recreada → ViewModelStore PRESERVADO   │
@@ -259,6 +268,9 @@ Cada escritura en `savedStateHandle["filtro"] = value` registra el valor en un m
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m0` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TareasConFiltroViewModel.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m0` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── ViewModel normal ───────────────────────────────┐
 │ sobrevive rotación,  NO sobrevive muerte de proceso    │
@@ -317,3 +329,5 @@ Una propiedad normal en el `ViewModel` solo vive en memoria dentro del `ViewMode
 **Respuesta esperada:** Con SavedStateHandle el filtro sobrevive a la muerte del proceso; con una propiedad normal en ViewModel se pierde.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pantalla que sobrevive a rotación de pantalla sin perder estado, usando ViewModel* en `~/labs/android/m0`. En el [Módulo 1: Jetpack Compose](/curso/android/1) tomarás exactamente esta base para construir **Jetpack Compose: UI declarativa**.

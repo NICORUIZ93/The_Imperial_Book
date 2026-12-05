@@ -88,6 +88,8 @@ ios4/
 ```
 
 
+> **De dónde venimos:** En el [Módulo 3: Navegación](/curso/ios/3) cerraste *App con navegación tipo stack, una tab bar y al menos un sheet modal*. Ahora abres `~/labs/ios/m4` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Concurrencia moderna: async/await**.
+
 ## Aprende construyendo
 
 
@@ -483,6 +485,9 @@ arreglo, y las `async let` que no se esperaron se cancelan solas al salir de la 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m4` · Archivo/entorno `Servicio.swift` · Estado previo: arrancas limpio en `~/labs/ios/m4` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+
 
 #### Paso 1 · Crea el servicio
 Crea `Servicio.swift` con `Detalle`, `ErrorServicio`, `ServicioEnvios`, las dos funciones de consulta y `segundos`.
@@ -983,6 +988,9 @@ inmediato y la función devuelve ya.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m4` · Archivo/entorno `Estructurada.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m4` · Ejecución: `swift run`.
+
+
 #### Paso 1 · Escribe el grupo
 Crea `Estructurada.swift` con `detallesDeRuta`.
 
@@ -1453,6 +1461,9 @@ comprobación y la reserva quedan juntas por fuerza; el actor permite el `await`
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m4` · Archivo/entorno `Package.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m4` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Escribe los contadores
 Crea `Bodega.swift` con `ContadorInseguro`, `ContadorSeguro` y `contarEnParalelo`, y ejecuta
@@ -2324,6 +2335,9 @@ el `await` de una función que corre en otro lado (`@concurrent`).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m4` · Archivo/entorno `t4_sendable.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m4` · Ejecución: `(cd nucleo && rm -rf .build .build-tsan)`.
+
+
 #### Paso 1 · Escribe el cálculo y el latido
 Crea `Calculo.swift` y `Demo4Congela.swift`, y ejecuta `swift run -q Demos congela`.
 
@@ -2893,6 +2907,9 @@ asignó el closure, que no imprimió nada. La limpieza del productor se perderí
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m4` · Archivo/entorno `Posiciones.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/ios/m4` · Ejecución: `swift run`.
+
+
 #### Paso 1 · Escribe la fuente
 Crea `Posiciones.swift` con `Posicion`, `Bitacora` y `posicionesDeLaMoto`.
 
@@ -2988,3 +3005,5 @@ simulador; los pantallazos; y `concurrencia.md` con una tabla: cada tipo, su ais
 `Sendable`, `@concurrent`) y por qué.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Función async que combina dos llamadas de red en paralelo con TaskGroup* en `~/labs/ios/m4`. En el [Módulo 5: Networking](/curso/ios/5) tomarás exactamente esta base para construir **Networking con URLSession**.

@@ -102,59 +102,48 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Objetos, buckets y su nomenclatura",
+     "title": "Floci desde cero: instalar, aislar y verificar",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-objetos-buckets-y-su-nomenclatura"
+      "fragment": "tema-1-floci-desde-cero-instalar-aislar-y-verificar"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Claves y metadatos",
+     "title": "S3 y diagnóstico de red: objetos, metadatos y errores",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-claves-y-metadatos"
+      "fragment": "tema-2-s3-y-diagnostico-de-red-objetos-metadatos-y-errores"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Versionado y ciclo de vida",
+     "title": "Contenedores y CI: una imagen que se prueba contra Floci",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-versionado-y-ciclo-de-vida"
+      "fragment": "tema-3-contenedores-y-ci-una-imagen-que-se-prueba-contra-floci"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Transición entre capas de almacenamiento",
+     "title": "Terraform, SQS y operación: infraestructura reproducible y ejercicios",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 4,
-      "fragment": "tema-4-transicion-entre-capas-de-almacenamiento"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Políticas de bucket, ACL y URLs pre-firmadas",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 5,
-      "fragment": "tema-5-politicas-de-bucket-acl-y-urls-pre-firmadas"
+      "fragment": "tema-4-terraform-sqs-y-operacion-infraestructura-reproducible-y-ejercicios"
      },
      "sources": [],
      "courseSources": []
@@ -165,48 +154,125 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 11,
    "topics": [
     {
-     "title": "Colas, productores y consumidores",
+     "title": "Instalación en macOS, Linux y Windows",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-colas-productores-y-consumidores"
+      "fragment": "tema-1-instalacion-en-macos-linux-y-windows"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Ciclo de vida de un mensaje",
+     "title": "Modelo mental de la plataforma",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-ciclo-de-vida-de-un-mensaje"
+      "fragment": "tema-2-modelo-mental-de-la-plataforma"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Dead Letter Queues (DLQ)",
+     "title": "AWS CLI y SDK, Azure CLI y SDK, GCP CLI y SDK",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-dead-letter-queues-dlq"
+      "fragment": "tema-3-aws-cli-y-sdk-azure-cli-y-sdk-gcp-cli-y-sdk"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Colas FIFO vs Standard",
+     "title": "Configuración avanzada y ciclo de vida",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 4,
-      "fragment": "tema-4-colas-fifo-vs-standard"
+      "fragment": "tema-4-configuracion-avanzada-y-ciclo-de-vida"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Automatización, UI y agentes",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 5,
+      "fragment": "tema-5-automatizacion-ui-y-agentes"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Servicios AWS incorporados en la documentación actual",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 6,
+      "fragment": "tema-6-servicios-aws-incorporados-en-la-documentacion-actual"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Servicios Azure que completan el recorrido",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 7,
+      "fragment": "tema-7-servicios-azure-que-completan-el-recorrido"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Servicios GCP que completan el recorrido",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 8,
+      "fragment": "tema-8-servicios-gcp-que-completan-el-recorrido"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "floci-ui — explorador visual multi-nube",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 9,
+      "fragment": "tema-9-floci-ui-explorador-visual-multi-nube"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Laboratorios oficiales reconstruidos en español",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 10,
+      "fragment": "tema-10-laboratorios-oficiales-reconstruidos-en-espanol"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Límites y transferencia a producción",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 11,
+      "fragment": "tema-11-limites-y-transferencia-a-produccion"
      },
      "sources": [],
      "courseSources": []
@@ -217,70 +283,37 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Qué es NoSQL y cuándo usarlo",
+     "title": "Secrets Manager y por qué no usar variables de entorno hardcodeadas",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-que-es-nosql-y-cuando-usarlo"
+      "fragment": "tema-1-secrets-manager-y-por-que-no-usar-variables-de-entorno-hardcodeadas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tablas, items y atributos",
+     "title": "KMS y envelope encryption",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-tablas-items-y-atributos"
+      "fragment": "tema-2-kms-y-envelope-encryption"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tipos de datos — S, N, B, BOOL, NULL, L, M",
+     "title": "SSM Parameter Store vs Secrets Manager",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-tipos-de-datos-s-n-b-bool-null-l-m"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Clave primaria simple (HASH) vs compuesta (HASH + RANGE)",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 4,
-      "fragment": "tema-4-clave-primaria-simple-hash-vs-compuesta-hash-range"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Índices secundarios globales (GSI) y locales (LSI)",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 5,
-      "fragment": "tema-5-indices-secundarios-globales-gsi-y-locales-lsi"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Query vs Scan",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 6,
-      "fragment": "tema-6-query-vs-scan"
+      "fragment": "tema-3-ssm-parameter-store-vs-secrets-manager"
      },
      "sources": [],
      "courseSources": []
@@ -291,81 +324,59 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Qué es serverless — ventajas y desventajas",
+     "title": "Principio de mínimo privilegio",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-que-es-serverless-ventajas-y-desventajas"
+      "fragment": "tema-1-principio-de-minimo-privilegio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Estructura de una función Lambda",
+     "title": "Modelo de responsabilidad compartida",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-estructura-de-una-funcion-lambda"
+      "fragment": "tema-2-modelo-de-responsabilidad-compartida"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Runtimes — Node.js, Python, Java, Go",
+     "title": "Usuarios, grupos y roles",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-runtimes-node-js-python-java-go"
+      "fragment": "tema-3-usuarios-grupos-y-roles"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Payload de entrada y respuesta",
+     "title": "Estructura de una política — acciones, recursos y condiciones",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 4,
-      "fragment": "tema-4-payload-de-entrada-y-respuesta"
+      "fragment": "tema-4-estructura-de-una-politica-acciones-recursos-y-condiciones"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Versionado y alias",
+     "title": "Buenas prácticas — roles sobre usuarios, políticas restrictivas, rotación de credenciales",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 5,
-      "fragment": "tema-5-versionado-y-alias"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Integración con S3, DynamoDB Streams y API Gateway",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 6,
-      "fragment": "tema-6-integracion-con-s3-dynamodb-streams-y-api-gateway"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Deprecaciones en la nube: encontrar a tiempo runtimes y versiones que dejan de tener soporte",
-     "status": "actual",
-     "current": {
-      "module": "4",
-      "order": 7,
-      "fragment": "tema-7-deprecaciones-en-la-nube-encontrar-a-tiempo-runtimes-y-versiones-que-dejan-de-tener-soporte"
+      "fragment": "tema-5-buenas-practicas-roles-sobre-usuarios-politicas-restrictivas-rotacion-de-credenciales"
      },
      "sources": [],
      "courseSources": []
@@ -379,56 +390,56 @@
    "topicCount": 5,
    "topics": [
     {
-     "title": "Qué es API Gateway y tipos de API — REST, HTTP, WebSocket",
+     "title": "Objetos, buckets y su nomenclatura",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-que-es-api-gateway-y-tipos-de-api-rest-http-websocket"
+      "fragment": "tema-1-objetos-buckets-y-su-nomenclatura"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Recursos, métodos y stages",
+     "title": "Claves y metadatos",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-recursos-metodos-y-stages"
+      "fragment": "tema-2-claves-y-metadatos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Integración con Lambda (proxy)",
+     "title": "Versionado y ciclo de vida",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-integracion-con-lambda-proxy"
+      "fragment": "tema-3-versionado-y-ciclo-de-vida"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Mapeo de entrada/salida y validación con modelos",
+     "title": "Transición entre capas de almacenamiento",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 4,
-      "fragment": "tema-4-mapeo-de-entrada-salida-y-validacion-con-modelos"
+      "fragment": "tema-4-transicion-entre-capas-de-almacenamiento"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Despliegue y variables de stage",
+     "title": "Políticas de bucket, ACL y URLs pre-firmadas",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 5,
-      "fragment": "tema-5-despliegue-y-variables-de-stage"
+      "fragment": "tema-5-politicas-de-bucket-acl-y-urls-pre-firmadas"
      },
      "sources": [],
      "courseSources": []
@@ -439,59 +450,70 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Principio de mínimo privilegio",
+     "title": "Qué es NoSQL y cuándo usarlo",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-principio-de-minimo-privilegio"
+      "fragment": "tema-1-que-es-nosql-y-cuando-usarlo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Modelo de responsabilidad compartida",
+     "title": "Tablas, items y atributos",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-modelo-de-responsabilidad-compartida"
+      "fragment": "tema-2-tablas-items-y-atributos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Usuarios, grupos y roles",
+     "title": "Tipos de datos — S, N, B, BOOL, NULL, L, M",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-usuarios-grupos-y-roles"
+      "fragment": "tema-3-tipos-de-datos-s-n-b-bool-null-l-m"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Estructura de una política — acciones, recursos y condiciones",
+     "title": "Clave primaria simple (HASH) vs compuesta (HASH + RANGE)",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 4,
-      "fragment": "tema-4-estructura-de-una-politica-acciones-recursos-y-condiciones"
+      "fragment": "tema-4-clave-primaria-simple-hash-vs-compuesta-hash-range"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Buenas prácticas — roles sobre usuarios, políticas restrictivas, rotación de credenciales",
+     "title": "Índices secundarios globales (GSI) y locales (LSI)",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 5,
-      "fragment": "tema-5-buenas-practicas-roles-sobre-usuarios-politicas-restrictivas-rotacion-de-credenciales"
+      "fragment": "tema-5-indices-secundarios-globales-gsi-y-locales-lsi"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Query vs Scan",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 6,
+      "fragment": "tema-6-query-vs-scan"
      },
      "sources": [],
      "courseSources": []
@@ -502,37 +524,48 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "floci-az — Blob Storage, Queue Storage, Table Storage, Cosmos DB, Functions",
+     "title": "Colas, productores y consumidores",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-floci-az-blob-storage-queue-storage-table-storage-cosmos-db-functions"
+      "fragment": "tema-1-colas-productores-y-consumidores"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "floci-gcp — Cloud Storage, Pub/Sub, Firestore, Cloud Functions",
+     "title": "Ciclo de vida de un mensaje",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-floci-gcp-cloud-storage-pub-sub-firestore-cloud-functions"
+      "fragment": "tema-2-ciclo-de-vida-de-un-mensaje"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Comparativa AWS vs Azure vs GCP por categoría de servicio",
+     "title": "Dead Letter Queues (DLQ)",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-comparativa-aws-vs-azure-vs-gcp-por-categoria-de-servicio"
+      "fragment": "tema-3-dead-letter-queues-dlq"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Colas FIFO vs Standard",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 4,
+      "fragment": "tema-4-colas-fifo-vs-standard"
      },
      "sources": [],
      "courseSources": []
@@ -543,59 +576,37 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Arquitectura de la aplicación — frontend, backend y base de datos",
+     "title": "El patrón fan-out con SNS",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-arquitectura-de-la-aplicacion-frontend-backend-y-base-de-datos"
+      "fragment": "tema-1-el-patron-fan-out-con-sns"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "CRUD de tareas sobre DynamoDB expuesto por Lambda",
+     "title": "EventBridge: bus de eventos con filtrado declarativo",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-crud-de-tareas-sobre-dynamodb-expuesto-por-lambda"
+      "fragment": "tema-2-eventbridge-bus-de-eventos-con-filtrado-declarativo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Archivos adjuntos en S3 y procesamiento en segundo plano con SQS",
+     "title": "SNS + SQS juntos, y Azure Event Hubs",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-archivos-adjuntos-en-s3-y-procesamiento-en-segundo-plano-con-sqs"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "API Gateway e IAM de mínimo privilegio para el proyecto",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 4,
-      "fragment": "tema-4-api-gateway-e-iam-de-minimo-privilegio-para-el-proyecto"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Documentación de la API y guía de despliegue",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 5,
-      "fragment": "tema-5-documentacion-de-la-api-y-guia-de-despliegue"
+      "fragment": "tema-3-sns-sqs-juntos-y-azure-event-hubs"
      },
      "sources": [],
      "courseSources": []
@@ -609,92 +620,10 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Secrets Manager y por qué no usar variables de entorno hardcodeadas",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 1,
-      "fragment": "tema-1-secrets-manager-y-por-que-no-usar-variables-de-entorno-hardcodeadas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "KMS y envelope encryption",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 2,
-      "fragment": "tema-2-kms-y-envelope-encryption"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "SSM Parameter Store vs Secrets Manager",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 3,
-      "fragment": "tema-3-ssm-parameter-store-vs-secrets-manager"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "10",
-   "kind": "current",
-   "title": null,
-   "topicCount": 3,
-   "topics": [
-    {
-     "title": "El patrón fan-out con SNS",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 1,
-      "fragment": "tema-1-el-patron-fan-out-con-sns"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "EventBridge: bus de eventos con filtrado declarativo",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 2,
-      "fragment": "tema-2-eventbridge-bus-de-eventos-con-filtrado-declarativo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "SNS + SQS juntos, y Azure Event Hubs",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 3,
-      "fragment": "tema-3-sns-sqs-juntos-y-azure-event-hubs"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "11",
-   "kind": "current",
-   "title": null,
-   "topicCount": 3,
-   "topics": [
-    {
      "title": "Log groups, log streams y correlation ID",
      "status": "actual",
      "current": {
-      "module": "11",
+      "module": "9",
       "order": 1,
       "fragment": "tema-1-log-groups-log-streams-y-correlation-id"
      },
@@ -705,7 +634,7 @@
      "title": "Metric filters y alarmas",
      "status": "actual",
      "current": {
-      "module": "11",
+      "module": "9",
       "order": 2,
       "fragment": "tema-2-metric-filters-y-alarmas"
      },
@@ -716,9 +645,157 @@
      "title": "Diagnóstico sistemático y X-Ray",
      "status": "actual",
      "current": {
-      "module": "11",
+      "module": "9",
       "order": 3,
       "fragment": "tema-3-diagnostico-sistematico-y-x-ray"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Qué es serverless — ventajas y desventajas",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 1,
+      "fragment": "tema-1-que-es-serverless-ventajas-y-desventajas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Estructura de una función Lambda",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 2,
+      "fragment": "tema-2-estructura-de-una-funcion-lambda"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Runtimes — Node.js, Python, Java, Go",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 3,
+      "fragment": "tema-3-runtimes-node-js-python-java-go"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Payload de entrada y respuesta",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 4,
+      "fragment": "tema-4-payload-de-entrada-y-respuesta"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Versionado y alias",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 5,
+      "fragment": "tema-5-versionado-y-alias"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Integración con S3, DynamoDB Streams y API Gateway",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 6,
+      "fragment": "tema-6-integracion-con-s3-dynamodb-streams-y-api-gateway"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Deprecaciones en la nube: encontrar a tiempo runtimes y versiones que dejan de tener soporte",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 7,
+      "fragment": "tema-7-deprecaciones-en-la-nube-encontrar-a-tiempo-runtimes-y-versiones-que-dejan-de-tener-soporte"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "kind": "current",
+   "title": null,
+   "topicCount": 5,
+   "topics": [
+    {
+     "title": "Qué es API Gateway y tipos de API — REST, HTTP, WebSocket",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 1,
+      "fragment": "tema-1-que-es-api-gateway-y-tipos-de-api-rest-http-websocket"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Recursos, métodos y stages",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 2,
+      "fragment": "tema-2-recursos-metodos-y-stages"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Integración con Lambda (proxy)",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 3,
+      "fragment": "tema-3-integracion-con-lambda-proxy"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Mapeo de entrada/salida y validación con modelos",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 4,
+      "fragment": "tema-4-mapeo-de-entrada-salida-y-validacion-con-modelos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Despliegue y variables de stage",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 5,
+      "fragment": "tema-5-despliegue-y-variables-de-stage"
      },
      "sources": [],
      "courseSources": []
@@ -770,48 +847,70 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "ECR y por qué no basta con Docker Hub",
+     "title": "El modelo de ejecución de EC2 — instancias que son contenedores Docker reales",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-ecr-y-por-que-no-basta-con-docker-hub"
+      "fragment": "tema-1-el-modelo-de-ejecucion-de-ec2-instancias-que-son-contenedores-docker-reales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Task Definition y ECS Cluster",
+     "title": "AMIs, grupos de seguridad y claves SSH",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-task-definition-y-ecs-cluster"
+      "fragment": "tema-2-amis-grupos-de-seguridad-y-claves-ssh"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Contenedores vs Lambda, y EKS",
+     "title": "UserData e IMDS — arranque automatizado y credenciales por instancia",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-contenedores-vs-lambda-y-eks"
+      "fragment": "tema-3-userdata-e-imds-arranque-automatizado-y-credenciales-por-instancia"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cadena de suministro en la nube: escaneo, firma y verificación de imágenes en ECR",
+     "title": "Auto Scaling — configuraciones de lanzamiento y grupos",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 4,
-      "fragment": "tema-4-cadena-de-suministro-en-la-nube-escaneo-firma-y-verificacion-de-imagenes-en-ecr"
+      "fragment": "tema-4-auto-scaling-configuraciones-de-lanzamiento-y-grupos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El reconciliador de capacidad y las políticas de escalado",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 5,
+      "fragment": "tema-5-el-reconciliador-de-capacidad-y-las-politicas-de-escalado"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "VPC y redes — subredes, security groups y el flujo del tráfico",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 6,
+      "fragment": "tema-6-vpc-y-redes-subredes-security-groups-y-el-flujo-del-trafico"
      },
      "sources": [],
      "courseSources": []
@@ -822,37 +921,70 @@
    "id": "14",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Stack, Template y por qué no crear recursos manualmente con la CLI",
+     "title": "ELB v2 — balanceadores, grupos objetivo y reglas",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-stack-template-y-por-que-no-crear-recursos-manualmente-con-la-cli"
+      "fragment": "tema-1-elb-v2-balanceadores-grupos-objetivo-y-reglas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Change sets",
+     "title": "ACM — certificados TLS con criptografía real",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-change-sets"
+      "fragment": "tema-2-acm-certificados-tls-con-criptografia-real"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Drift detection, Terraform/CDK, y compatibilidad multi-herramienta",
+     "title": "CloudFront — distribución de contenido y control de acceso al origen",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 3,
-      "fragment": "tema-3-drift-detection-terraform-cdk-y-compatibilidad-multi-herramienta"
+      "fragment": "tema-3-cloudfront-distribucion-de-contenido-y-control-de-acceso-al-origen"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Route53 — zonas alojadas y registros de recursos",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 4,
+      "fragment": "tema-4-route53-zonas-alojadas-y-registros-de-recursos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cómo se integran los cuatro servicios en una arquitectura de borde real",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 5,
+      "fragment": "tema-5-como-se-integran-los-cuatro-servicios-en-una-arquitectura-de-borde-real"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "WAF y protección DDoS: limitar peticiones y bloquear ataques comunes en el borde",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 6,
+      "fragment": "tema-6-waf-y-proteccion-ddos-limitar-peticiones-y-bloquear-ataques-comunes-en-el-borde"
      },
      "sources": [],
      "courseSources": []
@@ -866,45 +998,45 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "State machine y Task states",
+     "title": "Qué resuelve un caché en memoria — y cuándo no ayuda",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 1,
-      "fragment": "tema-1-state-machine-y-task-states"
+      "fragment": "tema-1-que-resuelve-un-cache-en-memoria-y-cuando-no-ayuda"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Choice state, Retry y Catch",
+     "title": "Arquitectura de ElastiCache en Floci — contenedores reales, no simulación",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 2,
-      "fragment": "tema-2-choice-state-retry-y-catch"
+      "fragment": "tema-2-arquitectura-de-elasticache-en-floci-contenedores-reales-no-simulacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Express vs Standard, y cuándo EventBridge Pipes es suficiente",
+     "title": "Creación de clústeres y conexión con clientes estándar",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 3,
-      "fragment": "tema-3-express-vs-standard-y-cuando-eventbridge-pipes-es-suficiente"
+      "fragment": "tema-3-creacion-de-clusteres-y-conexion-con-clientes-estandar"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Procesamiento por lotes: trabajos independientes, reintentos e idempotencia",
+     "title": "Autenticación IAM para el plano de datos de ElastiCache",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 4,
-      "fragment": "tema-4-procesamiento-por-lotes-trabajos-independientes-reintentos-e-idempotencia"
+      "fragment": "tema-4-autenticacion-iam-para-el-plano-de-datos-de-elasticache"
      },
      "sources": [],
      "courseSources": []
@@ -915,37 +1047,48 @@
    "id": "16",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Streams vs colas",
+     "title": "ECR y por qué no basta con Docker Hub",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 1,
-      "fragment": "tema-1-streams-vs-colas"
+      "fragment": "tema-1-ecr-y-por-que-no-basta-con-docker-hub"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "MSK (Kafka gestionado) y consumer groups",
+     "title": "Task Definition y ECS Cluster",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 2,
-      "fragment": "tema-2-msk-kafka-gestionado-y-consumer-groups"
+      "fragment": "tema-2-task-definition-y-ecs-cluster"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Kinesis Data Streams vs Firehose, y GCP Managed Kafka",
+     "title": "Contenedores vs Lambda, y EKS",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 3,
-      "fragment": "tema-3-kinesis-data-streams-vs-firehose-y-gcp-managed-kafka"
+      "fragment": "tema-3-contenedores-vs-lambda-y-eks"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cadena de suministro en la nube: escaneo, firma y verificación de imágenes en ECR",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 4,
+      "fragment": "tema-4-cadena-de-suministro-en-la-nube-escaneo-firma-y-verificacion-de-imagenes-en-ecr"
      },
      "sources": [],
      "courseSources": []
@@ -959,34 +1102,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Por qué no construir tu propio sistema de autenticación",
+     "title": "Stack, Template y por qué no crear recursos manualmente con la CLI",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 1,
-      "fragment": "tema-1-por-que-no-construir-tu-propio-sistema-de-autenticacion"
+      "fragment": "tema-1-stack-template-y-por-que-no-crear-recursos-manualmente-con-la-cli"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Access Token, ID Token y Refresh Token",
+     "title": "Change sets",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 2,
-      "fragment": "tema-2-access-token-id-token-y-refresh-token"
+      "fragment": "tema-2-change-sets"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "OAuth 2.0 y PKCE",
+     "title": "Drift detection, Terraform/CDK, y compatibilidad multi-herramienta",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 3,
-      "fragment": "tema-3-oauth-2-0-y-pkce"
+      "fragment": "tema-3-drift-detection-terraform-cdk-y-compatibilidad-multi-herramienta"
      },
      "sources": [],
      "courseSources": []
@@ -997,37 +1140,48 @@
    "id": "18",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "Data lake y Glue Catalog",
+     "title": "State machine y Task states",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 1,
-      "fragment": "tema-1-data-lake-y-glue-catalog"
+      "fragment": "tema-1-state-machine-y-task-states"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Glue Crawler y Athena",
+     "title": "Choice state, Retry y Catch",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 2,
-      "fragment": "tema-2-glue-crawler-y-athena"
+      "fragment": "tema-2-choice-state-retry-y-catch"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Parquet vs CSV, y partition pruning",
+     "title": "Express vs Standard, y cuándo EventBridge Pipes es suficiente",
      "status": "actual",
      "current": {
       "module": "18",
       "order": 3,
-      "fragment": "tema-3-parquet-vs-csv-y-partition-pruning"
+      "fragment": "tema-3-express-vs-standard-y-cuando-eventbridge-pipes-es-suficiente"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Procesamiento por lotes: trabajos independientes, reintentos e idempotencia",
+     "status": "actual",
+     "current": {
+      "module": "18",
+      "order": 4,
+      "fragment": "tema-4-procesamiento-por-lotes-trabajos-independientes-reintentos-e-idempotencia"
      },
      "sources": [],
      "courseSources": []
@@ -1038,48 +1192,37 @@
    "id": "19",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Bedrock Runtime y respuestas stub deterministas",
+     "title": "Por qué no construir tu propio sistema de autenticación",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 1,
-      "fragment": "tema-1-bedrock-runtime-y-respuestas-stub-deterministas"
+      "fragment": "tema-1-por-que-no-construir-tu-propio-sistema-de-autenticacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Textract y Transcribe",
+     "title": "Access Token, ID Token y Refresh Token",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 2,
-      "fragment": "tema-2-textract-y-transcribe"
+      "fragment": "tema-2-access-token-id-token-y-refresh-token"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Stub vs mock, y qué probar localmente",
+     "title": "OAuth 2.0 y PKCE",
      "status": "actual",
      "current": {
       "module": "19",
       "order": 3,
-      "fragment": "tema-3-stub-vs-mock-y-que-probar-localmente"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Gobierno de IA y ML: fichas de modelo, umbrales por grupo y una puerta antes de publicar",
-     "status": "actual",
-     "current": {
-      "module": "19",
-      "order": 4,
-      "fragment": "tema-4-gobierno-de-ia-y-ml-fichas-de-modelo-umbrales-por-grupo-y-una-puerta-antes-de-publicar"
+      "fragment": "tema-3-oauth-2-0-y-pkce"
      },
      "sources": [],
      "courseSources": []
@@ -1090,70 +1233,37 @@
    "id": "20",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "El modelo de ejecución de EC2 — instancias que son contenedores Docker reales",
+     "title": "Streams vs colas",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 1,
-      "fragment": "tema-1-el-modelo-de-ejecucion-de-ec2-instancias-que-son-contenedores-docker-reales"
+      "fragment": "tema-1-streams-vs-colas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "AMIs, grupos de seguridad y claves SSH",
+     "title": "MSK (Kafka gestionado) y consumer groups",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 2,
-      "fragment": "tema-2-amis-grupos-de-seguridad-y-claves-ssh"
+      "fragment": "tema-2-msk-kafka-gestionado-y-consumer-groups"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "UserData e IMDS — arranque automatizado y credenciales por instancia",
+     "title": "Kinesis Data Streams vs Firehose, y GCP Managed Kafka",
      "status": "actual",
      "current": {
       "module": "20",
       "order": 3,
-      "fragment": "tema-3-userdata-e-imds-arranque-automatizado-y-credenciales-por-instancia"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Auto Scaling — configuraciones de lanzamiento y grupos",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 4,
-      "fragment": "tema-4-auto-scaling-configuraciones-de-lanzamiento-y-grupos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "El reconciliador de capacidad y las políticas de escalado",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 5,
-      "fragment": "tema-5-el-reconciliador-de-capacidad-y-las-politicas-de-escalado"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "VPC y redes — subredes, security groups y el flujo del tráfico",
-     "status": "actual",
-     "current": {
-      "module": "20",
-      "order": 6,
-      "fragment": "tema-6-vpc-y-redes-subredes-security-groups-y-el-flujo-del-trafico"
+      "fragment": "tema-3-kinesis-data-streams-vs-firehose-y-gcp-managed-kafka"
      },
      "sources": [],
      "courseSources": []
@@ -1164,70 +1274,48 @@
    "id": "21",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 4,
    "topics": [
     {
-     "title": "ELB v2 — balanceadores, grupos objetivo y reglas",
+     "title": "Amazon Data Firehose — entrega gestionada sin consumidores propios",
      "status": "actual",
      "current": {
       "module": "21",
       "order": 1,
-      "fragment": "tema-1-elb-v2-balanceadores-grupos-objetivo-y-reglas"
+      "fragment": "tema-1-amazon-data-firehose-entrega-gestionada-sin-consumidores-propios"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "ACM — certificados TLS con criptografía real",
+     "title": "Firehose vs Kinesis Data Streams — quién consume los datos",
      "status": "actual",
      "current": {
       "module": "21",
       "order": 2,
-      "fragment": "tema-2-acm-certificados-tls-con-criptografia-real"
+      "fragment": "tema-2-firehose-vs-kinesis-data-streams-quien-consume-los-datos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "CloudFront — distribución de contenido y control de acceso al origen",
+     "title": "EventBridge Pipes — conectar origen y destino sin código de pegamento",
      "status": "actual",
      "current": {
       "module": "21",
       "order": 3,
-      "fragment": "tema-3-cloudfront-distribucion-de-contenido-y-control-de-acceso-al-origen"
+      "fragment": "tema-3-eventbridge-pipes-conectar-origen-y-destino-sin-codigo-de-pegamento"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Route53 — zonas alojadas y registros de recursos",
+     "title": "Cuándo usar Pipes frente a reglas EventBridge o Step Functions",
      "status": "actual",
      "current": {
       "module": "21",
       "order": 4,
-      "fragment": "tema-4-route53-zonas-alojadas-y-registros-de-recursos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Cómo se integran los cuatro servicios en una arquitectura de borde real",
-     "status": "actual",
-     "current": {
-      "module": "21",
-      "order": 5,
-      "fragment": "tema-5-como-se-integran-los-cuatro-servicios-en-una-arquitectura-de-borde-real"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "WAF y protección DDoS: limitar peticiones y bloquear ataques comunes en el borde",
-     "status": "actual",
-     "current": {
-      "module": "21",
-      "order": 6,
-      "fragment": "tema-6-waf-y-proteccion-ddos-limitar-peticiones-y-bloquear-ataques-comunes-en-el-borde"
+      "fragment": "tema-4-cuando-usar-pipes-frente-a-reglas-eventbridge-o-step-functions"
      },
      "sources": [],
      "courseSources": []
@@ -1241,45 +1329,45 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Qué resuelve un caché en memoria — y cuándo no ayuda",
+     "title": "AppSync — APIs GraphQL gestionadas",
      "status": "actual",
      "current": {
       "module": "22",
       "order": 1,
-      "fragment": "tema-1-que-resuelve-un-cache-en-memoria-y-cuando-no-ayuda"
+      "fragment": "tema-1-appsync-apis-graphql-gestionadas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Arquitectura de ElastiCache en Floci — contenedores reales, no simulación",
+     "title": "Fuentes de datos y resolvers",
      "status": "actual",
      "current": {
       "module": "22",
       "order": 2,
-      "fragment": "tema-2-arquitectura-de-elasticache-en-floci-contenedores-reales-no-simulacion"
+      "fragment": "tema-2-fuentes-de-datos-y-resolvers"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Creación de clústeres y conexión con clientes estándar",
+     "title": "SES — identidades, envío y plantillas",
      "status": "actual",
      "current": {
       "module": "22",
       "order": 3,
-      "fragment": "tema-3-creacion-de-clusteres-y-conexion-con-clientes-estandar"
+      "fragment": "tema-3-ses-identidades-envio-y-plantillas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Autenticación IAM para el plano de datos de ElastiCache",
+     "title": "El simulador de buzones y el punto de inspección local",
      "status": "actual",
      "current": {
       "module": "22",
       "order": 4,
-      "fragment": "tema-4-autenticacion-iam-para-el-plano-de-datos-de-elasticache"
+      "fragment": "tema-4-el-simulador-de-buzones-y-el-punto-de-inspeccion-local"
      },
      "sources": [],
      "courseSources": []
@@ -1290,59 +1378,37 @@
    "id": "23",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "CodeBuild — compilaciones reales dentro de contenedores Docker",
+     "title": "Data lake y Glue Catalog",
      "status": "actual",
      "current": {
       "module": "23",
       "order": 1,
-      "fragment": "tema-1-codebuild-compilaciones-reales-dentro-de-contenedores-docker"
+      "fragment": "tema-1-data-lake-y-glue-catalog"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "buildspec.yml — fases y artefactos",
+     "title": "Glue Crawler y Athena",
      "status": "actual",
      "current": {
       "module": "23",
       "order": 2,
-      "fragment": "tema-2-buildspec-yml-fases-y-artefactos"
+      "fragment": "tema-2-glue-crawler-y-athena"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "CodeDeploy — aplicaciones, grupos y configuraciones predefinidas",
+     "title": "Parquet vs CSV, y partition pruning",
      "status": "actual",
      "current": {
       "module": "23",
       "order": 3,
-      "fragment": "tema-3-codedeploy-aplicaciones-grupos-y-configuraciones-predefinidas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Despliegue Blue/Green de Lambda — cambio de tráfico por alias",
-     "status": "actual",
-     "current": {
-      "module": "23",
-      "order": 4,
-      "fragment": "tema-4-despliegue-blue-green-de-lambda-cambio-de-trafico-por-alias"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Despliegue Blue/Green de ECS — cambio de tráfico por listener ELB",
-     "status": "actual",
-     "current": {
-      "module": "23",
-      "order": 5,
-      "fragment": "tema-5-despliegue-blue-green-de-ecs-cambio-de-trafico-por-listener-elb"
+      "fragment": "tema-3-parquet-vs-csv-y-partition-pruning"
      },
      "sources": [],
      "courseSources": []
@@ -1353,70 +1419,59 @@
    "id": "24",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "AWS Config — rastrear reglas sobre tus recursos",
+     "title": "Bases de datos de grafos — cuando las relaciones son el dato",
      "status": "actual",
      "current": {
       "module": "24",
       "order": 1,
-      "fragment": "tema-1-aws-config-rastrear-reglas-sobre-tus-recursos"
+      "fragment": "tema-1-bases-de-datos-de-grafos-cuando-las-relaciones-son-el-dato"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "AppConfig — desplegar configuración sin redeployar código",
+     "title": "Neptune en Floci — un servidor Gremlin real, no una simulación",
      "status": "actual",
      "current": {
       "module": "24",
       "order": 2,
-      "fragment": "tema-2-appconfig-desplegar-configuracion-sin-redeployar-codigo"
+      "fragment": "tema-2-neptune-en-floci-un-servidor-gremlin-real-no-una-simulacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "AppConfigData — el plano de datos que consume tu aplicación",
+     "title": "OpenSearch — modo simulado y modo real",
      "status": "actual",
      "current": {
       "module": "24",
       "order": 3,
-      "fragment": "tema-3-appconfigdata-el-plano-de-datos-que-consume-tu-aplicacion"
+      "fragment": "tema-3-opensearch-modo-simulado-y-modo-real"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "AWS Backup — centralizar la política de respaldo de múltiples servicios",
+     "title": "Eligiendo entre Neptune, OpenSearch y DynamoDB",
      "status": "actual",
      "current": {
       "module": "24",
       "order": 4,
-      "fragment": "tema-4-aws-backup-centralizar-la-politica-de-respaldo-de-multiples-servicios"
+      "fragment": "tema-4-eligiendo-entre-neptune-opensearch-y-dynamodb"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El ciclo de vida de un trabajo de respaldo",
+     "title": "Datos de series temporales: escritura por tiempo, reducción de resolución y retención",
      "status": "actual",
      "current": {
       "module": "24",
       "order": 5,
-      "fragment": "tema-5-el-ciclo-de-vida-de-un-trabajo-de-respaldo"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Simulacro de restauración: comprobar contenido, no solo la existencia del backup",
-     "status": "actual",
-     "current": {
-      "module": "24",
-      "order": 6,
-      "fragment": "tema-6-simulacro-de-restauracion-comprobar-contenido-no-solo-la-existencia-del-backup"
+      "fragment": "tema-5-datos-de-series-temporales-escritura-por-tiempo-reduccion-de-resolucion-y-retencion"
      },
      "sources": [],
      "courseSources": []
@@ -1430,45 +1485,45 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Amazon Data Firehose — entrega gestionada sin consumidores propios",
+     "title": "Bedrock Runtime y respuestas stub deterministas",
      "status": "actual",
      "current": {
       "module": "25",
       "order": 1,
-      "fragment": "tema-1-amazon-data-firehose-entrega-gestionada-sin-consumidores-propios"
+      "fragment": "tema-1-bedrock-runtime-y-respuestas-stub-deterministas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Firehose vs Kinesis Data Streams — quién consume los datos",
+     "title": "Textract y Transcribe",
      "status": "actual",
      "current": {
       "module": "25",
       "order": 2,
-      "fragment": "tema-2-firehose-vs-kinesis-data-streams-quien-consume-los-datos"
+      "fragment": "tema-2-textract-y-transcribe"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "EventBridge Pipes — conectar origen y destino sin código de pegamento",
+     "title": "Stub vs mock, y qué probar localmente",
      "status": "actual",
      "current": {
       "module": "25",
       "order": 3,
-      "fragment": "tema-3-eventbridge-pipes-conectar-origen-y-destino-sin-codigo-de-pegamento"
+      "fragment": "tema-3-stub-vs-mock-y-que-probar-localmente"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cuándo usar Pipes frente a reglas EventBridge o Step Functions",
+     "title": "Gobierno de IA y ML: fichas de modelo, umbrales por grupo y una puerta antes de publicar",
      "status": "actual",
      "current": {
       "module": "25",
       "order": 4,
-      "fragment": "tema-4-cuando-usar-pipes-frente-a-reglas-eventbridge-o-step-functions"
+      "fragment": "tema-4-gobierno-de-ia-y-ml-fichas-de-modelo-umbrales-por-grupo-y-una-puerta-antes-de-publicar"
      },
      "sources": [],
      "courseSources": []
@@ -1479,48 +1534,59 @@
    "id": "26",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "AppSync — APIs GraphQL gestionadas",
+     "title": "CodeBuild — compilaciones reales dentro de contenedores Docker",
      "status": "actual",
      "current": {
       "module": "26",
       "order": 1,
-      "fragment": "tema-1-appsync-apis-graphql-gestionadas"
+      "fragment": "tema-1-codebuild-compilaciones-reales-dentro-de-contenedores-docker"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Fuentes de datos y resolvers",
+     "title": "buildspec.yml — fases y artefactos",
      "status": "actual",
      "current": {
       "module": "26",
       "order": 2,
-      "fragment": "tema-2-fuentes-de-datos-y-resolvers"
+      "fragment": "tema-2-buildspec-yml-fases-y-artefactos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "SES — identidades, envío y plantillas",
+     "title": "CodeDeploy — aplicaciones, grupos y configuraciones predefinidas",
      "status": "actual",
      "current": {
       "module": "26",
       "order": 3,
-      "fragment": "tema-3-ses-identidades-envio-y-plantillas"
+      "fragment": "tema-3-codedeploy-aplicaciones-grupos-y-configuraciones-predefinidas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "El simulador de buzones y el punto de inspección local",
+     "title": "Despliegue Blue/Green de Lambda — cambio de tráfico por alias",
      "status": "actual",
      "current": {
       "module": "26",
       "order": 4,
-      "fragment": "tema-4-el-simulador-de-buzones-y-el-punto-de-inspeccion-local"
+      "fragment": "tema-4-despliegue-blue-green-de-lambda-cambio-de-trafico-por-alias"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Despliegue Blue/Green de ECS — cambio de tráfico por listener ELB",
+     "status": "actual",
+     "current": {
+      "module": "26",
+      "order": 5,
+      "fragment": "tema-5-despliegue-blue-green-de-ecs-cambio-de-trafico-por-listener-elb"
      },
      "sources": [],
      "courseSources": []
@@ -1531,59 +1597,70 @@
    "id": "27",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Bases de datos de grafos — cuando las relaciones son el dato",
+     "title": "AWS Config — rastrear reglas sobre tus recursos",
      "status": "actual",
      "current": {
       "module": "27",
       "order": 1,
-      "fragment": "tema-1-bases-de-datos-de-grafos-cuando-las-relaciones-son-el-dato"
+      "fragment": "tema-1-aws-config-rastrear-reglas-sobre-tus-recursos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Neptune en Floci — un servidor Gremlin real, no una simulación",
+     "title": "AppConfig — desplegar configuración sin redeployar código",
      "status": "actual",
      "current": {
       "module": "27",
       "order": 2,
-      "fragment": "tema-2-neptune-en-floci-un-servidor-gremlin-real-no-una-simulacion"
+      "fragment": "tema-2-appconfig-desplegar-configuracion-sin-redeployar-codigo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "OpenSearch — modo simulado y modo real",
+     "title": "AppConfigData — el plano de datos que consume tu aplicación",
      "status": "actual",
      "current": {
       "module": "27",
       "order": 3,
-      "fragment": "tema-3-opensearch-modo-simulado-y-modo-real"
+      "fragment": "tema-3-appconfigdata-el-plano-de-datos-que-consume-tu-aplicacion"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Eligiendo entre Neptune, OpenSearch y DynamoDB",
+     "title": "AWS Backup — centralizar la política de respaldo de múltiples servicios",
      "status": "actual",
      "current": {
       "module": "27",
       "order": 4,
-      "fragment": "tema-4-eligiendo-entre-neptune-opensearch-y-dynamodb"
+      "fragment": "tema-4-aws-backup-centralizar-la-politica-de-respaldo-de-multiples-servicios"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Datos de series temporales: escritura por tiempo, reducción de resolución y retención",
+     "title": "El ciclo de vida de un trabajo de respaldo",
      "status": "actual",
      "current": {
       "module": "27",
       "order": 5,
-      "fragment": "tema-5-datos-de-series-temporales-escritura-por-tiempo-reduccion-de-resolucion-y-retencion"
+      "fragment": "tema-5-el-ciclo-de-vida-de-un-trabajo-de-respaldo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Simulacro de restauración: comprobar contenido, no solo la existencia del backup",
+     "status": "actual",
+     "current": {
+      "module": "27",
+      "order": 6,
+      "fragment": "tema-6-simulacro-de-restauracion-comprobar-contenido-no-solo-la-existencia-del-backup"
      },
      "sources": [],
      "courseSources": []
@@ -1594,76 +1671,13 @@
    "id": "28",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
-   "topics": [
-    {
-     "title": "Cost Explorer — costos sintetizados a partir de tu estado real",
-     "status": "actual",
-     "current": {
-      "module": "28",
-      "order": 1,
-      "fragment": "tema-1-cost-explorer-costos-sintetizados-a-partir-de-tu-estado-real"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Pricing — catálogo de tarifas de referencia",
-     "status": "actual",
-     "current": {
-      "module": "28",
-      "order": 2,
-      "fragment": "tema-2-pricing-catalogo-de-tarifas-de-referencia"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "BCM Data Exports — reportes de costo en formato estándar",
-     "status": "actual",
-     "current": {
-      "module": "28",
-      "order": 3,
-      "fragment": "tema-3-bcm-data-exports-reportes-de-costo-en-formato-estandar"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Resource Groups Tagging API — descubrimiento centralizado por etiqueta",
-     "status": "actual",
-     "current": {
-      "module": "28",
-      "order": 4,
-      "fragment": "tema-4-resource-groups-tagging-api-descubrimiento-centralizado-por-etiqueta"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "STS en profundidad — identidad temporal y aislamiento multi-cuenta",
-     "status": "actual",
-     "current": {
-      "module": "28",
-      "order": 5,
-      "fragment": "tema-5-sts-en-profundidad-identidad-temporal-y-aislamiento-multi-cuenta"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "29",
-   "kind": "current",
-   "title": null,
    "topicCount": 4,
    "topics": [
     {
      "title": "Qué resuelve Transfer Family",
      "status": "actual",
      "current": {
-      "module": "29",
+      "module": "28",
       "order": 1,
       "fragment": "tema-1-que-resuelve-transfer-family"
      },
@@ -1674,7 +1688,7 @@
      "title": "Ciclo de vida del servidor y modelo de usuarios",
      "status": "actual",
      "current": {
-      "module": "29",
+      "module": "28",
       "order": 2,
       "fragment": "tema-2-ciclo-de-vida-del-servidor-y-modelo-de-usuarios"
      },
@@ -1685,7 +1699,7 @@
      "title": "Claves públicas SSH y autenticación de usuarios",
      "status": "actual",
      "current": {
-      "module": "29",
+      "module": "28",
       "order": 3,
       "fragment": "tema-3-claves-publicas-ssh-y-autenticacion-de-usuarios"
      },
@@ -1696,9 +1710,50 @@
      "title": "Los límites de la Fase 1 — plano de gestión completo, plano de datos pendiente",
      "status": "actual",
      "current": {
-      "module": "29",
+      "module": "28",
       "order": 4,
       "fragment": "tema-4-los-limites-de-la-fase-1-plano-de-gestion-completo-plano-de-datos-pendiente"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "29",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "floci-az — Blob Storage, Queue Storage, Table Storage, Cosmos DB, Functions",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 1,
+      "fragment": "tema-1-floci-az-blob-storage-queue-storage-table-storage-cosmos-db-functions"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "floci-gcp — Cloud Storage, Pub/Sub, Firestore, Cloud Functions",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 2,
+      "fragment": "tema-2-floci-gcp-cloud-storage-pub-sub-firestore-cloud-functions"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Comparativa AWS vs Azure vs GCP por categoría de servicio",
+     "status": "actual",
+     "current": {
+      "module": "29",
+      "order": 3,
+      "fragment": "tema-3-comparativa-aws-vs-azure-vs-gcp-por-categoria-de-servicio"
      },
      "sources": [],
      "courseSources": []
@@ -1709,70 +1764,59 @@
    "id": "30",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Arquitectura multi-nube y portabilidad de conocimiento",
+     "title": "Cost Explorer — costos sintetizados a partir de tu estado real",
      "status": "actual",
      "current": {
       "module": "30",
       "order": 1,
-      "fragment": "tema-1-arquitectura-multi-nube-y-portabilidad-de-conocimiento"
+      "fragment": "tema-1-cost-explorer-costos-sintetizados-a-partir-de-tu-estado-real"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Arquitectura interna de cloud local y su uso en CI/CD",
+     "title": "Pricing — catálogo de tarifas de referencia",
      "status": "actual",
      "current": {
       "module": "30",
       "order": 2,
-      "fragment": "tema-2-arquitectura-interna-de-cloud-local-y-su-uso-en-ci-cd"
+      "fragment": "tema-2-pricing-catalogo-de-tarifas-de-referencia"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Migración desde otros emuladores, y límites de un emulador",
+     "title": "BCM Data Exports — reportes de costo en formato estándar",
      "status": "actual",
      "current": {
       "module": "30",
       "order": 3,
-      "fragment": "tema-3-migracion-desde-otros-emuladores-y-limites-de-un-emulador"
+      "fragment": "tema-3-bcm-data-exports-reportes-de-costo-en-formato-estandar"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Testcontainers — pruebas de integración automatizadas",
+     "title": "Resource Groups Tagging API — descubrimiento centralizado por etiqueta",
      "status": "actual",
      "current": {
       "module": "30",
       "order": 4,
-      "fragment": "tema-4-testcontainers-pruebas-de-integracion-automatizadas"
+      "fragment": "tema-4-resource-groups-tagging-api-descubrimiento-centralizado-por-etiqueta"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Migrar a la nube: las 7 R para decidir qué hacer con cada aplicación",
+     "title": "STS en profundidad — identidad temporal y aislamiento multi-cuenta",
      "status": "actual",
      "current": {
       "module": "30",
       "order": 5,
-      "fragment": "tema-5-migrar-a-la-nube-las-7-r-para-decidir-que-hacer-con-cada-aplicacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Nube híbrida: conectar el centro de datos con la nube de forma segura y medible",
-     "status": "actual",
-     "current": {
-      "module": "30",
-      "order": 6,
-      "fragment": "tema-6-nube-hibrida-conectar-el-centro-de-datos-con-la-nube-de-forma-segura-y-medible"
+      "fragment": "tema-5-sts-en-profundidad-identidad-temporal-y-aislamiento-multi-cuenta"
      },
      "sources": [],
      "courseSources": []
@@ -1860,224 +1904,10 @@
    "topicCount": 7,
    "topics": [
     {
-     "title": "Terraform avanzado y CI/CD cloud",
-     "status": "actual",
-     "current": {
-      "module": "32",
-      "order": 1,
-      "fragment": "tema-1-terraform-avanzado-y-ci-cd-cloud"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Kubernetes administrado, ECS y Service Mesh",
-     "status": "actual",
-     "current": {
-      "module": "32",
-      "order": 2,
-      "fragment": "tema-2-kubernetes-administrado-ecs-y-service-mesh"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "EC2, VPC, RDS, S3 y DynamoDB avanzados",
-     "status": "actual",
-     "current": {
-      "module": "32",
-      "order": 3,
-      "fragment": "tema-3-ec2-vpc-rds-s3-y-dynamodb-avanzados"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Lambda, API Gateway y observabilidad avanzada",
-     "status": "actual",
-     "current": {
-      "module": "32",
-      "order": 4,
-      "fragment": "tema-4-lambda-api-gateway-y-observabilidad-avanzada"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Seguridad, auditoría y FinOps",
-     "status": "actual",
-     "current": {
-      "module": "32",
-      "order": 5,
-      "fragment": "tema-5-seguridad-auditoria-y-finops"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Microservicios, Big Data, AI/ML y multi-cloud",
-     "status": "actual",
-     "current": {
-      "module": "32",
-      "order": 6,
-      "fragment": "tema-6-microservicios-big-data-ai-ml-y-multi-cloud"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Detección de amenazas: leer registros de auditoría y alertar sobre comportamiento sospechoso",
-     "status": "actual",
-     "current": {
-      "module": "32",
-      "order": 7,
-      "fragment": "tema-7-deteccion-de-amenazas-leer-registros-de-auditoria-y-alertar-sobre-comportamiento-sospechoso"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "33",
-   "kind": "current",
-   "title": null,
-   "topicCount": 11,
-   "topics": [
-    {
-     "title": "Instalación en macOS, Linux y Windows",
-     "status": "actual",
-     "current": {
-      "module": "33",
-      "order": 1,
-      "fragment": "tema-1-instalacion-en-macos-linux-y-windows"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Modelo mental de la plataforma",
-     "status": "actual",
-     "current": {
-      "module": "33",
-      "order": 2,
-      "fragment": "tema-2-modelo-mental-de-la-plataforma"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "AWS CLI y SDK, Azure CLI y SDK, GCP CLI y SDK",
-     "status": "actual",
-     "current": {
-      "module": "33",
-      "order": 3,
-      "fragment": "tema-3-aws-cli-y-sdk-azure-cli-y-sdk-gcp-cli-y-sdk"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Configuración avanzada y ciclo de vida",
-     "status": "actual",
-     "current": {
-      "module": "33",
-      "order": 4,
-      "fragment": "tema-4-configuracion-avanzada-y-ciclo-de-vida"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Automatización, UI y agentes",
-     "status": "actual",
-     "current": {
-      "module": "33",
-      "order": 5,
-      "fragment": "tema-5-automatizacion-ui-y-agentes"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Servicios AWS incorporados en la documentación actual",
-     "status": "actual",
-     "current": {
-      "module": "33",
-      "order": 6,
-      "fragment": "tema-6-servicios-aws-incorporados-en-la-documentacion-actual"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Servicios Azure que completan el recorrido",
-     "status": "actual",
-     "current": {
-      "module": "33",
-      "order": 7,
-      "fragment": "tema-7-servicios-azure-que-completan-el-recorrido"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Servicios GCP que completan el recorrido",
-     "status": "actual",
-     "current": {
-      "module": "33",
-      "order": 8,
-      "fragment": "tema-8-servicios-gcp-que-completan-el-recorrido"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "floci-ui — explorador visual multi-nube",
-     "status": "actual",
-     "current": {
-      "module": "33",
-      "order": 9,
-      "fragment": "tema-9-floci-ui-explorador-visual-multi-nube"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Laboratorios oficiales reconstruidos en español",
-     "status": "actual",
-     "current": {
-      "module": "33",
-      "order": 10,
-      "fragment": "tema-10-laboratorios-oficiales-reconstruidos-en-espanol"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Límites y transferencia a producción",
-     "status": "actual",
-     "current": {
-      "module": "33",
-      "order": 11,
-      "fragment": "tema-11-limites-y-transferencia-a-produccion"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "34",
-   "kind": "current",
-   "title": null,
-   "topicCount": 7,
-   "topics": [
-    {
      "title": "De cloud local a un proveedor cloud real",
      "status": "actual",
      "current": {
-      "module": "34",
+      "module": "32",
       "order": 1,
       "fragment": "tema-1-de-cloud-local-a-un-proveedor-cloud-real"
      },
@@ -2088,7 +1918,7 @@
      "title": "Gestión de secretos cloud-native",
      "status": "actual",
      "current": {
-      "module": "34",
+      "module": "32",
       "order": 2,
       "fragment": "tema-2-gestion-de-secretos-cloud-native"
      },
@@ -2099,7 +1929,7 @@
      "title": "IaC multi-nube",
      "status": "actual",
      "current": {
-      "module": "34",
+      "module": "32",
       "order": 3,
       "fragment": "tema-3-iac-multi-nube"
      },
@@ -2110,7 +1940,7 @@
      "title": "Checklist de salida a producción",
      "status": "actual",
      "current": {
-      "module": "34",
+      "module": "32",
       "order": 4,
       "fragment": "tema-4-checklist-de-salida-a-produccion"
      },
@@ -2121,7 +1951,7 @@
      "title": "GitOps con ArgoCD y FluxCD",
      "status": "actual",
      "current": {
-      "module": "34",
+      "module": "32",
       "order": 5,
       "fragment": "tema-5-gitops-con-argocd-y-fluxcd"
      },
@@ -2132,7 +1962,7 @@
      "title": "Platform Engineering — Internal Developer Platforms (IDPs)",
      "status": "actual",
      "current": {
-      "module": "34",
+      "module": "32",
       "order": 6,
       "fragment": "tema-6-platform-engineering-internal-developer-platforms-idps"
      },
@@ -2143,9 +1973,157 @@
      "title": "FinOps: costos visibles por servicio, etiquetas obligatorias y presupuestos con alertas",
      "status": "actual",
      "current": {
-      "module": "34",
+      "module": "32",
       "order": 7,
       "fragment": "tema-7-finops-costos-visibles-por-servicio-etiquetas-obligatorias-y-presupuestos-con-alertas"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "33",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Terraform avanzado y CI/CD cloud",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 1,
+      "fragment": "tema-1-terraform-avanzado-y-ci-cd-cloud"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Kubernetes administrado, ECS y Service Mesh",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 2,
+      "fragment": "tema-2-kubernetes-administrado-ecs-y-service-mesh"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "EC2, VPC, RDS, S3 y DynamoDB avanzados",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 3,
+      "fragment": "tema-3-ec2-vpc-rds-s3-y-dynamodb-avanzados"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Lambda, API Gateway y observabilidad avanzada",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 4,
+      "fragment": "tema-4-lambda-api-gateway-y-observabilidad-avanzada"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Seguridad, auditoría y FinOps",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 5,
+      "fragment": "tema-5-seguridad-auditoria-y-finops"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Microservicios, Big Data, AI/ML y multi-cloud",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 6,
+      "fragment": "tema-6-microservicios-big-data-ai-ml-y-multi-cloud"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Detección de amenazas: leer registros de auditoría y alertar sobre comportamiento sospechoso",
+     "status": "actual",
+     "current": {
+      "module": "33",
+      "order": 7,
+      "fragment": "tema-7-deteccion-de-amenazas-leer-registros-de-auditoria-y-alertar-sobre-comportamiento-sospechoso"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "34",
+   "kind": "current",
+   "title": null,
+   "topicCount": 5,
+   "topics": [
+    {
+     "title": "Arquitectura de la aplicación — frontend, backend y base de datos",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 1,
+      "fragment": "tema-1-arquitectura-de-la-aplicacion-frontend-backend-y-base-de-datos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "CRUD de tareas sobre DynamoDB expuesto por Lambda",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 2,
+      "fragment": "tema-2-crud-de-tareas-sobre-dynamodb-expuesto-por-lambda"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Archivos adjuntos en S3 y procesamiento en segundo plano con SQS",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 3,
+      "fragment": "tema-3-archivos-adjuntos-en-s3-y-procesamiento-en-segundo-plano-con-sqs"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "API Gateway e IAM de mínimo privilegio para el proyecto",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 4,
+      "fragment": "tema-4-api-gateway-e-iam-de-minimo-privilegio-para-el-proyecto"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Documentación de la API y guía de despliegue",
+     "status": "actual",
+     "current": {
+      "module": "34",
+      "order": 5,
+      "fragment": "tema-5-documentacion-de-la-api-y-guia-de-despliegue"
      },
      "sources": [],
      "courseSources": []
@@ -2156,48 +2134,70 @@
    "id": "35",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Floci desde cero: instalar, aislar y verificar",
+     "title": "Arquitectura multi-nube y portabilidad de conocimiento",
      "status": "actual",
      "current": {
       "module": "35",
       "order": 1,
-      "fragment": "tema-1-floci-desde-cero-instalar-aislar-y-verificar"
+      "fragment": "tema-1-arquitectura-multi-nube-y-portabilidad-de-conocimiento"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "S3 y diagnóstico de red: objetos, metadatos y errores",
+     "title": "Arquitectura interna de cloud local y su uso en CI/CD",
      "status": "actual",
      "current": {
       "module": "35",
       "order": 2,
-      "fragment": "tema-2-s3-y-diagnostico-de-red-objetos-metadatos-y-errores"
+      "fragment": "tema-2-arquitectura-interna-de-cloud-local-y-su-uso-en-ci-cd"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Contenedores y CI: una imagen que se prueba contra Floci",
+     "title": "Migración desde otros emuladores, y límites de un emulador",
      "status": "actual",
      "current": {
       "module": "35",
       "order": 3,
-      "fragment": "tema-3-contenedores-y-ci-una-imagen-que-se-prueba-contra-floci"
+      "fragment": "tema-3-migracion-desde-otros-emuladores-y-limites-de-un-emulador"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Terraform, SQS y operación: infraestructura reproducible y ejercicios",
+     "title": "Testcontainers — pruebas de integración automatizadas",
      "status": "actual",
      "current": {
       "module": "35",
       "order": 4,
-      "fragment": "tema-4-terraform-sqs-y-operacion-infraestructura-reproducible-y-ejercicios"
+      "fragment": "tema-4-testcontainers-pruebas-de-integracion-automatizadas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Migrar a la nube: las 7 R para decidir qué hacer con cada aplicación",
+     "status": "actual",
+     "current": {
+      "module": "35",
+      "order": 5,
+      "fragment": "tema-5-migrar-a-la-nube-las-7-r-para-decidir-que-hacer-con-cada-aplicacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Nube híbrida: conectar el centro de datos con la nube de forma segura y medible",
+     "status": "actual",
+     "current": {
+      "module": "35",
+      "order": 6,
+      "fragment": "tema-6-nube-hibrida-conectar-el-centro-de-datos-con-la-nube-de-forma-segura-y-medible"
      },
      "sources": [],
      "courseSources": []

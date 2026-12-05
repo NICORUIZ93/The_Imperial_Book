@@ -55,6 +55,38 @@
       </article>
     </section>
 
+    <section class="methodology-section" aria-labelledby="methodology-title">
+      <div class="methodology-head">
+        <div>
+          <span class="section-kicker">Metodología académica</span>
+          <h2 id="methodology-title">Cómo funciona cada capítulo de cero a experto</h2>
+        </div>
+        <code class="methodology-workspace">~/labs/{{ t.id }}</code>
+      </div>
+      <ol class="methodology-steps">
+        <li>
+          <strong>1. De dónde venimos</strong>
+          <span>Cada capítulo enlaza explícitamente el concepto y el estado del proyecto que traes del módulo anterior.</span>
+        </li>
+        <li>
+          <strong>2. Concepto y guía</strong>
+          <span>Problema real, modelo mental, diagrama visual paso a paso y glosario breve sin asumir cursos externos.</span>
+        </li>
+        <li>
+          <strong>3. Origen del ejemplo y código</strong>
+          <span>Cada bloque práctico declara carpeta, archivo exacto y comando ejecutable antes de escribir una sola línea.</span>
+        </li>
+        <li>
+          <strong>4. Ponlo a prueba</strong>
+          <span>Ejercicio verificable con respuesta esperada, salida exacta y diagnóstico «Si algo falla».</span>
+        </li>
+        <li>
+          <strong>5. Hacia dónde vamos</strong>
+          <span>Cierre explícito indicando qué pieza queda lista para el siguiente módulo hasta completar el proyecto final.</span>
+        </li>
+      </ol>
+    </section>
+
     <section class="module-section" id="module-list" aria-labelledby="module-list-title">
       <div class="section-heading">
         <div><span class="section-kicker">Secuencia de estudio</span><h2 id="module-list-title">Módulos de esta ruta</h2></div>
@@ -79,6 +111,13 @@
                 </div>
                 <p>{{ module.description }}</p>
                 <div class="module-meta"><span>{{ topicCount(module.id) || '—' }} temas</span><span>{{ module.duration }}</span><span>{{ levelLabel(module.level) }}</span></div>
+                <ol class="module-topic-list" *ngIf="moduleTopics(module.id).length > 0">
+                  <li *ngFor="let topic of moduleTopics(module.id)">
+                    <a [routerLink]="['/curso', t.id, module.id]" [fragment]="topic.fragment" [title]="plainTitle(topic.title)">
+                      <app-topic-title [title]="topic.title" />
+                    </a>
+                  </li>
+                </ol>
               </div>
               <a class="module-link" [routerLink]="['/curso', t.id, module.id]" [attr.aria-label]="'Abrir módulo ' + module.id + ': ' + module.shortTitle">Abrir <lucide-icon [img]="icons.ArrowRight" /></a>
             </li>

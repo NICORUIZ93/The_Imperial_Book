@@ -6,81 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 7,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Del mundo real al modelo relacional",
+     "title": "Tablas, filas, columnas e instalación de SQLite / PostgreSQL",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-del-mundo-real-al-modelo-relacional"
+      "fragment": "tema-1-tablas-filas-columnas-e-instalacion-de-sqlite-postgresql"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "SQL para definir, escribir, consultar y relacionar",
+     "title": "Tipos de datos, `CREATE TABLE` e `INSERT INTO`",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-sql-para-definir-escribir-consultar-y-relacionar"
+      "fragment": "tema-2-tipos-de-datos-create-table-e-insert-into"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Índices, restricciones y planes de consulta",
+     "title": "Tu primer `SELECT`, alias y expresiones calculadas",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-indices-restricciones-y-planes-de-consulta"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Transacciones, concurrencia y elección SQL/NoSQL",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-transacciones-concurrencia-y-eleccion-sql-nosql"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "SQL avanzado: subconsultas, vistas, triggers y funciones de ventana",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-sql-avanzado-subconsultas-vistas-triggers-y-funciones-de-ventana"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Procedimientos almacenados, funciones y cursores con PL/pgSQL",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-procedimientos-almacenados-funciones-y-cursores-con-pl-pgsql"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "De SQL a Excel: reportes con tablas y fórmulas vivas",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 7,
-      "fragment": "tema-7-de-sql-a-excel-reportes-con-tablas-y-formulas-vivas"
+      "fragment": "tema-3-tu-primer-select-alias-y-expresiones-calculadas"
      },
      "sources": [],
      "courseSources": []
@@ -91,26 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "`INNER`/`LEFT JOIN` y prevención de explosión cartesiana",
+     "title": "Filtrado con `WHERE`, operadores lógicos y `LIKE`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-inner-left-join-y-prevencion-de-explosion-cartesiana"
+      "fragment": "tema-1-filtrado-con-where-operadores-logicos-y-like"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "CTEs (`WITH`) y funciones de ventana (`OVER`, `PARTITION BY`)",
+     "title": "El misterio de `NULL`, `IS NULL` y `COALESCE`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-ctes-with-y-funciones-de-ventana-over-partition-by"
+      "fragment": "tema-2-el-misterio-de-null-is-null-y-coalesce"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "`UPDATE` y `DELETE` seguros (sin borrar toda la base)",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-update-y-delete-seguros-sin-borrar-toda-la-base"
      },
      "sources": [],
      "courseSources": []
@@ -121,26 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "B-Tree, regla del prefijo izquierdo e índices parciales",
+     "title": "Funciones agregadas (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`) y `GROUP BY`",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-b-tree-regla-del-prefijo-izquierdo-e-indices-parciales"
+      "fragment": "tema-1-funciones-agregadas-count-sum-avg-min-max-y-group-by"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Lectura real de `EXPLAIN (ANALYZE, BUFFERS)`",
+     "title": "`WHERE` vs `HAVING`, y clasificación dinámica con `CASE WHEN`",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-lectura-real-de-explain-analyze-buffers"
+      "fragment": "tema-2-where-vs-having-y-clasificacion-dinamica-con-case-when"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Subconsultas escalares, `IN` y el poder de `EXISTS`",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-subconsultas-escalares-in-y-el-poder-de-exists"
      },
      "sources": [],
      "courseSources": []
@@ -151,26 +129,37 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "MVCC, anomalías concurrentes y niveles de aislamiento",
+     "title": "Claves primarias (`PRIMARY KEY`) y foráneas (`FOREIGN KEY`)",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-mvcc-anomalias-concurrentes-y-niveles-de-aislamiento"
+      "fragment": "tema-1-claves-primarias-primary-key-y-foraneas-foreign-key"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Colas de trabajo seguras en SQL (`FOR UPDATE SKIP LOCKED`) y prevención de deadlocks",
+     "title": "Relaciones N:M (Muchos a Muchos) y restricciones `UNIQUE` / `CHECK`",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-colas-de-trabajo-seguras-en-sql-for-update-skip-locked-y-prevencion-de-deadlocks"
+      "fragment": "tema-2-relaciones-n-m-muchos-a-muchos-y-restricciones-unique-check"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Normalización práctica (1FN, 2FN, 3FN) sin sobre-ingeniería",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-normalizacion-practica-1fn-2fn-3fn-sin-sobre-ingenieria"
      },
      "sources": [],
      "courseSources": []
@@ -181,26 +170,160 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 2,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Bloqueos DDL y patrón Expand-and-Contract",
+     "title": "`INNER JOIN`, `LEFT JOIN` y el filtro silencioso de `WHERE`",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-bloqueos-ddl-y-patron-expand-and-contract"
+      "fragment": "tema-1-inner-join-left-join-y-el-filtro-silencioso-de-where"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Respaldos verificables (`pg_dump` / `pg_restore`) y simulacro de recuperación",
+     "title": "`SELF JOIN` jerárquico y `UNION` vs `UNION ALL`",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-respaldos-verificables-pg-dump-pg-restore-y-simulacro-de-recuperacion"
+      "fragment": "tema-2-self-join-jerarquico-y-union-vs-union-all"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "CTEs (`WITH`) y CTEs recursivas para árboles",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-ctes-with-y-ctes-recursivas-para-arboles"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "`OVER ()` y `PARTITION BY` frente a `GROUP BY`",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-over-y-partition-by-frente-a-group-by"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Rankings (`ROW_NUMBER`, `RANK`, `DENSE_RANK`) y \"Top-N por grupo\"",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-rankings-row-number-rank-dense-rank-y-top-n-por-grupo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "`LAG`, `LEAD` y marcos deslizantes (`ROWS BETWEEN`)",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-lag-lead-y-marcos-deslizantes-rows-between"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Cómo funciona un índice B-Tree y cuándo empeora escrituras",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-como-funciona-un-indice-b-tree-y-cuando-empeora-escrituras"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Índices parciales, Covering Indexes (`INCLUDE`) y consultas *Sargables*",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-indices-parciales-covering-indexes-include-y-consultas-sargables"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Leer `EXPLAIN (ANALYZE, BUFFERS)` en PostgreSQL e identificar N+1",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-leer-explain-analyze-buffers-en-postgresql-e-identificar-n-1"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Propiedades ACID, niveles de aislamiento y anomalías concurrentes",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-propiedades-acid-niveles-de-aislamiento-y-anomalias-concurrentes"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Bloqueos (`FOR UPDATE`, `SKIP LOCKED`) y prevención de *Deadlocks*",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-bloqueos-for-update-skip-locked-y-prevencion-de-deadlocks"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Migraciones cero-downtime, `VACUUM` y backups verificados",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-migraciones-cero-downtime-vacuum-y-backups-verificados"
      },
      "sources": [],
      "courseSources": []

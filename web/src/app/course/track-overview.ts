@@ -9,7 +9,8 @@ import { courseLevelLabel } from '../course-module.model';
 import { TRACK_GUIDES } from '../track-guides';
 import { projectFor } from '../learning-activities';
 import { ProgressService } from '../progress.service';
-import { TopicIndexService } from '../topic-index.service';
+import { IndexedTopic, TopicIndexService } from '../topic-index.service';
+import { TopicTitle, plainTitle } from '../topic-title';
 import { TRACK_PREREQUISITES } from '../learning-paths';
 
 type ModuleStatus = 'next' | 'in-progress' | 'done' | 'available';
@@ -22,7 +23,7 @@ interface ModuleGroup {
 
 @Component({
   selector: 'app-track-overview',
-  imports: [CommonModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, RouterLink, LucideAngularModule, TopicTitle],
   templateUrl: './track-overview.html',
   styleUrl: './track-overview.scss',
 })
@@ -83,6 +84,12 @@ export class TrackOverviewComponent {
   topicCount(moduleId: number): number {
     return this.topicIndex.topics(this.trackId(), moduleId).length;
   }
+
+  moduleTopics(moduleId: number): IndexedTopic[] {
+    return this.topicIndex.topics(this.trackId(), moduleId);
+  }
+
+  protected readonly plainTitle = plainTitle;
 
   status(moduleId: number): ModuleStatus {
     const track = this.track();

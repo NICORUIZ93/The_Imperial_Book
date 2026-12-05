@@ -43,6 +43,8 @@ Reemplaza `Package.swift` por el del Tema 1 y copia `Entrega.swift` del Módulo 
 pantallas según el argumento de lanzamiento `-escena`: `mala`, `buena` o `rendimiento`.
 
 
+> **De dónde venimos:** En el [Módulo 9: Testing](/curso/ios/9) cerraste *Suite de tests sobre la capa de dominio usando Swift Testing*. Ahora abres `~/labs/ios/m10` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Performance, accesibilidad y HIG**.
+
 ## Aprende construyendo
 
 
@@ -600,6 +602,9 @@ Respuesta: la agrupación sola ahorra 1,6 ms (de 867,2 a 865,6); el formateador 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m10` · Archivo/entorno `RendimientoTests.swift` · Estado previo: arrancas limpio en `~/labs/ios/m10` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+
 
 #### Paso 1 · El resumen con sus decisiones
 Crea `ResumenSemana.swift`, `Medicion.swift` y `ResumenTests.swift`, y comprueba con `swift test` que las dos
@@ -1281,6 +1286,9 @@ veces, la segunda con el símbolo.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m10` · Archivo/entorno `Accesibilidad.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m10` · Ejecución: `swift run`.
+
+
 #### Paso 1 · La frase
 Crea `Accesibilidad.swift` y las pruebas de etiquetas, y ejecuta `swift test --filter Etiquetas`.
 
@@ -1674,6 +1682,9 @@ colocan.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m10` · Archivo/entorno `CapturaRasgos.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m10` · Ejecución: `swift run`.
+
 
 #### Paso 1 · La tarjeta que crece
 Escribe `TarjetaBuena` con estilos de texto, `@ScaledMetric` y `AnyLayout`. Mírala en la vista previa de Xcode con
@@ -2110,6 +2121,9 @@ Respuesta: para el texto normal no (4,02 < 4,5). Para el icono sí: los elemento
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m10` · Archivo/entorno `Contraste.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m10` · Ejecución: `swift run`.
+
+
 #### Paso 1 · El contraste
 Crea `Contraste.swift` y `ContrasteTests.swift` y ejecuta `swift test --filter Contraste`.
 
@@ -2201,3 +2215,5 @@ tamaños y en los dos modos; y `accesibilidad.md` con la frase de cada component
 que revisó una persona con VoiceOver real.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Auditoría de accesibilidad (VoiceOver) de una pantalla con mejoras aplicadas* en `~/labs/ios/m10`. En el [Módulo 11: Publicación](/curso/ios/11) tomarás exactamente esta base para construir **Publicación en App Store**.

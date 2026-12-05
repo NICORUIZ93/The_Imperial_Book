@@ -1,289 +1,315 @@
-# Módulo 9: Concurrencia avanzada en Spring
+# Módulo 9: Clientes HTTP (RestClient), timeouts, reintentos y caché Redis
 
-> Conectar el modelo de concurrencia de la JVM con los proxies de Spring: configurando `TaskExecutor` con límites reales para `@Async`, evitando la trampa clásica de la autoinvocación (`this.metodo()`), sincronizando con locks explícitos, propagando `traceId` con `TaskDecorator` y entendiendo las políticas declarativas modernas.
+> **De dónde venimos:** En el [Módulo 8: AOP, eventos y tareas](/curso/spring-boot/8) dejaste funcionando *Aspecto @Around de latencia, evento PedidoCreado publicado tras commit y tarea @Scheduled sin solapamientos*. Ahora abres `~/labs/spring-boot/aurora-api/m09` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Clientes HTTP (RestClient), timeouts, reintentos y caché Redis**.
 
 ## Aprende construyendo
 
-### Tema 1: @Async y ejecutores con límites reales · Avanzado · 35 min
+### Tema 1: Consumir APIs externas con RestClient moderno y timeouts reales · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- habilitar ejecución asíncrona con `@EnableAsync` y `@Async("nombreExecutor")`;
-- dimensionar un `ThreadPoolTaskExecutor` acotado (core, max, cola y política de rechazo);
-- manejar excepciones en tareas `CompletableFuture` frente a métodos `void` con `AsyncUncaughtExceptionHandler`.
+Al finalizar este tema podrás:
+- configurar un bean `RestClient` reutilizable usando `RestClient.Builder` con `connectTimeout` y `readTimeout`;
+- mapear respuestas JSON externas directamente a `record`s tipados;
+- traducir códigos `4xx`/`5xx` remotos con `.onStatus(...)` en lugar de filtrar excepciones crudas;
 
-**Conceptos clave:** `@Async`, `ThreadPoolTaskExecutor`, `CompletableFuture`, `cola acotada`
+> **Antes de seguir:** `RestClient` (Spring Framework 6.1 / Boot 3.2+) reemplaza al veterano `RestTemplate` con una API fluida moderna y sin la complejidad reactiva de `WebClient` cuando trabajas sobre Spring MVC.
 
-> **Problema real:** Un controlador dispara un envío de correo con `@Async` usando el ejecutor por defecto sin límite adecuado bajo un pico de tráfico, o lanza una tarea `void` que falla silenciosamente sin que nadie se entere.
+> **Problema real:** Una llamada externa a un servicio de tasas de cambio sin `readTimeout` se queda colgada 5 minutos cuando el proveedor sufre congestión, tumbando tu API entera.
 
-> **Modelo mental:** `@Async` pasa la tarea a una cocina trasera (`TaskExecutor`) para que el mesero (hilo HTTP) pueda volver rápido a atender otras mesas. Si esa cocina tiene infinitos pedidos sin límite de cola, termina sin memoria (`OutOfMemoryError`).
+> **Modelo mental:** `RestClient` es tu mensajero diplomático: lleva dirección base (`baseUrl`), límite estricto de espera (`readTimeout`) y protocolo claro para reaccionar si la otra puerta responde `404` o `503`.
 
-#### Glosario del tema
-
-**ThreadPoolTaskExecutor**
-- **Definición técnica:** Implementación de `TaskExecutor` en Spring configurable con tamaño base (*corePoolSize*), máximo (*maxPoolSize*), capacidad de cola (*queueCapacity*), prefijo de hilos y política de rechazo (*RejectedExecutionHandler*).
-- **En palabras sencillas:** La piscina controlada de hilos trabajadores donde entregas tareas en segundo plano con topes claros para no saturar el servidor.
-- **Dónde se rompe la comparación:** Si dejas `queueCapacity` ilimitado (`Integer.MAX_VALUE`), `maxPoolSize` nunca llega a crear hilos nuevos y la cola crece hasta agotar la RAM.
-- **Ejemplo:** `@Async("mailExecutor") public CompletableFuture<Void> enviar(String to) { ... }`.
-- **Error típico:** Usar `@Async` sobre métodos `void` esperando que el caller HTTP capture la excepción en un `try/catch` normal.
-
-#### CÓMO FUNCIONA
+#### Cómo funciona
 
 ```mermaid
 flowchart LR
-  R["Request HTTP"] --> S["Service"]
-  S -->|"Devuelve rápido"| Q["Response 202"]
-  S -->|"@Async(mailExecutor)"| E["ThreadPoolTaskExecutor (con límites)"]
-  E --> N["Envía notificación"]
+  Svc["TarifaService"] --> RC["RestClient (connect 2s, read 3s)"]
+  RC -->|"200 OK"| Dto["record TasaCambioDto"]
+  RC -->|"5xx / Timeout"| Err["Excepción controlada / fallback"]
 ```
 
-```java
-@Async("mailExecutor")
-public CompletableFuture<Void> enviar(String to) {
-  return CompletableFuture.completedFuture(null);
-}
-```
+1. **Configurar `ClientHttpRequestFactory` con timeouts:** `SimpleClientHttpRequestFactory` o `JdkClientHttpRequestFactory` fija `connectTimeout` y `readTimeout`.
+2. **Reutilizar `RestClient` como `@Bean`:** Comparte configuración base, observabilidad Micrometer y pool de conexiones.
+3. **Tratar errores HTTP con `.onStatus`:** Convierte un `404` o `503` remoto en una excepción de dominio clara.
 
-> **Trampa común:** No uses `@Async` sin definir nombres explícitos de `ThreadPoolTaskExecutor`, prefijo de hilo (`mail-`) y una `queueCapacity` acotada.
-
-#### Checkpoint 1.1
-Si un método `@Async` devuelve `void` y lanza una excepción, ¿el bloque `try/catch` del controlador que lo llamó la captura?
-
-Respuesta: No; el método corre en otro hilo después de que el caller continuó, por lo que requiere `CompletableFuture` o un `AsyncUncaughtExceptionHandler`.
+#### Glosario del tema
+- **`RestClient`:** Cliente HTTP síncrono y fluido introducido en Spring Boot 3.2 como sucesor moderno de `RestTemplate`.
+- **`readTimeout`:** Tiempo máximo de espera tras conectar hasta recibir los datos de respuesta del servidor remoto.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Declara un ejecutor acotado
-Define un `@Bean("mailExecutor")` devolviendo `ThreadPoolTaskExecutor` con `corePoolSize`, `maxPoolSize`, `queueCapacity` y `threadNamePrefix` claros para identificarlo en logs y thread dumps.
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m09` · Archivo `src/main/java/com/aurora/api/integracion/TarifaHttpClient.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m09` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+
+En `~/labs/spring-boot/aurora-api/m09`, crea `TarifaHttpClient.java` usando `RestClient` con timeouts:
+
+```java
+package com.aurora.api.integracion;
+
+import java.net.http.HttpClient;
+import java.time.Duration;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
+@Component
+public class TarifaHttpClient {
+    public record TasaDto(String moneda, double factor) {}
+    private final RestClient client;
+
+    public TarifaHttpClient(RestClient.Builder builder) {
+        HttpClient jdkClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(jdkClient);
+        factory.setReadTimeout(Duration.ofSeconds(3));
+        this.client = builder.baseUrl("https://api.ejemplo.local").requestFactory(factory).build();
+    }
+
+    public TasaDto consultarTasa(String moneda) {
+        return client.get()
+            .uri("/tasas/{moneda}", moneda)
+            .retrieve()
+            .onStatus(HttpStatusCode::is5xxServerError, (req, res) -> {
+                throw new IllegalStateException("Proveedor de tasas temporalmente no disponible");
+            })
+            .body(TasaDto.class);
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m09`:
+
+```bash
+./gradlew compileJava
+```
+
+Inyectar `RestClient.Builder` en lugar de llamar a `RestClient.create()` conserva automáticamente la instrumentación de métricas y trazas de Spring Boot.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Llamar a `RestClient.create()` sin `RestClient.Builder`: pierdes la propagación automática de trazas, métricas y codecs de Jackson configurados por Spring Boot.
+
+> **Si algo falla:**
+> - **Pruebas unitarias intentando salir a internet:** Usa `@RestClientTest(TarifaHttpClient.class)` con `MockRestServiceServer` para simular respuestas HTTP sin red real.
+
+> **Dudas frecuentes:**
+> - *¿Cuándo usar `WebClient` en vez de `RestClient`?* Solo cuando usas la pila reactiva WebFlux (Módulo 14) o necesitas streaming HTTP reactivo.
 
 #### Ejercicio verificable 1
-Avanzado. ¿Qué anotación de configuración de Spring activa el procesamiento de métodos anotados con `@Async` en los proxies?
+¿Por qué conviene inyectar `RestClient.Builder` en lugar de instanciar `RestClient.create()` directamente?
 
-<details>
-<summary>Ver solución comentada</summary>
-
-`@EnableAsync` en una clase `@Configuration` habilita el interceptor AOP necesario para despachar llamadas `@Async` en el `TaskExecutor`.
+**Respuesta esperada:** Para heredar automáticamente los codecs Jackson, métricas Micrometer y propagación de trazas configurados por Spring Boot
 
 </details>
 
-**Respuesta esperada:** @EnableAsync
-
-</details>
-
-### Tema 2: El bug clásico de la autoinvocación (Self-invocation) · Avanzado · 45 min
+### Tema 2: Acelerar lecturas con @Cacheable, @CacheEvict y TTL en Redis · Intermedio · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- explicar cómo los proxies de Spring AOP envuelven los beans en el borde de entrada;
-- diagnosticar por qué `this.metodoAsync()` (o `this.metodoTransactional()`) se ejecuta de forma síncrona en el mismo hilo;
-- corregir la autoinvocación extrayendo un bean colaborador separado.
+Al finalizar este tema podrás:
+- activar caché declarativa con `@EnableCaching`, `@Cacheable` y `@CacheEvict`;
+- configurar TTL explícito en Redis para evitar datos obsoletos infinitos y fugas de memoria;
+- elegir claves de caché limpias y serialización JSON legible en lugar de serialización Java binaria;
 
-**Conceptos clave:** `proxy AOP`, `self-invocation`, `mismo hilo`, `separación de beans`
+> **Antes de seguir:** Consultar el catálogo de precios 10,000 veces por minuto golpea innecesariamente a PostgreSQL cuando los precios cambian solo unas pocas veces al día.
 
-> **Problema real:** Escribes `@Async` en `enviarCorreo()` dentro de `PedidoService` y lo llamas desde `crearPedido()` en el mismo archivo. Todo sigue tardando 3 segundos y ocurre en el mismo hilo `http-nio-8080-exec-1`!
+> **Problema real:** Un equipo cachea productos sin TTL y olvida `@CacheEvict` al actualizar el precio; durante horas los clientes siguen viendo precios viejos.
 
-> **Modelo mental:** El proxy de Spring es el guardia de seguridad en la **puerta de entrada** de la oficina: si llamas a alguien desde otra oficina entras por la puerta y el guardia aplica `@Async` o `@Transactional`; pero si caminas directo de tu escritorio al escritorio de al lado (`this.metodo()`), jamás pasas por la puerta.
+> **Modelo mental:** La caché **Cache-Aside** con `@Cacheable` es una libreta rápida en el mostrador: primero miras la libreta (Redis, <1 ms); si no está o expiró su TTL, vas al archivo central (PostgreSQL) y anotas la respuesta.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
 
-```java
-class Service {
-  String asyncLike() { return Thread.currentThread().getName(); }
-  String callDirect() { return asyncLike(); } // bypass del proxy
-}
-
-public class DemoSelf {
-  public static void main(String[] args) {
-    Service s = new Service();
-    System.out.println(s.callDirect().equals(Thread.currentThread().getName()));
-  }
-}
+```mermaid
+flowchart LR
+  Req["consultarPrecio('CAF-001')"] --> C{"¿En Redis (@Cacheable)?"}
+  C -->|"Hit"| Fast["Retorna en <1 ms"]
+  C -->|"Miss"| DB["Consulta PostgreSQL -> guarda en Redis con TTL 5m"]
 ```
 
-> **Trampa común:** Poner `@Async` o `@Transactional` en métodos `private` o invocados vía `this.` dentro de la misma clase: el proxy estándar de Spring no intercepta esas llamadas.
+1. **Usar `@Cacheable(value = "precios", key = "#sku")`:** Guarda el resultado bajo la clave `precios::CAF-001`.
+2. **Invalidar al escribir con `@CacheEvict`:** Al cambiar el precio de un SKU, borras exactamente esa clave (`key = "#sku"`).
+3. **Fijar TTL obligatorio en `application.yml`:** `spring.cache.redis.time-to-live: 5m` actúa como red de seguridad contra datos obsoletos.
 
-#### Checkpoint 2.1
-¿Cuál es la solución arquitectónica más limpia cuando necesitas llamar un método `@Async` desde otro método de negocio?
-
-Respuesta: Extraer el método asíncrono a otro bean Spring dedicado (por ejemplo `NotificadorAsyncService`) e inyectarlo por constructor para atravesar su proxy.
+#### Glosario del tema
+- **TTL (Time-To-Live):** Tiempo máximo tras el cual Redis expira y elimina automáticamente una clave en caché.
+- **Cache-Aside:** Patrón donde la aplicación consulta primero la caché y, en caso de fallo (*miss*), carga de la base de datos y rellena la caché.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Reproduce el patrón en Java puro
-```bash
-javac DemoSelf.java
-java DemoSelf
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m09` · Archivo `src/main/java/com/aurora/api/catalogo/PrecioCacheadoService.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m09` · Ejecución: `./gradlew compileJava`.
+
+Crea `PrecioCacheadoService.java` aplicando `@Cacheable` en lectura y `@CacheEvict` en escritura:
+
+```java
+package com.aurora.api.catalogo;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PrecioCacheadoService {
+    private final ProductoJdbcRepository repo;
+    public PrecioCacheadoService(ProductoJdbcRepository repo) { this.repo = repo; }
+
+    @Cacheable(value = "productos", key = "#sku")
+    public ProductoJdbcRepository.Producto obtener(String sku) {
+        return repo.buscarPorSku(sku)
+            .orElseThrow(() -> new IllegalArgumentException("SKU no encontrado: " + sku));
+    }
+
+    @CacheEvict(value = "productos", key = "#sku")
+    public void invalidar(String sku) {
+        // Spring elimina la entrada productos::<sku> al completarse este método
+    }
+}
 ```
 
-```text
-true
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m09`:
+
+```bash
+./gradlew compileJava
 ```
+
+La primera llamada `obtener("CAF-001")` consulta SQL y guarda en caché; las siguientes responden al instante hasta que se invoque `invalidar("CAF-001")` o expire el TTL.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Cachear `null` o datos sensibles específicos de un usuario usando una clave sin `userId`: podrías entregar datos privados de un cliente a otro.
+
+> **Si algo falla:**
+> - **`@Cacheable` nunca cachea nada:** Revisa que tienes `@EnableCaching` en una `@Configuration` y que no llamas al método vía `this.`.
+
+> **Dudas frecuentes:**
+> - *¿Cómo evito `NotSerializableException` al usar Redis?* Configura `GenericJackson2JsonRedisSerializer` en `RedisCacheConfiguration` para guardar JSON legible en vez de serialización Java.
 
 #### Ejercicio verificable 2
-Avanzado. Cuando un método de un bean Spring llama directamente a otro método `@Async` del mismo objeto vía `this.otroMetodo()`, ¿qué componente intermedio de Spring queda omitido?
+¿Qué anotación de Spring Cache elimina una entrada específica de la caché cuando se actualiza o borra el registro en base de datos?
 
-<details>
-<summary>Ver solución comentada</summary>
-
-El **proxy** (AOP) generado por Spring queda omitido en llamadas internas directas (`this.`), ejecutando el método de forma síncrona en el hilo actual.
+**Respuesta esperada:** @CacheEvict
 
 </details>
 
-**Respuesta esperada:** proxy
-
-</details>
-
-### Tema 3: Locks, semáforos y propagación de MDC · Avanzado · 45 min
+### Tema 3: Reintentos seguros solo en operaciones idempotentes · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- proteger secciones críticas con `ReentrantLock` liberando siempre en `finally`;
-- limitar concurrencia simultánea hacia un recurso escaso mediante `Semaphore`;
-- propagar el contexto de trazabilidad (`MDC` / `traceId`) hacia hilos asíncronos usando `TaskDecorator`.
+Al finalizar este tema podrás:
+- distinguir operaciones seguras para reintentar (`GET`, `PUT`, `POST` con `Idempotency-Key`) de las peligrosas (un cobro sin clave idempotente);
+- aplicar espera exponencial con jitter (*exponential backoff*) para no saturar un proveedor que se está recuperando;
+- limitar reintentos únicamente a fallos transitorios (`503`, timeouts) y nunca a `400`/`404`;
 
-**Conceptos clave:** `ReentrantLock`, `Semaphore`, `MDC`, `TaskDecorator`
+> **Antes de seguir:** Una caída breve de red de 200 ms puede resolverse con un reintento automático, pero reintentar sin criterio puede duplicar cobros o provocar una tormenta de tráfico (*retry storm*).
 
-> **Problema real:** Al activar `@Async`, tus logs de notificación desaparecen de Kibana cuando filtras por `traceId` porque cada hilo nuevo arranca con el `MDC` vacío.
+> **Problema real:** Un `POST /cobrar` sufre timeout justo después de aprobarse en el banco; el cliente reintenta 3 veces sin `Idempotency-Key` y cobra 4 veces al cliente.
 
-> **Modelo mental:** `MDC` es una libreta guardada en el bolsillo local de cada hilo (`ThreadLocal`); al delegar trabajo a un trabajador nuevo del pool, `TaskDecorator` fotocopia la libreta antes del salto y la limpia al terminar para no contaminar la siguiente tarea que reuse ese mismo hilo.
+> **Modelo mental:** Reintentar un `GET /tasas` es volver a preguntar la hora (inofensivo); reintentar un `POST /cobrar` sin un ticket único de idempotencia es pasar la tarjeta otra vez por el datáfono.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Call["Llamada HTTP"] --> Err{"¿Error transitorio (503/timeout) + idempotente?"}
+  Err -->|"Sí (intento <= 3)"| Wait["Espera exponencial + jitter (200ms -> 400ms -> 800ms)"]
+  Wait --> Call
+  Err -->|"4xx o agotados"| Fail["Fallar rápido con error claro"]
+```
+
+1. **Reintentar solo fallos transitorios:** Un `400 Bad Request` o `401` volverá a fallar igual 100 veces; nunca lo reintentes.
+2. **Añadir backoff exponencial + jitter:** Separa los reintentos en el tiempo para que mil clientes no golpeen a la vez en el mismo milisegundo.
+3. **Exigir `Idempotency-Key` en escrituras:** Toda mutación reintentable debe enviar un UUID único de operación.
+
+#### Glosario del tema
+- **Idempotencia:** Propiedad por la cual ejecutar la misma operación una o varias veces produce exactamente el mismo estado final sin duplicar efectos.
+- **Jitter:** Pequeña variación aleatoria sumada al tiempo de espera entre reintentos para desincronizar clientes concurrentes.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m09` · Archivo `src/main/java/com/aurora/api/integracion/ReintentoSeguro.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m09` · Ejecución: `./gradlew compileJava`.
+
+Crea `ReintentoSeguro.java` implementando un ayudante compacto de reintentos con backoff exponencial acotado:
 
 ```java
-import java.util.concurrent.*;
-import java.util.concurrent.locks.*;
+package com.aurora.api.integracion;
 
-public class DemoLock {
-  static int c = 0;
-  static final Lock lock = new ReentrantLock();
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Supplier;
 
-  public static void main(String[] args) throws Exception {
-    ExecutorService ex = Executors.newFixedThreadPool(4);
-    for (int i = 0; i < 1000; i++) {
-      ex.submit(() -> {
-        lock.lock();
-        try {
-          c++;
-        } finally {
-          lock.unlock();
+public final class ReintentoSeguro {
+    private ReintentoSeguro() {}
+
+    public static <T> T ejecutarIdempotente(int maxIntentos, long baseMs, Supplier<T> accion) {
+        RuntimeException ultimo = null;
+        for (int intento = 1; intento <= maxIntentos; intento++) {
+            try {
+                return accion.get();
+            } catch (RuntimeException ex) {
+                ultimo = ex;
+                if (intento == maxIntentos) break;
+                long espera = (baseMs * (1L << (intento - 1))) + ThreadLocalRandom.current().nextLong(20, 80);
+                try { Thread.sleep(espera); } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw ex;
+                }
+            }
         }
-      });
+        throw ultimo;
     }
-    ex.shutdown();
-    ex.awaitTermination(5, TimeUnit.SECONDS);
-    System.out.println(c);
-  }
 }
 ```
 
-> **Trampa común:** Olvidar el bloque `try / finally { lock.unlock(); }` deja el lock bloqueado para siempre si ocurre cualquier excepción, colgando toda la aplicación (*deadlock* lógico), y olvidar limpiar el `MDC` mezcla `traceId` de usuarios distintos en el mismo hilo del pool.
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m09`:
 
-#### Checkpoint 3.1
-¿Qué interfaz de Spring permite copiar el `MDC` del hilo origen al hilo trabajador de `ThreadPoolTaskExecutor` y limpiarlo al acabar?
-
-Respuesta: `TaskDecorator` (registrado con `executor.setTaskDecorator(...)`).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Verifica exclusión mutua segura con `DemoLock.java`
 ```bash
-javac DemoLock.java
-java DemoLock
+./gradlew compileJava
 ```
 
-```text
-1000
-```
+Cada fallo multiplica la espera (`1x`, `2x`, `4x`) sumando `20–80 ms` de jitter aleatorio y respeta `InterruptedException` restaurando la bandera de interrupción.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Reintentar indefinidamente sin límite máximo de intentos ni presupuesto de timeout total.
+
+> **Si algo falla:**
+> - **En producción con muchas dependencias:** En el curso de Microservicios usarás Resilience4j (`@Retry` + `@CircuitBreaker`) para gestionar políticas por configuración.
+
+> **Dudas frecuentes:**
+> - *¿Por qué restaurar `Thread.currentThread().interrupt()` al atrapar `InterruptedException`?* Para que los apagados ordenados (`SIGTERM`) puedan cancelar tareas en espera en vez de ignorar la señal.
 
 #### Ejercicio verificable 3
-Avanzado. ¿Qué interfaz de configuración de `ThreadPoolTaskExecutor` en Spring permite envolver cada `Runnable` para copiar y limpiar el contexto `MDC` entre hilos?
+¿Por qué es un error grave reintentar automáticamente un error `400 Bad Request` o un `POST /cobrar` sin clave de idempotencia?
 
-<details>
-<summary>Ver solución comentada</summary>
-
-`TaskDecorator` captura el contexto del hilo emisor antes de encolar la tarea, lo restaura en el hilo destino y lo limpia en un `finally` al finalizar.
+**Respuesta esperada:** Porque 400 es un fallo permanente de entrada que nunca se arregla reintentando, y un POST sin idempotencia puede duplicar cobros
 
 </details>
 
-**Respuesta esperada:** TaskDecorator
-
-</details>
-
-### Tema 4: Resiliencia declarativa y límites de concurrencia · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- diferenciar reintentos declarativos vs límites máximos de concurrencia (*bulkhead*);
-- verificar compatibilidad real entre Spring Boot 3.5.x (`spring-retry` / Resilience4j) y capacidades introducidas en Spring Framework 7;
-- exigir idempotencia antes de aplicar cualquier política automática de reintento.
-
-**Conceptos clave:** `Resilience4j`, `@Retryable`, `@ConcurrencyLimit`, `idempotencia`
-
-> **Problema real:** Un desarrollador añade reintentos automáticos sobre una llamada `POST /cobros` sin clave de idempotencia; ante una respuesta lenta pero exitosa del banco, el reintento genera un segundo cargo real al cliente.
-
-> **Modelo mental:** Reintentar sin idempotencia es apretar tres veces el timbre de pago automático cuando la pantalla tardó 2 segundos en actualizarse: cada clic adicional repite la orden de cobro.
-
-#### CÓMO FUNCIONA
-
-- En **Spring Boot 3.x**, las políticas declarativas de resiliencia suelen apoyarse en **Resilience4j** (`@Retry`, `@CircuitBreaker`, `@Bulkhead`) o `spring-retry`.
-- En **Spring Framework 7**, el núcleo incorpora anotaciones nativas como `@Retryable` y `@ConcurrencyLimit`.
-
-**Requisito del entorno:** Verifica la versión concreta de Spring Framework / Boot de tu `pom.xml` o `build.gradle.kts` antes de depender de `@ConcurrencyLimit` del core frente a Resilience4j.
-
-> **Trampa común:** Nunca habilites `@Retryable` sobre operaciones no idempotentes que modifican dinero, inventario o envían correos sin deduplicación previa.
-
-#### Checkpoint 4.1
-¿Qué condición indispensable debe cumplir una operación de escritura antes de permitir reintentos automáticos?
-
-Respuesta: Debe ser **idempotente** (por ejemplo usando una clave única `Idempotency-Key` en destino).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Audita tus llamadas remotas
-Lista tus integraciones externas y clasifica cada una: lectura/idempotente (apto para retry acotado) vs mutación no idempotente (proteger con idempotency key primero).
-
-#### Resumen
-- Configura `ThreadPoolTaskExecutor` con límites claros y prefijos de hilos.
-- Evita autoinvocación `@Async` / `@Transactional` separando colaboradores.
-- Usa `finally { lock.unlock(); }`, propaga `MDC` con `TaskDecorator` y exige idempotencia antes de reintentar.
-
-#### Ejercicio verificable 4
-Avanzado. ¿Qué bloque de Java garantiza que un `ReentrantLock` siempre se libere incluso si ocurre una excepción dentro de la sección crítica?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`finally` se ejecuta tanto en retorno normal como ante excepciones, evitando que el lock quede tomado permanentemente.
-
-</details>
-
-**Respuesta esperada:** finally
-
-#### En el trabajo
-Conocer cómo interactúan los hilos de la JVM, los proxies de Spring AOP y el `MDC` permite resolver en minutos bugs reales de bloqueos silenciosos y trazas perdidas en producción.
-
-</details>
+> **Hacia dónde vamos:** Ya tienes listo *Cliente RestClient con timeouts HTTP explícitos y capa de caché con TTL en Redis para el catálogo* en `~/labs/spring-boot/aurora-api/m09`. En el [Módulo 10: Concurrencia y Virtual Threads](/curso/spring-boot/10) reutilizarás exactamente estos conceptos para construir **Concurrencia en Spring: @Async, Virtual Threads y propagación MDC**.

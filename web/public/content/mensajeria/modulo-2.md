@@ -1,40 +1,45 @@
-# Módulo 2: Garantías de entrega, particionado, orden y backpressure
+# Módulo 2: Fundamentos de Apache Kafka: Topics, particiones, offsets y Consumer Groups
 
-> Domina cómo escalan consumidores en paralelo sin romper el orden causal por entidad, evita rebalanceos destructivos y aplica control de flujo (*backpressure*) para proteger bases de datos y APIs externas.
+> **Tu punto de partida real:** Ya dominas RabbitMQ (colas tradicionales donde el mensaje se borra al confirmarse). Ahora das el salto a **Apache Kafka**, cuya filosofía es radicalmente distinta: un **log inmutable distribuido** que retiene los eventos durante días o semanas y permite que múltiples equipos lean el mismo historial a su propio ritmo.
+
+> **De dónde venimos:** En el [Módulo 1: RabbitMQ y AMQP](/curso/mensajeria/1) cerraste *Topología RabbitMQ declarativa con Exchanges Topic/Direct, colas durables y ACK manual*. Ahora abres `~/labs/mensajeria/m2` dentro del proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** para dar el siguiente paso lógico: **Fundamentos de Apache Kafka: Topics, particiones, offsets y Consumer Groups**.
 
 ## Aprende construyendo
 
-### Tema 1: Particionado, llaves de orden y *Consumer Groups* · Avanzado · 40 min
+### Tema 1: El log inmutable de Kafka: Topics, particiones y offsets secuenciales · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- explicar la relación exacta entre particiones de un tópico y el máximo paralelismo útil de un *Consumer Group*;
-- diseñar llaves de partición (`partitionKey`) que preserven orden por entidad sin crear *hot partitions*;
-- evitar rebalanceos *Stop-the-World* usando asignación cooperativa incremental.
+- explicar por qué un **Topic** de Kafka se divide en **particiones** ordenadas solo de escritura al final (*append-only*);
+- distinguir entre **offset de mensaje** (posición inmutable en la partición) y **committed offset** (progreso del lector);
+- aprovechar la **retención por tiempo/tamaño** para releer eventos históricos sin volver a pedirlos al productor.
 
-> **Problema real:** escalas tu consumidor de pedidos de 3 a 10 réplicas para bajar el retraso (*lag*), pero 7 réplicas quedan totalmente ociosas porque el tópico tiene solo 3 particiones; además, al haber usado `null` como llave, el evento `PedidoCancelado` se procesa antes que `PedidoCreado`.
+> **Antes de seguir:** En RabbitMQ un mensaje consumido se borra de la cola; en Kafka, leer un evento **no lo borra**. Simplemente avanzas tu marcador de lectura (`offset`).
 
-> **Modelo mental:** una partición en Kafka es una cinta transportadora ordenada asignada en exclusiva a un único consumidor dentro del mismo grupo. El orden solo existe dentro de una misma cinta; si quieres que dos eventos de un mismo pedido vayan en fila, ambos deben llevar la misma llave (`pedidoId`) para caer siempre en la misma partición.
+> **Problema real:** Un servicio de analítica se despliega tres días después de lanzar la tienda online y necesita procesar todas las ventas de la semana, o un consumidor tuvo un bug el martes y necesita reprocesar los eventos del martes sin molestar al equipo de Pagos.
+
+> **Modelo mental:** Una **partición** de Kafka es un cuaderno numerado página por página (`offset 0, 1, 2, 3...`): los productores siempre escriben en la última página en blanco (**append-only**). Varios lectores pueden estar leyendo el mismo cuaderno a la vez poniendo cada uno su propio marcapáginas (**consumer offset**) en una página distinta sin borrarse nada entre ellos.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Prod["Productor (key=pedido-42)"] -->|"hash(key) % 4"| P2["Partición 2 (orden estricto)"]
-  P0["Partición 0"] --> C1["Consumidor A"]
-  P1["Partición 1"] --> C1
-  P2 --> C2["Consumidor B"]
-  P3["Partición 3"] --> C3["Consumidor C"]
+  P["Productor"] -->|"Append"| P0["Partición 0: [0][1][2][3] ->"]
+  P -->|"Append"| P1["Partición 1: [0][1][2] ->"]
+  P0 -->|"Lee desde offset 2"| G1["Grupo Facturación"]
+  P0 -->|"Lee desde offset 0 (replay)"| G2["Grupo Analítica"]
 ```
 
-Con `key=pedido-42` en el productor, el particionador aplica `hash(key) % 4` para dirigir de forma determinista todos los mensajes de ese pedido a la **Partición 2**, donde se preserva el orden estricto de llegada. Del lado lector, el **Consumer Group** reparte las 4 particiones entre `Consumidor A`, `B` y `C` garantizando que cada partición sea leída por una sola instancia a la vez. Elegir una llave de alta cardinalidad evita *hot partitions* e impide procesar `PedidoCancelado` antes que `PedidoCreado`, recordando que el paralelismo útil nunca supera el número de particiones.
+1. **Particiones como unidad de escalado:** Un Topic se parte en `N` particiones distribuidas entre distintos brokers del clúster para paralelizar disco y red.
+2. **Orden garantizado solo por partición:** Dentro de la Partición 0, el offset `1` siempre ocurrió antes que el `2`; entre Partición 0 y Partición 1 no existe orden relativo garantizado.
+3. **Retención configurable:** Kafka conserva los datos según `retention.ms` (ej. 7 días) o tamaño máximo, permitiendo *replay* inmediato cambiando el offset de lectura.
 
 #### Glosario del tema
-- **Consumer Group:** conjunto lógico de instancias que colaboran repartiéndose las particiones de un tópico de forma que cada partición es leída por una sola instancia del grupo a la vez.
-- **Hot partition:** partición desbalanceada que recibe un volumen desproporcionado de mensajes porque la llave elegida tiene baja cardinalidad (ej. `pais="US"`).
+- **Partición (Kafka):** Subdivisión ordenada e inmutable de un Topic donde los registros se añaden secuencialmente identificados por un número entero creciente (*offset*).
+- **Offset:** Número entero secuencial único que identifica la posición exacta de cada mensaje dentro de una partición concreta.
 
 </details>
 
@@ -42,69 +47,83 @@ Con `key=pedido-42` en el productor, el particionador aplica `hash(key) % 4` par
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Calcula la asignación determinista de particiones por llave compuesta y configura un consumidor resiliente a rebalanceos largos:
 
-```ts
-import { createHash } from 'node:crypto';
+> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m2` · Archivo/entorno terminal en `~/labs/mensajeria/m2` · Estado previo: arrancas limpio en `~/labs/mensajeria/m2` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
 
-export function seleccionarParticion(llave: string, numParticiones: number): number {
-  const digest = createHash('sha256').update(llave).digest().readUInt32BE(0);
-  return digest % numParticiones;
-}
+Simula en Python el log append-only de Kafka con dos particiones y dos grupos independientes leyendo el mismo topic a distinto ritmo (incluyendo rewind/replay al offset 0):
 
-// Ejemplo: evitar hot partition manteniendo orden por cliente
-const p1 = seleccionarParticion('tenant-acme:pedido-101', 12);
-const p2 = seleccionarParticion('tenant-acme:pedido-101', 12);
-console.assert(p1 === p2, 'Misma llave debe ir siempre a la misma partición');
+```bash
+python3 - << 'EOF'
+topic_pedidos = {0: [], 1: []}
+
+def producir(particion, evento):
+    offset = len(topic_pedidos[particion])
+    topic_pedidos[particion].append({"offset": offset, "evento": evento})
+
+producir(0, "Pedido P-10 creado")
+producir(1, "Pedido P-11 creado")
+producir(0, "Pedido P-10 pagado")
+
+# Grupo A va al día; Grupo B hace replay desde offset 0
+offsets_grupo_a = {0: 2, 1: 1}
+offsets_grupo_b = {0: 0, 1: 0}
+
+print("Grupo A lee nuevos en P0:", topic_pedidos[0][offsets_grupo_a[0]:])
+print("Grupo B (replay) en P0:   ", topic_pedidos[0][offsets_grupo_b[0]:])
+EOF
 ```
 
-Configura en Kafka el asignador cooperativo y límites realistas de latencia de procesamiento:
+> **Salida esperada:** El Grupo A no tiene mensajes pendientes (`[]`), mientras el Grupo B lee todo el historial desde el offset `0` intacto en la partición 0.
 
-```properties
-partition.assignment.strategy=org.apache.kafka.clients.consumer.CooperativeStickyAssignor
-max.poll.records=100
-max.poll.interval.ms=300000
-```
+> **Trampa común:** Asumir que un Topic con 6 particiones conserva orden cronológico global entre todos los mensajes. El orden en Kafka existe **únicamente dentro de cada partición individual**.
 
-> **Trampa común:** hacer operaciones lentas (> 5 min) dentro del bucle del consumidor sin ajustar `max.poll.interval.ms` ni reducir `max.poll.records`. El broker cree que el consumidor murió, dispara un rebalanceo y otro nodo vuelve a procesar el mismo lote generando duplicados masivos.
+> **Si algo falla:**
+> - **Un consumidor nuevo arranca y «no ve» mensajes publicados hace 5 minutos:** Comprueba la configuración `auto.offset.reset`: por defecto suele ser `latest` (lee solo mensajes nuevos desde que se conecta). Si quieres leer historial inicial de un grupo nuevo, usa `earliest`.
+
+> **Dudas frecuentes:**
+> - *¿Puedo reducir el número de particiones de un Topic después de crearlo?* No en caliente; aumentar particiones es posible (aunque rompe el hash de las claves existentes), pero reducirlas requiere crear un topic nuevo y migrar. Planifica particiones con margen desde el inicio.
 
 #### Ejercicio verificable 1
-Si un tópico tiene 6 particiones y levantas 10 instancias dentro del mismo Consumer Group, ¿cuántas instancias permanecerán inactivas sin particiones asignadas?
+¿Dónde garantiza Apache Kafka el orden estricto de entrega de mensajes: en todo el Topic globalmente o dentro de cada partición individual?
 
-**Respuesta esperada:** 4
+**Respuesta esperada:** Dentro de cada partición individual|por partición
 </details>
 
-### Tema 2: Semántica de entrega, `ack` y control de *Backpressure* · Avanzado · 35 min
+### Tema 2: Escalado horizontal con Consumer Groups y asignación exclusiva de particiones · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- distinguir *At-Most-Once*, *At-Least-Once* y por qué la idempotencia convierte *At-Least-Once* en *Efectivamente Una Vez*;
-- controlar la velocidad de lectura mediante `prefetch` (RabbitMQ) o `maxInFlight` (SQS/Kafka);
-- implementar pausado explícito (`pause`/`resume`) cuando un downstream sufre saturación.
+- explicar cómo un **Consumer Group** reparte las particiones de un topic entre varias instancias de tu aplicación;
+- distinguir cuándo actúan los consumidores en competencia (*queue* dentro de un mismo `group.id`) frente a difusión (*pub/sub* con distintos `group.id`);
+- entender qué ocurre durante un **rebalanceo** cuando entra o sale una instancia.
 
-> **Problema real:** un consumidor abre RabbitMQ sin límite de `prefetch` (`0`); ante un pico de 20 000 mensajes acumulados en cola, el broker empuja todos los mensajes a la memoria del proceso Node/Java a la vez, dispara el uso de RAM y provoca un crash por OOM antes de confirmar el primero.
+> **Antes de seguir:** Kafka logra combinar el modelo de cola de trabajo y el modelo pub/sub usando un único mecanismo elegante: el **`group.id`**.
 
-> **Modelo mental:** la mensajería saludable usa tracción (*pull*) o límites de ventana (*prefetch*), nunca descarga sin freno (*firehose*). Solo confirma el offset o envía `ACK` **después** de que el estado haya quedado persistido en base de datos, jamás antes.
+> **Problema real:** Despliegas 10 réplicas de tu microservicio para acelerar un topic que tiene solo 4 particiones. Observas que la CPU no baja de cuello de botella y 6 de tus 10 pods están completamente sin hacer nada.
+
+> **Modelo mental:** Imagina un topic con 4 cajas de supermercado (**particiones**). Un **Consumer Group** es un equipo de cajeros asignado a atender esas 4 cajas: cada caja puede ser atendida **como máximo por un cajero del equipo a la vez** para no leer los mismos productos en desorden. Si contratas 10 cajeros para 4 cajas, **6 cajeros se quedan mirando de brazos cruzados**. Si viene otro equipo distinto (otro `group.id`, por ejemplo Auditoría), puede poner sus propios cajeros leyendo las mismas 4 cajas en paralelo.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Queue["Cola (20k mensajes)"] -->|"prefetch = 20"| Worker["Worker (máx 20 en vuelo)"]
-  Worker -->|"1. Persistir en DB + dedupe"| DB["PostgreSQL"]
-  DB -->|"2. Commit OK"| Ack["3. Enviar ACK / Commit offset"]
+  T["Topic: 4 Particiones (P0..P3)"] --> G1["Consumer Group: pagos (2 instancias)"]
+  G1 --> I1["Instancia 1 -> lee P0, P1"]
+  G1 --> I2["Instancia 2 -> lee P2, P3"]
+  T --> G2["Consumer Group: analitica (1 instancia)"]
+  G2 --> A1["Instancia A -> lee P0, P1, P2, P3"]
 ```
 
-1. Aunque la cola acumule `20k` mensajes en un pico, configurar `prefetch = 20` aplica **backpressure** para que el worker mantenga a lo sumo `20` mensajes sin confirmar en memoria, evitando caídas por *OOM*.
-2. Por cada mensaje en vuelo, el worker ejecuta primero la escritura y deduplicación en **PostgreSQL** sin activar `auto-commit` prematuro.
-3. Únicamente cuando el `COMMIT` en base de datos confirma éxito se envía el `ACK` (o *commit* de offset) al broker; si el proceso cae antes, el mensaje regresa a la cola preservando la garantía *At-Least-Once*.
+1. **Regla de exclusividad:** Dentro de un mismo `group.id`, cada partición se asigna exactamente a **un solo consumidor** en ese instante.
+2. **Tope de paralelismo:** El paralelismo máximo de un Consumer Group es exactamente igual al número de particiones del Topic (`instancias útiles <= particiones`).
+3. **Rebalanceo cooperativo:** Si una instancia muere o se añade otra, el grupo reasigna particiones; configurar *CooperativeStickyAssignor* evita detener todas las lecturas del grupo durante el ajuste.
 
 #### Glosario del tema
-- **Backpressure:** mecanismo mediante el cual un consumidor frena la tasa a la que recibe nuevos mensajes cuando su capacidad de procesamiento o escritura está cerca del límite.
-- **Prefetch count:** límite máximo de mensajes sin confirmar (`unacked`) que un broker como RabbitMQ entrega simultáneamente a un canal.
+- **Consumer Group:** Conjunto de instancias consumidoras con el mismo `group.id` que colaboran repartiéndose las particiones de uno o más topics.
+- **Rebalanceo:** Proceso coordinado por el broker mediante el cual se redistribuye la propiedad de las particiones cuando cambia el número de miembros o particiones de un Consumer Group.
 
 </details>
 
@@ -112,68 +131,76 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Aplica `prefetch` acotado y confirmación posterior a la escritura idempotente en un consumidor genérico:
 
-```ts
-interface MensajeBroker<T> {
-  id: string;
-  payload: T;
-  ack: () => Promise<void>;
-  nack: (requeue: boolean) => Promise<void>;
-}
+> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m2` · Archivo/entorno terminal en `~/labs/mensajeria/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/mensajeria/m2` · Ejecución: `node - << 'EOF'`.
 
-export async function procesarSeguro<T>(
-  msg: MensajeBroker<T>,
-  guardarIdempotente: (id: string, payload: T) => Promise<void>,
-  esTransitorio: (err: unknown) => boolean,
-): Promise<void> {
-  try {
-    await guardarIdempotente(msg.id, msg.payload);
-    await msg.ack();
-  } catch (error) {
-    await msg.nack(esTransitorio(error));
+Escribe una función en Node.js que simule el repartidor de particiones de un Consumer Group y demuestre qué ocurre cuando hay más consumidores que particiones o cuando cae una instancia:
+
+```bash
+node - << 'EOF'
+function asignarParticiones(numParticiones, consumidores) {
+  const mapa = Object.fromEntries(consumidores.map((c) => [c, []]));
+  for (let p = 0; p < numParticiones; p++) {
+    const elegido = consumidores[p % consumidores.length];
+    mapa[elegido].push(`P${p}`);
   }
+  return mapa;
 }
+
+console.log('4 particiones, 2 pods:', asignarParticiones(4, ['pod-1', 'pod-2']));
+console.log('4 particiones, 6 pods:', asignarParticiones(4, ['pod-1', 'pod-2', 'pod-3', 'pod-4', 'pod-5', 'pod-6']));
+EOF
 ```
 
-> **Trampa común:** hacer `auto-commit` de offsets en Kafka apenas llegan los bytes a memoria (`enable.auto.commit=true`) o enviar `ACK` antes de terminar el `await`. Si el contenedor se reinicia a mitad de la transacción, el mensaje se pierde para siempre sin dejar rastro.
+> **Salida esperada:** Con 2 pods cada uno procesa 2 particiones (`P0,P2` y `P1,P3`); con 6 pods, `pod-5` y `pod-6` quedan vacíos (`[]`) sin trabajo asignado.
+
+> **Trampa común:** Bloquear el bucle principal del consumidor procesando llamadas lentas que superan `max.poll.interval.ms`: el coordinador de Kafka cree que el consumidor murió, lo expulsa y dispara rebalanceos continuos (*rebalance storm*).
+
+> **Si algo falla:**
+> - **Rebalanceos constantes en producción:** Revisa los logs por `max.poll.interval.ms exceeded`, reduce `max.poll.records` o mueve procesamiento pesado fuera del hilo de polling.
+
+> **Dudas frecuentes:**
+> - *¿Cómo hago que dos aplicaciones distintas reciban TODOS los mensajes del topic?* Simplemente asigna un `group.id` diferente a cada aplicación (ej. `facturacion-cg` y `analitica-cg`).
 
 #### Ejercicio verificable 2
-¿Por qué confirmar un mensaje (`ACK` / commit de offset) ANTES de completar la escritura en base de datos rompe la garantía *At-Least-Once*?
+Si un topic de Kafka tiene 6 particiones y levantas 10 instancias dentro del mismo Consumer Group, ¿cuántas instancias quedarán ociosas sin particiones asignadas?
 
-**Respuesta esperada:** Porque si falla el proceso antes de escribir, el mensaje se pierde|se pierde el mensaje
+**Respuesta esperada:** 4|4 instancias
 </details>
 
-### Tema 3: Patrones de particionamiento en RabbitMQ, SQS FIFO y colas compartidas · Intermedio · 30 min
+### Tema 3: Llaves de partición (`partition key`), orden local por entidad y riesgo de hot partitions · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- elegir cuándo usar un log append-only (Kafka) frente a una cola de tareas con borrado al confirmar (RabbitMQ/SQS);
-- utilizar `MessageGroupId` y `MessageDeduplicationId` en colas FIFO;
-- evitar bloqueo de cabeza de fila (*head-of-line blocking*) eligiendo granularidad correcta de grupo.
+- utilizar una **`partition key`** para enviar todos los eventos de una misma entidad a la misma partición;
+- evitar inversiones de estado (`PedidoCancelado` procesado antes que `PedidoCreado`);
+- identificar y mitigar **hot partitions** cuando una única clave concentra el 80 % del tráfico.
 
-> **Problema real:** el equipo adopta SQS FIFO con un único `MessageGroupId = "global"` para "asegurar orden". El rendimiento cae a 1 mensaje por vez porque la cola bloquea todo el grupo esperando la confirmación del primer mensaje en proceso.
+> **Antes de seguir:** Si envías mensajes sin clave (`key = null`), Kafka los reparte en *round-robin/sticky* entre particiones; esto maximiza el reparto uniforme, pero rompe el orden entre eventos de un mismo pedido.
 
-> **Modelo mental:** los logs distribuidos retienen eventos para múltiples lectores independientes y re-lectura histórica; las colas tradicionales reparten comandos a trabajadores competitivos y borran cada tarea tras completarla. En ambos mundos, el grupo/partición debe representar la entidad mínima independiente (`clienteId`, no `"global"`).
+> **Problema real:** Un usuario crea el pedido `P-500` y 200 ms después lo cancela. Sin `partition key`, `PedidoCreado` cae en P0 y `PedidoCancelado` cae en P1. Como P1 va más rápido, tu consumidor procesa primero la cancelación y luego la creación, dejando un pedido fantasma activo para siempre.
+
+> **Modelo mental:** La **`partition key`** es el número de carpeta de un expediente: Kafka aplica un hash matemático fijo (`murmur2(key) % numParticiones`) para que todas las hojas de la carpeta `P-500` caigan siempre en el mismo archivador y salgan en orden exacto. Pero si el 90 % de los clientes pertenecen a un único cliente gigante (`tenant_id = "megacorp"`), usar solo `tenant_id` como clave crea una **hot partition**: un archivador desbordado mientras los otros siete están vacíos.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  In["Eventos de órdenes"] -->|"MessageGroupId = orden-1"| G1["Grupo orden-1 (en serie)"]
-  In -->|"MessageGroupId = orden-2"| G2["Grupo orden-2 (en paralelo con orden-1)"]
-  G1 --> W1["Worker 1"]
-  G2 --> W2["Worker 2"]
+  E1["PedidoCreated (key=P-500)"] -->|"hash('P-500') % 3 = 1"| P1["Partición 1 (Orden garantizado para P-500)"]
+  E2["PedidoCanceled (key=P-500)"] -->|"hash('P-500') % 3 = 1"| P1
+  E3["PedidoCreated (key=P-501)"] -->|"hash('P-501') % 3 = 0"| P0["Partición 0 (En paralelo)"]
 ```
 
-Etiquetar cada evento entrante con un `MessageGroupId` granular por entidad (`orden-1`, `orden-2`) divide la cola FIFO en subflujos independientes sin sacrificar el orden de cada orden. Los mensajes dentro de `orden-1` se entregan estrictamente en serie a `Worker 1` mientras el anterior sigue oculto por el *Visibility Timeout*, pero `orden-2` avanza en paralelo en `Worker 2`. Así se elimina el cuello de botella de usar un `MessageGroupId = "global"` y se acota el *head-of-line blocking* únicamente a la orden afectada cuando un mensaje tarda o falla.
+1. **Elección de clave granular:** Usa el identificador de la entidad cuyo orden importa (ej. `pedido_id` o `cuenta_id`), no una categoría demasiado gruesa como `pais` o `tipo_evento`.
+2. **Clave compuesta contra hot partitions:** Si una entidad gigante genera demasiado volumen para una sola partición y no exige orden estricto global sobre todo el tenant, combina `tenant_id + "#" + pedido_id` o añade sufijo de shard (`tenant#0..3`).
+3. **Nulos con cuidado:** `key = null` solo sirve cuando los eventos son completamente independientes entre sí (por ejemplo métricas o logs).
 
 #### Glosario del tema
-- **Head-of-line blocking:** bloqueo en el cual un único mensaje lento o atascado detiene el procesamiento de todos los mensajes detrás de él dentro de la misma partición o grupo.
-- **Visibility timeout (SQS):** ventana temporal durante la cual un mensaje entregado a un worker permanece oculto para los demás antes de volver a hacerse visible si no fue borrado.
+- **Partition Key:** Clave proporcionada al productor cuyo hash determinista decide en qué partición aterrizará el mensaje, garantizando orden para esa clave.
+- **Hot Partition:** Desequilibrio grave donde una sola partición recibe muchísimo más tráfico que las demás debido a una clave poco distribuida, limitando el rendimiento de todo el clúster.
 
 </details>
 
@@ -181,38 +208,56 @@ Etiquetar cada evento entrante con un `MessageGroupId` granular por entidad (`or
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Calcula el `MessageGroupId` y verifica la regla de duración segura para *Visibility Timeout* respecto al tiempo máximo de proceso y reintentos:
 
-```ts
-export interface EnvioFifo {
-  orderId: string;
-  eventSeq: number;
-  maxProcessingSeconds: number;
+> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m2` · Archivo/entorno terminal en `~/labs/mensajeria/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/mensajeria/m2` · Ejecución: `node - << 'EOF'`.
+
+Implementa un particionador determinista en Node.js comparando una clave gruesa sesgada (`tenant_id`) frente a una clave compuesta (`tenant_id:pedido_id`) en 4 particiones:
+
+```bash
+node - << 'EOF'
+const crypto = require('node:crypto');
+
+function particion(key, total) {
+  const hash = crypto.createHash('md5').update(String(key)).digest().readUInt32BE(0);
+  return hash % total;
 }
 
-export function construirAtributosFifo(envio: EnvioFifo) {
-  return {
-    MessageGroupId: `order-${envio.orderId}`,
-    MessageDeduplicationId: `${envio.orderId}:v${envio.eventSeq}`,
-    // Regla práctica: visibility timeout >= 3x tiempo máximo de procesamiento + margen
-    RecommendedVisibilityTimeoutSec: envio.maxProcessingSeconds * 3 + 10,
-  };
+const eventos = Array.from({ length: 12 }, (_, i) => ({ tenant: 'megacorp', pedido: `P-${i}` }));
+
+const conteoGrueso = [0, 0, 0, 0];
+const conteoFino = [0, 0, 0, 0];
+for (const e of eventos) {
+  conteoGrueso[particion(e.tenant, 4)]++;
+  conteoFino[particion(`${e.tenant}:${e.pedido}`, 4)]++;
 }
+console.log('Por tenant (hot partition):', conteoGrueso);
+console.log('Por tenant:pedido (reparto):', conteoFino);
+EOF
 ```
 
-> **Trampa común:** configurar `VisibilityTimeout = 30s` para un webhook o reporte PDF que puede tardar `45s`. A los 30s SQS entrega el mismo mensaje a un segundo worker mientras el primero sigue trabajando en él.
+> **Salida esperada:** `Por tenant` concentra los 12 eventos en una única partición (ej. `[0, 12, 0, 0]`), mientras `Por tenant:pedido` los distribuye equilibradamente entre las 4 particiones conservando juntos los eventos de cada pedido.
+
+> **Trampa común:** Aumentar el número de particiones de un topic existente cuando ya confías en el orden estricto por clave: al cambiar `numParticiones` de `4` a `8`, los mensajes nuevos de `P-500` caen en otra partición y pueden adelantarse a mensajes viejos de `P-500` aún pendientes en la partición antigua.
+
+> **Si algo falla:**
+> - **Una partición tiene lag creciente mientras otras están en 0:** Revisa qué valores de `partition key` aparecen más en esa partición; seguramente tienes una clave caliente o estás enviando la mayoría de mensajes con la misma constante.
+
+> **Dudas frecuentes:**
+> - *¿Si uso `pedido_id` como clave, cada pedido tiene su propia partición?* No; miles de pedidos distintos comparten la misma partición (por módulo `% N`), pero todos los eventos de un mismo `pedido_id` siempre van a la misma partición.
 
 #### Ejercicio verificable 3
-Si un mensaje dentro de una partición o `MessageGroupId` requiere orden estricto pero es muy lento o falla repetidamente, ¿qué fenómeno afecta a los mensajes posteriores de esa misma partición?
+¿Qué problema operacional aparece si usas `pais = "ES"` como `partition key` en una plataforma cuyo 90 % de usuarios está en España y el topic tiene 12 particiones?
 
-**Respuesta esperada:** Head-of-line blocking|bloqueo de cabeza de fila
+**Respuesta esperada:** Hot partition|una partición saturada y once infrautilizadas
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Diseña e implementa un simulador o consumidor real contra Kafka o RabbitMQ:
-- Configura al menos 4 particiones usando el ID del agregado como clave;
-- Limita mensajes en vuelo (`prefetch` / `max.poll.records`) y confirma solo tras persistir idempotencia en tabla `processed_events`;
-- Simula una caída de worker a mitad del lote verificando cero pérdidas ni efectos duplicados tras el rebalanceo.
+Valida tu diseño de Apache Kafka comprobando:
+1. Que el número de particiones de cada topic coincide con el paralelismo máximo deseado de tu Consumer Group.
+2. Que cada evento que requiere orden causal especifica una `partition key` granular (`entidad_id`) probada contra riesgo de *hot partition*.
+3. Que los equipos con propósitos distintos (ej. Facturación y Analítica) leen bajo `group.id` separados.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Diseño de topics particionados, mapa de Consumer Groups y estrategia de partition keys probada* en `~/labs/mensajeria/m2`. En el [Módulo 3: Idempotencia y backpressure](/curso/mensajeria/3) tomarás exactamente esta base para construir **Garantías de entrega, idempotencia y control de backpressure**.

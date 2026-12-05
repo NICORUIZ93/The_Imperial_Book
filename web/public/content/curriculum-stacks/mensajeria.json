@@ -6,48 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Eventos de dominio e integración: hechos, no comandos",
+     "title": "Acoplamiento temporal en HTTP síncrono frente a colas asíncronas",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-eventos-de-dominio-e-integracion-hechos-no-comandos"
+      "fragment": "tema-1-acoplamiento-temporal-en-http-sincrono-frente-a-colas-asincronas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Outbox transaccional: guardar el hecho y el mensaje juntos",
+     "title": "Productor, cola y consumidor: tu primer flujo en memoria y con cola persistente",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-outbox-transaccional-guardar-el-hecho-y-el-mensaje-juntos"
+      "fragment": "tema-2-productor-cola-y-consumidor-tu-primer-flujo-en-memoria-y-con-cola-persistente"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Idempotencia y orden: consumidores que sobreviven a reintentos",
+     "title": "Comandos frente a eventos de dominio: quién decide qué ocurre",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-idempotencia-y-orden-consumidores-que-sobreviven-a-reintentos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Sagas y compensaciones: procesos largos sin transacción distribuida",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-sagas-y-compensaciones-procesos-largos-sin-transaccion-distribuida"
+      "fragment": "tema-3-comandos-frente-a-eventos-de-dominio-quien-decide-que-ocurre"
      },
      "sources": [],
      "courseSources": []
@@ -58,48 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Kafka, particiones y consumer groups",
+     "title": "Modelo AMQP en RabbitMQ: Productor, Exchange, Binding y Queue",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-kafka-particiones-y-consumer-groups"
+      "fragment": "tema-1-modelo-amqp-en-rabbitmq-productor-exchange-binding-y-queue"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "RabbitMQ, acks y DLQ para mensajes venenosos",
+     "title": "Tipos de Exchange en acción: Direct, Fanout, Topic y enrutamiento por `routing_key`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-rabbitmq-acks-y-dlq-para-mensajes-venenosos"
+      "fragment": "tema-2-tipos-de-exchange-en-accion-direct-fanout-topic-y-enrutamiento-por-routing-key"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Schema Registry y evolución de esquemas",
+     "title": "Confirmación manual (`basic_ack` / `basic_nack`), durabilidad de mensajes y prefetch",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-schema-registry-y-evolucion-de-esquemas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Idempotencia en consumidores ante redeliveries",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 4,
-      "fragment": "tema-4-idempotencia-en-consumidores-ante-redeliveries"
+      "fragment": "tema-3-confirmacion-manual-basic-ack-basic-nack-durabilidad-de-mensajes-y-prefetch"
      },
      "sources": [],
      "courseSources": []
@@ -113,34 +91,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Particionado, llaves de orden y *Consumer Groups*",
+     "title": "El log inmutable de Kafka: Topics, particiones y offsets secuenciales",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-particionado-llaves-de-orden-y-consumer-groups"
+      "fragment": "tema-1-el-log-inmutable-de-kafka-topics-particiones-y-offsets-secuenciales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Semántica de entrega, `ack` y control de *Backpressure*",
+     "title": "Escalado horizontal con Consumer Groups y asignación exclusiva de particiones",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-semantica-de-entrega-ack-y-control-de-backpressure"
+      "fragment": "tema-2-escalado-horizontal-con-consumer-groups-y-asignacion-exclusiva-de-particiones"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Patrones de particionamiento en RabbitMQ, SQS FIFO y colas compartidas",
+     "title": "Llaves de partición (`partition key`), orden local por entidad y riesgo de hot partitions",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-patrones-de-particionamiento-en-rabbitmq-sqs-fifo-y-colas-compartidas"
+      "fragment": "tema-3-llaves-de-particion-partition-key-orden-local-por-entidad-y-riesgo-de-hot-partitions"
      },
      "sources": [],
      "courseSources": []
@@ -154,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Evolución de esquemas con Schema Registry y reglas de compatibilidad",
+     "title": "`At-Most-Once`, `At-Least-Once` y por qué los duplicados son inevitables en red",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-evolucion-de-esquemas-con-schema-registry-y-reglas-de-compatibilidad"
+      "fragment": "tema-1-at-most-once-at-least-once-y-por-que-los-duplicados-son-inevitables-en-red"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Clasificación de fallos, *Backoff* exponencial con *Jitter* y DLQ",
+     "title": "Consumidor idempotente: tabla de claves procesadas y operaciones seguras ante reintentos",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-clasificacion-de-fallos-backoff-exponencial-con-jitter-y-dlq"
+      "fragment": "tema-2-consumidor-idempotente-tabla-de-claves-procesadas-y-operaciones-seguras-ante-reintentos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Operación y reprocesamiento (*Replay*) seguro desde DLQ",
+     "title": "Backpressure y control de flujo: QoS `prefetch` en RabbitMQ y `max.poll.records` en Kafka",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-operacion-y-reprocesamiento-replay-seguro-desde-dlq"
+      "fragment": "tema-3-backpressure-y-control-de-flujo-qos-prefetch-en-rabbitmq-y-max-poll-records-en-kafka"
      },
      "sources": [],
      "courseSources": []
@@ -195,34 +173,157 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Sagas orquestadas frente a Sagas coreografiadas",
+     "title": "Fallos transitorios vs permanentes (`poison pills`) en el procesamiento de mensajes",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-sagas-orquestadas-frente-a-sagas-coreografiadas"
+      "fragment": "tema-1-fallos-transitorios-vs-permanentes-poison-pills-en-el-procesamiento-de-mensajes"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Outbox con Change Data Capture (CDC / Debezium) frente a Polling",
+     "title": "Reintentos con Exponential Backoff y Jitter para evitar tormentas de tráfico",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-outbox-con-change-data-capture-cdc-debezium-frente-a-polling"
+      "fragment": "tema-2-reintentos-con-exponential-backoff-y-jitter-para-evitar-tormentas-de-trafico"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Trazabilidad distribuida y pruebas de caos en mensajería",
+     "title": "Dead Letter Exchanges (DLX/DLQ) en RabbitMQ/Kafka y redrive seguro tras corregir bugs",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-trazabilidad-distribuida-y-pruebas-de-caos-en-mensajeria"
+      "fragment": "tema-3-dead-letter-exchanges-dlx-dlq-en-rabbitmq-kafka-y-redrive-seguro-tras-corregir-bugs"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Fan-out desacoplado: publicar un hecho a múltiples consumidores independientes",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-fan-out-desacoplado-publicar-un-hecho-a-multiples-consumidores-independientes"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Request-Reply asíncrono con `Correlation ID` y colas de respuesta temporales",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-request-reply-asincrono-con-correlation-id-y-colas-de-respuesta-temporales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Patrón Claim Check para payloads pesados combinando almacenamiento de objetos y broker",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-patron-claim-check-para-payloads-pesados-combinando-almacenamiento-de-objetos-y-broker"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Contratos explícitos en eventos frente a JSON implícito frágil en producción",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-contratos-explicitos-en-eventos-frente-a-json-implicito-fragil-en-produccion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Schema Registry con Avro/JSON Schema: compatibilidad `BACKWARD`, `FORWARD` y `FULL`",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-schema-registry-con-avro-json-schema-compatibilidad-backward-forward-y-full"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Evolución segura de campos, valores por defecto y estrategias para cambios incompatibles",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-evolucion-segura-de-campos-valores-por-defecto-y-estrategias-para-cambios-incompatibles"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Transacciones distribuidas sin 2PC: Sagas coreografiadas vs orquestadas y compensación",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-transacciones-distribuidas-sin-2pc-sagas-coreografiadas-vs-orquestadas-y-compensacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Patrón Transactional Outbox y Change Data Capture (CDC) con Debezium sobre PostgreSQL WAL",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-patron-transactional-outbox-y-change-data-capture-cdc-con-debezium-sobre-postgresql-wal"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Replay controlado de offsets en Kafka, observabilidad W3C `traceparent` y pruebas de caos",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-replay-controlado-de-offsets-en-kafka-observabilidad-w3c-traceparent-y-pruebas-de-caos"
      },
      "sources": [],
      "courseSources": []

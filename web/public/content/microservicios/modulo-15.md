@@ -1,355 +1,385 @@
-# Módulo 15 · Resiliencia en Node.js
+# Módulo 15 · Seguridad en Node.js y APIs modernas
 
-En sistemas distribuidos los fallos parciales no son excepciones raras: picos de latencia, timeouts TCP, respuestas `503` y dependencias saturadas ocurren todos los días. Resiliencia en Node.js no consiste en evitar que una dependencia caiga, sino en impedir que su degradación derribe al resto de tus microservicios: cortar cascadas con **Circuit Breakers** (`opossum` / `cockatiel`), recuperar fallos transitorios sin amplificar tormentas (**Retry + Jitter**), proteger capacidad con **Rate Limiting en Redis**, acotar esperas con **Timeouts reales** y devolver respuestas degradadas seguras (**Fallback**).
+En Node.js, una API "funcional" sin defensa en profundidad convierte cualquier bug menor en brecha de seguridad. Este módulo reúne los controles esenciales desde cero a producción: validación criptográfica de **JWT** (algoritmos explícitos y claims), estrategias modulares de autenticación sin confundir **AuthN con AuthZ**, endurecimiento HTTP con **Helmet + CORS restrictivo**, prevención contra **inyección NoSQL (`$ne`/`$gt`)**, priorización práctica de **OWASP Top 10 / API Security**, y gestión segura de **secretos en la nube** sin commitear `.env`.
 
 ## Objetivos del módulo
 
-- Implementar máquinas de estados de **Circuit Breaker** (`CLOSED`, `OPEN`, `HALF_OPEN`) evitando golpear servicios enfermos.
-- Aplicar reintentos únicamente a fallos transitorios idempotentes combinando **Exponential Backoff + Full Jitter**.
-- Centralizar contadores de **Rate Limiting** en Redis para escalado horizontal evitando abusos por réplica.
-- Diseñar **Timeouts** por salto con `AbortSignal.timeout` y estrategias **Fallback** que jamás falseen datos financieros o críticos.
+- Firmar y verificar JWT validando firma, algoritmo permitido (`HS256`/`RS256`), `iss`, `aud` y `exp` evitando el fallo `alg:none`.
+- Implementar pipelines limpios de autenticación (Passport / OIDC) separados estrictamente del control de autorización por rol y dueño de recurso.
+- Endurecer respuestas y cabeceras con **Helmet** y listas blancas estrictas **CORS**, prohibiendo `origin: *` con cookies/credenciales.
+- Prevenir inyección NoSQL en MongoDB/Mongoose validando tipos primitivos en runtime con **Zod** y protegiendo secretos mediante Secret Managers.
+
+> **De dónde venimos:** En el [Módulo 14: Spring · Seguridad Spring](/curso/microservicios/14) cerraste *Defensa en profundidad para APIs y service-to-service*. Ahora abres `~/labs/microservicios/m15` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Seguridad en Node.js**.
 
 ## Aprende construyendo
 
-### Tema 1: Circuit Breaker con `opossum` o `cockatiel` · Avanzado · 120 min
+### Tema 1: Validación criptográfica de JWT en Node.js · Intermedio · 120 min
 
-> **Problema real:** El servicio `inventory` entra en degradación tardando 10 s por consulta; `orders` sigue enviándole miles de peticiones concurrentes, agota memoria y tumban todo el comercio a la vez.
+> **Problema real:** Un microservicio Node usa `jwt.decode(token)` para leer `sub` y `role` (que solo decodifica Base64 sin verificar firma) o no especifica `algorithms: ['RS256']`, permitiendo falsificar tokens con `alg: none` o suplantar usuarios tras expirar el token.
 
-> **Modelo mental:** El **Circuit Breaker** actúa como el disyuntor eléctrico de casa: en `CLOSED` deja pasar tráfico; si la tasa de fallos o timeouts supera el umbral, salta a **`OPEN`** devolviendo fallo rápido o **Fallback** al instante durante un enfriamiento; luego entra en **`HALF_OPEN`** dejando pasar unas pocas peticiones sonda para comprobar si el servicio ya sanó.
-
-```mermaid
-stateDiagram-v2
-  [*] --> Closed
-  Closed --> Open: fallos superan umbral
-  Open --> HalfOpen: vence cooldown
-  HalfOpen --> Closed: sondas exitosas
-  HalfOpen --> Open: sonda vuelve a fallar
-```
+> **Modelo mental:** Un JWT firmado (**JWS**) es una carta con sello criptográfico enlacrado. Siempre llama a **`jwt.verify(token, key, { algorithms: [...], issuer, audience })`**, jamás a `jwt.decode()`, comprobando expiración (`exp`), audiencia (`aud`) y algoritmo fijo en servidor.
 
 <details>
-<summary>Capa 1: Versión esencial — Implementación y máquina de estados en Node 24</summary>
+<summary>Capa 1: Versión esencial — Firma HMAC y verificación estricta con `node:crypto`</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m15` · Archivo/entorno `jwt.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m15` tras completar la preparación inicial del capítulo · Ejecución: `node jwt.mjs`.
 
 ```js
-// cb.mjs
-class CircuitBreaker {
-  constructor({ threshold = 2, cooldownMs = 1000 } = {}) {
-    this.state = 'CLOSED';
-    this.failures = 0;
-    this.threshold = threshold;
-    this.cooldownMs = cooldownMs;
-    this.openedAt = 0;
-  }
+// jwt.mjs
+import { createHmac, timingSafeEqual } from 'node:crypto';
 
-  async call(fn) {
-    if (this.state === 'OPEN' && Date.now() - this.openedAt < this.cooldownMs) {
-      throw new Error('circuit_open');
-    }
-    if (this.state === 'OPEN') this.state = 'HALF_OPEN';
+function b64url(obj) { return Buffer.from(JSON.stringify(obj)).toString('base64url'); }
 
-    try {
-      const result = await fn();
-      this.failures = 0;
-      this.state = 'CLOSED';
-      return result;
-    } catch (err) {
-      this.failures++;
-      if (this.failures >= this.threshold) {
-        this.state = 'OPEN';
-        this.openedAt = Date.now();
-      }
-      throw err;
-    }
-  }
+function signHS256(payload, secret) {
+  const header = b64url({ alg: 'HS256', typ: 'JWT' });
+  const body = b64url(payload);
+  const sig = createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
+  return `${header}.${body}.${sig}`;
 }
 
-const cb = new CircuitBreaker({ threshold: 2, cooldownMs: 10_000 });
-for (let i = 0; i < 2; i++) {
-  try { await cb.call(async () => { throw new Error('down'); }); } catch {}
+function verifyHS256(token, secret) {
+  const parts = token.split('.');
+  if (parts.length !== 3) return { ok: false, reason: 'malformed' };
+  const [h, b, s] = parts;
+  const header = JSON.parse(Buffer.from(h, 'base64url').toString());
+  if (header.alg !== 'HS256') return { ok: false, reason: 'bad_alg' };
+
+  const expected = createHmac('sha256', secret).update(`${h}.${b}`).digest('base64url');
+  const bufA = Buffer.from(s);
+  const bufB = Buffer.from(expected);
+  if (bufA.length !== bufB.length || !timingSafeEqual(bufA, bufB)) return { ok: false, reason: 'bad_sig' };
+
+  const payload = JSON.parse(Buffer.from(b, 'base64url').toString());
+  if (payload.exp <= Math.floor(Date.now() / 1000)) return { ok: false, reason: 'expired' };
+  return { ok: true, sub: payload.sub };
 }
-try { await cb.call(async () => 'ok'); } catch (e) { console.log(e.message, cb.state); }
+
+const token = signHS256({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 60 }, 'super-secret');
+console.log(verifyHS256(token, 'super-secret'));
+console.log(verifyHS256(token, 'wrong-secret'));
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — No cuentes `400 Bad Request` como fallo de circuito</summary>
+<summary>Capa 2: Profundización profesional — `jose` + `timingSafeEqual` + JWKS</summary>
 
-1. En librerías reales como **`opossum`** o **`cockatiel`**, excluye del contador del disyuntor los errores de cliente (`400`, `404`, `422`): que los clientes manden JSON inválido no significa que el backend esté caído; abrir el circuito por errores `4xx` convierte errores de usuario en una caída masiva para todos.
-2. Emite métricas Prometheus/OpenTelemetry (`circuit_breaker_state`) para alertar cuando un circuito lleva abierto más de 1 minuto.
+En proyectos reales actuales prefiere la librería **`jose`** (estándar WebCrypto, cero dependencias heredadas, soporte nativo de JWKS remoto `createRemoteJWKSet` y caché automático con rotación de claves) frente a paquetes antiguos, y usa siempre comparaciones constantes (`timingSafeEqual`) cuando compares HMAC o tokens secretos manualmente para evitar ataques de temporización (*timing attacks*).
 
 </details>
 
-> **Trampa común:** Abrir el circuito (`OPEN`) sin definir **Fallback** útil ni métricas, o reiniciar `failures` con errores `400` de validación del usuario.
+> **Trampa común:** Usar `===` para comparar secretos/HMAC manualmente, usar `jwt.decode()` en lugar de `jwt.verify()`, o olvidar validar `algorithms` y `audience`.
 
 #### Glosario del tema
 
-- **`CLOSED` / `OPEN` / `HALF_OPEN`**: los tres estados clásicos del disyuntor según permita tráfico normal, corte inmediato o envíe sondas de recuperación.
-- **`opossum` / `cockatiel`**: librerías maduras de resiliencia en Node.js/TypeScript con métricas, bulkheads y timeouts componibles.
+- **`timingSafeEqual`**: comparación binaria en tiempo constante de Node.js que impide deducir caracteres secretos midiendo diferencias de nanosegundos.
+- **`jose` / `jsonwebtoken`**: bibliotecas Node.js para emitir y verificar JWS/JWE; `jose` destaca por compatibilidad nativa ESM, WebCrypto y JWKS remoto.
 
 #### Ejercicio verificable
 
-¿Por qué cuando el circuito está `OPEN` las peticiones se rechazan en menos de 1 milisegundo sin tocar la red?
+¿Por qué un middleware JWT en Node debe fijar explícitamente `algorithms: ['RS256']` en `verify(...)` al trabajar con clave pública PEM?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Porque el Circuit Breaker cortocircuita antes de abrir socket hacia el servicio remoto: devuelve inmediatamente el Fallback configurado o lanza `circuit_open`, protegiendo tanto los hilos/RAM propios como dando respiro de recuperación al servicio sobrecargado.
+Previene el ataque clásico de *algorithm confusion* (forzar cabecera `alg: HS256` firmada simétricamente usando como clave secreta el texto público del archivo `.pem`) y bloquea tokens manipulados con `alg: none`.
 
 </details>
 
 ---
 
-### Tema 2: Retry con Exponential Backoff y Full Jitter · Avanzado · 120 min
+### Tema 2: Estrategias de autenticación (Passport / OIDC) vs Autorización · Intermedio · 120 min
 
-> **Problema real:** Un pico breve de CPU hace fallar 1.000 peticiones a la vez; los 1.000 clientes reintentan exactamente al segundo +1, +2 y +4 de forma sincronizada, provocando olas DDOS auto-infligidas (*thundering herd*) que impiden recuperarse al servidor.
+> **Problema real:** Un servicio valida correctamente login con Passport, mete `req.user` en la petición y asume que el usuario ya puede ejecutar cualquier ruta autenticada — permitiendo que cualquier cuenta estándar borre facturas ajenas o acceda a endpoints de administración.
 
-> **Modelo mental:** Reintentar a ciegas echa gasolina al fuego. Dos principios mandan: (1) reintenta **solo fallos transitorios en llamadas idempotentes** (jamás `400`/`404`), y (2) separa cada reintento exponencialmente añadiendo **Jitter aleatorio** (`random(0, cap)`), repartiendo la carga suavemente en el tiempo.
+> **Modelo mental:** **Autenticación (AuthN)** responde "¿quién eres?" (Passport, OAuth2, JWT); **Autorización (AuthZ)** responde "¿qué tienes permiso de hacer sobre este recurso concreto?". Mezclar ambos convierte cualquier cuenta válida en administrador potencial.
 
 <details>
-<summary>Capa 1: Versión esencial — Backoff exponencial con Full Jitter</summary>
+<summary>Capa 1: Versión esencial — Middleware de identidad separado del guardia de permisos</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m15` · Archivo/entorno `authn-authz.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m15` · Ejecución: `node authn-authz.mjs`.
 
 ```js
-// retry.mjs
-function fullJitterDelayMs(attempt, baseMs = 100, maxMs = 2000) {
-  const cap = Math.min(maxMs, baseMs * 2 ** attempt);
-  return Math.floor(Math.random() * cap);
-}
-
-let calls = 0;
-async function flaky() {
-  calls++;
-  if (calls < 3) throw new Error('503_transient');
-  return 'ok';
-}
-
-async function retry(fn, attempts = 4) {
-  let err;
-  for (let i = 0; i < attempts; i++) {
-    try {
-      return await fn();
-    } catch (e) {
-      err = e;
-      await new Promise(r => setTimeout(r, Math.min(5, fullJitterDelayMs(i))));
-    }
+// authn-authz.mjs
+function authenticate(username, password) {
+  if (username === 'ada' && password === 'secret') {
+    return { ok: true, user: { id: 'u1', role: 'USER' } };
   }
-  throw err;
+  return { ok: false };
 }
 
-console.log(await retry(flaky), 'attempts:', calls);
+function canEditOrder(user, orderOwnerId) {
+  return user.role === 'ADMIN' || user.id === orderOwnerId;
+}
+
+const session = authenticate('ada', 'secret');
+console.log('logged-in:', session.ok);
+console.log('edit-own:', canEditOrder(session.user, 'u1'));
+console.log('edit-other:', canEditOrder(session.user, 'u2'));
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Amplificación de reintentos entre capas</summary>
+<summary>Capa 2: Profundización profesional — Hash de contraseñas (`scrypt`/`argon2`) y sesiones</summary>
 
-**Peligro oculto (`retry amplification`)**: si Gateway reintenta 3 veces, `Orders` reintenta 3 veces y `Payments` reintenta 3 veces hacia el gateway bancario, 1 petición fallida se multiplica en **$3 \times 3 \times 3 = 27$ golpes reales**. Aplica políticas de reintento **únicamente en el borde o último llamador con visibilidad de budget**, o combina con **Token Bucket de reintentos** (máximo 10% del tráfico en retries).
+- Si implementas login con contraseña local, **jamás** guardes contraseñas en claro ni con SHA-256 rápido: usa **`argon2` (Argon2id)** o `node:crypto.scrypt` con salt aleatorio único por usuario.
+- Protege las rutas de login y reset de contraseña con Rate Limiting estricto contra fuerza bruta y bloqueo progresivo.
 
 </details>
 
-> **Trampa común:** Reintentar sin límite `while(true)`, reintentar errores de validación `400`, o reintentar `POST /charges` sin `Idempotency-Key`.
+> **Trampa común:** Usar `bcrypt`/`sha256` sin salt adecuado o comprobar únicamente `if (!req.user) return 401;` sin verificar ownership en controladores REST (`GET /orders/:id`).
 
 #### Glosario del tema
 
-- **Exponential Backoff**: incremento multiplicativo del tiempo de espera tras cada fallo consecutivo (`100 ms, 200 ms, 400 ms...`).
-- **Full Jitter**: componente aleatorio uniforme aplicado sobre la espera calculada para evitar sincronización de clientes (**thundering herd**).
+- **Argon2id / scrypt**: funciones derivadoras de clave lentas y resistentes a GPU diseñadas específicamente para almacenar hashes de contraseñas.
+- **AuthN vs AuthZ**: separación entre verificar identidad del actor (`401`) y validar privilegios/propiedad sobre la operación (`403`).
 
 #### Ejercicio verificable
 
-Si la pasarela externa de pagos devuelve `HTTP 402 Payment Required` (tarjeta sin fondos), ¿cuántas veces debería reintentar el backend?
+Si un usuario envía un JWT perfectamente válido pero pertenece al cliente A e intenta modificar un pedido del cliente B, ¿qué código HTTP corresponde devolver?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-**Cero veces.** Es un error definitivo de negocio (`4xx`), no una caída transitoria de red; reintentar tres veces solo empeora la latencia del usuario y desperdicia cuota con la pasarela.
+**`403 Forbidden`** (o `404 Not Found` si tu política de privacidad prefiere no revelar siquiera si el ID existe en otro tenant). Nunca `401 Unauthorized`, porque el usuario sí está autenticado pero carece de permiso sobre ese recurso.
 
 </details>
 
 ---
 
-### Tema 3: Rate Limiting distribuido con Redis · Intermedio · 120 min
+### Tema 3: Hardening HTTP con Helmet y CORS restrictivo · Intermedio · 90 min
 
-> **Problema real:** Configuras un contador en memoria JavaScript `Map` en tu API Node limitando a 60 req/min por IP en `/login`; al escalar a 6 pods detrás del balanceador, un bot envía 360 peticiones/minuto sin disparar ni un `429`.
+> **Problema real:** Para resolver rápido un error de CORS durante el desarrollo local, alguien deja `cors({ origin: true, credentials: true })` en producción; cualquier sitio malicioso que visite el usuario ahora puede leer respuestas privadas de tu API usando su sesión desde el navegador.
 
-> **Modelo mental:** Un límite en memoria RAM local aplica por pod, no para el servicio entero. Al centralizar el contador atómico en **Redis** (script Lua o `rate-limiter-flexible`), todas las réplicas comparten el mismo presupuesto global por IP, `userId` o API key y responden `429 Too Many Requests` con cabecera `Retry-After`.
+> **Modelo mental:** **CORS no es seguridad backend** (cualquier `curl` ignora CORS); CORS indica al **navegador del usuario** a qué orígenes frontend confiables les permite leer tus respuestas JSON. Jamás reflejes el `Origin` entrante sin validarlo contra una **allowlist explícita por entorno**, y usa **Helmet** para endurecer cabeceras (`X-Content-Type-Options`, HSTS, CSP).
 
 <details>
-<summary>Capa 1: Versión esencial — Ventana fija en memoria vs patrón atómico en Redis</summary>
+<summary>Capa 1: Versión esencial — Allowlist estricta de orígenes CORS</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m15` · Archivo/entorno `cors.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m15` · Ejecución: `node cors.mjs`.
 
 ```js
-// rate.mjs
-class FixedWindow {
-  constructor(limit, windowMs) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.buckets = new Map();
-  }
-  allow(key, now = Date.now()) {
-    const bucket = Math.floor(now / this.windowMs);
-    const k = `${key}:${bucket}`;
-    const count = (this.buckets.get(k) || 0) + 1;
-    this.buckets.set(k, count);
-    return count <= this.limit;
-  }
+// cors.mjs
+const ALLOWED_ORIGINS = new Set(['https://tienda-aurora.com', 'https://admin.tienda-aurora.com']);
+
+function buildCorsHeaders(origin) {
+  if (!ALLOWED_ORIGINS.has(origin)) return {};
+  return {
+    'access-control-allow-origin': origin,
+    'vary': 'Origin',
+  };
 }
 
-const rl = new FixedWindow(2, 1000);
-console.log(rl.allow('ip1', 0), rl.allow('ip1', 1), rl.allow('ip1', 2)); // true, true, false
+console.log(buildCorsHeaders('https://tienda-aurora.com'));
+console.log(buildCorsHeaders('https://evil.example'));
 ```
 
-En Redis con múltiples réplicas usa **Lua atómico** (`INCR key` + `PEXPIRE key windowMs` si es 1, o algoritmo **Sliding Window / Token Bucket** mediante `rate-limiter-flexible`) para evitar race conditions entre `INCR` y `EXPIRE` por separado.
+Añade siempre `Vary: Origin` al responder dinámicamente desde una allowlist para que los CDNs/proxies no cacheen cabeceras CORS de un dominio para otro distinto.
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Qué clave usar y política Fail-Open vs Fail-Closed</summary>
+<summary>Capa 2: Profundización profesional — Qué añade Helmet en Express/Fastify</summary>
 
-- **Identificador**: limita por `userId` / `apiKey` cuando el usuario ya está autenticado (en oficinas corporativas o universidades miles de usuarios comparten la misma IP NAT).
-- **Si cae Redis**: decide por criticidad si el rate limiter aplica **fail-open** (deja pasar tráfico normal para no tirar la tienda entera por caída de Redis en catálogo) o **fail-closed** / límite local de emergencia (endpoint crítico `/otp/send` para evitar fraude SMS).
+`app.use(helmet())` establece en una sola línea defensas clave:
+- `X-Content-Type-Options: nosniff` (impide MIME sniffing peligroso).
+- `Strict-Transport-Security` (HSTS sobre HTTPS).
+- `Content-Security-Policy` (mitiga XSS si sirves HTML/UI).
+- Oculta `X-Powered-By: Express` reduciendo reconocimiento trivial de versiones.
 
 </details>
 
-> **Trampa común:** Ejecutar `INCR` y después `EXPIRE` como dos comandos Redis independientes sin transacción Lua: si cae la red justo tras `INCR`, la clave queda bloqueando a esa IP **para siempre** sin TTL.
+> **Trampa común:** Combinar `Access-Control-Allow-Origin: *` o reflejar `req.headers.origin` sin filtrar mientras `Access-Control-Allow-Credentials: true` está activo.
 
 #### Glosario del tema
 
-- **Token Bucket / Sliding Window**: algoritmos de rate limiting que suavizan picos de borde evitando el salto brusco de doble ráfaga al cambiar el minuto de reloj (*Fixed Window boundary spike*).
-- **Cabecera `Retry-After`**: cabecera estándar devuelta junto a HTTP `429` o `503` indicando cuántos segundos esperar antes del próximo intento.
+- **CORS Allowlist**: lista cerrada de orígenes (`scheme + host + port`) autorizados explícitamente por entorno para consumir una API desde navegadores.
+- **Helmet**: middleware Node.js que configura automáticamente cabeceras HTTP de seguridad recomendadas por OWASP.
 
 #### Ejercicio verificable
 
-¿Por qué limitar únicamente por dirección IP (`req.ip`) provoca falsos positivos bloqueando usuarios inocentes en aplicaciones móviles o redes empresariales?
+¿Por qué un servidor Express puede responder bien a un ataque desde `curl` aunque hayas configurado perfectamente CORS con una lista blanca estricta?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Porque operadoras móviles (CGNAT), oficinas y Wi-Fi públicas enrutan a cientos o miles de personas distintas detrás de la misma IP pública; conviene combinar límites generosos por IP en anónimo con cuotas precisas por `userId`/`tenantId` tras autenticar.
+Porque CORS es una restricción aplicada únicamente por **navegadores web** para proteger sesiones activas entre pestañas; clientes CLI, bots o scripts en Node/Python no obedecen cabeceras CORS, por lo que tu backend siempre necesita autenticación y autorización propia.
 
 </details>
 
 ---
 
-### Tema 4: Timeouts reales en Node.js y limpieza de trabajo · Intermedio · 90 min
+### Tema 4: Prevención de inyección NoSQL en MongoDB / Mongoose · Intermedio · 120 min
 
-> **Problema real:** Un desarrollador usa `Promise.race([fetchSlow(), timeout(500)])`; la función responde "timeout" a los 500 ms, pero la petición TCP subyacente sigue viva en segundo plano consumiendo sockets, memoria y ancho de banda hasta completar.
+> **Problema real:** Un atacante envía `POST /login` con body JSON `{"user": "admin", "password": {"$ne": null}}`; el backend pasa `req.body` directo a `User.findOne(req.body)` en MongoDB y entra logueado como administrador sin saber la contraseña.
 
-> **Modelo mental:** Un timeout real no solo deja de escuchar el resultado: **envía una señal de cancelación real (`AbortController` / `AbortSignal.timeout`)** hacia la operación IO (`fetch`, driver Postgres `statement_timeout`, stream) para abortar trabajo y liberar sockets inmediatamente.
+> **Modelo mental:** Si aceptas objetos JSON sin validar tipos primitivos en JavaScript, `{"$ne": null}` o `{"$gt": ""}` se interpretan como **operadores de consulta MongoDB** en lugar de texto literal. Usa esquemas **Zod (`z.string()`)** o proyección explícita de campos escalares antes de tocar Mongoose.
 
 <details>
-<summary>Capa 1: Versión esencial — Cancelación limpia con `AbortSignal`</summary>
+<summary>Capa 1: Versión esencial — Validación estricta de tipos primitivos</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m15` · Archivo/entorno `nosql.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m15` · Ejecución: `node nosql.mjs`.
 
 ```js
-// timeout.mjs
-async function runWithTimeout(taskFn, ms) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(new Error('timeout')), ms);
-  try {
-    return await taskFn(controller.signal);
-  } finally {
-    clearTimeout(timer);
-  }
+// nosql.mjs
+function isSafeLoginInput(body) {
+  return (
+    body !== null &&
+    typeof body === 'object' &&
+    typeof body.user === 'string' &&
+    typeof body.password === 'string'
+  );
 }
 
-const slowTask = (signal) => new Promise((resolve, reject) => {
-  const id = setTimeout(() => resolve('ok'), 200);
-  signal.addEventListener('abort', () => {
-    clearTimeout(id);
-    reject(signal.reason);
-  }, { once: true });
-});
+console.log('normal:', isSafeLoginInput({ user: 'ada', password: 'secret' }));          // true
+console.log('injection:', isSafeLoginInput({ user: 'ada', password: { $ne: null } })); // false
+```
 
+En Mongoose además activa `mongoose.set('sanitizeFilter', true)` o valida **todo input externo con Zod** (`z.object({ user: z.string().min(1), password: z.string().min(1) })`) antes de construir filtros.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Prohibir `$where` y limitar permisos de usuario DB</summary>
+
+1. Nunca uses operadores que evalúan JavaScript en Mongo (`$where`, `mapReduce` desde entrada externa).
+2. Desactiva o limita la profundidad de parsers `qs` en query strings (`GET /products?price[$gt]=0` también puede inyectar objetos anidados en Express si no validas query params con Zod).
+
+</details>
+
+> **Trampa común:** Validar únicamente `req.body` olvidando los **query params** (`req.query`), donde Express por defecto convierte `?filter[$ne]=1` en un objeto JavaScript `{ filter: { $ne: '1' } }`.
+
+#### Glosario del tema
+
+- **NoSQL Injection**: manipulación de consultas en bases documentales inyectando operadores JSON (`$ne`, `$gt`, `$regex`) donde se esperaba un valor escalar.
+- **Type Confusion en JS**: riesgo en lenguajes dinámicos cuando una variable esperada como `string` recibe en runtime un `object` JSON manipulable.
+
+#### Ejercicio verificable
+
+¿Cómo entra una inyección NoSQL a través de una URL `GET /users?role[$ne]=USER` incluso sin enviar body JSON?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+El query parser por defecto de Express interpreta corchetes y transforma `?role[$ne]=USER` en `req.query.role = { $ne: 'USER' }`. Pasar `req.query` directo a `find(req.query)` ejecuta el operador `$ne`. Validando `req.query` con Zod (`z.string()`) rechazas el objeto con `400` antes de llegar a la base de datos.
+
+</details>
+
+---
+
+### Tema 5: Seguridad integral con OWASP Top 10 / API Top 10 · Intermedio · 120 min
+
+> **Problema real:** Un equipo realiza un único análisis de seguridad manual dos días antes del lanzamiento; descubre cinco dependencias vulnerables, logs imprimen tokens Bearer en claro y falta control de acceso en rutas internas, forzando a posponer la salida.
+
+> **Modelo mental:** OWASP Top 10 (y OWASP API Security Top 10) actúa como mapa continuo de priorización desde el primer día: integra linters SAST, auditoría automática de dependencias (`npm audit` / Trivy / Dependabot), ocultación de tokens/PII en logs y tests automáticos de autorización (`401`/`403`) dentro del flujo normal de cada PR.
+
+<details>
+<summary>Capa 1: Versión esencial — Gate automático de seguridad en CI</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m15` · Archivo/entorno `owasp-gate.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/microservicios/m15` · Ejecución: `node owasp-gate.mjs`.
+
+```js
+// owasp-gate.mjs
+function evaluateReleaseChecks(checks) {
+  const failed = Object.entries(checks)
+    .filter(([, passed]) => !passed)
+    .map(([name]) => name);
+  return { approved: failed.length === 0, failed };
+}
+
+console.log(evaluateReleaseChecks({ authzTests: true, inputValidation: true, secretScan: false, safeLogs: true }));
+```
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Controles clave contra API Top 10</summary>
+
+1. **BOLA (API1)**: verifica propiedad del ID en cada endpoint de lectura/escritura.
+2. **Broken Authentication (API2)** & **Rate Limits (API4)**: protege login/OTP contra fuerza bruta y limita paginación máxima (`limit <= 100`).
+3. **SSRF (API7)**: si tu backend descarga webhooks o URLs enviadas por clientes, bloquea rangos internos RFC1918 (`127.0.0.1`, `169.254.169.254` metadata cloud) usando allowlists DNS verificadas.
+
+</details>
+
+> **Trampa común:** Tratar la seguridad como una auditoría puntual antes de producción en vez de pruebas automatizadas en cada commit de CI.
+
+#### Glosario del tema
+
+- **OWASP API Security Top 10**: lista de referencia de vulnerabilidades críticas específicas de APIs modernas (BOLA, consumo sin límites, SSRF, exposición excesiva).
+- **SSRF (Server-Side Request Forgery)**: ataque donde una URL controlada por el usuario engaña al servidor backend para consultar metadatos cloud o servicios internos privados.
+
+#### Ejercicio verificable
+
+¿Por qué nunca debes pasar una URL proporcionada por el usuario directamente a `await fetch(req.body.avatarUrl)` sin filtrar hosts/IPs?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Por riesgo de **SSRF**: un atacante enviaría `http://169.254.169.254/latest/meta-data/` (servicio de metadatos AWS/GCP) o `http://localhost:6379/` haciendo que tu propio microservicio lea credenciales IAM de instancia o sonde puertos internos.
+
+</details>
+
+---
+
+### Tema 6: Secret Managers en producción (Vault, AWS Secrets Manager, Azure Key Vault) · Intermedio · 120 min
+
+> **Problema real:** Todas las APIs de staging y producción comparten la misma clave maestra escrita en un `.env` desplegado manualmente, y rotar una contraseña de PostgreSQL exige reiniciar manualmente cada servicio con downtime.
+
+> **Modelo mental:** Los Secret Managers centralizan acceso auditable por IAM/Workload Identity, separan completamente secretos por entorno y permiten **rotación periódica** y carga limpia en arranque sin tocar archivos locales ni repositorios Git.
+
+<details>
+<summary>Capa 1: Versión esencial — Contrato desacoplado de proveedor</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m15` · Archivo/entorno `secrets-loader.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/microservicios/m15` · Ejecución: `node secrets-loader.mjs`.
+
+```js
+// secrets-loader.mjs
+async function getSecret(name, provider) {
+  if (!name || typeof name !== 'string') throw new Error('missing_secret_name');
+  // En producción invoca SDK oficial de AWS Secrets Manager / Vault / GCP Secret Manager
+  return { name, provider, loaded: true };
+}
+
+console.log(await getSecret('aurora/prod/db-password', 'vault'));
 try {
-  await runWithTimeout(slowTask, 20);
+  await getSecret('', 'vault');
 } catch (e) {
-  console.log('aborted:', e.message);
+  console.log('rejected:', e.message);
 }
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Tres timeouts complementarios en Node</summary>
+<summary>Capa 2: Profundización profesional — Redactar logs y rotación sin caída</summary>
 
-Configura timeouts en todas las capas, nunca en una sola:
-1. **HTTP saliente**: `AbortSignal.timeout(800)` en `fetch`.
-2. **Base de datos**: `statement_timeout = 3000` en PostgreSQL y `connectionTimeoutMillis` en `pg.Pool`.
-3. **HTTP entrante servidor**: ajusta `server.requestTimeout` y `server.headersTimeout` (protección contra ataques Slowloris).
+- Configura **redacción automática (`redact`)** en Pino/Winston sobre `req.headers.authorization`, `password`, `token` y `secret` para no volcar credenciales jamás a Grafana Loki/ELK.
+- Implementa soporte de **dual active keys** o refresco ante error de autenticación BD al rotar contraseñas sin tumbar peticiones en vuelo.
 
 </details>
 
-> **Trampa común:** Usar `setTimeout` dentro de `Promise.race` olvidando `clearTimeout(timer)` en el bloque `finally`, dejando timers vivos durante segundos/minutos tras peticiones rápidas exitosas (fuga de handles).
+> **Trampa común:** Imprimir `console.log(process.env)` o la URL completa de PostgreSQL con usuario y password (`postgres://user:PASS@host`) cuando falla la conexión inicial al arrancar.
 
 #### Glosario del tema
 
-- **`AbortController` / `AbortSignal`**: API estándar Web/Node para propagar señales de cancelación cooperativa a `fetch`, streams, timers y consultas cancelables.
-- **`statement_timeout`**: límite máximo en PostgreSQL para abortar en el motor cualquier query lenta evitando que siga quemando CPU tras expirar el cliente Node.
+- **Secret Manager**: servicio dedicado de custodia de secretos con cifrado KMS, políticas IAM por servicio, pista de auditoría y rotación automatizada.
+- **Log Redaction**: censura determinista de campos y cabeceras sensibles antes de serializar logs hacia sistemas centrales de telemetría.
 
 #### Ejercicio verificable
 
-Si el API Gateway corta una petición del usuario al cabo de 2 segundos (`504`), pero PostgreSQL no tiene `statement_timeout` configurado en una query pesada de reporte de 40 segundos, ¿qué sucede en el servidor SQL?
+Si ocurre un fallo al conectar con PostgreSQL en Node al arrancar, ¿qué error grave cometen muchos desarrolladores al capturar el `catch (err)`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-PostgreSQL ignora que el navegador o Gateway colgaron la llamada HTTP y sigue ejecutando los 40 segundos de consulta consumiendo CPU y I/O de disco en balde. Pasar señales/timeouts hasta SQL evita que usuarios impacientes que pulsan F5 cinco veces saturen la base de datos.
-
-</details>
-
----
-
-### Tema 5: Estrategias de Fallback seguras · Intermedio · 90 min
-
-> **Problema real:** Un servicio aplica fallback ciego devolviendo `balance = 0` o `"pago aprobado"` simulado cuando el servicio real de cuentas o fraude sufre un timeout, provocando fraudes o saldo falso visible en UI.
-
-> **Modelo mental:** Degradar con elegancia significa saber qué **puede relajarse** y qué **debe fallar cerrado (Fail-Closed)**. Recomendaciones de productos -> array vacío o lista popular cacheada (`degraded: true`); verificar saldo o permiso de seguridad -> error explícito `503 Service Unavailable`, nunca mentir al negocio.
-
-<details>
-<summary>Capa 1: Versión esencial — Degradación segura en lecturas secundarias</summary>
-
-```js
-// fallback.mjs
-async function getRecommendations() {
-  throw new Error('recommendations-down');
-}
-
-async function safeRecommendations() {
-  try {
-    return { items: await getRecommendations(), degraded: false };
-  } catch {
-    return { items: [], degraded: true };
-  }
-}
-
-console.log(await safeRecommendations());
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Cuatro niveles clásicos de Fallback</summary>
-
-1. **Silenciar bloque opcional**: omitir widgets no críticos en pantalla (`reseñas`, `recomendaciones`).
-2. **Caché stale tolerada (`Stale-If-Error`)**: servir última lista de precios/catálogo conocida con marca temporal si el origen cae brevemente.
-3. **Valor por defecto seguro**: reglas estáticas conservadoras (ej. tarifa estándar cuando falla el estimador dinámico si el negocio lo aprueba).
-4. **Fail-Fast explícito (`503`)**: obligatorio para autenticación, autorización, pagos e inventario autoritativo.
-
-</details>
-
-> **Trampa común:** Ocultar fallos reales devolviendo valores falsos con `200 OK` en mutaciones críticas o dejar sin telemetría cuántas respuestas están sirviéndose en modo degradado.
-
-#### Glosario del tema
-
-- **Fail-Open vs Fail-Closed**: decisión de permitir operación degradada ante caída de dependencia (p. ej. recomendaciones) frente a rechazar explícitamente por seguridad/consistencia (auth, pagos).
-- **Stale-If-Error**: patrón donde el cliente o gateway sirve datos cacheados ligeramente vencidos únicamente mientras el servicio origen responde errores `5xx`.
-
-#### Ejercicio verificable
-
-Clasifica si aplicarías *Fallback degradado* o *Fail-Closed (`503`)* ante caída de (a) servicio de productos similares y (b) servicio de validación de permiso RBAC.
-
-<details>
-<summary>Ver solución comentada</summary>
-
-(a) Fallback degradado seguro (mostrar página de producto sin módulo de similares); (b) Fail-Closed (`503`/`403`) estricto, ya que autorizar por defecto cuando falla el servicio de permisos abriría brechas graves de seguridad.
+Loguear la cadena de conexión completa (`DATABASE_URL` que incrusta la contraseña en texto plano) o todo el objeto de configuración de entorno hacia stdout/CloudWatch, filtrando credenciales de producción a cualquier persona con acceso lectura a logs.
 
 </details>
 
@@ -357,4 +387,6 @@ Clasifica si aplicarías *Fallback degradado* o *Fail-Closed (`503`)* ante caíd
 
 ## Cierre del módulo
 
-La resiliencia en Node.js protege tanto al usuario como a tu clúster: apaga cascadas de fallos con Circuit Breakers que excluyen errores cliente, reintenta únicamente fallos transitorios idempotentes con backoff + full jitter, comparte contadores de Rate Limit atómicos en Redis, cancela trabajo real con `AbortSignal.timeout` y aplica fallbacks seguros diferenciando funciones opcionales de invariantes críticas.
+La seguridad efectiva en Node.js combina verificación JWT estricta (`verify` + `alg` fijo + `aud`/`exp`), autorización por rol y dueño sobre cada ID contra BOLA, Helmet y allowlists CORS estrictas, validación de tipos primitivos contra NoSQL Injection, controles OWASP continuos en CI y gestión auditada de secretos fuera de Git y logs.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Checklist de seguridad para servicios Node* en `~/labs/microservicios/m15`. En el [Módulo 16: Spring · Observabilidad](/curso/microservicios/16) tomarás exactamente esta base para construir **Ruta Spring · Observabilidad en Spring**.

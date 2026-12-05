@@ -1,6 +1,8 @@
 # Módulo 12: Bases de datos relacionales con RDS (PostgreSQL real)
 
 
+> **De dónde venimos:** En el [Módulo 11: API Gateway](/curso/cloud/11) cerraste *Endpoint HTTP público (local) que invoca la Lambda del módulo anterior y responde con datos reales*. Ahora abres `~/labs/cloud/m12` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Bases de datos relacionales con RDS (PostgreSQL real)**.
+
 ## Aprende construyendo
 
 
@@ -46,6 +48,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m12` · Archivo/entorno terminal en `~/labs/cloud/m12` · Estado previo: arrancas limpio en `~/labs/cloud/m12` tras completar la preparación inicial del capítulo · Ejecución: `aws rds wait db-instance-available --db-instance-identifier mi-postgres`.
+
 ```bash
 aws rds create-db-instance --db-instance-identifier mi-postgres --db-instance-class db.t3.micro --engine postgres --master-username admin --master-user-password admin123 --allocated-storage 20
 aws rds wait db-instance-available --db-instance-identifier mi-postgres
@@ -115,6 +120,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m12` · Archivo/entorno terminal en `~/labs/cloud/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m12` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+
 ```bash
 aws rds create-db-snapshot --db-instance-identifier mi-postgres --db-snapshot-identifier snap-001
 aws rds restore-db-instance-from-db-snapshot --db-instance-identifier mi-postgres-2 --db-snapshot-identifier snap-001
@@ -186,6 +194,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m12` · Archivo/entorno `V1__agregar_estado_pago.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m12` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+
 ```sql
 -- V1__agregar_estado_pago.sql
 ALTER TABLE facturas ADD COLUMN estado_pago TEXT DEFAULT 'pendiente';
@@ -219,3 +230,5 @@ END \$\$;
 **Respuesta esperada:** Con el bloque `DO $$ ... END $$;`, la primera ejecución agrega la columna `estado_pago` e inserta `version = 1` en `migraciones_aplicadas`; la segunda ejecución detecta que `version = 1` ya existe y termina sin error ni cambios (idempotente). Si corrieras el `ALTER TABLE` suelto dos veces, la segunda fallaría con un error de PostgreSQL indicando que la columna `estado_pago` ya existe.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *API que usa RDS PostgreSQL como backend, con migraciones de esquema ejecutadas automáticamente* en `~/labs/cloud/m12`. En el [Módulo 13: EC2 y Auto Scaling](/curso/cloud/13) tomarás exactamente esta base para construir **Cómputo elástico con EC2 y Auto Scaling**.

@@ -1,365 +1,328 @@
-# Módulo 17 · Seguridad en Node.js y APIs modernas
+# Módulo 17 · Observabilidad en Node.js
 
-En Node.js, una API "funcional" sin defensa en profundidad convierte cualquier bug menor en brecha de seguridad. Este módulo reúne los controles esenciales desde cero a producción: validación criptográfica de **JWT** (algoritmos explícitos y claims), estrategias modulares de autenticación sin confundir **AuthN con AuthZ**, endurecimiento HTTP con **Helmet + CORS restrictivo**, prevención contra **inyección NoSQL (`$ne`/`$gt`)**, priorización práctica de **OWASP Top 10 / API Security**, y gestión segura de **secretos en la nube** sin commitear `.env`.
+Un microservicio Node.js sin observabilidad es una caja negra ante fallos distribuidos. Este módulo implementa telemetría moderna conectando **OpenTelemetry SDK (`@opentelemetry/sdk-node`)** con sus límites de cardinalidad, propagación explícita del estándar **W3C `traceparent`** sobre colas AMQP/Kafka (donde la red no lo hace sola), logging JSON ultrarrápido con **Pino/Winston**, almacenamiento económico en **Grafana Loki vs ELK** y métricas RED/USE con **`prom-client`**, vigilando además bloqueos del Event Loop.
 
 ## Objetivos del módulo
 
-- Firmar y verificar JWT validando firma, algoritmo permitido (`HS256`/`RS256`), `iss`, `aud` y `exp` evitando el fallo `alg:none`.
-- Implementar pipelines limpios de autenticación (Passport / OIDC) separados estrictamente del control de autorización por rol y dueño de recurso.
-- Endurecer respuestas y cabeceras con **Helmet** y listas blancas estrictas **CORS**, prohibiendo `origin: *` con cookies/credenciales.
-- Prevenir inyección NoSQL en MongoDB/Mongoose validando tipos primitivos en runtime con **Zod** y protegiendo secretos mediante Secret Managers.
+- Instrumentar trazas y spans en Node.js con **OpenTelemetry** cuidando atributos de baja cardinalidad.
+- Inyectar y extraer manualmente o mediante wrappers la cabecera W3C **`traceparent`** en productores y consumidores RabbitMQ/Kafka.
+- Emitir logs JSON estructurados con **Pino** incluyendo `traceId` y reglas estrictas de **redacción** de secretos/PII.
+- Diseñar etiquetas indexadas económicas para **Grafana Loki / ELK** y métricas **`prom-client`** (incluyendo saturación del Event Loop).
+
+> **De dónde venimos:** En el [Módulo 16: Spring · Observabilidad](/curso/microservicios/16) cerraste *Telemetría accionable para reducir MTTR*. Ahora abres `~/labs/microservicios/m17` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Observabilidad en Node.js**.
 
 ## Aprende construyendo
 
-### Tema 1: Validación criptográfica de JWT en Node.js · Intermedio · 120 min
+### Tema 1: OpenTelemetry SDK para Node.js · Avanzado · 150 min
 
-> **Problema real:** Un microservicio Node usa `jwt.decode(token)` para leer `sub` y `role` (que solo decodifica Base64 sin verificar firma) o no especifica `algorithms: ['RS256']`, permitiendo falsificar tokens con `alg: none` o suplantar usuarios tras expirar el token.
+> **Problema real:** Una petición entra al BFF Node, llama a `inventory` y falla tras 4 segundos; nadie sabe si tardó la red, un parser interno o una query SQL — o peor: el desarrollador mete `userId` y `url` completa en atributos indexados disparando la factura del colector.
 
-> **Modelo mental:** Un JWT firmado (**JWS**) es una carta con sello criptográfico enlacrado. Siempre llama a **`jwt.verify(token, key, { algorithms: [...], issuer, audience })`**, jamás a `jwt.decode()`, comprobando expiración (`exp`), audiencia (`aud`) y algoritmo fijo en servidor.
+> **Modelo mental:** OpenTelemetry envuelve peticiones HTTP, PostgreSQL y Redis en **Spans** anidados bajo un único **`traceId`**. Inicializa el SDK **antes de importar `express`, `http` o `pg`** (usando `--import ./tracing.mjs` en Node 24) para que el parcheo de instrumentación funcione correctamente.
 
 <details>
-<summary>Capa 1: Versión esencial — Firma HMAC y verificación estricta con `node:crypto`</summary>
+<summary>Capa 1: Versión esencial — Modelo de Trace, Span padre/hijo y cardinalidad</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m17` · Archivo/entorno `index.ts` · Estado previo: arrancas limpio en `~/labs/microservicios/m17` tras completar la preparación inicial del capítulo · Ejecución: `node index.ts`.
 
 ```js
-// jwt.mjs
-import { createHmac, timingSafeEqual } from 'node:crypto';
+// trace.mjs
+import { randomUUID } from 'node:crypto';
 
-function b64url(obj) { return Buffer.from(JSON.stringify(obj)).toString('base64url'); }
-
-function signHS256(payload, secret) {
-  const header = b64url({ alg: 'HS256', typ: 'JWT' });
-  const body = b64url(payload);
-  const sig = createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
-  return `${header}.${body}.${sig}`;
-}
-
-function verifyHS256(token, secret) {
-  const parts = token.split('.');
-  if (parts.length !== 3) return { ok: false, reason: 'malformed' };
-  const [h, b, s] = parts;
-  const header = JSON.parse(Buffer.from(h, 'base64url').toString());
-  if (header.alg !== 'HS256') return { ok: false, reason: 'bad_alg' };
-
-  const expected = createHmac('sha256', secret).update(`${h}.${b}`).digest('base64url');
-  const bufA = Buffer.from(s);
-  const bufB = Buffer.from(expected);
-  if (bufA.length !== bufB.length || !timingSafeEqual(bufA, bufB)) return { ok: false, reason: 'bad_sig' };
-
-  const payload = JSON.parse(Buffer.from(b, 'base64url').toString());
-  if (payload.exp <= Math.floor(Date.now() / 1000)) return { ok: false, reason: 'expired' };
-  return { ok: true, sub: payload.sub };
-}
-
-const token = signHS256({ sub: 'u1', exp: Math.floor(Date.now() / 1000) + 60 }, 'super-secret');
-console.log(verifyHS256(token, 'super-secret'));
-console.log(verifyHS256(token, 'wrong-secret'));
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — `jose` + `timingSafeEqual` + JWKS</summary>
-
-En proyectos reales actuales prefiere la librería **`jose`** (estándar WebCrypto, cero dependencias heredadas, soporte nativo de JWKS remoto `createRemoteJWKSet` y caché automático con rotación de claves) frente a paquetes antiguos, y usa siempre comparaciones constantes (`timingSafeEqual`) cuando compares HMAC o tokens secretos manualmente para evitar ataques de temporización (*timing attacks*).
-
-</details>
-
-> **Trampa común:** Usar `===` para comparar secretos/HMAC manualmente, usar `jwt.decode()` en lugar de `jwt.verify()`, o olvidar validar `algorithms` y `audience`.
-
-#### Glosario del tema
-
-- **`timingSafeEqual`**: comparación binaria en tiempo constante de Node.js que impide deducir caracteres secretos midiendo diferencias de nanosegundos.
-- **`jose` / `jsonwebtoken`**: bibliotecas Node.js para emitir y verificar JWS/JWE; `jose` destaca por compatibilidad nativa ESM, WebCrypto y JWKS remoto.
-
-#### Ejercicio verificable
-
-¿Por qué un middleware JWT en Node debe fijar explícitamente `algorithms: ['RS256']` en `verify(...)` al trabajar con clave pública PEM?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Previene el ataque clásico de *algorithm confusion* (forzar cabecera `alg: HS256` firmada simétricamente usando como clave secreta el texto público del archivo `.pem`) y bloquea tokens manipulados con `alg: none`.
-
-</details>
-
----
-
-### Tema 2: Estrategias de autenticación (Passport / OIDC) vs Autorización · Intermedio · 120 min
-
-> **Problema real:** Un servicio valida correctamente login con Passport, mete `req.user` en la petición y asume que el usuario ya puede ejecutar cualquier ruta autenticada — permitiendo que cualquier cuenta estándar borre facturas ajenas o acceda a endpoints de administración.
-
-> **Modelo mental:** **Autenticación (AuthN)** responde "¿quién eres?" (Passport, OAuth2, JWT); **Autorización (AuthZ)** responde "¿qué tienes permiso de hacer sobre este recurso concreto?". Mezclar ambos convierte cualquier cuenta válida en administrador potencial.
-
-<details>
-<summary>Capa 1: Versión esencial — Middleware de identidad separado del guardia de permisos</summary>
-
-```js
-// authn-authz.mjs
-function authenticate(username, password) {
-  if (username === 'ada' && password === 'secret') {
-    return { ok: true, user: { id: 'u1', role: 'USER' } };
-  }
-  return { ok: false };
-}
-
-function canEditOrder(user, orderOwnerId) {
-  return user.role === 'ADMIN' || user.id === orderOwnerId;
-}
-
-const session = authenticate('ada', 'secret');
-console.log('logged-in:', session.ok);
-console.log('edit-own:', canEditOrder(session.user, 'u1'));
-console.log('edit-other:', canEditOrder(session.user, 'u2'));
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Hash de contraseñas (`scrypt`/`argon2`) y sesiones</summary>
-
-- Si implementas login con contraseña local, **jamás** guardes contraseñas en claro ni con SHA-256 rápido: usa **`argon2` (Argon2id)** o `node:crypto.scrypt` con salt aleatorio único por usuario.
-- Protege las rutas de login y reset de contraseña con Rate Limiting estricto contra fuerza bruta y bloqueo progresivo.
-
-</details>
-
-> **Trampa común:** Usar `bcrypt`/`sha256` sin salt adecuado o comprobar únicamente `if (!req.user) return 401;` sin verificar ownership en controladores REST (`GET /orders/:id`).
-
-#### Glosario del tema
-
-- **Argon2id / scrypt**: funciones derivadoras de clave lentas y resistentes a GPU diseñadas específicamente para almacenar hashes de contraseñas.
-- **AuthN vs AuthZ**: separación entre verificar identidad del actor (`401`) y validar privilegios/propiedad sobre la operación (`403`).
-
-#### Ejercicio verificable
-
-Si un usuario envía un JWT perfectamente válido pero pertenece al cliente A e intenta modificar un pedido del cliente B, ¿qué código HTTP corresponde devolver?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-**`403 Forbidden`** (o `404 Not Found` si tu política de privacidad prefiere no revelar siquiera si el ID existe en otro tenant). Nunca `401 Unauthorized`, porque el usuario sí está autenticado pero carece de permiso sobre ese recurso.
-
-</details>
-
----
-
-### Tema 3: Hardening HTTP con Helmet y CORS restrictivo · Intermedio · 90 min
-
-> **Problema real:** Para resolver rápido un error de CORS durante el desarrollo local, alguien deja `cors({ origin: true, credentials: true })` en producción; cualquier sitio malicioso que visite el usuario ahora puede leer respuestas privadas de tu API usando su sesión desde el navegador.
-
-> **Modelo mental:** **CORS no es seguridad backend** (cualquier `curl` ignora CORS); CORS indica al **navegador del usuario** a qué orígenes frontend confiables les permite leer tus respuestas JSON. Jamás reflejes el `Origin` entrante sin validarlo contra una **allowlist explícita por entorno**, y usa **Helmet** para endurecer cabeceras (`X-Content-Type-Options`, HSTS, CSP).
-
-<details>
-<summary>Capa 1: Versión esencial — Allowlist estricta de orígenes CORS</summary>
-
-```js
-// cors.mjs
-const ALLOWED_ORIGINS = new Set(['https://tienda-aurora.com', 'https://admin.tienda-aurora.com']);
-
-function buildCorsHeaders(origin) {
-  if (!ALLOWED_ORIGINS.has(origin)) return {};
+function startSpan(name, parent) {
   return {
-    'access-control-allow-origin': origin,
-    'vary': 'Origin',
+    traceId: parent?.traceId ?? randomUUID(),
+    spanId: randomUUID(),
+    parentId: parent?.spanId ?? null,
+    name,
+    start: performance.now(),
+    attrs: {},
   };
 }
 
-console.log(buildCorsHeaders('https://tienda-aurora.com'));
-console.log(buildCorsHeaders('https://evil.example'));
-```
+function endSpan(span, ok = true) {
+  return { ...span, durationMs: +(performance.now() - span.start).toFixed(2), status: ok ? 'OK' : 'ERROR' };
+}
 
-Añade siempre `Vary: Origin` al responder dinámicamente desde una allowlist para que los CDNs/proxies no cacheen cabeceras CORS de un dominio para otro distinto.
+const root = startSpan('POST /orders');
+const child = startSpan('inventory.reserve', root);
+const finished = endSpan(child, true);
+
+console.log('same-trace:', root.traceId === finished.traceId);
+console.log('linked-parent:', finished.parentId === root.spanId, finished.status);
+```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Qué añade Helmet en Express/Fastify</summary>
+<summary>Capa 2: Profundización profesional — Orden de carga ESM (`--import`) en Node 24</summary>
 
-`app.use(helmet())` establece en una sola línea defensas clave:
-- `X-Content-Type-Options: nosniff` (impide MIME sniffing peligroso).
-- `Strict-Transport-Security` (HSTS sobre HTTPS).
-- `Content-Security-Policy` (mitiga XSS si sirves HTML/UI).
-- Oculta `X-Powered-By: Express` reduciendo reconocimiento trivial de versiones.
+1. En proyectos ESM modernos de Node.js, carga `opentelemetry/sdk-node` mediante **`node --import ./telemetry.mjs dist/server.js`** antes del entrypoint para asegurar intercepción de módulos HTTP/Express/Undici.
+2. **Regla de cardinalidad**: en spans y métricas usa nombres parametrizados (`/orders/:id`), jamás URLs con IDs ni emails en métricas/labels de Prometheus/Loki.
 
 </details>
 
-> **Trampa común:** Combinar `Access-Control-Allow-Origin: *` o reflejar `req.headers.origin` sin filtrar mientras `Access-Control-Allow-Credentials: true` está activo.
+> **Trampa común:** Llamar `sdk.start()` al final del archivo `index.ts` después de `import express from 'express'`: en JavaScript ESM los módulos importados estáticamente ya quedan enlazados antes de ejecutar código, perdiendo la auto-instrumentación HTTP.
 
 #### Glosario del tema
 
-- **CORS Allowlist**: lista cerrada de orígenes (`scheme + host + port`) autorizados explícitamente por entorno para consumir una API desde navegadores.
-- **Helmet**: middleware Node.js que configura automáticamente cabeceras HTTP de seguridad recomendadas por OWASP.
+- **Span**: unidad nombrada de trabajo cronometrada con `startTime`, `duration`, atributos clave/valor y enlace `parentSpanId`.
+- **OTLP (OpenTelemetry Protocol)**: protocolo binario/HTTP estándar (puertos `4317` gRPC / `4318` HTTP) para exportar señales hacia OTel Collector.
 
 #### Ejercicio verificable
 
-¿Por qué un servidor Express puede responder bien a un ataque desde `curl` aunque hayas configurado perfectamente CORS con una lista blanca estricta?
+¿Por qué falla silenciosamente la auto-instrumentación HTTP de OpenTelemetry en Node si colocas `sdk.start()` después de `import express`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Porque CORS es una restricción aplicada únicamente por **navegadores web** para proteger sesiones activas entre pestañas; clientes CLI, bots o scripts en Node/Python no obedecen cabeceras CORS, por lo que tu backend siempre necesita autenticación y autorización propia.
+Porque la auto-instrumentación envuelve las librerías HTTP/Express en el instante en que se cargan; en módulos ESM es obligatorio inicializar el registro/hook OTel previamente usando el flag `--import ./instrumentation.mjs`.
 
 </details>
 
 ---
 
-### Tema 4: Prevención de inyección NoSQL en MongoDB / Mongoose · Intermedio · 120 min
+### Tema 2: Propagación de `traceparent` sobre Kafka y RabbitMQ · Avanzado · 120 min
 
-> **Problema real:** Un atacante envía `POST /login` con body JSON `{"user": "admin", "password": {"$ne": null}}`; el backend pasa `req.body` directo a `User.findOne(req.body)` en MongoDB y entra logueado como administrador sin saber la contraseña.
+> **Problema real:** Las trazas distribuidas se ven perfectas entre Gateway -> Orders por HTTP, pero cuando Orders publica `OrderCreated` en Kafka/RabbitMQ el servicio de Facturación genera un **`traceId` completamente nuevo** rompiendo el historial de extremo a extremo.
 
-> **Modelo mental:** Si aceptas objetos JSON sin validar tipos primitivos en JavaScript, `{"$ne": null}` o `{"$gt": ""}` se interpretan como **operadores de consulta MongoDB** en lugar de texto literal. Usa esquemas **Zod (`z.string()`)** o proyección explícita de campos escalares antes de tocar Mongoose.
+> **Modelo mental:** A diferencia de HTTP donde las cabeceras viajan automáticamente si instrumentas `fetch`, los mensajes en brokers asíncronos cruzan colas en forma de objetos de evento. El productor debe **inyectar** el `traceparent` activo W3C dentro de `msg.headers` y el consumidor debe **extraerlo** para iniciar su span hijo vinculado al `traceId` original.
 
 <details>
-<summary>Capa 1: Versión esencial — Validación estricta de tipos primitivos</summary>
+<summary>Capa 1: Versión esencial — Inyectar y extraer `traceparent` W3C en Node</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m17` · Archivo/entorno `propagate.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m17` · Ejecución: `node propagate.mjs`.
 
 ```js
-// nosql.mjs
-function isSafeLoginInput(body) {
-  return (
-    body !== null &&
-    typeof body === 'object' &&
-    typeof body.user === 'string' &&
-    typeof body.password === 'string'
+// propagate.mjs
+function injectTraceparent(traceId, spanId) {
+  return `00-${traceId}-${spanId}-01`; // version-traceId-parentSpanId-sampledFlag
+}
+
+function extractTraceparent(traceparent) {
+  const [version, traceId, parentSpanId, flags] = traceparent.split('-');
+  return { version, traceId, parentSpanId, flags };
+}
+
+const header = injectTraceparent('4bf92f3577b34da6a3ce929d0e0e4736', '00f067aa0ba902b7');
+const kafkaMsg = { headers: { traceparent: header }, value: JSON.stringify({ orderId: 'o1' }) };
+const extracted = extractTraceparent(kafkaMsg.headers.traceparent);
+
+console.log('traceId-ok:', extracted.traceId === '4bf92f3577b34da6a3ce929d0e0e4736');
+console.log('parentSpan-ok:', extracted.parentSpanId === '00f067aa0ba902b7');
+```
+
+En aplicaciones Node con `@opentelemetry/api`, usa directamente `propagation.inject(context.active(), message.headers)` al publicar y `const parentCtx = propagation.extract(ROOT_CONTEXT, message.headers)` antes de envolver el procesamiento en `context.with(parentCtx, ...)`.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Link vs Child en procesamiento batch</summary>
+
+Si un consumidor KafkaJS lee **lotes de 50 mensajes** de golpe para hacer un bulk insert, en lugar de escoger el `traceId` de un solo mensaje usa **OpenTelemetry Span Links** (`links: msgs.map(m => extractContext(m.headers))`) en el span del lote para mantener trazabilidad exacta hacia los 50 productores originales.
+
+</details>
+
+> **Trampa común:** Meter `traceId` en el cuerpo de negocio JSON en vez de cabeceras de transporte del mensaje o olvidar convertir Buffers de cabeceras KafkaJS (`headerVal.toString('utf8')`) antes de extraer contexto.
+
+#### Glosario del tema
+
+- **`propagation.inject` / `extract`**: primitivas estándar de la API OpenTelemetry para serializar y restaurar contexto distribuido W3C en mapas de cabeceras agnósticos al protocolo.
+- **Span Link**: relación en OpenTelemetry que conecta un único span de procesamiento batch con múltiples trazas productoras independientes.
+
+#### Ejercicio verificable
+
+¿Por qué al leer `headers.traceparent` en KafkaJS es habitual que falle `propagation.extract` si no normalizas tipos primero?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque `kafkajs` entrega los valores de `message.headers` como **`Buffer`** binarios en lugar de strings planos; hay que convertir explícitamente `Buffer.isBuffer(val) ? val.toString('utf8') : val` antes de pasarlo al extractor W3C.
+
+</details>
+
+---
+
+### Tema 3: Logging estructurado de alto rendimiento con Pino / Winston · Intermedio · 90 min
+
+> **Problema real:** Los logs se imprimen con `console.log("Error en pedido " + id)` en varias líneas que se intercalan cuando llegan 100 peticiones concurrentes, mientras un bug imprime cabeceras `Authorization` completas exponiendo tokens JWT de usuarios.
+
+> **Modelo mental:** Emite siempre **un objeto JSON por evento hacia stdout** (sin archivos locales manuales rotados por Node: la plataforma recoge stdout) usando **Pino** (bajo overhead sobre el Event Loop), enriquecido automáticamente con `traceId` / `requestId` y **redacción estricta (`redact`)** de campos sensibles.
+
+<details>
+<summary>Capa 1: Versión esencial — Logger JSON seguro y redacción obligatoria</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m17` · Archivo/entorno `log.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m17` · Ejecución: `node log.mjs`.
+
+```js
+// log.mjs
+const SENSITIVE_KEYS = new Set(['password', 'authorization', 'token']);
+
+function log(level, msg, fields = {}) {
+  const safeFields = Object.fromEntries(
+    Object.entries(fields).map(([k, v]) => [k, SENSITIVE_KEYS.has(k.toLowerCase()) ? '[REDACTED]' : v])
   );
+  console.log(JSON.stringify({
+    ts: new Date().toISOString(),
+    level,
+    service: 'orders',
+    ...safeFields,
+    msg,
+  }));
 }
 
-console.log('normal:', isSafeLoginInput({ user: 'ada', password: 'secret' }));          // true
-console.log('injection:', isSafeLoginInput({ user: 'ada', password: { $ne: null } })); // false
+log('info', 'order.created', { orderId: 'o1', traceId: 't1' });
+log('error', 'auth.failed', { traceId: 't1', authorization: 'Bearer secreto123' });
 ```
 
-En Mongoose además activa `mongoose.set('sanitizeFilter', true)` o valida **todo input externo con Zod** (`z.object({ user: z.string().min(1), password: z.string().min(1) })`) antes de construir filtros.
+En **Pino** real configura `redact: ['req.headers.authorization', '*.password', '*.token']` y `pino-http` para inyectar `req.id` automáticamente.
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Prohibir `$where` y limitar permisos de usuario DB</summary>
+<summary>Capa 2: Profundización profesional — Por qué Pino supera a `console.log` bajo carga</summary>
 
-1. Nunca uses operadores que evalúan JavaScript en Mongo (`$where`, `mapReduce` desde entrada externa).
-2. Desactiva o limita la profundidad de parsers `qs` en query strings (`GET /products?price[$gt]=0` también puede inyectar objetos anidados en Express si no validas query params con Zod).
+Escribir logs sincronizados/pesados en el Event Loop bloquea las siguientes peticiones HTTP en Node. **Pino** delega el formateo rápido JSON y puede enviar logs de forma asíncrona mediante worker transports sin robar milisegundos preciosos al hilo único principal. Además combina con `@opentelemetry/instrumentation-pino` para inyectar `trace_id` y `span_id` automáticamente sin pasarlo a mano en cada línea.
 
 </details>
 
-> **Trampa común:** Validar únicamente `req.body` olvidando los **query params** (`req.query`), donde Express por defecto convierte `?filter[$ne]=1` en un objeto JavaScript `{ filter: { $ne: '1' } }`.
+> **Trampa común:** Habilitar `pino-pretty` (colores bonitos en texto multilínea) en producción: degrada rendimiento en Node y rompe el parsing JSON de Loki/Elasticsearch.
 
 #### Glosario del tema
 
-- **NoSQL Injection**: manipulación de consultas en bases documentales inyectando operadores JSON (`$ne`, `$gt`, `$regex`) donde se esperaba un valor escalar.
-- **Type Confusion en JS**: riesgo en lenguajes dinámicos cuando una variable esperada como `string` recibe en runtime un `object` JSON manipulable.
+- **Pino**: logger JSON de bajísima sobrecarga diseñado para microservicios Node.js orientados a streaming de stdout.
+- **`redact` paths**: configuración declarativa en Pino para censurar automáticamente campos secretos antes de serializar cualquier entrada de log.
 
 #### Ejercicio verificable
 
-¿Cómo entra una inyección NoSQL a través de una URL `GET /users?role[$ne]=USER` incluso sin enviar body JSON?
+¿Por qué los microservicios Node en Docker/Kubernetes escriben sus logs JSON a `stdout`/`stderr` en lugar de rotar archivos `.log` en disco dentro del contenedor?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-El query parser por defecto de Express interpreta corchetes y transforma `?role[$ne]=USER` en `req.query.role = { $ne: 'USER' }`. Pasar `req.query` directo a `find(req.query)` ejecuta el operador `$ne`. Validando `req.query` con Zod (`z.string()`) rechazas el objeto con `400` antes de llegar a la base de datos.
+Los contenedores son efímeros; si el pod muere o se reescala se pierden los logs en disco local, y llenar el disco del contenedor puede provocar evicción del pod. Emitir a `stdout` permite a FluentBit / Grafana Alloy / CloudWatch recolectar en tiempo real de forma desacoplada.
 
 </details>
 
 ---
 
-### Tema 5: Seguridad integral con OWASP Top 10 / API Top 10 · Intermedio · 120 min
+### Tema 4: Centralización económica: Grafana Loki vs ELK · Intermedio · 90 min
 
-> **Problema real:** Un equipo realiza un único análisis de seguridad manual dos días antes del lanzamiento; descubre cinco dependencias vulnerables, logs imprimen tokens Bearer en claro y falta control de acceso en rutas internas, forzando a posponer la salida.
+> **Problema real:** Al activar agregación de logs centralizada en 30 microservicios, el equipo configura **Grafana Loki** poniendo `traceId` y `userId` como *stream labels*: el índice explota a millones de streams diminutos y Loki cae o bloquea ingesta.
 
-> **Modelo mental:** OWASP Top 10 (y OWASP API Security Top 10) actúa como mapa continuo de priorización desde el primer día: integra linters SAST, auditoría automática de dependencias (`npm audit` / Trivy / Dependabot), ocultación de tokens/PII en logs y tests automáticos de autorización (`401`/`403`) dentro del flujo normal de cada PR.
+> **Modelo mental:** **ELK (Elasticsearch)** indexa *todas las palabras dentro del texto/JSON* (búsquedas flexibles, pero costoso en RAM/disco). **Grafana Loki** solo indexa **etiquetas estructurales de bajísima cardinalidad** (`{service="orders", env="prod", level="error"}`) guardando los bloques JSON comprimidos; filtras primero por etiqueta y luego haces parsing rápido dentro del contenido (`| json | traceId="t1"`).
 
 <details>
-<summary>Capa 1: Versión esencial — Gate automático de seguridad en CI</summary>
+<summary>Capa 1: Versión esencial — Consulta por etiquetas estables + filtro JSON</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m17` · Archivo/entorno `labels.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m17` · Ejecución: `node labels.mjs`.
 
 ```js
-// owasp-gate.mjs
-function evaluateReleaseChecks(checks) {
-  const failed = Object.entries(checks)
-    .filter(([, passed]) => !passed)
-    .map(([name]) => name);
-  return { approved: failed.length === 0, failed };
-}
+// labels.mjs
+const logStreams = [
+  { labels: { service: 'orders', level: 'error' }, line: { traceId: 't1', msg: 'db timeout' } },
+  { labels: { service: 'orders', level: 'info' }, line: { traceId: 't2', msg: 'created' } },
+  { labels: { service: 'billing', level: 'error' }, line: { traceId: 't3', msg: 'declined' } },
+];
 
-console.log(evaluateReleaseChecks({ authzTests: true, inputValidation: true, secretScan: false, safeLogs: true }));
+// Simula LogQL: {service="orders", level="error"} | json | traceId="t1"
+const matched = logStreams.filter(
+  s => s.labels.service === 'orders' && s.labels.level === 'error' && s.line.traceId === 't1'
+);
+console.log(matched.length, matched[0].line.msg);
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Controles clave contra API Top 10</summary>
+<summary>Capa 2: Profundización profesional — Regla de oro para labels en Loki</summary>
 
-1. **BOLA (API1)**: verifica propiedad del ID en cada endpoint de lectura/escritura.
-2. **Broken Authentication (API2)** & **Rate Limits (API4)**: protege login/OTP contra fuerza bruta y limita paginación máxima (`limit <= 100`).
-3. **SSRF (API7)**: si tu backend descarga webhooks o URLs enviadas por clientes, bloquea rangos internos RFC1918 (`127.0.0.1`, `169.254.169.254` metadata cloud) usando allowlists DNS verificadas.
+Etiquetas válidas (decenas de valores acotados): `cluster`, `namespace`, `service`, `env`, `level`. Etiquetas **prohibidas** en Loki: `userId`, `ip`, `traceId`, `orderId`, `url`: esas siempre permanecen **dentro del JSON del cuerpo del log**, consultables rápidamente con LogQL (`| json | orderId="o1"`).
 
 </details>
 
-> **Trampa común:** Tratar la seguridad como una auditoría puntual antes de producción en vez de pruebas automatizadas en cada commit de CI.
+> **Trampa común:** Indexar identificadores dinámicos por petición como etiquetas de stream en Loki (`stream explosion`), multiplicando miles de veces los archivos chunk e índices.
 
 #### Glosario del tema
 
-- **OWASP API Security Top 10**: lista de referencia de vulnerabilidades críticas específicas de APIs modernas (BOLA, consumo sin límites, SSRF, exposición excesiva).
-- **SSRF (Server-Side Request Forgery)**: ataque donde una URL controlada por el usuario engaña al servidor backend para consultar metadatos cloud o servicios internos privados.
+- **LogQL**: lenguaje de consultas de Grafana Loki para seleccionar streams por etiquetas estáticas y filtrar/extraer campos JSON al vuelo (`| json`).
+- **Stream Cardinality**: número total de combinaciones únicas de labels activas enviadas simultáneamente a un sistema de logs.
 
 #### Ejercicio verificable
 
-¿Por qué nunca debes pasar una URL proporcionada por el usuario directamente a `await fetch(req.body.avatarUrl)` sin filtrar hosts/IPs?
+En LogQL sobre Grafana Loki, ¿dónde debes buscar un `userId = "u-9921"` que sufrió un error en `orders`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Por riesgo de **SSRF**: un atacante enviaría `http://169.254.169.254/latest/meta-data/` (servicio de metadatos AWS/GCP) o `http://localhost:6379/` haciendo que tu propio microservicio lea credenciales IAM de instancia o sonde puertos internos.
+Primero seleccionas el stream de baja cardinalidad `{service="orders", level="error"}` y después aplicas filtro en pipeline sobre el JSON del cuerpo: `| json | userId="u-9921"`.
 
 </details>
 
 ---
 
-### Tema 6: Secret Managers en producción (Vault, AWS Secrets Manager, Azure Key Vault) · Intermedio · 120 min
+### Tema 5: Métricas con `prom-client` y salud del Event Loop · Intermedio · 120 min
 
-> **Problema real:** Todas las APIs de staging y producción comparten la misma clave maestra escrita en un `.env` desplegado manualmente, y rotar una contraseña de PostgreSQL exige reiniciar manualmente cada servicio con downtime.
+> **Problema real:** Un microservicio Node deja de responder a nuevos usuarios durante 4 segundos cada minuto aunque su CPU marca solo 25% en un host de 4 núcleos (`1 núcleo al 100%` ejecutando un parsing JSON gigante bloquea todo el Event Loop sin métricas visibles).
 
-> **Modelo mental:** Los Secret Managers centralizan acceso auditable por IAM/Workload Identity, separan completamente secretos por entorno y permiten **rotación periódica** y carga limpia en arranque sin tocar archivos locales ni repositorios Git.
+> **Modelo mental:** En Node.js monitorizar únicamente uso global de CPU engaña porque JavaScript corre en un solo hilo: necesitas métricas **RED** (`prom-client` `Histogram` + `Counter` con rutas parametrizadas) combinadas con **Event Loop Lag** (`collectDefaultMetrics` -> `nodejs_eventloop_lag_p99_seconds`) para detectar bloqueos síncronos en segundos.
 
 <details>
-<summary>Capa 1: Versión esencial — Contrato desacoplado de proveedor</summary>
+<summary>Capa 1: Versión esencial — Counter / Histogram limpios con `prom-client`</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m17` · Archivo/entorno `metrics.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/microservicios/m17` · Ejecución: `node metrics.mjs`.
 
 ```js
-// secrets-loader.mjs
-async function getSecret(name, provider) {
-  if (!name || typeof name !== 'string') throw new Error('missing_secret_name');
-  // En producción invoca SDK oficial de AWS Secrets Manager / Vault / GCP Secret Manager
-  return { name, provider, loaded: true };
+// metrics.mjs
+class Counter {
+  constructor() { this.values = new Map(); }
+  inc(labels = {}, n = 1) {
+    const key = JSON.stringify(labels);
+    this.values.set(key, (this.values.get(key) || 0) + n);
+  }
+  get(labels = {}) { return this.values.get(JSON.stringify(labels)) || 0; }
 }
 
-console.log(await getSecret('aurora/prod/db-password', 'vault'));
-try {
-  await getSecret('', 'vault');
-} catch (e) {
-  console.log('rejected:', e.message);
-}
+const httpRequests = new Counter();
+httpRequests.inc({ route: '/orders/:id', status: '200' });
+httpRequests.inc({ route: '/orders/:id', status: '500' });
+httpRequests.inc({ route: '/orders/:id', status: '200' });
+
+console.log('200:', httpRequests.get({ route: '/orders/:id', status: '200' }));
+console.log('500:', httpRequests.get({ route: '/orders/:id', status: '500' }));
 ```
+
+Activa `collectDefaultMetrics()` en `prom-client` para exponer gratis en `/metrics` métricas vitales de runtime V8/libuv (`process_resident_memory_bytes`, `nodejs_heap_size_used_bytes`, `nodejs_eventloop_lag_seconds` y handles activos).
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Redactar logs y rotación sin caída</summary>
+<summary>Capa 2: Profundización profesional — Proteger `/metrics` y normalizar rutas</summary>
 
-- Configura **redacción automática (`redact`)** en Pino/Winston sobre `req.headers.authorization`, `password`, `token` y `secret` para no volcar credenciales jamás a Grafana Loki/ELK.
-- Implementa soporte de **dual active keys** o refresco ante error de autenticación BD al rotar contraseñas sin tumbar peticiones en vuelo.
+1. Asegúrate de usar `req.route?.path` (`'/orders/:id'`) en lugar de `req.originalUrl` (`'/orders/83910'`) para evitar explosión de series Prometheus en rutas dinámicas (y usa etiqueta `'/unmatched'` para `404` evitando escaneos aleatorios de bots).
+2. Sirve `/metrics` únicamente dentro de la red interna o puerto de administración separado para no filtrar topología ni tráfico a Internet.
 
 </details>
 
-> **Trampa común:** Imprimir `console.log(process.env)` o la URL completa de PostgreSQL con usuario y password (`postgres://user:PASS@host`) cuando falla la conexión inicial al arrancar.
+> **Trampa común:** Usar `req.url` como etiqueta `path` en métricas Express/Fastify: un bot escaneando 100.000 URLs falsas `404` creará 100.000 series temporales y colapsará tu instancia Node y Prometheus.
 
 #### Glosario del tema
 
-- **Secret Manager**: servicio dedicado de custodia de secretos con cifrado KMS, políticas IAM por servicio, pista de auditoría y rotación automatizada.
-- **Log Redaction**: censura determinista de campos y cabeceras sensibles antes de serializar logs hacia sistemas centrales de telemetría.
+- **Event Loop Lag**: retraso medido entre el instante en que un timer debería dispararse y cuando el Event Loop queda libre para atenderlo; indicador directo de código síncrono bloqueante o presión GC.
+- **`collectDefaultMetrics()`**: helper oficial de `prom-client` que instrumenta automáticamente memoria, Garbage Collector y Event Loop de Node.js.
 
 #### Ejercicio verificable
 
-Si ocurre un fallo al conectar con PostgreSQL en Node al arrancar, ¿qué error grave cometen muchos desarrolladores al capturar el `catch (err)`?
+¿Por qué un microservicio Node corriendo en una máquina de 4 vCPU puede sufrir graves timeouts HTTP marcando un `25%` de CPU total del contenedor?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Loguear la cadena de conexión completa (`DATABASE_URL` que incrusta la contraseña en texto plano) o todo el objeto de configuración de entorno hacia stdout/CloudWatch, filtrando credenciales de producción a cualquier persona con acceso lectura a logs.
+Porque el hilo único del Event Loop solo puede saturar **1 vCPU completo (`100% / 4 = 25%`)**. Si alguien ejecuta hashing síncrono, compresión pesada sin `Worker` o regex catastrófico (ReDoS), el único núcleo que atiende el Event Loop queda al 100% bloqueando todas las conexiones mientras los otros 3 vCPUs están ociosos.
 
 </details>
 
@@ -367,4 +330,6 @@ Loguear la cadena de conexión completa (`DATABASE_URL` que incrusta la contrase
 
 ## Cierre del módulo
 
-La seguridad efectiva en Node.js combina verificación JWT estricta (`verify` + `alg` fijo + `aud`/`exp`), autorización por rol y dueño sobre cada ID contra BOLA, Helmet y allowlists CORS estrictas, validación de tipos primitivos contra NoSQL Injection, controles OWASP continuos en CI y gestión auditada de secretos fuera de Git y logs.
+La observabilidad completa en Node.js enlaza OpenTelemetry inicializado antes de los imports HTTP (`--import`), propagación manual/OTel de `traceparent` entre colas Kafka/AMQP, logging JSON rápido y redactado con Pino hacia Loki/ELK sin labels de alta cardinalidad, y métricas `prom-client` que miden tanto latencia p99 HTTP como Event Loop Lag.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Servicio Node observable en producción* en `~/labs/microservicios/m17`. En el [Módulo 18: Spring · Cloud avanzado](/curso/microservicios/18) tomarás exactamente esta base para construir **Ruta Spring · Microservicios con Spring Cloud**.

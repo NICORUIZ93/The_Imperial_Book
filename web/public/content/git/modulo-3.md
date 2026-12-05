@@ -1,40 +1,43 @@
-# Módulo 3: Automatización: Git Hooks, firma SSH/GPG y secretos
+# Módulo 3: Remotos, SSH y flujo profesional de Pull Requests
 
-> Protege tu repositorio antes de que ocurra un incidente: hooks reproducibles compartidos en equipo, firma criptográfica de commits con llaves SSH y protocolo real ante filtración de secretos.
+> **Tu punto de partida real:** Hasta aquí todo ocurría únicamente en tu computadora. Ahora conectas repositorios locales con servidores remotos de forma segura usando llaves SSH, sincronizas trabajo ajeno con `fetch` y `pull` sin ensuciar el historial y preparas Pull Requests revisables en equipo.
+
+> **De dónde venimos:** En el [Módulo 2: Ramas y conflictos](/curso/git/2) cerraste *Historial multi-rama con conflictos resueltos limpiamente usando contexto base zdiff3*. Ahora abres `~/labs/git/m3` dentro del proyecto **Historial de un equipo** para dar el siguiente paso lógico: **Remotos, SSH y flujo profesional de Pull Requests**.
 
 ## Aprende construyendo
 
-### Tema 1: Hooks versionados con `core.hooksPath` y firma de commits SSH · Avanzado · 35 min
+### Tema 1: Configurar remotos, llaves SSH y clonar repositorios · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- versionar hooks compartibles en `.githooks/` sin depender de copiar `.git/hooks` manualmente;
-- bloquear commits que incluyan archivos `.env` o claves privadas accidentalmente;
-- firmar commits usando una llave SSH moderna (`gpg.format = ssh`).
+- distinguir entre un repositorio local de trabajo y un repositorio remoto (o servidor `--bare`);
+- generar un par de llaves **Ed25519** para autenticarte por SSH sin escribir contraseñas en cada push;
+- enlazar tu proyecto local con un remoto (`origin`), clonarlo y verificar sus URLs con `git remote -v`.
 
-> **Problema real:** la carpeta `.git/hooks/` no se sube al repositorio remoto; aunque escribas validaciones allí, nadie del equipo las tiene activas y los secretos terminan entrando igual en CI.
+> **Antes de seguir:** Un **remoto** en Git no es magia ni un servicio propietario: es simplemente otro repositorio alojado en otra ruta o servidor al que pones un apodo corto, casi siempre `origin`.
 
-> **Modelo mental:** `git config core.hooksPath .githooks` redirige las puertas de seguridad de Git desde una carpeta local invisible hacia una carpeta versionada del propio proyecto.
+> **Problema real:** Intentas subir tu código con `git push` usando HTTPS y el servidor te rechaza porque ya no acepta contraseñas de cuenta, o cada cinco minutos te pide tokens expirados interrumpiendo tu flujo.
+
+> **Modelo mental:** La autenticación por **SSH** funciona como un candado y una llave única. Guardas tu **llave privada** bajo llave en tu computadora (`~/.ssh/id_ed25519`, **jamás se comparte**) y subes únicamente tu **llave pública** (`.pub`) al servidor remoto. Cuando haces `push`, el servidor comprueba matemáticamente que posees la pareja privada sin que tu secreto viaje nunca por la red.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Commit["git commit"] --> Hook[".githooks/pre-commit"]
-  Hook -->|"detecta .env o patrón clave"| Block["Abortado antes de crear objeto"]
-  Hook -->|"limpio (exit 0)"| Sign["Firma con llave SSH -> Commit verificado"]
+  Local["Repo local (.git + código)"] -->|"git remote add origin ..."| Alias["Apodo: origin"]
+  Alias -->|"SSH (llave privada local vs pública remota)"| Remote["Servidor remoto (GitHub / GitLab / bare repo)"]
 ```
 
-1. Configurar `git config core.hooksPath .githooks` redirige los ganchos de Git desde `.git/hooks/` (ignorado por el repo) a una carpeta versionada compartida por todo el equipo.
-2. Al lanzar `git commit`, `.githooks/pre-commit` escanea `git diff --cached --name-only` y aborta con `exit 1` si detecta archivos `.env` o `.pem`, impidiendo que el secreto entre siquiera al historial local.
-3. Si el staging está limpio (`exit 0`), Git firma el objeto con tu llave SSH (`gpg.format = ssh`) para certificar autoría, recordando duplicar el chequeo en CI frente a `--no-verify`.
+1. **Generación de llaves (`ssh-keygen`):** El algoritmo moderno `ed25519` crea llaves cortas, rápidas y seguras en segundos.
+2. **Enlace explícito (`git remote add`):** Asocia un nombre corto (`origin`) con la dirección remota para no escribir la URL completa en cada comando.
+3. **Clonado completo (`git clone`):** Descarga el repositorio remoto entero, configura `origin` automáticamente y deja tu copia local lista en la rama principal.
 
 #### Glosario del tema
-- **`core.hooksPath`:** opción de configuración de Git que apunta a un directorio versionado donde viven los hooks del repositorio.
-- **Firma SSH de commits:** verificación criptográfica introducida en Git 2.34+ que autentica la autoría de cada commit usando tu llave pública SSH (`allowed_signers`).
+- **Remoto (`origin`):** Marcador guardado en `.git/config` que apunta a la dirección de otro repositorio con el que intercambias commits.
+- **Repositorio `--bare`:** Repositorio sin Working Directory (solo contiene el equivalente a `.git`), usado en servidores para recibir `git push` sin pisar archivos editables.
 
 </details>
 
@@ -42,65 +45,80 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Crea un hook `pre-commit` versionado en `.githooks/` que rechace cualquier archivo `.env` en staging y actívalo en el repositorio:
+
+> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m3` · Archivo/entorno terminal en `~/labs/git/m3` · Estado previo: arrancas limpio en `~/labs/git/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p lab-git-m3 && cd lab-git-m3`.
+
+Simula un servidor remoto real en tu máquina usando un repositorio `--bare`, enlaza tu proyecto local a `origin` y prueba clonarlo en una carpeta nueva:
 
 ```bash
-mkdir -p lab-hooks/.githooks && cd lab-hooks
-git init -q -b main && git config user.name "Dev" && git config user.email "dev@ejemplo.dev"
-
-cat <<'EOF' > .githooks/pre-commit
-#!/bin/sh
-if git diff --cached --name-only | grep -qE '(^|/)\.env(\.|$)|\.pem$'; then
-  echo "ERROR: bloqueado intento de commitear credenciales (.env / .pem)" >&2
-  exit 1
-fi
-EOF
-chmod +x .githooks/pre-commit
-git config core.hooksPath .githooks
-
-echo "API_KEY=secreto" > .env
-git add .env
-git commit -m "prueba bloqueo" || echo "Bloqueado correctamente por el hook"
+mkdir -p lab-git-m3 && cd lab-git-m3
+git init --bare servidor-remoto.git
+git init proyecto-dev && cd proyecto-dev
+printf "api_v1\n" > app.txt && git add app.txt && git commit -m "Commit inicial"
+git remote add origin ../servidor-remoto.git
+git remote -v
+git push -u origin main
+cd .. && git clone servidor-remoto.git copia-companero
 ```
 
-> **Trampa común:** confiar únicamente en hooks locales como única barrera de seguridad. Un usuario puede saltarlos con `--no-verify`; los checks críticos siempre deben repetirse en CI en el servidor.
+Para generar tu llave SSH real cuando conectes a GitHub/GitLab (sin sobrescribir una existente):
+
+```bash
+ls -la ~/.ssh
+# Si no tienes id_ed25519:
+# ssh-keygen -t ed25519 -C "tu@correo.com"
+```
+
+> **Salida esperada:** `git remote -v` lista `origin ../servidor-remoto.git` tanto para `(fetch)` como para `(push)`. El `push -u` sube la rama `main` al servidor bare, y `git clone` crea `copia-companero` con `app.txt` y el historial idéntico.
+
+> **Trampa común:** Subir o copiar el archivo `id_ed25519` (sin `.pub`) a un servidor, chat o repositorio; esa es tu **llave privada**. Solo se comparte el archivo terminado en `.pub`.
+
+> **Si algo falla:**
+> - **`Permission denied (publickey)` al conectar con GitHub/GitLab:** Añade tu llave al agente con `ssh-add ~/.ssh/id_ed25519` y verifica que pegaste el contenido completo de `~/.ssh/id_ed25519.pub` en tu perfil remoto, probando luego con `ssh -T git@github.com`.
+> - **`fatal: remote origin already exists`:** Cambia la URL existente en lugar de añadir otro remoto ejecutando `git remote set-url origin <nueva-url>`.
+
+> **Dudas frecuentes:**
+> - *¿Para qué sirve la bandera `-u` (`--set-upstream`) en el primer `git push -u origin main`?* Enlaza tu rama local `main` con `origin/main` para que en adelante baste escribir `git push` o `git pull` sin repetir el remoto ni la rama.
 
 #### Ejercicio verificable 1
-¿Qué flag desactiva la ejecución de los hooks `pre-commit` y `commit-msg`, razón por la cual CI también debe validar?
+¿Qué archivo de tu carpeta `~/.ssh` debes copiar y registrar en GitHub o GitLab para autenticarte: la llave privada `id_ed25519` o la llave pública `id_ed25519.pub`?
 
-**Respuesta esperada:** --no-verify
+**Respuesta esperada:** id_ed25519.pub|la llave pública
 </details>
 
-### Tema 2: Respuesta correcta ante un secreto filtrado en Git · Avanzado · 25 min
+### Tema 2: Sincronizar sin sorpresas: `fetch`, `pull`, `pull --rebase` y `push` · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- explicar por qué `git rm` deja el secreto visible en commits anteriores;
-- seguir el orden obligatorio ante una fuga (rotar primero, limpiar historial después);
-- usar herramientas dedicadas (`git filter-repo`) cuando debas purgar un archivo de toda la historia.
+- diferenciar **descargar sin tocar tu código** (`git fetch`) de **descargar y fusionar** (`git pull`);
+- interpretar las ramas de seguimiento remoto como `origin/main` dentro de `git status` y `git log`;
+- evitar commits vacíos de mezcla al bajar cambios usando `git pull --rebase`.
 
-> **Problema real:** subes una API key real a un repositorio, haces otro commit borrando la línea y crees que está a salvo, pero bots automatizados escanean los diffs públicos en segundos y encuentran el commit original.
+> **Antes de seguir:** Nunca intentes adivinar qué subieron tus compañeros ejecutando `git pull` a ciegas en medio de trabajo sensible. `git fetch` siempre es 100% seguro: actualiza tu conocimiento del remoto sin modificar ni un archivo de tu carpeta.
 
-> **Modelo mental:** Git es inmutable por diseño: cada commit apunta al árbol completo del momento; borrar algo en el commit N+1 solo oculta el archivo en el presente mientras conserva la copia intacta en el commit N.
+> **Problema real:** Dos desarrolladores hacen commits en paralelo sobre `main`. El segundo ejecuta `git pull` por defecto y Git crea automáticamente un molesto commit `"Merge branch 'main' of ..."` ensuciando el historial con bucles innecesarios cada tarde.
+
+> **Modelo mental:** Tu repositorio local guarda una copia congelada de cómo estaba el servidor la última vez que hablaste con él, llamada `origin/main`. **`git fetch`** solo actualiza esa foto `origin/main` para que puedas compararla (`git log main..origin/main`). **`git pull`** equivale a hacer `git fetch` seguido inmediatamente de `git merge` (o `git rebase` si usas `--rebase`).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Leak["1. Secreto subido a remoto"] --> Rotate["2. ROTAR / REVOCAR credencial en el proveedor"]
-  Rotate --> Purge["3. Purgar historial (git filter-repo)"]
-  Purge --> Audit["4. Revisar logs de acceso y prevenir con hook/CI"]
+  Rem["Servidor: origin"] -->|"git fetch (solo descarga metadatos)"| Track["Puntero local origin/main"]
+  Track -->|"git merge"| Merge["git pull (por defecto: merge commit)"]
+  Track -->|"git rebase"| Rebase["git pull --rebase (historial lineal limpio)"]
 ```
 
-1. En cuanto una credencial llega a un remoto, `git rm` es insuficiente porque el commit original sigue expuesto con `git log -S`; la acción urgente e innegociable es **rotar y revocar** la clave en el proveedor para neutralizar bots que escanean diffs al instante.
-2. Solo con la credencial invalidada reescribes y purgas el archivo de todo el historial mediante `git filter-repo`.
-3. Por último, auditas los logs de acceso en busca de uso indebido y blindas el flujo con hooks y escáneres en CI para evitar nuevas fugas.
+1. **Observación segura (`git fetch`):** Trae todos los commits nuevos desde `origin` a tu `.git`, moviendo `origin/main`, sin tocar tu rama `main` ni tu Working Directory.
+2. **Pull clásico vs Pull con rebase:** `git pull` fusiona la rama remota creando un merge commit si divergieron; `git pull --rebase` recoloca tus commits locales encima de lo último del servidor manteniendo una línea recta.
+3. **Subida rechazada (`rejected - fetch first`):** Cuando alguien subió antes que tú, el servidor protege el historial rechazando tu `git push`; primero sincronizas con `git pull --rebase` y luego vuelves a empujar.
 
 #### Glosario del tema
-- **Rotación de credenciales:** invalidar inmediatamente la clave comprometida y emitir una nueva antes de preocuparse por la limpieza cosmética de Git.
+- **Rama de seguimiento remoto (`origin/main`):** Referencia de solo lectura en tu `.git` que recuerda en qué commit estaba la rama remota durante tu último `fetch` o `push`.
+- **`git pull --rebase`:** Sincronización que descarga lo nuevo del remoto y aplica tus commits locales aún no publicados encima de la nueva punta.
 
 </details>
 
@@ -108,27 +126,134 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Comprueba cómo un secreto borrado con `git rm` permanece legible con `git log -S` y `git show`:
+
+> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m3` · Archivo/entorno terminal en `~/labs/git/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/git/m3` · Ejecución: `cd copia-companero`.
+
+En el laboratorio de la práctica anterior, simula que `copia-companero` sube un commit al servidor y tú sincronizas desde `proyecto-dev` usando `fetch` y `pull --rebase`:
 
 ```bash
-git rm -rf --cached .env 2>/dev/null || true
-echo "DB_PASS=super_secreta_123" > app.env
-git add app.env && git commit -qm "add env"
-git rm -q app.env && git commit -qm "remove env"
-# Cualquiera con acceso al repo recupera el secreto en 1 comando:
-git log -S "super_secreta_123" -p --oneline
+cd copia-companero
+printf "cambio remoto\n" > remoto.txt && git add remoto.txt && git commit -m "Agrega cambio desde compañero"
+git push
+cd ../proyecto-dev
+printf "cambio local\n" > local.txt && git add local.txt && git commit -m "Agrega cambio local"
+git fetch origin
+git log --oneline --graph --all
+git pull --rebase origin main
+git push
+git log --oneline --graph --all
 ```
 
-> **Trampa común:** reescribir el historial público con `git filter-repo` y olvidar revocar el token filtrado; para entonces la credencial ya pudo quedar cacheada en forks, CI o escáneres automáticos.
+> **Salida esperada:** Tras `git fetch origin`, `git log --all` muestra la bifurcación entre tu commit local y `origin/main`. Tras `git pull --rebase` y `git push`, ambos cambios coexisten en una sola línea recta limpia sin ningún commit de mezcla automático.
+
+> **Trampa común:** Configurar `pull.rebase = true` sin entender qué pasa si aparecen conflictos durante un rebase; si ocurre un conflicto en medio de `pull --rebase`, resuélvelo archivo por archivo, ejecuta `git add` y continúa con `git rebase --continue` (o aborta seguro con `git rebase --abort`).
+
+> **Si algo falla:**
+> - **`! [rejected] main -> main (non-fast-forward)`:** Alguien subió commits antes que tú; ejecuta `git pull --rebase` y repite `git push`.
+> - **`cannot pull with rebase: You have unstaged changes`:** Guarda o confirma tus ediciones locales antes de sincronizar (`git stash` o `git commit`).
+
+> **Dudas frecuentes:**
+> - *¿Cómo hago que `git pull --rebase` sea mi comportamiento por defecto sin teclearlo siempre?* Ejecuta `git config --global pull.rebase true`.
 
 #### Ejercicio verificable 2
-¿Qué debes hacer **antes** de limpiar el historial con `git filter-repo` si una clave real ya llegó a un remoto?
+¿Qué comando actualiza tus referencias remotas locales (`origin/main`, etc.) para inspeccionar qué subió el equipo **sin** modificar todavía tu rama actual ni tus archivos de trabajo?
 
-**Respuesta esperada:** rotar la clave|revocar la clave|rotar la credencial|revocar el secreto
+**Respuesta esperada:** git fetch
+</details>
+
+### Tema 3: Commits atómicos con `git add -p` y Pull Requests revisables · Intermedio · 35 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- dividir cambios mezclados dentro de un mismo archivo usando `git add -p` (*patch mode*);
+- estructurar una rama de funcionalidad para que su **Pull Request (PR)** sea fácil y rápido de revisar;
+- elegir con criterio entre **Merge commit**, **Squash and merge** y **Rebase and merge** al cerrar un PR.
+
+> **Antes de seguir:** Un Pull Request de 1.500 líneas recibe respuestas superficiales tipo *"LGTM"* porque nadie logra revisarlo bien; un PR de 120 líneas con commits atómicos recibe comentarios valiosos en diez minutos.
+
+> **Problema real:** Mientras arreglas un error de cálculo en `factura.js`, también agregas comentarios de depuración y corriges un error ortográfico 40 líneas más abajo. Si ejecutas `git add factura.js`, ambos cambios quedan pegados en el mismo commit y confunden a quien revisa tu PR.
+
+> **Modelo mental:** **`git add -p`** convierte a Git en un editor de selección quirúrgica. En lugar de meter el archivo entero a la caja del Staging Area, Git te enseña cada cambio bloque por bloque y te pregunta: *¿este fragmento entra (`y`), espera fuera (`n`) o lo partimos en trozos aún más pequeños (`s`)?*
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  File["Archivo con 2 cambios distintos"] -->|"git add -p"| H1{"Bloque 1: Bugfix"}
+  H1 -->|"y (sí)"| C1["Commit 1: Corrige cálculo"]
+  File -->|"git add -p"| H2{"Bloque 2: Refactor"}
+  H2 -->|"n (luego) -> 2do ciclo"| C2["Commit 2: Limpia nombres"]
+```
+
+1. **Preparación parcial (`git add -p`):** Te permite seleccionar bloques individuales (*hunks*) de un archivo modificado para dejar el resto en el Working Directory.
+2. **Verificación antes de sellar:** Tras usar `-p`, siempre revisa con `git diff --staged` (lo que entra) y `git diff` (lo que quedó fuera).
+3. **Integración del PR:** En el repositorio remoto decides si preservar cada commit (`Merge` o `Rebase`) o comprimir toda la rama en una sola entrega limpia (`Squash and merge`) si los commits intermedios eran ruidosos.
+
+#### Glosario del tema
+- **Pull Request (PR) / Merge Request:** Solicitud formal para integrar una rama en otra (típicamente `main`), acompañada de revisión de código, pruebas automáticas y discusión.
+- **Squash merge:** Estrategia de fusión de Pull Requests que comprime todos los commits de la rama de trabajo en un único commit limpio sobre `main`.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Historial de un equipo** · Carpeta `~/labs/git/m3` · Archivo/entorno `factura.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/git/m3` · Ejecución: `cd proyecto-dev`.
+
+Edita dos zonas distantes de un mismo archivo y sepáralas en dos commits limpios usando `git add -p` (o revisando por bloques):
+
+```bash
+cd proyecto-dev
+cat << 'EOF' > calc.txt
+linea 1: suma
+linea 2: ok
+linea 3: ok
+linea 4: ok
+linea 5: ok
+linea 6: ok
+linea 7: ok
+linea 8: ok
+linea 9: texto
+EOF
+git add calc.txt && git commit -m "Crea archivo calc inicial"
+sed -i.bak 's/suma/suma corregida/; s/texto/documentacion/' calc.txt && rm -f calc.txt.bak
+git diff
+# En sesión interactiva ejecutarías: git add -p calc.txt (y luego y / n)
+# Comprueba el modo interactivo con 'git add -p --help' o pruébalo respondiendo y / n:
+printf "s\ny\nn\n" | git add -p calc.txt
+git diff --staged
+git diff
+```
+
+> **Salida esperada:** `printf "s\ny\nn\n" | git add -p calc.txt` divide (`s`) las dos líneas alejadas, acepta (`y`) la primera (`suma corregida`) en Staging y deja (`n`) la segunda (`documentacion`) en el Working Directory. `git diff --staged` muestra únicamente la corrección de suma.
+
+> **Trampa común:** No probar tu código antes de confirmar cuando dejas cambios sin preparar en el Working Directory; usa `git stash --keep-index` para probar exactamente lo que está en Staging antes de hacer `git commit`.
+
+> **Si algo falla:**
+> - **Los dos cambios están en líneas consecutivas y `s` (split) no puede separarlos:** Pulsa `e` dentro de `git add -p` para editar manualmente qué líneas entran al parche.
+> - **Te equivocaste pulsando `y` en un bloque:** Sácalo de Staging con `git restore -p --staged calc.txt`.
+
+> **Dudas frecuentes:**
+> - *¿Qué opciones básicas debo recordar dentro de `git add -p`?* `y` (sí, incluir), `n` (no, omitir), `s` (dividir bloque si hay líneas sin cambios en medio), `q` (salir guardando lo ya aceptado) y `?` (ayuda).
+
+#### Ejercicio verificable 3
+Si modificaste dos cosas sin relación dentro del mismo archivo, ¿qué bandera de `git add` te permite aceptar o rechazar bloques individuales (`hunks`) de forma interactiva para crear commits atómicos?
+
+**Respuesta esperada:** -p|--patch|git add -p
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Configura `.githooks/pre-commit` en un proyecto nuevo con `core.hooksPath`, verifica que rechaza un `.env` añadido por error y deja un `README.md` describiendo cómo activar hooks al clonar (`git config core.hooksPath .githooks`).
+Completa el ciclo remoto profesional en tu laboratorio local:
+1. Crea un repositorio servidor `--bare` y enlázalo con `origin` en tu proyecto local haciendo `git push -u origin main`.
+2. Clona el servidor en una segunda carpeta, sube un cambio desde esa segunda copia y sincronízalo en la primera usando `git fetch` seguido de `git pull --rebase`.
+3. Modifica dos bloques separados en un archivo y separa ambos cambios en dos commits usando `git add -p`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Flujo completo remoto simulado con sincronización limpia y commits atómicos por bloques* en `~/labs/git/m3`. En el [Módulo 4: Rebase, stash y cherry-pick](/curso/git/4) tomarás exactamente esta base para construir **Reescribir historia limpia: rebase, cherry-pick y stash**.

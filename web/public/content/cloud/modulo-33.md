@@ -1,38 +1,40 @@
-# Módulo 33: Floci oficial completo — plataforma, servicios y laboratorios
-
-## Qué construirás y por qué importa
-
-Crearás un laboratorio local multi-nube reproducible. Al terminar podrás instalar Floci desde cero, iniciar los tres proveedores, inspeccionarlos visualmente, conservar o aislar estado, ejecutar pruebas automatizadas y explicar con precisión qué valida el emulador y qué todavía debe comprobarse en una cuenta real.
-
-Las fuentes principales son la [portada multi-nube](https://floci.io/), [Floci AWS](https://floci.io/aws/), [Floci Azure](https://floci.io/az/), [Floci GCP](https://floci.io/gcp/) y los [laboratorios 101](https://floci.io/labs/). También se consultan los repositorios mantenidos por `floci`, `floci-az`, `floci-gcp`, `floci-cli` y `floci-ui`. Esta lección no copia sus textos: reorganiza y explica sus capacidades en español con un recorrido educativo propio.
+# Módulo 33: Cloud Master: plataforma, seguridad, datos y FinOps
 
 
-## Antes de empezar
-
-- Docker debe responder a `docker version`.
-- Debes reconocer una terminal y una variable de entorno.
-- Crea una carpeta vacía `floci-oficial/` con `mkdir floci-oficial && cd floci-oficial` para guardar los comandos, archivos, resultados y errores que escribas durante el módulo.
-- Nunca uses credenciales de producción. Los valores locales `test` no conceden acceso a AWS.
+> **De dónde venimos:** En el [Módulo 32: DevOps + Cloud](/curso/cloud/32) cerraste *Documento de checklist de producción aplicado a un proyecto propio*. Ahora abres `~/labs/cloud/m33` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Cloud Master: plataforma, seguridad, datos y FinOps**.
 
 ## Aprende construyendo
 
 
-### Tema 1: Instalación en macOS, Linux y Windows · Avanzado · 45 min
+### Tema 1: Terraform avanzado y CI/CD cloud · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: instalar `floci` desde cero en macOS, Linux o Windows, validar la disponibilidad del daemon de Docker y ejecutar el diagnóstico inicial del entorno (`floci doctor`). Prerrequisitos: Docker y terminal; verifica `docker --version`.
+Al finalizar este tema podrás: versionar como infraestructura como código los recursos `ShipmentEvents` (Módulo 4) y `confirmar-entrega` (Módulo 5) usando estado remoto en S3 con bloqueo en DynamoDB, integrando el flujo `plan` en Pull Request y `apply` tras merge en el pipeline del Módulo 24. Prerrequisitos: Módulos 4, 5 y 24 completos.
 
-> **Problema real:** Gran parte del tiempo perdido al montar laboratorios cloud locales se debe a diferencias de arquitectura (ARM64 vs x86_64), sockets de Docker inaccesibles o versiones desactualizadas de la CLI que impiden levantar los contenedores antes de escribir una sola línea de código.
+> **Problema real:** Guardar `terraform.tfstate` localmente en la laptop de un ingeniero o correr `terraform apply` concurrentemente desde dos pipelines de CI sin bloqueo provoca estado desincronizado, corrupción del archivo de estado y destrucción accidental de tablas o colas en producción.
 
-> **Modelo mental:** Floci separa el CLI de orquestación (`floci-cli` en el host) del motor de emulación que corre dentro de Docker; `floci doctor` verifica esa frontera host-contenedor (daemon, puertos disponibles y conectividad del socket) antes de arrancar servicios.
+> **Modelo mental:** El backend remoto separa el código declarativo (Git) del inventario real de recursos (`tfstate` en S3), mientras que la tabla DynamoDB actúa como un semáforo distribuido (`LockID`) que garantiza un único escritor a la vez durante cada `plan` o `apply`.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  PR["Pull Request"] --> Plan["terraform plan (CI, solo lectura)"]
+  Plan --> Review["Revisión humana del diff"]
+  Review --> Merge["Merge a main"]
+  Merge --> Apply["terraform apply (CI, con lock de estado)"]
+```
+
+1. **Planificación segura en el Pull Request:** Al abrir un PR, el CI ejecuta `terraform plan` en modo de solo lectura y publica el diff exacto de qué recursos se crearán, modificarán o destruirán.
+2. **Revisión humana antes del cambio:** El equipo inspecciona ese diff (detectando destrucciones accidentales de bases de datos o aperturas de red) antes de aprobar el merge a `main`.
+3. **Aplicación controlada con bloqueo de estado:** Tras el merge, el CI ejecuta `terraform apply` adquiriendo un *lock* sobre el estado remoto para impedir que dos pipelines modifiquen la misma infraestructura en paralelo y corrompan el `tfstate`.
 
 #### Glosario del tema
-- **Docker Daemon:** Servicio en segundo plano que gestiona la descarga de imágenes, redes locales y ciclo de vida de los contenedores donde corre Floci.
-- **`floci doctor`:** Subcomando de pre-vuelo que comprueba requisitos del sistema operativo, permisos sobre el socket de Docker y puertos requeridos antes de iniciar el emulador.
-- **Socket de Docker:** Interfaz local (`/var/run/docker.sock` o pipe en Windows) mediante la cual la CLI de Floci solicita al motor de contenedores crear y administrar runtimes.
+- **Backend remoto:** Almacenamiento centralizado (como un bucket S3) donde Terraform guarda el archivo `terraform.tfstate` fuera de las máquinas locales de los desarrolladores.
+- **State Locking:** Mecanismo de exclusión mutua mediante una tabla DynamoDB con clave `LockID` que impide ejecuciones simultáneas de Terraform sobre el mismo estado.
+- **Drift (deriva de infraestructura):** Divergencia entre el estado real de los recursos en la nube y lo declarado en los archivos `.tf` debido a cambios manuales fuera del pipeline.
 
 </details>
 
@@ -41,59 +43,77 @@ Al finalizar este tema podrás: instalar `floci` desde cero en macOS, Linux o Wi
 
 #### Implementación paso a paso
 
-> **Trampa común:** Instalar `floci` en Windows fuera de WSL2 o ejecutar `floci doctor` cuando Docker Desktop está cerrado, obteniendo errores de conexión al daemon que parecen fallos de instalación de Floci.
-```bash
-mkdir floci-install && cd floci-install
-# guarda aquí el bloque «Practícalo tú» como tema-1-diagnostico.sh
-bash tema-1-diagnostico.sh | tee install.md
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: arrancas limpio en `~/labs/cloud/m33` tras completar la preparación inicial del capítulo · Ejecución: `aws s3 mb s3://demo-terraform-state`.
+
+
+> **Trampa común:** Ejecutar `terraform init` antes de crear el bucket S3 o la tabla `demo-terraform-locks` con la clave de partición exacta `LockID` (tipo `S`), o almacenar el `tfstate` en Git exponiendo secretos y valores sensibles en el historial.
+
+```hcl
+terraform {
+  backend "s3" {
+    bucket         = "demo-terraform-state"
+    key            = "rutaflow/terraform.tfstate"
+    region         = "us-east-1"
+    dynamodb_table = "demo-terraform-locks"
+  }
+}
+resource "aws_dynamodb_table" "shipment_events" {
+  name         = "ShipmentEvents"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "shipmentId"
+  range_key    = "sequence"
+  attribute { name = "shipmentId"; type = "S" }
+  attribute { name = "sequence"; type = "N" }
+}
 ```
 
 ```bash
-# archivo: tema-1-diagnostico.sh — ejecutar con: bash tema-1-diagnostico.sh
-docker version --format '{{.Server.Version}}'
-floci version
-floci doctor
+aws s3 mb s3://demo-terraform-state
+aws dynamodb create-table --table-name demo-terraform-locks \
+  --attribute-definitions AttributeName=LockID,AttributeType=S \
+  --key-schema AttributeName=LockID,KeyType=HASH --billing-mode PAY_PER_REQUEST
+terraform init && terraform plan
 ```
 
 #### Ejercicio verificable 1
-Ejecuta `bash tema-1-diagnostico.sh | tee install.md` y confirma que los tres comandos (`docker version`, `floci version` y `floci doctor`) terminan con código de salida `0` registrando la evidencia en `install.md`.
+Ejecuta `terraform apply -auto-approve` tras inicializar el backend remoto y verifica en Floci que el archivo de estado existe en S3 y que la tabla `ShipmentEvents` quedó creada con las claves esperadas.
 
-**Respuesta esperada:** El archivo `install.md` muestra la versión del servidor Docker, la versión instalada de `floci` y un diagnóstico limpio de `floci doctor` sin advertencias bloqueantes de daemon o puertos ocupados.
+**Respuesta esperada:** `aws s3 ls s3://demo-terraform-state/rutaflow/` muestra el objeto `terraform.tfstate` y `aws dynamodb describe-table --table-name ShipmentEvents --query 'Table.KeySchema'` devuelve `shipmentId` como `HASH` y `sequence` como `RANGE`.
 
 </details>
 
-### Tema 2: Modelo mental de la plataforma · Avanzado · 45 min
+### Tema 2: Kubernetes administrado, ECS y Service Mesh · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: explicar la arquitectura interna de Floci distinguiendo entre el plano de control (gestión de recursos), el plano de datos (mensajería y almacenamiento), el runtime de Lambda y los motores reales en Docker (PostgreSQL, Redis, Kafka, OpenSearch). Prerrequisitos: Docker y terminal; verifica `docker --version`.
+Al finalizar este tema podrás: evaluar con criterios técnicos objetivos cuándo una carga de trabajo como el planificador de rutas (Módulo 14 en ECS) justifica migrar a Kubernetes administrado (EKS) o incorporar un Service Mesh, evitando sobreingeniería prematura. Prerrequisitos: Módulo 14 completo.
 
-> **Problema real:** Tratar un emulador cloud como una caja negra monolítica confunde errores de protocolo HTTP/SigV4 con fallos de estado en el motor subyacente o con problemas de red hacia puertos multi-nube (`4566`, `4577`, `4588`).
+> **Problema real:** Adoptar EKS y un Service Mesh como Istio desde el día uno para uno o dos servicios introduce planos de control complejos, consumo adicional de CPU/RAM por cada proxy sidecar y sobrecarga operativa de certificados y actualizaciones sin aportar beneficios tangibles.
 
-> **Modelo mental:** Floci actúa como un enrutador de protocolos cloud por puerto (`:4566` AWS, `:4577` Azure, `:4588` GCP) que traduce peticiones firmadas (como SigV4) hacia estado local en memoria/disco o hacia motores Docker reales para bases de datos, colas y ejecución de funciones.
+> **Modelo mental:** La orquestación y el Service Mesh responden a complejidad de malla: ECS basta cuando hay pocos servicios con comunicación simple vía balanceador o colas; EKS aporta portabilidad y ecosistema Kubernetes a escala de múltiples equipos; un Service Mesh cobra sentido cuando decenas de microservicios requieren mTLS automático, enrutamiento canary fino y telemetría uniforme sin tocar código.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-  Client["AWS CLI o SDK"] -->|"SigV4 + protocolo AWS"| Floci["Floci :4566"]
-  Floci --> Control["Estado del plano de control"]
-  Floci --> Runtime["Runtime Lambda"]
-  Floci --> SQL["PostgreSQL / MySQL"]
-  Floci --> Redis["Redis / Valkey"]
-  Floci --> Kafka["Redpanda / Kafka"]
-  Floci --> Search["OpenSearch"]
+  subgraph Hoy["RutaFlow hoy"]
+    L["confirmar-entrega (Lambda)"] -.->|sin llamada directa| P["planificador (ECS, sin mesh)"]
+  end
+  subgraph Futuro["Si hubiera 3+ servicios internos"]
+    S1["Servicio A"] <-->|sidecar mTLS| S2["Servicio B"]
+    S2 <-->|sidecar mTLS| S3["Servicio C"]
+  end
 ```
 
-1. **Frontera única compatible con AWS:** `AWS CLI` o cualquier SDK firma sus peticiones con `SigV4` usando el protocolo oficial y las envía a `Floci :4566` sin cambiar el código de tu aplicación.
-2. **Plano de control y motores reales delegados:** Floci gestiona el estado del plano de control (metadatos de recursos, IAM, colas) y orquesta los motores subyacentes reales según el servicio invocado: contenedores para `Runtime Lambda`, `PostgreSQL / MySQL`, `Redis / Valkey`, `Redpanda / Kafka` y `OpenSearch`.
-3. **Por qué importa este modelo mental:** Entender qué vive en el plano de control de Floci y qué corre en motores dedicados te permite diagnosticar puertos, volúmenes y logs en segundos cuando algo falla.
+1. **Arquitectura simple hoy (sin Service Mesh):** Mientras RutaFlow solo tiene `confirmar-entrega (Lambda)` y `planificador (ECS)` desacoplados sin llamadas directas entre sí, añadir un *service mesh* introduciría complejidad, latencia y consumo de RAM sin beneficio real.
+2. **Cuándo sí justifica un Service Mesh:** Si el sistema crece a tres o más microservicios internos comunicándose directamente (`A ↔ B ↔ C`), un *sidecar* junto a cada contenedor automatiza cifrado `mTLS`, reintentos, telemetría y políticas de tráfico sin duplicar librerías en cada lenguaje.
+3. **Principio de proporcionalidad:** Adoptar herramientas de orquestación avanzada solo cuando el problema de comunicación servicio-a-servicio realmente existe evita sobreingeniería.
 
 #### Glosario del tema
-- **Plano de control:** Conjunto de operaciones de administración que crean, describen o eliminan infraestructura (por ejemplo `sqs:CreateQueue`).
-- **Plano de datos:** Operaciones de lectura y escritura sobre los recursos ya creados en tiempo de ejecución (como `sqs:SendMessage` y `ReceiveMessage`).
-- **Firma SigV4:** Mecanismo criptográfico de autenticación que los SDK y la CLI de AWS adjuntan en cabeceras HTTP para identificar región, servicio y fecha de la petición.
+- **Service Mesh:** Capa de infraestructura dedicada (usualmente mediante proxies sidecar como Envoy) que gestiona comunicación servicio-a-servicio, cifrado mTLS, reintentos y trazabilidad.
+- **Sidecar Proxy:** Contenedor auxiliar desplegado junto a cada contenedor de aplicación dentro de una misma tarea o pod para interceptar y controlar todo su tráfico de red.
+- **mTLS (Mutual TLS):** Autenticación TLS bidireccional donde tanto el cliente como el servidor presentan certificados válidos para verificar identidad y cifrar el canal interno.
 
 </details>
 
@@ -102,53 +122,56 @@ flowchart LR
 
 #### Implementación paso a paso
 
-> **Trampa común:** Olvidar cargar `eval "$(floci env)"` en la terminal actual antes de invocar el plano de control o de datos, provocando que `aws sqs create-queue` intente autenticarse contra AWS real con credenciales falsas.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno terminal en `~/labs/cloud/m33` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m33` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
 
-```mermaid
-flowchart LR
-  U[CLI, SDK, Terraform o tests] --> C[floci-cli]
-  C --> A[AWS :4566]
-  C --> Z[Azure :4577]
-  C --> G[GCP :4588]
-  UI[floci-ui] --> A
-  UI --> Z
-  UI --> G
-  A --> D[(Estado local o motores Docker reales)]
-  Z --> D
-  G --> D
+
+> **Trampa común:** Instalar un Service Mesh completo solo para conseguir logs o reintentos básicos en un único servicio ECS, duplicando los puntos de falla de red y complicando la depuración de timeouts entre la aplicación y su proxy sidecar.
+
+```bash
+mkdir ejemplo && cd ejemplo && floci start
 ```
 
 ```bash
-mkdir floci-model && cd floci-model
-eval "$(floci env)"
-QUEUE_URL=$(aws sqs create-queue --queue-name modelo-mental --query QueueUrl --output text)   # plano de gestión
-aws sqs send-message --queue-url "$QUEUE_URL" --message-body "hola desde el plano de datos"  # plano de datos
-aws sqs receive-message --queue-url "$QUEUE_URL" --query 'Messages[0].Body' --output text
+aws ecs describe-services --cluster rutaflow-cluster --services demo-planificador-service \
+  --query 'services[0].{Lanzamiento:launchType,Deployment:deploymentController}'
 ```
 
 #### Ejercicio verificable 2
-Verifica que la cola `modelo-mental` existe en el plano de control ejecutando `aws sqs list-queues --queue-name-prefix modelo-mental` y envía un segundo mensaje comprobando que `ReceiveMessage` devuelve el nuevo cuerpo sin errores de firma.
+Inspecciona el servicio `demo-planificador-service` en el clúster `rutaflow-cluster` verificando además su `desiredCount` y número de contenedores en la definición de tarea con `aws ecs describe-task-definition` para documentar por qué no utiliza proxies sidecar.
 
-**Respuesta esperada:** `list-queues` incluye la URL local `http://localhost:4566/.../modelo-mental` y `receive-message` imprime en texto plano `"hola desde el plano de datos"` (y el cuerpo de tu segundo mensaje al consumirlo).
+**Respuesta esperada:** La consulta `describe-services` retorna `Lanzamiento` y `Deployment` (`ECS`), y la definición de tarea contiene únicamente el contenedor de la aplicación sin contenedores sidecar de mesh adjuntos.
 
 </details>
 
-### Tema 3: AWS CLI y SDK, Azure CLI y SDK, GCP CLI y SDK · Avanzado · 45 min
+### Tema 3: EC2, VPC, RDS, S3 y DynamoDB avanzados · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: configurar y verificar en una misma sesión de terminal que las tres CLI oficiales (`aws`, `az` y `gcloud`) redirigen sus peticiones exclusivamente a los puertos locales de Floci (`4566`, `4577`, `4588`) y nunca a la nube pública. Prerrequisitos: Módulo 0 completo.
+Al finalizar este tema podrás: configurar patrones avanzados sobre los servicios troncales de datos y red (Auto Scaling en EC2, VPC Endpoint Gateway para DynamoDB, ciclo de vida S3 a Glacier, tablas globales DynamoDB y réplicas de lectura RDS) separando tráfico transaccional de cargas analíticas y reduciendo costos de transferencia. Prerrequisitos: Módulos 4 y 13 completos.
 
-> **Problema real:** Un desarrollador que cambia entre cuentas corporativas y laboratorios locales puede olvidar una variable de perfil (`AWS_PROFILE`) o una configuración activa de `gcloud`, ejecutando comandos destructivos o creando buckets con costo real en producción.
+> **Problema real:** Ejecutar reportes analíticos pesados directamente contra la instancia primaria de RDS bloquea transacciones de facturación, mientras que acceder a DynamoDB desde subredes privadas a través de un NAT Gateway genera cargos elevados por gigabyte procesado.
 
-> **Modelo mental:** Cada proveedor oficial tiene su propio mecanismo de redirección de endpoint: AWS CLI lee `AWS_ENDPOINT_URL`, Azure CLI usa la cadena de conexión con `BlobEndpoint=...` y GCP usa overrides explícitos (`STORAGE_EMULATOR_HOST` / `CLOUDSDK_API_ENDPOINT_OVERRIDES_*`); `floci env`, `floci az env` y `floci gcp env` emiten esas variables de entorno para la shell actual.
+> **Modelo mental:** Escalar datos y redes avanzadamente consiste en aislar planos de carga: las réplicas de lectura absorben consultas analíticas sin competir con escrituras primarias, los VPC Endpoints Gateway enrutan tráfico AWS internamente sin cruzar NAT Gateway, y las políticas de ciclo de vida mueven objetos fríos a almacenamiento de bajo costo automáticamente.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  W["Escrituras reales"] --> Primaria["rutaflow-facturacion (primaria)"]
+  Primaria -.->|replicación asíncrona| Lectura["rutaflow-facturacion-lectura"]
+  Reportes["Reportes pesados"] --> Lectura
+  SE["ShipmentEvents (us-east-1)"] <-->|tabla global| SE2["ShipmentEvents (us-west-2)"]
+```
+
+1. **Descarga de lecturas pesadas en RDS:** Las escrituras transaccionales van siempre a la instancia primaria `rutaflow-facturacion`, que replica de forma asíncrona hacia `rutaflow-facturacion-lectura`; dirigir los reportes pesados a la réplica evita degradar la latencia del flujo de negocio.
+2. **Replicación multi-región con DynamoDB Global Tables:** En paralelo, `ShipmentEvents` se sincroniza bidireccionalmente entre `us-east-1` y `us-west-2`, permitiendo lecturas y escrituras locales de baja latencia y continuidad si una región entera falla.
+3. **Compromiso de consistencia:** Tanto la réplica de lectura de RDS como las tablas globales replican asíncronamente, por lo que las consultas inmediatas deben tolerar un breve retardo de replicación.
 
 #### Glosario del tema
-- **`AWS_ENDPOINT_URL`:** Variable estándar reconocida por AWS CLI v2 y SDKs modernos para desviar todas las llamadas de API desde `amazonaws.com` hacia un emulador local.
-- **Connection String (Azure):** Cadena clave-valor que encapsula cuenta, clave y endpoints explícitos (`BlobEndpoint`, `QueueEndpoint`) usados por `az storage` y los SDK de Azure.
-- **Override de endpoint (GCP):** Variable de configuración de `gcloud` que reemplaza la URL base de un servicio específico hacia un host de emulación local.
+- **VPC Endpoint Gateway:** Ruta privada gestionada dentro de la tabla de ruteo de la VPC para acceder a S3 o DynamoDB sin atravesar Internet ni pagar tráfico por NAT Gateway.
+- **Global Table (DynamoDB):** Tabla multi-región activo-activo que replica automáticamente escrituras entre regiones AWS elegidas para baja latencia local y resiliencia regional.
+- **Read Replica (RDS):** Instancia secundaria sincronizada de forma asíncrona desde la base primaria para descargar consultas de lectura y reportería sin afectar escrituras.
 
 </details>
 
@@ -157,53 +180,74 @@ Al finalizar este tema podrás: configurar y verificar en una misma sesión de t
 
 #### Implementación paso a paso
 
-> **Trampa común:** Ejecutar `eval "$(floci env)"` en una pestaña de terminal y luego abrir otra pestaña esperando que siga apuntando a Floci: las variables exportadas solo viven en el proceso de shell donde se ejecutó `eval`.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno terminal en `~/labs/cloud/m33` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m33` · Ejecución: `aws autoscaling put-scaling-policy --auto-scaling-group-name rutaflow-workers \`.
+
+
+> **Trampa común:** Asumir consistencia fuerte inmediata al leer desde una réplica de lectura RDS o una réplica multi-región de DynamoDB: como la replicación es asíncrona, existe un desfase (`ReplicaLag`) de milisegundos o segundos donde una lectura tras escritura aún no refleja el cambio.
+
 ```bash
-mkdir ejemplo && cd ejemplo && floci start
+aws autoscaling put-scaling-policy --auto-scaling-group-name rutaflow-workers \
+  --policy-name escalar-por-cpu --policy-type TargetTrackingScaling \
+  --target-tracking-configuration '{"PredefinedMetricSpecification":{"PredefinedMetricType":"ASGAverageCPUUtilization"},"TargetValue":60.0}'
 ```
 
 ```bash
-eval "$(floci env)"
-echo "AWS -> $AWS_ENDPOINT_URL"
-eval "$(floci az env)"
-echo "Azure -> $AZURE_STORAGE_CONNECTION_STRING" | grep -o 'BlobEndpoint=[^;]*'
-eval "$(floci gcp env)"
-echo "GCP storage -> $STORAGE_EMULATOR_HOST"
+aws ec2 create-vpc-endpoint --vpc-id vpc-0123456789 --service-name com.amazonaws.us-east-1.dynamodb \
+  --route-table-ids rtb-0123456789 --vpc-endpoint-type Gateway
 ```
 
 ```bash
-# archivo: tema-3-tres-clis.sh — ejecutar con: bash tema-3-tres-clis.sh
-eval "$(floci env)"
-echo "AWS -> $AWS_ENDPOINT_URL"
-eval "$(floci az env)"
-echo "Azure -> $AZURE_STORAGE_CONNECTION_STRING" | grep -o 'BlobEndpoint=[^;]*'
-eval "$(floci gcp env)"
-echo "GCP storage -> $STORAGE_EMULATOR_HOST"
+aws s3api put-bucket-lifecycle-configuration --bucket rutaflow-pruebas-entrega --lifecycle-configuration '{
+  "Rules": [{"ID": "archivar-evidencia-antigua", "Status": "Enabled",
+    "Filter": {"Prefix": "evidencia/"},
+    "Transitions": [{"Days": 90, "StorageClass": "GLACIER_IR"}]}]}'
+```
+
+```bash
+aws dynamodb update-table --table-name ShipmentEvents \
+  --replica-updates '[{"Create":{"RegionName":"us-west-2"}}]'
+aws rds create-db-instance-read-replica --db-instance-identifier rutaflow-facturacion-lectura \
+  --source-db-instance-identifier rutaflow-facturacion
 ```
 
 #### Ejercicio verificable 3
-Ejecuta `bash tema-3-tres-clis.sh` y comprueba además con `env | grep -E 'AWS_ENDPOINT_URL|AZURE_STORAGE|STORAGE_EMULATOR_HOST'` que ninguna de las tres salidas apunta a dominios `.amazonaws.com`, `.core.windows.net` o `.googleapis.com`.
+Verifica que la réplica multi-región de `ShipmentEvents`, la política de ciclo de vida de `rutaflow-pruebas-entrega` y la réplica `rutaflow-facturacion-lectura` quedaron registradas consultando sus respectivos comandos `describe-*` o `get-bucket-lifecycle-configuration`.
 
-**Respuesta esperada:** El script imprime las tres rutas locales (`http://localhost:4566`, `http://localhost:4577/...` en `BlobEndpoint` y `http://localhost:4588` en `STORAGE_EMULATOR_HOST`) confirmando el aislamiento local multi-nube.
+**Respuesta esperada:** `aws dynamodb describe-table --table-name ShipmentEvents --query 'Table.Replicas[].RegionName'` incluye `"us-west-2"`, `get-bucket-lifecycle-configuration` muestra la regla `archivar-evidencia-antigua` con `StorageClass: "GLACIER_IR"`, y `describe-db-instances` lista `rutaflow-facturacion-lectura`.
 
 </details>
 
-### Tema 4: Configuración avanzada y ciclo de vida · Avanzado · 45 min
+### Tema 4: Lambda, API Gateway y observabilidad avanzada · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: administrar la persistencia de datos de Floci entre reinicios mediante `--persist` y capturar o restaurar puntos de estado reproducibles con `floci snapshot save`. Prerrequisitos: Docker y terminal; verifica `docker --version`.
+Al finalizar este tema podrás: eliminar la latencia de arranque en frío (*cold start*) de `confirmar-entrega` mediante concurrencia aprovisionada sobre un alias productivo y diagnosticar cuellos de botella entre API Gateway, Lambda y DynamoDB mediante CloudWatch Logs Insights y trazas distribuidas X-Ray. Prerrequisitos: Módulos 5, 6 y 12 completos.
 
-> **Problema real:** Por defecto, detener un contenedor emulador borra todo su estado en memoria, obligando a recrear decenas de tablas, colas y secretos en cada arranque o impidiendo reproducir el estado exacto previo a una migración fallida.
+> **Problema real:** Cuando una Lambda crítica atiende tráfico intermitente con picos bruscos o corre dentro de una VPC, el primer paquete de invocaciones sufre segundos extra de inicialización (*cold start*) provocando timeouts en API Gateway mientras el equipo no sabe en qué salto se perdió el tiempo.
 
-> **Modelo mental:** `--persist <ruta>` monta almacenamiento durable en el host para sobrevivir a ciclos `stop`/`start`, mientras que `floci snapshot save` congela una fotografía nombrada del estado para restaurar escenarios de prueba deterministas antes o después de un experimento.
+> **Modelo mental:** La concurrencia aprovisionada mantiene entornos de ejecución pre-inicializados listos para responder al instante tras un alias específico (`produccion`), mientras que X-Ray correlaciona cada petición mediante un `Trace-Id` único que descompone la latencia total en segmentos individuales (API Gateway -> Lambda -> DynamoDB).
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  C["Cliente"] --> AG["API Gateway"]
+  AG --> L["confirmar-entrega (2 entornos aprovisionados)"]
+  L --> DB["ShipmentEvents"]
+  AG -.->|traza X-Ray| XR["Segmento: API Gateway"]
+  L -.->|traza X-Ray| XR2["Segmento: Lambda"]
+  DB -.->|traza X-Ray| XR3["Segmento: DynamoDB"]
+```
+
+1. **Eliminación de *cold starts* en ruta crítica:** El cliente llama a `API Gateway`, que invoca `confirmar-entrega` con 2 entornos preaprovisionados (*Provisioned Concurrency*) listos en memoria antes de escribir en `ShipmentEvents`, manteniendo la latencia p99 estable incluso tras periodos inactivos.
+2. **Propagación de traza distribuida con X-Ray:** Cada salto emite su propio segmento correlacionado (`Segmento: API Gateway`, `Segmento: Lambda`, `Segmento: DynamoDB`) bajo un mismo `Trace ID`.
+3. **Visibilidad completa de rendimiento:** Al inspeccionar la traza puedes distinguir al instante si una lentitud vino del tiempo de red en el gateway, del código de la función o de un cuello de botella en DynamoDB.
 
 #### Glosario del tema
-- **Persistencia en host (`--persist`):** Mapeo de un directorio local dentro del contenedor de Floci para conservar metadatos y objetos entre reinicios.
-- **Snapshot de estado:** Copia nombrada del estado completo del emulador en un instante dado que permite volver rápidamente a una línea base conocida.
-- **Ciclo de vida efímero:** Modo de ejecución sin persistencia ideal para CI/CD donde cada suite de pruebas requiere un entorno limpio desde cero.
+- **Concurrencia aprovisionada:** Reserva de instancias de ejecución de AWS Lambda ya inicializadas (con runtime y dependencias cargadas) para atender invocaciones con latencia predecible sin cold start.
+- **Alias de Lambda:** Puntero nombrado (como `produccion`) que apunta a una versión inmutable publicada de una función, requisito necesario para asignar concurrencia aprovisionada.
+- **Traza distribuida (X-Ray):** Registro jerárquico compuesto por segmentos y subsegmentos propagados entre servicios para medir exactamente dónde ocurre cada milisegundo de latencia o error.
 
 </details>
 
@@ -212,65 +256,82 @@ Al finalizar este tema podrás: administrar la persistencia de datos de Floci en
 
 #### Implementación paso a paso
 
-> **Trampa común:** Iniciar primero sin `--persist` creando recursos y luego reiniciar esperando encontrarlos en `./data`, o pasar rutas relativas distintas al volver a ejecutar `floci start --persist`, montando un directorio vacío diferente.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno `salida.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m33` · Ejecución: `aws logs start-query --log-group-name /aws/lambda/confirmar-entrega \`.
+
+
+> **Trampa común:** Configurar `put-provisioned-concurrency-config` contra `$LATEST` (lo cual falla porque solo acepta versiones numéricas o alias) o invocar la función sin especificar el calificador `:produccion`, desperdiciando la capacidad reservada que se factura por hora.
+
 ```bash
-# archivo: tema-4-persistencia.sh — ejecutar con: bash tema-4-persistencia.sh
-floci start --persist ./data
-aws s3 mb s3://demo-persistente
-floci snapshot save antes-de-reiniciar
-floci stop && floci start --persist ./data
-aws s3 ls | grep demo-persistente
+aws logs start-query --log-group-name /aws/lambda/confirmar-entrega \
+  --start-time $(date -d '-1 hour' +%s) --end-time $(date +%s) \
+  --query-string 'fields @timestamp, @duration | filter @duration > 1000 | sort @duration desc | limit 5'
 ```
 
 ```bash
-mkdir floci-lifecycle && cd floci-lifecycle
-eval "$(floci env)"
-# guarda aquí el bloque «Practícalo tú» como tema-4-persistencia.sh
-bash tema-4-persistencia.sh | tee lifecycle.md
+aws lambda put-provisioned-concurrency-config --function-name confirmar-entrega \
+  --qualifier produccion --provisioned-concurrent-executions 2
+time aws lambda invoke --function-name confirmar-entrega:produccion \
+  --payload '{"shipmentId":"env-9001","recipientPin":"837201"}' salida.json
 ```
 
 #### Ejercicio verificable 4
-Tras ejecutar `tema-4-persistencia.sh`, crea un segundo bucket `s3://demo-temporal`, verifica su presencia con `aws s3 ls` y luego restaura el snapshot `antes-de-reiniciar` (o inspecciona `floci snapshot list`) para confirmar el manejo de instantáneas.
+Consulta la configuración de concurrencia aprovisionada de `confirmar-entrega` con `aws lambda get-provisioned-concurrency-config --function-name confirmar-entrega --qualifier produccion` e inspecciona el contenido de `salida.json` tras la invocación.
 
-**Respuesta esperada:** El archivo `lifecycle.md` registra `demo-persistente` presente tras el reinicio (`floci stop && floci start --persist ./data`) y `floci snapshot list` lista el snapshot `antes-de-reiniciar` guardado correctamente.
+**Respuesta esperada:** El comando `get-provisioned-concurrency-config` reporta `RequestedProvisionedConcurrentExecutions: 2` y `Status: "READY"`, y `salida.json` contiene la respuesta JSON válida de confirmación de entrega sin error de invocación.
 
 </details>
 
-### Tema 5: Automatización, UI y agentes · Avanzado · 45 min
+### Tema 5: Seguridad, auditoría y FinOps · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: entregar a un agente de programación un sandbox local aislado con variables `.env` seguras (`test`/`test` apuntando a `http://localhost:4566`) y un contrato de verificación previo que impide tocar infraestructura real. Prerrequisitos: Tema 3 de este módulo.
+Al finalizar este tema podrás: vincular controles de seguridad IAM con prácticas FinOps creando un presupuesto mensual con notificación de umbral sobre los recursos de RutaFlow y auditando qué identidades podrían modificar o eliminar dichas alarmas en CloudTrail. Prerrequisitos: Módulos 7 y 29 completos.
 
-> **Problema real:** Darle a un asistente o agente autónomo acceso a una shell con credenciales AWS reales puede terminar en recursos costosos creados sin control o en borrado accidental de buckets de staging o producción al probar scripts generados.
+> **Problema real:** Un bucle infinito en una función Lambda o una fuga de aprovisionamiento en pruebas de carga puede generar facturas de miles de dólares durante un fin de semana si no existen alertas tempranas ni separación de privilegios que impida silenciar los presupuestos.
 
-> **Modelo mental:** La seguridad para agentes autónomos no se logra pidiéndoles "por favor no toques producción", sino construyendo un cerco técnico determinista: variables de entorno fijas con credenciales ficticias `test`, validación explícita `test "$AWS_ENDPOINT_URL" = "http://localhost:4566"` y criterios automáticos de éxito/fallo sobre el estado emulado.
+> **Modelo mental:** FinOps seguro combina visibilidad proactiva por umbrales (`AWS Budgets`) con segregación de funciones IAM: los roles que operan cargas de trabajo nunca deben poseer permisos como `budgets:ModifyBudget` sobre los controles que los vigilan.
 
-#### CÓMO FUNCIONA
+#### LA ANALOGÍA
+Una alarma de presupuesto es un sensor de humo conectado al costo, no al fuego: avisa por un umbral cruzado, antes de que el incendio (la factura) ya esté completo.
+
+**Conceptos clave:** alarma de presupuesto, umbral de notificación, mínimo privilegio aplicado a FinOps, responsable de alarma.
+
+Seguridad y FinOps convergen en un mismo principio: ambos dependen de saber qué está pasando antes de que el daño (una brecha, una factura inesperada) ya esté hecho. Una alarma de presupuesto sin nadie asignado a revisarla es equivalente a un rol con permisos excesivos que nadie audita — ambos "existen" pero no protegen nada en la práctica.
+
+Aplicar mínimo privilegio también al gobierno financiero (quién puede crear, modificar o silenciar una alarma de presupuesto) cierra un hueco real: si cualquier rol operativo pudiera apagar sus propias alarmas de costo, la alarma deja de ser una garantía y se vuelve una sugerencia que un bug (o un atacante) podría desactivar.
+
+**Analogía:** una alarma de presupuesto es un sensor de humo; sirve para avisar antes del incendio completo, no para apagarlo. Que cualquiera pueda desconectar el sensor porque "molesta" es tan peligroso como no instalarlo.
+
+**¿Por qué es importante?** La seguridad y el costo de una cuenta cloud se degradan de la misma forma: lentamente, sin que nadie lo note, hasta que una auditoría o una factura grande fuerza a mirar. Las alarmas y el mínimo privilegio son las dos defensas que evitan depender de esa revisión tardía.
+
+**Casos de uso reales:** presupuesto cruzado por un bug real, alarma sin responsable asignado, rol operativo con permiso de apagar su propia alarma, y una auditoría que detecta el permiso excesivo antes de que se use.
+
+**Diagrama:**
+
 ```mermaid
-sequenceDiagram
-  actor Persona as "Estudiante"
-  participant Agent as "Agente de programación"
-  participant Repo as "Código y pruebas"
-  participant Floci as "Floci local"
-  Persona->>Agent: Objetivo + límites + criterio verificable
-  Agent->>Repo: Modifica código
-  Agent->>Floci: Ejecuta CLI, SDK o IaC con claves test
-  Floci-->>Agent: Estado y errores reales del contrato
-  Agent->>Repo: Ejecuta pruebas y guarda evidencia
-  Persona->>Repo: Revisa diff, seguridad y resultado
+flowchart LR
+  Gasto["Gasto real de RutaFlow"] --> Presupuesto["Alarma de presupuesto (80% de $50)"]
+  Presupuesto -->|notifica| Equipo["equipo-rutaflow@example.com"]
+  Rol["RutaFlowConfirmarEntregaRole"] -.->|NO debería poder| Presupuesto
 ```
 
-1. **Delegación con contrato verificable:** El estudiante entrega al agente de programación un objetivo claro, límites explícitos y criterios de aceptación comprobables, no una orden ambigua.
-2. **Bucle de verificación real contra Floci:** El agente edita el código, ejecuta CLI/SDK o IaC contra `Floci local` con credenciales `test`, recibe errores reales del protocolo si algo está mal y guarda la evidencia al correr las pruebas.
-3. **Supervisión humana obligatoria:** El estudiante cierra el ciclo revisando el `diff`, la seguridad (permisos, secretos) y los resultados reales, manteniendo siempre la responsabilidad técnica del cambio.
+En el proyecto integrador RutaFlow, este presupuesto vigilaría exactamente los recursos que
+declares en tu propia `template.yaml` — `DeliveryCommands`, `ShipmentEvents`, `PruebasEntrega` y
+`ConfirmarEntregaFn` — para que un bug de cualquiera de ellos se detecte por costo antes de
+descubrirse en la factura final.
+
+#### CÓMO FUNCIONA
+
+1. **Detección temprana de anomalías de costo:** AWS Budgets compara continuamente el gasto real de RutaFlow contra el límite de `$50` y, al cruzar el umbral del `80%`, dispara una notificación inmediata a `equipo-rutaflow@example.com` antes de que un bucle infinito consuma todo el presupuesto mensual.
+2. **Segregación de funciones sobre controles financieros:** El rol operativo `RutaFlowConfirmarEntregaRole` está explícitamente bloqueado para modificar o desactivar la alarma de presupuesto.
+3. **Defensa conjunta seguridad + FinOps:** Impedir que una carga de trabajo altere sus propias alertas garantiza que ni un bug ni un atacante puedan ocultar un pico de consumo o abuso de recursos.
 
 #### Glosario del tema
-- **Sandbox local:** Entorno aislado y desechable donde código o agentes pueden crear, modificar y destruir recursos cloud emulados sin riesgo financiero ni operativo.
-- **Aserción de entorno:** Comprobación programática ejecutada al inicio de un script (`test "$AWS_ENDPOINT_URL" = ...`) que aborta la ejecución si el destino no es el emulador esperado.
-- **Contrato verificable:** Definición explícita de precondiciones y comandos de validación (`head-bucket`, tests unitarios) que determinan objetivamente si el cambio del agente funcionó.
+- **FinOps:** Práctica operativa y cultural que une ingeniería, finanzas y negocio para dar visibilidad en tiempo real y responsabilizar a cada equipo del costo de sus recursos cloud.
+- **AWS Budgets:** Servicio que compara el gasto real o proyectado contra un límite definido y dispara notificaciones o acciones automáticas al cruzar un porcentaje umbral.
+- **Segregación de funciones:** Principio de seguridad por el cual quien despliega u opera una carga no tiene privilegios para alterar los registros de auditoría o controles de gasto asociados.
 
 </details>
 
@@ -279,57 +340,62 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
-> **Trampa común:** Guardar archivos `.env` de laboratorio en la raíz sin incluirlos en `.gitignore` o combinar `AWS_PROFILE` de producción en la misma sesión donde se carga `floci env`, provocando ambigüedad en la resolución de credenciales del SDK.
-```dotenv
-AWS_ENDPOINT_URL=http://localhost:4566
-AWS_DEFAULT_REGION=us-east-1
-AWS_ACCESS_KEY_ID=test
-AWS_SECRET_ACCESS_KEY=test
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno `template.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m33` · Ejecución: `--start-time $(date -d '-7 days' +%Y-%m-%dT%H:%M:%SZ)`.
+
+
+> **Trampa común:** Configurar únicamente notificaciones de tipo `ACTUAL` al 100% del presupuesto en lugar de alertas escalonadas (por ejemplo 80% `FORECASTED` y 80% `ACTUAL`), enterándose del sobrecosto días después de haberse consumido el límite.
+
+```bash
+aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=ModifyBudget \
+  --start-time $(date -d '-7 days' +%Y-%m-%dT%H:%M:%SZ)
 ```
 
 ```bash
-floci start
-eval "$(floci env)"
-test "$AWS_ENDPOINT_URL" = "http://localhost:4566"
-aws s3 mb s3://agente-seguro
-aws s3api head-bucket --bucket agente-seguro
-```
-
-```bash
-mkdir ejemplo && cd ejemplo && floci start
-```
-
-```bash
-floci start
-eval "$(floci env)"
-test "$AWS_ENDPOINT_URL" = "http://localhost:4566"
-aws s3 mb s3://agente-seguro
-aws s3api head-bucket --bucket agente-seguro
+aws budgets create-budget --account-id 000000000000 --budget \
+  '{"BudgetName":"rutaflow-mensual","BudgetLimit":{"Amount":"50","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' \
+  --notifications-with-subscribers '[{"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":80},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"equipo-rutaflow@example.com"}]}]'
 ```
 
 #### Ejercicio verificable 5
-Guarda el bloque `.env` anterior junto con un script que valide primero que `AWS_ACCESS_KEY_ID=test` y `AWS_ENDPOINT_URL=http://localhost:4566`, y luego ejecute `aws s3api head-bucket --bucket agente-seguro`.
+Lista el presupuesto creado mediante `aws budgets describe-budgets --account-id 000000000000` y consulta las notificaciones asociadas con `aws budgets describe-notifications-for-budget --account-id 000000000000 --budget-name rutaflow-mensual`.
 
-**Respuesta esperada:** La aserción de entorno pasa sin errores y `aws s3api head-bucket --bucket agente-seguro` finaliza con código de salida `0` y sin mensajes de error de acceso o región.
+**Respuesta esperada:** La salida muestra el presupuesto `rutaflow-mensual` con límite `"Amount": "50"` USD (`MONTHLY`) y una notificación activa `ACTUAL` con `ComparisonOperator: "GREATER_THAN"` y `Threshold: 80`.
 
 </details>
 
-### Tema 6: Servicios AWS incorporados en la documentación actual · Avanzado · 45 min
+### Tema 6: Microservicios, Big Data, AI/ML y multi-cloud · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: operar un servicio AWS adicional soportado por Floci que no fue cubierto en módulos previos (AWS Batch), aplicando el patrón uniforme crear -> describir para validar su ciclo de vida local. Prerrequisitos: Módulo 14 completo.
+Al finalizar este tema podrás: integrar en una sola vista operativa la arquitectura de microservicios orientados a eventos (EventBridge/SNS), la analítica serverless sobre datos históricos (Athena/Glue), la generación asistida por IA (Bedrock) y la portabilidad controlada multi-cloud (AWS, Azure y GCP). Prerrequisitos: Módulos 11, 19, 20 y 31 completos.
 
-> **Problema real:** Cuando un proyecto necesita incorporar un servicio AWS nuevo (como AWS Batch para trabajos por lotes), los equipos suelen asumir que deben probar todo directamente en una cuenta cloud real, encareciendo y ralentizando las iteraciones tempranas de configuración.
+> **Problema real:** Las plataformas empresariales rara vez usan un único paradigma aislado: sin contratos claros entre eventos en tiempo real, lagos de datos históricos e invocaciones a modelos fundacionales, la latencia de la IA o las consultas analíticas terminan bloqueando el camino crítico transaccional.
 
-> **Modelo mental:** Todos los servicios del catálogo AWS en Floci comparten la misma disciplina de API orientada a recursos: un comando mutador (`create-compute-environment`) registra la definición en el plano de control local y un comando de lectura (`describe-compute-environments`) permite auditar su estado inmediatamente.
+> **Modelo mental:** Cada capa responde a un problema distinto sin acoplarse sincrónicamente: los buses de eventos (`EventBridge`) desacoplan hechos de dominio, los motores serverless (`Athena`) consultan archivos inmutables en almacenamiento de objetos sin moverlos, y los modelos administrados (`Bedrock`) se consumen como una capacidad acotada con timeouts y límites de tokens explícitos.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+  P1["Problema: desacoplar notificación de confirmación"] --> M1["SNS/EventBridge (Módulo 11)"]
+  P2["Problema: consultar históricos sin mover datos"] --> M2["Athena/Glue (Módulo 19)"]
+  P3["Problema: redactar texto variable por SMS"] --> M3["Bedrock (Módulo 20)"]
+  P4["Problema: mismo caso en 3 proveedores"] --> M4["AWS + Azure + GCP (Módulo 8)"]
+  M1 --> R["RutaFlow: el resultado se parece a 'microservicios + Big Data + IA + multi-cloud'"]
+  M2 --> R
+  M3 --> R
+  M4 --> R
+```
+
+1. **Cada tecnología nace de un problema concreto:** RutaFlow no adopta modas por catálogo: usa `SNS/EventBridge` para desacoplar notificaciones, `Athena/Glue` para consultar históricos en S3 sin mover datos, `Bedrock` para redactar textos variables de SMS y `AWS + Azure + GCP` cuando el negocio exige portabilidad.
+2. **Composición progresiva:** Al resolver cada necesidad con el servicio gestionado adecuado, la arquitectura final converge naturalmente en un sistema distribuido con eventos, analítica, IA y capacidades multi-cloud.
+3. **Regla de oro:** Si no puedes explicar qué problema concreto justifica un componente en la parte izquierda del diagrama, ese componente no debería existir en la arquitectura.
 
 #### Glosario del tema
-- **AWS Batch:** Servicio gestionado para ejecutar cargas de trabajo por lotes en contenedores escalando entornos de cómputo bajo demanda.
-- **Compute Environment:** Definición en AWS Batch que especifica si la capacidad de ejecución es administrada (`MANAGED`) o autogestionada y su estado operativo (`ENABLED`/`DISABLED`).
-- **Patrón crear-describir:** Flujo sistemático de verificación en IaC y CLI donde toda creación de recurso se comprueba inmediatamente con una consulta de estado estructurada (`--query`).
+- **Arquitectura orientada a eventos:** Patrón donde los servicios emiten hechos inmutables a un bus (como EventBridge) sin conocer qué consumidores reaccionarán ni bloquear su flujo principal.
+- **Consulta in-situ (Serverless SQL):** Capacidad de herramientas como Amazon Athena para ejecutar consultas SQL directamente sobre archivos Parquet o JSON en S3 sin cargar un clúster permanente.
+- **Inferencia administrada:** Consumo de modelos de lenguaje o IA mediante APIs gestionadas (como Amazon Bedrock) con control de cuotas, identidad IAM y sin administrar GPUs.
 
 </details>
 
@@ -338,45 +404,55 @@ Al finalizar este tema podrás: operar un servicio AWS adicional soportado por F
 
 #### Implementación paso a paso
 
-> **Trampa común:** Asumir que crear un `compute-environment` en estado `ENABLED` basta para lanzar trabajos sin haber creado todavía una `job-queue` ni una `job-definition` asociadas.
-```bash
-# archivo: tema-6-servicio-nuevo.sh — ejecutar con: bash tema-6-servicio-nuevo.sh
-aws batch create-compute-environment --compute-environment-name demo-batch \
-  --type MANAGED --state ENABLED
-aws batch describe-compute-environments --compute-environments demo-batch \
-  --query 'computeEnvironments[0].state'
-```
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno terminal en `~/labs/cloud/m33` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m33` · Ejecución: `aws events list-rules --event-bus-name rutaflow-eventos --query 'Rules[].Name'`.
+
+
+> **Trampa común:** Invocar modelos de Bedrock con payloads grandes o sin `max_tokens` acotado dentro de rutas síncronas críticas de confirmación de entrega, exponiendo la experiencia del usuario final a latencias variables o throttling del modelo.
 
 ```bash
-aws batch create-compute-environment --compute-environment-name demo-batch \
-  --type MANAGED --state ENABLED
-aws batch describe-compute-environments --compute-environments demo-batch \
-  --query 'computeEnvironments[0].state'
+aws events list-rules --event-bus-name rutaflow-eventos --query 'Rules[].Name'
+aws athena list-query-executions --query 'QueryExecutionIds[0:3]'
+aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
+  --body '{"prompt":"test","max_tokens":5}' --cli-binary-format raw-in-base64-out /tmp/out.json
 ```
 
 #### Ejercicio verificable 6
-Ejecuta `bash tema-6-servicio-nuevo.sh` y luego consulta el campo `status` además de `state` con `aws batch describe-compute-environments --compute-environments demo-batch --query 'computeEnvironments[0].{Estado:state,Status:status,Tipo:type}'`.
+Ejecuta una verificación combinada de los tres planos guardando en un archivo `estado-plataforma.txt` el conteo de reglas en `rutaflow-eventos`, el último `QueryExecutionId` de Athena y la respuesta de `/tmp/out.json`.
 
-**Respuesta esperada:** La consulta devuelve un objeto JSON con `"Estado": "ENABLED"`, `"Tipo": "MANAGED"` y un `"Status"` válido (`"VALID"`), demostrando la respuesta del plano de control de AWS Batch en Floci.
+**Respuesta esperada:** El archivo `estado-plataforma.txt` contiene las reglas listadas del bus `rutaflow-eventos`, un arreglo válido de IDs de ejecución de Athena (vacío o con ejecuciones recientes) y la salida JSON generada por `invoke-model` en `/tmp/out.json`.
 
 </details>
 
-### Tema 7: Servicios Azure que completan el recorrido · Avanzado · 45 min
+### Tema 7: Detección de amenazas: leer registros de auditoría y alertar sobre comportamiento sospechoso · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: crear contenedores, subir archivos JSON y verificar integridad binaria en Azure Blob Storage emulado localmente en Floci (`:4577`) usando la CLI oficial `az storage`. Prerrequisitos: Módulo 8 completo.
+Al finalizar este tema podrás: analizar registros JSON con la estructura oficial de AWS CloudTrail mediante `jq` para detectar tres patrones críticos de intrusión (uso de usuario `root` sin MFA, intento de desactivar auditoría y ráfagas de `AccessDenied`). Prerrequisitos: `jq` 1.6 o superior y carpeta `academia-labs/cloud/amenazas`.
 
-> **Problema real:** Desarrollar funcionalidades multi-nube de almacenamiento de evidencias en Azure suele obligar a mantener suscripciones de desarrollo pagas o a usar emuladores separados incompatibles con el resto del stack local de AWS y GCP.
+> **Problema real:** Acumular gigabytes de logs de CloudTrail en un bucket S3 sin reglas automáticas de correlación ni alertas accionables hace que un compromiso de credenciales IAM pase inadvertido durante semanas mientras el atacante enumera recursos (`AccessDenied`) y apaga la bitácora (`StopLogging`).
 
-> **Modelo mental:** Azure Blob Storage organiza los objetos en jerarquía Cuenta -> Contenedor (`evidencias`) -> Blob (`RF-101.json`); al exportar `floci az env`, la variable `AZURE_STORAGE_CONNECTION_STRING` apunta `az storage` al puerto `4577` de Floci manteniendo exactamente los mismos subcomandos y códigos de integridad que Azure real.
+> **Modelo mental:** La detección de amenazas transforma eventos crudos de auditoría en señales priorizadas por severidad: un evento individual crítico (`Root` o `StopLogging`) dispara alerta `ALTA` inmediata, mientras que eventos ruidosos (`AccessDenied`) se agrupan por identidad y umbral para revelar reconocimiento automatizado.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    CT["CloudTrail: eventos"] --> D["detectar.sh / GuardDuty"]
+    D --> A1["ALTA: uso de root"]
+    D --> A2["ALTA: StopLogging"]
+    D --> A3["MEDIA: 3+ AccessDenied"]
+    A1 & A2 & A3 --> R["runbook: revocar, investigar"]
+```
+
+1. **Ingesta de auditoría desde CloudTrail:** Cada llamada a la API de la cuenta queda registrada como evento en CloudTrail y es evaluada por reglas de detección (`detectar.sh` en local o `GuardDuty` en AWS).
+2. **Priorización por severidad de amenaza:** El detector clasifica automáticamente señales críticas como `ALTA` (uso de la cuenta `root` o intento de `StopLogging` para borrar huellas) y señales de reconocimiento como `MEDIA` (3 o más errores `AccessDenied` consecutivos).
+3. **Respuesta guiada por runbook:** Cada alerta activa el procedimiento operativo (`runbook`) para revocar credenciales comprometidas e investigar el alcance antes de que el atacante escale privilegios.
 
 #### Glosario del tema
-- **Azure Blob Storage:** Servicio de almacenamiento de objetos de Microsoft Azure optimizado para guardar archivos no estructurados, JSON e imágenes.
-- **Contenedor (Azure):** Agrupación lógica dentro de una cuenta de almacenamiento equivalente conceptualmente a un bucket en S3, donde residen los blobs.
-- **Integridad byte a byte (`cmp`):** Comprobación determinista que compara el archivo original subido contra el archivo descargado para garantizar que no hubo truncamiento ni alteración de codificación.
+- **AWS CloudTrail:** Servicio de auditoría que registra cada llamada a API realizada en la cuenta (quién, desde qué IP, qué acción, sobre qué recurso y si fue permitida o denegada).
+- **Enumeración de permisos:** Técnica de reconocimiento donde un atacante con credenciales comprometidas prueba múltiples llamadas (`ListBuckets`, `ListUsers`, `GetSecretValue`) observando qué responde `AccessDenied` y qué tiene acceso.
+- **Correlación por ventana o conteo:** Regla de detección que agrupa eventos repetidos por identidad (`group_by(.userIdentity.arn)`) para distinguir un error humano puntual de un barrido sistemático.
 
 </details>
 
@@ -385,265 +461,63 @@ Al finalizar este tema podrás: crear contenedores, subir archivos JSON y verifi
 
 #### Implementación paso a paso
 
-> **Trampa común:** Ejecutar `az storage container create` sin pasar `--connection-string "$AZURE_STORAGE_CONNECTION_STRING"` o sin haber cargado `eval "$(floci az env)"`, lo que provoca que Azure CLI exija `az login` interactivo contra Entra ID real.
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m33` · Archivo/entorno `detectar.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/cloud/m33` · Ejecución: `jq -r '`.
+
+
+> **Trampa común:** Monitorear únicamente `StopLogging` e ignorar `DeleteTrail` o `UpdateTrail` (que puede vaciar los selectores de eventos), o no agrupar los `AccessDenied` por identidad provocando fatiga de alertas o falsos negativos cuando faltan campos opcionales como `userIdentity.arn` en eventos `Root`.
+
+```json
+[
+  {"eventName": "ConsoleLogin", "userIdentity": {"type": "Root"}, "sourceIPAddress": "203.0.113.7", "additionalEventData": {"MFAUsed": "No"}},
+  {"eventName": "GetObject", "userIdentity": {"type": "AssumedRole", "arn": "arn:aws:sts::111:assumed-role/api/ses"}, "sourceIPAddress": "10.0.1.5"},
+  {"eventName": "ListBuckets", "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111:user/ci"}, "sourceIPAddress": "198.51.100.9", "errorCode": "AccessDenied"},
+  {"eventName": "ListUsers", "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111:user/ci"}, "sourceIPAddress": "198.51.100.9", "errorCode": "AccessDenied"},
+  {"eventName": "GetSecretValue", "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111:user/ci"}, "sourceIPAddress": "198.51.100.9", "errorCode": "AccessDenied"},
+  {"eventName": "StopLogging", "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111:user/ci"}, "sourceIPAddress": "198.51.100.9"}
+]
+```
+
+Guarda los eventos en `eventos.json` y crea `detectar.sh`. Cada regla es un filtro de `jq`:
+
 ```bash
-mkdir azure-blob
-cd azure-blob
-printf '{"envio":"RF-101","estado":"recibido"}\n' > evidencia.json
-az storage container create --name evidencias --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
-az storage blob upload --container-name evidencias --name RF-101.json --file evidencia.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
-az storage blob download --container-name evidencias --name RF-101.json --file recuperada.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
-cmp evidencia.json recuperada.json
+#!/usr/bin/env bash
+# detectar.sh — tres reglas de detección sobre eventos de CloudTrail
+jq -r '
+  . as $eventos
+  | [ ( .[]
+        | (.userIdentity.arn // .userIdentity.type) as $quien
+        # 1) Uso de la cuenta root: casi nunca debería ocurrir.
+        | ( select(.userIdentity.type == "Root")
+            | "[ALTA] uso de root (\(.eventName)) desde \(.sourceIPAddress), MFA=\(.additionalEventData.MFAUsed // "?")" ),
+        # 2) Alguien intenta apagar la auditoría.
+          ( select(.eventName == "StopLogging" or .eventName == "DeleteTrail")
+            | "[ALTA] \($quien) intentó \(.eventName)" ) ),
+      # 3) Muchos AccessDenied de la misma identidad: posible reconocimiento con credenciales robadas.
+      ( map(select(.errorCode == "AccessDenied")) | group_by(.userIdentity.arn)[]
+        | select(length >= 3) | "[MEDIA] \(.[0].userIdentity.arn): \(length) accesos denegados seguidos" )
+    ] as $alertas
+  | $alertas[], "\($alertas | length) alerta(s) de \($eventos | length) eventos"
+' eventos.json
 ```
 
 ```bash
-mkdir ejemplo && cd ejemplo && floci start
+cd academia-labs/cloud/amenazas
+chmod +x detectar.sh
+./detectar.sh
 ```
 
-```bash
-eval "$(floci az env)"
-mkdir azure-blob && cd azure-blob
-printf '{"envio":"RF-101","estado":"recibido"}\n' > evidencia.json
-az storage container create --name evidencias --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
-az storage blob upload --container-name evidencias --name RF-101.json --file evidencia.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
-az storage blob download --container-name evidencias --name RF-101.json --file recuperada.json --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
-cmp evidencia.json recuperada.json
+```text
+[ALTA] uso de root (ConsoleLogin) desde 203.0.113.7, MFA=No
+[ALTA] arn:aws:iam::111:user/ci intentó StopLogging
+[MEDIA] arn:aws:iam::111:user/ci: 3 accesos denegados seguidos
+3 alerta(s) de 6 eventos
 ```
 
 #### Ejercicio verificable 7
-Lista los blobs existentes dentro del contenedor `evidencias` con `az storage blob list --container-name evidencias --connection-string "$AZURE_STORAGE_CONNECTION_STRING" --query '[].name'` y verifica el código de salida de `cmp evidencia.json recuperada.json`.
+Agrega a `eventos.json` un nuevo evento `"eventName": "DeleteTrail"` ejecutado por `arn:aws:iam::111:user/dev-temporal` y un evento `"errorCode": "AccessDenied"` adicional para `arn:aws:iam::111:user/ci`, y vuelve a ejecutar `./detectar.sh`.
 
-**Respuesta esperada:** `az storage blob list` incluye `"RF-101.json"` en el arreglo devuelto y `cmp evidencia.json recuperada.json` termina sin salida y con código de retorno `0`.
-
-</details>
-
-### Tema 8: Servicios GCP que completan el recorrido · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: crear buckets y manipular objetos en Google Cloud Storage emulado localmente en Floci (`:4588`) mediante `gcloud storage`, configurando explícitamente el override de endpoint y el token local para evitar autenticaciones reales contra Google Cloud. Prerrequisitos: Módulo 8 completo.
-
-> **Problema real:** Aunque muchos SDK de GCP respetan `STORAGE_EMULATOR_HOST`, la CLI moderna `gcloud storage` lo ignora y exige OAuth2 contra Google si no se fijan explícitamente `CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE`, `CLOUDSDK_CORE_PROJECT` y `CLOUDSDK_AUTH_ACCESS_TOKEN`.
-
-> **Modelo mental:** Al trabajar con GCP emulado en Floci, el cliente SDK y la CLI `gcloud` tienen rutas de configuración distintas: `floci gcp env` prepara `STORAGE_EMULATOR_HOST` para aplicaciones, mientras que `CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE=http://localhost:4588/` redirige la CLI `gcloud storage` hacia el mismo puerto local.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  Mobile["Aplicación del repartidor"] -->|"evidencia.json"| Storage["Blob Storage o Cloud Storage"]
-  Storage -->|"URI + id del envío"| Event["Service Bus o Pub/Sub"]
-  Event --> Worker["Procesador"]
-  Worker --> Verify["Hash, metadatos y estado"]
-```
-
-1. **Subida de evidencia a almacenamiento de objetos:** La aplicación móvil del repartidor deposita `evidencia.json` en `Blob Storage` (Azure) o `Cloud Storage` (GCP), desacoplando el almacenamiento del archivo del resto del flujo.
-2. **Notificación por mensajería ligera:** En lugar de enviar el archivo entero por la cola, se publica un evento liviano con la `URI` y el `id del envío` hacia `Service Bus` o `Pub/Sub`.
-3. **Procesamiento y verificación asíncrona:** El procesador consume el evento, recupera la evidencia desde la URI y valida su hash, metadatos y transición de estado, demostrando el mismo patrón cloud con servicios equivalentes en Azure y GCP.
-
-#### Glosario del tema
-- **Google Cloud Storage (GCS):** Servicio de almacenamiento de objetos de GCP donde los recursos globales se direccionan mediante URIs `gs://<bucket>/<ruta>`.
-- **`CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE`:** Variable de entorno de `gcloud` que sobrescribe la URL de API de Cloud Storage para apuntar a un servidor local.
-- **Proyecto local (`CLOUDSDK_CORE_PROJECT`):** Identificador lógico requerido por GCP para agrupar buckets y cuotas dentro de la sesión de trabajo emulada.
+**Respuesta esperada:** El script reporta `[ALTA] arn:aws:iam::111:user/dev-temporal intentó DeleteTrail`, actualiza la alerta media a `[MEDIA] arn:aws:iam::111:user/ci: 4 accesos denegados seguidos` y finaliza imprimiendo `4 alerta(s) de 8 eventos`.
 
 </details>
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Exportar únicamente `eval "$(floci gcp env)"` sin `CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE` ni `CLOUDSDK_AUTH_ACCESS_TOKEN`, provocando que `gcloud storage buckets create` abra el navegador pidiendo login OAuth de Google o falle por falta de facturación en un proyecto real.
-```bash
-export CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE=http://localhost:4588/   # gcloud ignora STORAGE_EMULATOR_HOST
-export CLOUDSDK_CORE_PROJECT=floci-local CLOUDSDK_AUTH_ACCESS_TOKEN=floci
-mkdir gcp-storage
-cd gcp-storage
-printf '{"envio":"RF-102","estado":"en-ruta"}\n' > evento.json
-gcloud storage buckets create gs://demo-local
-gcloud storage cp evento.json gs://demo-local/eventos/RF-102.json
-gcloud storage ls gs://demo-local/eventos/
-gcloud storage cp gs://demo-local/eventos/RF-102.json recuperado.json
-cmp evento.json recuperado.json
-```
-
-```bash
-eval "$(floci gcp env)"
-export CLOUDSDK_API_ENDPOINT_OVERRIDES_STORAGE=http://localhost:4588/   # gcloud ignora STORAGE_EMULATOR_HOST
-export CLOUDSDK_CORE_PROJECT=floci-local CLOUDSDK_AUTH_ACCESS_TOKEN=floci
-mkdir gcp-storage && cd gcp-storage
-printf '{"envio":"RF-102","estado":"en-ruta"}\n' > evento.json
-gcloud storage buckets create gs://demo-local
-gcloud storage cp evento.json gs://demo-local/eventos/RF-102.json
-gcloud storage cp gs://demo-local/eventos/RF-102.json recuperado.json
-cmp evento.json recuperado.json
-```
-
-#### Ejercicio verificable 8
-Ejecuta `gcloud storage ls gs://demo-local/eventos/` y `gcloud storage cat gs://demo-local/eventos/RF-102.json` tras completar la subida y descarga en `gcp-storage`.
-
-**Respuesta esperada:** `gcloud storage ls` lista `gs://demo-local/eventos/RF-102.json`, `gcloud storage cat` imprime `{"envio":"RF-102","estado":"en-ruta"}` y `cmp evento.json recuperado.json` retorna código `0`.
-
-</details>
-
-### Tema 9: floci-ui — explorador visual multi-nube · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: desplegar `floci-ui` como interfaz visual complementaria conectada al runtime local de Floci (`4566`/`4577`/`4588`), crear un secreto mediante CLI en Secrets Manager y modificarlo desde el editor JSON clave-valor de la UI verificando que ambos comparten el mismo estado vivo. Prerrequisitos: Temas 1 a 3 de este módulo.
-
-> **Problema real:** Depurar pipelines locales únicamente con comandos `aws ... list` y `describe` vuelve lento inspeccionar colas, secretos JSON o ítems DynamoDB cuando varios microservicios escriben datos simultáneamente.
-
-> **Modelo mental:** `floci-ui` es un cliente visual desacoplado (sin base de datos propia) que consulta las mismas APIs locales de Floci que usa la CLI, Terraform o tu SDK; cualquier cambio efectuado en la interfaz gráfica modifica el estado real en tiempo real y viceversa.
-
-#### LA IDEA EN UNA FRASE
-**Al finalizar vas a conectar floci-ui (el panel oficial, un repositorio separado del propio Floci) al runtime local que ya tenés corriendo, crear un secreto en Secrets Manager desde CLI, y editarlo visualmente con el editor JSON clave-valor de la UI — confirmando que ambas vías operan sobre el mismo estado real, no datos de muestra.**
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-  CLI["AWS CLI / SDK / Terraform"] --> F["Floci (puerto 4566)"]
-  UI["floci-ui (proyecto aparte)"] --> F
-  F --> E["Mismo estado real: buckets, tablas, secretos, colas"]
-```
-
-1. **Mismo servidor, dos interfaces de acceso:** Tanto tus comandos de `AWS CLI / SDK / Terraform` como la aplicación visual `floci-ui` (ejecutada como proyecto aparte) apuntan al mismo servidor `Floci` en el puerto `4566`.
-2. **Fuente única de verdad:** No existe sincronización ni estado duplicado: cualquier bucket, tabla DynamoDB, secreto o cola SQS que creas por CLI aparece inmediatamente al refrescar `floci-ui`, y viceversa.
-3. **Utilidad didáctica y de depuración:** Puedes automatizar la creación con Terraform o scripts mientras inspeccionas visualmente mensajes, items y metadatos sin memorizar decenas de flags de consulta.
-
-#### Glosario del tema
-- **`floci-ui`:** Panel web independiente del núcleo de Floci que ofrece exploración visual y edición interactiva sobre los recursos emulados en ejecución.
-- **Secrets Manager:** Servicio AWS destinado a almacenar, rotar y auditar credenciales o claves de API en formato de cadena o JSON estructurado.
-- **Fuente única de verdad (Single Source of Truth):** Principio por el cual CLI, SDK y UI leen y escriben sobre el mismo almacén de estado sin copias caché divergentes.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Clonar `floci-ui` dentro del mismo directorio de trabajo de otro proyecto Git o levantar `docker compose up` antes de haber iniciado `floci start`, obteniendo una UI vacía incapaz de conectarse al puerto `4566`.
-
-```bash
-# en una carpeta aparte, fuera de este repo
-git clone https://github.com/floci-io/floci-ui
-cd floci-ui
-docker compose up
-```
-
-```bash
-aws secretsmanager create-secret --name rutaflow/api-key --secret-string '{"key":"valor-inicial"}'
-```
-
-#### Ejercicio verificable 9
-Tras crear el secreto `rutaflow/api-key` por CLI, ábrelo en `floci-ui`, cambia el valor de `"key"` a `"valor-editado-ui"`, guarda y consulta de nuevo desde la terminal con `aws secretsmanager get-secret-value --secret-id rutaflow/api-key --query SecretString --output text`.
-
-**Respuesta esperada:** La CLI imprime `{"key":"valor-editado-ui"}`, confirmando de forma verificable que la edición en `floci-ui` actualizó el mismo estado consultado por AWS CLI.
-
-</details>
-
-### Tema 10: Laboratorios oficiales reconstruidos en español · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: ejecutar un laboratorio práctico completo estilo 101 en español creando un bucket, subiendo un manifiesto, generando una URL prefirmada de S3 con expiración corta (`30` segundos) y validando con `curl` su transición de acceso permitido a expirado, dejando el entorno limpio al finalizar. Prerrequisitos: Docker y terminal; verifica `docker --version`.
-
-> **Problema real:** Compartir objetos privados de S3 abriendo el bucket al público expone datos sensibles de clientes; sin embargo, generar URLs prefirmadas sin probar su tiempo real de expiración deja enlaces válidos más tiempo del necesario o falla por desfase de reloj.
-
-> **Modelo mental:** Una URL prefirmada (`presign`) delega temporalmente los permisos de quien la firma dentro de parámetros criptográficos en la query string (`X-Amz-Expires`), de modo que S3 permite un `GET` HTTP anónimo únicamente mientras la ventana temporal siga vigente.
-
-#### Glosario del tema
-- **URL prefirmada (Presigned URL):** Enlace HTTP temporal firmado con credenciales IAM que otorga acceso acotado de lectura o escritura a un objeto privado de S3 sin hacer público el bucket.
-- **`--expires-in`:** Parámetro de `aws s3 presign` que fija en segundos la validez exacta de la firma desde el momento de su generación.
-- **Limpieza idempotente (`rb --force`):** Eliminación completa de un bucket junto con todos sus objetos al concluir una prueba para no contaminar laboratorios posteriores.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Envolver un script de prueba sin bloque de limpieza o probar una URL prefirmada con `--expires-in 30` después de más de 30 segundos de pausa en terminal, confundiendo una expiración normal (`403`) con un error de conectividad en Floci.
-```bash
-mkdir floci-lab && cd floci-lab
-eval "$(floci env)"
-# guarda aquí el bloque «Practícalo tú» como tema-10-s3-101.sh
-bash tema-10-s3-101.sh | tee lab.md
-aws s3 rb s3://demo-101 --force   # limpieza
-```
-
-```bash
-# archivo: tema-10-s3-101.sh — ejecutar con: bash tema-10-s3-101.sh
-aws s3 mb s3://demo-101
-echo "manifiesto de prueba" > manifiesto.txt
-aws s3 cp manifiesto.txt s3://demo-101/
-URL=$(aws s3 presign s3://demo-101/manifiesto.txt --expires-in 30)
-curl -s -o /dev/null -w "%{http_code}\n" "$URL"
-sleep 31
-curl -s -o /dev/null -w "%{http_code}\n" "$URL"
-```
-
-#### Ejercicio verificable 10
-Ejecuta `bash tema-10-s3-101.sh | tee lab.md`, revisa los dos códigos HTTP registrados en `lab.md` y ejecuta al final `aws s3 rb s3://demo-101 --force` confirmando con `aws s3 ls` que el bucket fue eliminado.
-
-**Respuesta esperada:** El archivo `lab.md` muestra primero código `200` antes de los 30 segundos y código `403` tras el `sleep 31`, y `aws s3 ls` ya no lista `demo-101`.
-
-</details>
-
-### Tema 11: Límites y transferencia a producción · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: construir una matriz técnica de límites para decidir con rigor qué aspectos de una arquitectura se validan por completo en Floci (contratos SDK/CLI) y cuáles exigen validación obligatoria en una cuenta cloud real (latencia multi-región, SCPs organizacionales y facturación). Prerrequisitos: Docker y Node.js; verifica `node --version`.
-
-> **Problema real:** Confiar ciegamente en que "todo pasa en el emulador local, así que funcionará igual en producción" oculta fallos graves de permisos IAM reales, límites de cuotas de servicio, propagación DNS multi-región o costos ocultos de transferencia.
-
-> **Modelo mental:** Un emulador local valida la **sintaxis, contratos de API e integración funcional** rápida y gratuitamente; la cuenta cloud real valida la **física de red, políticas organizacionales (SCPs), límites de cuota y facturación real**. Ambos niveles se complementan, no se sustituyen.
-
-#### Glosario del tema
-- **Paridad funcional:** Grado en que un emulador reproduce exactamente las peticiones, validaciones y respuestas de la API real de un proveedor cloud.
-- **SCP (Service Control Policy):** Política organizacional de AWS Organizations que impone límites máximos de permisos sobre cuentas miembro completas, difícil de emular fielmente en local.
-- **Matriz de riesgo de transferencia:** Tabla de decisión que clasifica cada capacidad técnica según si queda cubierta localmente o requiere prueba en nube real y el impacto de omitirla.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Promover código a producción sin probar nunca políticas IAM restrictivas reales o límites de tamaño de payload/latencia en nube real, porque el emulador local suele ser más permisivo con credenciales `test` y latencias de `localhost`.
-```bash
-mkdir floci-limits && cd floci-limits
-# guarda aquí el bloque «Practícalo tú» como tema-11-matriz-de-limites.sh
-bash tema-11-matriz-de-limites.sh
-```
-
-```bash
-# archivo: tema-11-matriz-de-limites.sh — ejecutar con: bash tema-11-matriz-de-limites.sh
-cat <<'EOF' > matriz-limites.md
-| Capacidad | Validado localmente | Requiere nube real | Riesgo si se omite |
-|---|---|---|---|
-| Contrato SDK/CLI de S3 | Sí | No | Bajo |
-| Latencia multi-región | No | Sí | Medio |
-| IAM organizacional y SCPs | No | Sí | Alto |
-| Facturación real | No | Sí | Alto |
-EOF
-cat matriz-limites.md
-```
-
-#### Ejercicio verificable 11
-Amplía `tema-11-matriz-de-limites.sh` añadiendo dos filas propias de tu arquitectura RutaFlow (por ejemplo `Políticas IAM de mínimo privilegio` y `Flujo SQS + Lambda local`) y vuelve a ejecutar el script generando `matriz-limites.md`.
-
-**Respuesta esperada:** `cat matriz-limites.md` imprime la tabla Markdown completa con 6 filas de capacidades, indicando claramente para cada una si se valida localmente, si requiere nube real y su nivel de riesgo asociado.
-
-</details>
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Arquitectura cloud Master con IaC, plataforma, datos, seguridad, observabilidad, FinOps y DR* en `~/labs/cloud/m33`. En el [Módulo 34: Proyecto: tareas](/curso/cloud/34) tomarás exactamente esta base para construir **Proyecto final: Sistema de Gestión de Tareas**.

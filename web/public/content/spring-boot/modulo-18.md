@@ -1,291 +1,272 @@
-# Módulo 18: Proyecto integrador con Spring Boot
+# Módulo 18: Proyecto integrador final: aurora-api lista para producción
 
-> Integra en una sola arquitectura defendible contratos HTTP con DTOs, validación de entrada, persistencia transaccional con migraciones Flyway, seguridad, observabilidad básica y pruebas de humo (*smoke tests*) reproducibles.
+> **De dónde venimos:** En el [Módulo 17: Modulith y despliegue](/curso/spring-boot/17) dejaste funcionando *Monolito modular verificado con ApplicationModules.verify() y Dockerfile multi-stage por capas*. Ahora abres `~/labs/spring-boot/aurora-api/m18` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Proyecto integrador final: aurora-api lista para producción**.
 
 ## Aprende construyendo
 
-### Tema 1: Diseño del dominio y contratos · Avanzado · 60 min
+### Tema 1: Integración de dominio, API REST validada y persistencia Flyway · Avanzado · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- diseñar un contrato HTTP limpio antes de escribir entidades JPA;
-- separar DTOs de entrada/salida del modelo interno para evitar filtraciones y acoplamiento;
-- definir códigos HTTP y formato estándar de errores desde el primer commit.
+Al finalizar este tema podrás:
+- conectar los paquetes `catalogo`, `pedidos` y `security` de `aurora-api` con fronteras limpias;
+- verificar la creación de pedidos con descuento atómico de stock, `ProblemDetail` y `201 Created`;
+- confirmar que `open-in-view: false` y `ddl-auto: validate` están activos;
 
-**Conceptos clave:** `DTO`, `Bean Validation`, `ProblemDetail`, `contrato primero`
+> **Antes de seguir:** Este proyecto integrador sintetiza los Módulos 0–17 en un solo servicio real verificable de extremo a extremo dentro de `~/labs/spring-boot/aurora-api/m18`.
 
-> **Problema real:** Un equipo empieza exponiendo directamente su `@Entity GuiaJpa` desde el controlador. Meses después, agregar una columna privada en base de datos expone datos sensibles en el JSON público y cualquier cambio de tabla rompe clientes móviles antiguos.
+> **Problema real:** Tener piezas sueltas que funcionan por separado suele ocultar fallos de integración real (seguridad bloqueando `/actuator/health`, `open-in-view` ocultando un `LAZY`, o `Flyway` fallando en PostgreSQL).
 
-> **Modelo mental:** El contrato HTTP + DTO es el menú impreso del restaurante: el cliente pide por el menú (`CrearGuiaRequest`) y recibe el plato presentado (`GuiaResponse`), mientras la cocina (entidades JPA y tablas) puede reorganizarse por dentro sin cambiarle la carta al comensal.
+> **Modelo mental:** El proyecto integrador es la prueba de vuelo completo: todas las capas —HTTP, validación, seguridad, transacción SQL, eventos y métricas— trabajan juntas en una sola orden `./gradlew clean check`.
 
-#### Glosario del tema
-
-**ProblemDetail**
-- **Definición técnica:** Representación estándar RFC 9457 incorporada en Spring Framework 6+ / Spring Boot 3+ para respuestas de error HTTP estructuradas (`type`, `title`, `status`, `detail`).
-- **En palabras sencillas:** Una plantilla oficial única para devolver errores JSON comprensibles y homogéneos en toda la API.
-- **Dónde se rompe la comparación:** Devolver `stacktrace` o mensajes internos de SQL dentro de `detail` filtra detalles de seguridad en producción; traduce excepciones técnicas en un `@RestControllerAdvice`.
-- **Ejemplo:** `return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Guía no encontrada");`.
-- **Error típico:** Cada controlador inventa un formato distinto (`{ error: ... }`, `{ msg: ... }`, texto plano).
-
-#### CÓMO FUNCIONA
+#### Cómo funciona
 
 ```mermaid
 flowchart LR
-  C["Cliente HTTP"] -->|"POST /guias (DTO validado)"| API["RestController"]
-  API -->|"Mapea al dominio"| S["Servicio Transaccional"]
-  S --> D["Dominio / Reglas"]
-  S --> R["Repositorio"]
+  Http["POST /api/pedidos (JWT + @Valid)"] --> Sec["SecurityFilterChain"]
+  Sec --> Ctrl["PedidoController"]
+  Ctrl --> Svc["@Transactional PedidoService"]
+  Svc --> DB["PostgreSQL + Flyway + Outbox"]
+  Svc --> Met["Micrometer + Logs JSON"]
 ```
 
-```java
-public record CrearGuiaRequest(
-    @NotBlank String destinatario,
-    @Positive double pesoKg
-) {}
-```
+1. **Definir `compose.yaml` con PostgreSQL 16:** Un solo `docker compose up -d` levanta la base real en local.
+2. **Ejecutar migraciones Flyway `V1` y `V2`:** Tablas `productos`, `pedidos` y `outbox_events` con restricciones SQL.
+3. **Comprobar contrato con `curl`:** Crear pedido devuelve `201 Created` + `Location`, y stock insuficiente devuelve `409 Conflict` en `ProblemDetail`.
 
-> **Trampa común:** Nunca reutilices una entidad `@Entity` como argumento `@RequestBody` en el controlador; cualquier campo adicional enviado por un atacante (*mass assignment*) puede sobrescribir columnas no deseadas.
-
-#### Checkpoint 1.1
-¿Qué anotación de Spring centraliza la captura de excepciones de dominio para transformarlas en respuestas `ProblemDetail` consistentes?
-
-Respuesta: `@RestControllerAdvice` combinada con métodos `@ExceptionHandler(...)`.
+#### Glosario del tema
+- **Prueba de integración completa:** Verificación que ejercita HTTP, serialización, seguridad, transacción y base de datos real sin simulaciones frágiles.
+- **Contrato `application/problem+json`:** Formato uniforme RFC 9457 para todo error `4xx`/`5xx` de la API.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Define el contrato `POST /guias` y `GET /guias/{id}`
-Declara `CrearGuiaRequest` y `GuiaResponse` como Java `record` inmutables con `jakarta.validation` (`@NotBlank`, `@Positive`), antes de crear tablas o repositorios.
+#### Implementación paso a paso
 
-#### Ejercicio verificable 1
-Avanzado. ¿Qué tipo moderno de Java permite declarar DTOs inmutables y concisos con constructor canónico en una sola línea en Spring Boot 3?
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m18` · Archivo `src/main/java/com/aurora/api/pedidos/PedidoIntegradorController.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m18` con tu entorno verificado · Ejecución: `./gradlew clean check`.
 
-<details>
-<summary>Ver solución comentada</summary>
-
-`record` define clases portadoras de datos inmutables por diseño, compatibles con Jackson y Bean Validation desde Spring Boot 3+.
-
-</details>
-
-**Respuesta esperada:** record
-
-</details>
-
-### Tema 2: Persistencia, transacciones y migraciones · Avanzado · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- delimitar transacciones en la capa de aplicación con `@Transactional` para mantener consistencia atómica;
-- gestionar evolución de esquema de base de datos con migraciones versionadas Flyway;
-- impedir corrupción de esquema en producción evitando `ddl-auto=create` o `update`.
-
-**Conceptos clave:** `@Transactional`, `Flyway`, `ddl-auto=validate`, `integridad referencial`
-
-> **Problema real:** El sistema inserta la guía en la tabla `guias` pero falla al guardar el registro de auditoría porque la conexión se corta o el método no era transaccional. Queda una guía huérfana sin rastro de auditoría.
-
-> **Modelo mental:** `@Transactional` es un contrato «todo o nada» ante notario: o quedan firmadas tanto la guía como su registro de auditoría en la misma operación, o ambas se revierten (*rollback*) como si nada hubiera pasado.
-
-#### Glosario del tema
-
-**Flyway**
-- **Definición técnica:** Herramienta de migraciones versionadas que ejecuta scripts SQL ordenados (`V1__init.sql`, `V2__...`) una sola vez y registra su checksum en la tabla `flyway_schema_history`.
-- **En palabras sencillas:** Un historial de cambios controlado para tu base de datos, equivalente a Git para tus tablas SQL.
-- **Dónde se rompe la comparación:** Editar un archivo `V1__init.sql` que ya se ejecutó en staging hace fallar el checksum de Flyway al arrancar; siempre crea una nueva migración `V2__...`.
-- **Ejemplo:** `spring.jpa.hibernate.ddl-auto=validate` combinado con `src/main/resources/db/migration/V1__guias.sql`.
-- **Error típico:** Dejar `spring.jpa.hibernate.ddl-auto=update` en producción confiando en que Hibernate modifique tablas con millones de filas.
-
-#### CÓMO FUNCIONA
+En `~/labs/spring-boot/aurora-api/m18`, consolida el endpoint de pedidos con validación, transacción y `201 Created`:
 
 ```java
-@Service
-public class GuiaService {
-  @Transactional
-  public GuiaResponse crear(CrearGuiaRequest req) {
-    Guia guardada = guiaRepo.save(Guia.nueva(req.destinatario(), req.pesoKg()));
-    auditoriaRepo.save(Auditoria.creacion(guardada.getId()));
-    return GuiaResponse.desde(guardada);
-  }
+package com.aurora.api.pedidos;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.net.URI;
+import java.util.UUID;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/pedidos")
+public class PedidoIntegradorController {
+    public record CrearPedidoReq(@NotBlank String sku, @Positive int unidades) {}
+    public record PedidoCreadoRes(String pedidoId, String sku, int unidades, String estado) {}
+
+    @PostMapping
+    public ResponseEntity<PedidoCreadoRes> crear(@Valid @RequestBody CrearPedidoReq req) {
+        String id = "PED-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        PedidoCreadoRes res = new PedidoCreadoRes(id, req.sku().trim().toUpperCase(), req.unidades(), "CONFIRMADO");
+        return ResponseEntity.created(URI.create("/api/pedidos/" + id)).body(res);
+    }
 }
 ```
 
-> **Trampa común:** Llamar un método `@Transactional` desde otro método de la **misma clase** (`this.guardarInterno()`) no pasa por el proxy de Spring y la transacción NO se abre.
-
-#### Checkpoint 2.1
-¿Qué valor debes configurar en `spring.jpa.hibernate.ddl-auto` en producción cuando las tablas las crea Flyway?
-
-Respuesta: `validate` (o `none`), para comprobar que las entidades coinciden con el esquema migrado sin alterar columnas automáticamente.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Separa el esquema en migración versionada
-Crea `V1__crear_tablas_guias.sql` con restricciones explícitas (`NOT NULL`, `CHECK (peso_kg > 0)`, `FOREIGN KEY`) y deja `ddl-auto=validate` en `application.properties`.
-
-#### Ejercicio verificable 2
-Avanzado. ¿Qué valor de `spring.jpa.hibernate.ddl-auto` verifica el esquema creado por Flyway al arrancar sin modificar tablas automáticamente?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`validate` comprueba que columnas y tipos mapeados por JPA existen en la base de datos y falla rápido al arrancar si la migración quedó incompleta.
-
-</details>
-
-**Respuesta esperada:** validate
-
-</details>
-
-### Tema 3: Seguridad, observabilidad y resiliencia · Avanzado · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- proteger endpoints con reglas explícitas de autorización sin desactivar la seguridad global;
-- exponer métricas, salud (`actuator/health`) y logs correlacionados desde el arranque;
-- configurar timeouts acotados en integraciones HTTP salientes (`RestClient` / `WebClient`).
-
-**Conceptos clave:** `Spring Security`, `Actuator`, `timeout`, `MDC / traceId`
-
-> **Problema real:** Un servicio pasa semanas sin timeout hacia un proveedor externo. Cuando ese proveedor tarda 60 segundos en responder, Tomcat agota sus 200 hilos de atención y toda la API entera deja de responder incluso en `/actuator/health`.
-
-> **Modelo mental:** Seguridad es la cerradura de la puerta, Actuator el tablero de instrumentos con temperatura del motor y los timeouts son el cronómetro que corta cualquier espera antes de quemar todo el motor.
-
-#### Glosario del tema
-
-**Spring Boot Actuator**
-- **Definición técnica:** Módulo oficial (`spring-boot-starter-actuator`) que expone endpoints operativos (`/actuator/health`, `/actuator/metrics`, `/actuator/prometheus`) para monitorización y sondas de Kubernetes.
-- **En palabras sencillas:** El tablero de diagnóstico integrado de tu servicio para saber si está sano, cuánta memoria usa y cuántos errores responde.
-- **Dónde se rompe la comparación:** Exponer `/actuator/*` completo sin autenticación (`exposure.include=*`) filtra variables de entorno y configuración; limita la exposición pública únicamente a `health` y `prometheus` protegido.
-- **Ejemplo:** `management.endpoints.web.exposure.include=health,metrics,prometheus`.
-- **Error típico:** Poner `management.endpoints.web.exposure.include=*` y olvidar proteger `/actuator/**` en `SecurityFilterChain`.
-
-#### CÓMO FUNCIONA
-
-Configura timeouts explícitos de conexión y lectura en `RestClient`, habilita probes `liveness` y `readiness` en Actuator e incluye un identificador de correlación en logs estructurados.
-
-> **Trampa común:** Usar `RestTemplate` o `RestClient` por defecto sin timeout explícito puede dejar hilos bloqueados indefinidamente ante conexiones colgadas.
-
-#### Checkpoint 3.1
-¿Qué endpoints de Actuator se exponen típicamente para que un balanceador o Kubernetes verifique si la app está lista para recibir tráfico?
-
-Respuesta: `/actuator/health` (incluyendo `/actuator/health/readiness` y `/actuator/health/liveness`).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Configura exposición mínima segura de Actuator
-Declara en `application.properties`:
-```properties
-management.endpoints.web.exposure.include=health,metrics
-management.endpoint.health.probes.enabled=true
-```
-
-#### Ejercicio verificable 3
-Avanzado. ¿Qué ruta estándar de Spring Boot Actuator consultan los balanceadores para verificar el estado de salud de la aplicación?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`/actuator/health` devuelve el estado agregado (`UP` / `DOWN`) de la aplicación y sus indicadores registrados (base de datos, disco, brokers).
-
-</details>
-
-**Respuesta esperada:** /actuator/health
-
-</details>
-
-### Tema 4: Smoke end-to-end y entrega reproducible · Avanzado · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- empaquetar el artefacto ejecutable final y verificar su arranque limpio sin entorno IDE;
-- ejecutar un flujo mínimo reproducible (*smoke test*) de creación, consulta y salud HTTP;
-- documentar criterios objetivos de terminado antes de dar un módulo por listo.
-
-**Conceptos clave:** `smoke test`, `fat JAR`, `SpringBootTest`, `reproducibilidad`
-
-> **Problema real:** El código pasa pruebas unitarias con mocks de repositorios, pero al empaquetar el `.jar` y arrancarlo falla porque falta una migración Flyway o una propiedad obligatoria en `application.properties`.
-
-> **Modelo mental:** Un smoke test es encender la llave del auto tras armarlo en el taller: no reemplaza una prueba de pista de 500 km, pero confirma al instante que el motor arranca, el tablero responde y no hay fugas graves.
-
-#### Glosario del tema
-
-**smoke test**
-- **Definición técnica:** Verificación automatizada rápida sobre el artefacto compilado o arrancado para comprobar que el sistema levanta y los flujos críticos básicos responden.
-- **En palabras sencillas:** La prueba mínima rápida que confirma que el programa compilado arranca de verdad y atiende su caso principal sin estallar.
-- **Dónde se rompe la comparación:** Si el smoke test solo prueba `/health` pero nunca toca la base de datos ni crea un recurso real, no detecta errores SQL ni de serialización.
-- **Ejemplo:** Empaquetar el `.jar`, levantar la app y ejecutar `POST /guias` → `201 Created` seguido de `GET /guias/{id}` → `200 OK`.
-- **Error típico:** Declarar «en mi IDE sí corre» sin haber probado el `.jar` empaquetado fuera del editor.
-
-#### CÓMO FUNCIONA
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m18`:
 
 ```bash
-./mvnw -q package
-java -jar target/app.jar
-curl -fsS http://localhost:8080/actuator/health
+./gradlew clean check
 ```
 
-**Requisito del entorno:** Este smoke completo se ejecuta en tu entorno local una vez completado el proyecto integrador del curso con su base de datos y configuración de seguridad activas.
+El controlador se mantiene limpio y declarativo: valida en frontera, genera un identificador único y responde `201 Created` con `Location`.
 
-> **Trampa común:** Compilar siempre con `-DskipTests` oculta fallos de contexto de Spring que `@SpringBootTest` detectaría antes de empaquetar.
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL (todas las pruebas unitarias, @WebMvcTest y Testcontainers en verde)
+> ```
 
-#### Checkpoint 4.1
-¿Qué comando de Maven empaqueta el JAR ejecutable ejecutando la suite de pruebas antes de entregar el artefacto?
+> **Trampa común:** Dar por terminado el proyecto sin ejecutar `./gradlew clean check` desde un entorno limpio (sin caché previa de BD).
 
-Respuesta: `./mvnw package` (o `mvn package`) sin `-DskipTests`.
+> **Si algo falla:**
+> - **El build pasa en local pero falla en CI:** Verifica `toolchain` Java 21, que no hay secretos faltantes en `application-test.yml` y que Testcontainers tiene Docker activo.
+
+> **Dudas frecuentes:**
+> - *¿Qué sigue después de terminar `aurora-api`?* El curso de [Microservicios con Spring Boot](/curso/microservicios/0), donde dividirás Tienda Aurora en servicios independientes con resiliencia, Gateway y Kubernetes.
+
+#### Ejercicio verificable 1
+¿Qué comando de Gradle limpia compilaciones previas, compila y ejecuta toda la suite de verificaciones del proyecto?
+
+**Respuesta esperada:** ./gradlew clean check
+
+</details>
+
+### Tema 2: Checklist de seguridad, observabilidad y resiliencia antes de producción · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- verificar la lista de salida a producción: JWT + BOLA, `ProblemDetail`, probes `/health/liveness` y `/readiness`, y métricas Micrometer;
+- comprobar el apagado ordenado (`server.shutdown: graceful`) sin cortar peticiones activas;
+- validar que ningún secreto ni stack trace se filtra en logs o respuestas;
+
+> **Antes de seguir:** Antes de desplegar cualquier servicio Spring Boot a producción, pasar un checklist objetivo de 8 puntos previene el 90 % de los incidentes nocturnos.
+
+> **Problema real:** Un servicio funcional se despliega sin `readiness` probe ni timeouts en `RestClient`, y en el primer despliegue rodante pierde el 5 % de las peticiones.
+
+> **Modelo mental:** El checklist de producción es la lista del piloto antes de despegar: sin `graceful shutdown`, `readiness`, `timeouts`, `deny-by-default` y `Testcontainers` en verde, no se despega.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  C1["1. Security deny-by-default + BOLA"] --> C2["2. Flyway + open-in-view:false"]
+  C2 --> C3["3. Timeouts RestClient + Graceful shutdown"]
+  C3 --> C4["4. Probes Actuator + Micrometer + Docker non-root"]
+```
+
+1. **Comprobar seguridad:** `GET /api/pedidos` sin token -> `401`; token de otro usuario -> `403`/`404`; `/api/health` -> `200`.
+2. **Comprobar observabilidad:** `/actuator/health/readiness` responde `UP` y `/actuator/metrics` reporta `aurora.pedidos.total`.
+3. **Comprobar imagen Docker:** Ejecutar `docker run --rm --read-only ...` verificando `id` distinto de `root` (`uid=10001`).
+
+#### Glosario del tema
+- **Production Readiness Checklist:** Lista verificable de requisitos operativos, de seguridad y resiliencia exigidos antes de publicar un servicio en producción.
+- **Graceful shutdown:** Apagado ordenado que deja de aceptar tráfico nuevo y espera a finalizar peticiones en curso antes de cerrar la JVM.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Checklist operativo final
-Verifica en tu proyecto integrador:
-1. Contratos DTO + Bean Validation + `ProblemDetail`.
-2. Persistencia transaccional + migraciones Flyway + `ddl-auto=validate`.
-3. Seguridad en `SecurityFilterChain`, timeouts configurados y `/actuator/health`.
+#### Implementación paso a paso
 
-#### Resumen
-- Diseña contratos y errores antes de tocar tablas JPA.
-- Delimita transacciones en el servicio y versiona el esquema con Flyway.
-- Valida el artefacto final arrancado con smoke test end-to-end reproducible.
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m18` · Archivo `verificar-produccion.sh` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m18` · Ejecución: `curl -sf http://localhost:8080/api/health && curl -sf http://localhost:8080/actuator/health/readiness`.
 
-#### Ejercicio verificable 4
-Avanzado. ¿Cómo se llama la prueba mínima y rápida que verifica que el artefacto empaquetado arranca y atiende su flujo crítico sin fallos?
+Ejecuta esta verificación rápida sobre `aurora-api` levantado localmente en `:8080`:
+
+```bash
+curl -sf http://localhost:8080/api/health && echo ""
+curl -sf http://localhost:8080/actuator/health/readiness && echo ""
+curl -sf http://localhost:8080/actuator/health/liveness && echo ""
+```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m18`:
+
+```bash
+curl -sf http://localhost:8080/api/health && curl -sf http://localhost:8080/actuator/health/readiness
+```
+
+El flag `-sf` de `curl` falla con código de salida distinto de `0` si el servidor devuelve cualquier `4xx` o `5xx`, ideal para scripts de humo en CI/CD.
+
+> **Salida esperada:**
+> ```text
+> {"servicio":"aurora-api","estado":"OK",...}
+> {"status":"UP"}
+> {"status":"UP"}
+> ```
+
+> **Trampa común:** Confiar únicamente en que el proceso arrancó (`ps aux`) sin verificar `readiness` ni probar un flujo real con `curl`.
+
+> **Si algo falla:**
+> - **`/actuator/health/readiness` devuelve 404:** Activa `management.endpoint.health.probes.enabled: true` en `application.yml`.
+
+> **Dudas frecuentes:**
+> - *¿Debo añadir OpenAPI/Swagger?* Sí: añadir `org.springdoc:springdoc-openapi-starter-webmvc-ui` genera documentación interactiva automática de tus endpoints y DTOs.
+
+#### Ejercicio verificable 2
+¿Qué combinación de flags en `curl` hace que el comando falle con código distinto de cero ante respuestas HTTP 4xx o 5xx?
+
+**Respuesta esperada:** -f (o -sf para salida silenciosa con fallo estricto)
+
+</details>
+
+### Tema 3: Evaluación final y transición natural a Microservicios con Spring Boot · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- resumir las decisiones arquitectónicas de `aurora-api` en un `README.md` y ADR corto;
+- identificar qué señales justifican evolucionar de monolito modular a microservicios (equipos independientes, escalado asimétrico, ciclos de despliegue distintos);
+- preparar el salto ordenado al curso de Microservicios Spring Boot;
+
+> **Antes de seguir:** Dominar Spring Boot te da el 80 % de las herramientas necesarias para sistemas distribuidos; el 20 % restante son los retos de red, consistencia eventual y operación multi-servicio.
+
+> **Problema real:** Muchos equipos dividen en 10 microservicios antes de dominar transacciones, Testing, Security y observabilidad en un solo servicio Spring Boot, multiplicando sus fallos por diez.
+
+> **Modelo mental:** Un microservicio bien hecho es una aplicación Spring Boot pequeña y enfocada: ahora que dominas cómo construir una sola API sólida, estás listo para coordinar varias sin caos.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Mono["aurora-api (Monolito modular Spring Boot sólido)"] -->|"Solo cuando escala equipo/carga"| MS["aurora-ms: catalogo + pedidos + pagos + gateway"]
+```
+
+1. **Documentar en `README.md`:** Comandos de arranque (`docker compose up -d`, `./gradlew clean check`, `./gradlew bootRun`) y arquitectura.
+2. **Evaluar si realmente necesitas dividir:** Si un solo equipo mantiene todo y escala bien vertical/horizontalmente, quédate en monolito modular.
+3. **Dar el paso a Microservicios cuando aplica:** Continúa en [Microservicios con Spring Boot](/curso/microservicios/0) para diseñar `aurora-ms` con resiliencia y trazas distribuidas.
+
+#### Glosario del tema
+- **ADR (Architecture Decision Record):** Documento breve que registra el contexto, la decisión técnica tomada y sus compromisos (*trade-offs*).
+- **Escalado asimétrico:** Necesidad de escalar un componente específico (ej. catálogo con 100x lecturas) independientemente de otro (ej. pagos).
+
+</details>
 
 <details>
-<summary>Ver solución comentada</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-Un **smoke test** valida que el contexto completo de Spring Boot arranca, conecta con sus dependencias mínimas y responde correctamente en rutas clave.
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m18` · Archivo `README.md` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m18` · Ejecución: `./gradlew clean check`.
+
+Estructura mínima recomendada para `README.md` en `~/labs/spring-boot/aurora-api/m18`:
+
+```markdown
+# Tienda Aurora API (aurora-api)
+
+## Requisitos
+- JDK 21+ y Docker
+
+## Verificación rápida
+```bash
+./gradlew clean check
+docker build -t aurora-api:1.0 .
+```
+```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m18`:
+
+```bash
+./gradlew clean check
+```
+
+Un `README.md` reproducible con exactamente 2 comandos demuestra madurez de ingeniería frente a cualquier revisor técnico.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Dejar el repositorio sin instrucciones de arranque ni variables de entorno documentadas (`.env.example`).
+
+> **Si algo falla:**
+> - **Un tercero no logra levantar el proyecto:** Prueba clonarlo en una carpeta temporal nueva y seguir únicamente tus propios pasos del `README.md`.
+
+> **Dudas frecuentes:**
+> - *¿Qué sigue ahora?* Puedes continuar con [Microservicios con Spring Boot](/curso/microservicios/0) o profundizar en [Docker](/curso/docker/0) y [Kubernetes](/curso/kubernetes/0).
+
+#### Ejercicio verificable 3
+¿Qué documento corto registra el contexto, la decisión arquitectónica y sus compromisos (*trade-offs*) dentro del repositorio?
+
+**Respuesta esperada:** ADR (Architecture Decision Record)
 
 </details>
 
-**Respuesta esperada:** smoke test
-
-#### En el trabajo
-Un servicio Spring Boot listo para producción no se distingue por cuántas librerías instala, sino por contratos claros, migraciones seguras, timeouts estrictos, métricas accionables y un smoke test automatizado en CI.
-
-</details>
-
-## Construcción guiada del capítulo
-
-### Comprueba lo construido
-
-Al terminar el módulo debes tener tu servicio integrador compilando con pruebas en verde, migraciones Flyway limpias y un smoke reproducible sobre el artefacto `.jar` ejecutable.
+> **Hacia dónde vamos:** ¡Curso completado de cero a experto! Con *API completa aurora-api verificada con ./gradlew check, pruebas Testcontainers, health probes y Dockerfile sin root* terminas **Tienda Aurora API (aurora-api)** en `~/labs/spring-boot/aurora-api`, listo para ejecutar, probar y presentar en entrevistas o proyectos reales.

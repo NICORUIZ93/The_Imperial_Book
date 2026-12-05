@@ -1,5 +1,7 @@
 # Módulo 2: Hooks esenciales
 
+> **De dónde venimos:** En el [Módulo 1: Estado y render](/curso/react/1) cerraste *Formulario controlado con validación en tiempo real basada en useState*. Ahora abres `~/labs/react/m2` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Hooks esenciales**.
+
 ## Aprende construyendo
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `mi-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
@@ -54,6 +56,9 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m2` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m2` tras completar la preparación inicial del capítulo · Ejecución: `npm run dev`.
+
 
 ```jsx
 useEffect(() => {
@@ -159,6 +164,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m2` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m2` · Ejecución: `npm test`.
+
 ```jsx
 import { useEffect, useState } from 'react';
 
@@ -381,6 +389,9 @@ graph TD
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m2` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m2` · Ejecución: `npm run dev`.
+
+
 ```jsx
 const renderCount = useRef(0);
 renderCount.current++; // no causa re-render, a diferencia de useState
@@ -476,6 +487,9 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m2` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m2` · Ejecución: `npm run dev`.
+
 
 ```jsx
 const resultado = useMemo(() => calculoCostoso(datos), [datos]); // memoiza un VALOR
@@ -580,6 +594,9 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m2` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/react/m2` · Ejecución: `npm run dev`.
+
 
 ```jsx
 import { useReducer } from 'react';
@@ -690,6 +707,9 @@ Como **siguiente** paso, lleva lo aprendido al próximo tema y conéctalo con el
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m2` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/react/m2` · Ejecución: `npm run dev`.
+
+
 ```jsx
 import { Component } from "react";
 
@@ -773,6 +793,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m2` · Archivo/entorno terminal en `~/labs/react/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/react/m2` · Ejecución: `npm create vite@8 carrera-react -- --template react`.
+
 ```bash
 npm create vite@8 carrera-react -- --template react
 cd carrera-react
@@ -889,6 +912,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m2` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 7** dentro de `~/labs/react/m2` · Ejecución: `cd academia-react`.
+
+
 ```jsx
 import { useLayoutEffect, useRef, useState } from 'react';
 
@@ -951,3 +977,5 @@ En `Seguimiento`, si cambias la prop `tema` de `'claro'` a `'oscuro'` mientras `
 **Respuesta esperada:** La consola no imprime ni «desconecta» ni una nueva conexión porque el `useEffect` solo depende de `[codigo]`; al cumplirse el siguiente intervalo, `alMensaje` lee el `tema` actualizado y muestra `posición de ENV-42 (tema oscuro)`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Componente con un efecto de suscripción externa correctamente limpiado al desmontar* en `~/labs/react/m2`. En el [Módulo 3: Formularios](/curso/react/3) tomarás exactamente esta base para construir **Formularios y eventos**.

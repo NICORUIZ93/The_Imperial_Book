@@ -1,5 +1,7 @@
 # Módulo 10: Seguridad en Node
 
+> **De dónde venimos:** En el [Módulo 9: Observabilidad](/curso/node/9) cerraste *API con logging estructurado, correlation ID y apagado controlado (graceful shutdown)*. Ahora abres `~/labs/node/m10` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Seguridad en Node**.
+
 ## Aprende construyendo
 
 ### Tema 1: Cabeceras seguras con helmet · Avanzado · 45 min
@@ -50,6 +52,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno terminal en `~/labs/node/m10` · Estado previo: arrancas limpio en `~/labs/node/m10` tras completar la preparación inicial del capítulo · Ejecución: `mkdir practica-cabeceras`.
+
 ```bash
 mkdir practica-cabeceras
 cd practica-cabeceras
@@ -154,6 +159,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno terminal en `~/labs/node/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m10` · Ejecución: `mkdir practica-limite`.
+
 ```bash
 mkdir practica-limite
 cd practica-limite
@@ -260,6 +268,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno terminal en `~/labs/node/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m10` · Ejecución: `mkdir practica-datos-salida`.
+
 ```bash
 mkdir practica-datos-salida
 cd practica-datos-salida
@@ -375,6 +386,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno terminal en `~/labs/node/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m10` · Ejecución: `mkdir practica-owasp-auditoria`.
+
 ```bash
 mkdir practica-owasp-auditoria
 cd practica-owasp-auditoria
@@ -501,6 +515,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno `package-lock.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m10` · Ejecución: `mkdir auditoria-pipeline`.
+
 ```bash
 mkdir auditoria-pipeline
 cd auditoria-pipeline
@@ -689,6 +706,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m10` · Archivo/entorno `leer-envios.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m10` · Ejecución: `cd academia-labs/node/permisos`.
+
+
 ```js
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -765,3 +785,5 @@ En la primera ejecución de `leer-envios.mjs` (solo con `--allow-fs-read`), ¿qu
 **Respuesta esperada:** Lee `datos/envios.csv`, bloquea `/etc/hostname` y la escritura de `datos/reporte.txt` con `ERR_ACCESS_DENIED`, y reporta `false` para `child_process`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *API con rate limiting, cabeceras seguras y validación estricta de entrada* en `~/labs/node/m10`. En el [Módulo 11: Despliegue](/curso/node/11) tomarás exactamente esta base para construir **Despliegue y contenedores**.

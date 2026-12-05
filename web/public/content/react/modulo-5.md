@@ -1,6 +1,8 @@
 # Módulo 5: React Router — navegación
 
 
+> **De dónde venimos:** En el [Módulo 4: Context](/curso/react/4) cerraste *Theme switcher (claro/oscuro) implementado con Context, sin prop drilling*. Ahora abres `~/labs/react/m5` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **React Router — navegación**.
+
 ## Aprende construyendo
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `mi-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
@@ -62,6 +64,9 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m5` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m5` tras completar la preparación inicial del capítulo · Ejecución: `npm install react-router@8`.
+
 
 ```jsx
 const router = createBrowserRouter([
@@ -169,6 +174,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m5` · Archivo/entorno `index.html` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m5` · Ejecución: `npm run dev`.
+
 ```jsx
 {
   path: '/tareas/:id',
@@ -295,6 +303,9 @@ graph LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m5` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m5` · Ejecución: `npm install react-router@8`.
+
+
 ```jsx
 export default function Admin() {
   return <h1>Administración de conductores</h1>;
@@ -366,3 +377,5 @@ En `App`, con `operador = { nombre: 'Ana', rol: 'conductor' }`, ¿qué sucede cu
 **Respuesta esperada:** `RutaProtegida` evalúa `operador.rol === 'supervisor'` como `false` y devuelve `<Navigate to="/" replace />`, redirigiendo a Ana a `/`. Aunque alguien alterara el estado de React en DevTools para forzar el render de `<Admin />`, las API del backend deben verificar el rol en la sesión o token del servidor y rechazar con `403 Forbidden`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación con rutas anidadas, un loader y una ruta protegida probada* en `~/labs/react/m5`. En el [Módulo 6: Data fetching](/curso/react/6) tomarás exactamente esta base para construir **Data fetching moderno**.

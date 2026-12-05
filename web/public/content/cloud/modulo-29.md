@@ -1,23 +1,25 @@
-# Módulo 29: Transferencia de archivos gestionada con Transfer Family
+# Módulo 29: Azure y GCP con Floci
+
+> **De dónde venimos:** En el [Módulo 28: Transfer Family](/curso/cloud/28) cerraste *Un servidor Transfer Family con un usuario, una clave SSH importada, y el ciclo de vida ONLINE/OFFLINE verificado*. Ahora abres `~/labs/cloud/m29` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Azure y GCP con Floci**.
 
 ## Aprende construyendo
 
-### Tema 1: Qué resuelve Transfer Family · Avanzado · 30 min
+### Tema 1: floci-az — Blob Storage, Queue Storage, Table Storage, Cosmos DB, Functions · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: crear un servidor SFTP gestionado en AWS Transfer Family para que un socio logístico externo deposite manifiestos hacia S3 sin operar servidores SSH propios ni exponer credenciales de bucket. Prerrequisitos: Módulo 2 completo.
+Al finalizar este tema podrás: portar la foto de prueba de entrega desde el bucket `pruebas-entrega` (Módulo 2, S3) hacia un contenedor de Azure Blob Storage usando `floci-az`, comparando ambos modelos de almacenamiento de objetos. Prerrequisitos: Módulo 2, `floci-az` corriendo (Módulo 0).
 
-> **Problema real:** Socios logísticos, bancos y ERPs legacy suelen intercambiar archivos exclusivamente por SFTP y no soportan APIs REST de S3 ni firma SigV4; operar instancias EC2 con OpenSSH, sincronización `s3fs`, parches de seguridad y alta disponibilidad genera un punto único de fallo y deuda operativa constante.
+> **Problema real:** Equipos que operan en entornos multi-cloud o migran workloads entre AWS y Azure suelen fallar al asumir que los conceptos de S3 se mapean 1:1 sin jerarquía de cuentas: en Azure, antes de crear contenedores o blobs, todo vive dentro de una Storage Account autenticada mediante Connection String o SAS/Entra ID.
 
-> **Modelo mental:** AWS Transfer Family actúa como una **puerta de protocolo gestionada** (SFTP, FTPS, FTP, AS2) sobre almacenamiento nativo en S3 o EFS: el socio usa un cliente SFTP estándar, mientras el servicio autentica su identidad y traduce lecturas/escrituras de archivos a operaciones S3 usando un rol IAM dedicado.
+> **Modelo mental:** Mientras en AWS S3 el bucket es un espacio de nombres plano y global asociado a tu cuenta, en Azure Blob Storage la jerarquía es `Storage Account -> Container -> Blob`. `floci-az` emula localmente esa jerarquía en el puerto `4577` exponiendo `AZURE_STORAGE_CONNECTION_STRING` para que el CLI oficial `az` funcione sin tocar la nube real.
 
 #### Glosario del tema
-- **`ServerId`:** Identificador único generado por Transfer Family (formato `s-...`) al aprovisionar un servidor gestionado.
-- **Protocolo SFTP gestionado:** Servidor SSH File Transfer Protocol administrado por AWS sin máquinas EC2 visibles ni mantenimiento de sistema operativo.
-- **`EndpointType` (`PUBLIC` / `VPC`):** Define si el servidor expone un endpoint público en Internet o queda restringido dentro de subredes de una VPC.
+- **Storage Account:** Recurso raíz en Azure que agrupa servicios de almacenamiento (Blob, Queue, Table y File) y provee el endpoint y clave en la cadena de conexión.
+- **Container (Azure Blob):** Unidad lógica equivalente a un bucket de S3 donde se organizan los blobs binarios o de texto.
+- **Connection String:** Cadena estructurada (`AccountName`, `AccountKey`, `BlobEndpoint`) utilizada por `az storage` y los SDKs de Azure para autenticar peticiones contra el emulador o servicio real.
 
 </details>
 
@@ -26,48 +28,57 @@ Al finalizar este tema podrás: crear un servidor SFTP gestionado en AWS Transfe
 
 #### Implementación paso a paso
 
-> **Trampa común:** Dejar servidores de Transfer Family en estado `ONLINE` tras terminar pruebas en AWS real (AWS factura por hora cada protocolo habilitado aunque no transfiera archivos), o buscar un parámetro `--server-name` en `create-server` que la API no posee.
-```bash
-# archivo: src/labs/modulo-30/tema-1-por-que-transfer-family.sh — ejecutar con: bash tema-1-por-que-transfer-family.sh
-aws s3 mb s3://demo-intercambio-socios
-aws transfer create-server --protocols SFTP --endpoint-type PUBLIC \
-  --query 'ServerId' --output text
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m29` · Archivo/entorno terminal en `~/labs/cloud/m29` · Estado previo: arrancas limpio en `~/labs/cloud/m29` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo && cd ejemplo && floci az start`.
+
+
+> **Trampa común:** Ejecutar `az storage container create` sin haber evaluado `eval "$(floci az env)"` en la terminal actual; sin `AZURE_STORAGE_CONNECTION_STRING` apuntando al puerto `4577`, el CLI intenta autenticarse contra Azure real o falla pidiendo `--account-name` y sesión activa de `az login`.
+
+```
+AWS                    Azure (floci-az)
+┌──────────────┐      ┌──────────────────┐
+│ S3             │ ──▶  │ Blob Storage        │
+│ SQS            │ ──▶  │ Queue Storage       │
+│ DynamoDB       │ ──▶  │ Cosmos DB           │
+│ Lambda         │ ──▶  │ Azure Functions     │
+└──────────────┘      └──────────────────┘
 ```
 
 ```bash
-aws s3 mb s3://demo-intercambio-socios
-aws transfer create-server --protocols SFTP --endpoint-type PUBLIC --query 'ServerId' --output text
+mkdir ejemplo && cd ejemplo && floci az start
+eval "$(floci az env)"   # exporta AZURE_STORAGE_CONNECTION_STRING (puerto 4577)
+printf 'foto de prueba de la entrega 001\n' > entrega-001.jpg
+```
+
+```bash
+az storage container create --name pruebas-entrega --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
+az storage blob upload --container-name pruebas-entrega --file entrega-001.jpg --name envio-4471/entrega-001.jpg --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
+az storage blob download --container-name pruebas-entrega --name envio-4471/entrega-001.jpg --file descargada-azure.jpg --connection-string "$AZURE_STORAGE_CONNECTION_STRING"
+diff entrega-001.jpg descargada-azure.jpg
 ```
 
 #### Ejercicio verificable 1
-Lista los servidores Transfer Family creados y consulta sus metadatos completos con `describe-server` para comprobar el `ServerId`, `State`, `Protocols` y `EndpointType`.
+Lista los blobs almacenados dentro del contenedor `pruebas-entrega` usando `az storage blob list --container-name pruebas-entrega --connection-string "$AZURE_STORAGE_CONNECTION_STRING" --output table` y verifica la integridad entre `entrega-001.jpg` y `descargada-azure.jpg`.
 
-```bash
-SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
-aws transfer describe-server --server-id "$SERVER_ID" \
-  --query 'Server.{Id:ServerId,Estado:State,Protocolos:Protocols,Endpoint:EndpointType}'
-```
-
-**Respuesta esperada:** `describe-server` devuelve un objeto JSON con `Id` (prefijo `s-...`), `Estado: "ONLINE"`, `Protocolos: ["SFTP"]` y `Endpoint: "PUBLIC"`.
+**Respuesta esperada:** `az storage blob list` muestra el objeto `envio-4471/entrega-001.jpg` con su tamaño en bytes, y `diff entrega-001.jpg descargada-azure.jpg` termina con código de salida `0` (sin diferencias).
 
 </details>
 
-### Tema 2: Ciclo de vida del servidor y modelo de usuarios · Avanzado · 30 min
+### Tema 2: floci-gcp — Cloud Storage, Pub/Sub, Firestore, Cloud Functions · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: administrar el ciclo de vida de un servidor etiquetado (`demo-transfer`), dar de alta al usuario `socio-logistico` con su directorio S3 restringido y comprobar las transiciones de estado al detener el servidor. Prerrequisitos: Tema 1 de este módulo.
+Al finalizar este tema podrás: modelar el mismo comando "confirmar entrega" de `DeliveryCommands` (Módulo 3, SQS) como un topic y suscripción de Google Cloud Pub/Sub usando `floci-gcp`. Prerrequisitos: Módulo 3, `floci-gcp` corriendo (Módulo 0).
 
-> **Problema real:** Compartir una sola cuenta SFTP entre distintos socios impide auditar qué tercero subió cada manifiesto o aislar sus carpetas en S3; además, intentar destruir infraestructura mientras un servidor sigue `ONLINE` provoca errores en despliegues y scripts de limpieza.
+> **Problema real:** Al migrar mensajería de AWS SQS hacia GCP Pub/Sub, muchos desarrolladores publican mensajes en el topic esperando que queden guardados para leerlos luego y descubren que se perdieron: en Pub/Sub, si un mensaje se publica antes de crear la suscripción, no se almacena para futuros suscriptores.
 
-> **Modelo mental:** Cada servidor Transfer Family se localiza por `ServerId` o etiqueta `Name`, sigue un ciclo de vida explícito (`ONLINE ↔ OFFLINE`), y cada usuario creado en él asocia un `UserName`, un `HomeDirectory` en S3 y un rol IAM (`--role`) que acota los permisos efectivos de ese socio.
+> **Modelo mental:** A diferencia de SQS (donde produces y consumes directamente sobre una cola), Pub/Sub separa el canal de entrada (**Topic**, donde publican los productores) de los buzones de salida (**Subscriptions**, donde cada consumidor lee una copia independiente del flujo). Solo los mensajes publicados *después* de existir la suscripción se encolan en ella.
 
 #### Glosario del tema
-- **`HomeDirectory`:** Ruta base dentro de S3 (`/bucket/carpeta`) en la que queda enjaulado el usuario al conectarse por SFTP.
-- **Ciclo de vida (`ONLINE` / `OFFLINE`):** Estados operativos controlados con `start-server` y `stop-server` que gobiernan disponibilidad y operaciones permitidas como el borrado.
-- **Rol IAM de usuario Transfer:** Rol asumido por el servicio cuando ese usuario específico lee o escribe objetos en el bucket S3 destino.
+- **Pub/Sub Topic:** Recurso nombrado donde los publicadores envían mensajes sin conocer cuántos ni qué consumidores los leerán.
+- **Subscription:** Entidad vinculada a un Topic que retiene y entrega copias de los mensajes publicados a un consumidor específico (modelo Pull o Push).
+- **Ack (`--auto-ack`):** Confirmación al broker de que el suscriptor procesó el mensaje correctamente para que no sea reentregado tras vencer el `ackDeadline`.
 
 </details>
 
@@ -76,57 +87,60 @@ Al finalizar este tema podrás: administrar el ciclo de vida de un servidor etiq
 
 #### Implementación paso a paso
 
-> **Trampa común:** Intentar ejecutar `delete-server` sobre un servidor en estado `ONLINE` o antes de detenerlo (o dejar usuarios huérfanos en flujos estrictos), u olvidar etiquetar el servidor con `--tags Key=Name,Value=demo-transfer` y luego no poder distinguir múltiples `ServerId` generados en pruebas sucesivas.
-```bash
-# archivo: src/labs/modulo-30/tema-2-ciclo-de-vida.sh — ejecutar con: bash tema-2-ciclo-de-vida.sh
-# Etiqueta el servidor: Transfer Family no tiene un campo "nombre", así que
-# la etiqueta Name es lo que te permite volver a encontrarlo en otro tema.
-SERVER_ID=$(aws transfer create-server --protocols SFTP --endpoint-type PUBLIC \
-  --tags Key=Name,Value=demo-transfer --query 'ServerId' --output text)
-aws transfer create-user --server-id "$SERVER_ID" --user-name socio-logistico \
-  --role arn:aws:iam::000000000000:role/transfer-role --home-directory /uploads
-aws transfer stop-server --server-id "$SERVER_ID"
-aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.State'
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m29` · Archivo/entorno terminal en `~/labs/cloud/m29` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m29` · Ejecución: `mkdir ejemplo && cd ejemplo && floci gcp start`.
+
+
+> **Trampa común:** Publicar el mensaje con `gcloud pubsub topics publish` antes de ejecutar `gcloud pubsub subscriptions create`, u olvidar `export PUBSUB_EMULATOR_HOST=localhost:4588`: en el primer caso el mensaje se descarta porque no había suscriptores registrados; en el segundo, `gcloud` intenta conectarse a los servidores reales de Google Cloud y falla por falta de credenciales o proyecto.
+
+```
+AWS                    GCP (floci-gcp)
+┌──────────────┐      ┌──────────────────┐
+│ S3             │ ──▶  │ Cloud Storage       │
+│ SQS            │ ~~▶  │ Pub/Sub (más parecido│
+│                │      │  a un patrón fan-out) │
+│ DynamoDB       │ ──▶  │ Firestore           │
+│ Lambda         │ ──▶  │ Cloud Functions     │
+└──────────────┘      └──────────────────┘
 ```
 
 ```bash
-SERVER_ID=$(aws transfer create-server --protocols SFTP --endpoint-type PUBLIC \
-  --tags Key=Name,Value=demo-transfer --query 'ServerId' --output text)
-aws transfer create-user --server-id "$SERVER_ID" --user-name socio-logistico \
-  --role arn:aws:iam::000000000000:role/transfer-role --home-directory /uploads
-aws transfer stop-server --server-id "$SERVER_ID"
-aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.State'
+mkdir ejemplo && cd ejemplo && floci gcp start
+export PUBSUB_EMULATOR_HOST=localhost:4588   # Pub/Sub de floci-gcp
+```
+
+```bash
+gcloud pubsub topics create delivery-commands --project floci-local
+gcloud pubsub subscriptions create delivery-commands-sub --topic delivery-commands --project floci-local
+gcloud pubsub topics publish delivery-commands --message '{"shipmentId":"env-4471","recipientPin":"837201"}' --project floci-local
+gcloud pubsub subscriptions pull delivery-commands-sub --auto-ack --project floci-local
 ```
 
 #### Ejercicio verificable 2
-Lista los usuarios registrados en el servidor `SERVER_ID`, comprueba que su estado pasó a `OFFLINE` tras `stop-server`, y reactívalo con `start-server` verificando nuevamente su estado.
+Crea una segunda suscripción `delivery-commands-audit` sobre el mismo topic `delivery-commands`, publica un nuevo mensaje `{"shipmentId":"env-4472","recipientPin":"119900"}` y ejecuta `pull` en ambas suscripciones (`delivery-commands-sub` y `delivery-commands-audit`).
 
-```bash
-aws transfer list-users --server-id "$SERVER_ID" --query 'Users[].{Usuario:UserName,Directorio:HomeDirectory}'
-aws transfer start-server --server-id "$SERVER_ID"
-aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.State' --output text
-```
-
-**Respuesta esperada:** `list-users` muestra `Usuario: "socio-logistico"` con `Directorio: "/uploads"`, y tras `start-server` la consulta `describe-server` vuelve a reportar `ONLINE` (o estado de arranque activo).
+**Respuesta esperada:** Ambas suscripciones devuelven el mensaje `{"shipmentId":"env-4472","recipientPin":"119900"}` de manera independiente, demostrando la entrega fan-out nativa de Pub/Sub frente al consumo competidor de una cola SQS única.
 
 </details>
 
-### Tema 3: Claves públicas SSH y autenticación de usuarios · Avanzado · 30 min
+### Tema 3: Comparativa AWS vs Azure vs GCP por categoría de servicio · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al finalizar este tema podrás: generar un par de claves SSH, importar la clave pública real al usuario `socio-logistico` (Tema 2) y verificar su registro para habilitar autenticación sin contraseñas. Prerrequisitos: Tema 2 de este módulo.
+Al finalizar este tema podrás: comprobar en vivo una diferencia arquitectónica real —no solo de nombres— entre SQS y GCP Pub/Sub usando los mismos flujos de RutaFlow construidos en los Temas 1 y 2. Prerrequisitos: Temas 1-2 de este módulo.
 
-> **Problema real:** Entregar contraseñas SFTP estáticas por correo a proveedores externos facilita filtraciones, reutilización de credenciales y rotación traumática cada vez que cambia el equipo técnico del socio.
+> **Problema real:** Las tablas de "equivalencias multi-cloud" suelen inducir errores costosos de diseño: sustituir SQS por Pub/Sub pensando que ambos garantizan cola punto-a-punto o asumir que DynamoDB y Firestore comparten el mismo modelo de particionamiento provoca mensajes duplicados o consultas imposibles al portar un sistema.
 
-> **Modelo mental:** Transfer Family implementa autenticación asimétrica por clave pública SSH gestionada por usuario: el socio conserva su **clave privada** de forma exclusiva y entrega únicamente la **clave pública (`.pub`)**, que se registra con `import-ssh-public-key` generando un `SshPublicKeyId` para permitir múltiples claves simultáneas y rotación sin corte de servicio.
+> **Modelo mental:** La equivalencia entre proveedores es alta en almacenamiento de objetos (S3 / Blob / Cloud Storage) y funciones serverless, pero diverge en mensajería y bases NoSQL: Pub/Sub combina publicación/suscripción con ordenamiento opcional por `ordering-key`, mientras SQS es una cola pura donde un solo consumidor retira cada mensaje (a menos que se combine con SNS).
 
 #### Glosario del tema
-- **Clave pública SSH (`.pub`):** Mitad pública no secreta de un par criptográfico RSA o Ed25519 registrada en el servidor para verificar la firma del cliente.
-- **`import-ssh-public-key`:** Operación de Transfer Family que asocia una clave pública a un usuario concreto y devuelve un `SshPublicKeyId`.
-- **Rotación sin tiempo muerto:** Capacidad de mantener dos claves públicas activas en un mismo usuario mientras el socio migra de la antigua a la nueva antes de revocar la primera.
+- **Fan-out nativo:** Capacidad de un servicio de mensajería para replicar cada mensaje entrante hacia múltiples suscripciones independientes sin componente intermedio adicional.
+- **Ordering key:** Clave en GCP Pub/Sub (`--ordering-key`) que garantiza entrega en orden para mensajes que comparten el mismo identificador (como un `shipmentId`).
+- **Modelo multi-modelo vs clave-valor:** Diferencia entre bases NoSQL como Cosmos DB (múltiples APIs/modelos), DynamoDB (clave de partición/orden explícita) y Firestore (colecciones y documentos jerárquicos).
+
+#### REGLA PRÁCTICA
+No asumas que un servicio "equivalente" en otra nube se comporta igual: S3/Blob Storage/Cloud Storage son casi intercambiables, pero SQS es una cola simple mientras que Pub/Sub hace fan-out nativo a varios suscriptores — verifica siempre el comportamiento real, no solo el nombre de la categoría.
 
 </details>
 
@@ -135,105 +149,66 @@ Al finalizar este tema podrás: generar un par de claves SSH, importar la clave 
 
 #### Implementación paso a paso
 
-> **Trampa común:** Pasar el archivo de clave **privada** (`/tmp/clave-socio`) en lugar de la clave **pública** (`/tmp/clave-socio.pub`) en `--ssh-public-key-body` (exponiendo el secreto y fallando la validación de formato OpenSSH), o incluir saltos de línea extra que rompan el parsing de la clave pública.
-```bash
-# archivo: src/labs/modulo-30/tema-3-clave-ssh.sh — ejecutar con: bash tema-3-clave-ssh.sh
-# Si tienes varios servidores, filtra por la etiqueta Name=demo-transfer
-# con `list-tags-for-resource`; aquí asumimos uno solo para simplificar.
-SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
-ssh-keygen -t rsa -f /tmp/clave-socio -N "" -q
-aws transfer import-ssh-public-key --server-id "$SERVER_ID" --user-name socio-logistico \
-  --ssh-public-key-body "$(cat /tmp/clave-socio.pub)"
-aws transfer describe-user --server-id "$SERVER_ID" --user-name socio-logistico --query 'User.SshPublicKeys'
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m29` · Archivo/entorno terminal en `~/labs/cloud/m29` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m29` · Ejecución: `mkdir ejemplo && cd ejemplo && floci gcp start`.
+
+
+> **Trampa común:** Usar `--ordering-key` al publicar en una suscripción creada sin ordenamiento habilitado (`--enable-message-ordering`), o asumir que `ordering-key` ordena globalmente todo el topic: el orden se garantiza únicamente por clave y requiere que la suscripción esté configurada explícitamente para respetarlo.
+
+```
+Categoría          AWS              Azure               GCP
+────────────────────────────────────────────────────────────────
+Almacenamiento      S3               Blob Storage         Cloud Storage
+                     (equivalencia funcional muy directa entre los tres)
+
+Mensajería           SQS              Queue Storage        Pub/Sub
+                     (cola simple)    (más básico)          (fan-out nativo,
+                                                              distinto de SQS)
+
+Base de datos        DynamoDB         Cosmos DB            Firestore
+NoSQL                (esquema de      (multi-modelo,       (sin esquema de
+                      clave explícito) más flexible)        clave, más simple)
+
+Serverless           Lambda           Azure Functions      Cloud Functions
+                     (muy similares entre los tres en propuesta de valor central)
 ```
 
 ```bash
-mkdir ejemplo && cd ejemplo && floci start
+mkdir ejemplo && cd ejemplo && floci gcp start
+export PUBSUB_EMULATOR_HOST=localhost:4588
 ```
 
 ```bash
-SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
-ssh-keygen -t rsa -f /tmp/clave-socio -N "" -q
-aws transfer import-ssh-public-key --server-id "$SERVER_ID" --user-name socio-logistico \
-  --ssh-public-key-body "$(cat /tmp/clave-socio.pub)"
-aws transfer describe-user --server-id "$SERVER_ID" --user-name socio-logistico --query 'User.SshPublicKeys'
+gcloud pubsub topics publish delivery-commands --message '{"shipmentId":"env-5002","sequence":1}' --ordering-key env-5002 --project floci-local
 ```
 
 #### Ejercicio verificable 3
-Inspecciona el usuario `socio-logistico` filtrando su nombre, directorio base y la cantidad y prefijo de sus claves públicas SSH registradas.
+Publica dos mensajes consecutivos con `--ordering-key env-5002` (`sequence:1` y `sequence:2`) en `delivery-commands`, y haz `pull` sobre `delivery-commands-sub` para verificar cómo llegan los mensajes y si contienen el atributo `ORDERING_KEY`.
 
-```bash
-SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
-aws transfer describe-user --server-id "$SERVER_ID" --user-name socio-logistico \
-  --query 'User.{Usuario:UserName,Directorio:HomeDirectory,TotalClaves:length(SshPublicKeys),Ids:SshPublicKeys[].SshPublicKeyId}'
-```
-
-**Respuesta esperada:** La respuesta JSON confirma `Usuario: "socio-logistico"`, `Directorio: "/uploads"`, `TotalClaves: 1` (o mayor si repetiste la importación) y un arreglo `Ids` con al menos un identificador `key-...`.
+**Respuesta esperada:** `gcloud pubsub subscriptions pull delivery-commands-sub --auto-ack --project floci-local --limit=2` muestra ambos mensajes preservando el valor `env-5002` en la columna `ORDERING_KEY` y los payloads con `sequence:1` y `sequence:2`.
 
 </details>
 
-### Tema 4: Los límites de la Fase 1 — plano de gestión completo, plano de datos pendiente · Avanzado · 30 min
+#### Laboratorio 8.1 — Azure: Blob Storage y Queue Storage (equivalente a S3 + SQS)
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás: comprobar en vivo, mediante un intento de conexión SFTP contra `demo-transfer`, dónde termina el plano de gestión implementado en Floci y qué parte corresponde al plano de datos pendiente. Prerrequisitos: Temas 1-3 de este módulo.
-
-> **Problema real:** Dar por sentado que la respuesta exitosa de las APIs de aprovisionamiento en un emulador garantiza también la existencia del socket de red real (como el puerto 22 SFTP) lleva a diseñar pruebas de integración end-to-end que fallan por suposiciones no verificadas de paridad.
-
-> **Modelo mental:** Todo servicio gestionado separa dos planos: el **plano de control/gestión** (APIs REST/CLI para definir servidores, usuarios, roles y claves SSH) y el **plano de datos** (el daemon de red SFTP que acepta conexiones TCP/22 y escribe bytes en S3); la Fase 1 de Transfer Family en Floci cubre el plano de control completo mientras el plano de datos permanece pendiente.
-
-#### Glosario del tema
-- **Plano de gestión (*Control Plane*):** Conjunto de APIs administrativas (`create-server`, `create-user`, `import-ssh-public-key`) que modelan configuración y estado del servicio.
-- **Plano de datos (*Data Plane*):** Capa de ejecución y red que recibe conexiones reales de clientes (sesiones SFTP sobre TCP/22) y transfiere archivos hacia el almacenamiento.
-- **Límite documentado de paridad:** Frontera explícita entre capacidades ya emuladas en Floci y funciones aún no implementadas que deben validarse en AWS real o contenedores auxiliares.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-> **Trampa común:** Configurar pipelines automatizados esperando que `sftp -i /tmp/clave-socio socio-logistico@localhost` complete una transferencia de archivos contra Floci Fase 1, en lugar de usar Floci para validar IaC/gestión de usuarios y probar la transferencia SFTP real contra un servidor OpenSSH de pruebas o AWS Transfer Family.
-```bash
-# archivo: src/labs/modulo-30/tema-4-limites-fase-1.sh — ejecutar con: bash tema-4-limites-fase-1.sh
-SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
-aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.{Estado:State,Protocolos:Protocols}'
-sftp -i /tmp/clave-socio socio-logistico@localhost 2>&1 | head -3 || true
-```
+Prueba localmente con **Azurite** en Docker los comandos homólogos en Azure CLI (`az`):
 
 ```bash
-mkdir ejemplo && cd ejemplo && floci start
+docker run -d --name azurite-local -p 10000:10000 -p 10001:10001 mcr.microsoft.com/azure-storage/azurite
+export AZURE_STORAGE_CONNECTION_STRING="DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;QueueEndpoint=http://127.0.0.1:10001/devstoreaccount1;"
+az storage container create --name evidencias
+az storage queue create --name entregas-pendientes
 ```
+
+#### Laboratorio 8.2 — GCP: Cloud Storage y Pub/Sub (equivalente a S3 + SNS/SQS)
+
+Comprueba el flujo publicar/suscribir con el emulador oficial de Pub/Sub en Docker:
 
 ```bash
-SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
-aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.{Estado:State,Protocolos:Protocols}'
+gcloud config configurations list
+gcloud pubsub topics create entregas-creadas
+gcloud pubsub subscriptions create sub-notificaciones --topic=entregas-creadas
+gcloud pubsub topics publish entregas-creadas --message='{"envioId":"RF-801"}'
+gcloud pubsub subscriptions pull sub-notificaciones --auto-ack
 ```
 
-#### Ejercicio verificable 4
-Ejecuta una comprobación combinada que consulte el estado del servidor en el plano de gestión y pruebe una conexión SSH/SFTP con timeout de 2 segundos hacia `localhost` para evidenciar la frontera entre ambos planos.
-
-```bash
-SERVER_ID=$(aws transfer list-servers --query 'Servers[0].ServerId' --output text)
-aws transfer describe-server --server-id "$SERVER_ID" --query 'Server.{Id:ServerId,Estado:State,Protocolos:Protocols}'
-sftp -o ConnectTimeout=2 -o BatchMode=yes -i /tmp/clave-socio socio-logistico@localhost 2>&1 || echo "Plano de datos SFTP no expuesto en Fase 1"
-```
-
-**Respuesta esperada:** `describe-server` responde correctamente desde el plano de gestión con `"Estado": "ONLINE"` y `"Protocolos": ["SFTP"]`, mientras que el cliente `sftp` falla al conectar al puerto 22 local y dispara el mensaje de confirmación del límite de Fase 1.
-
-</details>
-
-#### Laboratorio 30.1 — Alta de usuario SFTP con clave pública SSH y carpeta restringida
-
-Crea el usuario en AWS Transfer Family restringido a su directorio S3 (`HomeDirectory`) y adjunta únicamente la clave pública SSH (nunca la privada):
-
-```bash
-aws transfer create-user --server-id "$SERVER_ID" \
-  --user-name socio-logistica \
-  --role arn:aws:iam::000000000000:role/transfer-s3-socio \
-  --home-directory /rutaflow-intercambio/socio-logistica \
-  --ssh-public-key-body "$(cat ~/.ssh/id_ed25519.pub)"
-```
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *El mismo archivo subido y recuperado en Blob Storage (Azure) y Cloud Storage (GCP), documentado en una tabla comparativa* en `~/labs/cloud/m29`. En el [Módulo 30: FinOps y gobierno](/curso/cloud/30) tomarás exactamente esta base para construir **FinOps y gobierno de cuenta — Cost Explorer, Pricing, BCM Data Exports, Resource Groups Tagging y STS**.

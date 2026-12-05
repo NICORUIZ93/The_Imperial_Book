@@ -1,37 +1,44 @@
-# Módulo 1: Consultas avanzadas: JOINs, CTEs y funciones de ventana
+# Módulo 1: Consultas esenciales, NULL sin errores y modificación segura
 
-> Pasa de consultas básicas a analítica precisa en SQL: domina `JOIN`s sin multiplicación accidental de filas, estructura lógica con `WITH` y calcula métricas por partición sin perder detalle con funciones de ventana.
+> **Tu punto de partida real:** Ya sabes crear tablas e insertar filas en SQL. En este módulo aprenderás a filtrar exactamente los registros que necesitas, ordenar y paginar resultados, dominar la lógica trivaluada de `NULL` y modificar o borrar datos sin destruir toda la tabla.
+
+> **De dónde venimos:** En el [Módulo 0: Tablas y primeros SELECT](/curso/sql/0) cerraste *Script tienda.sql puro ejecutable en sqlite3 con esquema tipado y consultas iniciales*. Ahora abres `~/labs/sql/m1` dentro del proyecto **Base de datos de Tienda Aurora** para dar el siguiente paso lógico: **Consultas esenciales, NULL sin errores y modificación segura**.
 
 ## Aprende construyendo
 
-### Tema 1: `INNER`/`LEFT JOIN` y prevención de explosión cartesiana · Intermedio · 35 min
+### Tema 1: Filtrado con `WHERE`, operadores lógicos y `LIKE` · Básico · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- elegir entre `INNER JOIN`, `LEFT JOIN` y `EXISTS` según la cardinalidad real;
-- detectar cuándo un filtro en `WHERE` convierte silenciosamente un `LEFT JOIN` en `INNER JOIN`;
-- evitar la multiplicación accidental de filas al unir dos relaciones 1:N.
+- filtrar filas por condiciones numéricas, rangos (`BETWEEN`) y conjuntos (`IN`);
+- combinar `AND` y `OR` usando paréntesis explícitos sin errores de precedencia;
+- buscar patrones de texto con `LIKE` y ordenar/paginar resultados con `ORDER BY` + `LIMIT`.
 
-> **Problema real:** necesitas listar todos los repartidores junto con sus entregas del día de hoy (`LEFT JOIN`); pones `WHERE e.fecha = CURRENT_DATE` al final y de pronto desaparecen todos los repartidores que aún no tuvieron entregas hoy.
+> **Antes de seguir:** En `SELECT ... FROM ... WHERE ... ORDER BY ... LIMIT ...`, el motor **primero** filtra qué filas cumplen el `WHERE`, luego las ordena con `ORDER BY` y al final recorta cuántas devuelve con `LIMIT`.
 
-> **Modelo mental:** en un `LEFT JOIN`, el motor primero conserva cada fila de la tabla izquierda emparejando `NULL` cuando no hay coincidencia a la derecha; si pones condiciones de la tabla derecha en el `WHERE` final, el `WHERE` descarta los `NULL` después de unir. Las condiciones sobre la tabla opcional van dentro del `ON`.
+> **Problema real:** Buscas clientes de Madrid o Barcelona cuyo plan esté activo: escribes `WHERE ciudad = 'Madrid' OR ciudad = 'Barcelona' AND activo = 1` sin paréntesis; SQL evalúa el `AND` primero y te devuelve clientes inactivos de Madrid.
+
+> **Modelo mental:** `AND` ata más fuerte que `OR` (igual que `*` ata más fuerte que `+` en matemáticas). Siempre que mezcles `AND` y `OR` en un `WHERE`, rodea el bloque `OR` entre paréntesis: `(ciudad = 'Madrid' OR ciudad = 'Barcelona') AND activo = 1`.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  R["Repartidores (izquierda)"] -->|"ON r.id = e.repartidor_id AND e.fecha = hoy"| Keep["Conserva repartidores sin entregas (NULL)"]
-  R -->|"Filtro puesto en WHERE e.fecha = hoy"| Drop["Descarta NULL: equivale a INNER JOIN"]
+  From["1. FROM tabla (todas las filas)"] --> Where["2. WHERE (descarta filas falsas)"]
+  Where --> Order["3. ORDER BY col DESC (ordena)"]
+  Order --> Limit["4. LIMIT n OFFSET m (recorta página)"]
 ```
 
-Partiendo de la tabla izquierda `repartidores`, el lugar donde colocas el filtro temporal `e.fecha = hoy` cambia por completo el resultado de un `LEFT JOIN`. Si lo incluyes dentro de la cláusula `ON`, el motor filtra `entregas` durante el emparejamiento y conserva con `NULL` a los repartidores sin entregas hoy (que `COUNT(e.id)` contará como `0`). En cambio, mover `e.fecha = hoy` al `WHERE` se evalúa después de unir y descarta todos los `NULL`, degradando silenciosamente la consulta a un `INNER JOIN` que oculta a quienes no registraron actividad.
+1. **Evaluación fila por fila:** El motor revisa la condición de `WHERE` en cada fila y descarta las que no cumplen antes de ordenar.
+2. **Atajos legibles:** `col IN ('A', 'B')` evita cadenas repetitivas de `OR`; `BETWEEN 1000 AND 5000` incluye ambos extremos.
+3. **Orden estable:** Siempre incluye una columna única (como `id`) como desempate en `ORDER BY` si vas a paginar con `LIMIT`/`OFFSET`, para no repetir ni saltar filas.
 
 #### Glosario del tema
-- **Cardinalidad (1:N vs N:M):** relación cuantitativa entre filas de dos tablas; unir dos tablas 1:N distintas antes de agregar multiplica filas erróneamente.
-- **`LEFT JOIN ... ON`:** conserva todas las filas de la izquierda aplicando las condiciones del lado derecho durante el emparejamiento, antes de filtrar resultados globales.
+- **Predicado (`WHERE`):** Condición lógica evaluada sobre cada fila para decidir si entra en el resultado.
+- **Comodines de `LIKE`:** `%` coincide con cualquier secuencia de 0 o más caracteres; `_` coincide con exactamente 1 carácter.
 
 </details>
 
@@ -39,60 +46,69 @@ Partiendo de la tabla izquierda `repartidores`, el lugar donde colocas el filtro
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Ejecuta este ejemplo en PostgreSQL comparando dónde colocar el filtro temporal en un `LEFT JOIN`:
+
+> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m1` · Archivo/entorno `consulta.sql` · Estado previo: arrancas limpio en `~/labs/sql/m1` tras completar la preparación inicial del capítulo · Ejecución: `sqlite3 ~/labs/sql/m1/aurora.db < consulta.sql`.
+
+Sobre `tienda.db`, filtra productos con stock disponible entre $30 y $150 USD ordenados del más caro al más barato:
 
 ```sql
-CREATE TEMP TABLE repartidores (id INT PRIMARY KEY, nombre TEXT NOT NULL);
-CREATE TEMP TABLE entregas (id INT PRIMARY KEY, repartidor_id INT REFERENCES repartidores(id), estado TEXT, fecha DATE);
-
-INSERT INTO repartidores VALUES (1, 'Ana'), (2, 'Luis');
-INSERT INTO entregas VALUES (10, 1, 'ENTREGADO', CURRENT_DATE), (11, 2, 'ENTREGADO', CURRENT_DATE - 1);
-
--- CORRECTO: Luis aparece con 0 entregas hoy
-SELECT r.nombre, COUNT(e.id) AS entregas_hoy
-FROM repartidores r
-LEFT JOIN entregas e
-  ON e.repartidor_id = r.id AND e.fecha = CURRENT_DATE
-GROUP BY r.id, r.nombre
-ORDER BY r.id;
+SELECT sku, nombre, ROUND(precio_centavos / 100.0, 2) AS precio_usd, stock
+FROM productos
+WHERE stock > 0
+  AND (precio_centavos BETWEEN 3000 AND 15000 OR sku LIKE 'MON-%')
+ORDER BY precio_centavos DESC, id ASC
+LIMIT 5;
 ```
 
-> **Trampa común:** usar `COUNT(*)` junto con `LEFT JOIN` cuenta `1` aunque la fila derecha sea `NULL`. Usa siempre `COUNT(e.id)` sobre una columna no nula de la tabla derecha para obtener `0` real.
+> **Salida esperada:** Lista primero el Monitor (`299.0`, por cumplir `sku LIKE 'MON-%'`), luego Teclado (`89.9`) y Ratón (`34.5`).
+
+> **Trampa común:** Usar `LIKE '%texto%'` sobre columnas enormes esperando instantaneidad, o usar `OFFSET` muy altos (ej. `OFFSET 100000`) para paginar en producción (el motor lee y descarta las 100 000 filas anteriores cada vez; para listas gigantes se usa *keyset pagination*: `WHERE id > ultimo_visto LIMIT 20`).
+
+> **Si algo falla:**
+> - **En PostgreSQL `LIKE` distingue mayúsculas de minúsculas:** Si buscas `'teclado'` contra `'Teclado'`, en PostgreSQL usa `ILIKE` (en SQLite `LIKE` es insensible a mayúsculas por defecto solo para letras ASCII).
+
+> **Dudas frecuentes:**
+> - *¿Qué orden sigue `ORDER BY` si no escribo `ASC` ni `DESC`?* Por defecto ordena de menor a mayor (`ASC`).
 
 #### Ejercicio verificable 1
-Al usar `LEFT JOIN repartidores r ON ...` junto a `GROUP BY r.id`, ¿qué expresión devuelve `0` para un repartidor sin entregas en lugar de `1`?
+En SQL, ¿qué operador tiene mayor precedencia al evaluarse en un `WHERE` sin paréntesis: `AND` u `OR`?
 
-**Respuesta esperada:** COUNT(e.id)|COUNT(id)
+**Respuesta esperada:** AND
 </details>
 
-### Tema 2: CTEs (`WITH`) y funciones de ventana (`OVER`, `PARTITION BY`) · Intermedio · 40 min
+### Tema 2: El misterio de `NULL`, `IS NULL` y `COALESCE` · Básico · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- encadenar transformaciones legibles con Expresiones de Tabla Común (`WITH`);
-- calcular rankings (`ROW_NUMBER`, `DENSE_RANK`) y totales acumulados con `OVER (PARTITION BY ... ORDER BY ...)`;
-- distinguir cuándo usar `GROUP BY` frente a una ventana que preserva cada fila.
+- entender por qué `NULL` significa *"dato desconocido o ausente"* y **no** equivale a `0` ni a `''`;
+- filtrar ausencias correctamente usando `IS NULL` / `IS NOT NULL` en vez de `= NULL`;
+- reemplazar valores ausentes de forma segura usando `COALESCE(valor, respaldo)`.
 
-> **Problema real:** quieres mostrar cada envío individual junto al peso promedio de su ruta y el puesto que ocupa por peso dentro de esa ruta; con `GROUP BY` colapsarías los envíos individuales y perderías el detalle fila por fila.
+> **Antes de seguir:** En programación normal una comparación solo da `true` o `false`. En SQL existe lógica de **tres estados**: `TRUE`, `FALSE` y **`UNKNOWN`**.
 
-> **Modelo mental:** `GROUP BY` comprime muchas filas en un solo resumen como cerrar un expediente; una función de ventana abre una ventanita alrededor de cada fila, mira a sus vecinas de la misma partición, anota el cálculo y deja intacta la fila original.
+> **Problema real:** Un filtro busca pedidos pendientes usando `WHERE fecha_envio = NULL` o `WHERE descuento <> 10`; ambos devuelven cero filas para los pedidos que tienen `NULL`, ocultando pedidos sin enviar en el reporte diario.
+
+> **Modelo mental:** Imagina que `NULL` es una **caja cerrada cuyo contenido desconoces**. Si preguntas *"¿lo de la caja A es igual a 10?"*, la respuesta no es sí ni no: es **"no lo sé" (`UNKNOWN`)**. Y `WHERE` solo deja pasar filas cuya condición sea `TRUE` (ni `FALSE` ni `UNKNOWN` pasan).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Rows["Filas de entregas"] -->|"GROUP BY zona"| Collapsed["1 fila por zona (pierde detalle)"]
-  Rows -->|"OVER (PARTITION BY zona ORDER BY peso DESC)"| Windowed["Conserva cada entrega + ranking y acumulado"]
+  Cmp1["col = NULL o col != 10 (cuando es NULL)"] --> Unk["Resultado: UNKNOWN"]
+  Unk -->|"WHERE descarta UNKNOWN"| Empty["Fila omitida silenciosamente"]
+  Cmp2["col IS NULL"] --> True["Resultado: TRUE -> Fila incluida"]
 ```
 
-Sobre un mismo conjunto de filas de entregas, `GROUP BY zona` y una función de ventana toman caminos opuestos en cuanto a granularidad. `GROUP BY` colapsa todas las entregas de cada zona en una sola fila resumida, perdiendo el detalle individual de cada envío. Con `OVER (PARTITION BY zona ORDER BY peso DESC)`, el motor agrupa lógicamente por zona y ordena por peso para calcular `DENSE_RANK()`, `SUM()` acumulado o `LAG()` **sin eliminar ninguna fila**; luego puedes envolver ese resultado en una CTE (`WITH`) para filtrar el top por zona.
+1. **Comparación estándar (`=`, `<>`):** Cualquier operación matemática o comparación que involucre un `NULL` (como `5 + NULL` o `NULL = NULL`) produce `NULL`/`UNKNOWN`.
+2. **Operador específico (`IS NULL` / `IS NOT NULL`):** Es la única forma fiable de preguntar si una casilla está vacía.
+3. **Valor por defecto (`COALESCE(a, b, 0)`):** Recorre los argumentos de izquierda a derecha y devuelve el primero que **no** sea `NULL`.
 
 #### Glosario del tema
-- **CTE (*Common Table Expression*):** consulta temporal con nombre definida mediante `WITH ... AS (...)` válida únicamente dentro de la sentencia SQL actual.
-- **Función de ventana:** cálculo (`ROW_NUMBER()`, `SUM() OVER (...)`, `LAG()`) evaluado sobre un subconjunto lógico de filas definido por `PARTITION BY` y ordenado por `ORDER BY`.
+- **`NULL`:** Marcador especial que representa ausencia de valor o valor desconocido (distinto de cero o texto vacío `''`).
+- **`COALESCE`:** Función SQL estándar que devuelve el primer valor no nulo de una lista de expresiones.
 
 </details>
 
@@ -100,37 +116,137 @@ Sobre un mismo conjunto de filas de entregas, `GROUP BY zona` y una función de 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Calcula con una ventana el ranking por zona y la diferencia respecto al envío inmediatamente anterior usando `LAG()`:
+
+> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m1` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/sql/m1` · Ejecución: `sqlite3 ~/labs/sql/m1/aurora.db < consulta.sql`.
+
+Crea una tabla de `pedidos` con campo opcional `descuento_pct` (`NULL` si no aplicó cupón) y comprueba la diferencia entre `= NULL`, `IS NULL` y `COALESCE`:
 
 ```sql
-WITH metricas AS (
-  SELECT
-    id,
-    zona,
-    peso_kg,
-    DENSE_RANK() OVER (PARTITION BY zona ORDER BY peso_kg DESC) AS puesto_zona,
-    SUM(peso_kg) OVER (PARTITION BY zona ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS peso_acumulado,
-    peso_kg - LAG(peso_kg) OVER (PARTITION BY zona ORDER BY id) AS delta_anterior
-  FROM (VALUES
-    (1, 'Norte', 12.5),
-    (2, 'Norte', 18.0),
-    (3, 'Sur',   9.0),
-    (4, 'Norte', 18.0)
-  ) AS t(id, zona, peso_kg)
-)
-SELECT * FROM metricas WHERE puesto_zona <= 2 ORDER BY zona, puesto_zona, id;
+CREATE TABLE IF NOT EXISTS pedidos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  cliente TEXT NOT NULL,
+  subtotal_centavos INTEGER NOT NULL,
+  descuento_pct INTEGER
+);
+
+INSERT INTO pedidos (cliente, subtotal_centavos, descuento_pct) VALUES
+  ('Ana', 10000, 10),
+  ('Luis', 5000, NULL),
+  ('Marta', 8000, 0);
+
+-- INCORRECTO: devuelve 0 filas
+SELECT id, cliente FROM pedidos WHERE descuento_pct = NULL;
+
+-- CORRECTO + cálculo seguro con COALESCE
+SELECT
+  id,
+  cliente,
+  COALESCE(descuento_pct, 0) AS descuento_aplicado,
+  subtotal_centavos * (100 - COALESCE(descuento_pct, 0)) / 100 AS total_centavos
+FROM pedidos
+WHERE descuento_pct IS NULL OR descuento_pct = 0;
 ```
 
-> **Trampa común:** intentar filtrar una función de ventana directamente en `WHERE` (`WHERE ROW_NUMBER() OVER (...) = 1`) provoca error de sintaxis porque el `WHERE` se evalúa *antes* que `OVER()`. Envuélvela siempre en una CTE (`WITH`) y filtra fuera.
+> **Salida esperada:** La primera consulta devuelve vacío (`0` filas); la segunda muestra `Luis` (`descuento_aplicado = 0`, `total_centavos = 5000`) y `Marta` (`0`, `8000`).
+
+> **Trampa común:** Sumar o restar columnas que pueden ser `NULL` (`precio - descuento`) sin envolverlas en `COALESCE(..., 0)`: en cuanto un pedido no tiene descuento (`NULL`), todo el total calculado se vuelve `NULL` silenciosamente.
+
+> **Si algo falla:**
+> - **El reporte excluye filas cuando filtras `!= 'cancelado'`:** Si `estado` admite `NULL`, usa `WHERE estado IS DISTINCT FROM 'cancelado'` (en SQLite `IS NOT 'cancelado'`), o define siempre `NOT NULL DEFAULT 'pendiente'`.
+
+> **Dudas frecuentes:**
+> - *¿`COUNT(*)` y `COUNT(columna)` cuentan los `NULL` igual?* No: `COUNT(*)` cuenta todas las filas; `COUNT(descuento_pct)` ignora las filas donde `descuento_pct` es `NULL`.
 
 #### Ejercicio verificable 2
-Si dos envíos empatan en el peso máximo (`18.0`) y usas `DENSE_RANK() OVER (ORDER BY peso_kg DESC)`, ¿qué rango recibe el siguiente envío de `12.5`?
+¿Qué valor devuelve en SQL la expresión `100 - COALESCE(NULL, 15)`?
 
-**Respuesta esperada:** 2
+**Respuesta esperada:** 85
+</details>
+
+### Tema 3: `UPDATE` y `DELETE` seguros (sin borrar toda la base) · Básico · 30 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- actualizar columnas puntuales con `UPDATE ... SET ... WHERE ...` y borrar con `DELETE FROM ... WHERE ...`;
+- aplicar la técnica de **"previsualizar con `SELECT` + envolver en transacción"** antes de tocar datos reales;
+- recuperar filas inspeccionadas mediante `RETURNING` (disponible en SQLite 3.35+ y PostgreSQL).
+
+> **Antes de seguir:** A diferencia de un documento de texto con `Ctrl+Z`, un `UPDATE` o `DELETE` ejecutado fuera de una transacción en base de datos **sobrescribe permanentemente** los datos en cuanto termina.
+
+> **Problema real:** Un desarrollador ejecuta `DELETE FROM pedidos` para probar una limpieza rápida y olvida escribir el `WHERE id = 42` al final; en 4 milisegundos desaparecen los 200 000 pedidos de toda la empresa.
+
+> **Modelo mental:** Trata `UPDATE` y `DELETE` como una cirugía con lista de verificación:
+> 1. Escribe primero un **`SELECT * FROM ... WHERE ...`** para ver exactamente qué filas coinciden.
+> 2. Envuélvelo dentro de **`BEGIN; ... ROLLBACK/COMMIT;`** para poder deshacer antes de confirmar.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Sel["1. SELECT * FROM tabla WHERE condicion"] -->|"¿Son las filas exactas?"| Tx["2. BEGIN; UPDATE/DELETE ... RETURNING *;"]
+  Tx --> Check{"¿Filas afectadas esperadas?"}
+  Check -->|"No"| Roll["ROLLBACK; (deshace todo)"]
+  Check -->|"Sí"| Commit["COMMIT; (confirma en disco)"]
+```
+
+1. **Verificación previa (`SELECT`):** Te confirma cuántas filas tocará la condición antes de escribir una sola letra irreversible.
+2. **Transacción protectora (`BEGIN`):** Crea una caja de pruebas aislada; `RETURNING *` te imprime exactamente qué filas modificaste o borraste.
+3. **Decisión explícita:** Solo escribes `COMMIT;` cuando el número de filas coincide con lo que esperabas.
+
+#### Glosario del tema
+- **DML (Data Manipulation Language):** Sentencias SQL (`INSERT`, `UPDATE`, `DELETE`) que alteran los registros almacenados dentro de las tablas.
+- **`RETURNING`:** Cláusula de SQLite/PostgreSQL que devuelve las filas recién insertadas, actualizadas o eliminadas sin hacer un segundo `SELECT`.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m1` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/sql/m1` · Ejecución: `sqlite3 ~/labs/sql/m1/aurora.db < consulta.sql`.
+
+Practica un `UPDATE` protegido dentro de transacción comprobando primero con `SELECT` y observando `RETURNING`:
+
+```sql
+-- 1. Verificar qué fila vas a tocar
+SELECT id, sku, stock FROM productos WHERE sku = 'MON-03';
+
+-- 2. Actualizar de forma reversible antes de hacer COMMIT
+BEGIN;
+UPDATE productos
+SET stock = stock + 4
+WHERE sku = 'MON-03'
+RETURNING id, sku, stock;
+COMMIT;
+```
+
+> **Salida esperada:** Imprime `3|MON-03|10` confirmando que se actualizó **una sola fila** antes de consolidar con `COMMIT`.
+
+> **Trampa común:** Borrar cuentas antiguas con `DELETE FROM usuarios WHERE id = 5` en lugar de usar un borrado lógico (`eliminado_en TIMESTAMPTZ`) cuando existen facturas u órdenes históricas que dependen de ese usuario.
+
+> **Si algo falla:**
+> - **Borraste de más dentro de `BEGIN;`:** Mientras no hayas escrito `COMMIT;`, ejecuta **`ROLLBACK;`** inmediatamente y todas las filas regresarán intactas.
+
+> **Dudas frecuentes:**
+> - *¿Qué diferencia hay entre `DELETE FROM tabla` y `TRUNCATE TABLE tabla`?* `DELETE` borra fila a fila respetando triggers y `WHERE`; `TRUNCATE` (en PostgreSQL) vacía todas las páginas de la tabla de golpe sin `WHERE`.
+
+#### Ejercicio verificable 3
+Si abriste una transacción con `BEGIN;`, ejecutaste un `DELETE` equivocado y aún no ejecutaste `COMMIT;`, ¿qué comando revierte el borrado por completo?
+
+**Respuesta esperada:** ROLLBACK
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Escribe una consulta con CTE + `ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY creado_en DESC)` para obtener únicamente el último pedido de cada cliente sin usar subconsultas correlacionadas.
+Ejecuta en `tienda.db`:
+1. Un `SELECT` con paréntesis combinando `AND` y `OR` más `ORDER BY` descendente.
+2. Una consulta que muestre `0` donde `descuento_pct` sea `NULL` mediante `COALESCE`.
+3. Un `UPDATE` con `BEGIN` → `RETURNING` → verificación → `COMMIT`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Consultas filtradas seguras frente a NULL y actualizaciones verificadas en transacción* en `~/labs/sql/m1`. En el [Módulo 2: GROUP BY, CASE y EXISTS](/curso/sql/2) tomarás exactamente esta base para construir **Agregaciones, agrupación y análisis con GROUP BY, CASE y subconsultas**.

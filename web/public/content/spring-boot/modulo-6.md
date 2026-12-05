@@ -1,271 +1,312 @@
-# Módulo 6: Testing en Spring Boot por niveles de slice
+# Módulo 6: Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF
 
-> Aprende a diseñar una pirámide de pruebas rápida y confiable: slice web con `@WebMvcTest`, consultas reales contra PostgreSQL con `@DataJpaTest` y Testcontainers reutilizables, pruebas integradas acotadas con `@SpringBootTest`, clientes HTTP modernos y emulación cloud local con Floci.
+> **De dónde venimos:** En el [Módulo 5: Testing en Spring Boot](/curso/spring-boot/5) dejaste funcionando *Suite de pruebas por capas (@WebMvcTest, @DataJpaTest y Testcontainers PostgreSQL) ejecutándose en verde*. Ahora abres `~/labs/spring-boot/aurora-api/m06` dentro de **Tienda Aurora API (aurora-api)** para dar el siguiente paso natural: **Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF**.
 
 ## Aprende construyendo
 
-### Tema 1: Probar controladores sin levantar BD con @WebMvcTest · Intermedio · 30 min
+### Tema 1: SecurityFilterChain moderno con principio deny-by-default · Intermedio · 50 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- levantar únicamente la capa web MVC (controladores, filtros, validaciones, serialización JSON) con `@WebMvcTest`;
-- simular servicios colaboradores usando `@MockitoBean` / `@MockBean` sin inicializar JPA ni base de datos;
-- verificar códigos de estado HTTP, rutas y validaciones en milisegundos con `MockMvc`.
+Al finalizar este tema podrás:
+- configurar seguridad declarando un `@Bean SecurityFilterChain` con sintaxis lambda DSL de Spring Security 6;
+- aplicar el principio *deny-by-default* (`.anyRequest().authenticated()`) abriendo solo rutas explícitas como `/api/health`;
+- diferenciar `401 Unauthorized` (sin identidad) de `403 Forbidden` (identidad sin permiso);
 
-**Conceptos clave:** `slice test`, `@WebMvcTest`, `MockMvc`, `@MockitoBean`
+> **Antes de seguir:** Al añadir `spring-boot-starter-security`, Spring coloca una cadena de filtros **delante** de `DispatcherServlet` bloqueando todo por defecto hasta que declares tus reglas.
 
-> **Problema real:** Un proyecto tiene 150 tests y todos llevan `@SpringBootTest`. Cada cambio menor tarda 4 minutos en arrancar el contexto completo y nadie quiere correr pruebas en local antes de subir código.
+> **Problema real:** Un desarrollador copia un snippet viejo que termina en `.anyRequest().permitAll()` y deja expuestos sin autenticación todos los endpoints administrativos nuevos que se agreguen en el futuro.
 
-> **Modelo mental:** Un **slice test (`@WebMvcTest`)** es probar solo los frenos y el volante en un banco de taller en 2 segundos, sin tener que encender el motor V8 ni llenar el tanque de gasolina (`@SpringBootTest`) para comprobar si enciende la luz de freno.
+> **Modelo mental:** `SecurityFilterChain` es el control de seguridad del aeropuerto antes de llegar a las puertas de embarque (`@RestController`): las reglas se evalúan **de arriba hacia abajo** y la última regla cierra el paso a todo lo no listado explícitamente.
 
-#### Glosario del tema
-
-**slice test**
-- **Definición técnica:** Prueba de integración acotada en Spring Boot (`@WebMvcTest`, `@DataJpaTest`, `@JsonTest`) que carga exclusivamente los beans de una capa vertical concreta y deja el resto fuera del contexto.
-- **En palabras sencillas:** Probar una sola capa real de Spring (solo HTTP o solo SQL) en pocos segundos sin levantar toda la aplicación entera.
-- **Dónde se rompe la comparación:** Un test unitario de controlador pasa la serialización si solo llamas el método Java en directo; `@WebMvcTest` SÍ valida rutas `@GetMapping`, validación `@Valid` y `@RestControllerAdvice`.
-- **Ejemplo:** `@WebMvcTest(GuiaController.class)` con `MockMvc`.
-- **Error típico:** Anotar cada test de controlador con `@SpringBootTest` y mocks por todas partes.
-
-#### CÓMO FUNCIONA
+#### Cómo funciona
 
 ```mermaid
 flowchart LR
-  T["@WebMvcTest"] --> MVC["Contexto MVC reducido"]
-  MVC --> C["Controller + Validación + JSON reales"]
-  C --> S["Servicio simulado (Mock)"]
+  Req["Petición HTTP"] --> Chain["SecurityFilterChain"]
+  Chain -->|"/api/health -> permitAll"| Open["200 OK público"]
+  Chain -->|"/api/admin/** -> ROLE_ADMIN"| Role{"¿Autenticado + ADMIN?"}
+  Role -->|"Sin token"| R401["401 Unauthorized"]
+  Role -->|"Sin rol"| R403["403 Forbidden"]
+  Role -->|"OK"| Ctrl["Controller"]
 ```
 
-```java
-@WebMvcTest(GuiaController.class)
-class GuiaControllerTest {
-  @Autowired MockMvc mvc;
-  @MockitoBean GuiaService service;
+1. **Declarar `SessionCreationPolicy.STATELESS` para APIs JWT:** Evita crear sesiones HTTP en memoria innecesarias.
+2. **Ordenar rutas de más específica a más general:** `/api/health` y `/api/admin/**` van ANTES de `.anyRequest().authenticated()`.
+3. **Configurar `PasswordEncoder` con `BCryptPasswordEncoder`:** Nunca guardes ni compares contraseñas en texto plano.
 
-  @Test
-  void devuelve200() throws Exception {
-    when(service.buscar("G1")).thenReturn(new GuiaDto("G1"));
-    mvc.perform(get("/guias/G1")).andExpect(status().isOk());
-  }
-}
-```
-
-> **Trampa común:** En Spring Boot 3.4+ `@MockBean` fue reemplazado gradualmente por `@MockitoBean`; verifica la anotación disponible según la versión exacta de tu proyecto.
-
-#### Checkpoint 1.1
-¿Qué verifica `@WebMvcTest` que no comprobaría llamar simplemente a `controller.buscar("G1")` en un test unitario plano?
-
-Respuesta: Enrutamiento HTTP, parsing de parámetros, validación `@Valid`, conversión JSON/Jackson, filtros de seguridad y manejo global de excepciones.
+#### Glosario del tema
+- **`SecurityFilterChain`:** Bean de Spring Security 6 que define la cadena ordenada de filtros de autenticación y autorización HTTP.
+- **Deny-by-default:** Principio de seguridad donde todo acceso no autorizado explícitamente queda denegado (`anyRequest().authenticated()`).
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Prueba tu primer endpoint con MockMvc
-En un proyecto Spring Boot con `spring-boot-starter-test`, agrega un `@WebMvcTest` que verifique tanto `200 OK` como `400 Bad Request` ante un payload inválido.
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m06` · Archivo `src/main/java/com/aurora/api/security/SecurityConfig.java` · Estado previo: arrancas limpio en `~/labs/spring-boot/aurora-api/m06` con tu entorno verificado · Ejecución: `./gradlew compileJava`.
+
+En `~/labs/spring-boot/aurora-api/m06`, crea `SecurityConfig.java` con `SecurityFilterChain` *stateless*:
+
+```java
+package com.aurora.api.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+            .csrf(csrf -> csrf.disable()) // solo válido porque esta API es 100 % stateless con Bearer token
+            .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .anyRequest().authenticated()
+            )
+            .httpBasic(Customizer.withDefaults())
+            .build();
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m06`:
+
+```bash
+./gradlew compileJava
+```
+
+Nota el orden: primero `/api/health` público, luego `/api/admin/**` restringido a `ADMIN`, y finalmente `.anyRequest().authenticated()` cerrando todo lo demás.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
+
+> **Trampa común:** Poner `.anyRequest().authenticated()` ANTES de `.requestMatchers("/api/health").permitAll()`: Spring lanza error o ignora las reglas posteriores.
+
+> **Si algo falla:**
+> - **`WebSecurityConfigurerAdapter cannot be resolved`:** Fue eliminado en Spring Security 6 / Boot 3; usa siempre `@Bean SecurityFilterChain`.
+
+> **Dudas frecuentes:**
+> - *¿Por qué `hasRole("ADMIN")` busca `ROLE_ADMIN`?* Spring Security añade automáticamente el prefijo `ROLE_` cuando usas `hasRole`; si prefieres controlar el nombre exacto usa `hasAuthority("SCOPE_pedidos:write")`.
 
 #### Ejercicio verificable 1
-Intermedio. ¿Qué anotación de Spring Boot arranca únicamente la capa web MVC para probar controladores con `MockMvc`?
+¿Qué código HTTP responde Spring Security cuando llega una petición sin credenciales y cuál cuando las credenciales son válidas pero falta el rol requerido?
 
-<details>
-<summary>Ver solución comentada</summary>
-
-`@WebMvcTest` carga solo controladores, serializadores Jackson, filtros web y `@ControllerAdvice`, manteniendo la suite web muy rápida.
+**Respuesta esperada:** 401 Unauthorized sin credenciales y 403 Forbidden cuando falta el rol o permiso
 
 </details>
 
-**Respuesta esperada:** @WebMvcTest
-
-</details>
-
-### Tema 2: Repositorios contra PostgreSQL real con @DataJpaTest y Testcontainers · Avanzado · 30 min
+### Tema 2: API Stateless como OAuth2 Resource Server con JWT · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- aislar pruebas de persistencia con `@DataJpaTest` (entidades, `EntityManager` y rollback automático por test);
-- evitar falsos verdes causados por H2 probando SQL real sobre **Testcontainers** (`PostgreSQLContainer`);
-- validar migraciones Flyway junto con consultas nativas en el mismo motor de producción.
+Al finalizar este tema podrás:
+- validar tokens JWT firmados automáticamente mediante `oauth2ResourceServer(o -> o.jwt(...))`;
+- verificar firma criptográfica (clave pública JWKS), expiración (`exp`) y emisor (`iss`);
+- mapear claims (`scope`/`roles`) a `GrantedAuthority` de Spring Security;
 
-**Conceptos clave:** `@DataJpaTest`, `Testcontainers`, `PostgreSQLContainer`, `paridad de dialecto`
+> **Antes de seguir:** Un JWT (*JSON Web Token*) NO cifra tus datos (cualquiera puede decodificar el Base64): su poder está en la **firma criptográfica** verificable sin consultar la base de datos en cada petición.
 
-> **Problema real:** Una query SQL nativa o índice JSONB pasa todas las pruebas sobre H2 en memoria y falla en producción sobre PostgreSQL el día del lanzamiento por sintaxis incompatible.
+> **Problema real:** Un desarrollador parsea el Base64 del payload JWT a mano sin verificar la firma ni `exp`; cualquier atacante cambia `"role":"USER"` por `"role":"ADMIN"` y toma control del sistema.
 
-> **Modelo mental:** Probar SQL complejo de PostgreSQL dentro de H2 es practicar fútbol sala para un partido oficial en césped natural bajo lluvia: sirve para calentar, pero los comportamientos de dialecto reales exigen el motor real dentro de Testcontainers.
+> **Modelo mental:** Un JWT es una credencial plastificada firmada con sello oficial (clave privada del servidor de identidad): tu API solo necesita la clave pública (`jwk-set-uri`) para confirmar que nadie la alteró ni venció.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
 
-```java
-@Testcontainers
-@DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class GuiaRepoTest {
-  @Container
-  static PostgreSQLContainer<?> pg = new PostgreSQLContainer<>("postgres:16");
-}
+```mermaid
+flowchart LR
+  Cli["Cliente: Authorization: Bearer <JWT>"] --> Filter["BearerTokenAuthenticationFilter"]
+  Filter -->|"Verifica firma JWKS + exp + iss"| Auth["SecurityContext con principal + authorities"]
+  Auth --> Ctrl["@RestController lee @AuthenticationPrincipal Jwt"]
 ```
 
-> **Trampa común:** Olvidar `@AutoConfigureTestDatabase(replace = NONE)` hace que `@DataJpaTest` ignore tu contenedor de PostgreSQL e inyecte H2 silenciosamente si H2 está en el classpath de pruebas.
+1. **Añadir `spring-boot-starter-oauth2-resource-server`:** Trae validación completa de JWT y rotación automática de claves JWKS.
+2. **Configurar `issuer-uri` en `application.yml`:** Spring descarga y cachea las claves públicas del emisor automáticamente.
+3. **Inyectar `@AuthenticationPrincipal Jwt jwt`:** Obtienes `jwt.getSubject()` (el ID real del usuario) sin fiarte nunca de un `userId` enviado en el body JSON.
 
-#### Checkpoint 2.1
-¿Por qué `@DataJpaTest` revierte automáticamente la transacción al terminar cada método `@Test`?
-
-Respuesta: Para que cada prueba de repositorio empiece con la base limpia sin contaminar los datos de las siguientes pruebas.
+#### Glosario del tema
+- **OAuth2 Resource Server:** API que protege sus recursos validando tokens de acceso (JWT) emitidos por un Authorization Server externo.
+- **JWKS (JSON Web Key Set):** Endpoint público que expone las claves públicas vigentes para validar firmas JWT permitiendo rotación sin caídas.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Verifica la conexión a Postgres real con Docker
-Con Docker activo, ejecuta un `@DataJpaTest` respaldado por `PostgreSQLContainer<>("postgres:16")` (usando `@ServiceConnection` si estás en Spring Boot 3.1+).
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m06` · Archivo `src/main/java/com/aurora/api/web/PerfilController.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 1** dentro de `~/labs/spring-boot/aurora-api/m06` · Ejecución: `./gradlew compileJava`.
+
+Ejemplo de controlador leyendo la identidad verificada desde el `Jwt` (requiere `spring-boot-starter-oauth2-resource-server`):
+
+```java
+package com.aurora.api.web;
+
+import java.util.Map;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class PerfilController {
+    @GetMapping("/api/yo")
+    public Map<String, Object> miPerfil(@AuthenticationPrincipal Jwt jwt) {
+        return Map.of(
+            "usuarioId", jwt.getSubject(),
+            "emisor", String.valueOf(jwt.getIssuer())
+        );
+    }
+}
+```
+
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m06`:
+
+```bash
+./gradlew compileJava
+```
+
+El identificador del usuario proviene de `jwt.getSubject()` verificado criptográficamente, jamás de un parámetro manipulable como `?userId=42`.
+
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL (GET /api/yo responde {usuarioId, emisor} tras validar JWT)
+> ```
+
+> **Trampa común:** Guardar contraseñas o datos confidenciales dentro del payload de un JWT: el payload solo está codificado en Base64URL y cualquiera puede leerlo.
+
+> **Si algo falla:**
+> - **`401 Invalid signature`:** La clave pública o `issuer-uri` no coincide con el emisor que firmó el token, o el reloj del servidor está desfasado.
+
+> **Dudas frecuentes:**
+> - *¿Cómo pruebo `/api/yo` en `@WebMvcTest` sin un servidor OAuth real?* Usando `spring-security-test` con `mvc.perform(get("/api/yo").with(jwt().jwt(j -> j.subject("user-7"))))`.
 
 #### Ejercicio verificable 2
-Avanzado. ¿Qué anotación debes agregar (o desactivar reemplazo) en `@DataJpaTest` si tienes H2 en classpath y quieres que use tu contenedor real de PostgreSQL en vez de reemplazarlo?
+¿Por qué nunca debes guardar información secreta (como contraseñas) dentro de los claims de un JWT estándar (JWS)?
 
-<details>
-<summary>Ver solución comentada</summary>
-
-`@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` evita que Spring sustituya tu `DataSource` real de Testcontainers por una base en memoria H2.
+**Respuesta esperada:** Porque el payload solo está codificado en Base64URL (firmado, no cifrado) y cualquiera puede leerlo
 
 </details>
 
-**Respuesta esperada:** @AutoConfigureTestDatabase
-
-</details>
-
-### Tema 3: Integración completa con @SpringBootTest y clientes HTTP modernos · Avanzado · 35 min
+### Tema 3: CORS explícito y cuándo mantener o desactivar CSRF · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- reservar `@SpringBootTest(webEnvironment = RANDOM_PORT)` para pocos flujos integrales críticos de extremo a extremo;
-- elegir el cliente HTTP adecuado según tu versión (`MockMvc`, `WebTestClient` / `TestRestTemplate` en Boot 3.x vs `RestTestClient` introducido en líneas Boot 4+);
-- reutilizar contenedores Testcontainers entre clases mediante `@ServiceConnection` o contenedor compartido singleton para mantener la suite rápida.
+Al finalizar este tema podrás:
+- configurar orígenes permitidos explícitos con `CorsConfigurationSource` para frontends Angular/React;
+- entender por qué `allowedOrigins("*")` falla al combinarlo con `allowCredentials(true)`;
+- decidir con criterio técnico cuándo desactivar CSRF (solo Bearer token sin cookies) y cuándo mantenerlo activo (sesiones por cookie);
 
-**Conceptos clave:** `@SpringBootTest`, `RANDOM_PORT`, `@ServiceConnection`, `pirámide de pruebas`
+> **Antes de seguir:** CORS es una protección del navegador que bloquea llamadas desde `http://localhost:4200` hacia `http://localhost:8080` a menos que tu backend autorice explícitamente ese origen.
 
-> **Problema real:** Diez clases `@SpringBootTest` declaran cada una su propio `@Container` sin reutilización: la suite levanta y destruye diez contenedores PostgreSQL distintos en cada corrida de CI.
+> **Problema real:** Un desarrollador desactiva CSRF en una aplicación que autentica con cookies de sesión y abre `allowedOrigins("*")` permitiendo peticiones maliciosas desde sitios externos.
 
-> **Modelo mental:** Reserva el ensayo general completo (`@SpringBootTest` + puerto aleatorio) para 2 o 3 recorridos críticos de negocio, compartiendo un mismo contenedor limpio entre pruebas.
+> **Modelo mental:** **CORS** decide qué sitios web tienen permiso para leer tus respuestas desde un navegador; **CSRF** evita que otro sitio abuse de una cookie de sesión que el navegador envía automáticamente.
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  SPA["Angular :4200"] -->|"OPTIONS preflight"| Cors["CorsConfigurationSource (lista blanca)"]
+  Cors -->|"Origen permitido"| Ok["Access-Control-Allow-Origin: http://localhost:4200"]
+  Cors -->|"Origen extraño"| Blk["Bloqueado por navegador"]
+```
+
+1. **Declarar lista blanca de orígenes por entorno:** En `dev`: `http://localhost:4200`; en `prod`: `https://tienda.aurora.com` desde `application.yml`.
+2. **Habilitar `.cors(Customizer.withDefaults())` en `SecurityFilterChain`:** Asegura que los preflight `OPTIONS` pasen antes de exigir autenticación.
+3. **Regla de oro de CSRF:** ¿Usas cookies de sesión? Mantén CSRF ACTIVO. ¿Solo `Authorization: Bearer <jwt>` sin cookies? Puedes desactivar CSRF.
+
+#### Glosario del tema
+- **CORS (Cross-Origin Resource Sharing):** Mecanismo de cabeceras HTTP mediante el cual el servidor indica al navegador qué orígenes externos pueden consumir la API.
+- **CSRF (Cross-Site Request Forgery):** Ataque donde una página maliciosa engaña al navegador para enviar una petición autenticada con las cookies activas del usuario.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora API (aurora-api)** · Carpeta `~/labs/spring-boot/aurora-api/m06` · Archivo `src/main/java/com/aurora/api/security/CorsConfig.java` · Estado previo: continúas sobre el trabajo probado en el **Tema 2** dentro de `~/labs/spring-boot/aurora-api/m06` · Ejecución: `./gradlew compileJava`.
+
+Crea `CorsConfig.java` autorizando explícitamente tu frontend local sin comodines inseguros:
 
 ```java
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class FlujoIT {
-  @Test
-  void smoke() {
-    // Ejecuta petición real contra el puerto aleatorio y verifica persistencia real
-  }
+package com.aurora.api.security;
+
+import java.util.List;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+@Configuration
+public class CorsConfig {
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration cfg = new CorsConfiguration();
+        cfg.setAllowedOrigins(List.of("http://localhost:4200"));
+        cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        cfg.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        cfg.setAllowCredentials(false);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", cfg);
+        return source;
+    }
 }
 ```
 
-**Nota de versión:** En Spring Boot 3.5.x usa `MockMvc`, `WebTestClient` o `TestRestTemplate`; `RestTestClient` corresponde a generaciones posteriores (Spring Framework 7 / Boot 4). Confirma siempre tu versión en `pom.xml` antes de elegir cliente.
+Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api/m06`:
 
-> **Trampa común:** Reutilizar un contenedor entre tests exige limpiar filas o usar IDs aislados por test para que el orden de ejecución no provoque fallos intermitentes (*flaky tests*).
-
-#### Checkpoint 3.1
-¿Qué argumento de `@SpringBootTest` levanta el servidor HTTP integrado real escuchando en un puerto libre aleatorio para pruebas end-to-end?
-
-Respuesta: `webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Reutiliza contenedor con `@ServiceConnection`
-Declara tu `PostgreSQLContainer` estático compartido en una clase base de integración usando `@ServiceConnection` para evitar repetir propiedades JDBC manualmente.
-
-#### Ejercicio verificable 3
-Avanzado. ¿Qué anotación de Spring Boot 3.1+ conecta automáticamente un `@Container` de Testcontainers con la configuración de `DataSource` o broker sin escribir `@DynamicPropertySource` manual?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`@ServiceConnection` detecta el tipo de contenedor Testcontainers y registra automáticamente los detalles de conexión en el entorno de pruebas de Spring Boot.
-
-</details>
-
-**Respuesta esperada:** @ServiceConnection
-
-</details>
-
-### Tema 4: Floci y emulación cloud local determinista · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- conectar el SDK oficial de AWS v2 (`S3Client`, `SqsClient`) contra el emulador local **Floci** (`http://localhost:4566`);
-- usar `endpointOverride` y `forcePathStyle(true)` en pruebas locales sin costos ni credenciales cloud reales;
-- conocer los límites reales de cualquier emulador local frente a validación selectiva en la nube (IAM real, cuotas y latencia).
-
-**Conceptos clave:** `Floci`, `endpointOverride`, `forcePathStyle`, `límites de emulación`
-
-> **Problema real:** Cada prueba de subida a S3 falla sin internet o ensucia un bucket de desarrollo compartido entre cinco personas, borrándose archivos unos a otros.
-
-> **Modelo mental:** Floci es un simulador de vuelo en cabina local: el SDK de AWS habla exactamente los mismos comandos HTTP de producción contra `localhost:4566`, dejando solo permisos IAM y latencias reales para un smoke selectivo en staging.
-
-#### CÓMO FUNCIONA
-
-```java
-S3Client s3 = S3Client.builder()
-  .endpointOverride(URI.create(floci.getEndpoint()))
-  .region(Region.US_EAST_1)
-  .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create("test", "test")))
-  .forcePathStyle(true)
-  .build();
+```bash
+./gradlew compileJava
 ```
 
-**Requisito del entorno:** Para ejecutar esta prueba en vivo se necesita Docker en marcha levantando el contenedor local de Floci; los tests validan creación/lectura de recursos en local sin cuenta AWS real.
+Solo `http://localhost:4200` queda autorizado para `/api/**` con cabeceras `Authorization` y `Content-Type`, y no se usan comodines `*`.
 
-> **Trampa común:** Asumir paridad del 100% entre un emulador local y AWS real oculta fallos de políticas IAM, límites de cuota o permisos KMS que solo saltan en staging real.
+> **Salida esperada:**
+> ```text
+> BUILD SUCCESSFUL
+> ```
 
-#### Checkpoint 4.1
-¿Qué opción de configuración de `S3Client` dirige las llamadas del SDK de AWS hacia Floci (`localhost:4566`) en vez de los servidores reales de Amazon?
+> **Trampa común:** Configurar `CORS` solo en `@CrossOrigin` olvidando `.cors(Customizer.withDefaults())` en `SecurityFilterChain`: el filtro de seguridad rechaza la petición `OPTIONS` con `401` antes de llegar al controlador.
 
-Respuesta: `.endpointOverride(URI.create(...))` (acompañado en local de `.forcePathStyle(true)`).
+> **Si algo falla:**
+> - **El navegador reporta CORS bloqueado en `OPTIONS`:** Verifica que `.cors(Customizer.withDefaults())` está activado en `SecurityFilterChain`.
 
-</details>
+> **Dudas frecuentes:**
+> - *¿Por qué `curl` no falla por CORS pero el navegador sí?* Porque CORS lo aplica el navegador web, no el servidor ni herramientas CLI como `curl`.
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+#### Ejercicio verificable 3
+¿En qué único caso es seguro desactivar la protección CSRF en Spring Security?
 
-#### Paso 1 · Diseña tu pirámide completa
-- Lógica pura → JUnit 5 sin Spring (< 10 ms).
-- Borde web → `@WebMvcTest` + `MockMvc`.
-- SQL/Migraciones → `@DataJpaTest` + Testcontainers Postgres.
-- Cloud local → `Floci` con `endpointOverride` + smoke selectivo en staging real.
-
-#### Resumen
-- Elige el slice mínimo necesario por capa para mantener feedback en segundos.
-- Usa `@DataJpaTest` + Postgres real para SQL complejo, y `@SpringBootTest(RANDOM_PORT)` solo para flujos clave.
-- Aísla datos entre pruebas y conoce los límites de cualquier emulador local.
-
-#### Ejercicio verificable 4
-Avanzado. ¿Qué método builder de `S3Client` en AWS SDK v2 redirige las peticiones del cliente hacia un endpoint local como Floci (`http://localhost:4566`)?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`.endpointOverride(URI.create(...))` reemplaza el endpoint público estándar de AWS por la URL local del emulador.
+**Respuesta esperada:** Cuando la API es estrictamente stateless autenticada únicamente mediante cabecera Authorization: Bearer y no usa cookies de sesión
 
 </details>
 
-**Respuesta esperada:** endpointOverride
-
-#### En el trabajo
-Una suite Spring Boot profesional corre en segundos en local usando slices y Testcontainers compartidos, reservando `@SpringBootTest` para validar el ensamblado real crítico antes de desplegar.
-
-</details>
+> **Hacia dónde vamos:** Ya tienes listo *Configuración SecurityFilterChain stateless con JWT, roles explícitos y pruebas de acceso 401/403/200* en `~/labs/spring-boot/aurora-api/m06`. En el [Módulo 7: Actuator y observabilidad](/curso/spring-boot/7) reutilizarás exactamente estos conceptos para construir **Configuración tipada (@ConfigurationProperties), Actuator y observabilidad**.

@@ -1,5 +1,7 @@
 # Módulo 12: Proyecto integrador — API productiva
 
+> **De dónde venimos:** En el [Módulo 11: Despliegue](/curso/node/11) cerraste *Imagen Docker de producción de la API, optimizada y sin dependencias de desarrollo*. Ahora abres `~/labs/node/m12` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Proyecto integrador — API productiva**.
+
 ## Aprende construyendo
 
 Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escribe manualmente todos los archivos indicados: no copies ejemplos de la academia ni reutilices archivos de otros temas. `npm init -y` genera el `package.json` inicial y cada proyecto instala sus propias dependencias.
@@ -44,6 +46,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno `server.js` · Estado previo: arrancas limpio en `~/labs/node/m12` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-capas-contratos`.
+
 ```text
 HTTP → caso de uso → puerto RepositorioEntregas
                          ↑
@@ -230,6 +235,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno `src/server.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m12` · Ejecución: `mkdir ejemplo-posiciones-recuperables`.
+
 ```sql
 ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography
 ```
@@ -506,6 +514,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno terminal en `~/labs/node/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m12` · Ejecución: `mkdir ejemplo-evidencia-push`.
+
 ```bash
 mkdir ejemplo-evidencia-push
 cd ejemplo-evidencia-push
@@ -790,6 +801,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno terminal en `~/labs/node/m12` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m12` · Ejecución: `mkdir ejemplo-integracion-track`.
+
 ```text
 Supertest → Express + correlación → JWT → Prisma → PostgreSQL efímero
                               └── Pino: request, resultado y correlationId
@@ -1091,6 +1105,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno `readiness.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m12` · Ejecución: `mkdir ejemplo-readiness-evidencia`.
+
 ```bash
 mkdir ejemplo-readiness-evidencia
 cd ejemplo-readiness-evidencia
@@ -1256,6 +1273,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m12` · Archivo/entorno `decision.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m12` · Ejecución: `mkdir ejemplo-decision-condicionada`.
+
 ```bash
 mkdir ejemplo-decision-condicionada
 cd ejemplo-decision-condicionada
@@ -1386,3 +1406,5 @@ node src/server.js
 ```
 
 </details>
+
+> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *API REST con auth, base de datos real, tests de integración y Dockerfile de producción* cierras el proyecto integral **API operativa de entregas** en `~/labs/node`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.

@@ -510,54 +510,13 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
-   "topics": [
-    {
-     "title": "Arquitectura del proyecto integrador",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 1,
-      "fragment": "tema-1-arquitectura-del-proyecto-integrador"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Sincronización de datos remotos con caché local",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 2,
-      "fragment": "tema-2-sincronizacion-de-datos-remotos-con-cache-local"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Cierre del track — la promesa realista de KMP",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 3,
-      "fragment": "tema-3-cierre-del-track-la-promesa-realista-de-kmp"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "9",
-   "kind": "current",
-   "title": null,
    "topicCount": 4,
    "topics": [
     {
      "title": "La mejor frontera compartida es deliberadamente pequeña",
      "status": "actual",
      "current": {
-      "module": "9",
+      "module": "8",
       "order": 1,
       "fragment": "tema-1-la-mejor-frontera-compartida-es-deliberadamente-pequena"
      },
@@ -568,7 +527,7 @@
      "title": "Garbage collection no cierra sockets ni rompe ciclos externos",
      "status": "actual",
      "current": {
-      "module": "9",
+      "module": "8",
       "order": 2,
       "fragment": "tema-2-garbage-collection-no-cierra-sockets-ni-rompe-ciclos-externos"
      },
@@ -579,7 +538,7 @@
      "title": "Un artefacto compatible necesita más que el mismo número de versión",
      "status": "actual",
      "current": {
-      "module": "9",
+      "module": "8",
       "order": 3,
       "fragment": "tema-3-un-artefacto-compatible-necesita-mas-que-el-mismo-numero-de-version"
      },
@@ -590,7 +549,7 @@
      "title": "Un fallo compartido necesita símbolos y contexto de ambas plataformas",
      "status": "actual",
      "current": {
-      "module": "9",
+      "module": "8",
       "order": 4,
       "fragment": "tema-4-un-fallo-compartido-necesita-simbolos-y-contexto-de-ambas-plataformas"
      },
@@ -600,7 +559,7 @@
    ]
   },
   {
-   "id": "10",
+   "id": "9",
    "kind": "current",
    "title": null,
    "topicCount": 6,
@@ -609,7 +568,7 @@
      "title": "Kotlin/Native",
      "status": "actual",
      "current": {
-      "module": "10",
+      "module": "9",
       "order": 1,
       "fragment": "tema-1-kotlin-native"
      },
@@ -620,7 +579,7 @@
      "title": "Interop con C",
      "status": "actual",
      "current": {
-      "module": "10",
+      "module": "9",
       "order": 2,
       "fragment": "tema-2-interop-con-c"
      },
@@ -631,7 +590,7 @@
      "title": "Swift Export",
      "status": "actual",
      "current": {
-      "module": "10",
+      "module": "9",
       "order": 3,
       "fragment": "tema-3-swift-export"
      },
@@ -642,7 +601,7 @@
      "title": "XCFramework y API pública",
      "status": "actual",
      "current": {
-      "module": "10",
+      "module": "9",
       "order": 4,
       "fragment": "tema-4-xcframework-y-api-publica"
      },
@@ -653,7 +612,7 @@
      "title": "Publicación en Maven Central",
      "status": "actual",
      "current": {
-      "module": "10",
+      "module": "9",
       "order": 5,
       "fragment": "tema-5-publicacion-en-maven-central"
      },
@@ -664,9 +623,50 @@
      "title": "Compatibilidad binaria y CI multi-target",
      "status": "actual",
      "current": {
-      "module": "10",
+      "module": "9",
       "order": 6,
       "fragment": "tema-6-compatibilidad-binaria-y-ci-multi-target"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Arquitectura del proyecto integrador",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 1,
+      "fragment": "tema-1-arquitectura-del-proyecto-integrador"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Sincronización de datos remotos con caché local",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 2,
+      "fragment": "tema-2-sincronizacion-de-datos-remotos-con-cache-local"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cierre del track — la promesa realista de KMP",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 3,
+      "fragment": "tema-3-cierre-del-track-la-promesa-realista-de-kmp"
      },
      "sources": [],
      "courseSources": []

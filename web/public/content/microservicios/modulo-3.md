@@ -1,401 +1,357 @@
-# Módulo 3 · Testing profesional de microservicios Java en Tienda Aurora
+# Módulo 3 · Express y NestJS para microservicios en Node.js
 
-Los microservicios fallan casi siempre en sus fronteras: serialización JSON, dialectos SQL reales, contratos HTTP cambiantes entre equipos, dependencias arquitectónicas rotas o integraciones cloud mal configuradas. El objetivo del testing profesional no es perseguir un "95% de cobertura" con mocks falsos que ocultan fallos, sino combinar tests unitarios ultrarrápidos, slice tests WebMVC, bases de datos reales efímeras con **Testcontainers**, pruebas de contrato (**Pact**), reglas ejecutables (**ArchUnit**), quality gates y emuladores cloud (**Floci**).
+Un microservicio en Node.js expone contratos HTTP claros sobre carga concurrente dirigida por eventos: valida datos externos en tiempo de ejecución (porque TypeScript se borra al compilar), estructura rutas, middlewares y guards transversales, encapsula respuestas en DTOs seguros y publica contratos vivos con OpenAPI/Swagger.
 
 ## Objetivos del módulo
 
-- Balancear la pirámide de pruebas separando lógica pura (JUnit 5), slice HTTP (`@WebMvcTest` + `MockMvc`) e integración real.
-- Reemplazar bases de datos falsas en memoria (H2) por **Testcontainers** con PostgreSQL real.
-- Prevenir rupturas silenciosas entre equipos con **Contract Testing (Pact)**.
-- Hacer cumplir fronteras limpias en CI con **ArchUnit**, calidad estática y emulación local de servicios AWS mediante **Floci**.
+- Dominar el ciclo petición-respuesta en Express: routing, middleware ordenado (`next()`) y manejador centralizado de errores.
+- Estructurar servicios mantenibles en NestJS separando Controllers, Providers con inyección de dependencias, Guards e Interceptors.
+- Validar toda entrada externa en runtime con **Zod** o **`class-validator`**, evitando confiar únicamente en tipos TypeScript.
+- Desacoplar DTOs internos/externos y alinear la especificación OpenAPI con el código real.
 
-## Proyecto base: `tienda-aurora-testing`
-
-```text
-tienda-aurora-testing/
-├── build.gradle.kts
-├── settings.gradle.kts
-├── docker-compose.yml
-└── src/
-    ├── main/java/com/aurora/testing/TestingApplication.java
-    └── test/java/com/aurora/testing/
-        ├── unit/TaxServiceTest.java
-        ├── slice/OrderControllerTest.java
-        ├── integration/OrderRepositoryIT.java
-        └── architecture/ArchitectureTest.java
-```
-
-```kotlin
-// build.gradle.kts
-plugins {
-    java
-    id("org.springframework.boot") version "3.5.0"
-    id("io.spring.dependency-management") version "1.1.7"
-}
-
-group = "com.aurora"
-version = "1.0.0"
-
-java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
-repositories { mavenCentral() }
-
-dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.postgresql:postgresql")
-
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("org.springframework.boot:spring-boot-testcontainers")
-    testImplementation("org.testcontainers:postgresql")
-    testImplementation("org.testcontainers:junit-jupiter")
-    testImplementation("com.tngtech.archunit:archunit-junit5:1.3.0")
-}
-
-tasks.test { useJUnitPlatform() }
-```
+> **De dónde venimos:** En el [Módulo 2: Spring · Web y datos](/curso/microservicios/2) cerraste *Servicio con contrato HTTP claro y persistencia controlada*. Ahora abres `~/labs/microservicios/m3` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Express/NestJS para microservicios**.
 
 ## Aprende construyendo
 
-### Tema 1: JUnit 5, Mockito y `MockMvc` sin autoengaño · Intermedio · 180 min
+### Tema 1: Express: routing, middleware y error handling · Intermedio · 150 min
 
-> **Problema real:** El equipo presume de un 90% de cobertura en CI, pero un cambio en JSON o una ruta HTTP rompe producción porque cada test mockeó repositorios, validadores y mappers sin ejercitar ni reglas reales ni deserialización HTTP.
+> **Problema real:** Un middleware olvida llamar a `next()` cuando el token está expirado o un handler llama a `res.end()` dos veces: algunas peticiones quedan colgadas hasta timeout en producción y otras tumban el proceso con `ERR_HTTP_HEADERS_SENT`.
 
-> **Modelo mental:** Probar lógica de dominio es revisar el motor sobre el banco de pruebas (rápido, sin levantar Spring ni Tomcat); `@WebMvcTest` + `MockMvc` verifica la carrocería web (rutas, `@Valid`, JSON, códigos HTTP) mockeando únicamente el puerto del servicio; la persistencia se prueba contra BD real.
+> **Modelo mental:** Express procesa cada petición como una cinta transportadora lineal de middleware (`(req, res, next)`). Cada estación o bien responde una sola vez y termina (`return`), o pasa el testigo a la siguiente estación (`next()`), o entrega un error al final de la cinta (`next(err)`).
 
 <details>
-<summary>Capa 1: Versión esencial — Tests unitarios rápidos con dobles de frontera</summary>
+<summary>Capa 1: Versión esencial — Servidor HTTP, correlación y manejo de errores en Node 24</summary>
 
-```java
-public class TaxAndPriceExample {
-  interface TaxProvider { double rate(); }
+Prueba el comportamiento base en Node sin dependencias externas:
 
-  static class PriceService {
-    private final TaxProvider tax;
-    PriceService(TaxProvider tax) { this.tax = tax; }
-    double total(double base) { return base * (1 + tax.rate()); }
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m3` · Archivo/entorno `server.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m3` tras completar la preparación inicial del capítulo · Ejecución: `node server.mjs`.
+
+```js
+// server.mjs
+import http from 'node:http';
+
+const server = http.createServer((req, res) => {
+  if (req.method === 'GET' && req.url === '/health') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+    return;
   }
+  res.writeHead(404, { 'content-type': 'application/json' });
+  res.end(JSON.stringify({ error: 'not_found' }));
+});
 
-  public static void main(String[] args) {
-    TaxProvider stub = () -> 0.21;
-    PriceService service = new PriceService(stub);
-    System.out.println("total-with-tax=" + service.total(100));
-  }
-}
+server.listen(0, '127.0.0.1', async () => {
+  const { port } = server.address();
+  const r = await fetch(`http://127.0.0.1:${port}/health`);
+  console.log(r.status, await r.text());
+  server.close();
+});
 ```
 
-Un test JUnit 5 sin anotaciones `@SpringBootTest` corre en milisegundos. Reserva Mockito para sustituir pasarelas externas o reloj (`Clock`), nunca para simular el propio dominio bajo prueba ni verificaciones acopladas a llamadas internas (`verify(repo, times(1))` excesivo).
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — `@WebMvcTest` + `MockMvcTester`</summary>
-
-En Spring Boot 3.4+, `MockMvcTester` ofrece aserciones fluidas integradas con AssertJ sobre respuestas HTTP (`assertThat(mvc.post().uri("/orders")...).hasStatus(400)`) verificando `@Valid`, `@RestControllerAdvice` y Jackson sin arrancar JPA ni Tomcat completo.
-
-</details>
-
-> **Trampa común:** Usar `@SpringBootTest` + `@MockitoBean` en 80 pruebas unitarias simples: la suite tarda 10 minutos, reinicia contextos múltiples veces y sigue sin probar consultas SQL reales.
-
-#### Glosario del tema
-
-- **Slice Test (`@WebMvcTest` / `@DataJpaTest`)**: test de Spring Boot que carga exclusivamente una capa técnica concreta para equilibrar velocidad y realismo.
-- **Stub vs Mock**: un stub devuelve datos fijos preparados para probar estado resultante; un mock verifica interacciones específicas hacia dependencias externas.
-
-#### Ejercicio verificable
-
-¿Por qué un test de controlador debe probar tanto el camino `201 Created` como el rechazo `400 Bad Request` con JSON inválido?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque gran parte de los bugs web ocurren en deserialización Jackson (`Instant`, enums), anotaciones Bean Validation faltantes (`@Valid`) y formato `ProblemDetail` emitido por `@RestControllerAdvice`.
-
-</details>
-
----
-
-### Tema 2: Integración realista con Testcontainers · Intermedio · 180 min
-
-> **Problema real:** Todo pasa sobre base H2 en memoria durante el pipeline CI; al desplegar en producción contra PostgreSQL, falla una migración Flyway por sintaxis `JSONB` / `ILIKE` / `FOR UPDATE SKIP LOCKED`.
-
-> **Modelo mental:** Testcontainers levanta una instancia real y efímera de PostgreSQL o Redis en Docker durante las pruebas de integración (`@ServiceConnection`), validando tus SQL, índices y migraciones Flyway contra el motor exacto de producción.
-
-<details>
-<summary>Capa 1: Versión esencial — Estrategia de contenedores por riesgo</summary>
-
-```java
-public class TestcontainersDecisionExample {
-  static String strategy(String dependency) {
-    return switch (dependency) {
-      case "unit-pure-logic" -> "NO_CONTAINER";
-      case "postgres-repository" -> "TESTCONTAINERS_POSTGRES";
-      case "redis-cache" -> "TESTCONTAINERS_REDIS";
-      case "cloud-s3" -> "FLOCI_EMULATOR";
-      default -> "EVALUATE";
-    };
-  }
-
-  public static void main(String[] args) {
-    System.out.println("postgres=" + strategy("postgres-repository"));
-    System.out.println("pure-logic=" + strategy("unit-pure-logic"));
-  }
+```js
+// mw-and-err.mjs
+function withRequestId(req, _res, next) {
+  req.requestId = 'req-1';
+  next();
 }
+
+function toHttpError(err) {
+  if (err.message === 'invalid') return { status: 400, body: { error: 'bad_request' } };
+  return { status: 500, body: { error: 'internal' } };
+}
+
+const req = {};
+withRequestId(req, {}, () => console.log('trace:', req.requestId));
+console.log(toHttpError(new Error('invalid')).status, toHttpError(new Error('db down')).status);
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — `@ServiceConnection` y contenedor compartido</summary>
+<summary>Capa 2: Profundización profesional — Express 5, async errors y anti-fugas</summary>
 
-Desde Spring Boot 3.1+ ya no necesitas boilerplate `@DynamicPropertySource` para registrar URL/usuario/contraseña de Testcontainers: basta anotar el campo `@Container @ServiceConnection static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");`. Decláralo como singleton o clase base compartida si tienes múltiples tests `IT` para arrancarlo una sola vez por build en vez de reiniciar Postgres 20 veces.
+1. **Errores asíncronos**: en Express 4 una promesa rechazada dentro de `async (req, res)` no llegaba al middleware de error sin `try/catch` o `express-async-errors`; **Express 5** captura promesas rechazadas automáticamente y las reenvía al error handler `app.use((err, req, res, next) => ...)`.
+2. **Nunca envíes `err.stack` en producción**: registra `err.stack` + `req.requestId` en tu logger JSON estructurado y devuelve al cliente un status semántico seguro con el `requestId`.
+3. Mantén tus routers livianos: extrae validación y acceso a BD a servicios para poder probar reglas sin levantar HTTP.
 
 </details>
 
-> **Trampa común:** Enmascarar incompatibilidades SQL configurando `MODE=PostgreSQL` en H2 y creer que ya equivale al motor de producción.
+> **Trampa común:** Olvidar `return` tras `res.status(400).json(...)`, provocando que el código continúe debajo e intente responder de nuevo (`Cannot set headers after they are sent to the client`).
 
 #### Glosario del tema
 
-- **Testcontainers**: librería que gestiona contenedores Docker desechables directamente desde el ciclo de vida de JUnit 5.
-- **`@ServiceConnection`**: anotación de Spring Boot que inyecta automáticamente host, puerto y credenciales del contenedor en los starters correspondientes.
+- **Middleware**: función en el pipeline HTTP que inspecciona o transforma `req`/`res`, finaliza la respuesta o delega con `next()`.
+- **`ERR_HTTP_HEADERS_SENT`**: error fatal lanzado en Node cuando se intenta modificar cabeceras o cuerpo tras haber enviado ya la respuesta al socket.
 
 #### Ejercicio verificable
 
-¿Cómo evitas que levantar contenedores Testcontainers ralentice los builds locales en cada guardado?
+¿En qué orden debe registrarse el middleware de 4 parámetros `(err, req, res, next)` en Express?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Separando sufijos (`*Test.java` unitarios instantáneos vs `*IT.java` de integración), compartiendo una instancia singleton de contenedor entre clases `IT` y/o activando reutilización en desarrollo local si procede.
+**Al final**, después de todos los `app.use(...)` y rutas (`app.get/post...`). Express reconoce la firma exacta de 4 argumentos como manejador global de errores y solo entra cuando una ruta anterior lanza error o invoca `next(err)`.
 
 </details>
 
 ---
 
-### Tema 3: Contract Testing consumer-driven con Pact · Avanzado · 180 min
+### Tema 2: NestJS: módulos, controllers, providers, guards e interceptors · Avanzado · 180 min
 
-> **Problema real:** `catalog-service` renombra `price` a `unitPrice`. Todas las pruebas unitarias de catálogo (con su mock) y todas las pruebas de pedidos (con su mock de catálogo) pasan en verde... pero los clientes dejan de ver precios en producción.
+> **Problema real:** Un proyecto Node con Express crece a 40 endpoints y cada desarrollador organiza dependencias, autenticación y logs a su manera, convirtiendo cualquier cambio transversal en un campo minado.
 
-> **Modelo mental:** Pact invierte la carga de pruebas sin requerir entornos end-to-end frágiles: el consumidor escribe expectativas mínimas ("necesito `id` y `price` numérico"), las publica en un **Pact Broker**, y el CI del proveedor verifica esas expectativas reales contra su controlador antes de poder desplegar.
+> **Modelo mental:** NestJS aporta arquitectura estándar inspirada en Angular/Spring: **Módulos** encapsulan dominios, **Controllers** reciben HTTP, **Providers** encapsulan negocio inyectable por constructor, **Guards** deciden autorización antes de entrar y los **Interceptors** miden o transforman alrededor del handler.
 
 ```mermaid
 flowchart LR
-  C[Consumer Test] -->|Genera contrato| PACT[Pact JSON / Broker]
-  PACT -->|Verifica en CI| P[Provider Test]
+  Req[HTTP Request] --> G[Guard Auth/Roles]
+  G --> I1[Interceptor Antes]
+  I1 --> C[Controller]
+  C --> S[Provider / Service]
+  S --> I2[Interceptor Despues]
 ```
 
 <details>
-<summary>Capa 1: Versión esencial — Validación de contrato mínimo evolutivo</summary>
+<summary>Capa 1: Versión esencial — Inyección de dependencias y Guard limpio</summary>
 
-```java
-import java.util.*;
 
-public class ContractShapeExample {
-  static boolean providerSatisfiesConsumer(Map<String, Object> providerResponse) {
-    return providerResponse.containsKey("id")
-        && providerResponse.containsKey("price")
-        && providerResponse.get("price") instanceof Number;
-  }
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m3` · Archivo/entorno `di-and-guard.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m3` · Ejecución: `node di-and-guard.mjs`.
 
-  public static void main(String[] args) {
-    System.out.println("valid=" + providerSatisfiesConsumer(Map.of("id", "p1", "price", 10, "currency", "USD")));
-    System.out.println("broken=" + providerSatisfiesConsumer(Map.of("id", "p1", "unitPrice", 10)));
-  }
+```js
+// di-and-guard.mjs
+class OrdersRepo {
+  save(order) { return { id: 1, ...order }; }
 }
+class OrdersService {
+  constructor(repo) { this.repo = repo; }
+  create(dto) { return this.repo.save(dto); }
+}
+class OrdersController {
+  constructor(service) { this.service = service; }
+  post(body) { return this.service.create(body); }
+}
+
+function authGuard(req) { return req.headers?.authorization === 'Bearer ok'; }
+
+const controller = new OrdersController(new OrdersService(new OrdersRepo()));
+function dispatch(req) {
+  if (!authGuard(req)) return { status: 403 };
+  return { status: 201, data: controller.post({ sku: 'A1' }) };
+}
+
+console.log(dispatch({ headers: {} }).status);
+console.log(dispatch({ headers: { authorization: 'Bearer ok' } }));
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Regla `can-i-deploy` y contratos mínimos</summary>
+<summary>Capa 2: Profundización profesional — Orden del ciclo de vida en NestJS</summary>
 
-- El consumidor **solo debe asertar los campos y tipos que realmente usa** (e ignorar campos adicionales), permitiendo que el proveedor evolucione de forma aditiva sin romper falsamente contratos.
-- En el pipeline de despliegue consulta al Pact Broker (`can-i-deploy`) para garantizar que la versión que quieres desplegar es compatible con las versiones actualmente vivas en producción de todos sus consumidores.
+NestJS ejecuta cada etapa en orden estricto:
+**Middleware -> Guards -> Interceptors (antes) -> Pipes (validación/transformación) -> Handler -> Interceptors (después) -> Exception Filters**.
+
+- Usa **Guards** para permisos (`CanActivate`), nunca lógica de negocio compleja ni oculta en **Interceptors**.
+- Exporta solo los providers públicos desde cada `@Module({ exports: [...] })` para mantener fronteras limpias entre dominios.
 
 </details>
 
-> **Trampa común:** Validar igualdad exacta del cuerpo JSON completo en un contract test o exigir que el proveedor devuelva datos literales en lugar de coincidencias por tipo (`like(10.5)`).
+> **Trampa común:** Instanciar servicios manualmente con `new OrdersService()` dentro de un controlador NestJS en vez de recibirlos por constructor, rompiendo el contenedor DI y bloqueando los tests con mocks/dobles.
 
 #### Glosario del tema
 
-- **Consumer-Driven Contract (CDC)**: práctica donde cada consumidor define explícitamente el subconjunto de respuestas/eventos que exige al proveedor.
-- **Pact Broker**: repositorio centralizado que versiona contratos pact y evalúa matrices de compatibilidad (`can-i-deploy`).
+- **Provider**: clase anotada con `@Injectable()` gestionada por el contenedor IoC de NestJS para servir lógica o adaptadores.
+- **Guard vs Pipe**: el Guard autoriza si la petición puede pasar (`401`/`403`); el Pipe valida y transforma datos de entrada (`400`).
 
 #### Ejercicio verificable
 
-¿Por qué Pact reemplaza gran parte de los tests E2E entre docenas de microservicios?
+¿Por qué falla si inyectas `UsersService` en `OrdersModule` sin exportarlo desde `UsersModule`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Porque verifica compatibilidad de contratos HTTP y eventos de mensajería ejecutando cada servicio de forma aislada y determinista en segundos contra el Pact file, eliminando entornos compartidos inestables y lentos.
+Los módulos de NestJS encapsulan sus providers por defecto: otro módulo solo puede inyectar `UsersService` si `UsersModule` lo incluye en su arreglo `exports: [UsersService]` y `OrdersModule` importa `UsersModule`.
 
 </details>
 
 ---
 
-### Tema 4: Reglas de arquitectura ejecutables con ArchUnit · Intermedio · 120 min
+### Tema 3: Validación en runtime con Zod o `class-validator` · Intermedio · 120 min
 
-> **Problema real:** El documento de arquitectura prohíbe que `domain` dependa de `spring-web` o `jakarta.persistence`, pero bajo la presión de una entrega alguien añade `@RestController` o un DTO HTTP dentro de una entidad de dominio y nadie lo detecta en code review.
+> **Problema real:** Un endpoint en TypeScript recibe `body: CreateOrderDto`; el equipo confía en los tipos estáticos TS (`qty: number`) y un cliente envía `{"qty": -5}` o `"qty": "hack"`, colándose hasta PostgreSQL porque TypeScript desaparece al compilar a JavaScript.
 
-> **Modelo mental:** ArchUnit convierte las reglas arquitectónicas de tu Wiki en pruebas JUnit normales: si alguien cruza una frontera prohibida o crea ciclos entre paquetes, el build falla en rojo automáticamente en 500 milisegundos.
+> **Modelo mental:** TypeScript solo protege al programador antes de compilar; en producción solo existe JavaScript. Necesitas un guardia en runtime (**Zod** schema-first o **`class-validator`** + `ValidationPipe`) que inspeccione los bytes JSON entrantes y rechace lo inválido con `400 Bad Request`.
+
+```mermaid
+flowchart LR
+  I[Input JSON externo] --> V{Validador Runtime?}
+  V -- Invalido --> E[400 Bad Request]
+  V -- Valido --> B[Logica / Persistencia]
+```
 
 <details>
-<summary>Capa 1: Versión esencial — Reglas de capas y dependencias</summary>
+<summary>Capa 1: Versión esencial — Esquemas Zod y pipes</summary>
 
-```java
-public class ArchRuleExample {
-  static boolean allowed(String fromPackage, String toPackage) {
-    if (fromPackage.contains("domain") && toPackage.startsWith("org.springframework")) return false;
-    return true;
-  }
 
-  public static void main(String[] args) {
-    System.out.println("domain->util=" + allowed("com.aurora.domain", "java.util"));
-    System.out.println("domain->spring=" + allowed("com.aurora.domain", "org.springframework.web"));
-  }
-}
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m3` · Archivo/entorno `service-config.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m3` · Ejecución: `node service-config.yaml`.
+
+```js
+// Con Zod (`npm i zod`):
+import { z } from 'zod';
+
+const OrderSchema = z.object({
+  sku: z.string().min(1),
+  qty: z.number().int().positive(),
+});
+
+console.log(OrderSchema.safeParse({ sku: '', qty: -1 }).success); // false
+console.log(OrderSchema.safeParse({ sku: 'A1', qty: 2 }).success); // true
 ```
 
-Ejemplo real con ArchUnit `@AnalyzeClasses(packages = "com.aurora")`:
-
-```java
-@ArchTest
-static final ArchRule dominioLimpio =
-    noClasses().that().resideInAPackage("..domain..")
-        .should().dependOnClassesThat().resideInAnyPackage("..controller..", "..infra..", "org.springframework.web..");
-```
+En **NestJS con `class-validator`**, activa `app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))`.
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Prevenir ciclos y verificar anotaciones</summary>
+<summary>Capa 2: Profundización profesional — `whitelist` contra propiedades inyectadas</summary>
 
-Añade reglas para prohibir inyección por campo (`GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION`), prevenir dependencias cíclicas entre módulos verticales (`slices().matching("com.aurora.(*)..").should().beFreeOfCycles()`) y exigir que toda clase en `..controller..` termine en `Controller`.
+Sin `whitelist: true` (en `class-validator`) ni `.strict()` / selección explícita (en Zod, que por defecto descarta claves desconocidas con `.strip()`), un usuario puede mandar `{"role": "ADMIN", "isVerified": true}` junto al registro normal. Limpiar o rechazar claves no declaradas cierra esta brecha de raíz.
 
 </details>
 
-> **Trampa común:** Dejar la arquitectura limpia únicamente en diagramas estáticos de Confluence que nadie consulta seis meses después.
+> **Trampa común:** Olvidar `forbidNonWhitelisted` / stripping en NestJS y hacer `repo.save(body)` confiando en el tipo TypeScript del controlador.
 
 #### Glosario del tema
 
-- **ArchUnit**: librería Java que analiza bytecode compilado como pruebas unitarias JUnit para verificar capas, dependencias, ciclos y convenciones.
-- **Erosión arquitectónica**: degradación progresiva del diseño cuando la presión de entregas introduce acoplamientos atajo no bloqueados en CI.
+- **Schema-first (Zod)**: definición declarativa de reglas en runtime de la que además se infiere automáticamente el tipo TypeScript (`z.infer<typeof OrderSchema>`).
+- **`ValidationPipe` whitelist**: filtro que elimina cualquier propiedad entrante que no tenga decoradores declarados en el DTO.
 
 #### Ejercicio verificable
 
-¿Cómo impides en toda la base de código que nuevos desarrolladores introduzcan `@Autowired` sobre atributos privados?
+¿Por qué un tipo `interface OrderInput { qty: number }` de TypeScript nunca impide que llegue `qty: "abc"` por HTTP?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Agregando una prueba `@ArchTest static final ArchRule noFieldInjection = GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION;` en el suite de arquitectura que corre en cada PR.
+Porque las interfaces y anotaciones de tipo TypeScript se eliminan por completo durante la compilación a JavaScript; el motor Node.js ejecuta código sin comprobación de tipos si no agregas validación runtime explícita (Zod/`class-validator`).
 
 </details>
 
 ---
 
-### Tema 5: Calidad estática y Quality Gates con SonarQube · Intermedio · 120 min
+### Tema 4: DTOs de entrada/salida en microservicios Node · Básico · 60 min
 
-> **Problema real:** Métodos gigantes de 400 líneas, excepciones tragadas (`catch (Exception ignored) {}`) y secretos pegados en código pasan sin alarma hasta que un bug grave aparece meses después en un módulo que nadie se atreve a tocar.
+> **Problema real:** Un `GET /users/1` devuelve el documento directo recuperado de Prisma/Mongoose incluyendo `passwordHash`, tokens de reset y metadatos internos `_v`.
 
-> **Modelo mental:** El análisis estático (SonarQube / SpotBugs / ErrorProne / Checkstyle) automatiza las revisiones mecánicas repetitivas, aplicando el estándar **Clean as You Code** (el Quality Gate exige cero deuda y alta cobertura sobre el *código nuevo* introducido en cada PR).
+> **Modelo mental:** Nunca devuelvas el objeto crudo de base de datos al serializer JSON. Proyecta siempre a un DTO explícito de entrada y un DTO explícito de salida ("allowlist de campos", jamás confiar en acordarse de hacer `delete user.password`).
 
 <details>
-<summary>Capa 1: Versión esencial — Quality Gate orientado a código nuevo</summary>
+<summary>Capa 1: Versión esencial — Proyección explícita segura</summary>
 
-```java
-public class QualityGateExample {
-  static boolean gate(boolean testsPass, int criticalIssuesInNewCode, double newCodeCoverage) {
-    return testsPass && criticalIssuesInNewCode == 0 && newCodeCoverage >= 80.0;
-  }
 
-  public static void main(String[] args) {
-    System.out.println("ok=" + gate(true, 0, 85.0));
-    System.out.println("fail-issue=" + gate(true, 1, 90.0));
-  }
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m3` · Archivo/entorno `dto.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m3` · Ejecución: `node dto.mjs`.
+
+```js
+// dto.mjs
+function toCreateOrderDto(body) {
+  return { sku: String(body.sku).trim(), qty: Number(body.qty) };
 }
+
+function toOrderResponse(entity) {
+  return { id: entity.id, sku: entity.sku };
+}
+
+console.log(toCreateOrderDto({ sku: ' A1 ', qty: '2' }));
+console.log(toOrderResponse({ id: 1, sku: 'A1', dbVersion: 7 }).dbVersion === undefined);
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Separar estilo vs semántica real</summary>
+<summary>Capa 2: Profundización profesional — Respuestas paginadas uniformes</summary>
 
-Combina reglas automáticas de formato en build (Spotless / Checkstyle) para ahorrar discusiones de llaves/espacios en PRs, junto con análisis semántico SAST y detección de secretos (`gitleaks` / SonarQube security hotspots) bloqueantes solo ante hallazgos con valor real, evitando saturar al equipo con falsos positivos triviales.
+Estandariza colecciones mediante sobres DTO uniformes (`{ items, nextCursor, limit }`) y evita exponer secuencias enteras internas o flags privados cuando el esquema de BD evolucione en el futuro.
 
 </details>
 
-> **Trampa común:** Exigir 80% de cobertura global inmediata en un proyecto heredado gigante (bloquea todo) en vez de exigir la puerta de calidad estricta sobre **New Code** en cada Pull Request.
+> **Trampa común:** Usar desestructuración `{ ...user }` o `res.json(prismaUser)` porque "ahora mismo no hay campos secretos": basta que alguien añada `internalRiskScore` en BD meses después para filtrarlo en producción sin querer.
 
 #### Glosario del tema
 
-- **Quality Gate**: conjunto de umbrales binarios (bugs, vulnerabilidades, duplicación, cobertura en código nuevo) que aprueban o bloquean el merge en CI.
-- **Clean as You Code**: metodología que enfoca los quality gates en garantizar calidad en todo código nuevo o modificado sin paralizar entregas sobre código legado.
+- **Proyección allowlist**: construir un nuevo objeto enumerando únicamente los atributos públicos permitidos.
+- **Desacoplamiento de contrato**: capacidad de renombrar columnas o migrar estructura de tablas sin alterar los campos JSON públicos.
 
 #### Ejercicio verificable
 
-¿Qué riesgo conlleva obligar arbitrariamente un 90% de cobertura por porcentaje puro en un PR sin revisión humana?
+Corrige esta función vulnerable: `app.get('/me', async (req, res) => res.json(await db.findUser(req.userId)))`.
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Fomenta tests "teatro" que invocan getters/setters y mocks sin aserciones significativas solo para pintar líneas en verde mientras las ramas de error y borde siguen sin probarse.
+Proyecta explícitamente en la consulta o en el mapper: `const user = await db.findUser(req.userId); res.json({ id: user.id, name: user.name, email: user.email });` (o usa `select: { id: true, name: true, email: true }` directamente en Prisma).
 
 </details>
 
 ---
 
-### Tema 6: Emulación local de nube en CI con Floci · Avanzado · 120 min
+### Tema 5: OpenAPI y Swagger alineados en Node.js · Intermedio · 90 min
 
-> **Problema real:** Tus microservicios suben facturas a S3 o envían mensajes a SQS/SNS de AWS, pero en CI no existe acceso ni credenciales cloud. Al usar mocks simples de SDK en memoria, en producción explota por nombres de cola, serialización o políticas de endpoint mal configuradas.
+> **Problema real:** El archivo YAML escrito a mano en el repositorio indica que `POST /orders` devuelve `422 Unprocessable Entity`, mientras el middleware Zod real responde `400 Bad Request`, rompiendo la lógica de errores del frontend.
 
-> **Modelo mental:** Un emulador local compatible con API AWS (como **Floci**) actúa como escenario de pruebas sin coste: te permite validar configuración real de SDK v2 (`endpointOverride`), serialización, creación de buckets/colas y flujos completos sin salir de localhost/Docker, reservando un smoke acotado en entorno sandbox real para IAM y límites cloud reales.
+> **Modelo mental:** Un contrato OpenAPI desincronizado es peor que no tener documentación porque genera falsa confianza. Genera el esquema automáticamente desde tus schemas Zod/NestJS o valida las respuestas reales contra el esquema dentro de tu suite de tests.
 
 <details>
-<summary>Capa 1: Versión esencial — Override explícito de endpoint por entorno</summary>
+<summary>Capa 1: Versión esencial — Contrato OpenAPI estructurado</summary>
 
-```java
-public class FlociConfigExample {
-  record ClientCfg(String endpoint, String creds, String region) {}
 
-  static ClientCfg cfg(boolean useEmulator) {
-    if (useEmulator) return new ClientCfg("http://localhost:4566", "test/test", "us-east-1");
-    return new ClientCfg("https://s3.amazonaws.com", "iam-role-default-chain", "us-east-1");
-  }
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m3` · Archivo/entorno `swagger.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/microservicios/m3` · Ejecución: `node swagger.yaml`.
 
-  public static void main(String[] args) {
-    System.out.println("emulator=" + cfg(true));
-    System.out.println("prod=" + cfg(false).creds());
-  }
-}
+```js
+// spec.mjs
+const spec = {
+  openapi: '3.1.0',
+  info: { title: 'Orders API', version: '1.0.0' },
+  paths: {
+    '/orders': {
+      post: {
+        responses: {
+          201: { description: 'Created' },
+          400: { description: 'Bad Request' },
+        },
+      },
+    },
+  },
+};
+console.log(spec.paths['/orders'].post.responses['201'].description);
 ```
 
-Nunca metas condicionales `if (local)` dentro del código de dominio: inyecta `aws.endpoint` opcionalmente vía configuración (`application-test.yml` / Spring Cloud AWS) para que en producción use el chain IAM estándar por defecto.
+En NestJS usa `@nestjs/swagger` con plugin CLI habilitado; en Express/Fastify usa `@asteasolutions/zod-to-openapi` o `fastify-type-provider-zod` para que el mismo esquema Zod que valida en runtime genere OpenAPI.
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Alcance realista del emulador frente a AWS real</summary>
+<summary>Capa 2: Profundización profesional — Generación de SDK cliente</summary>
 
-Los emuladores locales validan integración de código cliente, formatos XML/JSON, rutas S3 y mensajería SQS/SNS. **No simulan** cuotas reales de cuenta, políticas IAM granulares de organización ni latencia real entre zonas de disponibilidad: valida esos aspectos con tests de humo controlados en una cuenta sandbox aislada antes de producción.
+Publica `/openapi.json` en entornos de integración para generar automáticamente tipos TypeScript y clientes HTTP tipados hacia tus servicios consumidores o frontends (`openapi-typescript`), reduciendo errores manuales de escritura.
 
 </details>
 
-> **Trampa común:** Hardcodear credenciales ficticias `"test"/"test"` o `pathStyleAccessEnabled(true)` dentro del bean principal de producción por conveniencia del test local.
+> **Trampa común:** Mantener manualmente un `swagger.yaml` separado del código en lugar de derivarlo de los DTOs/schemas reales o verificarlo automáticamente con tests HTTP.
 
 #### Glosario del tema
 
-- **`endpointOverride`**: configuración del SDK AWS para apuntar llamadas de clientes S3/SQS hacia un emulador local en vez de AWS público.
-- **IAM Role / Default Credentials Chain**: mecanismo recomendado en nube para autenticar aplicaciones sin claves estáticas hardcodeadas.
+- **Single Source of Truth**: derivar la especificación OpenAPI directamente desde los esquemas runtime (Zod / `@nestjs/swagger`) para evitar divergencias.
+- **OpenAPI 3.1**: versión actual compatible con JSON Schema completo para describir endpoints, esquemas y errores.
 
 #### Ejercicio verificable
 
-¿Qué diferencia crítica sigue existiendo aunque tus pruebas pasen al 100% contra Floci u otro emulador local?
+¿Qué ventaja clave aporta `@asteasolutions/zod-to-openapi` (o el plugin de `@nestjs/swagger`) frente a editar un YAML a mano?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Permisos reales IAM (principio de menor privilegio), políticas de bucket/KMS, cuotas concurrentes y tiempos reales de red hacia AWS siguen requiriendo verificación periódica en un entorno staging/sandbox cloud real.
+Unifica validación en runtime, tipos TypeScript estáticos y documentación OpenAPI a partir de una única definición; si añades un campo obligatorio al esquema, cambian automáticamente los tres a la vez.
 
 </details>
 
@@ -403,4 +359,6 @@ Permisos reales IAM (principio de menor privilegio), políticas de bucket/KMS, c
 
 ## Cierre del módulo
 
-Testing profesional en microservicios significa invertir cada tipo de prueba donde mayor señal aporta: unitarios instantáneos sobre lógica de dominio, slices WebMVC sobre fronteras HTTP, Testcontainers para motor SQL/cache reales, Pact contra rupturas entre equipos, ArchUnit para proteger límites estructurales y Floci en CI para dependencias cloud.
+Un microservicio Node.js sólido combina un flujo limpio de routing/middlewares (o módulos/guards/interceptors en NestJS), validación runtime estricta con Zod o `class-validator`, proyección segura a DTOs de respuesta y contratos OpenAPI derivados de una única fuente de verdad.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *API Node con contrato, validación y estructura mantenible* en `~/labs/microservicios/m3`. En el [Módulo 4: Node · Persistencia Node](/curso/microservicios/4) tomarás exactamente esta base para construir **Ruta Node · Persistencia en Node.js**.

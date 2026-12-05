@@ -1,240 +1,250 @@
-# Módulo 0: Cómo estudiar Cálculo
+# Módulo 0: Funciones, tasas de cambio e intuición gráfica desde cero
 
-Este curso reconstruye el cálculo **desde cero**: límites, derivadas, integrales y una introducción al cálculo de varias variables. Cada módulo explica la intuición, la demuestra paso a paso y la verifica con Python, y te indica qué practicar en papel.
+> **Tu punto de partida real:** Empiezas el cálculo desde cero absoluto, conectando el álgebra básica de colegio con el código Python. Antes de hablar de límites o derivadas, consolidamos qué es una **función**, cómo leer el cambio promedio sobre una gráfica y cómo usar **SymPy + NumPy** como verificadores infalibles de cada ejercicio manual.
 
-**Al terminar este módulo podrás:**
-
-- Explicar la estructura acumulativa del curso y en qué orden estudiarlo.
-- Verificar si cuentas con los prerrequisitos de álgebra, funciones y trigonometría.
-- Instalar y comprobar SymPy en Python para contrastar tus cálculos manuales.
-- Aplicar el ciclo de estudio papel + verificación simbólica en cada tema.
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Laboratorio interactivo de cálculo y optimización**. Crea tu espacio de trabajo con `mkdir -p ~/labs/calculo/m0 && cd ~/labs/calculo/m0` (herramientas base: Python 3, SymPy, NumPy); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
 
 ## Aprende construyendo
 
-### Tema 1: El mapa del curso · Básico · 20 min
+### Tema 1: Qué es una función, dominio, rango y lectura visual de gráficas en el plano · Básico · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- identificar las cuatro capas que componen el curso de Cálculo;
-- detectar qué temas de álgebra o trigonometría necesitas reforzar antes de avanzar.
+Al finalizar este tema podrás:
+- definir una **función** como una regla determinista que asigna a cada entrada válida una única salida;
+- identificar el **dominio** (entradas válidas) y el **rango o imagen** (salidas posibles) evitando divisiones por cero o raíces pares negativas;
+- interpretar crecimiento, decrecimiento y cortes en una gráfica cartesiana.
 
-**Conceptos clave:** cálculo diferencial, cálculo integral, orden acumulativo, SymPy
+> **Antes de seguir:** En cálculo trabajamos casi siempre con funciones reales: metes un número real \(x\) y obtienes un único número real \(y = f(x)\).
 
-#### El problema
-Muchos estudiantes memorizan derivadas e integrales como recetas aisladas sin entender de dónde salen. Cuando aparece un problema ligeramente distinto en física, control o ciencia de datos, la memoria falla porque falta la conexión entre límites, pendientes y áreas.
+> **Problema real:** Programas una fórmula de costo por usuario \(C(u) = \frac{1000}{u - 5}\) y tu servicio cae con `ZeroDivisionError` cuando entran exactamente \(u = 5\) usuarios porque nadie revisó el dominio de la función antes de desplegar.
 
-#### Glosario del tema
+> **Modelo mental:** Una **función** es una máquina expendedora determinista: pulsas un código de entrada \(x\) y la máquina entrega exactamente **un** producto \(f(x)\) (nunca dos resultados distintos para la misma tecla). El **dominio** es el conjunto de teclas permitidas que no atascan la máquina (por ejemplo, en \(g(x) = \sqrt{x}\), solo aceptamos \(x \ge 0\)), y el **rango** es la lista de productos reales que la máquina puede llegar a entregar.
 
-**orden acumulativo**
-- **Definición técnica:** organización curricular donde cada tema solo emplea conceptos, notación y propiedades ya introducidos en temas o módulos anteriores.
-- **En palabras sencillas:** no puedes construir el segundo piso sin haber fundido la placa del primero.
-- **Dónde se rompe la comparación:** en un libro puedes hojear un capítulo suelto, pero en cálculo saltar los límites deja sin sentido la derivada.
-- **Ejemplo:** la derivada se define como el límite de un cociente incremental; sin límites, la definición no se sostiene.
-- **Error típico:** empezar directo por tablas de derivadas sin entender qué representa \(\lim_{h \to 0}\).
-
-**SymPy**
-- **Definición técnica:** biblioteca de Python para cálculo simbólico que manipula expresiones algebraicas, límites, derivadas e integrales de forma exacta.
-- **En palabras sencillas:** una calculadora que trabaja con letras (`x`, `sin(x)`) en vez de solo decimales aproximados.
-- **Dónde se rompe la comparación:** una calculadora numérica da `3.999999`, mientras que SymPy devuelve exactamente `4` o `2*x`.
-- **Ejemplo:** `diff(x**2, x)` devuelve `2*x`.
-- **Error típico:** olvidar declarar `x = Symbol('x')` antes de escribir una expresión algebraica en Python.
-
-#### CÓMO FUNCIONA
-
-##### 1. La idea en lenguaje sencillo
-El cálculo responde dos preguntas cotidianas: **qué tan rápido cambia algo en este instante** (derivada) y **cuánto se acumuló en total** (integral). Ambas preguntas nacen de una sola herramienta previa: **acercarse tanto como queramos** a un punto sin necesidad de tocarlo (límite).
-
-##### 2. Definición formal y vocabulario
-El curso sigue un **orden acumulativo** dividido en cuatro bloques:
-1. **Límites y continuidad**: comportamiento local de \(f(x)\) alrededor de un punto \(a\).
-2. **Derivadas**: tasa de cambio instantánea y pendiente de la recta tangente.
-3. **Integrales**: acumulación neta, área bajo la curva y antiderivadas.
-4. **Cálculo multivariable**: derivadas parciales, gradiente y optimización en varias dimensiones.
-
-##### 3. Cómo funciona por dentro, paso a paso
-Cada bloque se apoya en el anterior mediante una cadena directa de definiciones:
+#### Cómo funciona
 
 ```mermaid
 flowchart LR
-  A["Álgebra y funciones"] --> B["Límites y continuidad"]
-  B --> C["Derivadas (ritmo de cambio)"]
-  C --> D["Integrales (acumulación)"]
-  D --> E["Multivariable (gradiente)"]
+  In["Entrada x en Dominio"] -->|"Regla f(x)"| Proc["Evaluación única y determinista"]
+  Proc --> Out["Salida y = f(x) en Rango"]
+  Bad["x fuera de dominio (ej. 1/0)"] -.->|"Exclusión"| Rest["No pertenece al dominio"]
 ```
 
-##### 4. Reglas, variantes y casos límite
-**Prerrequisitos:** factorización de polinomios, fracciones algebraicas, lectura de gráficas, razones trigonométricas básicas y propiedades de logaritmos y potencias. Si alguno de estos puntos falla, repásalo antes de continuar: la mayoría de errores al calcular límites o derivadas provienen de un paso de álgebra mal ejecutado, no del cálculo en sí.
+1. **Unicidad de salida:** Cada \(x\) del dominio produce un solo \(f(x)\). Gráficamente, cualquier línea vertical corta a la curva como máximo una vez.
+2. **Restricciones naturales de dominio:** En fracciones reales exige denominador distinto de cero; en raíces cuadradas exige radicando mayor o igual a cero; en logaritmos reales exige argumento estrictamente positivo (\(x > 0\)).
+3. **Notación de función:** Escribir \(f(3) = 9\) significa sustituir cada aparición de \(x\) por `3` en la expresión de \(f(x)\).
 
-##### 5. Relación con lo que ya sabes y lo que viene
-Este mapa conecta el álgebra que ya conoces con el Módulo 1 (*Límites y continuidad*) y con cursos aplicados como *Control 1*, donde las funciones de transferencia y el régimen permanente dependen directamente de límites y derivadas.
-
-#### Problema resuelto 0.1
-Comprueba en Python que SymPy calcula exactamente un límite, una derivada y una integral básica.
-
-**Razonamiento:**
-1. Importamos `Symbol`, `limit`, `diff` e `integrate` desde `sympy`.
-2. Declaramos la variable simbólica `x`.
-3. Evaluamos las tres operaciones sobre \(x^2\) y \(2x\) para confirmar que el entorno responde con símbolos exactos.
-
-```python
-# verificacion.py
-import sympy
-from sympy import Symbol, limit, diff, integrate
-
-x = Symbol('x')
-print("sympy:", sympy.__version__)
-print("limite de x^2 en 2:", limit(x**2, x, 2))
-print("derivada de x^2:", diff(x**2, x))
-print("integral de 2x:", integrate(2*x, x))
-```
-
-```text
-sympy: 1.13.3
-limite de x^2 en 2: 4
-derivada de x^2: 2*x
-integral de 2x: x**2
-```
-
-> **Error común.** Ejecutar `import sympy` en un entorno sin instalar la biblioteca produce `ModuleNotFoundError: No module named 'sympy'`. Instálala en tu entorno virtual con `pip install sympy`.
-
-> **Buena práctica.** Usa un entorno virtual (`python3 -m venv .venv`) para tus prácticas de cálculo y no mezclar paquetes en el Python del sistema.
-
-#### Checkpoint 0.1
-¿Qué operación devuelve SymPy cuando ejecutas `integrate(2*x, x)`?
-
-Respuesta: `x**2` (la antiderivada principal sin constante explícita \(+ C\)).
+#### Glosario del tema
+- **Función (\(f\)):** Regla de correspondencia que asigna a cada elemento \(x\) de un conjunto de entrada (dominio) exactamente un elemento \(y = f(x)\) de salida.
+- **Dominio y Rango:** El dominio es el conjunto de valores válidos de entrada \(x\); el rango es el conjunto de todos los valores de salida \(f(x)\) efectivamente alcanzados.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Prepara el entorno Python
-Crea una carpeta de práctica `~/labs/calculo` y verifica tu versión de Python y SymPy en la terminal.
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m0` · Archivo/entorno terminal en `~/labs/calculo/m0` · Estado previo: arrancas limpio en `~/labs/calculo/m0` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+
+Verifica en Python con SymPy el dominio continuo real de expresiones algebraicas comunes y evalúa valores concretos sin errores de redondeo:
 
 ```bash
-mkdir -p ~/labs/calculo && cd ~/labs/calculo
-python3 -m venv .venv && source .venv/bin/activate
-pip install sympy
+python3 - << 'EOF'
+import sympy as sp
+from sympy.calculus.util import continuous_domain
+
+x = sp.Symbol('x', real=True)
+f = 1 / (x - 5)
+g = sp.sqrt(x - 2)
+
+print("Dominio de 1/(x-5):", continuous_domain(f, x, sp.S.Reals))
+print("Dominio de sqrt(x-2):", continuous_domain(g, x, sp.S.Reals))
+print("g(11) exacto:", g.subs(x, 11))
+EOF
 ```
 
-#### Paso 2 · Ejecuta el script de comprobación
-Guarda `verificacion.py` con el código del Problema resuelto 0.1 y ejecútalo con `python3 verificacion.py`.
+> **Salida esperada:** Muestra `Union(Interval.open(-oo, 5), Interval.open(5, oo))` (todos los reales salvo \(x = 5\)), `Interval(2, oo)` (\(x \ge 2\)) y `g(11) exacto: 3`.
 
-#### Resumen
-- El cálculo avanza en cuatro capas: **límites → derivadas → integrales → multivariable**.
-- El **álgebra** es el prerrequisito crítico para no atascarse en simplificaciones.
-- **SymPy** permite contrastar resultados simbólicos exactos frente a tu desarrollo en papel.
+> **Trampa común:** Asumir que \(\sqrt{x^2} = x\) para todo \(x\) real; en realidad \(\sqrt{(-3)^2} = \sqrt{9} = +3\), por lo que \(\sqrt{x^2} = |x|\).
+
+> **Si algo falla:**
+> - **`ModuleNotFoundError: No module named 'sympy'`:** Crea un entorno virtual (`python3 -m venv .venv && source .venv/bin/activate`) e instala las librerías del curso con `pip install sympy numpy`.
+
+> **Dudas frecuentes:**
+> - *¿Por qué \(f(x) = x^2\) sí es función aunque \(f(-2) = 4\) y \(f(2) = 4\)?* Porque la regla prohíbe que una misma entrada \(x\) tenga dos salidas distintas, pero dos entradas diferentes sí pueden compartir la misma salida.
 
 #### Ejercicio verificable 1
-¿Qué expresión imprime `diff(x**3, x)` en SymPy?
+¿Cuál es el dominio real de la función \(h(x) = \frac{1}{\sqrt{x - 4}}\)?
 
-Respuesta esperada: `3*x**2`
-
-#### En el trabajo
-En ingeniería de control, simulación física y aprendizaje automático, las librerías simbólicas como SymPy sirven para validar derivadas analíticas, jacobianos y simplificaciones antes de traducirlos a código numérico rápido en NumPy o C++.
-
+**Respuesta esperada:** x > 4|(4, infinito)|Intervalo abierto (4, oo)
 </details>
 
-### Tema 2: El método de estudio · Básico · 15 min
+### Tema 2: Pendiente como tasa de cambio promedio en funciones lineales y no lineales · Básico · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-Al terminar este tema podrás:
-- aplicar el ciclo de cuatro pasos (teoría → código → papel → verificación) en cada módulo;
-- diagnosticar cuándo un fallo viene del razonamiento matemático o de la sintaxis en Python.
+Al finalizar este tema podrás:
+- calcular la **pendiente** de una recta entre dos puntos \((x_1, y_1)\) y \((x_2, y_2)\);
+- interpretar la **tasa de cambio promedio** en curvas reales (velocidad media, crecimiento de usuarios, tasa de error);
+- explicar cómo se comporta la tasa promedio al encoger el intervalo \(\Delta x\).
 
-**Conceptos clave:** derivación manual, comprobación simbólica, ciclo de retroalimentación
+> **Antes de seguir:** Todo el cálculo diferencial nace de una sola fórmula de álgebra escolar: dividir cuánto cambió la altura \(\Delta y\) entre cuánto avanzó la base \(\Delta x\).
 
-#### El problema
-Leer demostraciones resueltas da la ilusión de haber entendido un tema. Sin embargo, al enfrentarse a una hoja en blanco sin ayuda, muchos estudiantes no saben qué primer paso dar porque nunca cerraron el ciclo entre hacer el cálculo a mano y verificarlo.
+> **Problema real:** Un servidor pasa de atender `100` peticiones en el minuto `0` a `460` peticiones en el minuto `3`. El equipo dice que el tráfico «sube a 120 req/min», pero entre el minuto `2` y el `3` en realidad saltó de `220` a `460`: la tasa promedio global esconde aceleraciones bruscas.
 
-#### Glosario del tema
+> **Modelo mental:** La **tasa de cambio promedio** es la velocidad media de un viaje en coche: si recorres `120 km` en `2 horas`, tu velocidad media fue `60 km/h`, aunque en autopista fueras a `100 km/h` y en un atasco a `10 km/h`. Matemáticamente equivale a trazar una recta (**recta secante**) uniendo el punto inicial y el punto final sobre la gráfica:
 
-**ciclo de retroalimentación**
-- **Definición técnica:** secuencia cerrada en la que una hipótesis o cálculo manual se contrasta contra una verificación independiente para corregir errores de inmediato.
-- **En palabras sencillas:** primero lo resuelves tú en papel y enseguida compruebas con Python si el resultado coincide.
-- **Dónde se rompe la comparación:** si ejecutas Python antes de intentarlo a mano, solo copias la respuesta sin entrenar el criterio.
-- **Ejemplo:** calcular a mano que la derivada de \(3x^2\) es \(6x\) y confirmarlo luego con `diff(3*x**2, x)`.
-- **Error típico:** asumir que si el script corre sin errores, entendiste el porqué del resultado.
+\[
+m_{\text{prom}} = \frac{\Delta y}{\Delta x} = \frac{f(b) - f(a)}{b - a}
+\]
 
-#### CÓMO FUNCIONA
+#### Cómo funciona
 
-##### 1. La idea en lenguaje sencillo
-El músculo matemático se entrena con lápiz y papel; Python actúa como un tutor inmediato que te dice si tu resultado final coincide o dónde divergió.
-
-##### 2. Definición formal y vocabulario
-El método del curso alterna **derivación manual** (aplicar definiciones y reglas paso a paso) con **comprobación simbólica** (contrastar la expresión resultante en SymPy).
-
-##### 3. Cómo funciona por dentro, paso a paso
 ```mermaid
 flowchart LR
-  A["1. Leer Capa 1 (intuición y reglas)"] --> B["2. Resolver en papel"]
-  B --> C["3. Verificar en SymPy"]
-  C -->|"Coincide"| D["4. Avanzar al siguiente tema"]
-  C -->|"Difiere"| B
+  P1["Punto A: (a, f(a))"] --> Sec["Recta Secante entre A y B"]
+  P2["Punto B: (b, f(b))"] --> Sec
+  Sec --> Slope["Pendiente m = (f(b) - f(a)) / (b - a)"]
 ```
 
-##### 4. Reglas, variantes y casos límite
-Cuando tu resultado manual y SymPy no coincidan, evalúa ambos en un punto numérico concreto (por ejemplo `x = 2`) antes de buscar errores complejos: muchas veces ambas expresiones son algebraicamente equivalentes escritas de otra forma (como `(x+1)**2` vs `x**2 + 2*x + 1`).
+1. **En una recta \(f(x) = mx + n\):** La razón \(\frac{\Delta y}{\Delta x}\) es idéntica igual a \(m\) sin importar qué par de puntos escojas.
+2. **En una curva (ej. \(f(x) = x^2\)):** La tasa promedio depende del intervalo \([a, b]\) elegido; cuanto más crece \(x\), más empinada se vuelve la secante.
+3. **Puente hacia la derivada:** Si fijamos \(a\) y acercamos \(b = a + h\) haciendo \(h\) cada vez más pequeño, la recta secante comienza a girar hasta volverse tangente en \(a\).
 
-##### 5. Relación con lo que ya sabes y lo que viene
-Aplicarás este mismo flujo desde el Módulo 1 (*Límites y continuidad*) hasta los últimos temas del curso.
-
-#### Problema resuelto 0.2
-Deriva \(f(x) = 3x^2\) a mano y verifica la equivalencia en Python.
-
-**Razonamiento:**
-1. Por la regla de la potencia, el exponente `2` baja multiplicando al `3` y se resta `1` al exponente: \(3 \cdot 2x^{2-1} = 6x\).
-2. Contrastamos en SymPy con `diff(3*x**2, x)`.
-
-```python
-# verificacion_metodo.py
-from sympy import Symbol, diff
-
-x = Symbol('x')
-manual = 6 * x
-simbolico = diff(3 * x**2, x)
-print("derivada:", simbolico, "| coincide:", (manual - simbolico).simplify() == 0)
-```
-
-```text
-derivada: 6*x | coincide: True
-```
-
-> **Prevenir errores.** Comparar `(manual - simbolico).simplify() == 0` evita falsos negativos cuando tú factorizaste una expresión y SymPy la dejó expandida.
-
-#### Checkpoint 0.2
-Si obtienes \((x + 1)^2 - 1\) a mano y SymPy imprime `x**2 + 2*x`, ¿tu resultado es incorrecto?
-
-Respuesta: No; ambas expresiones son algebraicamente equivalentes y su resta simplificada da `0`.
+#### Glosario del tema
+- **Tasa de cambio promedio:** Cociente entre la variación neta de salida \(\Delta y = f(b) - f(a)\) y la variación de entrada \(\Delta x = b - a\) sobre un intervalo \([a, b]\).
+- **Recta secante:** Línea recta que corta a una curva en dos puntos distintos \((a, f(a))\) y \((b, f(b))\), cuya pendiente representa la tasa de cambio promedio en ese tramo.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Escribe tu primera comprobación de equivalencia
-Crea `verificacion_metodo.py` con el código del Problema resuelto 0.2.
+#### Implementación paso a paso
 
-#### Paso 2 · Ejecuta y modifica la expresión
-Prueba cambiar `3 * x**2` por `4 * x**3` y actualiza `manual` con tu cálculo antes de volver a correr `python3 verificacion_metodo.py`.
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m0` · Archivo/entorno terminal en `~/labs/calculo/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/calculo/m0` · Ejecución: `python3 - << 'EOF'`.
 
-#### Resumen
-- Resuelve **siempre en papel primero** antes de pedirle el resultado a Python.
-- Usa `(manual - simbolico).simplify() == 0` para comprobar equivalencia algebraica.
+Calcula en Python la tasa de cambio promedio de \(f(x) = x^2\) desde \(x = 2\) en intervalos decrecientes \(h \in \{1, 0.1, 0.01, 0.001\}\) y observa hacia qué número exacto converge:
+
+```bash
+python3 - << 'EOF'
+def f(x):
+    return x ** 2
+
+a = 2.0
+for h in [1.0, 0.1, 0.01, 0.001]:
+    tasa = (f(a + h) - f(a)) / h
+    print(f"Intervalo [2, {2+h:.3f}] (h={h:5}): tasa promedio = {tasa:.4f}")
+EOF
+```
+
+> **Salida esperada:** Imprime tasas `5.0000`, `4.1000`, `4.0100` y `4.0010`, acercándose visiblemente al valor instantáneo `4` en \(x = 2\).
+
+> **Trampa común:** Invertir el cociente calculando \(\frac{\Delta x}{\Delta y}\) en lugar de \(\frac{\Delta y}{\Delta x}\), o restar en órdenes cruzados \(\frac{f(b) - f(a)}{a - b}\) obteniendo el signo cambiado.
+
+> **Si algo falla:**
+> - **División por cero cuando \(h = 0\):** Nunca evalúes directamente \(h = 0\) en el cociente \(\frac{f(a+h)-f(a)}{h}\); la tasa instantánea se obtiene tomando el **límite** cuando \(h \to 0\) (Módulo 1 y 2).
+
+> **Dudas frecuentes:**
+> - *¿Una tasa promedio negativa significa que la función vale menos que cero?* No; significa que el valor de \(f(x)\) **disminuyó** entre \(a\) y \(b\) (por ejemplo bajó de `100` a `80`), aunque siga siendo positivo.
 
 #### Ejercicio verificable 2
-¿Qué valor booleano imprime `( (x + 2)**2 - (x**2 + 4*x + 4) ).simplify() == 0` en SymPy?
+Para la función \(f(x) = 3x^2\), ¿cuál es la tasa de cambio promedio en el intervalo \([1, 3]\)?
 
-Respuesta esperada: `True`
+**Respuesta esperada:** 12
+</details>
 
-#### En el trabajo
-En pruebas automatizadas de software científico y financiero, comparar la diferencia simplificada contra cero (o contra una tolerancia numérica) es el patrón estándar para validar refactorizaciones de fórmulas sin romper el comportamiento matemático.
+### Tema 3: Entorno de verificación matemática en Python con SymPy y NumPy · Básico · 25 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- distinguir el **cálculo simbólico exacto** (**SymPy**) del **cálculo numérico en coma flotante** (**NumPy**);
+- evitar errores de precisión flotante al comprobar identidades algebraicas;
+- aplicar el método de estudio del curso: **resolver primero en papel y verificar inmediatamente con Python**.
+
+> **Antes de seguir:** Python sirve en este curso como un tutor disponible 24 horas: no reemplaza tu lápiz y papel (siempre resuelves a mano primero), pero valida cada paso para que nunca arrastres un error de signo.
+
+> **Problema real:** Evalúas una fórmula en coma flotante y comparas `0.1 + 0.2 == 0.3` obteniendo `False`, o aproximas una derivada restando con `h = 1e-16` y obtienes `0.0` por cancelación numérica (*floating-point underflow*).
+
+> **Modelo mental:** **SymPy** trabaja con símbolos exactos en papel: sabe que \(\sqrt{2} \cdot \sqrt{2} = 2\) y que la derivada de \(x^3\) es `3*x**2` sin perder un decimal. **NumPy** trabaja con arreglos rápidos de números en coma flotante (`float64`): ideal para evaluar millones de puntos, graficar curvas y ejecutar algoritmos iterativos como *Gradient Descent*.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Papel["1. Resuelves en papel"] -->|"Expresión algebraica"| Sym["2. SymPy (exacto: Symbol, diff, limit)"]
+  Papel -->|"Evaluación masiva / vectores"| Num["3. NumPy (rápido: float64, arrays)"]
+  Sym --> Check["4. Comparar equivalencia con sp.simplify(a - b) == 0"]
+```
+
+1. **Declaración de símbolos:** En SymPy toda incógnita matemática se declara con `x = sp.Symbol('x')` (o `sp.symbols('x y')`); sin ello Python intenta usar variables comunes no definidas.
+2. **Verificar equivalencia algebraica:** Si tu resultado en papel es `(x + 1)**2` y SymPy imprime `x**2 + 2*x + 1`, comprueba `sp.simplify(tu_expr - sympy_expr) == 0`.
+3. **Pasar de símbolo a vector rápido:** `sp.lambdify(x, expr, 'numpy')` convierte automáticamente una fórmula simbólica de SymPy en una función vectorizada de NumPy.
+
+#### Glosario del tema
+- **Cálculo simbólico (SymPy):** Manipulación exacta de expresiones matemáticas conservando símbolos, fracciones y radicales sin redondear a decimales.
+- **Cálculo numérico (NumPy):** Evaluación aproximada pero ultrarrápida de operaciones matemáticas sobre vectores y matrices de números en coma flotante (`float64`).
 
 </details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m0` · Archivo/entorno terminal en `~/labs/calculo/m0` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/calculo/m0` · Ejecución: `python3 - << 'EOF'`.
+
+Comprueba tu entorno Python ejecutando SymPy y NumPy juntos: simplifica una expresión exacta, comprueba equivalencia y evalúala vectorialmente con `lambdify`:
+
+```bash
+python3 - << 'EOF'
+import numpy as np
+import sympy as sp
+
+x = sp.Symbol('x')
+mi_respuesta = (x + 2)**2 - 4
+respuesta_expandida = x**2 + 4*x
+
+print("SymPy version:", sp.__version__, "| NumPy version:", np.__version__)
+print("¿Son algebraicamente equivalentes?:", sp.simplify(mi_respuesta - respuesta_expandida) == 0)
+
+f_num = sp.lambdify(x, respuesta_expandida, 'numpy')
+xs = np.array([0.0, 1.0, 2.0, 3.0])
+print("Evaluación vectorizada en NumPy:", f_num(xs))
+EOF
+```
+
+> **Salida esperada:** Imprime versiones instaladas de SymPy y NumPy, `¿Son algebraicamente equivalentes?: True` y `Evaluación vectorizada en NumPy: [ 0.  5. 12. 21.]`.
+
+> **Trampa común:** Escribir `2x` en Python olvidando el operador `*` (`2*x`), o escribir `x^2` (en Python `^` es XOR binario, **potencia siempre es `x**2`**).
+
+> **Si algo falla:**
+> - **`TypeError: unsupported operand type(s) for ^` o resultados raros con `^`:** Reemplaza cualquier `^` de notación matemática por `**` en tu código Python.
+
+> **Dudas frecuentes:**
+> - *¿Puedo usar expresiones de ángulo en grados dentro de SymPy/NumPy?* En cálculo toda función trigonométrica (`sp.sin`, `np.sin`) asume **radianes** (`sp.pi` equivale a \(180^\circ\)).
+
+#### Ejercicio verificable 3
+En Python + SymPy, ¿qué expresión comprueba de forma exacta si `expr_a` y `expr_b` son algebraicamente iguales aunque estén escritas de distinta forma?
+
+**Respuesta esperada:** sp.simplify(expr_a - expr_b) == 0|simplify(a - b) == 0
+</details>
+
+## Construcción guiada del capítulo
+
+### Comprueba lo construido
+
+Cierra el módulo inicial comprobando estos tres puntos en papel y Python:
+1. Halla el dominio real de \(f(x) = \frac{\sqrt{x+3}}{x-1}\) en papel y confírmalo con `continuous_domain` en SymPy.
+2. Calcula la tasa de cambio promedio de \(g(x) = x^2 + 1\) en \([1, 4]\) y verifica en Python qué ocurre cuando el ancho \(h\) decrece desde `1` hasta `0.001`.
+3. Comprueba que tienes `sympy` y `numpy` funcionando en tu entorno virtual listos para el Módulo 1.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Script verificador de funciones, tasas promedio y entorno Python + SymPy/NumPy listo* en `~/labs/calculo/m0`. En el [Módulo 1: Límites y continuidad](/curso/calculo/1) tomarás exactamente esta base para construir **Límites, formas indeterminadas y continuidad**.

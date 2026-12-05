@@ -1,38 +1,48 @@
-# Módulo 3: Operación resiliente: NetworkPolicies, PDBs y depuración de Pods
+# Módulo 3: ConfigMaps, Secrets, Namespaces y almacenamiento persistente
 
-> Diagnostica pods atascados (`CrashLoopBackOff`, `Pending`, `OOMKilled`) con método sistemático, protege la disponibilidad ante mantenimiento de nodos con *PodDisruptionBudgets* y aplica microsegmentación Zero Trust mediante `NetworkPolicy`.
+> **Tu punto de partida real:** Ya despliegas aplicaciones web sin estado conectadas por Services e Ingress. El siguiente paso obligatorio para sistemas reales es separar la configuración del código usando **ConfigMaps**, **Secrets** y **Namespaces**, evitar perder datos cuando muere un Pod mediante **PersistentVolumes (PV)**, **PVC** y **StorageClass**, y elegir el controlador adecuado cuando la carga sí tiene estado o es periódica (**StatefulSet**, **DaemonSet**, **Job**, **CronJob**).
+
+> **De dónde venimos:** En el [Módulo 2: Services e Ingress](/curso/kubernetes/2) cerraste *Servicios comunicados por CoreDNS e Ingress HTTP verificado con endpoints activos*. Ahora abres `~/labs/kubernetes/m3` dentro del proyecto **Tienda Aurora en Kubernetes** para dar el siguiente paso lógico: **ConfigMaps, Secrets, Namespaces y almacenamiento persistente**.
 
 ## Aprende construyendo
 
-### Tema 1: Diagnóstico sistemático de Pods (`Pending`, `CrashLoop`, `OOMKilled`) · Avanzado · 40 min
+### Tema 1: Namespaces y separación de configuración con `ConfigMap` y `Secret` · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- seguir el árbol exacto de decisión entre fallo de *scheduling*, arranque de imagen y caída de contenedor;
-- leer los logs de la ejecución caída anterior con `kubectl logs --previous`;
-- diferenciar `requests` vs `limits` de CPU/RAM y entender las clases QoS (`Guaranteed`, `Burstable`, `BestEffort`).
+- organizar entornos o equipos en **Namespaces** lógicos con cuotas y aislamiento básico;
+- inyectar parámetros no sensibles desde **`ConfigMap`** como variables de entorno (`envFrom`) o archivos montados;
+- distinguir **`Secret`** (datos sensibles) de `ConfigMap`, explicando por qué Base64 no es cifrado.
 
-> **Problema real:** un Deployment en Kubernetes queda atascado con pods en estado `CrashLoopBackOff` o `Pending`; alguien ejecuta `kubectl delete pod` tres veces pensando que es un error pasajero, pero los nuevos pods nacen exactamente igual porque nadie leyó `Events` en `kubectl describe pod` ni el log previo al reinicio.
+> **Antes de seguir:** Incrustar URLs de base de datos, modos `DEBUG` o tokens API dentro del `Dockerfile` o de un `Deployment` obliga a recompilar imágenes distintas por cada entorno.
 
-> **Modelo mental:** un Pod recorre tres etapas: **Programación** (el *scheduler* busca un nodo con espacio suficiente para tus `requests`), **Inicialización** (descarga imagen y corre `initContainers`), y **Ejecución** (el kubelet vigila código de salida, `limits` de RAM y *probes*). Cada estado en `kubectl get pods` delata exactamente en cuál de las tres etapas se atascó.
+> **Problema real:** Alguien sube al repositorio Git un manifiesto `kind: Secret` con `DB_PASS: c3VwZXJzZWNyZXRv` pensando que la cadena rara está cifrada; cualquier persona que copie ese texto y ejecute `echo c3VwZXJzZWNyZXRv | base64 -d` lee la contraseña en un segundo. Además, mezclan Pods de `dev` y `prod` en el namespace `default` y borran por error la base de datos de pruebas equivocada.
+
+> **Modelo mental:**
+> - Un **Namespace** es un **piso distinto** dentro del mismo edificio (el clúster): los objetos `api` en el piso `dev` y `api` en el piso `prod` no colisionan en nombre, aunque por defecto la red entre pisos sí es accesible salvo que pongas puertas cerradas (NetworkPolicies).
+> - **`ConfigMap`** es el tablón de corcho público de ese piso (puertos, idioma, flags).
+> - **`Secret`** es el sobre cerrado destinado a credenciales, que Kubernetes evita mostrar en claro al listar objetos, maneja en memoria `tmpfs` dentro del nodo y permite cifrar en `etcd` (*Encryption at Rest*). **Base64 solo es codificación de formato, nunca cifrado**.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Status{"Estado del Pod"} -->|"Pending"| Desc["kubectl describe pod: falta CPU/RAM o PVC sin bound"]
-  Status -->|"ImagePullBackOff"| Img["Tag inexistente o falta imagePullSecret"]
-  Status -->|"CrashLoopBackOff"| Logs["kubectl logs pod --previous + Last State (Exit 1 / OOMKilled 137)"]
+  NS["Namespace: tienda-dev"] --> CM["ConfigMap app-config (APP_ENV=dev)"]
+  NS --> SEC["Secret app-secrets (API_KEY base64)"]
+  CM -->|"envFrom / montaje archivo"| Pod["Pod backend lee config al arrancar"]
+  SEC -->|"secretKeyRef / montaje tmpfs"| Pod
 ```
 
-Inspeccionar el estado devuelto por `kubectl get pods` dirige el diagnóstico sin borrar Pods a ciegas: `Pending` revela un fallo del *scheduler* (falta de CPU/RAM para `requests` o PVC sin bound, visible con `kubectl describe pod`), `ImagePullBackOff` señala tag inexistente o falta de `imagePullSecret`, y `CrashLoopBackOff` indica que el contenedor cayó tras arrancar. En este último caso, cruzar `kubectl logs pod --previous` con `Last State` separa un error de aplicación (`Exit 1`) de un desbordamiento de RAM (`OOMKilled`, código `137`).
+1. **Inyección por entorno vs archivo:** Con `envFrom` pasas variables simples; al montar un ConfigMap como archivo en una ruta del contenedor, Kubernetes incluso actualiza el archivo en disco segundos después si editas el ConfigMap (salvo que uses `subPath`).
+2. **Nunca subas `Secret` reales en claro o Base64 a Git:** En producción los inyecta un operador externo (como External Secrets Operator o Sealed Secrets).
+3. **Alcance del Namespace:** Los Pods, Services, Deployments y ConfigMaps viven *dentro* de un Namespace; los Nodos y PersistentVolumes son globales del clúster.
 
 #### Glosario del tema
-- **`--previous` (`-p`):** bandera de `kubectl logs` que muestra la salida estándar del contenedor justo antes de su último reinicio; esencial en `CrashLoopBackOff`.
-- **Clases QoS:** prioridad de desalojo asignada por Kubernetes (`Guaranteed` cuando `requests == limits` en todos los contenedores; `Burstable` si difieren; `BestEffort` si no se declaran).
+- **Namespace:** Partición lógica dentro de un clúster Kubernetes que aísla nombres de recursos, políticas de acceso RBAC y cuotas de cómputo.
+- **ConfigMap y Secret:** Objetos de Kubernetes para desacoplar configuración no sensible (`ConfigMap`) y credenciales (`Secret`) de la imagen del contenedor.
 
 </details>
 
@@ -40,61 +50,113 @@ Inspeccionar el estado devuelto por `kubectl get pods` dirige el diagnóstico si
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Ejecuta la secuencia estándar de triage sobre cualquier Pod con anomalías:
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora en Kubernetes** · Carpeta `~/labs/kubernetes/m3` · Archivo/entorno `Dockerfile` · Estado previo: arrancas limpio en `~/labs/kubernetes/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/k8s-lab-m3 && cd ~/k8s-lab-m3`.
+
+Crea un Namespace dedicado `lab-config`, define un `ConfigMap` y un `Secret`, inyéctalos dentro de un Pod y comprueba las variables y archivos montados en su interior (limpiando el namespace al terminar):
 
 ```bash
-# 1. Ver estado, reinicios y nodo asignado
-kubectl get pods -o wide
+mkdir -p ~/k8s-lab-m3 && cd ~/k8s-lab-m3
+kubectl create namespace lab-config
 
-# 2. Inspeccionar Events, condiciones y razón del último reinicio (Last State)
-kubectl describe pod <nombre-pod>
+cat <<'EOF' > config-y-secret.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-cfg
+  namespace: lab-config
+data:
+  APP_ENV: "staging"
+  LOG_LEVEL: "info"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-sec
+  namespace: lab-config
+type: Opaque
+stringData:
+  API_TOKEN: "tok-demo-local-123"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lector-cfg
+  namespace: lab-config
+spec:
+  containers:
+    - name: app
+      image: alpine:3.20
+      command: ["sh", "-c", "env | grep -E 'APP_ENV|LOG_LEVEL|API_TOKEN'; sleep 60"]
+      envFrom:
+        - configMapRef:
+            name: app-cfg
+      env:
+        - name: API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: app-sec
+              key: API_TOKEN
+EOF
 
-# 3. Leer logs de la instancia anterior que ya crasheó
-kubectl logs <nombre-pod> --previous --tail=80
-
-# 4. Eventos recientes del namespace ordenados cronológicamente
-kubectl get events --sort-by='.lastTimestamp' | tail -n 20
+kubectl apply -f config-y-secret.yaml
+kubectl wait -n lab-config --for=condition=Ready pod/lector-cfg --timeout=45s
+kubectl logs -n lab-config lector-cfg
+kubectl delete namespace lab-config
 ```
 
-> **Trampa común:** omitir `resources.requests` y `limits` o asignar un `limit` de CPU demasiado bajo (`50m`) para ahorrar dinero. En Linux, el límite de CPU aplica *throttling* agresivo por cuotas CFS: la aplicación parece congelarse cada 100 ms aunque el nodo entero tenga CPU sobrante.
+> **Salida esperada:** `kubectl logs` imprime `APP_ENV=staging`, `LOG_LEVEL=info` y `API_TOKEN=tok-demo-local-123`, y `kubectl delete namespace lab-config` borra limpiamente todos los objetos de esa práctica de un golpe.
+
+> **Trampa común:** Editar un `ConfigMap` esperando que las variables de entorno (`env` / `envFrom`) de un Pod ya en ejecución cambien solas: en Linux las variables de entorno de un proceso no se actualizan en caliente tras arrancar; debes reiniciar el Deployment con `kubectl rollout restart deployment/<nombre>`.
+
+> **Si algo falla:**
+> - **El Pod falla en `CreateContainerConfigError`:** Falta la clave exacta solicitada en `secretKeyRef.key` o el `ConfigMap`/`Secret` fue creado en `default` en lugar del mismo Namespace del Pod.
+
+> **Dudas frecuentes:**
+> - *¿Qué diferencia hay entre usar `data:` y `stringData:` en un YAML de Secret?* `data:` exige escribir valores previamente codificados en Base64; `stringData:` acepta texto plano en el YAML y Kubernetes lo codifica a Base64 automáticamente al guardarlo (sigue requiriendo no subir secretos reales a Git).
 
 #### Ejercicio verificable 1
-¿Qué bandera de `kubectl logs` debes pasar para ver el error que imprimió un contenedor justo antes de reiniciarse dentro de un `CrashLoopBackOff`?
+Si modificas una clave dentro de un `ConfigMap` que tu Deployment consume mediante `envFrom`, ¿qué comando debes ejecutar para que los Pods en marcha reciban el nuevo valor de la variable de entorno?
 
-**Respuesta esperada:** --previous|-p
+**Respuesta esperada:** kubectl rollout restart deployment/<nombre>
 </details>
 
-### Tema 2: Alta disponibilidad real con `PodDisruptionBudget` y Topología · Avanzado · 35 min
+### Tema 2: `PersistentVolume`, `PVC` y aprovisionamiento con `StorageClass` · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- evitar caídas totales durante actualizaciones de nodos o *node drain* configurando un `PodDisruptionBudget` (PDB);
-- distribuir réplicas entre distintas zonas físicas (`topologySpreadConstraints`) en vez de concentrar todas en el mismo nodo;
-- combinar `preStop` hook y `terminationGracePeriodSeconds` para cero errores 502 durante despliegues.
+- distinguir los tres conceptos de almacenamiento persistente: **`PersistentVolume (PV)`**, **`PersistentVolumeClaim (PVC)`** y **`StorageClass`**;
+- explicar los modos de acceso **`ReadWriteOnce (RWO)`**, **`ReadOnlyMany (ROX)`** y **`ReadWriteMany (RWX)`**;
+- comprobar que los archivos escritos en una ruta respaldada por un `PVC` sobreviven al borrado y recreación del Pod.
 
-> **Problema real:** tienes 3 réplicas de la API corriendo felizmente, pero el *scheduler* las colocó todas en el mismo nodo de EKS; cuando el autoscaler o un parche del kernel drena ese nodo, los 3 pods caen simultáneamente y dejan el servicio totalmente caído durante 90 segundos.
+> **Antes de seguir:** Por defecto el disco de un contenedor es **efímero**: si un Pod se reinicia o se mueve a otro nodo, todo archivo escrito fuera de un montaje persistente desaparece para siempre.
 
-> **Modelo mental:** tener 3 réplicas no da alta disponibilidad si todas comparten el mismo punto de fallo (mismo nodo o misma zona) o si el administrador puede drenarlas todas a la vez. Un PDB firma un contrato con el clúster: *"nunca bajes de N pods listos simultáneamente por mantenimiento voluntario"*.
+> **Problema real:** Despliegas PostgreSQL en un Pod sin `PVC`, creas usuarios y pedidos durante dos días, el nodo hace una actualización rutinaria y Kubernetes reprograma el Pod en otro nodo. El contenedor arranca como nuevo con la base de datos vacía y todos los pedidos se perdieron.
+
+> **Modelo mental:**
+> - Un **PersistentVolume (PV)** es el disco físico real (un disco SSD en AWS EBS, un disco local en `kind` o un almacenamiento NFS).
+> - Un **PersistentVolumeClaim (PVC)** es el **vale de solicitud** que firma tu aplicación (*"necesito 2 Gi de disco exclusivo para mí en modo `ReadWriteOnce`"*).
+> - Una **StorageClass** es el **cajero automático de discos**: en lugar de que un administrador fabrique cada PV a mano antes, el `StorageClass` recibe tu vale `PVC`, fabrica automáticamente el disco del tamaño pedido (*Dynamic Provisioning*) y lo enlaza (`Bound`).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Drain["kubectl drain node-1 (mantenimiento)"] --> Check{"¿Cumple PDB minAvailable: 2?"}
-  Check -->|"Solo queda 1 disponible si drena"| Wait["Bloquea drain hasta crear reemplazo Ready en node-2"]
-  Check -->|"Hay réplicas suficientes en otros nodos"| Evict["Desalojo seguro con zero downtime"]
+  Pod["Pod con mountPath /var/lib/data"] -->|"Usa claimName: datos-pvc"| PVC["PersistentVolumeClaim (2Gi, RWO)"]
+  SC["StorageClass (standard)"] -->|"Provisionamiento dinámico"| PV["PersistentVolume (disco real)"]
+  PVC <-->|"Estado: Bound"| PV
 ```
 
-1. Ejecutar `kubectl drain node-1` durante un mantenimiento dispara la comprobación del `PodDisruptionBudget` (`minAvailable: 2`) vinculado a `app: api`.
-2. Si desalojar `node-1` dejara solo 1 réplica disponible, Kubernetes bloquea el `drain` hasta que el `Deployment` levante un reemplazo `Ready` en `node-2` (repartido gracias a `topologySpreadConstraints`).
-3. Únicamente cuando hay réplicas sanas suficientes en otros nodos procede el desalojo, logrando **zero downtime** en actualizaciones de nodos y evitando caídas totales al drenar un host.
+1. **Enlace (`Pending` -> `Bound`):** Cuando creas un `PVC`, busca una `StorageClass` (o un `PV` disponible compatible); al crearse el disco queda en estado `Bound`.
+2. **Modos de acceso reales:** **`ReadWriteOnce (RWO)`** significa que el disco puede montarse para lectura/escritura en **un único nodo** a la vez (típico de discos en bloque como EBS/GCP PD); **`ReadWriteMany (RWX)`** permite compartirlo entre múltiples nodos simultáneamente (típico de EFS/NFS).
+3. **`reclaimPolicy` (`Retain` vs `Delete`):** Determina si al borrar el `PVC` el disco físico subyacente se conserva (`Retain` para datos críticos) o se borra (`Delete`).
 
 #### Glosario del tema
-- **PodDisruptionBudget (PDB):** recurso declarativo (`minAvailable` o `maxUnavailable`) que protege la disponibilidad mínima ante interrupciones voluntarias (upgrades, drenado, escalado descendente).
-- **`topologySpreadConstraints`:** regla de programación que obliga a repartir Pods equilibradamente entre nodos (`kubernetes.io/hostname`) o zonas de disponibilidad (`topology.kubernetes.io/zone`).
+- **PersistentVolumeClaim (PVC):** Solicitud declarativa de almacenamiento realizada por un usuario o Pod especificando capacidad, modo de acceso y opcionalmente `StorageClass`.
+- **StorageClass:** Plantilla de almacenamiento en el clúster que define qué proveedor (*provisioner*) crea discos dinámicamente bajo demanda y con qué política de retención.
 
 </details>
 
@@ -102,75 +164,130 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Añade un `PodDisruptionBudget` y dispersión por nodos para un Deployment de 3 réplicas:
 
-```yaml
-apiVersion: policy/v1
-kind: PodDisruptionBudget
+> **Origen del ejemplo:** Proyecto **Tienda Aurora en Kubernetes** · Carpeta `~/labs/kubernetes/m3` · Archivo/entorno terminal en `~/labs/kubernetes/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kubernetes/m3` · Ejecución: `mkdir -p ~/k8s-lab-m3/storage && cd ~/k8s-lab-m3/storage`.
+
+Solicita un `PVC` de `1Gi` usando la `StorageClass` por defecto de tu clúster local (`standard` en kind/minikube), escribe un archivo desde un Pod, destruye ese Pod, levanta otro conectado al mismo `PVC` y comprueba que el archivo sigue ahí:
+
+```bash
+mkdir -p ~/k8s-lab-m3/storage && cd ~/k8s-lab-m3/storage
+kubectl get storageclass
+cat <<'EOF' > pvc-y-pod.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
 metadata:
-  name: api-pdb
+  name: datos-persistentes
 spec:
-  minAvailable: 2
-  selector:
-    matchLabels:
-      app: api
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: escritor-pvc
+spec:
+  containers:
+    - name: writer
+      image: alpine:3.20
+      command: ["sh", "-c", "echo 'dato-sobrevive-al-reinicio' > /mnt/datos/registro.txt; sleep 30"]
+      volumeMounts:
+        - name: almacenamiento
+          mountPath: /mnt/datos
+  volumes:
+    - name: almacenamiento
+      persistentVolumeClaim:
+        claimName: datos-persistentes
+EOF
+
+kubectl apply -f pvc-y-pod.yaml
+kubectl wait --for=condition=Ready pod/escritor-pvc --timeout=60s
+kubectl get pvc datos-persistentes
+kubectl delete pod escritor-pvc
+
+# Crea un segundo Pod distinto leyendo el mismo PVC
+cat <<'EOF' > lector-pvc.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lector-pvc
+spec:
+  restartPolicy: Never
+  containers:
+    - name: reader
+      image: alpine:3.20
+      command: ["cat", "/mnt/datos/registro.txt"]
+      volumeMounts:
+        - name: almacenamiento
+          mountPath: /mnt/datos
+  volumes:
+    - name: almacenamiento
+      persistentVolumeClaim:
+        claimName: datos-persistentes
+EOF
+
+kubectl apply -f lector-pvc.yaml
+sleep 4
+kubectl logs lector-pvc
+kubectl delete -f lector-pvc.yaml -f pvc-y-pod.yaml --ignore-not-found
 ```
 
-Dentro del `spec.template.spec` del Deployment, exige reparto equilibrado entre zonas/nodos y drenado limpio:
+> **Salida esperada:** El `PVC` entra en estado `Bound` y el segundo Pod `lector-pvc` imprime `dato-sobrevive-al-reinicio` demostrando que el almacenamiento sobrevivió tras borrar el Pod escritor.
 
-```yaml
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: ScheduleAnyway
-          labelSelector:
-            matchLabels:
-              app: api
-      containers:
-        - name: api
-          lifecycle:
-            preStop:
-              exec:
-                command: ["/bin/sh", "-c", "sleep 5"]
-```
+> **Trampa común:** Escalar un `Deployment` a 3 réplicas apuntando todas al **mismo `PVC` `ReadWriteOnce`** mientras intentan caer en distintos nodos: el segundo y tercer Pod quedarán atrapados en `ContainerCreating` con `Multi-Attach error for volume`. Para varias réplicas con discos individuales se usa `StatefulSet` con `volumeClaimTemplates`.
 
-> **Trampa común:** configurar `minAvailable: 100%` (o `maxUnavailable: 0`) en un PDB y olvidarlo. Cuando ese nodo necesite un parche urgente de seguridad o escalado, Kubernetes bloqueará para siempre cualquier `kubectl drain` hasta borrar manualmente el PDB.
+> **Si algo falla:**
+> - **El `PVC` queda en `Pending` indefinidamente:** Algunas `StorageClass` (como `WaitForFirstConsumer`) esperan a que exista un Pod usando el `PVC` para elegir la zona de disponibilidad antes de crear el disco; aplica el Pod primero y comprueba de nuevo con `kubectl describe pvc`.
+
+> **Dudas frecuentes:**
+> - *¿Qué ruta de montaje nunca debería usar un `PVC` si no quiero bloquear binarios de la imagen?* Monta siempre el PVC en un subdirectorio de datos dedicado (`/var/lib/postgresql/data` o `/app/data`), nunca encima de `/` ni `/app` donde vive tu código.
 
 #### Ejercicio verificable 2
-Para una aplicación con 3 réplicas en un clúster, ¿qué recurso de Kubernetes garantiza que un `kubectl drain` o actualización de nodos nunca desaloje más pods de la cuenta manteniendo al menos 2 disponibles en todo momento?
+Si una `StorageClass` tiene `volumeBindingMode: WaitForFirstConsumer`, ¿cuándo pasa el `PersistentVolumeClaim` de estado `Pending` a `Bound`?
 
-**Respuesta esperada:** PodDisruptionBudget|PDB
+**Respuesta esperada:** Cuando se programa (schedule) el primer Pod que solicita y monta ese PVC
 </details>
 
-### Tema 3: Microsegmentación de red con `NetworkPolicy` Zero Trust · Avanzado · 40 min
+### Tema 3: Cargas con estado y tareas: StatefulSets, DaemonSets, Jobs y CronJobs · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- explicar por qué por defecto en Kubernetes todo Pod puede hablar libremente con todo otro Pod en cualquier namespace;
-- aplicar una regla base *Default Deny All* tanto para tráfico entrante (`Ingress`) como saliente (`Egress`);
-- abrir flujos precisos por etiquetas de Pod y puerto permitiendo siempre resolución DNS (`kube-dns` puerto 53).
+- elegir correctamente entre **Deployment**, **StatefulSet**, **DaemonSet**, **Job** y **CronJob** según la naturaleza de la carga;
+- explicar las tres garantías únicas de un **`StatefulSet`** (identidad de red estable `pod-0`, arranque ordenado y almacenamiento propio por réplica vía `volumeClaimTemplates`);
+- ejecutar tareas puntuales (`Job`) y programadas (`CronJob`) que terminan con código `0` sin reiniciarse en bucle.
 
-> **Problema real:** un contenedor de marketing expuesto a internet sufre una intrusión menor; como la red de pods es completamente plana sin `NetworkPolicy`, el atacante escanea `10.96.0.0/16` y se conecta directo al PostgreSQL de facturación en el namespace `payments`.
+> **Antes de seguir:** No toda carga en Kubernetes es un servidor web intercambiable; intentar meter una base de datos en clúster, un recolector de logs por nodo o un script nocturno dentro de un `Deployment` genera errores inmediatos.
 
-> **Modelo mental:** las `NetworkPolicy` son aditivas (por defecto todo permitido; al aplicar la primera política que selecciona un Pod, todo lo no listado queda bloqueado). La receta segura es: cierra primero todo (`podSelector: {}`), abre el DNS del clúster, y autoriza exclusivamente de `app: api` hacia `app: db` en el puerto `5432`.
+> **Problema real:** Despliegas un script de migración SQL dentro de un `Deployment`: el script ejecuta la migración en 3 segundos, termina limpio con código `0`... y Kubernetes piensa que se cayó, lo reinicia una y otra vez en `CrashLoopBackOff` intentando correr la migración mil veces al día.
+
+> **Modelo mental:** Cada controlador de Kubernetes tiene un trabajo específico:
+> - **`Deployment`:** Trabajadores idénticos e intercambiables (APIs HTTP, frontends).
+> - **`StatefulSet`:** Especialistas numerados con escritorio propio (`db-0`, `db-1`, `db-2`), dirección DNS individual (`db-0.db-headless`) y disco privado exclusivo para cada uno (`volumeClaimTemplates`).
+> - **`DaemonSet`:** Un agente fijo instalado obligatoriamente en **cada nodo físico** del clúster (recolector de logs Promtail, monitoreo de nodo, proxy de red).
+> - **`Job` / `CronJob`:** Mensajero de un solo recado (o recado periódico con horario cron) que al terminar con éxito se queda quieto en `Completed` sin volver a lanzarse.
 
 #### Cómo funciona
 
 ```mermaid
-flowchart LR
-  Web["Pod Web (marketing)"] -->|"Bloqueado por Default Deny"| DB["Pod PostgreSQL (5432)"]
-  API["Pod API (role: backend)"] -->|"Permitido por NetworkPolicy Ingress"| DB
-  API -->|"Permitido por Egress"| DNS["kube-dns UDP/TCP 53"]
+flowchart TD
+  App["¿Qué tipo de carga ejecutas?"] -->|"API sin estado"| Dep["Deployment (réplicas intercambiables)"]
+  App -->|"BD / Kafka / ZooKeeper"| SS["StatefulSet (pod-0, pod-1 + PVC único por réplica)"]
+  App -->|"1 por cada nodo"| DS["DaemonSet (logs / métricas / CNI)"]
+  App -->|"Tarea finita / horario"| Job["Job / CronJob (Completed al salir con 0)"]
 ```
 
-Aplicar una `NetworkPolicy` base *Default Deny* (`podSelector: {}`) sobre un CNI compatible como Cilium o Calico cierra la conectividad plana por defecto: el `Pod Web (marketing)` queda bloqueado al intentar conectar al puerto `5432` de `PostgreSQL`. Sobre ese cierre se abren dos excepciones exactas: `Ingress` desde `role: backend` hacia `5432` y `Egress` al puerto UDP/TCP `53` de `kube-dns`. Así frenas el movimiento lateral si comprometen el frontend sin dejar sin resolución DNS a los servicios internos.
+1. **Identidad de `StatefulSet`:** Necesita un Service sin IP virtual (**Headless Service** con `clusterIP: None`) para crear registros DNS directos por réplica (`db-0.db-svc...`).
+2. **`DaemonSet` sin `replicas`:** No defines cuántas copias quieres; Kubernetes coloca automáticamente 1 copia en cada nodo compatible del clúster (y si añades un nodo nuevo, nace allí solo).
+3. **`Job` con `backoffLimit`:** Si la tarea falla temporalmente, la reintenta hasta `backoffLimit` veces antes de marcarla fallida.
 
 #### Glosario del tema
-- **Default Deny NetworkPolicy:** política vacía con `podSelector: {}` sin reglas `ingress`/`egress` que rechaza todo tráfico hacia/desde el namespace como punto de partida seguro.
-- **CNI compatible con políticas:** plugin de red (Cilium, Calico) requerido en el clúster para aplicar `NetworkPolicy`; un CNI básico como Flannel sin controlador ignora las reglas silenciosamente.
+- **StatefulSet:** Controlador para aplicaciones con estado que garantiza identidad de red estable, orden secuencial de creación/eliminación y un `PVC` independiente por cada réplica.
+- **DaemonSet / Job:** El `DaemonSet` asegura que exactamente una copia de un Pod corre en cada nodo; el `Job` ejecuta uno o más Pods hasta que completan exitosamente su trabajo y se detienen.
 
 </details>
 
@@ -178,50 +295,77 @@ Aplicar una `NetworkPolicy` base *Default Deny* (`podSelector: {}`) sobre un CNI
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Define cierre total por defecto y permite únicamente tráfico desde la API al puerto 5432 de PostgreSQL:
 
-```yaml
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
+> **Origen del ejemplo:** Proyecto **Tienda Aurora en Kubernetes** · Carpeta `~/labs/kubernetes/m3` · Archivo/entorno terminal en `~/labs/kubernetes/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kubernetes/m3` · Ejecución: `mkdir -p ~/k8s-lab-m3/cargas && cd ~/k8s-lab-m3/cargas`.
+
+Ejecuta un **`Job`** verificable que realiza un cálculo y queda en estado `Completed`, junto a un **`CronJob`** de demostración con política de retención limpia:
+
+```bash
+mkdir -p ~/k8s-lab-m3/cargas && cd ~/k8s-lab-m3/cargas
+cat <<'EOF' > job-y-cron.yaml
+apiVersion: batch/v1
+kind: Job
 metadata:
-  name: deny-all-ingress
+  name: migracion-demo
 spec:
-  podSelector: {}
-  policyTypes:
-    - Ingress
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: tarea
+          image: alpine:3.20
+          command: ["sh", "-c", "echo 'Ejecutando migracion SQL simulada... OK'"]
 ---
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
+apiVersion: batch/v1
+kind: CronJob
 metadata:
-  name: allow-api-to-postgres
+  name: limpieza-nocturna
 spec:
-  podSelector:
-    matchLabels:
-      app: postgres
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - podSelector:
-            matchLabels:
-              app: api
-      ports:
-        - protocol: TCP
-          port: 5432
+  schedule: "*/5 * * * *"
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleaner
+              image: alpine:3.20
+              command: ["sh", "-c", "date; echo 'Limpieza ejecutada'"]
+EOF
+
+kubectl apply -f job-y-cron.yaml
+kubectl wait --for=condition=complete job/migracion-demo --timeout=45s
+kubectl get jobs,cronjobs
+kubectl logs job/migracion-demo
+kubectl delete -f job-y-cron.yaml
 ```
 
-> **Trampa común:** aplicar una política restrictiva de `Egress` (`policyTypes: ["Egress"]`) olvidando permitir el tráfico UDP/TCP al puerto `53` hacia `kube-system` (`k8s-app: kube-dns`). Inmediatamente todos los servicios dejan de resolver nombres DNS internos (`db.prod.svc.cluster.local`).
+> **Salida esperada:** `job/migracion-demo` alcanza `1/1 COMPLETIONS`, su Pod figura en estado `Completed` (no `CrashLoopBackOff`), y `kubectl logs job/migracion-demo` imprime el mensaje de éxito.
+
+> **Trampa común:** Escribir un `Job` o `CronJob` con `restartPolicy: Always` (que es el valor por defecto en Pods normales): Kubernetes lo rechaza de inmediato porque un Job debe poder finalizar con `OnFailure` o `Never`.
+
+> **Si algo falla:**
+> - **Un `CronJob` olvidado acumula cientos de Pods `Completed` viejos en el clúster:** Configura siempre `successfulJobsHistoryLimit` y `failedJobsHistoryLimit` (por defecto `3` y `1`, o `ttlSecondsAfterFinished` en el Job).
+
+> **Dudas frecuentes:**
+> - *¿Qué hace `concurrencyPolicy: Forbid` en un `CronJob`?* Impide lanzar una nueva ejecución programada si la ejecución del turno anterior todavía sigue corriendo, evitando solapamientos peligrosos en backups o facturación.
 
 #### Ejercicio verificable 3
-Si aplicas una `NetworkPolicy` restringiendo el tráfico `Egress` en un namespace y todos tus servicios empiezan a fallar con errores de resolución de nombres, ¿qué puerto fundamental olvidaste autorizar hacia `kube-dns`?
+Si despliegas un agente recolector de métricas de hardware que debe correr obligatoriamente con exactamente una instancia en cada nodo Worker del clúster, ¿qué controlador de Kubernetes debes utilizar?
 
-**Respuesta esperada:** 53
+**Respuesta esperada:** DaemonSet
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Configura sobre un clúster local (`kind` con Calico/Cilium o `minikube --cni=calico`):
-- Un Deployment de 3 réplicas con `requests == limits` (clase `Guaranteed`), `topologySpreadConstraints` y un `PodDisruptionBudget` (`minAvailable: 2`);
-- Una `NetworkPolicy` de cierre total y regla específica que permita acceso únicamente desde `app: api` hacia `app: db:5432`, verificado intentando un `nc -zv` desde un pod ajeno que falle por timeout.
+Cierra el módulo validando cada pieza de configuración y almacenamiento:
+1. Comprueba inyección de un `ConfigMap` y un `Secret` dentro de un Namespace dedicado y su limpieza en bloque con `kubectl delete namespace`.
+2. Valida persistencia real escribiendo un archivo en un `PVC` desde un Pod y leyéndolo intacto desde otro Pod nuevo.
+3. Ejecuta un `Job` hasta estado `Completed` verificando `restartPolicy: OnFailure`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación desacoplada por Namespace con ConfigMap, Secret, almacenamiento PVC persistente y Job* en `~/labs/kubernetes/m3`. En el [Módulo 4: Scheduling y QoS](/curso/kubernetes/4) tomarás exactamente esta base para construir **Scheduling, requests/limits, calidad de servicio y afinidad**.

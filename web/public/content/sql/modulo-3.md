@@ -1,103 +1,46 @@
-# Módulo 3: Transacciones ACID, aislamiento y locks sin deadlocks
+# Módulo 3: Modelado relacional, claves foráneas, restricciones y normalización
 
-> Protege la integridad financiera y de inventario bajo concurrencia real: entiende cómo funciona MVCC en PostgreSQL, qué evita `REPEATABLE READ` frente a `READ COMMITTED` y cómo implementar colas SQL seguras con `SKIP LOCKED`.
+> **Tu punto de partida real:** Ya dominas consultar una tabla única. Ahora aprenderás a diseñar múltiples tablas conectadas sin datos duplicados ni huérfanos, proteger la integridad desde la base con `PRIMARY KEY`, `FOREIGN KEY` y `CHECK`, y aplicar normalización práctica hasta 3FN.
+
+> **De dónde venimos:** En el [Módulo 2: GROUP BY, CASE y EXISTS](/curso/sql/2) cerraste *Reportes agregados por categoría con segmentación condicional y anti-filtros seguros*. Ahora abres `~/labs/sql/m3` dentro del proyecto **Base de datos de Tienda Aurora** para dar el siguiente paso lógico: **Modelado relacional, claves foráneas, restricciones y normalización**.
 
 ## Aprende construyendo
 
-### Tema 1: MVCC, anomalías concurrentes y niveles de aislamiento · Avanzado · 35 min
+### Tema 1: Claves primarias (`PRIMARY KEY`) y foráneas (`FOREIGN KEY`) · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- explicar cómo MVCC permite que lectores no bloqueen escritores ni viceversa;
-- reproducir un *lost update* (lectura-cálculo-escritura) cuando dos peticiones operan a la vez;
-- elegir entre actualización atómica, bloqueo pesimista (`FOR UPDATE`) o `REPEATABLE READ`.
+- distinguir claves primarias naturales frente a claves subrogadas (`IDENTITY`, `UUID`);
+- activar y verificar `FOREIGN KEY` reales (recordando el detalle clave de `PRAGMA foreign_keys = ON` en SQLite);
+- elegir el comportamiento correcto al borrar padres (`ON DELETE RESTRICT` vs `CASCADE` vs `SET NULL`).
 
-> **Problema real:** quedan 1 unidad de producto en stock; dos clientes compran simultáneamente. Ambos servidores leen `stock = 1`, ambos calculan `1 - 1 = 0` en memoria y ambos ejecutan `UPDATE ... SET stock = 0`, vendiendo dos veces la última unidad.
+> **Antes de seguir:** Una **clave primaria (`PRIMARY KEY`)** identifica de manera única e irrepetible cada fila de su propia tabla; una **clave foránea (`FOREIGN KEY`)** apunta desde una tabla hija hacia la clave primaria de su tabla padre.
 
-> **Modelo mental:** en `READ COMMITTED`, leer un dato te da una foto del instante de la sentencia `SELECT`, no un candado sobre el futuro. Cuando luego ejecutas `UPDATE`, otro proceso pudo haber cambiado la fila en el milisegundo intermedio.
+> **Problema real:** Guardas los pedidos con `cliente_id = 99`, pero alguien borra al cliente `99` o inserta `cliente_id = 9999` que jamás existió; la app intenta facturar pedidos de un fantasma y falla en producción con datos huérfanos imposibles de reconciliar.
 
-#### Cómo funciona
-
-```mermaid
-sequenceDiagram
-  participant A as Sesión A
-  participant DB as PostgreSQL
-  participant B as Sesión B
-  A->>DB: SELECT stock FROM inv (lee 1)
-  B->>DB: SELECT stock FROM inv (lee 1)
-  A->>DB: UPDATE inv SET stock = 0
-  B->>DB: UPDATE inv SET stock = 0 (sobreescribe sin ver el cambio de A!)
-```
-
-Bajo **MVCC** en el nivel por defecto `READ COMMITTED`, las sesiones A y B ejecutan `SELECT stock FROM inv` casi al mismo tiempo y ambas reciben la instantánea `stock = 1` sin bloquearse entre sí. Cada aplicación resta `1` en memoria y envía `UPDATE inv SET stock = 0`: la escritura de B sobrescribe la de A sin enterarse del descuento previo, produciendo un **lost update** que vende dos veces la última unidad. Sustituir esa lectura-escritura separada por un `UPDATE ... SET stock = stock - 1 WHERE stock >= 1` atómico o un `SELECT ... FOR UPDATE` elimina la carrera.
-
-#### Glosario del tema
-- **MVCC (*Multi-Version Concurrency Control*):** mecanismo que mantiene múltiples versiones de una fila para que las transacciones lean una instantánea consistente sin bloquear escrituras concurrentes.
-- **Lost update:** pérdida de una actualización concurrente cuando dos transacciones leen el mismo valor base y una sobrescribe el resultado de la otra.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-Reemplaza el patrón vulnerable leer-luego-escribir por un descuento atómico con condición o bloqueo explícito:
-
-```sql
-CREATE TABLE IF NOT EXISTS inventario (
-  sku TEXT PRIMARY KEY,
-  stock INT NOT NULL CHECK (stock >= 0)
-);
-INSERT INTO inventario VALUES ('SKU-100', 1) ON CONFLICT DO NOTHING;
-
--- Patrón seguro sin carrera: evalúa y descuenta en una sola sentencia atómica
-UPDATE inventario
-SET stock = stock - 1
-WHERE sku = 'SKU-100' AND stock >= 1
-RETURNING sku, stock;
-```
-
-Si la operación involucra lógica entre varias tablas, usa `SELECT ... FOR UPDATE` dentro de una transacción explícita `BEGIN ... COMMIT`.
-
-> **Trampa común:** confiar en transacciones `@Transactional` por defecto (`READ COMMITTED`) creyendo que bloquean lecturas ajenas automáticamente; en `READ COMMITTED`, un `SELECT` normal nunca adquiere lock de fila si no incluye `FOR UPDATE` o actualización condicional atómica.
-
-#### Ejercicio verificable 1
-¿Qué cláusula en una sentencia `SELECT` dentro de una transacción adquiere un bloqueo exclusivo sobre las filas devueltas hasta el `COMMIT` o `ROLLBACK`?
-
-**Respuesta esperada:** FOR UPDATE|SELECT FOR UPDATE
-</details>
-
-### Tema 2: Colas de trabajo seguras en SQL (`FOR UPDATE SKIP LOCKED`) y prevención de deadlocks · Avanzado · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- implementar workers concurrentes sobre PostgreSQL sin procesar dos veces la misma tarea;
-- evitar contención masiva mediante `FOR UPDATE SKIP LOCKED`;
-- prevenir *deadlocks* garantizando un orden determinista de bloqueo sobre múltiples filas.
-
-> **Problema real:** tienes 5 réplicas de un worker leyendo tareas pendientes de una tabla; si todas ejecutan `SELECT ... FOR UPDATE LIMIT 10`, los 4 workers restantes se quedan bloqueados esperando a que el primero termine, convirtiendo tu procesamiento paralelo en secuencial.
-
-> **Modelo mental:** `FOR UPDATE` hace fila detrás del cajero ocupado; `SKIP LOCKED` hace que el trabajador salte las tareas que ya están siendo atendidas por un compañero y tome la siguiente libre al instante.
+> **Modelo mental:** La clave foránea es un **contrato vigilado por la base de datos**: impide guardar una factura de un cliente inexistente y prohíbe borrar un cliente mientras conserve facturas vivas (a menos que configures explícitamente otra política como `ON DELETE CASCADE` o `SET NULL`).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  W1["Worker 1"] -->|"SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1"| T1["Toma Tarea #1 (bloqueada)"]
-  W2["Worker 2 (simultáneo)"] -->|"Salta #1 sin esperar"| T2["Toma Tarea #2 al instante"]
+  Cli["Tabla clientes (id PK)"] -->|"1:N referenciada por"| Ped["Tabla ordenes (cliente_id FK)"]
+  Ped -->|"Insert con cliente inexistente"| Reject["Rechazo inmediato FOREIGN KEY constraint"]
+  Cli -->|"Delete con ordenes activas"| Policy{"Política ON DELETE"}
+  Policy -->|"RESTRICT"| Block["Bloquea borrado (seguro)"]
+  Policy -->|"CASCADE"| Wipe["Borra hijos automáticamente"]
 ```
 
-Mientras `Worker 1` ejecuta `SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1` sobre la tabla de cola, adquiere un bloqueo exclusivo de fila sobre la `Tarea #1` para procesarla sin duplicados. Si `Worker 2` llega al mismo instante, la cláusula `SKIP LOCKED` le instruye ignorar cualquier fila ya bloqueada por otra transacción y reclamar de inmediato la `Tarea #2`. Así logras paralelismo real entre réplicas en lugar de formar una fila secuencial de espera por locks, y ordenando siempre por `id` evitas los *deadlocks* (`40P01`) al reclamar lotes.
+1. **Identidad en padre:** `clientes.id` garantiza unicidad y sirve como destino exacto del puntero.
+2. **Enlace en hijo:** `ordenes.cliente_id REFERENCES clientes(id)` verifica cada `INSERT` y `UPDATE`.
+3. **Integridad en SQLite vs PostgreSQL:** PostgreSQL exige claves foráneas siempre por defecto; **SQLite las trae apagadas en cada conexión nueva** hasta ejecutar `PRAGMA foreign_keys = ON;`.
 
 #### Glosario del tema
-- **`SKIP LOCKED`:** modificador de bloqueo de fila que omite filas bloqueadas por otras transacciones activas en vez de esperar.
-- **Deadlock:** ciclo de espera mutua (A espera por B mientras B espera por A) que PostgreSQL detecta y aborta eligiendo una víctima con error `40P01`.
+- **Integridad referencial:** Regla por la cual toda clave foránea debe apuntar a un registro existente válido en la tabla padre (o ser `NULL` si se permite).
+- **`ON DELETE RESTRICT`:** Comportamiento seguro por defecto que impide eliminar un padre si aún existen filas hijas referenciándolo.
 
 </details>
 
@@ -105,41 +48,221 @@ Mientras `Worker 1` ejecuta `SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1` sobre la
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Implementa un patrón limpio de reclamo y completado atómico de trabajos pendientes:
+
+> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m3` · Archivo/entorno `consulta.sql` · Estado previo: arrancas limpio en `~/labs/sql/m3` tras completar la preparación inicial del capítulo · Ejecución: `sqlite3 ~/labs/sql/m3/aurora.db < consulta.sql`.
+
+Enciende claves foráneas en SQLite, crea `autores` y `libros` con relación `1:N` y provoca deliberadamente el rechazo por padre inexistente:
 
 ```sql
-CREATE TABLE IF NOT EXISTS cola_trabajos (
-  id BIGSERIAL PRIMARY KEY,
-  payload JSONB NOT NULL,
-  estado TEXT NOT NULL DEFAULT 'PENDIENTE'
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS autores (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre TEXT NOT NULL UNIQUE
 );
 
--- Un worker reclama hasta 5 trabajos libres sin bloquearse con otros workers:
-WITH elegidos AS (
-  SELECT id
-  FROM cola_trabajos
-  WHERE estado = 'PENDIENTE'
-  ORDER BY id
-  FOR UPDATE SKIP LOCKED
-  LIMIT 5
-)
-UPDATE cola_trabajos c
-SET estado = 'PROCESANDO'
-FROM elegidos
-WHERE c.id = elegidos.id
-RETURNING c.*;
+CREATE TABLE IF NOT EXISTS libros (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  titulo TEXT NOT NULL,
+  autor_id INTEGER NOT NULL REFERENCES autores(id) ON DELETE RESTRICT
+);
+
+INSERT INTO autores (nombre) VALUES ('Martin Kleppmann');
+INSERT INTO libros (titulo, autor_id) VALUES ('Designing Data-Intensive Applications', 1);
+
+-- Esta inserción debe fallar porque el autor 999 no existe:
+-- INSERT INTO libros (titulo, autor_id) VALUES ('Libro fantasma', 999);
 ```
 
-> **Trampa común:** actualizar lotes de filas en orden aleatorio dentro de transacciones multi-fila (`id=5` luego `id=2` en un hilo, `id=2` luego `id=5` en otro); ordena siempre los IDs (`ORDER BY id`) antes de bloquear múltiples registros para volver imposible el deadlock.
+> **Salida esperada:** El libro `1` se guarda sin problemas; al intentar insertar `autor_id = 999`, SQLite responde `Runtime error: FOREIGN KEY constraint failed`.
+
+> **Trampa común:** Configurar `ON DELETE CASCADE` por comodidad en tablas críticas (`clientes -> facturas`). Si un bug borra un usuario administrativo, `CASCADE` elimina de un golpe 5 años de historial contable irrecuperable. Usa `RESTRICT` en registros históricos/financieros.
+
+> **Si algo falla:**
+> - **SQLite dejó insertar `autor_id = 999` sin error:** Olvidaste ejecutar `PRAGMA foreign_keys = ON;` al abrir la nueva conexión de `sqlite3`.
+
+> **Dudas frecuentes:**
+> - *¿Conviene usar enteros incrementales (`INT`/`BIGINT`) o `UUID` como `PRIMARY KEY`?* Enteros/BIGINT locales ocupan 4–8 bytes y hacen índices B-Tree muy compactos; `UUIDv7` (ordenables por tiempo) brillan cuando generas IDs en clientes o servicios distribuidos antes de llegar a la base.
+
+#### Ejercicio verificable 1
+En SQLite, ¿qué instrucción debes ejecutar al inicio de cada conexión para que el motor haga cumplir realmente las restricciones `FOREIGN KEY`?
+
+**Respuesta esperada:** PRAGMA foreign_keys = ON
+</details>
+
+### Tema 2: Relaciones N:M (Muchos a Muchos) y restricciones `UNIQUE` / `CHECK` · Intermedio · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- modelar relaciones **muchos a muchos (N:M)** mediante una tabla intermedia (*join table* / tabla puente);
+- evitar duplicados compuestos con `PRIMARY KEY (orden_id, producto_id)` o `UNIQUE (...)`;
+- blindar reglas de dominio con restricciones `CHECK` directamente en la definición de la tabla.
+
+> **Antes de seguir:** En una relación **1:N** (1 autor → muchos libros), la clave foránea vive en la tabla del "muchos". En una relación **N:M** (una orden tiene muchos productos y un producto aparece en muchas órdenes), ninguna de las dos tablas puede guardar sola la lista de IDs de la otra.
+
+> **Problema real:** Un desarrollador mete una lista separada por comas (`productos = "1,4,9"`) dentro de la tabla `ordenes` para ahorrarse una tabla; meses después nadie puede filtrar qué órdenes contienen el producto `4` usando índices ni validar si el producto `9` sigue existiendo ni guardar cuántas unidades llevó de cada uno.
+
+> **Modelo mental:** Para conectar dos mundos N:M creas una **tabla puente** (`orden_items`) que convierte 1 relación N:M en dos relaciones limpias 1:N (`ordenes -> orden_items <- productos`). Además, esa tabla puente es el lugar natural donde viven atributos de la relación como `cantidad` y `precio_unitario_congelado`.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Ord["ordenes (id PK)"] -->|"1:N"| Items["orden_items (orden_id FK, producto_id FK, cantidad, CHECK)"]
+  Prod["productos (id PK)"] -->|"1:N"| Items
+```
+
+1. **Descomposición N:M:** `orden_items` guarda una fila por cada par `(orden_id, producto_id)` que participa en la compra.
+2. **Clave primaria compuesta:** Declarar `PRIMARY KEY (orden_id, producto_id)` prohíbe duplicar el mismo producto dos veces como líneas separadas dentro de la misma orden (en su lugar sumas a `cantidad`).
+3. **Reglas inviolables (`CHECK`):** `CHECK (cantidad > 0)` bloquea unidades negativas desde cualquier cliente o API que toque la base.
+
+#### Glosario del tema
+- **Tabla puente (Join Table):** Tabla intermedia en una relación N:M cuyas claves foráneas apuntan a las dos tablas conectadas.
+- **Restricción `CHECK`:** Condición booleana declarada en la tabla que toda fila nueva o modificada debe satisfacer antes de confirmarse.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m3` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/sql/m3` · Ejecución: `sqlite3 ~/labs/sql/m3/aurora.db < consulta.sql`.
+
+Modela el carrito/orden real de una tienda con relación N:M mediante `cabeceras_orden` e `items_orden`:
+
+```sql
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS cabeceras_orden (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  cliente_email TEXT NOT NULL,
+  estado TEXT NOT NULL CHECK (estado IN ('borrador', 'pagado', 'cancelado')) DEFAULT 'borrador'
+);
+
+CREATE TABLE IF NOT EXISTS items_orden (
+  orden_id INTEGER NOT NULL REFERENCES cabeceras_orden(id) ON DELETE CASCADE,
+  producto_id INTEGER NOT NULL REFERENCES productos(id) ON DELETE RESTRICT,
+  cantidad INTEGER NOT NULL CHECK (cantidad > 0),
+  precio_unitario_centavos INTEGER NOT NULL CHECK (precio_unitario_centavos >= 0),
+  PRIMARY KEY (orden_id, producto_id)
+);
+
+INSERT INTO cabeceras_orden (cliente_email, estado) VALUES ('ana@ejemplo.dev', 'pagado');
+INSERT INTO items_orden (orden_id, producto_id, cantidad, precio_unitario_centavos) VALUES
+  (1, 1, 2, 8990),
+  (1, 2, 1, 3450);
+
+SELECT * FROM items_orden;
+```
+
+> **Salida esperada:** Dos filas asociadas a `orden_id = 1`, con `cantidad` positiva y clave primaria compuesta `(1, 1)` y `(1, 2)`.
+
+> **Trampa común:** Guardar precios únicamente referenciando a `productos.precio_centavos` sin copiar `precio_unitario_centavos` dentro de `items_orden`. Si el mes que viene subes el precio del teclado, reescribirías retrospectivamente el valor histórico de todas las facturas emitidas el año pasado.
+
+> **Si algo falla:**
+> - **`CHECK constraint failed`:** Intentaste insertar un estado fuera de `('borrador', 'pagado', 'cancelado')` o una `cantidad <= 0`.
+
+> **Dudas frecuentes:**
+> - *¿Puedo poner `UNIQUE` sobre múltiples columnas como `(tenant_id, sku)`?* Sí: garantiza que un SKU no se repita dentro de la misma empresa, permitiendo que empresas distintas usen el mismo código.
 
 #### Ejercicio verificable 2
-¿Qué combinación de cláusulas SQL permite que múltiples workers reclamen tareas libres en paralelo sin esperar locks ni tomar la misma fila?
+Para modelar una relación muchos a muchos (N:M) entre `estudiantes` y `cursos` guardando la fecha de matrícula y evitando inscripciones duplicadas, ¿cómo se llama el recurso estructural necesario en SQL?
 
-**Respuesta esperada:** FOR UPDATE SKIP LOCKED|SKIP LOCKED
+**Respuesta esperada:** Tabla puente|tabla intermedia|join table
+</details>
+
+### Tema 3: Normalización práctica (1FN, 2FN, 3FN) sin sobre-ingeniería · Intermedio · 35 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- detectar columnas con múltiples valores separados por comas o grupos repetidos (**1FN**);
+- eliminar dependencias parciales en claves compuestas (**2FN**) y dependencias transitivas (**3FN**);
+- decidir con criterio cuándo **desnormalizar** intencionadamente (por ejemplo guardar el precio congelado de factura o una caché leída).
+
+> **Antes de seguir:** Normalizar no significa crear treinta tablas por capricho académico; significa organizar tus datos para que **un mismo hecho viva en un solo lugar** y cambiarlo no deje copias contradictorias por toda la base.
+
+> **Problema real:** Tienes una sola tabla `pedidos` que repite `nombre_categoria` y `color_categoria` en 50 000 filas; cambian el nombre de la categoría en 30 000 filas y dejan otras 20 000 con el texto viejo, rompiendo todos los filtros del dashboard.
+
+> **Modelo mental:** Las tres primeras formas normales se recuerdan en una frase clásica de Bill Kent: cada atributo no clave depende de **la clave (1FN)**, de **toda la clave (2FN)** y **nada más que de la clave (3FN)**.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Raw["Tabla sin normalizar (listas CSV, texto repetido)"] -->|"1FN: valores atómicos"| N1["Sin arrays ni columnas repetidas col1, col2"]
+  N1 -->|"2FN: depender de toda la PK"| N2["Sin datos del producto sueltos en PK compuesta"]
+  N2 -->|"3FN: depender solo de la PK"| N3["Categoría vive en tabla categorias, no repetida"]
+```
+
+1. **1FN (Atómica):** Cada celda guarda un único valor (nada de `"azul,urgente"` ni columnas `telefono1, telefono2, telefono3`).
+2. **2FN (Clave completa):** Si la clave primaria es compuesta `(orden_id, producto_id)`, el nombre actual del producto pertenece a `productos`, no a `items_orden`.
+3. **3FN (Sin saltos transitivos):** Si `orden -> cliente_id -> ciudad_cliente`, la `ciudad_cliente` vive en `clientes`, no copiada en cada orden.
+
+#### Glosario del tema
+- **Anomalía de actualización:** Inconsistencia que ocurre cuando un mismo dato repetido en muchas filas se edita en unas sí y en otras no.
+- **Desnormalización controlada:** Copiar deliberadamente un valor calculado o histórico en otra tabla (como `precio_unitario_al_comprar` o `total_cache`) por regla contable o rendimiento medido.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Base de datos de Tienda Aurora** · Carpeta `~/labs/sql/m3` · Archivo/entorno `consulta.sql` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/sql/m3` · Ejecución: `sqlite3 ~/labs/sql/m3/aurora.db < consulta.sql`.
+
+Detecta con SQL directo un caso clásico de violación de 3FN (mismo cliente con datos contradictorios en tabla plana) antes y después de normalizar:
+
+```sql
+-- Ejemplo de detección de inconsistencia típica en tabla desnormalizada sin FK:
+CREATE TEMP TABLE envios_desnormalizados (
+  envio_id INT,
+  ciudad_id INT,
+  ciudad_nombre TEXT
+);
+
+INSERT INTO envios_desnormalizados VALUES
+  (1, 10, 'Bogotá'),
+  (2, 10, 'bogota'),
+  (3, 10, 'Bogota D.C.');
+
+-- Mismo ciudad_id con 3 nombres distintos: síntoma inequívoco de violar 3FN
+SELECT ciudad_id, COUNT(DISTINCT ciudad_nombre) AS nombres_distintos
+FROM envios_desnormalizados
+GROUP BY ciudad_id
+HAVING COUNT(DISTINCT ciudad_nombre) > 1;
+```
+
+> **Salida esperada:** `10 | 3` demostrando tres variantes incompatibles para el mismo ID por no haber extraído `ciudades` a su propia tabla.
+
+> **Trampa común:** Confundir normalización con prohibir copiar el `precio_unitario_centavos` en `items_orden`. Ese precio en `items_orden` no es una copia del catálogo actual: es un **hecho histórico distinto** (*"cuánto costó en el instante de la compra"*).
+
+> **Si algo falla:**
+> - **Al separar tablas temes que los `JOIN` sean lentos:** Un `JOIN` sobre clave primaria con índice tarda microsegundos; en el Módulo 4 y Módulo 6 aprenderás a combinarlos e indexarlos limpiamente.
+
+> **Dudas frecuentes:**
+> - *¿Siempre hay que llegar a 4FN/5FN?* En desarrollo de software práctico, **3FN + copias históricas justificadas** cubre prácticamente el 99 % de los diseños profesionales.
+
+#### Ejercicio verificable 3
+Si una tabla `items_factura (factura_id, producto_id, nombre_actual_producto)` tiene como clave primaria `(factura_id, producto_id)` y `nombre_actual_producto` depende únicamente de `producto_id`, ¿qué forma normal está rompiendo?
+
+**Respuesta esperada:** Segunda forma normal|2FN
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Abre dos terminales `psql` simultáneas contra la tabla `cola_trabajos` (con al menos 4 filas pendientes), ejecuta la transacción `BEGIN; ... FOR UPDATE SKIP LOCKED LIMIT 1;` en ambas antes del `COMMIT` y comprueba que cada sesión reclama un `id` distinto sin bloquearse.
+Construye el esquema normalizado de un sistema de cursos e inscripciones en SQL puro:
+1. Crea `estudiantes`, `cursos` e `inscripciones` (N:M con `PRIMARY KEY (estudiante_id, curso_id)`).
+2. Activa `PRAGMA foreign_keys = ON` y añade un `CHECK` sobre el estado de inscripción (`'activa'`, `'completada'`, `'baja'`).
+3. Intenta insertar un `estudiante_id` inexistente y verifica que el motor bloquea el dato huérfano.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Esquema relacional completo de tienda e inscripciones con integridad referencial comprobada* en `~/labs/sql/m3`. En el [Módulo 4: JOINs y CTEs](/curso/sql/4) tomarás exactamente esta base para construir **Uniones (JOIN), UNION y CTEs (Tablas de Expresión Común)**.

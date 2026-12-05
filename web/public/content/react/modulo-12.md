@@ -1,12 +1,14 @@
-# Módulo 12: Proyecto integrador — SPA con datos reales
+# Módulo 12: React en producción — resiliencia, accesibilidad y seguridad
 
+Una SPA puede aprobar el flujo feliz y aun desaparecer ante un error de render, perder foco al navegar, ejecutar HTML hostil o hidratar con información distinta a la del servidor. Este módulo convierte el proyecto final en una interfaz que falla de forma contenida, recupera con intención y conserva sus garantías entre cliente y servidor.
+
+> **De dónde venimos:** En el [Módulo 11: Next.js](/curso/react/11) cerraste *Aplicación Next.js con App Router, Server Components y al menos una Server Action*. Ahora abres `~/labs/react/m12` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **React en producción — resiliencia, accesibilidad y seguridad**.
 
 ## Aprende construyendo
 
-**Servidor del módulo:** el integrador es un proyecto TypeScript nuevo, `rutaflow-react`, creado en el Tema 1 con la plantilla `react-ts` (React 19, Vite 8, TypeScript 7) y Vitest configurado como en el Módulo 0. `npm run dev` lo sirve en `http://localhost:5173`, `npm test` ejecuta la prueba del flujo crítico y `npm run build` revisa los tipos con `tsc -b` antes de empaquetar. Si el puerto cambia, usa el que imprima la terminal. Todo el integrador usa un único dominio: envíos. Aplica lo que aprendiste en el Módulo 11.
+**Servidor del módulo:** los temas 1 y 2 se ejecutan en `mi-react` (`npm run dev`, `http://localhost:5173`; `npm test` usa el Vitest configurado en el módulo 0). Los temas 3 y 4 necesitan servidor y se ejecutan en el proyecto Next.js `app` del módulo 10 (`http://localhost:3000`).
 
-
-### Tema 1: Estructura del proyecto integrador · Avanzado · 45 min
+### Tema 1: Diseñar estados de carga, error y recuperación · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -15,55 +17,49 @@
 
 Al finalizar este tema podrás:
 
-- Organizar la SPA `rutaflow-react` por dominio (`features/envios/` y `features/auth/`) manteniendo los esquemas, hooks, componentes y pruebas de cada feature cohesionados.
-- Separar el estado de cliente puro (`store/uiStore.ts` con Zustand) del estado de servidor gestionado por TanStack Query.
-- Configurar `vite.config.ts` con Vitest + `jsdom` y crear el fixture `public/api/envios.json` como base verificable del proyecto integrador.
+- Combinar `ErrorBoundary` (con `resetKeys`, `fallbackRender` y `onError`) y `<Suspense>` alrededor de `DetalleEnvio` para contener fallos sin desmontar toda la SPA.
+- Diferenciar el estado de carga normal (promesa pendiente en `Suspense`) del estado de fallo (promesa rechazada capturada por `ErrorBoundary`).
+- Diseñar recuperación real en el reintento cambiando o invalidando el recurso fallido en lugar de volver a leer la misma promesa rechazada en caché.
 
-> **Problema real:** Un proyecto React agrupado solo por tipo de archivo (`components/`, `hooks/`, `types/`) duplicó los envíos de la API dentro del store global de Zustand; al actualizar un envío, el listado de la tabla quedaba desincronizado con la caché HTTP y cualquier cambio en envíos obligaba a editar cinco carpetas dispersas.
+> **Problema real:** Un error de red en `DetalleEnvio` no estaba contenido por un `ErrorBoundary`; la excepción subió hasta la raíz y dejó toda la aplicación en blanco, ocultando incluso la barra de navegación para cambiar a otro envío. Al añadir el boundary, el botón "Intentar de nuevo" seguía leyendo la misma promesa rechazada del `Map` y nunca lograba recuperarse.
 
-> **Modelo mental:** Agrupar por *feature* coloca juntas las piezas que cambian juntas (`envio.ts`, `useEnvios.ts`, `ListaEnvios.tsx`, `flujo.test.tsx`), mientras que trazar una línea estricta entre *server state* (TanStack Query, con caché, revalidación y red) y *client UI state* (Zustand, síncrono y efímero) evita mantener dos fuentes de verdad para los mismos datos.
+> **Modelo mental:** `Suspense` y `ErrorBoundary` son fronteras complementarias del árbol React: `Suspense` atrapa promesas pendientes para mostrar un esqueleto, mientras `ErrorBoundary` atrapa excepciones de render (o promesas rechazadas en `use(...)`) y aísla el daño a esa sección. Para que `resetErrorBoundary` funcione, la precondición o entrada en caché que falló debe renovarse antes de re-renderizar.
 
 #### Glosario del tema
 
-- **Arquitectura por features:** Organización de carpetas por dominio funcional (`features/envios/`, `features/auth/`) en lugar de capas técnicas globales.
-- **Estado de servidor vs. estado de UI:** El estado de servidor vive de forma remota y se cachea con TanStack Query; el estado de UI (`detallesVisibles`, tema) vive solo en el navegador y se gestiona con Zustand.
-- **Fixture local (`public/api/envios.json`):** Archivo JSON estático servido por Vite que permite desarrollar y probar el flujo real de `fetch` de forma determinista.
+- **`ErrorBoundary`:** Componente frontera que intercepta errores lanzados durante el render de sus descendientes, renderiza un `fallback` seguro y permite reportar el `componentStack` en `onError`.
+- **`resetKeys`:** Lista de valores (por ejemplo `[envioId]`) que reinicia automáticamente el `ErrorBoundary` cuando el usuario navega a otro envío sin necesidad de pulsar reintentar.
+- **Recuperación de recurso:** Acción de limpiar la entrada fallida en caché o invalidar la query antes de ejecutar `resetErrorBoundary`, evitando re-lanzar inmediatamente la misma promesa rechazada.
 
 #### CÓMO FUNCIONA
 ```mermaid
 graph TD
-    A["src/"]
+    A["Componente en árbol"]
     
-    B["features/<br/>envios/"]
-    C["Componentes<br/>Hooks especializados<br/>Types"]
+    B["Durante carga:<br/>useQuery loading"]
+    C["Suspense muestra<br/>fallback"]
     
-    D["features/<br/>auth/"]
-    E["Componentes<br/>Hooks login/logout<br/>Types"]
+    D["Durante error:<br/>useQuery error"]
+    E["ErrorBoundary captura<br/>muestra fallback"]
     
-    F["stores/<br/>UI store"]
-    G["Solo UI:<br/>detallesVisibles<br/>tema"]
+    F["Durante éxito:<br/>datos listos"]
+    G["Renderiza contenido<br/>normal"]
     
-    H["queries/<br/>TanStack Query"]
-    I["Datos de servidor<br/>Cachés"]
+    A -->|Paso 1| B
+    B -->|Si carga| C
+    A -->|Paso 2| D
+    D -->|Si falla| E
+    A -->|Paso 3| F
+    F -->|Si éxito| G
     
-    A --> B
-    B --> C
-    A --> D
-    D --> E
-    A --> F
-    F --> G
-    A --> H
-    H --> I
-    
-    style B fill:#e8f5e9
-    style D fill:#e8f5e9
-    style F fill:#2196f3
-    style H fill:#4caf50
+    style C fill:#fff3e0
+    style E fill:#ffebee
+    style G fill:#e8f5e9
 ```
 
-1. **Cohesión por dominio en `features/`:** Cada módulo vertical (`features/envios/`, `features/auth/`) reúne sus propios componentes, hooks especializados y tipos, de modo que al evolucionar una funcionalidad modificas archivos vecinos en vez de saltar por carpetas globales.
-2. **Separación estricta entre estado de UI y estado de servidor:** `stores/` (por ejemplo Zustand) guarda exclusivamente estado efímero de interfaz (`detallesVisibles`, `tema`), sin copiar entidades remotas.
-3. **Caché de red dedicada en `queries/`:** TanStack Query gestiona los datos que provienen del backend (caché, revalidación y reintentos), evitando desincronizaciones entre la API y el store global.
+1. **Estado de carga capturado por `Suspense`:** Mientras la petición de `useQuery` (o `use()`) está pendiente, el componente suspende y el límite `<Suspense>` más cercano muestra el `fallback` (skeleton o indicador de carga) sin ensuciar el componente con ramas condicionales manuales.
+2. **Estado de error contenido por `ErrorBoundary`:** Si la carga falla o ocurre una excepción en el render, el `<ErrorBoundary>` atrapa el fallo, aísla el daño en ese subárbol y muestra una UI de recuperación con `resetErrorBoundary` o `resetKeys` para reintentar.
+3. **Camino feliz limpio:** Cuando los datos están listos y válidos, el componente renderiza su contenido normal con la certeza de que la carga y los errores ya fueron manejados por sus fronteras.
 
 </details>
 
@@ -72,226 +68,550 @@ graph TD
 
 #### Implementación paso a paso
 
-```
-src/
-  features/
-    envios/
-      ListaEnvios.tsx
-      useEnvios.ts        ← hook con TanStack Query
-    auth/
-      RutaProtegida.tsx
-      useAuth.ts
-  store/
-    uiStore.ts             ← Zustand, solo estado de cliente
-  router.tsx
-```
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m12` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m12` tras completar la preparación inicial del capítulo · Ejecución: `npm install react-error-boundary`.
 
-```bash
-npm create vite@latest rutaflow-react -- --template react-ts
-cd rutaflow-react
-npm install
-npm install react-router@8 @tanstack/react-query@5 zustand@5 zod@4
-npm install -D vitest @testing-library/react @testing-library/jest-dom @testing-library/user-event jsdom msw@3
-npm pkg set scripts.test="vitest run"
+
+```tsx
+<ErrorBoundary
+  resetKeys={[taskId]}
+  fallbackRender={({ resetErrorBoundary }) => (
+    <section role="alert">
+      <h2>No pudimos mostrar la tarea</h2>
+      <button onClick={resetErrorBoundary}>Intentar de nuevo</button>
+    </section>
+  )}
+  onError={(error, info) => reportError(error, info.componentStack)}
+>
+  <Suspense fallback={<TaskSkeleton />}>
+    <TaskDetails id={taskId} />
+  </Suspense>
+</ErrorBoundary>
 ```
 
 ```text
-public/api/envios.json
-vite.config.ts           ← reemplaza el de la plantilla
-src/
-  setupTests.ts
-  features/
-    envios/
-      envio.ts            ← esquema zod y tipo Envio
-      useEnvios.ts        ← hook con TanStack Query (Tema 3)
-      ListaEnvios.tsx
-      flujo.test.tsx      ← prueba del flujo crítico
-    auth/
-      useAuth.ts
-      RutaProtegida.tsx
-      PaginaLogin.tsx
-  store/
-    uiStore.ts            ← Zustand, solo estado de cliente
-  router.tsx
-  App.tsx                ← reemplaza el de la plantilla
-```
-
-```json
-[
-  { "id": "RF-4471", "zona": "norte", "estado": "pendiente" },
-  { "id": "RF-4472", "zona": "norte", "estado": "entregado" },
-  { "id": "RF-5101", "zona": "sur", "estado": "pendiente" }
-]
-```
-
-```ts
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
-
-// https://vite.dev/config/ · https://vitest.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: 'jsdom',
-    setupFiles: './src/setupTests.ts',
-  },
-})
-```
-
-> **Trampa común:** Importar `defineConfig` desde `'vite'` en lugar de `'vitest/config'` en `vite.config.ts` (lo que hace que TypeScript marque error en la propiedad `test`), o guardar el array `envios` devuelto por la API dentro de `uiStore.ts`.
-
-#### Ejercicio verificable 1
-
-Según la estructura de `rutaflow-react`, si necesitas añadir un botón para colapsar el panel lateral de filtros y además mostrar la lista de envíos del backend, ¿en qué módulo vive cada estado y por qué no deben mezclarse?
-
-**Respuesta esperada:** El estado booleano del panel lateral pertenece a `src/store/uiStore.ts` (Zustand) porque es estado puro de UI local; la lista de envíos pertenece a `src/features/envios/useEnvios.ts` (TanStack Query) porque es estado de servidor con ciclo de carga, caché e invalidación. Mezclarlos duplica la fuente de verdad y complica la sincronización con el servidor.
-
-</details>
-
-### Tema 2: Integrando rutas, TanStack Query y Zustand · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Componer rutas protegidas en `router.tsx` envolviendo `LayoutEnvios` con `RutaProtegida` y definiendo `ListaEnvios` como ruta hija (`index: true`).
-- Integrar `useEnvios()` (TanStack Query) y `useUiStore` (Zustand con selector puntual) en `ListaEnvios.tsx` manteniendo ambas capas desacopladas.
-- Explicar por qué `RutaProtegida` controla el acceso visual de navegación mientras TanStack Query gestiona independientemente la caché de datos.
-
-> **Problema real:** Un desarrollador suscribió `ListaEnvios` al store completo con `const ui = useUiStore()` en vez de un selector y acopló la carga de envíos a un efecto dentro de `RutaProtegida`. Cada vez que cambiaba cualquier flag de UI, toda la lista se re-renderizaba y las rutas hijas quedaban atadas al layout de autenticación.
-
-> **Modelo mental:** Cada capa tiene una única responsabilidad ortogonal: React Router + `RutaProtegida` decide si el usuario puede entrar al árbol de `/envios`; TanStack Query (`useEnvios`) gestiona petición, caché e invalidación; y Zustand (`useUiStore((s) => s.detallesVisibles)`) solo suscribe al componente a la porción exacta de estado de UI que necesita.
-
-#### Glosario del tema
-
-- **Ruta protegida (`RutaProtegida`):** Componente envoltorio en el router que consulta `useAuth` y redirige a login si no hay sesión, renderizando sus hijos solo cuando el usuario está autenticado.
-- **Selector de Zustand (`(s) => s.detallesVisibles`):** Función que selecciona únicamente el campo necesario del store para evitar re-renders cuando cambian otras propiedades de UI.
-- **Ruta `index: true`:** Ruta hija que se renderiza por defecto dentro del `<Outlet />` del layout padre (`/envios`) sin añadir un segmento extra a la URL.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```
-RutaProtegida (useAuth) → protege las rutas de envíos con layout compartido
-ListaEnvios.tsx → consume useEnvios() → TanStack Query gestiona cache/invalidación
-uiStore.ts (Zustand) → solo estado de UI pura, desacoplado de useEnvios
+render puro -> suspende -> Suspense fallback -> recurso resuelve -> UI
+           `-> error -> boundary más cercano -> fallback + reporte
+evento async -> catch explícito -> estado recuperable
+reset -> nuevo recurso/precondición, no repetir objeto rechazado
 ```
 
 ```jsx
-{
-  path: '/envios',
-  element: <RutaProtegida><LayoutEnvios /></RutaProtegida>,
-  children: [{ index: true, element: <ListaEnvios /> }],
-},
-```
+import { Suspense, use, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 
-```jsx
-const { data: envios, isPending, isError } = useEnvios(); // TanStack Query, independiente de RutaProtegida
-const detallesVisibles = useUiStore((s) => s.detallesVisibles); // Zustand, solo UI
-```
+// API simulada: RF-0000 siempre falla para poder ver el boundary.
+const cache = new Map();
+function obtenerEnvio(id) {
+  if (!cache.has(id)) {
+    cache.set(id, new Promise((resolve, reject) => setTimeout(() => {
+      if (id === 'RF-0000') reject(new Error(`La API no encontró ${id}`));
+      else resolve({ id, estado: 'en ruta' });
+    }, 800)));
+  }
+  return cache.get(id);
+}
 
-> **Trampa común:** Consumir `const { detallesVisibles } = useUiStore()` sin función selectora (provocando re-renders en `ListaEnvios` cada vez que cambia cualquier otra propiedad de `uiStore`, como el tema) u olvidar renderizar `<Outlet />` dentro de `LayoutEnvios`, haciendo que `ListaEnvios` nunca aparezca.
+function reportError(error, componentStack) {
+  console.error('Reportado al servicio de errores:', error.message, componentStack);
+}
 
-#### Ejercicio verificable 2
+function EnvioSkeleton() {
+  return <p role="status">Cargando envío…</p>;
+}
 
-En la integración de `ListaEnvios.tsx`, si cambia una propiedad `tema` en `uiStore.ts` (que `ListaEnvios` no lee), ¿se vuelve a disparar la petición HTTP de `useEnvios()` o a re-renderizar `ListaEnvios`?
+function DetalleEnvio({ id }) {
+  const envio = use(obtenerEnvio(id)); // suspende mientras carga, lanza si la promesa falla
+  return <p>{envio.id}: {envio.estado}</p>;
+}
 
-**Respuesta esperada:** No. Gracias al selector `useUiStore((s) => s.detallesVisibles)`, `ListaEnvios` ni siquiera se re-renderiza cuando cambia `tema`, y `useEnvios()` gestiona su propia caché en TanStack Query completamente desacoplada de `uiStore`.
-
-</details>
-
-### Tema 3: useEnvios — hook dedicado con TanStack Query · Experto · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Encapsular `useQuery` dentro de `useEnvios()` para centralizar la `queryKey: ['envios']`, el `staleTime` y la `queryFn` en un único punto de la feature.
-- Validar en tiempo de ejecución la respuesta JSON del backend con `EnviosSchema.parse(...)` (Zod) antes de entregarla a los componentes.
-- Comprender cómo `staleTime: 60_000` evita peticiones redundantes cuando varios componentes consumen `useEnvios()`.
-
-> **Problema real:** Tres pantallas llamaban `useQuery` directamente: dos usaron `queryKey: ['envios']` y la tercera escribió `queryKey: ['envio']` por un error tipográfico. Al confirmar una entrega e invalidar `['envios']`, la tercera pantalla siguió mostrando el envío como pendiente; además, un cambio inesperado en el JSON del backend rompió el render porque los tipos de TypeScript desaparecen en ejecución.
-
-> **Modelo mental:** Un hook de dominio (`useEnvios`) actúa como frontera de acceso a datos de la feature: garantiza una única `queryKey` compartida para la caché e invalidación, controla la frescura (`staleTime`) y valida la forma real del JSON con Zod en la entrada para que el resto de la app reciba datos garantizados.
-
-#### Glosario del tema
-
-- **Encapsulación de query:** Patrón de ocultar `useQuery`, su `queryKey` y su `queryFn` detrás de un hook de dominio (`useEnvios`) para evitar duplicación y errores tipográficos.
-- **`staleTime`:** Tiempo en milisegundos durante el cual TanStack Query considera los datos en caché frescos y reutiliza el resultado sin lanzar un nuevo `fetch` al montar otro consumidor.
-- **Validación en runtime (`EnviosSchema.parse`):** Comprobación ejecutada por Zod al recibir el JSON de la red; a diferencia de `Promise<Envio[]>` de TypeScript, sí rechaza respuestas malformadas en producción.
-
-#### CÓMO FUNCIONA
-```mermaid
-graph TD
-    A["Patrón correcto<br/>useEnvios encapsulado"]
-    B["Componente 1<br/>useEnvios"]
-    C["Componente 2<br/>useEnvios"]
-    D["Componente 3<br/>useEnvios"]
-    E["Cache unificada<br/>queryKey: envios"]
-    
-    A --> B
-    A --> C
-    A --> D
-    B -->|comparte| E
-    C -->|comparte| E
-    D -->|comparte| E
-    
-    F["Patrón incorrecto<br/>useQuery directo"]
-    G["Componente typo<br/>queryKey: envio"]
-    H["Cache duplicada<br/>disparada redundante"]
-    
-    F --> G
-    G -->|crea| H
-    
-    style E fill:#e8f5e9
-    style H fill:#ffebee
-```
-
-1. **Frontera única con `useEnvios`:** Cuando tres componentes distintos invocan el hook encapsulado `useEnvios()`, todos comparten exactamente la misma `queryKey: ['envios']`, `staleTime` y validación de esquema (como Zod), apuntando a una sola entrada de caché en TanStack Query.
-2. **Deduplicación e invalidación coherente:** Como todos leen la misma clave, TanStack Query realiza una única petición de red y, al invalidar `['envios']` tras una mutación, los tres componentes se actualizan al unísono.
-3. **Riesgo del `useQuery` disperso:** Llamar a `useQuery` directamente en cada pantalla permite errores tipográficos como `queryKey: ['envio']`, creando una caché duplicada que dispara peticiones redundantes y queda desactualizada al invalidar `['envios']`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```ts
-import { useQuery } from '@tanstack/react-query'
-import { EnviosSchema, type Envio } from './envio.ts'
-
-// Único lugar que conoce la queryKey y la queryFn de los envíos.
-export function useEnvios() {
-  return useQuery({
-    queryKey: ['envios'],
-    staleTime: 60_000, // datos frescos un minuto: los consumidores nuevos no repiten la petición
-    queryFn: async (): Promise<Envio[]> => {
-      const respuesta = await fetch('/api/envios.json')
-      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`)
-      // El tipo no valida nada en ejecución: parse() sí rechaza datos con otra forma.
-      return EnviosSchema.parse(await respuesta.json())
-    },
-  })
+export default function App() {
+  const [envioId, setEnvioId] = useState('RF-4471');
+  return (
+    <main>
+      <nav>
+        <button onClick={() => setEnvioId('RF-4471')}>RF-4471</button>
+        <button onClick={() => setEnvioId('RF-0000')}>RF-0000 (falla)</button>
+      </nav>
+      <ErrorBoundary
+        resetKeys={[envioId]}
+        fallbackRender={({ resetErrorBoundary }) => (
+          <section role="alert">
+            <h2>No pudimos mostrar este envío</h2>
+            <button onClick={resetErrorBoundary}>Intentar de nuevo</button>
+          </section>
+        )}
+        onError={(error, info) => reportError(error, info.componentStack)}
+      >
+        <Suspense fallback={<EnvioSkeleton />}>
+          <DetalleEnvio id={envioId} />
+        </Suspense>
+      </ErrorBoundary>
+    </main>
+  );
 }
 ```
 
-> **Trampa común:** Omitir `if (!respuesta.ok) throw new Error(...)` (porque `fetch` no rechaza promesas en respuestas HTTP 404 o 500, haciendo que TanStack Query no pase a `isError`) o confiar únicamente en `Promise<Envio[]>` sin `EnviosSchema.parse(...)` creyendo que TypeScript valida el JSON en ejecución.
+```bash
+npm install react-error-boundary
+npm run dev
+```
+
+> **Trampa común:** Llamar `resetErrorBoundary()` en `DetalleEnvio` sin eliminar primero la entrada rechazada de `cache` (`cache.delete(envioId)`), lo que provoca que `use(obtenerEnvio('RF-0000'))` vuelva a recibir exactamente la misma promesa rechazada y regrese al fallback al instante.
+
+#### Ejercicio verificable 1
+
+En el ejemplo de `App`, si seleccionas `RF-0000 (falla)`, aparece el fallback de error, y luego haces clic en el botón de navegación `RF-4471`, ¿por qué la interfaz se recupera automáticamente sin pulsar "Intentar de nuevo"?
+
+**Respuesta esperada:** Porque `ErrorBoundary` recibe `resetKeys={[envioId]}`. Al cambiar `envioId` de `'RF-0000'` a `'RF-4471'`, el boundary se reinicia automáticamente y `<Suspense>` renderiza `DetalleEnvio` con el nuevo identificador.
+
+</details>
+
+### Tema 2: La composición visual debe conservar semántica y foco · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Construir `CampoPin` vinculando explícitamente `<label htmlFor={id}>`, `aria-invalid={Boolean(error)}` y `aria-describedby` hacia el mensaje de error con `role="alert"`.
+- Conservar elementos HTML nativos y anunciar errores de validación de forma programática en lugar de depender únicamente de cambios de color.
+- Verificar que el flujo de teclado y lector de pantalla mantiene nombre, rol, estado y retroalimentación asociada en formularios de React.
+
+> **Problema real:** El formulario de confirmación de entrega pintaba el borde del campo PIN en rojo cuando fallaba, sin `aria-invalid` ni `aria-describedby` ni manejo de foco. Quienes usaban teclado o lector de pantalla pulsaban "Confirmar" sin recibir ningún aviso de por qué el formulario no avanzaba.
+
+> **Modelo mental:** La accesibilidad en React nace de la semántica del DOM generado: cada campo compuesto (`CampoPin`) debe conservar su `<label>` asociado por `id`, reflejar su validez mediante `aria-invalid`, enlazar el texto de error con `aria-describedby` y mover el foco al primer campo inválido al fallar el envío.
+
+#### Glosario del tema
+
+- **`aria-invalid`:** Atributo ARIA booleano que informa a tecnologías de asistencia que el valor actual de un campo falló la validación.
+- **`aria-describedby`:** Atributo que referencia el `id` de uno o más nodos (como `${id}-error`) para que el lector de pantalla lea el mensaje de error junto con el campo.
+- **Gestión de foco:** Práctica de trasladar el foco con `ref.current?.focus()` al campo con error o a un resumen de errores tras un envío inválido para que el usuario de teclado pueda corregir de inmediato.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m12` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m12` · Ejecución: `npm run dev`.
+
+```tsx
+function Field({ id, label, error, ...props }: FieldProps) {
+  const errorId = `${id}-error`;
+  return (
+    <div>
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        {...props}
+      />
+      {error && <p id={errorId}>{error}</p>}
+    </div>
+  );
+}
+```
+
+```text
+componente -> elemento nativo -> nombre + rol + estado
+acción teclado -> foco predecible -> feedback asociado
+Testing Library/axe -> regresión automática
+teclado + lector -> flujo completo comprensible
+```
+
+```jsx
+import { useState } from 'react';
+
+function CampoPin({ id, label, error, ...props }) {
+  const errorId = `${id}-error`;
+  return (
+    <div>
+      <label htmlFor={id}>{label}</label>
+      <input id={id} aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined} {...props} />
+      {error && <p id={errorId} role="alert">{error}</p>}
+    </div>
+  );
+}
+
+export default function App() {
+  const [error, setError] = useState('');
+  function enviar(evento) {
+    evento.preventDefault();
+    const pin = new FormData(evento.currentTarget).get('pin');
+    setError(pin === '837201' ? '' : 'El PIN no coincide con el de la guía.');
+  }
+  return (
+    <form onSubmit={enviar}>
+      <CampoPin id="pin" name="pin" label="PIN de entrega" inputMode="numeric" error={error} />
+      <button type="submit">Confirmar</button>
+    </form>
+  );
+}
+```
+
+```bash
+npm run dev
+```
+
+> **Trampa común:** Mostrar el texto de error con `aria-describedby="pin-error"` sin renderizar el elemento con `id="pin-error"` cuando no hay error (o dejar `aria-describedby` apuntando a un `id` inexistente), u olvidar `htmlFor` en el `<label>`.
+
+#### Ejercicio verificable 2
+
+En `CampoPin`, ¿por qué `aria-describedby` se asigna como `error ? errorId : undefined` en lugar de dejar siempre `aria-describedby={errorId}`?
+
+**Respuesta esperada:** Porque el párrafo `<p id={errorId} role="alert">{error}</p>` solo existe en el DOM cuando `error` tiene contenido. Pasar `undefined` cuando no hay error evita dejar una referencia `aria-describedby` rota apuntando a un `id` que no existe en el documento.
+
+</details>
+
+### Tema 3: Cliente y servidor forman una sola frontera de seguridad · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Auditar Server Actions (`deleteTask`, `confirmarEntregaAction`) para garantizar que autentican sesión, validan `FormData` y autorizan permisos dentro de la propia función de servidor.
+- Minimizar los datos enviados desde Server Components hacia Client Components mediante DTOs serializables que nunca filtren secretos ni campos privados.
+- Aplicar defensa en profundidad frente a XSS evitando HTML sin sanitizar en `dangerouslySetInnerHTML`, validando esquemas de URL y usando CSP.
+
+> **Problema real:** Un panel administrativo ocultaba el botón "Confirmar entrega" si `usuario.rol !== 'operador'`, pero la Server Action no verificaba sesión ni rol en el servidor. Además, un Server Component pasaba el objeto completo `usuario` (incluyendo `passwordHash` y tokens internos) como prop a un Client Component, exponiéndolo en el payload RSC del navegador.
+
+> **Modelo mental:** Cliente y servidor comparten JSX, pero nunca comparten confianza. Todo lo que cruza `"use client"` es visible para cualquiera que inspeccione la red del navegador, y toda Server Action es un endpoint HTTP público que debe autenticar, autorizar y validar cada entrada como si viniera de un cliente hostil.
+
+#### Glosario del tema
+
+- **DTO mínimo en frontera RSC:** Objeto plano reducido únicamente a los campos públicos necesarios antes de pasarlo como prop de un Server Component a un Client Component.
+- **Sanitización contextual:** Limpieza de HTML no confiable mediante una librería mantenida y política explícita antes de inyectarlo en `dangerouslySetInnerHTML`, complementada con CSP/Trusted Types.
+- **Autorización en servidor:** Verificación explícita dentro de cada Server Action (`requireSession()` + `authorize(...)`) de que el usuario autenticado tiene permiso sobre el recurso concreto.
+
+#### LA ANALOGÍA
+Una Server Action es un endpoint invocable, no una función privada por estar junto al componente — una puerta tras el mostrador, no una habitación secreta; debe autenticar y autorizar dentro de la propia acción.
+**Conceptos clave:** XSS, escape, dangerouslySetInnerHTML, sanitización contextual, URL, CSP, nonce, Server Component, Client Component, serialización, secreto, Server Action, autenticación, autorización, CSRF y cache.
+
+React escapa texto interpolado. `dangerouslySetInnerHTML` omite esa protección porque declara HTML intencional. Solo recibe contenido sanitizado por una política mantenida y apropiada al contexto; no una regex. Valida protocolos de URLs y evita `javascript:`. Librerías que tocan DOM pueden crear sinks fuera de JSX.
+
+```tsx
+function RichDescription({ sanitizedHtml }: { sanitizedHtml: SanitizedHtml }) {
+  return <section dangerouslySetInnerHTML={{ __html: sanitizedHtml.value }} />;
+}
+```
+
+El tipo de marca ayuda a que solo el sanitizador cree `SanitizedHtml`, pero no demuestra que la implementación sea segura: prueba payloads y revisa configuración. CSP con nonce/hashes y Trusted Types agrega defensa. Evita permitir `unsafe-inline` global para hacer desaparecer errores.
+
+Server Components no envían su código al cliente, pero los valores que pasan a Client Components se serializan y llegan al navegador. Nunca pases secreto, credencial o objeto con campos privados. Minimiza DTO en la frontera `use client`.
+
+Server Actions son endpoints invocables, no funciones privadas por estar junto al componente. Autentica y autoriza dentro de cada acción, valida `FormData`, protege invariantes y considera CSRF/origen según cookies e infraestructura. Ocultar botón no impide llamar la acción.
+
+La cache del servidor debe incluir identidad, permisos, locale y demás dimensiones que cambian resultado, o evitar cache compartida para datos privados. Tras una mutación, invalida datos correctos sin mostrar a otro usuario una respuesta reutilizada.
+
+```ts
+export async function deleteTask(formData: FormData) {
+  'use server';
+  const session = await requireSession();
+  const taskId = TaskId.parse(formData.get('taskId'));
+  await authorize(session.userId, 'delete', taskId);
+  await tasks.delete(taskId);
+}
+```
+
+**Analogía:** un Server Action es una puerta tras el mostrador, no una habitación secreta. Aunque el cliente normal llegue mediante un botón, cualquiera puede intentar la dirección y la puerta debe verificar identidad y permiso.
+
+**Casos de uso reales:** CMS, markdown, avatar URL, acción admin, cookie de sesión, RSC con objeto usuario, cache de dashboard y error serializado.
+
+**Diagrama:**
+
+```text
+DB/secreto -> Server Component -> DTO mínimo serializable -> Client Component
+form/browser -> Server Action -> autenticar -> autorizar -> validar -> mutar
+texto -> escape React; HTML permitido -> sanitizador -> sink auditado
+CSP/Trusted Types cubren DOM completo
+```
+
+**Límites y decisión de uso:** Renderizar en servidor no vuelve confiables entradas ni oculta automáticamente secretos. Revalida sesión y autorización en cada operación y limita los datos enviados al cliente; un control de navegación no sustituye ese límite.
+
+**¿Por qué es importante?** Mezclar render de servidor/cliente mueve datos y acciones a través de fronteras invisibles en JSX; un supuesto equivocado sobre quién verifica qué filtra datos o autoriza por interfaz en vez de por permiso real.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m12` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m12` · Ejecución: `npm run dev`.
+
+
+#### Objetivo observable
+Al finalizar vas a auditar la Server Action `confirmarEntregaAction` (Módulo 10) para confirmar que autentica y autoriza dentro de la propia función, no solo ocultando el botón en el cliente. Prerrequisitos: Tema 2 de este módulo.
+
+> **Trampa común:** Validar solo que `session` exista (`requireSession()`) sin comprobar si ese `session.userId` tiene permiso sobre ese `taskId` o `envioId` concreto (vulnerabilidad IDOR), o sanitizar HTML con expresiones regulares caseras en lugar de un sanitizador dedicado.
 
 #### Ejercicio verificable 3
 
-Si el servidor responde con HTTP 200 pero devuelve `[{ "id": "RF-4471" }]` (sin `zona` ni `estado`), ¿qué sucede dentro de `useEnvios()` y en qué estado queda el componente que lo consume?
+En `deleteTask(formData: FormData)`, si un usuario autenticado cambia el campo oculto `taskId` en las DevTools por el ID de una tarea perteneciente a otro equipo, ¿qué línea del ejemplo bloquea la eliminación y por qué no basta `requireSession()`?
 
-**Respuesta esperada:** `EnviosSchema.parse(...)` lanza un error de validación de Zod dentro de `queryFn`; TanStack Query captura esa excepción y expone `isError: true` (y el error en `error`) al componente consumidor, impidiendo que datos incompletos entren en la caché o rompan el render más adelante.
+**Respuesta esperada:** La bloquea `await authorize(session.userId, 'delete', taskId)`. `requireSession()` solo confirma autenticación (quién es el usuario), pero no autorización (si ese usuario tiene permiso para eliminar esa tarea específica).
 
 </details>
+
+### Tema 4: Hidratación determinista, idioma y releases medibles · Experto · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Eliminar mismatches de hidratación pasando `locale` y `userTimeZone` explícitos desde el servidor al Client Component `FechaEntrega`.
+- Formatear fechas y monedas de forma determinista con `Intl.DateTimeFormat` e `Intl.NumberFormat` para que el HTML del servidor y el primer render del cliente coincidan exactamente.
+- Planificar despliegues medibles con presupuestos de JS, telemetría RUM por deployment ID, canary y rollback compatible.
+
+> **Problema real:** `FechaEntrega` formateaba `"2026-11-20T03:30:00Z"` sin especificar `timeZone`. El servidor en UTC renderizó `"20 de noviembre de 2026"`, pero el navegador de un operador en Bogotá (`America/Bogota`, UTC-5) calculó `"19 de noviembre de 2026"` durante la hidratación, provocando un error de *hydration mismatch* y un salto visible de fecha en pantalla.
+
+> **Modelo mental:** La hidratación no "reemplaza" el HTML del servidor: React recorre el DOM existente esperando que coincida nodo a nodo con el primer render del cliente para adjuntar listeners. Cualquier fuente no determinista (`Date.now()`, `Math.random()`, zona horaria implícita o `localStorage` durante el render) rompe ese contrato; la solución es decidir el contexto (`locale`, `userTimeZone`) una sola vez y pasarlo serializado.
+
+#### Glosario del tema
+
+- **Hydration mismatch:** Discrepancia entre el HTML generado por SSR en el servidor y el árbol producido en el primer render del cliente, que fuerza trabajo extra o provoca estado visual inconsistente.
+- **Determinismo de render:** Propiedad por la cual el mismo componente con las mismas props produce exactamente la misma salida en el servidor y en el navegador.
+- **RUM (Real User Monitoring):** Medición continua de métricas reales (LCP, INP, CLS) en navegadores de usuarios finales, etiquetada por ruta y *deployment ID*.
+
+#### LA ANALOGÍA
+La hidratación une listeners al HTML del servidor asumiendo que el primer render del cliente coincide exactamente; una zona horaria implícita (o `Date.now()`, `Math.random()`) produce un mismatch.
+**Conceptos clave:** SSR, hydration, mismatch, determinismo, identifierPrefix, suppressHydrationWarning, locale, timezone, RTL, streaming, bundle budget, Core Web Vitals, RUM, deployment ID y rollback.
+
+Hydration une listeners al HTML del servidor suponiendo que el primer render cliente coincide. `Date.now()`, `Math.random()`, lectura directa de `window`, locale distinta o datos que cambian entre respuestas producen mismatch. Pasa snapshot serializable, usa IDs estables (`useId` cuando corresponde) y difiere contenido exclusivamente cliente después del montaje si no puede renderizarse igual.
+
+`suppressHydrationWarning` silencia una diferencia inevitable en un nivel; no corrige datos ni debe cubrir árboles completos. Investiga primero: una divergencia puede asociar handlers con DOM equivocado o forzar render cliente.
+
+El locale decidido en servidor debe llegar al cliente y a la ruta. Formatea números, moneda y fecha con locale y zona explícitos. Traduce contenido, labels, errores, metadatos y fallbacks de Suspense. Soporta plural completo y RTL mediante propiedades CSS lógicas (lo practicas con mensajes ICU y `next-intl` en el Módulo 14, Tema 4). Prueba textos largos y mezcla bidireccional.
+
+```tsx
+const price = new Intl.NumberFormat(locale, {
+  style: 'currency',
+  currency: task.currency,
+}).format(task.amount);
+
+const due = new Intl.DateTimeFormat(locale, {
+  dateStyle: 'long',
+  timeZone: userTimeZone,
+}).format(new Date(task.dueAt));
+```
+
+Define presupuesto de JS inicial y por ruta, pero mide experiencia: LCP, INP y CLS en dispositivos reales, segmentados por versión y ruta. Server Components pueden reducir JS, pero queries secuenciales crean waterfalls. Streaming mejora contenido temprano si boundaries siguen la jerarquía visual.
+
+Cada release incluye deployment ID en telemetría, source maps privados, canary y rollback. Cliente y servidor pueden coexistir durante despliegue; cambios de contrato deben ser compatibles. Un chunk viejo solicitado después de limpiar assets produce fallo: conserva assets por ventana o maneja actualización con recarga segura que no pierda formulario.
+
+**Analogía:** hidratar es superponer un plano interactivo sobre un edificio ya construido. Si puerta y ventana aparecen en posiciones distintas, ocultar la advertencia no alinea el edificio.
+
+**¿Por qué es importante?** porque SSR solo aporta valor si el cliente conserva el resultado, y una app global debe producir el mismo significado entre servidor, navegador y release.
+
+**Casos de uso reales:** hora local distinta, ID aleatorio, tema desde localStorage, locale por header, RTL, chunk desaparecido, despliegue canary y rollback compatible.
+
+**Diagrama:**
+
+```mermaid
+graph LR
+    A["Request con locale/zona"] --> B["HTML servidor"]
+    B --> C["Payload JSON"]
+    C --> D["Primer render cliente"]
+    D -->|Coincide| E["Hidratación exitosa"]
+    D -->|No coincide| F["Hydration mismatch"]
+    
+    G["Build"] --> H["Presupuesto JS"]
+    H --> I["Canary deploy"]
+    I --> J["RUM por deployment ID"]
+    J -->|Éxito| K["Ampliar a producción"]
+    J -->|Regresión| L["Rollback compatible"]
+    
+    style E fill:#4caf50
+    style F fill:#f44336
+    style K fill:#4caf50
+    style L fill:#ff9800
+```
+
+* Ejecutar: `npm run build && npm start` en el proyecto Next.js `app` del módulo 10
+
+#### CÓMO FUNCIONA
+
+1. **Cadena determinista para hidratar sin *mismatch*:** El servidor procesa la petición con un `locale` y `timeZone` explícitos, genera el HTML con `Intl` usando esos mismos parámetros y envía el payload JSON al cliente; cuando el primer render en el navegador produce exactamente el mismo árbol DOM, la hidratación enlaza los eventos sin *hydration mismatch*.
+2. **Control de entrega en producción:** Antes de publicar, el build verifica el presupuesto de JavaScript (`bundle budget`) y despliega primero en un *canary deploy*.
+3. **Observabilidad por versión y reversión segura:** Las métricas reales de usuarios (*RUM* / Core Web Vitals) etiquetadas por `deployment ID` determinan si se amplía el despliegue a toda la producción o se ejecuta un *rollback* compatible ante una regresión.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m12` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m12` · Ejecución: `npm run dev`.
+
+```tsx
+const price = new Intl.NumberFormat(locale, {
+  style: 'currency',
+  currency: task.currency,
+}).format(task.amount);
+
+const due = new Intl.DateTimeFormat(locale, {
+  dateStyle: 'long',
+  timeZone: userTimeZone,
+}).format(new Date(task.dueAt));
+```
+
+```tsx
+'use client';
+
+export default function FechaEntrega({ fechaEstimada, locale, userTimeZone }: {
+  fechaEstimada: string; locale: string; userTimeZone: string;
+}) {
+  const due = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'long',
+    timeZone: userTimeZone, // la misma zona decidida en el servidor, no la del navegador
+  }).format(new Date(fechaEstimada));
+  return <p>Entrega estimada: {due}</p>;
+}
+```
+
+```tsx
+import FechaEntrega from './FechaEntrega';
+
+export default function PaginaFecha() {
+  // Se decide una sola vez (aquí fijo; en una app real, desde la sesión del usuario).
+  const locale = 'es-CO';
+  const userTimeZone = 'America/Bogota';
+  return <FechaEntrega fechaEstimada="2026-11-20T03:30:00Z" locale={locale} userTimeZone={userTimeZone} />;
+}
+```
+
+```bash
+npm run dev
+```
+
+> **Trampa común:** Silenciar el error colocando `suppressHydrationWarning` en contenedores grandes en lugar de corregir la causa raíz (como pasar `timeZone: userTimeZone` de forma explícita), ocultando bugs de fechas erróneas o handlers asociados al nodo equivocado.
+
+#### Ejercicio verificable 4
+
+En `FechaEntrega`, con `fechaEstimada="2026-11-20T03:30:00Z"`, `locale="es-CO"` y `userTimeZone="America/Bogota"`, ¿qué ocurre si eliminas la propiedad `timeZone: userTimeZone` de `Intl.DateTimeFormat` cuando el servidor corre en UTC y el usuario abre la página desde Colombia?
+
+**Respuesta esperada:** El servidor formatea la fecha en UTC (`20 de noviembre de 2026`) y el navegador del cliente la formatea en hora de Colombia (`19 de noviembre de 2026`), produciendo un *hydration mismatch* porque el texto renderizado en el primer render del cliente no coincide con el HTML enviado por el servidor.
+
+</details>
+
+### Tema 5: Migrar a React 19: codemods, cambios que rompen y verificación · Experto · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Ejecutar una migración segura de React 18 a React 19 pasando primero por React 18.3 para detectar y corregir advertencias de APIs deprecadas.
+- Aplicar el codemod oficial (`npx codemod@latest react/19/migration-recipe`) para actualizar patrones como `ReactDOM.render` -> `createRoot`, `forwardRef` -> `ref` como prop y `defaultProps` -> valores por defecto en parámetros.
+- Validar la migración en una rama aislada mediante `npm test`, `npm run build` y un recorrido funcional.
+
+> **Problema real:** Un equipo saltó directamente de React 18.2 a React 19 en la rama principal sin pasar por 18.3 ni correr codemods; la aplicación falló en tiempo de ejecución en producción porque un punto de entrada antiguo aún usaba `ReactDOM.render` y varios componentes dependían de `defaultProps` en funciones.
+
+> **Modelo mental:** Migrar de versión mayor en React es un proceso incremental guiado por señales: React 18.3 mantiene compatibilidad pero imprime avisos exactos de todo lo que desaparecerá en React 19; los codemods automatizan la refactorización mecánica sobre el AST y la suite de pruebas + build confirman que no quedan regresiones antes de fusionar.
+
+#### Glosario del tema
+
+- **React 18.3 (versión puente):** Release idéntica en comportamiento a 18.2 que añade advertencias explícitas (`will be removed in React 19`) para localizar APIs obsoletas antes de actualizar.
+- **Codemod:** Script de transformación automática de código fuente (como `react/19/migration-recipe`) que reescribe patrones obsoletos de forma sistemática.
+- **`ref` como prop:** Simplificación introducida en React 19 que permite recibir `ref` directamente en las props de un componente funcional sin envolverlo en `forwardRef`.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    A["React 18.2"] --> B["18.3: ver avisos"]
+    B --> C["corregir avisos"]
+    C --> D["codemod react/19"]
+    D --> E["React 19 + ajustes manuales"]
+    E --> F["pruebas + build + recorrido"]
+```
+
+1. **Escala intermedia en React 18.3:** Antes de instalar React 19, subes de `18.2` a `18.3`, una versión puente que conserva compatibilidad pero imprime avisos exactos por cada API obsoleta (`ReactDOM.render`, `propTypes`, `defaultProps` en funciones) para corregirlos sin romper producción.
+2. **Refactorización automatizada con codemods:** Una vez limpia la consola de avisos, ejecutas el codemod oficial `react/19` que reescribe mecánicamente el código en masa (por ejemplo migrando `ReactDOM.render` a `createRoot`).
+3. **Actualización y verificación completa:** Instalas React 19, resuelves los ajustes manuales restantes y validas con la suite de pruebas, el build de producción y un recorrido de los flujos críticos.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m12` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/react/m12` · Ejecución: `git switch -c migracion-react-19`.
+
+
+```jsx
+// ANTES (React 18 y anteriores):
+// import ReactDOM from 'react-dom';
+// ReactDOM.render(<App />, document.getElementById('root'));
+
+// DESPUÉS (lo que deja el codemod):
+import { createRoot } from 'react-dom/client';
+import App from './App';
+
+createRoot(document.getElementById('root')).render(<App />);
+```
+
+```jsx
+// ANTES: forwardRef y defaultProps.
+// const Campo = forwardRef(function Campo({ etiqueta }, ref) { ... });
+// Campo.defaultProps = { etiqueta: 'Código' };
+
+// DESPUÉS: ref es una prop y el valor por defecto va en la firma.
+export default function Campo({ etiqueta = 'Código', ref }) {
+  return (
+    <label>
+      {etiqueta}
+      <input ref={ref} />
+    </label>
+  );
+}
+```
+
+```bash
+git switch -c migracion-react-19
+npm install react@18.3 react-dom@18.3 && npm test   # el portal necesita un script test, como el del módulo 0
+npx codemod@latest react/19/migration-recipe
+npm install react@19 react-dom@19
+npm test && npm run build
+```
+
+```text
+Con React 18.3, la consola muestra avisos «will be removed in React 19» para cada patrón obsoleto.
+Después del codemod y de React 19: npm test pasa y npm run build termina sin errores.
+```
+
+> **Trampa común:** Saltarse el paso intermedio de React 18.3 o asumir que el codemod cubre el 100 % de los casos (como librerías de terceros incompatibles o tipos de `@types/react`), fusionando sin revisar los cambios generados ni ejecutar `npm test && npm run build`.
+
+#### Ejercicio verificable 5
+
+En el componente `Campo` migrado a React 19, ¿qué dos patrones de React 18 se reemplazaron y cómo se expresan ahora en la firma `export default function Campo({ etiqueta = 'Código', ref })`?
+
+**Respuesta esperada:** Se reemplazaron `forwardRef` (ahora `ref` se recibe directamente como una prop normal desestructurada en la firma) y `Campo.defaultProps = { etiqueta: 'Código' }` (ahora el valor por defecto se declara con sintaxis estándar de JavaScript `etiqueta = 'Código'`).
+
+</details>
+
+#### Auditoría final de React 19, Compiler y Server Components
+
+1. **Adopción de React Compiler y React 19:** habilita `eslint-plugin-react-hooks` actualizado, valida los Server Actions con esquemas en servidor (`zod`/validador) y verifica que ninguna prop sensible ni secreto cruce la frontera `"use client"`.
+2. **Hidratación y build reproducible:** ejecuta el análisis estático y el build de producción para confirmar cero mismatches de hidratación:
+
+```bash
+npm run lint
+npm test -- --run
+npm run build
+```
+
+3. **Proyecto de ampliación:** toma una vista del proyecto Next.js con Server Component + formulario con `useActionState`, añade `ErrorBoundary` de recuperación con reintento y verifica el flujo completo sin JavaScript y con red lenta 3G.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación React resiliente con boundaries, flujo accesible, CSP, acciones autorizadas, hidratación estable, dos locales, medición por release y rollback probado* en `~/labs/react/m12`. En el [Módulo 13: Next.js en producción](/curso/react/13) tomarás exactamente esta base para construir **Next.js en producción: caché, Proxy, imágenes, React Aria e i18n**.

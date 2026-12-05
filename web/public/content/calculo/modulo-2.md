@@ -1,41 +1,49 @@
-# Módulo 2: La derivada como razón de cambio y reglas de derivación
+# Módulo 2: La derivada: de la recta secante a la tasa de cambio instantánea
 
-> Comprende qué mide realmente una derivada a partir del límite del cociente incremental, domina las reglas de derivación (producto, cociente y cadena) y verifica cada resultado de forma simbólica con Python y SymPy.
+> **Tu punto de partida real:** Ya dominas límites y tasas promedio. Ahora combinas ambos conceptos para crear la herramienta central del análisis de cambio y la optimización: **la derivada**. Verás nacer la derivada desde el cociente incremental, deducirás sus reglas fundamentales (potencia, producto, cociente) y dominarás exponenciales, logaritmos y funciones trigonométricas con SymPy.
+
+> **De dónde venimos:** En el [Módulo 1: Límites y continuidad](/curso/calculo/1) cerraste *Cuaderno de límites resueltos analíticamente y validados con sympy.limit*. Ahora abres `~/labs/calculo/m2` dentro del proyecto **Laboratorio interactivo de cálculo y optimización** para dar el siguiente paso lógico: **La derivada: de la recta secante a la tasa de cambio instantánea**.
 
 ## Aprende construyendo
 
-### Tema 1: Cociente incremental, recta tangente y definición de derivada · Fundamentos · 40 min
+### Tema 1: Del cociente incremental (recta secante) a la derivada como límite (recta tangente) · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- interpretar geométricamente la derivada \(f'(x)\) como pendiente de la recta tangente;
-- calcular derivadas básicas a partir de la definición por límite;
-- comprobar numérica y simbólicamente con SymPy el paso de recta secante a tangente.
+- definir la **derivada \(f'(x)\)** exactamente como el límite del cociente incremental cuando \(h \to 0\);
+- interpretar \(f'(a)\) geométricamente (pendiente de la **recta tangente**) y físicamente (tasa de cambio instantánea);
+- identificar cuándo una función continua **no es derivable** (picos, tangentes verticales).
 
-> **Problema real:** tienes la curva de latencia acumulada de una cola frente al tiempo y necesitas saber la velocidad instantánea a la que crecen los trabajos pendientes exactamente en \(t = 4\,\text{s}\), no solo el promedio entre el segundo 0 y el 10.
+> **Antes de seguir:** La derivada no es una regla mágica sacada de una tabla; cada fórmula de la tabla es simplemente el resultado precalculado de aplicar un límite \(\frac{0}{0}\) al cociente incremental.
 
-> **Modelo mental:** el promedio entre dos puntos te da la pendiente de una **recta secante**. Cuando acercas el segundo punto \(x + h\) hacia \(x\) haciendo \(h \to 0\), la secante gira suavemente hasta convertirse en la **recta tangente** en ese instante exacto: eso es la derivada.
+> **Problema real:** Un coche autónomo necesita saber su aceleración instantánea en \(t = 4\text{ s}\) a partir de su función de posición \(s(t) = 5t^2\), o un algoritmo de entrenamiento necesita saber hacia dónde y con qué inclinación baja la función de pérdida en el punto exacto actual.
+
+> **Modelo mental:** Toma la recta secante que une \((x, f(x))\) y \((x+h, f(x+h))\). A medida que reduces el paso \(h\) hacia cero, el segundo punto resbala por la curva hacia el primero hasta que ambos casi se funden en un solo punto: la secante se convierte en la **recta tangente** que roza la curva en ese instante exacto:
+
+\[
+f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
+\]
 
 #### Cómo funciona
 
-La derivada de \(f\) en \(x\) se define como el límite del cociente de diferencias:
-
-\[f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}\]
-
 ```mermaid
 flowchart LR
-  Sec["Recta secante: pasa por (x, f(x)) y (x+h, f(x+h))"] -->|"h -> 0"| Lim["Límite del cociente incremental"]
-  Lim --> Tan["Recta tangente: pendiente f'(x)"]
+  Sec["Recta Secante: pendiente (f(x+h) - f(x)) / h"] -->|"Tomar límite cuando h -> 0"| Tan["Derivada f'(x): pendiente de Recta Tangente"]
+  Tan --> Sign{"Signo de f'(a)"}
+  Sign -->|"> 0"| Up["Función creciendo en a"]
+  Sign -->|"< 0"| Down["Función decreciendo en a"]
 ```
 
-Para \(f(x) = x^2\), el cociente es \(\frac{(x+h)^2 - x^2}{h} = \frac{2xh + h^2}{h} = 2x + h\), que cuando \(h \to 0\) vale \(2x\).
+1. **Notaciones equivalentes:** Lagrange usa \(f'(x)\); Leibniz usa \(\frac{df}{dx}\) o \(\frac{dy}{dx}\), recordándonos qué variable cambia abajo y cuál arriba (útil en unidades físicas como \(\text{m/s}\)).
+2. **Derivabilidad implica continuidad:** Si \(f\) tiene derivada finita en \(a\), obligatoriamente es continua en \(a\). Pero lo inverso es falso: \(|x|\) es continua en `0`, mas no derivable porque por la izquierda su pendiente es `-1` y por la derecha `+1`.
+3. **Ecuación de la recta tangente:** En el punto \((a, f(a))\), la recta tangente vale \(y = f(a) + f'(a)(x - a)\).
 
 #### Glosario del tema
-- **Cociente incremental:** razón de cambio promedio \(\frac{f(x+h) - f(x)}{h}\) sobre un intervalo de ancho \(h\).
-- **Diferenciable:** propiedad de una función cuya derivada existe en un punto (requiere ser continua y no tener "picos" bruscos ni tangente vertical ahí).
+- **Derivada (\(f'(x)\)):** Límite del cociente incremental \(\frac{f(x+h)-f(x)}{h}\) cuando \(h \to 0\); mide la tasa de cambio instantánea y la pendiente de la recta tangente.
+- **Recta tangente:** Mejor aproximación lineal local a una curva derivable en un punto dado \((a, f(a))\).
 
 </details>
 
@@ -43,9 +51,13 @@ Para \(f(x) = x^2\), el cociente es \(\frac{(x+h)^2 - x^2}{h} = \frac{2xh + h^2}
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Verifica en Python la definición formal mediante límite y compárala directamente con `sp.diff`:
 
-```python
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m2` · Archivo/entorno terminal en `~/labs/calculo/m2` · Estado previo: arrancas limpio en `~/labs/calculo/m2` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+
+Calcula en Python la derivada de \(f(x) = x^3 - 2x\) directamente desde el límite de la definición formal y comprueba que coincide exactamente con `sp.diff`:
+
+```bash
+python3 - << 'EOF'
 import sympy as sp
 
 x, h = sp.symbols('x h')
@@ -53,52 +65,69 @@ f = x**3 - 2*x
 
 cociente = (f.subs(x, x + h) - f) / h
 derivada_por_limite = sp.limit(cociente, h, 0)
-derivada_directa = sp.diff(f, x)
+derivada_sympy = sp.diff(f, x)
 
-print("Por límite:", sp.simplify(derivada_por_limite))
-print("Por diff:  ", derivada_directa)
-assert sp.simplify(derivada_por_limite - derivada_directa) == 0
+print("Cociente simplificado:", sp.simplify(cociente))
+print("Derivada por límite:  ", derivada_por_limite)
+print("Derivada sp.diff:     ", derivada_sympy)
+assert sp.simplify(derivada_por_limite - derivada_sympy) == 0
+EOF
 ```
 
-> **Trampa común:** asumir que toda función continua es derivable. La función \(f(x) = |x|\) es continua en \(x = 0\), pero su límite por la izquierda vale \(-1\) y por la derecha vale \(+1\), así que no tiene derivada en ese vértice.
+> **Salida esperada:** Imprime el cociente simplificado `h**2 + 3*h*x + 3*x**2 - 2`, toma `h -> 0` quedando `3*x**2 - 2` y confirma igualdad exacta con `sp.diff`.
+
+> **Trampa común:** Olvidar poner paréntesis alrededor de `- f(x)` al sustituir en el cociente incremental: si \(f(x) = x^2 - 2x\), restar `f(x)` es `-(x**2 - 2*x) = -x**2 + 2*x`, nunca `-x**2 - 2*x`.
+
+> **Si algo falla:**
+> - **En cálculo numérico en NumPy, elegir `h = 1e-16` da derivada `0`:** En `float64` la precisión máquina ronda `2.2e-16`; si quieres aproximar derivadas numéricas (*finite differences*), usa diferencias centradas \(\frac{f(x+h)-f(x-h)}{2h}\) con \(h \approx 10^{-5}\) o \(10^{-6}\).
+
+> **Dudas frecuentes:**
+> - *¿Por qué \(|x|\) no tiene derivada en \(x = 0\)?* Porque el límite por la izquierda del cociente vale `-1` y por la derecha vale `+1`: al no coincidir, no existe una recta tangente única en el vértice.
 
 #### Ejercicio verificable 1
-Usando la definición \(f'(x) = \lim_{h \to 0} \frac{f(x+h)-f(x)}{h}\), ¿cuál es el valor numérico de \(f'(3)\) para \(f(x) = x^2\)?
+Usando la ecuación de la recta tangente en \(a = 2\) para \(f(x) = x^2\) (donde \(f(2) = 4\) y \(f'(2) = 4\)), ¿cuál es la ecuación simplificada \(y = mx + b\) de la recta tangente?
 
-**Respuesta esperada:** 6
+**Respuesta esperada:** y = 4x - 4|4x - 4
 </details>
 
-### Tema 2: Reglas algebraicas: potencia, producto y cociente · Intermedio · 40 min
+### Tema 2: Reglas fundamentales de derivación: constantes, potencias, sumas, producto y cociente · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- derivar polinomios y exponentes racionales o negativos con la regla de la potencia \(\frac{d}{dx}(x^n) = n x^{n-1}\);
-- aplicar la regla del producto sin cometer el error de multiplicar derivadas por separado;
-- aplicar la regla del cociente y reescribir expresiones como potencias negativas cuando convenga.
+- aplicar con fluidez las reglas de **constante**, **potencia** (\(x^n \to n x^{n-1}\)) y **linealidad**;
+- aplicar la **regla del producto** \((u \cdot v)' = u'v + u v'\) evitando el error típico de multiplicar derivadas;
+- aplicar la **regla del cociente** \(\left(\frac{u}{v}\right)' = \frac{u'v - u v'}{v^2}\).
 
-> **Problema real:** necesitas derivar el ingreso total \(I(p) = p \cdot D(p)\) (precio multiplicado por demanda) para hallar el precio óptimo; si derivas ambos factores y los multiplicas directo \(I'(p) = p' \cdot D'(p)\), obtienes un signo totalmente erróneo y recomiendas bajar precios cuando deberías subirlos.
+> **Antes de seguir:** No necesitas repetir el límite \(\lim_{h \to 0}\) en cada ejercicio del mundo: las reglas de derivación son atajos exactos demostrados de una vez por todas a partir de ese límite.
 
-> **Modelo mental:** en el producto \(u \cdot v\), ambos factores cambian a la vez formando un rectángulo cuyas dos orillas crecen: una aporta \(u' \cdot v\) y la otra \(u \cdot v'\). Nunca es \(u' \cdot v'\).
+> **Problema real:** Al derivar un producto \(x^2 \cdot \sin(x)\) o una fracción de costos \(\frac{x + 1}{x^2 + 4}\), muchos estudiantes escriben \(2x \cdot \cos(x)\), obteniendo resultados completamente erróneos en simulaciones o gradientes.
+
+> **Modelo mental:** Imagina un rectángulo de ancho \(u(t)\) y alto \(v(t)\) que crece con el tiempo: el área total es \(u \cdot v\). Si ambos lados crecen un poquito (\(\Delta u\) y \(\Delta v\)), el área nueva que aparece son **dos tiras**: una tira de ancho \(u\) creciendo en alto (`u * v'`) y otra tira de alto \(v\) creciendo en ancho (`u' * v`). Por eso la derivada del producto suma ambos cambios cruzados:
+
+\[
+(u \cdot v)' = u' v + u v', \qquad \left(\frac{u}{v}\right)' = \frac{u' v - u v'}{v^2}
+\]
 
 #### Cómo funciona
 
-Reglas fundamentales:
-- Producto: \((u \cdot v)' = u' v + u v'\)
-- Cociente: \(\left(\frac{u}{v}\right)' = \frac{u' v - u v'}{v^2}\)
-
 ```mermaid
 flowchart LR
-  Expr["Forma de f(x)"] -->|"u(x) * v(x)"| Prod["u'v + uv'"]
-  Expr -->|"u(x) / v(x)"| Coc["(u'v - uv') / v^2"]
-  Expr -->|"x^n"| Pot["n * x^(n-1)"]
+  Expr["Expresión f(x)"] -->|"c·u + d·v"| Lin["Linealidad: c·u' + d·v'"]
+  Expr -->|"x^n (cualquier n real)"| Pow["Potencia: n · x^(n-1)"]
+  Expr -->|"u(x) · v(x)"| Prod["Producto: u'·v + u·v'"]
+  Expr -->|"u(x) / v(x)"| Quot["Cociente: (u'·v - u·v') / v^2"]
 ```
 
+1. **Linealidad siempre:** Constantes multiplicativas salen fuera y la derivada de una suma es la suma de derivadas; la derivada de una constante aislada vale `0`.
+2. **Regla de la potencia universal:** Sirve igual para exponentes negativos (\(x^{-2} \to -2x^{-3}\)) y fraccionarios (\(\sqrt{x} = x^{1/2} \to \frac{1}{2}x^{-1/2}\)).
+3. **Orden estricto en el cociente:** En el numerador va **`u'v - uv'`** (primero deriva el de arriba, menos el de arriba por la derivada del de abajo); invertir la resta cambia el signo de toda la derivada.
+
 #### Glosario del tema
-- **Regla de linealidad:** la derivada de una suma o múltiplo constante cumple \((a f + b g)' = a f' + b g'\).
-- **Regla del producto (Leibniz):** fórmula para derivar el producto de dos funciones derivables conservando la suma de contribuciones cruzadas.
+- **Regla del producto:** Fórmula \((uv)' = u'v + uv'\) para derivar la multiplicación de dos funciones derivables.
+- **Regla del cociente:** Fórmula \(\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}\) para derivar la división de dos funciones con \(v(x) \neq 0\).
 
 </details>
 
@@ -106,59 +135,78 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Compara cálculo manual con SymPy factorizando el resultado:
 
-```python
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m2` · Archivo/entorno terminal en `~/labs/calculo/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/calculo/m2` · Ejecución: `python3 - << 'EOF'`.
+
+Verifica en SymPy dos derivadas de producto y cociente resueltas manualmente comparando tu expresión manual contra `sp.factor(sp.diff(...))`:
+
+```bash
+python3 - << 'EOF'
 import sympy as sp
 
 x = sp.Symbol('x')
-u = x**2 + 1
-v = sp.exp(x)
 
-deriv_prod = sp.diff(u * v, x)
-deriv_coc = sp.diff(u / (x - 1), x)
+# 1. Producto: (x**2 + 1) * (3*x - 2) -> u'v + uv' = 2x(3x-2) + (x^2+1)(3)
+prod_expr = (x**2 + 1) * (3*x - 2)
+mi_prod = 2*x*(3*x - 2) + (x**2 + 1)*3
+print("Producto coincide:", sp.simplify(mi_prod - sp.diff(prod_expr, x)) == 0)
 
-print("Producto:", sp.factor(deriv_prod))
-print("Cociente:", sp.simplify(deriv_coc))
+# 2. Cociente: (x + 1) / (x**2 + 4) -> (1*(x^2+4) - (x+1)*(2x)) / (x^2+4)^2
+coc_expr = (x + 1) / (x**2 + 4)
+mi_coc = (1*(x**2 + 4) - (x + 1)*(2*x)) / (x**2 + 4)**2
+print("Cociente coincide:", sp.simplify(mi_coc - sp.diff(coc_expr, x)) == 0)
+print("Forma simplificada:", sp.factor(sp.diff(coc_expr, x)))
+EOF
 ```
 
-> **Trampa común:** invertir el orden de la resta en el numerador de la regla del cociente poniendo \(u v' - u' v\) en vez de \(u' v - u v'\). Ese error cambia todo el signo de la derivada.
+> **Salida esperada:** Imprime `Producto coincide: True`, `Cociente coincide: True` y muestra la forma simplificada `-(x**2 + 2*x - 4)/(x**2 + 4)**2`.
+
+> **Trampa común:** Usar la regla del cociente para cosas simples como \(\frac{x^3}{5}\): dividir entre una constante es simplemente \(\frac{1}{5} x^3\), cuya derivada inmediata es \(\frac{3}{5} x^2\) sin perder tiempo con cocientes!
+
+> **Si algo falla:**
+> - **`sp.simplify(...)` no da exactamente `0` por error en tu fórmula manual:** Evalúa tanto `mi_coc` como `sp.diff(...)` en `x = 2` con `.subs(x, 2)` y revisa por partes tus derivadas \(u'\) y \(v'\) separadamente.
+
+> **Dudas frecuentes:**
+> - *¿Puedo evitar la regla del cociente reescribiendo \(\frac{u}{v} = u \cdot v^{-1}\)?* Sí, combinando regla del producto y de la cadena (que veremos en el Módulo 3) obtienes exactamente la misma expresión.
 
 #### Ejercicio verificable 2
-Calcula a mano y confirma con SymPy la derivada de \(f(x) = x^3 \cdot \ln(x)\) evaluada en \(x = 1\).
+Calcula a mano usando la regla del producto la derivada de \(f(x) = x^2 \cdot (x + 5)\) y exprésala como polinomio simplificado.
 
-**Respuesta esperada:** 1
+**Respuesta esperada:** 3x^2 + 10x|3*x**2 + 10*x
 </details>
 
-### Tema 3: Regla de la cadena y derivación implícita · Intermedio · 45 min
+### Tema 3: Derivadas de funciones exponenciales, logarítmicas y trigonométricas en SymPy · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- descomponer funciones compuestas \(f(g(x))\) en capa externa e interna;
-- aplicar la regla de la cadena \(\frac{df}{dx} = f'(g(x)) \cdot g'(x)\) en cualquier profundidad (base fundamental del *backpropagation* en redes neuronales);
-- hallar \(\frac{dy}{dx}\) sin despejar explícitamente \(y\) usando derivación implícita.
+- explicar por qué el número **`e` (\(\approx 2.71828\))** es la base natural del cálculo: \(\frac{d}{dx}(e^x) = e^x\);
+- derivar logaritmos naturales (\(\ln x \to \frac{1}{x}\)) y bases arbitrarias (\(a^x \to a^x \ln a\));
+- memorizar con intuición geométrica las derivadas trigonométricas básicas (\(\sin x\), \(\cos x\), \(\tan x\)).
 
-> **Problema real:** entrenas un modelo donde la pérdida \(L\) depende de la predicción \(\hat{y}\), que depende de \(z = w \cdot x + b\). Para ajustar el peso \(w\), necesitas \(\frac{\partial L}{\partial w}\), y la única forma de encadenar ese impacto a través de las capas es la regla de la cadena.
+> **Antes de seguir:** En informática, física y aprendizaje automático casi todo modelo de crecimiento, probabilidad (log-verosimilitud, entropía cruzada) y activación (sigmoide, softmax) vive construido sobre \(e^x\) y \(\ln(x)\).
 
-> **Modelo mental:** la regla de la cadena funciona como engranajes acoplados: si el engranaje A gira 3 veces por cada vuelta de B, y B gira 2 veces por cada vuelta de C, entonces A gira \(3 \times 2 = 6\) veces por cada vuelta de C. Derivas desde fuera hacia dentro multiplicando tasas locales.
+> **Problema real:** Entrenas un clasificador logístico usando entropía cruzada \(L = -\ln(p)\) o función sigmoide \(\sigma(x) = \frac{1}{1 + e^{-x}}\) y necesitas la derivada analítica exacta para calcular gradientes rápidos sin explosión numérica.
+
+> **Modelo mental:** La función exponencial \(e^x\) es el «camaleón perfecto» del cálculo: en cualquier punto \(x\), **su pendiente vale exactamente lo mismo que su altura** (\(e^x\)). Su función inversa, el logaritmo natural \(\ln(x)\), tiene derivada \(\frac{1}{x}\): a medida que \(x\) se hace enorme, crecer un poco en \(\ln(x)\) avanza cada vez más lento. Y en el círculo unitario (radianes), la tasa de cambio vertical del ángulo (\(\sin x\)) es la coordenada horizontal (\(\cos x\)), mientras que al girar la coordenada horizontal (\(\cos x\)) disminuye al inicio (`-sin x`).
 
 #### Cómo funciona
 
-\[\frac{d}{dx}\big[f(g(x))\big] = f'(g(x)) \cdot g'(x)\]
-
 ```mermaid
 flowchart LR
-  X["x"] -->|"dx -> dg = g'(x)"| G["u = g(x)"]
-  G -->|"du -> df = f'(u)"| F["y = f(u)"]
-  F -.->|"Multiplicar tasas"| Total["dy/dx = f'(g(x)) * g'(x)"]
+  Exp["d/dx (e^x) = e^x"] --> Inv["Inversa: d/dx (ln x) = 1/x (x > 0)"]
+  Trig["Ciclo trigonométrico: sin(x) -> cos(x) -> -sin(x) -> -cos(x) -> sin(x)"]
 ```
 
+1. **Exponenciales y logaritmos:** \(\frac{d}{dx}(e^x) = e^x\); para otra base positiva \(a^x\), aparece el factor \(\ln(a)\): \(\frac{d}{dx}(2^x) = 2^x \ln 2\). Para \(\ln(x)\) (\(x > 0\)), su derivada es \(\frac{1}{x}\).
+2. **Trigonométricas en radianes:** \(\frac{d}{dx}(\sin x) = \cos x\), \(\frac{d}{dx}(\cos x) = -\sin x\) y \(\frac{d}{dx}(\tan x) = \sec^2 x = \frac{1}{\cos^2 x}\).
+3. **Regla nemotécnica de signo:** Todas las funciones trigonométricas que empiezan por **«co-»** (`cos`, `cot`, `csc`) llevan **signo negativo** en su derivada.
+
 #### Glosario del tema
-- **Función compuesta:** evaluación anidada \(f(g(x))\) donde la salida de \(g\) alimenta la entrada de \(f\).
-- **Derivación implícita:** técnica para derivar ecuaciones como \(x^2 + y^2 = 25\) tratando a \(y\) como función \(y(x)\) y multiplicando por \(\frac{dy}{dx}\) al derivar términos con \(y\).
+- **Exponencial natural (\(e^x\)):** Única familia de funciones no nulas proporcionales a su propia derivada, base del crecimiento continuo.
+- **Logaritmo natural (\(\ln x\)):** Función inversa de \(e^x\) cuya derivada vale \(\frac{1}{x}\) para \(x > 0\).
 
 </details>
 
@@ -166,35 +214,50 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Verifica tanto la regla de la cadena como derivación implícita con `sp.idiff` en SymPy:
 
-```python
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m2` · Archivo/entorno terminal en `~/labs/calculo/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/calculo/m2` · Ejecución: `python3 - << 'EOF'`.
+
+Comprueba en SymPy las derivadas de \(e^x\), \(2^x\), \(\ln(x)\), \(\sin(x)\), \(\cos(x)\) y \(\tan(x)\) junto a la derivada de la función sigmoide \(\frac{1}{1+e^{-x}}\):
+
+```bash
+python3 - << 'EOF'
 import sympy as sp
 
-x, y = sp.symbols('x y')
+x = sp.Symbol('x')
+funciones = [sp.exp(x), 2**x, sp.log(x), sp.sin(x), sp.cos(x), sp.tan(x)]
+for fn in funciones:
+    print(f"d/dx({str(fn):6}) = {sp.diff(fn, x)}")
 
-# 1. Regla de la cadena: sin(x^2 + 3x)
-cadena = sp.diff(sp.sin(x**2 + 3*x), x)
-print("Cadena:", cadena) # (2*x + 3)*cos(x^2 + 3*x)
-
-# 2. Derivación implícita en el círculo x^2 + y^2 - 25 = 0
-dy_dx = sp.idiff(x**2 + y**2 - 25, y, x)
-print("Pendiente en (3, 4):", dy_dx.subs({x: 3, y: 4})) # -3/4
+sigmoide = 1 / (1 + sp.exp(-x))
+deriv_sig = sp.simplify(sp.diff(sigmoide, x))
+# Identidad famosa en ML: sigma'(x) = sigma(x) * (1 - sigma(x))
+print("¿Sigmoide'(x) == sig*(1-sig)?:", sp.simplify(deriv_sig - sigmoide * (1 - sigmoide)) == 0)
+EOF
 ```
 
-> **Trampa común:** derivar la función exterior \(\sin(u) \to \cos(u)\) y olvidar multiplicar al final por la derivada del interior \(u' = 2x + 3\), o sustituir \(u'\) dentro de \(\cos(\dots)\). El interior dentro de \(\cos\) permanece intacto: es \(\cos(g(x)) \cdot g'(x)\).
+> **Salida esperada:** Imprime cada derivada exacta (recuerda que `sp.log` en SymPy es logaritmo natural \(\ln\)) y confirma la célebre identidad de redes neuronales `¿Sigmoide'(x) == sig*(1-sig)?: True`.
+
+> **Trampa común:** En Python/SymPy escribir `sp.log(x)` creyendo que es base 10: tanto en SymPy (`sp.log`) como en NumPy (`np.log`) y C/JS (`Math.log`), **`log` siempre significa logaritmo natural \(\ln\)** (para base 10 usa `np.log10` o `sp.log(x, 10)`).
+
+> **Si algo falla:**
+> - **La derivada de \(\sin(x)\) da otro factor raro cuando metes grados:** Convierte primero a radianes (`x * pi / 180`); toda fórmula limpia de cálculo exige radianes.
+
+> **Dudas frecuentes:**
+> - *¿Cuánto vale la derivada de \(\ln(5x)\)?* Por propiedades de logaritmos \(\ln(5x) = \ln 5 + \ln x\), así que su derivada es \(0 + \frac{1}{x} = \frac{1}{x}\) (también lo confirmarás con la regla de la cadena).
 
 #### Ejercicio verificable 3
-Usando la regla de la cadena, ¿cuál es el valor numérico de \(f'(0)\) para \(f(x) = e^{5x}\)?
+Si derivas cuatro veces seguidas la función \(f(x) = \sin(x)\), ¿qué función obtienes como cuarta derivada \(f^{(4)}(x)\)?
 
-**Respuesta esperada:** 5
+**Respuesta esperada:** sin(x)|sen(x)
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Resuelve en cuaderno y verifica con un script `derivadas_check.py`:
-- Deriva \(g(x) = (3x^2 - 1)^4\) usando la regla de la cadena y evalúa \(g'(1)\);
-- Halla la recta tangente a \(f(x) = x \cdot e^x\) en \(x = 0\);
-- Confirma ambos resultados comparando tu fórmula a mano contra `sp.diff` de SymPy con aserción `sp.simplify(manual - simb) == 0`.
+Cierra el Módulo 2 comprobando a mano y en SymPy:
+1. Halla la derivada de \(f(x) = x^2 + 3x\) desde la definición formal \(\lim_{h \to 0} \frac{f(x+h)-f(x)}{h}\).
+2. Deriva \(g(x) = \frac{e^x}{x^2 + 1}\) aplicando la regla del cociente y confirma con `sp.simplify`.
+3. Calcula la ecuación de la recta tangente a \(h(x) = \ln(x)\) en \(x = 1\).
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Script verificador de cociente incremental, reglas básicas y derivadas elementales* en `~/labs/calculo/m2`. En el [Módulo 3: Cadena, implícita y Taylor](/curso/calculo/3) tomarás exactamente esta base para construir **Regla de la cadena, diferenciación implícita y aproximación lineal**.

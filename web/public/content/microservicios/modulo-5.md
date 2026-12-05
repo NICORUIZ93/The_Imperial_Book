@@ -1,321 +1,253 @@
-# Módulo 5 · Caché distribuido con Redis en Tienda Aurora
+# Módulo 5 · Configuración portable y Service Discovery en Node.js
 
-Cuando 10.000 usuarios concurrentes consultan los 500 productos más populares de un catálogo de 50.000 referencias, PostgreSQL termina ejecutando la misma lectura miles de veces por segundo con picos de CPU al 90%. Redis sirve esos lecturas desde memoria en microsegundos, pero introducir una caché distribuida en microservicios exige gobernar **TTLs según frescura**, **invalidación tras mutaciones (`@CacheEvict`)**, **bloqueos distribuidos con fencing tokens** ante escrituras concurrentes y protección contra **Cache Stampede (thundering herd)**.
+Un microservicio Node.js preparado para producción cambia de entorno (desarrollo, staging, producción) sin editar una sola línea de código fuente: puertos, URLs de bases de datos, timeouts y secretos se inyectan y validan estrictamente en arranque, mientras las ubicaciones dinámicas de servicios se resuelven mediante Service Discovery o DNS de plataforma sin IPs hardcodeadas.
 
 ## Objetivos del módulo
 
-- Integrar `RedisCacheManager` en Spring Boot con serialización JSON limpia (`GenericJackson2JsonRedisSerializer` / Jackson) y TTLs diferenciados por caché.
-- Elegir conscientemente entre **Cache-Aside**, **Read-Through**, **Write-Through** y **Write-Behind**.
-- Prevenir corrupción de datos entre réplicas usando locks distribuidos con expiración (`SET NX EX`) y **fencing tokens** monótonos.
-- Proteger la base de datos frente al **Cache Stampede** mediante mutex por clave, TTL jitter y `@Cacheable(sync = true)`.
+- Organizar proyectos Node.js por responsabilidades limpias (`api`, `app`, `domain`, `infra`, `config`) sin convertirse en carpetas vacías ni espagueti en `index.js`.
+- Cargar y validar variables de entorno al inicio (esquema Zod + `dotenv` local, separando secretos en producción).
+- Resolver direcciones efímeras mediante **Service Discovery** (Consul / Kubernetes DNS) respetando health checks y TTL.
+- Aplicar configuración centralizada con esquema validado y rollouts seguros evitando caídas por typos en caliente.
 
-## Proyecto base: `tienda-aurora-cache`
-
-```text
-tienda-aurora-cache/
-├── build.gradle.kts
-├── settings.gradle.kts
-├── docker-compose.yml (postgres:16 + redis:7-alpine --maxmemory-policy allkeys-lru)
-└── src/main/
-    ├── java/com/aurora/cache/
-    │   ├── CacheApplication.java
-    │   ├── config/CacheConfig.java
-    │   ├── domain/Product.java
-    │   ├── dto/ProductDto.java
-    │   ├── repository/ProductRepository.java
-    │   └── service/ProductService.java
-    └── resources/application.yml
-```
-
-```kotlin
-// build.gradle.kts (extracto clave)
-dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.boot:spring-boot-starter-data-redis")
-    implementation("org.springframework.boot:spring-boot-starter-cache")
-    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.postgresql:postgresql")
-}
-```
+> **De dónde venimos:** En el [Módulo 4: Node · Persistencia Node](/curso/microservicios/4) cerraste *Módulo de persistencia con trade-offs y notas de consistencia*. Ahora abres `~/labs/microservicios/m5` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Config y service discovery en Node**.
 
 ## Aprende construyendo
 
-### Tema 1: `@Cacheable`, `@CacheEvict` y TTL en Redis · Intermedio · 180 min
+### Tema 1: Estructura de proyecto escalable en Node.js · Intermedio · 90 min
 
-> **Problema real:** Un servicio lee precios desde PostgreSQL en cada petición (`~80 ms`), satura el pool JDBC en Black Friday y, tras poner caché sin TTL ni invalidación, muestra precios desactualizados horas después de editar un producto.
+> **Problema real:** Todo empieza en `index.js` con 150 líneas; al año el archivo supera 3.000 líneas mezclando rutas Express, consultas SQL, lógica fiscal y lectura suelta de `process.env`.
 
-> **Modelo mental:** `@Cacheable` pregunta primero en el mostrador rápido de Redis; solo si hay MISS baja al almacén PostgreSQL y guarda la copia con una fecha de caducidad (`TTL`). `@CacheEvict` destruye esa copia en el instante en que un vendedor actualiza el precio.
+> **Modelo mental:** Organiza cada microservicio en cinco capas claras (`api -> app -> domain <- infra` + `config`), de modo que las reglas de negocio en `domain` jamás dependan de Express, Fastify ni de los drivers concretos de base de datos.
+
+```mermaid
+flowchart TD
+  A[src/] --> B[api/: HTTP y validacion]
+  A --> C[app/: Casos de uso]
+  A --> D[domain/: Reglas puras]
+  A --> E[infra/: DB, HTTP, Brokers]
+  A --> F[config/: Env validado]
+```
 
 <details>
-<summary>Capa 1: Versión esencial — `RedisCacheManager`, TTLs por caché e invalidación</summary>
+<summary>Capa 1: Versión esencial — Responsabilidades por carpeta</summary>
 
-```java
-@Configuration
-@EnableCaching
-public class CacheConfig {
-  @Bean
-  public RedisCacheManager cacheManager(RedisConnectionFactory factory) {
-    RedisCacheConfiguration defaults = RedisCacheConfiguration.defaultCacheConfig()
-        .entryTtl(Duration.ofMinutes(5))
-        .serializeValuesWith(RedisSerializationContext.SerializationPair
-            .fromSerializer(new GenericJackson2JsonRedisSerializer()));
 
-    Map<String, RedisCacheConfiguration> perCache = Map.of(
-        "products", defaults.entryTtl(Duration.ofMinutes(5)),
-        "prices", defaults.entryTtl(Duration.ofSeconds(30))
-    );
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m5` · Archivo/entorno `index.js` · Estado previo: arrancas limpio en `~/labs/microservicios/m5` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p nm4-structure/src/{api,app,domain,infra,config}`.
 
-    return RedisCacheManager.builder(factory)
-        .cacheDefaults(defaults)
-        .withInitialCacheConfigurations(perCache)
-        .build();
-  }
-}
+```bash
+mkdir -p nm4-structure/src/{api,app,domain,infra,config}
+find nm4-structure/src -maxdepth 2 -type d | sort
 ```
 
-```java
-@Service
-public class ProductService {
-  private final ProductRepository repository;
-  public ProductService(ProductRepository repository) { this.repository = repository; }
-
-  @Cacheable(value = "products", key = "#productId", unless = "#result == null")
-  public ProductDto findById(String productId) {
-    return repository.findById(productId)
-        .map(p -> new ProductDto(p.getId(), p.getName(), p.getDescription(), p.getPrice(), p.getStock()))
-        .orElseThrow(() -> new NotFoundException("Product not found: " + productId));
-  }
-
-  @CacheEvict(value = "products", key = "#productId")
-  public ProductDto update(String productId, double newPrice) {
-    Product product = repository.findById(productId)
-        .orElseThrow(() -> new NotFoundException("Product not found: " + productId));
-    product.setPrice(newPrice);
-    Product updated = repository.save(product);
-    return new ProductDto(updated.getId(), updated.getName(), updated.getDescription(), updated.getPrice(), updated.getStock());
-  }
-}
-```
+- `api/`: controladores HTTP, middlewares y esquemas Zod/DTO de frontera.
+- `app/`: orquestación de casos de uso, transacciones y puertos.
+- `domain/`: entidades, políticas e invariantes testables sin red ni BD.
+- `infra/`: implementaciones concretas de PostgreSQL/Prisma, Redis, Kafka y clientes externos.
+- `config/`: lectura y validación estricta de variables de entorno al arrancar.
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Serialización DTO vs Entidad y Eviction Policy</summary>
+<summary>Capa 2: Profundización profesional — Cuándo agrupar por feature/módulo</summary>
 
-1. **Nunca serialices `@Entity` JPA hacia Redis**: guarda `ProductDto` (`record` plano), evita guardar proxies de Hibernate y evita `LazyInitializationException`.
-2. **Política de memoria de Redis**: para caché pura configura `--maxmemory 256mb --maxmemory-policy allkeys-lru` para desalojar claves frías al llenar RAM sin tumbar el servicio. Si Redis también almacena colas/locks críticos, separa instancias para no perder locks por evicción LRU.
-3. **Verificación rápida HIT/MISS en Java puro:**
-
-```java
-public class CacheDecisionExample {
-  static String cache = null;
-  static long expiry = 0;
-
-  static String get(long now, long ttlMs, java.util.function.Supplier<String> dbQuery) {
-    if (cache != null && now < expiry) return "HIT:" + cache;
-    cache = dbQuery.get();
-    expiry = now + ttlMs;
-    return "MISS:" + cache;
-  }
-
-  public static void main(String[] args) {
-    System.out.println(get(0, 5000, () -> "product-42"));     // MISS
-    System.out.println(get(1000, 5000, () -> "product-42"));  // HIT
-    System.out.println(get(6000, 5000, () -> "product-42"));  // MISS
-  }
-}
-```
+Si un servicio alberga varios subdominios claros (p. ej. un monolito modular en Node), estructura primero por **módulo de negocio** (`modules/orders/{api,domain,infra}`) y solo al final separa infraestructura compartida; evita obligar a navegar 15 carpetas globales separadas para tocar una sola regla de pedido.
 
 </details>
 
-> **Trampa común:** Dejar `@Cacheable` usando serialización binaria JDK (`Serializable`) en vez de JSON: un cambio mínimo en la clase DTO rompe la lectura de todas las claves vivas en Redis tras un deploy (`InvalidClassException`).
+> **Trampa común:** Importar `process.env.DATABASE_URL` o `express.Request` directamente dentro de funciones en `domain/`: vuelve imposibles los tests unitarios puros y esconde dependencias implícitas.
 
 #### Glosario del tema
 
-- **`TTL` (Time To Live)**: tiempo de vida tras el cual Redis expira automáticamente una entrada para limitar obsolescencia.
-- **LRU (`allkeys-lru`)**: algoritmo de desalojo que expulsa primero las claves menos recientemente usadas cuando Redis alcanza `maxmemory`.
+- **Separación de capas**: organización del código que obliga a depender desde detalles técnicos (`api`/`infra`) hacia el núcleo estable (`domain`).
+- **Configuración fail-fast**: lectura y validación central de todas las variables requeridas en `config/` antes de abrir el puerto HTTP.
 
 #### Ejercicio verificable
 
-En Tienda Aurora, ¿por qué el caché `prices` tiene `TTL = 30s` mientras `products` (descripción/título) usa `5 minutos`, y cuándo no deberías cachear `stock`?
+Si necesitas cambiar el driver de caché de memoria local a Redis, ¿qué única carpeta interna debería modificarse si aplicaste capas limpias?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-La descripción de un producto cambia rara vez y tolera minutos de desfase; un precio en promoción tolera poco desfase (`30s` + `@CacheEvict` al editar). El stock crítico durante un checkout concurrente nunca debe leerse de caché tolerante a stale: se verifica atómicamente en base de datos en el momento de reservar.
+Exclusivamente `infra/` (y el registro/inyección en arranque junto con `config/` si añade URL Redis). Los archivos dentro de `domain/` y `app/` dependen de una interfaz/puerto de caché y no cambian ni una línea.
 
 </details>
 
 ---
 
-### Tema 2: Patrones Cache-Aside, Read-Through, Write-Through y Write-Behind · Avanzado · 120 min
+### Tema 2: Variables de entorno con `dotenv` y validación en arranque · Básico · 60 min
 
-> **Problema real:** Un equipo elige Write-Behind para registrar cambios de saldo o stock por su baja latencia en escritura, se reinicia el nodo caché antes de vaciar la cola en PostgreSQL y se pierden transacciones confirmadas.
+> **Problema real:** Un microservicio arranca "sano" en producción sin `PAYMENT_WEBHOOK_SECRET`; pasa el health check y tres horas después explota silenciosamente al recibir el primer cobro real, o peor: alguien sube por accidente el `.env` con claves AWS a GitHub.
 
-> **Modelo mental:** Cada patrón mueve de sitio el punto de lectura/escritura y negocia de forma distinta **latencia vs durabilidad**. Cache-Aside (el modelo por defecto de Spring Cache) deja el control en tu servicio; Write-Through prioriza consistencia caché-DB al precio de escribir en ambos; Write-Behind prioriza velocidad de escritura tolerando posible pérdida si cae memoria antes de volcar.
-
-<details>
-<summary>Capa 1: Versión esencial — Comparativa operativa de los 4 patrones</summary>
-
-| Patrón | Quién consulta DB | Latencia escritura | Riesgo principal |
-|---|---|---|---|
-| **Cache-Aside** (`@Cacheable`) | La app tras un miss | Igual que DB | Stale si falta `@CacheEvict` |
-| **Read-Through** | El proveedor de caché | Igual que DB | Requiere loader acoplado al cache |
-| **Write-Through** | Sincrónica en cache + DB | Cache + DB (más lenta) | Penaliza cada write aunque nunca se lea |
-| **Write-Behind** | Asíncrona por lotes desde caché | Ultra rápida (en RAM) | Pérdida de writes si falla el nodo antes de flush |
-
-</details>
+> **Modelo mental:** Los archivos `.env` + `dotenv` son solo una comodidad de **desarrollo local** ignorada en `.gitignore`. En producción las variables vienen del sistema operativo/orquestador y se validan con **Zod** en la línea 1 del arranque (o falla rápido antes de escuchar tráfico).
 
 <details>
-<summary>Capa 2: Profundización profesional — Combinación realista en Tienda Aurora</summary>
+<summary>Capa 1: Versión esencial — Carga local `.env` y validación fail-fast</summary>
 
-Usa **Cache-Aside** con `@Cacheable`/`@CacheEvict` para catálogos e información leída 100 veces por cada escritura. Si implementas contadores de vistas o métricas no financieras de altísima escritura, **Write-Behind** en batch reduce IOPS en PostgreSQL; para pagos, inventario u órdenes, persiste siempre en base transaccional durable (ACID) y actualiza o invalida caché después.
 
-</details>
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m5` · Archivo/entorno `config.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m5` · Ejecución: `node config.mjs`.
 
-> **Trampa común:** Cachear ciegamente toda entidad de escritura frecuente con Write-Through pagando doble latencia de red en caché y PostgreSQL sobre claves que rara vez vuelven a leerse.
+```js
+// config.mjs (ejemplo con Zod)
+import { z } from 'zod';
 
-#### Glosario del tema
+const EnvSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  DATABASE_URL: z.string().url(),
+});
 
-- **Cache-Aside**: estrategia donde la aplicación consulta caché explícitamente en lectura y actualiza/invalida por separado al escribir en BD.
-- **Write-Behind (Write-Back)**: estrategia donde la caché confirma la escritura al cliente y persiste en disco/BD de manera diferida en lote.
-
-#### Ejercicio verificable
-
-¿Por qué Cache-Aside con `@CacheEvict` (borrar caché al escribir) suele ser más seguro que `@CachePut` ante actualizaciones concurrentes?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Si dos escrituras concurrentes `T1` y `T2` escriben en DB en orden `T1 -> T2` pero terminan su `@CachePut` a Redis en orden inverso `T2 -> T1`, Redis queda permanentemente con el valor viejo de `T1` hasta vencer el TTL. Borrar la clave (`@CacheEvict`) fuerza al siguiente lector a recargar la verdad vigente desde DB.
-
-</details>
-
----
-
-### Tema 3: Distributed Locking y Fencing Tokens · Avanzado · 120 min
-
-> **Problema real:** Dos réplicas adquieren un lock distribuido sobre el mismo inventario; el proceso A sufre una pausa larga de GC o red, su lock en Redis expira por TTL, el proceso B toma un nuevo lock y escribe en PostgreSQL, y al despertar el proceso A sobrescribe la BD con datos corruptos porque creía seguir siendo dueño del lock.
-
-> **Modelo mental:** Un lock con TTL (`SET key val NX EX 30`) evita deadlocks si muere un pod, pero no garantiza exclusión mutua absoluta tras pausas de proceso. Solo un **Fencing Token** (un contador creciente verificado directamente por la base de datos al guardar) impide que un poseedor zombi escriba tarde.
-
-<details>
-<summary>Capa 1: Versión esencial — Locks seguros con TTL y validación atómica de liberación</summary>
-
-- Adquirir: `SET lock:product:p1 <uuid-unico> NX EX 30` (atómico: solo crea si no existe y fija TTL obligatorio).
-- Liberar seguro mediante Lua script en Redis: borrar la clave **únicamente si el valor sigue siendo `<uuid-unico>`** para evitar que el nodo A borre el lock recién adquirido por el nodo B tras expirar su TTL.
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Fencing tokens frente a pausas de proceso</summary>
-
-1. Al conceder el lock (en ZooKeeper/etcd o secuencia Redis), se emite un token numérico creciente (`token = 33`, luego `34`).
-2. Cada escritura en PostgreSQL exige: `UPDATE products SET price = ..., last_token = :token WHERE id = :id AND last_token < :token`.
-3. Si el proceso A despierta con su `token = 33` después de que B grabó con `token = 34`, PostgreSQL rechaza la mutación obsoleta (`0 rows updated`).
-
-</details>
-
-> **Trampa común:** Implementar un lock en Redis haciendo `DEL key` al terminar sin comprobar el identificador propietario (`owner token`): si tu operación tardó más que el TTL del lock, acabarás borrando el lock activo de otra réplica.
-
-#### Glosario del tema
-
-- **`SET NX EX`**: instrucción atómica de Redis para crear una clave solo si no existía (`NX`) asignando simultáneamente expiración en segundos (`EX`).
-- **Fencing Token**: número monótonamente creciente emitido junto al lock y validado en el recurso destino para rechazar escrituras tardías de procesos zombis.
-
-#### Ejercicio verificable
-
-¿Por qué un lock distribuido sin `TTL` (`EX`) provoca caídas totales en Kubernetes?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Si el pod que adquirió el lock sufre un `OOMKill` o un corte eléctrico antes de ejecutar el `finally { unlock(); }`, el lock queda eternamente activo bloqueando cualquier acceso futuro al recurso.
-
-</details>
-
----
-
-### Tema 4: Cache Stampede y mitigaciones · Avanzado · 120 min
-
-> **Problema real:** Un producto estrella recibe 1.000 peticiones/segundo; a las 12:05:00 expira su entrada en Redis y durante los 80 ms que tarda PostgreSQL en recalcularla, las 1.000 peticiones sufren MISS a la vez y tumban la base de datos.
-
-> **Modelo mental:** En vez de dejar que mil compradores atraviesen la puerta trasera a la vez cuando caduca el cartel del escaparate, pon a **una sola persona** a reponerlo con un cerrojo por clave (`sync = true` / mutex) mientras los otros esperan milisegundos, o añade jitter aleatorio al TTL para que mil claves no expiren en el mismo segundo.
-
-<details>
-<summary>Capa 1: Versión esencial — Mutex por clave en concurrencia real</summary>
-
-```java
-import java.util.*;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.*;
-import java.util.concurrent.locks.*;
-
-public class StampedeExample {
-  static Map<String, String> cache = new ConcurrentHashMap<>();
-  static Map<String, AtomicLong> dbHits = new ConcurrentHashMap<>();
-  static Map<String, Lock> locks = new ConcurrentHashMap<>();
-
-  static String get(String key) {
-    String cached = cache.get(key);
-    if (cached != null) return "HIT:" + cached;
-
-    Lock lock = locks.computeIfAbsent(key, k -> new ReentrantLock());
-    if (lock.tryLock()) {
-      try {
-        if ((cached = cache.get(key)) != null) return "DOUBLE-CHECK-HIT:" + cached;
-        dbHits.computeIfAbsent(key, k -> new AtomicLong()).incrementAndGet();
-        String value = "db-value-" + key;
-        cache.put(key, value);
-        return "MISS-DB:" + value;
-      } finally {
-        lock.unlock();
-      }
-    } else {
-      try { Thread.sleep(20); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
-      String v = cache.get(key);
-      return v != null ? "WAIT-HIT:" + v : "WAIT-MISS";
-    }
-  }
-
-  public static void main(String[] args) throws Exception {
-    ExecutorService ex = Executors.newFixedThreadPool(4);
-    List<Future<String>> futures = new ArrayList<>();
-    for (int i = 0; i < 4; i++) futures.add(ex.submit(() -> get("product-42")));
-    for (Future<String> f : futures) System.out.println(f.get());
-    System.out.println("db-hits=" + dbHits.get("product-42").get());
-    ex.shutdown();
-  }
+export function loadConfig(rawEnv = process.env) {
+  return EnvSchema.parse(rawEnv); // Lanza ZodError en el segundo 0 si falta algo
 }
+```
+
+Recuerda: añade `.env` al `.gitignore`, mantén un **`.env.example`** sin secretos reales documentando qué claves espera el servicio, y en Node 20.6+/24 incluso dispones del flag nativo `node --env-file=.env app.mjs`.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Gestión de secretos en producción</summary>
+
+Nunca empaquetes archivos `.env` dentro de imágenes Docker ni pongas claves privadas en variables visibles en logs de despliegue sin máscara. En nube usa secret managers reales (AWS Secrets Manager, GCP Secret Manager, Vault, Kubernetes Secrets cifrados en reposo / External Secrets Operator).
+
+</details>
+
+> **Trampa común:** Leer `const secret = process.env.JWT_SECRET || 'dev-secret'` como fallback: si olvidas definir `JWT_SECRET` en producción, el servicio arranca firmando tokens JWT con el texto público `'dev-secret'`.
+
+#### Glosario del tema
+
+- **`--env-file` / `dotenv`**: carga de pares clave/valor desde archivo local hacia `process.env` para desarrollo.
+- **`.env.example`**: plantilla versionada sin valores sensibles que sirve de contrato documental del entorno necesario.
+
+#### Ejercicio verificable
+
+¿Por qué `const port = process.env.PORT || 'dev'` o un fallback inseguro de secreto `process.env.API_KEY ?? 'test'` es peligroso en producción?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Enmascara configuraciones faltantes en el despliegue: en vez de detener inmediatamente el contenedor durante el rollout permitiendo que Kubernetes aborte el despliegue roto, deja corriendo un servicio vulnerable o defectuoso aceptando tráfico real.
+
+</details>
+
+---
+
+### Tema 3: Service Discovery con Consul / DNS dinámico · Intermedio · 90 min
+
+> **Problema real:** Configuraste `BILLING_URL=http://10.0.0.2:3000` al arrancar; durante un pico el autoescalador crea nuevas instancias en `.4` y `.5` y destruye la `.2`, dejando a `orders` enviando tráfico al vacío.
+
+> **Modelo mental:** Service Discovery (Consul, etcd o Kubernetes DNS) mantiene actualizado un directorio vivo de instancias sanas tras health checks activos. Los clientes consultan periódicamente con TTL breve o resolución DNS sin retener IPs obsoletas.
+
+```mermaid
+flowchart LR
+  B[Billing Instance] -->|Register + Health| C[Consul / Registry]
+  O[Orders Service] -->|Lookup billing| C
+  O -->|HTTP / gRPC| B
+```
+
+<details>
+<summary>Capa 1: Versión esencial — Simulación de lookup y selección balanceada</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m5` · Archivo/entorno `lookup.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m5` · Ejecución: `node lookup.mjs`.
+
+```js
+// lookup.mjs
+const catalog = {
+  billing: ['http://10.0.0.2:3000', 'http://10.0.0.3:3000'],
+};
+
+function pickRoundRobin(name, counter) {
+  const instances = catalog[name] ?? [];
+  if (instances.length === 0) throw new Error(`No healthy instances for ${name}`);
+  return instances[counter % instances.length];
+}
+
+console.log(pickRoundRobin('billing', 0));
+console.log(pickRoundRobin('billing', 1));
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Cuatro técnicas complementarias de producción</summary>
+<summary>Capa 2: Profundización profesional — Consul DNS vs Kubernetes Services</summary>
 
-1. **Coalescencia por instancia (`@Cacheable(sync = true)`)**: evita estampidas dentro de cada pod sin infraestructura extra.
-2. **TTL con Jitter**: añade variación aleatoria (`5m + random(0..45s)`) para evitar expiraciones sincronizadas en cargas batch.
-3. **Cachear negativos cortos (`Null Sentinel` 15–30 s)**: protege la BD contra ataques o bugs que consultan millones de IDs inexistentes (**Cache Penetration**).
-4. **Stale-While-Revalidate / Refresh-Ahead**: sirve el valor recién expirado unos segundos mientras un worker asíncrono refresca en segundo plano.
+- En infraestructura basada en VMs o Nomad, **Consul** aporta registro dinámico + KV + health checks HTTP/TCP cada pocos segundos.
+- En **Kubernetes**, `http://billing-service:3000` ya integra descubrimiento L4/DNS mediante Endpoints actualizados automáticamente por las sondas `readinessProbe`, evitando tener que añadir SDKs de Consul dentro de cada microservicio Node.
 
 </details>
 
-> **Trampa común:** Olvidar el problema de **Cache Penetration** (`unless = "#result == null"` ciego ante consultas maliciosas por millones de `productId` inexistentes): cada ID falso provoca un MISS garantizado que golpea PostgreSQL sin freno.
+> **Trampa común:** Cachear indefinidamente la IP resuelta de un servicio al arrancar el servidor (`dns.lookup` único guardado en variable global).
 
 #### Glosario del tema
 
-- **Cache Stampede (Thundering Herd)**: avalancha simultánea de consultas hacia la BD en el instante en que expira una clave muy popular.
-- **TTL Jitter**: componente aleatorio sumado al TTL fijo de claves similares para dispersar sus momentos de expiración.
+- **Registro con Health Check**: comprobación periódica (`/health`) tras la cual el registro retira automáticamente nodos colgados del tráfico entrante.
+- **Endpoints (Kubernetes)**: lista dinámica de IPs activas y listas asociada a un `Service` lógico.
 
 #### Ejercicio verificable
 
-¿Cómo proteges PostgreSQL si alguien lanza 500 req/s pidiendo `GET /products/no-existe-123` sin usar caché?
+¿Por qué un health check pasivo ("el proceso responde TCP") es insuficiente frente a un `readiness` HTTP real antes de recibir tráfico en discovery?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Cachea marcadores negativos con TTL breve (ej. 30 s indicando `NOT_FOUND`) o filtra IDs inválidos en frontera (formato UUID / Bloom Filter previo) antes de llegar al servicio SQL.
+Un proceso Node puede estar vivo aceptando conexiones TCP mientras aún no conecta a su pool PostgreSQL o está en drenado de apagado (`SIGTERM`). Solo un `readiness` real confirma capacidad de atender peticiones sanas.
+
+</details>
+
+---
+
+### Tema 4: Configuración centralizada sin fallos por hot-reload · Intermedio · 90 min
+
+> **Problema real:** Cambias dinámicamente un timeout en caliente en el Config Server sin validar el esquema; un typo (`"timeoutMs": "500O"` con letra O) tumba al instante las 20 réplicas vivas en producción simultáneamente.
+
+> **Modelo mental:** La configuración centralizada aporta un único historial auditable y versionado (Consul KV, AWS AppConfig, ConfigMaps), pero los cambios deben **validarse contra esquema (Zod) antes de aplicarse** y desplegarse progresivamente (Canary), nunca mutar en vivo a ciegas en toda la flota a la vez.
+
+<details>
+<summary>Capa 1: Versión esencial — Lectura y validación defensiva en runtime</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m5` · Archivo/entorno `central-config.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m5` · Ejecución: `node central-config.mjs`.
+
+```js
+// central-config.mjs
+function applyRemoteConfig(current, incoming) {
+  if (typeof incoming.timeoutMs !== 'number' || incoming.timeoutMs <= 0) {
+    throw new Error('Invalid config rejected; keeping last known good');
+  }
+  return { ...current, ...incoming };
+}
+
+let activeCfg = { timeoutMs: 5000, featureNewCheckout: false };
+console.log(applyRemoteConfig(activeCfg, { timeoutMs: 2500 }));
+```
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Config inmutable vs Feature Flags</summary>
+
+Distingue dos cosas diferentes:
+1. **Parámetros estructurales** (conexiones BD, URLs, límites de pool): trata el cambio como configuración **inmutable** acompañada de rollout normal de pods en Kubernetes.
+2. **Interruptores rápidos de producto (Feature Flags / Percentajes)**: usa plataformas específicas (OpenFeature, Unleash, LaunchDarkly, AppConfig) con rollback instantáneo y separación de blast radius sin reiniciar procesos.
+
+</details>
+
+> **Trampa común:** Permitir recarga en vivo sin fallback *Last Known Good* ni validación de tipos sobre cambios remotos en producción.
+
+#### Glosario del tema
+
+- **Configuration Drift**: divergencia progresiva entre entornos o réplicas cuando la configuración se edita manualmente por servidor en lugar de venir de fuente única versionada.
+- **Feature Flag**: conmutador runtime auditado para activar, segmentar o apagar capacidades de negocio sin nuevo despliegue de código.
+
+#### Ejercicio verificable
+
+Si gestionas 20 réplicas en Kubernetes, ¿por qué conviene separar configuración estructural (ConfigMaps inmutables con rolling update) de feature flags de negocio en runtime?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque cambiar URLs o tamaños de pool requiere validar arranque limpio (`readiness`) por etapas en rolling update, mientras que apagar una funcionalidad defectuosa al 1% de usuarios necesita efecto inmediato (< 1 s) vía Feature Flag sin esperar reinicios de contenedores.
 
 </details>
 
@@ -323,4 +255,6 @@ Cachea marcadores negativos con TTL breve (ej. 30 s indicando `NOT_FOUND`) o fil
 
 ## Cierre del módulo
 
-Redis acelera lecturas de catálogo varios órdenes de magnitud siempre que respetes cuatro disciplinas: DTOs planos serializados en JSON, TTLs ajustados a la frescura real con invalidación explícita, locks distribuidos respaldados por fencing tokens y protección contra cache stampede y penetración.
+La portabilidad y estabilidad de un microservicio Node.js nacen antes de recibir el primer request: separación limpia de capas, variables `.env` estrictas solo en desarrollo y validadas con Zod al arrancar en cualquier entorno, discovery conectado a salud real y cambios de configuración centralizada validados con rollback garantizado.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Servicio Node configurable por entorno y descubrible* en `~/labs/microservicios/m5`. En el [Módulo 6: Spring · Testing Java](/curso/microservicios/6) tomarás exactamente esta base para construir **Ruta Spring · Testing de microservicios Java**.

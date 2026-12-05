@@ -1,7 +1,7 @@
 import { CourseModule, createModule as m } from '../course-module.model';
 
 export const KOTLIN_MULTIPLATFORM_MODULES: CourseModule[] = [
-  m(0, 'Arquitectura de un proyecto KMP', 'Arquitectura KMP', 'Aplicación', '2 h 30 min', '#7f52ff',
+  m(0, 'Arquitectura de un proyecto KMP', 'Arquitectura KMP', 'Fundamentos', '2 h 30 min', '#7f52ff',
     'Entiende cómo un mismo código Kotlin termina ejecutándose en Android e iOS.',['Source sets', 'expect/actual', 'Gradle multiplataforma y targets disponibles', 'Jerarquía de source sets intermedios', 'Version catalogs y convention plugins: una sola fuente de versiones y configuración de Gradle', 'Más allá del móvil: targets JVM, JS y Wasm desde el mismo código común'],
     [
       'Crea un proyecto KMP desde la plantilla oficial y explora la estructura de carpetas (commonMain, androidMain, iosMain)',
@@ -14,7 +14,7 @@ export const KOTLIN_MULTIPLATFORM_MODULES: CourseModule[] = [
     ['¿Qué resuelve expect/actual que una simple interfaz común no resolvería igual de bien?', '¿Por qué el código en commonMain no puede usar APIs específicas de Android o iOS directamente?'],
     ['Kotlin Multiplatform'],
     'Proyecto KMP con un módulo compartido que compila para Android e iOS.'),
-  m(1, 'Lógica de negocio compartida', 'Lógica compartida', 'Integración', '3 h', '#7f52ff',
+  m(1, 'Lógica de negocio compartida', 'Lógica compartida', 'Fundamentos', '3 h', '#7f52ff',
     'El valor real de KMP: escribe la lógica una vez, úsala en ambas plataformas nativas.',[
       'Modelos de dominio y casos de uso',
       'Repositorios con interfaz común',
@@ -32,7 +32,7 @@ export const KOTLIN_MULTIPLATFORM_MODULES: CourseModule[] = [
     ['¿Por qué definir el caso de uso contra una interfaz de repositorio (no una implementación) facilita testear la lógica?', '¿Qué porcentaje de una app típica suele ser lógica de negocio compartible vs UI específica de plataforma?'],
     ['Koin'],
     'Capa de dominio compartida (modelos + casos de uso) sin código específico de plataforma.'),
-  m(2, 'Networking compartido con Ktor Client', 'Ktor Client', 'Integración', '2 h 30 min', '#7f52ff',
+  m(2, 'Networking compartido con Ktor Client', 'Ktor Client', 'Aplicación', '2 h 30 min', '#7f52ff',
     'Consume APIs HTTP desde el código común, sin duplicar clientes por plataforma.',['Ktor Client multiplataforma', 'Manejo de errores de red con un tipo explícito', 'Interceptores y autenticación', 'Reintentos con backoff exponencial', 'kotlinx.serialization — JSON compartido entre plataformas'],
     [
       'Configura un HttpClient de Ktor en commonMain con el plugin de serialización JSON',
@@ -44,7 +44,7 @@ export const KOTLIN_MULTIPLATFORM_MODULES: CourseModule[] = [
     ['¿Qué evita tener que duplicar (URLSession en iOS, OkHttp en Android) al usar Ktor Client desde commonMain?', '¿Por qué modelar errores de red como un tipo de retorno explícito es mejor que dejar que las excepciones se propaguen sin control?'],
     ['Ktor'],
     'Cliente HTTP compartido que consume una API real desde Android e iOS.'),
-  m(3, 'Persistencia compartida con SQLDelight', 'SQLDelight', 'Integración', '2 h 30 min', '#7f52ff',
+  m(3, 'Persistencia compartida con SQLDelight', 'SQLDelight', 'Aplicación', '2 h 30 min', '#7f52ff',
     'Persiste datos localmente con SQL tipado y verificado en tiempo de compilación.',['Esquemas SQLDelight y queries tipadas', 'Drivers por plataforma', 'Migraciones de esquema', 'Transacciones: atomicidad en operaciones multi-tabla', 'Seguridad multiplataforma: guardar secretos con Keystore y Keychain detrás de una interfaz común'],
     [
       'Define un esquema .sq con una tabla Tarea y queries básicas (insertar, listar, actualizar)',
@@ -56,7 +56,7 @@ export const KOTLIN_MULTIPLATFORM_MODULES: CourseModule[] = [
     ['¿Qué error detecta SQLDelight en tiempo de COMPILACIÓN que un ORM dinámico solo detectaría en runtime?', '¿Por qué necesitas un driver distinto por plataforma aunque las queries sean compartidas?', '¿Por qué una transacción revierte TODAS sus escrituras si cualquiera de ellas falla, en vez de dejar las anteriores aplicadas?'],
     ['SQLDelight'],
     'Capa de persistencia compartida con al menos una migración de esquema.'),
-  m(4, 'Compose Multiplatform — UI compartida', 'Compose Multiplatform', 'Experto', '3 h', '#7f52ff',
+  m(4, 'Compose Multiplatform — UI compartida', 'Compose Multiplatform', 'Integración', '3 h', '#7f52ff',
     'Comparte no solo lógica sino también UI declarativa entre Android, iOS y desktop.',['Compose Multiplatform vs Jetpack Compose', 'Estado y recomposición — mutableStateOf y por qué la UI se redibuja', 'Theming y navegación compartidos', 'Limitaciones en iOS y otros targets', 'Recursos y localización en Compose Multiplatform: textos, imágenes y plurales comunes', 'Accesibilidad en Compose Multiplatform: semántica que funciona con TalkBack y VoiceOver', 'Compose Hot Reload: ver cambios de la interfaz sin reiniciar la app', 'Deep links en Compose Multiplatform: abrir una pantalla desde un enlace'],
     [
       'Crea una pantalla simple con Compose Multiplatform en commonMain (no androidMain)',
@@ -69,7 +69,7 @@ export const KOTLIN_MULTIPLATFORM_MODULES: CourseModule[] = [
     ['¿Qué gana un equipo al compartir UI (no solo lógica) entre Android e iOS, y qué riesgo asume?', '¿Por qué mutableStateOf dispara recomposición y una variable var plana no?', '¿Por qué Compose Multiplatform en iOS es relativamente más nuevo/limitado que en Android?'],
     ['Compose Multiplatform'],
     'Pantalla compartida en Compose Multiplatform renderizada en Android e iOS.'),
-  m(5, 'Interoperabilidad con iOS', 'Interop con iOS', 'Experto', '2 h 30 min', '#7f52ff',
+  m(5, 'Interoperabilidad con iOS', 'Interop con iOS', 'Integración', '2 h 30 min', '#7f52ff',
     'Conecta el módulo Kotlin compartido con una app SwiftUI real.',['El framework generado para iOS', 'Mapeo de tipos Kotlin ↔ Swift', 'Coroutines desde Swift, y distribución del framework', 'Compose Multiplatform dentro de SwiftUI y vistas UIKit dentro de Compose'],
     [
       'Genera el framework .framework de tu módulo compartido y agrégalo a un proyecto Xcode',
@@ -80,7 +80,7 @@ export const KOTLIN_MULTIPLATFORM_MODULES: CourseModule[] = [
     ['¿Cómo se mapea una sealed class de Kotlin al lado de Swift?', '¿Qué cambia para Swift al llamar una función suspend de Kotlin comparado con una función normal?'],
     ['Kotlin/Native'],
     'App SwiftUI consumiendo el módulo compartido KMP a través del framework generado.'),
-  m(6, 'Testing multiplataforma', 'Testing', 'Experto', '2 h', '#7f52ff',
+  m(6, 'Testing multiplataforma', 'Testing', 'Integración', '2 h', '#7f52ff',
     'Prueba la lógica compartida una sola vez y confía en que se comporta igual en ambas plataformas.',['kotlin.test en commonTest', 'Fakes en vez de mocks', 'runTest para coroutines', 'Benchmarks multiplataforma con kotlinx-benchmark: medir el mismo código en cada target'],
     [
       'Escribe un test con kotlin.test en commonTest que pruebe un caso de uso, sin depender de Android ni iOS',
@@ -91,7 +91,7 @@ export const KOTLIN_MULTIPLATFORM_MODULES: CourseModule[] = [
     ['¿Por qué testear la capa común una sola vez te da confianza de que se comporta igual en ambas plataformas?', '¿Cuándo usarías un fake en vez de un mock para una dependencia de plataforma?'],
     ['kotlin.test'],
     'Suite de tests sobre el módulo common que corre igual en Android e iOS.'),
-  m(7, 'CI/CD para KMP', 'CI/CD', 'Experto', '2 h 30 min', '#7f52ff',
+  m(7, 'CI/CD para KMP', 'CI/CD', 'Integración', '2 h 30 min', '#7f52ff',
     'Automatiza build y distribución de un proyecto que compila a múltiples plataformas.',['Pipeline Gradle multiplataforma en CI', 'Fastlane', 'Versionado compartido'],
     [
       'Configura un pipeline de CI que compile el módulo compartido para ambos targets (Android e iOS) en cada push',
@@ -102,18 +102,7 @@ export const KOTLIN_MULTIPLATFORM_MODULES: CourseModule[] = [
     ['¿Por qué validar ambos targets en CI en cada push, y no solo antes de un release?', '¿Qué automatiza Fastlane que sería tedioso hacer manualmente en cada release?'],
     ['Fastlane'],
     'Pipeline CI que compila el módulo compartido para Android e iOS en cada push.'),
-  m(8, 'Proyecto integrador — app KMP completa', 'Proyecto final', 'Experto', '7 h', '#7f52ff',
-    'Une lógica, networking, persistencia y UI compartida en una app real para Android e iOS.',['Arquitectura del proyecto integrador', 'Sincronización de datos remotos con caché local', 'Cierre del track — la promesa realista de KMP'],
-    [
-      'Diseña la arquitectura compartida: dominio, casos de uso, repositorios con Ktor + SQLDelight',
-      'Implementa la UI en Compose Multiplatform o nativa por plataforma (Jetpack Compose en Android, SwiftUI en iOS) consumiendo el módulo compartido',
-      'Sincroniza datos remotos (Ktor) con caché local (SQLDelight) en el repositorio compartido',
-      'Configura CI que compile y testee ambos targets en cada push',
-    ],
-    ['¿Qué porcentaje real de tu código terminó siendo compartido vs específico de plataforma?', '¿Qué decisión de arquitectura te ahorró más tiempo al final del proyecto?'],
-    ['Kotlin Multiplatform', 'Ktor', 'SQLDelight'],
-    'App con lógica de negocio, networking y persistencia compartidos, funcionando en Android e iOS.'),
-  m(9, 'KMP en producción — fronteras, compatibilidad y observabilidad', 'Producción KMP', 'Experto', '8 h', '#7f52ff',
+  m(8, 'KMP en producción — fronteras, compatibilidad y observabilidad', 'Producción KMP', 'Experto', '8 h', '#7f52ff',
     'Convierte el módulo compartido en un producto mantenible: diseña una API idiomática para Kotlin y Swift, propaga cancelación sin fugas, controla memoria/recursos nativos, valida compatibilidad binaria y de datos y opera releases coordinados por plataforma.',[
       'La mejor frontera compartida es deliberadamente pequeña',
       'Garbage collection no cierra sockets ni rompe ciclos externos',
@@ -133,8 +122,19 @@ export const KOTLIN_MULTIPLATFORM_MODULES: CourseModule[] = [
     ],
     ['Kotlin Multiplatform', 'Kotlin/Native', 'Swift', 'Gradle', 'XCFramework'],
     'SDK compartido con superficie estable, cancelación/recursos probados, gates de API y schemas, artefactos versionados, telemetría simbolizada y estrategia de release compatible para Android/iOS.'),
-  m(10, 'KMP Master: Native, Swift Export y publicación', 'KMP Master', 'Experto', '8 h', '#7f52ff',
+  m(9, 'KMP Master: Native, Swift Export y publicación', 'KMP Master', 'Experto', '8 h', '#7f52ff',
     'Compila binarios Kotlin/Native, diseña interop C/Swift estable y publica una librería multiplataforma verificable.',['Kotlin/Native', 'Interop con C', 'Swift Export', 'XCFramework y API pública', 'Publicación en Maven Central', 'Compatibilidad binaria y CI multi-target'],
     ['Llama librería C', 'Prueba ownership', 'Consume API Swift', 'Genera XCFramework', 'Firma publicación', 'Rompe API en CI'],
     ['¿Qué no puede exportarse limpiamente a Swift?', '¿Cómo se protege compatibilidad de consumidores?'], ['Kotlin/Native','Swift Export','XCFramework','Maven Central'], 'SDK publicado para Android/iOS con interop, compatibilidad y pipeline multi-target.'),
+  m(10, 'Proyecto integrador — app KMP completa', 'Proyecto final', 'Experto', '7 h', '#7f52ff',
+    'Une lógica, networking, persistencia y UI compartida en una app real para Android e iOS.',['Arquitectura del proyecto integrador', 'Sincronización de datos remotos con caché local', 'Cierre del track — la promesa realista de KMP'],
+    [
+      'Diseña la arquitectura compartida: dominio, casos de uso, repositorios con Ktor + SQLDelight',
+      'Implementa la UI en Compose Multiplatform o nativa por plataforma (Jetpack Compose en Android, SwiftUI en iOS) consumiendo el módulo compartido',
+      'Sincroniza datos remotos (Ktor) con caché local (SQLDelight) en el repositorio compartido',
+      'Configura CI que compile y testee ambos targets en cada push',
+    ],
+    ['¿Qué porcentaje real de tu código terminó siendo compartido vs específico de plataforma?', '¿Qué decisión de arquitectura te ahorró más tiempo al final del proyecto?'],
+    ['Kotlin Multiplatform', 'Ktor', 'SQLDelight'],
+    'App con lógica de negocio, networking y persistencia compartidos, funcionando en Android e iOS.'),
 ];

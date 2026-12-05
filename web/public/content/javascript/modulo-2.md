@@ -1,6 +1,8 @@
 # Módulo 2: Scope, closures y el modelo de ejecución
 
 
+> **De dónde venimos:** En el [Módulo 1: Funciones](/curso/javascript/1) cerraste *Biblioteca de funciones utilitarias (debounce, pipe, curry) sin dependencias externas*. Ahora abres `~/labs/javascript/m2` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Scope, closures y el modelo de ejecución**.
+
 ## Aprende construyendo
 
 
@@ -44,6 +46,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m2` · Archivo/entorno terminal en `~/labs/javascript/m2` · Estado previo: arrancas limpio en `~/labs/javascript/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-closures`.
+
 
 ```bash
 mkdir ejemplo-closures
@@ -121,6 +126,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m2` · Archivo/entorno `src/hoisting.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m2` · Ejecución: `mkdir ejemplo-hoisting`.
+
 
 ```bash
 mkdir ejemplo-hoisting
@@ -203,6 +211,9 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m2` · Archivo/entorno terminal en `~/labs/javascript/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m2` · Ejecución: `mkdir ejemplo-call-stack`.
+
+
 ```bash
 mkdir ejemplo-call-stack
 cd ejemplo-call-stack
@@ -276,6 +287,9 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m2` · Archivo/entorno `src/this.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m2` · Ejecución: `mkdir ejemplo-this`.
+
 
 ```bash
 mkdir ejemplo-this
@@ -351,6 +365,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m2` · Archivo/entorno `src/repositorio.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m2` · Ejecución: `mkdir ejemplo-factory`.
+
 
 ```bash
 mkdir ejemplo-factory
@@ -437,6 +454,9 @@ flowchart BT
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m2` · Archivo/entorno `src/contextos.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/javascript/m2` · Ejecución: `mkdir ejemplo-contextos`.
+
+
 ```bash
 mkdir ejemplo-contextos
 cd ejemplo-contextos
@@ -474,3 +494,5 @@ En `src/contextos.js`, si declaras `const prefijo = 'OTRO'` dentro de `ejecutarD
 **Respuesta esperada:** No cambia (sigue devolviendo `'App:BOG:RF-30'`), porque la *Scope Chain* de `procesar` apunta al entorno léxico de `crearProcesador` donde nació, no al entorno de `ejecutarDesdeOtroLugar` desde donde fue invocada.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Implementación de un contador privado y un módulo con estado usando closures* en `~/labs/javascript/m2`. En el [Módulo 3: Objetos y clases](/curso/javascript/3) tomarás exactamente esta base para construir **Objetos, prototipos y clases**.

@@ -1,31 +1,25 @@
-# Módulo 22: Caché en memoria con ElastiCache
+# Módulo 22: APIs GraphQL con AppSync y correo transaccional con SES
+
+> **De dónde venimos:** En el [Módulo 21: Firehose y Pipes](/curso/cloud/21) cerraste *Un stream Firehose entregando registros automáticamente a S3, y un pipe conectando una cola SQS con una Lambda sin código intermedio*. Ahora abres `~/labs/cloud/m22` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **APIs GraphQL con AppSync y correo transaccional con SES**.
 
 ## Aprende construyendo
 
-### Tema 1: Qué resuelve un caché en memoria — y cuándo no ayuda · Avanzado · 40 min
+### Tema 1: AppSync — APIs GraphQL gestionadas · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+Al finalizar este tema podrás: definir, publicar y verificar por introspección una API GraphQL gestionada en AWS AppSync desde cero. Prerrequisitos: Node.js y Docker; verifica `node --version`.
 
-Al finalizar este tema podrás:
+> **Problema real:** En aplicaciones web y móviles donde distintas pantallas requieren combinaciones específicas de campos sin over-fetching ni múltiples llamadas REST encadenadas, operar un servidor GraphQL propio obliga a mantener escalado, autenticación, validación de esquemas y caché por cuenta propia.
 
-- Evaluar cuándo un caché en memoria reduce latencia y carga en base de datos frente a escenarios donde introduce datos obsoletos o complejidad innecesaria.
-- Implementar el patrón *cache-aside* (`GET` → miss → `SET` con expiración `EX`) usando `redis-cli` contra el endpoint de ElastiCache.
-- Elegir TTLs cortos coherentes con la frescura requerida por el dominio (por ejemplo, 10 s para posición GPS de repartidores frente a 60 s para perfiles).
-
-Prerrequisitos: Módulo 17 completo.
-
-> **Problema real:** Un equipo cachea las tarifas y el estado de entrega sin TTL (`EX`) ni invalidación al actualizar la base de datos; cuando un pedido se cancela o cambia de tarifa, el panel sigue mostrando el estado antiguo durante horas y dispara reclamos de clientes.
-
-> **Modelo mental:** Un caché en memoria es una copia rápida, volátil y temporal delante de la fuente de verdad: solo rinde beneficio cuando un dato se lee muchas más veces de las que cambia y puedes tolerar un desfase acotado por su TTL.
+> **Modelo mental:** AWS AppSync desacopla el **contrato tipado (Schema SDL)** de la **autenticación** (`API_KEY`, Cognito, IAM, OIDC) y de los **resolvers por campo**: primero registras la API y luego publicas el esquema de forma asíncrona esperando a que su estado pase a `SUCCESS` antes de exponer consultas.
 
 #### Glosario del tema
-
-- **Cache-aside (Lazy Loading):** Patrón donde la aplicación consulta primero el caché; ante un *miss*, lee de la fuente autoritativa y escribe el resultado en caché con un TTL.
-- **TTL (`EX`):** Tiempo de vida en segundos tras el cual una clave expira automáticamente en memoria, acotando la obsolescencia de los datos.
-- **Cache hit vs cache miss:** Acierto cuando la clave existe vigente en memoria (respuesta en submilisegundos) frente a fallo que obliga a consultar la base de datos.
+- **Schema SDL (Schema Definition Language):** Lenguaje declarativo de GraphQL usado para definir tipos, `Query`, `Mutation` y argumentos aceptados por la API.
+- **API_KEY Authentication:** Modo de autenticación de AppSync basado en claves con fecha de expiración explícita, útil para pruebas locales y APIs públicas controladas.
+- **Introspection:** Capacidad nativa de GraphQL (y comando `get-introspection-schema`) para consultar el esquema publicado directamente desde la API viva.
 
 </details>
 
@@ -33,96 +27,165 @@ Prerrequisitos: Módulo 17 completo.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m22` · Archivo/entorno `src/labs/modulo-27/tema-1-appsync-api.sh` · Estado previo: arrancas limpio en `~/labs/cloud/m22` tras completar la preparación inicial del capítulo · Ejecución: `printf 'type Query { estadoEntrega(guia: String!): String }\n' > schema.graphql`.
+
+
+> **Trampa común:** Ejecutar comandos de creación de resolvers inmediatamente después de `start-schema-creation` sin validar que `get-schema-creation-status` haya alcanzado `SUCCESS`, o usar `file://` en lugar de `fileb://` en `--definition`, lo que falla al enviar el esquema como bytes en AWS CLI.
 ```bash
-# archivo: src/labs/modulo-23/tema-1-cache-aside.sh — ejecutar con: bash tema-1-cache-aside.sh
-PUERTO=$(aws elasticache describe-replication-groups --replication-group-id demo-cache \
-  --query 'ReplicationGroups[0].NodeGroups[0].PrimaryEndpoint.Port' --output text)
-redis-cli -h localhost -p "$PUERTO" get usuario:1 || \
-  redis-cli -h localhost -p "$PUERTO" set usuario:1 '{"nombre":"Ana"}' EX 60
-redis-cli -h localhost -p "$PUERTO" get usuario:1
+# archivo: src/labs/modulo-27/tema-1-appsync-api.sh — ejecutar con: bash tema-1-appsync-api.sh
+API_ID=$(aws appsync create-graphql-api --name demo-api --authentication-type API_KEY --query 'graphqlApi.apiId' --output text)
+printf 'type Query { estadoEntrega(guia: String!): String }\n' > schema.graphql
+aws appsync start-schema-creation --api-id "$API_ID" --definition fileb://schema.graphql
 ```
 
 ```bash
-mkdir ejemplo && cd ejemplo && floci start
+mkdir -p ejemplo-graphql/src && cd ejemplo-graphql
+```
+
+Crea el archivo `src/schema.graphql`:
+
+```text
+type Query {
+  estadoEntrega(guia: String!): String
+}
 ```
 
 ```bash
-PUERTO=$(aws elasticache describe-replication-groups --replication-group-id demo-cache \
-  --query 'ReplicationGroups[0].NodeGroups[0].PrimaryEndpoint.Port' --output text)
-redis-cli -h localhost -p "$PUERTO" get posicion:c-891 || \
-  redis-cli -h localhost -p "$PUERTO" set posicion:c-891 '{"lat":4.6097,"lon":-74.0817}' EX 10
-redis-cli -h localhost -p "$PUERTO" get posicion:c-891
+API_ID=$(aws appsync create-graphql-api --name demo-api-esquema --authentication-type API_KEY \
+  --query 'graphqlApi.apiId' --output text)
+aws appsync start-schema-creation --api-id "$API_ID" --definition fileb://src/schema.graphql
+aws appsync get-schema-creation-status --api-id "$API_ID" --query status --output text
+aws appsync get-introspection-schema --api-id "$API_ID" --format SDL esquema-publicado.graphql
+grep estadoEntrega esquema-publicado.graphql
 ```
-
-> **Trampa común:** Guardar claves en Redis/Valkey sin especificar `EX` (TTL) asumiendo que se limpiarán solas, o tratar el caché como almacenamiento principal de datos que no pueden perderse si el nodo se reinicia.
 
 #### Ejercicio verificable 1
+Lista las APIs GraphQL registradas en tu entorno y descarga el esquema de introspección en formato `JSON` para confirmar que el campo `estadoEntrega` existe bajo `Query`.
 
-En el panel de seguimiento de RutaFlow, ¿por qué `posicion:c-891` usa `EX 10` mientras `usuario:1` usa `EX 60`, y qué pasaría si omitieras el `EX` al cachear posiciones GPS?
+```bash
+API_ID=$(aws appsync list-graphql-apis --query "graphqlApis[?name=='demo-api-esquema'].apiId | [0]" --output text)
+aws appsync get-schema-creation-status --api-id "$API_ID"
+aws appsync get-introspection-schema --api-id "$API_ID" --format JSON introspection.json
+grep -o '"estadoEntrega"' introspection.json
+```
 
-**Respuesta esperada:** La posición de un repartidor cambia constantemente y tolera pocos segundos de desfase (`EX 10`), mientras que el perfil de un usuario cambia muy rara vez (`EX 60`). Sin `EX`, la memoria acumularía claves obsoletas indefinidamente y el mapa podría mostrar ubicaciones desactualizadas de repartidores que ya terminaron turno.
+**Respuesta esperada:** `get-schema-creation-status` devuelve `"status": "SUCCESS"` y `grep` imprime `"estadoEntrega"`, confirmando que el contrato GraphQL quedó publicado e inspeccionable.
 
 </details>
 
-### Tema 2: Arquitectura de ElastiCache en Floci — contenedores reales, no simulación · Avanzado · 40 min
+### Tema 2: Fuentes de datos y resolvers · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+Al finalizar este tema podrás: conectar el campo `estadoEntrega` de `demo-api` (Tema 1) a un data source local de tipo `NONE` mediante un resolver, desacoplando el contrato GraphQL antes de tener lista la tabla DynamoDB real detrás. Prerrequisitos: Tema 1 de este módulo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Los equipos de frontend suelen quedar bloqueados mientras backend termina las tablas DynamoDB o los microservicios, o acaban filtrando detalles físicos de almacenamiento en la API pública por falta de una capa de resolución intermedia.
 
-- Crear el grupo de replicación `demo-cache` con `aws elasticache create-replication-group`.
-- Confirmar mediante `docker ps` que Floci lanza un contenedor real `valkey/valkey:8` accesible por protocolo RESP nativo.
-- Distinguir qué comportamientos de Redis/Valkey se validan con fidelidad total en local frente a latencia de red multi-AZ en AWS real.
+> **Modelo mental:** En AppSync, cada campo del esquema GraphQL es independiente de su almacenamiento: un **Resolver** enlaza un par `(TypeName, FieldName)` con un **Data Source** (`AMAZON_DYNAMODB`, `AWS_LAMBDA`, `HTTP` o `NONE` para transformaciones y respuestas locales sin origen externo).
 
-Prerrequisitos: Tema 1 de este módulo.
+#### Glosario del tema
+- **Data Source (`NONE`):** Origen de datos de AppSync que no llama a ningún servicio externo y permite devolver respuestas directas o mocks desde el resolver.
+- **Resolver:** Pieza asociada a un campo (`Query.estadoEntrega`) que traduce la petición GraphQL al formato del data source y formatea la respuesta.
+- **API Key:** Credencial asociada a la API AppSync que debe enviarse en la cabecera `x-api-key` para autorizar consultas en modo `API_KEY`.
 
-> **Problema real:** Un equipo desarrolla contra un mock en memoria de Redis que no implementa correctamente expiraciones ni comandos atómicos como `SET NX EX`; las pruebas unitarias pasan, pero en producción los locks distribuidos fallan y procesan pedidos duplicados.
+</details>
 
-> **Modelo mental:** En Floci, ElastiCache no imita el protocolo Redis en código: aprovisiona un contenedor Docker real de Valkey (`valkey/valkey:8`) y abre un proxy TCP hacia él, de modo que `redis-cli` y cualquier SDK hablan RESP genuino contra el mismo motor de producción.
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m22` · Archivo/entorno `src/labs/modulo-27/tema-2-resolver-local.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m22` · Ejecución: `aws appsync create-data-source --api-id "$API_ID" --name origen-local --type NONE`.
+
+
+> **Trampa común:** Crear el resolver con un `--type-name` o `--field-name` que no respeta exactamente la capitalización del esquema SDL (`Query` / `estadoEntrega`), o reutilizar una API Key vencida (en AWS real caducan a los 7 días por defecto), provocando errores `401 Unauthorized`.
+```bash
+# archivo: src/labs/modulo-27/tema-2-resolver-local.sh — ejecutar con: bash tema-2-resolver-local.sh
+# El apiId se recupera por nombre, no de la sesión de terminal del Tema 1.
+API_ID=$(aws appsync list-graphql-apis --query "graphqlApis[?name=='demo-api'].apiId | [0]" --output text)
+aws appsync create-data-source --api-id "$API_ID" --name origen-local --type NONE
+aws appsync create-resolver --api-id "$API_ID" --type-name Query --field-name estadoEntrega \
+  --data-source-name origen-local
+aws appsync create-api-key --api-id "$API_ID" --description "clave de prueba"
+```
+
+```bash
+API_ID=$(aws appsync list-graphql-apis --query "graphqlApis[?name=='demo-api'].apiId | [0]" --output text)
+aws appsync create-data-source --api-id "$API_ID" --name origen-local --type NONE
+aws appsync create-resolver --api-id "$API_ID" --type-name Query --field-name estadoEntrega \
+  --data-source-name origen-local
+```
+
+#### Ejercicio verificable 2
+Verifica mediante CLI que el data source `origen-local`, el resolver sobre `Query.estadoEntrega` y la API Key creada quedaron correctamente enlazados a `demo-api`.
+
+```bash
+API_ID=$(aws appsync list-graphql-apis --query "graphqlApis[?name=='demo-api'].apiId | [0]" --output text)
+aws appsync list-data-sources --api-id "$API_ID" --query 'dataSources[].{Nombre:name,Tipo:type}'
+aws appsync list-resolvers --api-id "$API_ID" --type-name Query --query 'resolvers[].{Campo:fieldName,Origen:dataSourceName}'
+aws appsync list-api-keys --api-id "$API_ID" --query 'apiKeys[].{Id:id,Desc:description}'
+```
+
+**Respuesta esperada:** `list-data-sources` devuelve `Nombre: "origen-local"` con `Tipo: "NONE"`, `list-resolvers` muestra `Campo: "estadoEntrega"` vinculado a `Origen: "origen-local"`, y `list-api-keys` lista al menos una clave con descripción `"clave de prueba"`.
+
+</details>
+
+### Tema 3: SES — identidades, envío y plantillas · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: crear y utilizar la plantilla transaccional real de Amazon SES con la que RutaFlow notifica por correo cuando un paquete se marca entregado. Prerrequisitos: Módulo 20 (ya viste SMS vía Bedrock; esto es el equivalente por correo).
+
+> **Problema real:** Enviar notificaciones transaccionales concatenando cadenas HTML dentro del código de negocio o usando servidores SMTP sin verificación de identidad provoca plantillas inconsistentes, errores de escape, fallos ante cambios de diseño y rechazos por falta de autorización del remitente.
+
+> **Modelo mental:** Amazon SES separa tres responsabilidades independientes: la **identidad verificada** (quién tiene permiso para enviar), la **plantilla almacenada** (estructura con marcadores `{{clave}}` versionada en el servicio) y la **llamada de envío** (`SendEmail` / `SendTemplatedEmail` compartiendo estado entre SES v1 y v2).
 
 #### LA ANALOGÍA
-Valkey es un almacén en memoria real; el proxy TCP de Floci conecta tu cliente Redis normal con ese mismo servidor, sin ninguna traducción intermedia.
+Verificar una identidad es registrar quién puede enviar en nombre de ese remitente; una plantilla es un formato reutilizable con marcadores, no un string armado a mano en cada envío.
 
-**Conceptos clave:** contenedor Valkey/Redis real, proxy TCP, `CreateReplicationGroup`.
+**Conceptos clave:** `VerifyEmailIdentity`, `SendEmail`, plantilla de correo, SES v1 vs v2.
 
-A diferencia de servicios donde Floci simula el comportamiento en proceso, ElastiCache gestiona contenedores Docker reales de Valkey (el fork open-source de Redis) y expone conexiones proxy TCP hacia ellos: cuando llamas a `CreateReplicationGroup`, Floci realmente lanza un contenedor `valkey/valkey:8` y lo conecta a un puerto del host dentro del rango configurado (por defecto 6379–6399, el mismo rango de puertos que usa Redis por convención). El resultado es que cualquier cliente Redis estándar —`redis-cli`, la librería de Redis en tu lenguaje favorito— funciona sin ninguna adaptación especial, porque estás hablando el protocolo RESP real contra un servidor Redis/Valkey real.
+Enviar correo transaccional desde una aplicación —confirmaciones de pedido, restablecimiento de contraseña, notificaciones— requiere primero verificar la identidad remitente: en AWS real, esto implica probar que controlas esa dirección o dominio (mediante un enlace de confirmación o un registro DNS); en Floci, `VerifyEmailIdentity` y `VerifyDomainIdentity` marcan la identidad como verificada de inmediato, sin ese flujo de validación real, para que puedas iterar rápido en desarrollo. A partir de ahí, `SendEmail` envía un correo estructurado con asunto y cuerpo de texto o HTML, `SendRawEmail` acepta un mensaje MIME completo para casos con adjuntos o estructura compleja, y `SendTemplatedEmail` resuelve una plantilla previamente creada con `CreateTemplate` contra los datos que le pases, útil cuando el mismo tipo de correo se envía con distintos valores miles de veces.
 
-Esto tiene una implicación práctica directa: todo lo que sabes sobre comandos de Redis (`SET`, `GET`, `EXPIRE`, `INCR`, estructuras de datos como listas o hashes) funciona exactamente igual aquí que contra un ElastiCache real en AWS, porque el motor subyacente es el mismo software, solo que corriendo en tu máquina en vez de en la infraestructura de AWS.
+SES existe en dos versiones de API en Floci: la consulta clásica v1 (la que usan los comandos `aws ses ...`) y la REST JSON v2 (`aws sesv2 ...`), pero comparten el mismo estado subyacente — una identidad o plantilla creada con v1 es completamente visible y utilizable desde v2, y viceversa, así que puedes mezclar ambas superficies según lo que tu SDK o código existente use.
 
-**Analogía:** ElastiCache en Floci es como practicar con el mismo modelo de instrumento musical que usarás en el concierto real, solo que ensayando en tu casa en vez de en la sala de conciertos: la técnica que desarrollas se transfiere directamente.
+**Analogía:** verificar una identidad de correo es como validar tu remitente en un servicio postal antes de que acepten enviar cartas en tu nombre: en Floci ese trámite se aprueba al instante para que puedas concentrarte en probar el contenido y el flujo de tus correos, no el papeleo de verificación.
 
-**¿Por qué es importante?** Que el motor sea real —no una reimplementación aproximada del protocolo Redis— es lo que garantiza que comandos avanzados, estructuras de datos complejas y comportamientos de expiración se comporten exactamente igual que en producción, sin sorpresas al migrar.
+**¿Por qué es importante?** Practicar plantillas y envío estructurado desde el principio —en vez de concatenar strings de HTML manualmente en cada llamada— es el hábito que evita correos inconsistentes o rotos cuando tu aplicación crece y empieza a enviar decenas de tipos distintos de notificación.
 
 **Practícalo tú:**
 
 ```bash
 
-# archivo: src/labs/modulo-23/tema-2-contenedor-real.sh — ejecutar con: bash tema-2-contenedor-real.sh
-aws elasticache create-replication-group \
-  --replication-group-id demo-cache --replication-group-description "Cache del proyecto"
-docker ps | grep valkey
+# archivo: src/labs/modulo-27/tema-3-ses-plantilla.sh — ejecutar con: bash tema-3-ses-plantilla.sh
+aws ses verify-email-identity --email-address notificaciones@demo.example.com
+aws ses create-template --template '{"TemplateName":"entrega-confirmada","SubjectPart":"Tu pedido {{guia}} fue entregado","TextPart":"Hola {{nombre}}, tu paquete {{guia}} llegó."}'
+aws ses send-templated-email --source notificaciones@demo.example.com \
+  --destination ToAddresses=success@simulator.amazonses.com \
+  --template entrega-confirmada --template-data '{"guia":"RF-001","nombre":"Ana"}'
 ```
 
-`--replication-group-description` es la bandera que agrega solo una etiqueta legible para identificar el propósito de este grupo (no afecta su comportamiento).
+`--destination` (con `ToAddresses=...`) es a quién le llega el correo; `--template` elige qué plantilla usar de las ya creadas; `--template-data` es el JSON con los valores que rellenan los `{{marcadores}}` de esa plantilla (acá, la guía y el nombre). En resumen: `--email-address` es la bandera que fija qué dirección verificar como remitente, y `--destination` es la bandera que fija a quién le llega el correo.
 
-**Resultado esperado:** `docker ps` muestra un contenedor real `valkey/valkey:8` corriendo — la prueba de que `CreateReplicationGroup` no es un registro simulado, sino un servidor Redis/Valkey real que puedes inspeccionar con las mismas herramientas de Docker que usaste en el Módulo 21.
+**Resultado esperado:** la identidad queda verificada de inmediato; la plantilla se crea; `send-templated-email` devuelve un `MessageId` y el correo resuelto con los datos de Ana llega al buzón de inspección local.
 
-**Modifica esto:** conéctate con `docker exec -it <container-id> valkey-cli info server` y busca el campo `redis_version` — confirma que es el motor real, no una reimplementación del protocolo.
+**Modifica esto:** reenvía el mismo correo pero con `template-data` distinto (`{"guia":"RF-002","nombre":"Luis"}`) y confirma en el buzón de inspección que cada mensaje muestra su propio contenido resuelto, sin mezclarse.
 
-**Cuándo no usarlo:** no asumas que el rendimiento medido aquí (un solo contenedor en tu laptop) predice la latencia de un ElastiCache real con réplicas distribuidas geográficamente; para eso necesitas medir contra AWS real.
+**Cuándo no usarlo:** no uses `SendEmail` con strings concatenados a mano para el mismo tipo de correo que envías cientos de veces; ahí es exactamente donde una plantilla evita inconsistencias.
 
-**Cómo crece tu proyecto:** `demo-cache` es el clúster que usará el resto del track para cachear consultas repetidas del panel de seguimiento.
+**Cómo crece tu proyecto:** esta plantilla es la que El proyecto usa para notificar automáticamente a cada cliente cuando su paquete se marca como entregado.
 
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Conecta el cliente de caché del proyecto al servicio local y verifica escritura, lectura y expiración. Reinicia el contenedor y registra qué persiste realmente en la configuración usada.
+**Transferencia al proyecto integrador «Cloud local multi-nube»:** Prepara una plantilla de aviso de entrega con datos de prueba. Verifica identidad remitente, destinatario y escape de variables antes de habilitar envíos desde el flujo operativo.
 
 #### Glosario del tema
-
-- **Valkey:** Motor de almacenamiento en memoria open-source compatible con el protocolo Redis (RESP) que Floci ejecuta en contenedores `valkey/valkey:8`.
-- **Protocolo RESP (REdis Serialization Protocol):** Protocolo binario/texto sobre TCP que utilizan `redis-cli` y los clientes estándar para comunicarse con Redis y Valkey.
-- **Replication Group:** Recurso de ElastiCache que agrupa uno o más nodos de caché bajo un endpoint primario gestionado por la API de AWS.
+- **Identidad verificada:** Dirección de correo o dominio validado en SES (vía enlace o DNS en AWS; inmediato en Floci) autorizado como remitente (`Source` / `From`).
+- **Plantilla SES (`CreateTemplate`):** Recurso reutilizable con `SubjectPart`, `TextPart` y `HtmlPart` parametrizados mediante llaves dobles `{{variable}}`.
+- **SES v1 vs v2:** Dos superficies de API (Query XML v1 y REST JSON v2) que operan sobre el mismo estado interno de identidades, plantillas y mensajes.
 
 </details>
 
@@ -130,67 +193,59 @@ docker ps | grep valkey
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m22` · Archivo/entorno `src/labs/modulo-27/tema-3-ses-plantilla.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m22` · Ejecución: `aws ses verify-email-identity --email-address notificaciones@demo.example.com`.
+
+
+> **Trampa común:** Intentar enviar un correo desde una dirección `--source` que no ha sido verificada previamente con `verify-email-identity` (rechazado con `MessageRejected`), u omitir alguna clave referenciada como `{{variable}}` dentro de `--template-data`, lo que en AWS SES genera un fallo silencioso de renderizado (`Rendering Failure`) sin entregar el mensaje.
 ```bash
-# archivo: src/labs/modulo-23/tema-2-contenedor-real.sh — ejecutar con: bash tema-2-contenedor-real.sh
-aws elasticache create-replication-group \
-  --replication-group-id demo-cache --replication-group-description "Cache del proyecto"
-docker ps | grep valkey
+# archivo: src/labs/modulo-27/tema-3-ses-plantilla.sh — ejecutar con: bash tema-3-ses-plantilla.sh
+aws ses verify-email-identity --email-address notificaciones@demo.example.com
+aws ses create-template --template '{"TemplateName":"entrega-confirmada","SubjectPart":"Tu pedido {{guia}} fue entregado","TextPart":"Hola {{nombre}}, tu paquete {{guia}} llegó."}'
+aws ses send-templated-email --source notificaciones@demo.example.com \
+  --destination ToAddresses=success@simulator.amazonses.com \
+  --template entrega-confirmada --template-data '{"guia":"RF-001","nombre":"Ana"}'
 ```
 
 ```bash
-aws elasticache create-replication-group --replication-group-id demo-cache --replication-group-description "Cache del proyecto"
-docker ps | grep valkey
+aws ses verify-email-identity --email-address notificaciones@demo.example.com
+aws ses create-template --template '{"TemplateName":"entrega-confirmada","SubjectPart":"Tu pedido {{guia}} fue entregado","TextPart":"Hola {{nombre}}, tu paquete {{guia}} llegó."}'
+aws ses send-templated-email --source notificaciones@demo.example.com \
+  --destination ToAddresses=success@simulator.amazonses.com \
+  --template entrega-confirmada --template-data '{"guia":"RF-001","nombre":"Ana"}'
 ```
 
-> **Trampa común:** Asumir que los tiempos de respuesta medidos contra un contenedor Valkey local (sin saltos de red ni replicación multi-AZ) representan la latencia de producción, o olvidar que sin persistencia configurada un reinicio del contenedor vacía las claves en memoria.
+#### Ejercicio verificable 3
+Lista las identidades y plantillas registradas en SES y envía un segundo correo usando la misma plantilla `entrega-confirmada` con los datos `{"guia":"RF-002","nombre":"Luis"}` para validar la parametrización.
 
-#### Ejercicio verificable 2
+```bash
+aws ses list-identities --query 'Identities'
+aws ses list-templates --query 'TemplatesMetadata[].Name'
+aws ses send-templated-email --source notificaciones@demo.example.com \
+  --destination ToAddresses=success@simulator.amazonses.com \
+  --template entrega-confirmada --template-data '{"guia":"RF-002","nombre":"Luis"}'
+```
 
-¿Cómo compruebas de forma inequívoca que `demo-cache` en Floci corre un servidor Valkey real y no una emulación parcial del protocolo?
-
-**Respuesta esperada:** Verificando con `docker ps | grep valkey` que existe un contenedor `valkey/valkey:8` activo y ejecutando `docker exec -it <container-id> valkey-cli info server` para inspeccionar `redis_version` y los metadatos del motor real.
+**Respuesta esperada:** `list-identities` incluye `"notificaciones@demo.example.com"`, `list-templates` devuelve `["entrega-confirmada"]`, y `send-templated-email` devuelve un nuevo `"MessageId"` único distinto al del envío de Ana.
 
 </details>
 
-### Tema 3: Creación de clústeres y conexión con clientes estándar · Avanzado · 40 min
+### Tema 4: El simulador de buzones y el punto de inspección local · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+Al finalizar este tema podrás: provocar a propósito un rebote de correo controlado usando el simulador oficial de buzones de SES y comprobar el evento capturado en el punto de inspección local de Floci para probar el manejador de rebotes de RutaFlow. Prerrequisitos: Tema 3 de este módulo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Probar manejadores de rebotes (`bounce`) y quejas (`complaint`) enviando correos de prueba a direcciones inventadas (`falso@gmail.com`) genera rebotes reales hacia dominios externos, deteriora la reputación de envío y puede provocar la suspensión de la cuenta SES si la tasa de rebote supera el 5 %.
 
-- Consultar dinámicamente el puerto asignado a `demo-cache` con `describe-replication-groups` (`PrimaryEndpoint.Port`).
-- Verificar conectividad real extremo a extremo usando `redis-cli -h localhost -p "$PUERTO" ping`.
-- Explicar el ciclo de vida de puertos y datos en memoria al crear y eliminar clústeres con `DeleteReplicationGroup`.
-
-Prerrequisitos: Tema 2 de este módulo.
-
-> **Problema real:** Un microservicio hardcodea `localhost:6379` en su configuración de pruebas; cuando el pipeline levanta dos clústeres de caché en paralelo, el segundo recibe el puerto `6380` y las pruebas escriben silenciosamente contra el clúster del primer servicio contaminando sus datos.
-
-> **Modelo mental:** Cada clúster recibe un endpoint dinámico asignado por el plano de control; tu aplicación nunca debe adivinar el puerto `6379`, sino descubrir `PrimaryEndpoint.Address` y `PrimaryEndpoint.Port` desde `DescribeReplicationGroups` o inyectarlos por configuración.
-
-#### LA ANALOGÍA
-Crear el clúster instala la flota; `describe-replication-groups` es preguntarle a recepción "¿en qué habitación me hospedé?" en vez de asumir que siempre es la misma.
-
-**Conceptos clave:** `CreateReplicationGroup`, `DescribeReplicationGroups`, puerto de conexión dinámico.
-
-Crear un clúster es una sola llamada: `CreateReplicationGroup` con un identificador y una descripción arranca el contenedor Valkey correspondiente. El puerto real de conexión no lo eliges tú directamente: se lo pides a Floci con `DescribeReplicationGroups`, que devuelve el `PrimaryEndpoint.Port` asignado dentro del rango configurado — el mismo patrón de "no asumas el puerto, pregúntalo" que ya viste con otros servicios de Floci respaldados por contenedores reales, como Neptune o RDS. Una vez que tienes el puerto, te conectas con cualquier cliente Redis estándar apuntando a `localhost:<puerto>`.
-
-Eliminar el clúster (`DeleteReplicationGroup`) detiene y elimina el contenedor Docker subyacente, liberando el puerto para futuros clústeres. Como con cualquier caché, recuerda que los datos en modo memoria desaparecen al eliminar el clúster — si necesitas persistencia entre reinicios, ese es un caso de uso distinto (bases de datos) más que de caché.
-
-**Analogía:** pedir el puerto de conexión con `DescribeReplicationGroups` es como preguntar en recepción "¿en qué habitación me hospedé?" en vez de asumir que siempre es la misma: cada clúster nuevo puede terminar en un número de puerto distinto dentro del rango disponible.
-
-**¿Por qué es importante?** Este patrón de "no hardcodees el puerto, consúltalo" es exactamente el que necesitas para escribir código de aplicación robusto que no se rompa si en algún momento cambia la configuración de rango de puertos de tu entorno de Floci.
-
-**Cuándo no usarlo:** no hardcodees `6379` en tu aplicación pensando que siempre será ese puerto; en Floci, con varios clústeres activos, ya viste que no lo es.
+> **Modelo mental:** SES ofrece direcciones reservadas del **Mailbox Simulator** (`success@`, `bounce@`, `complaint@simulator.amazonses.com`) que simulan comportamientos de entrega sin dañar métricas ni enviar tráfico real, mientras que Floci expone el buzón de inspección local en `http://localhost:4566/_aws/ses` para verificar remitentes, destinatarios y cuerpos renderizados en pruebas.
 
 #### Glosario del tema
-
-- **`PrimaryEndpoint.Port`:** Puerto TCP asignado dinámicamente al nodo primario de un grupo de replicación (en Floci dentro del rango `6379–6399`).
-- **Descubrimiento de endpoints:** Práctica de consultar el host y puerto desde la API del servicio (`DescribeReplicationGroups`) en lugar de fijarlos en el código fuente.
-- **`DeleteReplicationGroup`:** Operación que detiene y elimina el contenedor Valkey subyacente, descartando los datos en memoria y liberando el puerto asignado.
+- **Mailbox Simulator:** Conjunto de direcciones reservadas de Amazon SES (`@simulator.amazonses.com`) destinadas a probar entregas exitosas, rebotes duros, listas de supresión y quejas sin penalización de reputación.
+- **Bounce (Rebote):** Fallo de entrega devuelto por el servidor receptor; un hard bounce exige suprimir esa dirección para no seguir intentando envíos futuros.
+- **Endpoint de inspección (`_aws/ses`):** Ruta HTTP local de Floci (`http://localhost:4566/_aws/ses`) que expone en JSON todos los correos capturados para verificación en tests.
 
 </details>
 
@@ -198,133 +253,54 @@ Eliminar el clúster (`DeleteReplicationGroup`) detiene y elimina el contenedor 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m22` · Archivo/entorno `src/labs/modulo-27/tema-4-simulador.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m22` · Ejecución: `aws ses send-email --from notificaciones@demo.example.com \`.
+
+
+> **Trampa común:** Probar alertas de rebote con direcciones reales inexistentes en lugar de `bounce@simulator.amazonses.com` (poniendo en riesgo la cuota y reputación de producción), o consultar `http://localhost:4566/_aws/ses` esperando ver correos enviados sin haber verificado antes el remitente `--from`.
+```bash
+# archivo: src/labs/modulo-27/tema-4-simulador.sh — ejecutar con: bash tema-4-simulador.sh
+aws ses send-email --from notificaciones@demo.example.com \
+  --destination ToAddresses=bounce@simulator.amazonses.com \
+  --message "Subject={Data=Prueba rebote},Body={Text={Data=Hola}}"
+curl -s http://localhost:4566/_aws/ses | grep -o '"bounce@simulator.amazonses.com"'
+```
+
 ```bash
 mkdir ejemplo && cd ejemplo && floci start
 ```
 
 ```bash
-PUERTO=$(aws elasticache describe-replication-groups --replication-group-id demo-cache \
-  --query 'ReplicationGroups[0].NodeGroups[0].PrimaryEndpoint.Port' --output text)
-redis-cli -h localhost -p "$PUERTO" ping
+aws ses send-email --from notificaciones@demo.example.com \
+  --destination ToAddresses=bounce@simulator.amazonses.com \
+  --message "Subject={Data=Prueba rebote},Body={Text={Data=Hola}}"
+curl -s http://localhost:4566/_aws/ses | grep -o '"bounce@simulator.amazonses.com"'
 ```
-
-```bash
-# archivo: src/labs/modulo-23/tema-3-puerto-dinamico.sh — ejecutar con: bash tema-3-puerto-dinamico.sh
-PUERTO=$(aws elasticache describe-replication-groups --replication-group-id demo-cache \
-  --query 'ReplicationGroups[0].NodeGroups[0].PrimaryEndpoint.Port' --output text)
-redis-cli -h localhost -p "$PUERTO" ping
-```
-
-> **Trampa común:** Dejar la variable `PUERTO` vacía cuando `demo-cache` aún no fue creado (o tiene otro nombre), haciendo que `redis-cli -p ""` falle con un error de argumento poco evidente en vez de validar que `PUERTO` sea un número válido.
-
-#### Ejercicio verificable 3
-
-¿Qué salida esperas de `redis-cli -h localhost -p "$PUERTO" ping` cuando `demo-cache` está sano, y qué ocurre con las claves almacenadas y con ese puerto si ejecutas `delete-replication-group`?
-
-**Respuesta esperada:** `redis-cli ... ping` responde `PONG`, confirmando conectividad RESP real. Al ejecutar `delete-replication-group`, el contenedor Valkey se detiene y elimina, todos los datos en memoria desaparecen y el puerto queda libre para futuros clústeres.
-
-</details>
-
-### Tema 4: Autenticación IAM para el plano de datos de ElastiCache · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Crear usuarios de ElastiCache con autenticación habilitada (`--no-no-password-required`) y cadenas RBAC (`--access-string`) de mínimo privilegio.
-- Limitar el alcance de un usuario como `lector-posiciones` únicamente a lecturas (`+get`) sobre el prefijo `~posicion:*`.
-- Distinguir entre permisos del plano de control IAM (crear o describir clústeres) y autorización del plano de datos con tokens temporales IAM.
-
-Prerrequisitos: Tema 3 de este módulo, Módulo 7.
-
-> **Problema real:** Un servicio de solo lectura comparte la contraseña maestra global de Redis (`AUTH`) con todo el clúster; un bug en un script de limpieza ejecuta `FLUSHALL` usando esa misma credencial y vacía la caché de sesiones y tarifas de toda la plataforma.
-
-> **Modelo mental:** En ElastiCache con RBAC e IAM, la identidad temporal reemplaza la contraseña fija y la `access-string` actúa como una política granular en el motor: define con precisión qué prefijos de claves (`~posicion:*`) y qué comandos (`+get`) puede ejecutar cada servicio.
-
-#### LA ANALOGÍA
-La cadena de acceso (access string) es un pase firmado con permisos y vencimiento: dice exactamente qué claves y comandos puede usar quien lo porta, nada más.
-
-**Conceptos clave:** usuario ElastiCache, cadena de acceso (access string), `ValidateIamAuthToken`.
-
-`--user-id` es el identificador interno del usuario; `--user-name` es el nombre con el que se conecta (pueden diferir, pero acá coinciden); `--access-string` es esa cadena RBAC de Redis que define qué claves y comandos puede tocar; `--no-no-password-required` es la bandera que, con la doble negación de su propio nombre, hace que este usuario SÍ necesite autenticarse — la bandera contraria, `--no-password-required`, crearía un usuario sin ninguna verificación.
-
-ElastiCache moderno soporta autenticación basada en IAM, no solo contraseñas estáticas: creas un usuario con `CreateUser`, especificando una cadena de acceso al estilo RBAC de Redis (por ejemplo, `"on ~* +@all"` para acceso total a todas las claves y comandos), y luego los clientes generan un token de autenticación IAM temporal en vez de usar una contraseña fija almacenada en configuración. Floci implementa `ValidateIamAuthToken` para verificar esos tokens exactamente con la misma lógica que el ElastiCache real, lo que te permite practicar este patrón de autenticación más seguro —sin secretos de larga duración— sin necesidad de una cuenta AWS real.
-
-Este es el mismo principio de seguridad que ya viste con roles IAM para Lambda o EC2: preferir credenciales temporales derivadas de identidad sobre contraseñas estáticas que alguien podría filtrar accidentalmente en un repositorio de código.
-
-**Analogía:** un usuario ElastiCache con auth IAM es como un guardia de seguridad que en vez de pedirte una llave física que podrías perder o prestar, verifica tu identificación institucional vigente en el momento — mucho más difícil de robar o reutilizar indebidamente.
-
-**¿Por qué es importante?** Adoptar autenticación IAM en vez de contraseñas de Redis hardcodeadas es una de las mejoras de seguridad más directas que puedes aplicar a una arquitectura de caché en producción real.
-
-**Practícalo tú:**
-
-```bash
-
-# archivo: src/labs/modulo-23/tema-4-usuario-iam.sh — ejecutar con: bash tema-4-usuario-iam.sh
-aws elasticache create-user --user-id alice --user-name alice --engine redis \
-  --access-string "on ~* +@all" --no-no-password-required
-aws elasticache describe-users --query "Users[?UserId=='alice']"
-```
-
-**Resultado esperado:** `describe-users` muestra a `alice` con `AccessString: "on ~* +@all"` y autenticación IAM habilitada, sin ninguna contraseña estática almacenada.
-
-**Modifica esto:** crea un segundo usuario con una cadena de acceso restringida (`"on ~pedidos:* +get +set"`) y compárala con la de `alice`: ese es el patrón RBAC de Redis limitando qué claves y comandos puede usar cada identidad.
-
-**Cuándo no usarlo:** no mezcles usuarios con contraseña fija y usuarios IAM en el mismo clúster sin una razón clara; complica la auditoría de quién accedió con qué mecanismo.
-
-**Cómo crece tu proyecto:** `alice` representa el servicio que lee y escribe posiciones en caché sin guardar ningún secreto de Redis en su configuración.
-
----
-
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Documenta la obtención y renovación de credenciales del cliente de caché. Prueba expiración en un entorno compatible y evita confundir permisos para crear el clúster con autorización para leer sus datos.
-
-#### Glosario del tema
-
-- **Access String (RBAC de Redis):** Regla compacta (como `"on ~posicion:* +get"`) que activa el usuario, restringe los patrones de claves accesibles (`~...`) y lista los comandos permitidos (`+...`).
-- **Autenticación IAM en ElastiCache:** Mecanismo que sustituye contraseñas estáticas por tokens firmados temporales vinculados a identidades IAM, validados con `ValidateIamAuthToken`.
-- **`--no-no-password-required`:** Bandera de AWS CLI que exige autenticación obligatoria al usuario creado, evitando cuentas abiertas sin credencial.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-# archivo: src/labs/modulo-23/tema-4-usuario-iam.sh — ejecutar con: bash tema-4-usuario-iam.sh
-aws elasticache create-user --user-id alice --user-name alice --engine redis \
-  --access-string "on ~* +@all" --no-no-password-required
-aws elasticache describe-users --query "Users[?UserId=='alice']"
-```
-
-```bash
-aws elasticache create-user --user-id lector-posiciones --user-name lector-posiciones --engine redis \
-  --access-string "on ~posicion:* +get" --no-no-password-required
-aws elasticache describe-users --query "Users[?UserId=='lector-posiciones']"
-```
-
-> **Trampa común:** Confundir `--no-password-required` con `--no-no-password-required` y crear accidentalmente un usuario sin autenticación, o conceder `"on ~* +@all"` a microservicios que solo necesitan leer un prefijo de claves.
 
 #### Ejercicio verificable 4
+Envía un segundo correo de prueba hacia la dirección simulada de queja (`complaint@simulator.amazonses.com`) y consulta `http://localhost:4566/_aws/ses` para confirmar que tanto `bounce` como `complaint` quedaron capturados en el punto de inspección local.
 
-Compara las cadenas `"on ~* +@all"` (`alice`) y `"on ~posicion:* +get"` (`lector-posiciones`): ¿qué operación puede hacer `alice` que `lector-posiciones` tiene prohibida, y qué ventaja aporta usar tokens IAM en lugar de una contraseña fija en `.env`?
+```bash
+aws ses send-email --from notificaciones@demo.example.com \
+  --destination ToAddresses=complaint@simulator.amazonses.com \
+  --message "Subject={Data=Prueba queja},Body={Text={Data=Verificación de complaint}}"
+curl -s http://localhost:4566/_aws/ses | grep -Eo '"(bounce|complaint)@simulator\.amazonses\.com"' | sort -u
+```
 
-**Respuesta esperada:** `lector-posiciones` solo puede ejecutar `GET` sobre claves que empiecen por `posicion:*`, por lo que no puede escribir (`SET`), borrar (`DEL`) ni leer claves de otros prefijos como `usuario:*`; `alice` tiene acceso total. Usar tokens IAM elimina secretos estáticos de larga duración que podrían filtrarse en repositorios o archivos `.env`.
+**Respuesta esperada:** El filtro sobre la respuesta JSON de `http://localhost:4566/_aws/ses` imprime ambas líneas: `"bounce@simulator.amazonses.com"` y `"complaint@simulator.amazonses.com"`.
 
 </details>
 
-#### Laboratorio 23.1 y 23.2 — Cache-aside con Redis/Valkey y acceso IAM sin contraseñas estáticas
+#### Laboratorio 27.1 y 27.2 — GraphQL con AppSync y simulación de rebotes en SES
 
-Implementa el patrón *cache-aside* (`get` -> miss -> leer DB -> `set` con TTL) y genera un token temporal IAM para autenticarte contra la base de datos o caché en lugar de guardar una contraseña fija en `.env`:
+Inspecciona el esquema GraphQL registrado y prueba la ruta de manejo de rebotes (`bounce`) usando las direcciones simuladas oficiales de SES antes de enviar correos reales:
 
 ```bash
-# 1. Simular cache-aside con Redis CLI
-redis-cli SET "tarifa:zona-norte" '{"base":12500}' EX 300
-redis-cli TTL "tarifa:zona-norte"
+aws appsync list-graphql-apis --query 'graphqlApis[].{Nombre:name,Id:apiId,Endpoint:uris.GRAPHQL}'
 
-# 2. Solicitar token temporal IAM para RDS / conexión
-aws rds generate-db-auth-token --hostname db.rutaflow.internal --port 5432 --username app_rutaflow
+aws sesv2 send-email --from-email-address avisos@rutaflow.local \
+  --destination '{"ToAddresses":["bounce@simulator.amazonses.com"]}' \
+  --content '{"Simple":{"Subject":{"Data":"Prueba rebote"},"Body":{"Text":{"Data":"Verificación de cola de rebotes"}}}}'
 ```
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Una API GraphQL con un resolver local funcionando, y tres correos de prueba capturados en el buzón local de SES vía las direcciones del simulador* en `~/labs/cloud/m22`. En el [Módulo 23: Athena / BigQuery](/curso/cloud/23) tomarás exactamente esta base para construir **Analítica de datos con Athena y Glue**.

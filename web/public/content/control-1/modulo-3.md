@@ -2,6 +2,8 @@
 
 > Para saber cómo se comporta la salida en el tiempo hay que volver de \(Y(s)\) a \(y(t)\). Casi siempre \(Y(s)\) no viene lista en la tabla: necesitas descomponerla en fracciones parciales según si sus polos son reales distintos, repetidos o complejos conjugados.
 
+> **De dónde venimos:** En el [Módulo 2: Laplace](/curso/control-1/2) cerraste *Tabla de Laplace propia con cada fila demostrada*. Ahora abres `~/labs/control-1/m3` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Transformada inversa**.
+
 ## Aprende construyendo
 
 ### Tema 1: Caso 1: polos reales distintos · Básico · 45 min
@@ -47,6 +49,9 @@ Respuesta: \(y(t) = 2 - 2e^{-3t}\) (porque \(A = 6/3 = 2\) y \(B = 6/(-3) = -2\)
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m3` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m3` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+
 
 #### Código y verificación
 ```python
@@ -114,6 +119,9 @@ Respuesta: \(t e^{-2t}\).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m3` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m3` · Ejecución: `python3 verificacion.py`.
+
+
 #### Código y verificación
 ```python
 # verificacion.py
@@ -177,6 +185,9 @@ Respuesta: \(\sigma = 2\) y \(\omega_d = 3\), porque \(s^2 + 4s + 13 = (s+2)^2 +
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m3` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m3` · Ejecución: `python3 verificacion.py`.
+
+
 #### Código y verificación
 ```python
 # verificacion.py
@@ -239,6 +250,9 @@ Respuesta: \(y(\infty) = 2\).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m3` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/control-1/m3` · Ejecución: `python3 verificacion.py`.
+
+
 #### Código y verificación
 ```python
 # verificacion.py
@@ -272,3 +286,5 @@ En equilibrio \(\dot{y} = 0\), luego \(2y(\infty) = 4 \implies y(\infty) = 2\).
 **Respuesta esperada:** 2
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Respuestas en el tiempo verificadas con SymPy* en `~/labs/control-1/m3`. En el [Módulo 4: Ecuaciones y G(s)](/curso/control-1/4) tomarás exactamente esta base para construir **Ecuaciones diferenciales y función de transferencia**.

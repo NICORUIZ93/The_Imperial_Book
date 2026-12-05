@@ -1,42 +1,45 @@
-# Módulo 2: Proyecto integrador — pipeline CI/CD completo
+# Módulo 2: GitHub Actions y GitLab CI en profundidad
 
+> **Tu punto de partida real:** Ya sabes escribir workflows rápidos para un repositorio pequeño. Al crecer a diez o veinte servicios, copiar el mismo YAML de 80 líneas en cada proyecto o ejecutar todo el monorepo tras tocar un solo archivo vuelve insostenible el mantenimiento. Aquí dominas **Composite Actions y Reusable Workflows** en GitHub Actions, **pipelines DAG declarativos (`stages`, `rules`, `needs`)** en GitLab CI, y **filtros inteligentes de rutas para monorepos**.
+
+> **De dónde venimos:** En el [Módulo 1: Caché y artefactos](/curso/cicd/1) cerraste *Pipeline optimizado con caché por hash de lockfile, matriz paralela y artefacto único*. Ahora abres `~/labs/cicd/m2` dentro del proyecto **Pipeline de la API** para dar el siguiente paso lógico: **GitHub Actions y GitLab CI en profundidad**.
 
 ## Aprende construyendo
 
-
-### Tema 1: El pipeline completo — de commit a producción verificada · Avanzado · 45 min
+### Tema 1: Reutilización en GitHub Actions: Composite Actions y Reusable Workflows · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Verificar programáticamente con `yq` y `jq` que un pipeline encadena sus etapas (`test -> build -> scan -> deploy`) con gates bloqueantes.
-- Confirmar que la imagen desplegada conserva el identificador de commit (`github.sha`) y que las acciones de terceros están fijadas por SHA inmutable.
+- distinguir exactamente cuándo crear una **Composite Action** (reutilizar *steps* dentro de un mismo job) frente a un **Reusable Workflow** (`workflow_call`, reutilizar *jobs* completos);
+- declarar entradas (`inputs`), salidas (`outputs`) y secretos (`secrets`) de forma limpia en ambos formatos;
+- centralizar la lógica común de CI de toda una organización sin duplicar archivos YAML.
 
-> **Problema real:** Un cambio en el workflow de despliegue eliminó por error `needs: scan` en el job `deploy` y cambió la acción de escaneo a una etiqueta mutable (`@v0`); durante un incidente posterior se desplegó una imagen con dos CVE críticas que el escáner sí había detectado pero no bloqueó.
+> **Antes de seguir:** Copiar y pegar los mismos 15 pasos de setup de Node/Python, caché y escaneo en veinte archivos `.yml` distintos provoca que actualizar una versión implique veinte Pull Requests manuales.
 
-> **Modelo mental:** Un pipeline completo funciona como una cadena de montaje con cerraduras: cada etapa valida su contrato (`needs`), publica o referencia un único artefacto etiquetado con el commit, y detiene el avance con código de salida distinto de cero ante cualquier fallo de seguridad o prueba.
+> **Problema real:** Mantienes quince microservicios en GitHub. Un día cambias el formato del linter o actualizas la versión de Node en CI; tienes que editar manualmente los quince repositorios, y tres equipos siguen usando la configuración vieja rota durante meses.
 
-#### CÓMO FUNCIONA
+> **Modelo mental:** Piensa en dos niveles de modularización iguales a funciones frente a pipelines enteros:
+> - Una **Composite Action** (`action.yml` con `using: "composite"`) empaqueta una secuencia repetitiva de **`steps`** (por ejemplo: *instalar Node + cachear + correr `npm ci`*) para llamarla como un solo paso `uses: ./.github/actions/setup-app` dentro de un job existente.
+> - Un **Reusable Workflow** (`on: workflow_call`) empaqueta **uno o varios `jobs` completos** (con sus propios runners, `needs:`, entornos y secretos) para invocarlo desde otro workflow con `jobs: mi_ci: uses: org/repo/.github/workflows/ci-base.yml@v1`.
+
+#### Cómo funciona
+
 ```mermaid
 flowchart LR
-    PUSH["git push"] --> TEST["test"]
-    TEST --> BUILD["build"]
-    BUILD --> SCAN["scan Trivy"]
-    SCAN -->|"CRITICAL: falla"| STOP["detener"]
-    SCAN -->|"sin críticas"| DEPLOY["deploy con Helm"]
-    DEPLOY --> VER["verificar métricas"]
-    VER -->|"normal"| OK["fin"]
-    VER -->|"anómalo"| RB["rollback"]
+  Caller["Workflow llamador (ci.yml)"] -->|"uses: ./.github/actions/setup-node-cached"| Comp["Composite Action (steps dentro del mismo job)"]
+  Caller2["Workflow llamador (deploy.yml)"] -->|"jobs: release: uses: ...@v1"| Reus["Reusable Workflow (on: workflow_call -> jobs completos)"]
 ```
 
-Cada `git push` activa una cadena secuencial gobernada por `needs`: primero `test` corre `npm ci && npm test`, luego `build` compila y publica la imagen etiquetada con `${{ github.sha }}`, y `scan` la analiza con `aquasecurity/trivy-action` fijada por SHA de commit. Si Trivy detecta una CVE `CRITICAL`, `exit-code: "1"` detiene el pipeline antes de desplegar; si pasa limpio, `helm upgrade --install` actualiza el clúster y la verificación de métricas confirma el cierre o dispara **rollback**, impidiendo liberar vulnerabilidades o regresiones.
+1. **Regla en Composite Actions:** Todo step `run:` dentro de una Composite Action **exige** especificar `shell: bash` explícitamente (a diferencia de los workflows normales donde es opcional).
+2. **Paso de secretos a Reusable Workflows:** Usa `secrets: inherit` (dentro de la misma organización) o pasa secretos nombrados explícitamente; los Reusable Workflows no leen automáticamente los `secrets` del repo llamador si no se los pasas.
+3. **Versionado central:** Al colocar tus Reusable Workflows en un repositorio central `mi-org/ci-templates`, cada proyecto apunta a un tag estable `@v1.2.0` o commit SHA.
 
 #### Glosario del tema
-- **Gate bloqueante**: Paso automatizado (`exit-code: "1"`) que impide la ejecución de los jobs posteriores cuando falla una condición de calidad o seguridad.
-- **Pinning por SHA**: Fijar una GitHub Action al hash completo de 40 caracteres del commit en lugar de un tag móvil (`@v4`), evitando ataques a la cadena de suministro.
-- **Grafo de dependencias (`needs`)**: Declaración explícita del orden de ejecución y bloqueo entre jobs dentro de un workflow.
+- **Composite Action:** Acción personalizada declarada en un archivo `action.yml` que agrupa múltiples pasos shell o `uses` para ejecutarse dentro de un mismo job llamador.
+- **Reusable Workflow (`workflow_call`):** Workflow completo parametrizable invocado a nivel de `job` desde otro workflow padre mediante `uses:` y el disparador `on: workflow_call`.
 
 </details>
 
@@ -45,141 +48,122 @@ Cada `git push` activa una cadena secuencial gobernada por `needs`: primero `tes
 
 #### Implementación paso a paso
 
-```bash
-mkdir ejemplo && cd ejemplo
-```
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m2` · Archivo/entorno `action.yml` · Estado previo: arrancas limpio en `~/labs/cicd/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/cicd-lab-m2/.github/actions/preparar-node ~/cicd-lab-m2/.github/workflows`.
 
-```yaml
-name: pipeline
-on: [push]
+Crea una **Composite Action** local reutilizable con un input `node-version` y un **Reusable Workflow** parametrizado por `workflow_call`, e invócalos desde un workflow principal limpio:
+
+```bash
+mkdir -p ~/cicd-lab-m2/.github/actions/preparar-node ~/cicd-lab-m2/.github/workflows
+cd ~/cicd-lab-m2
+
+cat <<'EOF' > .github/actions/preparar-node/action.yml
+name: Preparar Node con Cache
+description: Instala Node.js cacheado y dependencias limpias
+inputs:
+  node-version:
+    description: Version de Node.js
+    required: false
+    default: "22"
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: "npm"
+    - name: Instalar dependencias limpias
+      shell: bash
+      run: npm ci
+EOF
+
+cat <<'EOF' > .github/workflows/reusable-test.yml
+name: Plantilla Reusable de Pruebas
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        default: "22"
+
 jobs:
-  test:
+  test-suite:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npm ci && npm test
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/preparar-node
         with:
-          registry: registry.rutaflow.app
-          username: ${{ secrets.REGISTRY_USER }}
-          password: ${{ secrets.REGISTRY_TOKEN }}
-      - run: |
-          docker build -t registry.rutaflow.app/api:${{ github.sha }} .
-          docker push registry.rutaflow.app/api:${{ github.sha }}
-  scan:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: registry.rutaflow.app/api:${{ github.sha }}
-          severity: CRITICAL
-          exit-code: "1"
-        env:
-          TRIVY_USERNAME: ${{ secrets.REGISTRY_USER }}
-          TRIVY_PASSWORD: ${{ secrets.REGISTRY_TOKEN }}
-  deploy:
-    needs: scan
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: helm upgrade --install api ./chart --set image.tag=${{ github.sha }}
+          node-version: ${{ inputs.node-version }}
+      - run: npm test
+EOF
+
+cat <<'EOF' > .github/workflows/ci-principal.yml
+name: CI Principal Limpio
+on: [pull_request]
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/reusable-test.yml
+    with:
+      node-version: "22"
+EOF
+
+grep -nE "using:|shell:|workflow_call:|uses:" .github/actions/preparar-node/action.yml .github/workflows/*.yml
 ```
 
-Crea `verificar_pipeline.sh`. `yq` convierte el YAML a JSON y `jq` hace las comprobaciones:
+> **Salida esperada:** Quedan listos ambos niveles de abstracción: el workflow `ci-principal.yml` mide apenas 12 líneas limpias llamando al Reusable Workflow, el cual a su vez encapsula el setup común dentro de la Composite Action con `shell: bash`.
 
-```bash
-#!/usr/bin/env bash
-# verificar_pipeline.sh — el pipeline encadena sus etapas, bloquea ante CRITICAL y etiqueta con github.sha
-set -euo pipefail
-flujo=$(docker run --rm -v "$PWD":/workdir mikefarah/yq -o=json .github/workflows/pipeline.yml)
-falla() { echo "fallo: $1"; exit 1; }
-q() { jq -r "$1" <<<"$flujo"; }
-TAG='${{ github.sha }}'
-IMAGEN="registry.rutaflow.app/api:$TAG"
+> **Trampa común:** Olvidar `shell: bash` dentro de un step `run:` en `action.yml` (`using: "composite"`), obteniendo un error de validación inmediato al ejecutarse en GitHub; o intentar definir `needs:` dentro de un step de Composite Action cuando `needs:` solo existe entre `jobs`.
 
-for par in test:build build:scan scan:deploy; do
-  anterior=${par%%:*}; siguiente=${par#*:}
-  [[ $(q ".jobs.$siguiente.needs") == "$anterior" ]] || falla "$siguiente no depende de $anterior"
-done
+> **Si algo falla:**
+> - **El workflow llamador falla al invocar una Composite Action local `./.github/actions/...`:** Asegúrate de haber ejecutado `actions/checkout` primero dentro del job antes de usar cualquier acción relativa con `./`.
 
-escaneo=$(q '[.jobs.scan.steps[] | select((.uses // "") | startswith("aquasecurity/trivy-action@"))][0].with // empty')
-[[ -n "$escaneo" ]] || falla "el job scan no ejecuta Trivy"
-[[ $(jq -r '."exit-code" | tostring' <<<"$escaneo") == 1 && $(jq -r .severity <<<"$escaneo") == CRITICAL ]] \
-  || falla "el escaneo no bloquea ante una vulnerabilidad CRITICAL"
-
-comandos() { q "[.jobs.$1.steps[].run // empty] | join(\"\n\")"; }
-grep -qF "docker build -t $IMAGEN" <<<"$(comandos build)" && grep -qF "docker push $IMAGEN" <<<"$(comandos build)" \
-  || falla "build no construye y publica la imagen etiquetada con github.sha"
-[[ $(jq -r '."image-ref"' <<<"$escaneo") == "$IMAGEN" ]] || falla "scan no revisa la imagen etiquetada con github.sha"
-grep -qF "image.tag=$TAG" <<<"$(comandos deploy)" || falla "deploy no despliega la imagen etiquetada con github.sha"
-
-sin_sha=$(q '[.jobs | to_entries[] | .key as $job | .value.steps[] | select(.uses != null)
-              | select(.uses | test("@[0-9a-f]{40}$") | not) | "\($job) usa \(.uses)"][0] // empty')
-[[ -z "$sin_sha" ]] || falla "$sin_sha sin fijarla por SHA"
-
-echo "jobs: test -> build -> scan -> deploy"
-echo "gate de seguridad: bloqueante (exit-code 1, severity CRITICAL)"
-echo "imagen etiquetada con el hash del commit en build, scan y deploy"
-echo "acciones fijadas por SHA de commit"
-```
-
-```bash
-chmod +x verificar_pipeline.sh
-./verificar_pipeline.sh
-```
-
-```text
-jobs: test -> build -> scan -> deploy
-gate de seguridad: bloqueante (exit-code 1, severity CRITICAL)
-imagen etiquetada con el hash del commit en build, scan y deploy
-acciones fijadas por SHA de commit
-```
-
-> **Trampa común:** Validar únicamente que `trivy-action` exista en el YAML sin comprobar `exit-code: "1"`; por defecto muchas herramientas de escaneo reportan vulnerabilidades como advertencia y devuelven código `0`, dejando pasar imágenes vulnerables a producción.
+> **Dudas frecuentes:**
+> - *¿Cómo devuelvo un valor calculado desde una Composite Action al resto del job?* Declara `outputs:` en `action.yml` con `value: ${{ steps.<id>.outputs.<nombre> }}` y escribe al archivo `$GITHUB_OUTPUT` dentro del step bash.
 
 #### Ejercicio verificable 1
-En `verificar_pipeline.sh`, ¿qué comprueba exactamente la expresión `select(.uses | test("@[0-9a-f]{40}$") | not)` y por qué falla el script si encuentra una coincidencia?
+Al crear una Composite Action en `action.yml` (`using: "composite"`), ¿qué propiedad obligatoria debes añadir a cada step `run:` que no era obligatoria en un workflow normal?
 
-**Respuesta esperada:** Busca cualquier paso que use una acción externa sin fijar un hash de commit SHA-1 completo de 40 caracteres hexadecimales (por ejemplo `@v4` en lugar de `@3d3c42e5...`), porque los tags mutables pueden reescribirse aguas arriba e inyectar código malicioso en el runner.
-
+**Respuesta esperada:** shell
 </details>
 
-### Tema 2: Uniendo cada módulo del track en un solo flujo · Avanzado · 45 min
+### Tema 2: GitLab CI declarativo: `stages`, `rules`, `needs` y pipelines DAG · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Reconstruir la cadena completa `commit -> imagen -> escaneo -> despliegue` a partir de eventos JSONL correlacionados.
-- Detectar automáticamente rupturas de trazabilidad (commits mezclados, etiquetas `:latest` o despliegues sin escaneo aprobado).
+- leer y escribir un `.gitlab-ci.yml` estándar usando **`stages`**, **`image`**, **`cache`**, **`artifacts`** y **`rules`**;
+- acelerar pipelines secuenciales rompiendo barreras artificiales de etapa mediante **`needs:` (Directed Acyclic Graph — DAG)**;
+- sustituir la sintaxis heredada `only/except` por reglas modernas **`rules:`** con condiciones claras (`$CI_PIPELINE_SOURCE`, `$CI_COMMIT_BRANCH`).
 
-> **Problema real:** Tras un fallo en producción a las 03:00, el equipo sabía que había un error en la API, pero la imagen desplegada usaba `:latest` y no había `correlation_id` ni registro de qué commit o escaneo la generó; tardaron dos horas en identificar qué código estaba corriendo realmente.
+> **Antes de seguir:** En GitLab CI todo el pipeline vive en un único archivo raíz `.gitlab-ci.yml` y cada job arranca por defecto dentro de la imagen Docker especificada en `image:`.
 
-> **Modelo mental:** La trazabilidad end-to-end une cada evento del ciclo de entrega mediante un `correlation_id` común, un `commit` único y un `digest` inmutable (`@sha256:...`), permitiendo auditar desde cualquier instancia en producción qué código y qué pruebas la respaldan.
+> **Problema real:** Tienes un pipeline clásico de GitLab con cuatro `stages`: `build -> test -> scan -> deploy`. El frontend tarda 4 minutos en compilar y sus tests dependen solo del frontend; mientras tanto, los tests del backend ya podrían correr desde el minuto 0, pero quedan bloqueados esperando a que termine todo el stage `build` entero del frontend por culpa del modelo rígido por etapas.
 
-#### CÓMO FUNCIONA
+> **Modelo mental:**
+> - Un pipeline clásico por **`stages:`** es una **carrera de relevos rígida**: nadie del equipo `test` puede salir hasta que **todos** los corredores de `build` hayan cruzado la meta.
+> - Añadir **`needs: ["build_backend"]`** transforma el pipeline en un **Grafo Acíclico Dirigido (DAG)**: en el segundo exacto en que termina `build_backend`, `test_backend` arranca de inmediato sin esperar a `build_frontend`, recortando drásticamente la duración total del pipeline.
+
+#### Cómo funciona
+
 ```mermaid
 flowchart LR
-    C["commit 4f2c1ab"] --> I["imagen @sha256:9a1"]
-    I --> S["scan aprobado"]
-    S --> D["deploy del mismo digest"]
-    C -. "correlation_id c-77" .- S
-    D -. "correlation_id c-77" .- C
+  BF["build_frontend (4 min)"] -->|"needs: [build_frontend]"| TF["test_frontend"]
+  BB["build_backend (30 s)"] -->|"needs: [build_backend]"| TB["test_backend (arranca al seg 30)"]
+  TF --> Dep["deploy_staging (needs: [test_frontend, test_backend])"]
+  TB --> Dep
 ```
 
-Partiendo del `commit` inicial (`4f2c1ab`), cada etapa del pipeline registra una línea en `eventos.jsonl` enlazada por el mismo `correlation_id` (`c-77`): `build` publica la imagen inmutable `@sha256:9a1`, `scan` guarda `resultado: "aprobado"` y `deploy` despliega exactamente ese digest. Al ejecutar `trazabilidad.sh`, `jq` valida que no existan commits mezclados, etiquetas `:latest` ni despliegues sin escaneo aprobado, resolviendo la falta de auditoría durante incidentes para saber qué código exacto corre en producción.
+1. **Imágenes nativas por job:** En GitLab CI especificas `image: node:22-alpine` globalmente o por job, corriendo directamente tus comandos en ese contenedor.
+2. **`rules:` en lugar de `only/except`:** Te permite decidir exactamente cuándo corre un job (por ejemplo en Merge Requests, en `main` o con `when: manual` para aprobación humana).
+3. **`needs:` + `artifacts:`:** Al usar `needs: ["build_backend"]`, el job consumidor descarga automáticamente los `artifacts:` declarados por los jobs que necesita.
 
 #### Glosario del tema
-- **`correlation_id`**: Identificador compartido por todos los eventos de una misma corrida del pipeline para agruparlos y reconstruir su historia.
-- **JSON Lines (`.jsonl`)**: Formato de registro donde cada línea es un objeto JSON independiente, ideal para auditoría secuencial y procesamiento en streaming.
-- **Inmutabilidad de artefacto**: Propiedad garantizada al referenciar la imagen por `@sha256:...` en `build` y `deploy`, prohibiendo tags mutables como `:latest`.
+- **DAG (*Directed Acyclic Graph*) con `needs:`:** Modo de ejecución en GitLab CI donde un job inicia tan pronto terminan sus dependencias directas declaradas en `needs:`, saltando la espera estricta por `stages`.
+- **`rules:`:** Bloque condicional moderno en `.gitlab-ci.yml` que evalúa expresiones (`if:`, `changes:`, `exists:`, `when:`) de arriba abajo para incluir o excluir cada job.
 
 </details>
 
@@ -188,90 +172,127 @@ Partiendo del `commit` inicial (`4f2c1ab`), cada etapa del pipeline registra una
 
 #### Implementación paso a paso
 
-```bash
-mkdir ejemplo && cd ejemplo
-```
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m2` · Archivo/entorno `.gitlab-ci.yml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cicd/m2` · Ejecución: `cd ~/cicd-lab-m2`.
 
-```json
-{"etapa":"commit","commit":"4f2c1ab","correlation_id":"c-77"}
-{"etapa":"build","commit":"4f2c1ab","imagen":"registry.rutaflow.app/api@sha256:9a1","correlation_id":"c-77"}
-{"etapa":"scan","commit":"4f2c1ab","resultado":"aprobado","correlation_id":"c-77"}
-{"etapa":"deploy","commit":"4f2c1ab","imagen":"registry.rutaflow.app/api@sha256:9a1","correlation_id":"c-77"}
-```
-
-Crea `trazabilidad.sh`:
+Escribe un `.gitlab-ci.yml` profesional aplicando pipeline DAG (`needs:`), caché por `package-lock.json`, artefactos con `expire_in` y aprobación manual en producción mediante `rules:`:
 
 ```bash
-#!/usr/bin/env bash
-# trazabilidad.sh — reconstruye commit -> imagen -> escaneo -> despliegue desde eventos.jsonl
-set -euo pipefail
-falla() { echo "fallo: $1"; exit 1; }
-q() { jq -rs "$@" eventos.jsonl; }   # -s junta todas las líneas en un solo arreglo
+cd ~/cicd-lab-m2
+cat <<'EOF' > .gitlab-ci.yml
+stages:
+  - build
+  - test
+  - deploy
 
-[[ $(q '[.[].correlation_id] | unique | length') == 1 ]] || falla "la cadena no comparte correlation_id"
-commit=$(q '.[0].commit')
-[[ $(q --arg c "$commit" 'all(.commit == $c)') == true ]] || falla "hay etapas de otro commit"
-imagenes=$(q '[.[].imagen // empty] | unique')
-[[ $(jq 'length' <<<"$imagenes") == 1 && $(jq 'any(contains(":latest"))' <<<"$imagenes") == false ]] \
-  || falla "la imagen no es trazable por digest"
-[[ $(q 'map(select(.etapa == "scan"))[0].resultado') == aprobado ]] || falla "se desplegó sin un escaneo aprobado"
+default:
+  image: node:22-alpine
 
-echo "commit: $commit"
-echo "imagen: $(jq -r '.[0]' <<<"$imagenes")"
-echo "etapas: $(q 'map(.etapa) | join(" -> ")')"
-echo "cadena completa: true"
+variables:
+  NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+
+build_backend:
+  stage: build
+  script:
+    - mkdir -p build-api && echo "api-ok" > build-api/bin.txt
+  artifacts:
+    paths:
+      - build-api/
+    expire_in: 1 day
+
+build_frontend:
+  stage: build
+  script:
+    - mkdir -p build-web && echo "web-ok" > build-web/bundle.txt
+  artifacts:
+    paths:
+      - build-web/
+    expire_in: 1 day
+
+test_backend:
+  stage: test
+  needs: ["build_backend"]
+  script:
+    - cat build-api/bin.txt
+
+test_frontend:
+  stage: test
+  needs: ["build_frontend"]
+  script:
+    - cat build-web/bundle.txt
+
+deploy_produccion:
+  stage: deploy
+  needs: ["test_backend", "test_frontend"]
+  script:
+    - echo "Desplegando commit $CI_COMMIT_SHORT_SHA"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+EOF
+
+grep -nE "^stages:|needs:|rules:|expire_in:" .gitlab-ci.yml
 ```
 
-```bash
-chmod +x trazabilidad.sh
-./trazabilidad.sh
-```
+> **Salida esperada:** `test_backend` corre inmediatamente tras `build_backend` sin esperar a `build_frontend`, hereda únicamente `build-api/` gracias a `needs:`, y `deploy_produccion` solo aparece en la rama por defecto esperando confirmación manual (`when: manual`).
 
-```text
-commit: 4f2c1ab
-imagen: registry.rutaflow.app/api@sha256:9a1
-etapas: commit -> build -> scan -> deploy
-cadena completa: true
-```
+> **Trampa común:** Mezclar reglas `if:` en `rules:` pensando que añadir un job con `rules:` hace que siga corriendo en Merge Requests si no incluiste una regla para `$CI_PIPELINE_SOURCE == "merge_request_event"`: cuando añades un bloque `rules:`, reemplazas el comportamiento por defecto de GitLab y todo lo que no coincida con ninguna regla se omite silenciosamente.
 
-> **Trampa común:** Comprobar únicamente que exista un evento `deploy` con el mismo `correlation_id` sin validar que el `imagen` de `deploy` coincida byte a byte con el `imagen` generado en `build` y que exista un evento `scan` con `resultado == "aprobado"`.
+> **Si algo falla:**
+> - **El job de GitLab falla intentando escribir caché fuera de `$CI_PROJECT_DIR`:** GitLab Runner por seguridad solo puede cachear directorios que vivan **dentro** de `$CI_PROJECT_DIR` (por eso reubicamos la caché de npm con `NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"`).
+
+> **Dudas frecuentes:**
+> - *¿Puedo validar un `.gitlab-ci.yml` antes de hacer push?* Sí, la propia interfaz de GitLab incluye **Pipeline Editor -> Validate (CI Lint)** o vía API `POST /api/v4/ci/lint`.
 
 #### Ejercicio verificable 2
-En `trazabilidad.sh`, si el evento `build` genera `api@sha256:9a1` pero el evento `deploy` reporta `api:latest`, ¿qué condición de validación falla y qué mensaje imprime?
+En GitLab CI, ¿qué palabra clave añades dentro de un job para convertir el pipeline en un grafo DAG y hacer que arranque en cuanto terminen sus dependencias directas sin esperar al resto del `stage` anterior?
 
-**Respuesta esperada:** Falla la condición `[[ $(jq 'length' <<<"$imagenes") == 1 && $(jq 'any(contains(":latest"))' <<<"$imagenes") == false ]]`, deteniendo el script con `fallo: la imagen no es trazable por digest`.
-
+**Respuesta esperada:** needs
 </details>
 
-### Tema 3: Cierre del track — checklist final y reflexión · Avanzado · 45 min
+### Tema 3: Monorepos inteligentes con `path filters` y detección de cambios · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Justificar decisiones arquitectónicas y operativas de un pipeline CI/CD anclándolas en artefactos concretos (manifiestos, métricas, comandos).
-- Verificar con un evaluador automatizado que tus justificaciones técnicas evitan respuestas genéricas sin evidencia operativa.
+- detectar qué carpetas de un monorepo cambiaron en un Pull Request o Push usando filtros de ruta (`paths:` o `dorny/paths-filter` / `rules: changes:`);
+- generar trabajos condicionales por servicio para no compilar ni desplegar servicios intactos;
+- evitar el peligro de bloquear un PR cuando **Required Status Checks** espera un check que fue saltado por un filtro.
 
-> **Problema real:** Durante una auditoría técnica posterior a un incidente, un equipo afirmó seguir "buenas prácticas de GitOps y alta disponibilidad", pero al revisar sus manifiestos no tenían probes, guardaban tokens estáticos en el runner y no existía umbral documentado de rollback.
+> **Antes de seguir:** Un monorepo reúne múltiples servicios (`apps/api`, `apps/web`, `packages/shared`) en un único repositorio Git. Si cada cambio de documentación dispara diez builds completos, el CI se atasca en colas interminables.
 
-> **Modelo mental:** En ingeniería de plataformas una decisión solo existe si está respaldada por un artefacto verificable: qué recurso (`Deployment` vs `StatefulSet`), qué límite numérico (error > 1 % durante 5 minutos) y qué componente concreto ejecuta la operación.
+> **Problema real:** Un desarrollador corrige un error ortográfico dentro de `docs/README.md` en un monorepo con 12 microservicios. El pipeline compila los 12 servicios Docker durante 25 minutos sin necesidad. Para arreglarlo añaden `on: pull_request: paths: ['apps/api/**']`, y de repente todos los PRs que no tocan `apps/api` quedan bloqueados para siempre porque `main` exige el check `test-api` que nunca arrancó.
 
-#### CÓMO FUNCIONA
+> **Modelo mental:** Para acelerar un monorepo **sin romper las protecciones de rama**, necesitas una **garita de entrada (job detector)** + un **resumen final obligatorio**:
+> 1. **Job `detectar`:** Se ejecuta *siempre* en cada PR, inspecciona qué rutas cambiaron (`api: true`, `web: false`, `shared: false`).
+> 2. **Jobs por servicio:** Cada job incluye `if: needs.detectar.outputs.api == 'true'` (si no cambió ni él ni `packages/shared`, se marca `Skipped`).
+> 3. **Job `ci-ok` final (`if: always()`):** Este único check es el que pones como obligatorio en GitHub Branch Protection; comprueba que ningún job anterior haya fallado (`failure`/`cancelled`), aceptando tanto `success` como `skipped`.
+
+#### Cómo funciona
+
 ```mermaid
 flowchart LR
-    Q["pregunta de dominio"] --> A["respuesta"]
-    A --> ART["artefacto: archivo, comando o métrica"]
-    ART -->|"existe y coincide"| OK["respuesta anclada"]
-    ART -->|"no existe"| GEN["respuesta genérica"]
+  Det["Job 1: detectar cambios (siempre corre)"] -->|"api=true"| API["Job api (corre tests)"]
+  Det -->|"web=false"| Web["Job web (Skipped rápido)"]
+  API --> Gate["Job final ci-ok (if: always() -> único check obligatorio en main)"]
+  Web --> Gate
 ```
 
-Ante cada pregunta de dominio en `checklist.md`, tu justificación arquitectónica se contrasta con un artefacto operativo concreto: un recurso (`Deployment` frente a `StatefulSet`), un componente (`operador` GitOps frente al `runner`) o un umbral medible (`rollback` con error > 1 % durante 5 min). El script `evaluar_checklist.sh` con `awk` rechaza respuestas cortas o frases vacías sin evidencia y solo aprueba decisiones **ancladas**, evitando auditorías basadas en buenas prácticas genéricas imposibles de verificar.
+1. **Dependencias compartidas (`packages/shared`):** Si cambia una librería compartida `packages/shared/**`, el detector debe marcar `true` tanto en `api` como en `web` para probar ambos consumidores.
+2. **GitLab `rules: changes:`:** En GitLab CI puedes declarar directamente `rules: - changes: ["apps/api/**/*", "packages/shared/**/*"]` por job.
+3. **Patrón Aggregator Gate (`ci-ok`):** En GitHub Actions, evita poner diez checks individuales saltables como requeridos en `main`; protege `main` con un único job agregador que valida `!(contains(needs.*.result, 'failure')) && !(contains(needs.*.result, 'cancelled'))`.
 
 #### Glosario del tema
-- **Decisión anclada**: Justificación técnica que especifica el artefacto, parámetro o métrica verificable en lugar de repetir definiciones abstractas.
-- **GitOps**: Modelo operativo donde el estado deseado vive en Git y un controlador dentro del clúster sincroniza los cambios sin exponer credenciales externas al runner.
-- **Runbook / Checklist de salida**: Conjunto de comprobaciones objetivas previas a considerar un sistema listo para producción.
+- **Monorepo:** Estrategia de control de versiones donde múltiples servicios, librerías y aplicaciones coexisten en un único repositorio Git compartiendo herramientas y contratos.
+- **Job agregador (Merge Gate):** Job final ligero en CI que evalúa los resultados de múltiples jobs condicionales (`success` o `skipped`) para exponer un único Status Check estable hacia la protección de rama.
 
 </details>
 
@@ -280,58 +301,95 @@ Ante cada pregunta de dominio en `checklist.md`, tu justificación arquitectóni
 
 #### Implementación paso a paso
 
-```bash
-mkdir ejemplo && cd ejemplo
-```
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m2` · Archivo/entorno `docs/README.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cicd/m2` · Ejecución: `cd ~/cicd-lab-m2`.
 
-```markdown
-## 1. Deployment frente a StatefulSet
-Usamos Deployment porque la API no necesita identidad estable ni almacenamiento propio; el estado vive en Postgres, no en el Pod.
-
-## 2. GitOps y credenciales
-El operador dentro del clúster lee del repositorio y no guarda credenciales de despliegue externas, a diferencia del runner de CD.
-
-## 3. Canary y rollback
-Desplegamos el 10 % con Helm y revertimos con rollback si la tasa de error supera el 1 % durante 5 minutos.
-```
-
-Crea `evaluar_checklist.sh`. `awk` recorre el archivo sección por sección:
+Construye un workflow completo de monorepo en GitHub Actions con detección de cambios por servicio + dependencia compartida y job agregador `merge-gate` seguro para *Branch Protection*:
 
 ```bash
-#!/usr/bin/env bash
-# evaluar_checklist.sh — cada respuesta del checklist debe nombrar una decisión técnica concreta
-set -euo pipefail
-awk '
-  /^## / { if (titulo) evaluar(); titulo = substr($0, 4); respuesta = ""; n++; next }
-  { respuesta = respuesta " " $0 }
-  END { if (titulo) evaluar(); if (fallos) { print "fallo:" fallos; exit 1 }
-        print "preguntas respondidas: " n; print "respuestas ancladas a una decisión: true" }
-  function evaluar(   palabras, r) {
-    r = tolower(respuesta)
-    palabras = split(respuesta, _, /[[:space:]]+/) - 1
-    if (palabras < 12) fallos = fallos " " titulo ": respuesta demasiado corta;"
-    if (r ~ /es usar git como fuente de verdad|es una buena práctica/) fallos = fallos " " titulo ": respuesta genérica sin artefacto;"
-    if (r !~ /deployment|statefulset|helm|postgres|operador|runner|canary|rollback/)
-      fallos = fallos " " titulo ": sin decisión técnica nombrada;"
-  }
-' checklist.md
+cd ~/cicd-lab-m2
+cat <<'EOF' > .github/workflows/monorepo-ci.yml
+name: Monorepo Inteligente
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  detectar:
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.cambios.outputs.api }}
+      web: ${{ steps.cambios.outputs.web }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: cambios
+        run: |
+          BASE="origin/${GITHUB_BASE_REF:-main}"
+          FILES=$(git diff --name-only "$BASE"...HEAD || true)
+          API="false"; WEB="false"
+          echo "$FILES" | grep -qE '^(apps/api|packages/shared)/' && API="true"
+          echo "$FILES" | grep -qE '^(apps/web|packages/shared)/' && WEB="true"
+          echo "api=$API" >> "$GITHUB_OUTPUT"
+          echo "web=$WEB" >> "$GITHUB_OUTPUT"
+
+  test_api:
+    needs: [detectar]
+    if: needs.detectar.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Probando apps/api"
+
+  test_web:
+    needs: [detectar]
+    if: needs.detectar.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Probando apps/web"
+
+  merge_gate:
+    needs: [test_api, test_web]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar que ningun servicio requerido fallo
+        run: |
+          if [[ "${{ contains(needs.*.result, 'failure') }}" == "true" ]] || [[ "${{ contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            echo "Algun job requerido fallo o fue cancelado"
+            exit 1
+          fi
+          echo "Monorepo Gate OK"
+EOF
+
+grep -nE "outputs:|git diff|merge_gate:|contains\\(needs" .github/workflows/monorepo-ci.yml
 ```
 
-```bash
-chmod +x evaluar_checklist.sh
-./evaluar_checklist.sh
-```
+> **Salida esperada:** Si un PR toca únicamente `apps/web/index.html`, `test_web` corre, `test_api` queda `Skipped` y `merge_gate` termina en verde (`exit 0`) desbloqueando el merge; si `test_web` falla, `merge_gate` devuelve `exit 1` bloqueando el PR.
 
-```text
-preguntas respondidas: 3
-respuestas ancladas a una decisión: true
-```
+> **Trampa común:** Hacer `actions/checkout@v4` sin `fetch-depth: 0` (por defecto baja solo `1` commit superficial) y correr `git diff origin/main...HEAD`: el comando fallará con `fatal: no merge base` porque no tiene el historial común entre ambas ramas.
 
-> **Trampa común:** Redactar justificaciones vagas de arquitectura ("usamos GitOps porque es buena práctica") sin indicar dónde viven las credenciales, qué recurso almacena el estado o qué umbral concreto dispara el rollback.
+> **Si algo falla:**
+> - **En un PR que modifica archivos dentro de `packages/shared/`, no corre `test_api`:** Revisa que incluiste la carpeta compartida en la expresión `grep` o en la definición del filtro de cada servicio consumidor.
+
+> **Dudas frecuentes:**
+> - *¿Qué ocurre cuando un monorepo escala a cientos de paquetes con dependencias internas complejas?* Herramientas especializadas como **Turborepo**, **Nx** o **Bazel** calculan el grafo de dependencias automáticamente y comparten caché remota de builds entre el equipo y CI.
 
 #### Ejercicio verificable 3
-Según `evaluar_checklist.sh`, ¿por qué rechazaría el evaluador la respuesta `"GitOps es usar Git como fuente de verdad para desplegar"` en la sección `## 2. GitOps y credenciales`?
+Si usas `git diff origin/main...HEAD` en GitHub Actions para detectar qué carpetas de un monorepo cambiaron en un PR, ¿qué parámetro debes pasar a `actions/checkout` para descargar el historial necesario y evitar `no merge base`?
 
-**Respuesta esperada:** Porque tiene menos de 12 palabras, coincide con la frase genérica prohibida `es usar git como fuente de verdad` y no nombra ninguna decisión técnica o artefacto concreto (`operador`, `runner`, etc.).
-
+**Respuesta esperada:** fetch-depth: 0
 </details>
+
+## Construcción guiada del capítulo
+
+### Comprueba lo construido
+
+Cierra el módulo verificando tus diseños multi-plataforma:
+1. Comprueba tu Composite Action con `shell: bash` y el Reusable Workflow invocado vía `workflow_call`.
+2. Revisa tu `.gitlab-ci.yml` confirmando el uso de `needs:` (DAG), `rules:` y caché dentro de `$CI_PROJECT_DIR`.
+3. Verifica en tu workflow de monorepo el uso de `fetch-depth: 0` y el job agregador `merge_gate` con `if: always()`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Arquitectura DRY de workflows reutilizables, DAG en GitLab CI y filtros de monorepo* en `~/labs/cicd/m2`. En el [Módulo 3: QA, Newman y Jenkins](/curso/cicd/3) tomarás exactamente esta base para construir **Pruebas automatizadas de API y pipelines en Jenkins**.

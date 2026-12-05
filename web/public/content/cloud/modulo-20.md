@@ -1,462 +1,41 @@
-# Módulo 20: Cómputo elástico con EC2 y Auto Scaling
+# Módulo 20: Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado
+
+
+> **De dónde venimos:** En el [Módulo 19: Cognito / Auth](/curso/cloud/19) cerraste *API REST protegida con Cognito Authorizer donde solo usuarios autenticados pueden crear tareas*. Ahora abres `~/labs/cloud/m20` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado**.
 
 ## Aprende construyendo
 
-### Tema 1: El modelo de ejecución de EC2 — instancias que son contenedores Docker reales · Avanzado · 30 min
+
+### Tema 1: Streams vs colas · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+Al finalizar este tema podrás: transmitir la ubicación GPS real de un conductor de RutaFlow por un stream de Kinesis para que múltiples consumidores independientes la lean a su propio ritmo, distinguiendo cuándo usar un stream frente a una cola SQS. Prerrequisitos: Módulo 4 completo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Un sistema de rastreo GPS envía las coordenadas de 2,000 conductores por una cola SQS. En cuanto el servicio del mapa en vivo lee y borra un mensaje, el evento desaparece: cuando el equipo de analítica o el detector de desvíos intenta consumir esas mismas coordenadas, ya no existen; y si un consumidor cae 10 minutos, no puede rebobinar ni recuperar las lecturas recientes. Con un stream (AWS Kinesis Data Streams, Apache Kafka o Google Cloud Pub/Sub con retención), cada evento permanece durante el periodo de retención para ser leído por múltiples aplicaciones de forma independiente y en orden por clave de partición.
 
-- Lanzar, detener y terminar instancias EC2 en Floci verificando su correspondencia directa con contenedores Docker reales.
-- Interpretar el ciclo de vida de una instancia (`pending`, `running`, `stopping`, `stopped`, `shutting_down`, `terminated`) y su traducción a comandos Docker.
-- Auditar el estado de tus instancias desde AWS CLI y correlacionarlo con `docker ps` y `docker ps -a`.
-
-Prerrequisitos: Docker y Node.js; verifica `node --version`.
-
-> **Problema real:** Un equipo de plataforma automatiza el apagado nocturno de entornos de staging usando `TerminateInstances` por error en lugar de `StopInstances`. Al día siguiente, los volúmenes efímeros y la configuración instalada en las instancias desaparecen por completo, dejando sin entorno de pruebas a todo el sprint.
-
-> **Modelo mental:** En Floci, una instancia EC2 no es un registro ficticio en memoria: cada `RunInstances` crea y arranca un contenedor Docker real cuyo ciclo de vida (`stop`, `start`, `rm -f`) se refleja 1:1 en los estados que reporta la API de EC2.
-
-#### CÓMO FUNCIONA
-```mermaid
-stateDiagram-v2
- [*] --> pending: RunInstances (docker create + start)
- pending --> running
- running --> stopping: StopInstances (docker stop)
- stopping --> stopped
- stopped --> pending: StartInstances (docker start)
- running --> shutting_down: TerminateInstances (docker rm -f)
- shutting_down --> terminated
- terminated --> [*]: consultable 1h, luego se elimina
-```
-
-1. **Arranque y detención reversibles:** `RunInstances` crea e inicia un contenedor Docker real pasando de `pending` a `running`; `StopInstances` lo detiene (`docker stop`) llevándolo a `stopping → stopped`, pero conserva su configuración y disco para poder reanudarlo con `StartInstances` (`docker start`).
-2. **Terminación definitiva:** `TerminateInstances` ejecuta `docker rm -f` y transiciona de `running` a `shutting_down → terminated`, destruyendo definitivamente la instancia y su estado efímero.
-3. **Ventana de consulta posterior:** Aunque ya no consume cómputo, la instancia `terminated` permanece consultable en el historial durante una hora antes de desaparecer, replicando el ciclo de vida oficial de AWS EC2.
-
-#### Glosario del tema
-
-- **Instancia EC2:** Unidad de cómputo virtual bajo demanda que en Floci se materializa como un contenedor Docker real gestionado por la API de EC2.
-- **Estado `stopped` vs `terminated`:** `stopped` detiene el contenedor conservándolo en disco para reiniciarlo con `StartInstances`, mientras que `terminated` ejecuta `docker rm -f` y destruye el contenedor de forma irreversible.
-- **Periodo de retención de metadatos:** Ventana aproximada de 1 hora durante la cual una instancia `terminated` sigue siendo consultable en `DescribeInstances` antes de desaparecer del listado.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-# archivo: src/labs/modulo-21/tema-1-ciclo-de-vida.sh — ejecutar con: bash tema-1-ciclo-de-vida.sh
-ID=$(aws ec2 run-instances --image-id ami-amazonlinux2023 --instance-type t2.micro \
-  --query 'Instances[0].InstanceId' --output text)
-docker ps | grep "$ID"          # contenedor real, estado "Up"
-aws ec2 stop-instances --instance-ids "$ID"
-sleep 3
-docker ps -a | grep "$ID"       # mismo contenedor, ahora "Exited"
-```
-
-```bash
-mkdir ejemplo-ec2 && cd ejemplo-ec2
-# pega aquí el contenido de tema-1-ciclo-de-vida.sh y guárdalo
-bash tema-1-ciclo-de-vida.sh
-aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceId,State.Name]' --output text
-```
-
-> **Trampa común:** Ejecutar `docker ps` sin `-a` después de `stop-instances` y asumir que la instancia se borró. Al detenerla, el contenedor pasa a estado `Exited` y solo aparece con `docker ps -a`; únicamente `terminate-instances` lo elimina del host.
-
-#### Ejercicio verificable 1
-
-Si ejecutas `aws ec2 stop-instances` sobre una instancia activa y luego `aws ec2 terminate-instances` sobre otra, ¿qué diferencia verás al correr `docker ps -a` y qué operación permite recuperar la instancia?
-
-**Respuesta esperada:** La instancia detenida con `stop-instances` sigue listada en `docker ps -a` en estado `Exited` y puede reactivarse con `aws ec2 start-instances`; la instancia terminada con `terminate-instances` fue eliminada con `docker rm -f`, ya no existe en `docker ps -a` y no puede reiniciarse.
-
-</details>
-
-### Tema 2: AMIs, grupos de seguridad y claves SSH · Avanzado · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Crear un grupo de seguridad con reglas de entrada TCP y comprender qué parte se valida en Floci frente a AWS real.
-- Importar tu clave pública SSH real con `ImportKeyPair` para que Floci la inyecte en `/root/.ssh/authorized_keys`.
-- Explicar cómo Floci mapea identificadores AMI conocidos y desconocidos hacia imágenes Docker reales.
-
-Prerrequisitos: Tema 1 de este módulo.
-
-> **Problema real:** Un desarrollador prueba un despliegue local en Floci con un grupo de seguridad sin regla de entrada al puerto 8080; en local la API responde igual porque Docker enruta por su red puente, pero al subir la misma plantilla a AWS producción todos los clientes reciben timeout.
-
-> **Modelo mental:** La AMI elige la imagen base del contenedor, la clave SSH importada (`ImportKeyPair`) sí se inyecta físicamente en el contenedor para acceso real, y el Security Group funciona en Floci como catálogo declarativo de plano de control que solo aplica filtrado de paquetes en AWS real.
-
-#### LA ANALOGÍA
-La AMI es el molde de la instancia; el security group es la portería que declara qué tráfico debería entrar; la key pair es la llave real para entrar por SSH.
-
-**Conceptos clave:** mapeo de AMI a imagen Docker, `CreateSecurityGroup`, `ImportKeyPair`, inyección de clave pública.
-
-**Practícalo tú:**
-
-```bash
-
-# archivo: src/labs/modulo-21/tema-2-security-group-y-clave.sh — ejecutar con: bash tema-2-security-group-y-clave.sh
-GROUP_ID=$(aws ec2 create-security-group \
-  --group-name demo-nodo --description "SG del primer nodo demo" \
-  --query 'GroupId' --output text)
-aws ec2 authorize-security-group-ingress --group-id "$GROUP_ID" --protocol tcp --port 22 --cidr 0.0.0.0/0
-aws ec2 import-key-pair --key-name demo-key --public-key-material fileb://~/.ssh/id_rsa.pub
-```
-
-`--group-name` nombra el grupo de seguridad al crearlo; el ID que devuelve ese comando es lo que después identifica con `--group-id` en el comando de `authorize-security-group-ingress`. Ese comando abre una regla de entrada: `--protocol` y `--port` (acá, TCP puerto 22, el de SSH) definen qué tráfico permitir, y `--cidr` es el rango de IPs de origen autorizado (`0.0.0.0/0` significa "cualquier IP", sin restricción). `--key-name` nombra el par de claves al importarlo; `--public-key-material` es el contenido de tu clave pública SSH real (`fileb://` la lee como archivo binario). En resumen: `--group-name` es la bandera que nombra el grupo al crearlo, y `--group-id` es la bandera que lo identifica en comandos posteriores.
-
-**Resultado esperado:** `create-security-group` devuelve un `GroupId`; `import-key-pair` devuelve un `KeyFingerprint`. Ambos quedan guardados y consultables — pero, como leíste arriba, el `GroupId` no bloquea ni permite tráfico real: la regla vive en el registro de Floci, no en la red puente de Docker.
-
-**Modifica esto:** ejecuta `aws ec2 describe-security-groups --group-ids $GROUP_ID` y confirma que la regla de entrada al puerto 22 aparece en la respuesta aunque, como acabas de leer, no se aplique de verdad.
-
-**Cuándo no usarlo:** no valides reglas de firewall de producción contra este grupo de seguridad; esa prueba solo es válida contra AWS real.
-
-**Cómo crece tu proyecto:** `demo-nodo` y `demo-key` son el grupo y la clave que usarás para lanzar y conectarte por SSH al primer nodo de cómputo de reparto del proyecto integrador.
-
-Floci resuelve identificadores de AMI en imágenes Docker reales mediante una tabla de mapeo incorporada: `ami-amazonlinux2023` apunta a `public.ecr.aws/amazonlinux/amazonlinux:2023`, `ami-ubuntu2204` a `public.ecr.aws/docker/library/ubuntu:22.04`, y así con Debian y Alpine. Cualquier ID de AMI que no reconozca —incluyendo IDs reales de AWS como `ami-0abc12345678`— cae por defecto en Amazon Linux 2023, así que scripts existentes que referencian AMIs reales siguen funcionando sin modificación.
-
-Los grupos de seguridad se crean, almacenan y devuelven correctamente vía `CreateSecurityGroup` y `AuthorizeSecurityGroupIngress`, pero **no se aplican a nivel de red**: es la red puente de Docker la que maneja el enrutamiento real, no las reglas de tu grupo de seguridad. Esto es importante para no asumir aislamiento de red que en Floci no existe. Donde sí hay comportamiento real es en las claves SSH: `CreateKeyPair` genera un PEM ficticio que no sirve para SSH real, pero `ImportKeyPair` acepta una clave pública tuya de verdad, y Floci la copia dentro del contenedor en `/root/.ssh/authorized_keys` al arrancar, exponiendo el puerto 22 del contenedor en un puerto del host (rango por defecto 2200–2299).
-
-**Analogía:** el mapeo de AMI a imagen Docker es como pedir "una copia de Ubuntu 22.04" en un catálogo y que siempre te entreguen exactamente esa versión, sin importar qué código de catálogo internacional escribas si no lo reconocen: por defecto te dan la opción más segura y común.
-
-**¿Por qué es importante?** Saber que los grupos de seguridad no filtran tráfico realmente en Floci evita que confundas "mi laboratorio funcionó a pesar de reglas restrictivas" con "mis reglas de seguridad son correctas": esa validación real solo la obtienes contra AWS de verdad.
-
-#### Glosario del tema
-
-- **AMI (Amazon Machine Image):** Plantilla del sistema operativo y software base de una instancia; en Floci se resuelve contra una tabla de imágenes Docker con respaldo por defecto en Amazon Linux 2023.
-- **Security Group:** Firewall virtual con estado asociado a instancias EC2 que declara reglas de tráfico entrante y saliente; en Floci se persiste en el plano de control sin filtrado real de paquetes.
-- **Key Pair (`ImportKeyPair`):** Par de claves criptográficas SSH cuya clave pública se inyecta en `/root/.ssh/authorized_keys` del contenedor al arrancar.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-# archivo: src/labs/modulo-21/tema-2-security-group-y-clave.sh — ejecutar con: bash tema-2-security-group-y-clave.sh
-GROUP_ID=$(aws ec2 create-security-group \
-  --group-name demo-nodo --description "SG del primer nodo demo" \
-  --query 'GroupId' --output text)
-aws ec2 authorize-security-group-ingress --group-id "$GROUP_ID" --protocol tcp --port 22 --cidr 0.0.0.0/0
-aws ec2 import-key-pair --key-name demo-key --public-key-material fileb://~/.ssh/id_rsa.pub
-```
-
-```bash
-GROUP_ID=$(aws ec2 create-security-group --group-name demo-nodo --description "SG del primer nodo demo" --query 'GroupId' --output text)
-aws ec2 authorize-security-group-ingress --group-id "$GROUP_ID" --protocol tcp --port 22 --cidr 0.0.0.0/0
-aws ec2 import-key-pair --key-name demo-key --public-key-material fileb://~/.ssh/id_rsa.pub
-```
-
-> **Trampa común:** Usar `aws ec2 create-key-pair` en lugar de `import-key-pair` esperando conectarse por SSH real al contenedor, o pasar `--public-key-material` con `file://` en vez de `fileb://`, lo que provoca errores de codificación en AWS CLI v2.
-
-#### Ejercicio verificable 2
-
-¿Por qué un script de automatización que pide `ami-0abc12345678` sigue arrancando en Floci sin error, y por qué debes usar `import-key-pair` en lugar de `create-key-pair` si necesitas iniciar sesión SSH real?
-
-**Respuesta esperada:** Floci mapea cualquier ID de AMI no reconocido a su imagen por defecto de Amazon Linux 2023, evitando que scripts pensados para AWS fallen; además, `create-key-pair` genera un PEM ficticio que no autentica SSH real, mientras que `import-key-pair` inyecta tu clave pública real en `/root/.ssh/authorized_keys`.
-
-</details>
-
-### Tema 3: UserData e IMDS — arranque automatizado y credenciales por instancia · Avanzado · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Inicializar automáticamente una instancia EC2 al arrancar mediante un script en `--user-data`.
-- Solicitar un token de sesión IMDSv2 (`PUT /latest/api/token`) y consultar metadatos de la instancia con el encabezado `x-aws-ec2-metadata-token`.
-- Verificar que los logs de arranque no expongan secretos ni contraseñas en texto plano.
-
-Prerrequisitos: Docker y Node.js; verifica `node --version`.
-
-> **Problema real:** Una aplicación web con vulnerabilidad SSRF permite a un atacante hacer peticiones `GET` arbitrarias al endpoint de metadatos IMDSv1 (`169.254.169.254`) y robar las credenciales temporales del rol IAM de la instancia sin necesidad de enviar encabezados personalizados.
-
-> **Modelo mental:** `UserData` es el guion de bienvenida que se ejecuta una sola vez al nacer el contenedor, e IMDSv2 es una ventanilla interna protegida por sesión: primero obtienes un token efímero con `PUT` y solo presentando ese token en un encabezado puedes leer identidad y credenciales de la instancia.
-
-#### Glosario del tema
-
-- **UserData:** Script o directiva de inicialización que EC2 entrega a la instancia durante el primer arranque para instalar paquetes, escribir archivos o levantar servicios sin intervención manual.
-- **IMDSv2 (Instance Metadata Service v2):** Protocolo orientado a sesión que exige un token temporal obtenido mediante `PUT` antes de consultar `/latest/meta-data/`, mitigando ataques SSRF simples.
-- **TTL del token IMDSv2:** Tiempo de vida en segundos (`x-aws-ec2-metadata-token-ttl-seconds`) durante el cual el token emitido sigue siendo válido para consultar metadatos.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-# archivo: src/labs/modulo-21/tema-3-userdata-imds.sh — ejecutar con: bash tema-3-userdata-imds.sh
-aws ec2 run-instances --image-id ami-amazonlinux2023 --instance-type t2.micro \
-  --user-data '#!/bin/bash
-echo "listo" > /tmp/listo.txt'
-# docker ps -lq = el contenedor creado más recientemente (el que acabas de lanzar)
-docker logs "$(docker ps -lq)" | grep listo
-
-TOKEN=$(curl -s -X PUT http://localhost:9169/latest/api/token -H "x-aws-ec2-metadata-token-ttl-seconds: 21600")
-curl -s -H "x-aws-ec2-metadata-token: $TOKEN" http://localhost:9169/latest/meta-data/instance-id
-```
-
-```bash
-mkdir ejemplo-bootstrap && cd ejemplo-bootstrap
-# pega aquí el contenido de tema-3-userdata-imds.sh y guárdalo
-bash tema-3-userdata-imds.sh
-docker logs "$(docker ps -lq)" | grep -ci 'secret\|password' || true
-```
-
-> **Trampa común:** Escribir contraseñas, tokens o claves de API directamente dentro del script de `--user-data`. Ese script queda legible por cualquiera con permiso `DescribeInstanceAttribute` y suele filtrarse en `docker logs` o en `cloud-init-output.log`.
-
-#### Ejercicio verificable 3
-
-¿Qué dos pasos HTTP exige IMDSv2 para leer `instance-id`, y por qué no debes incrustar credenciales de base de datos directamente en `--user-data`?
-
-**Respuesta esperada:** Primero requiere un `PUT` a `/latest/api/token` con el encabezado `x-aws-ec2-metadata-token-ttl-seconds` para obtener un token, y luego un `GET` a `/latest/meta-data/instance-id` enviando ese token en el encabezado `x-aws-ec2-metadata-token`. No deben incrustarse secretos en `--user-data` porque quedan expuestos en metadatos y logs de arranque en texto plano.
-
-</details>
-
-### Tema 4: Auto Scaling — configuraciones de lanzamiento y grupos · Avanzado · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Crear una configuración de lanzamiento (`CreateLaunchConfiguration`) con imagen, tipo de instancia, grupo de seguridad y clave SSH.
-- Declarar el Auto Scaling Group `demo-asg` con límites mínimo, máximo y capacidad deseada (`min-size`, `max-size`, `desired-capacity`).
-- Explicar cómo la integración entre Auto Scaling y los grupos objetivo ELB evita enviar tráfico a instancias terminadas.
-
-Prerrequisitos: Temas 2-3 de este módulo.
-
-> **Problema real:** Un servicio de despacho corre sobre una única instancia EC2 lanzada manualmente; cuando el host subyacente sufre un fallo de hardware a las 3:00 a. m., el servicio permanece caído hasta que un ingeniero de guardia crea otra instancia a mano.
-
-> **Modelo mental:** Separar la Launch Configuration (el molde inmutable de cada instancia) del Auto Scaling Group (el contrato de cuántas instancias `InService` deben existir entre un mínimo y un máximo) convierte la disponibilidad de la flota en una declaración que la plataforma mantiene sola.
-
-#### LA ANALOGÍA
-Un Auto Scaling Group es una flota con mínimo, máximo y capacidad deseada declarados: vos decís el resultado que querés, el grupo se encarga de los pasos para lograrlo.
-
-**Conceptos clave:** launch configuration, Auto Scaling Group, capacidad mínima/máxima/deseada, adjunto a grupos objetivo ELB.
-
-Una configuración de lanzamiento (`CreateLaunchConfiguration`) es una plantilla que describe qué instancia lanzar: imagen, tipo de instancia, clave SSH, grupos de seguridad y UserData. Un Auto Scaling Group (`CreateAutoScalingGroup`) referencia esa plantilla y define capacidad mínima, máxima y deseada, además de las zonas de disponibilidad donde debe distribuir instancias. A partir de ahí, el grupo se encarga de mantener el número de instancias `InService` alineado con la capacidad deseada — tú declaras el resultado que quieres, no los pasos para lograrlo.
-
-Los grupos de Auto Scaling se pueden adjuntar a grupos objetivo de un Application/Network Load Balancer (`AttachLoadBalancerTargetGroups`): cuando el reconciliador lanza una instancia nueva, la registra automáticamente en esos grupos objetivo como `InService`, y cuando termina una instancia, la da de baja del balanceador antes de eliminarla — evitando que el balanceador siga enviando tráfico a una instancia que ya no existe.
-
-**Analogía:** una configuración de lanzamiento es la receta de un plato; un Auto Scaling Group es el compromiso de un restaurante de "siempre tener entre 2 y 5 porciones de ese plato listas en la cocina, ajustando cuántas se cocinan según la demanda del momento".
-
-**¿Por qué es importante?** Separar la plantilla (qué lanzar) de la política de capacidad (cuántas y cuándo) es el mismo patrón declarativo que verás una y otra vez en infraestructura moderna — Kubernetes Deployments, ECS Services — y entenderlo aquí te da una base sólida para reconocerlo en cualquier plataforma.
-
-**Practícalo tú:**
-
-```bash
-
-# archivo: src/labs/modulo-21/tema-4-launch-config.sh — ejecutar con: bash tema-4-launch-config.sh
-aws autoscaling create-launch-configuration \
-  --launch-configuration-name demo-lc \
-  --image-id ami-amazonlinux2023 --instance-type t2.micro
-aws autoscaling create-auto-scaling-group \
-  --auto-scaling-group-name demo-asg \
-  --launch-configuration-name demo-lc \
-  --min-size 1 --max-size 3 --desired-capacity 1 \
-  --availability-zones us-east-1a
-```
-
-`--launch-configuration-name` nombra la plantilla (creada en el primer comando, referenciada en el segundo); `--auto-scaling-group-name` nombra el grupo; `--min-size`, `--max-size` y `--desired-capacity` son, respectivamente, el mínimo, el máximo y la cantidad que el grupo intenta mantener activa en todo momento; `--availability-zones` es en qué zonas físicas distribuir esas instancias. En resumen: `--launch-configuration-name` es la bandera que nombra la plantilla, `--auto-scaling-group-name` es la bandera que nombra el grupo, y `--min-size`/`--max-size`/`--desired-capacity` son las banderas que fijan el mínimo, el máximo y la capacidad deseada.
-
-**Resultado esperado:** ambos comandos terminan sin salida (éxito silencioso, igual que en AWS real); `aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names demo-asg` muestra el grupo con una instancia en `LifecycleState: InService` a los pocos segundos.
-
-**Modifica esto:** guarda la definición de la configuración de lanzamiento en `launch-config.json` y vuelve a crearla pasando `--cli-input-json file://launch-config.json` en vez de flags sueltos — así es como versionarías esta plantilla en un repositorio real.
-
-**Cuándo no usarlo:** las configuraciones de lanzamiento (launch configurations) están en modo de solo-mantenimiento en AWS real desde 2023; en un proyecto nuevo fuera de este curso usarías Launch Templates, no este recurso.
-
-**Cómo crece tu proyecto:** `demo-asg` es el grupo que mantiene siempre disponible al menos un nodo de reparto activo para el proyecto integrador, incluso si uno falla.
-
-#### Glosario del tema
-
-- **Launch Configuration:** Plantilla inmutable que define AMI, tipo de instancia, grupos de seguridad, clave SSH y UserData para las instancias que crea un Auto Scaling Group.
-- **Auto Scaling Group (ASG):** Recurso declarativo que mantiene el número de instancias `InService` alineado con `DesiredCapacity` dentro de los límites `MinSize` y `MaxSize`.
-- **Target Group Attachment:** Enlace que registra automáticamente instancias nuevas en un balanceador de carga y las da de baja antes de terminarlas.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-# archivo: src/labs/modulo-21/tema-4-launch-config.sh — ejecutar con: bash tema-4-launch-config.sh
-aws autoscaling create-launch-configuration \
-  --launch-configuration-name demo-lc \
-  --image-id ami-amazonlinux2023 --instance-type t2.micro
-aws autoscaling create-auto-scaling-group \
-  --auto-scaling-group-name demo-asg \
-  --launch-configuration-name demo-lc \
-  --min-size 1 --max-size 3 --desired-capacity 1 \
-  --availability-zones us-east-1a
-```
-
-```bash
-aws autoscaling create-launch-configuration --launch-configuration-name demo-lc \
-  --image-id ami-amazonlinux2023 --instance-type t2.micro --security-groups demo-nodo --key-name demo-key
-aws autoscaling create-auto-scaling-group --auto-scaling-group-name demo-asg \
-  --launch-configuration-name demo-lc --min-size 1 --max-size 3 --desired-capacity 1 --availability-zones us-east-1a
-```
-
-> **Trampa común:** Intentar modificar en el sitio una Launch Configuration ya existente para cambiar la AMI o el `UserData`. Las Launch Configurations son inmutables: debes crear una nueva versión con otro nombre y actualizar el ASG para que apunte a ella (o usar Launch Templates en AWS moderno).
-
-#### Ejercicio verificable 4
-
-Si `demo-asg` tiene `--min-size 1 --max-size 3 --desired-capacity 1` y la única instancia activa muere inesperadamente, ¿qué hace el Auto Scaling Group y por qué conviene adjuntarlo a un Target Group de ELB?
-
-**Respuesta esperada:** El Auto Scaling Group detecta que hay 0 instancias `InService` frente a una capacidad deseada de 1 y lanza automáticamente una nueva instancia con `demo-lc`. Adjuntarlo al Target Group garantiza que el balanceador registre la instancia nueva y retire la fallida de la rotación sin intervención manual.
-
-</details>
-
-### Tema 5: El reconciliador de capacidad y las políticas de escalado · Avanzado · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Modificar `DesiredCapacity` en `demo-asg` y observar el ciclo de reconciliación cada 10 segundos en Floci.
-- Auditar eventos de scale-out y scale-in mediante `DescribeScalingActivities`.
-- Distinguir el rol de los lifecycle hooks y de las políticas basadas en métricas frente al ajuste manual de capacidad.
-
-Prerrequisitos: Tema 4 de este módulo.
-
-> **Problema real:** Durante un pico de pedidos de fin de semana, un equipo sube la capacidad deseada sin configurar un cooldown ni drenaje mediante lifecycle hooks; el grupo oscila agresivamente entre lanzar y terminar instancias, cortando trabajos de procesamiento en curso.
-
-> **Modelo mental:** El reconciliador es un bucle de control cerrado: cada 10 segundos mide el estado observado (`InService`) contra el estado deseado (`DesiredCapacity`) y ejecuta únicamente la diferencia —lanzar si faltan, drenar y terminar si sobran— registrando cada decisión en `DescribeScalingActivities`.
-
-#### LA ANALOGÍA
-El reconciliador compara, cada 10 segundos, cuántas instancias hay contra cuántas debería haber — como un encargado de turno que cuenta meseros y llama a alguien de guardia si faltan.
-
-**Conceptos clave:** reconciliador de capacidad, ciclo de 10 segundos, scale-out, scale-in, lifecycle hooks, políticas de escalado.
-
-Floci ejecuta en segundo plano un reconciliador de capacidad que corre cada 10 segundos: compara el número de instancias `InService` de cada grupo contra su `DesiredCapacity`. Si faltan instancias (scale-out), llama a `RunInstances` con la configuración de lanzamiento del grupo y las nuevas instancias pasan de `Pending` a `InService` en cuanto EC2 las reporta `running`, registrándose automáticamente en cualquier grupo objetivo ELB adjunto. Si sobran instancias (scale-in), selecciona instancias no protegidas contra reducción, las da de baja de los grupos objetivo y las termina. Cada evento de escalado queda registrado en el historial de actividad del grupo (`DescribeScalingActivities`), así que siempre puedes auditar cuándo y por qué cambió la capacidad.
-
-Los lifecycle hooks (`PutLifecycleHook`) te permiten insertar una pausa controlada durante el lanzamiento o la terminación de una instancia —por ejemplo, para ejecutar un script de configuración antes de marcarla `InService`— señalizando `CONTINUE` o `ABANDON` cuando termines. Las políticas de escalado (`PutScalingPolicy`) automatizan el ajuste de `DesiredCapacity` en respuesta a eventos, aunque en este curso vas a practicar el caso más simple: cambiarlo manualmente con `SetDesiredCapacity` y observar al reconciliador reaccionar.
-
-**Analogía:** el reconciliador de capacidad es como un encargado de turno que cada 10 segundos cuenta cuántos meseros hay trabajando, y si faltan llama a alguien de la lista de guardia; si sobran, envía a alguien a casa — sin que el gerente tenga que estar pendiente minuto a minuto.
-
-**¿Por qué es importante?** Este patrón de "reconciliación continua hacia un estado deseado" es el mismo principio detrás de Kubernetes, Terraform y casi toda la infraestructura declarativa moderna: aprenderlo aquí, con un ciclo de 10 segundos que puedes observar en vivo, es mucho más intuitivo que leerlo solo en teoría.
-
-**Practícalo tú:**
-
-```bash
-
-# archivo: src/labs/modulo-21/tema-5-reconciliador.sh — ejecutar con: bash tema-5-reconciliador.sh
-aws autoscaling set-desired-capacity --auto-scaling-group-name demo-asg --desired-capacity 3
-sleep 12
-aws autoscaling describe-scaling-activities --auto-scaling-group-name demo-asg
-```
-
-**Resultado esperado:** en los ~12 segundos de espera (más de un ciclo de reconciliación de 10 s), el reconciliador lanza 2 instancias adicionales; `describe-scaling-activities` muestra las actividades de lanzamiento hasta llegar a 3 instancias `InService`, sin que tú hayas llamado a `run-instances` manualmente.
-
-**Modifica esto:** vuelve a bajar `--desired-capacity` a 1 y observa en `describe-scaling-activities` cómo el reconciliador ahora termina instancias (scale-in) en vez de lanzarlas, hasta volver a 1 `InService`.
-
-**Cuándo no usarlo:** no uses `set-desired-capacity` manual como sustituto de una política de escalado real en producción; ahí querrías políticas dirigidas por métricas (`PutScalingPolicy`) que reaccionen solas a CPU o latencia, no un valor fijo que cambias a mano.
-
-**Cómo crece tu proyecto:** este es el mismo mecanismo que mantiene la flota de nodos de reparto al tamaño correcto durante picos de pedidos, sin intervención manual.
-
----
-
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Aumenta la demanda simulada de procesamiento y observa las decisiones de capacidad. Documenta umbral, enfriamiento y capacidad máxima; al bajar la carga, comprueba que las tareas en curso no se pierden.
-
-#### Glosario del tema
-
-- **Reconciliador de capacidad:** Proceso periódico (cada 10 s en Floci) que compara instancias `InService` contra `DesiredCapacity` y lanza o termina instancias hasta igualar ambos números.
-- **Scale-out / Scale-in:** Expansión horizontal añadiendo instancias cuando falta capacidad (`scale-out`) o contracción eliminando instancias no protegidas cuando sobra (`scale-in`).
-- **Lifecycle Hook:** Pausa controlada durante el lanzamiento o terminación que permite ejecutar inicialización o drenaje de tareas antes de continuar (`CONTINUE`) o abortar (`ABANDON`).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-# archivo: src/labs/modulo-21/tema-5-reconciliador.sh — ejecutar con: bash tema-5-reconciliador.sh
-aws autoscaling set-desired-capacity --auto-scaling-group-name demo-asg --desired-capacity 3
-sleep 12
-aws autoscaling describe-scaling-activities --auto-scaling-group-name demo-asg
-```
-
-```bash
-mkdir ejemplo && cd ejemplo && floci start
-```
-
-```bash
-aws autoscaling set-desired-capacity --auto-scaling-group-name demo-asg --desired-capacity 3
-sleep 12
-aws autoscaling describe-scaling-activities --auto-scaling-group-name demo-asg
-```
-
-> **Trampa común:** Pedir una capacidad deseada mayor a `MaxSize` (o menor a `MinSize`) esperando que el grupo amplíe los límites automáticamente, o consultar `describe-scaling-activities` al milisegundo siguiente sin esperar al menos un ciclo de 10 segundos del reconciliador.
-
-#### Ejercicio verificable 5
-
-Si `demo-asg` tiene `MinSize=1`, `MaxSize=3` y 1 instancia `InService`, ¿qué ocurre cuando ejecutas `set-desired-capacity --desired-capacity 3` y esperas 12 segundos, y qué ocurriría si pidieras `--desired-capacity 5`?
-
-**Respuesta esperada:** Con `--desired-capacity 3`, tras un ciclo de 10 segundos el reconciliador lanza 2 instancias adicionales hasta llegar a 3 `InService`, quedando constancia en `describe-scaling-activities`. Pedir `--desired-capacity 5` es rechazado porque supera `MaxSize=3`.
-
-</details>
-
-### Tema 6: VPC y redes — subredes, security groups y el flujo del tráfico · Avanzado · 30 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Crear una VPC con un bloque CIDR (`10.0.0.0/16`) y segmentarla en una subred pública y una subred privada.
-- Configurar un Security Group específico para base de datos que restrinja el puerto `5432` exclusivamente al rango interno de la VPC.
-- Justificar arquitectónicamente por qué los balanceadores viven en subredes públicas y las bases de datos en subredes privadas sin ruta directa a Internet.
-
-Prerrequisitos: Módulo 0 (fundamentos de redes: IP, puertos) y Floci corriendo.
-
-> **Problema real:** Un equipo despliega una base de datos PostgreSQL en una subred pública con IP pública y un Security Group abierto a `0.0.0.0/0` en el puerto `5432` para facilitar pruebas; en menos de una hora recibe miles de intentos automatizados de fuerza bruta desde Internet.
-
-> **Modelo mental:** Una VPC es tu edificio privado dividido en zonas de acceso: la subred pública es la recepción conectada a la calle por el Internet Gateway (donde va el balanceador), mientras que la subred privada es la bóveda interior donde viven la app y la base de datos, accesibles únicamente por pasillos autorizados mediante Security Groups.
+> **Modelo mental:** Una cola (SQS) es un buzón destructivo de trabajo pendiente (un mensaje -> un worker -> se borra). Un stream (Kinesis) es una cinta de registro inmutable (*append-only log*) dividida en **shards** (particiones de capacidad y ordenamiento): los productores publican con una `partition-key` (ej. `conductor-c891`) para garantizar orden cronológico por conductor dentro de un shard, y cada consumidor avanza su propio cursor (`ShardIterator` / checkpoint) sin borrar los datos para los demás lectores durante las 24 h–365 días de retención.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    I[Internet] --> IGW[Internet Gateway]
-    IGW --> PUB[Subred pública: Balanceador]
-    PUB --> PRIV[Subred privada: App + Base de datos]
-    PRIV -.sin ruta directa a internet.-> I
+    S["SQS: mensaje consumido por UN consumidor"] --> S1["eliminado de la cola"]
+    K["Kinesis/Kafka: registro persiste durante el retention period"] --> K1["múltiples consumidores leen independientemente, cada uno con su propio offset"]
 ```
 
-1. **Frontera pública controlada:** El tráfico de Internet entra a la VPC únicamente a través del `Internet Gateway` y llega a la subred pública donde vive el balanceador de carga, que expone solo los puertos estrictamente necesarios.
-2. **Aislamiento de la capa de datos y aplicación:** El balanceador reenvía las peticiones hacia la subred privada donde corren la aplicación y la base de datos, protegidas por *security groups* que solo aceptan conexiones desde el balanceador.
-3. **Sin ruta directa desde Internet:** La subred privada carece de ruta entrante directa hacia Internet, eliminando la exposición pública directa de puertos de base de datos o servidores internos.
+1. **Modelo de cola (SQS):** Cada mensaje se entrega a un único consumidor y desaparece de la cola al borrarse, porque está diseñado para repartir trabajo puntual entre workers.
+2. **Modelo de stream (Kinesis/Kafka):** Los registros permanecen inmutables en un log ordenado durante todo el *retention period*, sin borrarse cuando alguien los lee.
+3. **Lectura múltiple por offset:** Gracias a esa persistencia, varios sistemas independientes (analítica, auditoría, alertas) pueden leer el mismo flujo a su propio ritmo o rebobinar su *offset* para reprocesar eventos pasados.
+
+#### REGLA PRÁCTICA
+Si solo un consumidor debe procesar cada mensaje y luego puede descartarse, usa una cola (SQS). Si varios consumidores independientes necesitan leer el mismo evento (cada uno a su propio ritmo), usa un stream (Kinesis/Kafka).
 
 #### Glosario del tema
-
-- **VPC (Virtual Private Cloud):** Red virtual aislada en la nube con su propio espacio de direcciones IP privadas definido por un bloque CIDR (por ejemplo `10.0.0.0/16`).
-- **Subred pública vs privada:** Una subred pública tiene ruta hacia un Internet Gateway para exponer puntos de entrada como balanceadores; una subred privada carece de ruta entrante directa desde Internet.
-- **Bloque CIDR:** Notación (`IP/prefijo`, como `10.0.1.0/24`) que delimita el rango exacto de direcciones IP asignadas a una VPC, una subred o una regla de Security Group.
+- **Shard (Kinesis):** Unidad básica de capacidad y ordenamiento en Kinesis Data Streams (hasta 1 MB/s o 1,000 registros/s de entrada y 2 MB/s de salida por shard en modo provisionado).
+- **Partition Key:** Clave proporcionada por el productor (ej. `conductor-c891`) cuyo hash determina a qué shard va el registro, preservando el orden estricto de todos los eventos de esa entidad.
+- **Shard Iterator:** Puntero temporal que indica desde qué posición del shard leer (`TRIM_HORIZON` desde lo más antiguo retenido, `LATEST` desde lo nuevo, o `AT_SEQUENCE_NUMBER`).
 
 </details>
 
@@ -465,45 +44,154 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m20` · Archivo/entorno terminal en `~/labs/cloud/m20` · Estado previo: arrancas limpio en `~/labs/cloud/m20` tras completar la preparación inicial del capítulo · Ejecución: `aws kinesis create-stream --stream-name mi-stream --shard-count 2`.
+
+
+> **Trampa común:** Usar una `partition-key` constante o de muy baja cardinalidad (como `"todos"` o `"ruta-unica"`) cuando el stream tiene varios shards: todo el tráfico caerá en un único shard causando *hot partition* y errores `ProvisionedThroughputExceededException`, mientras los demás shards quedan ociosos. Además, usar `LATEST` al iniciar una prueba CLI después de haber ejecutado `put-record` devolverá cero registros; para leer eventos ya escritos, debes usar `TRIM_HORIZON`.
+
 ```bash
-# 1. Crear la VPC
-VPC=$(aws ec2 create-vpc --cidr-block 10.0.0.0/16 --query Vpc.VpcId --output text)
-# 2. Subred pública y subred privada
-aws ec2 create-subnet --vpc-id "$VPC" --cidr-block 10.0.1.0/24   # pública
-aws ec2 create-subnet --vpc-id "$VPC" --cidr-block 10.0.2.0/24   # privada
-# 3. Security group que solo permite entrada por el puerto 5432 (Postgres) desde la propia VPC
-SG=$(aws ec2 create-security-group --group-name db-sg --description "DB" --vpc-id "$VPC" --query GroupId --output text)
-aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 5432 --cidr 10.0.0.0/16
-aws ec2 describe-security-groups --group-ids "$SG"
+aws kinesis create-stream --stream-name mi-stream --shard-count 2
+aws kinesis put-record --stream-name mi-stream --partition-key user-001 --data $(echo -n "evento-1" | base64)
 ```
 
-> **Trampa común:** Abrir el puerto de base de datos (`5432`) con `--cidr 0.0.0.0/0` en vez de limitarlo al bloque CIDR de la VPC o al Security Group de la aplicación, o crear subredes con rangos CIDR superpuestos que AWS rechaza.
+```bash
+aws kinesis create-stream --stream-name rutaflow-ubicacion-conductores --shard-count 1
+aws kinesis put-record --stream-name rutaflow-ubicacion-conductores --partition-key conductor-c891 --data $(echo -n '{"conductorId":"c-891","lat":4.6097,"lon":-74.0817}' | base64)
+SHARD_ID=$(aws kinesis describe-stream --stream-name rutaflow-ubicacion-conductores --query 'StreamDescription.Shards[0].ShardId' --output text)
+ITERATOR=$(aws kinesis get-shard-iterator --stream-name rutaflow-ubicacion-conductores --shard-id "$SHARD_ID" --shard-iterator-type TRIM_HORIZON --query ShardIterator --output text)
+aws kinesis get-records --shard-iterator "$ITERATOR"
+```
 
-#### Ejercicio verificable 6
+#### Ejercicio verificable 1
+Publica dos registros en `rutaflow-ubicacion-conductores` usando dos `partition-key` distintas (`conductor-c891` y `conductor-c902`), obtén un nuevo `ShardIterator` con `--shard-iterator-type TRIM_HORIZON` y lee los registros dos veces seguidas (simulando dos consumidores independientes).
 
-En la arquitectura creada (`VPC 10.0.0.0/16`, subred pública `10.0.1.0/24`, subred privada `10.0.2.0/24` y `db-sg`), ¿qué tráfico permite la regla del puerto `5432` y por qué la base de datos no debe colocarse en `10.0.1.0/24`?
-
-**Respuesta esperada:** La regla de `db-sg` permite conexiones TCP al puerto `5432` únicamente desde direcciones internas dentro de `10.0.0.0/16`. La base de datos debe residir en la subred privada (`10.0.2.0/24`) para no tener ruta directa desde Internet ni exponerse fuera del perímetro de la VPC.
+**Respuesta esperada:** Ambas lecturas desde `TRIM_HORIZON` devuelven los dos eventos intactos con su `SequenceNumber` y `PartitionKey` originales (decodificando `Data` desde Base64 se recuperan los JSON de ambos conductores), comprobando que leer de un stream no elimina los registros para el segundo consumidor.
 
 </details>
 
-#### Laboratorio 21.1 — Lanzar una instancia EC2 y consultar IMDSv2
+### Tema 2: MSK (Kafka gestionado) y consumer groups · Avanzado · 45 min
 
-Crea un par de claves, lanza una instancia con `user-data` que expone una ruta `/health`, verifica que responde por `curl` y que solicita token IMDSv2 (sin IMDSv1 sin token):
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
 
-```bash
-KEY_ID=$(aws ec2 create-key-pair --key-name demo-ec2 --query 'KeyName' --output text)
-INST_ID=$(aws ec2 run-instances --image-id ami-12345678 --instance-type t3.micro --key-name "$KEY_ID" \
-  --metadata-options HttpTokens=required --query 'Instances[0].InstanceId' --output text)
-aws ec2 describe-instances --instance-ids "$INST_ID" --query 'Reservations[0].Instances[0].State.Name'
+#### Objetivos
+Al finalizar este tema podrás: modelar el mismo topic de ubicaciones del Tema 1 sobre Amazon MSK (Kafka gestionado), configurar particiones y coordinar dos **consumer groups** independientes (`mapa-en-vivo` y `alertas-desvio`) sin interferencia ni pérdida de paralelismo. Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Al crecer el volumen de eventos GPS, un único consumidor del servicio de mapas ya no alcanza a procesar los mensajes al ritmo al que llegan y su retraso (*consumer lag*) sube a varios minutos, mostrando conductores en ubicaciones viejas. Si simplemente levantas dos instancias del mismo consumidor sin consumer groups ni múltiples particiones, o bien ambas procesan los mismos mensajes duplicados o una instancia queda completamente ociosa sin recibir particiones.
+
+> **Modelo mental:** En Apache Kafka (y MSK / Azure Event Hubs for Kafka), un **Topic** se divide en **Particiones** que permiten paralelismo horizontal, y los lectores se organizan en **Consumer Groups**: (1) *dentro* de un mismo grupo (`mapa-en-vivo`), Kafka reparte las particiones equitativamente entre los consumidores activos (como máximo tantos consumidores activos como particiones tenga el topic); (2) *entre* grupos distintos (`mapa-en-vivo` vs `alertas-desvio`), cada grupo mantiene sus propios offsets independientes y recibe una copia lógica completa del stream sin bloquear ni retrasar al otro.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    T["Topic con 3 particiones"]
+    subgraph GA["Consumer Group A"]
+        C1["Consumidor 1 (partición 0)"]
+        C2["Consumidor 2 (partición 1,2)"]
+    end
+    subgraph GB["Consumer Group B (independiente)"]
+        C3["lee las mismas particiones con su propio offset, sin afectar al Group A"]
+    end
+    T --> GA
+    T --> GB
 ```
 
-#### Laboratorio 21.2 — Auto Scaling Group con capacidad deseada
+1. **Paralelismo dentro de un Consumer Group:** El topic se divide en 3 particiones; dentro del `Consumer Group A`, `Consumidor 1` procesa la partición `0` y `Consumidor 2` procesa las particiones `1` y `2`, repartiendo la carga sin procesar dos veces el mismo mensaje dentro del grupo.
+2. **Independencia entre grupos distintos:** `Consumer Group B` se suscribe al mismo topic y lee las mismas 3 particiones manteniendo su propio puntero (*offset*), sin avanzar ni retrasar lo que ve el `Group A`.
+3. **Regla de escalado:** Dentro de un mismo grupo no sirve agregar más consumidores que particiones (sobrarían inactivos), pero puedes sumar tantos *consumer groups* independientes como casos de uso necesiten los mismos eventos.
 
-Define una plantilla de lanzamiento y un Auto Scaling Group entre `min=1` y `max=3`, sube `desired-capacity` a `2` y verifica que se reconcilia el número exacto de instancias activas:
+#### Glosario del tema
+- **Consumer Group:** Conjunto de instancias consumidoras que comparten un `group.id` para repartirse las particiones de un topic y hacer seguimiento independiente de su progreso (offsets).
+- **Consumer Lag:** Diferencia entre el último offset producido en una partición (`LOG-END-OFFSET`) y el último offset confirmado por un consumer group (`CURRENT-OFFSET`).
+- **Rebalanceo de particiones:** Proceso automático mediante el cual Kafka reasigna particiones entre los miembros de un consumer group cuando un consumidor entra, cae o se escala.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m20` · Archivo/entorno terminal en `~/labs/cloud/m20` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m20` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+
+
+> **Trampa común:** Crear un topic con 1 sola partición (`--partitions 1`, el valor por defecto en muchos setups) y luego desplegar 4 réplicas del microservicio en el mismo consumer group esperando multiplicar por 4 el rendimiento: 3 de las 4 instancias permanecerán completamente inactivas porque una partición solo puede asignarse a un único consumidor dentro del mismo grupo. Otra trampa en AWS MSK real es olvidar configurar subredes privadas y Security Groups para el puerto `9092`/`9094` (TLS), dejando a los productores sin conectividad al bootstrap broker.
 
 ```bash
-aws autoscaling update-auto-scaling-group --auto-scaling-group-name rutaflow-asg --desired-capacity 2
-aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names rutaflow-asg \
-  --query 'AutoScalingGroups[0].Instances[].{Id:InstanceId,Estado:LifecycleState}'
+aws kafka create-cluster --cluster-name mi-kafka --broker-node-group-info '{"InstanceType":"kafka.m5.large", ...}' --number-of-broker-nodes 1 --kafka-version "3.5.1"
 ```
+
+```bash
+aws kafka create-cluster --cluster-name rutaflow-ubicacion-kafka \
+  --broker-node-group-info '{"InstanceType":"kafka.m5.large","ClientSubnets":["subnet-local"]}' \
+  --number-of-broker-nodes 1 --kafka-version "3.5.1"
+kafka-topics.sh --create --topic ubicacion-conductores --bootstrap-server localhost:9092
+kafka-console-consumer.sh --topic ubicacion-conductores --group mapa-en-vivo --bootstrap-server localhost:9092 --from-beginning --max-messages 1
+kafka-consumer-groups.sh --describe --group mapa-en-vivo --bootstrap-server localhost:9092
+```
+
+#### Ejercicio verificable 2
+Crea el topic `ubicacion-conductores` con `--partitions 3`, produce 3 mensajes con claves distintas y léeelos usando un segundo consumer group llamado `alertas-desvio`; luego inspecciona ambos grupos con `kafka-consumer-groups.sh --describe`.
+
+**Respuesta esperada:** La salida de `kafka-consumer-groups.sh --describe --group mapa-en-vivo` y `--group alertas-desvio` muestra columnas `TOPIC`, `PARTITION` (0, 1, 2), `CURRENT-OFFSET`, `LOG-END-OFFSET` y `LAG` independientes para cada grupo (`LAG = 0` tras consumir todos los mensajes), demostrando que el progreso de `alertas-desvio` no altera los offsets de `mapa-en-vivo`.
+
+</details>
+
+### Tema 3: Kinesis Data Streams vs Firehose, y GCP Managed Kafka · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás: decidir qué parte del flujo de ubicaciones de RutaFlow necesita Kinesis Data Streams (procesamiento en tiempo real) y cuál se resuelve con Amazon Data Firehose (entrega serverless a S3/warehouse sin consumidores propios), comparando además con alternativas gestionadas como Google Cloud Managed Service for Apache Kafka y Pub/Sub. Prerrequisitos: Tema 1 de este módulo.
+
+> **Problema real:** Un equipo mantiene un cluster ECS de trabajadores Python 24/7 leyendo Kinesis Data Streams únicamente para agrupar eventos JSON y volcarlos cada 5 minutos en un bucket S3 de histórico para analítica posterior. Pagan cómputo continuo, gestionan checkpoints en DynamoDB y sufren caídas cuando sube el volumen, cuando un delivery stream de Kinesis Data Firehose hace exactamente esa agrupación (buffering por tamaño/tiempo), compresión y escritura en S3 sin una sola línea de código consumidor ni servidores que administrar.
+
+> **Modelo mental:** La pregunta clave es **"¿necesito reaccionar en milisegundos con lógica propia o solo entregar datos a un almacén?"**: **Kinesis Data Streams** (o GCP Managed Kafka / Pub/Sub con suscriptores) te da control de lectura en tiempo real (< 1 s), múltiples consumidores con replay y procesamiento por código propio; **Kinesis Data Firehose** es un ducto totalmente gestionado (*zero-admin*) con entrega casi en tiempo real (buffer configurable de 60–900 s o 1–128 MB) directo a S3, Redshift, OpenSearch o Snowflake, opcionalmente transformando registros al vuelo con Lambda o convirtiendo a Parquet.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    A["Kinesis Data Streams"] --> A1["control fino, procesamiento personalizado en tiempo real"]
+    B["Kinesis Data Firehose"] --> B1["entrega automatizada gestionada hacia S3/warehouse, sin código de consumidor propio"]
+```
+
+1. **Kinesis Data Streams (control en tiempo real):** Exige definir capacidad o modo bajo demanda y escribir tu propio consumidor (Lambda, Flink o aplicación), a cambio de latencia de milisegundos, múltiples lectores simultáneos y lógica de negocio personalizada.
+2. **Kinesis Data Firehose (entrega gestionada sin código):** Recibe los eventos, los agrupa por tamaño o ventana de tiempo, opcionalmente los comprime o convierte a Parquet y los deposita automáticamente en S3 o un data warehouse sin mantener servidores ni consumers.
+3. **Criterio de elección:** Usa Streams cuando necesitas reaccionar en tiempo real con código propio, y Firehose cuando tu objetivo principal es ingestar datos masivos de forma confiable hacia analítica.
+
+#### REGLA PRÁCTICA
+Si solo necesitas entregar los datos a un destino fijo (S3, un warehouse) sin procesarlos tú mismo, usa Firehose y evita escribir un consumidor. Si necesitas lógica de procesamiento personalizada en tiempo real sobre cada registro, usa Kinesis Data Streams.
+
+#### Glosario del tema
+- **Amazon Data Firehose:** Servicio *serverless* de ingesta y entrega continua que agrupa, comprime o convierte datos en streaming y los deposita automáticamente en S3, Redshift u otros destinos analíticos sin código consumidor.
+- **Buffering Hints (Tamaño / Intervalo):** Parámetros de Firehose (`SizeInMBs` y `IntervalInSeconds`) que determinan cuánto acumula antes de escribir un archivo en S3; equilibra latencia de llegada frente a evitar miles de archivos diminutos.
+- **GCP Managed Service for Apache Kafka / Pub/Sub:** Equivalentes en Google Cloud para streaming gestionado compatible con Kafka o mensajería global pub/sub con suscripciones push/pull y entrega directa a BigQuery/Cloud Storage.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m20` · Archivo/entorno terminal en `~/labs/cloud/m20` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m20` · Ejecución: `aws s3 mb s3://rutaflow-ubicaciones-historico`.
+
+
+> **Trampa común:** Esperar visibilidad instantánea en S3 tras ejecutar `aws firehose put-record` y asumir que falló cuando el bucket aparece vacío a los 5 segundos: Firehose retiene los datos en memoria hasta alcanzar el umbral de buffer configurado (por defecto 5 MB o 300 segundos, mínimo 60 s en AWS real). Otra trampa frecuente es olvidar el rol IAM con permisos `s3:PutObject` y `s3:AbortMultipartUpload` sobre el bucket destino, haciendo que los registros queden atascados en el buffer y reintenten indefinidamente.
+
+```bash
+aws s3 mb s3://rutaflow-ubicaciones-historico
+aws firehose create-delivery-stream --delivery-stream-name ubicaciones-a-s3 \
+  --s3-destination-configuration RoleARN=arn:aws:iam::000000000000:role/firehose-role,BucketARN=arn:aws:s3:::rutaflow-ubicaciones-historico
+aws firehose put-record --delivery-stream-name ubicaciones-a-s3 --record Data=$(echo -n '{"conductorId":"c-891","lat":4.6097,"lon":-74.0817}' | base64)
+```
+
+#### Ejercicio verificable 3
+Envía tres ubicaciones distintas mediante `aws firehose put-record` hacia `ubicaciones-a-s3` y verifica en `s3://rutaflow-ubicaciones-historico/` que los archivos depositados aparecen sin haber escrito ni ejecutado ningún script consumidor. Además, redacta qué parte de RutaFlow (alertas de desvío en < 2 s vs archivo histórico en S3) va a Data Streams y cuál a Firehose.
+
+**Respuesta esperada:** `aws firehose put-record` devuelve un `RecordId` por cada evento enviado y `aws s3 ls s3://rutaflow-ubicaciones-historico/ --recursive` lista los objetos entregados automáticamente en S3. En la decisión arquitectónica: **alertas de desvío en < 2 s** requieren **Kinesis Data Streams** (procesamiento continuo propio y baja latencia), mientras el **respaldo histórico en S3/Athena** encaja en **Firehose** sin servidores consumidores.
+
+</details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pipeline de streaming que ingiere eventos de Kinesis, los procesa con Lambda y los almacena en S3* en `~/labs/cloud/m20`. En el [Módulo 21: Firehose y Pipes](/curso/cloud/21) tomarás exactamente esta base para construir **Streaming e integración avanzada — Firehose y EventBridge Pipes**.

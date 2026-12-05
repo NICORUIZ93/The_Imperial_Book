@@ -1,6 +1,8 @@
 # Módulo 7: Gestión de estado global
 
 
+> **De dónde venimos:** En el [Módulo 6: Data fetching](/curso/react/6) cerraste *Lista de datos con fetching, cache y mutaciones optimistas usando TanStack Query*. Ahora abres `~/labs/react/m7` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Gestión de estado global**.
+
 ## Aprende construyendo
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `mi-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
@@ -56,6 +58,9 @@ graph TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m7` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m7` tras completar la preparación inicial del capítulo · Ejecución: `npm install zustand`.
+
 
 ```jsx
 const useCarrito = create((set, get) => ({
@@ -150,6 +155,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m7` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m7` · Ejecución: `npm install @reduxjs/toolkit react-redux`.
+
 ```jsx
 const carritoSlice = createSlice({
   name: 'carrito',
@@ -248,6 +256,9 @@ Si el dato vive en un servidor remoto y necesita cache/revalidación (la lista d
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m7` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m7` · Ejecución: `npm install zustand`.
+
 ```
 Estado de servidor (API, cache, expiración) → TanStack Query
 Estado de cliente puro (modal abierto, tema) → Zustand / Context / useState local
@@ -361,6 +372,9 @@ stateDiagram-v2
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m7` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m7` · Ejecución: `npm install xstate @xstate/react`.
+
+
 ```jsx
 import { createMachine } from 'xstate';
 import { useMachine } from '@xstate/react';
@@ -433,3 +447,5 @@ En `maquinaConfirmacion`, si la aplicación acaba de cargar (`estado.value === '
 **Respuesta esperada:** `estado.value` permanece en `'inactivo'` porque ese estado solo declara la transición `CONFIRMAR: 'confirmando'` e ignora `EXITO` y `ERROR`; únicamente pulsar `CONFIRMAR` hace transicionar la máquina a `'confirmando'`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Store global propio (carrito de compras o similar) con Zustand* en `~/labs/react/m7`. En el [Módulo 8: TypeScript + React](/curso/react/8) tomarás exactamente esta base para construir **TypeScript con React**.

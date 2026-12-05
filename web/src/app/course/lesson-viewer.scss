@@ -459,6 +459,43 @@
 .lesson-markdown ::ng-deep .callout-engineering { border-left-color: $p; background: $pl; }
 .lesson-markdown ::ng-deep .callout-performance .callout-label,
 .lesson-markdown ::ng-deep .callout-engineering .callout-label { color: $p; }
+.lesson-markdown ::ng-deep .callout-origin {
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+  border-left: 4px solid $p;
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-subtle));
+}
+.lesson-markdown ::ng-deep .callout-origin .callout-label { color: $p; }
+.lesson-markdown ::ng-deep .callout-bridge-prev,
+.lesson-markdown ::ng-deep .callout-bridge-next {
+  border-left: 4px solid var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 7%, var(--bg-subtle));
+}
+.lesson-markdown ::ng-deep .callout-bridge-prev .callout-label,
+.lesson-markdown ::ng-deep .callout-bridge-next .callout-label { color: var(--accent-2); }
+
+.lesson-methodology-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin: 14px 0 10px;
+  padding: 10px 14px;
+  border: 1px solid $bd;
+  border-radius: $rr;
+  background: $bg2;
+  color: $i3;
+  font: 500 12px/1.45 $sans;
+}
+.lesson-methodology-strip strong { color: $ink; }
+.lesson-methodology-strip .methodology-dir {
+  padding: 3px 8px;
+  border: 1px solid $bd;
+  border-radius: $rs;
+  background: $wh;
+  color: $p;
+  font: 600 11.5px/1.3 $mono;
+}
 
 // Conceptos clave y pasos
 .lesson-markdown ::ng-deep .key-terms {
@@ -566,6 +603,16 @@
   padding-top: 24px;
   border-top: 1px dashed $bd2;
 }
+
+.lesson-markdown ::ng-deep .editorial-setup-block {
+  margin: 14px 0 22px;
+  padding: 16px 20px;
+  border: 1px solid $bd;
+  border-radius: $rr;
+  background: $bg2;
+}
+.lesson-markdown ::ng-deep .editorial-setup-block > *:first-child { margin-top: 0; }
+.lesson-markdown ::ng-deep .editorial-setup-block > *:last-child { margin-bottom: 0; }
 
 // Capas editoriales (respaldo si algún bloque legacy mantiene details)
 .lesson-markdown ::ng-deep .editorial-layer {

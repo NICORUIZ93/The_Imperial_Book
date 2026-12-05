@@ -458,188 +458,10 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Queries por rol, no por clase CSS",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 1,
-      "fragment": "tema-1-queries-por-rol-no-por-clase-css"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Mock Service Worker (MSW)",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 2,
-      "fragment": "tema-2-mock-service-worker-msw"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Testing de hooks personalizados",
-     "status": "actual",
-     "current": {
-      "module": "8",
-      "order": 3,
-      "fragment": "tema-3-testing-de-hooks-personalizados"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "9",
-   "kind": "current",
-   "title": null,
-   "topicCount": 7,
-   "topics": [
-    {
-     "title": "Medir antes de optimizar",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 1,
-      "fragment": "tema-1-medir-antes-de-optimizar"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "React.memo con criterio",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 2,
-      "fragment": "tema-2-react-memo-con-criterio"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Virtualización de listas largas",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 3,
-      "fragment": "tema-3-virtualizacion-de-listas-largas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "useTransition, useDeferredValue y Fiber",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 4,
-      "fragment": "tema-4-usetransition-usedeferredvalue-y-fiber"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Suspense y React.lazy: carga diferida de componentes y rutas",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 5,
-      "fragment": "tema-5-suspense-y-react-lazy-carga-diferida-de-componentes-y-rutas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "El hook use: leer una promesa con Suspense y un contexto de forma condicional",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 6,
-      "fragment": "tema-6-el-hook-use-leer-una-promesa-con-suspense-y-un-contexto-de-forma-condicional"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "React Compiler y las reglas de React: memoización automática",
-     "status": "actual",
-     "current": {
-      "module": "9",
-      "order": 7,
-      "fragment": "tema-7-react-compiler-y-las-reglas-de-react-memoizacion-automatica"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "10",
-   "kind": "current",
-   "title": null,
-   "topicCount": 4,
-   "topics": [
-    {
-     "title": "Server Components por defecto",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 1,
-      "fragment": "tema-1-server-components-por-defecto"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "use client para interactividad",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 2,
-      "fragment": "tema-2-use-client-para-interactividad"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Streaming con Suspense en el servidor",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 3,
-      "fragment": "tema-3-streaming-con-suspense-en-el-servidor"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Server Actions",
-     "status": "actual",
-     "current": {
-      "module": "10",
-      "order": 4,
-      "fragment": "tema-4-server-actions"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "11",
-   "kind": "current",
-   "title": null,
-   "topicCount": 3,
-   "topics": [
-    {
      "title": "Tipado de props y children",
      "status": "actual",
      "current": {
-      "module": "11",
+      "module": "8",
       "order": 1,
       "fragment": "tema-1-tipado-de-props-y-children"
      },
@@ -650,7 +472,7 @@
      "title": "Hooks genéricos",
      "status": "actual",
      "current": {
-      "module": "11",
+      "module": "8",
       "order": 2,
       "fragment": "tema-2-hooks-genericos"
      },
@@ -661,9 +483,187 @@
      "title": "Eventos tipados y componentes polimórficos",
      "status": "actual",
      "current": {
-      "module": "11",
+      "module": "8",
       "order": 3,
       "fragment": "tema-3-eventos-tipados-y-componentes-polimorficos"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Queries por rol, no por clase CSS",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 1,
+      "fragment": "tema-1-queries-por-rol-no-por-clase-css"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Mock Service Worker (MSW)",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 2,
+      "fragment": "tema-2-mock-service-worker-msw"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Testing de hooks personalizados",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 3,
+      "fragment": "tema-3-testing-de-hooks-personalizados"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Medir antes de optimizar",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 1,
+      "fragment": "tema-1-medir-antes-de-optimizar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "React.memo con criterio",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 2,
+      "fragment": "tema-2-react-memo-con-criterio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Virtualización de listas largas",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 3,
+      "fragment": "tema-3-virtualizacion-de-listas-largas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "useTransition, useDeferredValue y Fiber",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 4,
+      "fragment": "tema-4-usetransition-usedeferredvalue-y-fiber"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Suspense y React.lazy: carga diferida de componentes y rutas",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 5,
+      "fragment": "tema-5-suspense-y-react-lazy-carga-diferida-de-componentes-y-rutas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El hook use: leer una promesa con Suspense y un contexto de forma condicional",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 6,
+      "fragment": "tema-6-el-hook-use-leer-una-promesa-con-suspense-y-un-contexto-de-forma-condicional"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "React Compiler y las reglas de React: memoización automática",
+     "status": "actual",
+     "current": {
+      "module": "10",
+      "order": 7,
+      "fragment": "tema-7-react-compiler-y-las-reglas-de-react-memoizacion-automatica"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "kind": "current",
+   "title": null,
+   "topicCount": 4,
+   "topics": [
+    {
+     "title": "Server Components por defecto",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 1,
+      "fragment": "tema-1-server-components-por-defecto"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "use client para interactividad",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 2,
+      "fragment": "tema-2-use-client-para-interactividad"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Streaming con Suspense en el servidor",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 3,
+      "fragment": "tema-3-streaming-con-suspense-en-el-servidor"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Server Actions",
+     "status": "actual",
+     "current": {
+      "module": "11",
+      "order": 4,
+      "fragment": "tema-4-server-actions"
      },
      "sources": [],
      "courseSources": []
@@ -674,54 +674,13 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
-   "topics": [
-    {
-     "title": "Estructura del proyecto integrador",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 1,
-      "fragment": "tema-1-estructura-del-proyecto-integrador"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Integrando rutas, TanStack Query y Zustand",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 2,
-      "fragment": "tema-2-integrando-rutas-tanstack-query-y-zustand"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "useEnvios — hook dedicado con TanStack Query",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 3,
-      "fragment": "tema-3-useenvios-hook-dedicado-con-tanstack-query"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "13",
-   "kind": "current",
-   "title": null,
    "topicCount": 5,
    "topics": [
     {
      "title": "Diseñar estados de carga, error y recuperación",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 1,
       "fragment": "tema-1-disenar-estados-de-carga-error-y-recuperacion"
      },
@@ -732,7 +691,7 @@
      "title": "La composición visual debe conservar semántica y foco",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 2,
       "fragment": "tema-2-la-composicion-visual-debe-conservar-semantica-y-foco"
      },
@@ -743,7 +702,7 @@
      "title": "Cliente y servidor forman una sola frontera de seguridad",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 3,
       "fragment": "tema-3-cliente-y-servidor-forman-una-sola-frontera-de-seguridad"
      },
@@ -754,7 +713,7 @@
      "title": "Hidratación determinista, idioma y releases medibles",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 4,
       "fragment": "tema-4-hidratacion-determinista-idioma-y-releases-medibles"
      },
@@ -765,7 +724,7 @@
      "title": "Migrar a React 19: codemods, cambios que rompen y verificación",
      "status": "actual",
      "current": {
-      "module": "13",
+      "module": "12",
       "order": 5,
       "fragment": "tema-5-migrar-a-react-19-codemods-cambios-que-rompen-y-verificacion"
      },
@@ -775,7 +734,7 @@
    ]
   },
   {
-   "id": "14",
+   "id": "13",
    "kind": "current",
    "title": null,
    "topicCount": 4,
@@ -784,7 +743,7 @@
      "title": "Next.js ISR, Metadata y Proxy (antes Middleware)",
      "status": "actual",
      "current": {
-      "module": "14",
+      "module": "13",
       "order": 1,
       "fragment": "tema-1-next-js-isr-metadata-y-proxy-antes-middleware"
      },
@@ -795,7 +754,7 @@
      "title": "Optimización de imágenes y fuentes",
      "status": "actual",
      "current": {
-      "module": "14",
+      "module": "13",
       "order": 2,
       "fragment": "tema-2-optimizacion-de-imagenes-y-fuentes"
      },
@@ -806,7 +765,7 @@
      "title": "Accesibilidad y React Aria",
      "status": "actual",
      "current": {
-      "module": "14",
+      "module": "13",
       "order": 3,
       "fragment": "tema-3-accesibilidad-y-react-aria"
      },
@@ -817,9 +776,50 @@
      "title": "i18n, pluralización y RTL",
      "status": "actual",
      "current": {
-      "module": "14",
+      "module": "13",
       "order": 4,
       "fragment": "tema-4-i18n-pluralizacion-y-rtl"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Estructura del proyecto integrador",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 1,
+      "fragment": "tema-1-estructura-del-proyecto-integrador"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Integrando rutas, TanStack Query y Zustand",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 2,
+      "fragment": "tema-2-integrando-rutas-tanstack-query-y-zustand"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "useEnvios — hook dedicado con TanStack Query",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 3,
+      "fragment": "tema-3-useenvios-hook-dedicado-con-tanstack-query"
      },
      "sources": [],
      "courseSources": []

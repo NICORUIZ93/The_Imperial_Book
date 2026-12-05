@@ -1,2955 +1,2194 @@
-# Módulo 9: Catálogo de patrones de diseño
+# Módulo 9: Matemáticas discretas, lógica y probabilidad para software
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64, solo con la biblioteca estándar de Java. Todas las transcripciones son literales de esa ejecución, en la carpeta de práctica `/home/estudiante/labs/patrones` (tu `~/labs/patrones`). Los tiempos en milisegundos, los bytes medidos y las direcciones que Java imprime para los objetos (como `@7ee955a8`) cambian en tu equipo; los textos y los conteos no.
+**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64; para la prueba basada en
+propiedades, Gradle 8.14.3 con jqwik 1.9.2 y JUnit 5.13.4 (las bibliotecas se resolvieron desde una copia local de
+Maven Central). Todas las salidas se obtuvieron ejecutando el código mostrado ese día, en la carpeta de práctica
+`/home/estudiante/labs/discretas` (tu `~/labs/discretas`). Los resultados exactos (conteos, fracciones, tablas de verdad
+y simulaciones con semilla) deben coincidir con los tuyos. Los **milisegundos** del Tema 4 cambian en cada máquina y en
+cada ejecución: lo que se mantiene es la proporción entre ellos. Los comandos para Windows no se ejecutaron.
 
-## Apertura del módulo
+Las matemáticas de este módulo no son una colección de fórmulas para memorizar. Son un lenguaje para decir exactamente
+qué debe ocurrir, detectar contradicciones, justificar algoritmos y distinguir una mejora real de una coincidencia.
+Cada idea llega en tres formas: en español, en símbolos y en un programa de Java que la calcula o la comprueba.
 
+#### Objetivos del módulo
 Al terminar este módulo podrás:
-- reconocer en código de RutaFlow el problema que resuelve cada uno de ocho patrones de diseño;
-- transformar una versión «antes» con `if`, copias o referencias cruzadas en una versión con el patrón, sin cambiar el resultado correcto;
-- dibujar el diagrama de clases o de secuencia de cada patrón y explicar quién llama a quién;
-- demostrar con una ejecución real el fallo que el patrón evita;
-- justificar cuándo **no** usar un patrón y qué alternativa más simple elegir.
+- escribir reglas de negocio como proposiciones y especificaciones, y encontrar contraejemplos de forma automática;
+- operar con conjuntos, clasificar relaciones y demostrar por inducción una propiedad de un algoritmo;
+- contar casos con reglas de conteo, permutaciones y combinaciones sin tener que listarlos;
+- modelar dependencias como un grafo dirigido, detectar ciclos y obtener un orden topológico;
+- calcular probabilidades exactas, condicionales y esperanzas, y comprobarlas con una simulación reproducible;
+- medir con percentiles y comunicar una conclusión sin falsear su precisión.
 
-**Esquema del módulo:** Decorator (Tema 1), State (Tema 2), Template Method (Tema 3), Chain of Responsibility (Tema 4), Mediator (Tema 5), Memento (Tema 6), Visitor (Tema 7) y Flyweight (Tema 8). Cierra con el Proyecto 13, que los une en un núcleo de envíos.
+#### Esquema del módulo
+1. Lógica para especificar antes de programar.
+2. Conjuntos, relaciones, funciones e inducción.
+3. Conteo, grafos y estructuras conectadas.
+4. Probabilidad y evidencia para decisiones técnicas.
+5. Proyecto 9: cuaderno de propiedades, grafos y evidencia.
 
-**Qué necesitas saber antes:** clase, objeto, atributo, método, constructor y `this` (Módulo 1, Tema 6); herencia, `super`, sobrescritura con `@Override`, composición, clase abstracta, método abstracto, interfaz y polimorfismo (Módulo 1, Tema 7); excepción y record (Módulo 1, Tema 1); método y parámetro (Módulo 1, Tema 4); `List`, `Map`, `Set`, lambdas y objetos mutables (Módulo 2, Tema 1); pila (Módulo 2, Tema 2). Esas fichas no se repiten aquí: cada tema las enlaza.
+**Qué necesitas saber antes:** caso de prueba, `assert` y excepción (Módulo 1, Tema 1); condiciones y bucles
+(Módulo 1, Tema 3); métodos (Módulo 1, Tema 4); clases, records y enums (Módulo 1, Tema 6); `List`, `Map` y `Set`
+(Módulo 2, Tema 1); precondición, postcondición e invariante de ciclo (Módulo 2, Tema 3); complejidad, recursión y
+caso base (Módulo 2, Tema 4); grafos, lista de adyacencia y DFS (Módulo 2, Tema 7); proyectos Gradle con JUnit
+(Módulo 4, Tema 2); streams con `filter`, `map` y `toList` (Módulo 4, Tema 1).
 
-## Antes de empezar: cómo usar este catálogo
+#### Cómo leer las fórmulas de este módulo
+Las fórmulas son abreviaturas de frases. Cada símbolo se explica la primera vez que aparece. Esta tabla los reúne para
+que vuelvas a ella cuando lo necesites.
 
-Este módulo es la referencia de patrones del curso; el Módulo 7 (Tema 3) solo practica Repository y Adapter y remite aquí. Cada tema sigue el mismo recorrido: un **antes** con el problema real en código de RutaFlow, ejecutado; un **después** con el patrón, ejecutado con la misma entrada; un diagrama; y un apartado **Cuándo no usarlo**.
+| Símbolo | Se lee | En Java | Tema |
+|---|---|---|---|
+| ¬p | «no p» | `!p` | 1 |
+| p ∧ q | «p y q» | `p && q` | 1 |
+| p ∨ q | «p o q» (o las dos) | `p \|\| q` | 1 |
+| p → q | «si p, entonces q» | `!p \|\| q` | 1 |
+| p ↔ q | «p si y solo si q» | `p == q` (con `boolean`) | 1 |
+| ∀x | «para todo x» | `stream().allMatch(...)` | 1 |
+| ∃x | «existe al menos un x» | `stream().anyMatch(...)` | 1 |
+| x ∈ A | «x pertenece a A» | `A.contains(x)` | 2 |
+| A ⊆ B | «A es subconjunto de B» | `B.containsAll(A)` | 2 |
+| A ∪ B, A ∩ B, A − B | unión, intersección, diferencia | `addAll`, `retainAll`, `removeAll` sobre una copia | 2 |
+| A × B | producto cartesiano | dos `for` anidados | 2 |
+| \|A\| | cardinal: cuántos elementos tiene A | `A.size()` | 2 |
+| Σ | suma de varios términos | `stream().mapToInt(...).sum()` | 2 |
+| n! | factorial de n | `factorial(n)`, escrito con `BigInteger` | 3 |
+| C(n, k) | combinaciones de n en k | `combinaciones(n, k)` | 3 |
+| P(A) | probabilidad del evento A | `Fraccion.de(casosA, casosTotal)` | 4 |
+| P(A \| B) | probabilidad de A dado B | `pAmbos.dividir(pB)` | 4 |
+| E[X] | esperanza (valor esperado) de X | suma de `x · P(x)` con `Fraccion` | 4 |
 
-No empieces eligiendo patrón. Identifica primero el problema, las fuerzas que tiran en direcciones distintas y la alternativa más simple. Un patrón innecesario agrega archivos, saltos y conceptos que alguien tendrá que leer.
 
-La alternativa simple que más vas a ver se llama **Strategy**: pasar un objeto o una función intercambiable. Ya la usaste con los avisos del Módulo 1, Tema 7, cuando `Envio` recibía un `AvisoConsola` o un `AvisoMemoria`.
-
-Prepara la carpeta una sola vez; todos los programas del módulo viven ahí y algunos usan clases de otros archivos de la misma carpeta:
-
-```bash
-mkdir -p ~/labs/patrones && cd ~/labs/patrones
-```
+> **De dónde venimos:** En el [Módulo 8: Ejecución y contenedores](/curso/foundations/8) cerraste *Inventario contenerizado con usuario no root, almacenamiento persistente, healthcheck, límites, apagado limpio, prueba concurrente y runbook operativo*. Ahora abres `~/labs/foundations/m9` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Matemáticas discretas, lógica y probabilidad para software**.
 
 ## Aprende construyendo
 
-### Tema 1: Decorator: agregar comportamiento sin heredar · Avanzado · 60 min
+
+### Tema 1: Lógica para especificar antes de programar · Avanzado · 70 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- explicar qué es un patrón de diseño y qué problema resuelve el patrón Decorator;
-- envolver un objeto con decoradores apilables y predecir cómo cambia el resultado al cambiar el orden;
-- distinguir el patrón Decorator, sobre objetos, de una envoltura de funciones con lambdas;
-- conservar el nombre de una operación envuelta, que una lambda no tiene.
+- traducir una regla escrita en español a proposiciones unidas por conectivos, en símbolos y en Java;
+- construir la tabla de verdad de una fórmula y decidir si dos fórmulas son equivalentes;
+- escribir la precondición, la postcondición y el invariante de una operación como implicaciones verificables;
+- encontrar un contraejemplo revisando todos los casos de un dominio pequeño y con jqwik.
 
-**Conceptos clave:** patrón de diseño, Decorator, envoltura de función, interfaz funcional, nombre de una lambda
-
-Ya los conoces y no se repiten: *clase*, *objeto*, *método* y *constructor* (Módulo 1, Tema 6); *herencia*,
-*sobrescritura*, `super`, *interfaz* y *composición* (Módulo 1, Tema 7); *método* y *lambda* (Módulos 1 y 2).
+**Conceptos clave:** proposición, conectivo lógico, tabla de verdad, implicación, equivalencia lógica, cuantificador, contraejemplo, invariante, prueba basada en propiedades
 
 #### El problema
-RutaFlow avisa a sus clientes cuándo sale cada paquete. Unos clientes quieren el aviso firmado, otros en mayúsculas,
-otros recortado para SMS, y algunos todo a la vez. Si cada combinación es una subclase, cada extra nuevo duplica el
-número de clases. ¿Cómo agregas comportamiento a un objeto, en cualquier combinación, sin crear una clase por mezcla?
+La bodega de RutaFlow tiene una regla escrita en un correo: «no se puede retirar más de lo que hay». Dos personas la
+programan. Una revisa que haya stock; la otra, que el stock alcance para el pedido. Las dos dicen «funciona» porque
+probaron un par de casos. ¿Cómo escribes la regla para que una máquina decida quién tiene razón, y cómo encuentras el
+caso exacto que la rompe?
+
+Este tema usa lo que ya conoces: **precondición** y **postcondición** tienen su ficha en el Módulo 2, Tema 3;
+**assert** y **caso de prueba**, en el Módulo 1, Tema 1. Aquí no se redefinen.
 
 #### Glosario del tema
 
-**patrón de diseño**
-- **Definición técnica:** solución con nombre a un problema de diseño que se repite, descrita por su estructura de clases, sus colaboraciones y sus consecuencias.
-- **En palabras sencillas:** una receta probada para organizar clases cuando aparece un problema conocido; el nombre permite hablar de ella en una frase.
-- **Dónde se rompe la comparación:** una receta se sigue al pie de la letra; un patrón se adapta al lenguaje y al problema, y a veces la mejor decisión es no usarlo.
-- **Ejemplo:** «usa un Decorator para la firma» le dice a otra persona qué clases esperar sin dibujarlas.
-- **Error típico:** buscar dónde meter un patrón antes de tener el problema que resuelve.
+**proposición**
+- **Definición técnica:** enunciado que, en un contexto dado, es verdadero o falso, sin ambigüedad. Su valor de verdad se representa con `true` o `false`.
+- **En palabras sencillas:** una frase a la que puedes contestar «es cierto» o «no es cierto».
+- **Dónde se rompe la comparación:** «el stock está bajo» suena a proposición, pero no lo es hasta que defines «bajo»; `stock < 10` sí lo es.
+- **Ejemplo:** \(p\): «la cantidad pedida no supera el stock». En Java, `cantidad <= stock` produce `true` o `false`.
+- **Error típico:** tratar una pregunta o una orden («¿hay stock?», «retira 3») como proposición: no tienen valor de verdad.
 
-**Decorator**
-- **Definición técnica:** patrón estructural en el que un objeto envoltorio implementa la misma interfaz que el objeto que envuelve, le delega la llamada y agrega trabajo antes o después.
-- **En palabras sencillas:** como meter un regalo en varias bolsas: cada bolsa agrega algo, pero por fuera sigue siendo «algo que se entrega».
-- **Dónde se rompe la comparación:** las bolsas no cambian el regalo; un decorador sí puede cambiar los datos que pasan, como el mensaje en mayúsculas.
-- **Ejemplo:** `new ConFirma(new EnMayusculas(new Basico()))` responde a `enviar` igual que cualquier `Notificador`.
-- **Error típico:** olvidar delegar: si `ConFirma.enviar` no llama a `envuelto.enviar`, el aviso original se pierde.
+**conectivo lógico**
+- **Definición técnica:** operador que forma una proposición compuesta a partir de otras: negación \(\neg p\), conjunción \(p \land q\) y disyunción \(p \lor q\). En Java son `!`, `&&` y `||`.
+- **En palabras sencillas:** las palabras «no», «y» y «o» del español, pero con un significado fijo que no depende del tono.
+- **Dónde se rompe la comparación:** el «o» lógico es inclusivo: \(p \lor q\) es verdadera también cuando las dos lo son. En español, «café o té» suele excluir una opción.
+- **Ejemplo:** `stock > 0 && cantidad <= stock` une dos proposiciones con «y».
+- **Error típico:** escribir `estado.equals("creado") || "asignado"`, como se diría en voz alta. Java no compila: `error: bad operand types for binary operator '||'`. Cada lado debe ser una proposición: `estado.equals("creado") || estado.equals("asignado")`.
 
-**envoltura de función**
-- **Definición técnica:** método que recibe una función (por ejemplo, un `IntUnaryOperator`) y devuelve otra función del mismo tipo que llama a la original y agrega trabajo antes o después.
-- **En palabras sencillas:** un envoltorio para funciones: la llamas igual que antes y por dentro hace algo extra, como medir el tiempo.
-- **Dónde se rompe la comparación:** es la misma idea del patrón Decorator, pero sobre una sola función y no sobre un objeto con varios métodos.
-- **Ejemplo:** `cronometrado("calcularTarifa", this::calcularTarifa)` devuelve una función que calcula la tarifa e imprime cuánto tardó.
-- **Error típico:** olvidar el `return resultado` dentro de la lambda de la envoltura: el programa no compila.
+**tabla de verdad**
+- **Definición técnica:** tabla que lista todas las combinaciones de valores de las proposiciones simples y el valor de la fórmula en cada una. Con \(n\) proposiciones tiene \(2^n\) filas.
+- **En palabras sencillas:** probar la fórmula con todas las entradas posibles, sin saltarte ninguna.
+- **Dónde se rompe la comparación:** solo es práctica con pocas proposiciones: con 30 tendría más de mil millones de filas.
+- **Ejemplo:** con \(p\) y \(q\) hay \(2^2 = 4\) filas: verdadero-verdadero, verdadero-falso, falso-verdadero y falso-falso.
+- **Error típico:** escribir las filas a mano y olvidar una; dos `for` anidados sobre `{true, false}` las generan todas.
 
-**interfaz funcional**
-- **Definición técnica:** interfaz con un solo método abstracto; una lambda o una referencia a método (`this::calcularTarifa`) puede ocupar su lugar. `IntUnaryOperator` recibe un `int` y devuelve un `int` con `applyAsInt`.
-- **En palabras sencillas:** el «enchufe» que dice qué forma debe tener una función para conectarse ahí.
-- **Dónde se rompe la comparación:** un enchufe acepta cualquier aparato; aquí el compilador revisa que los tipos de entrada y salida coincidan.
-- **Ejemplo:** `cronometrado` recibe un `IntUnaryOperator` y devuelve otro: por eso las envolturas se pueden apilar.
-- **Error típico:** escribir una envoltura para cada firma posible; antes revisa si alguna interfaz de `java.util.function` ya sirve.
+**implicación**
+- **Definición técnica:** conectivo \(p \to q\), «si \(p\), entonces \(q\)». Es falsa solo cuando \(p\) es verdadera y \(q\) es falsa; equivale a \(\neg p \lor q\). \(p\) se llama antecedente y \(q\), consecuente.
+- **En palabras sencillas:** una promesa: «si llueve, llevo paraguas». Solo la rompes si llueve y no lo llevas.
+- **Dónde se rompe la comparación:** en español, «si» sugiere causa. En lógica no: cuando \(p\) es falsa, \(p \to q\) es verdadera, pase lo que pase con \(q\).
+- **Ejemplo:** «si el retiro se acepta, el stock nuevo es mayor o igual que 0» se escribe `!aceptado || stockNuevo >= 0`.
+- **Error típico:** confundirla con su recíproca \(q \to p\). La tabla de verdad del Problema resuelto 1.1 muestra que no dicen lo mismo.
 
-**nombre de una lambda**
-- **Definición técnica:** una lambda no tiene nombre propio; su `toString()` muestra el nombre de una clase que genera la JVM, como `Cronometro$$Lambda/0x000000004715d800@1e802ef9`.
-- **En palabras sencillas:** la envoltura no trae etiqueta; si quieres saber qué función es, tienes que ponérsela tú.
-- **Dónde se rompe la comparación:** la etiqueta que le pongas (un `String` o un record) es solo información; no cambia lo que hace la función.
-- **Ejemplo:** el record `Operacion(String nombre, IntUnaryOperator funcion)` guarda la función junto a su nombre.
-- **Error típico:** imprimir la lambda en un registro esperando ver el nombre del método: sale un texto que nadie entiende.
+**equivalencia lógica**
+- **Definición técnica:** dos fórmulas son lógicamente equivalentes (\(\equiv\)) si tienen el mismo valor de verdad en todas las filas de su tabla.
+- **En palabras sencillas:** dos maneras distintas de decir exactamente lo mismo.
+- **Dónde se rompe la comparación:** coincidir en algunas filas no basta; una sola fila distinta las hace diferentes.
+- **Ejemplo:** la ley de De Morgan \(\neg(p \land q) \equiv \neg p \lor \neg q\) y la contrapositiva \(p \to q \equiv \neg q \to \neg p\).
+- **Error típico:** negar `a && b` como `!a && !b`. Lo correcto, por De Morgan, es `!a || !b`.
+
+**cuantificador**
+- **Definición técnica:** símbolo que indica para cuántos elementos de un dominio vale una propiedad: el universal \(\forall x\) («para todo \(x\)») y el existencial \(\exists x\) («existe al menos un \(x\)»). En Java se evalúan con `allMatch` y `anyMatch` de un stream.
+- **En palabras sencillas:** «todos cumplen» frente a «al menos uno cumple».
+- **Dónde se rompe la comparación:** `allMatch` y `anyMatch` recorren una colección finita; un \(\forall\) sobre todos los enteros no se puede revisar caso por caso.
+- **Ejemplo:** \(\forall s \in \{0, 1, \dots, 5\}: s \ge 0\) se escribe `IntStream.rangeClosed(0, 5).allMatch(s -> s >= 0)` y da `true`.
+- **Error típico:** olvidar que `allMatch` sobre un stream vacío devuelve `true`. Si la lista llegó vacía por un error, la comprobación «pasa» sin revisar nada.
+
+**contraejemplo**
+- **Definición técnica:** elemento del dominio para el que la propiedad es falsa. Uno solo basta para refutar un \(\forall\).
+- **En palabras sencillas:** el caso concreto que demuestra que «siempre» era falso.
+- **Dónde se rompe la comparación:** no encontrar contraejemplos no demuestra la propiedad; quizá buscaste donde no estaban.
+- **Ejemplo:** `stock=1, cantidad=2` refuta «todo retiro deja stock ≥ 0» en la versión con defecto de `retirar`.
+- **Error típico:** descartarlo como «caso raro». Con miles de pedidos al día, los casos raros ocurren todos los días.
+
+**invariante**
+- **Definición técnica:** propiedad del estado de un sistema que se cumple antes y después de cada operación válida. Generaliza el invariante de ciclo del Módulo 2, Tema 3, de un bucle a todo el sistema.
+- **En palabras sencillas:** una regla que nunca se rompe, haga lo que haga el programa.
+- **Dónde se rompe la comparación:** dentro de una operación puede romperse un instante; lo que se exige es que vuelva a cumplirse al terminar.
+- **Ejemplo:** «para todo producto, stock ≥ 0»: \(\forall x \in \text{Productos}: \text{stock}(x) \ge 0\).
+- **Error típico:** comprobarlo solo al crear el objeto y no después de cada operación que lo modifica.
+
+**prueba basada en propiedades**
+- **Definición técnica:** prueba que afirma una propiedad para todas las entradas de un tipo y deja que una herramienta genere cientos de entradas buscando un contraejemplo. Si lo encuentra, lo reduce al más simple (*shrinking*). En Java la herramienta habitual es jqwik, que corre sobre la plataforma de JUnit.
+- **En palabras sencillas:** en vez de inventar tú cinco casos, describes la regla y una máquina intenta romperla.
+- **Dónde se rompe la comparación:** genera muchos casos, no todos. Que pase es evidencia fuerte, no una demostración.
+- **Ejemplo:** `@ForAll @IntRange(min = 0, max = Integer.MAX_VALUE) int stock` le pide a jqwik enteros no negativos para `stock`.
+- **Error típico:** escribir una propiedad que repite el código probado (`assertEquals(retirar(s, c), retirar(s, c))`): nunca falla y no prueba nada.
 
 #### CÓMO FUNCIONA
-Cada decorador **tiene** un objeto con el mismo método `enviar` y lo guarda en el campo `envuelto`: es composición. Al
-llamar `enviar`, el decorador de afuera hace su parte y le pasa la llamada al de adentro. El cliente no sabe cuántas
-capas hay: solo ve algo que responde a `enviar`.
+Especificar es escribir la regla de forma que no admita dos lecturas. Lo haces en tres pasos.
+
+**Paso 1: separa las proposiciones.** «No se puede retirar más de lo que hay» contiene dos ideas que se pueden
+comprobar: \(a\): «el retiro se acepta» y \(c\): «la cantidad no supera el stock», es decir, \(\text{cantidad} \le \text{stock}\).
+
+**Paso 2: únelas con conectivos.** La regla dice que se acepta exactamente cuando alcanza. Eso es un «si y solo si»:
+
+\[ a \leftrightarrow c \]
+
+Se lee «\(a\) si y solo si \(c\)». El símbolo \(\leftrightarrow\) significa \((a \to c) \land (c \to a)\): cada una implica
+a la otra. Con `boolean`, en Java es `a == c`. La implicación \(p \to q\) es la pieza central. Su tabla:
+
+| p | q | p → q | Por qué |
+|---|---|---|---|
+| V | V | V | Llovió y llevaste paraguas: cumpliste |
+| V | F | F | Llovió y no lo llevaste: rompiste la promesa |
+| F | V | V | No llovió: la promesa no se puso a prueba |
+| F | F | V | No llovió: tampoco se puso a prueba |
+
+Las dos últimas filas sorprenden. Una promesa sobre la lluvia no se rompe en un día seco.
+
+**Paso 3: cuantifica.** Una especificación habla de **todas** las entradas válidas. Con \(s\) para el stock, \(k\) para
+la cantidad y \(s'\) («ese prima») para el stock después del retiro:
+
+\[ \forall s \ge 0,\ \forall k \ge 1:\quad a \to s' \ge 0 \]
+
+Se lee: «para todo stock \(s\) mayor o igual que 0 y toda cantidad \(k\) mayor o igual que 1, si el retiro se acepta,
+el stock nuevo no es negativo». La coma separa los cuantificadores; los dos puntos significan «se cumple que».
+
+La forma general de una especificación es: **precondición → postcondición**, y el **invariante** se conserva antes y
+después. En texto plano, para `retirar` y para el cambio de estado de un envío:
+
+```text
+Pre: cantidad > 0 y producto existe
+Transición: stock_nuevo = stock_anterior - cantidad
+Post: retiro aceptado implica stock_nuevo >= 0
+Invariante global: para todo producto, stock >= 0
+```
+
+Para refutar un \(\forall\) basta un contraejemplo. Por eso la negación de «para todo» es «existe uno que no»:
+
+\[ \neg\,\forall x: P(x) \;\equiv\; \exists x: \neg P(x) \]
+
+Tienes dos formas de buscar ese \(x\). Si el dominio es pequeño, lo recorres entero con `allMatch` y `anyMatch`. Si es enorme,
+como todos los enteros, dejas que jqwik genere ejemplos y reduzca el fallo al caso mínimo.
 
 ```mermaid
-classDiagram
-    class Notificador {
-      <<interface>>
-      +enviar(guia, mensaje)
-    }
-    class Basico {
-      +enviar(guia, mensaje)
-    }
-    class ConFirma {
-      -envuelto
-      +enviar(guia, mensaje)
-    }
-    class EnMayusculas {
-      -envuelto
-      +enviar(guia, mensaje)
-    }
-    class ParaSMS {
-      -envuelto
-      -limite
-      +enviar(guia, mensaje)
-    }
-    Basico ..|> Notificador
-    ConFirma ..|> Notificador
-    EnMayusculas ..|> Notificador
-    ParaSMS ..|> Notificador
-    ConFirma o-- Notificador : envuelve
-    EnMayusculas o-- Notificador : envuelve
-    ParaSMS o-- Notificador : envuelve
+flowchart LR
+    PRE["entrada cumple precondición"] --> OP["operación"] --> POST["postcondición"]
+    INV["invariante"] -. "antes y después" .-> PRE
+    INV -. "debe conservarse" .-> POST
+    POST -->|"falla en un caso"| CE["contraejemplo"]
 ```
-
-Todos implementan la interfaz `Notificador`, y cada envoltorio guarda un `Notificador` cualquiera: un `ConFirma`
-puede envolver un `EnMayusculas`. Por eso las capas se apilan en cualquier orden.
 
 #### Problema resuelto 1.1
-Antes del patrón. Implementa los avisos con herencia: una subclase para cada combinación de firma y mayúsculas.
+Construye con Java la tabla de verdad de los conectivos y de la implicación. Luego decide tres preguntas: ¿\(p \to q\)
+equivale a su recíproca \(q \to p\)? ¿Y a su contrapositiva \(\neg q \to \neg p\)? ¿Se cumple De Morgan?
 
 **Razonamiento:**
-1. La firma y las mayúsculas son extras; cada combinación necesita su clase.
-2. `NotificadorMayusculasConFirma` hereda de `NotificadorMayusculas` y copia la firma.
-3. Cuenta cuántas clases harían falta si cada extra se puede combinar con todos.
+1. Java no tiene operador de implicación; lo defines como método con su equivalencia \(\neg p \lor q\).
+2. Dos `for` anidados sobre `{true, false}` generan las \(2^2 = 4\) filas sin olvidar ninguna.
+3. Dos fórmulas son equivalentes si coinciden en **todas** las filas: eso es un `allMatch` sobre las cuatro.
 
 ```java
-// NotificadorHerencia.java — cada combinación de extras pide una subclase
-static class Notificador {
-    String enviar(String guia, String mensaje) {
-        return "[" + guia + "] " + mensaje;
-    }
+// TablaVerdad.java — tablas de verdad de los conectivos y de la implicación
+boolean implica(boolean p, boolean q) {
+    return !p || q;
 }
 
-static class NotificadorConFirma extends Notificador {
-    @Override
-    String enviar(String guia, String mensaje) {
-        return super.enviar(guia, mensaje) + " -- RutaFlow";
-    }
-}
-
-static class NotificadorMayusculas extends Notificador {
-    @Override
-    String enviar(String guia, String mensaje) {
-        return super.enviar(guia, mensaje.toUpperCase());
-    }
-}
-
-static class NotificadorMayusculasConFirma extends NotificadorMayusculas {
-    @Override
-    String enviar(String guia, String mensaje) {
-        return super.enviar(guia, mensaje) + " -- RutaFlow";   // firma copiada otra vez
-    }
+String celda(boolean valor) {
+    return String.format("%-5s", valor);
 }
 
 void main() {
-    List<Notificador> todos = List.of(new Notificador(), new NotificadorConFirma(),
-            new NotificadorMayusculas(), new NotificadorMayusculasConFirma());
-    for (Notificador n : todos) {
-        IO.println("%-30s %s".formatted(n.getClass().getSimpleName(), n.enviar("G-101", "Tu paquete salió")));
+    boolean[] valores = {true, false};
+    List<boolean[]> casos = new ArrayList<>();
+    for (boolean p : valores) {
+        for (boolean q : valores) {
+            casos.add(new boolean[] {p, q});
+        }
     }
-    for (int extras = 2; extras <= 4; extras++) {
-        IO.println("Con %d extras combinables necesitas %d clases".formatted(extras, 1 << extras));
+    IO.println("p     q     | no p   p y q  p o q  p→q");
+    for (boolean[] c : casos) {
+        boolean p = c[0], q = c[1];
+        IO.println(celda(p) + " " + celda(q) + " | " + celda(!p) + "  " + celda(p && q) + "  "
+                + celda(p || q) + "  " + implica(p, q));
     }
+    IO.println("p→q equivale a q→p: " + casos.stream().allMatch(c -> implica(c[0], c[1]) == implica(c[1], c[0])));
+    IO.println("p→q equivale a no q → no p: " + casos.stream().allMatch(c -> implica(c[0], c[1]) == implica(!c[1], !c[0])));
+    IO.println("no (p y q) equivale a (no p) o (no q): " + casos.stream().allMatch(c -> !(c[0] && c[1]) == (!c[0] || !c[1])));
 }
 ```
 
 ```text
-$ java NotificadorHerencia.java
-Notificador                    [G-101] Tu paquete salió
-NotificadorConFirma            [G-101] Tu paquete salió -- RutaFlow
-NotificadorMayusculas          [G-101] TU PAQUETE SALIÓ
-NotificadorMayusculasConFirma  [G-101] TU PAQUETE SALIÓ -- RutaFlow
-Con 2 extras combinables necesitas 4 clases
-Con 3 extras combinables necesitas 8 clases
-Con 4 extras combinables necesitas 16 clases
+$ java TablaVerdad.java
+p     q     | no p   p y q  p o q  p→q
+true  true  | false  true   true   true
+true  false | false  false  true   false
+false true  | true   false  true   true
+false false | true   false  false  true
+p→q equivale a q→p: false
+p→q equivale a no q → no p: true
+no (p y q) equivale a (no p) o (no q): true
 ```
 
 **Explicación por partes.**
-- Líneas 8–13 y 22–27: la firma ` -- RutaFlow` aparece escrita dos veces. Si cambia, hay que acordarse de las dos.
-- Línea 22: para combinar dos extras hace falta una clase nueva que herede de una y copie la otra.
-- Línea 36: cada extra puede estar o no, así que con *n* extras hay 2ⁿ combinaciones (`1 << extras` es 2 elevado a
-  `extras`). Con cuatro, 16 clases.
+- Líneas 2–4: `implica` traduce \(p \to q \equiv \neg p \lor q\). Solo devuelve `false` cuando `p` es `true` y `q` es `false`.
+- Líneas 6–8: `%-5s` escribe el valor alineado a la izquierda en 5 espacios, para que las columnas queden derechas.
+- Líneas 11–17: los dos `for` anidados llenan la lista con las cuatro filas; cada fila es un arreglo `{p, q}`.
+- Líneas 19–23: cada fila calcula cuatro columnas. En la salida, la columna `p→q` solo tiene `false` en la fila `true false`: la promesa rota.
+- Línea 24: la recíproca da `false`; en la fila `false true`, \(p \to q\) es verdadera y \(q \to p\) es falsa.
+- Líneas 25–26: la contrapositiva y De Morgan coinciden en las cuatro filas: son equivalencias.
+
+> **Error común.** Escribir la implicación con una flecha, como en matemáticas: `IO.println(p -> q)`. En Java, `->`
+> escribe una lambda (Módulo 2, Proyecto), así que el compilador responde `error: no suitable method found for println((p)->q)`.
+> Java no tiene operador de implicación; escribe `!p || q`.
+
+> **Buena práctica.** Cuando una condición tenga más de dos conectivos, comprueba tu simplificación con una tabla de
+> verdad generada por código antes de cambiar el `if`. Veinte líneas de Java evitan un error que nadie ve en revisión.
 
 #### Problema resuelto 1.2
-Después del patrón. Escribe cada extra como un envoltorio independiente y apílalos en el orden que pida cada cliente.
-
-**Razonamiento:**
-1. `Notificador` pasa a ser una interfaz. Cada extra es una clase que la implementa y guarda otro `Notificador` en `envuelto`.
-2. `enviar` delega en `envuelto` y agrega su parte antes o después.
-3. Un extra nuevo, como el recorte para SMS, es una clase nueva; ninguna clase anterior cambia.
+Esta es la versión de `retirar` que «funciona» según quien la escribió. Comprueba la especificación \(a \leftrightarrow c\)
+y \(a \to s' \ge 0\): primero en todos los casos de un dominio pequeño y después con jqwik.
 
 ```java
-// Decorator.java — envoltorios con la misma interfaz que se apilan
-interface Notificador {
-    String enviar(String guia, String mensaje);
-}
+// Inventario.java — retiro de cajas (versión con defecto)
+class Inventario {
+    record Resultado(boolean aceptado, int stock) {}
 
-static class Basico implements Notificador {           // componente base
-    public String enviar(String guia, String mensaje) {
-        return "[" + guia + "] " + mensaje;
+    static Resultado retirar(int stock, int cantidad) {
+        if (stock > 0) {
+            return new Resultado(true, stock - cantidad);
+        }
+        return new Resultado(false, stock);
     }
 }
+```
 
-static class ConFirma implements Notificador {         // decorador: misma interfaz, envuelve otro notificador
-    private final Notificador envuelto;
-    ConFirma(Notificador envuelto) { this.envuelto = envuelto; }
-    public String enviar(String guia, String mensaje) {
-        return envuelto.enviar(guia, mensaje) + " -- RutaFlow";
-    }
-}
+**Razonamiento:**
+1. La especificación tiene dos partes; cada una es una proposición que la función `cumple` evalúa.
+2. Dominio pequeño: stock de 0 a 5 y cantidad de 1 a 5. Son \(6 \cdot 5 = 30\) casos; se revisan todos con `allMatch` y `anyMatch`.
+3. Dominio enorme: todos los enteros válidos. Ahí jqwik genera ejemplos y reduce el fallo al más simple.
+4. Si aparece un contraejemplo, se corrige la función y se ejecutan las dos comprobaciones otra vez.
 
-static class EnMayusculas implements Notificador {
-    private final Notificador envuelto;
-    EnMayusculas(Notificador envuelto) { this.envuelto = envuelto; }
-    public String enviar(String guia, String mensaje) {
-        return envuelto.enviar(guia, mensaje.toUpperCase());
-    }
-}
-
-static class ParaSMS implements Notificador {          // extra nuevo: no toca ninguna clase anterior
-    private final Notificador envuelto;
-    private final int limite;
-    ParaSMS(Notificador envuelto, int limite) { this.envuelto = envuelto; this.limite = limite; }
-    public String enviar(String guia, String mensaje) {
-        String texto = envuelto.enviar(guia, mensaje);
-        return texto.substring(0, Math.min(limite, texto.length()));
-    }
+```java
+// ParaTodo.java — comprueba la especificación en TODOS los casos de un dominio pequeño
+boolean cumple(int stock, int cantidad) {
+    Inventario.Resultado r = Inventario.retirar(stock, cantidad);
+    boolean post1 = !r.aceptado() || r.stock() >= 0;           // aceptado → stock nuevo ≥ 0
+    boolean post2 = r.aceptado() == (cantidad <= stock);        // aceptado ↔ cantidad ≤ stock
+    return post1 && post2;
 }
 
 void main() {
-    Notificador simple = new Basico();
-    Notificador completo = new ConFirma(new EnMayusculas(new Basico()));
-    IO.println(simple.enviar("G-101", "Tu paquete salió"));
-    IO.println(completo.enviar("G-101", "Tu paquete salió"));
-
-    String largo = "Tu paquete salió de la bodega de Fontibón";
-    IO.println(new ParaSMS(new ConFirma(new Basico()), 32).enviar("G-101", largo));   // recorta y pierde la firma
-    IO.println(new ConFirma(new ParaSMS(new Basico(), 32)).enviar("G-101", largo));   // recorta y luego firma
-}
-```
-
-```text
-$ java Decorator.java
-[G-101] Tu paquete salió
-[G-101] TU PAQUETE SALIÓ -- RutaFlow
-[G-101] Tu paquete salió de la b
-[G-101] Tu paquete salió de la b -- RutaFlow
-```
-
-**Explicación por partes.**
-- Líneas 2–4: la interfaz que comparten el componente base y todos los envoltorios.
-- Líneas 12–18: `ConFirma` guarda el objeto envuelto y agrega la firma **después** de su respuesta.
-- Líneas 20–26: `EnMayusculas` cambia el mensaje **antes** de delegar.
-- Líneas 28–36: `ParaSMS` es el extra nuevo. Recorta con `substring` lo que devuelve la capa de adentro; `Math.min`
-  evita salirse del texto si es más corto que el límite.
-- Líneas 45–46: las mismas tres clases en distinto orden dan resultados distintos. En la línea 45 la firma se recorta;
-  en la 46 la firma se agrega después del recorte y el texto pasa de 32 caracteres.
-
-Con *n* extras ahora tienes *n* clases, no 2ⁿ. La combinación se decide al crear el objeto, no al escribir clases.
-
-#### Problema resuelto 1.3
-La misma idea sirve para funciones sueltas. Apila dos envolturas sobre `calcularTarifa`: una mide el tiempo y
-recibe el nombre de la operación; otra registra la llamada sin recibirlo.
-
-**Razonamiento:**
-1. Una envoltura recibe un `IntUnaryOperator` y devuelve otro: una lambda que llama a la original.
-2. Las envolturas se aplican de adentro hacia afuera: primero `cronometrado`, luego `registrado`.
-3. Para ver qué se pierde, imprime la función final: una lambda no tiene nombre.
-
-```java
-// Cronometro.java — envoltorios de funciones: lambdas que agregan trabajo antes y después
-record Operacion(String nombre, IntUnaryOperator funcion) {}   // la función con su nombre
-
-IntUnaryOperator cronometrado(String nombre, IntUnaryOperator funcion) {
-    return kilos -> {                         // la envoltura: misma interfaz que la función original
-        long inicio = System.nanoTime();
-        int resultado = funcion.applyAsInt(kilos);
-        IO.println("  %s tardó %d ms".formatted(nombre, (System.nanoTime() - inicio) / 1_000_000));
-        return resultado;
-    };
-}
-
-IntUnaryOperator registrado(IntUnaryOperator funcion) {   // mismo esquema, pero sin recibir el nombre
-    return kilos -> {
-        IO.println("  llamada a " + funcion + " con " + kilos);
-        return funcion.applyAsInt(kilos);
-    };
-}
-
-int calcularTarifa(int kilos) {               // tarifa base de 4000 más 1200 por kilo
-    try {
-        Thread.sleep(50);
-    } catch (InterruptedException e) {
-        Thread.currentThread().interrupt();
+    List<int[]> dominio = new ArrayList<>();
+    for (int s = 0; s <= 5; s++) {
+        for (int c = 1; c <= 5; c++) {
+            dominio.add(new int[] {s, c});
+        }
     }
-    return 4000 + kilos * 1200;
-}
-
-void main() {
-    IntUnaryOperator tarifa = registrado(cronometrado("calcularTarifa", this::calcularTarifa));
-    IO.println("Tarifa: " + tarifa.applyAsInt(3));
-    IO.println("Nombre visible: " + tarifa);
-
-    Operacion conNombre = new Operacion("calcularTarifa", tarifa);
-    IO.println("Con record: " + conNombre.nombre());
+    List<String> contraejemplos = dominio.stream()
+            .filter(caso -> !cumple(caso[0], caso[1]))
+            .map(caso -> "(" + caso[0] + ", " + caso[1] + ")")
+            .toList();
+    IO.println("casos revisados: " + dominio.size());
+    IO.println("¿se cumple para todo caso? " + dominio.stream().allMatch(caso -> cumple(caso[0], caso[1])));
+    IO.println("¿existe un contraejemplo? " + dominio.stream().anyMatch(caso -> !cumple(caso[0], caso[1])));
+    IO.println("primeros contraejemplos: " + contraejemplos.subList(0, Math.min(3, contraejemplos.size())));
 }
 ```
 
 ```text
-$ java Cronometro.java
-  llamada a Cronometro$$Lambda/0x000000003115c460@7ee955a8 con 3
-  calcularTarifa tardó 50 ms
-Tarifa: 7600
-Nombre visible: Cronometro$$Lambda/0x000000003115d800@1e802ef9
-Con record: calcularTarifa
+$ java ParaTodo.java
+casos revisados: 30
+¿se cumple para todo caso? false
+¿existe un contraejemplo? true
+primeros contraejemplos: [(1, 2), (1, 3), (1, 4)]
+```
+
+Ahora la prueba basada en propiedades. jqwik es una biblioteca, así que va en un proyecto Gradle como el del Módulo 4,
+Tema 2: `~/labs/discretas/propiedades`, con `Inventario.java` en `src/main/java` (con `public` en la clase, el record y
+el método) y la prueba en `src/test/java`.
+
+```kotlin
+plugins {
+    java
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+dependencies {
+    testImplementation(platform("org.junit:junit-bom:5.13.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("net.jqwik:jqwik:1.9.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "failed", "skipped")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStackTraces = false
+        showStandardStreams = true
+    }
+}
+
+tasks.withType<JavaCompile> {
+    options.compilerArgs.add("-parameters")
+}
+```
+
+```java
+// InventarioPropiedadesTest.java — jqwik busca un contraejemplo por ti
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import net.jqwik.api.ForAll;
+import net.jqwik.api.Property;
+import net.jqwik.api.constraints.IntRange;
+
+class InventarioPropiedadesTest {
+    @Property
+    void retirarPreservaStockNoNegativo(
+            @ForAll @IntRange(min = 0, max = Integer.MAX_VALUE) int stock,
+            @ForAll @IntRange(min = 1, max = Integer.MAX_VALUE) int cantidad) {
+        Inventario.Resultado resultado = Inventario.retirar(stock, cantidad);
+        assertTrue(resultado.stock() >= 0, "stock negativo: " + resultado.stock());
+        assertEquals(cantidad <= stock, resultado.aceptado());
+    }
+}
+```
+
+```text
+$ gradle test
+> Task :compileJava
+> Task :processResources NO-SOURCE
+> Task :classes
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test FAILED
+
+InventarioPropiedadesTest > retirarPreservaStockNoNegativo STANDARD_OUT
+    timestamp = 2026-11-24T18:55:59.678977005, InventarioPropiedadesTest:retirarPreservaStockNoNegativo = 
+      org.opentest4j.AssertionFailedError:
+        stock negativo: -1 ==> expected: <true> but was: <false>
+
+                                  |-----------------------jqwik-----------------------
+    tries = 5                     | # of calls to property
+    checks = 5                    | # of not rejected calls
+    generation = RANDOMIZED       | parameters are randomly generated
+    after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+    when-fixed-seed = ALLOW       | fixing the random seed is allowed
+    edge-cases#mode = MIXIN       | edge cases are mixed in
+    edge-cases#total = 20         | # of all combined edge cases
+    edge-cases#tried = 0          | # of edge cases tried in current run
+    seed = -6104831610984117893   | random seed to reproduce generated values
+
+    Shrunk Sample (2 steps)
+    -----------------------
+      stock: 1
+      cantidad: 2
+
+    Original Sample
+    ---------------
+      stock: 466
+      cantidad: 912712
+
+      Original Error
+      --------------
+      org.opentest4j.AssertionFailedError:
+        stock negativo: -912246 ==> expected: <true> but was: <false>
+
+
+
+InventarioPropiedadesTest > retirarPreservaStockNoNegativo FAILED
+    org.opentest4j.AssertionFailedError: stock negativo: -1 ==> expected: <true> but was: <false>
+
+1 test completed, 1 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///home/estudiante/labs/discretas/propiedades/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 3s
+3 actionable tasks: 3 executed
+```
+
+jqwik encontró `stock=466, cantidad=912712` y lo **redujo** en 2 pasos al caso mínimo `stock=1, cantidad=2`: hay stock,
+así que la versión con defecto acepta, y deja el stock en \(-1\). La corrección cambia la condición de la línea 6 por
+la proposición \(c\) de la especificación:
+
+```java
+// Inventario.java — retiro de cajas (corregido)
+class Inventario {
+    record Resultado(boolean aceptado, int stock) {}
+
+    static Resultado retirar(int stock, int cantidad) {
+        if (cantidad <= stock) {             // acepta solo si el stock alcanza
+            return new Resultado(true, stock - cantidad);
+        }
+        return new Resultado(false, stock);
+    }
+}
+```
+
+```text
+$ java ParaTodo.java
+casos revisados: 30
+¿se cumple para todo caso? true
+¿existe un contraejemplo? false
+primeros contraejemplos: []
+```
+
+```text
+$ gradle test
+> Task :compileJava
+> Task :processResources NO-SOURCE
+> Task :classes
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test
+
+InventarioPropiedadesTest > retirarPreservaStockNoNegativo STANDARD_ERROR
+    Nov 24, 2026 6:56:09 PM net.jqwik.engine.execution.AfterFailureParametersGenerator logAfterFailureHandling
+    INFO: After Failure Handling: SAMPLE_FIRST, Previous Generation: <GenerationInfo(-6104831610984117893, 5, [size=4])>
+
+InventarioPropiedadesTest > retirarPreservaStockNoNegativo STANDARD_OUT
+    timestamp = 2026-11-24T18:56:09.936857621, InventarioPropiedadesTest:retirarPreservaStockNoNegativo = 
+                                  |-----------------------jqwik-----------------------
+    tries = 1000                  | # of calls to property
+    checks = 1000                 | # of not rejected calls
+    generation = RANDOMIZED       | parameters are randomly generated
+    after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+    when-fixed-seed = ALLOW       | fixing the random seed is allowed
+    edge-cases#mode = MIXIN       | edge cases are mixed in
+    edge-cases#total = 20         | # of all combined edge cases
+    edge-cases#tried = 20         | # of edge cases tried in current run
+    seed = -6104831610984117893   | random seed to reproduce generated values
+
+
+
+InventarioPropiedadesTest > retirarPreservaStockNoNegativo PASSED
+
+BUILD SUCCESSFUL in 3s
+3 actionable tasks: 3 executed
 ```
 
 **Explicación por partes.**
-- Líneas 4–11: `cronometrado` devuelve una lambda. La lambda recuerda `nombre` y `funcion` aunque `cronometrado` ya
-  terminó: se dice que los **captura**.
-- Líneas 13–18: `registrado` tiene el mismo esquema, pero no recibe el nombre: solo puede imprimir la función.
-- Línea 30: `this::calcularTarifa` convierte el método en un `IntUnaryOperator`; `registrado(cronometrado(...))`
-  apila las dos envolturas.
-- Salida, línea 1: `registrado` imprime la lambda que recibió: `Cronometro$$Lambda/...`, un nombre que genera la JVM.
-- Salida, línea 4: la función final tampoco tiene nombre legible. El tiempo (`51 ms`) y las direcciones después de
-  `@` cambian en tu equipo.
-- Líneas 34–35: el record `Operacion` guarda la función junto a su nombre: así no se pierde quién es.
+- `Inventario.java`, línea 3: un record anidado guarda las dos partes del resultado; sus campos no cambian después de crearlo.
+- `Inventario.java`, línea 6: la versión con defecto pregunta \(s > 0\) («hay stock»); la especificación pide \(k \le s\) («alcanza»).
+- `ParaTodo.java`, línea 4: \(a \to s' \ge 0\) escrita como \(\neg a \lor s' \ge 0\).
+- `ParaTodo.java`, línea 5: \(a \leftrightarrow c\) escrita como `==` entre dos `boolean`.
+- `ParaTodo.java`, líneas 21–22: `allMatch` es \(\forall\) y `anyMatch` es \(\exists\). Una es la negación de la otra: si no todos cumplen, existe uno que no.
+- `build.gradle.kts`: jqwik 1.9.2 corre sobre la plataforma de JUnit 5 (de ahí el BOM 5.13.4). `showStandardStreams` muestra el informe de jqwik y `-parameters` hace que el informe nombre `stock` y `cantidad` en vez de `arg0` y `arg1`.
+- Prueba, líneas 10–13: `@Property` reemplaza a `@Test`; cada `@ForAll` describe el dominio de un parámetro y `@IntRange` deja la precondición dentro del dominio.
+- En la salida con defecto, `tries = 5`: bastaron 5 intentos. `Original Sample` es el primer caso que falló y `Shrunk Sample`, el mismo fallo reducido.
+- En la salida corregida, `tries = 1000`: jqwik generó mil parejas, incluidos 20 casos extremos (`edge-cases`) como 0 y `Integer.MAX_VALUE`. La línea `INFO: After Failure Handling: SAMPLE_FIRST` dice que primero repitió el caso que había fallado antes: jqwik lo guarda en el archivo `.jqwik-database` del proyecto.
 
-> **Error común.** Olvidar `return resultado;` dentro de la lambda de la envoltura. Java no compila:
+> **Error común.** Olvidar la dependencia de jqwik en `build.gradle.kts`. La compilación de las pruebas se detiene con
+> `error: package net.jqwik.api does not exist`. Agrega `testImplementation("net.jqwik:jqwik:1.9.2")` y vuelve a ejecutar.
 
-```java
-{rd('SinReturn.java')}```
-
-```text
-$ java SinReturn.java
-{run('SinReturn.java')}```
-
-> El compilador dice que la lambda debía devolver un `int` («missing return value»). El error aparece antes de
-> ejecutar, en la línea de la envoltura, no donde se llama.
-
-> **Buena práctica.** Cuando una envoltura escriba registros, pásale el nombre de la operación (o un record como
-> `Operacion`). Los registros y los mensajes de error deben decir qué falló, no `Lambda/0x…`.
-
-> **Ingeniería de software.** El orden de los envoltorios es una decisión de negocio. Escribe en un solo lugar cómo
-> se arma cada notificador (por ejemplo, una función `notificador_para(cliente)`), para que nadie apile capas al revés.
-
-#### Cuándo no usarlo
-- Si solo existe una combinación, un método con un parámetro (`enviar(guia, mensaje, boolean firmado)`) es más corto y más claro.
-- Si los extras no se combinan sino que se reemplazan uno por otro, pasa un objeto intercambiable: es Strategy.
-- Si necesitas preguntar «¿este aviso tiene firma?», las capas lo esconden; ahí conviene un objeto con atributos explícitos.
-- Más de tres o cuatro capas hacen difícil depurar: cada llamada atraviesa todos los `enviar`.
+> **Prevenir errores.** Imprime siempre cuántos casos revisaste, como la línea 20 de `ParaTodo.java`. Si ves
+> `casos revisados: 0`, sabes que `allMatch` dio `true` sobre una lista vacía y la comprobación no vale nada.
 
 #### Checkpoint 1.1
-¿Qué imprime `new EnMayusculas(new ConFirma(new Basico())).enviar("G-9", "ok")`? ¿La firma sale en mayúsculas?
+La regla es «si un envío está entregado, entonces tiene firma». Un envío está pendiente y no tiene firma. ¿Ese envío
+rompe la regla?
 
-Respuesta: `[G-9] OK -- RutaFlow`. `EnMayusculas` convierte el mensaje **antes** de delegar, y la firma se agrega
-dentro, en `ConFirma`, después de recibir el mensaje ya convertido. La firma no pasa por `toUpperCase()`.
+Respuesta: no. El antecedente «está entregado» es falso, y una implicación con antecedente falso es verdadera. La regla
+solo se rompe con un envío entregado sin firma.
+
+#### Checkpoint 1.2
+Escribe la negación de «todo retiro aceptado deja stock mayor o igual que 0».
+
+Respuesta: «existe un retiro aceptado que deja stock menor que 0». La negación de \(\forall\) es \(\exists\) con la
+propiedad negada, y \(\neg(a \to s' \ge 0) \equiv a \land s' < 0\). El caso `stock=1, cantidad=2` es un ejemplo.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Mide el problema
-En `~/labs/patrones`, escribe `NotificadorHerencia.java` y ejecútalo con `java NotificadorHerencia.java`. Comprueba
-las cuatro clases y la línea `Con 4 extras combinables necesitas 16 clases`.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m9` · Archivo/entorno `Inventario.java` · Estado previo: arrancas limpio en `~/labs/foundations/m9` tras completar la preparación inicial del capítulo · Ejecución: `javac Inventario.java && java Inventario`.
 
-#### Paso 2 · Envuelve en lugar de heredar
-Escribe `Decorator.java` y ejecútalo. Comprueba que las dos últimas líneas difieren solo por el orden de `ParaSMS` y
-`ConFirma`. Cambia los dos `32` por `20` y predice la salida antes de ejecutar.
 
-#### Paso 3 · Envuelve funciones y conserva el nombre
-Escribe `Cronometro.java` y ejecútalo: verás `Nombre visible: Cronometro$$Lambda/...`. Escribe también
-`SinReturn.java` y lee el error de compilación.
+#### Paso 1 · Prepara las carpetas
+Crea `~/labs/discretas/logica` para los programas sueltos y `~/labs/discretas/propiedades` para el proyecto Gradle con
+jqwik, con `src/main/java` y `src/test/java`, como en el Módulo 4.
 
-#### Resumen
-- Un **patrón de diseño** es una solución con nombre a un problema que se repite, con sus consecuencias.
-- **Decorator** envuelve un objeto con otro de la misma interfaz que delega y agrega trabajo.
-- Los envoltorios se apilan: *n* extras son *n* clases, y el **orden** de las capas cambia el resultado.
-- Una **envoltura de función** devuelve otra función del mismo tipo que llama a la original y agrega trabajo.
-- Una **interfaz funcional** como `IntUnaryOperator` define la forma de la función; por eso las envolturas se apilan.
-- Una lambda no tiene **nombre**: si lo necesitas en los registros, guárdalo tú, por ejemplo en un record.
+#### Paso 2 · Genera tablas de verdad
+Entra en `logica`, escribe `TablaVerdad.java` y ejecútalo. La salida debe coincidir con la del Problema resuelto 1.1.
+Agrega una columna para \(p \leftrightarrow q\) (`p == q`) y comprueba que solo es `true` en las filas `true true` y
+`false false`.
 
-#### Ejercicio verificable 1
-Básico. Escribe un decorador `ConPrefijo` que anteponga `RutaFlow: ` al mensaje antes de delegar. ¿Qué imprime
-`new ConPrefijo(new Basico()).enviar("G-7", "Llegó")`?
+#### Paso 3 · Encuentra el contraejemplo y corrige
+Escribe `Inventario.java` con el defecto y `ParaTodo.java` en `logica`, y el proyecto `propiedades` con su prueba.
+Ejecuta `java ParaTodo.java` y `gradle test`, y confirma el contraejemplo `stock=1, cantidad=2`. Corrige la línea 6 en
+las dos copias de `Inventario.java` y ejecútalos otra vez hasta ver los dos resultados de éxito.
 
-Respuesta esperada: `[G-7] RutaFlow: Llegó`. La clase implementa `Notificador`, guarda `envuelto` y su `enviar`
-devuelve `envuelto.enviar(guia, "RutaFlow: " + mensaje)`.
-
-#### Ejercicio verificable 2
-Intermedio. Cambia `registrado` en `Cronometro.java` para que reciba el nombre, como `cronometrado`, y úsalo en el
-mensaje. ¿Qué cambia en la salida?
-
-Respuesta esperada: la primera línea pasa a ser `  llamada a calcularTarifa con 3`. La tarifa sigue siendo `7600`, y
-`Nombre visible` sigue mostrando una lambda: el nombre vive en tu mensaje, no en la función.
-
-#### Ejercicio verificable 3
-Reto. Un SMS admite 32 caracteres y debe conservar la firma completa. Arma el notificador solo con `ConFirma`,
-`ParaSMS` y `Basico`, sin escribir clases nuevas, y comprueba la longitud con `length()`.
-
-Respuesta esperada: `new ConFirma(new ParaSMS(new Basico(), 32 - " -- RutaFlow".length()))`. Con el mensaje largo de
-`Decorator.java` imprime `[G-101] Tu paquete s -- RutaFlow`, y `length()` de ese texto da `32`.
-
-#### En el trabajo
-El patrón Decorator aparece en los *middlewares* de los frameworks web: cada capa envuelve la petición para medir
-tiempos, revisar permisos o comprimir la respuesta. En Java, `java.io` es un catálogo de decoradores:
-`new BufferedReader(new InputStreamReader(new FileInputStream(...)))` apila capas que agregan búfer y conversión
-de caracteres. En Spring, anotaciones como `@Transactional` o `@Cacheable` funcionan porque el framework envuelve tu
-objeto en otro de la misma interfaz que agrega la transacción o la caché: el mismo patrón, generado automáticamente.
-
-</details>
-
-### Tema 2: State: un objeto que cambia de comportamiento según su estado · Avanzado · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- dibujar la máquina de estados de un envío con sus transiciones permitidas;
-- reemplazar una cadena de `if (estado.equals(...))` por un objeto por estado;
-- rechazar transiciones inválidas con una excepción y comprobar las 12 combinaciones de estado y acción;
-- convertir el texto de una acción en un `enum` y leer el error de una acción mal escrita.
-
-**Conceptos clave:** máquina de estados, transición, State, `enum` y `valueOf`
-
-Ya los conoces y no se repiten: *clase*, *objeto*, *atributo* y *método* (Módulo 1, Tema 6); *herencia*,
-*sobrescritura* y *polimorfismo* (Módulo 1, Tema 7); *excepción* (Módulo 1, Tema 1); *patrón de diseño* (Tema 1 de este módulo).
-
-#### El problema
-Un envío de RutaFlow pasa por estados: registrado, en ruta, entregado o cancelado. No todas las acciones valen en
-todos los estados: un envío entregado no se cancela. Hoy esas reglas viven en un `if/else` largo, y una condición
-olvidada deja pasar una acción prohibida sin ningún error. ¿Cómo haces que cada estado decida qué acciones admite?
-
-#### Glosario del tema
-
-**máquina de estados**
-- **Definición técnica:** modelo con un conjunto finito de estados, un estado inicial y reglas que dicen a qué estado se pasa con cada acción.
-- **En palabras sencillas:** el mapa de los caminos posibles de un envío: desde dónde se puede ir a dónde, y nada más.
-- **Dónde se rompe la comparación:** en un mapa real puedes salir del camino; en una máquina de estados bien hecha, lo que no está dibujado no se puede hacer.
-- **Ejemplo:** registrado → en ruta → entregado; registrado → cancelado.
-- **Error típico:** dibujar solo el camino feliz y olvidar decidir qué pasa con las acciones inválidas.
-
-**transición**
-- **Definición técnica:** cambio de un estado a otro provocado por una acción; cada transición tiene un estado de origen, una acción y un estado de destino.
-- **En palabras sencillas:** una flecha del mapa: «si estás aquí y haces esto, llegas allá».
-- **Dónde se rompe la comparación:** una flecha no dice qué pasa si intentas una acción sin flecha; el programa sí debe decirlo, normalmente con un error.
-- **Ejemplo:** en ruta + entregar = entregado.
-- **Error típico:** permitir una transición por omisión, como cancelar sin preguntar el estado actual.
-
-**State**
-- **Definición técnica:** patrón de comportamiento en el que un objeto delega sus acciones en un objeto estado; cada clase de estado implementa solo las acciones que admite y la transición se hace cambiando ese objeto.
-- **En palabras sencillas:** el envío no se pregunta «¿en qué estado estoy?»; le pasa la acción a su estado y el estado sabe qué hacer.
-- **Dónde se rompe la comparación:** parece que el envío cambia de clase; en realidad sigue siendo el mismo objeto `Envio` y solo cambia lo que guarda en su campo `estado`.
-- **Ejemplo:** `new Estado.Registrado().despachar(envio)` cambia `envio.estado` a un objeto `EnRuta`.
-- **Error típico:** crear las clases de estado pero dejar el `if` en `Envio`: el patrón queda a medias y las reglas, duplicadas.
-
-**`enum` y `valueOf`**
-- **Definición técnica:** un `enum` es un tipo con una lista fija de valores con nombre; `valueOf("DESPACHAR")` devuelve el valor cuyo nombre coincide exactamente con el texto y lanza `IllegalArgumentException` si no existe.
-- **En palabras sencillas:** la lista cerrada de acciones válidas, y la forma de pasar del texto de una petición a una de ellas.
-- **Dónde se rompe la comparación:** el texto se comprueba al ejecutar; en el código, en cambio, escribir `Accion.DESPACAR` ni compila.
-- **Ejemplo:** `Accion.desde("despachar")` devuelve `Accion.DESPACHAR`.
-- **Error típico:** pasar un nombre que no existe: `IllegalArgumentException: No enum constant Accion.DESPACAR`.
-
-#### CÓMO FUNCIONA
-Primero el mapa. Las flechas son las únicas transiciones permitidas:
-
-```mermaid
-stateDiagram-v2
-    [*] --> Registrado
-    Registrado --> EnRuta: despachar
-    Registrado --> Cancelado: cancelar
-    EnRuta --> Entregado: entregar
-```
-
-Después las clases. La clase base `Estado` rechaza las tres acciones con `IllegalStateException`. Cada subclase
-sobrescribe solo las acciones que tienen flecha. `Envio` guarda un objeto estado y le delega cada acción:
-
-```mermaid
-classDiagram
-    class Envio {
-      +guia
-      +estado
-      +ejecutar(accion)
-    }
-    class Estado {
-      <<abstract>>
-      +nombre()
-      +despachar(envio)
-      +entregar(envio)
-      +cancelar(envio)
-    }
-    Envio o-- Estado : delega en
-    Estado <|-- Registrado
-    Estado <|-- EnRuta
-    Estado <|-- Entregado
-    Estado <|-- Cancelado
-```
-
-Una flecha nueva en el mapa es un método nuevo en una sola clase de estado. Un estado nuevo es una clase nueva.
-
-#### Problema resuelto 2.1
-Antes del patrón. Implementa las transiciones con `if/else` y prueba la secuencia despachar, entregar, cancelar.
-
-**Razonamiento:**
-1. Cada rama del `if` combina una acción con el estado de origen que la permite.
-2. Si ninguna rama coincide, se lanza `IllegalStateException`.
-3. Cancelar después de entregar debería caer en el `else`.
-
-```java
-// EstadoConIf.java — las reglas de transición repartidas en if/else
-static class Envio {
-    final String guia;
-    String estado = "registrado";
-
-    Envio(String guia) {
-        this.guia = guia;
-    }
-
-    void ejecutar(String accion) {
-        if (accion.equals("despachar") && estado.equals("registrado")) {
-            estado = "en ruta";
-        } else if (accion.equals("entregar") && estado.equals("en ruta")) {
-            estado = "entregado";
-        } else if (accion.equals("cancelar")) {        // olvidó preguntar por el estado
-            estado = "cancelado";
-        } else {
-            throw new IllegalStateException("No se puede " + accion + " en estado " + estado);
-        }
-        IO.println("%s: %-9s -> %s".formatted(guia, accion, estado));
-    }
-}
-
-void main() {
-    Envio envio = new Envio("G-202");
-    envio.ejecutar("despachar");
-    envio.ejecutar("entregar");
-    envio.ejecutar("cancelar");                        // un envío entregado no debería cancelarse
-}
-```
+#### Paso 4 · Especifica `transition()`
+Los envíos de RutaFlow cambian de estado con `transition`. Su especificación en texto plano es esta:
 
 ```text
-$ java EstadoConIf.java
-G-202: despachar -> en ruta
-G-202: entregar  -> entregado
-G-202: cancelar  -> cancelado
+Pre: current es un ShipmentStatus válido; requested es un ShipmentStatus válido
+Transición: si requested ∈ ALLOWED_TRANSITIONS[current], devuelve requested; si no, lanza IllegalArgumentException
+Post: transition(current, requested) == requested implica requested ∈ ALLOWED_TRANSITIONS[current]
+Invariante: ningún envío llega a DELIVERED sin haber pasado por ASSIGNED y OUT_FOR_DELIVERY en orden
 ```
 
-**Explicación por partes.**
-- Líneas 11–14: despachar y entregar preguntan acción **y** estado de origen.
-- Línea 15: cancelar solo pregunta la acción. Falta `&& estado.equals("registrado")`.
-- Salida, línea 3: un envío entregado quedó cancelado. No hubo error: el defecto es silencioso.
-
-El fallo no es de sintaxis, es de diseño: las reglas de los cuatro estados están mezcladas en un solo método, y
-cada estado nuevo agrega condiciones a todas las ramas.
-
-#### Problema resuelto 2.2
-Después del patrón. Escribe un objeto por estado y deja que cada uno decida.
-
-**Razonamiento:**
-1. La clase base rechaza todo: así, lo que una subclase no permite queda prohibido por defecto.
-2. Cada estado sobrescribe solo sus flechas y, para transitar, reemplaza `envio.estado`.
-3. `Envio.ejecutar` no pregunta por el estado: convierte el texto en una `Accion` y llama al método del estado.
-4. `Estado` declara sus subclases dentro de su propio archivo (`Estado.Registrado`, `Estado.EnRuta`…), porque `java`
-   busca cada clase de primer nivel en el archivo de su mismo nombre.
+Escribe `ShipmentStatus.java`, que usarás también en los Temas 2 y 3. Un `enum` de Java es una clase con un número
+fijo de valores; cada uno guarda aquí su texto en minúsculas:
 
 ```java
-// Accion.java — las acciones que se le pueden pedir a un envío
-enum Accion {
-    DESPACHAR, ENTREGAR, CANCELAR;
+// ShipmentStatus.java — estados de un envío de RutaFlow y transiciones permitidas
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Set;
 
-    /** Convierte el texto de una petición ("despachar") en la acción; falla si no existe. */
-    static Accion desde(String texto) {
-        return valueOf(texto.toUpperCase());
+enum ShipmentStatus {
+    CREATED("created"),
+    ASSIGNED("assigned"),
+    OUT_FOR_DELIVERY("out_for_delivery"),
+    DELIVERED("delivered");
+
+    final String valor;
+
+    ShipmentStatus(String valor) {
+        this.valor = valor;
     }
 
-    @Override
-    public String toString() {
-        return name().toLowerCase();
-    }
-}
-```
+    static final Map<ShipmentStatus, Set<ShipmentStatus>> ALLOWED_TRANSITIONS = Map.of(
+            CREATED, EnumSet.of(ASSIGNED),
+            ASSIGNED, EnumSet.of(OUT_FOR_DELIVERY),
+            OUT_FOR_DELIVERY, EnumSet.of(DELIVERED),
+            DELIVERED, EnumSet.noneOf(ShipmentStatus.class));
 
-```java
-// Estado.java — cada estado es un objeto que sabe qué acciones admite
-abstract class Estado {
-    abstract String nombre();
-
-    void despachar(Envio envio) { throw new IllegalStateException("No se puede despachar en estado " + nombre()); }
-    void entregar(Envio envio) { throw new IllegalStateException("No se puede entregar en estado " + nombre()); }
-    void cancelar(Envio envio) { throw new IllegalStateException("No se puede cancelar en estado " + nombre()); }
-
-    static final class Registrado extends Estado {
-        String nombre() { return "registrado"; }
-        @Override void despachar(Envio envio) { envio.estado = new EnRuta(); }
-        @Override void cancelar(Envio envio) { envio.estado = new Cancelado(); }
-    }
-
-    static final class EnRuta extends Estado {
-        String nombre() { return "en ruta"; }
-        @Override void entregar(Envio envio) { envio.estado = new Entregado(); }
-    }
-
-    static final class Entregado extends Estado {
-        String nombre() { return "entregado"; }
-    }
-
-    static final class Cancelado extends Estado {
-        String nombre() { return "cancelado"; }
-    }
-}
-```
-
-```java
-// Envio.java — el envío no pregunta en qué estado está: le pasa la acción a su estado
-class Envio {
-    final String guia;
-    Estado estado = new Estado.Registrado();
-
-    Envio(String guia) {
-        this.guia = guia;
-    }
-
-    void ejecutar(String texto) {
-        Accion accion = Accion.desde(texto);
-        switch (accion) {                      // elige qué método llamar; la regla la decide el estado
-            case DESPACHAR -> estado.despachar(this);
-            case ENTREGAR -> estado.entregar(this);
-            case CANCELAR -> estado.cancelar(this);
+    static ShipmentStatus transition(ShipmentStatus current, ShipmentStatus requested) {
+        if (!ALLOWED_TRANSITIONS.get(current).contains(requested)) {
+            throw new IllegalArgumentException(
+                    "invalid shipment transition: " + current.valor + " -> " + requested.valor);
         }
-        IO.println("%s: %-9s -> %s".formatted(guia, accion, estado.nombre()));
+        return requested;
     }
 }
 ```
 
-```java
-// State.java — prueba el envío con el patrón State
-void main() {
-    Envio envio = new Envio("G-202");
-    envio.ejecutar("despachar");
-    envio.ejecutar("entregar");
-    try {
-        envio.ejecutar("cancelar");
-    } catch (IllegalStateException error) {
-        IO.println("Rechazado: " + error.getMessage());
-    }
-}
-```
-
-```text
-$ java State.java
-G-202: despachar -> en ruta
-G-202: entregar  -> entregado
-Rechazado: No se puede cancelar en estado entregado
-```
-
-**Explicación por partes.**
-- `Accion.java`, líneas 6–8: `desde` pasa el texto a mayúsculas y lo busca entre los valores del `enum`. Líneas
-  10–13: `toString` lo muestra otra vez en minúsculas.
-- `Estado.java`, líneas 5–7: `Estado` es la regla por defecto: cualquier acción lanza `IllegalStateException` con el
-  nombre del estado.
-- `Estado.java`, líneas 9–13: `Registrado` admite despachar y cancelar. Cada método cambia el estado del envío que recibe.
-- `Estado.java`, líneas 20–26: `Entregado` y `Cancelado` no sobrescriben nada: son estados finales.
-- `Envio.java`, líneas 12–16: el `switch` solo elige qué método llamar; no pregunta por el estado. La regla la
-  decide el objeto `estado`.
-- `State.java`, líneas 6–10: cancelar un envío entregado ahora se rechaza con un mensaje claro.
-
-#### Problema resuelto 2.3
-Comprueba que **todas** las transiciones inválidas se rechazan: prueba las tres acciones desde los cuatro estados.
-
-**Razonamiento:**
-1. Son 4 estados por 3 acciones: 12 combinaciones.
-2. Para cada una, crea un envío, ponle el estado y ejecuta la acción dentro de `try`. `Accion.values()` recorre las tres acciones.
-3. Compara la tabla impresa con el diagrama: solo las flechas dibujadas deben aceptarse.
+Con solo 4 estados hay \(4 \cdot 4 = 16\) pares (actual, pedido). Son pocos: puedes comprobar la postcondición en
+**todos**, como un \(\forall\) exacto y no una muestra. Escribe `Transiciones.java`:
 
 ```java
-// Transiciones.java — prueba todas las acciones desde cada estado
+// Transiciones.java — verifica la postcondición de transition() en los 16 pares posibles
 void main() {
-    List<Estado> estados = List.of(new Estado.Registrado(), new Estado.EnRuta(),
-            new Estado.Entregado(), new Estado.Cancelado());
-    for (Estado estado : estados) {
-        for (Accion accion : Accion.values()) {
-            Envio envio = new Envio("G-204");
-            envio.estado = estado;
-            String resultado;
+    List<ShipmentStatus[]> aceptadas = new ArrayList<>();
+    int rechazadas = 0;
+    for (ShipmentStatus actual : ShipmentStatus.values()) {
+        for (ShipmentStatus pedido : ShipmentStatus.values()) {
             try {
-                switch (accion) {
-                    case DESPACHAR -> estado.despachar(envio);
-                    case ENTREGAR -> estado.entregar(envio);
-                    case CANCELAR -> estado.cancelar(envio);
-                }
-                resultado = envio.estado.nombre();
-            } catch (IllegalStateException e) {
-                resultado = "rechazada";
+                ShipmentStatus.transition(actual, pedido);
+                aceptadas.add(new ShipmentStatus[] {actual, pedido});
+            } catch (IllegalArgumentException error) {
+                rechazadas++;
             }
-            IO.println("%-10s + %-9s = %s".formatted(estado.nombre(), accion, resultado));
         }
+    }
+    // Post: aceptada → pedido ∈ ALLOWED_TRANSITIONS[actual]
+    boolean post = aceptadas.stream().allMatch(par -> ShipmentStatus.ALLOWED_TRANSITIONS.get(par[0]).contains(par[1]));
+    IO.println("pares revisados: " + (aceptadas.size() + rechazadas));
+    IO.println("aceptadas: " + aceptadas.stream().map(par -> "(" + par[0].valor + ", " + par[1].valor + ")").toList());
+    IO.println("rechazadas: " + rechazadas);
+    IO.println("postcondición para todo par: " + post);
+    try {
+        ShipmentStatus.transition(ShipmentStatus.CREATED, ShipmentStatus.DELIVERED);
+    } catch (IllegalArgumentException error) {
+        IO.println("ejemplo de rechazo: " + error.getMessage());
     }
 }
 ```
 
 ```text
 $ java Transiciones.java
-registrado + despachar = en ruta
-registrado + entregar  = rechazada
-registrado + cancelar  = cancelado
-en ruta    + despachar = rechazada
-en ruta    + entregar  = entregado
-en ruta    + cancelar  = rechazada
-entregado  + despachar = rechazada
-entregado  + entregar  = rechazada
-entregado  + cancelar  = rechazada
-cancelado  + despachar = rechazada
-cancelado  + entregar  = rechazada
-cancelado  + cancelar  = rechazada
+pares revisados: 16
+aceptadas: [(created, assigned), (assigned, out_for_delivery), (out_for_delivery, delivered)]
+rechazadas: 13
+postcondición para todo par: true
+ejemplo de rechazo: invalid shipment transition: created -> delivered
 ```
 
-Tres combinaciones aceptadas, las mismas tres flechas del diagrama. Las nueve restantes se rechazan.
+Las líneas 5–14 recorren los 16 pares; la 16 evalúa la implicación «aceptada → permitida» sobre los aceptados.
+`ShipmentStatus.values()` devuelve los estados en el orden en que se declararon. El invariante de la última línea de
+la especificación se demuestra en el Tema 3, recorriendo los caminos del grafo.
 
-> **Error común.** Escribir mal el nombre de la acción. Como el texto se convierte con `valueOf`, el error aparece
-> al ejecutar: `IllegalArgumentException: No enum constant Accion.DESPACAR`. No es una transición inválida (eso
-> sería `IllegalStateException`), es una acción que no existe.
+#### Resumen
+- Una **proposición** es verdadera o falsa; los **conectivos lógicos** `!`, `&&`, `||` forman proposiciones compuestas.
+- Una **tabla de verdad** revisa las \(2^n\) combinaciones; dos fórmulas son **lógicamente equivalentes** si coinciden en todas.
+- La **implicación** \(p \to q\) solo es falsa con \(p\) verdadera y \(q\) falsa; no equivale a su recíproca.
+- Los **cuantificadores** \(\forall\) y \(\exists\) se evalúan con `allMatch` y `anyMatch` en dominios finitos.
+- Un **contraejemplo** refuta un \(\forall\); no encontrarlo no demuestra nada.
+- Un **invariante** se conserva antes y después de cada operación; la especificación es precondición → postcondición.
+- La **prueba basada en propiedades** (jqwik) busca contraejemplos en dominios enormes y los reduce al caso mínimo.
+
+#### Ejercicio verificable 1
+Básico. Agrega a `TablaVerdad.java` una columna con \(\neg p \lor q\) y compárala con la columna `p→q`. Antes de
+ejecutar, predice los cuatro valores.
+
+Respuesta esperada: `true`, `false`, `true`, `true`, en el orden de las filas del programa. Es idéntica a `p→q` porque
+\(p \to q \equiv \neg p \lor q\).
+
+#### Ejercicio verificable 2
+Intermedio. La regla es «un envío urgente se despacha antes de las 10 o se cancela». Escríbela con \(u\) (urgente),
+\(d\) (despachado antes de las 10) y \(c\) (cancelado). Escribe su negación y compruébala con una tabla de 8 filas.
+
+Respuesta esperada: la regla es \(u \to (d \lor c)\). Su negación es \(u \land \neg d \land \neg c\): un envío urgente
+que ni se despachó a tiempo ni se canceló. Con tres `for` anidados sobre `{true, false}`, la comparación
+`!implica(u, d || c) == (u && !d && !c)` da `true` en las 8 filas.
+
+#### Ejercicio verificable 3
+Reto. Agrega a `InventarioPropiedadesTest.java` una segunda prueba con dos propiedades: «si se acepta, stock nuevo más cantidad
+es el stock anterior» y «si se rechaza, el stock no cambia». Ejecútala con la versión con defecto. ¿Encuentra el fallo?
+
+Respuesta esperada: las aserciones son `assertTrue(!r.aceptado() || r.stock() + cantidad == stock)` y
+`assertTrue(r.aceptado() || r.stock() == stock)`. Con la versión con defecto, la prueba **pasa**: las dos propiedades se
+cumplen aunque el stock quede negativo. La lección: cada propiedad vigila una parte de la regla; ninguna sola basta.
+
+#### En el trabajo
+En un equipo, la especificación aparece como criterios de aceptación de un ticket. Escritos como implicaciones («si
+el pago se rechaza, el pedido queda pendiente»), se convierten en pruebas sin discusión. Las pruebas basadas en
+propiedades son comunes en sistemas de pagos, inventarios y lectores de formatos. Los invariantes también viven en la
+base de datos, como la restricción `CHECK (stock >= 0)` del Módulo 4.
+
+</details>
+
+### Tema 2: Conjuntos, relaciones, funciones e inducción · Avanzado · 75 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- operar con conjuntos (pertenencia, subconjunto, unión, intersección, diferencia y producto cartesiano) en símbolos y en Java;
+- decidir si una relación es reflexiva, simétrica, antisimétrica o transitiva, y si es un orden parcial o una equivalencia;
+- reconocer cuándo una relación es una función matemática;
+- demostrar por inducción una propiedad de un algoritmo recursivo y escribir sus supuestos.
+
+**Conceptos clave:** subconjunto, operaciones de conjuntos, producto cartesiano, relación, propiedades de una relación, orden parcial, relación de equivalencia, función matemática, inducción matemática
+
+#### El problema
+En RutaFlow aparecen tres discusiones a la vez. Permisos decide «a ojo» si un rol puede hacer una tarea. Un ticket
+dice que `ALLOWED_TRANSITIONS` «es un orden» y otro, que «es como una equivalencia». Y la función recursiva `suma`
+pasó cinco pruebas: ¿funciona para **toda** lista? Necesitas un lenguaje para decidir las tres cosas con certeza.
+
+El **conjunto** (`Set`) de Java tiene su ficha en el Módulo 2, Tema 1; **recursión** y **caso base**, en el Módulo 2,
+Tema 4. Aquí se usa la notación matemática de los conjuntos, que se explica en «Cómo funciona».
+
+#### Glosario del tema
+
+**subconjunto**
+- **Definición técnica:** \(A \subseteq B\) si todo elemento de \(A\) también pertenece a \(B\): \(\forall x: x \in A \to x \in B\). En Java, `B.containsAll(A)`.
+- **En palabras sencillas:** \(A\) cabe completo dentro de \(B\); no le sobra nada por fuera.
+- **Dónde se rompe la comparación:** todo conjunto es subconjunto de sí mismo, y el conjunto vacío \(\varnothing\) es subconjunto de cualquiera.
+- **Ejemplo:** `Set.of("leer", "editar", "exportar").containsAll(Set.of("leer", "editar"))` da `true`.
+- **Error típico:** confundir \(\subseteq\) con el subconjunto propio (que exige además \(A \ne B\)) y negar permiso a quien tiene exactamente los requeridos.
+
+**operaciones de conjuntos (∪, ∩, −)**
+- **Definición técnica:** la unión \(A \cup B\) reúne los elementos que están en \(A\) o en \(B\); la intersección \(A \cap B\), los que están en ambos; la diferencia \(A - B\), los de \(A\) que no están en \(B\). En Java se calculan sobre una copia: `addAll`, `retainAll` y `removeAll`, que modifican el conjunto sobre el que se llaman.
+- **En palabras sencillas:** juntar todo, quedarte con lo común y ver lo que sobra.
+- **Dónde se rompe la comparación:** la diferencia no es simétrica: \(A - B\) y \(B - A\) casi nunca coinciden.
+- **Ejemplo:** una copia de `{leer, editar}` con `removeAll(Set.of("leer"))` queda en `[editar]`: el permiso que le falta al auditor.
+- **Error típico:** llamar `removeAll` directamente sobre un conjunto creado con `Set.of(...)`. Es inmutable y falla con `java.lang.UnsupportedOperationException`. Copia primero: `new TreeSet<>(a)`.
+
+**producto cartesiano**
+- **Definición técnica:** \(A \times B = \{(a, b) : a \in A,\ b \in B\}\), el conjunto de todos los pares ordenados con primer elemento en \(A\) y segundo en \(B\). Tiene \(\lvert A \rvert \cdot \lvert B \rvert\) elementos.
+- **En palabras sencillas:** todas las combinaciones de «una cosa de cada lista», como las casillas de una tabla de filas por columnas.
+- **Dónde se rompe la comparación:** en un par el orden importa: \((a, b)\) y \((b, a)\) son pares distintos.
+- **Ejemplo:** 2 roles × 3 acciones dan \(2 \cdot 3 = 6\) pares; dos `for` anidados los generan.
+- **Error típico:** confundirlo con la unión: \(\{1, 2\} \cup \{3\}\) tiene 3 elementos, pero \(\{1, 2\} \times \{3\}\) tiene 2 pares.
+
+**relación**
+- **Definición técnica:** una relación binaria \(R\) sobre un conjunto \(S\) es un subconjunto de \(S \times S\). Se escribe \(a \mathrel{R} b\) cuando \((a, b) \in R\).
+- **En palabras sencillas:** una lista de parejas «conectadas» según alguna regla.
+- **Dónde se rompe la comparación:** la relación no dice por qué dos elementos se conectan; solo registra que lo están.
+- **Ejemplo:** las transiciones de RutaFlow forman \(R\) con 3 pares de los 16 posibles, como `("created", "assigned")`.
+- **Error típico:** olvidar la dirección: \((\text{created}, \text{assigned}) \in R\) no implica \((\text{assigned}, \text{created}) \in R\).
+
+**propiedades de una relación**
+- **Definición técnica:** \(R\) es **reflexiva** si \(\forall a: a \mathrel{R} a\); **simétrica** si \(a \mathrel{R} b \to b \mathrel{R} a\); **antisimétrica** si \((a \mathrel{R} b \land b \mathrel{R} a) \to a = b\); **transitiva** si \((a \mathrel{R} b \land b \mathrel{R} c) \to a \mathrel{R} c\).
+- **En palabras sencillas:** cuatro preguntas: ¿cada uno se conecta consigo mismo? ¿la conexión va en los dos sentidos? ¿nunca hay ida y vuelta entre distintos? ¿se puede encadenar?
+- **Dónde se rompe la comparación:** antisimétrica no es «lo contrario» de simétrica. Una relación vacía es las dos cosas a la vez.
+- **Ejemplo:** \(R\) es antisimétrica pero no transitiva: hay created → assigned → out_for_delivery, pero no created → out_for_delivery.
+- **Error típico:** revisar la transitividad con un solo encadenamiento; hay que revisar todos los pares \((a, b)\), \((b, c)\).
+
+**orden parcial**
+- **Definición técnica:** relación reflexiva, antisimétrica y transitiva. Se suele escribir \(a \preceq b\): «\(a\) va antes que \(b\) o es igual».
+- **En palabras sencillas:** una forma consistente de decir «esto va antes que aquello», sin vueltas atrás.
+- **Dónde se rompe la comparación:** «parcial» significa que puede haber pares que no se comparan. \(\{\text{leer}\}\) y \(\{\text{editar}\}\) no son subconjunto uno del otro.
+- **Ejemplo:** «puede llegar a», el cierre de las transiciones de RutaFlow, es un orden parcial.
+- **Error típico:** llamar orden a la relación de un solo paso \(R\): sin su cierre no es reflexiva ni transitiva.
+
+**relación de equivalencia**
+- **Definición técnica:** relación reflexiva, simétrica y transitiva. Divide el conjunto en **clases de equivalencia**: grupos cuyos elementos se relacionan todos entre sí.
+- **En palabras sencillas:** «es del mismo grupo que».
+- **Dónde se rompe la comparación:** en una equivalencia todo va en los dos sentidos; un flujo de estados que avanza nunca lo cumple.
+- **Ejemplo:** «tiene el mismo estado que» entre envíos; o «da el mismo resto al dividir entre 7» entre números.
+- **Error típico:** tratar como equivalencia una relación no transitiva, como «está a menos de 1 km de»: A cerca de B y B cerca de C no implica A cerca de C.
+
+**función matemática**
+- **Definición técnica:** relación \(f \subseteq A \times B\) en la que cada \(a \in A\) se relaciona con **exactamente un** \(b \in B\). Se escribe \(f: A \to B\) y \(f(a) = b\).
+- **En palabras sencillas:** una máquina que, para cada entrada válida, da una y solo una salida.
+- **Dónde se rompe la comparación:** un método de Java puede dar resultados distintos con la misma entrada, por ejemplo si lee la hora; una función matemática, nunca.
+- **Ejemplo:** \(R\) no es función de \(S\) en \(S\): `delivered` no tiene sucesor. Sin `delivered` en el dominio, sí lo sería.
+- **Error típico:** creer que dos entradas no pueden dar la misma salida. Eso sí se permite; lo prohibido es una entrada con dos salidas.
+
+**inducción matemática**
+- **Definición técnica:** método para demostrar \(\forall n \ge 0: P(n)\). Se prueba el **caso base** \(P(0)\) y el **paso inductivo**: para todo \(n\), si \(P(n)\) es verdadera, entonces \(P(n+1)\) también. La suposición \(P(n)\) se llama **hipótesis inductiva**.
+- **En palabras sencillas:** una fila de fichas de dominó: si cae la primera y cada una tumba a la siguiente, caen todas.
+- **Dónde se rompe la comparación:** la fila de dominó es finita; la inducción cubre infinitos valores de \(n\) sin probarlos uno a uno.
+- **Ejemplo:** \(1 + 2 + \dots + n = \frac{n(n+1)}{2}\) para todo \(n \ge 0\).
+- **Error típico:** probar solo el paso inductivo y olvidar el caso base. Sin la primera ficha, nada cae.
+
+#### CÓMO FUNCIONA
+**Notación de conjuntos.** Un conjunto se escribe entre llaves: \(A = \{\text{leer}, \text{editar}\}\). \(x \in A\) se
+lee «\(x\) pertenece a \(A\)» y \(x \notin A\), «no pertenece». \(\lvert A \rvert\) es el **cardinal**: cuántos
+elementos tiene, como `A.size()`. \(\varnothing\) es el conjunto vacío. Los elementos no se repiten ni tienen orden.
+
+**De conjuntos a relaciones.** Con los estados \(S\) de un envío, \(S \times S\) tiene \(4 \cdot 4 = 16\) pares. Una
+relación elige algunos: \(R\) elige 3. Para saber si \(R\) es un orden o una equivalencia, revisas sus cuatro
+propiedades con `all`, igual que un \(\forall\) del Tema 1.
+
+**Del paso a la alcanzabilidad.** \(R\) habla de un solo paso. «Puede llegar a, en cero o más pasos» se obtiene con
+el **cierre reflexivo y transitivo** \(R^*\): agregas cada par \((a, a)\) y, mientras haya cadenas
+\((a, b), (b, c)\) sin su atajo \((a, c)\), lo agregas. Cuando no aparece ningún par nuevo, terminaste.
+
+**Inducción, paso a paso.** El símbolo \(\sum_{i=1}^{n} i\) se lee «suma de \(i\), desde \(i = 1\) hasta \(n\)»:
+\(1 + 2 + \dots + n\). La \(i\) es la variable que cambia; el 1 de abajo y la \(n\) de arriba son los límites. Se
+quiere demostrar:
+
+\[ P(n):\quad \sum_{i=1}^{n} i = \frac{n(n+1)}{2} \]
+
+- **Caso base** \(n = 0\): la suma no tiene términos y vale 0; la fórmula da \(\frac{0 \cdot 1}{2} = 0\). Coinciden.
+- **Hipótesis inductiva:** supones \(P(n)\) verdadera para un \(n\) cualquiera.
+- **Paso inductivo:** la suma hasta \(n+1\) es la suma hasta \(n\) más el término \(n+1\). Usas la hipótesis y sacas factor común \((n+1)\):
+
+\[ \sum_{i=1}^{n+1} i = \frac{n(n+1)}{2} + (n+1) = \frac{n(n+1) + 2(n+1)}{2} = \frac{(n+1)(n+2)}{2} \]
+
+El resultado es la fórmula con \(n+1\) en lugar de \(n\): eso es \(P(n+1)\). Caso base más paso dan \(P(n)\) para todo
+\(n\). La misma técnica demuestra que un algoritmo recursivo es correcto: el caso base del código es el caso base de la
+demostración, y la llamada recursiva es la hipótesis inductiva.
+
+```mermaid
+flowchart TD
+    R["R = leer, editar"] --> CHECK{"R ⊆ A"}
+    A["A = leer, editar, exportar"] --> CHECK
+    CHECK -->|"sí"| AUTH["autorizado"]
+    CHECK -->|"no: falta un permiso"| DENY["no autorizado"]
+    BASE["caso base P(0)"] --> STEP["P(n) implica P(n+1)"] --> ALL["P(n) para todo natural"]
+```
+
+#### Problema resuelto 2.1
+Una tarea requiere los permisos `leer` y `editar`. Decide con conjuntos si la coordinadora y el auditor pueden hacerla,
+qué le falta al auditor y cuántas combinaciones rol-acción existen.
+
+**Razonamiento:**
+1. «Puede hacer la tarea» es \(\text{requeridos} \subseteq \text{asignados}\): todo permiso requerido está asignado.
+2. «Qué le falta» es la diferencia \(\text{requeridos} - \text{asignados}\).
+3. Las combinaciones rol-acción son el producto cartesiano, con dos `for` anidados; su tamaño es \(\lvert \text{roles} \rvert \cdot \lvert \text{acciones} \rvert\).
 
 ```java
-// EstadoTypo.java — una acción mal escrita
+// Permisos.java — conjuntos para decidir si una persona puede hacer una tarea
+Set<String> union(Set<String> a, Set<String> b) {
+    Set<String> resultado = new TreeSet<>(a);
+    resultado.addAll(b);
+    return resultado;
+}
+
+Set<String> interseccion(Set<String> a, Set<String> b) {
+    Set<String> resultado = new TreeSet<>(a);
+    resultado.retainAll(b);
+    return resultado;
+}
+
+Set<String> diferencia(Set<String> a, Set<String> b) {
+    Set<String> resultado = new TreeSet<>(a);
+    resultado.removeAll(b);
+    return resultado;
+}
+
 void main() {
-    Envio envio = new Envio("G-203");
-    envio.ejecutar("despacar");
+    Set<String> requeridos = Set.of("leer", "editar");
+    Set<String> coordinadora = Set.of("leer", "editar", "exportar");
+    Set<String> auditor = Set.of("leer");
+
+    IO.println("'exportar' ∈ coordinadora: " + coordinadora.contains("exportar"));
+    IO.println("requeridos ⊆ coordinadora: " + coordinadora.containsAll(requeridos));
+    IO.println("requeridos ⊆ auditor: " + auditor.containsAll(requeridos));
+    IO.println("faltan al auditor (requeridos − auditor): " + diferencia(requeridos, auditor));
+    IO.println("coordinadora ∪ auditor: " + union(coordinadora, auditor));
+    IO.println("coordinadora ∩ auditor: " + interseccion(coordinadora, auditor));
+
+    List<String> roles = List.of("auditor", "coordinadora");
+    List<String> acciones = List.of("editar", "exportar", "leer");
+    List<List<String>> pares = new ArrayList<>();
+    for (String rol : roles) {
+        for (String accion : acciones) {
+            pares.add(List.of(rol, accion));
+        }
+    }
+    IO.println("roles × acciones tiene " + pares.size() + " pares; el primero es " + pares.getFirst());
 }
 ```
 
 ```text
-$ java EstadoTypo.java
-Exception in thread "main" java.lang.IllegalArgumentException: No enum constant Accion.DESPACAR
-	at java.base/java.lang.Enum.valueOf(Enum.java:293)
-	at Accion.valueOf(Accion.java:2)
-	at Accion.desde(Accion.java:7)
-	at Envio.ejecutar(Envio.java:11)
-	at EstadoTypo.main(EstadoTypo.java:4)
+$ java Permisos.java
+'exportar' ∈ coordinadora: true
+requeridos ⊆ coordinadora: true
+requeridos ⊆ auditor: false
+faltan al auditor (requeridos − auditor): [editar]
+coordinadora ∪ auditor: [editar, exportar, leer]
+coordinadora ∩ auditor: [leer]
+roles × acciones tiene 6 pares; el primero es [auditor, editar]
 ```
 
-> **Prevenir errores.** Guarda la tabla de `Transiciones.java` como prueba: cada estado nuevo debe pasarla. Así una
-> flecha olvidada o sobrante aparece en la prueba, no en producción.
+**Explicación por partes.**
+- Líneas 2–18: unión, intersección y diferencia copian el primer conjunto en un `TreeSet`, que guarda los elementos ordenados, y lo modifican con `addAll`, `retainAll` o `removeAll`.
+- Líneas 21–23: `Set.of` crea conjuntos inmutables; el orden en que escribes los elementos no importa.
+- Línea 25: `contains` es \(\in\). Línea 26: `containsAll` es \(\subseteq\), leído al revés: «la coordinadora contiene todos los requeridos».
+- Líneas 27–28: el auditor no cumple \(\subseteq\), y la diferencia dice exactamente por qué: le falta `editar`.
+- Líneas 34–39: los dos `for` generan los \(2 \cdot 3 = 6\) pares; el primero es `[auditor, editar]`.
 
-> **Buena práctica.** Haz que la clase base rechace todo y que cada estado permita lo suyo. Al revés (permitir todo
-> y prohibir caso por caso) repite el defecto del `if/else`.
+> **Error común.** Crear el conjunto de permisos con `Set.of("leer")` y luego llamar `permisos.add("editar")`. El
+> programa se detiene con `Exception in thread "main" java.lang.UnsupportedOperationException`: `Set.of` no se puede
+> modificar. Si el conjunto va a cambiar, créalo con `new HashSet<>()` o `new TreeSet<>()`.
 
-#### Cuándo no usarlo
-- Con dos o tres estados y una regla simple, un mapa de transiciones permitidas es más corto: `Map.of("registrado", Set.of("despachar", "cancelar"), ...)`.
-- Si los estados solo cambian una etiqueta y no el comportamiento, basta un `enum` de estados y una validación.
-- Si las reglas las define el negocio y cambian cada semana, guárdalas como datos (tabla o archivo), no como clases.
+#### Problema resuelto 2.2
+Decide si la relación de transiciones \(R\) es un orden parcial o una equivalencia. Haz lo mismo con «puede llegar a»
+(\(R^*\)) y responde si \(R\) es una función de \(S\) en \(S\). Usa `ShipmentStatus.java` del Tema 1, Paso 4.
+
+```mermaid
+flowchart LR
+    C["created"] -->|R| A["assigned"] -->|R| O["out_for_delivery"] -->|R| D["delivered"]
+    C -. "R*: atajo agregado" .-> O
+```
+
+**Razonamiento:**
+1. \(S\) son los 4 estados y \(R\), los pares de `ALLOWED_TRANSITIONS`.
+2. Cada propiedad es un \(\forall\) sobre pares; se escribe con `allMatch`.
+3. El cierre agrega pares hasta que no aparezca ninguno nuevo; luego se revisan sus propiedades.
+4. Para ser función, cada estado debe tener exactamente un sucesor.
+
+```java
+// Relacion.java — propiedades de la relación de transiciones de RutaFlow
+record Par(String a, String b) {}
+
+final List<String> S = Arrays.stream(ShipmentStatus.values()).map(e -> e.valor).toList();
+
+Map<String, Boolean> propiedades(Set<Par> rel) {
+    Map<String, Boolean> p = new LinkedHashMap<>();
+    p.put("reflexiva", S.stream().allMatch(a -> rel.contains(new Par(a, a))));
+    p.put("simétrica", rel.stream().allMatch(x -> rel.contains(new Par(x.b(), x.a()))));
+    p.put("antisimétrica", rel.stream().filter(x -> !x.a().equals(x.b()))
+            .allMatch(x -> !rel.contains(new Par(x.b(), x.a()))));
+    p.put("transitiva", rel.stream().allMatch(x -> rel.stream()
+            .filter(y -> x.b().equals(y.a()))
+            .allMatch(y -> rel.contains(new Par(x.a(), y.b())))));
+    return p;
+}
+
+Set<Par> cierreReflexivoTransitivo(Set<Par> rel) {
+    Set<Par> cierre = new HashSet<>(rel);
+    for (String a : S) cierre.add(new Par(a, a));
+    while (true) {
+        Set<Par> nuevos = new HashSet<>();
+        for (Par x : cierre) {
+            for (Par y : cierre) {
+                if (x.b().equals(y.a())) nuevos.add(new Par(x.a(), y.b()));
+            }
+        }
+        nuevos.removeAll(cierre);
+        if (nuevos.isEmpty()) return cierre;
+        cierre.addAll(nuevos);
+    }
+}
+
+void main() {
+    Set<Par> R = new HashSet<>();
+    ShipmentStatus.ALLOWED_TRANSITIONS.forEach((a, destinos) -> destinos.forEach(b -> R.add(new Par(a.valor, b.valor))));
+
+    IO.println("R tiene " + R.size() + " pares de " + S.size() * S.size() + " posibles en S × S");
+    IO.println("R: " + propiedades(R));
+    Set<Par> alcanza = cierreReflexivoTransitivo(R);
+    IO.println("«puede llegar a» tiene " + alcanza.size() + " pares");
+    Map<String, Boolean> p = propiedades(alcanza);
+    IO.println("«puede llegar a»: " + p);
+    IO.println("¿orden parcial? " + (p.get("reflexiva") && p.get("antisimétrica") && p.get("transitiva")));
+    IO.println("¿equivalencia? " + (p.get("reflexiva") && p.get("simétrica") && p.get("transitiva")));
+    IO.println("¿R es función de S en S? " + S.stream()
+            .allMatch(a -> R.stream().filter(x -> x.a().equals(a)).count() == 1));
+}
+```
+
+```text
+$ java Relacion.java
+R tiene 3 pares de 16 posibles en S × S
+R: {reflexiva=false, simétrica=false, antisimétrica=true, transitiva=false}
+«puede llegar a» tiene 10 pares
+«puede llegar a»: {reflexiva=true, simétrica=false, antisimétrica=true, transitiva=true}
+¿orden parcial? true
+¿equivalencia? false
+¿R es función de S en S? false
+```
+
+**Explicación por partes.**
+- Línea 2: un record `Par` es un par ordenado \((a, b)\); dos pares con los mismos campos son iguales, así que funcionan dentro de un `Set`.
+- Línea 4: `S` son los textos de los cuatro estados, en el orden del enum.
+- Líneas 8–14: cada propiedad del glosario, escrita con `allMatch`. La implicación de la antisimetría vive en el `filter` de la línea 10.
+- Línea 20: agrega los pares reflexivos \((a, a)\).
+- Líneas 21–30: `nuevos` son los atajos \((a, d)\) que faltan. Cuando queda vacío, el cierre está completo.
+- Línea 36: `forEach` recorre el mapa de transiciones y convierte cada flecha en un `Par` con el texto de cada estado.
+- Salida: \(R\) solo es antisimétrica; \(R^*\) tiene 10 pares (4 reflexivos, 3 de un paso, 2 de dos pasos y 1 de tres) y es un orden parcial.
+- Líneas 46–47: cuenta los sucesores de cada estado; `delivered` tiene 0, así que \(R\) no es función.
+
+> **Error común.** Revisar la transitividad solo con `R` y concluir «no es un orden». El ticket hablaba de «poder
+> llegar», que es \(R^*\). Antes de afirmar una propiedad, escribe sobre qué relación exacta la afirmas.
+
+> **Buena práctica.** Cuando un ticket diga «esto es un orden» o «esto es equivalente», pídele la relación exacta y
+> compruébala con las cuatro propiedades. Una discusión de media hora se vuelve una ejecución de un segundo.
+
+#### Problema resuelto 2.3
+Demuestra por inducción que la función recursiva `suma` devuelve la suma de los elementos de cualquier lista de
+enteros. Escribe los supuestos y compara la demostración con comprobar casos.
+
+**Razonamiento:**
+1. \(P(k)\): «para toda lista de longitud \(k\), `suma` devuelve la suma de sus elementos».
+2. Caso base \(k = 0\): la lista vacía; las líneas 3–5 devuelven 0, que es la suma de ningún número.
+3. Paso inductivo: una lista de longitud \(k + 1\) tiene un primer elemento y un resto `valores.subList(1, size)` de
+   longitud \(k\). Por la hipótesis inductiva, la suma del resto es correcta; la línea 6 le suma el primero. Resultado correcto.
+4. Supuestos: los elementos son enteros, la suma cabe en un `long`, y la lista no es enorme, porque cada llamada ocupa
+   un lugar en la pila de Java.
+5. Comprobar 501 casos da evidencia; la inducción cubre todos.
+
+```java
+// Induccion.java — comprueba casos de dos propiedades que se demuestran por inducción
+long suma(List<Integer> valores) {
+    if (valores.isEmpty()) {             // caso base
+        return 0;
+    }
+    return valores.getFirst() + suma(valores.subList(1, valores.size()));
+}
+
+long gauss(long n) {
+    return n * (n + 1) / 2;
+}
+
+List<Integer> deUnoA(int n) {
+    return IntStream.rangeClosed(1, n).boxed().toList();
+}
+
+void main() {
+    for (int n = 0; n <= 5; n++) {
+        List<Integer> lista = deUnoA(n);
+        long conStream = lista.stream().mapToLong(Integer::longValue).sum();
+        IO.println(String.format("n=%d  suma=%2d  gauss=%2d  stream=%2d", n, suma(lista), gauss(n), conStream));
+    }
+    boolean coinciden = IntStream.rangeClosed(0, 500).allMatch(n -> suma(deUnoA(n)) == gauss(n));
+    IO.println("¿coinciden para n de 0 a 500? " + coinciden);
+}
+```
+
+```text
+$ java Induccion.java
+n=0  suma= 0  gauss= 0  stream= 0
+n=1  suma= 1  gauss= 1  stream= 1
+n=2  suma= 3  gauss= 3  stream= 3
+n=3  suma= 6  gauss= 6  stream= 6
+n=4  suma=10  gauss=10  stream=10
+n=5  suma=15  gauss=15  stream=15
+¿coinciden para n de 0 a 500? true
+```
+
+**Explicación por partes.**
+- Líneas 3–5: el caso base del código es el caso base de la demostración.
+- Línea 6: `subList(1, size)` es la lista sin su primer elemento; la llamada recursiva es la hipótesis inductiva en acción.
+- Líneas 9–11: `gauss` aplica \(\frac{n(n+1)}{2}\); `/` entre `long` es división entera y aquí es exacta, porque \(n(n+1)\) siempre es par.
+- Líneas 13–15: `deUnoA(n)` construye la lista `[1, 2, …, n]` con un `IntStream`.
+- Líneas 18–22: para \(n\) de 0 a 5, la recursión, la fórmula y la suma con streams coinciden.
+- Líneas 23–24: 501 casos coinciden. Es evidencia, no demostración: la demostración es la del razonamiento.
+
+> **Error común.** Olvidar el supuesto de tamaño. Con una lista de 5000 enteros, `suma` responde bien (`12497500`);
+> con una de 100 000 termina con `java.lang.StackOverflowError`. La demostración es correcta para enteros matemáticos;
+> el programa real tiene una pila de tamaño fijo. Por eso los supuestos se escriben junto a la demostración.
+
+> **Ingeniería de software.** `subList` no copia: devuelve una vista sobre la lista original, así que esta `suma` es
+> \(O(n)\) en tiempo. Si la escribieras copiando el resto en cada llamada (`new ArrayList<>(...)`), serían \(O(n^2)\)
+> copias (Módulo 2, Tema 4), y la demostración seguiría siendo la misma: prueba que el resultado es correcto, no que
+> sea eficiente; son preguntas distintas.
 
 #### Checkpoint 2.1
-En `Estado.java`, ¿qué clase cambias para permitir cancelar un envío que está en ruta? ¿Cuántas clases tocas?
+Entre los envíos de un día, la relación «tiene el mismo estado que». ¿Es un orden parcial o una equivalencia?
 
-Respuesta: solo `EnRuta`. Le agregas `@Override void cancelar(Envio envio) { envio.estado = new Cancelado(); }`. La clase base, los
-otros estados y `Envio` no cambian.
+Respuesta: una equivalencia. Es reflexiva (cada envío tiene su mismo estado), simétrica y transitiva. No es
+antisimétrica: dos envíos distintos pendientes se relacionan en los dos sentidos. Sus clases son los cuatro estados.
+
+#### Checkpoint 2.2
+¿Cuál es la diferencia entre probar muchos casos y demostrar una propiedad?
+
+Respuesta: probar casos revisa una cantidad finita, como los 501 de `Induccion.java`; un caso no revisado puede fallar.
+Una demostración, como la inducción, justifica la propiedad para **todo** \(n\) a partir del caso base y el paso.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Reproduce el defecto
-Escribe `EstadoConIf.java` y ejecútalo. Comprueba que la última línea dice `cancelar  -> cancelado` aunque el envío
-ya estaba entregado.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m9` · Archivo/entorno `ShipmentStatus.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m9` · Ejecución: `javac ShipmentStatus.java && java ShipmentStatus`.
 
-#### Paso 2 · Un objeto por estado
-Escribe `Accion.java`, `Estado.java`, `Envio.java` y `State.java`, y ejecuta `java State.java`. La última línea debe ser `Rechazado: No se puede cancelar en estado entregado`.
 
-#### Paso 3 · Comprueba la tabla completa
-Escribe `Transiciones.java` y ejecútalo. Cuenta las líneas que no dicen `rechazada`: deben ser tres.
+#### Paso 1 · Prepara la carpeta
+Crea `~/labs/discretas/conjuntos`, entra y copia ahí `ShipmentStatus.java` del Tema 1. Escribe `Permisos.java` y
+comprueba que la salida coincide con la del Problema resuelto 2.1.
+
+#### Paso 2 · Clasifica la relación
+Escribe `Relacion.java` y ejecútalo. Dibuja en papel los 4 estados y las 3 flechas de \(R\). Luego agrega, en otro
+color, los 7 pares que el cierre suma, y cuenta: deben ser 10 en total.
+
+#### Paso 3 · Demuestra y comprueba
+Escribe `Induccion.java` y ejecútalo. En un archivo `demostracion.txt`, escribe con tus palabras el caso base, la
+hipótesis inductiva y el paso inductivo de `suma`, y una línea con los supuestos.
+
+#### Paso 4 · Rompe un supuesto
+Cambia el `main` de `Induccion.java` para que imprima `suma(IntStream.range(0, 100_000).boxed().toList())`. Confirma que
+termina con `java.lang.StackOverflowError` y anótalo en `demostracion.txt` como supuesto comprobado.
 
 #### Resumen
-- Una **máquina de estados** fija qué **transiciones** existen; lo que no está dibujado no se permite.
-- El patrón **State** delega cada acción en un objeto estado; cambiar de estado es reemplazar ese objeto.
-- La clase base rechaza todo con `IllegalStateException` y cada estado sobrescribe solo sus flechas.
-- Un **`enum`** fija la lista de acciones; `valueOf` convierte el texto y, si está mal escrito, lanza `IllegalArgumentException`.
-- Una tabla de todas las combinaciones prueba que ninguna transición inválida se cuela.
+- Un **subconjunto** \(A \subseteq B\) cabe dentro de \(B\); en Java, `B.containsAll(A)`.
+- Las **operaciones de conjuntos** \(\cup\), \(\cap\), \(-\) se calculan con `addAll`, `retainAll` y `removeAll` sobre una copia; `Set.of` no se puede modificar.
+- El **producto cartesiano** \(A \times B\) tiene \(\lvert A \rvert \cdot \lvert B \rvert\) pares ordenados.
+- Una **relación** es un subconjunto de \(S \times S\); sus **propiedades** se revisan con `allMatch`.
+- Un **orden parcial** es reflexivo, antisimétrico y transitivo; una **relación de equivalencia**, reflexiva, simétrica y transitiva.
+- Una **función matemática** asigna a cada entrada exactamente una salida.
+- La **inducción matemática** demuestra \(P(n)\) para todo \(n\) con un caso base y un paso inductivo; los supuestos del programa se escriben aparte.
 
 #### Ejercicio verificable 1
-Básico. Agrega el estado `Devuelto` y la acción `devolver`, permitida solo desde `EnRuta`. ¿Qué imprime despachar y
-luego devolver el envío `G-205`?
+Básico. Con \(A = \{\text{leer}, \text{editar}, \text{exportar}\}\) y \(B = \{\text{leer}, \text{borrar}\}\), calcula a
+mano \(A \cup B\), \(A \cap B\), \(A - B\), \(B - A\) y \(\lvert A \times B \rvert\). Comprueba con Java.
 
-Respuesta esperada: `DEVOLVER` en `Accion`; en `Estado`, un `devolver` que lanza `IllegalStateException`; una clase
-`Devuelto` cuyo `nombre()` devuelve `"devuelto"`; en `EnRuta`, `@Override void devolver(Envio envio) { envio.estado =
-new Devuelto(); }`; y en el `switch` de `Envio`, `case DEVOLVER -> estado.devolver(this);`. Imprime
-`G-205: despachar -> en ruta` y `G-205: devolver  -> devuelto`. Cuidado: si olvidas el `case` en `Envio`, el programa
-compila igual (un `switch` de instrucciones no exige cubrir todos los valores) e imprime `devolver  -> en ruta` sin
-ningún error.
+Respuesta esperada: \(A \cup B = \{\text{borrar}, \text{editar}, \text{exportar}, \text{leer}\}\);
+\(A \cap B = \{\text{leer}\}\); \(A - B = \{\text{editar}, \text{exportar}\}\); \(B - A = \{\text{borrar}\}\);
+\(\lvert A \times B \rvert = 3 \cdot 2 = 6\).
 
 #### Ejercicio verificable 2
-Intermedio. Después del Ejercicio 1, agrega `new Estado.Devuelto()` a la lista de `Transiciones.java` y el `case DEVOLVER`
-a su `switch`. ¿Cuántas
-combinaciones hay y cuántas se aceptan?
+Intermedio. Sobre \(S = \{0, 1, \dots, 13\}\), define \(a \mathrel{E} b\) si `a % 7 == b % 7`. Adapta `propiedades`
+de `Relacion.java` para revisarla. ¿Es equivalencia? ¿Cuántos pares tiene y cuántas clases?
 
-Respuesta esperada: 5 estados por 4 acciones, 20 combinaciones. Se aceptan 4: las tres de antes y
-`en ruta + devolver = devuelto`.
+Respuesta esperada: es reflexiva, simétrica y transitiva: una equivalencia. Tiene 28 pares (cada resto agrupa 2
+números y da \(2 \cdot 2 = 4\) pares; \(7 \cdot 4 = 28\)) y 7 clases, una por resto: \(\{0, 7\}, \{1, 8\}, \dots, \{6, 13\}\).
 
 #### Ejercicio verificable 3
-Reto. Haz que `Envio` guarde la lista de estados por los que pasó, sin tocar ninguna clase de estado.
+Reto. Demuestra por inducción que \(\sum_{i=1}^{n} (2i - 1) = n^2\): la suma de los primeros \(n\) impares es \(n^2\).
+Comprueba después los casos de 0 a 100 con `allMatch`.
 
-Respuesta esperada: un campo `final List<String> historial = new ArrayList<>(List.of("registrado"));` y, en
-`ejecutar`, después del `switch`, `historial.add(estado.nombre());`. Tras despachar y entregar, `historial` vale
-`[registrado, en ruta, entregado]`. Una acción rechazada no agrega nada, porque la excepción sale antes.
+Respuesta esperada: caso base \(n = 0\): \(0 = 0^2\). Paso: suponiendo \(\sum_{i=1}^{n} (2i - 1) = n^2\), se suma el
+término \(2(n+1) - 1 = 2n + 1\) y queda \(n^2 + 2n + 1 = (n+1)^2\). La expresión
+`IntStream.rangeClosed(0, 100).allMatch(n -> IntStream.rangeClosed(1, n).map(i -> 2 * i - 1).sum() == n * n)` devuelve `true`.
 
 #### En el trabajo
-Pedidos, pagos, tickets de soporte y envíos tienen máquinas de estados. En un backend, la regla «no se cancela lo
-entregado» se valida en el servidor, no solo en la pantalla, porque cualquiera puede enviar la petición a mano.
-Muchas empresas dibujan el diagrama de estados en la documentación del API y prueban cada flecha.
+Los sistemas de permisos (RBAC) son conjuntos: un rol es un conjunto de permisos y autorizar es comprobar \(\subseteq\).
+Los flujos de estado de pedidos, pagos o tickets son relaciones, y el cierre dice qué estados se pueden alcanzar. Las
+demostraciones por inducción aparecen al revisar algoritmos recursivos y migraciones por lotes: «si el lote \(n\) deja
+la tabla consistente, el lote \(n + 1\) también».
 
 </details>
 
-### Tema 3: Template Method: un algoritmo fijo con pasos variables · Avanzado · 60 min
+### Tema 3: Conteo, grafos y estructuras conectadas · Avanzado · 70 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- identificar en dos funciones parecidas los pasos que se repiten y los que cambian;
-- escribir un método plantilla que fija el orden de los pasos en una clase base abstracta;
-- distinguir un paso obligatorio (método abstracto) de un gancho con valor por defecto;
-- leer el error de compilación de una subclase que olvida el paso obligatorio y proteger los ganchos con `@Override`.
+- contar casos con la regla del producto y la regla de la suma, sin listarlos;
+- distinguir permutaciones de combinaciones y calcularlas con fórmulas y comprobarlas generando las listas en Java;
+- tratar `ALLOWED_TRANSITIONS` como un grafo dirigido, detectar ciclos y enumerar caminos;
+- obtener un orden topológico con el algoritmo de Kahn y leer el ciclo que reporta cuando no existe orden.
 
-**Conceptos clave:** Template Method, gancho
-
-Ya los conoces y no se repiten: *herencia*, *sobrescritura*, *clase abstracta*, *método abstracto* y *polimorfismo*
-(Módulo 1, Tema 7); *record* y *lista* (Módulos 1 y 2); *patrón de diseño* (Tema 1 de este módulo).
+**Conceptos clave:** regla del producto, regla de la suma, factorial, permutación, combinación, grafo dirigido, ciclo, grafo acíclico dirigido, orden topológico
 
 #### El problema
-Cada noche RutaFlow genera reportes de entregas: uno completo en CSV para contabilidad y otro solo con las fallidas
-para el equipo de reclamos. Los dos siguen los mismos pasos: encabezado, filtrar, dar formato y pie con el total.
-Hoy son dos métodos copiados, y la copia del pie quedó mal. ¿Cómo fijas el orden de los pasos una sola vez y dejas
-variar solo lo que cambia?
+RutaFlow quiere tres respuestas. ¿Cuántos números de guía distintos admite el formato `RF-dddd`? ¿Por qué no se
+prueban todas las rutas posibles para 20 paradas y se elige la mejor? Y el equipo de arquitectura sospecha que un
+cambio creó una dependencia circular entre capas del código. Contar a mano y revisar flechas a ojo no escala.
+
+**Grafo**, **vértice**, **arista**, **lista de adyacencia** y **DFS** tienen su ficha en el Módulo 2, Tema 7;
+**relación** y **producto cartesiano**, en el Tema 2 de este módulo. Aquí no se redefinen.
 
 #### Glosario del tema
 
-**Template Method y método plantilla**
-- **Definición técnica:** patrón de comportamiento en el que una clase base define un método, el método plantilla, que ejecuta un algoritmo en un orden fijo llamando a otros métodos que las subclases implementan o sobrescriben.
-- **En palabras sencillas:** un formulario con casillas en orden fijo; cada reporte llena las casillas a su manera, pero nadie cambia el orden.
-- **Dónde se rompe la comparación:** en un formulario las casillas son independientes; aquí un paso recibe el resultado del anterior, como el formato que recibe los datos ya filtrados.
-- **Ejemplo:** `ReporteDiario.generar` llama a `incluir`, `formatear`, `encabezado` y `pie`, siempre en ese orden.
-- **Error típico:** sobrescribir el método plantilla en una subclase: se rompe el orden que el patrón debía proteger. Por eso en Java se declara `final`.
+**regla del producto**
+- **Definición técnica:** si una tarea se hace en \(k\) pasos sucesivos con \(n_1, n_2, \dots, n_k\) opciones cada uno, y las opciones de un paso no dependen de lo elegido antes, hay \(n_1 \cdot n_2 \cdots n_k\) maneras de hacerla.
+- **En palabras sencillas:** un menú con 3 entradas y 4 platos fuertes da \(3 \cdot 4 = 12\) almuerzos distintos.
+- **Dónde se rompe la comparación:** si lo que eliges en un paso cambia las opciones del siguiente (no repetir), multiplicas números distintos: eso lleva a las permutaciones.
+- **Ejemplo:** una guía `RF-dddd` tiene 4 dígitos con 10 opciones cada uno: \(10 \cdot 10 \cdot 10 \cdot 10 = 10^4 = 10\,000\).
+- **Error típico:** sumar en vez de multiplicar: \(10 + 10 + 10 + 10 = 40\) cuenta dígitos sueltos, no guías.
 
-**gancho**
-- **Definición técnica:** método de la clase base con una implementación por defecto, a menudo vacía o trivial, que el método plantilla llama y que una subclase puede sobrescribir si lo necesita (en inglés, *hook*).
-- **En palabras sencillas:** una casilla que ya viene llena con un valor normal; la cambias solo si tu reporte lo necesita.
-- **Dónde se rompe la comparación:** a diferencia de un paso abstracto, nadie te obliga a sobrescribirlo; si te equivocas en el nombre y no escribiste `@Override`, Java no avisa y se usa el valor por defecto.
-- **Ejemplo:** `incluir` devuelve `true` para todo; `ReporteFallidas` lo sobrescribe para quedarse solo con las fallidas.
-- **Error típico:** escribir `boolean incluye(Entrega entrega)` en la subclase sin `@Override`: es un método nuevo, no sobrescribe el gancho y el reporte incluye todo.
+**regla de la suma**
+- **Definición técnica:** si algo se elige de un grupo \(A\) **o** de un grupo \(B\), y los grupos no comparten elementos, hay \(\lvert A \rvert + \lvert B \rvert\) maneras.
+- **En palabras sencillas:** tomas un camino u otro; las opciones de cada camino se suman.
+- **Dónde se rompe la comparación:** si los grupos se solapan, lo común se cuenta dos veces: \(\lvert A \cup B \rvert = \lvert A \rvert + \lvert B \rvert - \lvert A \cap B \rvert\).
+- **Ejemplo:** guías `RF-dddd` o `EX-ddd`: \(10^4 + 10^3 = 11\,000\).
+- **Error típico:** sumar grupos que comparten elementos, como «envíos urgentes» y «envíos de Bogotá».
+
+**factorial**
+- **Definición técnica:** \(n! = n \cdot (n-1) \cdots 2 \cdot 1\) para \(n \ge 1\), y \(0! = 1\). Se lee «\(n\) factorial».
+- **En palabras sencillas:** el número de maneras de poner \(n\) cosas distintas en fila.
+- **Dónde se rompe la comparación:** crece más rápido que cualquier potencia fija: \(20!\) ya tiene 19 cifras.
+- **Ejemplo:** \(4! = 4 \cdot 3 \cdot 2 \cdot 1 = 24\). Java no trae un método `factorial`; en este tema lo escribes con `BigInteger`.
+- **Error típico:** calcularlo con `long`. \(21!\) ya no cabe: el producto se desborda en silencio y da `-4249290049419214848`. Usa `BigInteger`.
+
+**permutación**
+- **Definición técnica:** secuencia ordenada de \(k\) elementos distintos tomados de \(n\). Su número es \(P(n, k) = \frac{n!}{(n-k)!}\); con \(k = n\), \(n!\). En este tema: `permutaciones` y `perm` de `Conteo.java`.
+- **En palabras sencillas:** cuántas filas distintas puedes armar cuando el orden importa.
+- **Dónde se rompe la comparación:** cuenta como distintas «Ana conduce, Beto ayuda» y «Beto conduce, Ana ayuda»; si los papeles no importan, sobra.
+- **Ejemplo:** conductor y ayudante entre 6 mensajeros: \(P(6, 2) = 6 \cdot 5 = 30\).
+- **Error típico:** usar permutaciones cuando el orden no importa: cada grupo se cuenta \(k!\) veces.
+
+**combinación**
+- **Definición técnica:** subconjunto de \(k\) elementos tomados de \(n\), sin orden. Su número es \(C(n, k) = \binom{n}{k} = \frac{n!}{k!\,(n-k)!}\), que se lee «\(n\) en \(k\)». En este tema: `combinaciones` y `comb` de `Conteo.java`.
+- **En palabras sencillas:** cuántos grupos distintos puedes formar cuando el orden no importa.
+- **Dónde se rompe la comparación:** \(C(n, k) = P(n, k) / k!\): divides entre las \(k!\) maneras de ordenar el mismo grupo.
+- **Ejemplo:** parejas de turno entre 6 mensajeros: \(C(6, 2) = \frac{30}{2} = 15\).
+- **Error típico:** olvidar el caso \(k > n\). No hay grupos de 5 entre 3, así que `comb(3, 5)` debe dar `0`; con la fórmula de factoriales pedirías \((3-5)!\) y el programa fallaría.
+
+**grafo dirigido**
+- **Definición técnica:** grafo cuyas aristas tienen dirección: la arista \((u, v)\) va de \(u\) a \(v\), y no al revés. Es lo mismo que una relación sobre los vértices (Tema 2).
+- **En palabras sencillas:** un mapa de calles de una sola vía.
+- **Dónde se rompe la comparación:** en un mapa siempre puedes dar la vuelta a la manzana; en un grafo dirigido, a veces no hay camino de regreso.
+- **Ejemplo:** `ALLOWED_TRANSITIONS` tiene 4 vértices y 3 aristas: created → assigned → out_for_delivery → delivered.
+- **Error típico:** recorrerlo como si no fuera dirigido y «encontrar» caminos que no existen, como delivered → out_for_delivery.
+
+**ciclo**
+- **Definición técnica:** camino \(v_0 \to v_1 \to \dots \to v_k\) con \(k \ge 1\) y \(v_k = v_0\): termina donde empezó.
+- **En palabras sencillas:** una vuelta que regresa al punto de partida.
+- **Dónde se rompe la comparación:** en un grafo de dependencias, la «vuelta» significa que nada puede construirse primero.
+- **Ejemplo:** aplicación → infraestructura → dominio → aplicación.
+- **Error típico:** detectarlo con un solo conjunto `visitados`. En un rombo (A → B, A → C, B → D, C → D), D se ve dos veces y se reporta un ciclo falso.
+
+**grafo acíclico dirigido (DAG)**
+- **Definición técnica:** grafo dirigido sin ciclos. En inglés, *directed acyclic graph*, de ahí la sigla DAG.
+- **En palabras sencillas:** un flujo que siempre avanza y nunca vuelve atrás.
+- **Dónde se rompe la comparación:** «sin ciclos» no significa «una sola línea»: un DAG puede ramificarse y volver a juntarse, como el rombo.
+- **Ejemplo:** las transiciones de RutaFlow y las capas dominio → aplicación → infraestructura son DAG.
+- **Error típico:** asumir que un grafo es DAG porque «así se diseñó»; un cambio de una línea puede crear un ciclo.
+
+**orden topológico**
+- **Definición técnica:** lista de todos los vértices de un DAG en la que, para cada arista \(u \to v\), \(u\) aparece antes que \(v\). Existe si y solo si el grafo no tiene ciclos. Java no lo trae en la biblioteca estándar; en este tema lo escribes con el algoritmo de Kahn.
+- **En palabras sencillas:** un orden de trabajo que respeta todas las dependencias: nada se construye antes de lo que necesita.
+- **Dónde se rompe la comparación:** puede haber varios órdenes válidos; la herramienta devuelve uno.
+- **Ejemplo:** `[dominio, aplicación, infraestructura, pruebas]`.
+- **Error típico:** pedir el orden de un grafo con ciclo y no enterarse: el `ordenTopologico` de este tema lanza `IllegalStateException` y muestra el ciclo.
 
 #### CÓMO FUNCIONA
-La clase base es abstracta y tiene el método plantilla `generar`, declarado `final`. Ese método nunca cambia: llama a los pasos en
-orden. `formatear` es abstracto, así que toda subclase debe implementarlo. `encabezado`, `incluir` y `pie` son
-ganchos con un valor por defecto.
+**Contar sin listar.** Primero preguntas: ¿la tarea se hace por pasos (multiplica) o por caminos alternativos (suma)?
+Después: ¿importa el orden? ¿se puede repetir? Estas dos preguntas eligen la fórmula.
+
+| ¿Importa el orden? | ¿Se repite? | Fórmula | Ejemplo |
+|---|---|---|---|
+| Sí | Sí | \(n^k\) | guías de 4 dígitos: \(10^4\) |
+| Sí | No | \(P(n, k) = \frac{n!}{(n-k)!}\) | conductor y ayudante: \(P(6, 2) = 30\) |
+| No | No | \(C(n, k) = \frac{n!}{k!\,(n-k)!}\) | parejas de turno: \(C(6, 2) = 15\) |
+
+Para ordenar \(n\) paradas hay \(n!\) rutas. Con 20 paradas son más de \(2 \times 10^{18}\): aunque revisaras mil
+millones por segundo, tardarías más de 70 años. Por eso RutaFlow usa una heurística como el vecino más cercano.
+
+**Detectar ciclos con DFS.** `tieneCiclo` recorre el grafo en profundidad y marca cada vértice en uno de tres estados:
+
+1. **No visitado:** todavía no lo tocas.
+2. **Activo:** estás dentro de él; su recorrido no ha terminado. Está en el conjunto `activos`.
+3. **Terminado:** ya revisaste todo lo que alcanza. Está en `visitados`.
+
+Si desde un vértice activo llegas a otro vértice **activo**, encontraste una arista que regresa al camino actual: un
+ciclo. Llegar a un vértice **terminado** no es ciclo: solo es otro camino hacia algo ya revisado, como D en el rombo.
+
+**Orden topológico.** Si no hay ciclos, siempre existe un vértice sin dependencias pendientes. Lo sacas, lo pones en la
+lista y repites. Si en algún momento todos los que quedan esperan a otro, hay un ciclo. Este procedimiento se llama
+**algoritmo de Kahn**.
 
 ```mermaid
-classDiagram
-    class ReporteDiario {
-      <<abstract>>
-      +generar(entregas) final
-      +encabezado()
-      +incluir(entrega)
-      +formatear(datos)*
-      +pie(total)
-    }
-    class ReporteCSV {
-      +formatear(datos)
-    }
-    class ReporteFallidas {
-      +encabezado()
-      +incluir(entrega)
-      +formatear(datos)
-    }
-    ReporteDiario <|-- ReporteCSV
-    ReporteDiario <|-- ReporteFallidas
+flowchart LR
+    DOMAIN["dominio"] --> APP["aplicación"] --> INFRA["infraestructura"]
+    DOMAIN --> TESTS["pruebas"]
+    APP --> TESTS
+    A["A"] --> B["B"] --> C["C"] --> A
 ```
-
-El asterisco marca el método abstracto. Fíjate en el sentido de las llamadas: la clase base llama a métodos de la
-subclase. Es al revés de `super`, donde la subclase llama a la base.
 
 #### Problema resuelto 3.1
-Antes del patrón. Escribe los dos reportes como métodos independientes y ejecútalos con cuatro entregas.
+Cuenta los números de guía posibles, las rutas de 4 paradas, las parejas y los equipos ordenados de mensajeros.
+Compara la fórmula con la lista completa que generan los métodos del programa, y mira cómo crece \(n!\).
 
 **Razonamiento:**
-1. Cada método arma el texto en cuatro pasos: encabezado, filas, filtro (solo una) y pie.
-2. El segundo método nace copiando el primero.
-3. Compara el total de cada reporte con el número de filas que muestra.
+1. Guía: 4 pasos con 10 opciones, el orden importa y se repite: \(10^4\). Agregar el formato `EX-ddd` es regla de la suma.
+2. Rutas: ordenar 4 paradas distintas es \(4!\).
+3. Parejas sin papel: \(C(6, 2)\). Conductor y ayudante: \(P(6, 2)\).
+4. Listar solo sirve para comprobar números pequeños; para 20 paradas solo se puede calcular.
 
 ```java
-// ReportesCopiados.java — dos reportes que repiten los mismos pasos a mano
-record Entrega(String guia, String estado) {}
+// Conteo.java — contar sin listar y comprobar listando
+import java.math.BigInteger;
 
-String reporteCsv(List<Entrega> entregas) {
-    String texto = "Reporte RutaFlow\n";
-    texto += "guia,estado\n";
-    for (Entrega e : entregas) texto += e.guia() + "," + e.estado() + "\n";
-    return texto + "Total: " + entregas.size() + "\n";
+BigInteger factorial(int n) {
+    if (n < 0) throw new IllegalArgumentException("factorial no definido para negativos: " + n);
+    BigInteger r = BigInteger.ONE;
+    for (int i = 2; i <= n; i++) r = r.multiply(BigInteger.valueOf(i));
+    return r;
 }
 
-String reporteFallidas(List<Entrega> entregas) {
-    String texto = "Entregas fallidas\n";
-    for (Entrega e : entregas) {
-        if (e.estado().equals("fallida")) texto += "- " + e.guia() + "\n";
+long perm(int n, int k) {
+    if (k > n) return 0;
+    long r = 1;
+    for (int i = 0; i < k; i++) r *= n - i;
+    return r;
+}
+
+long comb(int n, int k) {
+    return perm(n, k) / perm(k, k);
+}
+
+List<String> producto(List<String> simbolos, int k) {
+    if (k == 0) return List.of("");
+    List<String> r = new ArrayList<>();
+    for (String s : simbolos) for (String resto : producto(simbolos, k - 1)) r.add(s + resto);
+    return r;
+}
+
+List<List<String>> permutaciones(List<String> xs, int k) {
+    if (k == 0) return List.of(List.of());
+    List<List<String>> r = new ArrayList<>();
+    for (String x : xs) {
+        List<String> resto = new ArrayList<>(xs);
+        resto.remove(x);
+        for (List<String> p : permutaciones(resto, k - 1)) {
+            List<String> fila = new ArrayList<>(List.of(x));
+            fila.addAll(p);
+            r.add(fila);
+        }
     }
-    return texto + "Total: " + entregas.size() + "\n";   // pie copiado: cuenta todas, no las fallidas
+    return r;
+}
+
+List<List<String>> combinaciones(List<String> xs, int k) {
+    if (k == 0) return List.of(List.of());
+    if (xs.size() < k) return List.of();
+    List<List<String>> r = new ArrayList<>();
+    for (List<String> c : combinaciones(xs.subList(1, xs.size()), k - 1)) {
+        List<String> grupo = new ArrayList<>(List.of(xs.getFirst()));
+        grupo.addAll(c);
+        r.add(grupo);
+    }
+    r.addAll(combinaciones(xs.subList(1, xs.size()), k));
+    return r;
 }
 
 void main() {
-    List<Entrega> entregas = List.of(new Entrega("G-1", "entregada"), new Entrega("G-2", "fallida"),
-            new Entrega("G-3", "entregada"), new Entrega("G-4", "fallida"));
-    IO.println(reporteCsv(entregas));
-    IO.println(reporteFallidas(entregas));
+    List<String> digitos = List.of("0", "1", "2", "3", "4", "5", "6", "7", "8", "9");
+    IO.println("guías RF-dddd: " + producto(digitos, 4).size() + " = " + (int) Math.pow(10, 4));
+    IO.println("guías RF- o EX-ddd: " + (10_000 + 1_000));
+
+    List<String> paradas = List.of("A", "B", "C", "D");
+    List<List<String>> ordenes = permutaciones(paradas, 4);
+    IO.println("órdenes de 4 paradas: " + ordenes.size() + " = 4! = " + factorial(4));
+    IO.println("los tres primeros: " + ordenes.subList(0, 3).stream().map(o -> String.join("", o)).toList());
+
+    List<String> mensajeros = List.of("Ana", "Beto", "Caro", "Dani", "Eva", "Fede");
+    IO.println("parejas de 6 mensajeros: " + combinaciones(mensajeros, 2).size() + " = C(6,2) = " + comb(6, 2));
+    IO.println("conductor y ayudante: " + permutaciones(mensajeros, 2).size() + " = P(6,2) = " + perm(6, 2));
+
+    for (int n : new int[] {5, 10, 15, 20}) {
+        IO.println(String.format(Locale.ROOT, "%d paradas → %,d órdenes posibles", n, factorial(n)));
+    }
 }
 ```
 
 ```text
-$ java ReportesCopiados.java
-Reporte RutaFlow
-guia,estado
-G-1,entregada
-G-2,fallida
-G-3,entregada
-G-4,fallida
-Total: 4
-
-Entregas fallidas
-- G-2
-- G-4
-Total: 4
-
+$ java Conteo.java
+guías RF-dddd: 10000 = 10000
+guías RF- o EX-ddd: 11000
+órdenes de 4 paradas: 24 = 4! = 24
+los tres primeros: [ABCD, ABDC, ACBD]
+parejas de 6 mensajeros: 15 = C(6,2) = 15
+conductor y ayudante: 30 = P(6,2) = 30
+5 paradas → 120 órdenes posibles
+10 paradas → 3,628,800 órdenes posibles
+15 paradas → 1,307,674,368,000 órdenes posibles
+20 paradas → 2,432,902,008,176,640,000 órdenes posibles
 ```
 
 **Explicación por partes.**
-- Líneas 4–9 y 11–17: los dos cuerpos repiten la misma secuencia; solo cambian el encabezado, el filtro y el formato de fila.
-- Línea 16: el pie se copió con `entregas.size()`. Debía contar las filas filtradas.
-- Salida: el reporte de fallidas muestra dos guías y dice `Total: 4`. Nadie lo nota hasta que reclamos pregunta.
+- Líneas 4–9: `factorial` valida \(n \ge 0\) y multiplica con `BigInteger`, que no se desborda.
+- Líneas 11–20: `perm` multiplica \(n (n-1) \cdots (n-k+1)\) sin calcular factoriales; `comb` divide entre \(k! = P(k, k)\).
+- Líneas 22–27: `producto` es la regla del producto escrita como recursión: cada símbolo seguido de cada lista de \(k-1\) símbolos.
+- Líneas 29–42: `permutaciones` elige el primero y permuta el resto sin él. Líneas 44–55: `combinaciones` decide si el primero entra o no al grupo.
+- Línea 59: las 10 000 guías salen de la lista; la regla del producto lo predice. Línea 60: regla de la suma, porque los dos formatos no comparten guías.
+- Líneas 63–65: 24 filas; `ABCD` y `ABDC` difieren solo en el orden de las dos últimas.
+- Líneas 68–69: las 30 permutaciones de 2 son exactamente el doble de las 15 combinaciones: \(C(6, 2) = P(6, 2) / 2!\).
+- Líneas 71–73: `%,d` separa los miles; `Locale.ROOT` fija la coma para que la salida no cambie con el idioma del sistema. De 10 a 20 paradas, las rutas pasan de 3 millones a 2 trillones.
+
+> **Error común.** Pasar a `factorial` un número calculado que resultó negativo, por ejemplo `factorial(paradas - 5)`
+> con 3 paradas. El programa se detiene con
+> `java.lang.IllegalArgumentException: factorial no definido para negativos: -2`. Sin la validación de la línea 5, el
+> `for` no haría ninguna vuelta y devolvería 1 en silencio, que es peor. Valida la precondición \(n \ge 0\).
 
 #### Problema resuelto 3.2
-Después del patrón. Mueve el orden de los pasos a una clase base y deja que cada reporte cambie solo lo suyo.
+Comprueba que `ALLOWED_TRANSITIONS` es un DAG y demuestra el invariante del Tema 1: «ningún envío llega a delivered sin
+pasar por assigned y out_for_delivery». Después detecta el ciclo que crea un cambio en las capas del código y obtén el
+orden de construcción.
 
 **Razonamiento:**
-1. El orden (filtrar, formatear, encabezado, pie) va en un solo método: `generar`.
-2. El pie recibe `datos.size()`, los datos ya filtrados; así ningún reporte puede contar mal.
-3. El formato cambia siempre: es abstracto. Encabezado, filtro y pie casi nunca: son ganchos.
-4. `generar` es `final`: ninguna subclase puede reemplazarlo.
+1. Convierte el mapa de estados en una lista de adyacencia con texto: \(\{\text{estado}: \{\text{destinos}\}\}\).
+2. `tieneCiclo` (DFS con `activos` y `visitados`) responde si es DAG.
+3. En un DAG finito, los caminos entre dos vértices son finitos: puedes listarlos todos. Si todos pasan por assigned y out_for_delivery, el invariante está demostrado.
+4. Para las capas, la flecha \(u \to v\) significa «\(v\) depende de \(u\)»: \(u\) se construye antes.
 
 ```java
-// Entrega.java — una entrega del día: guía y estado
-record Entrega(String guia, String estado) {}
-```
-
-```java
-// ReporteDiario.java — el orden de los pasos vive en un solo lugar
-import java.util.List;
-
-abstract class ReporteDiario {
-    final String generar(List<Entrega> entregas) {   // método plantilla: final, nadie cambia el orden
-        List<Entrega> datos = entregas.stream().filter(this::incluir).toList();
-        String cuerpo = formatear(datos);
-        return encabezado() + cuerpo + pie(datos.size());
-    }
-
-    String encabezado() {                            // paso con implementación por defecto (gancho)
-        return "Reporte RutaFlow\n";
-    }
-
-    boolean incluir(Entrega entrega) {
-        return true;
-    }
-
-    abstract String formatear(List<Entrega> datos);  // paso obligatorio para cada subclase
-
-    String pie(int total) {
-        return "Total: " + total + "\n";
-    }
-}
-```
-
-```java
-// TemplateMethod.java — dos reportes que solo cambian sus pasos
-static class ReporteCSV extends ReporteDiario {
-    @Override
-    String formatear(List<Entrega> datos) {
-        return "guia,estado\n" + datos.stream().map(e -> e.guia() + "," + e.estado() + "\n").collect(Collectors.joining());
-    }
+// Grafo.java — ciclos y caminos en grafos dirigidos
+boolean tieneCiclo(Map<String, Set<String>> grafo) {
+    Set<String> visitados = new HashSet<>(), activos = new HashSet<>();
+    for (String n : grafo.keySet()) if (visitar(grafo, n, visitados, activos)) return true;
+    return false;
 }
 
-static class ReporteFallidas extends ReporteDiario {
-    @Override
-    String encabezado() {
-        return "Entregas fallidas\n";
+boolean visitar(Map<String, Set<String>> grafo, String nodo, Set<String> visitados, Set<String> activos) {
+    if (activos.contains(nodo)) return true;
+    if (visitados.contains(nodo)) return false;
+    activos.add(nodo);
+    for (String vecino : grafo.getOrDefault(nodo, Set.of())) {
+        if (visitar(grafo, vecino, visitados, activos)) return true;
     }
+    activos.remove(nodo);
+    visitados.add(nodo);
+    return false;
+}
 
-    @Override
-    boolean incluir(Entrega entrega) {
-        return entrega.estado().equals("fallida");
+List<List<String>> caminos(Map<String, Set<String>> grafo, String origen, String destino) {
+    if (origen.equals(destino)) return List.of(List.of(destino));
+    List<List<String>> r = new ArrayList<>();
+    for (String vecino : new TreeSet<>(grafo.getOrDefault(origen, Set.of()))) {
+        for (List<String> resto : caminos(grafo, vecino, destino)) {
+            List<String> camino = new ArrayList<>(List.of(origen));
+            camino.addAll(resto);
+            r.add(camino);
+        }
     }
-
-    @Override
-    String formatear(List<Entrega> datos) {
-        return datos.stream().map(e -> "- " + e.guia() + "\n").collect(Collectors.joining());
-    }
+    return r;
 }
 
 void main() {
-    List<Entrega> entregas = List.of(new Entrega("G-1", "entregada"), new Entrega("G-2", "fallida"),
-            new Entrega("G-3", "entregada"), new Entrega("G-4", "fallida"));
-    IO.println(new ReporteCSV().generar(entregas));
-    IO.println(new ReporteFallidas().generar(entregas));
+    Map<String, Set<String>> estados = new TreeMap<>();
+    ShipmentStatus.ALLOWED_TRANSITIONS.forEach((a, destinos) -> estados.put(a.valor,
+            destinos.stream().map(b -> b.valor).collect(Collectors.toCollection(TreeSet::new))));
+    int aristas = estados.values().stream().mapToInt(Set::size).sum();
+    IO.println("estados: " + estados.size() + " aristas: " + aristas);
+    IO.println("¿ciclo en transiciones? " + tieneCiclo(estados));
+    IO.println("caminos created → delivered: " + caminos(estados, "created", "delivered"));
+
+    Map<String, Set<String>> capas = new LinkedHashMap<>();
+    capas.put("dominio", new TreeSet<>(Set.of("aplicación", "pruebas")));
+    capas.put("aplicación", new TreeSet<>(Set.of("infraestructura", "pruebas")));
+    capas.put("infraestructura", new TreeSet<>());
+    capas.put("pruebas", new TreeSet<>());
+    IO.println("¿ciclo en capas? " + tieneCiclo(capas));
+    capas.get("infraestructura").add("dominio");
+    IO.println("tras infraestructura → dominio: " + tieneCiclo(capas));
 }
 ```
 
 ```text
-$ java TemplateMethod.java
-Reporte RutaFlow
-guia,estado
-G-1,entregada
-G-2,fallida
-G-3,entregada
-G-4,fallida
-Total: 4
+$ java Grafo.java
+estados: 4 aristas: 3
+¿ciclo en transiciones? false
+caminos created → delivered: [[created, assigned, out_for_delivery, delivered]]
+¿ciclo en capas? false
+tras infraestructura → dominio: true
+```
 
-Entregas fallidas
-- G-2
-- G-4
-Total: 2
+Hay un único camino de created a delivered y pasa por los dos estados intermedios, en orden: el invariante se cumple
+para todo envío. Ahora el orden de construcción, antes y después del cambio que crea el ciclo. Java no trae un orden topológico en su
+biblioteca estándar, así que `Orden.java` implementa el algoritmo de Kahn:
 
+```java
+// Orden.java — orden topológico (algoritmo de Kahn) que nombra el ciclo si lo hay
+List<String> ordenTopologico(Map<String, Set<String>> dependeDe) {
+    Map<String, Set<String>> pendientes = new TreeMap<>();
+    dependeDe.forEach((v, deps) -> {
+        pendientes.computeIfAbsent(v, x -> new TreeSet<>()).addAll(deps);
+        for (String d : deps) pendientes.computeIfAbsent(d, x -> new TreeSet<>());
+    });
+    List<String> orden = new ArrayList<>();
+    while (!pendientes.isEmpty()) {
+        String libre = pendientes.keySet().stream()
+                .filter(v -> pendientes.get(v).isEmpty()).findFirst().orElse(null);
+        if (libre == null) throw new IllegalStateException("hay un ciclo: " + ciclo(pendientes));
+        pendientes.remove(libre);
+        pendientes.values().forEach(deps -> deps.remove(libre));
+        orden.add(libre);
+    }
+    return orden;
+}
+
+List<String> ciclo(Map<String, Set<String>> pendientes) {
+    List<String> camino = new ArrayList<>();
+    String v = pendientes.keySet().iterator().next();
+    while (!camino.contains(v)) {
+        camino.add(v);
+        v = pendientes.get(v).iterator().next();
+    }
+    List<String> vuelta = new ArrayList<>(camino.subList(camino.indexOf(v), camino.size()));
+    vuelta.add(v);
+    return vuelta.reversed();
+}
+
+void main() {
+    // cada clave depende de los elementos de su conjunto
+    Map<String, Set<String>> dependeDe = new HashMap<>();
+    dependeDe.put("aplicación", Set.of("dominio"));
+    dependeDe.put("infraestructura", Set.of("aplicación"));
+    dependeDe.put("pruebas", Set.of("dominio", "aplicación"));
+    IO.println("orden de construcción: " + ordenTopologico(dependeDe));
+
+    dependeDe.put("dominio", Set.of("infraestructura"));
+    IO.println(ordenTopologico(dependeDe));
+}
+```
+
+```text
+$ java Orden.java
+orden de construcción: [dominio, aplicación, infraestructura, pruebas]
+Exception in thread "main" java.lang.IllegalStateException: hay un ciclo: [aplicación, infraestructura, dominio, aplicación]
+	at Orden.ordenTopologico(Orden.java:12)
+	at Orden.main(Orden.java:41)
 ```
 
 **Explicación por partes.**
-- `ReporteDiario.java`, líneas 5–9: el método plantilla. Filtra con el gancho `incluir`, formatea y une encabezado,
-  cuerpo y pie. `final` impide que una subclase lo sobrescriba.
-- Línea 8: el pie recibe `datos.size()`. El defecto del Problema resuelto 3.1 ya no se puede repetir.
-- Líneas 11–23: tres ganchos con valor por defecto y un paso abstracto (línea 19).
-- `TemplateMethod.java`, líneas 2–7: `ReporteCSV` solo implementa el paso obligatorio.
-- Líneas 9–24: `ReporteFallidas` cambia dos ganchos y el formato, y hereda el pie correcto. Cada sobrescritura lleva
-  `@Override`.
-- Salida: el reporte de fallidas termina en `Total: 2`.
+- `Grafo.java`, línea 9: llegar a un vértice **activo** es volver al camino actual: ciclo.
+- `Grafo.java`, línea 10: llegar a uno **terminado** no es ciclo; se descarta sin repetir trabajo.
+- `Grafo.java`, líneas 15–16: al terminar un vértice, sale de `activos` y entra en `visitados`.
+- `Grafo.java`, líneas 20–31: `caminos` es recursiva. Su caso base es llegar al destino; termina porque el grafo no tiene ciclos.
+- `Grafo.java`, línea 48: una sola arista nueva, infraestructura → dominio, convierte el DAG en un grafo con ciclo.
+- `Orden.java`, líneas 3–7: `pendientes` guarda, para cada vértice, las dependencias que aún no se han construido.
+- `Orden.java`, líneas 10–15: toma el primer vértice sin pendientes, lo agrega al orden y lo borra de los pendientes de los demás.
+- `Orden.java`, línea 12: si ninguno queda libre, hay un ciclo. Líneas 20–30: `ciclo` sigue dependencias hasta repetir un vértice y devuelve la vuelta en el sentido «cada uno depende del anterior».
 
-> **Error común.** Crear una subclase sin el paso abstracto. Java no compila el programa: el mensaje nombra la
-> clase incompleta y el método que falta.
+> **Error común.** Pedir un orden topológico sin revisar ciclos. El programa termina con
+> `java.lang.IllegalStateException: hay un ciclo: [aplicación, infraestructura, dominio, aplicación]`. Lee la lista de
+> izquierda a derecha: cada elemento depende del anterior, y el último repite el primero. Una versión de Kahn que solo
+> sale del `while` cuando no encuentra vértice libre devolvería un orden incompleto sin avisar.
 
-```java
-// ReporteIncompleto.java — una subclase que olvida el paso obligatorio
-static class ReporteJSON extends ReporteDiario {
-    @Override
-    String encabezado() {
-        return "[\n";
-    }
-}
-
-void main() {
-    IO.println(new ReporteJSON().generar(List.of(new Entrega("G-1", "entregada"))));
-}
-```
-
-```text
-$ java ReporteIncompleto.java
-ReporteIncompleto.java:2: error: ReporteJSON is not abstract and does not override abstract method formatear(List<Entrega>) in ReporteDiario
-static class ReporteJSON extends ReporteDiario {
-       ^
-1 error
-error: compilation failed
-```
-
-> **Prevenir errores.** Un gancho mal escrito no da error por sí solo: es un método nuevo que nadie llama. Si lo
-> marcas con `@Override`, el compilador lo detecta:
-
-```java
-// GanchoMalEscrito.java — un gancho con el nombre equivocado
-static class ReporteFallidas extends ReporteDiario {
-    @Override
-    boolean incluye(Entrega entrega) {               // debía llamarse incluir
-        return entrega.estado().equals("fallida");
-    }
-
-    @Override
-    String formatear(List<Entrega> datos) {
-        return datos.stream().map(e -> "- " + e.guia() + "\n").collect(Collectors.joining());
-    }
-}
-
-void main() {
-    IO.println(new ReporteFallidas().generar(List.of(new Entrega("G-1", "entregada"))));
-}
-```
-
-```text
-$ java GanchoMalEscrito.java
-GanchoMalEscrito.java:3: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-1 error
-error: compilation failed
-```
-
-> Sin el `@Override` de la línea 3, el programa compila y el reporte de fallidas incluye `- G-1`, una entrega
-> exitosa, y termina en `Total: 1`. Pon `@Override` en cada sobrescritura y prueba cada subclase con datos donde el
-> gancho importe.
-
-> **Buena práctica.** Deja pocos pasos abstractos y pocos ganchos. Si la clase base tiene ocho ganchos, cada
-> subclase nueva obliga a leerlos todos para saber cuáles tocar.
-
-#### Cuándo no usarlo
-- Si solo cambia un paso, pasa ese paso como función o como objeto (Strategy): `generar(entregas, this::aCsv)`. No necesitas herencia.
-- Si los pasos cambian de orden según el caso, no hay algoritmo fijo que proteger.
-- Si hay un solo reporte, un método basta. Extrae la clase cuando aparezca el segundo y veas qué se repite.
+> **Prevenir errores.** Agrega `tieneCiclo` (u `ordenTopologico`) como prueba automática del grafo de
+> dependencias. Así el ciclo aparece en la integración continua, no meses después en una compilación que nadie entiende.
 
 #### Checkpoint 3.1
-Quieres un reporte con todas las entregas, en CSV, pero con el encabezado `Contabilidad`. ¿Qué escribes?
+Si RutaFlow agrega un quinto estado, `cancelled`, ¿cuántos pares (actual, pedido) debe revisar `Transiciones.java`?
 
-Respuesta: una subclase de `ReporteCSV` que solo sobrescribe el gancho `encabezado` y devuelve `"Contabilidad\n"`.
-Hereda el formato de `ReporteCSV` y el filtro y el pie de `ReporteDiario`.
+Respuesta: \(5 \cdot 5 = 25\). Es el producto cartesiano \(S \times S\) con \(\lvert S \rvert = 5\), por la regla del producto.
+
+#### Checkpoint 3.2
+¿Cómo ayuda un grafo a detectar un ciclo de dependencias?
+
+Respuesta: cada módulo es un vértice y cada dependencia, una arista dirigida. Un ciclo de dependencias es un ciclo del
+grafo, y un DFS lo encuentra cuando llega a un vértice que sigue activo en el camino actual.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Encuentra la copia
-Escribe `ReportesCopiados.java` y ejecútalo. Marca en el código qué líneas se repiten y cuáles cambian entre los dos
-métodos.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m9` · Archivo/entorno `Conteo.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m9` · Ejecución: `javac Conteo.java && java Conteo`.
 
-#### Paso 2 · Fija el orden en la clase base
-Escribe `Entrega.java`, `ReporteDiario.java` y `TemplateMethod.java`, y ejecuta `java TemplateMethod.java`. El reporte de fallidas debe cerrar con `Total: 2`.
 
-#### Paso 3 · Rompe el contrato a propósito
-Escribe `ReporteIncompleto.java` y ejecútalo para ver el error de compilación. Después agrega a `ReporteJSON` un
-`formatear` que devuelva `""` y ejecuta otra vez: ya compila. Luego escribe `GanchoMalEscrito.java`, lee su error y
-quita el `@Override` para ver el defecto silencioso.
+#### Paso 1 · Prepara la carpeta
+Crea `~/labs/discretas/grafos`, entra y copia ahí `ShipmentStatus.java` del Tema 1.
+
+#### Paso 2 · Cuenta y comprueba
+Escribe `Conteo.java` y ejecútalo. Antes de cada línea de la salida, escribe en papel tu predicción con la fórmula de
+la tabla de «Cómo funciona».
+
+#### Paso 3 · Detecta el ciclo
+Escribe `Grafo.java` y ejecútalo. Luego agrega `estados.get("delivered").add("created");` antes de la línea 39 y vuelve
+a ejecutarlo: `¿ciclo en transiciones?` debe pasar a `true`. Quita esa línea al terminar.
+
+#### Paso 4 · Ordena la construcción
+Escribe `Orden.java` y ejecútalo. Confirma que la primera línea muestra el orden y que la excepción final nombra el ciclo
+`aplicación → infraestructura → dominio → aplicación`.
 
 #### Resumen
-- El patrón **Template Method** fija el orden de un algoritmo en un **método plantilla** de la clase base.
-- Los pasos obligatorios son **métodos abstractos**; Java no compila una subclase que no los implemente.
-- Un **gancho** trae un valor por defecto y se sobrescribe solo cuando hace falta; `@Override` detecta un nombre mal escrito.
-- El método plantilla se declara `final` para que ninguna subclase cambie el orden.
-- La clase base llama a los métodos de la subclase: el control va de arriba abajo.
-- Si solo varía un paso, pasar una función (Strategy) es más simple que heredar.
+- La **regla del producto** multiplica las opciones de pasos sucesivos; la **regla de la suma** suma caminos sin solapamiento.
+- El **factorial** \(n!\) cuenta las filas de \(n\) elementos; crece tan rápido que probar todas las rutas es imposible.
+- La **permutación** \(P(n, k)\) cuenta con orden; la **combinación** \(C(n, k)\), sin orden: \(C(n, k) = P(n, k) / k!\).
+- Un **grafo dirigido** es una relación con dirección; un **ciclo** vuelve a su punto de partida.
+- Un **grafo acíclico dirigido** no tiene ciclos; en él los caminos son finitos y se pueden enumerar.
+- El DFS detecta un ciclo al llegar a un vértice activo; llegar a uno terminado no es ciclo.
+- Un **orden topológico** existe solo en un DAG; el algoritmo de Kahn lo construye o descubre el ciclo.
 
 #### Ejercicio verificable 1
-Básico. Escribe `ReporteEntregadas` con el encabezado `Entregas exitosas`, que incluya solo las entregas con estado
-`entregada` y las liste con `- `. ¿Qué imprime con las cuatro entregas del ejemplo?
+Básico. Los casilleros de una bodega se nombran con 2 letras (26 opciones cada una) y 3 dígitos. ¿Cuántos nombres
+distintos hay? Comprueba con Java.
 
-Respuesta esperada: `Entregas exitosas`, `- G-1`, `- G-3` y `Total: 2`. La subclase sobrescribe `encabezado`,
-`incluir` y `formatear`; el pie se hereda.
+Respuesta esperada: \(26^2 \cdot 10^3 = 676\,000\), por la regla del producto. En Java, `26 * 26 * 1000` da `676000`.
 
 #### Ejercicio verificable 2
-Intermedio. Completa `ReporteJSON` para que con las dos primeras entregas imprima un arreglo JSON entre `[` y `]`, un
-objeto por línea. ¿Qué gancho tienes que sobrescribir además de `encabezado` y `formatear`?
+Intermedio. De 8 paradas pendientes, un mensajero lleva 3 en la primera ronda. ¿Cuántos grupos de 3 hay? ¿Y cuántas
+maneras de elegir 3 y además ordenarlas?
 
-Respuesta esperada: `pie`, para que devuelva `"]\n"` en vez de `Total: ...`. Con un `formatear` que une con
-`Collectors.joining(",\n", "", "\n")` líneas como `  {"guia": "G-1", "estado": "entregada"}`, la salida es `[`, las
-dos líneas separadas por coma y `]`.
+Respuesta esperada: grupos: \(C(8, 3) = 56\). Grupos ordenados: \(P(8, 3) = 8 \cdot 7 \cdot 6 = 336\). Se cumple
+\(336 = 56 \cdot 3!\). `comb(8, 3)` y `perm(8, 3)` de `Conteo.java` lo confirman.
 
 #### Ejercicio verificable 3
-Reto. Un compañero propone sobrescribir `generar` en `ReporteFallidas` «para optimizarlo». ¿Qué dice Java? Y si
-alguien quita el `final` para permitirlo, ¿qué riesgo concreto introduce? Justifica con el defecto del Problema
-resuelto 3.1.
+Reto. Escribe `cicloIngenuo(grafo)`, un DFS con un solo conjunto `visitados` que devuelve `true` al llegar a un vértice
+ya visitado. Ejecútalo con el rombo A → {B, C}, B → {D}, C → {D}, D → {} y compáralo con `tieneCiclo`.
 
-Respuesta esperada: Java no compila: `generar(List<Entrega>) in ReporteFallidas cannot override generar(List<Entrega>)
-in ReporteDiario`, con la nota `overridden method is final`. Sin el `final`, la subclase vuelve a tener su propia
-copia del algoritmo. Si esa copia calcula el pie con la
-lista completa, reaparece `Total: 4`. El método plantilla existe para que el orden y el conteo vivan en un solo
-lugar; las subclases solo deben tocar pasos y ganchos.
+Respuesta esperada: `cicloIngenuo` devuelve `true` y `tieneCiclo` devuelve `false`. El rombo no tiene ciclos: D se
+alcanza por dos caminos, pero ninguno vuelve atrás. Sin el estado «activo», la función confunde «ya lo vi» con «estoy dentro».
 
 #### En el trabajo
-Los frameworks están llenos de métodos plantilla: JUnit llama a los métodos `@BeforeEach`, a la prueba y a los
-`@AfterEach` en ese orden, y tú solo llenas los pasos. Lo mismo pasa con `HttpServlet`, que decide cuándo llamar a tu
-`doGet` o `doPost`, con `JdbcTemplate` de Spring o con los ciclos de vida de Android. En un equipo, el método plantilla protege reglas que no se negocian, como registrar siempre la auditoría al
-final de un proceso.
+Los gestores de paquetes y de compilación (Maven, Gradle, `npm`), los sistemas de compilación y los orquestadores de tareas como Airflow
+modelan dependencias como DAG y ejecutan en orden topológico. Cuando reportan una «dependencia circular», es un
+ciclo como el que reporta `Orden.java`. El conteo aparece al dimensionar: cuántos casos de prueba requiere una
+combinación de opciones, o cuántos identificadores admite un formato antes de agotarse.
 
 </details>
 
-### Tema 4: Chain of Responsibility: una cadena de validadores · Avanzado · 60 min
+### Tema 4: Probabilidad y evidencia para decisiones técnicas · Avanzado · 80 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- separar reglas anidadas en manejadores independientes enlazados en una cadena;
-- cortar la cadena en el primer error y explicar por qué el orden de los eslabones importa;
-- reutilizar una parte de la cadena para otro caso sin copiar reglas;
-- demostrar una falla silenciosa en una cadena mal armada y saber por qué un `assert` de Java no la detecta si no lo activas.
+- calcular probabilidades exactas contando casos de un espacio muestral, y comprobarlas con una simulación con semilla;
+- aplicar la independencia, la probabilidad condicional y la esperanza a datos de entregas;
+- medir la distribución de tiempos de `nearestNeighborRoute` con mediana y percentil 95 en varios tamaños;
+- distinguir correlación de causalidad y reconocer el sesgo de selección antes de concluir.
 
-**Conceptos clave:** Chain of Responsibility, manejador, sucesor
-
-Ya los conoces y no se repiten: *herencia*, *sobrescritura* y *polimorfismo* (Módulo 1, Tema 7); *record* y
-*conjunto* (Módulos 1 y 2); *patrón de diseño* (Tema 1 de este módulo).
+**Conceptos clave:** espacio muestral, evento, probabilidad, independencia, probabilidad condicional, esperanza, percentil, semilla, sesgo de selección, correlación
 
 #### El problema
-Antes de aceptar un pedido, RutaFlow revisa tres reglas: que tenga dirección, que pese entre 0 y 30 kg y que la
-ciudad tenga cobertura. Hoy son tres `if` anidados en un método. Ahora llegan los puntos de recogida, que no piden
-dirección pero sí las otras reglas. ¿Cómo combinas reglas distintas para casos distintos sin copiar el método?
+En RutaFlow cada envío se entrega en el primer intento 9 de cada 10 veces. ¿Qué tan probable es que una ruta de 3
+envíos salga perfecta? Además, alguien propone «contratar más mensajeros porque los días con más pedidos hay más
+retrasos», y otro afirma que la ruta «tarda 0.2 ms» tras medirla una vez. Necesitas números que separen evidencia de
+intuición.
+
+**Complejidad** \(O(n^2)\) y **`System.nanoTime`** tienen su ficha en el Módulo 2, Temas 4 y 2. **Conjunto**,
+**subconjunto** e **intersección** vienen del Tema 2 de este módulo; **producto cartesiano** y **regla del producto**,
+de los Temas 2 y 3.
 
 #### Glosario del tema
 
-**Chain of Responsibility**
-- **Definición técnica:** patrón de comportamiento que pasa una petición por una secuencia de objetos manejadores; cada uno decide si la atiende, la corta o la entrega al siguiente.
-- **En palabras sencillas:** una fila de revisores en una oficina: cada uno mira una cosa y, si está bien, pasa el papel al siguiente.
-- **Dónde se rompe la comparación:** en una oficina el último revisor sabe que es el último; aquí un eslabón no sabe cuántos vienen después, solo si tiene siguiente o no.
-- **Ejemplo:** `new Direccion(new Peso(new Cobertura()))` revisa dirección, luego peso, luego cobertura.
-- **Error típico:** armar la cadena por partes y dejar un eslabón sin enlazar: la regla existe en el código, pero nunca se ejecuta.
+**espacio muestral**
+- **Definición técnica:** conjunto \(\Omega\) («omega») de todos los resultados posibles de un experimento aleatorio, es decir, de un proceso cuyo resultado no se conoce de antemano.
+- **En palabras sencillas:** la lista completa de lo que puede pasar.
+- **Dónde se rompe la comparación:** en la vida real casi nunca puedes listarlo entero; por eso se simula o se mide.
+- **Ejemplo:** lanzar dos dados: \(\Omega = \{1, \dots, 6\} \times \{1, \dots, 6\}\), con \(\lvert \Omega \rvert = 36\) pares.
+- **Error típico:** contar (1, 6) y (6, 1) como un solo resultado; entonces los resultados ya no son igual de probables.
 
-**manejador**
-- **Definición técnica:** cada objeto de la cadena; expone un método común (aquí `manejar`) y contiene una sola regla (aquí `revisar`).
-- **En palabras sencillas:** un revisor que sabe revisar una sola cosa.
-- **Dónde se rompe la comparación:** un revisor humano puede notar otros problemas; un manejador solo ve lo que su `revisar` mira.
-- **Ejemplo:** `Peso` rechaza un pedido de 45 kg con `45 kg fuera de rango`.
-- **Error típico:** meter dos reglas en el mismo manejador: ya no se pueden usar por separado.
+**evento**
+- **Definición técnica:** subconjunto \(A \subseteq \Omega\) de resultados. Se dice que \(A\) ocurre si el resultado obtenido pertenece a \(A\).
+- **En palabras sencillas:** una pregunta de sí o no sobre el resultado, como «¿los dados suman 7?».
+- **Dónde se rompe la comparación:** un evento no es un resultado: «suma 7» agrupa 6 resultados distintos.
+- **Ejemplo:** \(A = \{(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)\}\), con \(\lvert A \rvert = 6\).
+- **Error típico:** escribir un evento que no es subconjunto de \(\Omega\), como «suma 13» con dos dados: es el vacío y su probabilidad es 0.
 
-**sucesor**
-- **Definición técnica:** el manejador siguiente al que se entrega la petición; cada manejador guarda una referencia a él, o `null` si es el último.
-- **En palabras sencillas:** a quién le pasa el papel cada revisor.
-- **Dónde se rompe la comparación:** si un revisor no tiene a quién pasarlo, en esta cadena eso significa «aprobado», no «perdido».
-- **Ejemplo:** en `new Direccion(new Peso())`, el sucesor de `Direccion` es el objeto `Peso` y el de `Peso` es `null`.
-- **Error típico:** asumir que la cadena tiene un eslabón porque creaste el objeto: si no está como sucesor de nadie, no participa.
+**probabilidad**
+- **Definición técnica:** función \(P\) que asigna a cada evento un número entre 0 y 1, con \(P(\Omega) = 1\) y \(P(A \cup B) = P(A) + P(B)\) si \(A \cap B = \varnothing\). Si todos los resultados son igual de probables, \(P(A) = \frac{\lvert A \rvert}{\lvert \Omega \rvert}\).
+- **En palabras sencillas:** la fracción de las veces que algo ocurriría si repitieras el experimento muchísimas veces.
+- **Dónde se rompe la comparación:** «casos favorables entre casos posibles» solo vale si los resultados son igual de probables. Ganar la lotería tiene dos resultados y no vale 1/2.
+- **Ejemplo:** \(P(\text{suma } 7) = \frac{6}{36} = \frac{1}{6}\). Y el complemento: \(P(\text{no } A) = 1 - P(A)\).
+- **Error típico:** calcular con decimales y comparar: `0.1 + 0.2 == 0.3` da `false`. La `Fraccion` de este tema da resultados exactos.
+
+**independencia**
+- **Definición técnica:** los eventos \(A\) y \(B\) son independientes si \(P(A \cap B) = P(A) \cdot P(B)\).
+- **En palabras sencillas:** saber que ocurrió uno no cambia la probabilidad del otro.
+- **Dónde se rompe la comparación:** independiente no es «sin relación visible», ni lo mismo que disjunto. Dos eventos disjuntos con probabilidad positiva nunca son independientes.
+- **Ejemplo:** 3 envíos independientes con \(P = \frac{9}{10}\) cada uno: \(\left(\frac{9}{10}\right)^3 = \frac{729}{1000}\).
+- **Error típico:** multiplicar probabilidades de eventos dependientes, como lluvia y retraso.
+
+**probabilidad condicional**
+- **Definición técnica:** \(P(A \mid B) = \frac{P(A \cap B)}{P(B)}\), con \(P(B) > 0\). Se lee «probabilidad de \(A\) dado \(B\)».
+- **En palabras sencillas:** la probabilidad recalculada sabiendo que \(B\) ocurrió: miras solo los casos donde pasó \(B\).
+- **Dónde se rompe la comparación:** el orden importa: \(P(A \mid B)\) y \(P(B \mid A)\) casi nunca son iguales.
+- **Ejemplo:** \(P(\text{retraso} \mid \text{lluvia}) = \frac{60}{200} = \frac{3}{10}\).
+- **Error típico:** invertirla. \(P(\text{lluvia} \mid \text{retraso}) = \frac{60}{140} = \frac{3}{7}\) responde otra pregunta.
+
+**esperanza**
+- **Definición técnica:** para una variable aleatoria \(X\) (un número que depende del resultado), \(E[X] = \sum_x x \cdot P(X = x)\): el promedio de sus valores, cada uno pesado por su probabilidad.
+- **En palabras sencillas:** el promedio que verías a la larga si repitieras el experimento muchas veces.
+- **Dónde se rompe la comparación:** puede no ser un valor posible: se esperan 0.3 fallos por ruta, aunque nunca falla «0.3 envíos».
+- **Ejemplo:** con 3 envíos y \(P(\text{fallo}) = \frac{1}{10}\), \(E[\text{fallos}] = 3 \cdot \frac{1}{10} = \frac{3}{10}\).
+- **Error típico:** resumir datos de cola larga solo con la media; unos pocos valores enormes la arrastran hacia arriba.
+
+**percentil**
+- **Definición técnica:** el percentil \(q\) es un valor que deja por debajo aproximadamente el \(q\,\%\) de los datos. El percentil 50 (p50) es la mediana. Java no trae percentiles en su biblioteca estándar; `Estadistica.percentil(datos, q)` de este tema los calcula por interpolación.
+- **En palabras sencillas:** «el 95 % de las peticiones tardó menos que esto».
+- **Dónde se rompe la comparación:** con pocos datos es una estimación muy inestable; el p95 de 20 mediciones depende de una o dos.
+- **Ejemplo:** `Estadistica.percentil(latencias, 95)` es el p95 de las latencias.
+- **Error típico:** tomar el elemento en la posición 95 de la lista ordenada como «el p95» sin interpolar; con 100 datos ese elemento es el 96.º y queda por encima del p95.
+
+**semilla**
+- **Definición técnica:** valor inicial de un generador de números pseudoaleatorios; con la misma semilla produce la misma secuencia. En Java, `new Random(2026)`.
+- **En palabras sencillas:** el número de una receta: misma semilla, mismos «dados».
+- **Dónde se rompe la comparación:** los números no son aleatorios de verdad; no sirven para contraseñas ni tokens (para eso, `java.security.SecureRandom`).
+- **Ejemplo:** `Latencias.java` muestra el mismo `p95` en cada ejecución porque fija la semilla en la línea 3.
+- **Error típico:** no fijarla y luego no poder repetir el resultado raro que viste una vez.
+
+**sesgo de selección**
+- **Definición técnica:** error sistemático que aparece cuando la **muestra** (los datos que mides) no representa a la **población** (todos los casos que te interesan) por la forma en que se eligió.
+- **En palabras sencillas:** preguntar por la calidad del servicio solo a los clientes que volvieron a comprar.
+- **Dónde se rompe la comparación:** no desaparece midiendo más: mil mediciones sesgadas siguen sesgadas.
+- **Ejemplo:** medir la ruta solo con 50 paradas y concluir que «tarda 0.2 ms» para cualquier ruta.
+- **Error típico:** medir solo de noche, con el servidor libre, y prometer esos tiempos en hora pico.
+
+**correlación**
+- **Definición técnica:** el coeficiente de Pearson \(r\), entre \(-1\) y \(1\), mide qué tan bien una recta describe la relación entre dos variables. En este tema la calcula `correlacion(x, y)`, escrita a mano.
+- **En palabras sencillas:** si una variable sube, ¿la otra tiende a subir (\(r\) cerca de 1), a bajar (cerca de −1) o ninguna (cerca de 0)?
+- **Dónde se rompe la comparación:** correlación no implica causalidad: las dos pueden depender de una tercera variable.
+- **Ejemplo:** pedidos y retraso tienen \(r = 0.95\), pero dentro de un mismo nivel de tráfico \(r = 0.27\).
+- **Error típico:** calcularla con una lista constante: la fórmula divide 0 entre 0 y devuelve `NaN` sin avisar.
 
 #### CÓMO FUNCIONA
-Cada validador recibe su sucesor al crearse. `manejar` llama a `revisar`; si hay error, responde y la cadena se
-corta. Si no, pasa el pedido al sucesor. El último, sin sucesor, responde `aceptado`.
+Hay tres caminos hacia un número, del más exacto al más realista:
+
+1. **Contar:** si puedes listar \(\Omega\) y los resultados son igual de probables, \(P(A) = \lvert A \rvert / \lvert \Omega \rvert\).
+2. **Simular:** si contar es difícil, repites el experimento con un generador con semilla y mides la frecuencia.
+3. **Medir:** con datos reales, la probabilidad se estima con frecuencias de una muestra, que puede estar sesgada.
+
+**Reglas que usarás.** Para eventos independientes, «y» multiplica: \(P(A \cap B) = P(A) \cdot P(B)\). Para «al menos
+uno», usa el complemento: \(P(\text{al menos un fallo}) = 1 - P(\text{ningún fallo})\). La barra vertical \(\mid\) se lee
+«dado»: \(P(R \mid L)\) es la probabilidad de \(R\) mirando solo los casos con \(L\).
+
+Para 3 envíos independientes, cada uno con \(P(\text{entrega}) = \frac{9}{10}\):
+
+\[ P(\text{los 3 entregados}) = \frac{9}{10} \cdot \frac{9}{10} \cdot \frac{9}{10} = \frac{729}{1000} = 0.729 \]
+
+**Medir tiempos.** Una distribución de tiempos casi nunca es simétrica: la mayoría son rápidos y unos pocos, muy
+lentos (cola larga). La media se va hacia la cola; la mediana (p50) describe el caso típico y el p95, el peor caso
+frecuente. Una conclusión honesta dice tamaño de muestra, condiciones y dispersión, no solo un número.
 
 ```mermaid
-sequenceDiagram
-    participant C as Cliente
-    participant D as Direccion
-    participant P as Peso
-    participant K as Cobertura
-    C->>D: manejar(pedido)
-    D->>D: revisar(pedido) sin error
-    D->>P: manejar(pedido)
-    P->>P: revisar(pedido) sin error
-    P->>K: manejar(pedido)
-    K->>K: revisar(pedido) sin cobertura
-    K-->>P: rechazado por Cobertura
-    P-->>D: rechazado por Cobertura
-    D-->>C: rechazado por Cobertura
+flowchart LR
+    POP["población"] --> DESIGN["diseño de muestreo"] --> SAMPLE["muestra"] --> STAT["estadístico"]
+    STAT --> CONCLUSION["conclusión con incertidumbre"]
+    BIAS["sesgo de selección"] -. "no desaparece aumentando n" .-> SAMPLE
 ```
-
-El diagrama muestra el pedido de Leticia: pasa dos eslabones y lo corta el tercero. La respuesta vuelve por el
-mismo camino.
 
 #### Problema resuelto 4.1
-Antes del patrón. Escribe la validación con `if` anidados y copia el método para los puntos de recogida.
+Calcula la probabilidad exacta de que dos dados sumen 7. Luego, para una ruta de 3 envíos independientes con
+probabilidad \(\frac{9}{10}\) de entrega cada uno, calcula: que salga perfecta, que tenga al menos un fallo y cuántos
+fallos se esperan. Compara con una simulación de 100 000 rutas.
 
 **Razonamiento:**
-1. Cada `if` revisa una regla y, si falla, devuelve el rechazo.
-2. Los puntos de recogida no piden dirección: se copia el método y se quita esa regla.
-3. Prueba los dos con un pedido de 45 kg.
+1. \(\Omega\) de dos dados es el producto cartesiano de \(\{1, \dots, 6\}\) consigo mismo; el evento se filtra con una condición.
+2. Cada ruta es un arreglo de 3 booleanos: \(2^3 = 8\) resultados. No son igual de probables, así que se multiplica la probabilidad de cada envío.
+3. \(E[\text{fallos}] = \sum (\text{fallos de la ruta}) \cdot P(\text{ruta})\) sobre las 8 rutas.
+4. `Fraccion` mantiene las fracciones exactas; la simulación con semilla da una frecuencia cercana y repetible.
+
+`Fraccion.java` es un record que guarda numerador y denominador como `BigInteger` y se simplifica al crearse:
 
 ```java
-// Pedido.java — lo que llega antes de aceptar un envío
-record Pedido(String direccion, int kilos, String ciudad) {}
-```
+// Fraccion.java — fracción exacta, siempre simplificada y con denominador positivo
+import java.math.BigInteger;
 
-```java
-// ValidarTodo.java — todas las reglas anidadas en un solo método
-final Set<String> CIUDADES = Set.of("Bogotá", "Medellín", "Cali");
-
-String validar(Pedido pedido) {
-    if (pedido.direccion() != null && !pedido.direccion().isBlank()) {
-        if (pedido.kilos() > 0 && pedido.kilos() <= 30) {
-            if (CIUDADES.contains(pedido.ciudad())) {
-                return "aceptado";
-            }
-            return "rechazado: sin cobertura en " + pedido.ciudad();
+record Fraccion(BigInteger num, BigInteger den) {
+    Fraccion {
+        if (den.signum() == 0) throw new ArithmeticException("denominador cero");
+        if (den.signum() < 0) {
+            num = num.negate();
+            den = den.negate();
         }
-        return "rechazado: " + pedido.kilos() + " kg fuera de rango";
-    }
-    return "rechazado: falta la dirección";
-}
-
-String validarPuntoRecogida(Pedido pedido) {    // copia sin la regla de dirección...
-    if (CIUDADES.contains(pedido.ciudad())) {   // ...y sin la de peso, por descuido
-        return "aceptado";
-    }
-    return "rechazado: sin cobertura en " + pedido.ciudad();
-}
-
-void main() {
-    IO.println(validar(new Pedido("Cl 80 # 5-12", 45, "Bogotá")));
-    IO.println(validarPuntoRecogida(new Pedido(null, 45, "Bogotá")));
-}
-```
-
-```text
-$ java ValidarTodo.java
-rechazado: 45 kg fuera de rango
-aceptado
-```
-
-**Explicación por partes.**
-- Líneas 4–15: tres niveles de `if`. Una regla nueva agrega otro nivel y obliga a reordenar los `return`.
-- Líneas 17–22: la copia quitó la dirección y, por descuido, también el peso.
-- Salida, línea 2: el punto de recogida acepta 45 kg. La regla de peso existe, pero solo en el otro método.
-
-#### Problema resuelto 4.2
-Después del patrón. Escribe cada regla como un manejador y arma cadenas distintas con las mismas piezas.
-
-**Razonamiento:**
-1. Una clase base abstracta `Validador` hace el trabajo común: revisar y, si no hay error, pasar al sucesor.
-2. Cada subclase implementa solo `revisar` y devuelve un texto de error o `null`. Cada una vive en su propio archivo.
-3. Para los puntos de recogida, arma otra cadena sin `Direccion`. Las reglas no se copian.
-
-```java
-// Validador.java — un eslabón de la cadena: revisa una regla y, si pasa, entrega al siguiente
-abstract class Validador {
-    final Validador siguiente;                 // el sucesor; null si es el último
-
-    Validador(Validador siguiente) {
-        this.siguiente = siguiente;
-    }
-
-    final String manejar(Pedido pedido) {
-        String error = revisar(pedido);
-        if (error != null) {
-            return "rechazado por " + getClass().getSimpleName() + ": " + error;
-        }
-        return siguiente != null ? siguiente.manejar(pedido) : "aceptado";
-    }
-
-    abstract String revisar(Pedido pedido);   // devuelve el error, o null si la regla se cumple
-}
-```
-
-```java
-// Direccion.java — regla: el pedido trae dirección
-class Direccion extends Validador {
-    Direccion(Validador siguiente) { super(siguiente); }
-    Direccion() { this(null); }
-
-    @Override
-    String revisar(Pedido pedido) {
-        boolean tiene = pedido.direccion() != null && !pedido.direccion().isBlank();
-        return tiene ? null : "falta la dirección";
-    }
-}
-```
-
-```java
-// Peso.java — regla: entre 0 y 30 kg
-class Peso extends Validador {
-    Peso(Validador siguiente) { super(siguiente); }
-    Peso() { this(null); }
-
-    @Override
-    String revisar(Pedido pedido) {
-        return pedido.kilos() > 0 && pedido.kilos() <= 30 ? null : pedido.kilos() + " kg fuera de rango";
-    }
-}
-```
-
-```java
-// Cobertura.java — regla: la ciudad tiene cobertura
-import java.util.Set;
-
-class Cobertura extends Validador {
-    static final Set<String> CIUDADES = Set.of("Bogotá", "Medellín", "Cali");
-
-    Cobertura(Validador siguiente) { super(siguiente); }
-    Cobertura() { this(null); }
-
-    @Override
-    String revisar(Pedido pedido) {
-        return CIUDADES.contains(pedido.ciudad()) ? null : "sin cobertura en " + pedido.ciudad();
-    }
-}
-```
-
-```java
-// Chain.java — arma cadenas distintas con las mismas reglas
-void main() {
-    Validador cadena = new Direccion(new Peso(new Cobertura()));   // el orden es una decisión de diseño
-    List<Pedido> pedidos = List.of(
-            new Pedido("Cra 7 # 10-20", 4, "Cali"),
-            new Pedido("", 4, "Cali"),
-            new Pedido("Cl 80 # 5-12", 45, "Bogotá"),
-            new Pedido("Av 30 # 2-1", 2, "Leticia"));
-    for (Pedido pedido : pedidos) IO.println(cadena.manejar(pedido));
-
-    Validador recogida = new Peso(new Cobertura());                 // punto de recogida: sin regla de dirección
-    IO.println("Recogida: " + recogida.manejar(new Pedido(null, 45, "Bogotá")));
-}
-```
-
-```text
-$ java Chain.java
-aceptado
-rechazado por Direccion: falta la dirección
-rechazado por Peso: 45 kg fuera de rango
-rechazado por Cobertura: sin cobertura en Leticia
-Recogida: rechazado por Peso: 45 kg fuera de rango
-```
-
-**Explicación por partes.**
-- `Validador.java`, líneas 3–7: el sucesor llega al crear el objeto y no cambia después (`final`).
-- Líneas 9–15: `manejar` corta en el primer error. `getClass().getSimpleName()` da el nombre de la clase que rechazó.
-  Es `final`: ningún validador puede saltarse el paso de entregar al siguiente.
-- Línea 14: si hay sucesor, le pasa el pedido; si no, este es el último eslabón y acepta.
-- `Direccion`, `Peso` y `Cobertura`: tres reglas en tres clases. Ninguna sabe que las otras existen. Cada una tiene
-  un segundo constructor sin sucesor, para ser la última.
-- `Chain.java`, línea 3: se lee de afuera hacia adentro: dirección, peso, cobertura.
-- Líneas 11–12: la cadena de recogida reutiliza `Peso` y `Cobertura`, y el pedido de 45 kg se rechaza.
-
-#### Problema resuelto 4.3
-La falla silenciosa. Arma una cadena en la que `Cobertura` se crea pero no se enlaza, y escribe una comprobación
-que lo detecte.
-
-**Razonamiento:**
-1. Un pedido a Leticia debería rechazarse por cobertura.
-2. Si `Cobertura` no es sucesor de nadie, la cadena termina en `Peso` y acepta.
-3. Recorre la cadena siguiendo `siguiente` y compara la lista de nombres con la esperada usando `assert`.
-
-```java
-// CadenaRota.java — los eslabones existen, pero uno quedó suelto
-List<String> eslabones(Validador cadena) {     // recorre la cadena y devuelve los nombres
-    List<String> nombres = new ArrayList<>();
-    while (cadena != null) {
-        nombres.add(cadena.getClass().getSimpleName());
-        cadena = cadena.siguiente;
-    }
-    return nombres;
-}
-
-void main() {
-    Validador cobertura = new Cobertura();
-    Validador rota = new Direccion(new Peso());    // se creó Cobertura, pero nadie la enlazó
-    Pedido pedido = new Pedido("Av 30 # 2-1", 2, "Leticia");
-    IO.println(rota.manejar(pedido));
-    IO.println("Eslabones: " + eslabones(rota));
-    assert eslabones(rota).equals(List.of("Direccion", "Peso", "Cobertura")) : "la cadena no tiene los tres validadores";
-    IO.println("fin del programa");
-}
-```
-
-```text
-$ java CadenaRota.java
-aceptado
-Eslabones: [Direccion, Peso]
-fin del programa
-$ java -ea CadenaRota.java
-aceptado
-Eslabones: [Direccion, Peso]
-Exception in thread "main" java.lang.AssertionError: la cadena no tiene los tres validadores
-	at CadenaRota.main(CadenaRota.java:17)
-```
-
-**Explicación por partes.**
-- Línea 11: el objeto `Cobertura` existe, pero ninguna línea lo pasa como sucesor.
-- Salida, línea 1: el pedido a Leticia sale `aceptado`. No hay excepción: es una falla silenciosa.
-- Líneas 2–9: `eslabones` sigue `siguiente` hasta llegar a `null` y anota cada clase.
-- Línea 16: el `assert` debía convertir la falla silenciosa en un error visible. Pero en la primera ejecución el
-  programa llega a `fin del programa`: Java **ignora** los `assert` salvo que ejecutes con `-ea` (*enable
-  assertions*). Con `java -ea` aparece el `AssertionError` con su mensaje.
-
-> **Error común.** Dejar un eslabón suelto. El programa no falla: acepta pedidos que debía rechazar. El único
-> mensaje que verás es el de tu propia comprobación, y solo si la activas:
-> `java.lang.AssertionError: la cadena no tiene los tres validadores`. Para una comprobación que debe correr
-> siempre, usa un `if` que lance una excepción, o una prueba JUnit (Módulo 4), que sí falla sin `-ea`.
-
-> **Prevenir errores.** Arma cada cadena en un solo método con nombre (`cadenaDomicilio()`,
-> `cadenaRecogida()`) y prueba su lista de eslabones. Así el orden y los eslabones quedan escritos en un solo lugar.
-
-> **Ingeniería de software.** El orden es una decisión: pon primero las reglas baratas y las que más rechazan. Si una
-> regla consulta un servicio externo (por ejemplo, la cobertura), que vaya al final para no llamarla de más.
-
-#### Cuándo no usarlo
-- Si las reglas son pocas y siempre las mismas, una lista de funciones (`List<Function<Pedido, String>>`) recorrida con `for` hace lo mismo con menos clases.
-- Si necesitas **todos** los errores a la vez (por ejemplo, para un formulario), no cortes en el primero: recorre todas las reglas y junta los mensajes.
-- Si una regla depende del resultado de otra de forma compleja, una cadena lineal no lo expresa bien.
-
-#### Checkpoint 4.1
-Con la cadena `new Direccion(new Peso(new Cobertura()))`, ¿qué responde un pedido sin dirección, de 45 kg, a Leticia?
-
-Respuesta: `rechazado por Direccion: falta la dirección`. La cadena corta en el primer error, así que `Peso` y
-`Cobertura` nunca lo revisan.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Copia y rompe
-Escribe `Pedido.java` y `ValidarTodo.java`, y ejecuta `java ValidarTodo.java`. Comprueba que el punto de recogida acepta 45 kg.
-
-#### Paso 2 · Una regla por eslabón
-Escribe `Validador.java`, `Direccion.java`, `Peso.java`, `Cobertura.java` y `Chain.java`, y ejecuta `java Chain.java`. Comprueba las cuatro respuestas y la línea `Recogida: rechazado por Peso: 45 kg fuera de rango`.
-
-#### Paso 3 · Detecta la cadena rota
-Escribe `CadenaRota.java` en la misma carpeta, porque usa las clases de la cadena. Ejecútalo con `java` y después
-con `java -ea`: solo la segunda vez verás el `AssertionError`. Cambia la línea 12 por
-`Validador rota = new Direccion(new Peso(cobertura));` y ejecuta otra vez con `-ea`: debe imprimir el rechazo por
-cobertura y terminar sin error.
-
-#### Resumen
-- **Chain of Responsibility** pasa una petición por una cadena de **manejadores**; cada uno revisa una regla.
-- Cada manejador guarda su **sucesor**; el último, sin sucesor, acepta.
-- La cadena corta en el primer error, así que el orden decide qué mensaje ve el usuario.
-- Las mismas piezas arman cadenas distintas sin copiar reglas.
-- Un eslabón sin enlazar es una falla silenciosa: pruébala con la lista de eslabones. Un `assert` solo corre con `java -ea`.
-
-#### Ejercicio verificable 1
-Básico. La bodega de Medellín no recibe bultos de más de 20 kg. Agrega un validador `Bodega` que rechace esos pedidos
-y ponlo al final de la cadena. ¿Qué responde un pedido válido en lo demás, de 25 kg, a Medellín?
-
-Respuesta esperada: `rechazado por Bodega: 25 kg supera el tope de 20 en Medellín`. `revisar` devuelve ese texto si
-la ciudad es Medellín y los kilos pasan de 20, y `null` si no. La cadena queda
-`new Direccion(new Peso(new Cobertura(new Bodega())))`.
-
-#### Ejercicio verificable 2
-Intermedio. Para un pedido sin dirección, de 2 kg, a Leticia, compara la respuesta de
-`new Direccion(new Peso(new Cobertura()))` con la de `new Cobertura(new Direccion(new Peso()))`.
-
-Respuesta esperada: la primera responde `rechazado por Direccion: falta la dirección`; la segunda,
-`rechazado por Cobertura: sin cobertura en Leticia`. Las dos rechazan, pero el mensaje depende del orden.
-
-#### Ejercicio verificable 3
-Reto. Escribe `armar(...)`, que construya la cadena a partir de los constructores en orden
-(`armar(Direccion::new, Peso::new, Cobertura::new)`), para que nadie tenga que anidar a mano. Compruébala con
-`eslabones`.
-
-Respuesta esperada: el método recibe `Function<Validador, Validador>... pasos` (lleva `@SafeVarargs` y `final`),
-empieza con `Validador cadena = null` y recorre los pasos del último al primero haciendo
-`cadena = pasos[i].apply(cadena)`. `eslabones(armar(Direccion::new, Peso::new, Cobertura::new))` da
-`[Direccion, Peso, Cobertura]`, y el pedido a Leticia
-responde `rechazado por Cobertura: sin cobertura en Leticia`.
-
-#### En el trabajo
-Los *middlewares* de un servidor web forman una cadena (en Java, los `Filter` de servlets y la cadena de filtros
-de Spring Security): autenticación, límite de peticiones, validación y
-finalmente el código del endpoint; cualquiera puede cortar con un 401 o un 429. Los sistemas de aprobación de gastos
-y los filtros de correo siguen la misma idea. En producción, la lista de eslabones se registra al arrancar para
-poder confirmar que ninguno quedó fuera.
-
-</details>
-
-### Tema 5: Mediator: coordinar objetos sin que se conozcan · Avanzado · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- medir el acoplamiento de un grupo de objetos contando las referencias entre ellos;
-- centralizar la coordinación en un mediador para que los colegas no se conozcan entre sí;
-- agregar un colega nuevo con una sola línea de registro;
-- reconocer cuándo el mediador crece tanto que se vuelve un problema.
-
-**Conceptos clave:** acoplamiento, Mediator, colega
-
-Ya los conoces y no se repiten: *clase*, *objeto* y *atributo* (Módulo 1, Tema 6); *composición* (Módulo 1, Tema 7);
-*`List`* y *`Map`* (Módulo 2, Tema 1); *patrón de diseño* (Tema 1 de este módulo).
-
-#### El problema
-Cuando la moto de un mensajero de RutaFlow se avería, su paquete pasa al primer compañero libre. Hoy cada mensajero
-guarda la lista de todos los demás y decide a quién pasarlo. Al entrar un mensajero nuevo hay que actualizar la lista
-de todos, y basta olvidar una para que un paquete quede sin dueño. ¿Cómo coordinas a varios objetos sin que cada
-uno conozca a todos?
-
-#### Glosario del tema
-
-**acoplamiento**
-- **Definición técnica:** grado en que un módulo o clase depende de los detalles de otros; con acoplamiento alto, un cambio en uno obliga a cambiar los demás.
-- **En palabras sencillas:** cuántos hilos te atan a otras piezas; con muchos hilos, mover una pieza mueve todas.
-- **Dónde se rompe la comparación:** algunos hilos son necesarios; el objetivo no es cero acoplamiento sino depender de pocas piezas y estables.
-- **Ejemplo:** con 4 mensajeros que se conocen entre todos hay 4 × 3 = 12 referencias; con una central, 4.
-- **Error típico:** medir el acoplamiento por número de archivos y no por número de dependencias entre objetos.
-
-**Mediator**
-- **Definición técnica:** patrón de comportamiento que encapsula en un objeto mediador cómo interactúa un grupo de objetos; los objetos se comunican solo con el mediador, que decide a quién avisar.
-- **En palabras sencillas:** la central de despacho: los mensajeros llaman a la central, y la central reparte; ningún mensajero necesita el teléfono de otro.
-- **Dónde se rompe la comparación:** una central humana tiene juicio; el mediador solo aplica las reglas que escribiste, y si acumula demasiadas se vuelve difícil de cambiar.
-- **Ejemplo:** `central.notificar(emisor, "averia", guia)` busca un mensajero libre y le asigna la guía.
-- **Error típico:** dejar que el mediador crezca hasta tener la lógica de todo el sistema: el acoplamiento no desaparece, se concentra.
-
-**colega**
-- **Definición técnica:** cada objeto coordinado por un mediador; guarda una referencia al mediador y le notifica sus eventos, sin referencias a otros colegas.
-- **En palabras sencillas:** cada mensajero: sabe hablar con la central y nada más.
-- **Dónde se rompe la comparación:** un colega sin central no puede hacer nada coordinado; uno que no se registró falla al primer aviso.
-- **Ejemplo:** `Mensajero.reportarAveria` llama a `central.notificar(...)`.
-- **Error típico:** usar un colega antes de registrarlo: su campo `central` vale `null` y aparece una `NullPointerException`.
-
-#### CÓMO FUNCIONA
-Cada mensajero se registra una vez en la central, que lo guarda en un mapa y le deja una referencia a sí
-misma. Cuando un mensajero reporta una avería, solo avisa a la central. La central busca un libre y le asigna la guía.
-
-```mermaid
-sequenceDiagram
-    participant A as Ana
-    participant C as Central
-    participant B as Beto
-    participant K as Caro
-    participant D as Dani
-    A->>C: notificar(Ana, averia, G-301)
-    C->>C: buscar libres
-    C->>B: asignar(G-301)
-    K->>C: notificar(Caro, averia, G-302)
-    C->>C: buscar libres, Beto ya no lo está
-    C->>D: asignar(G-302)
-```
-
-Ana no conoce a Beto ni a Dani, y Caro tampoco. Si mañana entra Eva, solo la central se entera.
-
-#### Problema resuelto 5.1
-Antes del patrón. Cada mensajero guarda la lista de sus compañeros y busca él mismo a uno libre.
-
-**Razonamiento:**
-1. Cada mensajero tiene `companeros`; al averiarse, recorre la lista y asigna al primero libre.
-2. Entra Dani: hay que agregarlo a la lista de los otros tres.
-3. Cuenta las referencias: con 4 mensajeros deberían ser 4 × 3 = 12.
-
-```java
-// MensajerosAcoplados.java — cada mensajero guarda la lista de todos los demás
-static class Mensajero {
-    final String nombre;
-    boolean libre;
-    List<Mensajero> companeros = new ArrayList<>();
-
-    Mensajero(String nombre, boolean libre) {
-        this.nombre = nombre;
-        this.libre = libre;
-    }
-
-    void reportarAveria(String guia) {
-        libre = false;
-        IO.println(nombre + " reporta avería con " + guia);
-        for (Mensajero otro : companeros) {         // cada uno decide a quién pasar el envío
-            if (otro.libre) {
-                otro.asignar(guia);
-                return;
-            }
-        }
-        IO.println("  " + nombre + ": nadie libre para " + guia);
-    }
-
-    void asignar(String guia) {
-        libre = false;
-        IO.println("  " + nombre + " recibe " + guia);
-    }
-}
-
-void main() {
-    Mensajero ana = new Mensajero("Ana", false), beto = new Mensajero("Beto", true), caro = new Mensajero("Caro", true);
-    Mensajero dani = new Mensajero("Dani", true);   // entra un mensajero nuevo
-    ana.companeros = List.of(beto, caro, dani);
-    beto.companeros = List.of(ana, caro, dani);
-    caro.companeros = List.of(ana, beto);           // aquí se olvidó agregar a Dani
-    dani.companeros = List.of(ana, beto, caro);
-
-    ana.reportarAveria("G-301");
-    caro.reportarAveria("G-302");
-    int referencias = Stream.of(ana, beto, caro, dani).mapToInt(m -> m.companeros.size()).sum();
-    IO.println("Referencias entre mensajeros: " + referencias);
-}
-```
-
-```text
-$ java MensajerosAcoplados.java
-Ana reporta avería con G-301
-  Beto recibe G-301
-Caro reporta avería con G-302
-  Caro: nadie libre para G-302
-Referencias entre mensajeros: 11
-```
-
-**Explicación por partes.**
-- Líneas 15–20: la regla de reparto está dentro de cada mensajero. Cambiarla es cambiar la clase de todos.
-- Línea 35: la lista de Caro no tiene a Dani.
-- Salida, línea 4: Caro dice que nadie está libre, y Dani sí lo estaba.
-- Salida, línea 5: 11 referencias en vez de 12. Cada mensajero nuevo agrega 2 × *n* referencias que alguien debe mantener.
-
-#### Problema resuelto 5.2
-Después del patrón. Una central registra a los mensajeros y reparte las averías; los mensajeros solo la conocen a ella.
-
-**Razonamiento:**
-1. La central guarda a los mensajeros en un mapa y lleva un registro de eventos.
-2. Al registrarse, cada mensajero recibe la referencia a la central.
-3. La regla «primer libre que no sea el emisor» vive en un solo lugar: `Central.notificar`.
-4. `Central` y `Mensajero` se usan desde varios programas, así que cada una va en su propio archivo.
-
-```java
-// Central.java — mediador: el único que conoce a todos los mensajeros
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
-class Central {
-    final Map<String, Mensajero> mensajeros = new LinkedHashMap<>();
-    final List<String> registro = new ArrayList<>();
-
-    void registrar(Mensajero mensajero) {
-        mensajeros.put(mensajero.nombre, mensajero);
-        mensajero.central = this;
-    }
-
-    void notificar(Mensajero emisor, String evento, String dato) {
-        registro.add(emisor.nombre + " " + evento + " " + dato);
-        if (evento.equals("averia")) {
-            List<Mensajero> libres = mensajeros.values().stream()
-                    .filter(m -> m != emisor && m.libre).toList();
-            if (!libres.isEmpty()) {
-                libres.getFirst().asignar(dato);
-            } else {
-                IO.println("  Central: nadie libre para " + dato + ", queda en espera");
-            }
-        }
-    }
-}
-```
-
-```java
-// Mensajero.java — colega: solo conoce a la central
-class Mensajero {
-    final String nombre;
-    boolean libre;
-    Central central;                               // la pone la central al registrarlo
-
-    Mensajero(String nombre, boolean libre) {
-        this.nombre = nombre;
-        this.libre = libre;
-    }
-
-    void reportarAveria(String guia) {
-        libre = false;
-        IO.println(nombre + " reporta avería con " + guia);
-        central.notificar(this, "averia", guia);   // no conoce a los otros mensajeros
-    }
-
-    void asignar(String guia) {
-        libre = false;
-        IO.println("  " + nombre + " recibe " + guia);
-    }
-}
-```
-
-```java
-// Mediator.java — una central coordina; los mensajeros solo la conocen a ella
-void main() {
-    Central central = new Central();
-    Mensajero ana = new Mensajero("Ana", false), beto = new Mensajero("Beto", true), caro = new Mensajero("Caro", true);
-    Mensajero dani = new Mensajero("Dani", true);
-    for (Mensajero m : List.of(ana, beto, caro, dani)) {   // un mensajero nuevo = una sola línea de registro
-        central.registrar(m);
-    }
-    ana.reportarAveria("G-301");
-    caro.reportarAveria("G-302");
-    beto.reportarAveria("G-303");
-    IO.println("Eventos registrados: " + central.registro.size());
-}
-```
-
-```text
-$ java Mediator.java
-Ana reporta avería con G-301
-  Beto recibe G-301
-Caro reporta avería con G-302
-  Dani recibe G-302
-Beto reporta avería con G-303
-  Central: nadie libre para G-303, queda en espera
-Eventos registrados: 3
-```
-
-**Explicación por partes.**
-- `Central.java`, líneas 11–14: registrar guarda al mensajero y le entrega la central. Es la única conexión que necesita.
-- Líneas 16–27: la regla de reparto. `m != emisor` compara referencias: evita asignarle el paquete a quien se averió.
-- `Mensajero.java`, línea 15: el mensajero avisa a la central y no sabe quién recibirá la guía.
-- `Mediator.java`, líneas 6–8: los cuatro mensajeros entran con el mismo `for`. Un mensajero nuevo es una línea más.
-- Salida: Dani recibe la guía de Caro. Cuando ya no hay libres, la central lo dice y el evento queda registrado.
-
-> **Error común.** Usar un mensajero que no se registró. Su campo `central` sigue en `null` y la primera avería
-> termina con una `NullPointerException`. Java dice exactamente qué era `null`: `"this.central"`. La línea señalada
-> es la llamada a la central, pero la causa está antes: falta `central.registrar(eva)`.
-
-```java
-// SinRegistrar.java — un mensajero que nunca se registró en la central
-void main() {
-    Central central = new Central();
-    Mensajero eva = new Mensajero("Eva", true);
-    eva.reportarAveria("G-304");
-}
-```
-
-```text
-$ java SinRegistrar.java
-Eva reporta avería con G-304
-Exception in thread "main" java.lang.NullPointerException: Cannot invoke "Central.notificar(Mensajero, String, String)" because "this.central" is null
-	at Mensajero.reportarAveria(Mensajero.java:15)
-	at SinRegistrar.main(SinRegistrar.java:5)
-```
-
-> **Buena práctica.** Deja que el mediador registre lo que coordina (aquí, `registro`). Cuando un paquete se
-> pierde, ese registro dice quién avisó, qué evento y cuándo.
-
-> **Ingeniería de software.** Vigila el tamaño del mediador. Si `notificar` acumula diez tipos de evento con reglas
-> distintas, divídelo: una central de averías, otra de turnos. El patrón concentra el acoplamiento; no lo elimina.
-
-#### Cuándo no usarlo
-- Con dos objetos que se hablan en un solo sentido, una referencia directa es más clara que un intermediario.
-- Si los objetos solo necesitan enterarse de un evento y no hay reglas de coordinación, basta una lista de suscriptores que reciben el aviso (el patrón Observer).
-- Si el mediador terminaría con toda la lógica del programa, separa responsabilidades antes de centralizarlas.
-
-#### Checkpoint 5.1
-Con el mediador, ¿cuántas líneas cambias para agregar a Eva y cuántas habrías cambiado en la versión acoplada?
-
-Respuesta: con el mediador, dos líneas: crear a Eva y registrarla. En la versión acoplada, la lista de Eva y las
-cuatro listas de los demás: cinco listas que mantener, y cualquier olvido repite el defecto de Caro.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Cuenta los hilos
-Escribe `MensajerosAcoplados.java` y ejecútalo. Comprueba que Caro dice `nadie libre` y que hay 11 referencias.
-Agrega `dani` a la lista de Caro y confirma que ahora Dani recibe `G-302` y hay 12 referencias.
-
-#### Paso 2 · Una central para todos
-Escribe `Central.java`, `Mensajero.java` y `Mediator.java`, y ejecuta `java Mediator.java`. Comprueba que `Eventos registrados: 3`.
-
-#### Paso 3 · Olvida registrar a propósito
-Escribe `SinRegistrar.java` y ejecútalo para ver la `NullPointerException`. Agrega `central.registrar(eva)` antes de la
-avería y ejecuta otra vez: la central responde `nadie libre para G-304, queda en espera`.
-
-#### Resumen
-- El **acoplamiento** mide cuánto depende un objeto de otros; con *n* objetos que se conocen entre todos hay *n* × (*n* − 1) referencias.
-- El patrón **Mediator** pone la coordinación en un objeto central; cada **colega** solo lo conoce a él.
-- Agregar un colega es una línea de registro; la regla de coordinación vive en un solo lugar.
-- Un colega sin registrar falla con `NullPointerException` sobre su campo `central`.
-- El mediador concentra el acoplamiento: si crece demasiado, divídelo.
-
-#### Ejercicio verificable 1
-Básico. Agrega a Eva, libre, y regístrala junto con los otros cuatro. ¿Quién recibe `G-303` cuando Beto se avería?
-
-Respuesta esperada: `  Eva recibe G-303`. Ana, Caro y Dani ya no están libres y Beto es el emisor, así que la
-central elige a Eva.
-
-#### Ejercicio verificable 2
-Intermedio. RutaFlow tendrá 10 mensajeros. ¿Cuántas referencias entre mensajeros hay en la versión acoplada y
-cuántas referencias a la central en la versión con mediador?
-
-Respuesta esperada: 10 × 9 = 90 en la versión acoplada; 10 en la versión con mediador, una por mensajero (más las 10
-que la central guarda en su mapa).
-
-#### Ejercicio verificable 3
-Reto. Haz que la central guarde las guías que quedan en espera y que, cuando un mensajero avise
-`"libre"`, le asigne la primera pendiente.
-
-Respuesta esperada: la central tiene `final Deque<String> pendientes = new ArrayDeque<>();`. En la rama sin libres
-hace `pendientes.addLast(dato)`. Agrega la rama `else if (evento.equals("libre") && !pendientes.isEmpty())` con
-`emisor.asignar(pendientes.pollFirst())`. El mensajero necesita un método `quedarLibre` que ponga `libre = true` y
-llame a `central.notificar(this, "libre", null)`. Con el ejemplo de `Mediator.java`, si Ana llama a `quedarLibre()`
-al final, imprime `  Ana recibe G-303`.
-
-#### En el trabajo
-Las pantallas con muchos controles usan un mediador: al cambiar la ciudad, el formulario actualiza la lista de
-barrios y la tarifa sin que los controles se conozcan. En logística, los sistemas de despacho son mediadores entre
-mensajeros, vehículos y pedidos. En arquitecturas grandes, un *broker* de mensajes cumple un papel parecido entre
-servicios.
-
-</details>
-
-### Tema 6: Memento: guardar y restaurar estado para deshacer · Avanzado · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- explicar con una ejecución por qué un alias o una copia superficial no sirven como historial;
-- implementar deshacer y rehacer con instantáneas inmutables y dos pilas;
-- separar al originador, que crea y lee las instantáneas, del cuidador, que solo las guarda;
-- leer el error de compilación y la excepción que aparecen al intentar modificar una instantánea inmutable.
-
-**Conceptos clave:** Memento, originador, cuidador, copia superficial, record y `List.copyOf`
-
-Ya los conoces y no se repiten: *clase*, *objeto* y `toString` (Módulo 1, Tema 6); *`List`*, *`Map`*, *record* y
-*mutable* (Módulos 1 y 2); *pila* (Módulo 2, Tema 2); *patrón de diseño* (Tema 1 de este módulo).
-
-#### El problema
-El planificador de RutaFlow arma la ruta del día agregando paradas. Cuando se equivoca, quiere deshacer, y a veces
-rehacer lo que deshizo. Guardar «la ruta de antes» parece fácil, pero si guardas la misma lista o una copia a medias,
-el cambio de ahora también modifica la versión guardada. ¿Cómo guardas una foto del estado que nadie pueda alterar?
-
-#### Glosario del tema
-
-**Memento**
-- **Definición técnica:** patrón de comportamiento que captura el estado interno de un objeto en un objeto aparte, la instantánea o memento, para restaurarlo después sin exponer cómo está construido por dentro.
-- **En palabras sencillas:** una foto de la ruta en un momento; para deshacer, vuelves a poner la ruta como sale en la foto.
-- **Dónde se rompe la comparación:** una foto de papel no cambia sola; un memento sí puede cambiar si guarda objetos mutables compartidos con el original.
-- **Ejemplo:** `ruta.guardar()` devuelve un `Ruta.Memento` con las paradas de ese instante.
-- **Error típico:** guardar la lista original en vez de una copia: la «foto» se mueve con cada cambio.
-
-**originador**
-- **Definición técnica:** el objeto cuyo estado se guarda; es el único que crea sus mementos y el único que sabe leerlos para restaurarse.
-- **En palabras sencillas:** la ruta: se toma la foto a sí misma y sabe volver a ser como en la foto.
-- **Dónde se rompe la comparación:** aquí otras clases de la carpeta pueden leer el memento con `paradas()`; la separación es una convención que el diseño respeta (con módulos y paquetes Java puede volverse una regla).
-- **Ejemplo:** `Ruta.guardar` y `Ruta.restaurar`.
-- **Error típico:** dejar que el historial arme las instantáneas leyendo los atributos internos de la ruta.
-
-**cuidador**
-- **Definición técnica:** el objeto que pide mementos al originador, los guarda y decide cuándo devolver uno, sin mirar ni modificar su contenido.
-- **En palabras sencillas:** el álbum de fotos: guarda las fotos en orden y las entrega cuando se las piden.
-- **Dónde se rompe la comparación:** el álbum no entiende las fotos; si una foto se daña por dentro, el cuidador no lo nota.
-- **Ejemplo:** `Historial` guarda mementos en dos `ArrayDeque`: `pila` y `rehechos`.
-- **Error típico:** olvidar vaciar la pila de rehacer al hacer un cambio nuevo: rehacer aplicaría un estado de otra historia.
-
-**copia superficial**
-- **Definición técnica:** copia que crea un contenedor nuevo pero conserva las mismas referencias a los elementos; `new ArrayList<>(lista)` y `List.copyOf(lista)` son copias superficiales.
-- **En palabras sencillas:** fotocopiar el índice de una carpeta, no las hojas: la carpeta nueva señala las mismas hojas.
-- **Dónde se rompe la comparación:** si los elementos son inmutables, como `String` o records de campos inmutables, la copia superficial basta, porque nadie puede cambiar las hojas.
-- **Ejemplo:** tras `superficial = new ArrayList<>(ruta)`, `superficial.getFirst() == ruta.getFirst()` da `true`.
-- **Error típico:** copiar una lista de mapas con `new ArrayList<>(...)` y luego editar un mapa: el cambio aparece en las dos.
-
-**record y `List.copyOf`**
-- **Definición técnica:** los campos de un record son privados y `final`, así que no se pueden reasignar; `List.copyOf` crea una lista inmutable: `add`, `remove` y `set` lanzan `UnsupportedOperationException`.
-- **En palabras sencillas:** una ficha que se llena una vez al crearla y después queda plastificada, dentro de una carpeta sellada.
-- **Dónde se rompe la comparación:** el plástico protege el campo, no lo que hay dentro de él: si un campo de un record guarda una lista mutable, esa lista sí se puede cambiar. Por eso el memento copia con `List.copyOf`.
-- **Ejemplo:** `record Parada(String nombre, String hora)` y `Memento` con `paradas = List.copyOf(paradas)`.
-- **Error típico:** asignar un campo: `error: hora has private access in Parada`. El compilador no deja ni intentarlo.
-
-#### CÓMO FUNCIONA
-Antes de cada cambio, el historial le pide a la ruta una instantánea y la apila. Para deshacer, desapila la última y
-se la devuelve a la ruta. Para poder rehacer, antes de restaurar guarda la foto actual en otra pila.
-
-```mermaid
-sequenceDiagram
-    participant H as Historial (cuidador)
-    participant R as Ruta (originador)
-    H->>R: guardar()
-    R-->>H: Memento
-    H->>H: apilar en pila
-    H->>R: agregar(parada)
-    Note over H,R: el usuario pide deshacer
-    H->>R: guardar()
-    R-->>H: Memento actual, va a rehechos
-    H->>R: restaurar(memento desapilado)
-```
-
-La instantánea funciona porque es inmutable de punta a punta: un record `Memento` con una lista inmutable de records
-`Parada`. Ningún cambio posterior la alcanza.
-
-#### Problema resuelto 6.1
-Antes del patrón. Guarda «la ruta de antes» de dos formas ingenuas y compáralas después de dos cambios.
-
-**Razonamiento:**
-1. Intento 1: otro nombre para la misma lista (alias).
-2. Intento 2: una copia superficial con `new ArrayList<>(ruta)`.
-3. Haz dos cambios: agrega una parada y edita la hora de la primera. Una foto correcta no debería mostrar ninguno.
-
-```java
-// DeshacerRoto.java — dos «fotos» de la ruta que no son fotos
-void main() {
-    List<Map<String, String>> ruta = new ArrayList<>();
-    ruta.add(new LinkedHashMap<>(Map.of("parada", "Depósito")));
-    ruta.getFirst().put("hora", "08:00");
-
-    List<Map<String, String>> alias = ruta;                         // intento 1: el mismo objeto con otro nombre
-    List<Map<String, String>> superficial = new ArrayList<>(ruta);  // intento 2: copia solo la lista exterior
-
-    Map<String, String> suba = new LinkedHashMap<>();
-    suba.put("parada", "Suba");
-    suba.put("hora", "09:30");
-    ruta.add(suba);                                    // cambio 1: agregar una parada
-    ruta.getFirst().put("hora", "07:45");              // cambio 2: editar una parada que ya existía
-
-    IO.println("Actual:      " + ruta);
-    IO.println("Alias:       " + alias);
-    IO.println("Superficial: " + superficial);
-    IO.println("¿Misma lista? " + (alias == ruta) + " | ¿Mismo mapa? " + (superficial.getFirst() == ruta.getFirst()));
-}
-```
-
-```text
-$ java DeshacerRoto.java
-Actual:      [{parada=Depósito, hora=07:45}, {parada=Suba, hora=09:30}]
-Alias:       [{parada=Depósito, hora=07:45}, {parada=Suba, hora=09:30}]
-Superficial: [{parada=Depósito, hora=07:45}]
-¿Misma lista? true | ¿Mismo mapa? true
-```
-
-**Explicación por partes.**
-- Línea 7: `alias` no es una copia: es el mismo objeto. La salida lo confirma con `¿Misma lista? true`.
-- Línea 8: `new ArrayList<>(ruta)` crea una lista nueva que señala los mismos mapas.
-- Línea 13: agregar una parada no afecta a `superficial`, porque su lista exterior es otra.
-- Línea 14: editar la hora sí la afecta: `superficial` muestra `07:45`. Deshacer con ella dejaría una hora que nunca se guardó.
-
-#### Problema resuelto 6.2
-Después del patrón. Guarda mementos inmutables y agrega rehacer con una segunda pila.
-
-**Razonamiento:**
-1. Cada parada es un record; el memento es un record que guarda una lista inmutable de paradas.
-2. Solo la ruta crea y lee mementos (por eso `Memento` está declarado dentro de `Ruta`); el historial los guarda en dos pilas.
-3. Deshacer guarda la foto actual en `rehechos`; rehacer hace lo inverso. Un cambio nuevo vacía `rehechos`.
-
-```java
-// Parada.java — valor inmutable: nadie la edita por dentro
-record Parada(String nombre, String hora) {}
-```
-
-```java
-// Ruta.java — originador: crea y lee sus propios mementos
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-
-class Ruta {
-    record Memento(List<Parada> paradas) {   // instantánea inmutable y opaca para el historial
-        Memento {
-            paradas = List.copyOf(paradas);  // copia que no admite agregar, quitar ni cambiar
+        BigInteger mcd = num.gcd(den);
+        if (!mcd.equals(BigInteger.ONE) && mcd.signum() != 0) {
+            num = num.divide(mcd);
+            den = den.divide(mcd);
         }
     }
 
-    private List<Parada> paradas = new ArrayList<>();
-
-    void agregar(Parada parada) {
-        paradas.add(parada);
+    static Fraccion of(long num, long den) {
+        return new Fraccion(BigInteger.valueOf(num), BigInteger.valueOf(den));
     }
 
-    Memento guardar() {
-        return new Memento(paradas);
+    Fraccion mas(Fraccion o) {
+        return new Fraccion(num.multiply(o.den).add(o.num.multiply(den)), den.multiply(o.den));
     }
 
-    void restaurar(Memento memento) {
-        paradas = new ArrayList<>(memento.paradas());   // lista nueva para seguir editando
+    Fraccion menos(Fraccion o) {
+        return mas(new Fraccion(o.num.negate(), o.den));
+    }
+
+    Fraccion por(Fraccion o) {
+        return new Fraccion(num.multiply(o.num), den.multiply(o.den));
+    }
+
+    Fraccion entre(Fraccion o) {
+        return new Fraccion(num.multiply(o.den), den.multiply(o.num));
+    }
+
+    double aDouble() {
+        return num.doubleValue() / den.doubleValue();
     }
 
     @Override
     public String toString() {
-        if (paradas.isEmpty()) return "(vacía)";
-        return paradas.stream().map(p -> p.nombre() + " " + p.hora()).collect(Collectors.joining(" -> "));
+        return den.equals(BigInteger.ONE) ? num.toString() : num + "/" + den;
     }
 }
 ```
 
 ```java
-// Historial.java — cuidador: guarda mementos sin mirar su interior
-import java.util.ArrayDeque;
-import java.util.Deque;
-
-class Historial {
-    final Ruta ruta;
-    final Deque<Ruta.Memento> pila = new ArrayDeque<>();
-    final Deque<Ruta.Memento> rehechos = new ArrayDeque<>();
-
-    Historial(Ruta ruta) {
-        this.ruta = ruta;
-    }
-
-    void cambiar(Parada parada) {
-        pila.push(ruta.guardar());
-        rehechos.clear();                    // un cambio nuevo invalida lo que podías rehacer
-        ruta.agregar(parada);
-    }
-
-    void deshacer() {
-        if (!pila.isEmpty()) {
-            rehechos.push(ruta.guardar());
-            ruta.restaurar(pila.pop());
-        }
-    }
-
-    void rehacer() {
-        if (!rehechos.isEmpty()) {
-            pila.push(ruta.guardar());
-            ruta.restaurar(rehechos.pop());
-        }
-    }
-}
-```
-
-```java
-// Deshacer.java — instantáneas inmutables para deshacer y rehacer
+// Probabilidad.java — probabilidad exacta contando casos y comprobación por simulación
 void main() {
-    Ruta ruta = new Ruta();
-    Historial historial = new Historial(ruta);
-    historial.cambiar(new Parada("Depósito", "08:00"));
-    historial.cambiar(new Parada("Chapinero", "08:40"));
-    historial.cambiar(new Parada("Suba", "09:30"));
-    IO.println("Actual:   " + ruta);
-    historial.deshacer();
-    IO.println("Deshacer: " + ruta);
-    historial.deshacer();
-    IO.println("Deshacer: " + ruta);
-    historial.rehacer();
-    IO.println("Rehacer:  " + ruta);
+    // 1. Dos dados: espacio muestral y un evento
+    List<int[]> omega = new ArrayList<>();
+    for (int a = 1; a <= 6; a++) for (int b = 1; b <= 6; b++) omega.add(new int[] {a, b});
+    long sumaSiete = omega.stream().filter(r -> r[0] + r[1] == 7).count();
+    IO.println("|Ω| = " + omega.size() + "  |A| = " + sumaSiete + "  P(A) = " + Fraccion.of(sumaSiete, omega.size()));
+
+    // 2. Ruta de 3 envíos; cada uno se entrega con probabilidad 9/10, de forma independiente
+    Fraccion pOk = Fraccion.of(9, 10);
+    Map<Boolean, Fraccion> prob = Map.of(true, pOk, false, Fraccion.of(1, 1).menos(pOk));
+    List<boolean[]> rutas = new ArrayList<>();
+    for (boolean a : new boolean[] {true, false})
+        for (boolean b : new boolean[] {true, false})
+            for (boolean c : new boolean[] {true, false}) rutas.add(new boolean[] {a, b, c});
+    Fraccion pTodos = Fraccion.of(0, 1), esperanza = Fraccion.of(0, 1);
+    for (boolean[] r : rutas) {
+        Fraccion p = prob.get(r[0]).por(prob.get(r[1])).por(prob.get(r[2]));
+        int fallos = (r[0] ? 0 : 1) + (r[1] ? 0 : 1) + (r[2] ? 0 : 1);
+        if (fallos == 0) pTodos = pTodos.mas(p);
+        esperanza = esperanza.mas(p.por(Fraccion.of(fallos, 1)));
+    }
+    IO.println("resultados posibles: " + rutas.size());
+    IO.println("P(los 3 entregados) = " + pTodos + " = " + pTodos.aDouble());
+    IO.println("P(al menos un fallo) = " + Fraccion.of(1, 1).menos(pTodos));
+    IO.println("E[fallos por ruta] = " + esperanza);
+
+    // 3. Simulación con semilla: la frecuencia se acerca a la probabilidad
+    Random random = new Random(2026);
+    int n = 100_000, exitos = 0;
+    for (int i = 0; i < n; i++) {
+        if (random.nextDouble() < 0.9 && random.nextDouble() < 0.9 && random.nextDouble() < 0.9) exitos++;
+    }
+    IO.println("frecuencia simulada: " + (double) exitos / n);
 }
 ```
 
 ```text
-$ java Deshacer.java
-Actual:   Depósito 08:00 -> Chapinero 08:40 -> Suba 09:30
-Deshacer: Depósito 08:00 -> Chapinero 08:40
-Deshacer: Depósito 08:00
-Rehacer:  Depósito 08:00 -> Chapinero 08:40
+$ java Probabilidad.java
+|Ω| = 36  |A| = 6  P(A) = 1/6
+resultados posibles: 8
+P(los 3 entregados) = 729/1000 = 0.729
+P(al menos un fallo) = 271/1000
+E[fallos por ruta] = 3/10
+frecuencia simulada: 0.72651
 ```
 
 **Explicación por partes.**
-- `Ruta.java`, líneas 7–11: el constructor compacto del record `Memento` copia la lista con `List.copyOf`: nadie
-  puede agregar, quitar ni reemplazar paradas, ni siquiera quien tenía la lista original.
-- Líneas 13–25: la ruta crea su memento y sabe restaurarse. `new ArrayList<>(...)` crea una lista nueva para seguir
-  editando.
-- `Historial.java`, líneas 14–18: antes de cada cambio se apila la foto (`push`). La línea 16 descarta lo que se
-  podía rehacer.
-- Líneas 20–32: deshacer y rehacer son simétricos: guardan la foto actual en una pila y restauran la otra.
-- Salida: dos deshacer quitan Suba y Chapinero; rehacer devuelve Chapinero con su hora original.
+- `Fraccion.java`, líneas 5–15: el constructor compacto pasa el signo al numerador y divide ambos entre su máximo común divisor (`gcd`), así que `Fraccion.of(6, 36)` queda `1/6`.
+- `Fraccion.java`, líneas 41–44: `toString` muestra `a/b`, o solo `a` si el denominador es 1. Como es un record, `equals` compara numerador y denominador ya simplificados.
+- `Probabilidad.java`, línea 5: dos `for` construyen los 36 pares de \(\Omega\). Línea 6: el evento se filtra con una condición.
+- Línea 11: `prob.get(true)` es \(\frac{9}{10}\) y `prob.get(false)`, su complemento \(\frac{1}{10}\).
+- Líneas 13–15: las 8 rutas, como producto cartesiano de \(\{\text{true}, \text{false}\}\) tres veces.
+- Líneas 18–20: la probabilidad de cada ruta es el producto, por independencia; solo la ruta sin fallos suma a `pTodos`.
+- Línea 21: cada ruta aporta su número de fallos por su probabilidad; la suma es \(E[X] = \frac{3}{10}\).
+- Líneas 29–34: con la semilla 2026, 72 651 de 100 000 rutas simuladas salieron perfectas: 0.72651, cerca de 0.729. La semilla fija la secuencia de este generador (`java.util.Random`); otro generador con la misma semilla daría otra.
 
-> **Error común.** Intentar corregir una parada guardada editándola. Como `Parada` es un record, Java no compila la
-> asignación. Y si alguien intenta modificar la lista de un memento, la lista inmutable lo rechaza al ejecutar. Para
-> cambiar la hora, crea una `Parada` nueva y regístrala con `historial.cambiar`, así el cambio también se puede deshacer.
+> **Error común.** Calcular con decimales y comparar con `==`. `0.1 + 0.2 == 0.3` da `false` por el error de redondeo
+> del punto flotante (Módulo 1, Tema 5). Con `Fraccion.of(1, 10).mas(Fraccion.of(2, 10)).equals(Fraccion.of(3, 10))`
+> obtienes `true`.
 
-```java
-// EditarParada.java — intentar cambiar por dentro una parada guardada
-void main() {
-    Parada parada = new Parada("Depósito", "08:00");
-    parada.hora = "07:45";
-}
-```
+> **Buena práctica.** Cuando puedas, calcula el valor exacto **y** simula. Si la simulación se aleja mucho del cálculo,
+> uno de los dos tiene un error. Es la misma idea de la prueba basada en propiedades: dos caminos que deben coincidir.
 
-```text
-$ java EditarParada.java
-EditarParada.java:4: error: hora has private access in Parada
-    parada.hora = "07:45";
-          ^
-1 error
-error: compilation failed
-```
-
-```java
-// MementoAlterado.java — intentar modificar la lista de un memento
-void main() {
-    Ruta ruta = new Ruta();
-    ruta.agregar(new Parada("Depósito", "08:00"));
-    Ruta.Memento foto = ruta.guardar();
-    foto.paradas().add(new Parada("Suba", "09:30"));
-}
-```
-
-```text
-$ java MementoAlterado.java
-Exception in thread "main" java.lang.UnsupportedOperationException
-	at java.base/java.util.ImmutableCollections.uoe(ImmutableCollections.java:159)
-	at java.base/java.util.ImmutableCollections$AbstractImmutableCollection.add(ImmutableCollections.java:164)
-	at MementoAlterado.main(MementoAlterado.java:6)
-```
-
-> **Prevenir errores.** Antes de confiar en un historial, prueba lo que hizo fallar a `DeshacerRoto.java`: guarda,
-> modifica un elemento **existente** y compara. Agregar elementos no basta para detectar una copia superficial.
-
-> **Rendimiento.** Cada memento guarda la ruta completa. Con rutas de miles de paradas y cientos de cambios, limita
-> el historial (por ejemplo, a los últimos 50) o guarda solo el cambio y su inverso.
-
-#### Cuándo no usarlo
-- Si el estado es un solo valor inmutable, como un número o un texto, guarda los valores anteriores en una lista: no necesitas clases.
-- Si el estado es enorme y los cambios pequeños, guardar fotos completas desperdicia memoria; guarda las operaciones y su inverso.
-- Si el estado vive en una base de datos, usa sus transacciones o una tabla de versiones en lugar de fotos en memoria.
-
-#### Checkpoint 6.1
-Después de deshacer dos veces en `Deshacer.java`, el planificador agrega `Usaquén 09:10`. ¿Qué hace `rehacer()` y por qué?
-
-Respuesta: nada. `cambiar` vacía `rehechos` (`Historial.java`, línea 16), así que no queda nada que rehacer. La ruta queda
-`Depósito 08:00 -> Usaquén 09:10`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Demuestra la foto falsa
-Escribe `DeshacerRoto.java` y ejecútalo. Comprueba que `Superficial` muestra la hora `07:45` aunque se copió antes del cambio.
-
-#### Paso 2 · Instantáneas inmutables
-Escribe `Parada.java`, `Ruta.java`, `Historial.java` y `Deshacer.java`, y ejecuta `java Deshacer.java`. Las cuatro líneas deben terminar en Suba, Chapinero, Depósito y otra vez Chapinero.
-
-#### Paso 3 · Prueba el candado
-Escribe `EditarParada.java` y `MementoAlterado.java` y ejecútalos. Después, en `Ruta.java`, quita la línea
-`paradas = List.copyOf(paradas);` y ejecuta otra vez `MementoAlterado.java`: el `add` pasa sin error y la foto quedó
-alterada. Vuelve a poner la línea.
-
-#### Resumen
-- Un **alias** no es una copia, y una **copia superficial** comparte los elementos con el original.
-- El patrón **Memento** guarda instantáneas del estado para restaurarlo sin exponer su estructura interna.
-- El **originador** crea y lee sus mementos; el **cuidador** solo los guarda en orden.
-- Deshacer y rehacer usan dos **pilas**; un cambio nuevo vacía la de rehacer.
-- Un **record** con una lista hecha con **`List.copyOf`** hace que la instantánea no se pueda alterar.
-
-#### Ejercicio verificable 1
-Básico. En `DeshacerRoto.java`, agrega una tercera foto, una **copia profunda** que copie también cada mapa:
-`List<Map<String, String>> profunda = ruta.stream().map(m -> (Map<String, String>) new LinkedHashMap<>(m)).toList();`,
-justo después de `superficial`. Imprímela al final. ¿Qué muestra?
-
-Respuesta esperada: `[{parada=Depósito, hora=08:00}]`. Es la ruta tal como estaba: ni la parada nueva ni la
-hora editada la alcanzan.
-
-#### Ejercicio verificable 2
-Intermedio. Reproduce el Checkpoint 6.1 en código: tres cambios, dos deshacer, un cambio nuevo con
-`new Parada("Usaquén", "09:10")` y un rehacer. Imprime la ruta.
-
-Respuesta esperada: `Depósito 08:00 -> Usaquén 09:10`. El rehacer no tiene efecto porque el cambio nuevo vació `rehechos`.
-
-#### Ejercicio verificable 3
-Reto. Escribe `HistorialLimitado`, subclase de `Historial`, que conserve como máximo 3 mementos para deshacer. Haz 5
-cambios (`P1` a `P5`) y luego 5 deshacer. ¿Cómo queda la ruta?
-
-Respuesta esperada: sobrescribe `cambiar`, llama a `super.cambiar(parada)` y, si `pila.size() > 3`, descarta el
-más viejo con `pila.removeLast()` (`push` agrega al frente, así que el más viejo está al final). Tras 5 deshacer la ruta queda `P1 08:00 -> P2 08:00` (si todas usan la hora
-`08:00`): solo se pudieron deshacer los últimos 3 cambios.
-
-#### En el trabajo
-Los editores de texto, las herramientas de diseño y los formularios largos usan instantáneas para deshacer. En
-aplicaciones web, el estado de la pantalla suele guardarse como objetos inmutables por la misma razón: comparar o
-restaurar una versión anterior es seguro si nadie la pudo modificar. En bases de datos, la misma idea aparece como
-versiones de un registro o como puntos de restauración.
-
-</details>
-
-### Tema 7: Visitor: operaciones nuevas sin tocar las clases · Avanzado · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- reconocer el costo de repetir `instanceof` en cada operación sobre una familia de clases;
-- separar operaciones (tarifa, etiqueta) en visitantes usando doble despacho;
-- agregar una operación nueva escribiendo una sola clase;
-- calcular qué cuesta agregar un tipo nuevo y leer el error de compilación que produce un visitante incompleto.
-
-**Conceptos clave:** Visitor, doble despacho
-
-Ya los conoces y no se repiten: *clase*, *objeto* y *método* (Módulo 1, Tema 6); `instanceof`, *interfaz* y
-*polimorfismo* (Módulo 1, Tema 7); *record* (Módulo 1, Tema 1); *patrón de diseño* (Tema 1 de este módulo).
-
-#### El problema
-RutaFlow maneja tres tipos de paquete: sobre, caja y pallet. Sobre ellos corren varias operaciones: calcular la
-tarifa, imprimir la etiqueta de bodega y, pronto, calcular el peso total. Hoy cada operación es un método con una
-cadena de `instanceof`, y si a una le falta un caso, devuelve `null` sin avisar. ¿Cómo agregas operaciones sin
-repetir la pregunta por el tipo y sin olvidar casos?
-
-#### Glosario del tema
-
-**Visitor**
-- **Definición técnica:** patrón de comportamiento que separa una operación de la jerarquía de clases sobre la que actúa; la operación es un objeto visitante con un método `visitar` por clase, y cada clase tiene un método `aceptar` que llama al que le corresponde.
-- **En palabras sencillas:** un inspector que recorre la bodega con una lista: «si es sobre, haz esto; si es caja, esto otro». Un inspector nuevo trae una lista nueva sin cambiar los paquetes.
-- **Dónde se rompe la comparación:** el inspector no mira el paquete para saber qué es; el paquete le dice «soy una caja» al llamar a `visitar(this)`, donde `this` tiene el tipo `Caja`.
-- **Ejemplo:** `paquete.aceptar(new CalculoTarifa())` devuelve la tarifa de cualquier tipo de paquete.
-- **Error típico:** usar Visitor cuando los tipos cambian a menudo: cada tipo nuevo obliga a editar todos los visitantes.
-
-**doble despacho**
-- **Definición técnica:** mecanismo en el que el método que se ejecuta depende del tipo de dos objetos: primero el del elemento (que elige su `aceptar`) y luego el del visitante (que elige su `visitar`). En Java, dentro de `aceptar`, el compilador elige la sobrecarga de `visitar` por el tipo de `this`.
-- **En palabras sencillas:** dos llamadas en vez de un `if`: el paquete dice qué es, y el visitante dice qué hacer con eso.
-- **Dónde se rompe la comparación:** «doble» no significa que la operación se haga dos veces; son dos pasos para elegir una sola implementación.
-- **Ejemplo:** `Caja.aceptar(v)` llama a `v.visitar(this)` con `this` de tipo `Caja`; si `v` es `CalculoTarifa`, se ejecuta la tarifa de caja.
-- **Error típico:** escribir un solo `aceptar` en una clase base común con `v.visitar(this)`: ahí `this` no es ni `Sobre` ni `Caja`, y el compilador no encuentra la sobrecarga. Cada clase necesita su propio `aceptar`.
-
-#### CÓMO FUNCIONA
-Cada clase de paquete tiene un solo método nuevo, `aceptar`, que llama al método de su tipo en el visitante. Cada
-visitante implementa la interfaz `Visitante<R>`, con un `visitar` por tipo de paquete; `R` es el tipo del resultado
-(`Integer` para la tarifa, `String` para la etiqueta). Para calcular una tarifa no se pregunta el tipo: se le pide al
-paquete que acepte al visitante.
-
-```mermaid
-classDiagram
-    class Visitante~R~ {
-      <<interface>>
-      +visitar(Sobre) R
-      +visitar(Caja) R
-      +visitar(Pallet) R
-    }
-    class Sobre {
-      +gramos
-      +aceptar(visitante)
-    }
-    class Caja {
-      +kilos
-      +fragil
-      +aceptar(visitante)
-    }
-    class Pallet {
-      +cajas
-      +aceptar(visitante)
-    }
-    CalculoTarifa ..|> Visitante~R~
-    EtiquetaBodega ..|> Visitante~R~
-    Sobre ..> Visitante~R~ : visitar(this)
-    Caja ..> Visitante~R~ : visitar(this)
-    Pallet ..> Visitante~R~ : visitar(this)
-    Pallet o-- Caja : contiene
-```
-
-Cada paquete llama al método de su tipo en cualquier visitante. Un visitante nuevo es una clase con tres métodos. Un
-tipo de paquete nuevo es un método más en la interfaz y en **cada** visitante; el compilador señala los que falten.
-
-#### Problema resuelto 7.1
-Antes del patrón. Escribe la tarifa y la etiqueta como métodos que preguntan el tipo con `instanceof`.
+#### Problema resuelto 4.2
+El registro del trimestre tiene 1000 entregas clasificadas por clima y resultado. Calcula \(P(R \mid L)\) (retraso dado
+lluvia) y decide si lluvia y retraso son independientes. Después revisa la propuesta: «más pedidos causan más retrasos».
 
 **Razonamiento:**
-1. Cada método revisa los tres tipos en orden y devuelve el resultado del que coincida.
-2. El pallet suma la tarifa de sus cajas llamando al mismo método.
-3. Imprime etiqueta y tarifa de una carga con los tres tipos.
+1. Cada probabilidad es una frecuencia: casos del evento entre 1000.
+2. \(P(R \mid L) = P(R \cap L) / P(L)\): mira solo las 200 entregas con lluvia.
+3. Independencia: comparar \(P(R \cap L)\) con \(P(R) \cdot P(L)\).
+4. Para la propuesta, calcula la correlación entre pedidos y retraso, y luego dentro de un nivel fijo de tráfico.
 
 ```java
-// OperacionesConIf.java — cada operación pregunta el tipo con instanceof
-record Sobre(int gramos) {}
-record Caja(int kilos, boolean fragil) {}
-record Pallet(List<Caja> cajas) {}
+// Condicional.java — probabilidad condicional e independencia con un registro histórico
+// 1000 entregas del último trimestre, contadas por clima y resultado
+final Map<List<String>, Integer> conteo = Map.of(
+        List.of("lluvia", "retraso"), 60, List.of("lluvia", "a tiempo"), 140,
+        List.of("seco", "retraso"), 80, List.of("seco", "a tiempo"), 720);
+final int total = conteo.values().stream().mapToInt(Integer::intValue).sum();
 
-int tarifa(Object paquete) {
-    if (paquete instanceof Sobre) return 3000;
-    if (paquete instanceof Caja c) return 5000 + c.kilos() * 1500 + (c.fragil() ? 4000 : 0);
-    if (paquete instanceof Pallet p) return 50000 + p.cajas().stream().mapToInt(this::tarifa).sum();
-    throw new IllegalArgumentException("tipo desconocido: " + paquete);
-}
-
-String etiqueta(Object paquete) {
-    if (paquete instanceof Sobre s) return "SOBRE " + s.gramos() + " g";
-    if (paquete instanceof Caja c) return "CAJA " + c.kilos() + " kg" + (c.fragil() ? " FRÁGIL" : "");
-    return null;   // el compilador exigía un return; el caso Pallet quedó olvidado
+Fraccion p(Predicate<List<String>> condicion) {
+    int casos = conteo.entrySet().stream().filter(e -> condicion.test(e.getKey()))
+            .mapToInt(Map.Entry::getValue).sum();
+    return Fraccion.of(casos, total);
 }
 
 void main() {
-    List<Object> carga = List.of(new Sobre(120), new Caja(4, true),
-            new Pallet(List.of(new Caja(10, false), new Caja(12, true))));
-    for (Object paquete : carga) IO.println(etiqueta(paquete) + " | tarifa " + tarifa(paquete));
+    Fraccion pLluvia = p(k -> k.get(0).equals("lluvia"));
+    Fraccion pRetraso = p(k -> k.get(1).equals("retraso"));
+    Fraccion pAmbos = p(k -> k.equals(List.of("lluvia", "retraso")));
+    IO.println("P(L) = " + pLluvia + "  P(R) = " + pRetraso + "  P(R ∩ L) = " + pAmbos);
+    IO.println("P(R | L) = " + pAmbos.entre(pLluvia));
+    IO.println("P(R | no L) = " + p(k -> k.equals(List.of("seco", "retraso"))).entre(Fraccion.of(1, 1).menos(pLluvia)));
+    IO.println("P(R) · P(L) = " + pRetraso.por(pLluvia));
+    IO.println("¿independientes? " + pAmbos.equals(pRetraso.por(pLluvia)));
 }
 ```
 
 ```text
-$ java OperacionesConIf.java
-SOBRE 120 g | tarifa 3000
-CAJA 4 kg FRÁGIL | tarifa 15000
-null | tarifa 97000
+$ java Condicional.java
+P(L) = 1/5  P(R) = 7/50  P(R ∩ L) = 3/50
+P(R | L) = 3/10
+P(R | no L) = 1/10
+P(R) · P(L) = 7/250
+¿independientes? false
+```
+
+Con lluvia, el retraso es 3 veces más probable (\(\frac{3}{10}\) frente a \(\frac{1}{10}\)). \(P(R \cap L) = \frac{3}{50}\)
+no es \(P(R) \cdot P(L) = \frac{7}{250}\): no son independientes. Ahora la propuesta de los pedidos, con datos simulados
+en los que el tráfico causa las dos cosas:
+
+```java
+// Correlacion.java — dos variables correlacionadas por una causa común
+double correlacion(List<Double> x, List<Double> y) {
+    double mx = x.stream().mapToDouble(v -> v).average().orElseThrow();
+    double my = y.stream().mapToDouble(v -> v).average().orElseThrow();
+    double sxy = 0, sxx = 0, syy = 0;
+    for (int i = 0; i < x.size(); i++) {
+        sxy += (x.get(i) - mx) * (y.get(i) - my);
+        sxx += (x.get(i) - mx) * (x.get(i) - mx);
+        syy += (y.get(i) - my) * (y.get(i) - my);
+    }
+    return sxy / Math.sqrt(sxx * syy);
+}
+
+void main() {
+    Random random = new Random(7);
+    List<Double> trafico = new ArrayList<>(), pedidos = new ArrayList<>(), retraso = new ArrayList<>();
+    for (int i = 0; i < 500; i++) {
+        double t = random.nextDouble(0, 10);                 // congestión de la ciudad, de 0 a 10
+        trafico.add(t);
+        pedidos.add(20 + 3 * t + 2 * random.nextGaussian()); // la hora pico trae más pedidos
+        retraso.add(5 + 4 * t + 3 * random.nextGaussian());  // y también más minutos de retraso
+    }
+    IO.println("correlación pedidos–retraso: %.2f".formatted(correlacion(pedidos, retraso)));
+    List<Integer> franja = IntStream.range(0, 500).filter(i -> trafico.get(i) >= 4 && trafico.get(i) < 5).boxed().toList();
+    IO.println("en la franja de tráfico 4–5: %d observaciones, correlación %.2f".formatted(franja.size(),
+            correlacion(franja.stream().map(pedidos::get).toList(), franja.stream().map(retraso::get).toList())));
+}
+```
+
+```text
+$ java Correlacion.java
+correlación pedidos–retraso: 0.95
+en la franja de tráfico 4–5: 51 observaciones, correlación 0.27
 ```
 
 **Explicación por partes.**
-- Líneas 6–11 y 13–17: la misma escalera de `instanceof` en cada operación. La tercera operación la repetirá.
-- Línea 8: `paquete instanceof Caja c` pregunta el tipo y, si coincide, da la variable `c` ya convertida.
-  `(c.fragil() ? 4000 : 0)` vale 4000 si es frágil y 0 si no.
-- Línea 16: falta el caso `Pallet`. El compilador exigía un `return` al final y alguien puso `return null`.
-- Salida, línea 3: la etiqueta del pallet sale `null` y nadie recibe un error.
+- `Condicional.java`, líneas 3–5: cada clave es una lista inmutable (clima, resultado); `List.of` compara por contenido, así que sirve como clave de un mapa.
+- `Condicional.java`, líneas 8–12: `p` recibe una condición (`Predicate`) y suma los conteos de las claves que la cumplen.
+- `Condicional.java`, líneas 15–17: `k -> ...` es una lambda (Módulo 2, Tema 8); `k` es la clave (clima, resultado).
+- `Condicional.java`, línea 19: dividir dos `Fraccion` aplica la fórmula de la probabilidad condicional sin redondeo.
+- `Correlacion.java`, líneas 2–12: el coeficiente de Pearson: covarianza dividida entre el producto de las desviaciones.
+- `Correlacion.java`, líneas 18–21: el tráfico `t` sube los pedidos y el retraso; los pedidos **no** aparecen en la fórmula del retraso.
+- `Correlacion.java`, línea 23: aun así, la correlación es 0.95.
+- `Correlacion.java`, líneas 24–26: al fijar el tráfico entre 4 y 5, la correlación cae a 0.27: casi toda la relación venía del tráfico.
 
-#### Problema resuelto 7.2
-Después del patrón. Cada operación es un visitante y cada paquete sabe aceptarlo.
+> **Error común.** Calcular la correlación de una variable que no cambia, por ejemplo los pedidos de días con cupo fijo.
+> `correlacion(List.of(30.0, 30.0, 30.0), List.of(12.0, 15.0, 9.0))` devuelve `NaN` («no es un número») sin ningún
+> aviso: `sxx` vale 0 y la línea 11 divide 0 entre 0. Sin variación no hay nada que relacionar; revisa que ninguna
+> lista sea constante antes de calcular.
+
+#### Problema resuelto 4.3
+El equipo afirma que la ruta «tarda 0.2 ms». Primero compara media, mediana y p95 de una muestra de latencias con cola
+larga. Después mide la distribución real de `nearestNeighborRoute` con 50, 100, 200 y 400 paradas.
 
 **Razonamiento:**
-1. La interfaz `Visitante<R>` declara un `visitar` por tipo de paquete.
-2. Cada paquete implementa `Paquete` con un método `aceptar(visitante)` que llama a `visitante.visitar(this)`.
-3. Cada operación es una clase que implementa `Visitante`. Si le falta un método, no compila.
-4. Las piezas viven en archivos separados, porque las usan varios programas.
+1. Con una muestra de cola larga, la media y la mediana se separan; el p95 muestra la cola.
+2. Una sola medición no tiene dispersión. Se repite 30 veces cada tamaño y se reportan p50, p95 y máximo.
+   En Java, además, se calienta la JVM antes de medir.
+3. Medir varios tamaños evita el sesgo de selección de probar solo el caso pequeño.
+4. La heurística es \(O(n^2)\) (Módulo 2, Tema 4): al duplicar \(n\), el tiempo debería multiplicarse por cerca de 4.
+
+`Estadistica.java` reúne la media, la mediana y el percentil; la usan `Latencias.java` y `Medir.java`:
 
 ```java
-// Visitante.java — una operación sobre paquetes: un método por cada tipo
-interface Visitante<R> {
-    R visitar(Sobre sobre);
-    R visitar(Caja caja);
-    R visitar(Pallet pallet);
-}
-```
-
-```java
-// Paquete.java — todo paquete sabe aceptar a un visitante
-interface Paquete {
-    <R> R aceptar(Visitante<R> visitante);
-}
-```
-
-```java
-// Sobre.java
-record Sobre(int gramos) implements Paquete {
-    public <R> R aceptar(Visitante<R> v) { return v.visitar(this); }   // this es un Sobre
-}
-```
-
-```java
-// Caja.java
-record Caja(int kilos, boolean fragil) implements Paquete {
-    public <R> R aceptar(Visitante<R> v) { return v.visitar(this); }   // this es una Caja
-}
-```
-
-```java
-// Pallet.java
+// Estadistica.java — media, mediana y percentiles de una muestra
 import java.util.List;
 
-record Pallet(List<Caja> cajas) implements Paquete {
-    public <R> R aceptar(Visitante<R> v) { return v.visitar(this); }   // this es un Pallet
-}
-```
+final class Estadistica {
+    private Estadistica() {}
 
-```java
-// CalculoTarifa.java — una operación nueva = un visitante nuevo
-class CalculoTarifa implements Visitante<Integer> {
-    public Integer visitar(Sobre s) { return 3000; }
-    public Integer visitar(Caja c) { return 5000 + c.kilos() * 1500 + (c.fragil() ? 4000 : 0); }
-    public Integer visitar(Pallet p) { return 50000 + p.cajas().stream().mapToInt(c -> c.aceptar(this)).sum(); }
-}
-```
-
-```java
-// EtiquetaBodega.java — otra operación, sin tocar los paquetes
-class EtiquetaBodega implements Visitante<String> {
-    public String visitar(Sobre s) { return "SOBRE " + s.gramos() + " g"; }
-    public String visitar(Caja c) { return "CAJA " + c.kilos() + " kg" + (c.fragil() ? " FRÁGIL" : ""); }
-    public String visitar(Pallet p) { return "PALLET con " + p.cajas().size() + " cajas"; }
-}
-```
-
-```java
-// Visitor.java — cada operación es un visitante; cada paquete sabe aceptarlo
-void main() {
-    List<Paquete> carga = List.of(new Sobre(120), new Caja(4, true),
-            new Pallet(List.of(new Caja(10, false), new Caja(12, true))));
-    for (Paquete paquete : carga) {
-        IO.println(String.format(Locale.ROOT, "%-22s tarifa $%,d",
-                paquete.aceptar(new EtiquetaBodega()), paquete.aceptar(new CalculoTarifa())));
+    static double media(List<Double> datos) {
+        return datos.stream().mapToDouble(Double::doubleValue).average().orElseThrow();
     }
+
+    static double mediana(List<Double> datos) {
+        List<Double> d = datos.stream().sorted().toList();
+        int m = d.size() / 2;
+        return d.size() % 2 == 1 ? d.get(m) : (d.get(m - 1) + d.get(m)) / 2;
+    }
+
+    /** Percentil q (1 a 99) por interpolación lineal, con el método «exclusivo». */
+    static double percentil(List<Double> datos, int q) {
+        if (datos.size() < 2) throw new IllegalArgumentException("se necesitan al menos 2 datos, hay " + datos.size());
+        List<Double> d = datos.stream().sorted().toList();
+        int m = d.size() + 1;
+        int j = Math.clamp(q * m / 100, 1, d.size() - 1);
+        int delta = q * m - j * 100;
+        return (d.get(j - 1) * (100 - delta) + d.get(j) * delta) / 100;
+    }
+}
+```
+
+```java
+// Latencias.java — media, mediana y percentil 95 de una muestra con cola larga
+void main() {
+    Random random = new Random(2026); // misma muestra en cada ejecución
+    // latencias simuladas en ms, con cola larga a la derecha (distribución lognormal)
+    List<Double> latencias = new ArrayList<>();
+    for (int i = 0; i < 100; i++) latencias.add(Math.exp(4.6 + 0.4 * random.nextGaussian()));
+    double p50 = Estadistica.mediana(latencias);
+    double p95 = Estadistica.percentil(latencias, 95);
+    IO.println(String.format(Locale.ROOT, "n=%d  media=%.1f  p50=%.1f  p95=%.1f",
+            latencias.size(), Estadistica.media(latencias), p50, p95));
+    IO.println(String.format(Locale.ROOT, "mínimo: %.1f  máximo: %.1f",
+            Collections.min(latencias), Collections.max(latencias)));
+    IO.println("por encima de p95: " + latencias.stream().filter(x -> x > p95).count() + " de " + latencias.size());
 }
 ```
 
 ```text
-$ java Visitor.java
-SOBRE 120 g            tarifa $3,000
-CAJA 4 kg FRÁGIL       tarifa $15,000
-PALLET con 2 cajas     tarifa $97,000
+$ java Latencias.java
+n=100  media=108.2  p50=93.7  p95=207.5
+mínimo: 27.9  máximo: 334.5
+por encima de p95: 5 de 100
 ```
 
-**Explicación por partes.**
-- `Visitante.java`: tres métodos con el mismo nombre y distinto tipo de parámetro (sobrecarga).
-- `Sobre.java`, `Caja.java` y `Pallet.java`, línea `aceptar`: el primer despacho. Cada record elige el `visitar`
-  que corresponde a su tipo, porque `this` tiene ese tipo.
-- `CalculoTarifa.java`: la tarifa completa en una clase. El pallet suma sus cajas pidiéndoles que acepten al mismo
-  visitante.
-- `EtiquetaBodega.java`: la etiqueta completa en otra clase. Los paquetes no cambiaron para agregarla.
-- `Visitor.java`, línea 6: `%-22s` rellena el texto a 22 caracteres alineado a la izquierda; `%,d` agrega
-  separadores de miles.
-
-> **Error común.** Agregar un tipo de paquete sin preparar a los visitantes. Java no compila: no hay ningún
-> `visitar` que acepte una `Bolsa`.
+La media (108.2) supera a la mediana (93.7) porque la cola larga la arrastra. Exactamente 5 de 100 valores superan el
+p95. Ahora la heurística de rutas, en `Stop.java` y `Ruta.java` dentro de `probabilidad`:
 
 ```java
-// TipoNuevo.java — llega un tipo de paquete que los visitantes no conocen
-record Bolsa(int kilos) implements Paquete {
-    public <R> R aceptar(Visitante<R> v) { return v.visitar(this); }
-}
-
-void main() {
-    IO.println(new Bolsa(2).aceptar(new EtiquetaBodega()));
-}
-```
-
-```text
-$ java TipoNuevo.java
-TipoNuevo.java:3: error: no suitable method found for visitar(Bolsa)
-    public <R> R aceptar(Visitante<R> v) { return v.visitar(this); }
-                                                   ^
-    method Visitante.visitar(Sobre) is not applicable
-      (argument mismatch; Bolsa cannot be converted to Sobre)
-    method Visitante.visitar(Caja) is not applicable
-      (argument mismatch; Bolsa cannot be converted to Caja)
-    method Visitante.visitar(Pallet) is not applicable
-      (argument mismatch; Bolsa cannot be converted to Pallet)
-  where R is a type-variable:
-    R extends Object declared in method <R>aceptar(Visitante<R>)
-1 error
-error: compilation failed
-```
-
-> El arreglo no es convertir la bolsa en otra cosa: es agregar `R visitar(Bolsa bolsa);` a `Visitante`. Entonces el
-> compilador señala cada visitante que todavía no la sabe tratar, por ejemplo
-> `EtiquetaBodega is not abstract and does not override abstract method visitar(Bolsa) in Visitante`. Ningún
-> visitante incompleto llega a ejecutarse.
-
-> **Ingeniería de software.** Visitor intercambia un costo por otro. Operación nueva: una clase, cero cambios en los
-> paquetes. Tipo nuevo: un método en cada visitante. Elígelo cuando los tipos estén quietos y las operaciones crezcan.
-
-#### Cuándo no usarlo
-- Si los tipos cambian más que las operaciones, pon cada operación como método de cada clase (polimorfismo, Módulo 1, Tema 7): un tipo nuevo es una clase completa.
-- Con dos tipos y una operación, un `if` con `instanceof` corto es más legible que dos métodos `aceptar` y una clase visitante.
-- Desde Java 21 hay una alternativa sin visitante: una interfaz `sealed` con los tipos permitidos y un `switch` con
-  patrones (`case Caja c -> ...`). Si falta un tipo, el `switch` no compila, igual que con Visitor.
-- Si las operaciones necesitan los atributos privados de cada clase, el visitante obliga a exponerlos.
-
-#### Checkpoint 7.1
-¿Cuántos métodos escribes para agregar la operación `PesoTotal` y cuántos para agregar el tipo `Bolsa`?
-
-Respuesta: `PesoTotal` son tres métodos `visitar` en una clase nueva. `Bolsa` es su `aceptar`, un `visitar(Bolsa)` en
-la interfaz y uno en cada visitante existente: con dos visitantes, cuatro métodos repartidos en cuatro archivos, y uno
-más por cada visitante futuro.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Encuentra el caso olvidado
-Escribe `OperacionesConIf.java` y ejecútalo. Comprueba que la tercera línea empieza con `null`.
-
-#### Paso 2 · Visitantes
-Escribe los archivos de `Visitante.java` a `Visitor.java` y ejecuta `java Visitor.java`. La tarifa del pallet debe ser `$97,000`: 50 000 más 20 000 y 27 000 de sus cajas.
-
-#### Paso 3 · Agrega un tipo y mira qué se rompe
-Escribe `TipoNuevo.java` y ejecútalo para ver el error. Mueve el record `Bolsa` a su propio archivo `Bolsa.java`,
-quítalo de `TipoNuevo.java` y agrega `R visitar(Bolsa bolsa);` a `Visitante`. Ejecuta otra vez y lee qué visitantes
-señala el compilador. Agrega a cada uno su `visitar(Bolsa b)` (en `EtiquetaBodega`, por ejemplo,
-`return "BOLSA " + b.kilos() + " kg";`) hasta que `TipoNuevo.java` imprima `BOLSA 2 kg`.
-
-#### Resumen
-- Repetir `instanceof` en cada operación multiplica los lugares donde se puede olvidar un caso.
-- El patrón **Visitor** pone cada operación en una clase visitante con un método por tipo.
-- El **doble despacho** elige la implementación en dos llamadas: `aceptar` en el paquete y `visitar` en el visitante.
-- Operación nueva: una clase. Tipo nuevo: un método en cada visitante.
-- Un visitante incompleto no compila; con `instanceof` el caso olvidado devuelve `null` en silencio.
-
-#### Ejercicio verificable 1
-Básico. Escribe el visitante `PesoTotal`, que implementa `Visitante<Double>` y devuelve kilos: el sobre convierte
-gramos a kilos, la caja da sus kilos y el pallet suma sus cajas. ¿Qué lista da
-`carga.stream().map(p -> p.aceptar(new PesoTotal())).toList()`?
-
-Respuesta esperada: `[0.12, 4.0, 22.0]`. `visitar(Sobre s)` devuelve `s.gramos() / 1000.0` (con `.0`, para no
-dividir enteros) y `visitar(Pallet p)` suma `c.aceptar(this)` de cada caja.
-
-#### Ejercicio verificable 2
-Intermedio. Agrega a `OperacionesConIf.java` el caso que falta en `etiqueta`. ¿Qué tienes que revisar además para
-estar seguro de que no falta otro?
-
-Respuesta esperada: agregar `if (paquete instanceof Pallet p) return "PALLET con " + p.cajas().size() + " cajas";`
-antes del `return null`; la salida coincide con la de `Visitor.java` salvo el formato. Además, revisar **todos** los
-métodos con `instanceof` sobre paquetes, porque el compilador no avisa cuál quedó incompleto.
-
-#### Ejercicio verificable 3
-Reto. RutaFlow tiene 3 tipos de paquete y 4 operaciones. Compara cuántas clases tocas para agregar un tipo y una
-operación en el diseño con Visitor y en el diseño con un método por operación en cada clase.
-
-Respuesta esperada: con Visitor, un tipo nuevo toca 4 visitantes más la clase nueva; una operación nueva es 1 clase
-nueva. Con métodos en cada clase, un tipo nuevo es 1 clase nueva con sus 4 métodos; una operación nueva toca las 3
-clases. Visitor gana si las operaciones crecen más que los tipos.
-
-#### En el trabajo
-Los compiladores y las herramientas de análisis de código usan visitantes: el árbol de un programa tiene tipos de
-nodo estables y aparecen operaciones nuevas (revisar estilo, calcular complejidad, traducir). El propio compilador de
-Java ofrece `TreeVisitor` para recorrer el árbol de un programa, y `java.nio.file.FileVisitor` recorre carpetas con
-la misma forma. En aplicaciones de negocio es menos común: allí los tipos cambian a
-menudo y el polimorfismo simple suele ganar.
-
-</details>
-
-### Tema 8: Flyweight: compartir estado para ahorrar memoria · Avanzado · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- separar el estado intrínseco (compartido) del extrínseco (propio de cada objeto);
-- compartir objetos con una fábrica que devuelve siempre el mismo objeto para la misma clave;
-- medir con `Runtime` la memoria antes y después de aplicar el patrón;
-- explicar por qué un objeto compartido debe ser inmutable y demostrarlo con una ejecución.
-
-**Conceptos clave:** Flyweight, estado intrínseco, estado extrínseco, fábrica, método estático, identidad e igualdad, memoria usada del heap
-
-Ya los conoces y no se repiten: *clase*, *objeto* y *atributo* (Módulo 1, Tema 6); *`Map`*, *`List`* y *`Set`*
-(Módulo 2, Tema 1); *tabla hash* y `equals` (Módulo 2, Tema 6); *record* inmutable (Tema 6 de este módulo).
-
-#### El problema
-El mapa de seguimiento de RutaFlow pinta un marcador por cada entrega del día: diez mil en Bogotá. Cada marcador tiene
-su posición y un ícono según el estado: verde para entregado, rojo para fallido, azul para en ruta. Si cada marcador
-guarda su propia copia del ícono, el mapa ocupa casi 150 MB para mostrar tres dibujos distintos. ¿Cómo compartes lo
-que se repite sin mezclar lo que es de cada uno?
-
-#### Glosario del tema
-
-**Flyweight**
-- **Definición técnica:** patrón estructural que reduce la memoria compartiendo, entre muchos objetos, la parte de su estado que es igual, y dejando en cada objeto solo la parte que lo distingue.
-- **En palabras sencillas:** en vez de imprimir diez mil veces el mismo sello, tienes tres sellos y cada marcador anota cuál usa.
-- **Dónde se rompe la comparación:** si alguien raspa un sello, cambian todos los marcadores que lo usan; por eso lo compartido no se debe modificar.
-- **Ejemplo:** 10 000 marcadores apuntan a solo 3 objetos `TipoMarcador`.
-- **Error típico:** aplicarlo sin medir: con pocos objetos o datos pequeños, el ahorro no compensa la complejidad.
-
-**estado intrínseco y estado extrínseco**
-- **Definición técnica:** el intrínseco es la parte del estado que no depende del contexto y puede compartirse; el extrínseco depende de cada caso y se guarda aparte, en cada objeto o en quien lo usa.
-- **En palabras sencillas:** intrínseco es «cómo se ve un marcador verde»; extrínseco es «dónde está este marcador».
-- **Dónde se rompe la comparación:** la frontera la decides tú según los datos: si cada marcador tuviera su propio color, el color pasaría a ser extrínseco.
-- **Ejemplo:** color e ícono son intrínsecos (`TipoMarcador`); latitud y longitud son extrínsecas (`Marcador`).
-- **Error típico:** meter un dato propio de cada entrega, como la guía, en el objeto compartido.
-
-**fábrica**
-- **Definición técnica:** objeto o método cuya responsabilidad es crear objetos y decidir cómo; en el patrón Flyweight, la fábrica devuelve un objeto ya existente si hay uno con la misma clave.
-- **En palabras sencillas:** la ventanilla donde pides un sello: si ya existe te dan ese, y si no, lo fabrican y lo guardan.
-- **Dónde se rompe la comparación:** la ventanilla no avisa si te dio uno nuevo o uno viejo; para comprobarlo comparas identidades con `==`.
-- **Ejemplo:** `FabricaMarcadores.obtener("verde", "entregado")` devuelve siempre el mismo objeto.
-- **Error típico:** crear `new TipoMarcador(...)` directamente en otra parte del código: ese objeto no se comparte.
-
-**método estático (`static`)**
-- **Definición técnica:** método que pertenece a la clase y no a un objeto; se llama sobre la clase (`FabricaMarcadores.obtener(...)`) y solo ve los campos `static`.
-- **En palabras sencillas:** una acción de la ventanilla, no de un sello concreto.
-- **Dónde se rompe la comparación:** un campo `static` es uno solo para todo el programa; si guarda una caché que nadie vacía, crece mientras el programa corra.
-- **Ejemplo:** `FabricaMarcadores.obtener` usa el mapa `static` `cache`.
-- **Error típico:** quitar `static` del método: entonces hay que crear una fábrica para usarla, y cada fábrica nueva tendría que compartir la misma caché.
-
-**identidad e igualdad**
-- **Definición técnica:** `a == b` compara identidad: si son el mismo objeto en memoria. `a.equals(b)` compara contenido; en un record, campo por campo.
-- **En palabras sencillas:** dos sellos con el mismo dibujo son iguales (`equals`), pero solo uno es *tu* sello (`==`).
-- **Dónde se rompe la comparación:** dos objetos iguales ocupan memoria dos veces; el patrón busca que sean el mismo.
-- **Ejemplo:** un `TipoMarcador` creado con `new` es `equals` al de la fábrica, pero `==` da `false`.
-- **Error típico:** contar objetos distintos con un `HashSet` normal: junta los iguales por contenido y esconde las copias. Para contar identidades se usa un conjunto basado en `IdentityHashMap`.
-
-**memoria usada del heap**
-- **Definición técnica:** la JVM guarda los objetos en el *heap*; `Runtime.getRuntime().totalMemory() - freeMemory()` da los bytes ocupados en ese momento. `System.gc()` pide recoger antes los objetos que ya nadie usa.
-- **En palabras sencillas:** una báscula aproximada para la memoria del programa: vacías la basura, pesas, creas objetos y vuelves a pesar.
-- **Dónde se rompe la comparación:** `System.gc()` es una petición, no una orden, y la JVM reserva memoria por bloques: la medición es aproximada, buena para diferencias grandes, no para contar bytes.
-- **Ejemplo:** `memoriaUsada()` llama tres veces a `System.gc()` y resta `freeMemory()` de `totalMemory()`.
-- **Error típico:** medir sin recoger la basura antes: la resta incluye objetos muertos y puede salir hasta negativa.
-
-#### CÓMO FUNCIONA
-Cada `Marcador` guarda solo su posición y una referencia a un `TipoMarcador`. La fábrica guarda los tipos en un
-mapa con la clave `List.of(color, icono)`. La primera vez crea el tipo; las demás devuelve el mismo objeto.
-
-```mermaid
-classDiagram
-    class Marcador {
-      +lat
-      +lon
-      +tipo
-    }
-    class TipoMarcador {
-      +color
-      +icono
-    }
-    class FabricaMarcadores {
-      -cache$
-      +obtener(color, icono)$
-    }
-    Marcador --> TipoMarcador : comparte
-    FabricaMarcadores --> TipoMarcador : crea una vez y reutiliza
-```
-
-El signo `$` marca lo que es `static`. La flecha de `Marcador` a `TipoMarcador` es una referencia: diez mil flechas
-llegan a solo tres objetos.
-
-#### Problema resuelto 8.1
-Antes del patrón. Crea diez mil marcadores, cada uno con su propio ícono, y mide la memoria.
-
-**Razonamiento:**
-1. El ícono se simula con un texto repetido 2000 veces, unos 18 000 caracteres.
-2. `icono.repeat(2000)` crea un texto nuevo en cada marcador.
-3. Mide la memoria usada antes de crear los marcadores y después.
-
-```java
-// MarcadoresCopiados.java — cada marcador del mapa carga su propio ícono
-static class Marcador {
-    final double lat, lon;
-    final String color, icono;
-
-    Marcador(double lat, double lon, String color, String icono) {
-        this.lat = lat;
-        this.lon = lon;
-        this.color = color;
-        this.icono = icono.repeat(2000);       // simula un ícono pesado: copia propia
-    }
-}
-
-long memoriaUsada() {
-    for (int i = 0; i < 3; i++) System.gc();   // pide recoger la basura antes de medir
-    Runtime r = Runtime.getRuntime();
-    return r.totalMemory() - r.freeMemory();
-}
-
-void main() {
-    long antes = memoriaUsada();
-    String[][] estados = {{"verde", "entregado"}, {"rojo", "fallido"}, {"azul", "en ruta"}};
-    List<Marcador> marcadores = new ArrayList<>();
-    for (int i = 0; i < 10_000; i++) {
-        String[] e = estados[i % 3];
-        marcadores.add(new Marcador(4.6 + i * 1e-4, -74.08, e[0], e[1]));
-    }
-    long despues = memoriaUsada();
-    Set<String> distintos = Collections.newSetFromMap(new IdentityHashMap<>());   // compara con ==
-    for (Marcador m : marcadores) distintos.add(m.icono);
-    IO.println("Marcadores: " + marcadores.size());
-    IO.println("Íconos distintos en memoria: " + distintos.size());
-    IO.println(String.format(Locale.ROOT, "Memoria medida: %.1f MB", (despues - antes) / 1024.0 / 1024));
-}
-```
-
-```text
-$ java MarcadoresCopiados.java
-Marcadores: 10000
-Íconos distintos en memoria: 10000
-Memoria medida: 150.1 MB
-```
-
-**Explicación por partes.**
-- Línea 10: cada marcador fabrica su propio texto largo. Tres estados, pero diez mil copias.
-- Líneas 14–18: la báscula. Tres `System.gc()` vacían la basura antes de pesar.
-- Líneas 25–26: `1e-4` es 0.0001 escrito en notación científica; `estados[i % 3]` reparte los tres estados en orden.
-- Líneas 29–30: el conjunto basado en `IdentityHashMap` compara con `==`: cuenta cuántos íconos distintos hay en memoria, 10 000.
-- Salida: unos 149 MB para tres dibujos. Tu número puede variar un poco.
-
-#### Problema resuelto 8.2
-Después del patrón. Comparte el ícono a través de una fábrica y mide otra vez.
-
-**Razonamiento:**
-1. Lo que se repite (color e ícono) va a `TipoMarcador`; lo propio (latitud, longitud) se queda en `Marcador`.
-2. La fábrica guarda los tipos en un `HashMap`: buscar una clave cuesta lo mismo con 3 o con 300 tipos.
-3. Mide igual que en 8.1; calcula también cuántos caracteres habría si cada marcador tuviera su copia. Los íconos son
-   texto ASCII, que Java guarda con un byte por carácter.
-
-```java
-// TipoMarcador.java — estado intrínseco: compartido e inmutable
-record TipoMarcador(String color, String icono) {}
+// Stop.java — parada de una ruta de RutaFlow
+record Stop(String shipmentId, double latitude, double longitude) {}
 ```
 
 ```java
-// FabricaMarcadores.java — devuelve siempre el mismo tipo para la misma clave
-import java.util.HashMap;
+// Ruta.java — heurística de ruta de RutaFlow
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
-final class FabricaMarcadores {
-    private static final Map<List<String>, TipoMarcador> cache = new HashMap<>();
+final class Ruta {
+    private Ruta() {}
 
-    private FabricaMarcadores() {}
-
-    static TipoMarcador obtener(String color, String icono) {
-        return cache.computeIfAbsent(List.of(color, icono),
-                clave -> new TipoMarcador(color, icono.repeat(2000)));   // se crea una vez por clave
-    }
-
-    static int tiposCreados() {
-        return cache.size();
-    }
-
-    static long caracteresCompartidos() {
-        return cache.values().stream().mapToLong(t -> t.icono().length()).sum();
+    /** Heurística educativa O(n²); no afirma encontrar la ruta óptima. */
+    static List<Stop> nearestNeighborRoute(double[] origin, List<Stop> stops) {
+        List<Stop> remaining = new ArrayList<>(stops);
+        List<Stop> ordered = new ArrayList<>();
+        double[] position = origin;
+        while (!remaining.isEmpty()) {
+            double[] p = position;
+            Stop selected = remaining.stream().min(Comparator.comparingDouble(
+                    stop -> Math.hypot(stop.latitude() - p[0], stop.longitude() - p[1]))).orElseThrow();
+            ordered.add(selected);
+            remaining.remove(selected);
+            position = new double[] {selected.latitude(), selected.longitude()};
+        }
+        return ordered;
     }
 }
 ```
 
 ```java
-// Marcador.java — estado extrínseco: lo propio de cada entrega, más una referencia al tipo
-record Marcador(double lat, double lon, TipoMarcador tipo) {}
-```
-
-```java
-// Flyweight.java — los marcadores comparten el ícono a través de una fábrica
-long memoriaUsada() {
-    for (int i = 0; i < 3; i++) System.gc();   // pide recoger la basura antes de medir
-    Runtime r = Runtime.getRuntime();
-    return r.totalMemory() - r.freeMemory();
+// Medir.java — distribución de tiempos de nearestNeighborRoute por tamaño de entrada
+List<Stop> paradas(int tamano) {
+    List<Stop> r = new ArrayList<>();
+    for (int i = 0; i < tamano; i++) r.add(new Stop("RF-" + i, i % 7, i % 5));
+    return r;
 }
 
 void main() {
-    long antes = memoriaUsada();
-    String[][] estados = {{"verde", "entregado"}, {"rojo", "fallido"}, {"azul", "en ruta"}};
-    List<Marcador> marcadores = new ArrayList<>();
-    for (int i = 0; i < 10_000; i++) {
-        String[] e = estados[i % 3];
-        marcadores.add(new Marcador(4.6 + i * 1e-4, -74.08, FabricaMarcadores.obtener(e[0], e[1])));
+    // calentamiento: el compilador JIT optimiza el código mientras se usa; no se mide
+    for (int r = 0; r < 200; r++) Ruta.nearestNeighborRoute(new double[] {0, 0}, paradas(400));
+
+    for (int tamano : new int[] {50, 100, 200, 400}) {
+        List<Stop> paradas = paradas(tamano);
+        List<Double> tiemposMs = new ArrayList<>();
+        for (int r = 0; r < 30; r++) {
+            long inicio = System.nanoTime();
+            Ruta.nearestNeighborRoute(new double[] {0, 0}, paradas);
+            tiemposMs.add((System.nanoTime() - inicio) / 1e6);
+        }
+        IO.println(String.format(Locale.ROOT, "n=%3d  p50=%7.3f ms  p95=%7.3f ms  máx=%7.3f ms", tamano,
+                Estadistica.mediana(tiemposMs), Estadistica.percentil(tiemposMs, 95), Collections.max(tiemposMs)));
     }
-    long despues = memoriaUsada();
-    Set<TipoMarcador> tipos = Collections.newSetFromMap(new IdentityHashMap<>());
-    for (Marcador m : marcadores) tipos.add(m.tipo());
-    long sinCompartir = marcadores.stream().mapToLong(m -> m.tipo().icono().length()).sum();
-    IO.println("Marcadores: " + marcadores.size());
-    IO.println("Objetos de tipo distintos: " + tipos.size());
-    IO.println("Caracteres de íconos compartidos: " + FabricaMarcadores.caracteresCompartidos() / 1024 + " K");
-    IO.println("Sin compartir serían: " + sinCompartir / 1024 / 1024 + " M caracteres");
-    IO.println(String.format(Locale.ROOT, "Memoria medida: %.1f MB", (despues - antes) / 1024.0 / 1024));
 }
 ```
 
 ```text
-$ java Flyweight.java
-Marcadores: 10000
-Objetos de tipo distintos: 3
-Caracteres de íconos compartidos: 44 K
-Sin compartir serían: 146 M caracteres
-Memoria medida: 0.3 MB
+$ java Medir.java
+n= 50  p50=  0.026 ms  p95=  0.278 ms  máx=  0.535 ms
+n=100  p50=  0.220 ms  p95=  0.414 ms  máx=  0.500 ms
+n=200  p50=  0.742 ms  p95=  2.138 ms  máx=  2.281 ms
+n=400  p50=  2.821 ms  p95=  4.004 ms  máx=  4.251 ms
 ```
+
+Tus milisegundos serán otros. Lo estable es la proporción: de 100 a 200 paradas el p50 se multiplicó por 3.4, y de
+200 a 400, por 3.8 (0.220 → 0.742 → 2.821), cerca del 4 que predice \(O(n^2)\). Con 50 paradas el tiempo es tan
+pequeño que el ruido de la máquina pesa más que el algoritmo: por eso se miden varios tamaños.
 
 **Explicación por partes.**
-- `TipoMarcador.java`: el estado intrínseco, como record: nadie puede cambiar su color ni su ícono.
-- `FabricaMarcadores.java`, líneas 11–14: `computeIfAbsent` crea el tipo solo si la clave no está; en cualquier caso
-  devuelve el guardado. El texto largo se crea una vez por tipo.
-- Línea 9: el constructor privado impide crear fábricas: se usa solo a través de sus métodos `static`.
-- `Marcador.java`: el estado extrínseco, la posición, más una referencia al tipo compartido.
-- `Flyweight.java`, líneas 17–18: el conjunto de identidades confirma que solo hay 3 objetos de tipo.
-- Línea 19: suma el largo del ícono una vez por marcador, como si cada uno tuviera su copia: 146 millones de caracteres.
-- Salida, última línea: la medición baja de unos 149 MB a 0.3 MB. Tu número puede variar unas décimas.
+- `Estadistica.java`, líneas 11–15: la mediana ordena una copia; con cantidad par promedia los dos del centro.
+- `Estadistica.java`, líneas 18–25: el percentil ubica la posición \(q \cdot (n+1) / 100\) en la lista ordenada e interpola entre los dos vecinos. `delta` es la parte fraccionaria, en centésimas. Es el método llamado «exclusivo», uno de varios que usan las herramientas de estadística.
+- `Latencias.java`, línea 3: la semilla hace que la muestra sea idéntica en cada ejecución.
+- `Latencias.java`, línea 6: \(e^{4.6 + 0.4 Z}\), con \(Z\) normal (`nextGaussian`), es una distribución lognormal: valores positivos con cola larga a la derecha, como las latencias reales.
+- `Ruta.java`, líneas 16–17: en cada vuelta, `min` revisa todas las paradas restantes; \(n\) vueltas de hasta \(n\) revisiones dan \(O(n^2)\).
+- `Medir.java`, línea 10: el calentamiento ejecuta la ruta 200 veces sin medir, para que el compilador JIT de la JVM ya haya optimizado el código.
+- `Medir.java`, líneas 15–19: 30 repeticiones por tamaño, con `System.nanoTime` (Módulo 2, Tema 2), convertidas a milisegundos.
+- `Medir.java`, líneas 20–21: p50, p95 y máximo resumen la distribución; el máximo muestra el peor caso observado.
 
-> **Error común.** Crear un tipo con `new` en vez de pedirlo a la fábrica. No hay mensaje de error: el objeto es
-> igual por contenido, pero no se comparte, y cada uno que se cree así vuelve a ocupar memoria.
+> **Error común.** Medir sin calentar. Sin la línea 10, la primera fila de una ejecución salió así:
+> `n= 50  p50=   0.21 ms  p95=  53.84 ms  máx= 114.47 ms`. Ese p95 no mide la ruta: mide a la JVM cargando clases y
+> compilando el método mientras corre. Calienta primero o descarta las primeras repeticiones.
 
-```java
-// SinFabrica.java — un tipo creado con new, sin pasar por la fábrica
-void main() {
-    TipoMarcador deFabrica = FabricaMarcadores.obtener("verde", "entregado");
-    TipoMarcador suelto = new TipoMarcador("verde", "entregado".repeat(2000));
-    IO.println("¿Iguales por contenido? " + deFabrica.equals(suelto));
-    IO.println("¿El mismo objeto?       " + (deFabrica == suelto));
-}
-```
+> **Error común.** Calcular un percentil con una sola medición. `Estadistica.percentil(List.of(12.5), 95)` se detiene
+> con `java.lang.IllegalArgumentException: se necesitan al menos 2 datos, hay 1`, por la validación de la línea 19. Una
+> versión que devolviera `12.5` como «p95» no avisaría de nada. Reporta siempre el tamaño de la muestra junto al percentil.
 
-```text
-$ java SinFabrica.java
-¿Iguales por contenido? true
-¿El mismo objeto?       false
-```
+> **Rendimiento.** Reporta el p95 junto al p50. Un usuario que hace 20 peticiones por sesión tiene una probabilidad de
+> \(1 - 0.95^{20} \approx 0.64\) de sufrir al menos una petición más lenta que el p95.
 
-> **Error común.** Modificar el objeto compartido «solo para un marcador». Si el tipo compartido tiene un campo que se
-> puede cambiar, no hay mensaje de error: cambian todos los que lo comparten. La salida `[negro, negro, negro]` es el
-> síntoma.
+#### Checkpoint 4.1
+Si cada envío se entrega con probabilidad 0.9, de forma independiente, ¿cuál es la probabilidad de al menos un fallo
+en una ruta de 10 envíos?
 
-```java
-// FlyweightMutado.java — cambiar el estado compartido desde un solo marcador
-static class TipoMutable {                      // versión con un campo que sí se puede cambiar
-    String color;
-    TipoMutable(String color) { this.color = color; }
-}
+Respuesta: \(1 - 0.9^{10} \approx 0.651\). Es más probable tener al menos un fallo que no tenerlo. Se usa el complemento
+porque «ningún fallo» es un solo caso fácil de calcular.
 
-record MarcadorMutable(double lat, double lon, TipoMutable tipo) {}
+#### Checkpoint 4.2
+¿Por qué correlación no implica causalidad?
 
-void main() {
-    Map<String, TipoMutable> fabrica = new HashMap<>();
-    List<MarcadorMutable> marcadores = new ArrayList<>();
-    for (int i = 0; i < 3; i++) {
-        TipoMutable verde = fabrica.computeIfAbsent("verde", TipoMutable::new);
-        marcadores.add(new MarcadorMutable(4.6 + i * 1e-4, -74.08, verde));
-    }
-    marcadores.getFirst().tipo().color = "negro";   // «solo quería cambiar el primero»
-    IO.println(marcadores.stream().map(m -> m.tipo().color).toList());
-}
-```
-
-```text
-$ java FlyweightMutado.java
-[negro, negro, negro]
-```
-
-> **Prevenir errores.** Haz inmutable el estado intrínseco, como el record `TipoMarcador` (Tema 6 de este módulo).
-> Así, el mismo intento ni siquiera compila, en vez de pintar de negro todo el mapa:
-
-```java
-// TipoInmutable.java — el mismo intento contra el TipoMarcador del patrón
-void main() {
-    Marcador m = new Marcador(4.61, -74.08, FabricaMarcadores.obtener("verde", "entregado"));
-    m.tipo().color = "negro";
-}
-```
-
-```text
-$ java TipoInmutable.java
-TipoInmutable.java:4: error: color has private access in TipoMarcador
-    m.tipo().color = "negro";
-            ^
-1 error
-error: compilation failed
-```
-
-> **Rendimiento.** Mide antes de aplicar el patrón. Aquí el ahorro es enorme porque el dato compartido pesa 18 KB.
-> Si fuera un texto de 5 letras, la fábrica y la indirección costarían más de lo que ahorran.
-
-#### Cuándo no usarlo
-- Con cientos de objetos, o con datos compartidos pequeños, la diferencia de memoria no se nota.
-- Si cada objeto necesita modificar su parte «compartida», no hay nada que compartir: es estado extrínseco.
-- Si los datos vienen de una base de datos, a menudo basta guardar una clave (`"verde"`) y buscar el ícono en un mapa: es la misma idea sin clases nuevas.
-
-#### Checkpoint 8.1
-Si agregas a `estados` un cuarto par `{"gris", "devuelto"}` y usas `estados[i % 4]`, ¿cuántos objetos de tipo
-distintos habrá? ¿Cambia la memoria de forma notable?
-
-Respuesta: 4 objetos de tipo. La memoria medida casi no cambia, porque solo se agrega un ícono compartido de unos
-16 KB; los marcadores siguen guardando solo una referencia.
+Respuesta: porque dos variables pueden moverse juntas porque ambas dependen de una tercera. En `Correlacion.java`,
+pedidos y retraso tienen \(r = 0.95\), pero el tráfico causa los dos; con el tráfico fijo, la correlación cae a 0.27.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Paso 1 · Mide el problema
-Escribe `MarcadoresCopiados.java` y ejecútalo. Anota la memoria medida: debe rondar los 149 MB.
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m9` · Archivo/entorno `Latencias.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m9` · Ejecución: `javac Latencias.java && java Latencias`.
 
-#### Paso 2 · Comparte y vuelve a medir
-Escribe `TipoMarcador.java`, `FabricaMarcadores.java`, `Marcador.java` y `Flyweight.java`, y ejecuta `java Flyweight.java`. Comprueba `Objetos de tipo distintos: 3` y compara la última línea con el Paso 1.
 
-#### Paso 3 · Comprueba los dos candados
-Escribe `SinFabrica.java`, `FlyweightMutado.java` y `TipoInmutable.java` y ejecútalos. El primero muestra un objeto
-igual pero no compartido; el segundo imprime tres veces `negro` sin ningún error; el tercero no compila.
+#### Paso 1 · Prepara la carpeta
+Crea `~/labs/discretas/probabilidad` y entra. Todos los programas de este tema usan solo la biblioteca estándar de Java.
+
+#### Paso 2 · Cuenta y simula
+Escribe `Fraccion.java` y `Probabilidad.java`, y ejecuta `java Probabilidad.java`; las fracciones deben coincidir
+exactamente. Cambia la semilla a 1 y ejecuta otra vez: la frecuencia simulada cambia un poco, pero sigue cerca de 0.729.
+
+#### Paso 3 · Condiciona y busca la causa común
+Escribe `Condicional.java` y `Correlacion.java` y ejecútalos. Agrega a `Condicional.java` el cálculo de
+\(P(L \mid R)\) y confirma que da `3/7`, distinto de \(P(R \mid L)\).
+
+#### Paso 4 · Mide con percentiles
+Escribe `Estadistica.java`, `Latencias.java`, `Stop.java`, `Ruta.java` y `Medir.java`, y ejecuta `java Medir.java` dos veces. Anota cuánto cambian tus p95 entre
+ejecuciones: esa variación es parte de la evidencia y va en el informe.
 
 #### Resumen
-- El patrón **Flyweight** comparte entre muchos objetos la parte del estado que es igual.
-- El **estado intrínseco** se comparte; el **estado extrínseco** queda en cada objeto.
-- Una **fábrica** con un mapa devuelve siempre el mismo objeto para la misma clave.
-- Un **método estático** pertenece a la clase y no necesita un objeto.
-- La **identidad** (`==`) dice si dos referencias son el mismo objeto; la **igualdad** (`equals`), si tienen el mismo contenido.
-- La **memoria usada del heap**, medida después de `System.gc()`, bajó de unos 149 MB a 0.3 MB.
-- Lo compartido debe ser inmutable: un cambio en un objeto compartido cambia a todos.
+- El **espacio muestral** \(\Omega\) reúne todos los resultados; un **evento** es un subconjunto de \(\Omega\).
+- Con resultados igual de probables, la **probabilidad** es \(\lvert A \rvert / \lvert \Omega \rvert\); `Fraccion` la calcula exacta.
+- Con **independencia**, «y» multiplica; para «al menos uno», usa el complemento.
+- La **probabilidad condicional** \(P(A \mid B)\) mira solo los casos de \(B\) y no es igual a \(P(B \mid A)\).
+- La **esperanza** es el promedio pesado por probabilidad; puede no ser un valor posible.
+- Un **percentil** describe la cola mejor que la media; la **semilla** hace reproducible una simulación.
+- El **sesgo de selección** no se corrige con más datos, y la **correlación** no prueba causalidad.
 
 #### Ejercicio verificable 1
-Básico. En `Flyweight.java`, cambia `10_000` por `30_000`. ¿Cuántos objetos de tipo distintos hay y cuánto marca la
-memoria medida?
+Básico. Con dos dados, calcula \(P(\text{suma} \ge 10)\) contando casos. Comprueba con `Probabilidad.java`.
 
-Respuesta esperada: siguen siendo 3 objetos de tipo y la memoria medida sube a cerca de 1 MB. `Sin compartir serían`
-pasa a 438 M caracteres: el ahorro crece con el número de marcadores.
+Respuesta esperada: los casos son (4, 6), (5, 5), (6, 4), (5, 6), (6, 5) y (6, 6): 6 de 36. \(P = \frac{6}{36} = \frac{1}{6}\),
+y `Fraccion.of(6, 36)` muestra `1/6`.
 
 #### Ejercicio verificable 2
-Intermedio. Agrega el cuarto estado del Checkpoint 8.1 y ejecuta. ¿Qué tres líneas cambian en la salida?
+Intermedio. Con la tabla de `Condicional.java`, calcula \(P(L \mid R)\): la probabilidad de que haya llovido sabiendo
+que la entrega se retrasó. Explica por qué no es \(\frac{3}{10}\).
 
-Respuesta esperada: `Objetos de tipo distintos: 4`, `Caracteres de íconos compartidos: 60 K` y
-`Sin compartir serían: 147 M caracteres`. La memoria medida sigue cerca de `0.3 MB`.
+Respuesta esperada: \(P(L \mid R) = \frac{60}{140} = \frac{3}{7} \approx 0.43\). Mira las 140 entregas retrasadas, no las
+200 con lluvia. \(P(R \mid L) = \frac{3}{10}\) responde otra pregunta: cuántas de las entregas con lluvia se retrasaron.
 
 #### Ejercicio verificable 3
-Reto. En `FlyweightMutado.java`, reemplaza `TipoMutable` por el record `TipoMarcador` y usa la fábrica de verdad.
-¿Qué tienes que cambiar en la línea que pone `negro` y qué pasa con los otros dos marcadores?
+Reto. Cambia `Medir.java` para repetir 100 veces cada tamaño y para imprimir, al final, el cociente
+`p50(400) / p50(200)`. Ejecútalo dos veces y escribe una conclusión de dos líneas con tamaño de muestra y dispersión.
 
-Respuesta esperada: la asignación ya no compila (`color has private access in TipoMarcador`). La única forma de
-«cambiar el color de un marcador» es darle otro tipo: `FabricaMarcadores.obtener("negro", "entregado")` en un
-`Marcador` nuevo. Los otros dos siguen apuntando al tipo verde y conservan su color.
+Respuesta esperada: el cociente queda cerca de 4, por la complejidad \(O(n^2)\); en la máquina de referencia, tres
+ejecuciones dieron 3.35, 3.53 y 3.40. Por lo general queda entre 3 y 4.5. Una
+conclusión válida dice, por ejemplo: «con 100 repeticiones por tamaño en esta máquina, el p50 con 400 paradas fue
+unas 4 veces el de 200; el p95 varió entre ejecuciones». No promete tiempos fijos para otra máquina.
 
 #### En el trabajo
-Los mapas, los videojuegos y los editores de texto comparten íconos, texturas y estilos de letra entre miles de
-elementos. Java lo hace por dentro: `Integer.valueOf` devuelve el mismo objeto para los números de −128 a 127, y los textos
-literales iguales del código comparten un solo `String`. En un servicio, el mismo criterio aparece al cachear objetos de configuración que se leen miles de veces
-por segundo; ahí la regla «lo compartido no se modifica» evita fallos difíciles de rastrear.
+Los equipos de operaciones definen objetivos con percentiles («p95 menor que 300 ms»), no con promedios. Las pruebas
+A/B de producto son probabilidad condicional y control de sesgos: si solo miras a quienes completaron la compra,
+concluyes cualquier cosa. Antes de aprobar «contratar más mensajeros», una analista pregunta qué otra variable podría
+explicar la correlación.
 
 </details>
 
-### Proyecto 13: núcleo de envíos con patrones
+### Proyecto 9: cuaderno de propiedades, grafos y evidencia
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
-El proyecto une los patrones del módulo en un solo proyecto Java con Gradle (Módulo 4) para RutaFlow. No hay técnicas nuevas: cada
-pieza remite al tema donde se explicó. La regla del proyecto es la del módulo: cada patrón entra solo si un requisito
-lo pide, y el README dice cuál requisito y qué alternativa más simple se descartó.
+El proyecto une los cuatro temas en un cuaderno reproducible del inventario de RutaFlow: especificaciones lógicas,
+pruebas generativas, análisis de grafos y un experimento probabilístico. No hay técnicas nuevas: cada entrega remite al
+tema donde se explicó. Puede ser una carpeta con programas de Java y un archivo de texto que los explique.
 
 </details>
 
@@ -2957,16 +2196,16 @@ lo pide, y el README dice cuál requisito y qué alternativa más simple se desc
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Entregables
-1. **Estados.** `Envio` con objetos estado y una prueba que recorre todas las combinaciones de estado y acción (Tema 2).
-2. **Validación.** Cadenas `cadenaDomicilio()` y `cadenaRecogida()` armadas en métodos, con una prueba de sus eslabones (Tema 4).
-3. **Notificaciones.** Avisos decorados con firma y recorte para SMS, y una envoltura de función que registre cada envío de aviso con el nombre de la operación (Tema 1).
-4. **Deshacer.** Planificador de ruta con deshacer y rehacer sobre mementos inmutables, y una prueba que edite una parada existente (Tema 6).
-5. **Reportes y tarifas.** Reportes diarios con método plantilla y tarifas calculadas por un visitante (Temas 3 y 7).
-6. **README.** Para cada patrón: el requisito que lo justifica, la alternativa más simple y por qué no bastó. Incluye al menos un patrón del catálogo que decidiste **no** usar y por qué.
+1. **Especificación.** Pre, post e invariante de dos operaciones del inventario, en texto plano y en símbolos, con una tabla de verdad de al menos una regla compuesta (Tema 1).
+2. **Contraejemplo automático.** Una prueba con jqwik que encontró un defecto real o sembrado, su contraejemplo mínimo y la corrección (Tema 1).
+3. **Demostración.** Una prueba por inducción de una propiedad de una función recursiva del inventario, con sus supuestos escritos y uno de ellos comprobado (Tema 2).
+4. **Grafo.** Las dependencias del inventario como grafo dirigido, con `tieneCiclo`, un orden topológico y un ejemplo de ciclo provocado, reportado y explicado (Tema 3).
+5. **Experimento.** Una medición con semilla o repeticiones, en varios tamaños, que reporte n, p50 y p95, y una conclusión que nombre sus límites y posibles sesgos (Tema 4).
 
 #### Criterio de terminado
-`./gradlew test` pasa en un clon limpio de la carpeta, y cada prueba del README se puede señalar en el código.
-Mediator y Flyweight son opcionales: inclúyelos solo si tu README muestra el requisito que los pide (por ejemplo,
-una medición de memoria con `Runtime`).
+Otra persona clona la carpeta, ejecuta `./gradlew test` (que descarga jqwik) y cada programa con `java`. Obtiene las
+mismas salidas exactas, salvo los tiempos, y puede seguir cada conclusión desde el dato que la respalda.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cuaderno reproducible del inventario con especificaciones lógicas, pruebas generativas, análisis de grafos y experimento probabilístico con conclusiones limitadas por evidencia* en `~/labs/foundations/m9`. En el [Módulo 10: Mapa de especializaciones](/curso/foundations/10) tomarás exactamente esta base para construir **Ciencias de la Computación: mapa de especializaciones**.

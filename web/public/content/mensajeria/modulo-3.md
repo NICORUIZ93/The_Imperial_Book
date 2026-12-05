@@ -1,41 +1,44 @@
-# Módulo 3: Contratos de eventos, Schema Registry y Dead Letter Queues
+# Módulo 3: Garantías de entrega, idempotencia y control de backpressure
 
-> Evoluciona esquemas de eventos entre productores y consumidores desplegados de forma independiente sin romper deserializadores, y diseña rutas de reintentos acotados, *Dead Letter Queues* e inspección de *poison pills*.
+> **Tu punto de partida real:** Ya sabes mover mensajes por RabbitMQ y Kafka. Ahora enfrentas la realidad inevitable de las redes distribuidas: **un mensaje puede llegar dos veces o tarde**, y un productor rápido puede ahogar a un consumidor lento. Aquí aprendes a garantizar **idempotencia** exacta en tus efectos y a controlar el **backpressure**.
+
+> **De dónde venimos:** En el [Módulo 2: Kafka y particiones](/curso/mensajeria/2) cerraste *Diseño de topics particionados, mapa de Consumer Groups y estrategia de partition keys probada*. Ahora abres `~/labs/mensajeria/m3` dentro del proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** para dar el siguiente paso lógico: **Garantías de entrega, idempotencia y control de backpressure**.
 
 ## Aprende construyendo
 
-### Tema 1: Evolución de esquemas con Schema Registry y reglas de compatibilidad · Avanzado · 40 min
+### Tema 1: `At-Most-Once`, `At-Least-Once` y por qué los duplicados son inevitables en red · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- diferenciar compatibilidad `BACKWARD`, `FORWARD` y `FULL`;
-- elegir qué cambios de esquema rompen consumidores antiguos (renombrar campos, cambiar tipos, añadir obligatorios sin `default`);
-- usar un Schema Registry con Avro, Protobuf o JSON Schema para rechazar cambios incompatibles antes de publicar.
+- contrastar las tres semánticas de entrega: **At-Most-Once**, **At-Least-Once** y la ilusión de **Exactly-Once**;
+- explicar el problema de los dos generales por el cual los duplicados son inevitables sobre red real;
+- elegir el orden correcto entre **persistir efecto** y **confirmar offset/ACK**.
 
-> **Problema real:** el equipo de Pagos renombra `monto` a `totalCents` y cambia `moneda` de texto a objeto; el servicio pasa todas sus pruebas locales, pero al desplegar en producción los 6 microservicios consumidores lanzan `SerializationException` y detienen la facturación completa.
+> **Antes de seguir:** En sistemas distribuidos que tocan bases de datos o APIs externas, confiar en que «el broker nunca manda un mensaje repetido» es garantizar cobros o envíos duplicados en producción.
 
-> **Modelo mental:** en mensajería asíncrona los mensajes antiguos viven en el log mientras despliegas código nuevo. Un evento es un contrato público inmutable hacia el pasado: añadir un campo *opcional con valor por defecto* es seguro; renombrar o eliminar un campo obligatorio equivale a romper un puente mientras aún hay vehículos cruzando.
+> **Problema real:** Un consumidor procesa un cargo de `$100` en la base de datos. Justo antes de enviar el `ACK` o `commitOffset` al broker, se corta la conexión de red durante 5 segundos. El broker cree que el mensaje nunca se procesó y se lo vuelve a entregar a otro worker, que cobra otros `$100`.
+
+> **Modelo mental:** Imagina confirmar por walkie-talkie que ya pintaste la puerta: si la batería se apaga justo antes de decir «¡Listo!» (**ACK**), tu jefe asume que no la pintaste y manda a otro pintor a darle una segunda capa. En red, solo puedes elegir entre avisar **antes** de pintar (**At-Most-Once**: puedes perder el trabajo si fallas) o avisar **después** de pintar (**At-Least-Once**: nunca pierdes el trabajo, pero a veces pintarás dos veces si no miras si ya estaba pintada).
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Prod["Productor v2"] -->|"Valida contra"| Reg["Schema Registry (BACKWARD/FULL)"]
-  Reg -->|"Rechaza si rompe"| CI["Falla en CI / publish"]
-  Reg -->|"ID=102 válido"| Topic["Tópico + prefijo Magic Byte + Schema ID"]
-  Topic --> Cons["Consumidor v1 (lee con v2 compatible)"]
+  Msg["Mensaje recibido (id=M1)"] --> OrderA["Opción A: ACK antes de DB -> At-Most-Once (puede perderse)"]
+  Msg --> OrderB["Opción B: DB primero, ACK después -> At-Least-Once (puede repetirse)"]
+  OrderB --> Idem["+ Consumidor Idempotente -> Efecto efectivo Exactly-Once"]
 ```
 
-- `BACKWARD`: consumidores nuevos leen datos escritos por productores viejos (actualiza consumidores primero).
-- `FORWARD`: consumidores viejos leen datos escritos por productores nuevos (actualiza productores primero).
-- `FULL`: ambas direcciones a la vez (campos nuevos siempre opcionales con valor por defecto).
+1. **At-Most-Once (como máximo una vez):** Confirmas primero y procesas después. Si fallas a mitad, el mensaje se pierde. Útil solo para métricas no críticas.
+2. **At-Least-Once (al menos una vez):** Procesas primero y confirmas (`ACK` / `commitSync`) únicamente al terminar. Nunca pierdes trabajo, pero tras caídas o timeouts el mensaje volverá a entregarse.
+3. **Por qué «Exactly-Once» no es magia del broker:** Incluso Kafka *Exactly-Once Semantics (EOS)* funciona únicamente dentro de transacciones Kafka->Kafka; en cuanto tocas PostgreSQL, Stripe o un correo externo, necesitas **At-Least-Once + Idempotencia en el consumidor**.
 
 #### Glosario del tema
-- **Compatibilidad `FULL`:** garantía bidireccional donde código antiguo lee mensajes nuevos y código nuevo lee mensajes históricos sin fallos de esquema.
-- **Envelope / Metadata:** cabecera uniforme del evento (`eventId`, `eventVersion`, `occurredAt`, `traceId`) separada del `payload` específico de negocio.
+- **At-Least-Once:** Garantía de entrega según la cual todo mensaje se procesa al menos una vez, aceptando posibles entregas duplicadas ante reintentos o caídas de red.
+- **Commit de offset / ACK:** Confirmación hacia el broker indicando que el consumidor terminó de procesar de forma segura hasta cierto mensaje.
 
 </details>
 
@@ -43,62 +46,90 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Define un contrato de evento versionado con Avro válido para compatibilidad `FULL`:
 
-```json
-{
-  "type": "record",
-  "name": "FacturaEmitida",
-  "namespace": "com.floci.facturacion.eventos",
-  "fields": [
-    { "name": "eventId", "type": "string" },
-    { "name": "facturaId", "type": "string" },
-    { "name": "totalCentavos", "type": "long" },
-    { "name": "codigoPromocional", "type": ["null", "string"], "default": null }
-  ]
-}
+> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m3` · Archivo/entorno terminal en `~/labs/mensajeria/m3` · Estado previo: arrancas limpio en `~/labs/mensajeria/m3` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+
+Ejecuta una simulación en Python comparando la pérdida de mensajes con `commit` temprano (*At-Most-Once*) frente a la duplicación controlable con `commit` tardío (*At-Least-Once*):
+
+```bash
+python3 - << 'EOF'
+def procesar(msg, fallar_en_db=False, fallar_en_ack=False):
+    if fallar_en_db:
+        raise RuntimeError("Fallo temporal en DB")
+    return f"Efecto aplicado para {msg}"
+
+# At-Most-Once: ACK primero, luego DB -> pierde el mensaje
+def at_most_once(cola):
+    msg = cola.pop(0)  # ACK inmediato
+    try:
+        print(procesar(msg, fallar_en_db=True))
+    except Exception as e:
+        print("At-Most-Once:", e, "| Quedan en cola:", len(cola), "(MENSAJE PERDIDO)")
+
+# At-Least-Once: DB primero, ACK al final -> posible duplicado tras fallo de ACK
+def at_least_once(cola):
+    msg = cola[0]
+    print("At-Least-Once paso 1:", procesar(msg))
+    # Falla red antes de hacer pop(0) (ACK) -> el mensaje permanece y reintenta
+    print("Fallo ACK -> mensaje sigue en cola:", len(cola))
+    print("At-Least-Once reintento:", procesar(cola[0]))
+    cola.pop(0)
+
+at_most_once(["pago-1"])
+at_least_once(["pago-2"])
+EOF
 ```
 
-> **Trampa común:** agregar un nuevo campo en Avro o JSON Schema sin `"default"` y marcarlo requerido esperando que funcione en `BACKWARD`. Cuando el consumidor nuevo lea mensajes históricos escritos con v1, no encontrará ese campo y fallará.
+> **Salida esperada:** Muestra cómo *At-Most-Once* pierde `"pago-1"` al fallar la DB (`Quedan en cola: 0`), mientras *At-Least-Once* conserva `"pago-2"` ante un corte de ACK ejecutándolo dos veces (lo que resolveremos en el Tema 2 con idempotencia).
+
+> **Trampa común:** En Kafka de alto volumen, dejar activado `enable.auto.commit=true` mientras procesas mensajes en un hilo asíncrono de fondo: el cliente hace commit automático cada 5 segundos de mensajes que tus hilos todavía ni terminaron de procesar.
+
+> **Si algo falla:**
+> - **Duplicados masivos en cada rebalanceo de Kafka:** Verifica que el commit síncrono o de lote ocurra al final del procesamiento y ajusta el tiempo de `max.poll.interval.ms` si tu proceso legítimo tarda más de lo esperado.
+
+> **Dudas frecuentes:**
+> - *¿Existe alguna forma de que la red nunca duplique mensajes?* No; matemáticamente (problema de los dos generales) ningún protocolo puede garantizar simultáneamente cero pérdidas y cero duplicados sobre una red con fallos parciales.
 
 #### Ejercicio verificable 1
-Para lograr compatibilidad `FULL` en Avro al añadir un campo nuevo a un esquema existente, ¿qué propiedad debe incluir obligatoriamente ese campo además de aceptar `null` si es opcional?
+Si haces commit del offset (o ACK) **después** de guardar en base de datos, ¿qué ocurre si el worker se desconecta justo antes de enviar ese ACK?
 
-**Respuesta esperada:** default
+**Respuesta esperada:** El broker reentrega el mensaje y el consumidor lo recibe por segunda vez|At-Least-Once con posible duplicado
 </details>
 
-### Tema 2: Clasificación de fallos, *Backoff* exponencial con *Jitter* y DLQ · Avanzado · 40 min
+### Tema 2: Consumidor idempotente: tabla de claves procesadas y operaciones seguras ante reintentos · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- distinguir errores transitorios (red, deadlock, HTTP 503) de errores permanentes (*poison pill*: JSON inválido, regla de dominio rota);
-- configurar reintentos con *exponential backoff* + *jitter* mediante tópicos de retraso o políticas del broker;
-- enrutar *poison pills* a una *Dead Letter Queue* preservando contexto original de fallo.
+- definir la **idempotencia** matemática aplicada a mensajes (`f(f(x)) = f(x)`);
+- diseñar una tabla `processed_messages` en la **misma transacción ACID** que el cambio de negocio;
+- distinguir entre operaciones naturalmente idempotentes (`SET estado = 'PAGADO'`) y acumulativas peligrosas (`saldo += 100`).
 
-> **Problema real:** un único mensaje con fecha corrupta cae en bucle infinito de `nack(requeue=true)`; el consumidor lo reintenta 50 veces por segundo saturando CPU y bloqueando los 40 000 mensajes legítimos que esperan detrás en la misma partición.
+> **Antes de seguir:** Tu mejor defensa contra duplicados no es rezar para que no lleguen, sino diseñar cada consumidor de forma que procesar el mismo `message_id` diez veces produzca exactamente el mismo resultado que procesarlo una sola vez.
 
-> **Modelo mental:** reintentar de inmediato un error de parseo no va a repararlo jamás. En mensajería separas tres carriles: éxito normal (`ACK`), fallo temporal con espera creciente (`Retry Topic` 10s → 1m → 5m) y fallo permanente o límite excedido (`DLQ` para inspección humana y replay controlado).
+> **Problema real:** Un consumidor hace `UPDATE cuentas SET saldo = saldo + :monto` cada vez que recibe un evento de depósito sin registrar el `event_id`. Ante un reintento de Kafka por rebalanceo, la cuenta recibe el depósito dos veces.
+
+> **Modelo mental:** **Idempotencia** es el botón de planta en un ascensor: puedes pulsarlo una vez o cinco veces seguidas mientras estás nervioso y el ascensor solo registra una parada en esa planta. En base de datos, tu «botón inteligente» es insertar el `message_id` en una tabla con **`PRIMARY KEY` única dentro de la misma transacción** que suma el saldo: si el `INSERT` falla por clave duplicada, sabes al instante que ya lo procesaste y haces `ACK` sin volver a sumar.
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  Main["Cola Principal"] --> Cons["Consumidor"]
-  Cons -->|"Fallo transitorio <= 3"| Retry["Retry Topic + Backoff + Jitter"]
-  Retry --> Main
-  Cons -->|"Poison pill o retries > 3"| DLQ["Dead Letter Queue (headers de error)"]
+  Msg["Mensaje (event_id=E-99, +100)"] --> Tx["BEGIN TRANSACTION"]
+  Tx --> Ins["INSERT INTO processed_events(id) VALUES ('E-99')"]
+  Ins -->|"OK (nuevo)"| Biz["UPDATE saldo = saldo + 100 -> COMMIT -> ACK"]
+  Ins -->|"Error UNIQUE VIOLATION (duplicado)"| Skip["ROLLBACK -> Ignorar efecto -> ACK limpio"]
 ```
 
-1. Al recibir un mensaje de la **Cola Principal**, el consumidor clasifica cualquier excepción en lugar de reencolar ciegamente en bucle infinito.
-2. Si es un fallo transitorio (red, `HTTP 503`, *deadlock*) dentro del límite (`<= 3` intentos), deriva el mensaje al **Retry Topic** con *exponential backoff* + *jitter* aleatorio, dispersando la carga para evitar *thundering herd* al volver a la cola.
-3. Si detecta un **poison pill** (payload corrupto) o supera los `3` reintentos, lo aparta en la **Dead Letter Queue (DLQ)** con cabeceras `x-dlq-*` de diagnóstico para inspección y *replay* sin bloquear la partición.
+1. **ID determinista desde el origen:** Cada evento o comando nace en el productor con un `event_id` único inmutable que sobrevive a todos los reintentos (nunca generes un UUID nuevo dentro del consumidor).
+2. **Atomicidad DB + registro:** El `INSERT` en `processed_events` y el `UPDATE` del negocio deben ir en la **misma transacción**; si usas Redis aparte para deduplicar y la app cae entre Redis y PostgreSQL, vuelves a quedar inconsistente.
+3. **Limpieza periódica:** Mantén una política TTL / particionado por fecha sobre `processed_events` (ej. borrar registros > 30 días) para que la tabla no crezca sin límite.
 
 #### Glosario del tema
-- **Poison pill:** mensaje malformado o semánticamente inválido que falla siempre que se intenta procesar; si se reencola indefinidamente congela el consumidor.
-- **Jitter:** variación aleatoria sumada al intervalo de espera entre reintentos para evitar que miles de clientes golpeen a la vez el mismo servicio recuperándose (*thundering herd*).
+- **Consumidor idempotente:** Receptor capaz de procesar repetidamente el mismo identificador de mensaje sin duplicar efectos secundarios ni corromper el estado del sistema.
+- **Deduplicación transaccional:** Uso de una restricción `UNIQUE` / `PRIMARY KEY` sobre el `message_id` dentro de la misma transacción que modifica los datos de negocio.
 
 </details>
 
@@ -106,62 +137,84 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Calcula espera con backoff exponencial acotado + full jitter y enruta a DLQ con trazabilidad completa en cabeceras:
 
-```ts
-export function calcularBackoffConJitterMs(intento: number, baseMs = 500, maxMs = 30_000): number {
-  const exponencial = Math.min(maxMs, baseMs * 2 ** intento);
-  return Math.floor(Math.random() * exponencial);
-}
+> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m3` · Archivo/entorno terminal en `~/labs/mensajeria/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/mensajeria/m3` · Ejecución: `python3 - << 'EOF'`.
 
-export function construirHeadersDlq(error: Error, intentos: number, topicoOrigen: string) {
-  return {
-    'x-dlq-origin-topic': topicoOrigen,
-    'x-dlq-attempts': String(intentos),
-    'x-dlq-error-name': error.name,
-    'x-dlq-error-message': error.message.slice(0, 500),
-    'x-dlq-failed-at': new Date().toISOString(),
-  };
-}
+Implementa un consumidor idempotente real con Python + SQLite en la misma transacción atómica y comprueba que enviar el mismo `event_id` tres veces mantiene el saldo exacto:
+
+```bash
+python3 - << 'EOF'
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE cuentas (id TEXT PRIMARY KEY, saldo INTEGER)")
+db.execute("CREATE TABLE processed_events (event_id TEXT PRIMARY KEY)")
+db.execute("INSERT INTO cuentas VALUES ('C-1', 0)")
+
+def procesar_deposito(event_id, cuenta_id, monto):
+    try:
+        with db:
+            db.execute("INSERT INTO processed_events(event_id) VALUES (?)", (event_id,))
+            db.execute("UPDATE cuentas SET saldo = saldo + ? WHERE id = ?", (monto, cuenta_id))
+        return "Aplicado"
+    except sqlite3.IntegrityError:
+        return "Duplicado ignorado (idempotente)"
+
+for intento in range(1, 4):
+    print(f"Entrega #{intento}:", procesar_deposito("evt-abc-123", "C-1", 100))
+
+print("Saldo final:", db.execute("SELECT saldo FROM cuentas WHERE id='C-1'").fetchone()[0])
+EOF
 ```
 
-> **Trampa común:** enviar un mensaje a DLQ tirando únicamente el `payload` crudo sin cabeceras (`x-dlq-error-message`, tópico y partición de origen, número de intento). Semanas después nadie sabe por qué cayó allí ni si es seguro re-inyectarlo.
+> **Salida esperada:** La entrega #1 imprime `Aplicado`, las entregas #2 y #3 imprimen `Duplicado ignorado (idempotente)`, y el saldo final es exactamente `100`.
+
+> **Trampa común:** Hacer primero un `SELECT * FROM processed_events WHERE id = ?` y después el `INSERT`: si dos workers reciben el mismo duplicado en paralelo en ese milisegundo, ambos leen `0 filas` y ambos aplican el efecto (*race condition*). Confía siempre en la restricción `PRIMARY KEY` / `ON CONFLICT DO NOTHING` atómica de la base de datos.
+
+> **Si algo falla:**
+> - **La base de datos lanza `IntegrityError` pero también falló otro campo:** Captura únicamente la violación de clave primaria sobre `processed_events` (o usa `INSERT ... ON CONFLICT DO NOTHING RETURNING id`) para no tragar errores reales de negocio.
+
+> **Dudas frecuentes:**
+> - *¿Qué pasa si llamo a una API externa de pagos que no comparte transacción con mi DB?* Envía también una `Idempotency-Key: <event_id>` en la cabecera HTTP hacia la pasarela de pagos para que ellos tampoco dupliquen el cobro ante reintentos.
 
 #### Ejercicio verificable 2
-¿Por qué se añade *jitter* aleatorio al algoritmo de *exponential backoff* al reintentar mensajes masivos tras una caída de base de datos?
+¿Por qué hacer `SELECT` para comprobar si un `event_id` ya existe antes de hacer `INSERT` sigue siendo vulnerable si llegan dos duplicados simultáneos?
 
-**Respuesta esperada:** Para evitar que todos los reintentos ocurran al mismo tiempo|evitar thundering herd
+**Respuesta esperada:** Por condición de carrera|race condition entre el SELECT y el INSERT
 </details>
 
-### Tema 3: Operación y reprocesamiento (*Replay*) seguro desde DLQ · Intermedio · 30 min
+### Tema 3: Backpressure y control de flujo: QoS `prefetch` en RabbitMQ y `max.poll.records` en Kafka · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- inspeccionar mensajes estancados en una DLQ filtrando por tipo de error y rango temporal;
-- evitar bucles infinitos o reprocesamientos duplicados al devolver mensajes desde la DLQ (*redrive*);
-- decidir cuándo usar *Claim Check* para payloads pesados en lugar de saturar el broker.
+- explicar qué ocurre cuando un productor inserta mensajes más rápido de lo que el consumidor puede procesar;
+- aplicar **backpressure** en modelos *push* (RabbitMQ `basic_qos` / `prefetch`) y modelos *pull* (Kafka `max.poll.records`);
+- evitar el agotamiento de memoria RAM (`OOMKilled`) y los falsos timeouts de sesión en brokers.
 
-> **Problema real:** tras corregir un bug en producción, alguien re-inyecta los 12 000 mensajes de la DLQ directo al tópico principal; 300 de ellos pertenecían a pedidos que ya se habían cancelado manualmente hace días, provocando envíos duplicados y reembolsos indebidos.
+> **Antes de seguir:** Tener millones de mensajes en el broker es saludable (para eso están las colas); el peligro real ocurre cuando el broker descarga miles de mensajes sin procesar dentro de la memoria RAM de tus workers.
 
-> **Modelo mental:** la DLQ no es un basurero ni un simple botón de "reintentar todo". Antes del *redrive*, filtras por error corregido, verificas que los consumidores sean idempotentes respecto al estado actual del agregado y aplicas límites de tasa (*rate limit*) para no tumbar el entorno en recuperación.
+> **Problema real:** RabbitMQ dispara una ráfaga de 20.000 mensajes hacia un worker Node.js con `prefetch` sin límite (`0`). El worker carga todos en RAM en promesas concurrentes, satura la memoria del contenedor y cae con `OOMKilled` en un bucle infinito de reinicios.
+
+> **Modelo mental:** **Backpressure** es una válvula de paso en una línea de embotellado: si la máquina que pega etiquetas solo procesa 10 botellas por segundo, no sueltas 5.000 botellas de golpe sobre la cinta porque caerán al suelo. En RabbitMQ (*push*), pones la válvula diciendo «no me empujes más de `prefetch = 10` sin mi ACK»; en Kafka (*pull*), tu propio consumidor pide explícitamente «dame de 50 en 50 (`max.poll.records = 50`) cuando yo esté listo».
 
 #### Cómo funciona
 
 ```mermaid
 flowchart LR
-  DLQ["Dead Letter Queue"] --> Inspect["1. Agrupar por x-dlq-error-name"]
-  Inspect --> Fix["2. Desplegar fix + verificar idempotencia"]
-  Fix --> Redrive["3. Replay selectivo con rate limit"]
+  Broker["Broker (100k mensajes acumulados a salvo en disco)"] -->|"RabbitMQ Push: máx prefetch=10 en vuelo"| W1["Worker RabbitMQ (RAM estable)"]
+  Broker -->|"Kafka Pull: pide max.poll.records=50"| W2["Worker Kafka (termina lote antes del siguiente poll)"]
 ```
 
-Si los payloads superan unos pocos cientos de KB (ej. PDFs, facturas XML grandes), aplica el patrón **Claim Check**: sube el archivo a S3/Object Storage y envía por el broker únicamente la referencia (`s3://bucket/objeto`) + checksum SHA-256.
+1. **Modelo Push con `prefetch` (RabbitMQ):** Configura `prefetch` acotado y procesa con concurrencia limitada; el broker detiene nuevos envíos a ese consumidor hasta recibir sus `ack`.
+2. **Modelo Pull controlado (Kafka):** Ajusta `max.poll.records` (por ejemplo de `500` por defecto a `20` o `50` si cada mensaje llama a una API lenta) para garantizar que el lote completo termine muy por debajo de `max.poll.interval.ms`.
+3. **Escalado guiado por *Consumer Lag*:** Mide la diferencia entre el último offset producido y el último confirmado (*lag*); si el lag crece de forma sostenida, añade consumidores (hasta el tope de particiones) o acelera el cuello de botella en DB.
 
 #### Glosario del tema
-- **Redrive / Replay:** proceso controlado de tomar mensajes corregidos o recuperables de la DLQ y volver a publicarlos al flujo principal tras verificar idempotencia.
-- **Patrón Claim Check:** técnica que almacena payloads pesados fuera del broker (S3/Blob) y transmite por la cola únicamente el identificador y hash para obtenerlos.
+- **Backpressure:** Mecanismo mediante el cual un consumidor lento regula o frena la tasa a la que recibe trabajo para no saturar su memoria ni colapsar el sistema.
+- **Consumer Lag:** Diferencia numérica entre el último mensaje publicado en una partición y el último offset confirmado por un Consumer Group.
 
 </details>
 
@@ -169,38 +222,71 @@ Si los payloads superan unos pocos cientos de KB (ej. PDFs, facturas XML grandes
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Implementa un filtro seguro previo al replay desde DLQ que descarta mensajes expirados o ya procesados:
 
-```ts
-export interface EntradaDlq {
-  eventId: string;
-  occurredAt: string;
-  errorName: string;
+> **Origen del ejemplo:** Proyecto **Pedidos orientados a eventos (RabbitMQ y Kafka)** · Carpeta `~/labs/mensajeria/m3` · Archivo/entorno terminal en `~/labs/mensajeria/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/mensajeria/m3` · Ejecución: `node - << 'EOF'`.
+
+Implementa un procesador de cola con semáforo de concurrencia máxima (backpressure en vuelo) en Node.js y calcula cuándo un lote viola el presupuesto de tiempo `max.poll.interval.ms`:
+
+```bash
+node - << 'EOF'
+async function procesarConBackpressure(mensajes, maxEnVuelo, msPorMensaje) {
+  let activos = 0;
+  let picoEnVuelo = 0;
+  const cola = [...mensajes];
+
+  await new Promise((resolve) => {
+    function lanzar() {
+      while (activos < maxEnVuelo && cola.length > 0) {
+        const msg = cola.shift();
+        activos++;
+        picoEnVuelo = Math.max(picoEnVuelo, activos);
+        setTimeout(() => {
+          activos--;
+          if (cola.length === 0 && activos === 0) resolve();
+          else lanzar();
+        }, msPorMensaje);
+      }
+    }
+    lanzar();
+  });
+  return picoEnVuelo;
 }
 
-export function esAptoParaReplay(
-  entrada: EntradaDlq,
-  erroresCorregidos: Set<string>,
-  antiguedadMaximaDias = 14,
-): boolean {
-  if (!erroresCorregidos.has(entrada.errorName)) return false;
-  const edadMs = Date.now() - Date.parse(entrada.occurredAt);
-  return edadMs <= antiguedadMaximaDias * 86_400_000;
-}
+(async () => {
+  const mensajes = Array.from({ length: 20 }, (_, i) => i + 1);
+  const pico = await procesarConBackpressure(mensajes, 4, 15);
+  console.log('Mensajes totales:', mensajes.length, '| Pico máximo simultáneo en RAM:', pico);
+
+  const maxPollRecords = 500, msPorRegistro = 800, maxPollIntervalMs = 300000;
+  const tiempoLote = maxPollRecords * msPorRegistro;
+  console.log(`Lote de ${maxPollRecords} x ${msPorRegistro}ms = ${tiempoLote}ms > límite ${maxPollIntervalMs}ms -> ¡Riesgo de rebalanceo!`);
+})();
+EOF
 ```
 
-> **Trampa común:** configurar el tamaño máximo de mensaje del broker a 50 MB para enviar archivos binarios adjuntos por Kafka o RabbitMQ. Eso destruye la caché de páginas del SO, dispara latencias de replicación y bloquea al resto de tópicos.
+> **Salida esperada:** Limita el pico simultáneo en RAM exactamente a `4` mensajes y demuestra que procesar un lote de `500` mensajes a `800 ms` cada uno (`400.000 ms`) excede `300.000 ms` provocando rebalanceos si no reduces `max.poll.records`.
+
+> **Trampa común:** Bajar `max.poll.interval.ms` sin reducir `max.poll.records`, o asumir que aumentar `prefetch` a `10000` hace tu sistema más rápido cuando en realidad provoca inanición entre réplicas y picos de memoria.
+
+> **Si algo falla:**
+> - **Un consumidor está al 100 % mientras otro está al 0 % en RabbitMQ:** Tenías `prefetch` ilimitado o demasiado alto; bájalo a `1`–`10` para repartir equitativamente entre trabajadores disponibles (*fair dispatch*).
+
+> **Dudas frecuentes:**
+> - *¿El Consumer Lag igual a 0 siempre es obligatorio?* No; durante ráfagas de tráfico es normal tener algo de lag temporal. Lo peligroso es el lag **creciente sin converger** durante minutos o un lag que supere la ventana de retención de Kafka.
 
 #### Ejercicio verificable 3
-¿Cómo se llama el patrón mediante el cual se guarda un payload muy pesado en almacenamiento de objetos (como S3) y se envía solo una referencia ligera a través del broker?
+Si cada mensaje tarda `1 segundo` en procesarse en tu consumidor Kafka y `max.poll.interval.ms` vale `300000` ms (5 minutos), ¿por qué dejar `max.poll.records = 500` provoca rebalanceos constantes?
 
-**Respuesta esperada:** Claim Check
+**Respuesta esperada:** Porque procesar 500 mensajes tarda 500 segundos y supera los 300 segundos de max.poll.interval.ms
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Implementa en un módulo de pruebas:
-- Dos versiones v1 y v2 de un contrato de evento verificando compatibilidad `FULL` (el consumidor v1 lee mensajes v2 sin lanzar excepción);
-- Un enrutador de errores que reintente 3 veces con *exponential backoff + jitter* los errores de red y envíe de inmediato a DLQ con cabeceras de diagnóstico un payload inválido.
+Verifica la resiliencia de tus consumidores comprobando:
+1. Que todas tus entregas críticas operan bajo **At-Least-Once** haciendo `ACK` / `commit` solo después de persistir en base de datos.
+2. Que tus consumidores deduplican por `event_id` mediante clave única en la misma transacción ACID del cambio de negocio.
+3. Que definiste `prefetch` acotado (RabbitMQ) o `max.poll.records` acorde al tiempo real por mensaje (Kafka).
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Consumidor idempotente probado contra entregas duplicadas y configuración de backpressure acotado* en `~/labs/mensajeria/m3`. En el [Módulo 4: Backoff, Jitter y DLQ](/curso/mensajeria/4) tomarás exactamente esta base para construir **Reintentos, Exponential Backoff con Jitter y Dead Letter Queues (DLQ)**.

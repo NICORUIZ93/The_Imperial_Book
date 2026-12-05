@@ -1,151 +1,46 @@
-# Módulo 13: Proyecto integrador — aplicación standalone completa
+# Módulo 13: Angular en producción — accesibilidad, seguridad e internacionalización
 
+El proyecto anterior demuestra integración técnica, pero una aplicación productiva debe funcionar para personas que navegan con teclado o lector, resistir datos hostiles, expresar correctamente idioma y tiempo y actualizarse sin degradar la experiencia. Este módulo convierte esas cualidades en pruebas y presupuestos automatizados.
+
+> **De dónde venimos:** En el [Módulo 12: Migraciones](/curso/angular/12) cerraste *Plan de migración documentado de un proyecto Angular antiguo hacia la versión actual*. Ahora abres `~/labs/angular/m13` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Angular en producción — accesibilidad, seguridad e internacionalización**.
 
 ## Aprende construyendo
 
-Cada tema verifica su garantía con pruebas de integración reales: `RouterTestingHarness` oficial de Angular navegando rutas realmente protegidas, la identidad singleton real de un store inyectado en dos componentes distintos, y `HttpTestingController` real interceptando la petición HTTP genuina de `TareasStore`.
+Cada tema verifica su garantía con herramientas reales del ecosistema: `vitest-axe` para accesibilidad automatizada, `DomSanitizer` real de Angular para sanitización, `Intl.PluralRules` real para pluralización correcta, y la API oficial de test de bloques `@defer` para rendimiento diferido.
 
-
-### Tema 1: Estructura del proyecto integrador · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- estructurar una aplicación Angular standalone por features (`tareas/` y `auth/`) manteniendo `app.routes.ts` y `app.config.ts` como capa de composición;
-- conectar dominios independientes a través de contratos explícitos (`CanActivateFn` e interceptores HTTP) sin crear dependencias ocultas;
-- comprobar mediante `RouterTestingHarness` que el guard de `auth/` controla la navegación real hacia las rutas de `tareas/`.
-
-> **Problema real:** En aplicaciones organizadas por tipo de archivo (`components/`, `services/`, `guards/`), los componentes de tareas terminan importando lógica interna de autenticación; al cambiar la forma de guardar la sesión, se rompen decenas de archivos y pruebas unitarias en dominios que no deberían enterarse.
-
-> **Modelo mental:** Cada carpeta de feature (`tareas/`, `auth/`) funciona como un departamento autónomo con su propia lógica interna; la raíz de la aplicación (`app.routes.ts`, `app.config.ts`) solo conecta sus puertas públicas (rutas exportadas, guards e interceptores) mediante contratos explícitos.
-
-#### Glosario del tema
-
-**Arquitectura por feature**
-- **Definición técnica:** Organización del código fuente según dominios funcionales del negocio (`tareas/`, `auth/`) agrupando componentes, rutas y stores propios en un mismo subárbol.
-- **En palabras sencillas:** Guardar juntas todas las piezas de una misma funcionalidad en lugar de repartirlas por carpetas técnicas genéricas.
-- **Ejemplo:** Ubicar `tarea-lista.ts`, `tarea-detalle.ts`, `tareas.store.ts` y `tareas.routes.ts` dentro de `src/app/tareas/`.
-- **Error típico:** Crear carpetas globales `components/` y `services/` donde cada feature importa archivos internos de otra sin fronteras claras.
-
-**Punto de integración explícito**
-- **Definición técnica:** Interfaz pública reducida (como un arreglo `Routes`, un `CanActivateFn` o un `HttpInterceptorFn`) mediante la cual dos features colaboran sin acoplarse a detalles privados.
-- **En palabras sencillas:** La ventanilla única por la que se comunican dos módulos de la app sin entrar a revisar cómo está construido el otro por dentro.
-- **Ejemplo:** Componer `tareasRoutes` dentro de `app.routes.ts` protegidas por `authGuard`, sin que `TareasStore` inyecte `AuthService` manualmente para decidir navegación.
-- **Error típico:** Importar servicios internos de `auth/` dentro de componentes de `tareas/` y crear dependencias circulares difíciles de probar.
-
-**RouterTestingHarness**
-- **Definición técnica:** Utilidad oficial de `@angular/router/testing` que ejecuta navegaciones reales dentro de `TestBed`, evaluando guards, resolvers y lazy loading, y entrega la instancia del componente activado.
-- **En palabras sencillas:** Un simulador real del router para tus tests que comprueba si una ruta protegida deja pasar al usuario o lo redirige de verdad.
-- **Ejemplo:** Llamar `await RouterTestingHarness.create('/tareas')` con sesión cerrada y confirmar que la navegación termina en `/login`.
-- **Error típico:** Probar el guard llamándolo como una función aislada y omitir que el router realice correctamente la redirección (`UrlTree`) en la configuración de rutas.
-
-#### LA IDEA EN UNA FRASE
-**Al finalizar podrás confirmar, con RouterTestingHarness (la utilidad oficial de test de router de Angular) navegando realmente entre rutas, que la separación tareas/ / auth/ funciona como puntos de integración explícitos: el guard de auth/ bloquea o permite el acceso a las rutas de tareas/ según el estado real de sesión.**
-
-#### LA ANALOGÍA
-**Conceptos clave:** organización por feature, separación entre `tareas/` y `auth/`, `RouterTestingHarness`.
-
-Siguiendo el principio de organización por feature estudiado en el Módulo 8, el proyecto integrador se estructura en dos features principales claramente separadas: `tareas/`, que agrupa todo lo relacionado con la gestión de tareas (`tarea-lista.ts` para listar, `tarea-detalle.ts` para ver/editar una tarea individual, `tareas.store.ts` como store centralizado de estado, y `tareas.routes.ts` con las rutas específicas de esta feature), y `auth/`, que agrupa todo lo relacionado con autenticación (`auth.guard.ts` como guard funcional de protección de rutas, `auth.interceptor.ts` como interceptor de autenticación HTTP, y `auth.service.ts` como servicio de estado de sesión).
-
-`app.routes.ts` y `app.config.ts` permanecen en la raíz de `src/app/`, actuando como el punto de composición donde se ensamblan las rutas y providers de cada feature individual (mediante `loadChildren` o composición directa de arreglos de rutas, Módulo 4), sin que la raíz de la aplicación necesite conocer los detalles internos de implementación de cada feature, solo su punto de integración público (las rutas que expone, los providers globales que requiere).
-
-Esta separación clara entre `tareas/` y `auth/` refleja además una separación de responsabilidades a nivel de dominio: `auth/` se preocupa exclusivamente por quién es el usuario actual y si tiene permiso para acceder a ciertas rutas, mientras que `tareas/` se preocupa exclusivamente por la lógica de negocio de gestión de tareas en sí, comunicándose entre sí solo a través de puntos de integración explícitos (el guard consultando el estado de autenticación, el interceptor agregando el token a las peticiones de tareas), sin que la lógica de tareas necesite conocer los detalles internos de cómo funciona la autenticación.
-
-**Analogía:** la estructura del proyecto integrador es como un edificio con departamentos claramente delimitados (tareas, autenticación), cada uno con su propia responsabilidad interna bien definida, comunicándose entre sí únicamente a través de puertas y protocolos explícitos (el guard, el interceptor), sin que un departamento necesite conocer el funcionamiento interno completo del otro.
-
-**Diagrama:**
-
-```
-┌── src/app/tareas/ ──────────────────┐   ┌── src/app/auth/ ─────────────────┐
-│  tarea-lista.ts                     │   │  auth.guard.ts                   │
-│  tarea-detalle.ts                   │   │  auth.interceptor.ts             │
-│  tareas.store.ts  (signals+computed)│   │  auth.service.ts                 │
-│  tareas.routes.ts                   │   └───────────────────────────────────┘
-└──────────────────────────────────────┘
-┌── src/app/ (raiz) ───────────────────┐
-│  app.routes.ts   (compone ambas)     │
-│  app.config.ts                       │
-└───────────────────────────────────────┘
-```
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Objetivo observable
-Al finalizar podrás confirmar, con `RouterTestingHarness` (la utilidad oficial de test de router de Angular) navegando realmente entre rutas, que la separación `tareas/` / `auth/` funciona como puntos de integración explícitos: el guard de `auth/` bloquea o permite el acceso a las rutas de `tareas/` según el estado real de sesión.
-
-**Conocimiento previo:** Módulo 4 de este track (routing y guards); Módulo 8 (organización por feature).
-
-> **Trampa común:** Inyectar `AuthService` directamente dentro de `TareasStore` o en cada componente de vista para comprobar sesión a mano rompe el desacoplamiento por feature y deja huecos si alguien entra por una ruta hija nueva sin pasar por ese componente.
-
-#### Ejercicio verificable 1
-Avanzado. ¿Qué utilidad oficial de `@angular/router/testing` permite ejecutar navegaciones reales en `TestBed` para comprobar que el guard de `auth/` protege o redirige el acceso a las rutas de `tareas/`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`RouterTestingHarness` levanta el router configurado en `TestBed` (junto con `provideRouter(...)`), dispara una navegación real hacia la URL deseada evaluando `canActivate` y `loadChildren`, y permite verificar tanto el componente renderizado como la ruta final tras una redirección.
-
-</details>
-
-**Respuesta esperada:** RouterTestingHarness
-
-</details>
-
-### Tema 2: Integrando routing, store y formularios · Avanzado · 45 min
+### Tema 1: Accesibilidad es comportamiento, no una puntuación · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+
 Al finalizar este tema podrás:
-- centralizar el estado de una feature en un store basado en signals (`TareasStore`) registrado como singleton con `providedIn: 'root'`;
-- exponer señales de solo lectura (`.asReadonly()`) y métodos públicos de mutación para evitar escrituras descontroladas desde plantillas o formularios;
-- demostrar en `TestBed` que dos componentes distintos (`ListaComponent` y `DetalleComponent`) reciben exactamente la misma instancia del store.
 
-> **Problema real:** Un equipo declara `providers: [TareasStore]` dentro del decorador `@Component` de la vista de lista y también en la vista de detalle; al agregar una tarea en una pantalla, la otra no se entera porque Angular creó dos instancias independientes en memoria.
+- Asociar mensajes de error de formulario al `<input>` correspondiente usando `[attr.aria-describedby]` condicional y `role="alert"`.
+- Ejecutar auditorías reales de accesibilidad en tests unitarios con `vitest-axe` verificando `resultados.violations` vacío.
+- Tratar la accesibilidad como comportamiento automatizable en CI y no como una revisión visual puntual.
 
-> **Modelo mental:** Un store con `@Injectable({ providedIn: 'root' })` vive en el inyector raíz como una única pizarra compartida: todas las rutas leen de la misma pizarra en modo solo lectura (`asReadonly()`) y cualquier cambio viaja a través de métodos explícitos del store.
+> **Problema real:** Un formulario marca en rojo un campo obligatorio sin vincular el `<p>` del error con `aria-describedby` ni usar un `<label for="...">`; visualmente parece claro, pero un lector de pantalla solo anuncia «cuadro de texto» sin informar qué campo es ni por qué falló el envío.
+
+> **Modelo mental:** La accesibilidad vive en el árbol de accesibilidad (*AOM*) que el navegador deriva del DOM semántico y los atributos ARIA. Usar `[attr.aria-describedby]="mostrarError() ? 'destino-error' : null"` garantiza que el atributo solo exista cuando el nodo `#destino-error` realmente está en el DOM, evitando referencias rotas que `axe-core` marca como violaciones.
 
 #### Glosario del tema
 
-**providedIn: 'root'**
-- **Definición técnica:** Opción de `@Injectable` que registra el servicio en el `EnvironmentInjector` raíz como singleton único y habilita el tree-shaking si ninguna ruta o componente lo inyecta.
-- **En palabras sencillas:** La etiqueta que le indica a Angular que cree una sola instancia compartida del store para toda la aplicación.
-- **Ejemplo:** `@Injectable({ providedIn: 'root' }) export class TareasStore`.
-- **Error típico:** Duplicar `TareasStore` en el arreglo `providers` de un componente standalone y generar una instancia aislada para ese subárbol.
-
-**Signal.asReadonly()**
-- **Definición técnica:** Método de `WritableSignal` que retorna una vista `Signal<T>` sin acceso a `.set()` ni `.update()`.
-- **En palabras sencillas:** Un cristal protector sobre el estado del store para que los componentes puedan leerlo reactivamente pero no alterarlo directamente.
-- **Ejemplo:** `todas = this.tareas.asReadonly();` combinado con el método público `agregar(titulo: string)`.
-- **Error típico:** Exponer el `WritableSignal` público y dejar que formularios o plantillas ejecuten `store.tareas.set(...)` saltándose validaciones del dominio.
-
-**Identidad referencial en TestBed (`toBe`)**
-- **Definición técnica:** Comprobación estricta (`===`) de que dos referencias obtenidas desde componentes distintos apuntan exactamente al mismo objeto en memoria.
-- **En palabras sencillas:** La prueba definitiva de que dos pantallas no tienen copias parecidas, sino exactamente el mismo store singleton.
-- **Ejemplo:** `expect(fixtureLista.componentInstance.store).toBe(fixtureDetalle.componentInstance.store);`.
-- **Error típico:** Usar `toEqual()` en vez de `toBe()`, lo que pasa incluso si ambos componentes recibieron dos instancias separadas con valores iniciales iguales.
-
-#### LA IDEA EN UNA FRASE
-**Al finalizar podrás confirmar, inyectando TareasStore desde dos componentes distintos dentro del mismo TestBed, que Angular entrega la MISMA instancia singleton a ambos (gracias a providedIn: 'root'), garantizando que ambos vean siempre el mismo estado consistente sin sincronización manual.**
+- **`aria-describedby`:** Atributo ARIA que vincula un control interactivo con el `id` del texto descriptivo o mensaje de error que el lector de pantalla debe anunciar.
+- **`vitest-axe` / `axe-core`:** Motor automatizado de reglas WCAG que inspecciona el DOM renderizado en un test y reporta violaciones concretas de accesibilidad.
+- **Atributo condicional (`[attr.x]="cond ? val : null"`):** Sintaxis de Angular que elimina completamente el atributo HTML cuando la expresión evalúa a `null`.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-  G["auth.guard.ts CanActivateFn"] -->|protege| R["tareas.routes.ts loadComponent lazy"]
-  S["tareas.store.ts"] -->|consumido por| L["tarea-lista.ts"]
-  S -->|consumido por| D["tarea-detalle.ts"]
-  F["formulario reactivo"] -->|store.metodoPublico| S
+  A["input sin aria-describedby"] --> X[axe: violación real]
+  B["input con aria-describedby='error-id'"] --> Y[axe: sin violaciones]
 ```
 
-1. **Protección y carga perezosa en el enrutador:** Al entrar a la sección de tareas, el guard funcional `CanActivateFn` (`auth.guard.ts`) valida el acceso antes de activar `tareas.routes.ts` y descargar el componente mediante `loadComponent`.
-2. **Fuente única compartida (`TareasStore`):** Al declararse con `@Injectable({ providedIn: 'root' })`, tanto `tarea-lista.ts` como `tarea-detalle.ts` reciben exactamente la misma instancia singleton del store y leen sus señales en modo solo lectura (`asReadonly()`).
-3. **Mutaciones encapsuladas desde el formulario:** Cuando el formulario reactivo envía cambios, no altera el estado directamente: invoca un método público del store, actualizando los signals una sola vez para que ambas vistas reflejen el cambio al instante.
+1. **Campo desconectado del mensaje de error:** Cuando un `<input>` inválido carece de `aria-describedby`, el árbol de accesibilidad (*AOM*) no vincula el mensaje visual con el control, por lo que los lectores de pantalla omiten la causa del error y `axe-core` reporta una violación real.
+2. **Enlace semántico condicional en Angular:** Al vincular `[attr.aria-describedby]="mostrarError() ? 'error-id' : null"` apuntando al `id` del mensaje de error, Angular solo inserta el atributo cuando el error está realmente en el DOM.
+3. **Verificación automatizada:** Con la relación semántica presente, el lector anuncia el error al enfocar el campo y la auditoría con `vitest-axe` / `axe-core` pasa sin violaciones.
 
 </details>
 
@@ -154,63 +49,67 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m13` · Archivo/entorno `campo-con-error.component.ts` · Estado previo: arrancas limpio en `~/labs/angular/m13` tras completar la preparación inicial del capítulo · Ejecución: `mkdir demo-a11y`.
+
+
 ```bash
-mkdir -p src/app/tareas
+mkdir demo-a11y
+cd demo-a11y
+npx -y @angular/cli@22 new . --standalone --style=css --routing=false --skip-git --defaults
+npm install -D vitest-axe axe-core
+mkdir -p src/app
 ```
 
 ```ts
-// src/app/tareas/tareas.store.ts
-import { Injectable, signal } from '@angular/core';
+// src/app/campo-con-error.component.ts
+import { Component, input } from '@angular/core';
 
-export interface Tarea { id: number; titulo: string; completada: boolean; }
-
-@Injectable({ providedIn: 'root' })
-export class TareasStore {
-  private tareas = signal<Tarea[]>([]);
-  todas = this.tareas.asReadonly();
-
-  agregar(titulo: string) {
-    this.tareas.update((actuales) => [...actuales, { id: actuales.length + 1, titulo, completada: false }]);
-  }
+@Component({
+  selector: 'app-campo-con-error',
+  standalone: true,
+  template: `
+    <label for="destino">Dirección de destino</label>
+    <input id="destino" type="text" [attr.aria-describedby]="mostrarError() ? 'destino-error' : null" />
+    @if (mostrarError()) {
+      <p id="destino-error" role="alert">La dirección es obligatoria</p>
+    }
+  `,
+})
+export class CampoConErrorComponent {
+  mostrarError = input(false);
 }
 ```
 
 ```ts
-// src/app/tareas/tareas-store-compartido.spec.ts
+// src/app/campo-con-error.component.spec.ts
 import { TestBed } from '@angular/core/testing';
-import { Component, inject } from '@angular/core';
-import { TareasStore } from './tareas.store';
+import { axe } from 'vitest-axe';
+import { CampoConErrorComponent } from './campo-con-error.component';
 
-@Component({ selector: 'app-lista', standalone: true, template: `` })
-class ListaComponent {
-  store = inject(TareasStore);
-}
+describe('CampoConErrorComponent', () => {
+  it('sin errores axe no reporta ninguna violacion de accesibilidad', async () => {
+    await TestBed.configureTestingModule({ imports: [CampoConErrorComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(CampoConErrorComponent);
+    fixture.detectChanges();
 
-@Component({ selector: 'app-detalle', standalone: true, template: `` })
-class DetalleComponent {
-  store = inject(TareasStore);
-}
-
-describe('TareasStore como singleton compartido', () => {
-  it('dos componentes distintos reciben la MISMA instancia del store', () => {
-    TestBed.configureTestingModule({ imports: [ListaComponent, DetalleComponent] });
-
-    const fixtureLista = TestBed.createComponent(ListaComponent);
-    const fixtureDetalle = TestBed.createComponent(DetalleComponent);
-
-    expect(fixtureLista.componentInstance.store).toBe(fixtureDetalle.componentInstance.store);
+    const resultados = await axe(fixture.nativeElement);
+    expect(resultados.violations).toEqual([]); // auditoria REAL de axe-core: la lista de violaciones debe quedar vacia
   });
 
-  it('una actualizacion desde un componente se refleja en el otro sin sincronizacion manual', () => {
-    TestBed.configureTestingModule({ imports: [ListaComponent, DetalleComponent] });
+  it('con error visible el mensaje esta asociado correctamente al input', async () => {
+    await TestBed.configureTestingModule({ imports: [CampoConErrorComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(CampoConErrorComponent);
+    fixture.componentRef.setInput('mostrarError', true);
+    fixture.detectChanges();
 
-    const fixtureLista = TestBed.createComponent(ListaComponent);
-    const fixtureDetalle = TestBed.createComponent(DetalleComponent);
+    const input = fixture.nativeElement.querySelector('input');
+    const describedBy = input.getAttribute('aria-describedby');
+    const mensaje = fixture.nativeElement.querySelector(`#${describedBy}`);
 
-    fixtureDetalle.componentInstance.store.agregar('Revisar entrega PED-001');
+    expect(mensaje.textContent).toContain('La dirección es obligatoria');
 
-    expect(fixtureLista.componentInstance.store.todas()).toHaveLength(1);
-    expect(fixtureLista.componentInstance.store.todas()[0].titulo).toBe('Revisar entrega PED-001');
+    const resultados = await axe(fixture.nativeElement);
+    expect(resultados.violations).toEqual([]);
   });
 });
 ```
@@ -220,152 +119,534 @@ npx ng test --watch=false
 ```
 
 ```ts
-@Injectable({ providedIn: '____' })
-export class TareasStore { /* ... */ }
+const resultados = await ____(fixture.nativeElement);
+expect(resultados.violations).toEqual([]);
 ```
 
-> **Trampa común:** Añadir `providers: [TareasStore]` dentro del `@Component` de `ListaComponent` o `DetalleComponent` crea una instancia local independiente y rompe la sincronización compartida entre rutas.
+> **Trampa común:** Dejar `aria-describedby="destino-error"` fijo en el `<input>` incluso cuando `@if (mostrarError())` oculta el `<p id="destino-error">`: el atributo apunta a un `id` inexistente en el DOM y rompe la semántica de accesibilidad. En Angular, enlaza `[attr.aria-describedby]` a `null` cuando el error no está visible.
 
-#### Ejercicio verificable 2
-Avanzado. En el fragmento `@Injectable({ providedIn: '____' })`, ¿qué valor garantiza que `ListaComponent` y `DetalleComponent` compartan exactamente la misma instancia singleton de `TareasStore`, y qué matcher de test verifica esa identidad?
+#### Ejercicio verificable 1
 
-<details>
-<summary>Ver solución comentada</summary>
+En `campo-con-error.component.ts`, ¿qué ocurre en el DOM y en el test de `vitest-axe` si reemplazas `[attr.aria-describedby]="mostrarError() ? 'destino-error' : null"` por `aria-describedby=""` y eliminas el `<label for="destino">`?
 
-`providedIn: 'root'` registra el servicio en el inyector raíz de la aplicación. En el test, `toBe(...)` compara identidad referencial estricta (`===`), demostrando que ambos componentes recibieron la misma instancia en memoria y no copias equivalentes.
+**Respuesta esperada:** Sin `<label for="destino">` el `<input>` queda sin nombre accesible y `await axe(fixture.nativeElement)` devuelve una violación real (`label`), haciendo fallar `expect(resultados.violations).toEqual([])`; además, en el bloque de rellenar el hueco, la función que ejecuta la auditoría es `axe`.
 
 </details>
 
-**Respuesta esperada:** 'root' (verificado con toBe)
-
-</details>
-
-### Tema 3: TareasStore — combinando signals, computed y HttpClient · Avanzado · 45 min
+### Tema 2: La seguridad automática tiene fronteras explícitas · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+
 Al finalizar este tema podrás:
-- integrar peticiones HTTP de `HttpClient` dentro de un store reactivo actualizando señales de datos y carga (`items`, `cargando`);
-- derivar colecciones filtradas como `pendientes` mediante `computed()` sin mantener listas paralelas sincronizadas a mano;
-- probar `TareasStore.cargar()` sin red real usando `provideHttpClientTesting()` y `HttpTestingController`.
 
-> **Problema real:** Un servicio guarda por separado `tareas` y `pendientes` en dos arrays o dos signals distintos; cuando llegan nuevos datos del backend o falla una petición, una lista queda desincronizada o el indicador `cargando` permanece en `true` para siempre.
+- Explicar cómo `DomSanitizer` y `SecurityContext` limpian automáticamente etiquetas peligrosas (`<script>`, `onerror`) en bindings como `[innerHTML]`.
+- Distinguir cuándo es legítimo usar `bypassSecurityTrustHtml` frente al riesgo de XSS al aplicarlo sobre datos provenientes de usuarios o APIs externas.
+- Verificar el contraste entre un binding sanitizado automáticamente y un valor marcado explícitamente como `SafeHtml`.
 
-> **Modelo mental:** El store guarda únicamente el estado fuente mínimo (`items` y `cargando`), deja que `HttpClient` actualice `items` tras cada respuesta o apague `cargando` en el error, y delega todas las vistas derivadas (`pendientes`) a `computed()`.
+> **Problema real:** Un desarrollador que renderiza notas de entrega en HTML ve que Angular elimina un estilo o atributo y decide envolver el campo del usuario en `sanitizer.bypassSecurityTrustHtml(nota)`; al día siguiente, un comentario con `<img src=x onerror=alert(1)>` ejecuta JavaScript arbitrario en las sesiones de todos los operadores.
+
+> **Modelo mental:** El compilador de plantillas de Angular clasifica cada binding según su `SecurityContext` (`HTML`, `STYLE`, `URL`, `RESOURCE_URL`) y pasa cualquier valor no confiable por `DomSanitizer` antes de tocar el DOM. `bypassSecurityTrust*` no limpia el texto: simplemente lo envuelve en una marca interna que le dice a Angular «confía ciegamente en esta cadena y omite la sanitización».
 
 #### Glosario del tema
 
-**Estado derivado (`computed()`)**
-- **Definición técnica:** Señal de solo lectura memoizada que calcula su resultado a partir de otras señales y solo se recalcula cuando cambia alguna dependencia leída.
-- **En palabras sencillas:** Una fórmula reactiva automática que mantiene actualizado un subconjunto o resumen cada vez que cambian los datos base.
-- **Ejemplo:** `readonly pendientes = computed(() => this.items().filter((t) => !t.hecha));`.
-- **Error típico:** Declarar `pendientes` como una segunda `signal` e intentar mantenerla al día manualmente en cada `next()` o dentro de un `effect()`.
+- **`DomSanitizer`:** Servicio interno de Angular que neutraliza contenido potencialmente peligroso antes de insertarlo en el DOM según su contexto de seguridad.
+- **`SecurityContext`:** Enumeración (`HTML`, `STYLE`, `URL`, `RESOURCE_URL`, `SCRIPT`) que determina qué reglas de sanitización aplica Angular a cada binding.
+- **`bypassSecurityTrustHtml`:** Método de escape que envuelve una cadena como `SafeHtml` para saltarse la sanitización automática; solo es seguro con HTML estático o previamente sanitizado en servidor/librería confiable.
 
-**provideHttpClientTesting()**
-- **Definición técnica:** Función de `@angular/common/http/testing` que sustituye el transporte real de `HttpClient` por un controlador en memoria dentro de `TestBed`.
-- **En palabras sencillas:** El enchufe de pruebas que permite interceptar peticiones de `HttpClient` y responderlas al instante sin servidor real.
-- **Ejemplo:** `providers: [provideHttpClient(), provideHttpClientTesting()]` en `TestBed.configureTestingModule`.
-- **Error típico:** Registrar `provideHttpClientTesting()` olvidando incluir antes `provideHttpClient()`.
+#### LA ANALOGÍA
+**Conceptos clave:** `SecurityContext`, sanitización automática, `bypassSecurityTrustHtml`.
 
-**httpMock.verify()**
-- **Definición técnica:** Método de `HttpTestingController` que comprueba al finalizar el test que no quedaron peticiones HTTP abiertas ni inesperadas sin responder.
-- **En palabras sencillas:** El cierre de auditoría del test para asegurar que el store disparó exactamente las llamadas HTTP esperadas y ninguna de más.
-- **Ejemplo:** Invocar `httpMock.verify()` al término del `it(...)` tras `req.flush([...])`.
-- **Error típico:** Omitir `verify()` y no detectar que `cargar()` se ejecutó dos veces por un error de suscripción.
+Angular trata los valores enlazados como no confiables y sanitiza según el contexto (HTML, URL, etc.); `[innerHTML]` sanitiza automáticamente contenido peligroso como `<script>`. `bypassSecurityTrustHtml(...)` NO "sanitiza mejor": desactiva la protección por completo, afirmando que el valor ya fue revisado — debe usarse únicamente cerca de una fuente controlada, nunca sobre contenido de usuario sin revisión real.
 
-#### LA IDEA EN UNA FRASE
-**Al finalizar podrás confirmar, con HttpTestingController real (la utilidad oficial de Angular para interceptar peticiones HTTP en tests), que TareasStore.cargar() realiza realmente la petición GET esperada y que pendientes deriva correctamente su valor mediante computed() a partir de los datos recibidos.**
+**Analogía:** Angular ofrece un cinturón de seguridad automático; `bypassSecurityTrust...` es desabrocharlo deliberadamente. Puede existir una situación controlada para hacerlo, pero eso no vuelve el choque seguro.
+
+**Diagrama:**
+
+```
+┌── [innerHTML] normal ─────────────┐  <script> ELIMINADO automáticamente
+└──────────────────────────┘
+┌── bypassSecurityTrustHtml ────────┐  <script> PASA sin ninguna protección
+└──────────────────────────┘
+```
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
-#### Objetivo observable
-Al finalizar podrás confirmar, con `HttpTestingController` real (la utilidad oficial de Angular para interceptar peticiones HTTP en tests), que `TareasStore.cargar()` realiza realmente la petición GET esperada y que `pendientes` deriva correctamente su valor mediante `computed()` a partir de los datos recibidos.
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m13` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m13` · Ejecución: `npx tsx src/app/app.ts`.
 
-**Conocimiento previo:** Módulo 7 de este track (HttpClient); Temas 1-2 de este módulo.
+
+#### Objetivo observable
+Al finalizar podrás confirmar, con el `DomSanitizer` real de Angular, que un binding `[innerHTML]` normal elimina contenido peligroso (como una etiqueta `<script>`), y contrastarlo con `bypassSecurityTrustHtml`, que deliberadamente desactiva esa protección.
+
+**Conocimiento previo:** Módulo 7 de este track (HttpClient, datos externos).
+
+> **Trampa común:** Creer que `bypassSecurityTrustHtml(html)` «sanitiza de forma segura» una cadena para poder usarla en `[innerHTML]`: hace exactamente lo contrario, desactiva la sanitización de Angular y expone la app a XSS si `html` contiene entrada de usuario no depurada.
+
+#### Ejercicio verificable 2
+
+Si enlazas `<div [innerHTML]="contenido"></div>` con `contenido = '<p>Hola</p><script>window.hacked = true</script>'` sin llamar a `bypassSecurityTrustHtml`, ¿qué conserva Angular en el DOM y qué elimina?
+
+**Respuesta esperada:** Angular conserva `<p>Hola</p>` y elimina automáticamente la etiqueta `<script>...</script>` (emitiendo una advertencia de sanitización en desarrollo), impidiendo que el script malicioso se inserte o ejecute.
+
+</details>
+
+### Tema 3: Internacionalizar implica significado, no reemplazo de texto · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Utilizar `Intl.PluralRules('es')` para seleccionar categorías gramaticales (`'one'`, `'other'`) según reglas CLDR reales del idioma.
+- Escribir pruebas unitarias que validen el caso borde del `0` en español (`'0 tareas pendientes'`, categoría `'other'`) frente a `1` (`'1 tarea pendiente'`).
+- Evitar concatenaciones frágiles de cadenas (`cantidad === 1 ? ...`) que se rompen al añadir idiomas con múltiples formas plurales.
+
+> **Problema real:** Una interfaz traduce literales concatenando `cantidad + (cantidad === 1 ? ' tarea' : ' tareas')`; al internacionalizar la app a polaco o árabe (que tienen categorías `few`, `many`, `zero` y `two`), las traducciones se vuelven gramaticalmente incorrectas porque el código asumió que todos los idiomas solo tienen dos formas.
+
+> **Modelo mental:** La pluralización es una función del *locale* y no una simple comparación `n === 1`. `Intl.PluralRules(locale).select(n)` delega al estándar Unicode CLDR del navegador la clasificación de cualquier número en su categoría plural exacta (`zero`, `one`, `two`, `few`, `many`, `other`), desacoplando la lógica numérica de las cadenas traducidas.
+
+#### Glosario del tema
+
+- **`Intl.PluralRules`:** API estándar de internacionalización de JavaScript que determina la categoría plural correspondiente a un número para un *locale* dado.
+- **Categorías CLDR:** Conjunto estándar de reglas lingüísticas (`zero`, `one`, `two`, `few`, `many`, `other`) mantenidas por Unicode para pluralizar correctamente todos los idiomas.
+- ***Locale*:** Identificador de idioma y región (como `'es'`, `'es-CO'`, `'en-US'`) que gobierna formatos de fechas, números, monedas y plurales.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  N[cantidad = 0] --> R["Intl.PluralRules('es').select(0)"]
+  R --> C["'other' -> '0 tareas'"]
+  N2[cantidad = 1] --> R2["Intl.PluralRules('es').select(1)"]
+  R2 --> C2["'one' -> '1 tarea'"]
+```
+
+1. **Clasificación delegada a `Intl.PluralRules`:** En lugar de escribir `cantidad === 1 ? 'tarea' : 'tareas'`, llamas a `new Intl.PluralRules('es').select(cantidad)` para que el motor ICU/CLDR del navegador determine la categoría gramatical del número.
+2. **Mapeo por categoría plural del *locale*:** Para `0`, el español devuelve `'other'` (produciendo `'0 tareas'`); para `1`, devuelve `'one'` (produciendo `'1 tarea'`).
+3. **Escalabilidad real a otros idiomas:** Al basar la lógica en categorías CLDR (`zero`, `one`, `two`, `few`, `many`, `other`) y no en condicionales rígidos, la misma función se adapta a idiomas con múltiples formas plurales simplemente cambiando el *locale* y su mapa de plantillas.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m13` · Archivo/entorno `pluralizar-tareas.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m13` · Ejecución: `mkdir -p src/app`.
+
+
+```bash
+mkdir -p src/app
+```
+
 ```ts
-// src/app/tareas/tareas.store.ts
-import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+// src/app/pluralizar-tareas.ts
+const reglasEspanol = new Intl.PluralRules('es');
 
-export interface Tarea {
-  id: number;
-  titulo: string;
-  hecha: boolean;
-}
+export function pluralizarTareas(cantidad: number): string {
+  const categoria = reglasEspanol.select(cantidad); // 'one' | 'other' en español
 
-@Injectable({ providedIn: 'root' })
-export class TareasStore {
-  private readonly http = inject(HttpClient);
-  private readonly items = signal<Tarea[]>([]);
-  readonly cargando = signal(false);
-
-  readonly tareas = this.items.asReadonly();
-  readonly pendientes = computed(() => this.items().filter((t) => !t.hecha));
-
-  cargar(): void {
-    this.cargando.set(true);
-    this.http.get<Tarea[]>('/api/tareas').subscribe({
-      next: (data) => {
-        this.items.set(data);
-        this.cargando.set(false);
-      },
-      error: () => this.cargando.set(false),
-    });
+  switch (categoria) {
+    case 'one':
+      return `${cantidad} tarea pendiente`;
+    case 'other':
+      return `${cantidad} tareas pendientes`;
+    default:
+      return `${cantidad} tareas pendientes`;
   }
 }
 ```
 
 ```ts
-// src/app/tareas/tareas.store.spec.ts
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
-import { TareasStore } from './tareas.store';
+// src/app/pluralizar-tareas.spec.ts
+import { pluralizarTareas } from './pluralizar-tareas';
 
-describe('TareasStore', () => {
-  it('carga tareas por HTTP GET y deriva pendientes con computed()', () => {
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    });
-    const store = TestBed.inject(TareasStore);
-    const httpMock = TestBed.inject(HttpTestingController);
+describe('pluralizarTareas', () => {
+  it('usa la forma singular real para exactamente 1', () => {
+    expect(pluralizarTareas(1)).toBe('1 tarea pendiente');
+  });
 
-    store.cargar();
-    const req = httpMock.expectOne('/api/tareas');
-    expect(req.request.method).toBe('GET');
+  it('usa la forma plural real para 0', () => {
+    expect(pluralizarTareas(0)).toBe('0 tareas pendientes'); // en español, 0 usa la forma plural, NO singular
+  });
 
-    req.flush([
-      { id: 1, titulo: 'Configurar CI', hecha: true },
-      { id: 2, titulo: 'Validar pruebas', hecha: false },
-    ]);
-
-    expect(store.pendientes().length).toBe(1);
-    expect(store.pendientes()[0].id).toBe(2);
-    httpMock.verify();
+  it('usa la forma plural real para cantidades mayores a 1', () => {
+    expect(pluralizarTareas(5)).toBe('5 tareas pendientes');
   });
 });
 ```
 
-> **Trampa común:** Olvidar apagar `this.cargando.set(false)` dentro del manejador `error` de `subscribe()` deja la interfaz bloqueada mostrando un spinner infinito si el endpoint devuelve `500` o falla la red.
+```bash
+npx ng test --watch=false
+```
+
+```ts
+const categoria = reglasEspanol.____(cantidad);
+```
+
+> **Trampa común:** Instanciar `new Intl.PluralRules('es')` dentro de un pipe impuro o de un método llamado en cada ciclo de detección de cambios para cientos de filas: crear formateadores `Intl` repetidamente es costoso; instáncialos una vez por *locale* (a nivel de módulo o servicio) y reutilízalos.
 
 #### Ejercicio verificable 3
-Avanzado. En la prueba de `TareasStore`, ¿qué secuencia de llamadas sobre `HttpTestingController` intercepta la petición a `/api/tareas`, inyecta la respuesta simulada y valida que no quedaron peticiones pendientes?
+
+En `pluralizar-tareas.ts`, ¿qué método completa el hueco `reglasEspanol.____(cantidad)` y qué categoría devuelve para `cantidad = 0` en el locale `'es'`?
+
+**Respuesta esperada:** El método es `select` (`reglasEspanol.select(cantidad)`), y para `0` en español devuelve `'other'`, lo que produce `'0 tareas pendientes'`.
+
+</details>
+
+### Tema 4: Rendimiento y actualización son contratos de experiencia · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Diferir la carga y renderización de secciones pesadas con `@defer (on interaction)` y `@placeholder` para reducir el bundle inicial.
+- Inspeccionar y controlar bloques diferidos en tests unitarios con `fixture.getDeferBlocks()` y `DeferBlockState.Complete`.
+- Verificar que el contenido diferido no existe en el DOM inicial y solo aparece cuando se cumple su disparador.
+
+> **Problema real:** Un dashboard de entregas carga al inicio un panel de métricas con librerías de gráficos que el 80 % de los usuarios nunca abre, disparando el *Total Blocking Time* y degradando el *Interaction to Next Paint* (INP) incluso antes de interactuar con la página.
+
+> **Modelo mental:** `@defer` instruye al compilador de Angular a dividir en un chunk separado los componentes standalone usados exclusivamente dentro del bloque y a retrasar tanto su descarga como su instanciación hasta que el disparador (`on interaction`, `on viewport`, `on idle`) se cumpla, mostrando mientras tanto el `@placeholder` liviano.
+
+#### Glosario del tema
+
+- **`@defer`:** Bloque de control de plantillas de Angular que habilita *lazy loading* declarativo a nivel de subárbol de plantilla.
+- **`@placeholder`:** Contenido ligero que se renderiza inicialmente en lugar del bloque diferido hasta que el disparador se activa.
+- **`fixture.getDeferBlocks()`:** API de testing de Angular que devuelve manejadores (`DeferBlockFixture`) para transicionar bloques `@defer` a estados como `Placeholder`, `Loading`, `Complete` o `Error`.
+
+</details>
 
 <details>
-<summary>Ver solución comentada</summary>
+<summary><strong>Capa 2 — Construcción</strong></summary>
 
-Primero `httpMock.expectOne('/api/tareas')` captura la única petición esperada y expone el `TestRequest`; luego `req.flush([...])` entrega el arreglo de tareas simulado haciendo que `items` y `computed()` (`pendientes`) se actualicen; por último `httpMock.verify()` confirma que no hubo peticiones adicionales sin atender.
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m13` · Archivo/entorno `panel-metricas.component.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m13` · Ejecución: `mkdir -p src/app`.
+
+```
+┌── Carga inicial ──────────────────┐  contenido crítico + placeholder del @defer
+└──────────────────────────┘
+┌── Disparador cumplido ────────────┐  Angular carga y renderiza el bloque diferido
+└──────────────────────────┘
+```
+
+```bash
+mkdir -p src/app
+```
+
+```ts
+// src/app/panel-metricas.component.ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-panel-metricas',
+  standalone: true,
+  template: `
+    <h2>Panel de entregas</h2>
+    @defer (on interaction) {
+      <section data-testid="metricas-pesadas">Métricas detalladas cargadas</section>
+    } @placeholder {
+      <button type="button">Ver métricas detalladas</button>
+    }
+  `,
+})
+export class PanelMetricasComponent {}
+```
+
+```ts
+// src/app/panel-metricas.component.spec.ts
+import { DeferBlockState, TestBed } from '@angular/core/testing';
+import { PanelMetricasComponent } from './panel-metricas.component';
+
+describe('PanelMetricasComponent', () => {
+  it('el contenido diferido NO se renderiza en la carga inicial', async () => {
+    await TestBed.configureTestingModule({ imports: [PanelMetricasComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(PanelMetricasComponent);
+    fixture.detectChanges();
+
+    const metricas = fixture.nativeElement.querySelector('[data-testid="metricas-pesadas"]');
+    expect(metricas).toBeNull(); // el bloque @defer aun no se disparo: NO esta en el DOM
+
+    const placeholder = fixture.nativeElement.querySelector('button');
+    expect(placeholder.textContent).toContain('Ver métricas detalladas');
+  });
+
+  it('tras disparar la interaccion, el bloque diferido SI se renderiza', async () => {
+    await TestBed.configureTestingModule({ imports: [PanelMetricasComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(PanelMetricasComponent);
+    fixture.detectChanges();
+
+    // API oficial para inspeccionar y controlar bloques @defer en tests
+    const [bloqueDeferido] = await fixture.getDeferBlocks();
+
+    await bloqueDeferido.render(DeferBlockState.Complete); // fuerza el estado "completo" sin esperar el disparador real
+    fixture.detectChanges();
+
+    const metricas = fixture.nativeElement.querySelector('[data-testid="metricas-pesadas"]');
+    expect(metricas.textContent).toContain('Métricas detalladas cargadas');
+  });
+});
+```
+
+```bash
+npx ng test --watch=false
+```
+
+```ts
+const [bloqueDeferido] = await fixture.getDeferBlocks();
+await bloqueDeferido.____();
+```
+
+> **Trampa común:** Referenciar el mismo componente pesado tanto dentro de `@defer` como fuera de él (o en un `@ViewChild` estático del mismo componente): al existir una referencia ansiosa fuera del `@defer`, el bundler no puede extraerlo a un chunk diferido y se descarga igual en la carga inicial.
+
+#### Ejercicio verificable 4
+
+En `panel-metricas.component.spec.ts`, ¿qué llamada completa el bloque `await bloqueDeferido.____()` para renderizar el contenido diferido en el test y qué contiene el DOM antes de ejecutarla?
+
+**Respuesta esperada:** Se completa con `render(DeferBlockState.Complete)`. Antes de esa llamada, `[data-testid="metricas-pesadas"]` es `null` y solo está renderizado el `<button>` del `@placeholder` con el texto `'Ver métricas detalladas'`.
 
 </details>
 
-**Respuesta esperada:** expectOne, flush y verify()
+### Tema 5: Perfilar con Angular DevTools y el panel Performance de Chrome · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Grabar ciclos de detección de cambios con Angular DevTools Profiler y localizar el componente más ancho en el *flame graph*.
+- Reemplazar cálculos costosos invocados desde la plantilla por un `computed()` memoizado que solo se recalcula cuando cambia `filtro()`.
+- Habilitar `enableProfiling()` en el arranque de Angular 20+ para correlacionar eventos del framework directamente en el panel Performance de Chrome.
+
+> **Problema real:** Al escribir una letra en el buscador de `ListaEnvios`, la interfaz se congela cientos de milisegundos porque la plantilla llama a un método `puntaje(envio)` que recorre 500 envíos × 200 paradas con `Math.sqrt` en cada ciclo de detección de cambios, incluso cuando los datos no cambiaron.
+
+> **Modelo mental:** Cualquier método llamado en una expresión de plantilla se vuelve a ejecutar en cada ciclo de verificación del componente. Al mover el filtrado y el `reduce` a un `computed()`, Angular cachea el array resultante y solo lo recalcula cuando `envios()` o `filtro()` emiten un cambio real, reduciendo drásticamente el ancho de la barra de `ListaEnvios` en el *flame graph*.
+
+#### Glosario del tema
+
+- ***Flame graph* (gráfico de llamas):** Visualización del Profiler de Angular DevTools donde el ancho de cada barra representa el tiempo consumido por ese componente durante un ciclo de detección de cambios.
+- **`enableProfiling()`:** Función de `@angular/core` (Angular 20+) que emite marcas de rendimiento de Angular visibles en la línea de tiempo del panel Performance de Chrome DevTools.
+- **Memoización con `computed()`:** Almacenamiento automático del resultado derivado de una o más señales hasta que alguna dependencia cambia.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    G["Grabar en Profiler"] --> C["Elegir el ciclo más alto"]
+    C --> F["Flame graph: componente más ancho"]
+    F --> H["Hipótesis: método en plantilla"]
+    H --> X["Cambiar a computed"]
+    X --> G2["Grabar otra vez y comparar"]
+```
+
+1. **Medición antes de tocar código:** Graba la interacción lenta en el Profiler de Angular DevTools y selecciona la barra de ciclo de detección de cambios más alta.
+2. **Identificación del cuello de botella en el *flame graph*:** El bloque más ancho señala el componente responsable y revela la hipótesis concreta: un método llamado directamente desde la plantilla (como `puntaje(envio)`) se recalcula para todas las filas en cada ciclo.
+3. **Refactorización a `computed()` y verificación:** Reemplazar el método en plantilla por un `computed()` memoriza el resultado mientras los signals de entrada no cambien; volver a grabar en el Profiler te confirma con cifras reales cuánto cayó el tiempo de ejecución.
 
 </details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m13` · Archivo/entorno `src/app/app.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/angular/m13` · Ejecución: `ng serve`.
+
+
+```ts
+import { Component, computed, signal } from '@angular/core';
+
+interface Envio { codigo: string; paradas: number[]; }
+
+@Component({
+  selector: 'app-lista-envios',
+  template: `
+    <input (input)="filtro.set($any($event.target).value)" placeholder="Buscar" />
+    <!-- ANTES: puntaje(envio) corría en cada ciclo, para cada fila -->
+    @for (fila of filas(); track fila.codigo) {
+      <p>{{ fila.codigo }} · puntaje {{ fila.puntaje }}</p>
+    }
+  `,
+})
+export class ListaEnvios {
+  readonly filtro = signal('');
+  private readonly envios = signal<Envio[]>(
+    Array.from({ length: 500 }, (_, i) => ({ codigo: `ENV-${i}`, paradas: Array.from({ length: 200 }, (_, j) => j * i) })),
+  );
+  // DESPUÉS: el cálculo se hace una vez por cambio de filtro, no en cada ciclo.
+  readonly filas = computed(() =>
+    this.envios()
+      .filter((e) => e.codigo.includes(this.filtro().toUpperCase()))
+      .map((e) => ({ codigo: e.codigo, puntaje: e.paradas.reduce((a, b) => a + Math.sqrt(b), 0).toFixed(0) })),
+  );
+}
+```
+
+```ts
+import { enableProfiling } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { appConfig } from './app/app.config';
+import { App } from './app/app';
+
+enableProfiling(); // Angular 20+: eventos de Angular en el panel Performance de Chrome
+bootstrapApplication(App, appConfig);
+```
+
+```bash
+ng serve
+# 1) abre Angular DevTools > Profiler > Start recording
+# 2) escribe "ENV-1" en el buscador y detén la grabación
+# 3) elige el ciclo más alto y busca ListaEnvios en el flame graph
+```
+
+```text
+Antes: el flame graph muestra ListaEnvios como el bloque más ancho de cada ciclo al escribir.
+Después: el ciclo al escribir baja de forma visible y ListaEnvios deja de ser el bloque dominante.
+```
+
+> **Trampa común:** Optimizar a ciegas basándose en intuiciones o dejar `enableProfiling()` activado sin evaluar su sobrecarga, o intentar abrir el Profiler de Angular DevTools sobre un build de producción (`ng build`), donde las utilidades de depuración están desactivadas. Mide primero en desarrollo, aplica un cambio a la vez y vuelve a grabar para confirmar la mejora.
+
+#### Ejercicio verificable 5
+
+En `ListaEnvios`, si en lugar de `readonly filas = computed(...)` vuelves a llamar a un método `calcularFilas()` directamente en `@for (fila of calcularFilas(); track fila.codigo)`, ¿qué efecto observable verás en Angular DevTools Profiler al dispararse cualquier otro evento del componente?
+
+**Respuesta esperada:** El *flame graph* volverá a mostrar `ListaEnvios` como un bloque ancho en cada ciclo de detección de cambios aunque `filtro()` no haya cambiado, porque `calcularFilas()` recalcula las 500 × 200 iteraciones de `Math.sqrt` en cada chequeo en lugar de devolver el resultado memoizado por `computed()`.
+
+</details>
+
+### Tema 6: CSP con nonce y Trusted Types en Angular · Experto · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Generar un `nonce` criptográfico único por petición en SSR (`randomBytes(16).toString('base64')`) e inyectarlo tanto en la cabecera `Content-Security-Policy` como en `ngCspNonce`.
+- Configurar `require-trusted-types-for 'script'` junto a las políticas `trusted-types angular angular#unsafe-bypass` para frenar XSS basado en DOM.
+- Verificar en las DevTools (Network y Console) que los scripts legítimos con nonce corren sin errores mientras un `<script>` inyectado sin nonce es bloqueado.
+
+> **Problema real:** Un equipo activa una cabecera CSP genérica con `'unsafe-inline'` para evitar que fallen los estilos de Angular, dejando abierta la puerta a la ejecución de scripts inyectados; o bien reutiliza el mismo `nonce` fijo en todas las respuestas HTML, permitiendo que un atacante lo lea y lo copie en un ataque XSS.
+
+> **Modelo mental:** Una CSP estricta con `nonce` por respuesta funciona como un pase de un solo uso emitido por el servidor: el navegador solo ejecuta scripts y estilos etiquetados con ese valor aleatorio irrepetible. Al pasar el mismo valor mediante `ngCspNonce` en `<app-root>`, Angular lo propaga automáticamente a los estilos en línea que inyecta en tiempo de ejecución, mientras `Trusted Types` obliga a que cualquier escritura en sinks peligrosos del DOM (`innerHTML`) pase por las políticas aprobadas de Angular.
+
+#### Glosario del tema
+
+- **CSP (`Content-Security-Policy`):** Cabecera HTTP que restringe qué scripts, estilos y recursos puede ejecutar o cargar el navegador en el documento.
+- **`nonce` criptográfico (`ngCspNonce`):** Valor aleatorio de un solo uso generado por petición en el servidor; `ngCspNonce` informa a Angular qué nonce aplicar a sus estilos dinámicos.
+- **Trusted Types:** API de seguridad del navegador que bloquea la asignación de cadenas sin validar a sinks peligrosos del DOM (como `innerHTML`), exigiendo objetos creados por políticas declaradas (`angular`).
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    S["Servidor: genera nonce aleatorio"] -->|"cabecera CSP + index.html con nonce"| N["Navegador"]
+    N --> A{"¿El script tiene el nonce?"}
+    A -->|sí| OK["se ejecuta"]
+    A -->|no| B["bloqueado y reportado"]
+    N --> T{"¿innerHTML con TrustedHTML?"}
+    T -->|no| B
+```
+
+1. **Emisión de un `nonce` único por respuesta:** El servidor genera bytes aleatorios (`randomBytes`) en cada solicitud HTTP, los incluye en la cabecera `Content-Security-Policy` y los inyecta en `index.html` y en `ngCspNonce` para Angular.
+2. **Filtrado de scripts en el navegador:** Cuando el navegador encuentra un `<script>`, comprueba si porta exactamente el `nonce` de esa respuesta; cualquier script inyectado por XSS carece del token y queda bloqueado y reportado antes de ejecutarse.
+3. **Defensa en DOM con Trusted Types:** Con `require-trusted-types-for 'script'`, cualquier escritura peligrosa en sumideros como `innerHTML` exige un objeto `TrustedHTML` producido por una política autorizada (como la de Angular), bloqueando cadenas crudas no sanitizadas.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m13` · Archivo/entorno `index.html` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/angular/m13` · Ejecución: `ng build`.
+
+```text
+Content-Security-Policy: script-src 'nonce-R4nd0m' 'strict-dynamic'; object-src 'none'; base-uri 'self';
+  require-trusted-types-for 'script'; trusted-types angular angular#unsafe-bypass
+```
+
+```ts
+import { AngularNodeAppEngine, createNodeRequestHandler, writeResponseToNodeResponse } from '@angular/ssr/node';
+import express from 'express';
+import { randomBytes } from 'node:crypto';
+
+const app = express();
+const angularApp = new AngularNodeAppEngine();
+
+app.use(async (req, res, next) => {
+  const nonce = randomBytes(16).toString('base64'); // uno distinto por respuesta
+  res.setHeader('Content-Security-Policy', [
+    `script-src 'nonce-${nonce}' 'strict-dynamic'`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "require-trusted-types-for 'script'",
+    'trusted-types angular angular#unsafe-bypass',
+  ].join('; '));
+  const respuesta = await angularApp.handle(req);
+  if (!respuesta) return next();
+  // Reemplaza el marcador del index.html por el nonce real.
+  const html = (await respuesta.text()).replaceAll('RANDOM_NONCE', nonce);
+  const cabeceras = new Headers(respuesta.headers);
+  cabeceras.delete('content-length'); // el tamaño cambió al reemplazar el marcador
+  await writeResponseToNodeResponse(new Response(html, { status: respuesta.status, headers: cabeceras }), res);
+});
+
+export const reqHandler = createNodeRequestHandler(app);
+```
+
+```html
+<!doctype html>
+<html lang="es">
+  <body>
+    <!-- Angular usa este nonce para sus estilos en línea. -->
+    <app-root ngCspNonce="RANDOM_NONCE"></app-root>
+  </body>
+</html>
+```
+
+```bash
+ng build
+npm run serve:ssr:academia-ssr
+# en DevTools > Network, revisa la cabecera Content-Security-Policy del documento
+```
+
+```text
+La cabecera Content-Security-Policy del documento muestra un nonce distinto en cada recarga.
+La aplicación funciona sin errores de CSP en la consola.
+Un <script> inyectado sin nonce aparece en consola como «Refused to execute inline script because it violates the following Content Security Policy directive».
+```
+
+> **Trampa común:** Reemplazar `RANDOM_NONCE` en el HTML del servidor SSR olvidando eliminar la cabecera `content-length` (`cabeceras.delete('content-length')`) o reutilizando el mismo `nonce` cacheado en una CDN: si `content-length` no coincide con el nuevo tamaño del cuerpo la respuesta se trunca, y si el `nonce` se cachea entre usuarios pierde toda su protección criptográfica.
+
+#### Ejercicio verificable 6
+
+En el middleware SSR de Express, ¿por qué se ejecuta `cabeceras.delete('content-length')` después de `replaceAll('RANDOM_NONCE', nonce)` y qué ocurriría en el navegador si el `nonce` de la cabecera `Content-Security-Policy` no coincidiera con el atributo `ngCspNonce` del `<app-root>`?
+
+**Respuesta esperada:** `cabeceras.delete('content-length')` se ejecuta porque la longitud en bytes del `nonce` en Base64 difiere de la de `'RANDOM_NONCE'`, evitando respuestas truncadas; si el nonce de la cabecera no coincidiera con `ngCspNonce`, el navegador bloquearía los estilos en línea inyectados por Angular y reportaría violaciones de CSP en la consola.
+
+</details>
+
+#### Criterios de adopción en Angular 21+ / v22 y auditoría integral
+
+1. **Adopción por estabilidad:** usa `standalone`, `@if`/`@for`, `input()`/`output()`, `computed()`, `@defer` y Zoneless donde ya son estables; mantén las APIs experimentales encapsuladas tras un adaptador para poder actualizarlas con `ng update` sin reescribir vistas.
+2. **Auditoría de seguridad, accesibilidad y rendimiento:** ejecuta las pruebas de contraste, navegación por teclado y perfilado en producción antes de aprobar un release:
+
+```bash
+npx ng build --configuration production
+npx ng test --watch=false
+```
+
+3. **Proyecto de ampliación:** añade CSP estricta con `nonce` por petición, cabecera `Trusted-Types: angular` y reporte Core Web Vitals (INP < 200 ms) sobre una ruta pesada cargada con `@defer (on viewport)`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Aplicación Angular auditada con flujo accesible, CSP y Trusted Types, dos locales, RTL, budgets de build, estrategia de actualización y evidencia de rendimiento real* en `~/labs/angular/m13`. En el [Módulo 14: Pruebas, E2E y TransferState](/curso/angular/14) tomarás exactamente esta base para construir **Pruebas de signals, E2E, animación y TransferState**.

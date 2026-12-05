@@ -1,340 +1,366 @@
-# Módulo 1 · Express y NestJS para microservicios en Node.js
+# Módulo 1 · Arquitectura, consistencia y evolución en Node.js
 
-Un microservicio en Node.js expone contratos HTTP claros sobre carga concurrente dirigida por eventos: valida datos externos en tiempo de ejecución (porque TypeScript se borra al compilar), estructura rutas, middlewares y guards transversales, encapsula respuestas en DTOs seguros y publica contratos vivos con OpenAPI/Swagger.
+Los frameworks y cachés no salvan una arquitectura con fronteras mal dibujadas. Este módulo consolida las decisiones de nivel experto en Node.js y TypeScript: trazar **Bounded Contexts** reales por capacidad de negocio, garantizar consistencia entre base de datos y eventos con **Transactional Outbox**, orquestar o coreografiar **Sagas con compensaciones idempotentes**, diagnosticar **anti-patrones de monolito distribuido**, migrar sistemas con **Strangler Fig + métricas DORA** y gobernar la evolución con **ADRs** y **fitness functions** en CI.
 
 ## Objetivos del módulo
 
-- Dominar el ciclo petición-respuesta en Express: routing, middleware ordenado (`next()`) y manejador centralizado de errores.
-- Estructurar servicios mantenibles en NestJS separando Controllers, Providers con inyección de dependencias, Guards e Interceptors.
-- Validar toda entrada externa en runtime con **Zod** o **`class-validator`**, evitando confiar únicamente en tipos TypeScript.
-- Desacoplar DTOs internos/externos y alinear la especificación OpenAPI con el código real.
+- Delimitar microservicios Node.js por **Bounded Contexts** de negocio en lugar de dividir por capas técnicas.
+- Garantizar entrega confiable DB -> Broker eliminando escrituras duales mediante **Outbox + Relay/CDC**.
+- Diseñar **Sagas** con pasos compensatorios idempotentes en flujos distribuidos (`order -> payment -> inventory`).
+- Medir salud arquitectónica y velocidad de entrega con anti-patrones, métricas **DORA**, **ADRs** y **fitness functions** automatizadas.
+
+> **De dónde venimos:** En el [Módulo 0: Spring · Arquitectura y límites](/curso/microservicios/0) cerraste *Criterio arquitectónico antes de distribuir*. Ahora abres `~/labs/microservicios/m1` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Arquitectura, consistencia y evolución en Node**.
 
 ## Aprende construyendo
 
-### Tema 1: Express: routing, middleware y error handling · Intermedio · 150 min
+### Tema 1: DDD y Bounded Contexts en Node.js · Avanzado · 150 min
 
-> **Problema real:** Un middleware olvida llamar a `next()` cuando el token está expirado o un handler llama a `res.end()` dos veces: algunas peticiones quedan colgadas hasta timeout en producción y otras tumban el proceso con `ERR_HTTP_HEADERS_SENT`.
+> **Problema real:** Un equipo organiza Node en `api-service`, `logic-service` y `db-service` (división horizontal por capa). Cada funcionalidad nueva requiere desplegar los tres servicios a la vez y pasar 4 saltos HTTP por petición.
 
-> **Modelo mental:** Express procesa cada petición como una cinta transportadora lineal de middleware (`(req, res, next)`). Cada estación o bien responde una sola vez y termina (`return`), o pasa el testigo a la siguiente estación (`next()`), o entrega un error al final de la cinta (`next(err)`).
+> **Modelo mental:** Divide verticalmente por **capacidad de negocio (Bounded Context)** — `orders`, `billing`, `catalog` — donde cada equipo es dueño de su API, su lógica y su base de datos, comunicándose entre sí únicamente por contratos explícitos.
 
 <details>
-<summary>Capa 1: Versión esencial — Servidor HTTP, correlación y manejo de errores en Node 24</summary>
+<summary>Capa 1: Versión esencial — Propiedad explícita de entidades y eventos</summary>
 
-Prueba el comportamiento base en Node sin dependencias externas:
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m1` · Archivo/entorno `adapters/erp-mapper.ts` · Estado previo: arrancas limpio en `~/labs/microservicios/m1` tras completar la preparación inicial del capítulo · Ejecución: `node adapters/erp-mapper.ts`.
 
 ```js
-// server.mjs
-import http from 'node:http';
-
-const server = http.createServer((req, res) => {
-  if (req.method === 'GET' && req.url === '/health') {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ ok: true }));
-    return;
-  }
-  res.writeHead(404, { 'content-type': 'application/json' });
-  res.end(JSON.stringify({ error: 'not_found' }));
-});
-
-server.listen(0, '127.0.0.1', async () => {
-  const { port } = server.address();
-  const r = await fetch(`http://127.0.0.1:${port}/health`);
-  console.log(r.status, await r.text());
-  server.close();
-});
-```
-
-```js
-// mw-and-err.mjs
-function withRequestId(req, _res, next) {
-  req.requestId = 'req-1';
-  next();
-}
-
-function toHttpError(err) {
-  if (err.message === 'invalid') return { status: 400, body: { error: 'bad_request' } };
-  return { status: 500, body: { error: 'internal' } };
-}
-
-const req = {};
-withRequestId(req, {}, () => console.log('trace:', req.requestId));
-console.log(toHttpError(new Error('invalid')).status, toHttpError(new Error('db down')).status);
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Express 5, async errors y anti-fugas</summary>
-
-1. **Errores asíncronos**: en Express 4 una promesa rechazada dentro de `async (req, res)` no llegaba al middleware de error sin `try/catch` o `express-async-errors`; **Express 5** captura promesas rechazadas automáticamente y las reenvía al error handler `app.use((err, req, res, next) => ...)`.
-2. **Nunca envíes `err.stack` en producción**: registra `err.stack` + `req.requestId` en tu logger JSON estructurado y devuelve al cliente un status semántico seguro con el `requestId`.
-3. Mantén tus routers livianos: extrae validación y acceso a BD a servicios para poder probar reglas sin levantar HTTP.
-
-</details>
-
-> **Trampa común:** Olvidar `return` tras `res.status(400).json(...)`, provocando que el código continúe debajo e intente responder de nuevo (`Cannot set headers after they are sent to the client`).
-
-#### Glosario del tema
-
-- **Middleware**: función en el pipeline HTTP que inspecciona o transforma `req`/`res`, finaliza la respuesta o delega con `next()`.
-- **`ERR_HTTP_HEADERS_SENT`**: error fatal lanzado en Node cuando se intenta modificar cabeceras o cuerpo tras haber enviado ya la respuesta al socket.
-
-#### Ejercicio verificable
-
-¿En qué orden debe registrarse el middleware de 4 parámetros `(err, req, res, next)` en Express?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-**Al final**, después de todos los `app.use(...)` y rutas (`app.get/post...`). Express reconoce la firma exacta de 4 argumentos como manejador global de errores y solo entra cuando una ruta anterior lanza error o invoca `next(err)`.
-
-</details>
-
----
-
-### Tema 2: NestJS: módulos, controllers, providers, guards e interceptors · Avanzado · 180 min
-
-> **Problema real:** Un proyecto Node con Express crece a 40 endpoints y cada desarrollador organiza dependencias, autenticación y logs a su manera, convirtiendo cualquier cambio transversal en un campo minado.
-
-> **Modelo mental:** NestJS aporta arquitectura estándar inspirada en Angular/Spring: **Módulos** encapsulan dominios, **Controllers** reciben HTTP, **Providers** encapsulan negocio inyectable por constructor, **Guards** deciden autorización antes de entrar y los **Interceptors** miden o transforman alrededor del handler.
-
-```mermaid
-flowchart LR
-  Req[HTTP Request] --> G[Guard Auth/Roles]
-  G --> I1[Interceptor Antes]
-  I1 --> C[Controller]
-  C --> S[Provider / Service]
-  S --> I2[Interceptor Despues]
-```
-
-<details>
-<summary>Capa 1: Versión esencial — Inyección de dependencias y Guard limpio</summary>
-
-```js
-// di-and-guard.mjs
-class OrdersRepo {
-  save(order) { return { id: 1, ...order }; }
-}
-class OrdersService {
-  constructor(repo) { this.repo = repo; }
-  create(dto) { return this.repo.save(dto); }
-}
-class OrdersController {
-  constructor(service) { this.service = service; }
-  post(body) { return this.service.create(body); }
-}
-
-function authGuard(req) { return req.headers?.authorization === 'Bearer ok'; }
-
-const controller = new OrdersController(new OrdersService(new OrdersRepo()));
-function dispatch(req) {
-  if (!authGuard(req)) return { status: 403 };
-  return { status: 201, data: controller.post({ sku: 'A1' }) };
-}
-
-console.log(dispatch({ headers: {} }).status);
-console.log(dispatch({ headers: { authorization: 'Bearer ok' } }));
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Orden del ciclo de vida en NestJS</summary>
-
-NestJS ejecuta cada etapa en orden estricto:
-**Middleware -> Guards -> Interceptors (antes) -> Pipes (validación/transformación) -> Handler -> Interceptors (después) -> Exception Filters**.
-
-- Usa **Guards** para permisos (`CanActivate`), nunca lógica de negocio compleja ni oculta en **Interceptors**.
-- Exporta solo los providers públicos desde cada `@Module({ exports: [...] })` para mantener fronteras limpias entre dominios.
-
-</details>
-
-> **Trampa común:** Instanciar servicios manualmente con `new OrdersService()` dentro de un controlador NestJS en vez de recibirlos por constructor, rompiendo el contenedor DI y bloqueando los tests con mocks/dobles.
-
-#### Glosario del tema
-
-- **Provider**: clase anotada con `@Injectable()` gestionada por el contenedor IoC de NestJS para servir lógica o adaptadores.
-- **Guard vs Pipe**: el Guard autoriza si la petición puede pasar (`401`/`403`); el Pipe valida y transforma datos de entrada (`400`).
-
-#### Ejercicio verificable
-
-¿Por qué falla si inyectas `UsersService` en `OrdersModule` sin exportarlo desde `UsersModule`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Los módulos de NestJS encapsulan sus providers por defecto: otro módulo solo puede inyectar `UsersService` si `UsersModule` lo incluye en su arreglo `exports: [UsersService]` y `OrdersModule` importa `UsersModule`.
-
-</details>
-
----
-
-### Tema 3: Validación en runtime con Zod o `class-validator` · Intermedio · 120 min
-
-> **Problema real:** Un endpoint en TypeScript recibe `body: CreateOrderDto`; el equipo confía en los tipos estáticos TS (`qty: number`) y un cliente envía `{"qty": -5}` o `"qty": "hack"`, colándose hasta PostgreSQL porque TypeScript desaparece al compilar a JavaScript.
-
-> **Modelo mental:** TypeScript solo protege al programador antes de compilar; en producción solo existe JavaScript. Necesitas un guardia en runtime (**Zod** schema-first o **`class-validator`** + `ValidationPipe`) que inspeccione los bytes JSON entrantes y rechace lo inválido con `400 Bad Request`.
-
-```mermaid
-flowchart LR
-  I[Input JSON externo] --> V{Validador Runtime?}
-  V -- Invalido --> E[400 Bad Request]
-  V -- Valido --> B[Logica / Persistencia]
-```
-
-<details>
-<summary>Capa 1: Versión esencial — Esquemas Zod y pipes</summary>
-
-```js
-// Con Zod (`npm i zod`):
-import { z } from 'zod';
-
-const OrderSchema = z.object({
-  sku: z.string().min(1),
-  qty: z.number().int().positive(),
-});
-
-console.log(OrderSchema.safeParse({ sku: '', qty: -1 }).success); // false
-console.log(OrderSchema.safeParse({ sku: 'A1', qty: 2 }).success); // true
-```
-
-En **NestJS con `class-validator`**, activa `app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))`.
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — `whitelist` contra propiedades inyectadas</summary>
-
-Sin `whitelist: true` (en `class-validator`) ni `.strict()` / selección explícita (en Zod, que por defecto descarta claves desconocidas con `.strip()`), un usuario puede mandar `{"role": "ADMIN", "isVerified": true}` junto al registro normal. Limpiar o rechazar claves no declaradas cierra esta brecha de raíz.
-
-</details>
-
-> **Trampa común:** Olvidar `forbidNonWhitelisted` / stripping en NestJS y hacer `repo.save(body)` confiando en el tipo TypeScript del controlador.
-
-#### Glosario del tema
-
-- **Schema-first (Zod)**: definición declarativa de reglas en runtime de la que además se infiere automáticamente el tipo TypeScript (`z.infer<typeof OrderSchema>`).
-- **`ValidationPipe` whitelist**: filtro que elimina cualquier propiedad entrante que no tenga decoradores declarados en el DTO.
-
-#### Ejercicio verificable
-
-¿Por qué un tipo `interface OrderInput { qty: number }` de TypeScript nunca impide que llegue `qty: "abc"` por HTTP?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Porque las interfaces y anotaciones de tipo TypeScript se eliminan por completo durante la compilación a JavaScript; el motor Node.js ejecuta código sin comprobación de tipos si no agregas validación runtime explícita (Zod/`class-validator`).
-
-</details>
-
----
-
-### Tema 4: DTOs de entrada/salida en microservicios Node · Básico · 60 min
-
-> **Problema real:** Un `GET /users/1` devuelve el documento directo recuperado de Prisma/Mongoose incluyendo `passwordHash`, tokens de reset y metadatos internos `_v`.
-
-> **Modelo mental:** Nunca devuelvas el objeto crudo de base de datos al serializer JSON. Proyecta siempre a un DTO explícito de entrada y un DTO explícito de salida ("allowlist de campos", jamás confiar en acordarse de hacer `delete user.password`).
-
-<details>
-<summary>Capa 1: Versión esencial — Proyección explícita segura</summary>
-
-```js
-// dto.mjs
-function toCreateOrderDto(body) {
-  return { sku: String(body.sku).trim(), qty: Number(body.qty) };
-}
-
-function toOrderResponse(entity) {
-  return { id: entity.id, sku: entity.sku };
-}
-
-console.log(toCreateOrderDto({ sku: ' A1 ', qty: '2' }));
-console.log(toOrderResponse({ id: 1, sku: 'A1', dbVersion: 7 }).dbVersion === undefined);
-```
-
-</details>
-
-<details>
-<summary>Capa 2: Profundización profesional — Respuestas paginadas uniformes</summary>
-
-Estandariza colecciones mediante sobres DTO uniformes (`{ items, nextCursor, limit }`) y evita exponer secuencias enteras internas o flags privados cuando el esquema de BD evolucione en el futuro.
-
-</details>
-
-> **Trampa común:** Usar desestructuración `{ ...user }` o `res.json(prismaUser)` porque "ahora mismo no hay campos secretos": basta que alguien añada `internalRiskScore` en BD meses después para filtrarlo en producción sin querer.
-
-#### Glosario del tema
-
-- **Proyección allowlist**: construir un nuevo objeto enumerando únicamente los atributos públicos permitidos.
-- **Desacoplamiento de contrato**: capacidad de renombrar columnas o migrar estructura de tablas sin alterar los campos JSON públicos.
-
-#### Ejercicio verificable
-
-Corrige esta función vulnerable: `app.get('/me', async (req, res) => res.json(await db.findUser(req.userId)))`.
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Proyecta explícitamente en la consulta o en el mapper: `const user = await db.findUser(req.userId); res.json({ id: user.id, name: user.name, email: user.email });` (o usa `select: { id: true, name: true, email: true }` directamente en Prisma).
-
-</details>
-
----
-
-### Tema 5: OpenAPI y Swagger alineados en Node.js · Intermedio · 90 min
-
-> **Problema real:** El archivo YAML escrito a mano en el repositorio indica que `POST /orders` devuelve `422 Unprocessable Entity`, mientras el middleware Zod real responde `400 Bad Request`, rompiendo la lógica de errores del frontend.
-
-> **Modelo mental:** Un contrato OpenAPI desincronizado es peor que no tener documentación porque genera falsa confianza. Genera el esquema automáticamente desde tus schemas Zod/NestJS o valida las respuestas reales contra el esquema dentro de tu suite de tests.
-
-<details>
-<summary>Capa 1: Versión esencial — Contrato OpenAPI estructurado</summary>
-
-```js
-// spec.mjs
-const spec = {
-  openapi: '3.1.0',
-  info: { title: 'Orders API', version: '1.0.0' },
-  paths: {
-    '/orders': {
-      post: {
-        responses: {
-          201: { description: 'Created' },
-          400: { description: 'Bad Request' },
-        },
-      },
-    },
-  },
+// context.mjs
+const contexts = {
+  orders: { owns: ['Order'], publishes: ['OrderCreated'], consumes: ['StockReserved'] },
+  billing: { owns: ['Payment'], publishes: ['PaymentCaptured'], consumes: ['OrderCreated'] },
 };
-console.log(spec.paths['/orders'].post.responses['201'].description);
-```
 
-En NestJS usa `@nestjs/swagger` con plugin CLI habilitado; en Express/Fastify usa `@asteasolutions/zod-to-openapi` o `fastify-type-provider-zod` para que el mismo esquema Zod que valida en runtime genere OpenAPI.
+function canOwn(context, entity) {
+  return contexts[context]?.owns.includes(entity) ?? false;
+}
+
+console.log(canOwn('orders', 'Order'));   // true
+console.log(canOwn('billing', 'Order'));  // false
+```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Generación de SDK cliente</summary>
+<summary>Capa 2: Profundización profesional — Anti-Corruption Layer (ACL) en TypeScript</summary>
 
-Publica `/openapi.json` en entornos de integración para generar automáticamente tipos TypeScript y clientes HTTP tipados hacia tus servicios consumidores o frontends (`openapi-typescript`), reduciendo errores manuales de escritura.
+Cuando tu contexto `orders` consume eventos o APIs de otro contexto o de un ERP externo con nombres crípticos, tradúcelos inmediatamente en la frontera (`adapters/erp-mapper.ts`) a tipos propios de `orders`. De ese modo un cambio del modelo ajeno solo afecta al traductor, nunca al núcleo de dominio.
 
 </details>
 
-> **Trampa común:** Mantener manualmente un `swagger.yaml` separado del código en lugar de derivarlo de los DTOs/schemas reales o verificarlo automáticamente con tests HTTP.
+> **Trampa común:** Crear microservicios por capas técnicas (BFF, servicio CRUD genérico de tabla) o compartir un mismo paquete npm con modelos ORM acoplados entre todos los repos.
 
 #### Glosario del tema
 
-- **Single Source of Truth**: derivar la especificación OpenAPI directamente desde los esquemas runtime (Zod / `@nestjs/swagger`) para evitar divergencias.
-- **OpenAPI 3.1**: versión actual compatible con JSON Schema completo para describir endpoints, esquemas y errores.
+- **Bounded Context**: frontera lógica donde un modelo de dominio tiene lenguaje ubicuo y reglas consistentes sin ambigüedad.
+- **Anti-Corruption Layer (ACL)**: capa adaptadora que aísla tu dominio del modelo conceptual externo.
 
 #### Ejercicio verificable
 
-¿Qué ventaja clave aporta `@asteasolutions/zod-to-openapi` (o el plugin de `@nestjs/swagger`) frente a editar un YAML a mano?
+¿Por qué el término `Cliente` tiene atributos distintos en el contexto `Catalog/Checkout` frente al contexto `Support`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Unifica validación en runtime, tipos TypeScript estáticos y documentación OpenAPI a partir de una única definición; si añades un campo obligatorio al esquema, cambian automáticamente los tres a la vez.
+Checkout necesita dirección de envío, límite de crédito e historial de carrito; Soporte necesita tickets abiertos y nivel SLA. Tratar de fusionarlos en una sola entidad gigante `Customer` acopla innecesariamente dos dominios con ritmos de cambio independientes.
+
+</details>
+
+---
+
+### Tema 2: Patrón Outbox y consistencia eventual en Node.js · Avanzado · 150 min
+
+> **Problema real:** Tu controlador Prisma/PostgreSQL guarda la orden y justo al hacer `await kafkaProducer.send(...)` falla la red: la base de datos hizo commit, pero ningún consumidor recibió el evento `OrderCreated`.
+
+> **Modelo mental:** Como no existe transacción atómica sencilla entre PostgreSQL y Kafka/RabbitMQ, anota el evento en una tabla `outbox_events` **dentro de la misma transacción SQL local**. Después un relay o **Debezium (CDC)** lee la tabla outbox y publica al broker con reintentos seguros.
+
+<details>
+<summary>Capa 1: Versión esencial — Transacción local + Relay en Node</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m1` · Archivo/entorno `outbox.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m1` · Ejecución: `node outbox.mjs`.
+
+```js
+// outbox.mjs
+const db = { orders: [], outbox: [], published: [] };
+
+function createOrder(order) {
+  // Simula transacción única PostgreSQL (prisma.$transaction)
+  db.orders.push(order);
+  db.outbox.push({ id: `evt-${order.id}`, type: 'OrderCreated', payload: order, published: false });
+}
+
+function relay() {
+  for (const evt of db.outbox.filter(e => !e.published)) {
+    db.published.push(evt);
+    evt.published = true;
+  }
+}
+
+createOrder({ id: 'o1' });
+console.log('pending:', db.outbox.filter(e => !e.published).length);
+relay();
+console.log('published:', db.published.length, 'flag:', db.outbox[0].published);
+```
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Poller `SKIP LOCKED` vs Debezium e Inbox</summary>
+
+- **Relay en worker**: si corres 3 workers Node haciendo polling, usa `SELECT ... FOR UPDATE SKIP LOCKED LIMIT 50` para que nunca dos workers publiquen simultáneamente la misma fila.
+- **Debezium CDC**: lee el Write-Ahead Log de Postgres con latencia mínima sin recargar la tabla con `SELECT` repetidos.
+- En consumidores, guarda `eventId` en una tabla `inbox` (`PRIMARY KEY`) porque Outbox puede entregar el mismo evento más de una vez (at-least-once).
+
+</details>
+
+> **Trampa común:** Abrir `prisma.$transaction(...)` e invocar `await producer.send(...)` dentro del callback esperando que un fallo de red deshaga el broker o bloqueando la conexión PostgreSQL mientras Kafka responde.
+
+#### Glosario del tema
+
+- **Dual Write**: escritura independiente en BD y broker fuera de una frontera atómica única, propensa a pérdidas o mensajes fantasma.
+- **Relay / CDC**: componente encargado de leer eventos pendientes confirmados en `outbox` y emitirlos al broker de mensajería.
+
+#### Ejercicio verificable
+
+¿Por qué un consumidor Node que lee eventos provenientes de un Outbox + Kafka debe ser obligatoriamente idempotente?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque si el worker relay publica el evento a Kafka y cae milisegundos antes de marcar `published = true` en PostgreSQL, al reiniciar volverá a enviarlo; el patrón Outbox garantiza *al menos una entrega*, por lo que la deduplicación en destino (`inbox` por `eventId`) es obligatoria.
+
+</details>
+
+---
+
+### Tema 3: Sagas y compensaciones idempotentes · Avanzado · 120 min
+
+> **Problema real:** Un checkout reserva stock en `inventory`, falla el cobro en `payments`, y al ejecutar una compensación mal diseñada o reintentada dos veces devuelve +2 unidades al stock por error o deja el stock retenido para siempre.
+
+> **Modelo mental:** Una **Saga** reemplaza el imposible bloqueo ACID global distribuido por una secuencia de transacciones locales: si el paso 2 (`charge`) falla, se disparan acciones **compensatorias explícitas e idempotentes** para revertir semánticamente el paso 1 (`releaseStock`), guardando estado persistente por `sagaId`.
+
+<details>
+<summary>Capa 1: Versión esencial — Flujo de compensación y coreografía vs orquestación</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m1` · Archivo/entorno `saga.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m1` · Ejecución: `node saga.mjs`.
+
+```js
+// saga.mjs
+const log = [];
+async function runCheckoutSaga() {
+  log.push('1.reserve-stock:ok');
+  log.push('2.charge-payment:fail');
+  log.push('3.compensate-release-stock:ok');
+  return { completed: false, log };
+}
+console.log(await runCheckoutSaga());
+```
+
+- **Coreografía (eventos)**: cada servicio escucha eventos y reacciona. Desacoplada en flujos pequeños (2–3 servicios), difícil de rastrear si crece a 8 pasos.
+- **Orquestación (estado central, ej. Temporal / BullMQ / máquina de estados)**: un coordinador invoca comandos y decide compensaciones. Clara en flujos complejos con timeouts y auditoría.
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Pivot Transaction e idempotencia</summary>
+
+En toda saga distingue: pasos **compensables** (pueden revertirse: reservar inventario), una **transacción pivote** (punto de no retorno o éxito crítico) y pasos **retriables** después del pivote (enviar email, emitir factura: nunca fallan lógicamente, solo se reintentan hasta completar). Toda compensación recibe `idempotencyKey` (`sagaId + step`) para tolerar entregas duplicadas sin devolver stock dos veces.
+
+</details>
+
+> **Trampa común:** Intentar coordinar múltiples microservicios REST usando un bloque `try/catch` en memoria sin persistir el progreso de la saga: si el proceso Node se reinicia entre pasos, nadie recuerda qué compensar.
+
+#### Glosario del tema
+
+- **Saga**: secuencia de transacciones locales coordinadas por eventos o un orquestador donde cada paso antes del pivote tiene una acción compensatoria semántica.
+- **Idempotency Key**: identificador único enviado por el cliente/orquestador para asegurar que múltiples reintentos producen exactamente un único cambio de estado.
+
+#### Ejercicio verificable
+
+¿Por qué una acción compensatoria como "reembolsar cargo" no es un rollback SQL mágico sino una nueva operación de negocio?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Porque entre el paso 1 y el fallo del paso 2 ya se hicieron commit locales visibles por otros usuarios (y posiblemente cobros externos). La compensación ejecuta una transacción nueva de contrapartida (`refund` / `release`) respetando auditoría e idempotencia.
+
+</details>
+
+---
+
+### Tema 4: Anti-patrones y diagnóstico del monolito distribuido · Avanzado · 120 min
+
+> **Problema real:** Tras un año construyendo 14 microservicios Node, el equipo despliega más lento que antes del desglose, cualquier caída menor tumban tres APIs en cadena y el MTTR pasó de 15 minutos a 3 horas.
+
+> **Modelo mental:** Si despliegas microservicios separados pero siguen unidos en **datos compartidos**, **cadenas síncronas largas** (`A -> B -> C -> D`) o **lanzamientos sincronizados**, sufres toda la complejidad distribuida con cero autonomía real. Detecta estos síntomas con métricas objetivas.
+
+<details>
+<summary>Capa 1: Versión esencial — Detector de code smells arquitectónicos</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m1` · Archivo/entorno `anti.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m1` · Ejecución: `node anti.mjs`.
+
+```js
+// anti.mjs
+function detectArchitectureSmells(metrics) {
+  const smells = [];
+  if (metrics.sharedDb) smells.push('shared-db');
+  if (metrics.syncChain > 3) smells.push('chatty-sync-chain');
+  if (metrics.coordinatedDeploys) smells.push('lockstep-deploy');
+  return smells;
+}
+
+console.log(detectArchitectureSmells({ sharedDb: true, syncChain: 5, coordinatedDeploys: true }));
+```
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Plan de remediación pragmático</summary>
+
+- Ante **lockstep deploys** constantes entre dos servicios pequeños acoplados: no temas **volver a fusionarlos** en un único servicio modular si su límite estaba mal trazado.
+- Ante **cadenas síncronas profundas**: rompe dependencias de lectura proyectando réplicas locales vía eventos o mueve efectos secundarios a colas asíncronas.
+
+</details>
+
+> **Trampa común:** Fragmentar entidades muy acopladas en servicios diminutos ("nanoservicios") midiendo el éxito arquitectónico por "número de repositorios" en lugar de tiempo de entrega e independencia de equipo.
+
+#### Glosario del tema
+
+- **Lockstep Deploy**: síntoma donde dos o más microservicios deben desplegarse obligatoriamente juntos porque comparten esquema o contratos frágiles.
+- **Chatty Sync Chain**: cadena larga de llamadas HTTP síncronas entre servicios donde las probabilidades de fallo y latencia p99 se multiplican en cascada.
+
+#### Ejercicio verificable
+
+Si un cambio de regla fiscal obliga siempre a abrir PRs coordinadas en `service-a` y `service-b`, ¿qué te está diciendo la arquitectura?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Que el límite entre `service-a` y `service-b` divide por la mitad una única capacidad de negocio cohesiva (mal Bounded Context): conviene consolidarlos o redefinir la frontera de responsabilidad.
+
+</details>
+
+---
+
+### Tema 5: Strangler Fig y métricas DORA · Avanzado · 120 min
+
+> **Problema real:** El equipo declara "completada la migración a microservicios" tras nueve meses, pero nadie midió línea base previa y en producción los incidentes tardan el triple en resolverse.
+
+> **Modelo mental:** Migrar incrementalmente con **Strangler Fig** exige un tablero antes-y-después basado en las **4 métricas DORA**: frecuencia de despliegue, tiempo de cambio (lead time), tasa de fallo por cambio y tiempo medio de recuperación (MTTR).
+
+<details>
+<summary>Capa 1: Versión esencial — Routing progresivo y tablero DORA</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m1` · Archivo/entorno `strangler.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/microservicios/m1` · Ejecución: `node strangler.mjs`.
+
+```js
+// strangler.mjs
+function route(capability, migrated) {
+  return migrated.has(capability) ? 'new-service' : 'legacy-monolith';
+}
+
+const migrated = new Set(['catalog']);
+console.log(route('catalog', migrated), route('orders', migrated));
+
+const doraBaseline = {
+  deploymentFrequency: 'daily',
+  leadTimeForChangesHours: 12,
+  changeFailureRate: 0.08,
+  mttrMinutes: 25,
+};
+console.log(doraBaseline);
+```
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Operar el retiro definitivo</summary>
+
+Un Strangler Fig incompleto deja el 80% migrado y el 20% viejo encendido eternamente doblando costes de mantenimiento. Define desde el día 1 la fecha y criterio de **retiro total (decommission)** de cada módulo legado en cuanto las métricas DORA y de negocio estabilicen al 100% en el nuevo servicio.
+
+</details>
+
+> **Trampa común:** Migrar capacidades nuevas y nunca apagar las rutas legadas antiguas, duplicando bases de datos, monitoreo y deuda operativa.
+
+#### Glosario del tema
+
+- **Métricas DORA**: cuatro indicadores empíricos (Deployment Frequency, Lead Time for Changes, Change Failure Rate, MTTR) que miden el desempeño real de entrega de software.
+- **MTTR (Mean Time To Restore)**: tiempo medio desde que se detecta un incidente en producción hasta restaurar el servicio sano.
+
+#### Ejercicio verificable
+
+Si al migrar a microservicios sube tu frecuencia de despliegue pero tu `Change Failure Rate` se dispara del 5% al 35%, ¿qué falla normalmente?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Faltan pruebas de contrato entre servicios, validaciones en frontera o rollouts progresivos/canary con reversión rápida; desplegar rápido sin barreras de calidad solo entrega fallos más deprisa.
+
+</details>
+
+---
+
+### Tema 6: ADRs y Fitness Functions en CI · Intermedio · 90 min
+
+> **Problema real:** Un arquitecto deja el equipo; meses después los nuevos integrantes pierden semanas debatiendo de nuevo por qué se eligió PostgreSQL + Kafka, o introducen imports prohibidos entre carpetas de dominio sin que el CI avise.
+
+> **Modelo mental:** Los **ADRs (Architecture Decision Records)** preservan la memoria del *porqué* detrás de decisiones caras de revertir (contexto, alternativas, consecuencias), mientras que las **Fitness Functions** (`dependency-cruiser` en Node, tests de tamaño de bundle o queries máximas) hacen cumplir las reglas arquitectónicas automáticamente en cada build.
+
+<details>
+<summary>Capa 1: Versión esencial — ADR conciso y fitness check ejecutable</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m1` · Archivo/entorno `adr-and-fitness.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/microservicios/m1` · Ejecución: `node adr-and-fitness.mjs`.
+
+```js
+// adr-and-fitness.mjs
+const adr001 = {
+  id: 'ADR-001',
+  status: 'Accepted',
+  decision: 'Usar PostgreSQL + Outbox + Kafka para órdenes',
+  tradeOffs: ['Consistencia eventual en consumidores', 'Mayor observabilidad operativa requerida'],
+};
+
+function verifyNoSharedDb(services) {
+  return services.every(s => s.dbOwner === s.service);
+}
+
+console.log(adr001.status);
+console.log('ownership-ok:', verifyNoSharedDb([
+  { service: 'orders', dbOwner: 'orders' },
+  { service: 'billing', dbOwner: 'billing' },
+]));
+```
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — `dependency-cruiser` en TypeScript/Node</summary>
+
+En ecosistemas Node/TypeScript, configura **`dependency-cruiser`** (`.dependency-cruiser.cjs`) dentro de `npm test` para prohibir dependencias circulares e impedir que `src/domain/**` importe `prisma`, `express`, `nestjs` o módulos internos de otro dominio. Los ADRs documentan decisiones *inmutables* (si cambias de rumbo escribes `ADR-008` que *supersede* al `ADR-001` sin borrar la historia).
+
+</details>
+
+> **Trampa común:** Escribir ADRs sin enumerar consecuencias negativas ni alternativas descartadas, o dejar reglas arquitectónicas sin automatización en pipeline CI.
+
+#### Glosario del tema
+
+- **ADR (Architecture Decision Record)**: documento breve versionado en Git (`docs/adr/0001-*.md`) que captura contexto, decisión, alternativas y consecuencias.
+- **Fitness Function**: prueba automatizada que evalúa objetivamente si el sistema mantiene una propiedad arquitectónica clave (dependencias, latencia p95, tamaño).
+
+#### Ejercicio verificable
+
+¿Qué herramienta equivalente a ArchUnit permite bloquear en CI que `domain/` importe `express` o cree ciclos en proyectos TypeScript/Node?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+**`dependency-cruiser`** (o `eslint-plugin-boundaries`): se ejecuta en segundos en CI y rompe el build si cualquier import viola las fronteras configuradas entre capas o módulos.
 
 </details>
 
@@ -342,4 +368,6 @@ Unifica validación en runtime, tipos TypeScript estáticos y documentación Ope
 
 ## Cierre del módulo
 
-Un microservicio Node.js sólido combina un flujo limpio de routing/middlewares (o módulos/guards/interceptors en NestJS), validación runtime estricta con Zod o `class-validator`, proyección segura a DTOs de respuesta y contratos OpenAPI derivados de una única fuente de verdad.
+La arquitectura madura en Node.js prioriza fronteras de negocio sobre modas técnicas: Bounded Contexts autónomos, consistencia fiable mediante Outbox e Inbox idempotente, Sagas con compensaciones seguras, vigilancia temprana contra monolitos distribuidos, migración incremental medida con métricas DORA y gobernanza viva basada en ADRs + fitness functions.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Criterio arquitectónico aplicado al stack Node* en `~/labs/microservicios/m1`. En el [Módulo 2: Spring · Web y datos](/curso/microservicios/2) tomarás exactamente esta base para construir **Ruta Spring · Spring Web, datos y migraciones**.

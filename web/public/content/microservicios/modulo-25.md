@@ -9,6 +9,8 @@ Escalar un microservicio Node.js exige identificar primero con datos dónde est�
 - Identificar y corregir **Memory Leaks** habituales en Node.js (mapas globales sin límite, listeners sin limpiar, closures retenidas).
 - Escalar horizontalmente sin estado en memoria local, aprovechar los núcleos del host y suavizar picos de tráfico con colas (**Load Leveling + Backpressure**).
 
+> **De dónde venimos:** En el [Módulo 24: Node · Docker/K8s/CI Node](/curso/microservicios/24) cerraste *Pipeline y despliegue operativo para microservicios Node*. Ahora abres `~/labs/microservicios/m25` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Performance y escalabilidad en Node**.
+
 ## Aprende construyendo
 
 ### Tema 1: Capas de caché e invalidación consciente · Intermedio · 120 min
@@ -19,6 +21,9 @@ Escalar un microservicio Node.js exige identificar primero con datos dónde est�
 
 <details>
 <summary>Capa 1: Versión esencial — Patrón Cache-Aside con TTL en Node</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m25` · Archivo/entorno `cache.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m25` tras completar la preparación inicial del capítulo · Ejecución: `node cache.mjs`.
 
 ```js
 // cache.mjs
@@ -78,6 +83,9 @@ Porque crecerá indefinidamente con cada producto consultado hasta llenar la RAM
 <details>
 <summary>Capa 1: Versión esencial — Medir duración precisa y monitorizar Event Loop</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m25` · Archivo/entorno `prof.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m25` · Ejecución: `node prof.mjs`.
+
 ```js
 // prof.mjs
 import { performance, monitorEventLoopDelay } from 'node:perf_hooks';
@@ -131,6 +139,9 @@ Todos los 50 clientes quedan congelados al menos ~800 ms adicionales aunque sus 
 
 <details>
 <summary>Capa 1: Versión esencial — Patrón típico de retención frente a LRU acotado</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m25` · Archivo/entorno `leak-vs-bounded.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m25` · Ejecución: `node leak-vs-bounded.mjs`.
 
 ```js
 // leak-vs-bounded.mjs
@@ -189,6 +200,9 @@ Un único snapshot solo muestra memoria en uso legítimo en ese instante (caché
 <details>
 <summary>Capa 1: Versión esencial — Cola amortiguadora de picos (Load Leveling)</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m25` · Archivo/entorno `load-leveling.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m25` · Ejecución: `node load-leveling.mjs`.
+
 ```js
 // load-leveling.mjs
 const bufferQueue = [];
@@ -242,3 +256,5 @@ Porque las conexiones concurrentes y escrituras masivas en PostgreSQL escalan ma
 ## Cierre del módulo
 
 Rendimiento y escalabilidad en Node.js significan medir antes de optimizar: cachés acotados con TTL e invalidación en Redis, vigilancia constante del Event Loop (`perf_hooks` + offloading a Workers cuando toca CPU), prevención de memory leaks comparando snapshots, streams seguros con `pipeline()` y load leveling frente a picos repentinos.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Performance basada en evidencia* en `~/labs/microservicios/m25`. En el [Módulo 26: Spring · Gobernanza y FinOps](/curso/microservicios/26) tomarás exactamente esta base para construir **Ruta Spring · Gobernanza, FinOps y organización**.

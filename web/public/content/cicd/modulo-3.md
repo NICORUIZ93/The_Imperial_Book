@@ -1,42 +1,48 @@
-# Módulo 3: QA Automation — Postman, Newman y Jenkins
+# Módulo 3: Pruebas automatizadas de API y pipelines en Jenkins
+
+> **Tu punto de partida real:** Ya automatizas workflows en la nube con GitHub Actions y GitLab CI. Sin embargo, muchos entornos corporativos on-premise siguen operando con **Jenkins**, y probar que tu API compila no basta si sus endpoints devuelven datos corruptos. Aquí aprendes a escribir pruebas de contrato API con **Postman y Newman CLI**, construir un **Jenkinsfile declarativo** reproducible en Docker y blindar el código de salida con reportes **JUnit**.
+
+> **De dónde venimos:** En el [Módulo 2: Actions y GitLab CI](/curso/cicd/2) cerraste *Arquitectura DRY de workflows reutilizables, DAG en GitLab CI y filtros de monorepo*. Ahora abres `~/labs/cicd/m3` dentro del proyecto **Pipeline de la API** para dar el siguiente paso lógico: **Pruebas automatizadas de API y pipelines en Jenkins**.
 
 ## Aprende construyendo
 
-Cada Tema parte de una carpeta vacía y se verifica con comandos reales, no solo describiendo la interfaz gráfica de las herramientas.
-
-
-### Tema 1: Postman y Newman — tu primera colección contra una API real · Avanzado · 40 min
+### Tema 1: Pruebas de contrato API con colecciones Postman y Newman CLI · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Escribir una colección Postman (formato Collection v2.1) con peticiones y aserciones sobre una API local real.
-- Ejecutar la colección de forma automatizada y sin interfaz gráfica desde la terminal usando `newman run`.
+- exportar una colección Postman (`*.postman_collection.json`) junto a su archivo de entorno (`*.postman_environment.json`) con aserciones JavaScript (`pm.test`, `pm.expect`);
+- ejecutar la colección de forma desatendida desde la terminal y CI mediante **Newman CLI**;
+- validar no solo el código HTTP (`200`/`201`), sino también la estructura JSON, tipos de datos y tiempos de respuesta.
 
-> **Problema real:** Un equipo probaba sus endpoints manualmente haciendo clic en la interfaz de Postman antes de cada release; cuando alguien olvidó correr una carpeta completa tras un refactor de rutas, la app móvil rompió en producción con `404` en `/health`.
+> **Antes de seguir:** Pulsar "Send" manualmente en la interfaz gráfica de Postman sirve para explorar un endpoint una vez, pero no escala antes de cada despliegue; **Newman** es el motor oficial en línea de comandos que corre exactamente esa misma colección dentro de cualquier pipeline.
 
-> **Modelo mental:** Postman diseña el contrato ejecutable en JSON (`collection.json` + `environment.json`), y Newman lo convierte en un comando determinista de terminal con código de salida `0` o `1` listo para integrarse en cualquier servidor de CI.
+> **Problema real:** Un cambio menor en el backend renombra el campo `precioTotal` a `total` manteniendo el código HTTP `200 OK`. Todos los tests unitarios aislados que usaban mocks pasan en verde, el despliegue avanza y la aplicación móvil falla en producción al no encontrar `precioTotal` en el JSON real.
 
-#### CÓMO FUNCIONA
+> **Modelo mental:** Una colección Postman ejecutada con **Newman** es un **cliente automatizado de control de calidad**:
+> 1. Lanza peticiones HTTP reales contra tu servidor recién arrancado (por ejemplo `http://127.0.0.1:3000`, usando IP explícita para evitar ambigüedades IPv4/IPv6 de `localhost`).
+> 2. En la pestaña *Tests* (Scripts `pm.test`), verifica contratos reales: *"¿el status es 201?, ¿el JSON contiene `id` numérico y `estado === 'creado'`?, ¿respondió en menos de 300 ms?"*.
+> 3. Si **una sola aserción** falla, Newman sale con **código `1`**, deteniendo inmediatamente el pipeline.
+
+#### Cómo funciona
+
 ```mermaid
 flowchart LR
-    C["collection.json\n(peticiones)"] --> N["newman run"]
-    E["environment.json\n(baseUrl)"] --> N
-    N --> S["Servidor real"]
-    S --> N
-    N --> R["Resultado: CLI + código de salida"]
+  API["API levantada en CI (http://127.0.0.1:3000)"] <-->|"Peticiones HTTP reales"| Newman["newman run coleccion.json -e env.json"]
+  Newman -->|"Ejecuta pm.test(...) sobre JSON"| Gate{"¿Todas las aserciones OK?"}
+  Gate -->|"Sí"| Zero["Exit 0 + Reporte JUnit XML"]
+  Gate -->|"No"| Fail["Exit 1 -> Pipeline FAILURE"]
 ```
 
-1. `npx newman run collection.json -e environment.json` combina las peticiones y aserciones `pm.test` de la colección con variables de entorno como `{{baseUrl}}`.
-2. Newman envía las solicitudes HTTP reales (por ejemplo `GET /health`) contra el servidor en ejecución (`server.js`) y comprueba el código `200` y el JSON de respuesta.
-3. El CLI imprime el resumen y termina con código `0` si todo pasa o distinto de cero ante un fallo o variable sin resolver, bloqueando despliegues rotos en CI sin depender de pruebas manuales.
+1. **Variables de entorno explícitas (`-e`):** Nunca grabes `http://localhost:3000` fijo dentro de la colección; usa `{{baseUrl}}` alimentado por `env.json` o `--env-var "baseUrl=http://127.0.0.1:3000"`.
+2. **Validar cuerpo y esquema, no solo status:** Un `201 Created` con cuerpo vacío o campos faltantes es un bug; afirma tipos y valores esperados con `pm.response.json()`.
+3. **Reportes exportables (`-r cli,junit`):** Genera XML estándar JUnit (`--reporter-junit-export reporte.xml`) para que Jenkins o GitHub muestren qué petición exacta falló y por qué.
 
 #### Glosario del tema
-- **Collection v2.1**: Esquema JSON estándar en el que Postman serializa carpetas, peticiones HTTP, variables y scripts de prueba.
-- **Environment (`environment.json`)**: Archivo de variables dependientes del entorno (como `baseUrl`) para ejecutar la misma colección en local, staging o QA.
-- **Newman**: Ejecutor oficial en CLI de colecciones Postman diseñado para automatización en pipelines sin interfaz gráfica.
+- **Newman CLI:** Ejecutor oficial de línea de comandos para colecciones Postman que permite correr pruebas de API automatizadas dentro de pipelines CI/CD.
+- **Prueba de contrato HTTP:** Verificación automatizada sobre una API en ejecución que comprueba códigos de estado, cabeceras, latencia y estructura exacta del cuerpo JSON/XML.
 
 </details>
 
@@ -45,254 +51,121 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m3` · Archivo/entorno `env.json` · Estado previo: arrancas limpio en `~/labs/cicd/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p ~/cicd-lab-m3/newman-demo && cd ~/cicd-lab-m3/newman-demo`.
+
+Crea una mini-API HTTP local en Node.js (sin dependencias externas), escribe una colección Postman real con dos aserciones (`pm.test` sobre status y JSON) y ejecútala usando Newman en Docker (o local) generando reporte JUnit:
+
 ```bash
-mkdir -p academia-devops/src/modulo16/postman-newman
-cd academia-devops/src/modulo16/postman-newman
-```
-
-Crea el archivo `server.js`:
-
-```js
-const http = require('node:http');
-http.createServer((req, res) => {
-  if (req.method === 'GET' && req.url === '/health') {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ status: 'ok' }));
+mkdir -p ~/cicd-lab-m3/newman-demo && cd ~/cicd-lab-m3/newman-demo
+cat <<'EOF' > server.mjs
+import http from 'node:http';
+const server = http.createServer((req, res) => {
+  if (req.url === '/api/pedidos' && req.method === 'POST') {
+    res.writeHead(201, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ id: 42, estado: 'creado', moneda: 'EUR' }));
     return;
   }
   res.writeHead(404); res.end();
-}).listen(4000, () => console.log('servidor de pruebas en :4000'));
-```
+});
+server.listen(13000, '127.0.0.1', () => console.log('API lista en 127.0.0.1:13000'));
+EOF
 
-```bash
-node server.js &
-sleep 1
-```
-
-Crea el archivo `environment.json`:
-
-```json
+cat <<'EOF' > coleccion.json
 {
-  "name": "local",
-  "values": [
-    { "key": "baseUrl", "value": "http://127.0.0.1:4000", "enabled": true }
-  ]
-}
-```
-
-Crea el archivo `collection.json`:
-
-```json
-{
-  "info": { "name": "RutaFlow API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "info": {
+    "name": "Contrato Pedidos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
   "item": [
     {
-      "name": "Salud del servicio",
-      "request": { "method": "GET", "url": "{{baseUrl}}/health" },
-      "event": [{
-        "listen": "test",
-        "script": { "exec": [
-          "pm.test('responde 200', () => pm.response.to.have.status(200));",
-          "pm.test('status es ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
-        ] }
-      }]
+      "name": "Crear pedido devuelve 201 y JSON valido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status HTTP es 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Cuerpo JSON tiene estado creado e id numerico', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.be.a('number');",
+              "  pm.expect(body.estado).to.eql('creado');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/pedidos"
+      }
     }
   ]
 }
+EOF
+
+node server.mjs &
+API_PID=$!
+sleep 1
+npx --yes newman run coleccion.json --env-var "baseUrl=http://127.0.0.1:13000" -r cli,junit --reporter-junit-export junit-api.xml
+EXIT_NEWMAN=$?
+kill $API_PID 2>/dev/null || true
+echo "Newman exit code: $EXIT_NEWMAN"
+head -n 8 junit-api.xml
 ```
 
-```bash
-npx newman run collection.json -e environment.json
-```
+> **Salida esperada:** Newman ejecuta las 2 aserciones en verde (`0` fallos), devuelve `Newman exit code: 0` y genera `junit-api.xml`. Si cambias `'creado'` por `'fallo'`, el código de salida pasa a `1`.
 
-> **Trampa común:** Guardar `http://localhost:4000` directamente en la URL de la colección en lugar de `{{baseUrl}}`, impidiendo reutilizar las mismas pruebas contra un entorno de staging o un puerto dinámico en CI.
+> **Trampa común:** Canalizar la salida de Newman a otro comando (`newman run ... | tee log.txt`) en un shell sin `set -o pipefail`: el comando final `tee` siempre devuelve `0`, enmascarando el código de error `1` de Newman y dejando pasar builds rotos.
+
+> **Si algo falla:**
+> - **Error `ECONNREFUSED ::1:13000` al usar `localhost`:** Algunos sistemas resuelven `localhost` a IPv6 `::1` mientras el servidor escucha solo en IPv4 `127.0.0.1`; usa siempre explícitamente `127.0.0.1` en ambientes de prueba.
+
+> **Dudas frecuentes:**
+> - *¿Existe una alternativa abierta orientada a Git frente a la nube de Postman?* Sí: **Bruno** guarda colecciones directamente en archivos `.bru` planos legibles en Git y cuenta con `bru run` siguiendo exactamente el mismo contrato de aserciones y códigos de salida en CI.
 
 #### Ejercicio verificable 1
-Si ejecutas `npx newman run collection.json` olvidando el flag `-e environment.json` cuando la petición apunta a `{{baseUrl}}/health`, ¿qué ocurre?
+Si ejecutas `newman run coleccion.json | tee salida.log` en un script Bash estándar sin `set -o pipefail` y falla una aserción de Postman, ¿qué código de salida recibe Jenkins o GitHub Actions al finalizar esa línea?
 
-**Respuesta esperada:** La variable `{{baseUrl}}` queda sin resolver, la petición HTTP falla por URL inválida (o error de conexión) y Newman termina con código de salida distinto de cero reportando el fallo en la iteración.
-
+**Respuesta esperada:** 0
 </details>
 
-### Tema 2: Scripts y assertions — pruebas automatizadas sobre datos reales · Avanzado · 40 min
+### Tema 2: Jenkins Declarative Pipeline: `Jenkinsfile`, `stages` y agente Docker · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Escribir aserciones en Postman/Newman que validen tanto el código de estado HTTP como los campos y valores del cuerpo JSON.
-- Detectar errores sutiles en scripts de test que provocan falsos positivos (tests que pasan sin haber validado el contrato real).
+- levantar una instancia de **Jenkins** local reproducible con Docker para probar pipelines reales;
+- distinguir el **Pipeline Declarativo** moderno (`pipeline { agent ... stages { ... } }`) guardado en un `Jenkinsfile` en Git frente a trabajos configurados a mano por clic en la web;
+- validar la sintaxis de un `Jenkinsfile` contra el linter oficial de Jenkins antes de ejecutar un build.
 
-> **Problema real:** Una prueba de API solo verificaba `pm.response.to.have.status(200)` o contenía una aserción asíncrona mal escrita fuera de `pm.test`; el servidor empezó a devolver `estado: "error"` dentro de un JSON con código `200`/`201`, y la suite siguió marcando verde durante días.
+> **Antes de seguir:** Configurar trabajos de Jenkins rellenando formularios en la interfaz web impide revisar cambios en Pull Requests y se pierde si falla el servidor; la regla profesional es **Pipeline as Code** con un archivo `Jenkinsfile` en la raíz del repositorio.
 
-> **Modelo mental:** El código de estado HTTP solo confirma que el transporte respondió; una aserción de contrato debe inspeccionar el esquema y valores exactos del JSON de respuesta dentro de `pm.test(...)` síncrono para que cualquier desviación aborte el build.
+> **Problema real:** Un equipo mantiene trabajos *Freestyle* en Jenkins configurados con veinte clics en la interfaz gráfica. Al actualizar un parámetro, un build se rompe y nadie tiene historial de quién cambió qué casilla ayer. Peor aún, corren comandos `npm` y `python` directamente en el nodo maestro de Jenkins creando conflictos de versiones entre proyectos.
 
-#### Glosario del tema
-- **Assertion (`pm.test` / `pm.expect`)**: Comprobación declarativa ejecutada tras recibir la respuesta HTTP que falla explícitamente si el dato real difiere del esperado.
-- **Falso positivo**: Caso de prueba que termina en verde pese a existir un bug en el sistema bajo prueba (por ejemplo, asertar solo el status code o ignorar excepciones).
-- **Payload de respuesta**: Cuerpo JSON devuelto por la API cuya estructura y semántica forman parte del contrato con el cliente.
+> **Modelo mental:** Un **`Jenkinsfile` declarativo** es el plano completo de construcción que viaja junto al código fuente en Git:
+> - **`agent`** indica dónde corre (idealmente un contenedor efímero limpio como `agent { docker { image 'node:22-alpine' } }`, no el servidor principal de Jenkins).
+> - **`stages`** agrupa cada fase visible en el tablero (`Lint`, `Test`, `API Contract`, `Package`).
+> - **`post`** define qué limpiar o reportar al final (`always`, `failure`, `success`) sin importar en qué stage abortó.
 
-</details>
+#### Cómo funciona
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-Crea el archivo `server.js`:
-
-```js
-const http = require('node:http');
-http.createServer((req, res) => {
-  if (req.method === 'GET' && req.url === '/health') {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ status: 'ok' })); return;
-  }
-  if (req.method === 'POST' && req.url === '/envios') {
-    let body = '';
-    req.on('data', c => body += c);
-    req.on('end', () => {
-      const entrada = JSON.parse(body);
-      res.writeHead(201, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ id: 'env-1', guia: entrada.guia, estado: 'creado' }));
-    });
-    return;
-  }
-  res.writeHead(404); res.end();
-}).listen(4000, () => console.log('servidor de pruebas en :4000'));
-```
-
-```bash
-node server.js &
-sleep 1
-```
-
-```bash
-node -e '
-const fs = require("fs");
-const d = JSON.parse(fs.readFileSync("collection.json", "utf8"));
-d.item.push({
-  name: "Crear envio",
-  request: {
-    method: "POST",
-    header: [{ key: "content-type", value: "application/json" }],
-    url: "{{baseUrl}}/envios",
-    body: { mode: "raw", raw: JSON.stringify({ guia: "RF-4471" }) }
-  },
-  event: [{
-    listen: "test",
-    script: { exec: [
-      "pm.test(\"responde 201\", () => pm.response.to.have.status(201));",
-      "const cuerpo = pm.response.json();",
-      "pm.test(\"la guia coincide con la enviada\", () => pm.expect(cuerpo.guia).to.eql(\"RF-4471\"));",
-      "pm.test(\"el estado inicial es creado\", () => pm.expect(cuerpo.estado).to.eql(\"creado\"));"
-    ] }
-  }]
-});
-fs.writeFileSync("collection.json", JSON.stringify(d, null, 2));
-'
-npx newman run collection.json -e environment.json
-```
-
-> **Trampa común:** Usar `pm.expect(cuerpo.estado).to.equal` sin invocarlo con `("creado")`, o escribir `const cuerpo = pm.response.json()` fuera de `pm.test` cuando el servidor devuelve HTML/vacío: la excepción puede ser ignorada o el test ni siquiera registrar el fallo esperado de la propiedad.
-
-#### Ejercicio verificable 2
-En la petición `POST /envios`, ¿por qué no basta con validar `pm.response.to.have.status(201)` si el endpoint devolviera `{ "id": "env-1", "guia": null, "estado": "pendiente" }`?
-
-**Respuesta esperada:** Porque un `201` solo indica que el servidor creó un recurso, no que persistió ni devolvió la guía enviada (`RF-4471`) ni el estado inicial correcto (`creado`); sin inspeccionar `cuerpo.guia` y `cuerpo.estado`, la regresión pasaría desapercibida.
-
-</details>
-
-### Tema 3: Newman en profundidad — reportes y el contrato del código de salida · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Generar reportes HTML navegables con `newman-reporter-html` para diagnosticar fallos de QA.
-- Preservar el código de salida real de Newman en scripts shell de CI sin perderlo detrás de un pipe (`|`).
-
-> **Problema real:** Un script de CI ejecutaba `npx newman run collection.json | tee reporte.log`; cuando 14 pruebas de contrato fallaron, `tee` devolvió código `0` al pipeline, el step quedó en verde y el bug se promovió a producción.
-
-> **Modelo mental:** En Unix/Bash sin `pipefail`, el código de salida `$?` de una tubería (`cmd1 | cmd2`) pertenece al último comando (`tail`, `tee`), no a `newman`; si necesitas capturar salida y conservar el fallo real, redirige a archivo o activa `set -o pipefail`.
-
-#### Glosario del tema
-- **Exit code (`$?`)**: Entero devuelto al sistema operativo al terminar un proceso (`0` indica éxito; distinto de `0` indica fallo).
-- **Pipe masking**: Enmascaramiento del código de salida fallido de un comando cuando su stdout se entuba hacia un filtro como `tail`, `grep` o `tee` sin `pipefail`.
-- **Reporter (`--reporters cli,html`)**: Adaptador de Newman que formatea los resultados de ejecución simultáneamente para consola y artefacto HTML.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-cd academia-devops/src/modulo16/postman-newman
-npm install --no-save newman-reporter-html
-npx newman run collection.json -e environment.json --reporters cli,html --reporter-html-export reporte.html
-ls -la reporte.html
-```
-
-```bash
-node -e '
-const fs = require("fs");
-const d = JSON.parse(fs.readFileSync("collection.json", "utf8"));
-const exec = d.item[1].event[0].script.exec;
-exec[exec.length - 1] = exec.at(-1).replace("eql(\"creado\")", "eql(\"entregado\")");
-fs.writeFileSync("collection-fallo.json", JSON.stringify(d, null, 2));
-'
-npx newman run collection-fallo.json -e environment.json | tail -5
-echo "codigo de salida visto por el script: $?"
-```
-
-```bash
-npx newman run collection-fallo.json -e environment.json > /tmp/newman-salida.txt 2>&1
-echo "codigo de salida real de newman: $?"
-```
-
-> **Trampa común:** Ejecutar `npx newman run ... | tail -5` en un shell donde `set -o pipefail` no está activo: aunque Newman falle con código `1`, `tail` termina con `0` y el pipeline de CI cree que todas las pruebas pasaron.
-
-#### Ejercicio verificable 3
-Si ejecutas `npx newman run collection-fallo.json -e environment.json | tail -5` en una shell estándar sin `pipefail`, ¿qué valor imprime `echo $?` inmediatamente después y por qué es peligroso en CI?
-
-**Respuesta esperada:** Imprime `0` (el código de salida de `tail -5`), ocultando el código `1` de Newman; en un pipeline de CI eso hace que una suite fallida se reporte como aprobada.
-
-</details>
-
-### Tema 4: Jenkins — instalación, jobs y el linter real de pipelines declarativos · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Desplegar una instancia de Jenkins en Docker e instalar el plugin de Pipeline mediante su API REST protegida con CSRF crumb.
-- Validar la sintaxis de un `Jenkinsfile` declarativo contra el linter oficial `/pipeline-model-converter/validate` antes de crear jobs.
-
-> **Problema real:** Un desarrollador editó un `Jenkinsfile` complejo directo en una rama y lo subió sin validar; Jenkins tardó 6 minutos en levantar un agente en la nube solo para rechazar todo el build al segundo 1 por una llave faltante en el bloque `stages`.
-
-> **Modelo mental:** Jenkins es un núcleo extensible por plugins que expone tanto su gestión como el compilador real de pipelines vía API HTTP; validar el `Jenkinsfile` contra `/pipeline-model-converter/validate` da retroalimentación sintáctica en milisegundos antes de encolar builds.
-
-#### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    D["docker run jenkins/jenkins"] --> J["Jenkins sin plugins"]
-    J --> P["Instalar Pipeline via REST API"]
-    P --> L["/pipeline-model-converter/validate"]
-    L -->|sintaxis valida| OK["Jenkinsfile listo para un job"]
-    L -->|error de sintaxis| ERR["Mensaje de linea y columna exactas"]
+  Git["Repo con Jenkinsfile"] -->|"Webhook / Poll"| JMaster["Jenkins Controller"]
+  JMaster -->|"Lanza contenedor limpio"| Agent["agent docker (node:22-alpine)"]
+  Agent --> S1["stage Build/Lint"] --> S2["stage Test + Newman"] --> Post["post always: junit + cleanWs()"]
 ```
 
-1. Levantar `jenkins/jenkins:lts-jdk21` con `runSetupWizard=false` arranca un núcleo sin plugins, incapaz aún de interpretar pipelines declarativos.
-2. Con la cookie de sesión y el token `Jenkins-Crumb` obtenidos de `/crumbIssuer/api/json`, un `POST` a `/pluginManager/installNecessaryPlugins` instala `workflow-aggregator` y habilita el motor tras reiniciar.
-3. Enviar el `Jenkinsfile` vía `curl -F` a `/pipeline-model-converter/validate` comprueba la gramática al instante y reporta línea y columna exactas ante errores, evitando esperar minutos de build para fallar por sintaxis.
+1. **Aislamiento por contenedor (`agent docker`):** Cada proyecto trae exactamente su propia versión de Node, Python o Maven sin contaminar al resto.
+2. **Validación previa (*Declarative Linter*):** Jenkins expone el endpoint `/pipeline-model-converter/validate` (y comando CLI `declarative-linter`) para comprobar errores de sintaxis en el `Jenkinsfile` en segundos.
+3. **Bloque `post { always { ... } }`:** Garantiza publicar reportes JUnit y limpiar el directorio de trabajo (`cleanWs()`) incluso cuando una etapa intermedia falla.
 
 #### Glosario del tema
-- **Jenkinsfile**: Archivo de texto versionado en el repositorio que define las etapas (`stages`) y pasos (`steps`) de un pipeline de Jenkins.
-- **Jenkins-Crumb**: Token anti-CSRF requerido por Jenkins en peticiones `POST` autenticadas o de configuración a su API REST.
-- **Declarative Pipeline Linter**: Endpoint `/pipeline-model-converter/validate` integrado en el plugin de Pipeline que valida gramática sin ejecutar el build.
+- **`Jenkinsfile`:** Archivo de texto versionado en Git que define el pipeline de Jenkins mediante sintaxis Groovy declarativa (`pipeline {}`) o *scripted*.
+- **Declarative Pipeline:** Sintaxis estructurada y validable de Jenkins (`agent`, `stages`, `steps`, `post`) diseñada para legibilidad y control estricto de errores frente a scripts libres.
 
 </details>
 
@@ -301,85 +174,114 @@ flowchart LR
 
 #### Implementación paso a paso
 
-```bash
-mkdir -p academia-devops/src/modulo16/jenkins
-cd academia-devops/src/modulo16/jenkins
-docker run -d --name academia-jenkins -p 8080:8080 \
-  -e JAVA_OPTS="-Djenkins.install.runSetupWizard=false" \
-  jenkins/jenkins:lts-jdk21
-sleep 20
-curl -s http://localhost:8080/api/json | jq -r '"useSecurity: \(.useSecurity)"'
-```
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m3` · Archivo/entorno `junit-api.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cicd/m3` · Ejecución: `mkdir -p ~/cicd-lab-m3/jenkins-demo && cd ~/cicd-lab-m3/jenkins-demo`.
+
+Escribe un `Jenkinsfile` declarativo completo que usa agente Docker, ejecuta `set -euo pipefail`, corre Newman y archiva resultados JUnit en `post { always }`, y comprueba cómo puedes validarlo contra un contenedor Jenkins real:
 
 ```bash
-curl -s "http://localhost:8080/pluginManager/api/json?depth=1" | jq -r '"plugins instalados: \(.plugins // [] | length)"'
-
-curl -s -c cookies.txt "http://localhost:8080/crumbIssuer/api/json" -o crumb.json
-CRUMB=$(jq -r .crumb crumb.json)
-curl -s -b cookies.txt -H "Jenkins-Crumb: $CRUMB" \
-  -d '<jenkins><install plugin="workflow-aggregator@latest" /></jenkins>' \
-  -H "Content-Type: text/xml" \
-  http://localhost:8080/pluginManager/installNecessaryPlugins
-```
-
-```bash
-sleep 30
-docker restart academia-jenkins
-sleep 25
-```
-
-Crea el archivo `Jenkinsfile`:
-
-```text
+mkdir -p ~/cicd-lab-m3/jenkins-demo && cd ~/cicd-lab-m3/jenkins-demo
+cat <<'EOF' > Jenkinsfile
 pipeline {
-    agent any
-    stages {
-        stage('Build') {
-            steps { echo 'construyendo' }
-        }
-        stage('Test') {
-            steps { sh 'echo probando' }
-        }
+  agent {
+    docker {
+      image 'node:22-alpine'
     }
+  }
+
+  options {
+    timestamps()
+    timeout(time: 10, unit: 'MINUTES')
+  }
+
+  stages {
+    stage('Validacion y Lint') {
+      steps {
+        sh 'node --check server.mjs'
+      }
+    }
+
+    stage('Pruebas de Contrato API') {
+      steps {
+        sh '''
+          set -euo pipefail
+          node server.mjs &
+          API_PID=$!
+          trap "kill $API_PID 2>/dev/null || true" EXIT
+          sleep 1
+          npx --yes newman run coleccion.json \
+            --env-var "baseUrl=http://127.0.0.1:13000" \
+            -r cli,junit \
+            --reporter-junit-export junit-api.xml
+        '''
+      }
+    }
+  }
+
+  post {
+    always {
+      junit allowEmptyResults: true, testResults: 'junit-api.xml'
+    }
+    failure {
+      echo 'Pipeline bloqueado: revisar reporte JUnit y consola.'
+    }
+  }
 }
+EOF
+
+grep -nE "pipeline|agent|stage\(|set -euo pipefail|junit" Jenkinsfile
 ```
 
-```bash
-curl -s -c cookies2.txt "http://localhost:8080/crumbIssuer/api/json" -o crumb2.json
-CRUMB2=$(jq -r .crumb crumb2.json)
-curl -s -b cookies2.txt -H "Jenkins-Crumb: $CRUMB2" -F "jenkinsfile=<Jenkinsfile" http://localhost:8080/pipeline-model-converter/validate
-```
+> **Salida esperada:** El `Jenkinsfile` define el agente aislado `node:22-alpine`, un timeout global de 10 minutos, limpieza automática del proceso servidor mediante `trap ... EXIT` en Bash, fallo estricto con `set -euo pipefail` y recolección garantizada de `junit-api.xml` en `post { always }`.
 
-> **Trampa común:** Enviar peticiones `POST` al API de Jenkins sin guardar la cookie de sesión (`-c cookies.txt`) junto al header `Jenkins-Crumb`: Jenkins rechaza el crumb con `403 No valid crumb was included in the request` porque el token está ligado a la sesión HTTP.
+> **Trampa común:** Poner `junit 'junit-api.xml'` justo debajo de `sh 'newman run ...'` dentro del mismo `steps {}`: si Newman falla (código `1`), Jenkins salta directamente al bloque `post` y **nunca ejecuta la línea siguiente dentro de `steps`**, perdiéndose el reporte de qué falló. Los reportes siempre van dentro de `post { always }`.
 
-#### Ejercicio verificable 4
-¿Por qué la imagen oficial `jenkins/jenkins:lts-jdk21` arrancada con `runSetupWizard=false` inicialmente devuelve `0` plugins instalados y rechaza validar un `Jenkinsfile` hasta instalar `workflow-aggregator`?
+> **Si algo falla:**
+> - **El bloque `sh` de Jenkins no encuentra `pipefail`:** Por defecto `sh` en Jenkins usa `/bin/sh` (`dash` en Debian/Alpine), que no soporta `set -o pipefail`. Si necesitas `pipefail`, usa `#!/usr/bin/env bash` en la primera línea del `sh '''` en una imagen con Bash o maneja los códigos de salida con POSIX limpio (`set -eu`).
 
-**Respuesta esperada:** Porque el núcleo base de Jenkins no incluye soporte de pipelines declarativos ni pasos `sh`/`stage`; esa capacidad la aporta el conjunto de plugins de Pipeline (`workflow-aggregator`) una vez instalado y tras reiniciar Jenkins.
+> **Dudas frecuentes:**
+> - *¿Cómo levanto rápido Jenkins para probar esto localmente?* Con `docker run -d --name jenkins-lab -p 127.0.0.1:8080:8080 jenkins/jenkins:lts` (y puedes validar tu `Jenkinsfile` contra `http://127.0.0.1:8080/pipeline-model-converter/validate` vía `curl -F "jenkinsfile=<Jenkinsfile"`).
 
+#### Ejercicio verificable 2
+En un `Jenkinsfile` declarativo, ¿en qué bloque debes colocar el paso `junit 'reporte.xml'` para asegurar que Jenkins recolecte el informe de pruebas incluso cuando el paso `sh 'newman run ...'` falla con código `1`?
+
+**Respuesta esperada:** post { always }
 </details>
 
-### Tema 5: Integración completa — Newman dentro de un pipeline Jenkins · Avanzado · 40 min
+### Tema 3: Reportes JUnit, códigos de salida y quality gates que bloquean fallos · Intermedio · 30 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Crear un job de Pipeline en Jenkins vía API REST a partir de `job-config.xml` y disparar su ejecución automatizada.
-- Comprobar a través de la API JSON del build cómo un código de salida distinto de cero en un step `sh` marca todo el pipeline como `FAILURE`.
+- distinguir el resultado técnico del comando (`exit code`) de las métricas agregadas en un reporte **JUnit XML** o **SonarQube/cobertura**;
+- implementar un **Quality Gate** real que marque un build como `FAILURE` ante regresiones de pruebas o caída de cobertura;
+- explicar por qué un pipeline debe fallar rápido ante errores deterministas y registrar evidencia auditable.
 
-> **Problema real:** Un pipeline ejecutaba pruebas en un step `sh` capturando errores con `|| true` para generar un archivo de reporte posterior; como resultado, Jenkins mostraba el build en estado `SUCCESS` aunque la mitad de los endpoints hubieran fallado.
+> **Antes de seguir:** Que aparezca un bonito gráfico rojo o amarillo de cobertura no sirve si el job de CI devuelve igualmente estado `SUCCESS` y permite desplegar código roto hacia staging.
 
-> **Modelo mental:** Un step `sh` en Jenkins propaga directamente el código de salida del proceso hijo: si el último comando sale con `0`, la etapa avanza; si sale con cualquier valor distinto de `0`, Jenkins detiene las etapas siguientes y marca el resultado del build como `FAILURE`.
+> **Problema real:** Configuras un reporte de pruebas con `|| true` para que "no rompa el build" y generas un HTML bonito que nadie abre. El build siempre sale en verde mientras 4 de cada 20 pruebas de API llevan semanas fallando silenciosamente.
 
-#### LA IDEA EN UNA FRASE
-**Al finalizar vas a crear un job de Jenkins real a partir de un Jenkinsfile, dispararlo, y confirmar — leyendo el resultado real desde la API de Jenkins — que un step que falla marca automáticamente todo el build como FAILURE, el mismo mecanismo que usará una etapa que ejecute Newman.**
+> **Modelo mental:** Un **Quality Gate** es una **barrera de peaje automática**:
+> - Evalúa umbrales binarios concretos: `0` tests fallidos, `>= 80 %` de cobertura en código nuevo, `0` vulnerabilidades críticas con parche disponible.
+> - Si cualquiera falla, no muestra solo una advertencia amarilla: **baja la barrera física** devolviendo estado `FAILURE` (`exit != 0`) para impedir que el artefacto avance al paso de empaquetado o despliegue.
+
+#### Cómo funciona
+
+```mermaid
+flowchart LR
+  Tests["Suite Unitaria + Newman"] -->|"Genera JUnit XML + Exit Code"| QG{"Quality Gate"}
+  QG -->|"0 fallos y cobertura >= umbral"| Pass["SUCCESS -> Promueve Artefacto"]
+  QG -->|"Falla test o cae cobertura"| Block["FAILURE -> Bloquea Release"]
+```
+
+1. **Nunca silencies errores con `|| true` en gates críticos:** Si una herramienta de prueba falla, el pipeline debe enterarse y marcar `FAILURE`.
+2. **Umbrales sobre código nuevo:** Exigir 90 % de cobertura global el primer día en un proyecto antiguo bloquea al equipo; exige `>= 80 %` en las líneas **nuevas o modificadas** del PR (*Clean as You Code*).
+3. **Evidencia trazable:** Conserva el XML JUnit y logs asociados al número de build para investigar al instante cualquier regresión histórica.
 
 #### Glosario del tema
-- **`flow-definition` XML**: Formato de configuración interna de Jenkins que encapsula el script del pipeline (`CpsFlowDefinition`) para crear jobs vía API.
-- **Build result (`SUCCESS` / `FAILURE`)**: Estado terminal del build consultable en `/job/<nombre>/<numero>/api/json`.
-- **Propagación de fallo en `sh`**: Comportamiento por defecto de Jenkins Pipeline de abortar el stage al primer comando con exit code distinto de `0`.
+- **JUnit XML:** Formato de intercambio estándar adoptado por casi todos los runners (pytest, Jest, Node test, Newman, Maven) para reportar casos pasados, fallidos y tiempos a Jenkins, GitHub y GitLab.
+- **Quality Gate:** Punto de control automatizado en un pipeline que aprueba o rechaza la promoción de un artefacto según criterios medibles de calidad y seguridad.
 
 </details>
 
@@ -387,95 +289,55 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```bash
-cd academia-devops/src/modulo16/jenkins
-```
 
-Crea el archivo `job-config.xml`:
+> **Origen del ejemplo:** Proyecto **Pipeline de la API** · Carpeta `~/labs/cicd/m3` · Archivo/entorno `junit-api.xml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cicd/m3` · Ejecución: `cd ~/cicd-lab-m3/newman-demo`.
 
-```xml
-<?xml version='1.1' encoding='UTF-8'?>
-<flow-definition>
-  <description>Pipeline QA del proyecto</description>
-  <keepDependencies>false</keepDependencies>
-  <definition class="org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition">
-    <script>pipeline {
-    agent any
-    stages {
-        stage('QA') {
-            steps { sh 'echo "simulando: npx newman run collection.json -e environment.json" &amp;&amp; exit 0' }
-        }
-    }
-}</script>
-    <sandbox>true</sandbox>
-  </definition>
-  <triggers/>
-  <disabled>false</disabled>
-</flow-definition>
-```
+Escribe un pequeño script verificador de umbral JUnit XML en Python/Node estándar (sin dependencias externas) que actúa como Quality Gate leyendo `junit-api.xml` y fallando si encuentra `failures > 0` o `errors > 0`:
 
 ```bash
-curl -s -c cookies3.txt "http://localhost:8080/crumbIssuer/api/json" -o crumb3.json
-CRUMB3=$(jq -r .crumb crumb3.json)
-curl -s -b cookies3.txt -H "Jenkins-Crumb: $CRUMB3" -H "Content-Type: application/xml" \
-  --data-binary @job-config.xml "http://localhost:8080/createItem?name=qa-pipeline"
-curl -s -b cookies3.txt -H "Jenkins-Crumb: $CRUMB3" -X POST "http://localhost:8080/job/qa-pipeline/build"
-sleep 8
-curl -s -b cookies3.txt "http://localhost:8080/job/qa-pipeline/1/api/json" | jq -r '"resultado: \(.result)"'
+cd ~/cicd-lab-m3/newman-demo
+cat <<'EOF' > gate-junit.mjs
+import fs from 'node:fs';
+
+const xml = fs.readFileSync('junit-api.xml', 'utf8');
+const tests = Number(/tests="(\d+)"/.exec(xml)?.[1] ?? 0);
+const failures = Number(/failures="(\d+)"/.exec(xml)?.[1] ?? 0);
+const errors = Number(/errors="(\d+)"/.exec(xml)?.[1] ?? 0);
+
+console.log(`Quality Gate JUnit -> tests=${tests}, failures=${failures}, errors=${errors}`);
+if (tests === 0 || failures > 0 || errors > 0) {
+  console.error('QUALITY GATE FALLIDO: hay pruebas rotas o vacias.');
+  process.exit(1);
+}
+console.log('QUALITY GATE APROBADO');
+EOF
+
+node gate-junit.mjs
 ```
 
-> **Trampa común:** Encadenar en el mismo `sh` un comando de pruebas fallido seguido de `echo "fin"` con `;` en lugar de `&&`; el `echo` devuelve `0` al terminar y oculta el código de error real de Newman ante Jenkins.
+> **Salida esperada:** Imprime `Quality Gate JUnit -> tests=1, failures=0, errors=0` seguido de `QUALITY GATE APROBADO`. Si `tests === 0` (alguien borró los tests o apuntó mal la ruta), también bloquea el build con `exit 1` evitando falsos positivos.
 
-#### Ejercicio verificable 5
-Si en el `job-config.xml` cambias `exit 0` por `exit 1` en el step `sh` de la etapa `QA` y lanzas el build #2, ¿qué devuelve `/job/qa-pipeline/2/api/json` en el campo `.result`?
+> **Trampa común:** Permitir que un reporte vacío (`0` pruebas ejecutadas porque un patrón glob no coincidió con ningún archivo) pase el pipeline en verde (`allowEmptyResults: true` sin validación mínima): siempre verifica que `tests > 0`.
 
-**Respuesta esperada:** Devuelve `"FAILURE"`, porque el step `sh` termina con código de salida distinto de cero y Jenkins propaga ese fallo como resultado final del build.
+> **Si algo falla:**
+> - **Jenkins marca `UNSTABLE` (amarillo) en vez de `FAILURE` (rojo) cuando falla el paso `junit`:** El plugin `junit` por defecto puede dejar el estado en `UNSTABLE` si no se detuvo antes en el step `sh`; asegúrate de que el comando de test (`newman`/`npm test`) devuelva salida distinta de cero sin `|| true` para que Jenkins aborte en `FAILURE` rojo de inmediato.
 
+> **Dudas frecuentes:**
+> - *¿En GitHub Actions también puedo visualizar reportes JUnit XML directamente en el PR?* Sí, con acciones como `dorny/test-reporter` o escribiendo un resumen markdown limpio hacia `$GITHUB_STEP_SUMMARY`.
+
+#### Ejercicio verificable 3
+¿Por qué un Quality Gate estricto sobre un reporte JUnit debe rechazar también el caso `tests === 0` además de `failures > 0`?
+
+**Respuesta esperada:** Porque si una mala ruta o filtro hace que no se ejecute ninguna prueba, el pipeline pasaría en verde falso sin haber probado nada
 </details>
 
-### Tema 6: Bruno y Postman, evaluar con el mismo contrato · Avanzado · 40 min
+## Construcción guiada del capítulo
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+### Comprueba lo construido
 
-#### Objetivos
-Al finalizar este tema podrás:
-- Comparar clientes de API (como Bruno y Postman) por criterios objetivos y reproducibles sobre un mismo contrato HTTP.
-- Evaluar almacenamiento en repositorio Git, ejecución offline en CLI y consistencia de aserciones frente a un endpoint real local.
+Cierra el módulo de QA y Jenkins verificando:
+1. Tu colección Newman ejecuta aserciones sobre estado HTTP y cuerpo JSON contra `127.0.0.1` generando `junit-api.xml`.
+2. Tu `Jenkinsfile` declarativo utiliza agente Docker aislado, `timeout`, limpieza de procesos con `trap` y recolección en `post { always }`.
+3. Tu Quality Gate falla explícitamente si `tests === 0` o `failures > 0` sin ocultar códigos de salida con `|| true` ni tuberías sin `pipefail`.
 
-> **Problema real:** Un equipo eligió un cliente de API basándose en capturas de marketing sin comprobar su ejecutor en terminal ni cómo guardaba secretos; al intentar versionar la suite en Git descubrieron archivos binarios gigantes y credenciales sincronizadas en la nube por defecto.
-
-> **Modelo mental:** La herramienta visual es solo la superficie; lo que importa en ingeniería QA es un formato legible en Git (`diff` limpio), separación estricta de secretos de entorno y ejecución determinista en terminal contra servidores locales o de CI.
-
-#### Glosario del tema
-- **Bruno (`.bru`)**: Cliente de API open-source que almacena peticiones y pruebas directamente como archivos de texto plano en el sistema de archivos local para versionarlos en Git.
-- **Contrato HTTP verificable**: Especificación observable de método, ruta, cabeceras, cuerpo y código de estado que cualquier cliente o ejecutor CLI debe validar igual.
-- **Ejecución headless**: Corrida de pruebas desde línea de comandos sin abrir interfaz gráfica, requisito indispensable para automatización en CI.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-mkdir -p practica-clientes
-npx --yes http-server practica-clientes -p 8091 -a 127.0.0.1
-```
-
-```json
-{"id":"sensor-1","temperatura":21.5,"unidad":"C"}
-```
-
-```bash
-curl --fail http://127.0.0.1:8091/sensor.json
-```
-
-> **Trampa común:** Guardar tokens reales o contraseñas dentro del archivo de entorno versionado en Git en vez de usar archivos `.env` ignorados o variables inyectadas en tiempo de ejecución por el runner de CI.
-
-#### Ejercicio verificable 6
-Si evalúas Bruno y Postman contra `http://127.0.0.1:8091/sensor.json`, ¿qué tres evidencias técnicas debes verificar más allá de que ambos muestren el JSON `200 OK` en pantalla?
-
-**Respuesta esperada:** (1) Que el formato de colección permita revisar cambios claros con `git diff`, (2) que las aserciones de `id`, `temperatura` y `unidad` puedan correr en terminal sin interfaz gráfica devolviendo código de salida distinto de cero al fallar, y (3) que las variables sensibles no queden en texto plano dentro del repositorio.
-
-</details>
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Colección Newman integrada dentro de un Jenkinsfile declarativo con quality gate JUnit* en `~/labs/cicd/m3`. En el [Módulo 4: Build OCI en CI](/curso/cicd/4) tomarás exactamente esta base para construir **Empaquetado OCI reproducible y registro de imágenes en CI**.

@@ -1,269 +1,324 @@
-# Módulo 11: Proyecto integrador: app Android completa
+# Módulo 11: Performance, Material 3 y accesibilidad
 
+
+> **De dónde venimos:** En el [Módulo 10: Testing](/curso/android/10) cerraste *Suite de tests: ViewModel con coroutines test + al menos un test de Compose UI*. Ahora abres `~/labs/android/m11` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Performance, Material 3 y accesibilidad**.
 
 ## Aprende construyendo
 
+> **Antes de empezar este módulo.** El Tema 3 importa `androidx.compose.material.icons`; añade `implementation(libs.androidx.compose.material.icons.core)` (catálogo del Módulo 0, versión fijada por el BOM de Compose) dentro de `dependencies { }` y pulsa **Sync Now**.
 
-### Tema 1: Arquitectura MVVM completa con UDF · Avanzado · 45 min
+
+### Tema 1: Detectar y corregir recomposición innecesaria · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Integrar Jetpack Compose, Navigation, `StateFlow`, Room, Retrofit y Hilt dentro de una arquitectura MVVM con flujo unidireccional de datos (UDF).
-- Convertir un `Flow` del repositorio en un `StateFlow` optimizado para el ciclo de vida de la UI usando `stateIn` con `SharingStarted.WhileSubscribed(5000)`.
-- Explicar por qué cada capa depende únicamente de la capa inmediatamente inferior y nunca en sentido inverso.
+- Identificar por qué una lambda que captura parámetros inestables o se recrea en cada recomposición puede impedir que Compose salte (*skip*) un composable hijo, y corregirlo con referencias de método (`viewModel::cargar`).
+- Construir un `MaterialTheme` 3 completo (`colorScheme`, `typography`, `shapes`) como única fuente de verdad visual para toda la aplicación.
+- Usar el Layout Inspector de Android Studio para auditar recuentos de recomposición y *skips* en tiempo real.
 
-> **Problema real:** Cuando una app Android crece de una pantalla de prototipo a diez pantallas conectadas a base de datos y API REST, mezclar llamadas Retrofit o consultas Room dentro de composables provoca recomposiciones erráticas, pérdida de estado al rotar la pantalla y regresiones imposibles de probar en JUnit.
+> **Problema real:** En pantallas con listas largas (`LazyColumn`) o animaciones a 60/120 fps, recomponer innecesariamente 30 tarjetas cada vez que cambia un contador en el padre provoca caídas de frames (*jank*) y consumo extra de batería. Al mismo tiempo, hardcodear colores y tamaños de texto en cada pantalla rompe la consistencia visual y hace inviable soportar modo oscuro o cambios de marca.
 
-> **Modelo mental:** En MVVM + UDF el **estado baja** (Repositorio -> ViewModel -> UI) y los **eventos suben** (UI -> ViewModel -> Repositorio). Cada capa expone un contrato mínimo hacia arriba: la UI solo observa un `StateFlow` inmutable y dispara intenciones (`sincronizar()`), sin saber si los datos vienen de SQLite o de HTTP.
+> **Modelo mental:** El compilador de Compose analiza los parámetros de cada composable para decidir si es *skippable* (puede saltarse si sus entradas no cambiaron). Si pasas parámetros estables e iguales al frame anterior (como `viewModel::cargar` o tipos inmutables), Compose omite ejecutar ese subárbol completo. Por otro lado, `MaterialTheme` inyecta tokens de diseño mediante `CompositionLocal` para que cualquier composable descendiente lea colores, tipografía y formas sin acoplarse a valores fijos.
+
+#### LA IDEA EN UNA FRASE
+**Al finalizar podrás identificar por qué una lambda recreada en cada recomposición rompe la skippability de un composable y corregirlo con una referencia de método estable, y aplicar un MaterialTheme 3 completo (colores, tipografía, formas) que esos composables heredan automáticamente en vez de valores hardcodeados.**
+
+#### Glosario del tema
+
+- **Skippability (capacidad de omisión)**:
+  - **Definición técnica:** Propiedad de una función `@Composable` reiniciable que permite al runtime de Compose omitir su re-ejecución cuando todos sus parámetros son estables y estructuralmente iguales (`==`) a los de la composición previa.
+  - **En palabras sencillas:** El atajo de Compose para no volver a dibujar un componente si nada de lo que necesita cambió.
+  - **Ejemplo:** `Button(onClick = viewModel::cargar) { Text("Cargar") }` en lugar de recrear lambdas que capturan instancias inestables.
+  - **Error típico:** Pasar `List<Tarea>` (interfaz estándar de Kotlin considerada inestable si no está habilitado Strong Skipping Mode) o lambdas que capturan un `ViewModel` inestable sin memoizar, disparando recomposiciones en cascada.
+- **Estabilidad en Compose (`@Immutable` / `@Stable` / Strong Skipping)**:
+  - **Definición técnica:** Contrato del compilador de Compose que garantiza que las propiedades públicas de un tipo no cambiarán sin notificar a Compose; desde Compose Compiler 2.0+ el *Strong Skipping Mode* compara instancias inestables por referencia (`===`) y auto-memoiza lambdas con capturas estables.
+  - **En palabras sencillas:** La promesa que le das a Compose de que un objeto no va a cambiar a escondidas, para que pueda confiar en `==` y ahorrar trabajo.
+  - **Ejemplo:** Usar `data class` con propiedades `val` inmutables y referencias de método estables (`viewModel::cargar`).
+  - **Error típico:** Anotar una clase con `@Immutable` cuando en realidad contiene `var` o `MutableList`, engañando al compilador y causando que la UI deje de actualizarse cuando los datos cambian.
+- **`MaterialTheme` 3 (`colorScheme`, `typography`, `shapes`)**:
+  - **Definición técnica:** Composable raíz de Material 3 que provee tokens semánticos (`MaterialTheme.colorScheme.primary`, `MaterialTheme.typography.titleLarge`, `MaterialTheme.shapes.medium`) a través de `CompositionLocal`.
+  - **En palabras sencillas:** La paleta centralizada de colores, fuentes y bordes redondeados que heredan automáticamente todos tus componentes.
+  - **Ejemplo:** `AcademiaAndroidTheme { ... }` envolviendo la raíz del `NavHost`.
+  - **Error típico:** Escribir `Color(0xFF3DDC84)` o `fontSize = 22.sp` directamente dentro de cada `Text` y `Button`, rompiendo el contraste en tema oscuro y la escalabilidad de fuentes de accesibilidad.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m11` · Archivo/entorno `app/src/main/kotlin/com/academia/android/Theme.kt` · Estado previo: arrancas limpio en `~/labs/android/m11` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
+```
+┌── Boton(onClick = { viewModel.accion() }) ──┐
+│ NUEVA lambda en cada recomposición del padre     │
+│ Compose NO puede confirmar igualdad → recompone     │
+└─────────────────────────────────────────┘
+┌── Boton(onClick = viewModel::accion) ───────┐
+│ referencia de método ESTABLE                      │
+│ Compose confirma igualdad → PUEDE saltarse (skip)   │
+└─────────────────────────────────────────┘
+```
+
+```bash
+# Crea el MaterialTheme 3 de la app y los dos botones comparados
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+mkdir -p app/src/main/kotlin/com/academia/android
+```
+
+Crea el archivo `app/src/main/kotlin/com/academia/android/Theme.kt`:
+
+```kotlin
+package com.academia.android
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+// MaterialTheme 3 completo: una única fuente de verdad para colores, tipografía y formas
+private val EsquemaDeColorAcademia = lightColorScheme(
+    primary = Color(0xFF3DDC84),
+    onPrimary = Color.White,
+    secondary = Color(0xFF00695C),
+)
+
+private val TipografiaAcademia = Typography(
+    bodyLarge = TextStyle(fontWeight = FontWeight.Normal, fontSize = 16.sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp),
+)
+
+private val FormasAcademia = Shapes(
+    small = RoundedCornerShape(4.dp),
+    medium = RoundedCornerShape(12.dp),
+)
+
+@Composable
+fun AcademiaAndroidTheme(contenido: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = EsquemaDeColorAcademia,
+        typography = TipografiaAcademia,
+        shapes = FormasAcademia,
+        content = contenido,
+    )
+}
+```
+
+Crea el archivo `app/src/main/kotlin/com/academia/android/BotonesComparados.kt`:
+
+```kotlin
+package com.academia.android
+
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+
+@Composable
+fun BotonInestable(viewModel: TareasViewModelConEstado) {
+    AcademiaAndroidTheme {
+        Button(onClick = { viewModel.cargar() }) { Text("Cargar") } // nueva lambda cada recomposición
+    }
+}
+
+@Composable
+fun BotonEstable(viewModel: TareasViewModelConEstado) {
+    AcademiaAndroidTheme {
+        Button(onClick = viewModel::cargar) { Text("Cargar") } // referencia estable
+    }
+}
+```
+
+```bash
+./gradlew :app:compileDebugKotlin
+```
+
+> **Trampa común:** Optimizar prematuramente envolviendo cada lambda en `remember { ... }` sin medir antes en el Layout Inspector de Android Studio (o sin considerar que Compose 2.0+ activa *Strong Skipping Mode* por defecto). Mide siempre en un build `release` o profileable, porque el modo `debug` incluye sobrecarga extra que no refleja el rendimiento real.
+
+#### Ejercicio verificable 1
+En `BotonesComparados.kt`, ¿por qué `Button(onClick = viewModel::cargar)` es más amigable para la *skippability* de Compose que `Button(onClick = { viewModel.cargar() })` cuando `TareasViewModelConEstado` es una clase no marcada como estable, y qué herramienta de Android Studio te permite comprobar cuántos *skips* ocurren?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Una referencia de método enlazada (`viewModel::cargar`) mantiene igualdad estructural estable respecto a la misma instancia de `viewModel`, mientras que una lambda `{ viewModel.cargar() }` que captura una clase inestable (sin *Strong Skipping*) puede recrearse como un nuevo objeto en cada recomposición del padre, impidiendo que Compose salte el `Button`. Puedes verificar el contador exacto de recomposiciones y *skips* abriendo el **Layout Inspector** en Android Studio con la opción *Show Recomposition Counts* activada.
+
+</details>
+
+**Respuesta esperada:** `viewModel::cargar` ofrece una referencia estable que permite a Compose saltar (*skip*) recomposiciones cuando el estado no cambió, y puedes verificar los conteos de recomposición y *skips* con el **Layout Inspector** de Android Studio.
+
+</details>
+
+### Tema 2: Baseline Profiles y ciclo de efectos · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Explicar cómo los Baseline Profiles precompilan AOT las rutas críticas de tu app para reducir el tiempo de arranque en frío (*cold start*) y el *jank* inicial.
+- Elegir el efecto secundario adecuado en Compose (`SideEffect`, `DisposableEffect` o `rememberUpdatedState`) según si necesitas sincronizar estado externo, limpiar recursos o evitar closures obsoletos.
+- Integrar un `DisposableEffect` con limpieza segura (`onDispose`) para registrar y desregistrar observadores del sistema sin fugas de memoria.
+
+> **Problema real:** Dos problemas frecuentes en apps Compose en producción son: (1) el primer arranque se siente lento y da tirones al scrollear porque ART está compilando JIT en caliente, y (2) los efectos secundarios mal elegidos dejan listeners registrados tras salir de una pantalla (fugas de memoria) o ejecutan callbacks antiguos capturados al inicio de un `LaunchedEffect`.
+
+> **Modelo mental:** Un Baseline Profile es una lista de métodos críticos entregada a Google Play para que Android los compile a código máquina al instalar la app (antes de que el usuario la abra). En cuanto a efectos de Compose: `SideEffect` sincroniza *después de cada recomposición exitosa*, `DisposableEffect` empareja *entrada + salida con `onDispose`*, y `rememberUpdatedState` mantiene un puntero fresco dentro de un efecto largo sin reiniciarlo.
 
 #### LA ANALOGÍA
-**Conceptos clave:** cada capa con una única responsabilidad, comunicación en una única dirección.
+**Conceptos clave:** precompilación de rutas críticas, sincronización entre el mundo de Compose y el imperativo.
 
-Este proyecto integra cada módulo anterior: la UI declarativa con state hoisting (Módulo 2) se combina con navegación con argumentos tipados (Módulo 3), UDF completo con `StateFlow` (Módulo 4), persistencia offline-first con Room (Módulo 6), inyección de dependencias con Hilt (Módulo 7), y una suite de tests (Módulo 9). La clave es que cada capa tiene una única responsabilidad y se comunica con las adyacentes en una única dirección: la UI nunca conoce Room ni Retrofit directamente, el ViewModel nunca construye vistas Compose directamente.
+Un Baseline Profile precompila ahead-of-time (AOT) las rutas de código más usadas al inicio de la app, en vez de interpretarlas o compilarlas just-in-time (JIT) en el primer uso real, reduciendo el arranque percibido y el "jank" inicial. `SideEffect` ejecuta un bloque en cada recomposición exitosa, para sincronizar estado hacia un sistema externo no consciente de Compose; `DisposableEffect` ejecuta limpieza cuando el composable sale de composición; `rememberUpdatedState` captura la referencia más reciente de un valor dentro de un efecto de larga duración sin reiniciarlo, resolviendo closures obsoletos.
 
-**Analogía:** esta arquitectura es como una cadena de producción industrial donde cada estación tiene una función clara y bien delimitada, y el producto fluye en una única dirección de estación en estación: ninguna estación necesita conocer los detalles internos de las demás.
+**Analogía:** un Baseline Profile es como precalentar un horno antes de que lleguen los primeros clientes, en vez de esperar a que el primer pedido dispare el calentamiento desde frío; `DisposableEffect` es como apagar las luces y cerrar la puerta al final del turno, ejecutado automáticamente sin que el empleado deba recordarlo.
 
 **Diagrama:**
 
 ```
-┌── UI (Compose, Módulo 2) ──────────────────┐
-└──────────┬──────────────────────────────┘
-           │ collectAsStateWithLifecycle / eventos (Módulo 4)
-           ▼
-┌── ViewModel (StateFlow, UDF) ───────────────┐
-└──────────┬──────────────────────────────┘
-           │
-           ▼
-┌── Repositorio (offline-first, Módulo 6) ────┐
-└────┬─────────────────────────┬──────────┘
-     ▼                             ▼
-┌── Room (caché local) ──┐   ┌── Retrofit (API remota, Módulo 5) ──┐
-└─────────────────┘   └───────────────────────────┘
+┌── Sin Baseline Profile ────────────────────┐
+│ interpretación/JIT en el PRIMER uso → arranque LENTO │
+└─────────────────────────────────────────┘
+┌── Con Baseline Profile ────────────────────┐
+│ rutas críticas precompiladas AOT → arranque RÁPIDO   │
+└─────────────────────────────────────────┘
 ```
 
 #### Glosario del tema
 
-- **Flujo Unidireccional de Datos (UDF)**
-  - **Definición técnica:** Patrón arquitectónico donde el estado de la interfaz fluye en una sola dirección desde la fuente de datos hasta la UI, mientras las acciones del usuario viajan como eventos en sentido contrario para producir un nuevo estado inmutable.
-  - **En palabras sencillas:** Los datos bajan hacia la pantalla y los clics suben hacia la lógica, nunca al revés ni en bucle desordenado.
-  - **Ejemplo:** `TareasViewModelIntegrado` expone `val tareas: StateFlow<List<Tarea>>` hacia Compose y recibe la llamada `sincronizar()` desde un botón.
-  - **Error típico:** Modificar una `MutableList` compartida desde un composable en lugar de emitir una nueva lista inmutable desde el repositorio/ViewModel.
-
-- **`SharingStarted.WhileSubscribed(5000)`**
-  - **Definición técnica:** Política de `stateIn` que mantiene activo el flujo *upstream* mientras exista al menos un colector y lo cancela tras 5000 ms sin suscriptores.
-  - **En palabras sencillas:** Mantiene los datos vivos durante un giro de pantalla (menos de 5 segundos), pero apaga el trabajo si el usuario minimiza la app.
-  - **Ejemplo:** `repo.tareas.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())`.
-  - **Error típico:** Usar `SharingStarted.Eagerly` en flujos costosos (GPS o WebSockets) o `WhileSubscribed(0)` provocando recargas innecesarias en cada rotación.
-
-- **Single Source of Truth (SSOT)**
-  - **Definición técnica:** Principio por el cual existe un único propietario autorizado de cada dato (en modo offline-first, la base de datos Room), de modo que la red actualiza Room y la UI solo observa Room.
-  - **En palabras sencillas:** Una sola fuente oficial para cada dato, evitando que dos pantallas muestren versiones contradictorias.
-  - **Ejemplo:** `repo.sincronizar()` descarga datos de Retrofit y los guarda en Room; `repo.tareas` emite automáticamente el cambio hacia el ViewModel.
-  - **Error típico:** Devolver la lista de Retrofit directamente a la UI mientras otra pantalla lee desde Room, desincronizando el estado tras un cambio offline.
+- **Baseline Profile**:
+  - **Definición técnica:** Archivo `baseline-prof.txt` empaquetado en el APK/AAB y generado con Macrobenchmark que instruye a ART (Android Runtime) a compilar AOT (*Ahead-of-Time*) las clases y métodos críticos durante la instalación o actualización.
+  - **En palabras sencillas:** Una guía que le dice a Android qué partes de tu app compilar por adelantado para que abra rápido desde el primer segundo.
+  - **Ejemplo:** Generar el perfil recorriendo el arranque y el scroll de la lista principal con `BaselineProfileRule`.
+  - **Error típico:** Medir el rendimiento de Compose solo en un build `debug` sin Baseline Profile y concluir falsamente que Compose es lento en producción.
+- **`DisposableEffect`**:
+  - **Definición técnica:** Efecto secundario de Compose que se ejecuta cuando entra en composición o cambian sus claves, y exige obligatoriamente un bloque `onDispose { ... }` que se ejecuta al salir de la composición o antes de relanzarse.
+  - **En palabras sencillas:** El efecto que te obliga a limpiar lo que abriste (listeners, sensores, observadores de ciclo de vida) cuando la pantalla desaparece.
+  - **Ejemplo:** Registrar un `LifecycleEventObserver` en `DisposableEffect(lifecycleOwner)` y removerlo dentro de `onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }`.
+  - **Error típico:** Registrar un listener dentro de `LaunchedEffect` sin `try { ... } finally { ... }` o directamente en el cuerpo del composable, provocando múltiples registros duplicados y fugas de memoria.
+- **`SideEffect` y `rememberUpdatedState`**:
+  - **Definición técnica:** `SideEffect` corre tras cada recomposición exitosa para publicar estado de Compose hacia objetos externos no gestionados por Compose; `rememberUpdatedState(valor)` envuelve un valor en un `State` actualizado en cada recomposición para leerlo desde un `LaunchedEffect(Unit)` sin reiniciarlo.
+  - **En palabras sencillas:** `SideEffect` mantiene sincronizado un sistema externo tras cada dibujo; `rememberUpdatedState` evita que un temporizador largo use una función vieja sin tener que reiniciarlo.
+  - **Ejemplo:** `val onTimeoutActual by rememberUpdatedState(onTimeout)` dentro de un `LaunchedEffect(Unit) { delay(3000); onTimeoutActual() }`.
+  - **Error típico:** Pasar una lambda `onTimeout` como clave de `LaunchedEffect(onTimeout)`, haciendo que un temporizador de 3 segundos se reinicie desde cero cada vez que el padre recompone.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+#### Objetivo observable
+Al finalizar podrás explicar cómo un Baseline Profile acelera el arranque de la app, y elegir el efecto correcto (`SideEffect`, `DisposableEffect`, `rememberUpdatedState`) según la necesidad de sincronización.
+
+**Conocimiento previo:** Tema 1 de este módulo; ciclo de vida (Módulo 1).
+
 #### Implementación paso a paso
-```
-┌── UI (Compose, Módulo 2) ──────────────────┐
-└──────────┬──────────────────────────────┘
-           │ collectAsStateWithLifecycle / eventos (Módulo 4)
-           ▼
-┌── ViewModel (StateFlow, UDF) ───────────────┐
-└──────────┬──────────────────────────────┘
-           │
-           ▼
-┌── Repositorio (offline-first, Módulo 6) ────┐
-└────┬─────────────────────────┬──────────┘
-     ▼                             ▼
-┌── Room (caché local) ──┐   ┌── Retrofit (API remota, Módulo 5) ──┐
-└─────────────────┘   └───────────────────────────┘
-```
 
-```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app/src/main/kotlin/com/academia/android
-```
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m11` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m11` · Ejecución: `kotlinc app/src/main/java/com/academia/android/MainActivity.kt -include-runtime -d app.jar && java -jar app.jar`.
 
-Crea el archivo `app/src/main/kotlin/com/academia/android/TareasViewModelIntegrado.kt`:
+Elige el efecto exacto según la necesidad de ciclo de vida en Compose:
 
 ```kotlin
 package com.academia.android
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
-import javax.inject.Inject
-import dagger.hilt.android.lifecycle.HiltViewModel
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.delay
 
-@HiltViewModel
-class TareasViewModelIntegrado @Inject constructor(
-    private val repo: TareaRepository // Room + Retrofit por debajo (Módulo 6), inyectado por Hilt (Módulo 7)
-) : ViewModel() {
-    val tareas: StateFlow<List<Tarea>> = repo.tareas
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+@Composable
+fun EfectosBienElegidos(
+    usuarioActual: String,
+    onTiempoAgotado: () -> Unit,
+    onRegistrarAnalitica: (String) -> Unit,
+    onPantallaReanudada: () -> Unit,
+) {
+    // 1. SideEffect: sincroniza estado de Compose con un objeto externo tras cada recomposición exitosa
+    SideEffect {
+        onRegistrarAnalitica(usuarioActual)
+    }
 
-    fun sincronizar() = viewModelScope.launch { repo.sincronizar() }
+    // 2. rememberUpdatedState: evita reiniciar el delay(3000) si cambia la lambda onTiempoAgotado
+    val callbackActual by rememberUpdatedState(onTiempoAgotado)
+    LaunchedEffect(Unit) {
+        delay(3_000)
+        callbackActual()
+    }
+
+    // 3. DisposableEffect: registra y limpia un observer del Lifecycle sin fugas
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) onPantallaReanudada()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 }
 ```
 
-```bash
-./gradlew :app:compileDebugKotlin
-```
-
-> **Trampa común:** Recolectar `tareas` en Compose con `collectAsState()` en lugar de `collectAsStateWithLifecycle()` mantiene la suscripción activa cuando la app pasa a segundo plano, impidiendo que `WhileSubscribed(5000)` libere recursos del repositorio y consumiendo batería innecesariamente.
-
-#### Ejercicio verificable 1
-En `TareasViewModelIntegrado`, el usuario rota el dispositivo (la Activity se destruye y recrea en ~300 ms) y luego presiona el botón Home para dejar la app en segundo plano durante 10 segundos. ¿Qué ocurre con la suscripción a `repo.tareas` en cada uno de esos dos eventos gracias a `SharingStarted.WhileSubscribed(5000)` y `collectAsStateWithLifecycle()`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Durante la rotación (~300 ms), la ventana de gracia de 5000 ms evita que el flujo *upstream* se cancele y se vuelva a consultar la base de datos: la nueva composición recibe inmediatamente el último valor cacheado en el `StateFlow`. En cambio, al ir a segundo plano, `collectAsStateWithLifecycle()` detiene la recolección en `ON_STOP`; pasados 5 segundos sin colectores, `WhileSubscribed(5000)` cancela la corrutina del flujo *upstream* hasta que la UI vuelva a primer plano.
-
-</details>
-
-**Respuesta esperada:** Al rotar (~300 ms), el flujo permanece activo sin reiniciarse; al pasar a segundo plano por 10 s, la recolección se detiene en `ON_STOP` y a los 5 s `stateIn` cancela el flujo *upstream* para ahorrar recursos.
-
-</details>
-
-### Tema 2: Inyección de dependencias en toda la app · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Auditar una base de código Android para confirmar que ninguna clase de UI o ViewModel instancia manualmente sus dependencias (`Retrofit.Builder()`, `Room.databaseBuilder`).
-- Explicar cómo la inversión de dependencias con Hilt habilita el reemplazo por *fakes* en pruebas unitarias e instrumentadas.
-- Detectar y corregir acoplamientos ocultos en constructores mediante revisión estática con `grep`.
-
-> **Problema real:** Un equipo intenta escribir tests unitarios para sus ViewModels y descubre que cada uno construye su propia instancia de `Retrofit` o accede a un singleton estático de base de datos. Las pruebas terminan intentando conectarse a internet real, fallan de forma intermitente en CI y requieren levantar un emulador para probar lógica simple.
-
-> **Modelo mental:** Inyección de dependencias separa *quién construye* un objeto (módulos Hilt como `NetworkModule` o `DatabaseModule`) de *quién lo usa* (ViewModels, repositorios). Si una clase recibe sus colaboradores por constructor (`@Inject constructor`), en producción Hilt entrega las implementaciones reales y en tests pasas un *fake* en memoria sin tocar una sola línea de la clase probada.
-
-#### Glosario del tema
-
-- **Inyección por constructor (`@Inject constructor`)**
-  - **Definición técnica:** Mecanismo mediante el cual una clase declara explícitamente todas sus dependencias como parámetros del constructor para que el grafo de Hilt las provea al instanciarla.
-  - **En palabras sencillas:** Pedir las herramientas que necesitas en la puerta de entrada en vez de fabricarlas tú mismo adentro.
-  - **Ejemplo:** `@HiltViewModel class ViewModelBienInyectado @Inject constructor(private val repo: TareaRepository) : ViewModel()`.
-  - **Error típico:** Usar inyección de campos (`@Inject lateinit var`) en clases que tú mismo puedes instanciar, ocultando dependencias obligatorias y dificultando las pruebas unitarias puras.
-
-- **Módulo de provisión (`@Module` / `@Provides`)**
-  - **Definición técnica:** Clase de Hilt donde se concentra la creación de instancias externas o configurables (como `Retrofit`, `OkHttpClient` o `AppDatabase`) dentro de un alcance definido (`SingletonComponent`).
-  - **En palabras sencillas:** El taller centralizado que sabe cómo armar las piezas de terceros una sola vez para toda la app.
-  - **Ejemplo:** `NetworkModule` provee `Retrofit` como `@Singleton` para que ningún ViewModel llame a `Retrofit.Builder()`.
-  - **Error típico:** Duplicar la creación de `OkHttpClient` o `Room.databaseBuilder` en varias clases, creando múltiples pools de hilos y conexiones abiertas a SQLite.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```
-┌── Auditoría: "grep -r 'Retrofit(' o 'Room.databaseBuilder' " ─┐
-│ en TODO el código de la app                                          │
-├── 0 resultados fuera de NetworkModule/DatabaseModule ──────┤
-│   → ninguna instanciación manual                                    │
-└──────────────────────────────────────────────────────────┘
-```
-
-```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app/src/main/kotlin/com/academia/android
-```
-
-Crea el archivo `app/src/main/kotlin/com/academia/android/ViewModelBienInyectado.kt`:
-
-```kotlin
-package com.academia.android
-
-import androidx.lifecycle.ViewModel
-import javax.inject.Inject
-import dagger.hilt.android.lifecycle.HiltViewModel
-
-@HiltViewModel
-class ViewModelBienInyectado @Inject constructor(
-    private val repo: TareaRepository // inyectado, nunca instanciado manualmente
-) : ViewModel()
-```
-
-Crea el archivo `app/src/main/kotlin/com/academia/android/ViewModelMalInyectado.kt`:
-
-```kotlin
-package com.academia.android
-
-import androidx.lifecycle.ViewModel
-
-class ViewModelMalInyectado : ViewModel() {
-    // ANTIPATRÓN deliberado para esta demostración: instanciación manual
-    private val retrofitManual = Retrofit.Builder().baseUrl("https://api.miapp.com/").build()
-}
-```
-
-```bash
-grep -rn "Retrofit.Builder()\|Room.databaseBuilder(" app/src/main/kotlin/com/academia/android/ | grep -v "NetworkModule.kt"
-```
-
-```bash
-./gradlew :app:compileDebugKotlin
-```
-
-> **Trampa común:** Olvidar añadir la anotación `@HiltViewModel` en un ViewModel que usa `@Inject constructor` (o no anotar la `Activity` con `@AndroidEntryPoint` y la `Application` con `@HiltAndroidApp`) compila parcialmente pero provoca un `RuntimeException` al invocar `hiltViewModel()` en Compose.
+> **Trampa común:** Ejecutar trabajo pesado o llamadas de red dentro de `SideEffect` (que corre en el hilo principal tras **cada** recomposición), o usar `LaunchedEffect` para suscribir un `LifecycleEventObserver` olvidando desregistrarlo al salir de la composición.
 
 #### Ejercicio verificable 2
-Al ejecutar el comando `grep -rn "Retrofit.Builder()\|Room.databaseBuilder(" app/src/main/kotlin/com/academia/android/ | grep -v "NetworkModule.kt"`, ¿qué archivo aparecerá reportado como violación y qué debes cambiar en él para que pase la auditoría y pueda probarse con un `FakeTareaRepository`?
+Tienes una pantalla de bienvenida (*splash*) con un temporizador de 3 segundos (`LaunchedEffect(Unit) { delay(3_000); onTerminar() }`). Mientras corren esos 3 segundos, el composable padre recompone y pasa una nueva lambda `onTerminar`. ¿Por qué debes usar `rememberUpdatedState(onTerminar)` en vez de pasar `onTerminar` como clave de `LaunchedEffect(onTerminar)`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-El comando reportará `ViewModelMalInyectado.kt` porque llama directamente a `Retrofit.Builder()` dentro del cuerpo del ViewModel. Para corregirlo, debes eliminar la instanciación manual, anotar la clase con `@HiltViewModel`, inyectar la interfaz del repositorio por `@Inject constructor(private val repo: TareaRepository)` y dejar que `NetworkModule` provea `Retrofit`.
+Si pasas `onTerminar` como clave de `LaunchedEffect(onTerminar)`, cada vez que llegue una nueva lambda el efecto se cancelará y volverá a empezar los 3 segundos desde cero. En cambio, con `val onTerminarActual by rememberUpdatedState(onTerminar)` y `LaunchedEffect(Unit)`, el temporizador no se reinicia nunca, pero al cumplirse los 3 segundos invoca la versión más reciente de `onTerminar` sin sufrir un closure obsoleto.
 
 </details>
 
-**Respuesta esperada:** Reporta `ViewModelMalInyectado.kt`; la corrección consiste en eliminar `Retrofit.Builder()`, anotar `@HiltViewModel` y recibir la dependencia por `@Inject constructor` para poder sustituirla por un fake en tests.
+**Respuesta esperada:** Porque poner `onTerminar` como clave de `LaunchedEffect` reiniciaría el temporizador de 3 segundos cada vez que cambia la lambda, mientras que `rememberUpdatedState` mantiene el temporizador intacto y ejecuta la versión más reciente del callback al finalizar.
 
 </details>
 
-### Tema 3: Cierre del track y próximos pasos · Avanzado · 45 min
+### Tema 3: Accesibilidad e interop con Views · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Evaluar una app Android con una checklist técnica verificable que cubra UI declarativa, UDF, persistencia offline-first, DI y cobertura de tests.
-- Ejecutar una verificación automatizada desde terminal que confirme la presencia real de las cinco piezas arquitectónicas y la salud del build.
-- Priorizar los siguientes pasos de madurez profesional (plataforma, privacidad, escala, Compose avanzado y CI/CD).
+- Añadir `contentDescription` significativo en íconos e imágenes interactivas (y usar `null` solo en elementos puramente decorativos) para que TalkBack describa la interfaz con claridad.
+- Aplicar objetivos táctiles accesibles y semántica en Jetpack Compose (`Modifier.semantics`) para usuarios con lectores de pantalla.
+- Decidir correctamente cuándo usar `AndroidView` (embeber una `View` clásica dentro de Compose) frente a `ComposeView` (embeber Compose dentro de una pantalla XML existente).
 
-> **Problema real:** Muchos proyectos de portafolio o entregas iniciales se ven bien en capturas de pantalla, pero se rompen en cuanto se apaga el Wi-Fi, se rota el teléfono o se intenta añadir una nueva pantalla sin romper las anteriores. Sin una checklist objetiva de arquitectura y pruebas, la calidad depende de pruebas manuales ad hoc.
+> **Problema real:** Un botón con un ícono de papelera sin `contentDescription` hace que TalkBack anuncie simplemente *"botón sin etiquetar"*, dejando a usuarios con discapacidad visual sin saber si están a punto de guardar o borrar una tarea. Por otro lado, en apps reales con código heredado o SDKs que solo ofrecen `View` (como `MapView`, `WebView` o reproductores de vídeo), necesitas interoperar limpiamente sin reescribir toda la app de golpe.
 
-> **Modelo mental:** Una app Android profesional es un sistema de cinco pilares interdependientes: UI declarativa (Compose) + estado predecible (UDF/StateFlow) + resiliencia sin red (Room + Retrofit) + desacoplamiento (Hilt) + red de seguridad automatizada (tests). Si falta cualquiera de los cinco, el costo de cambio se dispara con cada nueva funcionalidad.
+> **Modelo mental:** La accesibilidad en Compose se construye sobre el mismo **árbol semántico** que usan los tests: cada control sin texto visible necesita una descripción verbal (`contentDescription`), mientras que los adornos visuales llevan `contentDescription = null` para no generar ruido. En interoperabilidad, `AndroidView` abre una ventana hacia el mundo clásico dentro de Compose y `ComposeView` abre una ventana hacia Compose dentro de XML.
 
 #### Glosario del tema
 
-- **Arquitectura *offline-first***
-  - **Definición técnica:** Estrategia en la que la app lee y escribe primero en almacenamiento local persistente (Room) y sincroniza en segundo plano con el servidor remoto, garantizando usabilidad sin conectividad.
-  - **En palabras sencillas:** La app funciona aunque te quedes sin señal y se actualiza sola cuando vuelve internet.
-  - **Ejemplo:** `AppDatabase.kt` almacena las tareas localmente mientras `TareasViewModelIntegrado` observa sus cambios como `Flow`.
-  - **Error típico:** Mostrar una pantalla vacía con error de red en cuanto falla una petición HTTP, ignorando los datos válidos que ya se habían descargado.
-
-- **Checklist verificable de calidad**
-  - **Definición técnica:** Conjunto de comprobaciones reproducibles en línea de comandos (existencia de capas, compilación `assembleDebug` y ejecución de `test`) que validan el estado real del repositorio.
-  - **En palabras sencillas:** Pruebas objetivas que pasan o fallan en terminal, sin depender de "en mi máquina se ve bien".
-  - **Ejemplo:** El bucle `for pieza in ...` combinado con `./gradlew assembleDebug` y `./gradlew test`.
-  - **Error típico:** Dar por terminada una funcionalidad verificando solo que compila, sin ejecutar la suite de tests ni revisar el comportamiento sin conexión.
+- **`contentDescription`**:
+  - **Definición técnica:** Parámetro semántico de `Icon` e `Image` que expone la descripción textual del elemento al árbol semántico para servicios de accesibilidad como TalkBack y Switch Access.
+  - **En palabras sencillas:** Lo que el teléfono lee en voz alta cuando un usuario con discapacidad visual toca un ícono o imagen.
+  - **Ejemplo:** `Icon(Icons.Default.Delete, contentDescription = "Eliminar tarea")` para un botón de acción; `contentDescription = null` para una imagen puramente decorativa.
+  - **Error típico:** Poner `contentDescription = null` en un `IconButton` solo para silenciar el parámetro obligatorio del compilador, dejando el botón completamente inaccesible para TalkBack.
+- **`AndroidView`**:
+  - **Definición técnica:** Composable puente que instancia una `android.view.View` clásica dentro de `factory = { context -> ... }` y la sincroniza ante cambios de estado en `update = { view -> ... }`.
+  - **En palabras sencillas:** El marco que te permite incrustar una vista clásica de Android (como `WebView`) dentro de una pantalla de Jetpack Compose.
+  - **Ejemplo:** `AndroidView(factory = { ctx -> WebView(ctx) }, update = { it.loadUrl(url) })`.
+  - **Error típico:** Recrear lógica pesada dentro de `update` sin comprobar si el valor cambió (por ejemplo, recargar la misma URL en un `WebView` en cada recomposición).
+- **`ComposeView`**:
+  - **Definición técnica:** Subclase de `android.view.View` que hospeda contenido `@Composable` mediante `setContent { ... }` dentro de un layout XML o `Fragment` tradicional, con `ViewCompositionStrategy` para acoplar su ciclo de vida.
+  - **En palabras sencillas:** El contenedor que te permite migrar pantalla por pantalla a Compose dentro de una app antigua basada en XML.
+  - **Ejemplo:** `composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed); composeView.setContent { TarjetaTarea(...) }`.
+  - **Error típico:** Usar `ComposeView` dentro de un `Fragment` sin configurar `DisposeOnViewTreeLifecycleDestroyed`, manteniendo viva la composición cuando la vista del Fragment ya se destruyó.
 
 </details>
 
@@ -271,190 +326,58 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```
-┌── App Android profesional = ───────────────────────┐
-│   UI atractiva (Compose)                                │
-│ + flujo de datos predecible (UDF)                          │
-│ + resiliencia offline (Room + Retrofit)                       │
-│ + dependencias desacopladas (Hilt)                              │
-│ + confianza antes de publicar (tests)                              │
-└───────────────────────────────────────────────┘
-```
 
-Comprueba desde la terminal que el proyecto tiene las cinco piezas. Cada línea busca el archivo que la demuestra:
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m11` · Archivo/entorno `app/src/main/kotlin/com/academia/android/IconoAccesible.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m11` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
+```
+┌── AndroidView ─────────────────────────────┐
+│ embebe una View CLÁSICA dentro de Compose        │
+└─────────────────────────────────────────┘
+┌── ComposeView ─────────────────────────────┐
+│ embebe Compose dentro de una jerarquía de Views     │
+│ clásica (típico en migraciones progresivas)              │
+└─────────────────────────────────────────┘
+```
 
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-base=app/src/main/kotlin/com/academia/android
-for pieza in "ui_compose:$base/TarjetaTarea.kt" \
-             "udf_stateflow:$base/TareasViewModelIntegrado.kt" \
-             "offline_first_room:$base/AppDatabase.kt" \
-             "dependencias_hilt:$base/ViewModelBienInyectado.kt" \
-             "tests_existen:app/src/test/kotlin/com/academia/android/TareasViewModelTest.kt"; do
-  nombre=${pieza%%:*}; archivo=${pieza#*:}
-  if test -f "$archivo"; then echo "[CUMPLE] $nombre"; else echo "[NO CUMPLE] $nombre ($archivo)"; fi
-done
+mkdir -p app/src/main/kotlin/com/academia/android
+```
+
+Crea el archivo `app/src/main/kotlin/com/academia/android/IconoAccesible.kt`:
+
+```kotlin
+package com.academia.android
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+
+@Composable
+fun IconoEliminarTarea() {
+    Icon(Icons.Default.Delete, contentDescription = "Eliminar tarea") // sin esto, TalkBack no puede describir el ícono
+}
 ```
 
 ```bash
-./gradlew assembleDebug
-./gradlew test
+./gradlew :app:compileDebugKotlin
 ```
 
-> **Trampa común:** Confiar únicamente en que `./gradlew assembleDebug` termine en verde oculta fallos de lógica de negocio y errores de R8/proguards. Una verificación mínima antes de cerrar un hito debe ejecutar tanto los tests unitarios (`./gradlew test`) como la inspección de que cada pilar arquitectónico existe y está conectado.
+> **Trampa común:** Describir el ícono por su forma visual (`contentDescription = "Bote de basura"`) en lugar de su acción (`"Eliminar tarea"`), o repetir la palabra `"Botón"` en la descripción (`"Botón eliminar tarea"`), lo que hace que TalkBack anuncie redundantemente *"Botón eliminar tarea, botón"*.
 
 #### Ejercicio verificable 3
-Si al ejecutar el script de verificación aparece `[NO CUMPLE] tests_existen` pero los otros cuatro pilares muestran `[CUMPLE]` y `./gradlew assembleDebug` pasa, ¿por qué el proyecto todavía no se considera profesionalmente completo? ¿Qué riesgo inmediato introduce esa ausencia al refactorizar `TareasViewModelIntegrado`?
+Tienes una app 100 % en Jetpack Compose que necesita mostrar un `WebView` clásico de Android en una pantalla de términos legales, y aparte tienes una app antigua con `Fragment` XML donde quieres introducir una nueva tarjeta hecha en Compose. ¿Qué componente de interoperabilidad (`AndroidView` o `ComposeView`) corresponde a cada caso?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Sin tests automatizados (`TareasViewModelTest.kt`), cualquier cambio en el flujo de datos, en la sincronización o en los estados de error solo puede validarse manualmente en un emulador. Al refactorizar `TareasViewModelIntegrado`, podrías introducir regresiones silenciosas (por ejemplo, olvidar cancelar un estado de carga o romper el manejo de errores) sin recibir retroalimentación rápida en Gradle.
+Para mostrar un `WebView` clásico dentro de una pantalla de Jetpack Compose debes usar **`AndroidView`**, que crea la `View` en `factory` y la actualiza en `update`. Para incrustar una tarjeta Compose dentro de un `Fragment` XML debes usar **`ComposeView`** (junto con `ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed` para respetar el ciclo de vida de la vista del Fragment).
 
 </details>
 
-**Respuesta esperada:** Porque carece de red de seguridad automatizada; cualquier refactorización en el ViewModel o repositorio podría introducir regresiones silenciosas que `assembleDebug` no detecta.
+**Respuesta esperada:** **`AndroidView`** para embeber el `WebView` clásico dentro de Compose, y **`ComposeView`** para embeber la tarjeta de Compose dentro del `Fragment` XML.
 
 </details>
 
-### Tema 4: Capa de dominio y casos de uso: reglas de negocio fuera del ViewModel · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Extraer reglas de negocio reutilizables o complejas a una capa de dominio (`co.rutaflow.conductor.domain`) en Kotlin puro sin dependencias de `android.*`.
-- Implementar un caso de uso invocable con `operator fun invoke` y resultados modelados con `sealed interface`.
-- Probar la lógica del caso de uso en milisegundos con JUnit y `runTest` sin necesidad de emulador ni Robolectric.
-
-> **Problema real:** La regla que decide si un conductor tiene capacidad de carga suficiente para aceptar un envío se copia y pega en `ListaViewModel` y en `DetalleViewModel`. Cuando negocio cambia el cálculo para incluir peso reservado, solo se actualiza una pantalla y el conductor termina aceptando envíos que exceden el límite de su vehículo.
-
-> **Modelo mental:** La capa de dominio es el núcleo de reglas de negocio expresado en Kotlin puro: recibe interfaces de repositorio y devuelve tipos de dominio claros (`Decision.Puede` / `Decision.NoPuede`). Al no depender de `android.*`, compila rápido, se comparte entre múltiples ViewModels y se prueba con simples fakes en memoria.
-
-#### LA ANALOGÍA
-**Conceptos clave:** capa de dominio, caso de uso, `operator fun invoke`, repositorio, Kotlin puro, prueba unitaria sin Android.
-
-La guía de arquitectura de Android propone tres capas: **UI** (pantallas y ViewModels), **dominio** (opcional) y **datos** (repositorios). La capa de dominio contiene **casos de uso**: clases pequeñas con una sola responsabilidad que combinan datos de uno o más repositorios y aplican reglas del negocio.
-
-- Un caso de uso se nombra con un verbo: `PuedeTomarEnvioUseCase`.
-- Expone una sola función, normalmente `operator fun invoke(...)`, para llamarlo como `puedeTomar(envio)`.
-- No conoce Android ni la interfaz: recibe datos y devuelve un resultado.
-
-Solo crea casos de uso cuando la lógica se reutiliza o es compleja; si un ViewModel solo pasa datos de un repositorio, un caso de uso agrega una capa vacía.
-
-**Analogía:** el caso de uso es el reglamento del depósito pegado en una sola pared: todos los turnos lo consultan en el mismo lugar. La analogía falla en que el reglamento no sabe quién lo lee; el caso de uso tampoco sabe qué pantalla lo llama.
-
-**Límite de uso:** no crees un caso de uso por cada llamada a un repositorio. No pongas en el dominio formatos de pantalla (textos, colores): eso es de la UI.
-
-```mermaid
-flowchart LR
-    L["ListaViewModel"] --> U["PuedeTomarEnvioUseCase"]
-    D["DetalleViewModel"] --> U
-    U --> C["ConductorRepository"]
-    U --> E["EnvioRepository"]
-```
-
-#### CÓMO FUNCIONA
-`PuedeTomarEnvioUseCase` recibe `ConductorRepository` por constructor, consulta el estado actual del conductor en una función `suspend operator fun invoke(envio: Envio)` y calcula la capacidad libre comparándola contra `envio.kilos`. Al devolver una `sealed interface Decision`, cualquier ViewModel que lo invoque queda obligado por el compilador de Kotlin a manejar tanto el caso afirmativo como el déficit exacto en kilos.
-
-#### Glosario del tema
-
-- **Caso de uso (*Use Case* / Interactor)**
-  - **Definición técnica:** Clase de la capa de dominio con una única responsabilidad de negocio que coordina uno o más repositorios y expone su operación principal mediante `operator fun invoke`.
-  - **En palabras sencillas:** Una regla de negocio encapsulada en su propia clase que puedes llamar como si fuera una función.
-  - **Ejemplo:** `puedeTomar(Envio("ENV-1", 20))` ejecutando `PuedeTomarEnvioUseCase.invoke`.
-  - **Error típico:** Crear casos de uso "pasamanos" que solo reenvían `repo.obtenerTodos()` sin agregar ninguna regla, reutilización ni combinación de fuentes.
-
-- **Kotlin puro (sin `android.*`)**
-  - **Definición técnica:** Código que depende únicamente de la biblioteca estándar de Kotlin, `kotlinx.coroutines` y anotaciones estándar (`javax.inject.Inject`), excluyendo clases del SDK de Android (`Context`, `Log`, `Uri`).
-  - **En palabras sencillas:** Lógica que corre directo en la JVM sin necesitar un teléfono ni un emulador.
-  - **Ejemplo:** El paquete `co.rutaflow.conductor.domain` probado con `./gradlew :app:testDebugUnitTest`.
-  - **Error típico:** Importar `android.util.Log` o `R.string.*` dentro de un caso de uso para formatear mensajes de error, acoplando el dominio al framework Android y rompiendo las pruebas JVM.
-
-- **`sealed interface`**
-  - **Definición técnica:** Jerarquía cerrada de tipos conocida en tiempo de compilación que permite modelar estados o resultados finitos con validación exhaustiva en expresiones `when`.
-  - **En palabras sencillas:** Una lista cerrada de respuestas posibles que el compilador te obliga a cubrir por completo.
-  - **Ejemplo:** `Decision.Puede` y `Decision.NoPuede(val faltanKilos: Int)`.
-  - **Error típico:** Devolver un `Boolean` o lanzar excepciones para reglas esperables de negocio (como falta de capacidad), perdiendo datos útiles como `faltanKilos`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```kotlin
-package co.rutaflow.conductor.domain
-
-import javax.inject.Inject
-
-data class Envio(val codigo: String, val kilos: Int)
-data class Conductor(val id: String, val capacidadKilos: Int, val cargaActualKilos: Int)
-
-interface ConductorRepository { suspend fun actual(): Conductor }
-
-sealed interface Decision {
-    data object Puede : Decision
-    data class NoPuede(val faltanKilos: Int) : Decision
-}
-
-class PuedeTomarEnvioUseCase @Inject constructor(
-    private val conductores: ConductorRepository,
-) {
-    suspend operator fun invoke(envio: Envio): Decision {
-        val conductor = conductores.actual()
-        val libre = conductor.capacidadKilos - conductor.cargaActualKilos
-        return if (envio.kilos <= libre) Decision.Puede else Decision.NoPuede(envio.kilos - libre)
-    }
-}
-```
-
-```kotlin
-package co.rutaflow.conductor.domain
-
-import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Test
-
-class PuedeTomarEnvioUseCaseTest {
-    private val repo = object : ConductorRepository {
-        override suspend fun actual() = Conductor("C-7", capacidadKilos = 100, cargaActualKilos = 80)
-    }
-    private val puedeTomar = PuedeTomarEnvioUseCase(repo)
-
-    @Test fun `acepta si cabe`() = runTest { assertEquals(Decision.Puede, puedeTomar(Envio("ENV-1", 20))) }
-
-    @Test fun `rechaza y dice cuánto falta`() = runTest {
-        assertEquals(Decision.NoPuede(faltanKilos = 5), puedeTomar(Envio("ENV-2", 25)))
-    }
-}
-```
-
-```bash
-./gradlew :app:testDebugUnitTest --tests "*PuedeTomarEnvioUseCaseTest"
-```
-
-```text
-> Task :app:testDebugUnitTest
-PuedeTomarEnvioUseCaseTest > acepta si cabe PASSED
-PuedeTomarEnvioUseCaseTest > rechaza y dice cuánto falta PASSED
-BUILD SUCCESSFUL
-```
-
-> **Trampa común:** Poner cadenas visibles para el usuario (`"Te faltan 5 kg"`) dentro de `Decision.NoPuede` en la capa de dominio impide localizar la app con recursos `strings.xml` y mezcla responsabilidades de presentación con reglas de negocio. Devuelve siempre el dato puro (`faltanKilos: Int`) y deja que la capa de UI construya el texto localizado.
-
-#### Ejercicio verificable 4
-Con un conductor de `capacidadKilos = 100` y `cargaActualKilos = 80`, ¿qué devuelve `PuedeTomarEnvioUseCase` para un envío de `20` kilos y para uno de `25` kilos? ¿Qué pasaría si alguien importara `android.content.Context` dentro de `PuedeTomarEnvioUseCase` al correr `PuedeTomarEnvioUseCaseTest`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-La capacidad libre es `100 - 80 = 20`. Para `20` kilos, `20 <= 20` es verdadero y devuelve `Decision.Puede`. Para `25` kilos, excede la capacidad por `25 - 20 = 5` y devuelve `Decision.NoPuede(faltanKilos = 5)`. Si se importara `Context`, el caso de uso perdería su independencia de Android y el test JVM ya no podría instanciarlo directamente sin mocks complejos o Robolectric.
-
-</details>
-
-**Respuesta esperada:** Para 20 kg devuelve `Decision.Puede`; para 25 kg devuelve `Decision.NoPuede(faltanKilos = 5)`. Importar `Context` rompería la pureza JVM del dominio y obligaría a usar mocks o Robolectric en los tests unitarios.
-
-</details>
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Auditoría de performance de una pantalla con el Layout Inspector y al menos una mejora aplicada* en `~/labs/android/m11`. En el [Módulo 12: Build profesional](/curso/android/12) tomarás exactamente esta base para construir **Build profesional — variantes, módulos, optimización y CI**.

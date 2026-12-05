@@ -1,6 +1,8 @@
 # Módulo 5: Persistencia local con Room
 
 
+> **De dónde venimos:** En el [Módulo 4: Networking](/curso/android/4) cerraste *App que consume una API real con estados loading/error/success explícitos*. Ahora abres `~/labs/android/m5` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Persistencia local con Room**.
+
 ## Aprende construyendo
 
 > **Antes de empezar este módulo.** Room genera código con KSP y verifica tus consultas al compilar, así que necesita dos plugins además de las bibliotecas. Con el catálogo del Módulo 0 (Tema 3):
@@ -72,6 +74,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m5` · Archivo/entorno `app/src/main/kotlin/com/academia/android/AppDatabase.kt` · Estado previo: arrancas limpio en `~/labs/android/m5` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── @Entity Tarea ────────────────────┐
 │  data class Tarea(id, titulo, completada) │
@@ -182,6 +187,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m5` · Archivo/entorno `1.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m5` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── Room table cambia (insert/update/delete) ──┐
 └──────────┬─────────────────────────┘
@@ -275,6 +283,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m5` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TareaRepository.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m5` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── UI ──────────────┐
 │  SIEMPRE lee de       │
@@ -335,3 +346,5 @@ El usuario sigue viendo inmediatamente las 5 tareas guardadas en Room, porque la
 **Respuesta esperada:** El usuario ve inmediatamente las 5 tareas cacheadas en Room porque la UI siempre observa `dao.observarTodas()`, independientemente de que `sincronizar()` falle por falta de red.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *App con caché local en Room que funciona sin conexión a internet* en `~/labs/android/m5`. En el [Módulo 6: Hilt](/curso/android/6) tomarás exactamente esta base para construir **Inyección de dependencias con Hilt**.

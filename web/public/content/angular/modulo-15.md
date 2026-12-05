@@ -1,136 +1,16 @@
-# Módulo 15: Pruebas de signals, E2E, animación y TransferState
+# Módulo 15 (opcional): Angular Native — componentes Angular como vistas nativas reales
 
+
+> **De dónde venimos:** En el [Módulo 14: Pruebas, E2E y TransferState](/curso/angular/14) cerraste *Aplicación Angular con pruebas de signals y E2E, animación accesible y datos transferidos del servidor sin doble petición*. Ahora abres `~/labs/angular/m15` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Opcional: Angular Native, componentes Angular como vistas nativas reales**.
 
 ## Aprende construyendo
 
-Este módulo reúne cuatro técnicas que no aparecen antes en el curso, cada una verificada con la herramienta real (Vitest, Playwright, transiciones CSS con `prefers-reduced-motion` y `TransferState`). `TestBed` y `ComponentFixture` se enseñan en el Módulo 10, Tema 1; SSR, hidratación e `isPlatformBrowser`, en el Módulo 11, Temas 1 y 2.
+**Módulo opcional.** No forma parte de la ruta principal del curso: la ruta termina en el Módulo 15. Hazlo solo si te interesa evaluar esta tecnología; depende de un proyecto alpha que puede cambiar sin aviso.
+
+Este módulo explora un proyecto experimental del ecosistema (no oficial de Google ni del equipo de Angular) que renderiza componentes Angular directamente como vistas nativas de iOS/Android sobre el renderer Fabric de React Native, sin que React participe en el render. Cada tema usa el código y los requisitos reales del proyecto (alpha, versión `0.x`), sin inflar su madurez ni ocultar sus límites: el objetivo es que evalúes la tecnología con el mismo criterio técnico con el que evaluarías cualquier dependencia nueva para un proyecto real.
 
 
-### Tema 1: Pruebas de Signals · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Comprobar mediante un espía (`vi.fn`) que `computed()` memoiza su valor y no reejecuta su función mientras sus señales fuente no cambien.
-- Verificar que `computed()` solo recalcula de forma perezosa cuando una dependencia real cambia y vuelve a ser leída.
-- Probar un `effect()` fuera de un componente usando `TestBed.runInInjectionContext()` y `TestBed.tick()` para vaciar la cola de efectos.
-
-> **Problema real:** Un test unitario de un servicio con `effect()` falla con `NG0203` al llamarlo sin contexto de inyección, o pasa en falso porque el desarrollador modifica un `signal` y hace el `expect(...)` sin llamar antes a `TestBed.tick()`, leyendo un array vacío antes de que el efecto se ejecute.
-
-> **Modelo mental:** Los signals de Angular son *pull-based* para `computed()` (solo recalculan cuando alguien los lee y alguna dependencia fue marcada como sucia) y *scheduled* para `effect()` (se registran en un contexto de inyección y se ejecutan cuando Angular vacía los efectos con `TestBed.tick()` o detección de cambios).
-
-#### Glosario del tema
-
-- **Evaluación perezosa (*lazy*) y memoización:** Estrategia de `computed()` por la cual solo ejecuta su cálculo al ser leído y reutiliza el resultado cacheado hasta que cambie alguna señal leída en su interior.
-- **`TestBed.tick()`:** Método de testing de Angular que ejecuta la detección de cambios pendiente y vacía la cola de `effect()` registrados en el entorno de pruebas.
-- **Espía (`vi.fn`):** Función instrumentada de Vitest que registra cuántas veces y con qué argumentos fue invocada una función real.
-
-#### LA ANALOGÍA
-**Conceptos clave:** memoización de `computed()`, `effect()` dentro de un contexto de inyección, `TestBed.runInInjectionContext`.
-
-`computed(() => ...)` solo reevalúa su función cuando alguna de las señales que lee internamente cambió desde la última evaluación; leerlo repetidamente sin que sus dependencias cambien devuelve el valor cacheado sin re-ejecutar la función. `effect()` necesita un contexto de inyección de Angular para registrarse correctamente; en un test sin componente, `TestBed.runInInjectionContext(() => effect(...))` provee ese contexto.
-
-**Analogía:** un `computed()` es como un asistente que solo recalcula el total de una factura cuando alguna línea de la factura realmente cambió, en vez de repetir la suma completa cada vez que alguien simplemente pregunta el total.
-
-**Diagrama:**
-
-```mermaid
-flowchart LR
-  S["signal(precio)"] --> C["computed(() => calcular(precio))"]
-  C -->|primera lectura| E1[ejecuta la función, cachea]
-  C -->|lecturas repetidas SIN cambio| E2[devuelve el valor cacheado, NO reejecuta]
-  S -->|cambia| C
-  C -->|siguiente lectura| E3[reejecuta: dependencia cambió]
-```
-
-#### CÓMO FUNCIONA
-
-1. **Evaluación perezosa y memoización inicial:** Cuando declaras `computed(() => calcular(precio()))`, la función no corre hasta la primera lectura; al leerlo por primera vez, Angular ejecuta `calcular`, registra `precio` como dependencia y cachea el resultado.
-2. **Reutilización sin recalcular:** En lecturas repetidas mientras `precio` no haya cambiado, `computed()` devuelve inmediatamente el valor almacenado sin volver a invocar `calcular`.
-3. **Invalidación dirigida al mutar el signal:** Cuando `precio.set(...)` cambia el valor, el `computed` queda marcado como sucio y solo en la siguiente lectura vuelve a ejecutar la función con el valor actualizado (y si hay un `effect()`, requiere contexto de inyección y `TestBed.tick()` en pruebas).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-mkdir -p src/app
-```
-
-```ts
-// src/app/carrito.signals.spec.ts
-import { signal, computed, effect } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-
-describe('computed() memoiza su resultado real', () => {
-  it('no reejecuta la función si la dependencia no cambió', () => {
-    const calculo = vi.fn((precio: number, cantidad: number) => precio * cantidad);
-    const precio = signal(10);
-    const cantidad = signal(2);
-    const total = computed(() => calculo(precio(), cantidad()));
-
-    expect(total()).toBe(20);
-    expect(total()).toBe(20); // segunda lectura, SIN cambiar ninguna dependencia
-    expect(total()).toBe(20); // tercera lectura, tampoco cambia nada
-
-    expect(calculo).toHaveBeenCalledTimes(1); // memoización real: la función solo se ejecutó UNA vez
-  });
-
-  it('reejecuta solo cuando la dependencia real cambia', () => {
-    const calculo = vi.fn((precio: number) => precio * 2);
-    const precio = signal(10);
-    const doble = computed(() => calculo(precio()));
-
-    expect(doble()).toBe(20);
-    precio.set(15); // AHORA sí cambia la dependencia real
-    expect(doble()).toBe(30);
-
-    expect(calculo).toHaveBeenCalledTimes(2); // una ejecución por cada cambio real de dependencia
-  });
-
-  it('effect() requiere un contexto de inyección real de Angular', () => {
-    TestBed.runInInjectionContext(() => {
-      const contador = signal(0);
-      const valoresObservados: number[] = [];
-
-      effect(() => valoresObservados.push(contador()));
-
-      TestBed.tick();
-      contador.set(5);
-      TestBed.tick();
-
-      expect(valoresObservados).toEqual([0, 5]);
-    });
-  });
-});
-```
-
-```bash
-npx ng test --watch=false
-```
-
-```ts
-expect(calculo).____(1);
-```
-
-> **Trampa común:** Olvidar llamar a `TestBed.tick()` después de `contador.set(5)` al testear un `effect()`: los efectos en Angular se ejecutan de forma diferida en el ciclo de sincronización, no síncronamente dentro de `.set()`, por lo que `valoresObservados` aún no contendrá el `5` sin el `tick()`.
-
-#### Ejercicio verificable 1
-
-En `carrito.signals.spec.ts`, si en el segundo test ejecutas `precio.set(15)` pero NO vuelves a leer `doble()`, ¿cuántas veces habrá sido invocada la función espía `calculo` y qué método completa el hueco `expect(calculo).____(1)`?
-
-**Respuesta esperada:** `calculo` solo habrá sido invocada `1` vez (la lectura inicial `doble()`), porque `computed()` es perezoso y no recalcula hasta que alguien vuelve a leerlo; el hueco se completa con `toHaveBeenCalledTimes`.
-
-</details>
-
-### Tema 2: Cypress y Playwright · Avanzado · 45 min
+### Tema 1: Qué renderiza Angular Native y por qué no es un WebView · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -139,108 +19,37 @@ En `carrito.signals.spec.ts`, si en el segundo test ejecutas `precio.set(15)` pe
 
 Al finalizar este tema podrás:
 
-- Escribir un test E2E con Playwright que navega a una ruta real y verifica un flujo completo de usuario.
-- Localizar elementos mediante roles accesibles (`getByRole('button', { name: ... })` y `getByRole('status')`) en lugar de selectores CSS frágiles.
-- Aprovechar el *auto-waiting* integrado de las aserciones web-first (`await expect(boton).toBeVisible()`) para evitar `sleep` arbitrarios y tests inestables.
+- Crear un proyecto experimental con el template `@ng-native/template` y construir una pantalla con primitivas nativas (`SafeAreaView`, `Text`, `Pressable`) y signals de Angular.
+- Distinguir la arquitectura de Angular Native (renderer Fabric hacia vistas nativas reales) frente a Capacitor/Ionic (WebView) y NativeScript.
+- Evaluar honestamente las capacidades y límites de una dependencia experimental en versión `0.x`.
 
-> **Problema real:** Una suite E2E se rompe en cada sprint porque los tests buscan `.btn-confirm-3 > span` y usan `waitForTimeout(2000)`; en cuanto diseño cambia una clase CSS o el servidor tarda 2.1 segundos en CI, decenas de pruebas fallan aunque la funcionalidad siga intacta para el usuario.
+> **Problema real:** Un equipo móvil adopta una solución híbrida basada en WebView esperando animaciones de 60 fps y gestos nativos, pero en dispositivos Android de gama media la interfaz sufre retardo de scroll y consumo alto de memoria; al explorar Angular Native, un desarrollador intenta usar etiquetas HTML (`<div>`, `<button>`) y el build falla porque no existe DOM ni WebView.
 
-> **Modelo mental:** Un test E2E de Playwright interactúa con la aplicación desde el mismo contrato que un usuario real y un lector de pantalla: roles ARIA y nombres accesibles. Además, cada locator y aserción `await expect(...)` reintenta automáticamente hasta que el DOM alcanza el estado esperado o expira el timeout, eliminando condiciones de carrera.
-
-#### Glosario del tema
-
-- **Locator por rol (`getByRole`):** Estrategia de búsqueda de Playwright basada en el rol ARIA y nombre accesible del elemento, resistente a refactors de CSS y validación implícita de accesibilidad.
-- ***Auto-waiting*:** Mecanismo de Playwright que espera automáticamente a que un elemento esté visible, estable y habilitado antes de hacer clic o evaluar aserciones.
-- **Región de estado (`role="status"`):** Contenedor semántico con `aria-live="polite"` usado para anunciar confirmaciones («Entrega confirmada») sin robar el foco del usuario.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```
-┌── Selector CSS frágil ────────────┐  .btn-confirm-3 — se rompe con refactors de estilo
-└──────────────────────────┘
-┌── Locator accesible ──────────────┐  getByRole('button', {name:'Confirmar'}) — estable
-└──────────────────────────┘
-```
-
-```bash
-npm install -D @playwright/test
-mkdir -p e2e
-```
-
-```ts
-// e2e/confirmar-entrega.spec.ts
-import { test, expect } from '@playwright/test';
-
-test('un conductor puede confirmar una entrega desde la interfaz real', async ({ page }) => {
-  await page.goto('http://localhost:4200/entregas/PED-001');
-
-  // locator por ROL accesible, no por clase CSS frágil
-  const boton = page.getByRole('button', { name: 'Confirmar entrega' });
-  await expect(boton).toBeVisible(); // auto-waiting real: espera hasta que sea visible
-
-  await boton.click();
-
-  const estado = page.getByRole('status'); // región con aria-live, anunciada a lectores de pantalla
-  await expect(estado).toHaveText('Entrega confirmada');
-});
-```
-
-```bash
-npx playwright test e2e/confirmar-entrega.spec.ts
-```
-
-```ts
-const boton = page.____('button', { name: 'Confirmar entrega' });
-```
-
-> **Trampa común:** Usar `await page.waitForTimeout(3000)` antes de comprobar el mensaje de confirmación o buscar elementos con `page.locator('.btn-primary')`: los tiempos fijos vuelven lenta y frágil la suite en CI, y las clases visuales acoplan el test al estilo en lugar del comportamiento.
-
-#### Ejercicio verificable 2
-
-En `e2e/confirmar-entrega.spec.ts`, ¿qué método completa `page.____('button', { name: 'Confirmar entrega' })` y qué doble ventaja aporta localizar el mensaje final con `page.getByRole('status')` en lugar de `page.locator('.toast')`?
-
-**Respuesta esperada:** El método es `getByRole`. Usar `page.getByRole('status')` evita que el test se rompa si cambia la clase CSS `.toast` y, al mismo tiempo, verifica que la confirmación usa una región accesible anunciable por lectores de pantalla.
-
-</details>
-
-### Tema 3: Animaciones accesibles · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Consultar `window.matchMedia('(prefers-reduced-motion: reduce)')` de forma segura para SSR (comprobando `typeof window !== 'undefined'`).
-- Derivar la duración de una transición CSS mediante un `computed()` que reduce la duración a `1` ms cuando el usuario prefiere movimiento reducido.
-- Testear ambas ramas de la preferencia del sistema operativo sin depender de la configuración real del navegador en CI.
-
-> **Problema real:** Una notificación deslizante con `transition-duration: 300ms` ignora la preferencia de accesibilidad del sistema operativo (causando mareo a usuarios con sensibilidad vestibular) o lanza `ReferenceError: window is not defined` durante el renderizado en servidor (SSR) al acceder directamente a `window.matchMedia`.
-
-> **Modelo mental:** La preferencia `prefers-reduced-motion: reduce` es una señal del entorno del usuario que debe alimentar el estado reactivo de la animación. Al leerla detrás de una guarda de entorno (`typeof window !== 'undefined'`) y derivar `duracionMs` con `computed()`, el componente degrada con gracia en SSR, respeta la accesibilidad en el navegador y sigue siendo 100 % determinista en tests unitarios.
+> **Modelo mental:** Angular Native reemplaza el `Renderer2` del navegador por un adaptador que traduce la creación y actualización de nodos de Angular directamente a llamadas del renderer nativo Fabric (UIKit en iOS, Android Views en Android). Conservas `@Component`, `signal()` y la sintaxis de plantillas Angular, pero tus primitivas son componentes nativos (`<view>`, `<text>`, `<pressable>`), no nodos HTML.
 
 #### Glosario del tema
 
-- **`prefers-reduced-motion: reduce`:** Media query estándar del sistema operativo y navegador que indica que el usuario solicita minimizar animaciones y transiciones.
-- **`window.matchMedia`:** API del DOM que evalúa una media query CSS desde JavaScript y devuelve un `MediaQueryList` con la propiedad booleana `.matches`.
-- **Guarda SSR (`typeof window !== 'undefined'`):** Comprobación defensiva que evita fallos al ejecutar código que toca APIs exclusivas del navegador en entornos de servidor Node.js.
+- **Fabric renderer:** Arquitectura de renderizado nativo de React Native que sincroniza árboles de vistas reales de iOS/Android en C++ sin pasar por un navegador embebido.
+- **Primitivas nativas (`@ng-native/components`):** Componentes Angular (`SafeAreaView`, `View`, `Text`, `Pressable`) que mapean 1 a 1 con controles nativos del sistema operativo.
+- **WebView:** Motor de navegador incrustado dentro de una app móvil (usado por Capacitor/Ionic) que renderiza HTML/CSS tradicional en lugar de vistas nativas.
+
+#### LA IDEA EN UNA FRASE
+**Al finalizar vas a levantar un proyecto nuevo con el template oficial, confirmar en el propio dispositivo/simulador que lo que se ve es una vista nativa (no un WebView embebido), y explicar con precisión en qué se diferencia este enfoque del de Capacitor/Ionic y del de NativeScript.**
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-  M["matchMedia('prefers-reduced-motion: reduce')"] --> D{"¿matches === true?"}
-  D -->|sí| R[duración de animación = 1ms]
-  D -->|no| N[duración de animación normal]
+    subgraph Capacitor/Ionic
+        A1[Angular] --> A2[WebView] --> A3[Puente a plugin nativo] --> A4[Vista nativa]
+    end
+    subgraph "Angular Native"
+        B1[Angular] --> B2[Fabric renderer] --> B3[Vista nativa]
+    end
 ```
 
-1. **Consulta segura de la preferencia del sistema:** El componente consulta `window.matchMedia('(prefers-reduced-motion: reduce)')` (protegido con `typeof window !== 'undefined'` para no fallar en SSR) y almacena el resultado en un signal.
-2. **Derivación reactiva de la duración:** Un `computed()` evalúa `matches === true`: si el usuario activó movimiento reducido, colapsa la duración a `1ms` (prácticamente instantánea, preservando eventos `transitionend`); si es `false`, mantiene la duración normal.
-3. **Respeto dinámico de accesibilidad:** Al reflejar ese valor en la plantilla, evitas mareos vestibulares sin deshabilitar la funcionalidad ni romper el renderizado en servidor.
+1. **Arquitectura híbrida clásica (Capacitor/Ionic):** Angular renderiza HTML y CSS dentro de un `WebView` del navegador embebido y necesita cruzar un puente serializado hacia plugins nativos para acceder a capacidades del sistema, sumando sobrecarga de memoria y layout web.
+2. **Renderizado directo con Angular Native:** En lugar de usar un `WebView`, Angular reemplaza el adaptador de DOM por el renderer `Fabric`, que traduce los componentes `@Component` y signals de Angular directamente a vistas nativas (`UIKit` en iOS y Android Views).
+3. **Consecuencia práctica:** Conservas la sintaxis, DI y reactividad de Angular mientras el sistema operativo dibuja controles nativos reales en pantalla, eliminando la capa intermedia del navegador.
 
 </details>
 
@@ -249,82 +58,66 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m15` · Archivo/entorno `src/app/app.ts` · Estado previo: arrancas limpio en `~/labs/angular/m15` tras completar la preparación inicial del capítulo · Ejecución: `npx create-expo-app@latest rutaflow-conductor --template @ng-native/template`.
+
+
 ```bash
-mkdir -p src/app
+npx create-expo-app@latest rutaflow-conductor --template @ng-native/template
+cd rutaflow-conductor
+npx expo start
 ```
 
 ```ts
-// src/app/notificacion-animada.component.ts
-import { Component, computed, signal } from '@angular/core';
+// src/app/app.ts
+import { Component, signal } from '@angular/core';
+import { Pressable, SafeAreaProvider, SafeAreaView, Text } from '@ng-native/components';
 
 @Component({
-  selector: 'app-notificacion-animada',
-  standalone: true,
-  template: `<div class="notificacion" [style.transition-duration.ms]="duracionMs()">Entrega confirmada</div>`,
+  selector: 'app-root',
+  imports: [SafeAreaProvider, SafeAreaView, Text, Pressable],
+  template: `
+    <safe-area-provider>
+      <safe-area-view class="screen">
+        <text class="title">RutaFlow Conductor</text>
+        <pressable accessibilityRole="button" class="button" (press)="contador.set(contador() + 1)">
+          <text class="label">Entregas confirmadas: {{ contador() }}</text>
+        </pressable>
+      </safe-area-view>
+    </safe-area-provider>
+  `,
+  styles: `
+    :host { flex: 1; }
+    .screen { align-items: center; justify-content: center; gap: 16px; padding: 24px; }
+    .title { font-size: 20px; font-weight: bold; }
+    .button { padding: 12px 20px; border-radius: 8px; background-color: #dd0031; }
+    .button:active { opacity: 0.7; }
+    .label { color: white; font-weight: 600; }
+  `,
 })
-export class NotificacionAnimadaComponent {
-  private prefiereMovimientoReducido = signal(
-    typeof window !== 'undefined' && window.matchMedia
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
-  );
-
-  duracionMs = computed(() => (this.prefiereMovimientoReducido() ? 1 : 300));
-
-  // expuesto para testing: permite inyectar la preferencia sin depender del entorno real del navegador de CI
-  establecerPreferenciaParaTest(valor: boolean) {
-    this.prefiereMovimientoReducido.set(valor);
-  }
+export class App {
+  protected readonly contador = signal(0);
 }
 ```
 
 ```ts
-// src/app/notificacion-animada.component.spec.ts
-import { TestBed } from '@angular/core/testing';
-import { NotificacionAnimadaComponent } from './notificacion-animada.component';
-
-describe('NotificacionAnimadaComponent', () => {
-  it('usa una duracion minima cuando el usuario prefiere movimiento reducido', async () => {
-    await TestBed.configureTestingModule({ imports: [NotificacionAnimadaComponent] }).compileComponents();
-    const fixture = TestBed.createComponent(NotificacionAnimadaComponent);
-
-    fixture.componentInstance.establecerPreferenciaParaTest(true); // simula prefers-reduced-motion: reduce
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.duracionMs()).toBe(1);
-  });
-
-  it('usa la duracion normal cuando el usuario NO prefiere movimiento reducido', async () => {
-    await TestBed.configureTestingModule({ imports: [NotificacionAnimadaComponent] }).compileComponents();
-    const fixture = TestBed.createComponent(NotificacionAnimadaComponent);
-
-    fixture.componentInstance.establecerPreferenciaParaTest(false);
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.duracionMs()).toBe(300);
-  });
-});
+@Component({
+  selector: 'app-root',
+  imports: [____],
+  template: `<pressable (press)="contador.set(contador() + 1)"><text>{{ contador() }}</text></pressable>`,
+})
 ```
 
-```bash
-npx ng test --watch=false
-```
+> **Trampa común:** Escribir etiquetas HTML estándar (`<div>`, `<span>`, `<button>`) o eventos web `(click)` en una plantilla de Angular Native: como no hay DOM ni WebView, debes importar y usar las primitivas nativas (`Pressable`, `Text`, `View`) y sus eventos nativos como `(press)`.
 
-```ts
-window.matchMedia('____').matches
-```
+#### Ejercicio verificable 1
 
-> **Trampa común:** Usar `0ms` en lugar de `1ms` cuando tu código depende del evento `transitionend` para desmontar un elemento del DOM: con `0ms` el navegador no dispara `transitionend` y el nodo puede quedar huérfano; usar `1ms` elimina el movimiento perceptible manteniendo intacto el ciclo de eventos CSS.
+En el fragmento final del tema, ¿qué componentes debes colocar dentro de `imports: [____]` para que la plantilla compile correctamente y por qué se usa `(press)` en lugar de `(click)`?
 
-#### Ejercicio verificable 3
-
-En `NotificacionAnimadaComponent`, ¿qué cadena completa el hueco `window.matchMedia('____').matches` y qué valor devuelve `duracionMs()` cuando el componente se instancia en un entorno SSR donde `window` es `undefined`?
-
-**Respuesta esperada:** La cadena es `'(prefers-reduced-motion: reduce)'`. En SSR (`typeof window === 'undefined'`), `prefiereMovimientoReducido` se inicializa en `false`, por lo que `duracionMs()` devuelve `300` sin lanzar `ReferenceError`.
+**Respuesta esperada:** Debes colocar `imports: [Pressable, Text]`. Se usa `(press)` porque `Pressable` es una primitiva nativa respaldada por Fabric (no un `<button>` HTML del DOM), cuyo evento táctil nativo es `press`.
 
 </details>
 
-### Tema 4: SSR y TransferState · Avanzado · 45 min
+### Tema 2: Signals, estilos nativos compilados y el preset de Tailwind · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -333,35 +126,31 @@ En `NotificacionAnimadaComponent`, ¿qué cadena completa el hueco `window.match
 
 Al finalizar este tema podrás:
 
-- Crear claves tipadas con `makeStateKey<T>('...')` para serializar datos obtenidos en el servidor SSR dentro del HTML inicial.
-- Leer datos transferidos mediante `TransferState.get(key, defaultValue)` y comprobar su presencia con `hasKey(key)` sin repetir la petición HTTP en el cliente.
-- Verificar en tests unitarios tanto la recuperación de un valor transferido como el retorno seguro del valor por defecto cuando la clave no existe.
+- Renderizar colecciones nativas con `@for` y estado derivado `computed()` dentro de componentes de Angular Native.
+- Aplicar variantes de plataforma de Tailwind (`ios:py-3`, `android:py-2`) y clases condicionales (`[class.urgente]`) compiladas a objetos de estilo nativos.
+- Explicar por qué los estilos en Angular Native se resuelven en *build time* sin cascada CSS en tiempo de ejecución.
 
-> **Problema real:** Una página SSR consulta la lista de entregas en el servidor y envía el HTML ya renderizado, pero al hidratarse en el navegador el servicio vuelve a ejecutar la misma petición HTTP, provocando un parpadeo de carga innecesario y duplicando el tráfico hacia el backend.
+> **Problema real:** Un desarrollador acostumbrado a la web define `color: white` en un `<view>` padre esperando que todos los `<text>` hijos hereden el color por cascada CSS; en el simulador iOS/Android el texto aparece negro porque los motores de layout nativos (Yoga) no tienen herencia CSS automática.
 
-> **Modelo mental:** `TransferState` es un mapa clave-valor compartido entre servidor y cliente a través de una etiqueta `<script id="ng-state" type="application/json">` incrustada en el HTML. Lo que el servidor guarda con `state.set(KEY, datos)` viaja serializado junto al documento y queda disponible de inmediato para `state.get(KEY, default)` durante la hidratación.
+> **Modelo mental:** El compilador de Angular Native traduce tus clases Tailwind y bloques `styles` en diccionarios de propiedades nativas en tiempo de compilación, resolviendo prefijos como `ios:` y `android:` según el target del build. No existe motor de cascada CSS en runtime: cada `<text>` y `<view>` recibe únicamente los estilos aplicados directamente sobre ese nodo.
 
 #### Glosario del tema
 
-- **`TransferState`:** Servicio de `@angular/core` que transfiere datos serializables en JSON desde el renderizado en servidor (SSR) hacia la aplicación hidratada en el cliente.
-- **`makeStateKey<T>`:** Función fábrica que crea una clave tipada única para leer y escribir entradas en `TransferState` con seguridad de tipos.
-- **Doble fetch en hidratación:** Antipatron en SSR donde el cliente repite al arrancar una petición HTTP que el servidor ya había resuelto segundos antes.
+- **Variantes de plataforma (`ios:`, `android:`):** Modificadores del preset de Tailwind que aplican estilos distintos según el sistema operativo destino durante el build.
+- **Estilos nativos compilados:** Objetos de propiedades compatibles con el motor de layout nativo (Yoga/Flexbox nativo), sin herencia CSS ni selectores complejos en runtime.
+- **Binding de clase nativo (`[class.urgente]`):** Enlace reactivo de Angular que combina dinámicamente los diccionarios de estilo nativos cuando la expresión booleana cambia.
 
 #### CÓMO FUNCIONA
 ```mermaid
-sequenceDiagram
-  participant SV as Servidor (SSR)
-  participant HTML as HTML enviado
-  participant CL as Cliente (hidratación)
-  SV->>SV: fetch entregas + state.set(KEY, datos)
-  SV->>HTML: embebe datos serializados
-  HTML->>CL: cliente lee state.get(KEY, default)
-  CL->>CL: NO repite la petición HTTP
+flowchart TD
+    A[".screen clases Tailwind + ios:/android:"] --> B[Compilador de Angular Native]
+    B --> C[Build time: resuelve variante de plataforma]
+    C --> D[Estilos nativos embebidos, sin cascada CSS en runtime]
 ```
 
-1. **Escritura en el servidor durante SSR:** El servidor obtiene las entregas desde la API y las guarda en `TransferState` mediante `state.set(KEY, datos)` usando una clave tipada creada con `makeStateKey`.
-2. **Serialización incrustada en el HTML:** Al renderizar la respuesta, Angular serializa ese mapa dentro de `<script id="ng-state" type="application/json">` en el mismo documento HTML enviado al navegador.
-3. **Reutilización sin doble petición al hidratar:** Cuando la aplicación se hidrata en el cliente, consulta `state.get(KEY, default)` y consume los datos ya presentes en memoria, evitando repetir la llamada HTTP y eliminando el parpadeo de carga.
+1. **Declaración con clases Tailwind y prefijos de plataforma:** En tu componente escribes clases utilitarias junto a variantes explícitas como `ios:` y `android:` sobre primitivas nativas (`View`, `Text`).
+2. **Resolución en tiempo de compilación:** El compilador de Angular Native evalúa el target del build y descarta las variantes de la otra plataforma antes de empaquetar la aplicación.
+3. **Estilos nativos embebidos sin cascada CSS:** El resultado son diccionarios de estilos nativos aplicados directamente a cada vista, sin motor CSS en runtime ni herencia automática de propiedades como `color` desde un `<view>` padre hacia sus `<text>` hijos.
 
 </details>
 
@@ -370,58 +159,274 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m15` · Archivo/entorno `src/app/lista-entregas.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m15` · Ejecución: `ng new ejemplo`.
+
+
 ```bash
-mkdir -p src/app
+ng new ejemplo
+cd ejemplo
 ```
 
 ```ts
-// src/app/entregas-transfer-state.spec.ts
-import { TestBed } from '@angular/core/testing';
-import { TransferState, makeStateKey } from '@angular/core';
+// src/app/lista-entregas.ts
+import { Component, signal, computed } from '@angular/core';
+import { View, Text } from '@ng-native/components';
 
-const ENTREGAS_KEY = makeStateKey<string[]>('entregas-pendientes');
+interface Entrega { guia: string; urgente: boolean; }
 
-describe('TransferState evita repetir la peticion HTTP original', () => {
-  it('el cliente lee el valor transferido por el servidor sin pedirlo de nuevo', () => {
-    TestBed.configureTestingModule({ providers: [TransferState] });
-    const state = TestBed.inject(TransferState);
+@Component({
+  selector: 'app-lista-entregas',
+  imports: [View, Text],
+  template: `
+    @for (e of entregas(); track e.guia) {
+      <view class="fila ios:py-3 android:py-2" [class.urgente]="e.urgente">
+        <text class="texto">{{ e.guia }}</text>
+      </view>
+    }
+    <text class="resumen">Urgentes: {{ urgentes() }}</text>
+  `,
+  styles: `
+    .fila { padding: 8px 16px; border-bottom-width: 1px; border-bottom-color: #e5e7eb; }
+    .urgente { background-color: #fef2f2; }
+    .texto { font-size: 16px; }
+    .resumen { padding: 12px 16px; font-weight: bold; }
+  `,
+})
+export class ListaEntregas {
+  protected readonly entregas = signal<Entrega[]>([
+    { guia: 'RF-4471', urgente: true },
+    { guia: 'RF-4472', urgente: false },
+  ]);
+  protected readonly urgentes = computed(() => this.entregas().filter(e => e.urgente).length);
+}
+```
 
-    // simula lo que el servidor habria hecho: guardar el resultado de una peticion HTTP real
-    state.set(ENTREGAS_KEY, ['PED-001', 'PED-002']);
+```bash
+npx expo start --ios
+```
 
-    // simula la lectura del cliente al hidratarse: NO hay ninguna llamada HTTP aqui
-    const entregasRecibidas = state.get(ENTREGAS_KEY, [] as string[]);
+```ts
+protected readonly urgentes = ____(() => this.entregas().filter(e => e.urgente).length);
+```
 
-    expect(entregasRecibidas).toEqual(['PED-001', 'PED-002']);
-    expect(state.hasKey(ENTREGAS_KEY)).toBe(true);
-  });
+> **Trampa común:** Asumir que propiedades de texto como `font-size` o `color` definidas en un `<view>` contenedor se heredan a los `<text>` internos: en vistas nativas no hay cascada CSS, por lo que el estilo tipográfico siempre debe aplicarse directamente sobre el elemento `<text>`.
 
-  it('si la clave nunca fue transferida, get devuelve el valor por defecto explicito', () => {
-    TestBed.configureTestingModule({ providers: [TransferState] });
-    const state = TestBed.inject(TransferState);
+#### Ejercicio verificable 2
 
-    const CLAVE_INEXISTENTE = makeStateKey<string[]>('nunca-transferida');
-    const resultado = state.get(CLAVE_INEXISTENTE, ['valor-por-defecto']);
+En `ListaEntregas`, ¿qué primitiva de Angular completa `protected readonly urgentes = ____(...)` y qué padding vertical recibe `<view class="fila ios:py-3 android:py-2">` cuando ejecutas `npx expo start --ios`?
 
-    expect(resultado).toEqual(['valor-por-defecto']); // el default explicito, no un error ni undefined
+**Respuesta esperada:** Se completa con `computed`. Al compilar y ejecutar en iOS (`--ios`), se aplica la variante `ios:py-3` y se descarta `android:py-2` en tiempo de compilación.
+
+</details>
+
+### Tema 3: Router nativo y servicios de Expo inyectados como servicios Angular · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Configurar pantallas nativas apilables (stacks) usando las mismas definiciones `Routes` de `@angular/router` que en Angular web.
+- Leer parámetros de ruta (`:guia`) con `inject(ActivatedRoute)` dentro de un componente de pantalla nativa.
+- Consumir APIs de hardware del dispositivo (como `expo-location`) encapsuladas como servicios inyectables estándar de Angular mediante `inject()`.
+
+> **Problema real:** Un equipo importa directamente módulos nativos de Expo dentro de diez pantallas distintas; al intentar escribir tests unitarios en CI sin simulador físico, los imports directos fallan porque intentan invocar código nativo del dispositivo en lugar de delegar en un servicio Angular fácilmente reemplazable con `useValue`.
+
+> **Modelo mental:** La capa de inyección de dependencias (`inject()`) y el modelo de rutas de `@angular/router` son agnósticos del renderer. Envolver un módulo de Expo como `LocationService` mantiene la arquitectura limpia de Angular: las pantallas piden capacidades por token y no por llamada directa al hardware, permitiendo mockear el GPS en tests unitarios con `TestBed`.
+
+#### Glosario del tema
+
+- **Stack nativo:** Pila de navegación móvil donde cada ruta nueva se apila con transiciones y gestos de retroceso nativos del sistema operativo sobre la pantalla anterior.
+- **Envoltorio (*wrapper*) de servicio Expo:** Servicio `@Injectable` de Angular que encapsula un módulo de Expo (como `expo-location`) para exponer una API tipada y mockeable vía DI.
+- **`ActivatedRoute.snapshot`:** Fotografía estática de los parámetros de la ruta en el momento en que se activa la pantalla del stack.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    A["/entregas (lista, stack raíz)"] -- "push" --> B["/entregas/:guia (detalle)"]
+    B -- "inject LocationService" --> C[Módulo de Expo: ubicación nativa]
+    C --> D[Coordenadas reales del dispositivo]
+```
+
+1. **Navegación nativa en pila (`stack`):** Desde la lista raíz `/entregas`, el router nativo empuja (`push`) la pantalla `/entregas/:guia` sobre la pila de navegación del dispositivo con transiciones propias de la plataforma.
+2. **Inyección de capacidades nativas con `inject()`:** La pantalla de detalle no importa módulos de Expo directamente; pide `LocationService` al inyector de Angular.
+3. **Desacoplamiento entre hardware y tests:** En el dispositivo, `LocationService` invoca al módulo de Expo para obtener las coordenadas reales del GPS, pero en tests unitarios puedes sustituirlo mediante el inyector de Angular sin necesitar un simulador físico.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m15` · Archivo/entorno `src/app/app.routes.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m15` · Ejecución: `ng new ejemplo`.
+
+
+```bash
+ng new ejemplo
+cd ejemplo
+```
+
+```ts
+// src/app/app.routes.ts
+import { Routes } from '@angular/router';
+import { ListaEntregas } from './lista-entregas';
+import { DetalleEntrega } from './detalle-entrega';
+
+export const routes: Routes = [
+  { path: 'entregas', component: ListaEntregas },
+  { path: 'entregas/:guia', component: DetalleEntrega },
+];
+```
+
+```ts
+// src/app/detalle-entrega.ts
+import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { View, Text, Pressable } from '@ng-native/components';
+
+@Component({
+  selector: 'app-detalle-entrega',
+  imports: [View, Text, Pressable],
+  template: `
+    <view class="detalle">
+      <text>Guía: {{ guia }}</text>
+      <pressable (press)="confirmarConUbicacion()">
+        <text>Confirmar entrega con ubicación</text>
+      </pressable>
+      @if (coordenadas()) {
+        <text>Lat: {{ coordenadas()!.lat }}, Lon: {{ coordenadas()!.lon }}</text>
+      }
+    </view>
+  `,
+})
+export class DetalleEntrega {
+  private readonly ruta = inject(ActivatedRoute);
+  protected readonly guia = this.ruta.snapshot.paramMap.get('guia');
+  protected readonly coordenadas = signal<{ lat: number; lon: number } | null>(null);
+
+  async confirmarConUbicacion() {
+    // En el proyecto real, LocationService viene de @ng-native/expo e inyecta
+    // el módulo expo-location correspondiente; aquí se asume inyectado como `location`.
+    const posicion = await this.location.obtenerPosicionActual();
+    this.coordenadas.set({ lat: posicion.lat, lon: posicion.lon });
+  }
+
+  private readonly location = inject(LocationService);
+}
+```
+
+```bash
+npx expo start
+```
+
+```ts
+private readonly ruta = ____(ActivatedRoute);
+protected readonly guia = this.ruta.snapshot.paramMap.get('guia');
+```
+
+> **Trampa común:** Invocar `inject(LocationService)` dentro del método `async confirmarConUbicacion()` en vez de declararlo como campo de clase (`private readonly location = inject(LocationService)`): al ejecutarse desde el evento `(press)`, ya no existe contexto de inyección y Angular lanza `NG0203`.
+
+#### Ejercicio verificable 3
+
+En `DetalleEntrega`, ¿qué función completa `private readonly ruta = ____(ActivatedRoute)` y por qué `LocationService` se inyecta como campo de clase en lugar de llamarse dentro de `confirmarConUbicacion()`?
+
+**Respuesta esperada:** Se completa con `inject`. `LocationService` debe inyectarse como campo de clase (o en el constructor) porque ese es un contexto de inyección válido; invocar `inject()` dentro de un manejador de evento `(press)` o tras un `await` lanza el error `NG0203`.
+
+</details>
+
+### Tema 4: Evaluar la madurez de una tecnología alpha con criterio · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Aplicar una checklist técnica objetiva para evaluar una dependencia en versión `0.x` (limitaciones conocidas, cobertura de módulos nativos, costo de CI y tolerancia a *breaking changes*).
+- Escribir una prueba de componente nativo sin simulador físico usando `render` y `screen` de `@ng-native/testing`.
+- Fundamentar una decisión de adopción (descartar, piloto interno o producción) basada en riesgos medibles y no en entusiasmo por la novedad.
+
+> **Problema real:** Un equipo compromete la app móvil de clientes finales sobre una librería `0.x` sin revisar su página de limitaciones ni comprobar si las pruebas corren en CI sin macOS/simulador; meses después, una actualización menor rompe el renderer y faltan módulos críticos de cámara y notificaciones push, bloqueando el lanzamiento.
+
+> **Modelo mental:** Evaluar tecnología *alpha* es una decisión de gestión de riesgo, no de estética de código. Un proyecto `0.x` no garantiza estabilidad de API ni soporte oficial a largo plazo: antes de adoptarlo debes verificar tres puertas —cobertura real de hardware requerido, capacidad de testear en CI sin simulador (`@ng-native/testing`) y presupuesto del equipo para absorber cambios disruptivos— limitando su uso inicial a pilotos internos acotados.
+
+#### Glosario del tema
+
+- **Versionado `0.x` (alpha/experimental):** Convención SemVer donde cualquier versión menor puede introducir cambios incompatibles (*breaking changes*) sin periodo de deprecación.
+- **Testing sin simulador (`@ng-native/testing`):** Utilidades (`render`, `screen`, `fireEvent`) que permiten verificar lógica y plantillas de componentes nativos en Node/CI sin levantar emuladores de iOS o Android.
+- **Piloto interno acotado:** Despliegue controlado para usuarios internos o flujos no críticos diseñado para medir riesgos reales antes de exponer una tecnología experimental a clientes finales.
+
+#### LA IDEA EN UNA FRASE
+**Al finalizar vas a producir una checklist de evaluación de madurez tecnológica aplicada específicamente a Angular Native (estado 0.x, página de limitaciones conocidas, testing sin simulador), y vas a decidir, con criterio explícito y no con entusiasmo, si lo adoptarías hoy en un proyecto con usuarios reales.**
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    A[Evaluar Angular Native] --> B{Página de limitaciones revisada?}
+    B -->|No| Z[Evaluación incompleta]
+    B -->|Sí| C{Cubre los módulos Expo que necesito?}
+    C -->|No| D[Esperar o construir el módulo faltante]
+    C -->|Sí| E{Puedo testear sin simulador en CI?}
+    E -->|No| F[Costo de CI más alto de lo esperado]
+    E -->|Sí| G{Proyecto en 0.x: equipo tolera breaking changes?}
+    G -->|No| H[No adoptar todavía en producción]
+    G -->|Sí| I[Piloto interno, no cliente final]
+```
+
+1. **Primera puerta — limitaciones y cobertura Expo:** Antes de escribir código de negocio, revisas la página de limitaciones conocidas y confirmas si Angular Native soporta todos los módulos de Expo que tu app necesita; si falta alguno, debes esperar o asumir el costo de construirlo.
+2. **Segunda puerta — viabilidad de pruebas en CI:** Verificas si puedes ejecutar tests unitarios sin simulador en tu pipeline; si cada prueba exige simuladores macOS, el costo y la lentitud de CI suben drásticamente.
+3. **Tercera puerta — tolerancia al riesgo `0.x`:** Al tratarse de una tecnología *alpha* con posibles *breaking changes*, solo tiene sentido aprobar un piloto interno si el equipo tolera rupturas; para una app de clientes finales, la decisión responsable es esperar.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m15` · Archivo/entorno `detalle-entrega.test.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m15` · Ejecución: `ng new ejemplo`.
+
+
+```bash
+ng new ejemplo
+cd ejemplo
+```
+
+```bash
+npx expo start --no-dev --minify & sleep 1
+npm test -- --testPathPattern=detalle-entrega
+```
+
+```ts
+// src/app/detalle-entrega.test.ts
+import { render, screen, fireEvent } from '@ng-native/testing';
+import { DetalleEntrega } from './detalle-entrega';
+
+describe('DetalleEntrega', () => {
+  it('muestra la guía recibida por parámetro de ruta', async () => {
+    await render(DetalleEntrega, { routeParams: { guia: 'RF-4471' } });
+    expect(screen.getByText('Guía: RF-4471')).toBeTruthy();
   });
 });
 ```
 
-```bash
-npx ng test --watch=false
-```
-
 ```ts
-const entregas = state.____(ENTREGAS_KEY, [] as string[]);
+import { ____ , screen } from '@ng-native/testing';
+await ____(DetalleEntrega, { routeParams: { guia: 'RF-4471' } });
 ```
 
-> **Trampa común:** Guardar en `TransferState` objetos no serializables en JSON (como instancias de `Date`, `Map`, `Set` o funciones) o olvidar limpiar la clave con `state.remove(ENTREGAS_KEY)` cuando el usuario navega a otra vista que sí debe refrescar los datos: los tipos no JSON se corrompen al serializar y una clave vieja puede servir datos desactualizados en navegaciones posteriores.
+> **Trampa común:** Dar por validada una tecnología móvil *alpha* solo porque el «Hola mundo» arrancó en tu máquina local, sin comprobar en la página de limitaciones qué módulos de Expo faltan ni cuánto cuesta mantener pruebas automatizadas y builds de tienda en CI.
 
 #### Ejercicio verificable 4
 
-En `entregas-transfer-state.spec.ts`, ¿qué método completa `state.____(ENTREGAS_KEY, [] as string[])` y qué devuelve exactamente cuando se consulta `CLAVE_INEXISTENTE` con `['valor-por-defecto']`?
+En `detalle-entrega.test.ts`, ¿qué función completa ambos huecos `____` de `@ng-native/testing` y, según el diagrama de decisión del tema, cuál es la recomendación cuando la tecnología está en `0.x` y el equipo **sí** tolera *breaking changes*?
 
-**Respuesta esperada:** El método es `get` (`state.get(ENTREGAS_KEY, [] as string[])`). Cuando la clave nunca fue guardada con `set`, `state.get(...)` no lanza error ni devuelve `undefined`, sino que retorna exactamente el valor por defecto pasado como segundo argumento (`['valor-por-defecto']`).
+**Respuesta esperada:** Ambos huecos se completan con `render`. Según el árbol de decisión, incluso si el equipo tolera *breaking changes*, la recomendación es limitar la adopción a un **piloto interno, no a cliente final**.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *App móvil "RutaFlow Conductor" con lista y detalle de entregas, ubicación inyectada como servicio, y una decisión de adopción documentada con criterios explícitos* en `~/labs/angular/m15`. En el [Módulo 16: Proyecto final](/curso/angular/16) tomarás exactamente esta base para construir **Proyecto integrador — aplicación standalone completa**.

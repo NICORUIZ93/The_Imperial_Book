@@ -367,37 +367,103 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 9,
    "topics": [
     {
-     "title": "Testing de ViewModels con fakes y runTest",
+     "title": "Intents implícitos y Activity Result API",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-testing-de-viewmodels-con-fakes-y-runtest"
+      "fragment": "tema-1-intents-implicitos-y-activity-result-api"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Compose UI Testing",
+     "title": "BroadcastReceiver: reaccionar a eventos del sistema",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-compose-ui-testing"
+      "fragment": "tema-2-broadcastreceiver-reaccionar-a-eventos-del-sistema"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Testing end-to-end con Activity real, y fakes vs mocks",
+     "title": "Foreground Service de ubicación con FusedLocationProvider",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-testing-end-to-end-con-activity-real-y-fakes-vs-mocks"
+      "fragment": "tema-3-foreground-service-de-ubicacion-con-fusedlocationprovider"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Compartir archivos con FileProvider y content://",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 4,
+      "fragment": "tema-4-compartir-archivos-con-fileprovider-y-content"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Mapas con Maps Compose: marcadores, cámara y ruta",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 5,
+      "fragment": "tema-5-mapas-con-maps-compose-marcadores-camara-y-ruta"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Sensores con SensorManager: detectar caídas del paquete y orientación",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 6,
+      "fragment": "tema-6-sensores-con-sensormanager-detectar-caidas-del-paquete-y-orientacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Geofencing: avisar al entrar en la zona de una parada",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 7,
+      "fragment": "tema-7-geofencing-avisar-al-entrar-en-la-zona-de-una-parada"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "CameraX y ML Kit: foto de entrega y escaneo de códigos de barras",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 8,
+      "fragment": "tema-8-camerax-y-ml-kit-foto-de-entrega-y-escaneo-de-codigos-de-barras"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Bluetooth LE: buscar y leer una báscula del vehículo",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 9,
+      "fragment": "tema-9-bluetooth-le-buscar-y-leer-una-bascula-del-vehiculo"
      },
      "sources": [],
      "courseSources": []
@@ -408,37 +474,59 @@
    "id": "9",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 5,
    "topics": [
     {
-     "title": "Detectar y corregir recomposición innecesaria",
+     "title": "Constraints, Modifier y componentes con slots",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 1,
-      "fragment": "tema-1-detectar-y-corregir-recomposicion-innecesaria"
+      "fragment": "tema-1-constraints-modifier-y-componentes-con-slots"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Baseline Profiles y ciclo de efectos",
+     "title": "LazyColumn, grids, claves estables y estado de scroll",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 2,
-      "fragment": "tema-2-baseline-profiles-y-ciclo-de-efectos"
+      "fragment": "tema-2-lazycolumn-grids-claves-estables-y-estado-de-scroll"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Accesibilidad e interop con Views",
+     "title": "Formularios, IME, foco y validación accesible",
      "status": "actual",
      "current": {
       "module": "9",
       "order": 3,
-      "fragment": "tema-3-accesibilidad-e-interop-con-views"
+      "fragment": "tema-3-formularios-ime-foco-y-validacion-accesible"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Side effects, lifecycle y APIs imperativas",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 4,
+      "fragment": "tema-4-side-effects-lifecycle-y-apis-imperativas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Gestos, Canvas y componentes personalizados accesibles",
+     "status": "actual",
+     "current": {
+      "module": "9",
+      "order": 5,
+      "fragment": "tema-5-gestos-canvas-y-componentes-personalizados-accesibles"
      },
      "sources": [],
      "courseSources": []
@@ -452,34 +540,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Firma de la app",
+     "title": "Testing de ViewModels con fakes y runTest",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 1,
-      "fragment": "tema-1-firma-de-la-app"
+      "fragment": "tema-1-testing-de-viewmodels-con-fakes-y-runtest"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "App Bundle vs APK",
+     "title": "Compose UI Testing",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 2,
-      "fragment": "tema-2-app-bundle-vs-apk"
+      "fragment": "tema-2-compose-ui-testing"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Versionado, tracks y políticas",
+     "title": "Testing end-to-end con Activity real, y fakes vs mocks",
      "status": "actual",
      "current": {
       "module": "10",
       "order": 3,
-      "fragment": "tema-3-versionado-tracks-y-politicas"
+      "fragment": "tema-3-testing-end-to-end-con-activity-real-y-fakes-vs-mocks"
      },
      "sources": [],
      "courseSources": []
@@ -490,48 +578,37 @@
    "id": "11",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Arquitectura MVVM completa con UDF",
+     "title": "Detectar y corregir recomposición innecesaria",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 1,
-      "fragment": "tema-1-arquitectura-mvvm-completa-con-udf"
+      "fragment": "tema-1-detectar-y-corregir-recomposicion-innecesaria"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Inyección de dependencias en toda la app",
+     "title": "Baseline Profiles y ciclo de efectos",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 2,
-      "fragment": "tema-2-inyeccion-de-dependencias-en-toda-la-app"
+      "fragment": "tema-2-baseline-profiles-y-ciclo-de-efectos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Cierre del track y próximos pasos",
+     "title": "Accesibilidad e interop con Views",
      "status": "actual",
      "current": {
       "module": "11",
       "order": 3,
-      "fragment": "tema-3-cierre-del-track-y-proximos-pasos"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Capa de dominio y casos de uso: reglas de negocio fuera del ViewModel",
-     "status": "actual",
-     "current": {
-      "module": "11",
-      "order": 4,
-      "fragment": "tema-4-capa-de-dominio-y-casos-de-uso-reglas-de-negocio-fuera-del-viewmodel"
+      "fragment": "tema-3-accesibilidad-e-interop-con-views"
      },
      "sources": [],
      "courseSources": []
@@ -545,402 +622,10 @@
    "topicCount": 5,
    "topics": [
     {
-     "title": "El sistema operativo conecta tu app con entradas externas",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 1,
-      "fragment": "tema-1-el-sistema-operativo-conecta-tu-app-con-entradas-externas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Proteger datos exige conocer copias y ciclo de vida",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 2,
-      "fragment": "tema-2-proteger-datos-exige-conocer-copias-y-ciclo-de-vida"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Offline-first necesita un protocolo de cambios",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 3,
-      "fragment": "tema-3-offline-first-necesita-un-protocolo-de-cambios"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "La calidad se opera por dispositivo y versión",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 4,
-      "fragment": "tema-4-la-calidad-se-opera-por-dispositivo-y-version"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Del dispositivo al diagnóstico: SoC, memoria, límites térmicos y arranque verificado",
-     "status": "actual",
-     "current": {
-      "module": "12",
-      "order": 5,
-      "fragment": "tema-5-del-dispositivo-al-diagnostico-soc-memoria-limites-termicos-y-arranque-verificado"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "13",
-   "kind": "current",
-   "title": null,
-   "topicCount": 6,
-   "topics": [
-    {
-     "title": "ComposeTestRule ejecuta tu UI sin emulador visible",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 1,
-      "fragment": "tema-1-composetestrule-ejecuta-tu-ui-sin-emulador-visible"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Finders, assertions y actions navegan el árbol semántico",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 2,
-      "fragment": "tema-2-finders-assertions-y-actions-navegan-el-arbol-semantico"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Semantics y clearAndSetSemantics definen qué percibe la accesibilidad",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 3,
-      "fragment": "tema-3-semantics-y-clearandsetsemantics-definen-que-percibe-la-accesibilidad"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "AccessibilityService y TalkBack consumen el árbol semántico en producción",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 4,
-      "fragment": "tema-4-accessibilityservice-y-talkback-consumen-el-arbol-semantico-en-produccion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Animaciones de estado y visibilidad usan una especificación medible",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 5,
-      "fragment": "tema-5-animaciones-de-estado-y-visibilidad-usan-una-especificacion-medible"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "AnimatedContent y AnimationSpec especifican transiciones completas",
-     "status": "actual",
-     "current": {
-      "module": "13",
-      "order": 6,
-      "fragment": "tema-6-animatedcontent-y-animationspec-especifican-transiciones-completas"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "14",
-   "kind": "current",
-   "title": null,
-   "topicCount": 9,
-   "topics": [
-    {
-     "title": "Intents implícitos y Activity Result API",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 1,
-      "fragment": "tema-1-intents-implicitos-y-activity-result-api"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "BroadcastReceiver: reaccionar a eventos del sistema",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 2,
-      "fragment": "tema-2-broadcastreceiver-reaccionar-a-eventos-del-sistema"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Foreground Service de ubicación con FusedLocationProvider",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 3,
-      "fragment": "tema-3-foreground-service-de-ubicacion-con-fusedlocationprovider"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Compartir archivos con FileProvider y content://",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 4,
-      "fragment": "tema-4-compartir-archivos-con-fileprovider-y-content"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Mapas con Maps Compose: marcadores, cámara y ruta",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 5,
-      "fragment": "tema-5-mapas-con-maps-compose-marcadores-camara-y-ruta"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Sensores con SensorManager: detectar caídas del paquete y orientación",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 6,
-      "fragment": "tema-6-sensores-con-sensormanager-detectar-caidas-del-paquete-y-orientacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Geofencing: avisar al entrar en la zona de una parada",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 7,
-      "fragment": "tema-7-geofencing-avisar-al-entrar-en-la-zona-de-una-parada"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "CameraX y ML Kit: foto de entrega y escaneo de códigos de barras",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 8,
-      "fragment": "tema-8-camerax-y-ml-kit-foto-de-entrega-y-escaneo-de-codigos-de-barras"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Bluetooth LE: buscar y leer una báscula del vehículo",
-     "status": "actual",
-     "current": {
-      "module": "14",
-      "order": 9,
-      "fragment": "tema-9-bluetooth-le-buscar-y-leer-una-bascula-del-vehiculo"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "15",
-   "kind": "current",
-   "title": null,
-   "topicCount": 7,
-   "topics": [
-    {
-     "title": "Permisos en tiempo de ejecución y alternativas sin permiso",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 1,
-      "fragment": "tema-1-permisos-en-tiempo-de-ejecucion-y-alternativas-sin-permiso"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "DataStore para preferencias consistentes y migrables",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 2,
-      "fragment": "tema-2-datastore-para-preferencias-consistentes-y-migrables"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Paging 3, estados de carga y RemoteMediator",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 3,
-      "fragment": "tema-3-paging-3-estados-de-carga-y-remotemediator"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "FCM, permiso de notificaciones y sincronización confiable",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 4,
-      "fragment": "tema-4-fcm-permiso-de-notificaciones-y-sincronizacion-confiable"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Interfaces adaptativas para teléfono, tablet y foldable",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 5,
-      "fragment": "tema-5-interfaces-adaptativas-para-telefono-tablet-y-foldable"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Credential Manager, passkeys y verificación en servidor",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 6,
-      "fragment": "tema-6-credential-manager-passkeys-y-verificacion-en-servidor"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Play Integrity API: comprobar en el servidor que la petición viene de tu app real",
-     "status": "actual",
-     "current": {
-      "module": "15",
-      "order": 7,
-      "fragment": "tema-7-play-integrity-api-comprobar-en-el-servidor-que-la-peticion-viene-de-tu-app-real"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "16",
-   "kind": "current",
-   "title": null,
-   "topicCount": 5,
-   "topics": [
-    {
-     "title": "Constraints, Modifier y componentes con slots",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 1,
-      "fragment": "tema-1-constraints-modifier-y-componentes-con-slots"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "LazyColumn, grids, claves estables y estado de scroll",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 2,
-      "fragment": "tema-2-lazycolumn-grids-claves-estables-y-estado-de-scroll"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Formularios, IME, foco y validación accesible",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 3,
-      "fragment": "tema-3-formularios-ime-foco-y-validacion-accesible"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Side effects, lifecycle y APIs imperativas",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 4,
-      "fragment": "tema-4-side-effects-lifecycle-y-apis-imperativas"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Gestos, Canvas y componentes personalizados accesibles",
-     "status": "actual",
-     "current": {
-      "module": "16",
-      "order": 5,
-      "fragment": "tema-5-gestos-canvas-y-componentes-personalizados-accesibles"
-     },
-     "sources": [],
-     "courseSources": []
-    }
-   ]
-  },
-  {
-   "id": "17",
-   "kind": "current",
-   "title": null,
-   "topicCount": 5,
-   "topics": [
-    {
      "title": "Gradle, version catalogs y resolución de dependencias",
      "status": "actual",
      "current": {
-      "module": "17",
+      "module": "12",
       "order": 1,
       "fragment": "tema-1-gradle-version-catalogs-y-resolucion-de-dependencias"
      },
@@ -951,7 +636,7 @@
      "title": "Build types, product flavors y configuración segura",
      "status": "actual",
      "current": {
-      "module": "17",
+      "module": "12",
       "order": 2,
       "fragment": "tema-2-build-types-product-flavors-y-configuracion-segura"
      },
@@ -962,7 +647,7 @@
      "title": "Modularización, convenciones y fronteras de arquitectura",
      "status": "actual",
      "current": {
-      "module": "17",
+      "module": "12",
       "order": 3,
       "fragment": "tema-3-modularizacion-convenciones-y-fronteras-de-arquitectura"
      },
@@ -973,7 +658,7 @@
      "title": "R8, recursos, Baseline Profiles y pipeline reproducible",
      "status": "actual",
      "current": {
-      "module": "17",
+      "module": "12",
       "order": 4,
       "fragment": "tema-4-r8-recursos-baseline-profiles-y-pipeline-reproducible"
      },
@@ -984,9 +669,324 @@
      "title": "Macrobenchmark: medir el arranque y el scroll como lo vive el usuario",
      "status": "actual",
      "current": {
-      "module": "17",
+      "module": "12",
       "order": 5,
       "fragment": "tema-5-macrobenchmark-medir-el-arranque-y-el-scroll-como-lo-vive-el-usuario"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "kind": "current",
+   "title": null,
+   "topicCount": 7,
+   "topics": [
+    {
+     "title": "Permisos en tiempo de ejecución y alternativas sin permiso",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 1,
+      "fragment": "tema-1-permisos-en-tiempo-de-ejecucion-y-alternativas-sin-permiso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "DataStore para preferencias consistentes y migrables",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 2,
+      "fragment": "tema-2-datastore-para-preferencias-consistentes-y-migrables"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Paging 3, estados de carga y RemoteMediator",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 3,
+      "fragment": "tema-3-paging-3-estados-de-carga-y-remotemediator"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "FCM, permiso de notificaciones y sincronización confiable",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 4,
+      "fragment": "tema-4-fcm-permiso-de-notificaciones-y-sincronizacion-confiable"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Interfaces adaptativas para teléfono, tablet y foldable",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 5,
+      "fragment": "tema-5-interfaces-adaptativas-para-telefono-tablet-y-foldable"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Credential Manager, passkeys y verificación en servidor",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 6,
+      "fragment": "tema-6-credential-manager-passkeys-y-verificacion-en-servidor"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Play Integrity API: comprobar en el servidor que la petición viene de tu app real",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 7,
+      "fragment": "tema-7-play-integrity-api-comprobar-en-el-servidor-que-la-peticion-viene-de-tu-app-real"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "kind": "current",
+   "title": null,
+   "topicCount": 6,
+   "topics": [
+    {
+     "title": "ComposeTestRule ejecuta tu UI sin emulador visible",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 1,
+      "fragment": "tema-1-composetestrule-ejecuta-tu-ui-sin-emulador-visible"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Finders, assertions y actions navegan el árbol semántico",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 2,
+      "fragment": "tema-2-finders-assertions-y-actions-navegan-el-arbol-semantico"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Semantics y clearAndSetSemantics definen qué percibe la accesibilidad",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 3,
+      "fragment": "tema-3-semantics-y-clearandsetsemantics-definen-que-percibe-la-accesibilidad"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "AccessibilityService y TalkBack consumen el árbol semántico en producción",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 4,
+      "fragment": "tema-4-accessibilityservice-y-talkback-consumen-el-arbol-semantico-en-produccion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Animaciones de estado y visibilidad usan una especificación medible",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 5,
+      "fragment": "tema-5-animaciones-de-estado-y-visibilidad-usan-una-especificacion-medible"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "AnimatedContent y AnimationSpec especifican transiciones completas",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 6,
+      "fragment": "tema-6-animatedcontent-y-animationspec-especifican-transiciones-completas"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "kind": "current",
+   "title": null,
+   "topicCount": 5,
+   "topics": [
+    {
+     "title": "El sistema operativo conecta tu app con entradas externas",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 1,
+      "fragment": "tema-1-el-sistema-operativo-conecta-tu-app-con-entradas-externas"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Proteger datos exige conocer copias y ciclo de vida",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 2,
+      "fragment": "tema-2-proteger-datos-exige-conocer-copias-y-ciclo-de-vida"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Offline-first necesita un protocolo de cambios",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 3,
+      "fragment": "tema-3-offline-first-necesita-un-protocolo-de-cambios"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La calidad se opera por dispositivo y versión",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 4,
+      "fragment": "tema-4-la-calidad-se-opera-por-dispositivo-y-version"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Del dispositivo al diagnóstico: SoC, memoria, límites térmicos y arranque verificado",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 5,
+      "fragment": "tema-5-del-dispositivo-al-diagnostico-soc-memoria-limites-termicos-y-arranque-verificado"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "16",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Firma de la app",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 1,
+      "fragment": "tema-1-firma-de-la-app"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "App Bundle vs APK",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 2,
+      "fragment": "tema-2-app-bundle-vs-apk"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Versionado, tracks y políticas",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 3,
+      "fragment": "tema-3-versionado-tracks-y-politicas"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "17",
+   "kind": "current",
+   "title": null,
+   "topicCount": 4,
+   "topics": [
+    {
+     "title": "Arquitectura MVVM completa con UDF",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 1,
+      "fragment": "tema-1-arquitectura-mvvm-completa-con-udf"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Inyección de dependencias en toda la app",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 2,
+      "fragment": "tema-2-inyeccion-de-dependencias-en-toda-la-app"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cierre del track y próximos pasos",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 3,
+      "fragment": "tema-3-cierre-del-track-y-proximos-pasos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Capa de dominio y casos de uso: reglas de negocio fuera del ViewModel",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 4,
+      "fragment": "tema-4-capa-de-dominio-y-casos-de-uso-reglas-de-negocio-fuera-del-viewmodel"
      },
      "sources": [],
      "courseSources": []

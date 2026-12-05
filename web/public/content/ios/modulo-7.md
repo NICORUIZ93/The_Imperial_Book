@@ -155,6 +155,8 @@ public let tecleoDeEjemplo: [Tecla] = [
 ```
 
 
+> **De dónde venimos:** En el [Módulo 6: SwiftData](/curso/ios/6) cerraste *App con persistencia local en SwiftData y una vista que reacciona a cambios*. Ahora abres `~/labs/ios/m7` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Combine y programación reactiva**.
+
 ## Aprende construyendo
 
 
@@ -512,6 +514,9 @@ el momento de suscribirse; por eso la pantalla que se abre tarde sabe en qué es
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m7` · Archivo/entorno `ejemplos_que_fallan/combine_en_linux.swift` · Estado previo: arrancas limpio en `~/labs/ios/m7` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+
 
 #### Paso 1 · Compruébalo en Linux
 Compila `ejemplos_que_fallan/combine_en_linux.swift` en Linux. Lee el error y no busques cómo instalar Combine: no
@@ -935,6 +940,9 @@ puede durar más de 100.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m7` · Archivo/entorno `Catalogo.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m7` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Simula el tecleo
 `tecleo` ya está en `Publicadores.swift` (Tema 1), junto con `consultasConRebote` y `servidor`.
@@ -1514,6 +1522,9 @@ retendría a sí mismo.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m7` · Archivo/entorno `BuscadorCombine.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m7` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Escribe el *view model*
 Crea `BuscadorCombine.swift` en la app y `VistasBuscador.swift` con `VistaBuscadorCombine`.
@@ -2115,6 +2126,9 @@ espera y entrega. Entregar en el ciclo sería no tener rebote.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m7` · Archivo/entorno `Catalogo.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m7` · Ejecución: `swift run`.
+
+
 #### Paso 1 · Escribe los operadores
 Crea `Rebote.swift` en `nucleo/` con `conRebote`, `sinRepetidos` y `teclear`.
 
@@ -2204,3 +2218,5 @@ el simulador; los pantallazos; y `decision.md` con la tabla de cuándo usar Comb
 tres pantallas de tu app.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Buscador con debounce implementado con Combine* en `~/labs/ios/m7`. En el [Módulo 8: MVVM](/curso/ios/8) tomarás exactamente esta base para construir **Arquitectura MVVM**.

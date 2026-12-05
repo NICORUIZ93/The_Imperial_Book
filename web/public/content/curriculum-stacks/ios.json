@@ -655,45 +655,45 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Arquitectura por capas: el dominio en un paquete Swift",
+     "title": "Secretos en el llavero (Keychain)",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-arquitectura-por-capas-el-dominio-en-un-paquete-swift"
+      "fragment": "tema-1-secretos-en-el-llavero-keychain"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Datos: cliente HTTP, copia local y repositorio",
+     "title": "Seguridad en tránsito: App Transport Security y fijación de certificados",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-datos-cliente-http-copia-local-y-repositorio"
+      "fragment": "tema-2-seguridad-en-transito-app-transport-security-y-fijacion-de-certificados"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Presentación: el modelo de la pantalla con `@Observable` y `@MainActor`",
+     "title": "Operación: registro con `os.Logger` e informes de MetricKit",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-presentacion-el-modelo-de-la-pantalla-con-observable-y-mainactor"
+      "fragment": "tema-3-operacion-registro-con-os-logger-e-informes-de-metrickit"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Interfaz: cada estado en SwiftUI, comprobado en el simulador",
+     "title": "Sincronización con reintentos: cola de salida, retroceso e idempotencia",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 4,
-      "fragment": "tema-4-interfaz-cada-estado-en-swiftui-comprobado-en-el-simulador"
+      "fragment": "tema-4-sincronizacion-con-reintentos-cola-de-salida-retroceso-e-idempotencia"
      },
      "sources": [],
      "courseSources": []
@@ -707,45 +707,45 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Secretos en el llavero (Keychain)",
+     "title": "Animaciones: resortes, fotogramas clave y cómo probarlas",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-secretos-en-el-llavero-keychain"
+      "fragment": "tema-1-animaciones-resortes-fotogramas-clave-y-como-probarlas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Seguridad en tránsito: App Transport Security y fijación de certificados",
+     "title": "Un `Layout` propio: etiquetas que pasan de fila",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-seguridad-en-transito-app-transport-security-y-fijacion-de-certificados"
+      "fragment": "tema-2-un-layout-propio-etiquetas-que-pasan-de-fila"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Operación: registro con `os.Logger` e informes de MetricKit",
+     "title": "`UIViewRepresentable`: un `UITextView` con coordinador",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-operacion-registro-con-os-logger-e-informes-de-metrickit"
+      "fragment": "tema-3-uiviewrepresentable-un-uitextview-con-coordinador"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Sincronización con reintentos: cola de salida, retroceso e idempotencia",
+     "title": "UIKit y SwiftUI en las dos direcciones",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 4,
-      "fragment": "tema-4-sincronizacion-con-reintentos-cola-de-salida-retroceso-e-idempotencia"
+      "fragment": "tema-4-uikit-y-swiftui-en-las-dos-direcciones"
      },
      "sources": [],
      "courseSources": []
@@ -759,45 +759,45 @@
    "topicCount": 4,
    "topics": [
     {
-     "title": "Animaciones: resortes, fotogramas clave y cómo probarlas",
+     "title": "Arquitectura por capas: el dominio en un paquete Swift",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-animaciones-resortes-fotogramas-clave-y-como-probarlas"
+      "fragment": "tema-1-arquitectura-por-capas-el-dominio-en-un-paquete-swift"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Un `Layout` propio: etiquetas que pasan de fila",
+     "title": "Datos: cliente HTTP, copia local y repositorio",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-un-layout-propio-etiquetas-que-pasan-de-fila"
+      "fragment": "tema-2-datos-cliente-http-copia-local-y-repositorio"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "`UIViewRepresentable`: un `UITextView` con coordinador",
+     "title": "Presentación: el modelo de la pantalla con `@Observable` y `@MainActor`",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 3,
-      "fragment": "tema-3-uiviewrepresentable-un-uitextview-con-coordinador"
+      "fragment": "tema-3-presentacion-el-modelo-de-la-pantalla-con-observable-y-mainactor"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "UIKit y SwiftUI en las dos direcciones",
+     "title": "Interfaz: cada estado en SwiftUI, comprobado en el simulador",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 4,
-      "fragment": "tema-4-uikit-y-swiftui-en-las-dos-direcciones"
+      "fragment": "tema-4-interfaz-cada-estado-en-swiftui-comprobado-en-el-simulador"
      },
      "sources": [],
      "courseSources": []

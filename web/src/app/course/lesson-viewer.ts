@@ -951,6 +951,10 @@ export class LessonViewerComponent implements OnDestroy {
       'Error común': 'error', 'Buena práctica': 'good', 'Prevenir errores': 'prevent',
       'Rendimiento': 'performance', 'Ingeniería de software': 'engineering',
       'Problema real': 'problem', 'Modelo mental': 'mental', 'Trampa común': 'trap',
+      'Regla práctica': 'good', 'En resumen': 'engineering', 'Por qué importa': 'performance',
+      'Antes de seguir': 'prevent', 'Salida esperada': 'good', 'Si algo falla': 'trap',
+      'Dudas frecuentes': 'mental',
+      'De dónde venimos': 'bridge-prev', 'Origen del ejemplo': 'origin', 'Hacia dónde vamos': 'bridge-next',
     };
     container.querySelectorAll<HTMLQuoteElement>('blockquote').forEach(quote => {
       const strong = quote.querySelector(':scope > p:first-child > strong:first-child');
@@ -1019,12 +1023,12 @@ export class LessonViewerComponent implements OnDestroy {
     container.querySelectorAll('details').forEach(details => {
       const summary = details.querySelector('summary');
       const text = summary?.textContent?.trim().toLowerCase() ?? '';
-      if (text.includes('capa 1') && text.includes('lectura')) {
+      if (/^capa\s*1\b/i.test(text)) {
         details.classList.add('editorial-layer', 'editorial-layer-reading');
         details.open = true;
-      } else if ((text.includes('capa 2') && text.includes('construcción')) || text.includes('construccion')) {
+      } else if (/^capa\s*2\b/i.test(text)) {
         details.classList.add('editorial-layer', 'editorial-layer-build');
-        details.open = false;
+        details.open = true;
       } else if (text.includes('solución comentada') || text.includes('solucion comentada')) {
         details.classList.add('practical-challenge-solution');
         details.open = false;
@@ -1070,13 +1074,13 @@ export class LessonViewerComponent implements OnDestroy {
 
       const sections: { id: string; kicker: string; label: string; body: HTMLElement }[] = [];
       if (theoryBody.children.length > 0 || theoryBody.textContent?.trim()) {
-        sections.push({ id: 'teoria', kicker: '01 · Lectura', label: 'Teoría y conceptos', body: theoryBody });
+        sections.push({ id: 'teoria', kicker: 'Paso 1', label: 'Concepto y guía', body: theoryBody });
       }
       if (labBody.children.length > 0 || labBody.textContent?.trim()) {
-        sections.push({ id: 'lab', kicker: '02 · Práctica', label: 'Código y laboratorio', body: labBody });
+        sections.push({ id: 'lab', kicker: 'Paso 2', label: 'Manos a la obra', body: labBody });
       }
       if (verifyBody.children.length > 0) {
-        sections.push({ id: 'verificacion', kicker: '03 · Comprobación', label: 'Verificación', body: verifyBody });
+        sections.push({ id: 'verificacion', kicker: 'Paso 3', label: 'Ponlo a prueba', body: verifyBody });
       }
       if (!sections.length) return;
 
@@ -1099,6 +1103,18 @@ export class LessonViewerComponent implements OnDestroy {
       const anchor = reading ?? build!;
       anchor.replaceWith(flow);
       if (reading && build) build.remove();
+    });
+
+    // Desenvuelve bloques previos o auxiliares marcados como Capa 1/2 fuera de .topic-body
+    // para que el término "Capa 1 / Capa 2" nunca aparezca en pantalla.
+    container.querySelectorAll<HTMLDetailsElement>('details.editorial-layer').forEach(layer => {
+      const wrap = document.createElement('div');
+      wrap.className = 'editorial-setup-block';
+      Array.from(layer.childNodes).forEach(node => {
+        if (node instanceof HTMLElement && node.tagName === 'SUMMARY') return;
+        wrap.appendChild(node);
+      });
+      layer.replaceWith(wrap);
     });
   }
 

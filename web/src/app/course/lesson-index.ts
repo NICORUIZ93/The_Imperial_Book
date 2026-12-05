@@ -32,6 +32,9 @@ export class LessonIndexComponent {
   protected readonly plainTitle = plainTitle;
   readonly topicQuery = signal('');
   readonly stackFilter = signal<StackFilter>('all');
+  readonly expandedModules = signal<Set<number>>(new Set());
+  readonly collapsedModules = signal<Set<number>>(new Set());
+  readonly allExpanded = signal(false);
   readonly hasDualStack = computed(() => {
     const modules = this.track()?.modules ?? [];
     return modules.some(m => m.title.startsWith('Ruta Spring')) && modules.some(m => m.title.startsWith('Ruta Node'));
@@ -117,5 +120,38 @@ export class LessonIndexComponent {
     if (this.isDone(moduleId)) return 'done';
     if (this.currentModuleId() === moduleId) return 'current';
     return 'pending';
+  }
+
+  isModuleExpanded(moduleId: number): boolean {
+    if (this.topicQuery().length > 0 || this.allExpanded()) return true;
+    if (this.expandedModules().has(moduleId)) return true;
+    return this.currentModuleId() === moduleId && !this.collapsedModules().has(moduleId);
+  }
+
+  toggleModuleTopics(event: Event, moduleId: number): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const expanded = this.isModuleExpanded(moduleId);
+    const nextExpanded = new Set(this.expandedModules());
+    const nextCollapsed = new Set(this.collapsedModules());
+    if (expanded) {
+      nextExpanded.delete(moduleId);
+      if (this.currentModuleId() === moduleId) nextCollapsed.add(moduleId);
+      this.allExpanded.set(false);
+    } else {
+      nextExpanded.add(moduleId);
+      nextCollapsed.delete(moduleId);
+    }
+    this.expandedModules.set(nextExpanded);
+    this.collapsedModules.set(nextCollapsed);
+  }
+
+  toggleAllTopics(): void {
+    const next = !this.allExpanded();
+    this.allExpanded.set(next);
+    if (!next) {
+      this.expandedModules.set(new Set());
+      this.collapsedModules.set(new Set());
+    }
   }
 }

@@ -56,6 +56,8 @@ ios11/
 ```
 
 
+> **De dónde venimos:** En el [Módulo 10: Performance y HIG](/curso/ios/10) cerraste *Auditoría de accesibilidad (VoiceOver) de una pantalla con mejoras aplicadas*. Ahora abres `~/labs/ios/m11` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Publicación en App Store**.
+
 ## Aprende construyendo
 
 
@@ -755,6 +757,9 @@ publicada, sin importar el número de compilación.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m11` · Archivo/entorno `mac.sh` · Estado previo: arrancas limpio en `~/labs/ios/m11` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+
+
 #### Paso 1 · Las reglas
 Crea el paquete, `Version.swift`, `Entorno.swift` y `VersionTests.swift`, y ejecuta `swift test`.
 
@@ -1124,6 +1129,9 @@ primer cuadro, y el primer cuadro no llega hasta que `init` termina.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m11` · Archivo/entorno `Contents.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m11` · Ejecución: `swift run`.
+
 
 #### Paso 1 · El catálogo
 Crea `Assets.xcassets` con `AppIcon` (una imagen de 1024 × 1024 y su variante oscura), `ColorInicio` y
@@ -1564,6 +1572,9 @@ TestFlight, no: TestFlight y la App Store requieren el Apple Developer Program.
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m11` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m11` · Ejecución: `cp -R nucleo/Sources/Publicacion/. app/App/Publicacion/`.
+
 
 #### Paso 1 · Archiva
 Ejecuta en `app/` `xcodebuild archive -scheme Reparto -destination "generic/platform=iOS" -archivePath
@@ -2137,6 +2148,9 @@ prueba empieza cuando se aprueba. La podrán probar hasta 90 días desde que se 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m11` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m11` · Ejecución: `swift run`.
+
+
 #### Paso 1 · El manifiesto
 Crea `App/PrivacyInfo.xcprivacy` (en Xcode: File › New › File › App Privacy) y valida su sintaxis con `plutil -lint`.
 
@@ -2224,3 +2238,5 @@ y Staging, del ícono y de la pantalla de inicio; y un `PUBLICACION.md` con la l
 notas, capturas, cuenta de prueba, etiqueta de privacidad) y qué cuenta y qué roles hacen falta para subir.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Build subido a TestFlight listo para pruebas internas* en `~/labs/ios/m11`. En el [Módulo 12: Producción](/curso/ios/12) tomarás exactamente esta base para construir **iOS en producción — seguridad, sincronización y operación**.

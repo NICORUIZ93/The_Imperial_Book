@@ -6,70 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 6,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Estructura de un proyecto Android Studio",
+     "title": "Ejecutar Kotlin puro en CLI/Gradle y declarar `val` frente a `var`",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-estructura-de-un-proyecto-android-studio"
+      "fragment": "tema-1-ejecutar-kotlin-puro-en-cli-gradle-y-declarar-val-frente-a-var"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Recursos externalizados",
+     "title": "Null safety en tiempo de compilación: tipos anulables (`?`), `?.` y `?:`",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-recursos-externalizados"
+      "fragment": "tema-2-null-safety-en-tiempo-de-compilacion-tipos-anulables-y"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "AndroidManifest.xml y módulos Gradle",
+     "title": "Funciones, parámetros por defecto, argumentos nombrados y `when`",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-androidmanifest-xml-y-modulos-gradle"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Kotlin esencial para Android — lo que usarás en cada pantalla",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-kotlin-esencial-para-android-lo-que-usaras-en-cada-pantalla"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Lambdas y funciones de orden superior en Kotlin — contratos, captura y receptores",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-lambdas-y-funciones-de-orden-superior-en-kotlin-contratos-captura-y-receptores"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Coroutines — asincronía sin bloquear la UI",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-coroutines-asincronia-sin-bloquear-la-ui"
+      "fragment": "tema-3-funciones-parametros-por-defecto-argumentos-nombrados-y-when"
      },
      "sources": [],
      "courseSources": []
@@ -80,48 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Null safety real",
+     "title": "Rangos, bucles, listas inmutables/mutables y mapas básicos",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-null-safety-real"
+      "fragment": "tema-1-rangos-bucles-listas-inmutables-mutables-y-mapas-basicos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "data class y funciones de extensión",
+     "title": "Clases, constructores, propiedades computadas y visibilidad",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-data-class-y-funciones-de-extension"
+      "fragment": "tema-2-clases-constructores-propiedades-computadas-y-visibilidad"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "when como expresión",
+     "title": "`data class`, `copy()`, `equals`/`hashCode`, `enum class` y singleton `object`",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-when-como-expresion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Destructuring declarations y rangos",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 4,
-      "fragment": "tema-4-destructuring-declarations-y-rangos"
+      "fragment": "tema-3-data-class-copy-equals-hashcode-enum-class-y-singleton-object"
      },
      "sources": [],
      "courseSources": []
@@ -132,59 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 5,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Funciones de orden superior",
+     "title": "Interfaces, delegación con `by` y composición sobre herencia",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-funciones-de-orden-superior"
+      "fragment": "tema-1-interfaces-delegacion-con-by-y-composicion-sobre-herencia"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Scope functions",
+     "title": "`sealed class` y `sealed interface` con `when` exhaustivo sin `else`",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-scope-functions"
+      "fragment": "tema-2-sealed-class-y-sealed-interface-con-when-exhaustivo-sin-else"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Sealed classes y colecciones funcionales",
+     "title": "Funciones de extensión, propiedades de extensión y sobrecarga de operadores",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-sealed-classes-y-colecciones-funcionales"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Lambdas con receptor y builders tipo DSL",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 4,
-      "fragment": "tema-4-lambdas-con-receptor-y-builders-tipo-dsl"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Genéricos en Kotlin: varianza con in y out, restricciones y reified",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 5,
-      "fragment": "tema-5-genericos-en-kotlin-varianza-con-in-y-out-restricciones-y-reified"
+      "fragment": "tema-3-funciones-de-extension-propiedades-de-extension-y-sobrecarga-de-operadores"
      },
      "sources": [],
      "courseSources": []
@@ -195,48 +129,37 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "suspend functions y concurrencia estructurada",
+     "title": "Lambdas, tipos función y funciones de orden superior con `inline`",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-suspend-functions-y-concurrencia-estructurada"
+      "fragment": "tema-1-lambdas-tipos-funcion-y-funciones-de-orden-superior-con-inline"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Flow, StateFlow y SharedFlow",
+     "title": "Transformar datos con `map`, `filter`, `groupBy`, `fold` y `Sequences` perezosas",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-flow-stateflow-y-sharedflow"
+      "fragment": "tema-2-transformar-datos-con-map-filter-groupby-fold-y-sequences-perezosas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Manejo de errores y exclusión mutua",
+     "title": "Scope functions con criterio real: `let`, `run`, `apply`, `also` y `with`",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-manejo-de-errores-y-exclusion-mutua"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Dispatchers y withContext: en qué hilo corre tu código",
-     "status": "actual",
-     "current": {
-      "module": "3",
-      "order": 4,
-      "fragment": "tema-4-dispatchers-y-withcontext-en-que-hilo-corre-tu-codigo"
+      "fragment": "tema-3-scope-functions-con-criterio-real-let-run-apply-also-y-with"
      },
      "sources": [],
      "courseSources": []
@@ -250,34 +173,157 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "`kotlinx.serialization`, contratos polimórficos y valores por defecto",
+     "title": "Genéricos con restricciones (`where`) y funciones `inline` con `reified`",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-kotlinx-serialization-contratos-polimorficos-y-valores-por-defecto"
+      "fragment": "tema-1-genericos-con-restricciones-where-y-funciones-inline-con-reified"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Testing determinista de Coroutines y `Flow` con `runTest`",
+     "title": "Varianza en la práctica: covarianza (`out`), contravarianza (`in`) y star projection",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-testing-determinista-de-coroutines-y-flow-con-runtest"
+      "fragment": "tema-2-varianza-en-la-practica-covarianza-out-contravarianza-in-y-star-projection"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "DSLs seguros en compilación con `@DslMarker` y Ktor idiomático",
+     "title": "Errores tipados en dominio con `Result<T>` y `sealed errors` frente a `throw`",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-dsls-seguros-en-compilacion-con-dslmarker-y-ktor-idiomatico"
+      "fragment": "tema-3-errores-tipados-en-dominio-con-result-t-y-sealed-errors-frente-a-throw"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Estructura de un proyecto Gradle con `build.gradle.kts` y version catalogs",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-estructura-de-un-proyecto-gradle-con-build-gradle-kts-y-version-catalogs"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Serialización multiplataforma sin reflexión con `kotlinx.serialization`",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-serializacion-multiplataforma-sin-reflexion-con-kotlinx-serialization"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Modelos polimórficos JSON (`@Serializable sealed`) e `ignoreUnknownKeys`",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-modelos-polimorficos-json-serializable-sealed-e-ignoreunknownkeys"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Qué es una función `suspend` y cómo evita bloquear hilos reales",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-que-es-una-funcion-suspend-y-como-evita-bloquear-hilos-reales"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Concurrencia estructurada con `coroutineScope`, `launch`, `async` y cancelación",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-concurrencia-estructurada-con-coroutinescope-launch-async-y-cancelacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "`Dispatchers` (`Default`, `IO`), `withContext`, manejo de excepciones y `Mutex`",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-dispatchers-default-io-withcontext-manejo-de-excepciones-y-mutex"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Flujos reactivos fríos y calientes: `Flow`, operadores, `StateFlow` y `SharedFlow`",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-flujos-reactivos-frios-y-calientes-flow-operadores-stateflow-y-sharedflow"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "DSLs expresivos con lambdas con receptor y protección `@DslMarker`",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-dsls-expresivos-con-lambdas-con-receptor-y-proteccion-dslmarker"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Testing determinista de coroutines y `Flow` con `runTest` y `StandardTestDispatcher`",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-testing-determinista-de-coroutines-y-flow-con-runtest-y-standardtestdispatcher"
      },
      "sources": [],
      "courseSources": []

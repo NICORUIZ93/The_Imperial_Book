@@ -1,37 +1,48 @@
-# Módulo 4: Integrales, Teorema Fundamental y cálculo multivariable básico
+# Módulo 4: Extremos, concavidad y optimización en una variable
 
-> Conecta la acumulación de magnitudes mediante sumas de Riemann y el Teorema Fundamental del Cálculo, domina técnicas básicas de integración y da el salto a derivadas parciales y gradiente como base directa del machine learning y la optimización.
+> **Tu punto de partida real:** Ya sabes calcular derivadas exactas de cualquier expresión. Ahora usas esa capacidad para resolver una de las preguntas más valiosas en ingeniería, economía y aprendizaje automático: **dónde alcanza una función su mínimo costo o su máximo rendimiento** dentro de un dominio acotado.
+
+> **De dónde venimos:** En el [Módulo 3: Cadena, implícita y Taylor](/curso/calculo/3) cerraste *Laboratorio de regla de la cadena, tasas implícitas y aproximación polinómica de Taylor*. Ahora abres `~/labs/calculo/m4` dentro del proyecto **Laboratorio interactivo de cálculo y optimización** para dar el siguiente paso lógico: **Extremos, concavidad y optimización en una variable**.
 
 ## Aprende construyendo
 
-### Tema 1: Integral definida, sumas de Riemann y Teorema Fundamental · Intermedio · 45 min
+### Tema 1: Puntos críticos y criterio de la primera derivada para localizar máximos y mínimos · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- interpretar la integral definida \(\int_a^b f(x)\,dx\) como área neta acumulada bajo una curva;
-- aproximar áreas con sumas finitas de rectángulos (Riemann);
-- aplicar el Teorema Fundamental del Cálculo conectando antiderivadas con acumulación neta.
+- hallar todos los **puntos críticos** donde \(f'(x) = 0\) o donde \(f'(x)\) no existe;
+- aplicar el **criterio de la primera derivada** observando el cambio de signo de \(f'(x)\) alrededor del punto;
+- distinguir entre un máximo local, un mínimo local y una meseta plana (**punto silla / inflexión horizontal**).
 
-> **Problema real:** tu sistema registra la tasa instantánea de peticiones por segundo \(r(t)\) cada instante del día; sabes la velocidad en cada punto, pero necesitas el total acumulado de peticiones entre las 08:00 y las 12:00.
+> **Antes de seguir:** Que la derivada valga cero en un punto significa que la recta tangente es horizontal, pero eso por sí solo no garantiza que haya un pico o un valle.
 
-> **Modelo mental:** si derivar mide la *velocidad instantánea* a partir de la cantidad acumulada, integrar hace exactamente el viaje inverso: suma infinitas rebanadas delgadas de altura \(f(x)\) y ancho infinitesimal \(dx\) para reconstruir el cambio acumulado total \(F(b) - F(a)\).
+> **Problema real:** Buscas el mínimo de la función de pérdida \(L(x) = x^3\) resolviendo \(L'(x) = 3x^2 = 0 \implies x = 0\). Si asumes ciegamente que \(x = 0\) es un mínimo porque la derivada dio cero, caes en una meseta horizontal donde la función sigue bajando hacia \(-\infty\) por la izquierda.
+
+> **Modelo mental:** Caminas por una montaña siguiendo la inclinación del terreno (\(f'(x)\)):
+> - Si subías (\(f' > 0\)) y después de cruzar la marca \(c\) bajas (\(f' < 0\)), acabas de coronar un **máximo local**.
+> - Si bajabas (\(f' < 0\)) y después de cruzar \(c\) subes (\(f' > 0\)), acabas de tocar el fondo de un **mínimo local**.
+> - Si subías antes y sigues subiendo después (como en \(x^3\) alrededor de `0`), solo descansaste en un rellano horizontal sin máximo ni mínimo.
 
 #### Cómo funciona
 
-\[\int_a^b f(x)\,dx = F(b) - F(a), \quad \text{donde } F'(x) = f(x)\]
-
 ```mermaid
 flowchart LR
-  Rate["Tasa instantánea f(x)"] -->|"Sumas de Riemann (ancho Δx -> 0)"| Int["Integral definida ∫ f(x) dx"]
-  Int -->|"Teorema Fundamental"| Diff["F(b) - F(a) usando antiderivada F"]
+  Crit["Resolver f'(x) = 0 (y revisar puntos sin derivada)"] --> Sign["Evaluar signo de f'(x) a izquierda y derecha"]
+  Sign -->|"- a +"| Min["Mínimo local"]
+  Sign -->|"+ a -"| Max["Máximo local"]
+  Sign -->|"Mismo signo (+ a + o - a -)"| Flat["Ni máximo ni mínimo (meseta)"]
 ```
 
+1. **Candidatos completos:** Un extremo interior puede ocurrir únicamente donde \(f'(c) = 0\) o donde \(f'(c)\) no existe (por ejemplo un pico como \(|x|\) en \(0\)).
+2. **Prueba de signos:** Elige un valor de prueba ligeramente a la izquierda y otro a la derecha del punto crítico (sin cruzar otro punto crítico) y mira únicamente el signo de \(f'\).
+3. **Verificación simbólica:** `sp.solve(sp.diff(f, x), x)` entrega todas las raíces exactas donde la tangente es horizontal.
+
 #### Glosario del tema
-- **Antiderivada (primitiva):** función \(F(x)\) cuya derivada recupera la función original \(F'(x) = f(x)\).
-- **Área neta con signo:** valor de \(\int_a^b f(x)\,dx\), donde regiones por debajo del eje \(x\) restan al total acumulado.
+- **Punto crítico:** Valor \(c\) dentro del dominio de \(f\) donde \(f'(c) = 0\) o bien la derivada \(f'(c)\) no existe.
+- **Criterio de la primera derivada:** Método que clasifica un punto crítico observando si \(f'(x)\) cambia de signo al cruzar de izquierda a derecha por \(c\).
 
 </details>
 
@@ -39,62 +50,90 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Compara una aproximación numérica por rectángulos con la integral simbólica exacta en SymPy:
 
-```python
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m4` · Archivo/entorno terminal en `~/labs/calculo/m4` · Estado previo: arrancas limpio en `~/labs/calculo/m4` tras completar la preparación inicial del capítulo · Ejecución: `python3 - << 'EOF'`.
+
+Encuentra y clasifica automáticamente los puntos críticos de \(f(x) = x^3 - 3x^2 - 9x + 5\) y \(g(x) = x^3\) en Python con SymPy:
+
+```bash
+python3 - << 'EOF'
 import sympy as sp
 
-x = sp.Symbol('x')
-f = x**2 + 1
+x = sp.Symbol('x', real=True)
 
-# Integral simbólica exacta en [0, 3]
-exacta = sp.integrate(f, (x, 0, 3))
+def clasificar_criticos(expr):
+    df = sp.diff(expr, x)
+    criticos = sp.solve(df, x)
+    for c in criticos:
+        izq = df.subs(x, c - 0.1)
+        der = df.subs(x, c + 0.1)
+        if izq < 0 and der > 0: tipo = "Mínimo local"
+        elif izq > 0 and der < 0: tipo = "Máximo local"
+        else: tipo = "Meseta (ni máx ni mín)"
+        print(f"  x = {c} -> f(x) = {expr.subs(x, c)} ({tipo})")
 
-# Aproximación Riemann por punto medio con n = 30 rectángulos
-n = 30
-dx = 3 / n
-riemann = sum(float(f.subs(x, (i + 0.5) * dx)) * dx for i in range(n))
-
-print("Exacta:", exacta, "=", float(exacta))
-print("Riemann (n=30):", round(riemann, 5))
+print("f(x) = x^3 - 3x^2 - 9x + 5:")
+clasificar_criticos(x**3 - 3*x**2 - 9*x + 5)
+print("g(x) = x^3:")
+clasificar_criticos(x**3)
+EOF
 ```
 
-> **Trampa común:** olvidar la constante arbitraria \(+C\) en integrales indefinidas o pensar que \(\int_a^b f(x)\,dx\) siempre equivale a área geométrica positiva aunque la función cruce por debajo del eje \(x\).
+> **Salida esperada:** Para \(f(x)\) clasifica `x = -1` como `Máximo local` (`f = 10`) y `x = 3` como `Mínimo local` (`f = -22`); para \(g(x) = x^3\) clasifica `x = 0` como `Meseta (ni máx ni mín)`.
+
+> **Trampa común:** Elegir puntos de prueba izquierda/derecha demasiado alejados que cruzan otro punto crítico vecino (por ejemplo probar `c + 5` cuando había otro crítico en `c + 2`), invirtiendo el signo real alrededor de \(c\).
+
+> **Si algo falla:**
+> - **`sp.solve` devuelve raíces complejas con `I`:** Declara el símbolo como `sp.Symbol('x', real=True)` para restringir soluciones al eje real, o usa `sp.solveset(df, x, sp.S.Reals)`.
+
+> **Dudas frecuentes:**
+> - *¿Por qué \(|x|\) tiene mínimo en \(x = 0\) si \(f'(0)\) no existe?* Porque la definición de punto crítico incluye tanto \(f'(c) = 0\) como puntos del dominio donde \(f'\) **no existe**; alrededor de `0`, la derivada pasa de `-1` a `+1`, confirmando un mínimo local en pico.
 
 #### Ejercicio verificable 1
-Calcula a mano y verifica con SymPy la integral definida \(\int_0^2 3x^2\,dx\).
+Para \(f(x) = x^2 - 6x + 10\), ¿en qué valor de \(x\) está su punto crítico y qué tipo de extremo es?
 
-**Respuesta esperada:** 8
+**Respuesta esperada:** x = 3, mínimo local|3, mínimo
 </details>
 
-### Tema 2: Cambio de variable (sustitución) y valor promedio · Intermedio · 40 min
+### Tema 2: Segunda derivada, concavidad, puntos de inflexión y extremos en intervalos cerrados · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- revertir la regla de la cadena integrando por sustitución \(u = g(x)\), \(du = g'(x)\,dx\);
-- actualizar correctamente los límites de integración al cambiar de variable \(x \to u\);
-- calcular el valor medio de una función continua sobre un intervalo \([a, b]\).
+- interpretar el signo de la **segunda derivada \(f''(x)\)** como **concavidad** (cuenco hacia arriba vs hacia abajo);
+- clasificar extremos rápidos mediante el **criterio de la segunda derivada** e identificar **puntos de inflexión**;
+- encontrar con certeza el **máximo y mínimo globales** en un intervalo cerrado \([a, b]\) comparando críticos y fronteras.
 
-> **Problema real:** necesitas integrar \(\int 2x e^{x^2}\,dx\) para normalizar una distribución de densidad de probabilidad; intentar integrarla término a término falla, hasta que notas que \(2x\) es justo la derivada de \(x^2\).
+> **Antes de seguir:** En optimización práctica casi siempre tienes restricciones (`0 <= x <= 100` o presupuesto limitado); muchas veces el mejor valor no está en una cima interior sino pegado contra el borde del intervalo.
 
-> **Modelo mental:** la sustitución busca dentro de la integral la huella exacta de la regla de la cadena: una composición multiplicada por la derivada de lo que está adentro. Reemplazas el interior por \(u\) y la derivada por \(du\), dejando una integral elemental.
+> **Problema real:** Ajustas una función de ganancia \(G(x)\) en el intervalo permitido \([0, 10]\). Encuentras un mínimo interior en \(x = 4\) y lo reportas como óptimo global, olvidando que en la frontera \(x = 10\) la función toma un valor mucho mayor (o menor).
+
+> **Modelo mental:** La **segunda derivada \(f''(x)\)** mide hacia dónde se curva el camino:
+> - Si \(f''(c) > 0\), la curva forma una sonrisa / cuenco hacia arriba (**convexa / cóncava hacia arriba**): si además \(f'(c) = 0\), estás seguro en el fondo de un **mínimo local**.
+> - Si \(f''(c) < 0\), forma una cúpula hacia abajo: si además \(f'(c) = 0\), estás en un **máximo local**.
+> - Si \(f''(c) = 0\) y cambia de signo al cruzar \(c\), estás en un **punto de inflexión** donde la curvatura cambia de signo.
+> Y en un intervalo cerrado \([a, b]\), los extremos absolutos siempre ganan un torneo entre **todos los puntos críticos interiores** y **los dos bordes \(f(a)\) y \(f(b)\)**.
 
 #### Cómo funciona
 
-\[\bar{f} = \frac{1}{b - a} \int_a^b f(x)\,dx\]
-
 ```mermaid
 flowchart LR
-  Int["∫ f(g(x)) g'(x) dx"] -->|"u = g(x), du = g'(x) dx"| Simple["∫ f(u) du (elemental)"]
-  Simple -->|"Cambiar límites a g(a) y g(b)"| Eval["F(g(b)) - F(g(a))"]
+  Int["Intervalo cerrado [a, b]"] --> Cand["Candidatos: críticos interiores + bordes a y b"]
+  Cand --> Eval["Evaluar f(x) en todos los candidatos"]
+  Eval --> Glb["Mayor valor = Máximo global | Menor valor = Mínimo global"]
+  Crit2["Criterio f''(c) cuando f'(c)=0"] -->|"> 0"| Convex["Cuenco arriba -> Mínimo"]
+  Crit2 -->|"< 0"| Conc["Cúpula abajo -> Máximo"]
 ```
 
+1. **Criterio rápido de segunda derivada:** Si \(f'(c) = 0\) y \(f''(c) > 0 \implies\) mínimo local; si \(f''(c) < 0 \implies\) máximo local; si \(f''(c) = 0\), el criterio no decide (vuelve al criterio de la primera derivada).
+2. **Convexidad y ML:** Si \(f''(x) > 0\) en todo el dominio (función **estrictamente convexa**, como el error cuadrático medio en regresión lineal), **todo mínimo local es automáticamente el mínimo global único**.
+3. **Teorema de Weierstrass en \([a, b]\):** Toda función continua en un intervalo cerrado y acotado \([a, b]\) alcanza con certeza un máximo y un mínimo absolutos.
+
 #### Glosario del tema
-- **Cambio de variable (sustitución):** técnica equivalente inversa a la regla de la cadena para simplificar integrandos compuestos.
-- **Valor promedio integral:** altura constante \(\bar{f}\) de un rectángulo sobre \([a, b]\) que encierra exactamente la misma área neta que \(f(x)\).
+- **Concavidad / Convexidad:** Dirección de curvatura de la gráfica; cuando \(f''(x) > 0\) la función es convexa (las pendientes crecen y toda secante queda por encima de la curva).
+- **Punto de inflexión:** Punto del dominio continuo donde la función cambia el sentido de su curvatura (\(f''\) cambia de signo).
 
 </details>
 
@@ -102,60 +141,87 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Verifica en SymPy una integración por sustitución y el promedio de una señal sobre un intervalo:
 
-```python
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m4` · Archivo/entorno terminal en `~/labs/calculo/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/calculo/m4` · Ejecución: `python3 - << 'EOF'`.
+
+Implementa un buscador exacto de **extremos globales en intervalo cerrado \([a, b]\)** con SymPy evaluando puntos críticos interiores y fronteras para \(f(x) = x^3 - 6x^2 + 9x + 1\) en \([0, 5]\):
+
+```bash
+python3 - << 'EOF'
 import sympy as sp
 
-x = sp.Symbol('x')
-integrando = 2 * x * sp.exp(x**2)
+x = sp.Symbol('x', real=True)
+f = x**3 - 6*x**2 + 9*x + 1
+a, b = 0, 5
 
-primitiva = sp.integrate(integrando, x)
-valor_medio = sp.integrate(sp.sin(x), (x, 0, sp.pi)) / sp.pi
+df = sp.diff(f, x)
+d2f = sp.diff(df, x)
+criticos = [c for c in sp.solve(df, x) if a < c < b]
+candidatos = [a, b] + criticos
 
-print("Primitiva:", primitiva, "+ C")
-print("Valor promedio de sin(x) en [0, pi]:", valor_medio) # 2/pi
+for c in criticos:
+    print(f"Crítico x={c}: f''(x)={d2f.subs(x, c)}")
+
+evaluaciones = [(c, f.subs(x, c)) for c in candidatos]
+print("Candidatos [x, f(x)]:", evaluaciones)
+print("Máximo global:", max(evaluaciones, key=lambda p: p[1]))
+print("Mínimo global:", min(evaluaciones, key=lambda p: p[1]))
+EOF
 ```
 
-> **Trampa común:** cambiar el integrando a la variable \(u\) pero mantener los límites de integración viejos en \(x\) sin transformarlos con \(u(a)\) y \(u(b)\). Si cambias la variable de integración definida, actualiza también los extremos o regresa primero a \(x\).
+> **Salida esperada:** En \(x = 1\) obtiene \(f''(1) = -6 < 0\) (máximo local con \(f = 5\)), en \(x = 3\) obtiene \(f''(3) = +6 > 0\) (mínimo local con \(f = 1\)), pero al comparar contra la frontera \(x = 5\) (`f(5) = 21`), el **máximo global real está en el borde `(5, 21)`**!
+
+> **Trampa común:** Olvidar filtrar los puntos críticos que caen fuera de \([a, b]\), u olvidar incluir \(f(a)\) y \(f(b)\) en la tabla final de comparación.
+
+> **Si algo falla:**
+> - **El criterio de segunda derivada da \(f''(c) = 0\):** Por ejemplo en \(f(x) = x^4\) en \(x = 0\) (\(f''(0) = 0\), pero sí es mínimo) vs \(f(x) = x^3\) (\(f''(0) = 0\), no es extremo). Usa siempre el cambio de signo de \(f'\) cuando \(f''(c) = 0\).
+
+> **Dudas frecuentes:**
+> - *¿Qué significa en física que \(f''(t)\) sea positiva o negativa?* Si \(f(t)\) es posición, \(f'(t)\) es velocidad y \(f''(t)\) es la **aceleración**.
 
 #### Ejercicio verificable 2
-Calcula el valor exacto de \(\int_0^1 2x\,e^{x^2}\,dx\) expresado en términos de \(e\) (o redondeado a 4 decimales si evalúas numéricamente, formato `e - 1`).
+Para \(f(x) = x^2 - 4x + 7\) en el intervalo cerrado \([0, 5]\), ¿cuáles son respectivamente el mínimo global y el máximo global (valores de \(f(x)\))?
 
-**Respuesta esperada:** e - 1|1.7183
+**Respuesta esperada:** Mínimo 3 y máximo 12|3 y 12
 </details>
 
-### Tema 3: Derivadas parciales y vector gradiente para optimización · Avanzado · 40 min
+### Tema 3: Problemas reales de optimización en ingeniería y ajuste de parámetros con Python · Intermedio · 35 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- calcular derivadas parciales \(\frac{\partial f}{\partial x}\) y \(\frac{\partial f}{\partial y}\) tratando las demás variables como constantes;
-- construir el vector gradiente \(\nabla f\) y explicar su significado geométrico como dirección de máximo ascenso;
-- ejecutar un paso de descenso de gradiente para minimizar funciones de pérdida de múltiples variables.
+- traducir un enunciado con restricciones reales en una **función objetivo de una sola variable**;
+- derivar e igualar a cero para hallar la solución analítica óptima verificando sentido físico del dominio;
+- resolver el ajuste de un parámetro (regresión 1D por mínimos cuadrados) minimizando el error cuadrático con derivadas.
 
-> **Problema real:** una función de costo depende tanto del parámetro de ancho de banda \(w_1\) como del tamaño de caché \(w_2\); necesitas ajustar ambos a la vez en la dirección que reduzca el error total más rápido.
+> **Antes de seguir:** En ingeniería, maximizar un rendimiento o minimizar el error de un modelo predictivo es exactamente el mismo procedimiento matemático: definir una función objetivo escalar, derivar, igualar a cero y verificar concavidad.
 
-> **Modelo mental:** una derivada parcial corta una montaña tridimensional con un plano recto paralelo a un solo eje (por ejemplo congelas \(y\) y miras solo la pendiente en dirección \(x\)). El **gradiente** \(\nabla f\) reúne todas las derivadas parciales en un vector que apunta cuesta arriba; caminar en dirección \(-\nabla f\) baja directo hacia el mínimo.
+> **Problema real:** Quieres ajustar la mejor constante o pendiente \(w\) que prediga el tiempo de respuesta \(y_i \approx w \cdot x_i\) a partir de mediciones reales \((x_i, y_i)\) minimizando la suma de errores al cuadrado \(E(w) = \sum (w x_i - y_i)^2\).
+
+> **Modelo mental:** Todo problema aplicado de optimización sigue una receta universal de 4 pasos:
+> 1. **Variables y objetivo:** Escribe qué cantidad quieres maximizar o minimizar (área, costo, error cuadrático).
+> 2. **Eliminar variables sobrantes con la restricción:** Usa la ligadura (ej. presupuesto o perímetro fijo \(2x + y = 100\)) para dejar el objetivo dependiendo de una sola variable \(x\).
+> 3. **Acotar el dominio físico:** Ninguna longitud, tiempo ni cantidad de servidores puede ser negativa.
+> 4. **Derivar y verificar:** Resuelve \(f'(x) = 0\) y confirma con \(f''(x)\) y bordes.
 
 #### Cómo funciona
 
-\[\nabla f(x, y) = \begin{bmatrix} \frac{\partial f}{\partial x} \\ \frac{\partial f}{\partial y} \end{bmatrix}, \qquad \mathbf{w}_{t+1} = \mathbf{w}_t - \eta \nabla f(\mathbf{w}_t)\]
-
 ```mermaid
 flowchart LR
-  Cost["Superficie f(x, y)"] -->|"∂f/∂x (y fijo)"| Px["Pendiente eje X"]
-  Cost -->|"∂f/∂y (x fijo)"| Py["Pendiente eje Y"]
-  Px --> Grad["Gradiente ∇f = (∂f/∂x, ∂f/∂y)"]
-  Py --> Grad
-  Grad -->|"Paso -η ∇f"| Desc["Descenso hacia el mínimo"]
+  Prob["Enunciado + Restricción"] --> Obj["Función objetivo en 1 variable f(x) + Dominio [a, b]"]
+  Obj --> Solve["Resolver f'(x) = 0 y evaluar fronteras"]
+  Solve --> Check["Confirmar con f''(x) y unidades físicas"]
 ```
 
+1. **Optimización geométrica / costos:** Con perímetro fijo o volumen fijo, expresar el área o costo en función de una sola dimensión produce un polinomio o racional derivable al instante.
+2. **Mínimos cuadrados en 1D:** \(E(w) = \sum_{i=1}^{n} (w x_i - y_i)^2\) es una parábola convexa hacia arriba en \(w\); su derivada es lineal en \(w\), entregando la fórmula cerrada exacta del parámetro óptimo sin iteraciones!
+3. **Comprobación numérica en NumPy:** Evaluar `E(w)` en una malla fina alrededor del óptimo hallado confirma visual/numéricamente que no hay valores menores.
+
 #### Glosario del tema
-- **Derivada parcial (\(\partial f / \partial x\)):** razón de cambio de una función multivariable respecto a una sola variable manteniendo las demás constantes.
-- **Gradiente (\(\nabla f\)):** vector de todas las derivadas parciales de primer orden que señala la dirección de mayor crecimiento local.
+- **Función objetivo:** Expresión matemática escalar que cuantifica el criterio a maximizar (beneficio, eficiencia) o minimizar (costo, error) sujeto a restricciones del problema.
+- **Mínimos cuadrados:** Método de optimización que encuentra los parámetros de un modelo minimizando la suma de las diferencias al cuadrado entre predicciones y mediciones reales.
 
 </details>
 
@@ -163,38 +229,57 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-Calcula el gradiente simbólico con SymPy y realiza iteraciones de descenso de gradiente:
 
-```python
+> **Origen del ejemplo:** Proyecto **Laboratorio interactivo de cálculo y optimización** · Carpeta `~/labs/calculo/m4` · Archivo/entorno terminal en `~/labs/calculo/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/calculo/m4` · Ejecución: `python3 - << 'EOF'`.
+
+Resuelve analíticamente con SymPy y verifica numéricamente con NumPy la pendiente óptima \(w^*\) que minimiza el error cuadrático \(E(w) = \sum (w x_i - y_i)^2\) sobre datos reales de latencia:
+
+```bash
+python3 - << 'EOF'
+import numpy as np
 import sympy as sp
 
-x, y = sp.symbols('x y')
-L = (x - 3)**2 + 2*(y + 1)**2
+xs = np.array([1.0, 2.0, 3.0, 4.0])
+ys = np.array([2.1, 3.9, 6.2, 7.8])
 
-grad = [sp.diff(L, x), sp.diff(L, y)]
-print("Gradiente:", grad) # [2*x - 6, 4*y + 4]
+w = sp.Symbol('w', real=True)
+E = sum((w * float(xi) - float(yi))**2 for xi, yi in zip(xs, ys))
+w_opt = sp.solve(sp.diff(E, w), w)[0]
+d2E = sp.diff(E, w, 2)
 
-punto = [0.0, 0.0]
-lr = 0.2
-for paso in range(5):
-    gx, gy = float(grad[0].subs({x: punto[0], y: punto[1]})), float(grad[1].subs({x: punto[0], y: punto[1]}))
-    punto = [punto[0] - lr * gx, punto[1] - lr * gy]
-    print(f"Paso {paso + 1}: x={punto[0]:.3f}, y={punto[1]:.3f}")
+print("Función de error E(w):", sp.expand(E))
+print("Óptimo analítico w*:", float(w_opt), "| E''(w*) =", float(d2E), "(>0 => mínimo global)")
+
+# Verificación numérica en NumPy
+grid = np.linspace(1.5, 2.5, 1001)
+errs = np.array([np.sum((g * xs - ys)**2) for g in grid])
+print("Óptimo por malla NumPy:", round(float(grid[np.argmin(errs)]), 4))
+EOF
 ```
 
-> **Trampa común:** elegir una tasa de aprendizaje \(\eta\) demasiado grande sin validar la curvatura del problema. Si das pasos gigantes en dirección opuesta al gradiente, el algoritmo salta de un lado al otro del valle y diverge hacia infinito.
+> **Salida esperada:** Obtiene \(w^* = 1.98\) con \(E''(w^*) = 60 > 0\) (mínimo global estricto), coincidiendo con la búsqueda por malla en NumPy (`1.98`).
+
+> **Trampa común:** En problemas con restricciones reales (por ejemplo optimizar el tamaño de una caja), olvidar comprobar que el valor óptimo obtenido respeta las cotas físicas (\(x > 0\) y que ninguna otra dimensión calculada quede negativa).
+
+> **Si algo falla:**
+> - **La derivada de una función con divisiones \(c/x\) da solución negativa y positiva:** Conserva únicamente las raíces dentro del dominio físico válido (\(x > 0\)).
+
+> **Dudas frecuentes:**
+> - *¿Por qué elevamos los errores al cuadrado \((w x_i - y_i)^2\) en vez de usar el valor absoluto \(|w x_i - y_i|\)?* Porque el cuadrado es suave y derivable en todas partes (incluido el mínimo `0`), mientras el valor absoluto tiene un pico no derivable en cero y no penaliza tan claramente errores grandes.
 
 #### Ejercicio verificable 3
-Para \(f(x, y) = x^2 + 3xy + y^2\), ¿cuánto vale la derivada parcial \(\frac{\partial f}{\partial x}\) evaluada en \((x, y) = (2, 1)\)?
+Si tienes un presupuesto de `100 m` de cerca para encerrar un terreno rectangular pegado a un muro (solo cercas 3 lados: dos anchos \(x\) y un largo \(y = 100 - 2x\)), ¿qué valor de \(x\) maximiza el área \(A(x) = x(100 - 2x)\)?
 
-**Respuesta esperada:** 7
+**Respuesta esperada:** 25|25 m
 </details>
 
 ## Construcción guiada del capítulo
 
 ### Comprueba lo construido
 
-Completa y verifica en Python/SymPy (`integrales_gradiente.py`):
-- Aproxima \(\int_0^2 x^3\,dx\) con 40 rectángulos de Riemann y compáralo con `sp.integrate`;
-- Calcula por sustitución \(\int_0^{\pi/2} \cos(x)\sin(x)\,dx\) a mano y confírmalo simbólicamente;
-- Ejecuta 15 pasos de descenso de gradiente sobre \(f(x, y) = (x - 4)^2 + (y + 2)^2\) partiendo de \((0, 0)\) y verifica la convergencia hacia \((4, -2)\).
+Cierra el Módulo 4 validando en papel y Python:
+1. Encuentra y clasifica todos los extremos locales de \(f(x) = x^4 - 4x^3\) comprobando por qué \(x = 0\) falla el criterio de segunda derivada y requiere signo de \(f'\).
+2. Halla el máximo y mínimo global de \(g(x) = 2x^3 - 3x^2 - 12x\) en el intervalo cerrado \([-2, 3]\).
+3. Formula una función de costo \(C(x) = 4x + \frac{100}{x}\) para \(x > 0\), minimízala a mano y confirma con `sp.diff`.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Resolución analítica y numérica de problemas de optimización con verificación de extremos* en `~/labs/calculo/m4`. En el [Módulo 5: Integrales y Riemann](/curso/calculo/5) tomarás exactamente esta base para construir **La integral: acumulación, sumas de Riemann y Teorema Fundamental**.

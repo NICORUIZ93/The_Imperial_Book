@@ -1,59 +1,45 @@
-# Módulo 16: Compose profesional — layouts, formularios, listas y efectos
+# Módulo 16: Publicación en Google Play
+
+
+> **De dónde venimos:** En el [Módulo 15: Producción Android](/curso/android/15) cerraste *App con threat model, almacenamiento y enlaces endurecidos, sincronización idempotente con conflictos probados, diagnóstico ANR/crash y release gradual recuperable*. Ahora abres `~/labs/android/m16` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Publicación en Google Play**.
 
 ## Aprende construyendo
 
-Este módulo convierte el conocimiento inicial de Compose en una interfaz mantenible.
-Trabajarás sobre RutaFlow y separarás estado, presentación, interacción y efectos. Cada
-tema deja una prueba observable; una captura bonita no sustituye comportamiento correcto.
 
-
-### Tema 1: Constraints, Modifier y componentes con slots · Avanzado · 45 min
+### Tema 1: Firma de la app · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Explicar el ciclo de una sola pasada de Jetpack Compose: medir (*measure*), dimensionar (*size*) y colocar (*place*) bajo `Constraints`.
-- Ordenar cadenas de `Modifier` de forma deliberada entendiendo cómo cada modificador envuelve al siguiente.
-- Diseñar componentes reutilizables en `com.academia.ui.componentes` usando la API de *slots* (`@Composable RowScope.() -> Unit`).
+- Generar un archivo keystore (`.jks`) real fuera del repositorio Git usando `keytool` con algoritmo RSA de 2048 bits.
+- Configurar `signingConfigs` en `app/build.gradle.kts` leyendo rutas y contraseñas desde variables de entorno para un build `release` seguro.
+- Explicar el modelo de dos claves de Play App Signing y por qué perder la clave original sin Play App Signing bloquea las actualizaciones futuras.
 
-> **Problema real:** Un botón o tarjeta en Compose recibe un `Modifier.padding(16.dp).clickable { ... }` en lugar de `Modifier.clickable { ... }.padding(16.dp)`, dejando una zona muerta de 16 dp alrededor que no responde al tacto; además, el componente recibe 14 parámetros booleanos para mostrar u ocultar íconos y botones, volviéndose rígido e imposible de mantener.
+> **Problema real:** Un equipo publica la versión 1.0 de su app en Google Play firmada con un archivo `.jks` guardado en el portátil de un desarrollador que luego deja la empresa o formatea el disco. Al intentar subir la versión 1.1 con una nueva keystore, Google Play rechaza el artefacto porque el certificado no coincide y los usuarios no pueden actualizar sobre la instalación existente.
 
-> **Modelo mental:** En Compose el layout ocurre en una sola pasada: los *constraints* (ancho/alto mínimo y máximo) bajan del padre al hijo, los tamaños elegidos suben del hijo al padre y el padre decide la posición `(x, y)` final. La cadena de `Modifier` se aplica de afuera hacia adentro como capas concéntricas, y los *slots* delegan el contenido variable al llamador sin inflar la firma del componente.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    P[Padre envía constraints] --> M[Hijo mide]
-    M --> T[Elige tamaño permitido]
-    T --> U[Padre coloca]
-    U --> D[Dibujo, semántica e interacción]
-```
-
-1. **Bajada de restricciones (`Constraints`):** El composable padre transmite hacia abajo los límites `minWidth`, `maxWidth`, `minHeight` y `maxHeight` a lo largo de la cadena de `Modifier` en orden secuencial.
-2. **Medición única y subida de tamaño:** Cada hijo se mide una sola vez respetando esos límites y devuelve su ancho y alto finales; por eso el orden de `Modifier` altera el resultado (por ejemplo, `clickable` antes o después de `padding` cambia el área táctil).
-3. **Colocación y pase de dibujo:** Con las dimensiones ya conocidas, el padre ubica cada hijo en coordenadas `(x, y)` y Compose ejecuta las fases de dibujo, árbol semántico e interacción sin requerir múltiples pasadas de layout.
+> **Modelo mental:** En Android, la firma criptográfica es la identidad legal del paquete: el sistema operativo solo permite instalar una actualización sobre un `applicationId` existente si la firma coincide. Con Play App Signing, tu clave local es únicamente la "clave de subida" para autenticarte ante Google, mientras Google custodia la clave de firma definitiva en su infraestructura y permite restablecer la de subida si se pierde.
 
 #### Glosario del tema
 
-- **`Constraints`**
-  - **Definición técnica:** Estructura inmutable con límites `minWidth`, `maxWidth`, `minHeight` y `maxHeight` en píxeles que un padre transmite a cada hijo durante la fase de medición.
-  - **En palabras sencillas:** La caja con medidas mínimas y máximas que el padre le da al hijo para que quepa dentro.
-  - **Ejemplo:** `Card(modifier.fillMaxWidth())` fuerza `minWidth = maxWidth` para que la tarjeta ocupe todo el ancho disponible.
-  - **Error típico:** Aplicar `Modifier.size(200.dp)` después de `Modifier.size(100.dp)` esperando que el segundo sobrescriba al primero (el primero ya fijó constraints exactos de 100 dp; para anularlo se requeriría `requiredSize`).
+- **Keystore (`.jks` / `.p12`)**
+  - **Definición técnica:** Almacén criptográfico protegido por contraseña que contiene uno o más pares de clave privada/pública y sus certificados X.509 asociados, identificados por un alias.
+  - **En palabras sencillas:** La caja fuerte donde guardas el sello digital que demuestra que tú eres el autor de la app.
+  - **Ejemplo:** `academia-upload.jks` con alias `subida` almacenado en `$HOME/claves-android/` y excluido en `.gitignore`.
+  - **Error típico:** Comitear el `.jks` o escribir `storePassword = "..."` en texto plano dentro de `build.gradle.kts`, exponiendo la clave en el historial de Git.
 
-- **API de *slots* (ranuras componibles)**
-  - **Definición técnica:** Patrón de diseño en Compose donde un componente acepta lambdas `@Composable` (opcionalmente con un receptor como `RowScope.() -> Unit`) en lugar de datos rígidos para renderizar secciones personalizables.
-  - **En palabras sencillas:** Dejar huecos en tu tarjeta para que cada pantalla inserte el chip, texto o botón que necesite.
-  - **Ejemplo:** `EntregaCard` expone los slots `estado: @Composable RowScope.() -> Unit` y `acciones: @Composable RowScope.() -> Unit`.
-  - **Error típico:** Crear componentes con múltiples flags (`mostrarBotonSecundario: Boolean`, `iconoEstado: ImageVector?`) que crecen sin control con cada variación visual.
+- **Play App Signing**
+  - **Definición técnica:** Servicio gestionado de Google Play que separa la clave de subida (*upload key*) de la clave de firma de la app (*app signing key*), encargándose de firmar los APKs entregados a los dispositivos.
+  - **En palabras sencillas:** Google guarda tu sello definitivo en una bóveda y te da una llave reemplazable para subir versiones.
+  - **Ejemplo:** Subes `app-release.aab` firmado con tu clave de subida; Play verifica tu huella SHA-256 y vuelve a firmar los splits con la clave de la app.
+  - **Error típico:** Confundir la huella SHA-1/SHA-256 de la clave de subida con la de la clave de firma de Play al registrar APIs como Google Sign-In o Maps en producción.
 
-- **Orden de `Modifier`**
-  - **Definición técnica:** Secuencia en la que los modificadores envuelven el nodo de layout, afectando el tamaño medido, el área clicable, el fondo y el relleno.
-  - **En palabras sencillas:** El orden en que encadenas `padding`, `background` y `clickable` cambia qué parte se pinta y qué parte responde al toque.
-  - **Ejemplo:** `Modifier.clickable { ... }.padding(16.dp)` incluye el padding dentro del área táctil; al revés lo deja fuera.
-  - **Error típico:** No aceptar `modifier: Modifier = Modifier` como primer parámetro opcional del composable o aplicarlo a un hijo interno en vez del contenedor raíz.
+- **Huella digital SHA-256**
+  - **Definición técnica:** Resumen criptográfico de 256 bits derivado del certificado público del par de claves, usado para verificar identidad sin exponer la clave privada.
+  - **En palabras sencillas:** El código de identificación único del certificado que puedes comparar a simple vista.
+  - **Ejemplo:** Comparar la salida `SHA256:` de `keytool -printcert -jarfile app-release.aab` contra `keytool -list -v -keystore "$KEYSTORE_PATH"`.
+  - **Error típico:** Verificar solo que el build compiló sin comprobar que el `.aab` realmente se firmó con el alias `release` y no con el certificado `debug`.
 
 </details>
 
@@ -62,101 +48,115 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m16` · Archivo/entorno `app/build.gradle.kts` · Estado previo: arrancas limpio en `~/labs/android/m16` tras completar la preparación inicial del capítulo · Ejecución: `export KEYSTORE_PATH="$HOME/claves-android/academia-upload.jks"`.
+
+```
+┌── tu clave de subida (academia-upload.jks) ──┐
+│  firma el .aab que subes a Play Console          │
+└──────────┬─────────────────────────────┘
+           │ Play comprueba la clave de subida
+           ▼
+┌── Play App Signing (clave de firma de la app) ┐
+│  Google firma los APK que instalan los usuarios    │
+│  clave de subida perdida → restablecimiento        │
+└───────────────────────────────────────────┘
+```
+
+```bash
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+mkdir -p "$HOME/claves-android"                        # fuera del proyecto: nunca se sube a Git
+export KEYSTORE_PATH="$HOME/claves-android/academia-upload.jks"
+export KEYSTORE_PASSWORD="clave-de-prueba-academia"
+export KEY_PASSWORD="clave-de-prueba-academia"
+keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -alias subida \
+  -keyalg RSA -keysize 2048 -validity 10000 \
+  -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+  -dname "CN=The Imperial Book, OU=Desarrollo, O=Academia, L=Ciudad, S=Estado, C=CL"
+# por si alguien copia una clave dentro del proyecto, que Git la ignore
+grep -qx '*.jks' .gitignore 2>/dev/null || echo '*.jks' >> .gitignore
+```
+
 ```kotlin
-@Composable
-fun EntregaCard(
-    titulo: String,
-    modifier: Modifier = Modifier,
-    estado: @Composable RowScope.() -> Unit,
-    acciones: @Composable RowScope.() -> Unit,
-) {
-    Card(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(titulo, style = MaterialTheme.typography.titleMedium)
-            Row(content = estado)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), content = acciones)
+android {
+    // ...lo que ya tienes...
+    signingConfigs {
+        create("release") {
+            storeFile = System.getenv("KEYSTORE_PATH")?.let { file(it) }
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = "subida"
+            keyPassword = System.getenv("KEY_PASSWORD")
+        }
+    }
+    buildTypes {
+        release {
+            // ...lo que ya tienes (isMinifyEnabled, proguardFiles)...
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
 ```
 
 ```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-./gradlew :app:test
-./gradlew :app:assembleDebug
+./gradlew :app:bundleRelease
+keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep "SHA256:"
 ```
 
-> **Trampa común:** Reutilizar el parámetro `modifier` en más de un composable hijo dentro de `EntregaCard` (por ejemplo, pasárselo tanto a `Card` como a `Column`) duplica paddings, tamaños y listeners de clic. El `modifier` recibido debe aplicarse exactamente una vez al nodo raíz del componente.
+```bash
+keytool -list -v -keystore "$KEYSTORE_PATH" -alias subida -storepass "$KEYSTORE_PASSWORD" | grep "SHA256:"
+```
+
+```bash
+keytool -list -v -keystore "$HOME/claves-android/otra.jks" -alias subida -storepass "otra-clave" | grep "SHA256:"
+keytool -list -v -keystore "$KEYSTORE_PATH" -alias subida -storepass "$KEYSTORE_PASSWORD" | grep "SHA256:"
+```
+
+> **Trampa común:** Usar `file(System.getenv("KEYSTORE_PATH"))` sin manejo de nulos hace que cualquier sincronización de Gradle en una máquina local sin esa variable (por ejemplo, al abrir el proyecto en otro equipo) falle con `NullPointerException`. Usa el operador seguro `?.let { file(it) }` como en el bloque anterior y valida las variables solo en la tarea de release en CI.
 
 #### Ejercicio verificable 1
-En `EntregaCard`, `Card` recibe `modifier.fillMaxWidth()` y el llamador invoca `EntregaCard(titulo = "ENV-10", modifier = Modifier.padding(16.dp).clickable { abrir() }, ...)`. ¿El área de 16 dp del padding responde al clic o queda fuera del área táctil? ¿Cómo cambiarías el orden del `Modifier` si quisieras que el efecto *ripple* y el toque incluyan esos 16 dp?
+Ejecutas `./gradlew :app:bundleRelease` tras exportar `KEYSTORE_PATH`, `KEYSTORE_PASSWORD` y `KEY_PASSWORD`, y luego comparas la huella `SHA256:` del `.aab` con la de tu keystore. Si otro desarrollador genera una segunda keystore `otra.jks` con exactamente el mismo `-alias subida` y el mismo `-dname`, ¿producirá la misma huella SHA-256 o será rechazada al intentar actualizar la app en Play?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Con `Modifier.padding(16.dp).clickable { abrir() }`, el padding se aplica primero como margen externo y `clickable` envuelve solo el interior reducido, por lo que los 16 dp quedan fuera del área táctil y del ripple. Si inviertes el orden a `Modifier.clickable { abrir() }.padding(16.dp)`, el área clicable y el ripple abarcan también los 16 dp de relleno.
+Cada invocación de `keytool -genkeypair` genera un par de claves RSA criptográficamente distinto al azar, incluso si el alias, la contraseña y el Distinguished Name (`-dname`) son idénticos. Por eso la huella `SHA256:` del certificado será completamente diferente y Google Play rechazará el `.aab` firmado con `otra.jks` salvo que se tramite un restablecimiento oficial de la clave de subida en Play Console.
 
 </details>
 
-**Respuesta esperada:** Los 16 dp quedan fuera del área táctil; para que el clic y el ripple los incluyan, hay que colocar `clickable` antes de `padding` (`Modifier.clickable { abrir() }.padding(16.dp)`).
+**Respuesta esperada:** La huella SHA-256 será distinta porque el par de claves RSA se genera aleatoriamente; Play Console rechazará el artefacto hasta que se firme con la keystore original o se restablezca la clave de subida mediante Play App Signing.
 
 </details>
 
-### Tema 2: LazyColumn, grids, claves estables y estado de scroll · Avanzado · 45 min
+### Tema 2: App Bundle vs APK · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Renderizar colecciones grandes en `LazyColumn` y `LazyVerticalGrid` con claves estables (`key`) y `contentType` para maximizar la reutilización de composiciones.
-- Controlar el estado de scroll con `rememberLazyListState` y derivar condiciones de UI sin recomposiciones excesivas mediante `derivedStateOf`.
-- Medir la fluidez del scroll en compilaciones `release` con R8 habilitado en lugar de sacar conclusiones de un build `debug`.
+- Explicar por qué Google Play exige Android App Bundle (`.aab`) en lugar de un APK universal para nuevas publicaciones.
+- Describir cómo Dynamic Delivery genera Split APKs específicos por arquitectura de CPU (ABI), densidad de pantalla e idioma.
+- Cuantificar la reducción real de tamaño de descarga que obtiene un usuario final frente a un paquete universal.
 
-> **Problema real:** Una lista de 500 entregas en RutaFlow sufre tirones al hacer scroll y, cuando se inserta una entrega urgente al inicio, los checkboxes expandidos o animaciones de ítems saltan al elemento equivocado porque `LazyColumn` usa el índice de posición como clave y evalúa `estado.firstVisibleItemIndex > 5` directamente en cada píxel de desplazamiento.
+> **Problema real:** Una app Android con soporte para español, inglés y portugués, recursos gráficos para `hdpi`/`xhdpi`/`xxhdpi` y librerías nativas para `arm64-v8a` y `armeabi-v7a` crece rápidamente por encima de los 80 MB si se empaqueta en un APK universal. En redes móviles con datos limitados, cada megabyte innecesario aumenta la tasa de abandono antes de completar la instalación.
 
-> **Modelo mental:** `LazyColumn` solo compone los ítems visibles en el viewport más un pequeño margen. La `key` es el documento de identidad de cada fila para preservar estado y animaciones al reordenar, `contentType` agrupa plantillas estructurales reutilizables y `derivedStateOf` actúa como filtro que solo dispara recomposición cuando cambia el resultado booleano (`mostrarSubir`), no en cada píxel de scroll.
+> **Modelo mental:** Un `.aab` no es un instalador ejecutable para un teléfono: es un formato de publicación estructurado que entrega a Google Play los módulos y recursos por separado para que la tienda ensamble a medida el conjunto mínimo de Split APKs que necesita cada dispositivo concreto.
 
-#### LA ANALOGÍA
-`LazyColumn` y `LazyVerticalGrid` reciben un DSL. `key` debe ser única y estable; el
-índice no lo es si insertas u ordenas. `contentType` permite reutilizar composiciones
-entre estructuras equivalentes. `rememberLazyListState` conserva posición durante
-recomposición; `rememberSaveable` o ViewModel cubren recreación según el requisito.
-`derivedStateOf` reduce cambios observables y `snapshotFlow` convierte lecturas Compose
-en Flow para telemetría. **Analogía:** una biblioteca trae a la mesa los libros visibles,
-pero cada ejemplar conserva su ISBN aunque cambie de estante.
-
-```mermaid
-flowchart TD
-    A[Colección de entregas] --> B[Viewport y margen]
-    B --> C[Items compuestos]
-    A --> D{Clave estable}
-    D -->|id| E[Estado y animación siguen la entidad]
-    D -->|índice| F[Estado salta al reordenar]
-```
-
-#### CÓMO FUNCIONA
-`ListaEntregas` observa `estado.firstVisibleItemIndex` dentro de `derivedStateOf` para que el botón "Volver arriba" solo recomponga cuando el índice cruza el umbral 5. Cada fila usa `key = { it.id }` y `contentType = { "entrega" }` junto con `Modifier.animateItem()`, permitiendo que al reordenar o eliminar una entrega Compose anime el desplazamiento real de esa entidad sin confundir su estado interno.
+#### REGLA PRÁCTICA
+Para publicar en Google Play, sube siempre el App Bundle (`.aab`), nunca un APK universal: Play genera y firma por ti los APKs optimizados por idioma, densidad de pantalla y arquitectura de CPU, así que cada usuario descarga solo los recursos que su dispositivo necesita, no los de los tres idiomas y las tres densidades que el APK universal empaqueta para todos.
 
 #### Glosario del tema
 
-- **Clave estable (`key`)**
-  - **Definición técnica:** Identificador único e inmutable (normalmente el `id` de dominio) asignado a cada ítem en `items(list, key = { it.id })` para asociar su estado y animaciones a la entidad y no a su posición.
-  - **En palabras sencillas:** La matrícula fija de cada fila para que Compose la reconozca aunque cambie de lugar en la lista.
-  - **Ejemplo:** `items(entregas, key = { it.id }, contentType = { "entrega" })`.
-  - **Error típico:** Omitir `key` o devolver un valor duplicado (lo que lanza `IllegalArgumentException: Key "..." was already used`).
+- **Android App Bundle (`.aab`)**
+  - **Definición técnica:** Formato de publicación que empaqueta código compilado, recursos y manifiestos organizados por módulo, difiriendo la generación y firma de los APKs finales a Google Play.
+  - **En palabras sencillas:** El paquete maestro que subes a la tienda para que esta corte y entregue solo las piezas necesarias a cada teléfono.
+  - **Ejemplo:** `app/build/outputs/bundle/release/app-release.aab` generado por `./gradlew :app:bundleRelease`.
+  - **Error típico:** Intentar instalar un archivo `.aab` directamente con `adb install app-release.aab` sin convertirlo primero a APKs con `bundletool`.
 
-- **`derivedStateOf`**
-  - **Definición técnica:** Función de Compose que calcula un `State<T>` a partir de otros estados que cambian con alta frecuencia, notificando a los lectores únicamente cuando el valor derivado cambia.
-  - **En palabras sencillas:** Un filtro que evita redibujar la pantalla en cada píxel de scroll cuando solo te importa si ya pasaste del ítem 5.
-  - **Ejemplo:** `val mostrarSubir by remember { derivedStateOf { estado.firstVisibleItemIndex > 5 } }`.
-  - **Error típico:** Usar `derivedStateOf` sobre parámetros que cambian al mismo ritmo que la UI (ahí basta un cálculo normal) o leer `estado.firstVisibleItemIndex` fuera de `derivedStateOf` en la raíz del composable.
-
-- **`contentType`**
-  - **Definición técnica:** Etiqueta opcional en `LazyListScope.items` que clasifica ítems con la misma estructura de nodos para que Compose recicle sus composiciones entre sí al hacer scroll.
-  - **En palabras sencillas:** Avisarle a Compose qué filas tienen el mismo molde para que reutilice sus piezas sin reconstruirlas desde cero.
-  - **Ejemplo:** `contentType = { "entrega" }` frente a `contentType = { "cabecera" }` en listas heterogéneas.
-  - **Error típico:** Mezclar cabeceras, anuncios y tarjetas de entrega sin `contentType`, forzando a Compose a descartar y recrear nodos continuamente.
+- **Split APKs (Configuration APKs)**
+  - **Definición técnica:** Conjunto de paquetes parciales generados a partir de un `.aab` (un APK base más APKs de configuración para ABI, densidad de pantalla e idioma) que Android instala de forma atómica.
+  - **En palabras sencillas:** Las piezas exactas de tu app que corresponden al idioma, pantalla y procesador del usuario.
+  - **Ejemplo:** Un teléfono ARM64 en español con pantalla `xxhdpi` descarga `base.apk` + `config.arm64_v8a.apk` + `config.es.apk` + `config.xxhdpi.apk`.
+  - **Error típico:** Asumir que todos los idiomas están presentes en el dispositivo tras instalar desde Play y cambiar de idioma en tiempo de ejecución sin usar `Play Core` / `AppCompatDelegate.setApplicationLocales` o deshabilitar el split de idioma cuando el caso de uso lo exige.
 
 </details>
 
@@ -165,95 +165,95 @@ flowchart TD
 
 #### Implementación paso a paso
 
-```kotlin
-@Composable
-fun ListaEntregas(entregas: List<Entrega>, onAbrir: (String) -> Unit) {
-    val estado = rememberLazyListState()
-    val mostrarSubir by remember { derivedStateOf { estado.firstVisibleItemIndex > 5 } }
-    Box {
-        LazyColumn(state = estado) {
-            items(entregas, key = { it.id }, contentType = { "entrega" }) { entrega ->
-                EntregaCard(entrega.titulo, Modifier.animateItem(),
-                    estado = { Text(entrega.estado) },
-                    acciones = { Button({ onAbrir(entrega.id) }) { Text("Abrir") } })
-            }
-        }
-        if (mostrarSubir) Text("Volver arriba", Modifier.align(Alignment.BottomEnd))
-    }
-}
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m16` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m16` · Ejecución: `mkdir -p app/src`.
+
+```
+┌── app-release.aab (UN único artefacto) ──────┐
+└──────────┬─────────────────────────────┘
+           │ Google Play genera automáticamente
+     ┌─────┼──────────┬──────────────┐
+     ▼                 ▼               ▼
+APK (ARM64,      APK (x86,        APK (ARM64,
+ español,          inglés,          portugués,
+ xxhdpi)           hdpi)            xhdpi)
 ```
 
 ```bash
+# modela lo que Gradle produciría con ./gradlew bundleRelease, antes de medir el efecto real
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-./gradlew :app:test
-./gradlew :app:assembleRelease
+mkdir -p app/src
+mkdir -p simulacion-bundle/recursos-es simulacion-bundle/recursos-en simulacion-bundle/recursos-pt
+# genera contenido real (no solo metadatos) para medir tamaño real en disco
+for idioma in es en pt; do
+  head -c $((50 * 1024)) /dev/urandom > "simulacion-bundle/recursos-$idioma/strings.dat"
+done
+cat simulacion-bundle/recursos-es/strings.dat simulacion-bundle/recursos-en/strings.dat simulacion-bundle/recursos-pt/strings.dat > simulacion-bundle/apk-universal-simulado.dat
+ls -la simulacion-bundle/*.dat simulacion-bundle/recursos-*/*.dat
 ```
 
-> **Trampa común:** Evaluar el rendimiento de `LazyColumn` en un build `debug` (sin R8 y con depuración activa) produce falsos alarmas de *jank*. Verifica siempre la fluidez en un build `release` o `benchmark` y asegúrate de que los modelos pasados a la lista (`Entrega`) sean inmutables (`val`, `List` estándar o colecciones inmutables) para que el compilador de Compose pueda omitir recomposiciones (*skippable*).
+```bash
+./gradlew assembleDebug
+./gradlew test
+```
+
+```bash
+tamano_universal=$(stat -c%s simulacion-bundle/apk-universal-simulado.dat 2>/dev/null || stat -f%z simulacion-bundle/apk-universal-simulado.dat)
+tamano_optimizado=$(stat -c%s simulacion-bundle/recursos-es/strings.dat 2>/dev/null || stat -f%z simulacion-bundle/recursos-es/strings.dat)
+echo "tamaño del 'APK universal' (los 3 idiomas): $tamano_universal bytes"
+echo "tamaño del 'APK optimizado' (solo español, generado por Play): $tamano_optimizado bytes"
+awk -v u="$tamano_universal" -v o="$tamano_optimizado" 'BEGIN { printf "reducción real: %.1f%%\n", (1 - o/u) * 100 }'
+```
+
+> **Trampa común:** Probar únicamente el build `assembleDebug` y subir el `.aab` a producción sin verificarlo localmente con `bundletool build-apks` e `install-apks`. Los problemas de recursos faltantes por split de densidad o idioma, o de reglas R8 sobre clases cargadas por reflexión, solo se manifiestan al instalar los Split APKs reales generados desde el bundle.
 
 #### Ejercicio verificable 2
-En `ListaEntregas`, ¿por qué `val mostrarSubir by remember { derivedStateOf { estado.firstVisibleItemIndex > 5 } }` reduce drásticamente las recomposiciones frente a escribir `val mostrarSubir = estado.firstVisibleItemIndex > 5` directamente? ¿Qué ocurriría además si dos elementos de `entregas` tuvieran el mismo `id`?
+En la simulación anterior se crean tres archivos de recursos de 50 KiB (`es`, `en`, `pt`). ¿Qué tamaño exacto en bytes reportará el APK universal simulado, qué tamaño el APK optimizado para español y qué porcentaje de reducción imprimirá `awk`? ¿Por qué este mismo principio escala aún más cuando incluyes librerías nativas `.so`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Sin `derivedStateOf`, cada vez que cambia `firstVisibleItemIndex` (del 0 al 1, al 2, al 3, etc.) se recompone todo el bloque de `ListaEntregas` aunque `mostrarSubir` siga siendo `false`. Con `derivedStateOf`, Compose solo dispara recomposición cuando el booleano transita de `false` a `true` o de `true` a `false`. Si dos elementos comparten el mismo `id`, `LazyColumn` lanza una `IllegalArgumentException` en tiempo de ejecución porque las claves deben ser estrictamente únicas.
+Cada archivo tiene `50 * 1024 = 51200` bytes. Al concatenar los tres idiomas, `apk-universal-simulado.dat` pesa `153600` bytes, mientras `recursos-es/strings.dat` pesa `51200` bytes. El cálculo `(1 - 51200/153600) * 100` arroja exactamente `66.7%` de reducción. Con librerías nativas (`.so` para `arm64-v8a`, `armeabi-v7a`, `x86_64`), el ahorro en megabytes es mucho mayor porque cada arquitectura duplica binarios pesados que un dispositivo nunca ejecutará.
 
 </details>
 
-**Respuesta esperada:** `derivedStateOf` solo recompone cuando el booleano cambia de `false` a `true` (o viceversa) en vez de hacerlo con cada cambio de índice; dos elementos con el mismo `id` provocan un crash con `IllegalArgumentException` por clave duplicada.
+**Respuesta esperada:** Universal = `153600` bytes, optimizado = `51200` bytes, reducción = `66.7%`; con librerías nativas el ahorro crece aún más porque cada dispositivo solo descarga los binarios de su propia arquitectura de CPU.
 
 </details>
 
-### Tema 3: Formularios, IME, foco y validación accesible · Avanzado · 45 min
+### Tema 3: Versionado, tracks y políticas · Avanzado · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Modelar el estado de un formulario (`valor`, `tocado`, `error` derivado y ciclo `Editando -> Enviando -> Guardado/Error`) separado de los widgets Compose.
-- Configurar acciones del teclado virtual (`ImeAction.Next`, `ImeAction.Done`) y manejo de foco sin perder el borrador ante errores de red o rotaciones.
-- Exponer errores de validación accesibles tanto visualmente (`isError`, `supportingText`) como para lectores de pantalla mediante `Modifier.semantics { error(...) }`.
+- Distinguir el rol técnico de `versionCode` (entero estrictamente creciente) frente a `versionName` (cadena legible para el usuario con versionado semántico).
+- Diseñar un flujo de promoción progresiva a través de los tracks de Google Play Console (pruebas internas, cerradas, abiertas y producción).
+- Validar automáticamente el esquema de versionado antes de subir un release para evitar rechazos en Play Console.
 
-> **Problema real:** Un repartidor edita una dirección larga en un formulario, pulsa "Guardar" y la red falla por timeout. Si la pantalla limpia los campos, no informa el error a TalkBack o muestra mensajes rojos antes de que el usuario siquiera empiece a escribir, el formulario genera frustración y fallos de accesibilidad.
+> **Problema real:** Un equipo lanza un hotfix urgente en producción directamente sin pasar por pruebas internas ni cerradas, y además intenta subir el `.aab` manteniendo el mismo `versionCode = 12` de la versión anterior porque "solo era un arreglo pequeño". Google Play bloquea la subida por `versionCode` duplicado y, al reintentar sin validación previa, el hotfix introduce un crash para el 100 % de los usuarios.
 
-> **Modelo mental:** Un formulario profesional es una máquina de estados inmutable controlada por el ViewModel (o `SavedStateHandle` para sobrevivir a *process death*): el campo de texto (`OutlinedTextField`) es un widget tonto que refleja el estado actual, configura el teclado IME y reenvía eventos (`onCambio`, `onSiguiente`), mientras las reglas de validación viven en el modelo puro.
-
-#### CÓMO FUNCIONA
-```mermaid
-stateDiagram-v2
-    [*] --> Editando
-    Editando --> Enviando: envío válido
-    Enviando --> Guardado: respuesta aceptada
-    Enviando --> Error: timeout o rechazo
-    Error --> Editando: corregir sin perder texto
-    Guardado --> [*]
-```
-
-1. **Edición con validación diferida:** Mientras el formulario está en `Editando`, cada `OutlinedTextField` refleja el estado inmutable del `ViewModel` y solo muestra errores en campos ya tocados o tras pulsar el botón de envío (`ImeAction.Done`), evitando marcar todo en rojo antes de escribir.
-2. **Transición atómica a `Enviando`:** Al pasar las validaciones, el estado cambia a `Enviando` (bloqueando envíos duplicados y mostrando progreso) mientras se ejecuta la petición de guardado.
-3. **Recuperación sin pérdida de datos:** Si el servidor acepta, pasa a `Guardado`; si hay timeout o rechazo, transiciona a `Error` anunciando el problema a TalkBack y regresa a `Editando` conservando intacto el texto que el usuario ya redactó.
+> **Modelo mental:** `versionCode` es el reloj monotónico que Android y Play usan para decidir si una compilación es más reciente que otra; `versionName` es la etiqueta comercial para humanos. Los tracks de Play Console funcionan como compuertas de riesgo: promueves exactamente el mismo artefacto `.aab` ya firmado y probado de un anillo pequeño a uno mayor, en lugar de recompilar desde cero para producción.
 
 #### Glosario del tema
 
-- **Estado "tocado" (*touched* / validación diferida)**
-  - **Definición técnica:** Bandera booleana en el estado del formulario que indica si el usuario ya interactuó con un campo o intentó enviar el formulario, evitando mostrar errores prematuros en el render inicial.
-  - **En palabras sencillas:** Esperar a que el usuario escriba o intente guardar antes de marcar el campo en rojo.
-  - **Ejemplo:** `val error get() = if (tocado && direccion.length < 8) "Escribe una dirección completa" else null`.
-  - **Error típico:** Validar únicamente en el `onValueChange` sin considerar el intento de envío, dejando pasar campos vacíos que nunca recibieron foco.
+- **`versionCode`**
+  - **Definición técnica:** Entero positivo (`Int`) en `defaultConfig` que Android y Google Play comparan numéricamente para determinar elegibilidad de actualización y evitar degradaciones (*downgrades*).
+  - **En palabras sencillas:** El número de serie interno que siempre debe subir en cada nueva entrega.
+  - **Ejemplo:** Pasar de `versionCode = 12` a `versionCode = 13` en un hotfix `1.3.1`.
+  - **Error típico:** Intentar reutilizar el mismo `versionCode` tras corregir un bug en un track interno o decrementarlo al hacer rollback (Play exige publicar un `versionCode` superior).
 
-- **`ImeAction` y `KeyboardActions`**
-  - **Definición técnica:** Configuración del teclado en pantalla (Input Method Editor) que define el botón de acción (`Next`, `Done`, `Search`) y el callback asociado para mover el foco (`FocusManager`) o disparar el envío.
-  - **En palabras sencillas:** Hacer que el botón de la esquina inferior del teclado pase al siguiente campo o envíe el formulario en vez de insertar un salto de línea.
-  - **Ejemplo:** `KeyboardOptions(imeAction = ImeAction.Next)` emparejado con `KeyboardActions(onNext = { onSiguiente() })`.
-  - **Error típico:** Configurar `imeAction = ImeAction.Next` en un `OutlinedTextField` multilínea sin `singleLine = true` o sin `keyboardActions`, haciendo que el botón no avance el foco.
+- **`versionName`**
+  - **Definición técnica:** Cadena arbitraria (`String`) mostrada en Google Play y en los ajustes del sistema; por convención sigue SemVer (`MAJOR.MINOR.PATCH`).
+  - **En palabras sencillas:** El nombre público de la versión que ven los usuarios.
+  - **Ejemplo:** `"1.3.0"` para una nueva funcionalidad compatible hacia atrás, `"1.3.1"` para corrección de errores.
+  - **Error típico:** Usar `versionName` para lógica de migración o comparación de versiones con orden lexicográfico (donde `"1.10.0"` sería menor que `"1.2.0"`).
 
-- **Semántica de error (`Modifier.semantics { error(...) }`)**
-  - **Definición técnica:** Propiedad del árbol semántico de Compose que anuncia a servicios de accesibilidad (como TalkBack) y a tests de UI que un campo contiene un error de validación.
-  - **En palabras sencillas:** Decirle explícitamente al lector de pantalla qué está mal en el campo, no solo pintarlo de rojo.
-  - **Ejemplo:** `Modifier.fillMaxWidth().semantics { form.error?.let { error(it) } }`.
-  - **Error típico:** Comunicar errores únicamente cambiando el color del borde sin `supportingText` ni `semantics { error(...) }`, haciéndolo invisible para usuarios con baja visión o daltonismo.
+- **Tracks de lanzamiento (*Release Tracks*)**
+  - **Definición técnica:** Canales escalonados en Play Console (Pruebas internas, Pruebas cerradas, Pruebas abiertas y Producción con *staged rollout*) que controlan la audiencia y el tiempo de revisión de un mismo App Bundle.
+  - **En palabras sencillas:** Las etapas de prueba por las que pasa tu app antes de llegar a todos los usuarios.
+  - **Ejemplo:** Subir `versionCode = 13` a Pruebas internas (disponible en minutos para QA), promoverlo a Pruebas cerradas y luego a Producción al 10 % inicial.
+  - **Error típico:** Subir un artefacto distinto a producción en lugar de promover el `.aab` ya validado en el track anterior, rompiendo la trazabilidad de lo probado.
 
 </details>
 
@@ -262,266 +262,86 @@ stateDiagram-v2
 
 #### Implementación paso a paso
 
-```kotlin
-data class Formulario(val direccion: String = "", val tocado: Boolean = false) {
-    val error get() = if (tocado && direccion.length < 8) "Escribe una dirección completa" else null
-}
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m16` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m16` · Ejecución: `mkdir -p app`.
 
-@Composable
-fun CampoDireccion(form: Formulario, onCambio: (String) -> Unit, onSiguiente: () -> Unit) {
-    OutlinedTextField(
-        value = form.direccion, onValueChange = onCambio,
-        label = { Text("Dirección") }, isError = form.error != null,
-        supportingText = { form.error?.let { Text(it) } },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-        keyboardActions = KeyboardActions(onNext = { onSiguiente() }),
-        modifier = Modifier.fillMaxWidth().semantics { form.error?.let { error(it) } }
-    )
-}
+```
+┌── versionCode: 11 → 12 → 13 ── entero, SIEMPRE incremental, uso interno de Play ┐
+└─────────────────────────────────────────────────────────┘
+┌── versionName: "1.2.0" → "1.3.0" ── string semver, visible al usuario ────────┐
+└─────────────────────────────────────────────────────────┘
+┌── Pruebas internas → Pruebas cerradas → Pruebas abiertas → Producción ────────┐
+└─────────────────────────────────────────────────────────┘
 ```
 
 ```bash
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-./gradlew :app:test
-./gradlew :app:connectedDebugAndroidTest
+mkdir -p app
 ```
 
-> **Trampa común:** Guardar el texto del formulario únicamente en un `remember { mutableStateOf("") }` local del composable hace que el borrador desaparezca al rotar la pantalla o cuando el sistema mata el proceso en segundo plano. Sube el estado al ViewModel respaldado por `SavedStateHandle` (o usa `rememberSaveable` para estado puramente transitorio de UI).
+Crea el archivo `app/build.gradle.kts.fragmento-version`:
+
+```text
+android {
+    defaultConfig {
+        versionCode = 12
+        versionName = "1.3.0"
+    }
+}
+```
+
+```bash
+version_code=$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts.fragmento-version | grep -oE '[0-9]+')
+version_name=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts.fragmento-version | sed -E 's/versionName = "(.*)"/\1/')
+echo "versionCode actual: $version_code"
+echo "versionName actual: $version_name"
+if [[ "$version_name" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "versionName sigue semver correctamente (MAJOR.MINOR.PATCH)"
+else
+  echo "versionName NO sigue MAJOR.MINOR.PATCH" >&2
+  exit 1
+fi
+```
+
+```bash
+./gradlew assembleDebug
+./gradlew test
+```
+
+```bash
+releases_ya_publicados=(10 11 12)  # versionCode ya subidos a Play
+
+play_console_acepta_upload() {
+  local nuevo_version_code="$1"
+  local ultimo_publicado=0
+  for vc in "${releases_ya_publicados[@]}"; do
+    (( vc > ultimo_publicado )) && ultimo_publicado=$vc
+  done
+  (( nuevo_version_code > ultimo_publicado ))
+}
+
+for candidato in 12 13 5; do
+  if play_console_acepta_upload "$candidato"; then
+    echo "versionCode $candidato: ACEPTADO"
+  else
+    echo "versionCode $candidato: RECHAZADO"
+  fi
+done
+```
+
+> **Trampa común:** Olvidar cumplir los requisitos de políticas de Play Console antes de promover a producción —como `targetSdk` vigente, declaración de seguridad de datos (*Data Safety*), permisos sensibles justificados o el requisito de pruebas cerradas en cuentas personales nuevas— provoca rechazos en revisión aunque el `versionCode` y la firma sean válidos.
 
 #### Ejercicio verificable 3
-Observa `data class Formulario(val direccion: String = "", val tocado: Boolean = false)`. ¿Qué valor devuelve `form.error` en tres momentos: (1) al abrir la pantalla (`direccion = ""`, `tocado = false`), (2) tras escribir `"Calle 5"` (`tocado = true`) y (3) tras completar `"Calle 5 #10-20"` (`tocado = true`)? ¿Por qué además es necesario `semantics { form.error?.let { error(it) } }` si ya pasamos `isError = form.error != null`?
+Si el último artefacto publicado en Play Console tiene `versionCode = 12` y `versionName = "1.3.0"`, ¿qué resultado devuelve el script `play_console_acepta_upload` para los candidatos `12`, `13` y `5`? Y si detectas un fallo crítico en la versión `13` ya desplegada al 10 % en producción, ¿cuál es la forma correcta de revertir o corregir el despliegue?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-(1) Devuelve `null` porque `tocado` es `false` (no asusta al usuario con un error al abrir). (2) Devuelve `"Escribe una dirección completa"` porque `tocado` es `true` y `"Calle 5".length == 7 < 8`. (3) Devuelve `null` porque la longitud es `14 >= 8`. Declarar `semantics { error(it) }` asegura que TalkBack anuncie el mensaje de error asociado al campo y que las pruebas instrumentadas puedan verificar la semántica del error de forma determinista.
+El script imprime `RECHAZADO` para `12` (igual al máximo publicado), `ACEPTADO` para `13` (estrictamente mayor que `12`) y `RECHAZADO` para `5` (menor que `12`). Si `13` falla al 10 % en producción, primero detienes el *staged rollout* en Play Console para impedir que llegue al 90 % restante y, para corregir a los usuarios ya afectados, publicas un nuevo `.aab` con `versionCode = 14` (nunca puedes bajar de nuevo a `12`).
 
 </details>
 
-**Respuesta esperada:** (1) `null`, (2) `"Escribe una dirección completa"`, (3) `null`; `semantics { error(it) }` expone el texto exacto del error a TalkBack y al árbol semántico de pruebas más allá del estilo visual `isError`.
+**Respuesta esperada:** `12` RECHAZADO, `13` ACEPTADO, `5` RECHAZADO; ante un fallo en producción al 10 %, se detiene el despliegue gradual y se publica una corrección con `versionCode = 14` (siempre incremental).
 
 </details>
 
-### Tema 4: Side effects, lifecycle y APIs imperativas · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Elegir correctamente entre `LaunchedEffect`, `DisposableEffect`, `SideEffect`, `rememberUpdatedState` y `produceState` según el tipo de interacción fuera de Compose.
-- Vincular APIs imperativas (callbacks, listeners de ubicación o sensores) al ciclo de vida de la composición sin fugas de memoria.
-- Validar el registro y liberación de efectos usando un *fake* determinista en `ui/mapa/SeguimientoEffect.kt` antes de conectar ubicación real.
-
-> **Problema real:** Un desarrollador registra un listener de ubicación directamente dentro del cuerpo de un `@Composable` o inicia una corrutina sin clave estable. En cada recomposición se registra un listener duplicado que nunca se libera al salir de la pantalla, drenando la batería y provocando `OutOfMemoryError` o callbacks sobre pantallas ya cerradas.
-
-> **Modelo mental:** La composición debe ser una función pura y libre de efectos secundarios porque Compose puede ejecutarla múltiples veces, en paralelo o descartarla. Los *Effect APIs* son las compuertas controladas que ejecutan trabajo imperativo únicamente cuando una composición se confirma (*commit*) y garantizan limpieza automática al cambiar la clave o abandonar el árbol.
-
-#### LA ANALOGÍA
-`LaunchedEffect(key)` inicia una coroutine ligada a la presencia del nodo y reinicia al
-cambiar la clave. `DisposableEffect` exige liberar listener. `SideEffect` publica estado
-tras composición exitosa. `rememberUpdatedState` permite que un efecto largo invoque la
-callback reciente sin reiniciarse. `produceState` adapta una fuente a `State`. Las claves
-representan identidad, no valores casuales. Para Flow del ViewModel usa colección
-lifecycle-aware. **Analogía:** un efecto es un contrato de alquiler: registra cuándo
-entras, qué cambio exige mudanza y cómo devuelves las llaves.
-
-```mermaid
-flowchart LR
-    C[Composición] --> L[LaunchedEffect con clave]
-    C --> D[DisposableEffect con clave]
-    L --> X[Coroutine cancelada al salir]
-    D --> Y[onDispose libera el listener]
-    K[Cambio de clave] --> L
-    K --> D
-```
-
-#### CÓMO FUNCIONA
-Cuando el composable entra en composición con una clave específica (por ejemplo, `rutaId`), `DisposableEffect(rutaId)` registra el listener en la fuente de seguimiento y devuelve un bloque `onDispose` que lo desregistra automáticamente si `rutaId` cambia o si el usuario abandona la pantalla. Combinado con `rememberUpdatedState(onUbicacion)`, el listener activo siempre invoca la lambda más reciente sin necesidad de reiniciar la suscripción.
-
-#### Glosario del tema
-
-- **`DisposableEffect`**
-  - **Definición técnica:** Efecto secundario de Compose orientado a recursos que requieren limpieza explícita; ejecuta su bloque al entrar en composición o cambiar sus claves y exige un bloque `onDispose` para liberar el recurso.
-  - **En palabras sencillas:** El contrato de entrada y salida obligatoria para cualquier listener o servicio que debes apagar al irte.
-  - **Ejemplo:** Registrar un `LocationCallback` en `DisposableEffect(rutaId)` y llamar a `removeLocationUpdates` dentro de `onDispose`.
-  - **Error típico:** Registrar listeners dentro de `LaunchedEffect` sin `try/finally` o en el cuerpo directo del composable, provocando fugas de suscriptores.
-
-- **`rememberUpdatedState`**
-  - **Definición técnica:** Utilidad que mantiene una referencia `State<T>` actualizada al último valor de una lambda o parámetro para que un efecto de larga duración la lea sin reiniciar el efecto cuando cambia.
-  - **En palabras sencillas:** Un buzón siempre al día que un efecto largo consulta sin tener que apagar y volver a encender todo el proceso.
-  - **Ejemplo:** `val onUbicacionActual by rememberUpdatedState(onUbicacion)` usado dentro de un `DisposableEffect(rutaId)`.
-  - **Error típico:** Pasar `onUbicacion` como clave de `DisposableEffect(rutaId, onUbicacion)`, reiniciando el GPS en cada recomposición del padre.
-
-- **`LaunchedEffect` vs `produceState`**
-  - **Definición técnica:** `LaunchedEffect` lanza una corrutina ligada a la composición para ejecutar acciones suspendidas; `produceState` envuelve una corrutina que convierte valores de una fuente asíncrona externa en un `State<T>` observable por Compose.
-  - **En palabras sencillas:** `LaunchedEffect` ejecuta una tarea en segundo plano; `produceState` traduce una fuente externa directamente a un estado listo para dibujar.
-  - **Ejemplo:** `LaunchedEffect(error) { snackbarHostState.showSnackbar(error) }` frente a `produceState<Ubicacion?>(null, rutaId) { ... }`.
-  - **Error típico:** Usar `LaunchedEffect(Unit)` para lanzar eventos de botón (para acciones de usuario usa `rememberCoroutineScope` o el `viewModelScope`).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Objetivo observable
-Al finalizar podrás elegir `LaunchedEffect`, `DisposableEffect`, `SideEffect`,
-`rememberUpdatedState` y `produceState`. Crea `ui/mapa/SeguimientoEffect.kt` y usa un
-fake antes de conectar ubicación real. **Prerrequisitos:** coroutines, lifecycle y UDF.
-
-#### Implementación paso a paso
-
-Crea el archivo `app/src/main/kotlin/com/academia/ui/mapa/SeguimientoEffect.kt` conectando una fuente imperativa mediante `DisposableEffect` y `rememberUpdatedState`, y verifícalo con un fake en memoria:
-
-```kotlin
-package com.academia.ui.mapa
-
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-
-interface FuenteSeguimiento {
-    fun iniciar(rutaId: String, listener: (Double, Double) -> Unit)
-    fun detener(rutaId: String)
-}
-
-@Composable
-fun SeguimientoEffect(
-    rutaId: String,
-    fuente: FuenteSeguimiento,
-    onUbicacion: (Double, Double) -> Unit,
-) {
-    val callbackActual by rememberUpdatedState(onUbicacion)
-    DisposableEffect(rutaId, fuente) {
-        fuente.iniciar(rutaId) { lat, lng -> callbackActual(lat, lng) }
-        onDispose { fuente.detener(rutaId) }
-    }
-}
-```
-
-```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-./gradlew :app:testDebugUnitTest :app:assembleDebug
-```
-
-> **Trampa común:** Usar `DisposableEffect(Unit)` cuando el efecto depende de un `rutaId` dinámico hace que al cambiar de ruta el efecto nunca se reinicie y siga escuchando la ruta anterior. Incluye siempre en las claves del efecto todas las identidades que determinan qué recurso debe estar activo (`rutaId`, `fuente`).
-
-#### Ejercicio verificable 4
-En `SeguimientoEffect`, el padre recompone 20 veces pasando una nueva instancia de la lambda `onUbicacion` mientras `rutaId` permanece en `"RUTA-7"`, y finalmente el usuario cambia a `"RUTA-8"`. ¿Cuántas veces se invoca `fuente.iniciar(...)` y `fuente.detener(...)` durante todo ese flujo?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Durante las 20 recomposiciones con `rutaId = "RUTA-7"`, `onUbicacion` no forma parte de las claves de `DisposableEffect` (se actualiza mediante `rememberUpdatedState`), por lo que `fuente.iniciar("RUTA-7", ...)` se ejecuta **1 sola vez** y nunca se reinicia. Al cambiar `rutaId` a `"RUTA-8"`, Compose ejecuta `onDispose` (`fuente.detener("RUTA-7")`, **1 vez**) y vuelve a ejecutar el efecto (`fuente.iniciar("RUTA-8", ...)`, total **2 inicios** y **1 detención** hasta que el composable salga de pantalla).
-
-</details>
-
-**Respuesta esperada:** `iniciar` se llama 2 veces (una por `"RUTA-7"` y otra al cambiar a `"RUTA-8"`) y `detener` 1 vez al abandonar `"RUTA-7"`, sin reiniciarse durante las 20 recomposiciones de `onUbicacion`.
-
-</details>
-
-### Tema 5: Gestos, Canvas y componentes personalizados accesibles · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Elegir entre gestos de alto nivel y detectores en `Modifier.pointerInput` según la necesidad de interacción.
-- Dibujar indicadores personalizados en `Canvas` convirtiendo unidades `Dp` a píxeles dentro de `DrawScope` sin mezclar estado mutable dentro del dibujo.
-- Exponer semántica equivalente (`progressBarRangeInfo` y `setProgress`) para que TalkBack, teclado y pruebas instrumentadas operen el control personalizado.
-
-> **Problema real:** Un equipo construye un control deslizante personalizado de progreso de ruta con `Canvas` y `detectTapGestures`. Visualmente luce impecable, pero TalkBack lo ignora por completo porque el `Canvas` no expone información semántica ni acciones accesibles, reprobando la auditoría de accesibilidad y bloqueando los tests de UI.
-
-> **Modelo mental:** `Canvas` solo dibuja píxeles en pantalla y `pointerInput` solo captura coordenadas táctiles crudas: ninguno de los dos sabe qué significa el componente. La capa `Modifier.semantics` es el contrato paralelo que describe el valor actual (`progressBarRangeInfo`) y la acción equivalente (`setProgress`) para lectores de pantalla, navegación por teclado y pruebas automatizadas.
-
-#### LA ANALOGÍA
-Gestos de alto nivel agregan foco, ripple, teclado y semántica. Detectores como
-`detectDragGestures` consumen eventos dentro de `pointerInput`; su key controla reinicio.
-Canvas usa píxeles bajo `DrawScope`, por lo que conviertes `Dp` con density. El estado no
-pertenece al dibujo: recibe progreso normalizado y emite intención. Expón
-`progressBarRangeInfo`, descripción y acciones; respeta tamaño táctil y reduce motion
-cuando la animación no sea esencial. **Analogía:** Canvas pinta el tablero, pero la capa
-semántica escribe instrucciones para lector, teclado y pruebas.
-
-```mermaid
-flowchart LR
-    G[Gesto de puntero] --> E[Progreso normalizado]
-    B[Botón o control estándar] --> E
-    E --> V[Canvas dibuja]
-    E --> S[Semántica anuncia el valor]
-    S --> T[TalkBack y pruebas]
-```
-
-#### CÓMO FUNCIONA
-`ProgresoRuta` normaliza el parámetro `progreso` al rango `0f..1f` con `coerceIn`, declara un área táctil mínima de `48.dp` de alto, expone el estado y la mutación accesible mediante `progressBarRangeInfo` y `setProgress`, y traduce tanto el toque en `pointerInput` como la acción semántica al mismo callback `onCambio(Float)`.
-
-#### Glosario del tema
-
-- **`DrawScope` y `Dp.toPx()`**
-  - **Definición técnica:** Ámbito de dibujo de `Canvas` que opera en coordenadas de píxeles físicos y expone funciones de conversión (`toPx()`) basadas en la `Density` actual del dispositivo.
-  - **En palabras sencillas:** El lienzo donde pintas líneas y círculos traduciendo medidas independientes de densidad (`dp`) a píxeles reales de la pantalla.
-  - **Ejemplo:** `drawLine(Color.Gray, Offset(0f, center.y), Offset(size.width, center.y), 8.dp.toPx())`.
-  - **Error típico:** Escribir números mágicos en píxeles (`24f`) en lugar de `8.dp.toPx()`, haciendo que el trazo se vea diminuto en pantallas `xxxhdpi` y enorme en `mdpi`.
-
-- **`Modifier.pointerInput`**
-  - **Definición técnica:** Modificador de bajo nivel que ejecuta una corrutina de entrada de puntero para detectar toques, arrastres o gestos multitáctiles (`detectTapGestures`, `detectDragGestures`).
-  - **En palabras sencillas:** El sensor táctil directo para cuando un simple `clickable` no basta y necesitas las coordenadas `(x, y)` del dedo.
-  - **Ejemplo:** `detectTapGestures { onCambio((it.x / size.width).coerceIn(0f, 1f)) }`.
-  - **Error típico:** Capturar dentro de `pointerInput(Unit)` una variable mutable o callback que cambia en recomposiciones sin pasarla como clave ni usar `rememberUpdatedState`.
-
-- **`progressBarRangeInfo` y `setProgress`**
-  - **Definición técnica:** Propiedades y acciones semánticas de Compose que comunican el valor actual y rango de una barra de progreso/control deslizante y permiten modificarlo mediante servicios de accesibilidad.
-  - **En palabras sencillas:** El puente que le dice a TalkBack "progreso al 50 %" y permite subirlo o bajarlo sin tocar una coordenada exacta.
-  - **Ejemplo:** `semantics { progressBarRangeInfo = ProgressBarRangeInfo(valor, 0f..1f); setProgress { onCambio(it.coerceIn(0f, 1f)); true } }`.
-  - **Error típico:** Dibujar un control interactivo en `Canvas` sin altura mínima de `48.dp` ni acciones semánticas, dejándolo inaccesible para usuarios de TalkBack y tests.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```kotlin
-@Composable
-fun ProgresoRuta(progreso: Float, onCambio: (Float) -> Unit) {
-    val valor = progreso.coerceIn(0f, 1f)
-    Canvas(
-        Modifier.fillMaxWidth().height(48.dp)
-            .semantics {
-                progressBarRangeInfo = ProgressBarRangeInfo(valor, 0f..1f)
-                setProgress { onCambio(it.coerceIn(0f, 1f)); true }
-            }
-            .pointerInput(Unit) {
-                detectTapGestures { onCambio((it.x / size.width).coerceIn(0f, 1f)) }
-            }
-    ) {
-        drawLine(Color.Gray, Offset(0f, center.y), Offset(size.width, center.y), 8.dp.toPx())
-        drawCircle(Color.Blue, 12.dp.toPx(), Offset(size.width * valor, center.y))
-    }
-}
-```
-
-```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-./gradlew :app:test
-./gradlew :app:connectedDebugAndroidTest
-```
-
-> **Trampa común:** En `ProgresoRuta`, `pointerInput(Unit)` captura la referencia inicial de `onCambio` y nunca se reinicia si el llamador pasa una nueva lambda en una recomposición posterior. En producción, envuelve el callback con `val onCambioActual by rememberUpdatedState(onCambio)` o pásalo como clave a `pointerInput(onCambio)` para evitar invocar cierres obsoletos.
-
-#### Ejercicio verificable 5
-En `ProgresoRuta`, si un usuario invoca `ProgresoRuta(progreso = 1.4f, onCambio = ...)` sobre un `Canvas` de `size.width = 400f` y luego toca en `x = 100f`, ¿en qué coordenada `x` se dibuja inicialmente el círculo azul y qué valor recibe `onCambio` tras el toque? ¿Cómo puede un usuario con TalkBack cambiar el progreso sin tocar una coordenada `x` específica?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Gracias a `val valor = progreso.coerceIn(0f, 1f)`, el valor `1.4f` se acota a `1.0f`, por lo que el círculo azul se dibuja en `x = 400f * 1.0f = 400f` (borde derecho sin salirse del `Canvas`). Al tocar en `x = 100f`, `100f / 400f = 0.25f`, que se envía a `onCambio(0.25f)`. Un usuario de TalkBack cambia el progreso mediante los gestos estándar de ajuste de accesibilidad (subir/bajar volumen o deslizar arriba/abajo), que invocan la acción semántica `setProgress`.
-
-</details>
-
-**Respuesta esperada:** El círculo se dibuja en `x = 400f` (`1.4f` se acota a `1.0f`), el toque en `x = 100f` emite `0.25f`, y TalkBack ajusta el valor invocando la acción semántica `setProgress`.
-
-</details>
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *App Bundle firmado, listo para subir a un track de pruebas internas en Play Console* en `~/labs/android/m16`. En el [Módulo 17: Proyecto final](/curso/android/17) tomarás exactamente esta base para construir **Proyecto integrador: app Android completa**.

@@ -46,6 +46,8 @@ flowchart LR
 | 12 | Experto | [Proyecto integrador: API productiva](/curso/node/12) |
 | 13 | Experto | [TypeScript, contratos e integraciones confiables](/curso/typescript/1) |
 
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **API operativa de entregas**. Crea tu espacio de trabajo con `mkdir -p ~/labs/node/m0 && cd ~/labs/node/m0` (herramientas base: Node.js); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
+
 ## Aprende construyendo
 
 Instala una versión **LTS** de Node.js, Git y Visual Studio Code. Un administrador de versiones permite cambiar de Node entre proyectos: `nvm-windows` en Windows y `nvm` en macOS/Linux. Comprueba `node --version`, `npm --version` y `git --version` antes de empezar.
@@ -103,6 +105,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m0` · Archivo/entorno `src/runtime/io.js` · Estado previo: arrancas limpio en `~/labs/node/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-node-io`.
+
 
 ```bash
 mkdir ejemplo-node-io
@@ -211,6 +216,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m0` · Archivo/entorno `src/config/entorno.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m0` · Ejecución: `mkdir ejemplo-config-node`.
+
 
 ```bash
 mkdir ejemplo-config-node
@@ -340,6 +348,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m0` · Archivo/entorno `fases.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m0` · Ejecución: `mkdir ejemplo-event-loop`.
+
+
 ```bash
 mkdir ejemplo-event-loop
 cd ejemplo-event-loop
@@ -448,6 +459,9 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m0` · Archivo/entorno `src/eventos/bus-entregas.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m0` · Ejecución: `mkdir ejemplo-event-emitter`.
+
 ```js
 import { EventEmitter } from "node:events";
 const emisor = new EventEmitter();
@@ -532,3 +546,5 @@ node --env-file=.env --watch src/cli/index.js
 ```
 
 Verifica que al faltar una variable obligatoria el proceso sale con código distinto de cero sin dejar listeners abiertos.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Script que demuestra el orden de ejecución entre setImmediate, setTimeout y process.nextTick* en `~/labs/node/m0`. En el [Módulo 1: npm/pnpm](/curso/node/1) tomarás exactamente esta base para construir **Módulos, npm/pnpm y gestión de dependencias**.

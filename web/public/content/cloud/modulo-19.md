@@ -1,33 +1,40 @@
-# Módulo 19: IA y servicios especializados: Bedrock, Textract y Transcribe
+# Módulo 19: Autenticación de usuarios con Cognito
 
+
+> **De dónde venimos:** En el [Módulo 18: Step Functions](/curso/cloud/18) cerraste *Flujo de procesamiento de tareas con validación, guardado, notificación y manejo de errores*. Ahora abres `~/labs/cloud/m19` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Autenticación de usuarios con Cognito**.
 
 ## Aprende construyendo
 
 
-### Tema 1: Bedrock Runtime y respuestas stub deterministas · Avanzado · 40 min
+### Tema 1: Por qué no construir tu propio sistema de autenticación · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+Al finalizar este tema podrás: registrar un conductor real de RutaFlow en un User Pool de Amazon Cognito, distinguiendo entre el directorio de usuarios (`UserPool`) y las aplicaciones cliente (`UserPoolClient`) en lugar de construir un sistema de autenticación propio. Prerrequisitos: Módulo 6 completo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Un equipo implementa su propia tabla `usuarios` con contraseñas en PostgreSQL usando hashes rápidos (SHA-256 sin salt o bcrypt mal configurado), tokens JWT firmados con un secreto hardcoded y flujos caseros de "olvidé mi contraseña". Al primer pentest aparecen vulnerabilidades críticas: enumeración de cuentas, tokens imposibles de rotar o revocar, ausencia de MFA y exposición de datos sensibles ante una brecha. Delegar identidad a Cognito (o Auth0 / Firebase Auth / Microsoft Entra External ID) externaliza hashing, verificación por correo, MFA, bloqueo ante fuerza bruta y estándares OIDC/OAuth 2.0.
 
-- Invocar `aws bedrock-runtime invoke-model` para generar el borrador de un SMS de confirmación de entrega en RutaFlow.
-- Verificar empíricamente mediante `diff` que el emulador local devuelve respuestas stub deterministas ante la misma entrada.
-- Distinguir qué aspectos del contrato de Bedrock Runtime se validan en local frente al comportamiento no determinista de un LLM en AWS real.
+> **Modelo mental:** En Cognito, un **User Pool** es el directorio gestionado de identidades (donde viven los usuarios, atributos como `email`, políticas de contraseña y ciclo de confirmación `UNCONFIRMED` -> `CONFIRMED`), mientras que un **App Client** (`UserPoolClient`) representa cada aplicación concreta que se conecta a ese directorio (ej. `app-conductor` móvil sin secreto, o backend confidencial con secreto), controlando qué flujos de autenticación permite. (Aparte existen los **Identity Pools**, que intercambian un token ya autenticado por credenciales IAM temporales de AWS si una app móvil necesita acceder directo a S3/DynamoDB).
 
-*Prerrequisitos: Módulos 10 y 11 completos.*
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    U["Conductor"] -->|sign-up + password| CP["Cognito User Pool\n(hashing, verificación, códigos)"]
+    CP -->|UserConfirmed:false + UserSub| U
+    U -->|confirm-sign-up con código| CP
+    CP -->|usuario confirmado, listo para initiate-auth| U
+```
 
-> **Problema real:** Un equipo intenta escribir pruebas automatizadas de integración en CI llamando directamente a Bedrock en AWS real para validar el formato del SMS de entrega. Las pruebas fallan de forma intermitente porque el modelo varía la redacción en cada llamada, además de generar costes por token en cada push y bloquearse si no hay credenciales de red.
-
-> **Modelo mental:** En local, Bedrock Runtime funciona como un doble de acción con guion fijo: acepta el mismo formato de petición y devuelve la misma estructura de respuesta para que pruebes tu cableado sin variabilidad; en producción, el modelo real improvisa dentro de las instrucciones del prompt.
+1. **Registro delegado al Cognito User Pool:** Cuando el conductor envía `sign-up` con su contraseña, Cognito se encarga del hashing seguro, las políticas de complejidad y el envío del código de verificación, devolviendo `UserConfirmed: false` junto al identificador estable `UserSub`.
+2. **Confirmación de identidad:** El usuario presenta el código recibido mediante `confirm-sign-up`, demostrando control real del correo o teléfono registrado.
+3. **Cuenta lista para autenticar:** Una vez confirmado, Cognito habilita `initiate-auth` para emitir tokens estándar, evitando que tu equipo mantenga código propio propenso a vulnerabilidades de criptografía o recuperación de cuentas.
 
 #### Glosario del tema
-
-- **Amazon Bedrock Runtime:** Plano de datos de Bedrock que expone la API `invoke-model` para enviar prompts a modelos fundacionales gestionados sin administrar infraestructura de GPUs.
-- **Respuesta stub determinista:** Salida predefinida y repetible devuelta por un entorno local para la misma entrada, ideal para validar contratos de serialización y manejo de errores.
-- **No determinismo (en LLMs):** Propiedad de los modelos generativos reales por la cual el mismo prompt puede producir variaciones de redacción entre invocaciones sucesivas.
+- **User Pool:** Directorio gestionado de usuarios en Cognito que almacena cuentas, valida contraseñas, gestiona verificación de email/teléfono, MFA y emite tokens JWT tras el login.
+- **App Client (`UserPoolClient`):** Configuración registrada dentro de un User Pool que identifica a una app específica (web, móvil, CLI) y define sus flujos OAuth/auth permitidos y expiración de tokens.
+- **Identity Pool vs User Pool:** El User Pool resuelve *autenticación* (quién es el usuario y emitir JWT); el Identity Pool resuelve *autorización hacia APIs de AWS* (canjear un JWT por credenciales temporales IAM STS).
 
 </details>
 
@@ -35,71 +42,64 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m19` · Archivo/entorno terminal en `~/labs/cloud/m19` · Estado previo: arrancas limpio en `~/labs/cloud/m19` tras completar la preparación inicial del capítulo · Ejecución: `aws cognito-idp create-user-pool --pool-name MiApp --auto-verified-attributes email`.
+
+
+> **Trampa común:** Crear un `UserPoolClient` con secreto habilitado (el valor por defecto en consola si no pasas `--no-generate-secret`) para una app móvil o SPA de navegador: un cliente público no puede proteger el `ClientSecret`, y todas las llamadas `sign-up` o `initiate-auth` fallarán si no envían el `SECRET_HASH` calculado. Asimismo, intentar iniciar sesión inmediatamente tras `sign-up` sin confirmar al usuario (`confirm-sign-up` o `admin-confirm-sign-up`) falla con `UserNotConfirmedException`.
+
 ```bash
-aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 --body '{"prompt":"Hola","max_tokens":100}' --cli-binary-format raw-in-base64-out output.json
+aws cognito-idp create-user-pool --pool-name MiApp --auto-verified-attributes email
+aws cognito-idp sign-up --client-id <client-id> --username alice@ejemplo.com --password "Segura123!" --user-attributes Name=email,Value=alice@ejemplo.com
 ```
 
 ```bash
-aws bedrock-runtime invoke-model --model-id ... --body '{"prompt":"Hola"}' ...
-# cloud local: MISMA entrada → SIEMPRE la misma salida stub (determinista)
-# AWS real: misma entrada → puede variar entre invocaciones (no determinista)
+aws cognito-idp create-user-pool --pool-name MiApp --auto-verified-attributes email
+aws cognito-idp create-user-pool-client --user-pool-id <pool-id> --client-name web-client --no-generate-secret
 ```
 
 ```bash
-aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
-  --body '{"prompt":"Redacta un SMS breve confirmando la entrega del envío env-4471","max_tokens":50}' \
-  --cli-binary-format raw-in-base64-out salida1.json
-aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
-  --body '{"prompt":"Redacta un SMS breve confirmando la entrega del envío env-4471","max_tokens":50}' \
-  --cli-binary-format raw-in-base64-out salida2.json
-diff salida1.json salida2.json
+POOL_ID=$(aws cognito-idp create-user-pool --pool-name RutaFlowConductores --auto-verified-attributes email --query UserPool.Id --output text)
+CLIENT_ID=$(aws cognito-idp create-user-pool-client --user-pool-id "$POOL_ID" --client-name app-conductor --no-generate-secret --query UserPoolClient.ClientId --output text)
+aws cognito-idp sign-up --client-id "$CLIENT_ID" --username conductor-c891@rutaflow.com --password "Segura123!" \
+  --user-attributes Name=email,Value=conductor-c891@rutaflow.com
 ```
-
-> **Trampa común:** Omitir `--cli-binary-format raw-in-base64-out` en AWS CLI v2 al pasar `--body` como texto JSON sin codificar en Base64. Sin esa bandera, el CLI falla con un error de codificación antes siquiera de enviar la solicitud a Bedrock Runtime.
 
 #### Ejercicio verificable 1
+Tras ejecutar `sign-up` para `conductor-c891@rutaflow.com` en `RutaFlowConductores`, confirma al usuario administrativamente desde la CLI con `aws cognito-idp admin-confirm-sign-up --user-pool-id "$POOL_ID" --username conductor-c891@rutaflow.com` y verifica su estado actual con `admin-get-user`.
 
-Al ejecutar `diff salida1.json salida2.json` tras las dos invocaciones idénticas en local, ¿qué salida esperas obtener y por qué ese mismo `diff` no sería una prueba confiable contra AWS Bedrock real?
-
-**Respuesta esperada:** En local `diff salida1.json salida2.json` no produce ninguna salida (código de salida `0`), porque el stub local es determinista y devuelve exactamente el mismo archivo para la misma entrada. En AWS Bedrock real el `diff` puede fallar de forma intermitente porque el modelo generativo puede redactar frases distintas aunque el prompt sea idéntico.
+**Respuesta esperada:** El comando `sign-up` inicial devuelve `"UserConfirmed": false` y un UUID `"UserSub"`. Tras ejecutar `admin-confirm-sign-up`, `aws cognito-idp admin-get-user --user-pool-id "$POOL_ID" --username conductor-c891@rutaflow.com` reporta `"UserStatus": "CONFIRMED"`, habilitando al conductor para autenticarse en el siguiente tema.
 
 </details>
 
-### Tema 2: Textract y Transcribe · Avanzado · 40 min
+### Tema 2: Access Token, ID Token y Refresh Token · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+Al finalizar este tema podrás: autenticar al conductor del Tema 1 con Cognito, inspeccionar los tres tokens JWT devueltos (`AccessToken`, `IdToken`, `RefreshToken`) y justificar cuál debe enviarse en la cabecera `Authorization: Bearer` al llamar a `POST /entregas`. Prerrequisitos: Tema 1 de este módulo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Un desarrollador frontend guarda los tokens tras el login y envía el **ID Token** en todas las llamadas hacia el backend (`POST /entregas`), o bien guarda el **Access Token** indefinidamente sin usar el **Refresh Token**. Cuando la API migra a autorización por scopes OAuth 2.0 (`entregas:write`) o exige verificar `token_use === "access"` en API Gateway / backend, todas las peticiones con ID Token son rechazadas porque un ID Token describe quién es el usuario para la UI, no qué permisos delegados tiene ante una API de recursos.
 
-- Subir documentos escaneados a S3 e invocar `aws textract analyze-document` con `--feature-types FORMS` y `TABLES` para extraer pares clave-valor y tablas de facturas.
-- Iniciar un trabajo asíncrono de transcripción de audio con `aws transcribe start-transcription-job` sobre reportes de voz almacenados en S3.
-- Elegir entre Textract y Transcribe según el tipo de entrada no estructurada (imagen/PDF vs. audio hablado) en los flujos de RutaFlow.
-
-*Prerrequisitos: Módulo 13 completo.*
-
-> **Problema real:** Los operadores de RutaFlow reciben cientos de facturas escaneadas de transportistas externos y notas de voz de conductores reportando incidencias en ruta. Capturar manualmente cliente, monto y motivo de retraso genera errores de transcripción, retrasos de días en la facturación y datos imposibles de buscar en bases relacionales.
-
-> **Modelo mental:** Textract y Transcribe son traductores especializados de entrada no estructurada a JSON procesable: Textract lee documentos visuales preservando su estructura (campos de formulario y celdas de tabla), mientras Transcribe convierte audio hablado en texto indexable mediante trabajos asíncronos respaldados por S3.
+> **Modelo mental:** Los tres tokens cumplen roles estrictamente separados según OpenID Connect y OAuth 2.0: (1) el **ID Token** (JWT) es una credencial de *identidad* para la aplicación cliente (`email`, `sub`, `cognito:groups`), nunca un pase para autorizar microservicios de backend cuando hay scopes; (2) el **Access Token** (JWT) es el pase de *autorización* que se envía en `Authorization: Bearer` al Resource Server (`POST /entregas`) porque incluye `scope` y `token_use: "access"`; y (3) el **Refresh Token** (opaco, de vida larga: días) permanece guardado de forma segura para obtener nuevos Access/ID Tokens de vida corta (minutos/1 h) sin pedir la contraseña otra vez.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    A["Textract: imagen/PDF escaneado"] --> A1["texto + estructura (tablas, formularios)"]
-    B["Transcribe: audio hablado"] --> B1["texto escrito, buscable y procesable"]
+    A["Access Token"] --> A1["autoriza acceso a APIs (permisos, scopes)"]
+    B["ID Token"] --> B1["identidad del usuario (sub, email, grupos)"]
+    C["Refresh Token"] --> C1["renueva Access/ID Token sin reingresar credenciales"]
 ```
 
-1. **Textract para documentos visuales:** Recibe imágenes o PDFs escaneados y, más allá de un OCR plano, devuelve el texto junto con la estructura lógica de pares clave-valor, formularios y celdas de tablas.
-2. **Transcribe para voz y audio:** Convierte grabaciones de llamadas o notas de voz en texto escrito con marcas de tiempo e identificación de hablantes, volviéndolo buscable y procesable por reglas o analítica.
-3. **Valor en flujos automatizados:** Ambos servicios gestionados transforman evidencias no estructuradas (facturas escaneadas o reportes de audio de campo) en JSON estructurado listo para validar o indexar sin entrenar modelos propios.
+1. **Access Token (qué puede hacer):** Transporta permisos y *scopes* para que tu API Gateway o backend decida si autoriza una llamada a un endpoint; suele expirar rápido (minutos u hora) para acotar el riesgo si se intercepta.
+2. **ID Token (quién es el usuario):** Contiene los atributos de identidad (`sub`, `email`, grupos) que usa el cliente para personalizar la interfaz y mostrar el perfil autenticado, no para autorizar llamadas internas.
+3. **Refresh Token (continuidad de sesión):** Tiene mayor duración y se guarda de forma segura para pedir nuevos Access e ID Tokens cuando caducan, manteniendo la sesión abierta sin pedir la contraseña cada hora.
 
 #### Glosario del tema
-
-- **Amazon Textract:** Servicio gestionado de OCR inteligente que extrae no solo texto plano, sino relaciones estructurales como pares clave-valor (`FORMS`) y filas/columnas (`TABLES`) de imágenes y PDFs.
-- **Amazon Transcribe:** Servicio de reconocimiento automático del habla (ASR) que convierte archivos de audio almacenados en S3 en transcripciones de texto estructurado con marcas de tiempo.
-- **Feature types (en Textract):** Parámetros (`FORMS`, `TABLES`) que indican a `analyze-document` qué estructuras semánticas adicionales debe detectar además de las líneas de texto básicas.
+- **Access Token (JWT):** Token portador de corta duración con `token_use: "access"` y `scope`, diseñado para autorizar peticiones hacia APIs protegidas (`Authorization: Bearer <AccessToken>`).
+- **ID Token (JWT):** Token firmado con `token_use: "id"` y claims de perfil (`sub`, `email`, `name`) consumido por la aplicación cliente para mostrar la identidad del usuario logueado.
+- **Refresh Token:** Credencial de larga duración que permite invocar el flujo `REFRESH_TOKEN_AUTH` para emitir nuevos Access e ID Tokens sin reautenticar al usuario.
 
 </details>
 
@@ -107,69 +107,69 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m19` · Archivo/entorno terminal en `~/labs/cloud/m19` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m19` · Ejecución: `ejecuta los comandos del bloque en tu terminal`.
+
+
+> **Trampa común:** Olvidar habilitar `ALLOW_USER_PASSWORD_AUTH` en `--explicit-auth-flows` al crear el `UserPoolClient` en AWS real: `initiate-auth` con `--auth-flow USER_PASSWORD_AUTH` fallará con `InvalidParameterException: Auth flow not enabled for this client`. Igualmente peligroso es confiar en el payload de un JWT decodificándolo solo con Base64 en el backend sin verificar criptográficamente su firma (`kid` contra el endpoint JWKS del User Pool), `iss`, `exp` y `token_use`.
+
 ```bash
-aws textract analyze-document --document '{"S3Object":{"Bucket":"mi-bucket","Name":"documento.jpg"}}' --feature-types TABLES FORMS
+aws cognito-idp initiate-auth --client-id <client-id> --auth-flow USER_PASSWORD_AUTH --auth-parameters USERNAME=alice@ejemplo.com,PASSWORD="Segura123!"
 ```
 
 ```bash
-aws transcribe start-transcription-job --transcription-job-name mi-transcripcion --media '{"MediaFileUri":"s3://mi-bucket/audio.mp3"}' --output-bucket-name mi-bucket
+mkdir ejemplo && cd ejemplo && floci start
 ```
 
 ```bash
-aws s3 cp factura-escaneada.jpg s3://adjuntos-tareas/facturas/factura-001.jpg
-aws textract analyze-document --document '{"S3Object":{"Bucket":"adjuntos-tareas","Name":"facturas/factura-001.jpg"}}' --feature-types FORMS
-aws transcribe start-transcription-job --transcription-job-name reporte-conductor-c891 \
-  --media '{"MediaFileUri":"s3://adjuntos-tareas/audios/reporte-c891.mp3"}' --output-bucket-name adjuntos-tareas
+aws cognito-idp initiate-auth --client-id "$CLIENT_ID" --auth-flow USER_PASSWORD_AUTH \
+  --auth-parameters USERNAME=conductor-c891@rutaflow.com,PASSWORD="Segura123!" \
+  --query 'AuthenticationResult.{Access:AccessToken,Id:IdToken,Refresh:RefreshToken}'
 ```
-
-> **Trampa común:** Reutilizar el mismo `--transcription-job-name` en dos ejecuciones sucesivas de `start-transcription-job` o apuntar a una clave S3 inexistente. En Transcribe los nombres de job deben ser únicos por cuenta y región, y el archivo multimedia debe existir previamente en el bucket especificado.
 
 #### Ejercicio verificable 2
+Ejecuta `initiate-auth` para `conductor-c891@rutaflow.com`, toma el `Access` e `Id` devueltos (cadenas separadas por dos puntos `header.payload.signature`), decodifica el segmento central (`payload`) de ambos en Base64 y verifica el valor del claim `token_use` en cada uno; luego explica cuál enviarías en `POST /entregas`.
 
-En el flujo de `factura-001.jpg` y `reporte-c891.mp3`, ¿por qué el comando de Textract incluye `--feature-types FORMS` en lugar de limitarse a OCR plano, y por qué Transcribe recibe `--output-bucket-name` mientras Textract devuelve el resultado directamente?
-
-**Respuesta esperada:** `--feature-types FORMS` le indica a Textract que asocie etiquetas con sus valores (por ejemplo, `Cliente` y `Monto` como pares clave-valor) en lugar de devolver solo líneas sueltas. Textract `analyze-document` responde de forma síncrona para una sola página, mientras `start-transcription-job` es un trabajo asíncrono que deposita la transcripción resultante en el bucket S3 indicado en `--output-bucket-name`.
+**Respuesta esperada:** El payload decodificado del `AccessToken` muestra `"token_use": "access"` (y `scope` / `client_id`), mientras el del `IdToken` muestra `"token_use": "id"` (y `email`, `sub`, `aud`). Para llamar `POST /entregas` se debe enviar el **AccessToken** en la cabecera `Authorization: Bearer <AccessToken>`.
 
 </details>
 
-### Tema 3: Stub vs mock, y qué probar localmente · Avanzado · 40 min
+### Tema 3: OAuth 2.0 y PKCE · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
+![Flujo OAuth 2.0 con PKCE: la app genera verifier y challenge, el usuario se autentica y la app cambia código más verifier por tokens](content/figures/animados/oauth2-pkce.svg)
+
+*Figura animada. El código de autorización solo sirve junto al verifier que nunca salió de la app.*
+
 #### Objetivos
+Al finalizar este tema podrás: armar los parámetros criptográficos del flujo **OAuth 2.0 Authorization Code con PKCE** que la app móvil del conductor necesita para autenticarse de forma segura sin almacenar ningún secreto de cliente en el binario ni en el navegador. Prerrequisitos: Temas 1-2 de este módulo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Una app móvil de conductores o una SPA en React implementa el flujo clásico de OAuth *Implicit Grant* (recibiendo el token directo en el fragmento `#access_token=` de la URL) o incrusta un `client_secret` dentro del paquete APK/IPA para usar *Authorization Code*. Cualquiera que descompile la app extrae el secreto en segundos, y si otra app maliciosa instalada en el teléfono intercepta el esquema de redirección (`rutaflow://callback`), roba el código de autorización y lo canjea por tokens del conductor.
 
-- Diferenciar con precisión un stub (respuesta fija y determinista) de un mock (verificación de expectativas sobre cómo fue invocado un colaborador).
-- Definir una matriz clara de qué pruebas de Bedrock, Textract y Transcribe son confiables en Floci y cuáles requieren evaluación contra AWS real.
-- Validar el contrato de entrada/salida de `invoke-model` en local sin caer en la falsa sensación de haber probado la calidad semántica del modelo.
-
-*Prerrequisitos: Temas 1-2 de este módulo.*
-
-> **Problema real:** Un equipo aprueba una nueva plantilla de prompt para los SMS de RutaFlow porque todas sus pruebas unitarias contra el stub local pasaron en verde. Al desplegar en producción con Bedrock real, el modelo devuelve respuestas de 400 caracteres que se cortan en el proveedor de SMS y mencionan campos internos porque nadie evaluó la calidad real del prompt.
-
-> **Modelo mental:** Probar un servicio de IA contra un stub local es como probar la instalación eléctrica de un horno con un voltímetro: confirmas que el enchufe, el cableado y los fusibles funcionan sin fallo, pero para saber si el pan sale bien horneado necesitas encender el horno real.
+> **Modelo mental:** **PKCE** (*Proof Key for Code Exchange*, RFC 7636) sustituye el secreto estático compartido por un secreto dinámico *por cada intento de login*: (1) la app genera localmente un `code_verifier` aleatorio de alta entropía que **nunca sale del dispositivo** durante la redirección; (2) deriva su hash SHA-256 en Base64URL (`code_challenge`) y lo envía al abrir `/oauth2/authorize`; (3) cuando Cognito devuelve el `code` tras el login, aunque un atacante intercepte ese `code`, no puede canjearlo en `/oauth2/token` porque Cognito exige el `code_verifier` original para comprobar `SHA256(code_verifier) == code_challenge`.
 
 #### CÓMO FUNCIONA
 ```mermaid
-flowchart LR
-    A["Stub Bedrock (cloud local)"] --> A1["verifica: estructura de request/response, manejo de errores de API"]
-    B["Bedrock real (AWS)"] --> B1["verifica: calidad del contenido generado, comportamiento ante prompts reales"]
+sequenceDiagram
+    participant Cliente
+    participant Servidor
+    Note over Cliente: genera verificador aleatorio → deriva un challenge
+    Cliente->>Servidor: inicia flujo de autorización con el challenge
+    Servidor->>Cliente: emite código de autorización
+    Cliente->>Servidor: presenta el código + el verificador ORIGINAL
+    Servidor->>Cliente: valida y emite el token
 ```
 
-1. **Pruebas rápidas con Stub Bedrock en cloud local:** El stub en Floci no ejecuta un modelo de lenguaje real, pero valida el contrato de integración: formato del request, serialización del response, timeouts y manejo de errores HTTP sin gastar tokens ni depender de internet.
-2. **Evaluación cualitativa en Bedrock real (AWS):** Una vez estable el cableado técnico, las pruebas contra AWS verifican lo que un stub no puede simular: calidad semántica del texto generado, tono, adherencia a instrucciones y comportamiento ante prompts ambiguos.
-3. **Separación eficiente de pruebas:** Combinar ambos niveles mantiene el CI rápido y gratuito mientras reserva las llamadas pagas a la nube real para validar el comportamiento del modelo.
-
-#### REGLA PRÁCTICA
-Usa el stub local para todo lo que sea estructura de la llamada (request/response, manejo de errores) porque es rápido y repetible; reserva el servicio real de AWS para verificar la calidad del contenido generado, que el stub no puede reproducir.
+1. **Compromiso criptográfico inicial:** Antes de abrir el login, el cliente genera un secreto aleatorio (*code verifier*) en memoria, calcula su hash (*code challenge*) y envía solo ese *challenge* al servidor de autorización.
+2. **Intercambio con prueba de posesión:** El servidor responde con un código de autorización temporal; para canjearlo por tokens, el cliente debe presentar tanto ese código como el *verifier* original.
+3. **Defensa contra intercepción:** El servidor vuelve a aplicar el hash al *verifier* y comprueba que coincide con el *challenge* inicial; si un atacante robó el código de autorización en tránsito pero no posee el *verifier*, no puede obtener el token.
 
 #### Glosario del tema
-
-- **Stub:** Sustituto de prueba que devuelve respuestas preprogramadas y deterministas para aislar el código bajo prueba de dependencias externas.
-- **Mock:** Doble de prueba que además de responder registra y verifica expectativas de interacción (por ejemplo, que se llamó exactamente una vez con ciertos parámetros).
-- **Prueba de contrato:** Verificación enfocada en la forma, tipos de campos, serialización y manejo de errores de una API, independiente de la calidad semántica de la respuesta generada.
+- **`code_verifier`:** Cadena aleatoria criptográficamente segura (43–128 caracteres) generada por el cliente al iniciar el login y conservada solo en memoria/sesión local hasta el canje del código.
+- **`code_challenge` (`S256`):** Transformación unidireccional `BASE64URL(SHA256(code_verifier))` enviada en la petición de autorización para vincular el código emitido a ese cliente específico.
+- **Cliente público (Public Client):** Aplicación (móvil nativa o SPA) incapaz de custodiar secretos confidenciales; debe usar Authorization Code + PKCE en lugar de Implicit Flow o `client_secret`.
 
 </details>
 
@@ -178,122 +178,32 @@ Usa el stub local para todo lo que sea estructura de la llamada (request/respons
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m19` · Archivo/entorno terminal en `~/labs/cloud/m19` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m19` · Ejecución: `aws cognito-idp describe-user-pool-client --user-pool-id "$POOL_ID" --client-id "$CLIENT_ID" \`.
+
+
+> **Trampa común:** Usar `base64` estándar en lugar de **Base64URL sin relleno (`=`)** al derivar `code_verifier` y `code_challenge`: caracteres como `+`, `/` o `=` rompen la validación `S256` en `/oauth2/token` con error `invalid_grant` (por eso el script transforma `+/` en `-_` y elimina `=`). Otra trampa frecuente en Cognito es olvidar registrar exactamente la URL de retorno (`rutaflow://callback`) en `CallbackURLs` y habilitar `code` en `AllowedOAuthFlows` del `UserPoolClient`, lo que provoca `redirect_mismatch` en el navegador.
+
 ```bash
-# Lo que SÍ confirma el stub de Floci (estructura del contrato):
-aws bedrock-runtime invoke-model --model-id anthropic.claude-sonnet-5 \
-  --body '{"prompt":"test","max_tokens":10}' --cli-binary-format raw-in-base64-out stub.json
-cat stub.json
+aws cognito-idp describe-user-pool-client --user-pool-id "$POOL_ID" --client-id "$CLIENT_ID" \
+  --query 'UserPoolClient.AllowedOAuthFlows'
 ```
 
-> **Trampa común:** Escribir aserciones que validen el texto literal del stub local como si fuera calidad de negocio, o viceversa, intentar ejecutar evaluaciones de prompts contra AWS real en cada commit del pipeline CI. Lo primero da falsos positivos en producción; lo segundo vuelve el CI lento, costoso y no determinista.
+```bash
+mkdir ejemplo && cd ejemplo && floci start
+```
+
+```bash
+CODE_VERIFIER=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=')
+CODE_CHALLENGE=$(printf '%s' "$CODE_VERIFIER" | openssl dgst -sha256 -binary | base64 | tr '+/' '-_' | tr -d '=')
+echo "verifier: ${#CODE_VERIFIER} caracteres, challenge: ${#CODE_CHALLENGE} caracteres"
+echo "Abre en el navegador: http://localhost:4566/oauth2/authorize?client_id=$CLIENT_ID&response_type=code&code_challenge=$CODE_CHALLENGE&code_challenge_method=S256&redirect_uri=rutaflow://callback"
+```
 
 #### Ejercicio verificable 3
+Genera un par `CODE_VERIFIER` y `CODE_CHALLENGE` ejecutando el bloque de comandos anterior, comprueba que ninguno contenga caracteres `+`, `/` ni `=`, y actualiza el cliente de Cognito (o verifica con `describe-user-pool-client`) comprobando que `AllowedOAuthFlows` incluya `"code"` y que `CallbackURLs` incluya `"rutaflow://callback"`.
 
-Para los flujos de SMS generados con Bedrock (Tema 1) y extracción de facturas con Textract (Tema 2), indica dos verificaciones que SÍ debes automatizar con el stub de Floci y dos que requieren obligatoriamente el servicio real de AWS.
-
-**Respuesta esperada:** En Floci debes automatizar: (1) la estructura válida del request/response JSON y la serialización Base64, y (2) el manejo de errores cuando faltan campos obligatorios o el archivo S3 no existe. En AWS real debes evaluar: (1) la claridad, brevedad y tono del SMS generado por el LLM ante prompts reales, y (2) la precisión real de OCR de Textract sobre facturas escaneadas con ruido, sellos o distintas tipografías.
-
-</details>
-
-### Tema 4: Gobierno de IA y ML: fichas de modelo, umbrales por grupo y una puerta antes de publicar · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Auditar una ficha de modelo (`ficha.json`) verificando campos obligatorios de trazabilidad (`proposito`, `datos_entrenamiento`, `responsable`).
-- Evaluar métricas desagregadas por subgrupo (`error_medio_min` global vs. `error_medio_min_zona_rural`) para detectar sesgos ocultos tras buenos promedios generales.
-- Implementar una puerta automatizada (`puerta_modelo.sh`) con `jq` que bloquee la publicación de un modelo si falta documentación, un grupo incumple su umbral o el prompt contiene datos personales (PII).
-
-*Prerrequisitos: `jq` 1.6 o superior. Crea `academia-labs/cloud/gobierno-ia`. En un proyecto real, la ficha viene del registro de modelos (SageMaker Model Registry, MLflow) y las métricas de la evaluación.*
-
-> **Problema real:** Un modelo de estimación de tiempos de entrega de RutaFlow muestra un error promedio excelente de 6.2 minutos y pasa a producción. Dos semanas después, las quejas en zonas rurales se disparan porque allí el error medio es de 14.8 minutos, y además auditoría detecta una cédula real de un cliente incrustada como ejemplo dentro del `prompt_sistema`.
-
-> **Modelo mental:** Una puerta de gobierno de IA es un control de calidad automatizado en CI/CD: antes de promover una versión a producción, el pipeline exige tres sellos independientes —ficha completa, desempeño justo por subgrupo y ausencia de PII— y bloquea el despliegue si falla cualquiera de ellos.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    M["versión del modelo"] --> F{"¿ficha completa?"}
-    F -->|no| X["BLOQUEADO"]
-    F -->|sí| G{"¿cada grupo cumple su umbral?"}
-    G -->|no| X
-    G -->|sí| P{"¿prompt sin datos personales?"}
-    P -->|no| X
-    P -->|sí| A["APROBADO + registro"]
-```
-
-1. **Tres puertas secuenciales antes de publicar:** Cada nueva versión del modelo pasa por tres controles automáticos obligatorios: ficha de modelo completa (*model card*), cumplimiento del umbral de precisión/equidad en cada subgrupo evaluado y ausencia de datos personales (PII) en los prompts.
-2. **Bloqueo ante cualquier incumplimiento:** Si cualquiera de las tres verificaciones falla, la tubería marca el lanzamiento como `BLOQUEADO`, impidiendo publicar modelos sesgados, indocumentados o con fugas de privacidad.
-3. **Aprobación auditable:** Solo cuando las tres compuertas responden que sí se emite `APROBADO` junto con un registro trazable de qué versión cumplió cada criterio y cuándo.
-
-#### Glosario del tema
-
-- **Ficha de modelo (Model Card):** Documento estructurado que registra propósito, datos de entrenamiento, responsable, métricas de evaluación y limitaciones de una versión específica de un modelo.
-- **Evaluación desagregada por grupo:** Medición de desempeño separada por segmentos (por ejemplo, urbano vs. rural) para impedir que un buen promedio global oculte fallos graves en un subgrupo.
-- **PII (Personally Identifiable Information):** Datos personales que permiten identificar a una persona (como nombres completos o números de documento de identidad) y que no deben filtrarse en prompts de sistema ni logs.
+**Respuesta esperada:** El comando imprime longitudes válidas (`verifier: 64 caracteres, challenge: 43 caracteres`, ambos dentro del rango RFC 7636 de 43–128 chars y sin `+/=`), y `aws cognito-idp describe-user-pool-client` refleja `"AllowedOAuthFlows": ["code"]` junto con el `redirect_uri` autorizado (tras configurarlo con `update-user-pool-client`).
 
 </details>
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-La ficha del modelo que el equipo quiere publicar va en `ficha.json` (en la vida real viene del registro de modelos):
-
-```json
-{
-  "nombre": "estimador-tiempo-entrega", "version": "3",
-  "proposito": "estimar minutos de entrega por parada",
-  "datos_entrenamiento": "entregas 2025 anonimizadas",
-  "responsable": "equipo-datos",
-  "metricas": {"error_medio_min": 6.2, "error_medio_min_zona_rural": 14.8},
-  "prompt_sistema": "Responde con minutos. Ejemplo: cliente Ana Pérez, cédula 1020304050."
-}
-```
-
-Crea `puerta_modelo.sh`. `jq` revisa los campos obligatorios, compara cada métrica con su umbral y busca en el prompt
-números que parecen documentos de identidad:
-
-```bash
-#!/usr/bin/env bash
-# puerta_modelo.sh — bloquea la publicación si la ficha está incompleta, hay sesgo o el prompt tiene PII
-jq -r '
-  ["proposito", "datos_entrenamiento", "responsable"] as $requisitos
-  | {"error_medio_min": 8.0, "error_medio_min_zona_rural": 12.0} as $umbrales   # el rural no puede quedar atrás
-  | . as $f
-  | [ ($requisitos[] | select(($f[.] // "") == "") | "falta el campo \(.) en la ficha"),
-      ($umbrales | to_entries[] | select($f.metricas[.key] > .value)
-        | "\(.key) = \($f.metricas[.key]) supera \(.value)"),
-      (select($f.prompt_sistema | test("\\b\\d{8,10}\\b"))   # números que parecen documentos de identidad
-        | "el prompt de sistema contiene datos personales") ] as $problemas
-  | "\($f.nombre) v\($f.version): \(if ($problemas | length) > 0 then "BLOQUEADO" else "APROBADO" end)",
-    ($problemas[] | " - \(.)")
-' ficha.json
-```
-
-```bash
-cd academia-labs/cloud/gobierno-ia
-chmod +x puerta_modelo.sh
-./puerta_modelo.sh
-```
-
-```text
-estimador-tiempo-entrega v3: BLOQUEADO
- - error_medio_min_zona_rural = 14.8 supera 12.0
- - el prompt de sistema contiene datos personales
-```
-
-> **Trampa común:** Validar únicamente la métrica promedio global (`error_medio_min <= 8.0`) o dejar que `puerta_modelo.sh` imprima `"BLOQUEADO"` devolviendo código de salida `0`. En un pipeline CI/CD real, si el script no termina con código de salida distinto de cero al bloquear, el despliegue continuará pese a la advertencia.
-
-#### Ejercicio verificable 4
-
-Con `ficha.json` y `puerta_modelo.sh`, ¿por qué el modelo `estimador-tiempo-entrega v3` queda `BLOQUEADO` aunque su `error_medio_min` global (6.2) está por debajo de 8.0, y qué dos cambios mínimos en `ficha.json` harían que pase a `APROBADO`?
-
-**Respuesta esperada:** Queda `BLOQUEADO` por dos motivos independientes: la métrica desagregada `error_medio_min_zona_rural` (14.8) supera su umbral de 12.0, y `prompt_sistema` contiene un número de 10 dígitos (`1020304050`) que dispara la detección de PII. Para pasar a `APROBADO`, el modelo debe reentrenarse/ajustarse hasta lograr `error_medio_min_zona_rural <= 12.0` y el `prompt_sistema` debe eliminar el dato personal (usando un ejemplo sintético sin documento de identidad).
-
-</details>
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *API REST protegida con Cognito Authorizer donde solo usuarios autenticados pueden crear tareas* en `~/labs/cloud/m19`. En el [Módulo 20: Kinesis / MSK / Kafka](/curso/cloud/20) tomarás exactamente esta base para construir **Streaming: Kinesis, MSK (Kafka) y Pub/Sub avanzado**.

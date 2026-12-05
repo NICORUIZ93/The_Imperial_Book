@@ -1,5 +1,7 @@
 # Módulo 5: Bases de datos — drivers y ORMs
 
+> **De dónde venimos:** En el [Módulo 4: Express/Fastify](/curso/node/4) cerraste *API REST con middleware de logging, validación y manejo de errores centralizado*. Ahora abres `~/labs/node/m5` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Bases de datos — drivers y ORMs**.
+
 ## Aprende construyendo
 
 Cada tema es un proyecto independiente que comienza en una carpeta vacía. Escribe manualmente los archivos fuente y de configuración indicados; no copies proyectos prefabricados ni reutilices archivos o bases de datos de otros temas. `npm init -y` crea el `package.json`, que después editas para declarar ESM. Las migraciones y el cliente de Prisma sí se generan con sus comandos, pero siempre a partir del schema que escribiste en este tema.
@@ -51,6 +53,9 @@ Al enviar `pool.query("SELECT * FROM usuarios WHERE email = $1", [email])`, el p
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m5` · Archivo/entorno `sql/init.sql` · Estado previo: arrancas limpio en `~/labs/node/m5` tras completar la preparación inicial del capítulo · Ejecución: `docker --version`.
+
 ```js
 import pg from "pg";
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
@@ -164,6 +169,9 @@ Al definir `model Tarea` en `prisma/schema.prisma`, `prisma migrate dev` genera 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m5` · Archivo/entorno `prisma.config.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m5` · Ejecución: `mkdir ejemplo-prisma-sqlite`.
+
 ```js
 const tarea = await prisma.tarea.create({
   data: { titulo: "Aprender Prisma", usuarioId: 1 },
@@ -287,6 +295,9 @@ Al hacer `UPDATE productos SET stock = stock - $1 WHERE id = $2 AND stock >= $1 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m5` · Archivo/entorno `src/server.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m5` · Ejecución: `mkdir ejemplo-pool-transaccion`.
+
 ```js
 await prisma.$transaction(async (tx) => {
   const producto = await tx.producto.findUnique({ where: { id } });
@@ -454,6 +465,9 @@ Al ejecutar `Cliente.create({ nombre: "Ana", email: "ANA@ejemplo.test" })`, Mong
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m5` · Archivo/entorno `src/app.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m5` · Ejecución: `mkdir ejemplo-mongoose`.
+
 ```js
 const tareaSchema = new mongoose.Schema({
   titulo: { type: String, required: true },
@@ -516,3 +530,5 @@ En `src/app.js`, al crear `{ nombre: "Ana", email: "ANA@ejemplo.test" }` y consu
 **Respuesta esperada:** `email` sale como `"ana@ejemplo.test"` por la opción `lowercase: true`, y se usa `encontrado._id.toString()` porque `.lean()` devuelve un objeto plano sin el getter virtual `.id` de Mongoose.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *API con persistencia real en PostgreSQL usando Prisma y migraciones versionadas* en `~/labs/node/m5`. En el [Módulo 6: Auth](/curso/node/6) tomarás exactamente esta base para construir **Autenticación y autorización**.

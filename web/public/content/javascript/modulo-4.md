@@ -1,6 +1,8 @@
 # Módulo 4: Arrays y estructuras de datos funcionales
 
 
+> **De dónde venimos:** En el [Módulo 3: Objetos y clases](/curso/javascript/3) cerraste *Jerarquía de clases con herencia y encapsulación real (campos privados)*. Ahora abres `~/labs/javascript/m4` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Arrays y estructuras de datos funcionales**.
+
 ## Aprende construyendo
 
 
@@ -43,6 +45,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m4` · Archivo/entorno terminal en `~/labs/javascript/m4` · Estado previo: arrancas limpio en `~/labs/javascript/m4` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-arrays`.
+
 
 ```bash
 mkdir ejemplo-arrays
@@ -120,6 +125,9 @@ Si necesitas orden y puedes repetir valores, usa Array; si la forma de los campo
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m4` · Archivo/entorno `src/index.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m4` · Ejecución: `mkdir ejemplo-set-map`.
+
 ```javascript
 const enRuta = new Set(['RF-101', 'RF-102', 'RF-103']);
 const conIncidencia = new Set(['RF-102', 'RF-104']);
@@ -195,6 +203,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m4` · Archivo/entorno terminal en `~/labs/javascript/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m4` · Ejecución: `mkdir ejemplo-inmutabilidad`.
+
+
 ```bash
 mkdir ejemplo-inmutabilidad
 cd ejemplo-inmutabilidad
@@ -263,6 +274,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m4` · Archivo/entorno `src/copias.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m4` · Ejecución: `mkdir ejemplo-metodos-inmutables`.
+
 
 ```bash
 mkdir ejemplo-metodos-inmutables
@@ -338,6 +352,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m4` · Archivo/entorno terminal en `~/labs/javascript/m4` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m4` · Ejecución: `mkdir ejemplo-weak`.
+
+
 ```bash
 mkdir ejemplo-weak
 cd ejemplo-weak
@@ -362,3 +379,5 @@ console.log(diagnosticos.has(guia));
 **Respuesta esperada:** No expone `.size` ni iteración porque dependería de cuándo ejecute el *Garbage Collector*, introduciendo comportamiento no determinista; si ninguna otra referencia apunta al objeto `{ codigo: 'RF-101' }`, el recolector podrá liberar tanto el objeto como su entrada asociada `{ revisado: true }` en `diagnosticos`.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pipeline de transformación de datos (CSV→JSON agregado) usando solo métodos funcionales* en `~/labs/javascript/m4`. En el [Módulo 5: DOM y eventos](/curso/javascript/5) tomarás exactamente esta base para construir **El DOM y eventos del navegador**.

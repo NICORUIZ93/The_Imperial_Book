@@ -1,8 +1,12 @@
-# Módulo 11: Proyecto integrador — SPA sin framework
+# Módulo 11: JavaScript en producción — seguridad, memoria y compatibilidad
+
+Una aplicación no está terminada cuando muestra datos. En producción recibe entradas hostiles, permanece abierta durante horas, corre en dispositivos diferentes y debe explicar qué falló sin filtrar información privada. En este módulo endurecerás la SPA del módulo 12 mediante evidencia reproducible.
+
+> **De dónde venimos:** En el [Módulo 10: Rendimiento](/curso/javascript/10) cerraste *Optimización medible (antes/después con métricas) de una función costosa*. Ahora abres `~/labs/javascript/m11` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **JavaScript en producción — seguridad, memoria y compatibilidad**.
 
 ## Aprende construyendo
 
-### Tema 1: Routing manual con History API · Avanzado · 45 min
+### Tema 1: Datos no confiables y seguridad en el navegador · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -11,401 +15,33 @@
 
 Al finalizar este tema podrás:
 
-- Implementar una función pura `resolverRuta(pathname)` capaz de distinguir rutas estáticas, parámetros codificados (`decodeURIComponent`) y rutas no encontradas, verificándola con Vitest.
-- Construir un router de SPA con `history.pushState`, evento `popstate` y delegación de clics en `a[data-link]` que respete teclas modificadoras (`Cmd`/`Ctrl`/clic central).
-- Exponer un método `destroy()` que retire los listeners globales de `window` y `document`.
+- Identificar fronteras de confianza en el navegador (URL, API, storage) y validar estructura y tipos antes de tocar el DOM.
+- Renderizar texto no confiable mediante `textContent` y restringir enlaces dinámicos a una *allowlist* de protocolos (`https:`) usando `new URL()`.
+- Explicar el papel complementario de CSP, CORS y CSRF y proteger el seguimiento público con una prueba de regresión XSS.
 
-> **Problema real:** Un router casero intercepta todos los clics en enlaces sin verificar `metaKey`/`ctrlKey`/`button !== 0`, rompiendo la posibilidad de abrir páginas en una pestaña nueva, y falla con 404 o no decodifica `%2D` cuando el usuario navega con los botones Atrás/Adelante del navegador.
+> **Problema real:** Un enlace de ayuda proveniente de una API o parámetro de URL contiene `javascript:alert(document.cookie)` y se asigna directamente a `enlace.href`; aunque el texto se pintó con `textContent`, hacer clic en el enlace ejecuta XSS en el origen de la aplicación.
 
-> **Modelo mental:** La History API cambia la URL visible sin solicitar un nuevo documento HTML al servidor: `history.pushState` apila una entrada nueva (sin disparar `popstate`, por eso el router llama a `renderActual()`), mientras que los botones Atrás/Adelante del navegador sí disparan `popstate` para que la aplicación vuelva a derivar la vista a partir de `location.pathname`.
-
-#### Glosario del tema
-
-- **History API (`pushState` / `popstate`):** Interfaz del navegador para manipular la pila del historial de sesión y reaccionar a navegaciones sin recargar la página.
-- **Ruta parametrizada:** Patrón de URL (como `/guias/:numero`) que captura segmentos dinámicos y los decodifica con `decodeURIComponent`.
-- **Navegación modificada:** Clic con botón central o teclas `Ctrl`/`Cmd`/`Shift`/`Alt` que el router debe ignorar para preservar el comportamiento nativo del navegador.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-mkdir ejemplo-history-router
-cd ejemplo-history-router
-npm init -y
-npm install -D vitest vite
-npm pkg set scripts.test="vitest run" scripts.dev="vite" scripts.build="vite build" scripts.preview="vite preview"
-mkdir src
-```
-
-```js
-export function resolverRuta(pathname) {
-  if (pathname === "/") return { vista: "inicio", parametros: {} };
-  if (pathname === "/guias") return { vista: "guias", parametros: {} };
-  const detalle = pathname.match(/^\/guias\/([^/]+)$/);
-  if (detalle) return { vista: "detalle", parametros: { numero: decodeURIComponent(detalle[1]) } };
-  return { vista: "no-encontrada", parametros: {} };
-}
-
-export function crearRouter({ renderizar }) {
-  const renderActual = () => renderizar(resolverRuta(location.pathname));
-  const navegar = (ruta) => { history.pushState({}, "", ruta); renderActual(); };
-  const alClick = (evento) => {
-    const enlace = evento.target.closest("a[data-link]");
-    if (!enlace || evento.defaultPrevented || evento.button !== 0 ||
-        evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
-    evento.preventDefault();
-    navegar(enlace.pathname);
-  };
-  addEventListener("popstate", renderActual);
-  document.addEventListener("click", alClick);
-  return { navegar, iniciar: renderActual, destroy: () => {
-    removeEventListener("popstate", renderActual);
-    document.removeEventListener("click", alClick);
-  } };
-}
-```
-
-```js
-import { describe, it, expect } from "vitest";
-import { resolverRuta } from "./router.js";
-
-describe("resolverRuta", () => {
-  it("resuelve las rutas estáticas", () => {
-    expect(resolverRuta("/").vista).toBe("inicio");
-    expect(resolverRuta("/guias").vista).toBe("guias");
-  });
-
-  it("extrae y decodifica el número del detalle", () => {
-    expect(resolverRuta("/guias/RF%2D101")).toEqual({
-      vista: "detalle",
-      parametros: { numero: "RF-101" },
-    });
-  });
-
-  it("devuelve no-encontrada ante una ruta desconocida", () => {
-    expect(resolverRuta("/otra").vista).toBe("no-encontrada");
-  });
-});
-```
-
-```html
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <title>Guías</title>
-  </head>
-  <body>
-    <nav>
-      <a href="/" data-link>Inicio</a>
-      <a href="/guias" data-link>Guías</a>
-      <a href="/guias/RF-101" data-link>RF-101</a>
-    </nav>
-    <main id="app"></main>
-    <script type="module" src="/src/main.js"></script>
-  </body>
-</html>
-```
-
-```js
-import { crearRouter } from "./router.js";
-
-const raiz = document.querySelector("#app");
-const router = crearRouter({
-  renderizar: ({ vista, parametros }) => {
-    raiz.textContent = vista === "detalle" ? `Detalle de ${parametros.numero}` : `Vista: ${vista}`;
-  },
-});
-router.iniciar();
-```
-
-```bash
-npm test -- src/router.test.js
-npm run dev
-```
-
-> **Trampa común:** Olvidar configurar fallback a `index.html` en el servidor de producción o llamar a `history.pushState` esperando que dispare `popstate` automáticamente: `pushState` nunca emite `popstate`, y una recarga directa en `/guias/RF-101` devolverá 404 si el servidor estático no redirige rutas desconocidas a `index.html`.
-
-#### Ejercicio verificable 1
-
-En `crearRouter`, ¿por qué la condición de `alClick` comprueba `evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey` antes de llamar a `evento.preventDefault()`?
-
-**Respuesta esperada:** Para interceptar únicamente el clic izquierdo normal; si el usuario pulsa `Cmd`/`Ctrl` + clic o el botón central para abrir el enlace en una pestaña o ventana nueva, el router hace `return` y deja que el navegador ejecute su comportamiento nativo.
-
-</details>
-
-### Tema 2: Estado de aplicación con un store propio · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Implementar un store mínimo (`getState`, `setState`, `subscribe`) que acepte tanto objetos parciales como actualizaciones funcionales `(estado) => ...`.
-- Garantizar inmutabilidad superficial en cada cambio usando `Object.freeze({ ...estado, ...parcial })` para producir referencias nuevas y predecibles.
-- Verificar con Vitest el orden de notificaciones, la creación de nuevas referencias y la limpieza efectiva tras invocar `unsubscribe()`.
-
-> **Problema real:** Dos componentes mutan directamente propiedades de un objeto global compartido (`estado.filtro = "EN_RUTA"`): una vista no se entera del cambio porque no hubo notificación y los tests se contaminan entre sí al compartir referencias mutables.
-
-> **Modelo mental:** El store encapsula el estado dentro de un closure privado y expone un flujo unidireccional: `setState` nunca muta el objeto anterior sino que produce una instantánea congelada nueva (`Object.freeze`) y notifica a cada suscriptor registrado en un `Set`, devolviendo una función de desuscripción que elimina el callback en $O(1)$.
+> **Modelo mental:** Todo dato que cruza una frontera hacia el DOM puede terminar en un *sink* ejecutable (`innerHTML`, `href`, `src`): el navegador nunca interpreta texto asignado a `textContent`, mientras que `new URL(valor, base)` normaliza la dirección permitiendo aplicar una *allowlist* estricta (`url.protocol === "https:"`) mucho más segura que buscar subcadenas prohibidas.
 
 #### Glosario del tema
 
-- **Store:** Contenedor centralizado de estado con API explícita de lectura (`getState`), escritura (`setState`) y observación (`subscribe`).
-- **Actualización funcional:** Patrón `setState((estado) => ...)` que deriva el siguiente estado a partir del estado más reciente, evitando condiciones de carrera con valores obsoletos.
-- **Inmutabilidad por referencia:** Creación de un nuevo objeto en cada actualización (`store.getState() !== anterior`) que permite detectar cambios comparando referencias.
-
-#### CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-    participant A as Acción
-    participant S as Store
-    participant V as Vista
-    V->>S: subscribe(render)
-    A->>S: setState(cambio)
-    S-->>V: estado nuevo
-    V->>S: unsubscribe() al destruirse
-```
-
-1. **Suscripción de la vista al store:** Al montarse, la vista registra su función `render` con `store.subscribe(render)` para enterarse de futuros cambios sin acoplar el store a detalles del DOM.
-2. **Actualización unidireccional e inmutable:** Cuando ocurre una acción, se invoca `store.setState(cambio)`; el store genera una nueva instantánea congelada (`Object.freeze`) sin mutar la anterior y notifica a todos los suscriptores con el nuevo estado.
-3. **Desuscripción al desmontar:** Al destruirse la vista, invoca `unsubscribe()` para retirar su callback del store, evitando fugas de memoria y renders sobre nodos DOM eliminados.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-mkdir ejemplo-store
-cd ejemplo-store
-npm init -y
-npm install -D vitest
-npm pkg set scripts.test="vitest run"
-mkdir src test
-```
-
-```js
-export function crearStore(estadoInicial) {
-  let estado = estadoInicial;
-  const listeners = new Set();
-  return {
-    getState: () => estado,
-    setState: (actualizacion) => {
-      const parcial = typeof actualizacion === "function"
-        ? actualizacion(estado)
-        : actualizacion;
-      // Crea referencia nueva para que cambios sean observables y predecibles.
-      estado = Object.freeze({ ...estado, ...parcial });
-      listeners.forEach((listener) => listener(estado));
-    },
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-  };
-}
-```
-
-```js
-import { describe, it, expect, vi } from "vitest";
-import { crearStore } from "../src/store.js";
-
-describe("crearStore", () => {
-  it("notifica, crea una referencia nueva y respeta la desuscripción", () => {
-    const store = crearStore({ filtro: "TODAS" });
-    const cabecera = vi.fn();
-    const lista = vi.fn();
-    store.subscribe(cabecera);
-    const desuscribirLista = store.subscribe(lista);
-    const anterior = store.getState();
-
-    store.setState({ filtro: "EN_RUTA" });
-    expect(cabecera).toHaveBeenCalledTimes(1);
-    expect(lista).toHaveBeenCalledTimes(1);
-    expect(store.getState()).not.toBe(anterior);
-
-    desuscribirLista();
-    store.setState((estado) => ({ filtro: `${estado.filtro}-URGENTE` }));
-    expect(cabecera).toHaveBeenCalledTimes(2);
-    expect(lista).toHaveBeenCalledTimes(1);
-    expect(store.getState().filtro).toBe("EN_RUTA-URGENTE");
-  });
-});
-```
-
-```bash
-npm test -- test/store.test.js
-```
-
-> **Trampa común:** Congelar el estado con `Object.freeze` en `setState` pero mutar una propiedad anidada (como un array dentro del estado con `.push()`): `Object.freeze` es superficial (*shallow*), por lo que cualquier colección anidada debe copiarse también de forma inmutable al actualizarla.
-
-#### Ejercicio verificable 2
-
-En el test `crearStore`, tras llamar a `desuscribirLista()` y ejecutar `store.setState((estado) => ({ filtro: `${estado.filtro}-URGENTE` }))`, ¿por qué `cabecera` acumula 2 llamadas y `lista` permanece en 1?
-
-**Respuesta esperada:** Porque `subscribe(lista)` devolvió `() => listeners.delete(lista)`; al invocar `desuscribirLista()`, el callback `lista` se eliminó del `Set` interno, de modo que la segunda notificación solo invocó a `cabecera` con el nuevo estado `{ filtro: "EN_RUTA-URGENTE" }`.
-
-</details>
-
-### Tema 3: Consumo de una API real con manejo de errores · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Modelar el estado remoto como una unión discriminada de estados mutuamente excluyentes (`idle`, `loading`, `success`, `error`) en lugar de booleanos sueltos contradictorios.
-- Validar la frontera de red comprobando `respuesta.ok`, la estructura del JSON (`Array.isArray`) y cada elemento mediante `parsearGuia`.
-- Manejar cancelaciones con `AbortController` ignorando `AbortError` sin sobrescribir la UI con un falso mensaje de error, y cubrir los tres caminos con pruebas unitarias inyectando `fetchImpl`.
-
-> **Problema real:** Una pantalla usa dos booleanos independientes (`cargando: true` y `error: "Falló"` simultáneamente) mostrando un spinner junto a un mensaje de error, y además considera válida una respuesta HTTP 500 porque `fetch` no rechaza ante códigos 4xx/5xx.
-
-> **Modelo mental:** `fetch` solo rechaza por fallos de red o cancelación (`AbortError`), nunca por estatus HTTP 4xx/5xx; por eso el cliente debe validar tres fronteras en cadena (`respuesta.ok` → forma del JSON → contrato de cada entidad) y publicar un único objeto discriminado `{ tipo: ... }` para que estados imposibles sean irrepresentables.
-
-#### Glosario del tema
-
-- **Estados mutuamente excluyentes:** Modelado mediante un campo discriminador (`tipo: "loading" | "success" | "error"`) que impide combinaciones inválidas de banderas booleanas.
-- **Inyección de dependencias (`fetchImpl`):** Parámetro opcional con valor por defecto `fetch` que permite probar el cliente con respuestas simuladas (`new Response(...)`) sin acceder a la red.
-- **`AbortError`:** `DOMException` lanzada por `fetch` cuando se cancela la señal de un `AbortController`, indicando cancelación intencional y no un fallo que deba mostrarse al usuario.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-mkdir ejemplo-api-client
-cd ejemplo-api-client
-npm init -y
-npm install -D vitest
-npm pkg set scripts.test="vitest run"
-mkdir src test
-```
-
-```js
-export function parsearGuia(valor) {
-  if (typeof valor?.numero !== "string" || typeof valor?.estado !== "string") {
-    throw new TypeError("Guía inválida");
-  }
-  return { numero: valor.numero, estado: valor.estado };
-}
-```
-
-```js
-import { parsearGuia } from "./parsear-guia.js";
-
-export async function cargarGuias(store, { fetchImpl = fetch, signal } = {}) {
-  store.setState({ remoto: { tipo: "loading" } });
-  try {
-    const respuesta = await fetchImpl("/api/guias.json", { signal });
-    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-    const json = await respuesta.json();
-    if (!Array.isArray(json)) throw new TypeError("Respuesta de guías inválida");
-    // parsearGuia valida cada frontera antes de entrar al dominio.
-    const guias = json.map(parsearGuia);
-    store.setState({ remoto: { tipo: "success", guias } });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") return;
-    console.error("Carga de guías", error);
-    store.setState({ remoto: {
-      tipo: "error",
-      mensaje: "No pudimos cargar las entregas. Intenta de nuevo.",
-    } });
-  }
-}
-```
-
-```js
-import { describe, it, expect, vi } from "vitest";
-import { cargarGuias } from "../src/cargar.js";
-
-function crearStoreFalso() {
-  const tipos = [];
-  return { tipos, setState: (cambio) => tipos.push(cambio.remoto.tipo) };
-}
-
-const responder = (status, cuerpo) => async () =>
-  new Response(JSON.stringify(cuerpo), { status });
-
-describe("cargarGuias", () => {
-  it("pasa de loading a success con datos válidos", async () => {
-    const store = crearStoreFalso();
-    await cargarGuias(store, { fetchImpl: responder(200, [{ numero: "RF-101", estado: "EN_RUTA" }]) });
-    expect(store.tipos).toEqual(["loading", "success"]);
-  });
-
-  it("trata un HTTP 500 como error aunque el cuerpo sea JSON", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const store = crearStoreFalso();
-    await cargarGuias(store, { fetchImpl: responder(500, []) });
-    expect(store.tipos).toEqual(["loading", "error"]);
-  });
-
-  it("trata un JSON con forma inválida como error", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const store = crearStoreFalso();
-    await cargarGuias(store, { fetchImpl: responder(200, { guias: [] }) });
-    expect(store.tipos).toEqual(["loading", "error"]);
-  });
-});
-```
-
-```bash
-npm test -- test/cargar.test.js
-```
-
-> **Trampa común:** Tratar el `AbortError` dentro del `catch` como un error normal y ejecutar `store.setState({ remoto: { tipo: "error", ... } })`: al cancelar una petición cuando el usuario cambia de ruta, se contaminaría el estado global con un error falso de la vista abandonada.
-
-#### Ejercicio verificable 3
-
-En `cargarGuias`, ¿por qué el test `"trata un HTTP 500 como error aunque el cuerpo sea JSON"` pasa a pesar de que `responder(500, [])` devuelve una promesa resuelta con un array JSON válido?
-
-**Respuesta esperada:** Porque `cargarGuias` verifica explícitamente `if (!respuesta.ok) throw new Error(\`HTTP ${respuesta.status}\`)` antes de leer el cuerpo; al ser `500`, `respuesta.ok` es `false`, entra al `catch` y registra la transición `["loading", "error"]`.
-
-</details>
-
-### Tema 4: Conectando todo — el patrón completo de una SPA · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Ensamblar router, store, vistas y cliente de API en un *composition root* (`crearAplicacion`) sin dependencias globales ocultas.
-- Garantizar el ciclo de vida limpio de cada vista ejecutando `vistaActual.destroy()` y `raiz.replaceChildren()` antes de montar la ruta siguiente.
-- Gestionar el foco accesible al cambiar de ruta (`titulo.tabIndex = -1; titulo.focus()`) y cancelar tanto la suscripción al store como el `fetch` activo al abandonar `/guias`.
-
-> **Problema real:** Al navegar repetidamente entre `/guias` y `/`, cada visita deja una suscripción viva en el store y una petición `fetch` sin cancelar; tras diez cambios de ruta, una sola actualización del store ejecuta diez callbacks sobre nodos DOM desconectados y la respuesta tardía de `/guias` pisa el estado actual.
-
-> **Modelo mental:** En una SPA sin framework, la navegación es un ciclo explícito de *desmontar → limpiar contenedor → montar*: el *composition root* posee la referencia a `vistaActual` y exige que toda vista devuelva `{ destroy() }`, asegurando simetría perfecta entre los recursos adquiridos al entrar (`subscribe`, `AbortController`) y los liberados al salir.
-
-#### Glosario del tema
-
-- **Composition root:** Punto único de entrada (`crearAplicacion`) donde se instancian e inyectan todas las dependencias de la aplicación.
-- **Ciclo de vida de vista (`destroy()`):** Contrato de limpieza que toda vista expone para cancelar peticiones en curso, desuscribirse del store y liberar listeners antes de desmontarse.
-- **Gestión de foco en SPA:** Movimiento explícito del foco al `<h1>` de la nueva vista (`tabIndex = -1`) para que usuarios de teclado y lectores de pantalla sepan que la pantalla cambió.
+- **XSS (Cross-Site Scripting):** Vulnerabilidad que permite inyectar y ejecutar JavaScript arbitrario en el contexto de seguridad de la aplicación víctima.
+- **Allowlist de protocolo:** Validación que acepta únicamente esquemas explícitamente permitidos (como `https:`) y rechaza todo lo demás (`javascript:`, `data:`, `vbscript:`).
+- **CSP (Content Security Policy):** Cabecera HTTP de defensa en profundidad que restringe desde qué orígenes puede cargarse o ejecutarse código en la página.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    ROUTER["URL y router"] --> VIEW["vista activa"] --> ACTION["acción del usuario"] --> API["caso de uso / API"] --> STORE["store inmutable"] --> VIEW
+    INPUT["URL / API / storage"] --> VALIDATE["validar estructura"]
+    VALIDATE --> TEXT["textContent para texto"]
+    VALIDATE --> URL["allowlist para URL"]
+    VALIDATE --> HTML["sanitizador mantenido si se permite HTML"]
+    CSP["CSP / Trusted Types"] -. "defensa adicional" .-> TEXT
 ```
 
-1. **Enrutamiento y ciclo de vida de la vista:** El `router` interpreta la URL, ejecuta `destroy()` sobre la vista anterior (limpiando listeners, suscripciones y `AbortController`) y monta la nueva vista activa en el contenedor.
-2. **Flujo de acción hacia el backend y el store:** Una interacción del usuario dispara un caso de uso o llamada a la API; con la respuesta, se actualiza el store inmutable en un solo punto.
-3. **Cierre reactivo del ciclo:** El store notifica a la vista activa, que vuelve a renderizar el estado actualizado cerrando un bucle unidireccional predecible sin dependencias de frameworks.
+1. **Validación en la frontera de entrada:** Todo dato externo (parámetros de URL, respuestas de API o `localStorage`) se valida estructuralmente antes de tocar el DOM.
+2. **Elección segura del *sink* según el tipo de dato:** El texto plano se asigna con `textContent` (nunca se interpreta como HTML), las URLs se filtran por *allowlist* de protocolos (`https:`, `http:`) tras normalizarlas con `new URL(...)` para bloquear `javascript:`, y si se requiere HTML enriquecido pasa por un sanitizador mantenido.
+3. **Defensa en profundidad en el navegador:** Cabeceras `CSP` estrictas y `Trusted Types` actúan como red de seguridad adicional bloqueando ejecuciones no autorizadas incluso si se escapara un descuido en el código.
 
 </details>
 
@@ -414,132 +50,363 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m11` · Archivo/entorno `src/index.js` · Estado previo: arrancas limpio en `~/labs/javascript/m11` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-seguridad-browser`.
+
+```javascript
+const title = document.createElement('h2');
+title.textContent = product.name;
+card.replaceChildren(title);
+```
+
 ```bash
-mkdir ejemplo-spa-completa
-cd ejemplo-spa-completa
+mkdir ejemplo-seguridad-browser
+cd ejemplo-seguridad-browser
 npm init -y
-npm install -D vite
-npm pkg set scripts.dev="vite" scripts.build="vite build" scripts.preview="vite preview"
-mkdir -p src/router src/estado src/api src/vistas public/api
-cp ../ejemplo-history-router/src/router.js src/router/router.js
-cp ../ejemplo-store/src/store.js src/estado/store.js
-cp ../ejemplo-api-client/src/cargar.js src/api/cargar.js
-cp ../ejemplo-api-client/src/parsear-guia.js src/api/parsear-guia.js
-```
-
-```json
-[
-  { "numero": "RF-101", "estado": "EN_RUTA" },
-  { "numero": "RF-102", "estado": "ENTREGADA" }
-]
-```
-
-```html
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <title>SPA de guías</title>
-  </head>
-  <body>
-    <nav>
-      <a href="/" data-link>Inicio</a>
-      <a href="/guias" data-link>Guías</a>
-      <a href="/no-existe" data-link>Ruta rota</a>
-    </nav>
-    <main id="app"></main>
-    <script type="module" src="/src/main.js"></script>
-  </body>
-</html>
+npm install -D vitest
+mkdir src test
 ```
 
 ```js
-function crearTitulo(raiz, texto) {
-  const titulo = document.createElement("h1");
-  titulo.textContent = texto;
-  titulo.tabIndex = -1;
-  raiz.append(titulo);
-  titulo.focus();
+function urlHttps(valor, base = location.origin) {
+  const url = new URL(valor, base);
+  if (url.protocol !== "https:") throw new TypeError("Solo se permiten enlaces HTTPS");
+  return url.href;
 }
 
-export function crearVistaInicio(raiz) {
-  crearTitulo(raiz, "Seguimiento de guías");
-  return { destroy() {} };
-}
+export function renderSeguimiento(raiz, entrada) {
+  if (typeof entrada !== "object" || entrada === null) {
+    throw new TypeError("Seguimiento inválido");
+  }
+  const { publicCode, status, helpUrl } = entrada;
+  if (![publicCode, status, helpUrl].every((valor) => typeof valor === "string")) {
+    throw new TypeError("Campos de seguimiento inválidos");
+  }
 
-export function crearVistaGuias(raiz, { store, cliente }) {
-  crearTitulo(raiz, "Guías");
-  const contenido = document.createElement("div");
-  contenido.setAttribute("aria-live", "polite");
-  raiz.append(contenido);
-
-  const pintar = ({ remoto }) => {
-    if (remoto.tipo === "loading") contenido.textContent = "Cargando…";
-    if (remoto.tipo === "error") contenido.textContent = remoto.mensaje;
-    if (remoto.tipo === "success") {
-      const lista = document.createElement("ul");
-      for (const guia of remoto.guias) {
-        const item = document.createElement("li");
-        item.textContent = `${guia.numero}: ${guia.estado}`;
-        lista.append(item);
-      }
-      contenido.replaceChildren(lista);
-    }
-  };
-
-  const desuscribir = store.subscribe(pintar);
-  const controlador = new AbortController();
-  cliente.cargarGuias(store, { signal: controlador.signal });
-  // destroy deja de escuchar el store y cancela la petición en curso.
-  return { destroy() { controlador.abort(); desuscribir(); } };
-}
-
-export function crearVista404(raiz) {
-  crearTitulo(raiz, "Página no encontrada");
-  return { destroy() {} };
+  const titulo = document.createElement("h2");
+  // textContent conserva el payload como texto literal.
+  titulo.textContent = publicCode;
+  const enlace = document.createElement("a");
+  enlace.textContent = `Ayuda para ${status}`;
+  enlace.href = urlHttps(helpUrl);
+  raiz.replaceChildren(titulo, enlace);
 }
 ```
 
-```js
-import { crearRouter } from "./router/router.js";
-import { crearStore } from "./estado/store.js";
-import { crearVistaGuias, crearVistaInicio, crearVista404 } from "./vistas/index.js";
-
-export function crearAplicacion(raiz, dependencias) {
-  const store = crearStore({ remoto: { tipo: "idle" }, filtro: "TODAS" });
-  let vistaActual = { destroy() {} };
-
-  const renderizar = (ruta) => {
-    // El ciclo de vida anterior termina antes de montar el siguiente.
-    vistaActual.destroy();
-    raiz.replaceChildren();
-    if (ruta.vista === "inicio") vistaActual = crearVistaInicio(raiz);
-    else if (ruta.vista === "guias") {
-      vistaActual = crearVistaGuias(raiz, { store, cliente: dependencias.cliente });
-    } else vistaActual = crearVista404(raiz);
-  };
-
-  const router = crearRouter({ renderizar });
-  router.iniciar();
-  return { destroy() { vistaActual.destroy(); router.destroy(); } };
-}
+```bash
+npm test -- src/seguridad/render-seguimiento.test.js
 ```
 
-> **Trampa común:** Llamar a `cliente.cargarGuias(store, ...)` antes de suscribir la vista al store (`store.subscribe(pintar)`): la transición síncrona `{ tipo: "loading" }` ocurre antes de registrar `pintar`, por lo que el usuario nunca ve el indicador `"Cargando…"`.
+> **Trampa común:** Validar una URL con `valor.startsWith("https://")` o bloquear solo `"javascript:"` en vez de parsearla con `new URL()`: espacios iniciales, mayúsculas (`JaVaScRiPt:`) o caracteres de control eluden fácilmente comprobaciones ingenuas de cadenas.
 
-#### Ejercicio verificable 4
+#### Ejercicio verificable 1
 
-En `crearVistaGuias`, ¿qué dos recursos se liberan dentro de `destroy()` y qué problema ocurriría si olvidaras `controlador.abort()` al navegar rápidamente desde `/guias` hacia `/`?
+En `renderSeguimiento(raiz, entrada)`, ¿qué ocurre si `entrada.helpUrl` vale `"javascript:alert(1)"` o `"http://ejemplo.com/ayuda"`?
 
-**Respuesta esperada:** Se liberan la petición HTTP en curso (`controlador.abort()`) y la suscripción al store (`desuscribir()`); sin `controlador.abort()`, la petición seguiría descargando datos innecesarios y al completarse actualizaría el store en segundo plano pese a haber abandonado la vista.
+**Respuesta esperada:** `urlHttps` parsea el valor con `new URL(valor, base)` y, al comprobar que `url.protocol !== "https:"`, lanza inmediatamente un `TypeError("Solo se permiten enlaces HTTPS")` antes de modificar el DOM con `raiz.replaceChildren(...)`.
 
 </details>
 
-#### Comprueba lo construido
+### Tema 2: Memoria administrada no significa memoria infinita · Avanzado · 40 min
 
-Verifica en el navegador que navegar entre rutas crea una vista nueva y desmonta la anterior limpiando todos sus listeners (`destroy()`), evitando fugas de memoria al alternar rutas repetidamente:
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Explicar el modelo de *reachability* del recolector de basura de V8 y por qué un objeto DOM desconectado sigue ocupando memoria si un listener global lo retiene.
+- Diseñar parejas simétricas de montaje y desmontaje (`mountSearch` → `unmount`) usando `AbortController` para retirar listeners y `unsubscribe()` para liberar suscripciones.
+- Confirmar la ausencia de fugas comparando snapshots del heap en DevTools tras ciclos repetidos de montar y desmontar.
+
+> **Problema real:** Una SPA abierta durante toda una jornada laboral consume cientos de megabytes extra tras unas pocas horas porque cada visita a la vista de búsqueda registra un `window.addEventListener("keydown", ...)` que captura `root` en su closure y nunca se elimina al cambiar de ruta.
+
+> **Modelo mental:** El recolector de basura (GC) de V8 marca todo objeto alcanzable desde raíces globales (`window`, pila activa, temporizadores, listeners registrados): mientras `window` conserve una referencia a `onKeydown` y ese closure capture `root`, ni la vista ni su subárbol DOM pueden liberarse aunque ya se hayan quitado del documento; llamar a `controller.abort()` y `unsubscribe()` corta esos bordes del grafo de retención.
+
+#### Glosario del tema
+
+- **Reachability (alcanzabilidad):** Criterio del GC según el cual un objeto permanece en memoria mientras exista al menos un camino de referencias desde una raíz global hasta él.
+- **Detached DOM node:** Nodo eliminado del árbol visible del documento que sigue retenido en memoria por una referencia JavaScript (como un closure o listener).
+- **Retenedor (*retainer*):** Objeto o registro (por ejemplo `window` o un `Set` de suscriptores) que impide que el GC libere otro objeto.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    ROOT["window: raíz"] --> LISTENER["listener"] --> CLOSURE["closure"] --> VIEW["vista removida"]
+    UNMOUNT["unmount"] --> ABORT["abort / disconnect / unsubscribe"] -. "rompe retención" .-> LISTENER
+```
+
+1. **Cadena de retención desde una raíz global:** Aunque elimines el elemento visual del DOM, si `window` mantiene registrado un `listener` cuyo `closure` captura la vista o su contenedor `root`, el recolector de basura (GC) ve el objeto como alcanzable y jamás libera esa memoria.
+2. **Corte explícito en `unmount`:** Al desmontar la vista, ejecutas `abort()` (con `AbortController`), `disconnect()` (para `ResizeObserver`/`IntersectionObserver`) o `unsubscribe()` en tu store.
+3. **Efecto en el Garbage Collector:** Al romper el enlace entre `window` y el listener, la vista y su closure dejan de ser alcanzables desde ninguna raíz y V8 reclama su memoria en el siguiente ciclo de GC.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m11` · Archivo/entorno terminal en `~/labs/javascript/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m11` · Ejecución: `mkdir ejemplo-lifecycle`.
+
 
 ```bash
-npm run build
-npm test
+mkdir ejemplo-lifecycle
+cd ejemplo-lifecycle
+npm init -y
+npm install -D vitest
+mkdir src test
 ```
+
+```javascript
+export function mountSearch(root, store, render) {
+  const controller = new AbortController();
+  const onKeydown = (event) => {
+    if (event.key === "/") root.querySelector("input")?.focus();
+  };
+  window.addEventListener("keydown", onKeydown, { signal: controller.signal });
+  const unsubscribe = store.subscribe(render);
+
+  return function unmount() {
+    // Rompe listener y suscripción que mantienen alcanzable esta vista.
+    controller.abort();
+    unsubscribe();
+    root.replaceChildren();
+  };
+}
+```
+
+```bash
+npm test -- src/lifecycle/mount-search.test.js
+npm run dev
+```
+
+> **Trampa común:** Pasar una función anónima nueva a `removeEventListener` (que nunca coincide con la referencia original) u olvidar que `root.replaceChildren()` por sí solo no elimina listeners adjuntos a `window` ni suscripciones del `store`.
+
+#### Ejercicio verificable 2
+
+En `mountSearch(root, store, render)`, si eliminas `controller.abort()` de `unmount()` pero mantienes `root.replaceChildren()`, ¿por qué sigue existiendo una fuga de memoria y qué ocurre cuando el usuario pulsa la tecla `/` después de desmontar la vista?
+
+**Respuesta esperada:** `window` mantiene vivo el listener `onKeydown`, cuyo closure retiene la referencia a `root` impidiendo que el GC la libere; además, cada pulsación de `/` sigue ejecutando `onKeydown` innecesariamente (acumulando una ejecución extra por cada vez que la vista se montó).
+
+</details>
+
+### Tema 3: Errores útiles sin convertir usuarios en sensores involuntarios · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Distinguir fallos operacionales recuperables (red caída, timeout) de defectos de programación y propagar contexto usando `new Error(..., { cause })`.
+- Filtrar eventos de telemetría con una *allowlist* estricta (`camposPermitidos`) para correlacionar incidentes con `traceId` sin filtrar PII, tokens ni cuerpos HTTP.
+- Evitar bucles infinitos de reporte usando una guardia de reentrada (`reportando`) y absorción silenciosa de errores dentro del propio reporter.
+
+> **Problema real:** Un fallo en el endpoint de telemetría dispara un error no capturado que vuelve a invocar al reporter de errores en bucle infinito saturando la red del cliente, mientras los logs enviados incluyen el objeto `headers` completo con el token `Authorization` y la dirección del destinatario.
+
+> **Modelo mental:** La observabilidad en producción sigue dos reglas de aislamiento: primero, construir el payload por *allowlist* explícita (`camposPermitidos`) para que ningún campo sensible nuevo se filtre por accidente; segundo, tratar el canal de telemetría como *best-effort* (`keepalive: true`, guardia `reportando` y `catch` que devuelve `undefined`) para que un fallo al reportar jamás rompa la recuperación de la UI.
+
+#### Glosario del tema
+
+- **Fallo operacional:** Error esperado en tiempo de ejecución (caída de red, HTTP 503, disco lleno) que la aplicación debe manejar y mostrar con recuperación clara.
+- **Allowlist de telemetría:** Lista cerrada de campos no sensibles permitidos en el evento enviado, descartando cualquier otra propiedad por defecto.
+- **`keepalive: true`:** Opción de `fetch` que permite completar una petición corta de telemetría incluso si el usuario cierra o abandona la pestaña en ese instante.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    FAILURE["fallo"] --> RECOVER{"¿la capa puede recuperar?"}
+    RECOVER -->|"sí"| STATE["estado explícito + reintento controlado"]
+    RECOVER -->|"no"| CAUSE["propagar con cause"] --> BOUNDARY["frontera UI"] --> EVENT["evento mínimo correlacionado"]
+```
+
+1. **Evaluación local de recuperación:** Ante un fallo, la primera decisión es si la capa actual puede recuperarse por sí misma (por ejemplo con un estado explícito de error en UI y un reintento controlado con límite).
+2. **Propagación con contexto (`cause`):** Si esa capa no puede resolver el fallo, vuelve a lanzar un error de dominio preservando el error original en `{ cause }` hasta llegar a la frontera de UI.
+3. **Telemetría mínima y segura:** La frontera muestra un mensaje útil al usuario y emite un evento correlacionado construido con *allowlist* de campos (sin filtrar tokens ni cabeceras) y aislado para que un fallo del reporter nunca dispare un bucle infinito.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m11` · Archivo/entorno terminal en `~/labs/javascript/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m11` · Ejecución: `mkdir ejemplo-errores-privacidad`.
+
+
+```bash
+mkdir ejemplo-errores-privacidad
+cd ejemplo-errores-privacidad
+npm init -y
+npm install -D vitest
+mkdir src test
+```
+
+```javascript
+const camposPermitidos = ["tipo", "version", "rutaLogica", "traceId", "duracionMs"];
+let reportando = false;
+
+export async function reportarError(datos, enviar = fetch) {
+  if (reportando) return; // Evita un bucle si la propia telemetría falla.
+  reportando = true;
+  try {
+    const evento = Object.fromEntries(
+      camposPermitidos.flatMap((campo) => campo in datos ? [[campo, datos[campo]]] : []),
+    );
+    await enviar("/telemetria/errores", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(evento),
+      keepalive: true,
+    });
+    return evento;
+  } catch {
+    return undefined; // La observabilidad no debe romper la recuperación de UI.
+  } finally {
+    reportando = false;
+  }
+}
+```
+
+```bash
+npm test -- src/observabilidad/reportar-error.test.js
+```
+
+> **Trampa común:** Usar una *denylist* (intentar borrar `password` o `token` de un objeto grande antes de enviarlo) en lugar de una *allowlist*: en cuanto el dominio añade un campo nuevo como `direccionEntrega` o `telefono`, la *denylist* lo filtra automáticamente a los logs de terceros.
+
+#### Ejercicio verificable 3
+
+En `reportarError(datos, enviar = fetch)`, si alguien pasa `{ tipo: "HTTP_500", traceId: "tr-9", token: "secret-123", direccion: "Calle 10" }` y `enviar` rechaza la promesa con un error de red, ¿qué campos intenta enviar y qué devuelve finalmente la función?
+
+**Respuesta esperada:** Solo construye y envía `{ tipo: "HTTP_500", traceId: "tr-9" }` (descartando `token` y `direccion` por no estar en `camposPermitidos`), captura el rechazo en `catch`, devuelve `undefined` sin propagar el error y restablece `reportando = false` en `finally`.
+
+</details>
+
+### Tema 4: Compatibilidad, idioma y tiempo son requisitos de datos · Avanzado · 40 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+
+Al finalizar este tema podrás:
+
+- Aplicar detección de capacidades (`"IntersectionObserver" in globalThis`) y mejora progresiva ofreciendo un fallback funcional cuando una API moderna no está presente.
+- Formatear monedas e instantes UTC según `locale` y `timeZone` explícitos con `Intl.NumberFormat` e `Intl.DateTimeFormat` sin alterar el dato original.
+- Explicar por qué moneda, zona horaria, segmentación Unicode y `prefers-reduced-motion` forman parte de los requisitos de datos y compatibilidad.
+
+> **Problema real:** Una aplicación concatena `"$" + entrega.costo` y llama a `new Date(iso).toLocaleString()` sin `timeZone`: un usuario en Estados Unidos ve pesos colombianos con signo `$` pareciendo dólares, y un operador que viaja de zona horaria ve horas de entrega desplazadas respecto a la ciudad de destino.
+
+> **Modelo mental:** Los datos del dominio almacenan valores canónicos independientes de la presentación (instante UTC ISO-8601, monto numérico + código ISO de moneda); la capa de presentación usa la API `Intl` (respaldada por tablas ICU del motor) para proyectar esos mismos datos según `{ locale, timeZone }`, mientras que la detección de capacidades (`in globalThis`) verifica la existencia real de la API en vez de adivinar por *user-agent*.
+
+#### Glosario del tema
+
+- **Feature detection:** Comprobación directa en tiempo de ejecución de si una API existe (`"IntersectionObserver" in globalThis`) antes de utilizarla.
+- **API `Intl`:** Conjunto estándar de internacionalización en JavaScript (`NumberFormat`, `DateTimeFormat`, `Collator`, `Segmenter`) basado en reglas lingüísticas y regionales.
+- **Instante UTC frente a fecha civil:** Un instante identifica un punto único en la línea temporal global; una fecha civil expresa día y hora local de calendario que requiere una zona horaria IANA para interpretarse sin ambigüedad.
+
+#### LA ANALOGÍA
+**Conceptos clave:** feature detection, progressive enhancement, polyfill, transpilation, browserslist, capability, locale, Intl, Unicode, zona horaria, instante, fecha civil, accesibilidad y reduced motion.
+
+Detecta capacidades, no nombres de navegador. `if ('IntersectionObserver' in window)` expresa la dependencia; analizar user-agent es frágil. Diseña una función básica que opere con HTML y navegación normal y mejora cuando JavaScript o una API está disponible. Un polyfill implementa una API ausente; transpilar cambia sintaxis. Ninguno corrige APIs ni comportamientos que no se incluyeron deliberadamente.
+
+No construyas moneda concatenando símbolos ni fechas separando strings. Locale define convenciones; moneda y zona horaria son datos distintos y obligatorios. Un instante UTC representa un punto temporal; “9:00 del 3 de marzo en Bogotá” es fecha civil más zona. Horarios de verano producen horas repetidas o inexistentes. Conserva instantes para eventos ocurridos y modela zona/regla para eventos futuros.
+
+Unicode significa que longitud de código no siempre equivale a caracteres percibidos. No cortes nombres con `slice(0, 10)` asumiendo diez glifos. Usa `Intl.Segmenter` cuando la experiencia lo requiera. Ordenar texto con `<` tampoco sigue reglas lingüísticas; usa `Intl.Collator`.
+
+La compatibilidad incluye preferencias y dispositivos: teclado, lectores, contraste, `prefers-reduced-motion`, touch y conexiones lentas. Presupuesto de bundle y carga progresiva son parte funcional para quien no puede descargar varios megabytes.
+
+**Analogía:** traducir solo etiquetas es como cambiar los letreros de una estación sin adaptar horarios, moneda, orden alfabético ni accesos.
+
+**¿Por qué es importante?** porque supuestos locales producen precios engañosos, fechas desplazadas y funciones inaccesibles aunque el código “pase” en la máquina del equipo.
+
+**Casos de uso reales:** catálogo multimoneda, agenda internacional, navegador sin observer, usuario con movimiento reducido, nombres Unicode y conexión móvil lenta.
+
+**Diagrama:**
+
+```mermaid
+flowchart LR
+    BASE["HTML funcional"] --> DETECT["detectar capacidad"] --> ENHANCE["mejora opcional"]
+    DATA["instante + zona / cantidad + moneda / texto + locale"] --> INTL["Intl"] --> PRESENT["presentación local"]
+```
+
+#### CÓMO FUNCIONA
+
+1. **Mejora progresiva desde HTML funcional:** Construyes una base que funciona con HTML estándar, aplicas *feature detection* para comprobar si el navegador soporta una API avanzada y solo entonces activas la mejora opcional sin romper entornos más limitados.
+2. **Datos canónicos separados de la presentación:** Guardas siempre valores neutros en dominio (instante UTC ISO-8601 + zona horaria, monto numérico + código ISO de moneda, texto + `locale`) en lugar de cadenas preformateadas.
+3. **Proyección local con `Intl`:** La capa de presentación pasa esos datos por `Intl.DateTimeFormat` e `Intl.NumberFormat` con `locale` y `timeZone` explícitos para mostrar fechas, horas y monedas correctas para cada usuario.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m11` · Archivo/entorno terminal en `~/labs/javascript/m11` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m11` · Ejecución: `mkdir ejemplo-locale-time`.
+
+
+```bash
+mkdir ejemplo-locale-time
+cd ejemplo-locale-time
+npm init -y
+mkdir src
+```
+
+```javascript
+export function formatearSeguimiento(entrega, { locale, timeZone }) {
+  const costo = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: entrega.moneda,
+  }).format(entrega.costo);
+  const actualizado = new Intl.DateTimeFormat(locale, {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone,
+  }).format(new Date(entrega.actualizadoEn));
+  return { costo, actualizado };
+}
+
+export function observarConFallback(elemento, alVisible) {
+  if (!("IntersectionObserver" in globalThis)) {
+    alVisible(); // La función base permanece disponible sin mejora moderna.
+    return () => {};
+  }
+  const observer = new IntersectionObserver(([entrada]) => {
+    if (entrada.isIntersecting) alVisible();
+  });
+  observer.observe(elemento);
+  return () => observer.disconnect();
+}
+```
+
+```bash
+npm test -- src/i18n/formatear-seguimiento.test.js
+```
+
+> **Trampa común:** Omitir `timeZone` en `Intl.DateTimeFormat` asumiendo que todos los usuarios y servidores de CI comparten la misma zona horaria: el test pasa en la máquina local pero falla en CI (que suele correr en UTC) o muestra fechas del día anterior a usuarios en otras regiones.
+
+#### Ejercicio verificable 4
+
+En `observarConFallback(elemento, alVisible)`, ¿qué sucede cuando se ejecuta en un entorno antiguo o de pruebas donde `IntersectionObserver` no existe en `globalThis`?
+
+**Respuesta esperada:** La comprobación `!("IntersectionObserver" in globalThis)` entra en la rama de fallback, invoca `alVisible()` de inmediato para que la funcionalidad base siga disponible y devuelve una función de limpieza vacía `() => {}` preservando el mismo contrato de retorno.
+
+</details>
+
+#### Endurecimiento de la SPA y verificación ECMAScript moderna
+
+1. **Fechas y APIs modernas:** usa `Intl.DateTimeFormat` con zona explícita o `Temporal` (con polyfill donde el entorno aún no lo soporte nativamente) evitando mutar objetos `Date`.
+2. **Endurecimiento de SPA:** valida con pruebas automatizadas que toda entrada de usuario se inserta con `textContent` (nunca `innerHTML` sin sanitizar), que el router aborta peticiones pendientes al cambiar de vista y que `localStorage` solo guarda preferencias no sensibles:
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+3. **Ampliación recomendada:** agrega una política CSP sin `'unsafe-inline'` y mide la ausencia de fugas de listeners tras 20 cambios de ruta consecutivos.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *SPA endurecida con threat model, CSP, render seguro, auditoría de dependencias, prueba de memoria, telemetría de errores, compatibilidad e internacionalización verificadas* en `~/labs/javascript/m11`. En el [Módulo 12: JavaScript Master](/curso/javascript/12) tomarás exactamente esta base para construir **JavaScript Master: TypeScript, WASM y cómputo emergente**.

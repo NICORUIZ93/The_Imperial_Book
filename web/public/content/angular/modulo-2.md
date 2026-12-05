@@ -1,6 +1,8 @@
 # Módulo 2: Signals — el nuevo modelo de reactividad
 
 
+> **De dónde venimos:** En el [Módulo 1: Componentes](/curso/angular/1) cerraste *Componente reutilizable (tarjeta/lista) parametrizado con inputs y outputs*. Ahora abres `~/labs/angular/m2` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Signals — el nuevo modelo de reactividad**.
+
 ## Aprende construyendo
 
 Cada tema verifica su garantía con espías reales contando invocaciones: memoización real de `computed()`, detección real de mutación in-place vs referencia nueva, los puentes oficiales `toSignal`/`toObservable`, y la precisión real del grafo de dependencias que hace viable eliminar Zone.js.
@@ -59,6 +61,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno `src/app/estado-pedido.ts` · Estado previo: arrancas limpio en `~/labs/angular/m2` tras completar la preparación inicial del capítulo · Ejecución: `mkdir demo-signals`.
+
 
 ```ts
 const contador = signal(0);
@@ -176,6 +181,9 @@ Un signal detecta cambio por referencia, no por contenido: si llamas a un métod
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno `src/app/lista-paquetes.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m2` · Ejecución: `mkdir -p src/app`.
+
 ```
 ┌── tareas().push(x) ────────┐   MISMA referencia de array
 └──────────────────────────────┘   → Angular NO detecta cambio (0 notificaciones)
@@ -320,6 +328,9 @@ Usa un signal para estado síncrono simple que se lee directamente; usa un Obser
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno `src/app/estado-conexion.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m2` · Ejecución: `mkdir -p src/app`.
+
+
 ```ts
 // Signal: estado síncrono simple, leído directamente
 const seleccionado = signal<Tarea | null>(null);
@@ -438,6 +449,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno `Zone.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m2` · Ejecución: `mkdir -p src/app`.
+
 ```
 ┌── Con Zone.js (historico) ─────────┐  cualquier evento/timer/peticion
 │   revisa TODA la aplicacion         │  → revision de fuerza bruta
@@ -571,6 +585,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno terminal en `~/labs/angular/m2` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/angular/m2` · Ejecución: `ng new ejemplo`.
+
+
 ```bash
 ng new ejemplo
 cd ejemplo
@@ -670,6 +687,9 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m2` · Archivo/entorno `src/app/conductor-panel.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/angular/m2` · Ejecución: `ng new ejemplo`.
+
+
 ```bash
 ng new ejemplo
 cd ejemplo
@@ -732,3 +752,5 @@ Cancela automáticamente la petición anterior en curso de `'c-1'` antes de inic
 **Respuesta esperada:** Cancela la petición anterior en curso
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Componente con estado derivado completamente con signals, computed, linkedSignal y resource(), sin RxJS* en `~/labs/angular/m2`. En el [Módulo 3: DI](/curso/angular/3) tomarás exactamente esta base para construir **Servicios e inyección de dependencias**.

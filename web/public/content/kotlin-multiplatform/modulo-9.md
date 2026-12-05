@@ -1,10 +1,12 @@
-# Módulo 9: KMP en producción — fronteras, compatibilidad y observabilidad
+# Módulo 9: KMP Master: Native, Swift Export y publicación
 
-La app integradora demuestra que el código común compila y funciona. Un producto multiplataforma añade otra responsabilidad: una decisión en `commonMain` se convierte en API para equipos, compiladores y runtimes diferentes. Este módulo enseña a compartir solo lo estable, mantener la frontera consumible y actualizar Android/iOS sin obligarlos a desplegar simultáneamente.
+
+> **De dónde venimos:** En el [Módulo 8: Producción KMP](/curso/kotlin-multiplatform/8) cerraste *SDK compartido con superficie estable, cancelación/recursos probados, gates de API y schemas, artefactos versionados, telemetría simbolizada y estrategia de release compatible para Android/iOS*. Ahora abres `~/labs/kotlin-multiplatform/m9` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **KMP Master: Native, Swift Export y publicación**.
 
 ## Aprende construyendo
 
-### Tema 1: La mejor frontera compartida es deliberadamente pequeña · Avanzado · 45 min
+
+### Tema 1: Kotlin/Native · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -12,33 +14,19 @@ La app integradora demuestra que el código común compila y funciona. Un produc
 #### Objetivos
 Al finalizar este tema podrás:
 
-- Diseñar una fachada pública mínima (`TaskClient` y `TaskResult`) en `commonMain` con visibilidad explícita (`public` / `internal`).
-- Evitar filtrar dependencias internas (`HttpClient` de Ktor, queries de SQLDelight o repositorios concretos) a los consumidores Android e iOS.
-- Envolver el consumo del cliente compartido en SwiftUI mediante un `ObservableObject` que respete el ciclo de vida y cancele la observación en `deinit`.
+- Configurar los targets Apple `iosArm64()` (dispositivo físico) e `iosSimulatorArm64()` (simulador en Apple Silicon) en `build.gradle.kts`.
+- Agrupar ambos frameworks generados por Kotlin/Native dentro de un único `XCFramework` mediante el DSL oficial de Gradle.
+- Compilar y verificar la salida `Shared.xcframework` en modo release con `./gradlew :shared:assembleSharedReleaseXCFramework`.
 
-> **Problema real:** Un módulo `shared` exporta directamente clases de Ktor y entidades generadas por SQLDelight en su API pública. Cuando el equipo actualiza Ktor o refactoriza una tabla local, rompe la compilación de decenas de pantallas en `iosApp` y `androidApp`, convirtiendo cualquier cambio interno en un *breaking change* que requiere coordinar a ambos equipos.
+> **Problema real:** Un equipo entrega a los desarrolladores iOS únicamente el `Shared.framework` compilado para `iosSimulatorArm64`. La app funciona en el simulador de Mac, pero al archivar para TestFlight o ejecutar en un iPhone físico el enlazador de Xcode falla por arquitectura incompatible porque falta el slice `iosArm64`.
 
-> **Modelo mental:** La frontera de `shared` debe comportarse como un SDK con superficie de ataque mínima: todo es `internal` por defecto y solo se expone una fachada deliberadamente pequeña (`TaskClient`) con tipos de resultado cerrados (`TaskResult`). Así, Android e iOS dependen de un contrato estable y las implementaciones internas (Ktor, SQLDelight, reintentos) pueden evolucionar libremente sin romper consumidores.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    Android[androidApp] --> Facade[TaskClient facade minima]
-    IOS[iosApp Swift] --> Facade
-    Facade --> Repo[TareaRepositoryImpl internal]
-    Facade -.nunca expone.-> Ktor[HttpClient interno]
-    Facade -.nunca expone.-> SQL[SQLDelight interno]
-```
-
-1. **Punto único de entrada con `TaskClient`:** Tanto `androidApp` como `iosApp` se comunican únicamente con la fachada pública mínima `TaskClient`, que devuelve tipos cerrados de dominio como `TaskResult`.
-2. **Encapsulación con visibilidad `internal`:** `TareaRepositoryImpl` queda marcado `internal`, actuando como puente privado entre la fachada y las dependencias técnicas del módulo `shared`.
-3. **Aislamiento frente a cambios de infraestructura:** Como ni `HttpClient` (Ktor) ni SQLDelight aparecen en firmas públicas, puedes actualizar versiones o cambiar tablas locales sin romper la compilación de las pantallas Android ni Swift.
+> **Modelo mental:** Cada target de Kotlin/Native compila a código máquina LLVM para una combinación específica de arquitectura y plataforma (`iosArm64` para iPhone físico y `iosSimulatorArm64` para simulador Apple Silicon). Un `XCFramework` es el contenedor oficial de Apple que empaqueta todos esos slices juntos con un `Info.plist` maestro para que Xcode seleccione automáticamente el binario correcto según el destino de compilación.
 
 #### Glosario del tema
 
-- **Fachada (*Facade*):** Interfaz pública reducida (como `TaskClient`) que encapsula múltiples repositorios y detalles de infraestructura detrás de operaciones orientadas al consumidor.
-- **Superficie de API pública:** Conjunto total de clases, funciones y tipos visibles fuera del módulo `shared`; cuanto menor es, menor es el costo de mantener compatibilidad entre plataformas.
-- **Resultado modelado (`TaskResult`):** `sealed interface` que expresa explícitamente éxito y fallos de negocio (`Found`, `NotFound`, `Unauthorized`, `Unavailable`) sin filtrar excepciones internas de red o base de datos.
+- **`XCFramework`:** Formato de distribución de Apple que agrupa múltiples frameworks binarios compilados para distintas arquitecturas y plataformas (dispositivo y simulador) en un solo paquete.
+- **`iosArm64`:** Target de Kotlin/Native que genera código máquina ARM64 para dispositivos físicos iPhone y iPad.
+- **`iosSimulatorArm64`:** Target de Kotlin/Native que genera código máquina ARM64 específico para el simulador de iOS en Macs con Apple Silicon.
 
 </details>
 
@@ -46,57 +34,38 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```swift
-final class TaskScreenModel: ObservableObject {
-    private var observation: Cancellable?
 
-    func start(client: SharedTaskClient) {
-        observation = client.observe { [weak self] value, error in
-            guard let self else { return }
-            self.apply(value, error)
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `build.gradle.kts` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m9` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :shared:assembleSharedReleaseXCFramework`.
+
+```kotlin
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+
+kotlin {
+    val xcf = XCFramework()
+    listOf(iosArm64(), iosSimulatorArm64()).forEach {
+        it.binaries.framework {
+            baseName = "Shared"
+            xcf.add(this)
         }
     }
-
-    deinit { observation?.cancel() }
-}
-```
-
-```text
-Android UI -> adapter Kotlin --\
-                              facade shared -> dominio/repositorios
-iOS SwiftUI -> wrapper Swift --/        |
-                          interfaces de plataforma (clock, secure store)
-cancelación/lifecycle deben cruzar en ambas direcciones
-```
-
-```kotlin
-public interface TaskClient {
-    public suspend fun task(id: TaskId): TaskResult
-    public fun observeTasks(): Flow<List<TaskSummary>>
-}
-
-public sealed interface TaskResult {
-    public data class Found(val task: Task) : TaskResult
-    public data object NotFound : TaskResult
-    public data object Unauthorized : TaskResult
-    public data class Unavailable(val retryable: Boolean) : TaskResult
 }
 ```
 
 ```bash
-./gradlew :shared:allTests
+./gradlew :shared:assembleSharedReleaseXCFramework
+ls shared/build/XCFrameworks/release/Shared.xcframework
 ```
 
-> **Trampa común:** Dejar la visibilidad por defecto (`public` en Kotlin) en clases auxiliares de `data/` o repositorios internos. Sin `explicitApi()` ni `internal` disciplinado, tipos internos acaban en `Shared.h` y algún desarrollador de iOS termina importándolos directamente, congelando detalles que debían ser privados.
+> **Trampa común:** Olvidar registrar cada framework dentro de `xcf.add(this)` o usar distintos `baseName` entre `iosArm64` e `iosSimulatorArm64`. Si `baseName` difiere o falta un slice, la tarea `assembleSharedReleaseXCFramework` genera un paquete incompleto o falla al construir el `XCFramework`.
 
 #### Ejercicio verificable 1
-¿Por qué `TaskClient` expone `TaskResult` (`Found`, `NotFound`, `Unauthorized`, `Unavailable`) en lugar de devolver `Task` y propagar directamente excepciones de `HttpClient` o SQLDelight hacia `iosApp`?
+¿Por qué la configuración de `XCFramework()` itera sobre `listOf(iosArm64(), iosSimulatorArm64())` en lugar de declarar únicamente `iosArm64()`?
 
-**Respuesta esperada:** Porque modela los resultados esperables del contrato de forma explícita y desacoplada de Ktor y SQLDelight; así iOS y Android manejan cada escenario sin acoplarse a tipos internos de infraestructura ni sufrir crashes por excepciones no anotadas con `@Throws`.
+**Respuesta esperada:** Porque `iosArm64()` solo produce el binario para dispositivos físicos iPhone/iPad; incluir también `iosSimulatorArm64()` permite que el mismo `Shared.xcframework` funcione tanto en simuladores Apple Silicon durante el desarrollo como en dispositivos físicos en producción.
 
 </details>
 
-### Tema 2: Garbage collection no cierra sockets ni rompe ciclos externos · Avanzado · 45 min
+### Tema 2: Interop con C · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -104,32 +73,19 @@ public sealed interface TaskResult {
 #### Objetivos
 Al finalizar este tema podrás:
 
-- Explicar cómo se forma un ciclo de retención entre ARC (Swift) y el GC de Kotlin/Native cuando un closure captura fuertemente un `ViewModel`.
-- Implementar un handle cancelable (`TaskSubscription : AutoCloseable`) que cancele explícitamente su `Job` de coroutine al invocarse `close()`.
-- Distinguir la liberación de memoria administrada por GC del cierre explícito de recursos externos (sockets, drivers SQLite y suscripciones de `Flow`).
+- Declarar un archivo `.def` de `cinterop` y registrarlo en `compilations.getByName("main")` para generar bindings Kotlin hacia funciones C nativas.
+- Transferir un `ByteArray` de Kotlin hacia un puntero C (`char*`) de forma segura usando `usePinned` y `pinned.addressOf(0)`.
+- Verificar la llamada nativa ejecutando una prueba unitaria real en el target `iosSimulatorArm64Test`.
 
-> **Problema real:** Un usuario navega diez veces entre la lista de tareas y el detalle en iOS. Cada pantalla abre una suscripción a `observeTasks()` con un closure que captura `self` fuertemente y nunca cancela el `Job` en `deinit`. Aunque las pantallas ya salieron de navegación, los 10 `ViewModel` y sus 10 coleccionadores de `Flow` siguen vivos en memoria consumiendo CPU, batería y conexiones de red.
+> **Problema real:** Un desarrollador necesita invocar una librería criptográfica o de compresión en C desde Kotlin/Native y guarda el puntero devuelto por `pinned.addressOf(0)` en una propiedad de clase para reutilizarlo después de salir del bloque `usePinned`. Cuando el GC de Kotlin/Native mueve o libera el `ByteArray`, el código C lee memoria inválida y provoca un `EXC_BAD_ACCESS` (crash de segmentación) intermitente en iOS.
 
-> **Modelo mental:** El recolector de basura (GC) de Kotlin/Native y el conteo de referencias (ARC) de Swift son dos gestores de memoria distintos que no pueden deshacer por sí solos un ciclo cerrado entre mundos (`Swift ViewModel -> wrapper Kotlin -> closure Swift -> Swift ViewModel`). Además, el GC solo libera RAM, nunca cierra deterministamente un socket ni detiene un `Job` activo: hace falta capturar `[weak self]` y devolver un handle `AutoCloseable` (`TaskSubscription`) cuyo `close()` se invoque en el ciclo de vida de la vista.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart LR
-    SwiftVM[Swift ViewModel] -->|retiene| Wrapper[wrapper Kotlin]
-    Wrapper -->|retiene callback| Closure[closure Swift]
-    Closure -->|captura fuerte| SwiftVM
-    Close[subscription.close en deinit] -.rompe el ciclo.-> Wrapper
-```
-
-1. **Formación del ciclo entre dos gestores de memoria:** El `Swift ViewModel` (gestionado por ARC) retiene al wrapper Kotlin (gestionado por el GC de Kotlin/Native), que retiene el closure Swift de callback, y si ese closure captura `self` fuertemente cierra un bucle que ni ARC ni el GC pueden recolectar por separado.
-2. **Desacople con captura débil:** Declarar `[weak self]` en el closure evita que la referencia de vuelta incremente el conteo de retención del `ViewModel`, permitiendo que `deinit` pueda ejecutarse al cerrar la pantalla.
-3. **Cierre determinista en `deinit`:** Invocar `subscription.close()` en `deinit` cancela el `Job` de la coroutine en Kotlin y suelta el callback y cualquier socket abierto, rompiendo definitivamente la fuga de memoria.
+> **Modelo mental:** La memoria administrada por el GC de Kotlin/Native puede moverse o recolectarse; el código C espera direcciones de memoria fijas. `usePinned` inmoviliza temporalmente el `ByteArray` en memoria durante el alcance exacto de su lambda para que `addressOf(0)` sea un puntero válido; al cerrar la llave `}`, el pin se libera automáticamente y el puntero deja de ser seguro.
 
 #### Glosario del tema
 
-- **Ciclo de retención entre runtimes (ARC ↔ GC):** Referencia circular que cruza Swift y Kotlin/Native, impidiendo que ARC reduzca el contador a cero y manteniendo vivos ambos objetos indefinidamente.
-- **Handle cancelable (`TaskSubscription`):** Objeto liviano que envuelve el `Job` de una coroutine e implementa `AutoCloseable` para que el consumidor cancele la recolección de forma explícita y determinista.
-- **Captura débil (`[weak self]`):** Lista de captura en closures de Swift que evita incrementar el contador de referencias del `ViewModel`, permitiendo que `deinit` se ejecute al cerrar la pantalla.
+- **`cinterop`:** Herramienta de Kotlin/Native que lee archivos `.def` y cabeceras C/Objective-C para generar bindings invocables directamente desde Kotlin.
+- **`usePinned`:** Función de alcance en `kotlinx.cinterop` que fija un objeto en memoria (como un `ByteArray`) mientras dura el bloque y garantiza desanclarlo al finalizar.
+- **`@OptIn(ExperimentalForeignApi::class)`:** Opt-in obligatorio en Kotlin/Native que marca el código que interactúa directamente con punteros y APIs C sin garantías de seguridad de memoria del lenguaje.
 
 </details>
 
@@ -137,42 +93,70 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```text
-Swift ViewModel -> Kotlin client -> callback closure -> Swift ViewModel
-       ARC                GC                  captura fuerte
-cancel handle + weak capture + lifecycle -> romper ciclo
-GC Kotlin != close(driver/socket/native handle)
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m9` · Ejecución: `./gradlew :shared:iosSimulatorArm64Test`.
+
+```c
+package = com.academia.kmp.nativo
+---
+static int c_funcion_nativa(char* datos, int largo) {
+    int suma = 0;
+    for (int i = 0; i < largo; i++) suma += (unsigned char) datos[i];
+    return suma;
+}
 ```
 
 ```kotlin
-public class TaskSubscription internal constructor(
-    private val job: Job,
-) : AutoCloseable {
-    override fun close() = job.cancel()
+iosSimulatorArm64 {
+    compilations.getByName("main") {
+        val nativo by cinterops.creating
+    }
 }
+```
 
-public fun TaskClient.subscribe(
-    scope: CoroutineScope,
-    listener: (List<TaskSummary>) -> Unit,
-): TaskSubscription = TaskSubscription(
-    scope.launch { observeTasks().collect(listener) },
-)
+```kotlin
+package com.academia.kmp
+
+import com.academia.kmp.nativo.c_funcion_nativa
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+
+@OptIn(ExperimentalForeignApi::class)
+fun procesarBuffer(datos: ByteArray): Int =
+    datos.usePinned { pinned ->
+        c_funcion_nativa(pinned.addressOf(0), datos.size) // puntero válido SOLO dentro de este bloque
+    }
+```
+
+```kotlin
+package com.academia.kmp
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class BufferTest {
+    @Test
+    fun sumaLosBytesDelBuffer() {
+        assertEquals(6, procesarBuffer(byteArrayOf(1, 2, 3)))
+    }
+}
 ```
 
 ```bash
-./gradlew :shared:allTests
+./gradlew :shared:iosSimulatorArm64Test
 ```
 
-> **Trampa común:** Usar `[weak self]` en el closure de Swift pero olvidar invocar `subscription.close()` en `deinit` o `onDisappear`. Aunque el `ViewModel` se libere, el `Job` lanzado dentro del `CoroutineScope` compartido seguirá recolectando `observeTasks()` en segundo plano con un listener vacío, desperdiciando recursos.
+> **Trampa común:** Llamar a `pinned.addressOf(0)` sobre un `ByteArray` vacío (`datos.isEmpty()`). En Kotlin/Native, acceder al índice `0` de un arreglo vacío lanza `ArrayIndexOutOfBoundsException`; antes de llamar a C, maneja el caso vacío devolviendo `0` o pasando `null` si la función C lo admite.
 
 #### Ejercicio verificable 2
-¿Qué dos acciones coordinadas son necesarias en iOS al consumir `TaskClient.subscribe(...)` para garantizar tanto que el `ViewModel` se libere de memoria como que la coroutine en Kotlin deje de ejecutarse?
+En `procesarBuffer(datos: ByteArray)`, ¿por qué el comentario advierte que `pinned.addressOf(0)` es válido SOLO dentro del bloque `usePinned` y qué error ocurriría si se pasara `byteArrayOf()` (vacío)?
 
-**Respuesta esperada:** Primero, capturar `[weak self]` en el closure pasado como `listener` para evitar el ciclo de retención fuerte entre ARC y Kotlin/Native; segundo, invocar `subscription.close()` en el ciclo de vida (por ejemplo, `deinit`) para ejecutar `job.cancel()` y detener la recolección del `Flow`.
+**Respuesta esperada:** Porque al salir de `usePinned` el arreglo deja de estar fijado en memoria y el GC puede moverlo o liberarlo, invalidando el puntero en C; además, con un `ByteArray` vacío, `pinned.addressOf(0)` intenta tomar la dirección del índice `0` inexistente y lanza `ArrayIndexOutOfBoundsException`.
 
 </details>
 
-### Tema 3: Un artefacto compatible necesita más que el mismo número de versión · Avanzado · 45 min
+### Tema 3: Swift Export · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -180,71 +164,38 @@ public fun TaskClient.subscribe(
 #### Objetivos
 Al finalizar este tema podrás:
 
-- Diferenciar compatibilidad de fuente (*source*), binaria (*binary/ABI*) y conductual (*behavioral*) al evolucionar un módulo KMP publicado.
-- Activar `abiValidation()` en Gradle para generar y verificar dumps de API pública con `./gradlew :shared:checkKotlinAbi`.
-- Proteger datos persistidos y contratos serializados (`SQLDelight` migrations y `@SerialName` en `kotlinx.serialization`) frente a despliegues desfasados entre Android e iOS.
+- Exportar una función `suspend` de Kotlin (`TaskClient.task`) directamente como una función `async throws` nativa de Swift usando Swift Export.
+- Aislar la adopción temprana de Swift Export en un módulo o archivo experimental separado del wrapper manual estable de producción.
+- Evaluar el riesgo de estabilidad (Alpha/Beta/estable) antes de reemplazar puentes manuales que ya funcionan en iOS.
 
-> **Problema real:** Un equipo cambia el orden de dos parámetros `String` o añade un nuevo campo obligatorio sin valor por defecto en una `data class` pública de `shared` y publica una versión menor. Los binarios de Android ya compilados fallan en runtime con `NoSuchMethodError`, o los usuarios que actualizan desde dos versiones atrás sufren crashes al deserializar caché en disco que ya no coincide con el nuevo esquema.
+> **Problema real:** Un equipo reescribe toda su capa de interoperabilidad iOS para depender exclusivamente de Swift Export mientras la funcionalidad sigue en estado Alpha. Al actualizar Kotlin a la siguiente versión menor para corregir un bug de compilación, cambia el mapeo generado para `sealed interface` y funciones `suspend`, bloqueando la compilación de toda la app iOS a días del lanzamiento.
 
-> **Modelo mental:** Publicar un artefacto KMP congela tres contratos distintos: la firma binaria que enlazan compiladores (verificada con `abiValidation`), el comportamiento observable en runtime y el formato de los datos que sobreviven en disco entre versiones. Mantener `internal` por defecto, revisar cada cambio en el dump ABI como código y probar migraciones desde versiones N-2 evita romper apps que no despliegan al mismo tiempo.
+> **Modelo mental:** Swift Export elimina el intermediario Objective-C y genera APIs directamente idiomáticas para Swift (`try await`), pero su madurez evoluciona versión a versión. La estrategia de producción consiste en aislarlo detrás de una línea experimental verificable mientras el wrapper manual sigue respaldando el tráfico real de la app.
 
 #### LA ANALOGÍA
-La compatibilidad de fuente significa que el consumidor recompila; la binaria, que un binario ya compilado enlaza; la conductual, que obtiene el significado esperado — podés conservar la firma y romper el comportamiento cambiando orden, threading o un valor default. La analogía es mantener el mismo conector físico sin garantizar el mismo voltaje ni protocolo.
+Swift Export mapea tipos Kotlin (incluyendo funciones `suspend`) de forma más directa que el interop manual tradicional, pero su estado de estabilidad concreto determina si puede ser la única vía de producción o debe convivir como experimento aislado junto a los wrappers manuales existentes. La analogía es adoptar una herramienta nueva y prometedora en todas las líneas de producción de una vez, en vez de probarla primero en una línea aislada mientras la línea estable sigue funcionando.
 
-**Conceptos clave:** source compatibility, binary compatibility, behavioral compatibility, API dump, KLib, ABI, semantic versioning, XCFramework, Maven publication, checksum, schema, migration, serialization y deprecation.
-
-Compatibilidad source significa que el consumidor recompila; binary, que un binario ya compilado enlaza; behavioral, que obtiene significado esperado. Puedes conservar firma y romper comportamiento cambiando orden, threading, valor default o error. Versiona semánticamente, pero documenta también garantías.
-
-La validación binaria del plugin Kotlin genera dumps ABI y hace fallar `check` ante un cambio no aprobado. El soporte para KLib multiplataforma puede depender de versión/estado; úsalo junto a pruebas de compilación reales de consumidores Android y iOS, no como única evidencia.
-
-```kotlin
-kotlin {
-    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
-    abiValidation()
-}
-```
-
-Revisa el dump como código. Añadir método abstracto a interfaz implementada por apps puede romper; cambiar data class altera `copy/componentN`; exponer dependencia filtra sus tipos. Mantén `internal` por defecto y surface mínima.
-
-Datos persisten más que binarios. SQLDelight migrations deben funcionar desde cada versión soportada en ambas plataformas. `kotlinx.serialization` requiere nombres estables (`@SerialName`), defaults para campos añadidos y política ante desconocidos. Quitar/renombrar enum o campo rompe datos cacheados y mensajes en vuelo.
-
-Publicación Maven produce metadata raíz y artefactos por target; Apple suele consumir XCFramework por SwiftPM/CocoaPods/direct integration. Firma artefactos, publica sources/docs, checksums y coordenadas inmutables. Nunca sobrescribas `1.2.0`. Construir Apple exige runner macOS y Xcode compatible; fija matriz.
-
-No exportes todos los transitive dependencies. Decide static/dynamic framework y export explícito: exportar aumenta superficie/tamaño y puede duplicar símbolos. Prueba una app consumidora desde artefacto remoto, no solo composite build local.
-
-**Analogía:** mantener el mismo conector físico no garantiza voltaje ni protocolo. ABI conserva encaje; contrato conductual conserva que el dispositivo funcione.
-
-**¿Por qué es importante?** porque Android/iOS no actualizan juntos y un SDK roto bloquea equipos distintos o falla solo después de instalar una migración antigua.
-
-**Casos de uso reales:** nueva función abstracta, data class pública, enum serializado, XCFramework, KLib, Maven metadata, migración desde N-2 y dependencia exportada.
-
-**Diagrama:**
-
-```text
-API source -> updateKotlinAbi/checkKotlinAbi -> ABI/KLib
-                          `-> consumer compile Android + Swift
-schemas N-2 -> migraciones -> datos actuales
-tag inmutable -> Maven targets + XCFramework -> apps de prueba -> publicar
-```
+**¿Por qué es importante?** Una característica en estado Alpha puede cambiar su comportamiento entre versiones menores de Kotlin; tratarla como la única vía de producción traslada ese riesgo a toda la app de una sola vez.
+**Conceptos clave:** Swift Export, async/await, suspend mapping, estado Alpha/Beta/estable, wrapper manual de respaldo, sealed interface mapping y riesgo de adopción temprana.
 
 #### CÓMO FUNCIONA
-La configuración de `abiValidation` vive en `shared/build.gradle.kts`, y `./gradlew :shared:checkKotlinAbi` es el comando que la aplica en cada push:
+El experimento de Swift Export se aísla en `iosApp/SwiftExportExperiment.swift`, separado del wrapper manual de `TaskClient` (`shared/src/commonMain/kotlin/com/academia/kmp/TaskClient.kt`, Módulo 12) que sigue siendo la vía estable de producción:
 
 ```mermaid
 flowchart TD
-    Dump[dump ABI aprobado] --> Check[gradlew shared:checkKotlinAbi]
-    NuevaAPI[nueva firma publica] --> Check
-    Check -->|coincide| Pasa[CI verde]
-    Check -->|difiere sin aprobar| Falla[CI falla explicito]
+    TaskClient[TaskClient suspend] --> Manual[wrapper manual Swift estable]
+    TaskClient --> Export[Swift Export async experimental]
+    Manual --> AppProd[App iOS produccion]
+    Export --> Lab[modulo experimental aislado]
 ```
 
-Tu proyecto RutaFlow ilustra el mismo riesgo sin `abiValidation`: si el `SyncEngine` que creas en `shared/src/commonMain/kotlin/com/academia/kmp/SyncEngine.kt` cambiara el orden de los parámetros de `drain()` sin que ningún check lo detecte, un consumidor Android que todavía no recompiló contra la nueva versión podría enlazar en runtime contra una firma distinta a la que espera. **Cuándo no conviene** activar `abiValidation` desde el primer commit: en un módulo compartido que todavía no tiene ningún consumidor externo publicado (solo se consume por fuente, dentro del mismo build), el dump de API es puro overhead de mantenimiento sin ningún consumidor al que proteger — conviene activarlo recién cuando el artefacto se publica como dependencia binaria real, no antes.
+El proyecto integrador RutaFlow aplicaría la misma cautela si expusiera `SyncEngine.drain()` (`shared/src/commonMain/kotlin/com/academia/kmp/SyncEngine.kt`) vía Swift Export: la app de entregas seguiría consumiendo el wrapper manual como vía estable, dejando el `async` exportado detrás de un flag mientras Swift Export madura. **Cuándo no conviene** adoptarlo todavía: si la app ya tiene wrappers manuales estables y funcionando, migrar todo de una sola vez a una herramienta en estado Alpha es un trade-off que cambia riesgo conocido (mantenimiento manual) por riesgo desconocido (una dependencia que puede romper el mapeo en el siguiente upgrade de Kotlin) — conviene esperar a Beta/estable antes de ese reemplazo total.
 
 #### Glosario del tema
 
-- **ABI (Application Binary Interface):** Contrato binario de firmas de clases, métodos y campos que permite enlazar código ya compilado sin recompilar al consumidor.
-- **API dump:** Archivo de texto versionado en el repositorio que registra exactamente todas las declaraciones públicas del módulo para que CI detecte cambios no aprobados.
-- **Compatibilidad conductual (*behavioral compatibility*):** Garantía de que una función mantiene su semántica (orden, hilos, errores, valores por defecto), incluso cuando su firma binaria no cambia.
+- **Swift Export:** Mecanismo de Kotlin/Native orientado a exportar módulos Kotlin directamente a Swift sin pasar por las limitaciones del puente Objective-C.
+- **Wrapper manual de respaldo:** Capa Swift controlada por el equipo que adapta el framework compartido y protege a la app de producción frente a cambios de herramientas experimentales.
+- **Estado de estabilidad Alpha:** Nivel de madurez en el que la API o el mapeo generado puede cambiar sin garantía de retrocompatibilidad entre versiones de Kotlin.
 
 </details>
 
@@ -252,54 +203,32 @@ Tu proyecto RutaFlow ilustra el mismo riesgo sin `abiValidation`: si el `SyncEng
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```kotlin
-kotlin {
-    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
-    abiValidation()
-}
-```
 
-```text
-API source -> updateKotlinAbi/checkKotlinAbi -> ABI/KLib
-                          `-> consumer compile Android + Swift
-schemas N-2 -> migraciones -> datos actuales
-tag inmutable -> Maven targets + XCFramework -> apps de prueba -> publicar
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `iosApp/SwiftExportExperiment.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m9` · Ejecución: `./gradlew :shared:allTests`.
+
+
+```kotlin
+public suspend fun TaskClient.task(id: TaskId): TaskResult // Swift Export lo expone como una función async que puede lanzar: se llama con try await
 ```
 
 ```bash
-mkdir -p ejemplo-abi/src/commonMain/kotlin/academia && cd ejemplo-abi
+./gradlew :shared:allTests
 ```
 
-```kotlin
-rootProject.name = "ejemplo-abi"
+```swift
+let resultado = try await taskClient.task(id: taskId) // consumido directamente como async de Swift, con try
 ```
 
-```kotlin
-plugins {
-    kotlin("multiplatform") version "2.4.21"
-}
-
-repositories {
-    mavenCentral()
-}
-
-kotlin {
-    jvm()
-    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
-    abiValidation()
-}
-```
-
-> **Trampa común:** Ejecutar `updateKotlinAbi` mecánicamente cada vez que falla `checkKotlinAbi` sin revisar el diff del archivo dump en el Pull Request. Aprobar un cambio de firma en una `data class` pública (que altera `copy` y `componentN`) rompe la compatibilidad binaria de consumidores que todavía no recompilaron.
+> **Trampa común:** Mezclar llamadas experimentales de Swift Export directamente en vistas críticas de producción o eliminar los wrappers manuales antes de que el mapeo alcance estabilidad. Si un upgrade de Kotlin altera la firma generada, el impacto se propaga a toda la app en lugar de quedar contenido en `SwiftExportExperiment.swift`.
 
 #### Ejercicio verificable 3
-¿Por qué agregar una nueva propiedad a una `data class` pública en `shared` rompe la compatibilidad binaria aunque se le asigne un valor por defecto, y cómo ayuda `checkKotlinAbi` a detectarlo antes de publicar?
+¿Por qué conviene mantener el wrapper manual de `TaskClient` para la app iOS de producción y confinar la llamada `try await taskClient.task(id: taskId)` de Swift Export a un archivo experimental aislado?
 
-**Respuesta esperada:** Porque el compilador de Kotlin cambia la firma del constructor primario y los métodos generados `copy` y `componentN` de la `data class`, rompiendo consumidores ya compilados; `checkKotlinAbi` compara la firma actual contra el dump ABI aprobado y hace fallar CI de forma explícita antes del release.
+**Respuesta esperada:** Porque mientras Swift Export esté en evolución temprana (Alpha), su mapeo puede cambiar entre versiones menores de Kotlin; aislarlo permite evaluar sus beneficios sin exponer el release de producción a rupturas inesperadas.
 
 </details>
 
-### Tema 4: Un fallo compartido necesita símbolos y contexto de ambas plataformas · Avanzado · 45 min
+### Tema 4: XCFramework y API pública · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -307,19 +236,32 @@ kotlin {
 #### Objetivos
 Al finalizar este tema podrás:
 
-- Inyectar una interfaz de diagnóstico multiplataforma (`Diagnostics` y `DiagnosticEvent`) en `commonMain` para emitir eventos estructurados sin acoplar el dominio a un SDK concreto de telemetría.
-- Correlacionar un mismo fallo compartido en producción usando stack traces simbolizados con archivos `mapping` (Android) y `dSYM` (iOS) asociados al mismo *build ID*.
-- Evaluar métricas segmentadas por versión de SDK, app y sistema operativo para decidir si promover, detener o aplicar un *forward fix* en despliegues independientes.
+- Declarar exportaciones explícitas (`export(project(":domain"))`) en la configuración del framework iOS para exponer únicamente los módulos necesarios.
+- Decidir entre framework estático (`isStatic = true`) o dinámico y evitar conflictos de símbolos duplicados con dependencias nativas de la app iOS.
+- Empaquetar múltiples frameworks compilados en un `Shared.xcframework` usando `xcodebuild -create-xcframework`.
 
-> **Problema real:** Tras publicar una versión de `shared`, aumenta la tasa de fallos de sincronización en iOS, pero los reportes llegan con direcciones de memoria sin simbolizar (`0x0000000104a2b...`) porque el pipeline no archivó los archivos `dSYM` del framework Kotlin/Native, y el código compartido no registra eventos estructurados ni `build ID`. El equipo no puede distinguir si el fallo es exclusivo de iOS o una regresión en `commonMain`.
+> **Problema real:** Un equipo exporta transitivamente todas las dependencias de `shared` (incluyendo clientes HTTP internos) en un framework para iOS. Al integrarlo en la app consumidora, el binario crece varios megabytes, expone tipos internos que nadie debería usar y colisiona en tiempo de enlace con un Pod de networking ya existente en la app.
 
-> **Modelo mental:** La observabilidad en KMP une dos mitades: telemetría estructurada emitida desde `commonMain` detrás de una interfaz inyectada (`Diagnostics`) y simbolización nativa específica de cada plataforma (`mapping.txt` de R8/ProGuard en Android y `dSYM` en iOS) etiquetada con el mismo *build ID*. Solo cruzando ambas señales se identifica rápido si una caída nace en código común o en un adaptador nativo.
+> **Modelo mental:** En Kotlin/Native, las dependencias de `shared` permanecen ocultas hacia Swift salvo que se declaren explícitamente con `export(...)`. Mantener `export` estrictamente limitado a módulos de contrato (como `:domain`) y elegir `isStatic = true` cuando corresponde minimiza el tamaño del binario, controla la API pública y previene choques de símbolos en la app consumidora.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    Domain["project domain"] -->|export explicito| XCF[Shared.xcframework]
+    Ktor[HttpClient interno] -.NO exportar.-> XCF
+    XCF --> AppIOS[App iOS consumidora]
+    PodExterno[Pod de networking existente] -.conflicto si se duplica.-> AppIOS
+```
+
+1. **Exportación selectiva en Kotlin/Native:** Por defecto Kotlin/Native oculta las dependencias transitivas de `shared` al construir `Shared.xcframework`; declarar `export(project(":domain"))` expone exclusivamente los contratos de dominio hacia Swift.
+2. **Aislamiento de librerías internas:** Mantener `HttpClient` (Ktor) sin exportar evita inflar el binario, oculta tipos de infraestructura y reduce la superficie de API que Swift debe consumir.
+3. **Prevención de colisiones en la app iOS:** Si exportaras dependencias internas o duplicaras símbolos ya presentes en un Pod externo de networking en la app consumidora, el enlazador fallaría o produciría colisiones en tiempo de ejecución.
 
 #### Glosario del tema
 
-- **`dSYM` (Debug Symbols):** Paquete de símbolos de depuración generado al compilar binarios Apple/Kotlin/Native que traduce direcciones de memoria en nombres de funciones y líneas legibles.
-- **Archivo `mapping` (R8/ProGuard):** Mapa de desofuscación de Android necesario para reconstruir stack traces legibles de código Kotlin minificado en builds de release.
-- **Forward fix:** Publicación rápida de una nueva versión correctiva hacia adelante en lugar de revertir binarios móviles ya distribuidos en las tiendas.
+- **`export(project(":domain"))`:** Directiva de Gradle en Kotlin/Native que incluye los símbolos públicos de un módulo dependiente dentro de la cabecera del framework generado para Swift.
+- **Framework estático (`isStatic = true`):** Empaquetado cuyo código se enlaza directamente dentro del ejecutable de la app iOS, reduciendo el tiempo de arranque frente a frameworks dinámicos.
+- **Colisión de símbolos:** Error de enlace o comportamiento indefinido en tiempo de ejecución cuando dos frameworks o librerías exponen el mismo símbolo en el mismo proceso iOS.
 
 </details>
 
@@ -327,59 +269,189 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```kotlin
-public interface Diagnostics {
-    public fun record(
-        event: DiagnosticEvent,
-        attributes: Map<String, String> = emptyMap(),
-    )
-}
 
-public enum class DiagnosticEvent { SYNC_STARTED, SYNC_CONFLICT, SYNC_FAILED }
-```
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m9` · Ejecución: `xcodebuild -create-xcframework \`.
 
-```text
-common failure -> Android stack + mapping --\
-               -> iOS stack + dSYM --------> build ID -> causa compartida
-SDK release -> compatibility window -> Android/iOS rollouts independientes
-metrics por sdk/app/OS -> promover | detener | forward fix
-```
 
 ```kotlin
-public interface Diagnostics {
-    public fun record(
-        event: DiagnosticEvent,
-        attributes: Map<String, String> = emptyMap(),
-    )
+kotlin {
+    listOf(iosX64(), iosArm64(), iosSimulatorArm64()).forEach {
+        it.binaries.framework {
+            baseName = "Shared"
+            export(project(":domain")) // export explícito y deliberado, no transitivo por defecto
+            isStatic = true
+        }
+    }
 }
+```
 
-public enum class DiagnosticEvent { SYNC_STARTED, SYNC_CONFLICT, SYNC_FAILED }
+```bash
+xcodebuild -create-xcframework \
+  -framework shared-iosArm64/Shared.framework \
+  -framework shared-iosSimulatorArm64/Shared.framework \
+  -output Shared.xcframework
+```
+
+> **Trampa común:** Declarar `export(project(":domain"))` en el bloque `framework {}` cuando `:domain` fue agregado como `implementation(...)` en lugar de `api(...)` en `commonMain`. Gradle exige que todo módulo exportado hacia el framework Apple esté declarado como dependencia `api`.
+
+#### Ejercicio verificable 4
+¿Por qué la configuración anterior incluye `export(project(":domain"))` pero NO exporta el `HttpClient` de Ktor hacia `Shared.xcframework`?
+
+**Respuesta esperada:** Porque `:domain` contiene los modelos y contratos que `iosApp` necesita consumir directamente, mientras que `HttpClient` es un detalle interno de implementación; no exportarlo mantiene mínima la API pública, reduce el tamaño del framework y evita conflictos con librerías de networking de la app iOS.
+
+</details>
+
+### Tema 5: Publicación en Maven Central · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Configurar las coordenadas `MavenPublication` (`groupId`, `artifactId`, `version`) en `shared/build.gradle.kts` para publicar artefactos multiplataforma con firma y checksums.
+- Aplicar la regla de inmutabilidad de versiones publicando siempre una nueva versión (`1.2.1`) en lugar de sobrescribir una versión existente (`1.2.0`).
+- Ejecutar la publicación multiplataforma completa mediante `./gradlew publishAllPublicationsToMavenCentralRepository`.
+
+> **Problema real:** Un equipo descubre un bug justo después de publicar `com.proyecto.tareas:shared:1.2.0` en un repositorio interno y decide sobrescribir `1.2.0` con el fix. Los desarrolladores y servidores de CI que ya tenían `1.2.0` en su caché local de Gradle siguen compilando el binario antiguo o fallan por discrepancia de checksums, provocando bugs fantasmas imposibles de reproducir entre máquinas.
+
+> **Modelo mental:** Cada versión publicada en Maven es un paquete inmutable identificado por sus coordenadas (`groupId:artifactId:version`), su firma GPG y sus checksums criptográficos. Los gestores de dependencias y cachés confían en que `1.2.0` siempre equivale exactamente a los mismos bytes; cualquier corrección debe emitirse como una nueva versión (`1.2.1`).
+
+#### LA ANALOGÍA
+Una publicación Maven produce metadata raíz y artefactos firmados por target, con checksums que los consumidores verifican al resolver una dependencia; esas coordenadas deben ser inmutables porque otros sistemas (incluyendo cachés de dependencias) asumen que una misma versión siempre resuelve exactamente al mismo contenido. La analogía es un número de lote de un producto industrial — una vez impreso y distribuido, no puede referirse después a un contenido distinto.
+
+**¿Por qué es importante?** Las coordenadas de una versión publicada deben ser inmutables porque todo el ecosistema de dependencias asume que una misma versión siempre resuelve exactamente al mismo contenido.
+**Conceptos clave:** Maven publication, checksum, coordenadas inmutables, firma de artefactos, sources/docs, semantic versioning y caché de dependencias.
+
+#### CÓMO FUNCIONA
+Las coordenadas de publicación (`groupId`, `artifactId`, `version`) se declaran en `shared/build.gradle.kts`, y el comando completo con Gradle es `./gradlew publishAllPublicationsToMavenCentralRepository`. Si el proyecto integrador RutaFlow publicara su módulo `SyncEngine` (`shared/src/commonMain/kotlin/com/academia/kmp/SyncEngine.kt`) como librería reutilizable por otros equipos, aplicaría exactamente esta misma regla de inmutabilidad:
+
+```mermaid
+flowchart LR
+    V120[1.2.0 publicado] -->|cache de consumidores| Cliente[apps que ya resolvieron 1.2.0]
+    Bug[bug encontrado] --> V121[1.2.1 nueva version]
+    V121 --> NuevoCliente[apps que resuelven despues]
+    V120 -.nunca se reescribe.-> V120
+```
+
+#### Glosario del tema
+
+- **Coordenadas Maven (`groupId:artifactId:version`):** Identificador único global de una librería y versión exacta dentro de un repositorio Maven.
+- **Checksum criptográfico (SHA-256 / SHA-512):** Huella digital publicada junto al artefacto que permite a Gradle verificar que el archivo descargado no fue alterado ni corrompido.
+- **Inmutabilidad de release:** Principio por el cual una versión publicada nunca se modifica ni reemplaza; toda corrección genera un nuevo número de versión.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `shared/build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/kotlin-multiplatform/m9` · Ejecución: `./gradlew publishAllPublicationsToMavenCentralRepository`.
+
+
+```kotlin
+publishing {
+    publications.withType<MavenPublication> {
+        groupId = "com.proyecto.tareas"
+        artifactId = "shared"
+        version = "1.2.1" // nueva versión, nunca se reescribe 1.2.0
+    }
+}
+```
+
+```bash
+./gradlew publishAllPublicationsToMavenCentralRepository
+```
+
+> **Trampa común:** Publicar desde una máquina local de desarrollo con credenciales personales y sin fijar los targets Apple en macOS. Una publicación KMP incompleta deja el metadata raíz apuntando a artefactos iOS inexistentes, haciendo que cualquier consumidor macOS/iOS falle al resolver la dependencia.
+
+#### Ejercicio verificable 5
+Si acabas de publicar `com.proyecto.tareas:shared:1.2.0` y encuentras un bug crítico cinco minutos después, ¿por qué debes publicar `1.2.1` en lugar de reescribir `1.2.0`?
+
+**Respuesta esperada:** Porque las coordenadas publicadas en Maven son inmutables: las cachés de Gradle de los consumidores y la verificación de checksums asumen que `1.2.0` siempre contiene los mismos bytes; reescribirla rompería builds por mismatch de checksum o dejaría a equipos compilando silenciosamente el artefacto antiguo.
+
+</details>
+
+### Tema 6: Compatibilidad binaria y CI multi-target · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+
+- Configurar una matriz de GitHub Actions en macOS que compile el framework iOS contra la versión mínima soportada de Xcode y contra la más reciente.
+- Fijar la imagen del runner (`macos-15`) y seleccionar explícitamente cada versión con `sudo xcode-select -s` para garantizar reproducibilidad.
+- Usar `fail-fast: false` para recibir el diagnóstico completo de todas las combinaciones de Xcode en cada ejecución de CI.
+
+> **Problema real:** El equipo prueba únicamente contra el Xcode más reciente en `macos-latest`. Una actualización usa una API o bandera del SDK que solo existe en Xcode 26.3, rompiendo silenciosamente la compilación para todos los equipos consumidores que todavía operan en la versión mínima soportada declarada (`16.2`).
+
+> **Modelo mental:** Declarar una versión mínima soportada de Xcode solo es una garantía real si CI la compila en cada PR. Fijar la imagen del runner (`macos-15`) y recorrer una `matrix` con la versión mínima y la más reciente (`["16.2", "26.3"]`) convierte el soporte multi-versión en una compuerta automatizada verificable.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart TD
+    Matrix["matrix xcode 16.2 y 26.3"] --> J1[job build-ios xcode 16.2]
+    Matrix --> J2[job build-ios xcode 26.3]
+    J1 --> Gate{ambos compilan?}
+    J2 --> Gate
+    Gate -->|si| Verde[pipeline verde]
+    Gate -->|no| Rojo[pipeline falla]
+```
+
+1. **Expansión de la matriz en CI:** GitHub Actions toma `strategy.matrix` con dos versiones explícitas (`xcode 16.2` y `26.3`) y lanza dos jobs `build-ios` independientes en paralelo seleccionando cada SDK con `xcode-select -s`.
+2. **Compuerta conjunta de validación:** Ambos jobs deben terminar en éxito (idealmente con `fail-fast: false` para diagnosticar ambos sin cancelar el otro) antes de dar por verde el pipeline.
+3. **Garantía real de compatibilidad mínima:** Si un cambio introduce una API exclusiva de Xcode 26.3, el job de Xcode 16.2 falla en el propio PR y detiene el merge antes de romper a los equipos consumidores.
+
+#### Glosario del tema
+
+- **Matriz de CI (`strategy.matrix`):** Mecanismo de GitHub Actions que ejecuta un mismo job múltiples veces variando parámetros (como versiones de Xcode) para validar compatibilidad simultánea.
+- **`xcode-select -s`:** Comando de macOS que selecciona la instalación activa de Xcode y sus herramientas de línea de comandos para el job actual.
+- **`fail-fast: false`:** Opción de matriz que evita cancelar los demás jobs cuando uno falla, permitiendo ver si el problema afecta solo a una versión de Xcode o a todas.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m9` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/kotlin-multiplatform/m9` · Ejecución: `./gradlew :shared:allTests`.
+
+
+```yaml
+name: CI
+on: [push, pull_request]
+
+jobs:
+  build-ios:
+    runs-on: macos-15   # imagen fija: cada imagen trae su propia lista de Xcode instalados
+    strategy:
+      fail-fast: false
+      matrix:
+        xcode: ["16.2", "26.3"]   # mínima soportada declarada y la más reciente
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '27'
+      - run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+      - run: ./gradlew :shared:linkDebugFrameworkIosArm64
 ```
 
 ```bash
 ./gradlew :shared:allTests
 ```
 
-> **Trampa común:** Registrar datos personales (PII como correos, teléfonos o tokens) dentro de `attributes: Map<String, String>` o no subir los archivos `dSYM` y `mapping.txt` en cada build de CI. Lo primero expone información sensible en plataformas de crash reporting; lo segundo deja los crashes de producción ilegibles e imposibles de depurar.
+> **Trampa común:** Usar `runs-on: macos-latest` junto a rutas fijas `/Applications/Xcode_16.2.app`. Cuando GitHub migra `macos-latest` a una nueva versión de macOS, las versiones de Xcode preinstaladas cambian sin aviso y el workflow se rompe; fija siempre la imagen concreta (`macos-15`) que contiene tu matriz declarada.
 
-#### Ejercicio verificable 4
-¿Qué dos artefactos de simbolización distintos debes archivar por cada release de `shared` para poder leer el stack trace de un mismo crash ocurrido en `commonMain` tanto en Android como en iOS?
+#### Ejercicio verificable 6
+En el workflow de matriz anterior, ¿por qué se configura `fail-fast: false` junto a `xcode: ["16.2", "26.3"]`?
 
-**Respuesta esperada:** El archivo `mapping` (de R8/ProGuard) para simbolizar los stack traces de Android y los paquetes `dSYM` generados para el framework de Kotlin/Native para simbolizar los stack traces de iOS, ambos correlacionados por el mismo `build ID`.
+**Respuesta esperada:** Para que, si falla la compilación en Xcode `16.2`, CI no cancele el job de Xcode `26.3` (o viceversa), permitiendo saber de inmediato si el fallo es específico de la versión mínima soportada o un error general del código.
 
 </details>
 
-#### Matriz de verificación multiplataforma (Kotlin 2.x)
-
-Valida que el núcleo compartido compila y ejecuta sus pruebas en cada target soportado sin introducir dependencias específicas de UI ni fugas de recursos nativos:
-
-```bash
-./gradlew :shared:jvmTest :shared:iosSimulatorArm64Test --info
-./gradlew :shared:assembleXCFramework
-```
-
-#### Checklist del SDK compartido estable y operable
-
-1. **Frontera mínima:** solo dominio, contratos serializables y casos de uso viven en `commonMain`; el acceso a almacenamiento seguro, sockets y ciclos de vida permanece detrás de interfaces `expect`/`actual` o puertos inyectados.
-2. **Recursos externos cerrados:** todo cliente HTTP, base de datos SQLDelight o flujo `CoroutineScope` expone un método explícito de cierre (`close()` / `cancel()`) probado bajo rotación o baja de memoria.
-3. **Compatibilidad binaria y diagnósticos:** se validan cambios de API pública con compatibilidad binaria y símbolos (`dSYM`/mapping) archivados por versión antes de publicar el `.xcframework` y el artefacto `.aar`.
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *SDK publicado para Android/iOS con interop, compatibilidad y pipeline multi-target* en `~/labs/kotlin-multiplatform/m9`. En el [Módulo 10: Proyecto final](/curso/kotlin-multiplatform/10) tomarás exactamente esta base para construir **Proyecto integrador — app KMP completa**.

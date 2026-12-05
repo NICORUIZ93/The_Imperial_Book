@@ -3,6 +3,8 @@
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria — modelos de dominio, repositorios con interfaz común, inyección de dependencias con Koin, y modelado explícito de errores son la base de cualquier capa de dominio compartida entre Android e iOS.
 
 
+> **De dónde venimos:** En el [Módulo 0: Arquitectura KMP](/curso/kotlin-multiplatform/0) cerraste *Proyecto KMP con un módulo compartido que compila para Android e iOS*. Ahora abres `~/labs/kotlin-multiplatform/m1` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **Lógica de negocio compartida**.
+
 ## Aprende construyendo
 
 
@@ -58,6 +60,9 @@ El caso de uso recibe `TareaRepository` por constructor y expone `suspend operat
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m1` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
 
 ```kotlin
 package com.academia.kmp
@@ -179,6 +184,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m1` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m1` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
 ```
 ┌── interface TareaRepository ─────────────────────────────┐
 │  suspend fun obtenerTodas(): List<Tarea>                    │
@@ -314,6 +322,9 @@ Dentro de `module { }`, la función `get()` resuelve automáticamente el paráme
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m1` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m1` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
+
 ```kotlin
 package com.academia.kmp
 
@@ -431,6 +442,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m1` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m1` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
 ```
 ┌── fun guardarTarea(): Resultado<Tarea> ──────────────┐
 │  el tipo de retorno YA declara que puede fallar         │
@@ -566,6 +580,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m1` · Archivo/entorno terminal en `~/labs/kotlin-multiplatform/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/kotlin-multiplatform/m1` · Ejecución: `mkdir reloj-kotlin`.
+
 ```bash
 mkdir reloj-kotlin
 cd reloj-kotlin
@@ -610,3 +627,5 @@ Avanzado. En `class Oferta(private val venceEnMs: Long, private val ahoraMs: () 
 **Respuesta esperada:** false
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Capa de dominio compartida (modelos + casos de uso) sin código específico de plataforma* en `~/labs/kotlin-multiplatform/m1`. En el [Módulo 2: Ktor Client](/curso/kotlin-multiplatform/2) tomarás exactamente esta base para construir **Networking compartido con Ktor Client**.

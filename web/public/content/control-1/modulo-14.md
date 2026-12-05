@@ -9,6 +9,8 @@ Un controlador no solo debe estabilizar el lazo: también debe llevar la salida 
 - Elegir una ganancia para cumplir un error de seguimiento.
 - Reconocer cuándo el error pedido exige algo más que subir la ganancia.
 
+> **De dónde venimos:** En el [Módulo 13: Polos dominantes](/curso/control-1/13) cerraste *Comparación simulada entre un sistema completo y su aproximación*. Ahora abres `~/labs/control-1/m14` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Error en estado estacionario**.
+
 ## Aprende construyendo
 
 
@@ -253,6 +255,9 @@ Respuesta: \(K_p\) se duplica y el error baja de \(1/(1+K_p)\) a \(1/(1+2K_p)\).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m14` · Archivo/entorno `error_escalon.py` · Estado previo: arrancas limpio en `~/labs/control-1/m14` tras completar la preparación inicial del capítulo · Ejecución: `python3 error_escalon.py`.
+
 
 #### Paso 1 · Escribir el error del lazo
 Para cualquier lazo de realimentación unitaria, el error se obtiene de \(E=R/(1+G)\). Escríbelo antes de sustituir la entrada: así puedes cambiar de escalón a rampa sin repetir el álgebra.
@@ -536,6 +541,9 @@ Respuesta: porque el integrador acumula el error hasta anularlo cuando la refere
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m14` · Archivo/entorno `tipo_y_constantes.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m14` · Ejecución: `python3 tipo_y_constantes.py`.
+
+
 #### Paso 1 · Construir la tabla de tres sistemas
 Calcula las constantes para tres plantas: tipo 0, tipo 1 y tipo 2. La comparación muestra cómo el integrador cambia la columna de errores.
 
@@ -616,3 +624,5 @@ El tipo de sistema es una de las primeras cosas que se revisan en una especifica
 Cuando la ganancia necesaria no es estable, el diseño pasa a compensación. Un compensador de atraso sube la ganancia en baja frecuencia sin mover la fase en la frecuencia de cruce; un PI agrega un integrador y un cero. En ambos casos, el error estacionario guía la elección.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Tabla de errores de tres sistemas* en `~/labs/control-1/m14`. En el [Módulo 15: Routh-Hurwitz](/curso/control-1/15) tomarás exactamente esta base para construir **Estabilidad y criterio de Routh-Hurwitz**.

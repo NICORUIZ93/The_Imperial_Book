@@ -1,10 +1,14 @@
-# Módulo 9: Performance en React
+# Módulo 9: Testing en React
+
+
+> **De dónde venimos:** En el [Módulo 8: TypeScript + React](/curso/react/8) cerraste *Migración de un componente complejo a TypeScript estricto sin any*. Ahora abres `~/labs/react/m9` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Testing en React**.
 
 ## Aprende construyendo
 
-**Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `mi-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
+**Servidor del módulo:** en este módulo trabajas sobre todo con `npm test`, dentro del proyecto `mi-react` del módulo 0, que ya tiene Vitest, Testing Library, `user-event`, jsdom y `toBeInTheDocument` configurados («Prepara las pruebas» del módulo 0). Cada tema te da el componente y su prueba completos.
 
-### Tema 1: Medir antes de optimizar · Intermedio · 40 min
+
+### Tema 1: Queries por rol, no por clase CSS · Intermedio · 40 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -13,48 +17,44 @@
 
 Al finalizar este tema podrás:
 
-- Grabar una interacción real en React DevTools Profiler al escribir en el filtro de `App` para observar qué componentes se re-renderizan.
-- Distinguir en el gráfico de llamas si un componente se re-renderizó por cambio de props, cambio de estado o re-render heredado del padre (`EncabezadoPanel`).
-- Justificar decisiones de optimización con evidencia medida antes de introducir memoización o complejidad adicional.
+- Consultar elementos interactivos de `DetalleEnvio` mediante `screen.getByRole` y su nombre accesible en lugar de depender de clases CSS como `.btn-primary`.
+- Simular interacciones reales del usuario con `userEvent.click` y verificar cambios visibles en el DOM con `toBeInTheDocument`.
+- Detectar problemas de accesibilidad (botones construidos con `<div>` o sin texto accesible) automáticamente desde tus pruebas unitarias.
 
-> **Problema real:** Un equipo envolvió 30 componentes pequeños en `React.memo` y `useCallback` "por si acaso" para arreglar un lag al filtrar envíos; el lag siguió igual porque el cuello de botella real era un gráfico SVG no memoizado, y el código quedó más difícil de mantener con bugs de dependencias obsoletas.
+> **Problema real:** Un equipo refactorizó los estilos de RutaFlow migrando `.btn-primary` a clases utilitarias; la pantalla seguía funcionando perfecto para los operadores, pero 40 tests basados en `querySelector('.btn-primary')` fallaron en CI mientras otro test con un `<div onClick>` roto para teclado pasaba en verde.
 
-> **Modelo mental:** Cuando el estado de un componente padre (`App`) cambia, React vuelve a ejecutar el render de todo su subárbol por defecto para calcular el nuevo árbol virtual. Eso suele ser barato, pero el Profiler revela qué ramas se re-renderizan sin que sus props hayan cambiado y cuánto tiempo real consumen.
+> **Modelo mental:** Testing Library trata el árbol renderizado igual que un usuario y un lector de pantalla: si una prueba encuentra un control por su rol ARIA y su nombre visible (`getByRole('button', { name: /confirmar entrega/i })`), valida al mismo tiempo la funcionalidad y la semántica accesible, desacoplándose de detalles internos de implementación o CSS.
 
 #### Glosario del tema
 
-- **React DevTools Profiler:** Herramienta que graba cada commit de React durante una interacción, mostrando duración de render y la razón exacta de cada re-render ("Why did this render?").
-- **Re-render heredado:** Ejecución de un componente hijo provocada únicamente porque su padre se volvió a renderizar, aunque las props recibidas por el hijo sean idénticas.
-- **Commit:** Fase en la que React aplica al DOM real las diferencias calculadas durante la fase de render.
+- **Rol accesible (ARIA role):** Categoría semántica que expone el navegador a tecnologías de asistencia (por ejemplo, `button`, `heading`, `textbox`), derivada de etiquetas HTML nativas o atributos `role`.
+- **Nombre accesible (`name`):** Texto visible, `aria-label` o `<label>` asociado que identifica un elemento para el usuario y permite distinguirlo en `getByRole`.
+- **`userEvent`:** Utilidad de Testing Library que despacha la secuencia realista de eventos del navegador (foco, puntero, teclado y clic), a diferencia de `fireEvent` que solo dispara un evento aislado.
 
 #### CÓMO FUNCIONA
 ```mermaid
 graph TD
-    A["Aplicación se 'siente' lenta"]
+    A["Test: ¿Funciona el botón?"]
     
-    B["Opción 1: Adivinar<br/>SIN Profiler"]
-    C["Asumo que X es lento<br/>Optimizo todo<br/>Uso React.memo por defecto"]
-    D["Resultado:<br/>Más complejidad<br/>Mejor? Quién sabe..."]
+    B["Enfoque tradicional:<br/>getByClassName"]
+    C["Busca: .btn-primary<br/>si el CSS cambia<br/>el test falla"]
     
-    E["Opción 2: Medir<br/>CON Profiler"]
-    F["Identifico exactamente<br/>qué se re-renderiza<br/>Optimizo solo eso"]
-    G["Resultado:<br/>Mejora medible<br/>Código simple"]
+    D["Testing Library:<br/>getByRole + name"]
+    E["Busca: button + 'Confirmar'<br/>Independiente del CSS<br/>Refleja lo que ve el usuario"]
     
-    A -->|Riesgoso| B
-    B -->|Acción| C
-    C -->|Consecuencia| D
+    A -->|Frágil| B
+    B -->|Problema| C
     
-    A -->|Seguro| E
-    E -->|Acción| F
-    F -->|Consecuencia| G
+    A -->|Robusto| D
+    D -->|Ventaja| E
     
-    style D fill:#ffebee
-    style G fill:#e8f5e9
+    style C fill:#ffebee
+    style E fill:#e8f5e9
 ```
 
-1. **Costo oculto de adivinar sin datos:** Aplicar `React.memo` y `useCallback` a ciegas por toda la app complica el código y añade sobrecarga de comparación sin atacar necesariamente el verdadero cuello de botella.
-2. **Diagnóstico con React Profiler:** Grabar la interacción lenta en el Profiler te muestra exactamente qué componentes se re-renderizaron, cuánto tardó cada uno y por qué ocurrió (estado propio, prop modificada o re-render heredado del padre).
-3. **Optimización quirúrgica y verificable:** Con el culpable identificado optimizas únicamente ese subárbol y vuelves a grabar para confirmar con tiempos reales que la mejora existe mientras el resto del código permanece simple.
+1. **Fragilidad de los selectores de implementación:** Buscar un elemento con `getByClassName('.btn-primary')` acopla la prueba a nombres CSS internos; basta renombrar o migrar estilos para que el test falle aunque el botón siga funcionando perfecto.
+2. **Consulta centrada en el usuario (`getByRole`):** Testing Library localiza el control mediante `screen.getByRole('button', { name: /confirmar/i })`, usando exactamente el mismo rol ARIA y nombre accesible que perciben los usuarios y lectores de pantalla.
+3. **Doble garantía por prueba:** Así la prueba sobrevive a refactors de CSS y, al mismo tiempo, detecta de inmediato regresiones de accesibilidad (como convertir un `<button>` en un `<div>` sin rol).
 
 </details>
 
@@ -63,416 +63,62 @@ graph TD
 
 #### Implementación paso a paso
 
-```
-Profiler graba una interacción → muestra QUÉ componentes se re-renderizaron y POR QUÉ
-(props cambiadas / estado cambiado / re-render heredado del padre)
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m9` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m9` tras completar la preparación inicial del capítulo · Ejecución: `npm test`.
+
+
+```jsx
+render(<Formulario />);
+const boton = screen.getByRole('button', { name: /enviar/i }); // como lo "vería" un usuario/lector de pantalla
+await userEvent.click(boton);
+expect(screen.getByText(/enviado con éxito/i)).toBeInTheDocument();
 ```
 
 ```jsx
 import { useState } from 'react';
 
-function EncabezadoPanel({ titulo }) {
-  return <h1>{titulo}</h1>; // no lee el filtro
-}
-
-function ListaEnvios({ zona }) {
-  return <p>Envíos de la zona «{zona || 'todas'}»</p>;
-}
-
-export default function App() {
-  const [zona, setZona] = useState('');
+export default function DetalleEnvio({ envio }) {
+  const [confirmada, setConfirmada] = useState(false);
   return (
-    <main>
-      <EncabezadoPanel titulo="Panel de envíos" />
-      <label>
-        Filtro de zona{' '}
-        <input value={zona} onChange={e => setZona(e.target.value)} />
-      </label>
-      <ListaEnvios zona={zona} />
-    </main>
-  );
-}
-```
-
-```text
-1. Abre React DevTools > pestaña Profiler
-2. Haz click en grabar (●)
-3. Escribe una letra en el campo de filtro de zona
-4. Detén la grabación
-5. Inspecciona qué componentes aparecen resaltados y por qué
-```
-
-```bash
-npm run dev
-```
-
-> **Trampa común:** Medir tiempos absolutos en modo desarrollo (`npm run dev` con `StrictMode` activo, que ejecuta renders dobles) y confundirlos con el rendimiento de producción, o no activar la opción *"Record why each component rendered while profiling"* en los ajustes del Profiler.
-
-#### Ejercicio verificable 1
-
-Al escribir la letra `n` en el `<input>` del código de `App`, ¿qué componentes se re-renderizan y cuál es el motivo que reporta el Profiler para `EncabezadoPanel`?
-
-**Respuesta esperada:** Se re-renderizan `App`, `EncabezadoPanel` y `ListaEnvios`. Para `EncabezadoPanel`, el Profiler reporta que se re-renderizó porque su componente padre (`App`) se renderizó, a pesar de que su prop `titulo="Panel de envíos"` no cambió.
-
-</details>
-
-### Tema 2: React.memo con criterio · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Envolver `EncabezadoPanel` en `memo` para evitar su re-render heredado cuando el estado `zona` cambia en `App`.
-- Explicar cómo funciona la comparación superficial (`Object.is`) de props que realiza `React.memo`.
-- Evaluar cuándo `React.memo` aporta una ganancia real y cuándo una prop con nueva referencia en cada render anula su efecto.
-
-> **Problema real:** Un desarrollador aplicó `React.memo` a un componente costoso de mapa y le pasó `estilo={{ height: 400 }}` y `onSelect={() => seleccionar(id)}` creados en línea en cada render del padre. El componente siguió re-renderizándose en cada pulsación porque las referencias del objeto y la función cambiaban siempre.
-
-> **Modelo mental:** `React.memo` memoriza el último resultado renderizado de un componente y, antes de volver a ejecutarlo por un re-render del padre, compara cada prop anterior con la nueva mediante `Object.is`. Si todas las props son iguales por valor o referencia, React salta el render de esa rama completa.
-
-#### Glosario del tema
-
-- **`React.memo`:** Componente de orden superior que omite el re-render de un componente hijo cuando sus props no cambian según comparación superficial.
-- **Comparación superficial (shallow comparison):** Comprobación de igualdad prop por prop con `Object.is`; para primitivos compara el valor (`"Panel de envíos"`), pero para objetos, arrays o funciones compara la referencia en memoria.
-- **Inestabilidad referencial:** Situación en la que un literal de objeto, array o función se recrea en cada render del padre, provocando que `memo` detecte siempre un cambio de prop.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```jsx
-const Fila = React.memo(function Fila({ item }) {
-  return <li>{item.nombre}</li>;
-}); // solo se re-renderiza si `item` cambia (comparación superficial)
-```
-
-```jsx
-import { memo, useState } from 'react';
-
-const EncabezadoPanel = memo(function EncabezadoPanel({ titulo }) {
-  return <h1>{titulo}</h1>; // se salta el render si `titulo` no cambia
-});
-
-function ListaEnvios({ zona }) {
-  return <p>Envíos de la zona «{zona || 'todas'}»</p>;
-}
-
-export default function App() {
-  const [zona, setZona] = useState('');
-  return (
-    <main>
-      <EncabezadoPanel titulo="Panel de envíos" />
-      <label>
-        Filtro de zona{' '}
-        <input value={zona} onChange={e => setZona(e.target.value)} />
-      </label>
-      <ListaEnvios zona={zona} />
-    </main>
-  );
-}
-```
-
-```bash
-npm run dev
-```
-
-> **Trampa común:** Pasar un objeto literal nuevo (`<EncabezadoPanel config={{ titulo: 'Panel' }} />`) o una función en línea sin estabilizar a un componente envuelto en `memo`, lo que hace que `memo` pague el costo de comparar props y aun así se re-renderice siempre.
-
-#### Ejercicio verificable 2
-
-Si modificas `App` para pasar `<EncabezadoPanel titulo="Panel de envíos" opciones={{ compacto: true }} />` sin extraer `opciones` fuera del componente, ¿`EncabezadoPanel` envuelto en `memo` seguirá saltándose el render al escribir en el filtro?
-
-**Respuesta esperada:** No. En cada re-render de `App` se crea un nuevo objeto `{ compacto: true }` con distinta referencia en memoria; `Object.is(prevProps.opciones, nextProps.opciones)` devuelve `false` y `EncabezadoPanel` vuelve a renderizarse.
-
-</details>
-
-### Tema 3: Virtualización de listas largas · Avanzado · 20 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Renderizar una lista de 10,000 envíos en RutaFlow con `List` de `react-window` montando en el DOM únicamente las filas visibles en el viewport.
-- Configurar `rowComponent`, `rowCount`, `rowHeight`, `rowProps` y aplicar la prop `style` en `FilaEnvio` para posicionar cada fila virtualizada.
-- Distinguir cuándo un problema de rendimiento proviene de demasiados nodos en el DOM en lugar de re-renders innecesarios.
-
-> **Problema real:** Al cargar el historial trimestral de 10,000 envíos con un `.map()` directo, el navegador creaba decenas de miles de nodos DOM, congelando el hilo principal varios segundos en el montaje inicial y haciendo que el scroll cayera por debajo de 15 FPS incluso sin re-renders.
-
-> **Modelo mental:** La virtualización (windowing) mantiene un contenedor con la altura total simulada de toda la lista para que la barra de scroll sea fiel, pero solo monta y recicla las ~15 filas visibles dentro de la ventana de scroll más un pequeño margen (*overscan*). El costo en el DOM pasa de $O(n)$ a $O(1)$ respecto al total de elementos.
-
-#### Glosario del tema
-
-- **Virtualización (windowing):** Técnica que renderiza únicamente los elementos visibles dentro de un contenedor con scroll, desmontando o reciclando los que quedan fuera de la vista.
-- **`rowHeight` y `style`:** Altura de cada fila y objeto de estilos absolutos calculado por `react-window` para ubicar cada elemento en su posición vertical exacta dentro del contenedor.
-- **Overscan:** Pequeña cantidad de filas extra renderizadas justo arriba y abajo del área visible para evitar parpadeos en blanco al hacer scroll rápido.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```jsx
-import { List } from 'react-window'; // react-window 2: `List` reemplaza a `FixedSizeList`
-<List rowComponent={Fila} rowCount={10000} rowHeight={40} rowProps={{ datos }} style={{ height: 600 }} />
-```
-
-```jsx
-import { List } from 'react-window';
-
-const envios = Array.from({ length: 10_000 }, (_, i) => ({ guia: `RF-${String(i).padStart(5, '0')}` }));
-
-function FilaEnvio({ index, style, envios }) {
-  // `style` posiciona la fila; react-window solo monta las filas visibles.
-  return <div style={style}>{envios[index].guia}</div>;
-}
-
-export default function App() {
-  return (
-    <List
-      rowComponent={FilaEnvio}
-      rowCount={envios.length}
-      rowHeight={48}
-      rowProps={{ envios }}
-      style={{ height: 600 }}
-    />
-  );
-}
-```
-
-```bash
-npm install react-window
-npm run dev
-```
-
-> **Trampa común:** Olvidar aplicar `style={style}` en el elemento raíz de `FilaEnvio` (todas las filas se apilan una encima de otra o desaparecen al hacer scroll) o definir `FilaEnvio` dentro del cuerpo de `App`, causando que React desmonte y vuelva a montar todas las filas en cada render.
-
-#### Ejercicio verificable 3
-
-Con `style={{ height: 600 }}` y `rowHeight={48}` sobre 10,000 envíos, aproximadamente cuántas filas visibles caben en el viewport a la vez y qué ocurre si quitas `style={style}` del `<div>` en `FilaEnvio`?
-
-**Respuesta esperada:** Caben alrededor de 13 filas visibles (`600 / 48 = 12.5`, más las filas de *overscan*). Si se quita `style={style}`, `react-window` no puede posicionar las filas en su desplazamiento vertical correcto y el listado se desalinea o se queda vacío al desplazarse hacia abajo.
-
-</details>
-
-### Tema 4: useTransition, useDeferredValue y Fiber · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Separar actualizaciones urgentes (el texto del `<input>`) de actualizaciones costosas no urgentes (filtrar 20,000 envíos) usando `useTransition` y `startTransition`.
-- Mostrar retroalimentación visual durante una transición pendiente aprovechando la bandera `isPending`.
-- Comprender cómo la arquitectura Fiber de React permite interrumpir un render en segundo plano cuando llega una nueva pulsación de tecla.
-
-> **Problema real:** Al escribir "norte" en el buscador de envíos, cada tecla bloqueaba el navegador 180 ms recalculando y renderizando la lista filtrada; las letras aparecían a trompicones en el `<input>` porque React procesaba el cambio del campo y el filtrado pesado con la misma prioridad síncrona.
-
-> **Modelo mental:** Gracias a Fiber, React divide el trabajo de render en unidades interrumpibles y asigna prioridades. Una actualización fuera de `startTransition` se ejecuta de inmediato para mantener el `<input>` fluido, mientras que la actualización dentro de `startTransition` corre en segundo plano y se descarta automáticamente si el usuario pulsa otra tecla antes de terminar.
-
-#### Glosario del tema
-
-- **React Fiber:** Motor de reconciliación interno de React que representa el árbol como una estructura de unidades de trabajo pausables, priorizables e interrumpibles.
-- **`useTransition`:** Hook concurrente que devuelve `[isPending, startTransition]` para marcar una actualización de estado como no urgente y saber si está en curso.
-- **`useDeferredValue`:** Hook complementario que recibe un valor (por ejemplo, una prop `texto`) y devuelve una versión diferida cuando no controlas directamente el `setState` que origina el cambio.
-
-#### CÓMO FUNCIONA
-```mermaid
-graph LR
-    A["Tecla presionada<br/>urgente"] -->|Prioridad 1| B["Actualizar input<br/>render inmediato"]
-    C["Filtrar 10k items<br/>no urgente"] -->|Prioridad 2| D["useTransition<br/>puede esperar"]
-    A -.->|Interrumpe| D
-    B --> E["Input responde<br/>instantáneamente"]
-    D --> F["Lista se actualiza<br/>en background"]
-    
-    G["Fiber: árbol interrumpible<br/>y priorizable"]
-    G -.->|Posibilita| A
-    G -.->|Posibilita| D
-    
-    style B fill:#4caf50
-    style E fill:#4caf50
-    style F fill:#ff9800
-```
-
-1. **Separación de prioridades gracias a Fiber:** La arquitectura Fiber de React divide el renderizado en unidades de trabajo interrumpibles, permitiendo distinguir actualizaciones urgentes de actualizaciones diferibles.
-2. **Respuesta inmediata en el `<input>`:** Cada tecla actualiza el estado del campo con prioridad alta, manteniendo la escritura instantánea sin congelar el navegador.
-3. **Trabajo pesado interrumpible con `useTransition`:** El filtrado de 10 000 elementos se envuelve en `startTransition` (prioridad baja) para ejecutarse en segundo plano; si llega una nueva tecla antes de terminar, Fiber interrumpe el filtrado obsoleto y prioriza la pulsación del usuario.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```jsx
-import { useState, useTransition } from 'react';
-
-const envios = Array.from({ length: 20_000 }, (_, i) => `RF-${String(i).padStart(5, '0')} zona-${i % 2 ? 'norte' : 'sur'}`);
-
-function filtrarEnvios(lista, texto) {
-  return lista.filter(envio => envio.includes(texto)).slice(0, 200);
-}
-
-export default function App() {
-  const [textoInput, setTextoInput] = useState('');
-  const [enviosFiltrados, setEnviosFiltrados] = useState(() => filtrarEnvios(envios, ''));
-  const [isPending, startTransition] = useTransition();
-
-  function manejarCambioFiltro(texto) {
-    setTextoInput(texto); // urgente: el input responde de inmediato
-    startTransition(() => {
-      setEnviosFiltrados(filtrarEnvios(envios, texto)); // no urgente: puede esperar
-    });
-  }
-
-  return (
-    <main>
-      <input value={textoInput} onChange={e => manejarCambioFiltro(e.target.value)} aria-label="Filtro" />
-      {isPending && <span> Actualizando…</span>}
-      <ul style={{ opacity: isPending ? 0.6 : 1 }}>
-        {enviosFiltrados.map(envio => <li key={envio}>{envio}</li>)}
-      </ul>
-    </main>
-  );
-}
-```
-
-```bash
-npm run dev
-```
-
-> **Trampa común:** Envolver `setTextoInput(texto)` dentro de `startTransition`: los campos controlados necesitan actualizaciones síncronas y urgentes; diferir el valor del propio `<input>` provoca pérdida de cursor o escritura retardada.
-
-#### Ejercicio verificable 4
-
-En `manejarCambioFiltro`, ¿por qué `setTextoInput(texto)` va fuera de `startTransition` mientras que `setEnviosFiltrados(...)` va dentro, y qué indica `isPending === true` en la interfaz?
-
-**Respuesta esperada:** `setTextoInput(texto)` es urgente para que el carácter aparezca al instante en el campo controlado; `setEnviosFiltrados(...)` es no urgente para que React pueda interrumpirlo si llegan más teclas. Cuando `isPending` es `true`, React está renderizando la nueva lista en segundo plano y la UI muestra `"Actualizando…"` con opacidad `0.6` sobre los resultados previos sin congelar el teclado.
-
-</details>
-
-### Tema 5: Suspense y React.lazy: carga diferida de componentes y rutas · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Dividir el bundle de producción con `React.lazy(() => import('./PanelAnalitica.jsx'))` para descargar `PanelAnalitica` solo cuando el usuario solicita abrirlo.
-- Combinar `<Suspense fallback={...}>` con un `ErrorBoundary` para manejar tanto el estado de descarga del chunk como un posible fallo de red.
-- Verificar la separación en chunks reales mediante `npm run build` y probar la carga diferida con Testing Library.
-
-> **Problema real:** El módulo de analítica de RutaFlow importaba una librería pesada de gráficos al inicio de `App.jsx`; el 90 % de los operadores que solo consultaban la lista de envíos descargaban y parseaban cientos de kilobytes innecesarios en cada carga inicial.
-
-> **Modelo mental:** `import()` dinámico indica al bundler (Vite/Rolldown) un punto de corte (*code splitting*) que genera un archivo JS aparte. `React.lazy` convierte esa promesa de módulo en un componente que suspende su render hasta que el chunk termina de descargarse, momento en el que el `<Suspense>` más cercano muestra el `fallback` y un `ErrorBoundary` superior captura fallos si la red se cae.
-
-#### Glosario del tema
-
-- **Code splitting (división de código):** Separación del bundle principal en chunks más pequeños que el navegador descarga bajo demanda.
-- **`React.lazy`:** Función que envuelve un `import()` dinámico que resuelve a un componente exportado por defecto (`export default`), permitiendo renderizarlo de forma diferida.
-- **`<Suspense>`:** Frontera declarativa de React que muestra un `fallback` mientras alguno de sus descendientes está suspendido esperando código o datos.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```jsx
-export default function PanelAnalitica() {
-  return <div>Gráficos pesados aquí</div>;
-}
-```
-
-```jsx
-import { Component } from 'react';
-
-export default class ErrorBoundary extends Component {
-  state = { haFallado: false };
-
-  static getDerivedStateFromError() {
-    return { haFallado: true };
-  }
-
-  render() {
-    return this.state.haFallado ? this.props.fallback : this.props.children;
-  }
-}
-```
-
-```jsx
-import { lazy, Suspense, useState } from 'react';
-import ErrorBoundary from './ErrorBoundary.jsx';
-
-// El panel de analítica se separa en su propio chunk y se descarga bajo demanda.
-const PanelAnalitica = lazy(() => import('./PanelAnalitica.jsx'));
-
-export default function Analitica() {
-  const [verAnalitica, setVerAnalitica] = useState(false);
-  return (
-    <>
-      <h1>Panel de envíos</h1>
-      <button onClick={() => setVerAnalitica(true)}>Abrir analítica</button>
-      {verAnalitica && (
-        <ErrorBoundary fallback={<p role="alert">No se pudo cargar la analítica. Recarga la página.</p>}>
-          <Suspense fallback={<p role="status">Cargando analítica…</p>}>
-            <PanelAnalitica />
-          </Suspense>
-        </ErrorBoundary>
-      )}
-    </>
+    <section>
+      <h2>Envío {envio.id}</h2>
+      <button className="btn-primary" onClick={() => setConfirmada(true)}>Confirmar entrega</button>
+      {confirmada && <p>Entrega confirmada</p>}
+    </section>
   );
 }
 ```
 
 ```jsx
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { expect, it } from 'vitest';
-import Analitica from './Analitica.jsx';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import DetalleEnvio from './DetalleEnvio.jsx'
 
-it('descarga el panel solo al pulsar el botón', async () => {
-  render(<Analitica />);
-  expect(screen.queryByText('Gráficos pesados aquí')).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Abrir analítica' }));
-  expect(await screen.findByText('Gráficos pesados aquí')).toBeInTheDocument();
-});
+const envioDePrueba = { id: 'RF-4471' }
+
+it('confirma la entrega buscando el botón por su rol', async () => {
+  render(<DetalleEnvio envio={envioDePrueba} />)
+  const boton = screen.getByRole('button', { name: /confirmar entrega/i })
+  await userEvent.click(boton)
+  expect(screen.getByText(/entrega confirmada/i)).toBeInTheDocument()
+})
 ```
 
 ```bash
 npm test
-npm run build
 ```
 
-```text
-dist/assets/PanelAnalitica-Dnrl6zdc.js    0.14 kB │ gzip:  0.15 kB
-dist/assets/index-C1lJPiOr.js           221.53 kB │ gzip: 69.39 kB
-```
+> **Trampa común:** Usar `getByTestId` o `container.querySelector('.btn-primary')` como primera opción, u olvidar `await` delante de `userEvent.click(boton)`: sin `await`, la aserción corre antes de que React procese el clic y actualice el estado `confirmada`.
 
-> **Trampa común:** Declarar `const PanelAnalitica = lazy(() => import('./PanelAnalitica.jsx'))` dentro del cuerpo del componente `Analitica` en lugar de hacerlo a nivel de módulo: en cada re-render se crea una instancia nueva del componente lazy, desmontando y reseteando todo su estado interno.
+#### Ejercicio verificable 1
 
-#### Ejercicio verificable 5
+En `DetalleEnvio`, si alguien cambia `<button className="btn-primary" onClick={() => setConfirmada(true)}>Confirmar entrega</button>` por `<div className="btn-primary" onClick={() => setConfirmada(true)}>Confirmar entrega</div>`, ¿qué sucede al ejecutar el test actual con `npm test` y por qué es deseable?
 
-En `Analitica.jsx`, ¿qué ocurriría si el usuario pulsa "Abrir analítica" sin conexión a internet y no hubieras envuelto `<Suspense>` dentro de `<ErrorBoundary>`?
-
-**Respuesta esperada:** La promesa devuelta por `import('./PanelAnalitica.jsx')` se rechazaría, `Suspense` no captura errores (solo estados pendientes) y la excepción subiría sin control desmontando toda la aplicación en lugar de mostrar la alerta `"No se pudo cargar la analítica. Recarga la página."`.
+**Respuesta esperada:** El test falla en `screen.getByRole('button', { name: /confirmar entrega/i })` porque un `<div>` no tiene rol `button`. Esto es deseable: el test detecta una regresión real de accesibilidad (el control dejó de ser enfocable y activable por teclado) en lugar de pasar en falso por conservar la clase `.btn-primary`.
 
 </details>
 
-### Tema 6: El hook use: leer una promesa con Suspense y un contexto de forma condicional · Avanzado · 40 min
+### Tema 2: Mock Service Worker (MSW) · Intermedio · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -481,33 +127,19 @@ En `Analitica.jsx`, ¿qué ocurriría si el usuario pulsa "Abrir analítica" sin
 
 Al finalizar este tema podrás:
 
-- Leer el resultado de una promesa directamente durante el render de `Detalle` usando el hook `use(promesaEnvio)` coordinado con `<Suspense>` y `ErrorBoundary`.
-- Consumir un contexto de forma condicional después de un `return` temprano con `use(PreferenciasContext)`, algo que `useContext` no permite.
-- Crear y almacenar la promesa en el componente padre (`useState` y manejadores de eventos) para evitar bucles infinitos de suspensión.
+- Interceptar peticiones `fetch` reales a `/api/envios/:id/confirmar` en Node/jsdom mediante `setupServer` y `http.post` de MSW v3.
+- Limpiar manejadores sobreescritos entre pruebas con `afterEach(() => server.resetHandlers())` y detectar llamadas no contempladas con `onUnhandledFrame: 'error'`.
+- Esperar actualizaciones asíncronas del DOM tras una respuesta HTTP usando `await screen.findByText`.
 
-> **Problema real:** Un desarrollador escribió `const envio = use(pedirEnvio('ENV-42'))` directamente dentro de `Detalle`. Cada vez que React intentaba renderizar `Detalle`, creaba una promesa nueva y pendiente, suspendía el componente y volvía a empezar indefinidamente sin resolver nunca.
+> **Problema real:** Un test de `DetalleEnvio` reemplazaba `global.fetch = vi.fn(...)` devolviendo `{ estado: 'entregado' }` directamente, sin simular `respuesta.ok` ni el método HTTP `POST`. El test pasaba siempre, pero en producción el componente fallaba con un `405 Method Not Allowed` porque el código hacía `GET` en lugar de `POST`.
 
-> **Modelo mental:** `use` es una API especial de React 19 que se integra con `Suspense` (si la promesa está pendiente) y `ErrorBoundary` (si la promesa se rechaza), y a diferencia de otros hooks puede llamarse dentro de `if` o después de un `return` temprano. Para que funcione, la promesa debe ser estable entre renders y crearse fuera del componente que la lee (en el padre, un evento o una caché).
+> **Modelo mental:** MSW no sustituye la función `fetch` dentro de tu código ni acopla el test a una librería HTTP; intercepta la petición real en la capa de red de Node, permitiendo que el componente ejecute exactamente el mismo flujo (`fetch`, comprobación de `respuesta.ok`, `respuesta.json()` y manejo de errores) que correrá en producción.
 
 #### Glosario del tema
 
-- **API `use(recurso)`:** Primitiva de React 19 capaz de leer tanto promesas (suspendiendo el render) como contextos, incluso dentro de condicionales y bucles.
-- **Promesa estable:** Instancia de `Promise` creada una sola vez (por ejemplo, en el inicializador de `useState` o en un `onClick`) para que React pueda rastrear su resolución entre renders.
-- **`resetKeys`:** Prop de `react-error-boundary` que reinicia automáticamente el estado de error del boundary cuando cambia alguno de los valores indicados (aquí, una nueva `promesa`).
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TB
-    P["Padre: crea la promesa una vez"] --> S["Suspense fallback: Cargando"]
-    S --> D["DetalleEnvio: use(promesa)"]
-    D -->|pendiente| S
-    D -->|resuelta| V["muestra el envío"]
-    D -->|rechazada| E["ErrorBoundary: mensaje"]
-```
-
-1. **Promesa estable creada fuera del render hijo:** El componente padre crea o recibe la promesa una sola vez (evitando recrearla en cada render) y la pasa a `DetalleEnvio`, envuelto por `<Suspense>` y `<ErrorBoundary>`.
-2. **Suspensión automática mientras está pendiente:** Al ejecutar `use(promesa)`, si la promesa aún no se resolvió, React suspende `DetalleEnvio` y delega la vista al `fallback` de `<Suspense>`.
-3. **Resolución o desvío a error:** Cuando la promesa se resuelve, React reanuda `DetalleEnvio` y muestra el envío; si se rechaza, el error se propaga al `<ErrorBoundary>` más cercano (y además `use(Context)` puede llamarse dentro de condicionales `if`, a diferencia de los hooks clásicos).
+- **Handler de MSW (`http.post` / `http.get`):** Definición declarativa de una ruta y método HTTP que devuelve una `HttpResponse` simulada cuando el componente realiza esa petición.
+- **Ciclo de vida del servidor (`listen` / `resetHandlers` / `close`):** Hooks de Vitest (`beforeAll`, `afterEach`, `afterAll`) que garantizan que los mocks de red estén activos, aislados por test y cerrados al terminar.
+- **Query asíncrona (`findBy*`):** Combinación de `getBy*` + `waitFor` que espera a que un elemento aparezca en el DOM tras resolverse una operación asíncrona como `fetch`.
 
 </details>
 
@@ -516,64 +148,86 @@ flowchart TB
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m9` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m9` · Ejecución: `npm install -D msw@3`.
+
+```js
+const server = setupServer(
+  http.get('/api/usuarios', () => HttpResponse.json([{ id: 1, nombre: 'Ana' }]))
+);
+
+beforeAll(() => server.listen());
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+```
+
+```bash
+npm install -D msw@3
+```
+
 ```jsx
-import { createContext, Suspense, use, useState } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
+import { useState } from 'react';
 
-const PreferenciasContext = createContext({ mostrarRuta: false });
+export default function DetalleEnvio({ envio }) {
+  const [mensaje, setMensaje] = useState('');
 
-function pedirEnvio(codigo) {
-  return new Promise((resolver, rechazar) => setTimeout(() => {
-    if (codigo === 'ENV-404') rechazar(new Error('Envío no encontrado'));
-    else resolver({ codigo, estado: 'EN_RUTA', ruta: ['Bodega', 'Calle 26'] });
-  }, 800));
-}
+  async function confirmarEntrega() {
+    try {
+      const respuesta = await fetch(`/api/envios/${envio.id}/confirmar`, { method: 'POST' });
+      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+      const { estado } = await respuesta.json();
+      setMensaje(`Entrega confirmada: ${estado}`);
+    } catch {
+      setMensaje('No pudimos confirmar la entrega. Intenta de nuevo.');
+    }
+  }
 
-function Detalle({ promesaEnvio }) {
-  const envio = use(promesaEnvio); // suspende hasta que llega
-  if (envio.estado !== 'EN_RUTA') return <p>{envio.codigo}: {envio.estado}</p>;
-  const { mostrarRuta } = use(PreferenciasContext); // contexto después de un return
-  return <p>{envio.codigo} · {mostrarRuta ? envio.ruta.join(' → ') : 'en ruta'}</p>;
-}
-
-export default function DetalleEnvio() {
-  // La promesa se crea en un evento del padre, no en el render del hijo.
-  const [promesa, setPromesa] = useState(() => pedirEnvio('ENV-42'));
   return (
-    <PreferenciasContext value={{ mostrarRuta: true }}>
-      <button onClick={() => setPromesa(pedirEnvio('ENV-404'))}>Pedir envío inexistente</button>
-      <ErrorBoundary fallback={<p role="alert">No se pudo cargar el envío</p>} resetKeys={[promesa]}>
-        <Suspense fallback={<p>Cargando envío…</p>}>
-          <Detalle promesaEnvio={promesa} />
-        </Suspense>
-      </ErrorBoundary>
-    </PreferenciasContext>
+    <section>
+      <h2>Envío {envio.id}</h2>
+      <button onClick={confirmarEntrega}>Confirmar entrega</button>
+      {mensaje && <p role="status">{mensaje}</p>}
+    </section>
   );
 }
 ```
 
+```jsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
+import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
+import DetalleEnvio from './DetalleEnvio.jsx'
+
+const server = setupServer(
+  http.post('/api/envios/:id/confirmar', () => HttpResponse.json({ estado: 'entregado' }))
+)
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+afterEach(() => server.resetHandlers())
+afterAll(() => server.close())
+
+it('muestra la confirmación que responde el servidor', async () => {
+  render(<DetalleEnvio envio={{ id: 'RF-4471' }} />)
+  await userEvent.click(screen.getByRole('button', { name: /confirmar entrega/i }))
+  expect(await screen.findByText('Entrega confirmada: entregado')).toBeInTheDocument()
+})
+```
+
 ```bash
-cd academia-react
-npm install react-error-boundary
-npm run dev
+npm test
 ```
 
-```text
-Al cargar: «Cargando envío…» durante unos 800 ms y luego «ENV-42 · Bodega → Calle 26».
-Al pulsar «Pedir envío inexistente»: «Cargando envío…» y luego «No se pudo cargar el envío».
-```
+> **Trampa común:** Usar `screen.getByText('Entrega confirmada: entregado')` (síncrono) justo después del clic o sobrescribir un handler con `server.use(...)` para probar un error 500 sin tener `server.resetHandlers()` en `afterEach`, contaminando los tests siguientes.
 
-> **Trampa común:** Instanciar `pedirEnvio('ENV-42')` dentro del render de `Detalle` (generando una promesa distinta en cada intento y colgando la pantalla en el fallback de `Suspense`) u omitir `resetKeys={[promesa]}` en `ErrorBoundary`, dejando la pantalla atascada en el mensaje de error al pedir otro envío válido.
+#### Ejercicio verificable 2
 
-#### Ejercicio verificable 6
+¿Cómo probarías el bloque `catch` de `DetalleEnvio` (cuando el backend devuelve HTTP 500) en un segundo `it(...)` sin afectar al primer test?
 
-En el componente `Detalle`, ¿por qué `use(PreferenciasContext)` funciona correctamente después de `if (envio.estado !== 'EN_RUTA') return ...`, mientras que `useContext(PreferenciasContext)` en esa misma línea rompería las reglas de los hooks?
-
-**Respuesta esperada:** Porque `use` está diseñado explícitamente en React 19 para poder invocarse de forma condicional o tras un `return` temprano, mientras que `useContext` (como `useState` o `useEffect`) depende de un orden de llamada idéntico en todos los renders.
+**Respuesta esperada:** Dentro de ese test se llama `server.use(http.post('/api/envios/:id/confirmar', () => new HttpResponse(null, { status: 500 })))`, se hace clic en el botón y se verifica `expect(await screen.findByRole('status')).toHaveTextContent('No pudimos confirmar la entrega. Intenta de nuevo.')`. Al finalizar el test, `afterEach(() => server.resetHandlers())` restaura el handler exitoso original.
 
 </details>
 
-### Tema 7: React Compiler y las reglas de React: memoización automática · Avanzado · 45 min
+### Tema 3: Testing de hooks personalizados · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
@@ -582,32 +236,34 @@ En el componente `Detalle`, ¿por qué `use(PreferenciasContext)` funciona corre
 
 Al finalizar este tema podrás:
 
-- Configurar React Compiler en Vite 8 con `@rolldown/plugin-babel` y `reactCompilerPreset()` junto con `eslint-plugin-react-hooks` para validar las reglas de React.
-- Escribir componentes puros e inmutables (`ListaEnvios` con `.filter().toSorted()`) para que el compilador memoize automáticamente cálculos y renders sin `useMemo` ni `React.memo` manuales.
-- Comprobar en React DevTools la insignia `Memo ✨` y verificar con el Profiler que los re-renders innecesarios desaparecen.
+- Invocar y verificar un hook personalizado (`useFiltroZona`) de forma aislada con `renderHook` sin montar un componente de interfaz ficticio.
+- Envolver actualizaciones de estado en `act(...)` para asegurar que React y el store de Zustand apliquen los cambios antes de leer `result.current`.
+- Comprobar lógica propia de transformación dentro del hook (como recortar espacios y convertir la zona a minúsculas) de manera determinista.
 
-> **Problema real:** Un componente mutaba en sitio el array recibido por props (`envios.sort(...)` o `envios[0] = ...`) durante el render. Al activar React Compiler, el compilador detectó la violación de inmutabilidad y omitió la optimización del componente para no introducir bugs de datos desactualizados.
+> **Problema real:** Un test de `useFiltroZona` leía `const { zona, setZona } = result.current` al inicio, llamaba `setZona('NORTE')` sin `act` y comprobaba `expect(zona).toBe('norte')`. La aserción fallaba porque `zona` era una constante primitiva capturada del render inicial y nunca se actualizó tras el re-render del hook.
 
-> **Modelo mental:** React Compiler analiza tus componentes en tiempo de compilación y genera memoización granular automática para valores y JSX, pero solo puede hacerlo de forma segura cuando tu código respeta las Reglas de React (render puro, props y estado inmutables). Si detecta una mutación o efecto secundario en el render, el linter avisa y el compilador salta ese componente.
+> **Modelo mental:** Los hooks solo pueden ejecutarse dentro del ciclo de render de un componente React; `renderHook` crea un componente anfitrión invisible y actualiza `result.current` en cada re-render. Al envolver cada mutación en `act(...)`, obligas a React a vaciar la cola de actualizaciones y efectos antes de evaluar las expectativas.
 
 #### Glosario del tema
 
-- **React Compiler:** Compilador oficial de React que transforma componentes y hooks en tiempo de build para aplicar memoización automática de grano fino.
-- **Inmutabilidad en render:** Regla que prohíbe modificar objetos o arrays recibidos por props o estado; obliga a derivar copias nuevas (como `.toSorted()` en vez de `.sort()`).
-- **Insignia `Memo ✨`:** Indicador en React DevTools > Components que confirma que el componente fue optimizado exitosamente por React Compiler.
+- **`renderHook`:** Utilidad de `@testing-library/react` que monta un componente contenedor interno para ejecutar un hook y expone `{ result, rerender, unmount }`.
+- **`result.current`:** Referencia mutable que apunta siempre al valor devuelto por el último render completado del hook; debe consultarse tras cada `act`, no desestructurarse de antemano.
+- **`act(...)`:** Envoltorio que sincroniza las actualizaciones de estado y efectos de React durante una prueba para evitar aserciones sobre estados intermedios o advertencias en consola.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    C["Código del componente"] --> L{"¿Cumple las reglas de React?"}
-    L -->|sí| M["Compiler agrega memoización"]
-    L -->|no| S["Compiler lo salta + aviso del linter"]
-    M --> D["React DevTools: insignia Memo ✨"]
+    A[renderHook invoca el hook] --> B[result.current expone el valor actual]
+    B --> C{Interacción cambia estado?}
+    C -->|Sí| D[act envuelve la actualización]
+    D --> E[React procesa el update + efectos]
+    E --> B
+    C -->|No| F[Assert sobre result.current]
 ```
 
-1. **Análisis estático de las Reglas de React:** En tiempo de compilación (conectado en Vite vía `@rolldown/plugin-babel` y `reactCompilerPreset`), React Compiler inspecciona cada componente buscando renders puros e inmutabilidad de props y estado.
-2. **Memoización automática cuando el código es puro:** Si el componente cumple las reglas, el compilador inyecta memoización granular para valores y JSX sin que tengas que escribir `useMemo` ni `useCallback` a mano, mostrando la insignia `Memo ✨` en React DevTools.
-3. **Omisión segura ante violaciones:** Si detecta una mutación ilegal (como `.sort()` directo sobre una prop), el linter avisa y el compilador omite optimizar ese componente para no introducir bugs por caché obsoleta.
+1. **Montaje en un componente anfitrión invisible:** `renderHook(() => useContador())` invoca tu hook dentro del ciclo real de React y coloca su valor de retorno en `result.current`.
+2. **Actualizaciones sincronizadas con `act(...)`:** Cuando necesitas disparar una acción que cambia estado (como `result.current.incrementar()`), la envuelves en `act(...)` para que React ejecute el re-render y los efectos pendientes antes de continuar.
+3. **Lectura fresca de `result.current`:** Tras `act(...)`, `result.current` apunta al nuevo objeto retornado por el hook (nunca desestructures primitivas al principio del test), permitiéndote afirmar el nuevo estado con precisión.
 
 </details>
 
@@ -616,63 +272,59 @@ flowchart LR
 
 #### Implementación paso a paso
 
-```js
-import babel from '@rolldown/plugin-babel';
-import react, { reactCompilerPreset } from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
-
-export default defineConfig({
-  // Con @vitejs/plugin-react 6 la antigua opción `react({ babel: { plugins: [...] } })`
-  // se ignora sin aviso: el compilador se conecta con @rolldown/plugin-babel.
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
-});
-```
-
-```js
-import reactHooks from 'eslint-plugin-react-hooks';
-
-export default [
-  {
-    files: ['src/**/*.{js,jsx}'],
-    ...reactHooks.configs.flat.recommended, // incluye las reglas que usa el compilador
-    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
-  },
-];
-```
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m9` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m9` · Ejecución: `npm test -- useFiltroZona`.
 
 ```jsx
-export default function ListaEnvios({ envios, filtro }) {
-  // ❌ Rompe la inmutabilidad: reemplaza un elemento del array que llegó por props.
-  // envios[0] = { ...envios[0], codigo: envios[0].codigo.toUpperCase() };
-
-  // ✅ Crea una copia. El compilador memoiza este cálculo sin useMemo.
-  const visibles = envios
-    .filter((e) => e.codigo.includes(filtro))
-    .toSorted((a, b) => a.codigo.localeCompare(b.codigo));
-
-  return <ul>{visibles.map((e) => <li key={e.codigo}>{e.codigo}</li>)}</ul>;
-}
+const { result } = renderHook(() => useContador());
+act(() => result.current.incrementar());
+expect(result.current.valor).toBe(1);
 ```
 
 ```bash
-cd academia-react
-npm install -D @rolldown/plugin-babel @babel/core babel-plugin-react-compiler eslint eslint-plugin-react-hooks@latest
-npx eslint src
-npm run dev
+npm test -- useFiltroZona
 ```
 
-```text
-npx eslint src termina sin errores.
-En React DevTools > Components, ListaEnvios muestra la insignia «Memo ✨».
-Al escribir en un campo que no afecta a la lista, el Profiler muestra que ListaEnvios no se volvió a renderizar.
+```js
+import { create } from 'zustand';
+
+const useFiltroStore = create((set) => ({
+  zona: 'todas',
+  setZona: (zona) => set({ zona }),
+}));
+
+export function useFiltroZona() {
+  const zona = useFiltroStore(state => state.zona);
+  const guardarZona = useFiltroStore(state => state.setZona);
+  // Lógica propia del hook: normaliza antes de guardar.
+  const setZona = (nuevaZona) => guardarZona(nuevaZona.trim().toLowerCase());
+  return { zona, setZona };
+}
 ```
 
-> **Trampa común:** Configurar el compilador dentro de `react({ babel: { plugins: [...] } })` en `@vitejs/plugin-react` 6 (donde esa opción se ignora en silencio sin mostrar error) o usar `.sort()` en lugar de `.toSorted()`, mutando la prop `envios` y provocando que el compilador desactive la memoización de `ListaEnvios`.
+```jsx
+import { act, renderHook } from '@testing-library/react'
+import { expect, it } from 'vitest'
+import { useFiltroZona } from './useFiltroZona.js'
 
-#### Ejercicio verificable 7
+it('normaliza la zona a minúsculas', () => {
+  const { result } = renderHook(() => useFiltroZona())
+  act(() => result.current.setZona('NORTE'))
+  expect(result.current.zona).toBe('norte')
+})
+```
 
-Si descomentas la línea `envios[0] = { ...envios[0], codigo: envios[0].codigo.toUpperCase() };` dentro de `ListaEnvios`, ¿qué reportan `npx eslint src` y React Compiler?
+```bash
+npm test
+```
 
-**Respuesta esperada:** `npx eslint src` reporta una violación de las reglas de React por mutar una prop durante el render, y React Compiler salta automáticamente la memoización de `ListaEnvios` (deja de aparecer la insignia `Memo ✨` en React DevTools) para evitar inconsistencias.
+> **Trampa común:** Olvidar que un store global de Zustand (`useFiltroStore`) conserva su estado entre tests del mismo archivo: si un test deja `zona` en `'norte'`, el siguiente test no arrancará en `'todas'` a menos que se reinicie el store en `beforeEach`.
+
+#### Ejercicio verificable 3
+
+Si llamas `act(() => result.current.setZona('  Sur  '))` en `useFiltroZona`, ¿qué valor tendrá `result.current.zona` y qué pasaría si hubieras guardado `const { zona } = result.current` antes del `act`?
+
+**Respuesta esperada:** `result.current.zona` será `'sur'` porque `setZona` aplica `.trim().toLowerCase()` antes de llamar a `guardarZona`. Si se hubiera desestructurado `const { zona } = result.current` antes del `act`, la variable `zona` seguiría valiendo `'todas'` (la cadena capturada del primer render) y la aserción fallaría aunque el store sí se haya actualizado.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Suite de pruebas de un flujo completo (formulario + fetching) con MSW* en `~/labs/react/m9`. En el [Módulo 10: Performance](/curso/react/10) tomarás exactamente esta base para construir **Performance en React**.

@@ -2,6 +2,8 @@
 
 > Este simulacro integra la segunda mitad de Control I en condiciones reales de examen (90 minutos en dos bloques de 45 min): respuesta en frecuencia, Nyquist, compensación en frecuencia, espacio de estados con observador y método algebraico, con autocorrección reproducible en Python.
 
+> **De dónde venimos:** En el [Módulo 27: Método algebraico](/curso/control-1/27) cerraste *Controlador de dos parámetros con integrador y respuesta verificada*. Ahora abres `~/labs/control-1/m28` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Simulacro de examen final**.
+
 ## Aprende construyendo
 
 ### Tema 1: Bloque A — Frecuencia, Nyquist y compensación (puntos 1 a 3) · Avanzado · 45 min
@@ -48,6 +50,9 @@ Respuesta: \(P = 1\) (el polo en \(s = +1\)).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m28` · Archivo/entorno `simulacion_control.py` · Estado previo: arrancas limpio en `~/labs/control-1/m28` tras completar la preparación inicial del capítulo · Ejecución: `python3 simulacion_control.py`.
+
 
 #### Paso 1 · Contrasta tus cálculos a mano del Bloque A
 Ejecuta las comprobaciones del script del Tema 3 (`P1`, `P2`, `P3`) únicamente después de escribir tus respuestas en papel.
@@ -102,6 +107,9 @@ Respuesta: \(\det(\mathcal{O}) \neq 0\) (rango completo igual a \(n\)).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m28` · Archivo/entorno `simulacion_control.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m28` · Ejecución: `python3 simulacion_control.py`.
+
+
 #### Paso 1 · Contrasta el Bloque B en Python
 Compara tus valores analíticos de `c`, `K`, `L`, `N` y ganancia DC frente a la salida de `P4`, `P5` y `P6` en el script de verificación del Tema 3.
 
@@ -148,6 +156,9 @@ Respuesta: Logra ganancia DC exacta `T(0) = 1.0` (error estacionario nulo al esc
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m28` · Archivo/entorno `corrige_final.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m28` · Ejecución: `python3 corrige_final.py`.
+
 
 #### Código y verificación
 ```python
@@ -230,3 +241,5 @@ El determinante de observabilidad se anula cuando `(c - 3)*(c - 2) = 0`, es deci
 **Respuesta esperada:** 2 y 3
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Simulacro resuelto, corregido con script y plan de repaso* en `~/labs/control-1/m28`. En el [Módulo 29: Electrónica e IoT](/curso/control-1/29) tomarás exactamente esta base para construir **Electrónica, sensores y control para software e IoT**.

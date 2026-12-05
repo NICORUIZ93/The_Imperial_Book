@@ -1,236 +1,372 @@
-# Módulo 13 · API Gateway, BFF y políticas de edge en Node.js
+# Módulo 13 · Resiliencia en Node.js
 
-Cuando múltiples clientes (móvil, web, socios externos) consumen decenas de microservicios internos, exponer cada servicio directamente multiplica problemas de CORS, tokens JWT duplicados, rate limiting disperso y chats de red lentos. Este módulo enseña a diseñar la frontera **edge** con criterio: **API Gateway** delgado para políticas transversales, **BFF (Backend for Frontend)** adaptado por canal sin duplicar dominio, **Auth + Rate Limit + Request Shaping** en el borde y **Agregación resiliente con timeouts parciales**.
+En sistemas distribuidos los fallos parciales no son excepciones raras: picos de latencia, timeouts TCP, respuestas `503` y dependencias saturadas ocurren todos los días. Resiliencia en Node.js no consiste en evitar que una dependencia caiga, sino en impedir que su degradación derribe al resto de tus microservicios: cortar cascadas con **Circuit Breakers** (`opossum` / `cockatiel`), recuperar fallos transitorios sin amplificar tormentas (**Retry + Jitter**), proteger capacidad con **Rate Limiting en Redis**, acotar esperas con **Timeouts reales** y devolver respuestas degradadas seguras (**Fallback**).
 
 ## Objetivos del módulo
 
-- Diferenciar las responsabilidades exactas de un **API Gateway** (infraestructura transversal) frente a un **BFF** (adaptación de UX).
-- Proteger el clúster en la frontera mediante validación JWT, **rate limiting (`429`)** y límites de tamaño/payload (`413`).
-- Evitar la suplantación de cabeceras internas (`X-User-Id`) mediante fronteras de confianza explícitas (**trust boundary**).
-- Orquestar agregaciones paralelas en edge con `Promise.allSettled` y degradación parcial para no tumbar toda la pantalla ante un fallo secundario.
+- Implementar máquinas de estados de **Circuit Breaker** (`CLOSED`, `OPEN`, `HALF_OPEN`) evitando golpear servicios enfermos.
+- Aplicar reintentos únicamente a fallos transitorios idempotentes combinando **Exponential Backoff + Full Jitter**.
+- Centralizar contadores de **Rate Limiting** en Redis para escalado horizontal evitando abusos por réplica.
+- Diseñar **Timeouts** por salto con `AbortSignal.timeout` y estrategias **Fallback** que jamás falseen datos financieros o críticos.
+
+> **De dónde venimos:** En el [Módulo 12: Spring · Resiliencia](/curso/microservicios/12) cerraste *Degradación controlada ante fallos parciales*. Ahora abres `~/labs/microservicios/m13` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Resiliencia en Node.js**.
 
 ## Aprende construyendo
 
-### Tema 1: Patrón API Gateway sin lógica de dominio · Intermedio · 120 min
+### Tema 1: Circuit Breaker con `opossum` o `cockatiel` · Avanzado · 120 min
 
-> **Problema real:** La aplicación móvil conoce 12 URLs de microservicios internos, y cuando el equipo mueve un módulo o cambia la verificación de JWT tiene que coordinar cambios en cada cliente y microservicio a la vez.
+> **Problema real:** El servicio `inventory` entra en degradación tardando 10 s por consulta; `orders` sigue enviándole miles de peticiones concurrentes, agota memoria y tumban todo el comercio a la vez.
 
-> **Modelo mental:** El **API Gateway** (Kong, Envoy, Nginx o Node Edge Proxy) actúa como la puerta de control única de entrada: autentica, limita abusos, inyecta `X-Request-Id` y enruta al microservicio correspondiente — jamás calcula precios ni aplica reglas de negocio.
+> **Modelo mental:** El **Circuit Breaker** actúa como el disyuntor eléctrico de casa: en `CLOSED` deja pasar tráfico; si la tasa de fallos o timeouts supera el umbral, salta a **`OPEN`** devolviendo fallo rápido o **Fallback** al instante durante un enfriamiento; luego entra en **`HALF_OPEN`** dejando pasar unas pocas peticiones sonda para comprobar si el servicio ya sanó.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Closed
+  Closed --> Open: fallos superan umbral
+  Open --> HalfOpen: vence cooldown
+  HalfOpen --> Closed: sondas exitosas
+  HalfOpen --> Open: sonda vuelve a fallar
+```
 
 <details>
-<summary>Capa 1: Versión esencial — Tabla de enrutamiento limpia en borde</summary>
+<summary>Capa 1: Versión esencial — Implementación y máquina de estados en Node 24</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m13` · Archivo/entorno `cb.mjs` · Estado previo: arrancas limpio en `~/labs/microservicios/m13` tras completar la preparación inicial del capítulo · Ejecución: `node cb.mjs`.
 
 ```js
-// gateway.mjs
-const routes = {
-  '/orders': 'http://orders:3001',
-  '/catalog': 'http://catalog:3002',
-};
+// cb.mjs
+class CircuitBreaker {
+  constructor({ threshold = 2, cooldownMs = 1000 } = {}) {
+    this.state = 'CLOSED';
+    this.failures = 0;
+    this.threshold = threshold;
+    this.cooldownMs = cooldownMs;
+    this.openedAt = 0;
+  }
 
-function resolveTarget(path) {
-  return routes[path] ?? null;
+  async call(fn) {
+    if (this.state === 'OPEN' && Date.now() - this.openedAt < this.cooldownMs) {
+      throw new Error('circuit_open');
+    }
+    if (this.state === 'OPEN') this.state = 'HALF_OPEN';
+
+    try {
+      const result = await fn();
+      this.failures = 0;
+      this.state = 'CLOSED';
+      return result;
+    } catch (err) {
+      this.failures++;
+      if (this.failures >= this.threshold) {
+        this.state = 'OPEN';
+        this.openedAt = Date.now();
+      }
+      throw err;
+    }
+  }
 }
 
-console.log(resolveTarget('/orders'));
-console.log(resolveTarget('/unknown') === null);
+const cb = new CircuitBreaker({ threshold: 2, cooldownMs: 10_000 });
+for (let i = 0; i < 2; i++) {
+  try { await cb.call(async () => { throw new Error('down'); }); } catch {}
+}
+try { await cb.call(async () => 'ok'); } catch (e) { console.log(e.message, cb.state); }
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Separar routing de negocio</summary>
+<summary>Capa 2: Profundización profesional — No cuentes `400 Bad Request` como fallo de circuito</summary>
 
-Señal clara de mala arquitectura: cada vez que el equipo de producto pide una regla nueva de checkout o descuentos hay que abrir un Pull Request en el repositorio del API Gateway. Mantén en el edge solo políticas transversales (TLS, AuthN, Rate Limiting, CORS, logging de acceso, routing por versión/path).
+1. En librerías reales como **`opossum`** o **`cockatiel`**, excluye del contador del disyuntor los errores de cliente (`400`, `404`, `422`): que los clientes manden JSON inválido no significa que el backend esté caído; abrir el circuito por errores `4xx` convierte errores de usuario en una caída masiva para todos.
+2. Emite métricas Prometheus/OpenTelemetry (`circuit_breaker_state`) para alertar cuando un circuito lleva abierto más de 1 minuto.
 
 </details>
 
-> **Trampa común:** Meter lógica condicional de negocio o transformaciones pesadas de entidad dentro del gateway central convirtiéndolo en un monolito cuello de botella compartido por toda la empresa.
+> **Trampa común:** Abrir el circuito (`OPEN`) sin definir **Fallback** útil ni métricas, o reiniciar `failures` con errores `400` de validación del usuario.
 
 #### Glosario del tema
 
-- **API Gateway**: punto único de entrada HTTP que centraliza políticas transversales (routing, TLS, auth, rate limiting, observabilidad) hacia backends internos.
-- **Cross-cutting concern**: preocupación técnica compartida por todos los servicios (autorización, logs, throttling) mejor gestionada de manera uniforme en infraestructura.
+- **`CLOSED` / `OPEN` / `HALF_OPEN`**: los tres estados clásicos del disyuntor según permita tráfico normal, corte inmediato o envíe sondas de recuperación.
+- **`opossum` / `cockatiel`**: librerías maduras de resiliencia en Node.js/TypeScript con métricas, bulkheads y timeouts componibles.
 
 #### Ejercicio verificable
 
-¿Por qué un bug en una regla de validación de facturas jamás debería vivir dentro del código del API Gateway?
+¿Por qué cuando el circuito está `OPEN` las peticiones se rechazan en menos de 1 milisegundo sin tocar la red?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Porque mezcla dominio de negocio (`billing`) con infraestructura de tráfico compartida por todos los equipos, impidiendo despliegues independientes de facturación y aumentando el riesgo de tumbar el acceso completo del resto de la tienda.
+Porque el Circuit Breaker cortocircuita antes de abrir socket hacia el servicio remoto: devuelve inmediatamente el Fallback configurado o lanza `circuit_open`, protegiendo tanto los hilos/RAM propios como dando respiro de recuperación al servicio sobrecargado.
 
 </details>
 
 ---
 
-### Tema 2: Patrón BFF (Backend for Frontend) · Intermedio · 120 min
+### Tema 2: Retry con Exponential Backoff y Full Jitter · Avanzado · 120 min
 
-> **Problema real:** Un mismo endpoint `GET /orders/123` devuelve un objeto gigante de 45 campos pensado para un panel admin web, penalizando ancho de banda y batería en la app móvil, mientras el equipo duplica cálculos de totales en el BFF web y móvil.
+> **Problema real:** Un pico breve de CPU hace fallar 1.000 peticiones a la vez; los 1.000 clientes reintentan exactamente al segundo +1, +2 y +4 de forma sincronizada, provocando olas DDOS auto-infligidas (*thundering herd*) que impiden recuperarse al servidor.
 
-> **Modelo mental:** Un **BFF** es un adaptador dedicado a un tipo de experiencia (móvil, web pública, partners) que consulta servicios internos en paralelo, proyecta solo los campos necesarios y traduce formatos — mientras la **fuente única de verdad de reglas de negocio sigue en los microservicios**.
+> **Modelo mental:** Reintentar a ciegas echa gasolina al fuego. Dos principios mandan: (1) reintenta **solo fallos transitorios en llamadas idempotentes** (jamás `400`/`404`), y (2) separa cada reintento exponencialmente añadiendo **Jitter aleatorio** (`random(0, cap)`), repartiendo la carga suavemente en el tiempo.
 
 <details>
-<summary>Capa 1: Versión esencial — Proyección por canal</summary>
+<summary>Capa 1: Versión esencial — Backoff exponencial con Full Jitter</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m13` · Archivo/entorno `retry.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m13` · Ejecución: `node retry.mjs`.
 
 ```js
-// bff.mjs
-const order = { id: 'o1', total: 100, items: [{ sku: 'A1' }], internalNote: 'auditoria-interna' };
+// retry.mjs
+function fullJitterDelayMs(attempt, baseMs = 100, maxMs = 2000) {
+  const cap = Math.min(maxMs, baseMs * 2 ** attempt);
+  return Math.floor(Math.random() * cap);
+}
 
-const toMobileDto = ({ id, total }) => ({ id, total });
-const toWebDto = ({ id, total, items }) => ({ id, total, items });
+let calls = 0;
+async function flaky() {
+  calls++;
+  if (calls < 3) throw new Error('503_transient');
+  return 'ok';
+}
 
-console.log('mobile-keys:', Object.keys(toMobileDto(order)));
-console.log('web-has-items:', Object.keys(toWebDto(order)).includes('items'));
+async function retry(fn, attempts = 4) {
+  let err;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      err = e;
+      await new Promise(r => setTimeout(r, Math.min(5, fullJitterDelayMs(i))));
+    }
+  }
+  throw err;
+}
+
+console.log(await retry(flaky), 'attempts:', calls);
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Evitar BFF por cada pantalla</summary>
+<summary>Capa 2: Profundización profesional — Amplificación de reintentos entre capas</summary>
 
-Construye BFFs por **canal o experiencia diferenciada** (p. ej. `mobile-bff`, `web-bff`), propiedad directa del equipo frontend/producto de ese canal. Evita crear un micro-BFF por cada vista o pantalla, ya que multiplica infraestructura y despliegues sin beneficio.
+**Peligro oculto (`retry amplification`)**: si Gateway reintenta 3 veces, `Orders` reintenta 3 veces y `Payments` reintenta 3 veces hacia el gateway bancario, 1 petición fallida se multiplica en **$3 \times 3 \times 3 = 27$ golpes reales**. Aplica políticas de reintento **únicamente en el borde o último llamador con visibilidad de budget**, o combina con **Token Bucket de reintentos** (máximo 10% del tráfico en retries).
 
 </details>
 
-> **Trampa común:** Corregir un cálculo de impuestos solo en el `mobile-bff` olvidando el `web-bff`, provocando que al usuario le cobren cifras distintas según desde qué dispositivo compre.
+> **Trampa común:** Reintentar sin límite `while(true)`, reintentar errores de validación `400`, o reintentar `POST /charges` sin `Idempotency-Key`.
 
 #### Glosario del tema
 
-- **Over-fetching**: enviar decenas de atributos innecesarios al cliente desperdiciando red y tiempo de deserialización móvil.
-- **BFF (Backend for Frontend)**: capa adaptadora específica por canal cliente mantenida junto a su cliente para agregar y simplificar llamadas.
+- **Exponential Backoff**: incremento multiplicativo del tiempo de espera tras cada fallo consecutivo (`100 ms, 200 ms, 400 ms...`).
+- **Full Jitter**: componente aleatorio uniforme aplicado sobre la espera calculada para evitar sincronización de clientes (**thundering herd**).
 
 #### Ejercicio verificable
 
-¿Quién debe ser dueño del repositorio de un `mobile-bff` en equipos multidisciplinares?
+Si la pasarela externa de pagos devuelve `HTTP 402 Payment Required` (tarjeta sin fondos), ¿cuántas veces debería reintentar el backend?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-El equipo que construye el cliente móvil (con soporte de backend para estándares), ya que el BFF existe precisamente para evolucionar rápido al ritmo de las pantallas y necesidades del cliente móvil sin bloquear APIs de dominio compartidas.
+**Cero veces.** Es un error definitivo de negocio (`4xx`), no una caída transitoria de red; reintentar tres veces solo empeora la latencia del usuario y desperdicia cuota con la pasarela.
 
 </details>
 
 ---
 
-### Tema 3: Autenticación en edge, Rate Limiting y Request Shaping · Avanzado · 120 min
+### Tema 3: Rate Limiting distribuido con Redis · Intermedio · 120 min
 
-![Rate limiter en el borde: Redis cuenta las peticiones por ventana y el limitador responde 429 sin tocar la API](content/figures/animados/limitador-de-peticiones.svg)
+> **Problema real:** Configuras un contador en memoria JavaScript `Map` en tu API Node limitando a 60 req/min por IP en `/login`; al escalar a 6 pods detrás del balanceador, un bot envía 360 peticiones/minuto sin disparar ni un `429`.
 
-*Figura animada. La segunda petición desborda la ventana y se rechaza antes de llegar a los servidores.*
-
-> **Problema real:** Un scraper o ataque envía 10.000 peticiones/segundo con payloads JSON de 50 MB contra tus endpoints de cálculo, o falsifica la cabecera `X-User-Id: admin` llamando directo a una ruta mal protegida detrás del borde.
-
-> **Modelo mental:** El edge actúa como escudo triple: **Autentica** credenciales en la puerta (`401`), limita caudal por cliente/IP en Redis devolviendo **`429 Too Many Requests`** + `Retry-After` (**Rate Limiting**), y recorta tamaño máximo de body (`413`) o cabeceras (**Request Shaping**). Además, los servicios internos solo confían en cabeceras `X-User-Id` cuando vienen firmadas o vía red privada **mTLS**.
+> **Modelo mental:** Un límite en memoria RAM local aplica por pod, no para el servicio entero. Al centralizar el contador atómico en **Redis** (script Lua o `rate-limiter-flexible`), todas las réplicas comparten el mismo presupuesto global por IP, `userId` o API key y responden `429 Too Many Requests` con cabecera `Retry-After`.
 
 <details>
-<summary>Capa 1: Versión esencial — Pipeline defensivo de entrada</summary>
+<summary>Capa 1: Versión esencial — Ventana fija en memoria vs patrón atómico en Redis</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m13` · Archivo/entorno `rate.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m13` · Ejecución: `node rate.mjs`.
 
 ```js
-// edge.mjs
-function evaluateEdgePolicy(req) {
-  if (!req.authValid) return { status: 401 };
-  if (req.rateExceeded) return { status: 429, headers: { 'Retry-After': '30' } };
-  if (req.bodyBytes > 1024 * 64) return { status: 413 };
-  return {
-    status: 200,
-    forwardedHeaders: { 'x-authenticated-user': req.userId },
-    targetPath: req.path,
-  };
+// rate.mjs
+class FixedWindow {
+  constructor(limit, windowMs) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.buckets = new Map();
+  }
+  allow(key, now = Date.now()) {
+    const bucket = Math.floor(now / this.windowMs);
+    const k = `${key}:${bucket}`;
+    const count = (this.buckets.get(k) || 0) + 1;
+    this.buckets.set(k, count);
+    return count <= this.limit;
+  }
 }
 
-console.log(evaluateEdgePolicy({ authValid: false }).status);
-console.log(evaluateEdgePolicy({ authValid: true, rateExceeded: true }).status);
-console.log(evaluateEdgePolicy({ authValid: true, rateExceeded: false, bodyBytes: 120, userId: 'u1', path: '/orders' }).status);
+const rl = new FixedWindow(2, 1000);
+console.log(rl.allow('ip1', 0), rl.allow('ip1', 1), rl.allow('ip1', 2)); // true, true, false
 ```
+
+En Redis con múltiples réplicas usa **Lua atómico** (`INCR key` + `PEXPIRE key windowMs` si es 1, o algoritmo **Sliding Window / Token Bucket** mediante `rate-limiter-flexible`) para evitar race conditions entre `INCR` y `EXPIRE` por separado.
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Trust Boundary y autorización fina</summary>
+<summary>Capa 2: Profundización profesional — Qué clave usar y política Fail-Open vs Fail-Closed</summary>
 
-1. **Sanitizar cabeceras entrantes**: en el Gateway externo **elimina o sobrescribe siempre** cualquier cabecera `X-User-Id` / `X-Roles` enviada por el cliente de Internet antes de inyectar la verificada desde el JWT.
-2. **Autorización de recurso siempre en el servicio dueño**: validar en el edge que el JWT es válido (AuthN) **no reemplaza** comprobar dentro de `orders-service` que el usuario `u1` realmente es dueño del pedido `ord-99` (AuthZ / BOLA protection).
+- **Identificador**: limita por `userId` / `apiKey` cuando el usuario ya está autenticado (en oficinas corporativas o universidades miles de usuarios comparten la misma IP NAT).
+- **Si cae Redis**: decide por criticidad si el rate limiter aplica **fail-open** (deja pasar tráfico normal para no tirar la tienda entera por caída de Redis en catálogo) o **fail-closed** / límite local de emergencia (endpoint crítico `/otp/send` para evitar fraude SMS).
 
 </details>
 
-> **Trampa común:** Aceptar la cabecera HTTP `X-User-Id` dentro de un microservicio interno sin verificar mTLS/JWT ni limpiar esa cabecera en la puerta externa: cualquier atacante puede suplantar a cualquier usuario inyectando `X-User-Id`.
+> **Trampa común:** Ejecutar `INCR` y después `EXPIRE` como dos comandos Redis independientes sin transacción Lua: si cae la red justo tras `INCR`, la clave queda bloqueando a esa IP **para siempre** sin TTL.
 
 #### Glosario del tema
 
-- **Trust Boundary**: límite arquitectónico que separa tráfico público no confiable de comunicación interna verificada.
-- **Rate Limiting (`429`)**: restricción distribuida (usualmente Token Bucket / Sliding Window sobre Redis) para proteger servicios contra picos abusivos o DoS.
+- **Token Bucket / Sliding Window**: algoritmos de rate limiting que suavizan picos de borde evitando el salto brusco de doble ráfaga al cambiar el minuto de reloj (*Fixed Window boundary spike*).
+- **Cabecera `Retry-After`**: cabecera estándar devuelta junto a HTTP `429` o `503` indicando cuántos segundos esperar antes del próximo intento.
 
 #### Ejercicio verificable
 
-¿Por qué validar el JWT únicamente en el API Gateway no basta para evitar vulnerabilidades BOLA/IDOR (`GET /orders/otro-usuario`)?
+¿Por qué limitar únicamente por dirección IP (`req.ip`) provoca falsos positivos bloqueando usuarios inocentes en aplicaciones móviles o redes empresariales?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Porque el JWT solo certifica *quién* eres (`sub = u1`), no si el registro `ord-99` te pertenece. El Gateway desconoce las relaciones entre entidades; esa verificación de propiedad debe ejecutarse en `orders-service`.
+Porque operadoras móviles (CGNAT), oficinas y Wi-Fi públicas enrutan a cientos o miles de personas distintas detrás de la misma IP pública; conviene combinar límites generosos por IP en anónimo con cuotas precisas por `userId`/`tenantId` tras autenticar.
 
 </details>
 
 ---
 
-### Tema 4: Agregación resiliente, Version Routing y degradación parcial · Avanzado · 120 min
+### Tema 4: Timeouts reales en Node.js y limpieza de trabajo · Intermedio · 90 min
 
-> **Problema real:** El endpoint agregado del BFF usa `await Promise.all([orders, catalog, recommendations])`; cuando el servicio secundario `recommendations` falla o tarda 10 segundos, el checkout completo devuelve error `500` aunque el usuario podía comprar perfectamente sin recomendaciones.
+> **Problema real:** Un desarrollador usa `Promise.race([fetchSlow(), timeout(500)])`; la función responde "timeout" a los 500 ms, pero la petición TCP subyacente sigue viva en segundo plano consumiendo sockets, memoria y ancho de banda hasta completar.
 
-> **Modelo mental:** Agrega llamadas paralelas con `Promise.allSettled` + **timeouts individuales por dependencia**: si falla lo esencial (`orders`), fallas; si falla lo accesorio (`recommendations`), devuelves **respuesta parcial degradada** (`recommendations: []`) y sigues operando. El Version Routing (`/v1/`, `/v2/` o cabecera) dirige gradualmente clientes sin romper integraciones antiguas.
+> **Modelo mental:** Un timeout real no solo deja de escuchar el resultado: **envía una señal de cancelación real (`AbortController` / `AbortSignal.timeout`)** hacia la operación IO (`fetch`, driver Postgres `statement_timeout`, stream) para abortar trabajo y liberar sockets inmediatamente.
 
 <details>
-<summary>Capa 1: Versión esencial — Agregación con fallback y enrutamiento por versión</summary>
+<summary>Capa 1: Versión esencial — Cancelación limpia con `AbortSignal`</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m13` · Archivo/entorno `timeout.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m13` · Ejecución: `node timeout.mjs`.
 
 ```js
-// agg.mjs
-async function aggregateWithFallback() {
-  const [orderRes, recoRes] = await Promise.allSettled([
-    Promise.resolve({ id: 'o1', sku: 'A1' }),
-    Promise.reject(new Error('recommendations timeout')),
-  ]);
-
-  if (orderRes.status !== 'fulfilled') throw orderRes.reason;
-
-  return {
-    ...orderRes.value,
-    recommendations: recoRes.status === 'fulfilled' ? recoRes.value : [],
-  };
+// timeout.mjs
+async function runWithTimeout(taskFn, ms) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error('timeout')), ms);
+  try {
+    return await taskFn(controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-function routeVersion(v) {
-  return v === '2' ? 'orders-v2' : 'orders-v1';
-}
+const slowTask = (signal) => new Promise((resolve, reject) => {
+  const id = setTimeout(() => resolve('ok'), 200);
+  signal.addEventListener('abort', () => {
+    clearTimeout(id);
+    reject(signal.reason);
+  }, { once: true });
+});
 
-console.log(await aggregateWithFallback());
-console.log(routeVersion('1'), routeVersion('2'));
+try {
+  await runWithTimeout(slowTask, 20);
+} catch (e) {
+  console.log('aborted:', e.message);
+}
 ```
 
 </details>
 
 <details>
-<summary>Capa 2: Profundización profesional — Presupuesto de latencia del BFF</summary>
+<summary>Capa 2: Profundización profesional — Tres timeouts complementarios en Node</summary>
 
-En agregaciones de BFF la latencia del endpoint equivale al **servicio más lento** del grupo paralelo (`max(latencia_i)`). Aplica timeouts individuales estrictos a cada subllamada (`AbortSignal.timeout(300)`) para que un downstream degradado corte a los 300 ms y no arrastre la experiencia de toda la pantalla.
+Configura timeouts en todas las capas, nunca en una sola:
+1. **HTTP saliente**: `AbortSignal.timeout(800)` en `fetch`.
+2. **Base de datos**: `statement_timeout = 3000` en PostgreSQL y `connectionTimeoutMillis` en `pg.Pool`.
+3. **HTTP entrante servidor**: ajusta `server.requestTimeout` y `server.headersTimeout` (protección contra ataques Slowloris).
 
 </details>
 
-> **Trampa común:** Usar `Promise.all(...)` sin `Promise.allSettled` ni timeouts individuales sobre servicios secundarios opcionales: convierte cualquier servicio periférico no crítico en un punto único de fallo para toda la aplicación.
+> **Trampa común:** Usar `setTimeout` dentro de `Promise.race` olvidando `clearTimeout(timer)` en el bloque `finally`, dejando timers vivos durante segundos/minutos tras peticiones rápidas exitosas (fuga de handles).
 
 #### Glosario del tema
 
-- **Degradación elegante (Graceful Degradation)**: capacidad del sistema para continuar sirviendo su funcionalidad esencial devolviendo datos por defecto u omitiendo secciones secundarias cuando falla una dependencia no crítica.
-- **`Promise.allSettled`**: primitiva estándar de JavaScript que espera todas las promesas indicando individualmente `fulfilled` o `rejected` sin abortar el lote ante el primer rechazo.
+- **`AbortController` / `AbortSignal`**: API estándar Web/Node para propagar señales de cancelación cooperativa a `fetch`, streams, timers y consultas cancelables.
+- **`statement_timeout`**: límite máximo en PostgreSQL para abortar en el motor cualquier query lenta evitando que siga quemando CPU tras expirar el cliente Node.
 
 #### Ejercicio verificable
 
-¿Por qué `Promise.allSettled` es casi siempre superior a `Promise.all` dentro de un endpoint BFF de inicio o ficha de producto?
+Si el API Gateway corta una petición del usuario al cabo de 2 segundos (`504`), pero PostgreSQL no tiene `statement_timeout` configurado en una query pesada de reporte de 40 segundos, ¿qué sucede en el servidor SQL?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Porque en pantallas compuestas (datos de producto + stock + reseñas + recomendaciones personalizadas), la indisponibilidad de reseñas o recomendaciones jamás debería impedir que la ficha de producto cargue con `200 OK` degradando solo el bloque caído.
+PostgreSQL ignora que el navegador o Gateway colgaron la llamada HTTP y sigue ejecutando los 40 segundos de consulta consumiendo CPU y I/O de disco en balde. Pasar señales/timeouts hasta SQL evita que usuarios impacientes que pulsan F5 cinco veces saturen la base de datos.
+
+</details>
+
+---
+
+### Tema 5: Estrategias de Fallback seguras · Intermedio · 90 min
+
+> **Problema real:** Un servicio aplica fallback ciego devolviendo `balance = 0` o `"pago aprobado"` simulado cuando el servicio real de cuentas o fraude sufre un timeout, provocando fraudes o saldo falso visible en UI.
+
+> **Modelo mental:** Degradar con elegancia significa saber qué **puede relajarse** y qué **debe fallar cerrado (Fail-Closed)**. Recomendaciones de productos -> array vacío o lista popular cacheada (`degraded: true`); verificar saldo o permiso de seguridad -> error explícito `503 Service Unavailable`, nunca mentir al negocio.
+
+<details>
+<summary>Capa 1: Versión esencial — Degradación segura en lecturas secundarias</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m13` · Archivo/entorno `fallback.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/microservicios/m13` · Ejecución: `node fallback.mjs`.
+
+```js
+// fallback.mjs
+async function getRecommendations() {
+  throw new Error('recommendations-down');
+}
+
+async function safeRecommendations() {
+  try {
+    return { items: await getRecommendations(), degraded: false };
+  } catch {
+    return { items: [], degraded: true };
+  }
+}
+
+console.log(await safeRecommendations());
+```
+
+</details>
+
+<details>
+<summary>Capa 2: Profundización profesional — Cuatro niveles clásicos de Fallback</summary>
+
+1. **Silenciar bloque opcional**: omitir widgets no críticos en pantalla (`reseñas`, `recomendaciones`).
+2. **Caché stale tolerada (`Stale-If-Error`)**: servir última lista de precios/catálogo conocida con marca temporal si el origen cae brevemente.
+3. **Valor por defecto seguro**: reglas estáticas conservadoras (ej. tarifa estándar cuando falla el estimador dinámico si el negocio lo aprueba).
+4. **Fail-Fast explícito (`503`)**: obligatorio para autenticación, autorización, pagos e inventario autoritativo.
+
+</details>
+
+> **Trampa común:** Ocultar fallos reales devolviendo valores falsos con `200 OK` en mutaciones críticas o dejar sin telemetría cuántas respuestas están sirviéndose en modo degradado.
+
+#### Glosario del tema
+
+- **Fail-Open vs Fail-Closed**: decisión de permitir operación degradada ante caída de dependencia (p. ej. recomendaciones) frente a rechazar explícitamente por seguridad/consistencia (auth, pagos).
+- **Stale-If-Error**: patrón donde el cliente o gateway sirve datos cacheados ligeramente vencidos únicamente mientras el servicio origen responde errores `5xx`.
+
+#### Ejercicio verificable
+
+Clasifica si aplicarías *Fallback degradado* o *Fail-Closed (`503`)* ante caída de (a) servicio de productos similares y (b) servicio de validación de permiso RBAC.
+
+<details>
+<summary>Ver solución comentada</summary>
+
+(a) Fallback degradado seguro (mostrar página de producto sin módulo de similares); (b) Fail-Closed (`503`/`403`) estricto, ya que autorizar por defecto cuando falla el servicio de permisos abriría brechas graves de seguridad.
 
 </details>
 
@@ -238,4 +374,6 @@ Porque en pantallas compuestas (datos de producto + stock + reseñas + recomenda
 
 ## Cierre del módulo
 
-Un borde sólido en microservicios Node.js mantiene un **API Gateway** delgado (auth, rate limit `429`, límites de cuerpo `413`, sanitización de cabeceras), **BFFs** por experiencia sin duplicar lógica de dominio y **agregaciones paralelas** protegidas por timeouts individuales y degradación elegante (`Promise.allSettled`).
+La resiliencia en Node.js protege tanto al usuario como a tu clúster: apaga cascadas de fallos con Circuit Breakers que excluyen errores cliente, reintenta únicamente fallos transitorios idempotentes con backoff + full jitter, comparte contadores de Rate Limit atómicos en Redis, cancela trabajo real con `AbortSignal.timeout` y aplica fallbacks seguros diferenciando funciones opcionales de invariantes críticas.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Patrones de resiliencia con ejemplos y riesgos* en `~/labs/microservicios/m13`. En el [Módulo 14: Spring · Seguridad Spring](/curso/microservicios/14) tomarás exactamente esta base para construir **Ruta Spring · Seguridad en microservicios Spring**.

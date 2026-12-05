@@ -63,8 +63,18 @@ export class CommandPaletteComponent implements OnDestroy {
   readonly results = computed<SearchEntry[]>(() => {
     const q = this.normalize(this.query());
     if (!q) return this.index().slice(0, 8);
+    const rank = (entry: SearchEntry): number => {
+      const label = this.normalize(entry.label);
+      const isCourse = entry.route.length === 2;
+      if (label === q) return isCourse ? 0 : 1;
+      if (label.startsWith(q)) return isCourse ? 2 : 3;
+      if (label.includes(q)) return isCourse ? 4 : 5;
+      if (this.normalize(entry.sublabel).includes(q)) return 6;
+      return 7;
+    };
     return this.index()
       .filter(entry => this.normalize(`${entry.label} ${entry.sublabel} ${entry.keywords}`).includes(q))
+      .sort((a, b) => rank(a) - rank(b))
       .slice(0, 20);
   });
 

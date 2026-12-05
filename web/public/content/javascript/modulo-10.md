@@ -1,5 +1,7 @@
 # Módulo 10: Patrones avanzados y rendimiento
 
+> **De dónde venimos:** En el [Módulo 9: Testing](/curso/javascript/9) cerraste *Suite de pruebas con cobertura >80% sobre la biblioteca de funciones del módulo 1*. Ahora abres `~/labs/javascript/m10` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Patrones avanzados y rendimiento**.
+
 ## Aprende construyendo
 
 ### Tema 1: Debounce y throttle · Intermedio · 40 min
@@ -48,6 +50,9 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m10` · Archivo/entorno terminal en `~/labs/javascript/m10` · Estado previo: arrancas limpio en `~/labs/javascript/m10` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-frecuencia`.
+
 
 ```bash
 mkdir ejemplo-frecuencia
@@ -124,6 +129,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m10` · Archivo/entorno terminal en `~/labs/javascript/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m10` · Ejecución: `mkdir ejemplo-memoizacion`.
+
 ```bash
 mkdir ejemplo-memoizacion
 cd ejemplo-memoizacion
@@ -195,6 +203,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m10` · Archivo/entorno terminal en `~/labs/javascript/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m10` · Ejecución: `mkdir ejemplo-web-worker`.
+
 ```bash
 mkdir ejemplo-web-worker
 cd ejemplo-web-worker
@@ -281,6 +292,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m10` · Archivo/entorno terminal en `~/labs/javascript/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m10` · Ejecución: `mkdir ejemplo-profiling`.
+
 
 ```bash
 mkdir ejemplo-profiling
@@ -371,6 +385,9 @@ flowchart TD
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m10` · Archivo/entorno terminal en `~/labs/javascript/m10` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m10` · Ejecución: `mkdir ejemplo-web-vitals`.
+
+
 ```bash
 mkdir ejemplo-web-vitals
 cd ejemplo-web-vitals
@@ -421,3 +438,5 @@ Genera el bundle de producción y levanta la vista previa para confirmar que el 
 npm run build
 npm run preview
 ```
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Optimización medible (antes/después con métricas) de una función costosa* en `~/labs/javascript/m10`. En el [Módulo 11: Producción](/curso/javascript/11) tomarás exactamente esta base para construir **JavaScript en producción — seguridad, memoria y compatibilidad**.

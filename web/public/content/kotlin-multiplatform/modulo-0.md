@@ -1,7 +1,11 @@
 # Módulo 0: Arquitectura de un proyecto KMP
 
+> **Antes de seguir:** Kotlin Multiplatform (KMP) te permite compartir código Kotlin puro (modelos de datos, reglas de negocio y red) entre Android, iOS, escritorio y servidor. Puedes generar un proyecto base limpio desde [kmp.jetbrains.com](https://kmp.jetbrains.com) o el asistente **Kotlin Multiplatform** de Android Studio sin configuración manual compleja.
+
 Cada tema se practica por separado con su propia repetición progresiva y su propio reto de memoria — source sets, `expect`/`actual`, targets de Gradle y jerarquías intermedias son la estructura sobre la que se apoya todo el resto del track.
 
+
+> **De dónde venimos:** Empiezas desde cero absoluto en el proyecto **Núcleo móvil compartido**. Crea tu espacio de trabajo con `mkdir -p ~/labs/kotlin-multiplatform/m0 && cd ~/labs/kotlin-multiplatform/m0` (herramientas base: Kotlin Multiplatform); cada tema siguiente evoluciona paso a paso sobre este mismo laboratorio.
 
 ## Aprende construyendo
 
@@ -57,6 +61,9 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/Tarea.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m0` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
 
 ```kotlin
 // shared/src/commonMain/kotlin/com/academia/kmp/Tarea.kt
@@ -154,6 +161,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/Plataforma.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m0` · Ejecución: `mkdir -p academia-kmp/shared/src/commonMain/kotlin/com/academia/kmp`.
+
+
 ```kotlin
 // shared/src/commonMain/kotlin/com/academia/kmp/Plataforma.kt
 package com.academia.kmp
@@ -240,6 +250,9 @@ En `build.gradle.kts`, cada target declarado crea automáticamente sus source se
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m0` · Ejecución: `mkdir -p academia-kmp`.
+
 ```kotlin
 kotlin {
     androidTarget()
@@ -359,6 +372,9 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `shared/src/commonMain/kotlin/com/academia/kmp/JerarquiaSourceSets.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/kotlin-multiplatform/m0` · Ejecución: `cd academia-kmp`.
+
 
 ```kotlin
 // jerarquía intermedia: iosMain y macosMain dependen de appleMain, no directamente de commonMain
@@ -494,6 +510,9 @@ flowchart TB
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `gradle/libs.versions.toml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/kotlin-multiplatform/m0` · Ejecución: `ejecuta el bloque práctico dentro de ~/labs/kotlin-multiplatform/m0`.
+
+
 ```toml
 [versions]
 kotlin = "2.4.21"
@@ -613,6 +632,9 @@ flowchart TB
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m0` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/kotlin-multiplatform/m0` · Ejecución: `kotlinc shared/src/commonMain/kotlin/App.kt -include-runtime -d app.jar && java -jar app.jar`.
+
+
 ```kotlin
 pluginManagement { includeBuild("build-logic") }
 dependencyResolutionManagement {
@@ -676,3 +698,5 @@ Avanzado. ¿Qué anotación necesitas añadir sobre una función en `commonMain`
 **Respuesta esperada:** @JsExport
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Proyecto KMP con un módulo compartido que compila para Android e iOS* en `~/labs/kotlin-multiplatform/m0`. En el [Módulo 1: Lógica compartida](/curso/kotlin-multiplatform/1) tomarás exactamente esta base para construir **Lógica de negocio compartida**.

@@ -9,6 +9,8 @@ Los polos no son solo números: su posición en el plano \(s\) dice cómo respon
 - Dibujar la zona del plano \(s\) que cumple varias especificaciones.
 - Decidir si un par de polos candidatos es aceptable.
 
+> **De dónde venimos:** En el [Módulo 15: Routh-Hurwitz](/curso/control-1/15) cerraste *Rango de estabilidad de un lazo con su frecuencia de oscilación*. Ahora abres `~/labs/control-1/m16` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Plano s, estabilidad y zona de diseño**.
+
 ## Aprende construyendo
 
 
@@ -231,6 +233,9 @@ Respuesta: ambos tienen \(\zeta=0{,}707\), así que se pasan lo mismo (\(4{,}3\)
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m16` · Archivo/entorno `geometria_polo.py` · Estado previo: arrancas limpio en `~/labs/control-1/m16` tras completar la preparación inicial del capítulo · Ejecución: `python3 geometria_polo.py`.
+
 
 #### Paso 1 · Leer un polo en sus tres coordenadas
 Escribe el polo, calcula su módulo, su ángulo y su parte real. Con esos tres números ya tienes \(\omega_n\), \(\zeta\) y \(t_s\). No hace falta simular para una primera evaluación.
@@ -488,6 +493,9 @@ Respuesta: el primero es inestable por el polo \(+0{,}1\), aunque los otros dos 
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m16` · Archivo/entorno `clasificacion_polos.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m16` · Ejecución: `python3 clasificacion_polos.py`.
+
 
 #### Paso 1 · Aplicar Routh a un lazo cerrado
 Para \(1+G(s)=0\) con \(G=K/(s(s+5)(s+1))\), el polinomio es \(s^3+6s^2+5s+K\). El arreglo de Routh empieza:
@@ -774,6 +782,9 @@ Respuesta: que ningún segundo orden sin ceros cumple todas las especificaciones
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m16` · Archivo/entorno `zona_diseno.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m16` · Ejecución: `python3 zona_diseno.py`.
+
+
 #### Paso 1 · Dibujar las tres fronteras
 Convierte cada especificación en una línea o curva. El sector se dibuja con dos rayos desde el origen; la velocidad, con una vertical; la frecuencia, con una horizontal. La zona es la intersección hacia la izquierda.
 
@@ -832,3 +843,5 @@ La zona de diseño se usa en las primeras reuniones de un proyecto para acordar 
 También guía la sintonización. Un controlador que coloca los polos en el centro de la zona tolera mejor las incertidumbres que uno que los coloca en el borde. Esa diferencia se nota en la puesta en marcha.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Zona de diseño dibujada para unas especificaciones dadas* en `~/labs/control-1/m16`. En el [Módulo 17: Lugar de raíces](/curso/control-1/17) tomarás exactamente esta base para construir **Lugar geométrico de las raíces**.

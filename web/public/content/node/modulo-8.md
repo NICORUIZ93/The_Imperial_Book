@@ -1,5 +1,7 @@
 # Módulo 8: Patrones asíncronos avanzados
 
+> **De dónde venimos:** En el [Módulo 7: Testing](/curso/node/7) cerraste *Suite de pruebas de integración que levanta la API contra una base de datos real en Docker*. Ahora abres `~/labs/node/m8` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Patrones asíncronos avanzados**.
+
 ## Aprende construyendo
 
 ### Tema 1: Worker Threads para trabajo CPU-bound · Intermedio · 45 min
@@ -40,6 +42,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m8` · Archivo/entorno terminal en `~/labs/node/m8` · Estado previo: arrancas limpio en `~/labs/node/m8` tras completar la preparación inicial del capítulo · Ejecución: `mkdir practica-worker`.
+
 ```bash
 mkdir practica-worker
 cd practica-worker
@@ -147,6 +152,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m8` · Archivo/entorno terminal en `~/labs/node/m8` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m8` · Ejecución: `mkdir practica-cluster`.
+
 ```bash
 mkdir practica-cluster
 cd practica-cluster
@@ -261,6 +269,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m8` · Archivo/entorno terminal en `~/labs/node/m8` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m8` · Ejecución: `mkdir practica-redis`.
+
 ```bash
 mkdir practica-redis
 cd practica-redis
@@ -399,6 +410,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m8` · Archivo/entorno `src/cola.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m8` · Ejecución: `mkdir practica-bullmq`.
+
 ```bash
 mkdir practica-bullmq
 cd practica-bullmq
@@ -568,6 +582,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m8` · Archivo/entorno `src/leak.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m8` · Ejecución: `mkdir practica-memoria`.
+
 ```bash
 mkdir practica-memoria
 cd practica-memoria
@@ -844,3 +861,5 @@ docker rm -f redis-laboratorio-despachos
 ```
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Cola de procesamiento en background (envío de emails) con reintentos y backoff* en `~/labs/node/m8`. En el [Módulo 9: Observabilidad](/curso/node/9) tomarás exactamente esta base para construir **Observabilidad y manejo de errores en producción**.

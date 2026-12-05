@@ -1,5 +1,7 @@
 # Módulo 1: Estado local y el ciclo de render
 
+> **De dónde venimos:** En el [Módulo 0: JSX y componentes](/curso/react/0) cerraste *Set de componentes de presentación reutilizables (botón, tarjeta, lista)*. Ahora abres `~/labs/react/m1` dentro del proyecto **Portal de clientes** para dar el siguiente paso lógico: **Estado local y el ciclo de render**.
+
 ## Aprende construyendo
 
 **Servidor del módulo:** cada ejemplo se sirve con `npm run dev` dentro del proyecto `mi-react` del módulo 0; abre `http://localhost:5173` para ver el resultado y ejecuta `npm test` para las pruebas (Vitest, configurado una sola vez en «Prepara las pruebas» del módulo 0). Si el puerto cambia, usa el que imprima la terminal.
@@ -53,6 +55,9 @@ graph TD
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m1` · Archivo/entorno `src/App.tsx` · Estado previo: arrancas limpio en `~/labs/react/m1` tras completar la preparación inicial del capítulo · Ejecución: `npm run dev`.
+
 
 #### Objetivo observable
 Al finalizar vas a construir un contador de "intentos de confirmación" en `FormularioConfirmacion` que se incremente correctamente cuando un mismo manejador lo actualiza dos veces. Prerrequisitos: Módulo 0 completo.
@@ -131,6 +136,9 @@ El render puede ejecutarse (y tu `console.log` puede correr, incluso varias vece
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m1` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/react/m1` · Ejecución: `npm run dev`.
+
+
 #### Objetivo observable
 Al finalizar vas a demostrar con un `console.log` dentro de `FormularioConfirmacion` que ejecutar la función del componente (render) no siempre produce un cambio visible en el DOM (commit). Prerrequisitos: Tema 1 de este módulo.
 
@@ -195,6 +203,9 @@ graph TD
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m1` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/react/m1` · Ejecución: `npm run dev`.
+
 
 #### Objetivo observable
 Al finalizar vas a confirmar con un `console.log` que tres llamadas a `setState` dentro del mismo manejador de `FormularioConfirmacion` producen un único render, no tres. Prerrequisitos: Tema 2 de este módulo.
@@ -266,6 +277,9 @@ graph TD
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m1` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/react/m1` · Ejecución: `npm run dev`.
+
+
 #### Objetivo observable
 Al finalizar vas a convertir el campo de PIN de `FormularioConfirmacion` en un componente controlado, con `value` y `onChange` gobernados completamente por `useState`. Prerrequisitos: Tema 1 de este módulo.
 
@@ -326,6 +340,9 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m1` · Archivo/entorno `Contador.jsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/react/m1` · Ejecución: `cd academia-react`.
+
 
 ```jsx
 import { useState } from 'react';
@@ -411,6 +428,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Portal de clientes** · Carpeta `~/labs/react/m1` · Archivo/entorno `src/App.tsx` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/react/m1` · Ejecución: `npm test`.
+
 ```jsx
 import { useState } from 'react';
 
@@ -553,3 +573,5 @@ En el `PanelEnvios` refactorizado, ¿por qué `visibles` se calcula con `const v
 **Respuesta esperada:** Porque `visibles` depende completamente de `zona` y `ENVIOS`; derivarlo durante el render evita duplicar la fuente de verdad, elimina el riesgo de que la lista y el filtro se desincronicen y ahorra un render extra.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Formulario controlado con validación en tiempo real basada en useState* en `~/labs/react/m1`. En el [Módulo 2: Hooks](/curso/react/2) tomarás exactamente esta base para construir **Hooks esenciales**.

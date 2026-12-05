@@ -8,25 +8,40 @@
     <button type="button" [class.active]="stackFilter() === 'spring'" (click)="setStackFilter('spring')">Spring</button>
     <button type="button" [class.active]="stackFilter() === 'node'" (click)="setStackFilter('node')">Node</button>
   </div>
+  <div class="index-toolbar">
+    <button type="button" class="index-expand-all" (click)="toggleAllTopics()">
+      {{ allExpanded() ? 'Solo módulo actual' : 'Ver todos los temas' }}
+    </button>
+  </div>
   <p class="topic-search-empty" *ngIf="topicQuery() && !hasSearchMatches()" role="status" aria-live="polite">No hay temas que coincidan con «{{ topicQuery() }}».</p>
   <div class="lesson-index-group" *ngFor="let group of groups()" [hidden]="!hasVisibleModules(group)">
     <span class="lesson-index-level">{{ levelLabel(group.level) }}</span>
     <div class="module-entry" *ngFor="let module of group.modules" [hidden]="!moduleMatches(module)">
-      <a
-        class="lesson-index-item"
-        [class.done]="status(module.id) === 'done'"
-        [class.current]="status(module.id) === 'current'"
-        [routerLink]="['/curso', trackId, module.id]"
-        routerLinkActive="active"
-      >
-        <span class="status-dot" [class.done]="status(module.id) === 'done'" [class.current]="status(module.id) === 'current'" [class.pending]="status(module.id) === 'pending'" aria-hidden="true"></span>
-        <span class="sr-only">{{ status(module.id) === 'done' ? 'Completado' : status(module.id) === 'current' ? 'Módulo actual' : 'Pendiente' }}</span>
-        <span class="lesson-index-number">{{ module.id.toString().padStart(2, '0') }}</span>
-        <span class="lesson-index-title">{{ module.shortTitle }}</span>
-        <span class="stack-mini" *ngIf="stackLabel(module) as stack" [class.spring]="stack === 'Spring'" [class.node]="stack === 'Node'">{{ stack }}</span>
-        <span class="topic-count">{{ topicIndex.topics(trackId, module.id).length }}</span>
-      </a>
-      <div class="module-topics" *ngIf="topicQuery().length > 0">
+      <div class="module-row-head">
+        <a
+          class="lesson-index-item"
+          [class.done]="status(module.id) === 'done'"
+          [class.current]="status(module.id) === 'current'"
+          [routerLink]="['/curso', trackId, module.id]"
+          routerLinkActive="active"
+        >
+          <span class="status-dot" [class.done]="status(module.id) === 'done'" [class.current]="status(module.id) === 'current'" [class.pending]="status(module.id) === 'pending'" aria-hidden="true"></span>
+          <span class="sr-only">{{ status(module.id) === 'done' ? 'Completado' : status(module.id) === 'current' ? 'Módulo actual' : 'Pendiente' }}</span>
+          <span class="lesson-index-number">{{ module.id.toString().padStart(2, '0') }}</span>
+          <span class="lesson-index-title">{{ module.shortTitle }}</span>
+          <span class="stack-mini" *ngIf="stackLabel(module) as stack" [class.spring]="stack === 'Spring'" [class.node]="stack === 'Node'">{{ stack }}</span>
+          <span class="topic-count">{{ topicIndex.topics(trackId, module.id).length }}</span>
+        </a>
+        <button
+          *ngIf="topics(module.id).length > 0"
+          type="button"
+          class="module-expand-btn"
+          [attr.aria-expanded]="isModuleExpanded(module.id)"
+          [attr.aria-label]="(isModuleExpanded(module.id) ? 'Ocultar temas de ' : 'Ver temas de ') + module.shortTitle"
+          (click)="toggleModuleTopics($event, module.id)"
+        >{{ isModuleExpanded(module.id) ? '−' : '+' }}</button>
+      </div>
+      <div class="module-topics" *ngIf="isModuleExpanded(module.id) && topics(module.id).length > 0">
         <a
           *ngFor="let topic of topics(module.id); let i = index"
           [routerLink]="['/curso', trackId, module.id]"

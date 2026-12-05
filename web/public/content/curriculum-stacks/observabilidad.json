@@ -6,92 +6,37 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 8,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Modelo de métricas de Prometheus — counter, gauge, histogram",
+     "title": "Por qué los logs en texto libre fallan y cómo diseñar eventos JSON",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-modelo-de-metricas-de-prometheus-counter-gauge-histogram"
+      "fragment": "tema-1-por-que-los-logs-en-texto-libre-fallan-y-como-disenar-eventos-json"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "PromQL esencial",
+     "title": "Niveles de log, salida a `stdout` y rotación sin llenar el disco",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-promql-esencial"
+      "fragment": "tema-2-niveles-de-log-salida-a-stdout-y-rotacion-sin-llenar-el-disco"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Dashboards en Grafana",
+     "title": "Correlation ID y `request_id` para seguir una petición completa",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-dashboards-en-grafana"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Alertmanager y reglas de alerta",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 4,
-      "fragment": "tema-4-alertmanager-y-reglas-de-alerta"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "SLI, SLO, SLA",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 5,
-      "fragment": "tema-5-sli-slo-sla"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "OpenTelemetry como estándar de instrumentación",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 6,
-      "fragment": "tema-6-opentelemetry-como-estandar-de-instrumentacion"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Métricas DORA — Lead Time, Deployment Frequency, MTTR, Change Failure Rate",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 7,
-      "fragment": "tema-7-metricas-dora-lead-time-deployment-frequency-mttr-change-failure-rate"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Chaos engineering: experimentos controlados para comprobar que el sistema resiste fallos",
-     "status": "actual",
-     "current": {
-      "module": "0",
-      "order": 8,
-      "fragment": "tema-8-chaos-engineering-experimentos-controlados-para-comprobar-que-el-sistema-resiste-fallos"
+      "fragment": "tema-3-correlation-id-y-request-id-para-seguir-una-peticion-completa"
      },
      "sources": [],
      "courseSources": []
@@ -102,48 +47,37 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Logging estructurado (JSON)",
+     "title": "Arquitectura de Loki: indexar etiquetas y no el cuerpo completo",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-logging-estructurado-json"
+      "fragment": "tema-1-arquitectura-de-loki-indexar-etiquetas-y-no-el-cuerpo-completo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pipeline ELK/EFK",
+     "title": "Pila local Compose con app JSON, Promtail y Grafana Loki",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-pipeline-elk-efk"
+      "fragment": "tema-2-pila-local-compose-con-app-json-promtail-y-grafana-loki"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Loki + Grafana como alternativa ligera",
+     "title": "Consultas LogQL para filtrar errores y calcular tasas desde logs",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-loki-grafana-como-alternativa-ligera"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Correlation ID a través de servicios",
-     "status": "actual",
-     "current": {
-      "module": "1",
-      "order": 4,
-      "fragment": "tema-4-correlation-id-a-traves-de-servicios"
+      "fragment": "tema-3-consultas-logql-para-filtrar-errores-y-calcular-tasas-desde-logs"
      },
      "sources": [],
      "courseSources": []
@@ -154,48 +88,37 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 4,
+   "topicCount": 3,
    "topics": [
     {
-     "title": "Confiabilidad es una expectativa cuantificada",
+     "title": "Modelo pull de Prometheus: scraping, targets y formato OpenMetrics",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-confiabilidad-es-una-expectativa-cuantificada"
+      "fragment": "tema-1-modelo-pull-de-prometheus-scraping-targets-y-formato-openmetrics"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Una alerta debe conducir a una acción",
+     "title": "Tipos de métricas: `Counter`, `Gauge`, `Histogram` y `Summary`",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-una-alerta-debe-conducir-a-una-accion"
+      "fragment": "tema-2-tipos-de-metricas-counter-gauge-histogram-y-summary"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Construir una imagen no demuestra de dónde proviene",
+     "title": "Instrumentación de una API HTTP y control de cardinalidad en labels",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-construir-una-imagen-no-demuestra-de-donde-proviene"
-     },
-     "sources": [],
-     "courseSources": []
-    },
-    {
-     "title": "Una plataforma interna es un producto con límites",
-     "status": "actual",
-     "current": {
-      "module": "2",
-      "order": 4,
-      "fragment": "tema-4-una-plataforma-interna-es-un-producto-con-limites"
+      "fragment": "tema-3-instrumentacion-de-una-api-http-y-control-de-cardinalidad-en-labels"
      },
      "sources": [],
      "courseSources": []
@@ -209,34 +132,34 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Arquitectura OpenTelemetry: Trazas, Spans y contexto W3C",
+     "title": "Consultas PromQL esenciales: `rate`, `irate`, `increase` y agregaciones",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-arquitectura-opentelemetry-trazas-spans-y-contexto-w3c"
+      "fragment": "tema-1-consultas-promql-esenciales-rate-irate-increase-y-agregaciones"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Collector en producción y estrategias de *Tail Sampling*",
+     "title": "Percentiles reales con `histogram_quantile` y `sum by (le)`",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-collector-en-produccion-y-estrategias-de-tail-sampling"
+      "fragment": "tema-2-percentiles-reales-con-histogram-quantile-y-sum-by-le"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Correlación entre Logs, Métricas y Trazas (Ejemplares)",
+     "title": "Métodos RED y USE para diseñar tableros accionables en Grafana",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-correlacion-entre-logs-metricas-y-trazas-ejemplares"
+      "fragment": "tema-3-metodos-red-y-use-para-disenar-tableros-accionables-en-grafana"
      },
      "sources": [],
      "courseSources": []
@@ -250,34 +173,157 @@
    "topicCount": 3,
    "topics": [
     {
-     "title": "Error Budgets y alertas *Multi-Window Multi-Burn-Rate*",
+     "title": "Anatomía de trazas y spans con propagación W3C Trace Context",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-error-budgets-y-alertas-multi-window-multi-burn-rate"
+      "fragment": "tema-1-anatomia-de-trazas-y-spans-con-propagacion-w3c-trace-context"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Instrumentación RED vs USE y diseño de *Dashboards* para incidentes",
+     "title": "Instrumentación automática y manual con SDK de OpenTelemetry",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-instrumentacion-red-vs-use-y-diseno-de-dashboards-para-incidentes"
+      "fragment": "tema-2-instrumentacion-automatica-y-manual-con-sdk-de-opentelemetry"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Game Days, Chaos Engineering y Postmortems sin culpas",
+     "title": "`OpenTelemetry Collector` y almacenamiento de trazas en `Grafana Tempo`",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-game-days-chaos-engineering-y-postmortems-sin-culpas"
+      "fragment": "tema-3-opentelemetry-collector-y-almacenamiento-de-trazas-en-grafana-tempo"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "`Head Sampling` frente a `Tail Sampling` en el Collector",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-head-sampling-frente-a-tail-sampling-en-el-collector"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "`Exemplars`: saltar de un pico de latencia en Prometheus a su traza",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-exemplars-saltar-de-un-pico-de-latencia-en-prometheus-a-su-traza"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Correlación completa Métricas, Logs y Trazas con `trace_id`",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-correlacion-completa-metricas-logs-y-trazas-con-trace-id"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Perfiles continuos (CPU/memoria) y Flamegraphs con Pyroscope",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-perfiles-continuos-cpu-memoria-y-flamegraphs-con-pyroscope"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Chaos Engineering controlado: hipótesis, estado estable y blast radius",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-chaos-engineering-controlado-hipotesis-estado-estable-y-blast-radius"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Game Days y redacción de Postmortems blameless con acciones reales",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-game-days-y-redaccion-de-postmortems-blameless-con-acciones-reales"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Definición matemática de `SLI`, `SLO` y presupuesto de error (`Error Budget`)",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-definicion-matematica-de-sli-slo-y-presupuesto-de-error-error-budget"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Alertas Multi-Window Multi-Burn-Rate en `Alertmanager` sin fatiga",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-alertas-multi-window-multi-burn-rate-en-alertmanager-sin-fatiga"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Runbooks accionables y diagnóstico integrado por trazas, métricas y perfiles",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-runbooks-accionables-y-diagnostico-integrado-por-trazas-metricas-y-perfiles"
      },
      "sources": [],
      "courseSources": []

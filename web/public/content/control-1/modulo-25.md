@@ -14,6 +14,8 @@ En el módulo 10 escribiste sistemas en espacio de estados y obtuviste \(G(s)\) 
 
 \[A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \quad C = \begin{bmatrix} 1 & 0 \end{bmatrix}\]
 
+> **De dónde venimos:** En el [Módulo 24: Compensación en frecuencia](/curso/control-1/24) cerraste *Tres compensadores diseñados por margen de fase y verificados con python-control*. Ahora abres `~/labs/control-1/m25` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Controlabilidad, observabilidad y ubicación de polos**.
+
 ## Aprende construyendo
 
 ### Tema 1: Controlabilidad · Intermedio · 30 min
@@ -52,6 +54,9 @@ Por el teorema de Cayley-Hamilton, cualquier potencia \(A^k\) con \(k \ge n\) es
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m25` · Archivo/entorno `controlabilidad.py` · Estado previo: arrancas limpio en `~/labs/control-1/m25` tras completar la preparación inicial del capítulo · Ejecución: `python3 controlabilidad.py`.
+
 ```python
 # controlabilidad.py
 import numpy as np
@@ -136,6 +141,9 @@ La dualidad establece que \((A, C)\) es observable si y solo si \((A^T, C^T)\) e
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m25` · Archivo/entorno `observabilidad.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m25` · Ejecución: `python3 observabilidad.py`.
+
 ```python
 # observabilidad.py
 import numpy as np
@@ -213,6 +221,9 @@ Dado el polinomio deseado \(\phi(s) = s^n + \alpha_1 s^{n-1} + \dots + \alpha_n\
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m25` · Archivo/entorno `ubicacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m25` · Ejecución: `python3 ubicacion.py`.
+
 ```python
 # ubicacion.py
 import numpy as np
@@ -270,3 +281,5 @@ Para la misma planta \(A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}\), \(B
 </details>
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Controlador u = N̄r − Kx diseñado y verificado por simulación* en `~/labs/control-1/m25`. En el [Módulo 26: Observadores](/curso/control-1/26) tomarás exactamente esta base para construir **Observadores de estado**.

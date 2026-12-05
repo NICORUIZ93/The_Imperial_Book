@@ -1,6 +1,8 @@
 # Módulo 1: Jetpack Compose: UI declarativa
 
 
+> **De dónde venimos:** En el [Módulo 0: Ciclo de vida](/curso/android/0) cerraste *Pantalla que sobrevive a rotación de pantalla sin perder estado, usando ViewModel*. Ahora abres `~/labs/android/m1` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Jetpack Compose: UI declarativa**.
+
 ## Aprende construyendo
 
 > **Antes de empezar este módulo.** No necesitas dependencias nuevas: la plantilla Empty Activity ya declara el BOM de Compose, `ui`, `material3` y `activity-compose`.
@@ -44,6 +46,9 @@ Durante la composición inicial, Compose registra qué valores de estado lee cad
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m1` · Archivo/entorno `app/src/main/kotlin/com/academia/android/TarjetaTarea.kt` · Estado previo: arrancas limpio en `~/labs/android/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── TarjetaTarea(titulo, completada) ──────┐
 │  describe la UI para ESE estado exacto      │
@@ -138,6 +143,9 @@ En `PantallaCrearTarea`, `titulo` es la única fuente de verdad (*single source 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m1` · Archivo/entorno `app/src/main/kotlin/com/academia/android/CampoTitulo.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m1` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── PantallaCrearTarea (padre) ─────────────┐
 │ var titulo by remember { mutableStateOf("") } │
@@ -244,6 +252,9 @@ En `PantallaContador`, ambos contadores sobreviven mientras solo cambien otros e
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m1` · Archivo/entorno `app/src/main/kotlin/com/academia/android/PantallaContador.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m1` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
 ```
 ┌── remember { mutableStateOf(0) } ────────┐   ┌── rememberSaveable { mutableStateOf(0) } ─┐
 │ sobrevive recomposición,                     │   │ sobrevive recomposición Y rotación             │
@@ -374,6 +385,9 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m1` · Archivo/entorno `build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m1` · Ejecución: `./gradlew installDebug`.
+
 Usa Android Studio con un proyecto «Empty Activity» (Compose) llamado `RutaFlowConductor`. Verifica que `build.gradle.kts` del módulo `app` tenga `androidx.compose.material3:material3` (viene en la plantilla).
 
 ```kotlin
@@ -463,3 +477,5 @@ Aplica `Oscuro` (`darkColorScheme`), porque aunque `colorDinamico` sea `true`, l
 **Respuesta esperada:** Aplica el esquema `Oscuro`, porque el color dinámico requiere Android 12 (`Build.VERSION_CODES.S`, API 31) o superior.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pantalla Compose con estado elevado (state hoisting) correctamente aplicado* en `~/labs/android/m1`. En el [Módulo 2: Navegación](/curso/android/2) tomarás exactamente esta base para construir **Navegación con Navigation Compose**.

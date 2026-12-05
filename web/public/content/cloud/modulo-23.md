@@ -1,31 +1,38 @@
-# Módulo 23: CI/CD nativo de AWS con CodeBuild y CodeDeploy
+# Módulo 23: Analítica de datos con Athena y Glue
+
+
+> **De dónde venimos:** En el [Módulo 22: AppSync y SES](/curso/cloud/22) cerraste *Una API GraphQL con un resolver local funcionando, y tres correos de prueba capturados en el buzón local de SES vía las direcciones del simulador*. Ahora abres `~/labs/cloud/m23` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Analítica de datos con Athena y Glue**.
 
 ## Aprende construyendo
 
-### Tema 1: CodeBuild — compilaciones reales dentro de contenedores Docker · Avanzado · 40 min
+
+### Tema 1: Data lake y Glue Catalog · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+Al finalizar este tema podrás: catalogar en AWS Glue Data Catalog, sin copiar ni mover los objetos de S3, los archivos de ubicación histórica que Firehose (Módulo 16) deposita en `rutaflow-ubicaciones-historico`, y consultarlos directamente con SQL desde Amazon Athena. Prerrequisitos: Módulo 16 completo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Un equipo acumula meses de eventos GPS JSON en S3 (`rutaflow-ubicaciones-historico`) y, cada vez que negocio pide un reporte de kilómetros o zonas con demoras, intenta levantar un proceso ETL para cargar terabytes en PostgreSQL o descargar archivos localmente con scripts Python. Eso duplica almacenamiento, exige mantener bases de datos costosas encendidas 24/7 y retrasa cualquier consulta ad-hoc. Con un Data Lake en S3 + Glue Catalog + Athena (análogo a BigQuery sobre GCS o Azure Synapse Serverless), consultas directamente sobre los archivos en S3 pagando únicamente por consulta ejecutada.
 
-- Crear un bucket de artefactos S3 y un proyecto de CodeBuild (`demo-build`) configurado con una imagen Docker real (`alpine:latest`).
-- Disparar una compilación mediante `start-build` con `--buildspec-override` y consultar su estado con `batch-get-builds`.
-- Verificar que la compilación genera y publica el artefacto resultante (`salida.txt`) en S3 sin depender de la máquina del desarrollador.
+> **Modelo mental:** La arquitectura separa **almacenamiento**, **metadatos** y **cómputo**: (1) **S3** guarda los archivos crudos baratos e inmutables; (2) **Glue Catalog** funciona como un diccionario externo ("schema-on-read") que registra nombre de base de datos, tabla, columnas, formato (`SerDe` / `InputFormat`) y la ruta `s3://...` donde viven los ficheros; y (3) **Athena** es un motor SQL serverless (basado en Presto/Trino) que lee esa definición del Glue Catalog al momento de consultar y devuelve resultados en S3 sin haber movido los datos de origen.
 
-Prerrequisitos: Módulo 2 completo.
+#### CÓMO FUNCIONA
+```mermaid
+flowchart BT
+    A["Data lake (S3, datos crudos, cualquier formato)"] --> B["Glue Catalog (metadatos: esquema, formato, ubicación)"]
+    B --> C["Athena (consulta SQL usando esos metadatos, sin mover los datos)"]
+```
 
-> **Problema real:** Un servicio compila en el portátil de un desarrollador porque tiene una versión antigua de OpenSSL instalada globalmente, pero falla al desplegarse porque nunca se ejecutó en un entorno de compilación limpio y reproducible.
-
-> **Modelo mental:** CodeBuild es un ejecutor efímero basado en contenedores: cada `start-build` levanta una imagen Docker limpia, ejecuta tus comandos de compilación en aislamiento, sube únicamente los artefactos declarados a S3 y destruye el contenedor al terminar.
+1. **Almacenamiento desacoplado en S3:** El *data lake* guarda archivos crudos (CSV, JSON, Parquet) directamente en S3 a bajo costo sin obligarte a transformarlos ni cargarlos antes en una base de datos tradicional.
+2. **Capa de metadatos en Glue Catalog:** Glue no duplica los datos; únicamente registra la definición lógica de cada tabla (columnas, tipos, formato de serialización y prefijo S3 donde viven los archivos).
+3. **Consultas serverless con Athena:** Cuando ejecutas SQL en Athena, este consulta primero el Glue Catalog para saber dónde leer y cómo interpretar los bytes, y escanea directamente los archivos en S3 sin moverlos.
 
 #### Glosario del tema
-
-- **Proyecto de CodeBuild:** Definición reutilizable que vincula origen del código (`--source`), imagen de compilación (`--environment`), rol de servicio IAM y destino de artefactos (`--artifacts`).
-- **Artefacto de compilación:** Archivo o paquete resultante de la build (por ejemplo `salida.txt` o un `.zip`) que CodeBuild empaqueta y almacena en S3 para las etapas posteriores de despliegue.
-- **`--buildspec-override`:** Parámetro de `start-build` que permite suministrar o sustituir en línea las instrucciones de compilación para esa ejecución puntual.
+- **Data Lake (S3):** Repositorio centralizado de almacenamiento de objetos capaz de guardar datos crudos estructurados, semiestructurados (JSON, CSV) o columnares (Parquet) a bajo costo sin esquema rígido previo a la escritura.
+- **AWS Glue Data Catalog:** Metastore compatible con Apache Hive que almacena definiciones de bases de datos, tablas, esquemas de columnas y ubicaciones S3 para que Athena, EMR o Redshift Spectrum los compartan.
+- **Schema-on-read:** Enfoque por el cual el esquema de columnas se aplica al leer los datos mediante los metadatos del catálogo, en lugar de validar y transformar todo antes de guardarlo (*schema-on-write*).
 
 </details>
 
@@ -33,77 +40,66 @@ Prerrequisitos: Módulo 2 completo.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m23` · Archivo/entorno terminal en `~/labs/cloud/m23` · Estado previo: arrancas limpio en `~/labs/cloud/m23` tras completar la preparación inicial del capítulo · Ejecución: `aws glue create-database --database-input '{"Name":"tienda"}'`.
+
+
+> **Trampa común:** Apuntar el campo `Location` de una tabla Glue a un archivo individual (`s3://bucket/datos/archivo.json`) en vez de a un **prefijo/carpeta** (`s3://rutaflow-ubicaciones-historico/`): Athena/Hive espera un directorio S3 y falla o lee cero filas si apuntas a un objeto único. También es un error habitual olvidar configurar el `SerDe` correcto (por ejemplo `org.openx.data.jsonserde.JsonSerDe` para líneas JSON) o poner la carpeta `resultados/` de salida de Athena dentro del mismo prefijo escaneado por la tabla, provocando que Athena lea sus propios CSV de resultados como si fueran datos nuevos.
+
 ```bash
-# archivo: src/labs/modulo-24/tema-1-codebuild-real.sh — ejecutar con: bash tema-1-codebuild-real.sh
-aws s3 mb s3://demo-artefactos
-aws codebuild create-project --name demo-build --source type=NO_SOURCE \
-  --artifacts type=S3,location=demo-artefactos \
-  --environment type=LINUX_CONTAINER,image=public.ecr.aws/docker/library/alpine:latest,computeType=BUILD_GENERAL1_SMALL \
-  --service-role arn:aws:iam::000000000000:role/codebuild-role
-ID=$(aws codebuild start-build --project-name demo-build \
-  --buildspec-override 'version: 0.2
-phases:
-  build:
-    commands:
-      - echo hola desde Floci > salida.txt
-artifacts:
-  files:
-    - salida.txt' --query 'build.id' --output text)
-aws codebuild batch-get-builds --ids "$ID" --query 'builds[0].buildStatus'
+aws glue create-database --database-input '{"Name":"tienda"}'
+aws glue create-table --database-name tienda --table-input '{"Name":"pedidos","StorageDescriptor":{...}}'
 ```
 
 ```bash
-aws s3 mb s3://demo-artefactos
-aws codebuild create-project --name demo-build --source type=NO_SOURCE \
-  --artifacts type=S3,location=demo-artefactos \
-  --environment type=LINUX_CONTAINER,image=public.ecr.aws/docker/library/alpine:latest,computeType=BUILD_GENERAL1_SMALL \
-  --service-role arn:aws:iam::000000000000:role/codebuild-role
-ID=$(aws codebuild start-build --project-name demo-build \
-  --buildspec-override 'version: 0.2
-phases:
-  build:
-    commands:
-      - echo servicio-de-seguimiento-compilado > salida.txt
-artifacts:
-  files:
-    - salida.txt' --query 'build.id' --output text)
-aws codebuild batch-get-builds --ids "$ID" --query 'builds[0].buildStatus'
+aws glue create-database --database-input '{"Name":"rutaflow_analytics"}'
+aws glue create-table --database-name rutaflow_analytics --table-input '{
+  "Name":"ubicaciones",
+  "StorageDescriptor":{
+    "Columns":[{"Name":"conductorId","Type":"string"},{"Name":"lat","Type":"double"},{"Name":"lon","Type":"double"}],
+    "Location":"s3://rutaflow-ubicaciones-historico/",
+    "InputFormat":"org.apache.hadoop.mapred.TextInputFormat"
+  }
+}'
+aws athena start-query-execution --query-string "SELECT conductorId, lat, lon FROM rutaflow_analytics.ubicaciones LIMIT 5" \
+  --result-configuration OutputLocation=s3://rutaflow-ubicaciones-historico/resultados/
 ```
-
-> **Trampa común:** Lanzar `start-build` antes de crear el bucket `demo-artefactos` o consultar `batch-get-builds` de inmediato asumiendo que `IN_PROGRESS` es un fallo en lugar de esperar a que `buildComplete` sea `True`.
 
 #### Ejercicio verificable 1
+Crea la base de datos `rutaflow_analytics` y la tabla `ubicaciones` en Glue Catalog (asegurando que la ruta de `OutputLocation` de Athena apunte a un prefijo separado, p. ej. `s3://rutaflow-athena-resultados/` o fuera del prefijo de datos), ejecuta `SELECT conductorId, lat, lon FROM rutaflow_analytics.ubicaciones LIMIT 5` y consulta el estado de la ejecución con `aws athena get-query-execution`.
 
-¿Qué papel cumple `--artifacts type=S3,location=demo-artefactos` en `demo-build`, y por qué `batch-get-builds` puede devolver `IN_PROGRESS` justo después de `start-build`?
-
-**Respuesta esperada:** `--artifacts` indica a CodeBuild que empaquete los archivos listados en la sección `artifacts:` del buildspec (`salida.txt`) y los suba al bucket S3 `demo-artefactos`. `start-build` es asíncrono porque levanta y ejecuta el contenedor Docker en segundo plano, así que el estado pasa de `IN_PROGRESS` a `SUCCEEDED` (o `FAILED`) al finalizar.
+**Respuesta esperada:** `aws glue get-table --database-name rutaflow_analytics --name ubicaciones` devuelve las columnas `conductorId`, `lat` y `lon` apuntando a `s3://rutaflow-ubicaciones-historico/`, y `aws athena start-query-execution` retorna un `QueryExecutionId` cuyo estado en `get-query-execution` alcanza `SUCCEEDED` sin mover los archivos originales en S3.
 
 </details>
 
-### Tema 2: buildspec.yml — fases y artefactos · Avanzado · 40 min
+### Tema 2: Glue Crawler y Athena · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+Al finalizar este tema podrás: automatizar el descubrimiento del esquema real de `rutaflow-ubicaciones-historico` mediante un **AWS Glue Crawler** (incluyendo espera asíncrona de su ejecución) y consultar la tabla autogenerada desde Athena sin declarar manualmente columnas ni `SerDe`. Prerrequisitos: Tema 1 de este módulo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Un Data Lake recibe decenas de datasets nuevos cada semana con decenas de columnas anidadas y formatos mixtos (JSON, CSV, Parquet) que evolucionan con el tiempo. Declarar y mantener a mano cada `create-table` en JSON es lento, propenso a errores de tipos (`int` vs `bigint`, nombres de columna mal escritos) y se rompe en cuanto los productores añaden un campo nuevo al evento GPS.
 
-- Estructurar un archivo `buildspec.yml` (`version: 0.2`) separando las fases `install`, `pre_build`, `build` y `post_build`.
-- Configurar `artifacts.base-directory` y `artifacts.files` para publicar únicamente los archivos finales (`app.txt` y `app.sha256`) en S3.
-- Esperar la finalización de una build mediante un bucle sobre `buildComplete` y comprobar los artefactos generados en S3.
+> **Modelo mental:** Un **Glue Crawler** es un inspector asíncrono que apunta a uno o varios prefijos de S3 (`S3Targets`), muestrea los archivos reales usando clasificadores integrados, infiere nombres de columnas, tipos de datos y carpetas de partición, y crea o actualiza automáticamente la tabla en el **Glue Data Catalog**. Como el crawler tarda segundos o minutos en recorrer S3, `start-crawler` regresa de inmediato y debes consultar `get-crawler` hasta que `Crawler.State` vuelva a `READY` antes de lanzar consultas en Athena.
 
-Prerrequisitos: Docker y Node.js; verifica `node --version`.
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    S3["rutaflow-ubicaciones-historico (S3)"] --> CR["Glue Crawler\n(infiere esquema real)"]
+    CR --> GC["Glue Catalog\n(tabla ubicaciones_historico)"]
+    GC --> AT["Athena\n(consulta SQL)"]
+```
 
-> **Problema real:** Un `buildspec.yml` incluye `files: ['**/*']` sin `base-directory`; cada compilación empaqueta `node_modules`, archivos `.git` y temporales de 400 MB en S3, ralentizando todos los despliegues y exponiendo archivos internos que no debían publicarse.
-
-> **Modelo mental:** `buildspec.yml` es una línea de montaje determinista en cuatro estaciones ordenadas (`install → pre_build → build → post_build`): cada fase prepara el terreno para la siguiente y al final solo lo seleccionado por `base-directory` + `files` sale empaquetado hacia S3.
+1. **Descubrimiento automático con Glue Crawler:** El crawler inspecciona los archivos depositados en el bucket `rutaflow-ubicaciones-historico`, detecta el formato e infiere automáticamente los nombres y tipos de columnas sin redactar DDL a mano.
+2. **Registro en el catálogo:** Con el esquema inferido, el crawler crea o actualiza la tabla `ubicaciones_historico` dentro de Glue Catalog apuntando a las rutas exactas en S3.
+3. **Explotación inmediata en Athena:** En cuanto la tabla queda registrada, cualquier analista o servicio puede consultar `SELECT ... FROM ubicaciones_historico` en Athena sobre los datos recién llegados.
 
 #### Glosario del tema
-
-- **`buildspec.yml`:** Especificación YAML versionada junto al código fuente que declara las fases, comandos y artefactos de una compilación de CodeBuild.
-- **Fases (`install`, `pre_build`, `build`, `post_build`):** Etapas secuenciales que separan instalación de herramientas, preparación/autenticación, compilación principal y empaquetado/verificación (como `sha256sum`).
-- **`base-directory`:** Carpeta raíz relativa desde la que CodeBuild recolecta los archivos listados en `artifacts.files`, evitando arrastrar rutas intermedias o código fuente innecesario.
+- **Glue Crawler:** Proceso gestionado que recorre rutas de S3, DynamoDB o JDBC, detecta formato y esquema mediante clasificadores y sincroniza tablas y particiones en Glue Data Catalog.
+- **Clasificador (Classifier):** Componente del crawler que reconoce el formato del archivo (JSON, CSV, Parquet, Avro) para extraer su estructura de columnas y delimitadores.
+- **Ciclo de estado `RUNNING` -> `READY`:** Máquina de estados de ejecución de un crawler; solo al volver a `READY` (con `LastCrawl.Status: SUCCEEDED`) quedan consolidados los cambios en el catálogo.
 
 </details>
 
@@ -111,134 +107,78 @@ Prerrequisitos: Docker y Node.js; verifica `node --version`.
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m23` · Archivo/entorno terminal en `~/labs/cloud/m23` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m23` · Ejecución: `aws glue start-crawler --name crawler-pedidos`.
+
+
+> **Trampa común:** Ejecutar `aws glue get-table` o una consulta `SELECT` en Athena inmediatamente después de `aws glue start-crawler` sin esperar a que el estado regrese a `READY`: fallará con `EntityNotFoundException` o leerá el esquema antiguo. Además, en AWS real los Glue Crawlers se facturan por DPU-hora (mínimo de 10 minutos por ejecución si no vigilas su frecuencia): ejecutar un crawler cada minuto sobre millones de archivos pequeños dispara la factura innecesariamente frente a particionar o añadir particiones con `ALTER TABLE ADD PARTITION`.
+
 ```bash
-mkdir ejemplo-buildspec && cd ejemplo-buildspec
-```
-
-Crea el archivo `buildspec.yml`:
-
-```yaml
-version: 0.2
-phases:
-  install:
-    commands:
-      - echo "instalando dependencias"
-  pre_build:
-    commands:
-      - mkdir -p dist
-  build:
-    commands:
-      - echo "servicio-de-seguimiento 1.0" > dist/app.txt
-  post_build:
-    commands:
-      - sha256sum dist/app.txt > dist/app.sha256
-artifacts:
-  base-directory: dist
-  files:
-    - app.txt
-    - app.sha256
+aws glue create-crawler --name crawler-pedidos --targets '{"S3Targets":[{"Path":"s3://analytics-bucket/pedidos"}]}' --database-name tienda
+aws glue start-crawler --name crawler-pedidos
 ```
 
 ```bash
-ID=$(aws codebuild start-build --project-name demo-build --buildspec-override "$(cat buildspec.yml)" \
-  --query 'build.id' --output text)
-until [ "$(aws codebuild batch-get-builds --ids "$ID" --query 'builds[0].buildComplete' --output text)" = "True" ]; do sleep 3; done
-aws codebuild batch-get-builds --ids "$ID" --query 'builds[0].buildStatus' --output text
-aws s3 ls s3://demo-artefactos/ --recursive
+aws athena start-query-execution --query-string "SELECT cliente, SUM(monto) as total FROM tienda.pedidos GROUP BY cliente ORDER BY total DESC" --result-configuration OutputLocation=s3://analytics-bucket/resultados/
 ```
 
 ```bash
-# archivo: src/labs/modulo-24/tema-2-fases.sh — ejecutar con: bash tema-2-fases.sh
-aws codebuild start-build --project-name demo-build \
-  --buildspec-override 'version: 0.2
-phases:
-  install:
-    commands:
-      - echo "instalando dependencias"
-  pre_build:
-    commands:
-      - echo "paso previo"
-  build:
-    commands:
-      - echo "compilando" > build.log
-  post_build:
-    commands:
-      - echo "empaquetando" >> build.log
-artifacts:
-  files:
-    - build.log'
+aws glue start-crawler --name crawler-pedidos
+# → descubre esquema automáticamente y lo registra en Glue Catalog
+
+aws athena start-query-execution --query-string "SELECT ... FROM tienda.pedidos ..."
+# → consulta SQL directa sobre los archivos en S3, usando ese esquema
 ```
 
-> **Trampa común:** Indentar incorrectamente el YAML del `buildspec.yml` o listar `dist/app.txt` dentro de `files:` cuando ya definiste `base-directory: dist`, lo que provoca que CodeBuild no encuentre el archivo en `dist/dist/app.txt` y falle la fase `UPLOAD_ARTIFACTS`.
+```bash
+aws glue create-crawler --name crawler-ubicaciones --role arn:aws:iam::000000000000:role/glue-crawler-role \
+  --targets '{"S3Targets":[{"Path":"s3://rutaflow-ubicaciones-historico/"}]}' --database-name rutaflow_analytics
+aws glue start-crawler --name crawler-ubicaciones
+# El crawler es asíncrono: espera a que vuelva a READY antes de leer la tabla.
+sleep 5
+until [ "$(aws glue get-crawler --name crawler-ubicaciones --query 'Crawler.State' --output text)" = "READY" ]; do
+  echo "crawler en curso…"; sleep 5
+done
+aws glue get-table --database-name rutaflow_analytics --name ubicaciones_historico --query 'Table.StorageDescriptor.Columns'
+```
 
 #### Ejercicio verificable 2
+Crea y ejecuta `crawler-ubicaciones` apuntando a `s3://rutaflow-ubicaciones-historico/` (asegurándote de que no haya subcarpetas de resultados mezcladas dentro del mismo path o usando exclusiones), espera con el bucle `until` hasta que su estado sea `READY`, inspecciona las columnas inferidas y ejecuta una consulta `SELECT COUNT(*)` en Athena sobre la tabla generada.
 
-En el `buildspec.yml` del tema, ¿en qué orden se ejecutan `mkdir -p dist`, `echo ... > dist/app.txt` y `sha256sum`, y por qué `files:` lista `app.txt` en lugar de `dist/app.txt`?
-
-**Respuesta esperada:** Se ejecutan en el orden de sus fases: `pre_build` (`mkdir -p dist`), luego `build` (`echo ... > dist/app.txt`) y finalmente `post_build` (`sha256sum`). `files:` usa `app.txt` porque `base-directory: dist` ya fija `dist/` como directorio raíz de empaquetado.
+**Respuesta esperada:** `aws glue get-crawler --name crawler-ubicaciones --query 'Crawler.State'` transiciona de `RUNNING`/`STOPPING` a `READY`, `aws glue get-table` lista automáticamente las columnas detectadas (`conductorId`, `lat`, `lon` o equivalentes del archivo en S3) y la consulta `SELECT COUNT(*)` en Athena finaliza en `SUCCEEDED`.
 
 </details>
 
-### Tema 3: CodeDeploy — aplicaciones, grupos y configuraciones predefinidas · Avanzado · 40 min
+### Tema 3: Parquet vs CSV, y partition pruning · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
+Al finalizar este tema podrás: medir, con bytes escaneados reales (`DataScannedInBytes`), cuánto cuesta y tarda de más consultar `rutaflow-ubicaciones-historico` en formato texto sin particionar frente a usar almacenamiento columnar (**Apache Parquet**) y particionamiento por fecha (**partition pruning**). Prerrequisitos: Tema 2 de este módulo.
 
-Al finalizar este tema podrás:
+> **Problema real:** Un dashboard ejecuta cada 5 minutos `SELECT conductorId FROM rutaflow_analytics.ubicaciones WHERE anio=2026 AND mes=10 AND dia=5` sobre 10 TB de históricos acumulados en JSON/CSV dentro de un único prefijo plano en S3. Como Athena cobra \$5 por TB escaneado y no hay particiones ni formato columnar, cada consulta lee los 10 TB completos (todas las fechas y todas las columnas, incluida telemetría pesada que ni siquiera está en el `SELECT`), generando miles de dólares mensuales por una consulta que en realidad necesitaba solo unos pocos megabytes de un solo día.
 
-- Crear una aplicación CodeDeploy (`demo-app`) con `--compute-platform Lambda` y un grupo de implementación (`demo-grupo`) con estrategia canary.
-- Listar las 17 configuraciones de despliegue predefinidas y comparar el perfil de riesgo entre `AllAtOnce`, `Canary` y `Linear`.
-- Configurar `--deployment-style BLUE_GREEN` con `WITH_TRAFFIC_CONTROL` asociando el rol de servicio IAM correspondiente.
+> **Modelo mental:** Optimizar costos y latencia en Athena ataca dos dimensiones distintas del volumen leído en S3: (1) **Partition Pruning** (poda de particiones) organiza los archivos en carpetas estilo Hive (`anio=2026/mes=10/dia=05/`), permitiendo que Athena descarte directorios enteros antes de abrir ningún archivo cuando el `WHERE` filtra por esa clave; y (2) **Apache Parquet** almacena datos por *columnas* en lugar de por filas y aplica compresión/estadísticas min-max por bloque: si solo haces `SELECT conductorId`, Athena lee únicamente los bytes de esa columna e ignora `lat`, `lon` y demás campos, reduciendo el escaneo entre un 80 % y un 98 %.
 
-Prerrequisitos: Tema 1 de este módulo.
-
-> **Problema real:** Un equipo despliega una nueva versión de una función de pagos con `CodeDeployDefault.LambdaAllAtOnce`; un error de deserialización impacta al 100 % de los clientes en el primer segundo en vez de quedar contenido en un 10 % durante una ventana canary.
-
-> **Modelo mental:** CodeDeploy separa **dónde despliegas** (la aplicación y su `computePlatform`: `Server`, `Lambda` o `ECS`) de **cómo y con cuánto riesgo despliegas** (el grupo de implementación y su configuración de tráfico `AllAtOnce`, `Canary` o `Linear`).
-
-#### LA ANALOGÍA
-El grupo de implementación es la flota a reemplazar; la configuración de despliegue decide qué tan rápido (o cuidadosamente) se reemplaza.
-
-**Conceptos clave:** `computePlatform`, grupo de implementación, configuración de despliegue, las 17 configuraciones integradas.
-
-CodeDeploy organiza el trabajo en dos niveles: una aplicación (`CreateApplication`) define la plataforma de cómputo objetivo —`Server`, `Lambda` o `ECS`—, y un grupo de implementación (`CreateDeploymentGroup`) dentro de esa aplicación define la configuración concreta del despliegue: qué configuración de despliegue usar, y para ECS específicamente, a qué servicio y grupos objetivo de balanceador apunta. AWS —y Floci, fielmente— provee 17 configuraciones de despliegue predefinidas que no puedes eliminar: desde `AllAtOnce` (todo de una vez) hasta variantes canary y lineales con distintos porcentajes y ventanas de tiempo, tanto para Lambda como para ECS.
-
-Elegir entre estas configuraciones predefinidas es una decisión de riesgo: `AllAtOnce` es la más rápida pero la más arriesgada si el nuevo código tiene un bug, mientras que una estrategia canary (por ejemplo, `LambdaCanary10Percent5Minutes`) envía solo el 10% del tráfico a la versión nueva durante 5 minutos antes de decidir si continuar, limitando el impacto de un despliegue defectuoso a una fracción pequeña de usuarios durante poco tiempo.
-
-**Analogía:** las configuraciones de despliegue predefinidas son como los ajustes de velocidad de una cinta transportadora en una fábrica: puedes elegir "máxima velocidad, todo de una vez" o "arranque lento, verificando calidad en cada tramo antes de acelerar" — la decisión depende de cuánto te puedes permitir arriesgar si algo sale mal.
-
-**¿Por qué es importante?** La elección de estrategia de despliegue es una de las decisiones de ingeniería con mayor impacto directo en la disponibilidad de un sistema en producción; entender las opciones disponibles —no solo memorizar el comando para crear un despliegue— es la habilidad real que se evalúa aquí.
-
-**Practícalo tú:**
-
-```bash
-
-# archivo: src/labs/modulo-24/tema-3-aplicacion-y-grupo.sh — ejecutar con: bash tema-3-aplicacion-y-grupo.sh
-aws deploy create-application --application-name demo-app --compute-platform Lambda
-aws deploy create-deployment-group --application-name demo-app --deployment-group-name demo-grupo \
-  --deployment-config-name CodeDeployDefault.LambdaCanary10Percent5Minutes \
-  --service-role-arn arn:aws:iam::000000000000:role/codedeploy-role \
-  --deployment-style deploymentType=BLUE_GREEN,deploymentOption=WITH_TRAFFIC_CONTROL
-aws deploy list-deployment-configs --query "deploymentConfigsList" --output text | wc -w
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    A["Sin particiones"] --> A1["Athena escanea TODOS los archivos de la tabla, filtra después"]
+    B["Con particiones + partition pruning"] --> B1["Athena IGNORA por completo las carpetas fuera del filtro, sin leerlas"]
 ```
 
-`--application-name` nombra la aplicación; `--compute-platform` fija dónde despliega (`Lambda`, `Server` o `ECS`). Al crear el grupo, `--deployment-group-name` lo nombra; `--deployment-config-name` elige cuál de las 17 estrategias predefinidas usar; `--service-role-arn` es el rol de IAM con el que CodeDeploy opera; `--deployment-style` fija el tipo de despliegue (acá, `BLUE_GREEN` con control de tráfico, en vez de reemplazar todo de una vez in-place). En resumen: `--application-name` es la bandera que nombra la aplicación, `--compute-platform` es la bandera que fija dónde despliega, y `--deployment-group-name` es la bandera que nombra el grupo de despliegue.
+1. **Tabla sin particiones (escaneo completo):** Si todos los archivos viven mezclados en un solo prefijo, Athena debe descargar y leer cada byte de la tabla antes de aplicar el `WHERE`, disparando tanto el tiempo de consulta como el costo por terabyte escaneado.
+2. **Particionamiento + *partition pruning*:** Al organizar los archivos en carpetas por criterio de filtro (por ejemplo `anio=2026/mes=03/`) y usar formato columnar como Parquet, Athena descarta en fase de planificación todas las carpetas fuera del filtro.
+3. **Impacto directo en costo y latencia:** Como los prefijos descartados ni siquiera se leen de S3, una consulta mensual sobre años de histórico puede costar y tardar una fracción mínima.
 
-**Resultado esperado:** `create-application` y `create-deployment-group` devuelven confirmación con sus IDs; `list-deployment-configs` lista las 17 configuraciones predefinidas, incluida `LambdaCanary10Percent5Minutes` que acabas de usar.
-
-**Modifica esto:** crea un segundo grupo usando `CodeDeployDefault.LambdaAllAtOnce` en vez de canary, y compara en la documentación qué diferencia de riesgo implica frente al que acabas de crear.
-
-**Cuándo no usarlo:** no elijas `AllAtOnce` para una función crítica sin un plan de rollback probado; resérvalo para funciones de bajo impacto o entornos donde un rollback rápido no es crítico.
-
-**Cómo crece tu proyecto:** `demo-app` es la aplicación CodeDeploy que gestionará todos los despliegues canary de las funciones Lambda del proyecto integrador.
+#### REGLA PRÁCTICA
+Si tus consultas casi siempre filtran por una misma columna (como la fecha), particiona la tabla por esa columna: partition pruning hace que Athena ni siquiera lea los archivos fuera del filtro, en vez de escanearlos todos y descartar después.
 
 #### Glosario del tema
-
-- **Aplicación CodeDeploy:** Contenedor lógico vinculado a una plataforma de cómputo fija (`Server`, `Lambda` o `ECS`).
-- **Grupo de implementación (Deployment Group):** Recurso dentro de la aplicación que define el estilo (`BLUE_GREEN` / `IN_PLACE`), el rol IAM y la estrategia de cambio de tráfico.
-- **Configuración de despliegue (`deployment-config`):** Regla que controla la velocidad y el porcentaje del cambio de tráfico (por ejemplo `CodeDeployDefault.LambdaCanary10Percent5Minutes`).
+- **Partition Pruning (Poda de particiones):** Optimización del motor SQL que omite por completo la lectura de prefijos/carpetas en S3 que no coinciden con el predicado `WHERE` sobre columnas de partición.
+- **Apache Parquet:** Formato de archivo columnar comprimido y autodescriptivo que permite leer solo las columnas solicitadas en el `SELECT` (*column projection*) y saltar bloques internos según estadísticas min/max.
+- **`DataScannedInBytes`:** Métrica reportada en `QueryExecution.Statistics` de Athena que indica exactamente cuántos bytes leyó el motor desde S3 y determina directamente el costo facturable de la consulta.
 
 </details>
 
@@ -246,241 +186,27 @@ aws deploy list-deployment-configs --query "deploymentConfigsList" --output text
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m23` · Archivo/entorno terminal en `~/labs/cloud/m23` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m23` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+
+
+> **Trampa común:** Guardar los archivos en S3 bajo carpetas particionadas (`anio=2026/mes=10/dia=05/`), pero olvidar registrar las nuevas particiones en el Glue Catalog (mediante `MSCK REPAIR TABLE`, `ALTER TABLE ADD PARTITION` o Partition Projection): Athena devolverá **cero filas** aunque los archivos estén físicamente en S3. También es un error frecuente particionar con demasiada granularidad (por `conductorId` o por segundo), creando millones de archivos minúsculos de pocos KB donde la latencia de listar y abrir archivos en S3 destruye la ganancia del *pruning*.
+
 ```bash
-# archivo: src/labs/modulo-24/tema-3-aplicacion-y-grupo.sh — ejecutar con: bash tema-3-aplicacion-y-grupo.sh
-aws deploy create-application --application-name demo-app --compute-platform Lambda
-aws deploy create-deployment-group --application-name demo-app --deployment-group-name demo-grupo \
-  --deployment-config-name CodeDeployDefault.LambdaCanary10Percent5Minutes \
-  --service-role-arn arn:aws:iam::000000000000:role/codedeploy-role \
-  --deployment-style deploymentType=BLUE_GREEN,deploymentOption=WITH_TRAFFIC_CONTROL
-aws deploy list-deployment-configs --query "deploymentConfigsList" --output text | wc -w
+mkdir ejemplo && cd ejemplo && floci start
 ```
 
 ```bash
-aws deploy create-application --application-name demo-app --compute-platform Lambda
-aws deploy create-deployment-group --application-name demo-app --deployment-group-name demo-grupo \
-  --deployment-config-name CodeDeployDefault.LambdaCanary10Percent5Minutes \
-  --service-role-arn arn:aws:iam::000000000000:role/codedeploy-role \
-  --deployment-style deploymentType=BLUE_GREEN,deploymentOption=WITH_TRAFFIC_CONTROL
+aws athena start-query-execution --query-string "SELECT conductorId FROM rutaflow_analytics.ubicaciones WHERE anio=2026 AND mes=10 AND dia=5" \
+  --result-configuration OutputLocation=s3://rutaflow-ubicaciones-historico/resultados/
+aws athena get-query-execution --query-execution-id <id-de-la-ejecucion-anterior> --query 'QueryExecution.Statistics.DataScannedInBytes'
 ```
-
-> **Trampa común:** Asociar una configuración de despliegue pensada para ECS (como `CodeDeployDefault.ECSAllAtOnce`) a una aplicación creada con `--compute-platform Lambda`, o intentar eliminar una de las 17 configuraciones predefinidas.
 
 #### Ejercicio verificable 3
+Ejecuta dos consultas sobre tus datos históricos y compara `DataScannedInBytes` con `get-query-execution`: (1) `SELECT *` sin cláusula `WHERE` sobre la tabla completa; y (2) `SELECT conductorId` filtrando por la partición `WHERE anio=2026 AND mes=10 AND dia=5` (o sobre la variante Parquet particionada). Calcula el porcentaje de reducción de bytes escaneados entre ambas ejecuciones.
 
-¿Qué número devuelve `aws deploy list-deployment-configs ... | wc -w` en un entorno limpio y cuál es la diferencia operativa entre elegir `CodeDeployDefault.LambdaCanary10Percent5Minutes` y `CodeDeployDefault.LambdaAllAtOnce`?
-
-**Respuesta esperada:** Devuelve `17` (las configuraciones predefinidas inmutables). `LambdaCanary10Percent5Minutes` envía solo el 10 % del tráfico a la nueva versión durante 5 minutos antes de pasar al 100 %, limitando el radio de impacto ante fallos, mientras que `LambdaAllAtOnce` mueve el 100 % del tráfico de golpe.
-
-</details>
-
-### Tema 4: Despliegue Blue/Green de Lambda — cambio de tráfico por alias · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Iniciar un despliegue canary de Lambda mediante `create-deployment` con un `AppSpecContent` que mueve el alias `live` de `CurrentVersion: 1` a `TargetVersion: 2`.
-- Comprender cómo CodeDeploy actualiza el `RoutingConfig` del alias durante la ventana canary antes de promover el 100 % del tráfico.
-- Explicar cómo los lifecycle hooks (`BeforeAllowTraffic` / `AfterAllowTraffic`) disparan una reversión automática del alias cuando reportan `Failed`.
-
-Prerrequisitos: Tema 3 de este módulo, Módulo 5 (versiones y alias).
-
-> **Problema real:** Un script propio de CI actualiza el alias `live` de una función Lambda directamente a la versión 2 sin pruebas de humo ni rollback automático; la nueva versión carece de una variable de entorno y el 100 % de las confirmaciones de entrega fallan hasta que alguien revierte el alias a mano.
-
-> **Modelo mental:** En Lambda Blue/Green, las versiones `1` y `2` son artefactos inmutables y el alias `live` es una válvula con porcentaje (`RoutingConfig`): CodeDeploy gira gradualmente la válvula y, si un lifecycle hook de validación reporta `Failed`, la devuelve al 100 % en la versión `1` automáticamente.
-
-#### LA ANALOGÍA
-El alias Lambda es el puntero que CodeDeploy mueve gradualmente; los lifecycle hooks son catadores que prueban cada lote antes de dejarlo avanzar al resto del tráfico.
-
-**Conceptos clave:** alias Lambda, `RoutingConfig`, lifecycle hook `BeforeAllowTraffic`/`AfterAllowTraffic`, reversión automática.
-
-Para `computePlatform: Lambda`, `CreateDeployment` ejecuta un cambio de tráfico real sobre el alias de tu función: lee la estrategia configurada en el grupo de implementación (todo a la vez, canary o lineal), y si es canary o lineal, actualiza gradualmente el `RoutingConfig` del alias para enrutar un porcentaje del tráfico hacia la nueva versión, espera el intervalo configurado, y luego completa el cambio al 100%. Si configuraste lifecycle hooks —funciones Lambda adicionales que se invocan en puntos específicos del despliegue, como `BeforeAllowTraffic` o `AfterAllowTraffic`—, CodeDeploy las invoca y espera a que reporten éxito vía `PutLifecycleEventHookExecutionStatus` antes de continuar.
-
-El detalle más importante de este flujo es la reversión automática: si cualquier lifecycle hook reporta `Failed`, CodeDeploy revierte automáticamente el alias a la versión anterior y marca el despliegue completo como `Failed` — sin que tengas que intervenir manualmente para deshacer un despliegue problemático. Este es exactamente el tipo de red de seguridad que justifica usar una herramienta de despliegue dedicada en vez de cambiar el alias manualmente con un script propio.
-
-**Analogía:** un lifecycle hook que valida el despliegue es como un catador que prueba cada lote antes de que salga a la venta: si algo sale mal, ese lote específico se retira automáticamente antes de que llegue a más clientes, en vez de esperar a que se quejen después.
-
-**¿Por qué es importante?** La combinación de cambio de tráfico gradual más validación automática con reversión es el patrón de despliegue de más bajo riesgo que existe para funciones serverless; dominarlo aquí te prepara directamente para operar Lambda en producción con confianza.
-
-**Practícalo tú:**
-
-```bash
-
-# archivo: src/labs/modulo-24/tema-4-canary-lambda.sh — ejecutar con: bash tema-4-canary-lambda.sh
-ID=$(aws deploy create-deployment --application-name demo-app --deployment-group-name demo-grupo \
-  --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"miFuncion\":{\"Type\":\"AWS::Lambda::Function\",\"Properties\":{\"Name\":\"demo-tracking\",\"Alias\":\"live\",\"CurrentVersion\":\"1\",\"TargetVersion\":\"2\"}}}]}"}' \
-  --query 'deploymentId' --output text)
-aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
-```
-
-`--revision` es el contenido que describe qué desplegar — acá, un AppSpec inline que dice qué alias mover de la versión 1 a la versión 2; `--deployment-id` (usado después con `get-deployment`) identifica ese despliegue puntual para consultar su estado. En resumen: `--deployment-id` es la bandera que identifica ese despliegue específico.
-
-**Resultado esperado:** el estado empieza en `InProgress` mientras el 10% del tráfico se enruta a la versión 2 durante la ventana de 5 minutos configurada, y termina en `Succeeded` con el alias `live` apuntando al 100% a la versión nueva.
-
-**Modifica esto:** simula un lifecycle hook fallido devolviendo `Failed` con `put-lifecycle-event-hook-execution-status` y confirma que CodeDeploy revierte automáticamente el alias a la versión 1, sin que tú hagas el rollback manualmente.
-
-**Cuándo no usarlo:** no uses una ventana canary de 5 minutos para una función con tráfico muy bajo; si recibe pocas invocaciones, esos 5 minutos podrían no acumular suficiente señal para detectar un problema real antes de completar el despliegue.
-
-**Cómo crece tu proyecto:** este es el despliegue exacto que promueve una nueva versión del servicio de seguimiento sin interrumpir a los repartidores que ya están usando la versión anterior.
-
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Publica dos versiones de la función de confirmación y usa un alias para seleccionar tráfico. Envía peticiones identificables, observa la versión ejecutada y practica volver a la anterior.
-
-#### Glosario del tema
-
-- **`RoutingConfig` de alias Lambda:** Configuración que reparte un porcentaje de invocaciones hacia una versión secundaria durante un despliegue canary o lineal.
-- **AppSpec (`AppSpecContent`):** Documento de despliegue que especifica la función, el alias, `CurrentVersion`, `TargetVersion` y opcionalmente los hooks de validación.
-- **Lifecycle Hook (`BeforeAllowTraffic` / `AfterAllowTraffic`):** Función Lambda de verificación que debe llamar a `PutLifecycleEventHookExecutionStatus` con `Succeeded` o `Failed` para autorizar o revertir el despliegue.
+**Respuesta esperada:** `QueryExecution.Statistics.DataScannedInBytes` reporta un volumen estrictamente menor en la consulta con filtro de partición (y aún menor al seleccionar solo `conductorId` en formato Parquet) frente al `SELECT *` completo, demostrando cómo *partition pruning* y el almacenamiento columnar reducen directamente el costo por TB escaneado en Athena.
 
 </details>
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-# archivo: src/labs/modulo-24/tema-4-canary-lambda.sh — ejecutar con: bash tema-4-canary-lambda.sh
-ID=$(aws deploy create-deployment --application-name demo-app --deployment-group-name demo-grupo \
-  --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"miFuncion\":{\"Type\":\"AWS::Lambda::Function\",\"Properties\":{\"Name\":\"demo-tracking\",\"Alias\":\"live\",\"CurrentVersion\":\"1\",\"TargetVersion\":\"2\"}}}]}"}' \
-  --query 'deploymentId' --output text)
-aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
-```
-
-```bash
-ID=$(aws deploy create-deployment --application-name demo-app --deployment-group-name demo-grupo \
-  --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"miFuncion\":{\"Type\":\"AWS::Lambda::Function\",\"Properties\":{\"Name\":\"demo-tracking\",\"Alias\":\"live\",\"CurrentVersion\":\"1\",\"TargetVersion\":\"2\"}}}]}"}' \
-  --query 'deploymentId' --output text)
-aws deploy get-deployment --deployment-id "$ID" --query 'deploymentInfo.status'
-```
-
-> **Trampa común:** Escribir una función de lifecycle hook que verifica la nueva versión pero olvida invocar `PutLifecycleEventHookExecutionStatus`: CodeDeploy quedará esperando hasta agotar el timeout y abortará el despliegue aunque la función nueva esté sana.
-
-#### Ejercicio verificable 4
-
-Si durante el despliegue canary de `demo-tracking` (de versión `1` a versión `2`), el hook `BeforeAllowTraffic` llama a `put-lifecycle-event-hook-execution-status` con `Failed`, ¿qué sucede con el alias `live` y con el estado final del despliegue?
-
-**Respuesta esperada:** CodeDeploy aborta la promoción, revierte automáticamente el alias `live` al 100 % sobre la versión `1` y marca el despliegue como `Failed` sin intervención manual.
-
-</details>
-
-### Tema 5: Despliegue Blue/Green de ECS — cambio de tráfico por listener ELB · Avanzado · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Crear una aplicación CodeDeploy para ECS (`demo-app-ecs`) y un grupo de implementación Blue/Green vinculado al listener de `demo-alb` y a la pareja de grupos objetivo azul y verde.
-- Lanzar un despliegue de ECS con un `AppSpecContent` que apunta a una nueva revisión de `TaskDefinition`.
-- Explicar el requisito `deploymentController.type: EXTERNAL` y el ciclo de promoción del conjunto verde a `PRIMARY` antes de retirar el azul.
-
-Prerrequisitos: Módulo 22 completo, Módulo 14 (ECS).
-
-> **Problema real:** Un equipo intenta desplegar Blue/Green sobre un servicio ECS creado con el controlador nativo `ECS`; CodeDeploy rechaza el despliegue porque no tiene autoridad sobre el servicio ni una pareja de Target Groups separada para conmutar el listener del ALB.
-
-> **Modelo mental:** En ECS Blue/Green, CodeDeploy levanta en paralelo una flota verde completa con la nueva `TaskDefinition`, conmuta atómicamente el listener del ALB del Target Group azul al verde cuando supera validación, y solo elimina el conjunto azul después de promover el verde a `PRIMARY`.
-
-#### LA ANALOGÍA
-Blue/Green es mantener dos flotas completas y mover el letrero del listener hacia la nueva recién cuando está lista, en vez de reemplazar tareas una por una mientras siguen atendiendo tráfico real.
-
-**Conceptos clave:** conjunto de tareas verde, `TargetService`, promoción a PRIMARY, AppSpec.
-
-Para `computePlatform: ECS`, el despliegue Blue/Green es más elaborado: CodeDeploy analiza un AppSpec en formato JSON que describe la nueva definición de tarea, crea un "conjunto de tareas verde" en tu servicio ECS apuntando a esa nueva definición, ejecuta los lifecycle hooks configurados, y luego cambia atómicamente la regla de reenvío por defecto del listener ELB v2 para dirigir tráfico hacia el grupo objetivo verde —de forma inmediata (`AllAtOnce`), gradual por pasos (`Canary`) o en incrementos lineales (`Linear`), según la configuración elegida. Al finalizar exitosamente, el conjunto de tareas verde se promueve a `PRIMARY` y el conjunto azul original se elimina.
-
-Este flujo asume que tu servicio ECS fue creado con `deploymentController.type: EXTERNAL` —delegando el control del despliegue a CodeDeploy en vez de al mecanismo de actualización continua nativo de ECS— y que ya tienes un listener ELB v2 con grupos objetivo azul y verde configurados, lo que conecta directamente con lo que practicaste en el Módulo 22.
-
-**Analogía:** un despliegue Blue/Green de ECS es como preparar un segundo turno completo de personal (verde) entrenado y listo antes de rotar la asignación de clientes hacia ellos, en vez de reemplazar al personal actual (azul) uno por uno mientras siguen atendiendo — si algo sale mal con el turno nuevo, el turno anterior sigue disponible para retomar sin fricción.
-
-**¿Por qué es importante?** Blue/Green es la estrategia de despliegue con menor riesgo de tiempo de inactividad porque el entorno anterior sigue existiendo intacto durante todo el proceso, listo para recibir tráfico de vuelta si algo falla — la diferencia entre esto y un despliegue in-place es central para entender por qué las arquitecturas críticas prefieren Blue/Green.
-
-**Practícalo tú:**
-
-```bash
-
-# archivo: src/labs/modulo-24/tema-5-blue-green-ecs.sh — ejecutar con: bash tema-5-blue-green-ecs.sh
-# El listener se recupera por nombre del ALB del Módulo 22 — no hace falta
-# haber conservado ninguna variable de esa sesión de terminal.
-LB_ARN=$(aws elbv2 describe-load-balancers --names demo-alb --query 'LoadBalancers[0].LoadBalancerArn' --output text)
-LISTENER_ARN=$(aws elbv2 describe-listeners --load-balancer-arn "$LB_ARN" --query 'Listeners[0].ListenerArn' --output text)
-
-aws deploy create-application --application-name demo-app-ecs --compute-platform ECS
-aws deploy create-deployment-group --application-name demo-app-ecs --deployment-group-name demo-grupo-ecs \
-  --deployment-config-name CodeDeployDefault.ECSAllAtOnce \
-  --service-role-arn arn:aws:iam::000000000000:role/codedeploy-role \
-  --ecs-services serviceName=demo-service,clusterName=demo-cluster \
-  --load-balancer-info targetGroupPairInfoList='[{prodTrafficRoute={listenerArns=["'"$LISTENER_ARN"'"]},targetGroups=[{name=demo-objetivos-azul},{name=demo-objetivos-verde}]}]'
-```
-
-`--ecs-services` identifica qué servicio y cluster de ECS gestiona este grupo de implementación; `--load-balancer-info` describe la pareja de grupos objetivo (azul y verde) y el listener del ALB entre los que CodeDeploy va a mover el tráfico — la misma infraestructura que creaste en el Módulo 22. En resumen: `--ecs-services` es la bandera que identifica servicio y cluster, y `--load-balancer-info` es la bandera que describe los grupos objetivo azul/verde y el listener.
-
-**Resultado esperado:** el grupo de implementación queda creado con `deploymentType=BLUE_GREEN`; al iniciar un despliegue real sobre este grupo, `describe-services` en ECS mostraría temporalmente dos conjuntos de tareas (azul y verde) hasta que el verde se promueve a `PRIMARY`.
-
-**Modifica esto:** cambia `CodeDeployDefault.ECSAllAtOnce` por `CodeDeployDefault.ECSLinear10PercentEvery1Minutes` y compara cuánto tarda en completarse un despliegue de prueba con cada configuración.
-
-**Cuándo no usarlo:** no configures Blue/Green en un servicio ECS que sigue usando `deploymentController.type` nativo (`ECS` en vez de `EXTERNAL`); CodeDeploy no puede tomar control de un servicio que no delegó su despliegue explícitamente.
-
-**Cómo crece tu proyecto:** este grupo Blue/Green es el que usará el servicio ECS en producción para desplegar sin interrumpir el tráfico del ALB creado en el Módulo 22.
-
----
-
-**Transferencia al proyecto integrador «Cloud local multi-nube»:** Prepara dos revisiones del servicio de seguimiento con grupos objetivo separados. Cambia el listener en laboratorio y demuestra que puedes restaurar el destino anterior sin reconstruir la imagen.
-
-#### Glosario del tema
-
-- **`deploymentController.type: EXTERNAL`:** Configuración del servicio ECS que delega la gestión de conjuntos de tareas y el cambio de tráfico a CodeDeploy en lugar del controlador rolling nativo.
-- **`targetGroupPairInfoList`:** Par de grupos objetivo (azul y verde) más el listener de producción del ALB entre los cuales CodeDeploy conmuta el tráfico.
-- **Promoción a `PRIMARY`:** Paso final en el que el conjunto de tareas verde pasa a ser el activo principal y el conjunto azul anterior puede drenarse y eliminarse.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```bash
-# archivo: src/labs/modulo-24/tema-5-blue-green-ecs.sh — ejecutar con: bash tema-5-blue-green-ecs.sh
-# El listener se recupera por nombre del ALB del Módulo 22 — no hace falta
-# haber conservado ninguna variable de esa sesión de terminal.
-LB_ARN=$(aws elbv2 describe-load-balancers --names demo-alb --query 'LoadBalancers[0].LoadBalancerArn' --output text)
-LISTENER_ARN=$(aws elbv2 describe-listeners --load-balancer-arn "$LB_ARN" --query 'Listeners[0].ListenerArn' --output text)
-
-aws deploy create-application --application-name demo-app-ecs --compute-platform ECS
-aws deploy create-deployment-group --application-name demo-app-ecs --deployment-group-name demo-grupo-ecs \
-  --deployment-config-name CodeDeployDefault.ECSAllAtOnce \
-  --service-role-arn arn:aws:iam::000000000000:role/codedeploy-role \
-  --ecs-services serviceName=demo-service,clusterName=demo-cluster \
-  --load-balancer-info targetGroupPairInfoList='[{prodTrafficRoute={listenerArns=["'"$LISTENER_ARN"'"]},targetGroups=[{name=demo-objetivos-azul},{name=demo-objetivos-verde}]}]'
-```
-
-```bash
-LB_ARN=$(aws elbv2 describe-load-balancers --names demo-alb --query 'LoadBalancers[0].LoadBalancerArn' --output text)
-aws deploy create-deployment --application-name demo-app --deployment-group-name demo-grupo-ecs \
-  --revision 'revisionType=AppSpecContent,appSpecContent={content="{\"version\":0.0,\"Resources\":[{\"TargetService\":{\"Type\":\"AWS::ECS::Service\",\"Properties\":{\"TaskDefinition\":\"arn:aws:ecs:us-east-1:000000000000:task-definition/rutaflow-planificador-task:2\"}}}]}"}'
-```
-
-> **Trampa común:** Apuntar `create-deployment` al nombre de aplicación de Lambda (`demo-app`) en vez de la aplicación ECS (`demo-app-ecs`) donde vive `demo-grupo-ecs`, o intentar adjuntar un servicio ECS que no fue creado con `deploymentController.type: EXTERNAL`.
-
-#### Ejercicio verificable 5
-
-¿Por qué un despliegue Blue/Green de ECS necesita dos Target Groups (`demo-objetivos-azul` y `demo-objetivos-verde`) además del listener del ALB, y qué ventaja ofrece esto si detectas un fallo justo después de mover tráfico al verde?
-
-**Respuesta esperada:** Cada Target Group aísla una revisión distinta del servicio (la versión actual en azul y la nueva en verde) para que el listener del ALB pueda conmutar el tráfico atómicamente. Si el verde falla, el conjunto azul sigue vivo y listo para recibir tráfico de vuelta al instante sin reconstruir imágenes.
-
-</details>
-
-#### Laboratorio 24.1 y 24.2 — Compilación en CodeBuild y despliegue canary con CodeDeploy
-
-Dispara la compilación a partir del `buildspec.yml` y verifica un despliegue progresivo (`Canary10Percent5Minutes`) sobre alias de Lambda antes de promover el 100% del tráfico:
-
-```bash
-BUILD_ID=$(aws codebuild start-build --project-name rutaflow-api-build --query 'build.id' --output text)
-aws codebuild batch-get-builds --ids "$BUILD_ID" --query 'builds[0].buildStatus'
-
-aws deploy get-deployment-config --deployment-config-name CodeDeployDefault.LambdaCanary10Percent5Minutes \
-  --query 'deploymentConfigInfo.trafficRoutingConfig'
-```
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Query SQL que analiza 100k registros en S3 y devuelve el top 10 de clientes en menos de 1 segundo* en `~/labs/cloud/m23`. En el [Módulo 24: Neptune y OpenSearch](/curso/cloud/24) tomarás exactamente esta base para construir **Bases de datos de grafos y búsqueda — Neptune y OpenSearch**.

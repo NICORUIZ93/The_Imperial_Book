@@ -4,6 +4,8 @@
 
 \[G_c(s) = K_c\,\frac{s+z}{s+p}\qquad \text{adelanto: } z<p \qquad \text{atraso: } z>p\]
 
+> **De dónde venimos:** En el [Módulo 18: Acciones P, I, D](/curso/control-1/18) cerraste *Respuesta del punto 4 del Parcial 1 con ejemplos numéricos*. Ahora abres `~/labs/control-1/m19` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Compensadores de adelanto y atraso**.
+
 ## Aprende construyendo
 
 ### Tema 1: Diseño de un compensador de adelanto (Lead) · Avanzado · 40 min
@@ -52,6 +54,9 @@ Respuesta: \(z < p\) (el cero está más cerca del origen que el polo).
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m19` · Archivo/entorno `verificacion.py` · Estado previo: arrancas limpio en `~/labs/control-1/m19` tras completar la preparación inicial del capítulo · Ejecución: `python3 verificacion.py`.
+
 
 #### Código y verificación
 ```python
@@ -116,6 +121,9 @@ Respuesta: \(\beta = z/p = 0.1 / 0.01 = 10\).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m19` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m19` · Ejecución: `python3 verificacion.py`.
+
+
 #### Código y verificación
 ```python
 # verificacion.py
@@ -172,6 +180,9 @@ Respuesta: En \(s = -1 / (10^5 \cdot 10^{-6}) = -10\text{ rad/s}\).
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m19` · Archivo/entorno `verificacion.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m19` · Ejecución: `python3 verificacion.py`.
+
+
 #### Código y verificación
 ```python
 # verificacion.py
@@ -204,3 +215,5 @@ Avanzado. Con \(R_2 = 10\,\text{k}\Omega\) y \(C_2 = 1\,\mu\text{F}\), ¿qué va
 **Respuesta esperada:** -100
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Compensador diseñado y verificado por simulación* en `~/labs/control-1/m19`. En el [Módulo 20: Bode](/curso/control-1/20) tomarás exactamente esta base para construir **Respuesta en frecuencia y diagramas de Bode**.

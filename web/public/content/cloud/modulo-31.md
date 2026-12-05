@@ -2,6 +2,8 @@
 
 Una colección de servicios funcionales todavía puede fallar como sistema. La arquitectura experta hace explícitas las fronteras de red y gobierno, conecta disponibilidad con necesidades del negocio y demuestra recuperación mediante experimentos. El objetivo no es dibujar nubes redundantes, sino justificar y verificar qué ocurre cuando una zona, una identidad o un conjunto de datos deja de estar disponible.
 
+> **De dónde venimos:** En el [Módulo 30: FinOps y gobierno](/curso/cloud/30) cerraste *Un desglose de costo real de tus recursos, una exportación FOCUS en Parquet, y recursos de dos servicios distintos descubiertos con una sola consulta por etiqueta*. Ahora abres `~/labs/cloud/m31` dentro del proyecto **Cloud local multi-nube** para dar el siguiente paso lógico: **Arquitectura cloud resiliente: redes, landing zones y recuperación**.
+
 ## Aprende construyendo
 
 ### Tema 1: Una red segura empieza por flujos, no por subredes · Avanzado · 45 min
@@ -40,6 +42,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m31` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: arrancas limpio en `~/labs/cloud/m31` tras completar la preparación inicial del capítulo · Ejecución: `DB_SG=$(aws ec2 create-security-group --group-name rutaflow-db-interna \`.
+
 
 > **Trampa común:** Usar `--cidr 0.0.0.0/0` temporalmente "para probar conectividad" en un Security Group de RDS y olvidarlo abierto, o referenciar un Security Group por nombre en una VPC distinta en lugar de usar su `GroupId` en la misma VPC.
 ```hcl
@@ -106,6 +111,9 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m31` · Archivo/entorno `guardrail-cloudtrail.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/cloud/m31` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+
 
 > **Trampa común:** Escribir un `Deny` sobre `cloudtrail:StopLogging` sin la condición de excepción (`StringNotLike` sobre `aws:PrincipalArn`) bloquea incluso al pipeline de automatización de seguridad cuando necesita rotar o mantener el trail, o bien olvidar proteger `cloudtrail:DeleteTrail` y `cloudtrail:UpdateTrail`.
 ```json
@@ -178,6 +186,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m31` · Archivo/entorno `matriz-dr-rutaflow.md` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/cloud/m31` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+
+
 > **Trampa común:** Confundir alta disponibilidad Multi-AZ con respaldo ante borrado accidental: una réplica síncrona replica de inmediato un `DELETE` o `DROP TABLE` sin `WHERE`, por lo que sin PITR o snapshots aislados el RPO real frente a corrupción lógica no es cero.
 ```text
 Servicio         RTO       RPO       Estrategia
@@ -238,6 +249,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m31` · Archivo/entorno `terminal AWS CLI / Floci (localhost:4566)` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/cloud/m31` · Ejecución: `mkdir ejemplo && cd ejemplo && floci start`.
+
 
 > **Trampa común:** Restaurar un snapshot de RDS sobre el mismo identificador de producción o dentro de la misma subred sin cambiar credenciales ni deshabilitar triggers de notificación externa, provocando envíos duplicados o sobrescritura de datos vigentes.
 ```yaml
@@ -304,6 +318,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m31` · Archivo/entorno `RevisionWa.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/cloud/m31` · Ejecución: `cd academia-labs/cloud/well-architected`.
+
 
 > **Trampa común:** Tratar la revisión Well-Architected como un trámite puntual antes de salir a producción y nunca volver a ejecutarla tras añadir nuevos microservicios, bases de datos o integraciones de terceros.
 
@@ -407,6 +424,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Cloud local multi-nube** · Carpeta `~/labs/cloud/m31` · Archivo/entorno `plan.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/cloud/m31` · Ejecución: `REGIONES_PERMITIDAS='["us-east-1", "sa-east-1"]'`.
+
+
 > **Trampa común:** Validar únicamente `aws_s3_bucket` olvidando que el proveedor AWS en Terraform suele heredar la región del bloque `provider` cuando el recurso no define un atributo `region` propio, o confiar en etiquetas aplicadas manualmente después del `apply` en lugar de `tags_all`.
 
 Crea `residencia.sh`. `jq` recorre los cambios del plan de Terraform y la salida decide si el CI falla:
@@ -469,3 +489,5 @@ aws lambda list-functions --query 'Functions[?Runtime==`nodejs18.x` || Runtime==
 ```
 
 2. **Proyecto de ampliación:** combina en Terraform un pipeline completo (API Gateway -> Lambda `nodejs24.x` -> SQS con DLQ -> DynamoDB con PITR y alarmas CloudWatch), ejecútalo sobre Floci en local y automatiza la destrucción limpia (`terraform destroy`) y recreación reproducible en CI.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Dossier de arquitectura con threat model, RTO/RPO, restauración probada, experimento de fallo y runbook* en `~/labs/cloud/m31`. En el [Módulo 32: DevOps + Cloud](/curso/cloud/32) tomarás exactamente esta base para construir **DevOps y este curso — del laboratorio a la nube**.

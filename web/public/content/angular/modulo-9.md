@@ -1,6 +1,8 @@
 # Módulo 9: Gestión de estado
 
 
+> **De dónde venimos:** En el [Módulo 8: Arquitectura Standalone](/curso/angular/8) cerraste *Proyecto reorganizado 100% standalone, sin un solo NgModule*. Ahora abres `~/labs/angular/m9` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Gestión de estado**.
+
 ## Aprende construyendo
 
 
@@ -46,6 +48,9 @@ Al registrar `CarritoStore` con `@Injectable({ providedIn: 'root' })`, Angular e
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m9` · Archivo/entorno `src/app/carrito.store.ts` · Estado previo: arrancas limpio en `~/labs/angular/m9` tras completar la preparación inicial del capítulo · Ejecución: `npx -y @angular/cli@22 new demo-store --standalone --skip-git --defaults`.
+
 ```
 ┌─────────────────────────────┐
 │ CarritoStore (providedIn: root) │
@@ -191,6 +196,9 @@ Al despachar `agregarItem({ item })`, el store invoca `carritoReducer(estadoOrig
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m9` · Archivo/entorno `carrito.reducer.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m9` · Ejecución: `npm install @ngrx/store --save`.
+
 ```
 ┌────────┐   dispatch   ┌─────────┐   nuevo estado   ┌───────────┐
 │ action  │─────────────▶│ reducer  │──────────────────▶│ selectors  │──▶ vista
@@ -323,6 +331,9 @@ La prueba `comparacion-store.spec.ts` ejecuta exactamente la misma secuencia de 
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m9` · Archivo/entorno `comparacion-store.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m9` · Ejecución: `mkdir -p src/app`.
+
 ```
 ┌────────────────┬───────────────────────────────────────────┐
 │ Store de signals │ menos ceremonia, ideal para la mayoria     │
@@ -384,3 +395,5 @@ Básico. En la última línea de `comparacion-store.spec.ts` (`expect(store.____
 **Respuesta esperada:** total
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Store de estado propio basado en signals para una feature con varias vistas* en `~/labs/angular/m9`. En el [Módulo 10: Testing](/curso/angular/10) tomarás exactamente esta base para construir **Testing en Angular**.

@@ -1,5 +1,7 @@
 # Módulo 3: Servidores HTTP nativos
 
+> **De dónde venimos:** En el [Módulo 2: FS y streams](/curso/node/2) cerraste *Script que transforma un archivo CSV grande a JSON usando streams, sin cargarlo completo en RAM*. Ahora abres `~/labs/node/m3` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Servidores HTTP nativos**.
+
 ## Aprende construyendo
 
 Cada tema comienza en una carpeta vacía y usa únicamente Node.js LTS y `curl`. Escribe manualmente los archivos indicados; no necesitas Express, código prefabricado de la academia ni archivos de otros temas.
@@ -48,6 +50,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno `src/server.js` · Estado previo: arrancas limpio en `~/labs/node/m3` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-http-basico`.
+
 ```bash
 mkdir ejemplo-http-basico
 cd ejemplo-http-basico
@@ -144,6 +149,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno terminal en `~/labs/node/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m3` · Ejecución: `mkdir ejemplo-routing-manual`.
+
 ```bash
 mkdir ejemplo-routing-manual
 cd ejemplo-routing-manual
@@ -265,6 +273,9 @@ Node normaliza todas las claves de `req.headers` a minúsculas (`req.headers["co
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno `src/server.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m3` · Ejecución: `mkdir ejemplo-body-headers`.
+
 ```bash
 mkdir ejemplo-body-headers
 cd ejemplo-body-headers
@@ -387,6 +398,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno terminal en `~/labs/node/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m3` · Ejecución: `mkdir ejemplo-content-negotiation`.
+
 ```bash
 mkdir ejemplo-content-negotiation
 cd ejemplo-content-negotiation
@@ -494,6 +508,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno terminal en `~/labs/node/m3` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m3` · Ejecución: `mkdir cursor-envios`.
+
 ```bash
 mkdir cursor-envios
 cd cursor-envios
@@ -608,6 +625,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno `redes.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m3` · Ejecución: `cd academia-labs/node/redes`.
+
 
 ```js
 import { createServer, connect } from 'node:net';
@@ -728,6 +748,9 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m3` · Archivo/entorno `servidor-h2.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 6** dentro de `~/labs/node/m3` · Ejecución: `cd academia-labs/node/http2-tls`.
+
+
 ```js
 import { readFileSync } from 'node:fs';
 import { createSecureServer, connect } from 'node:http2';
@@ -804,3 +827,5 @@ Integra el router sobre `node:http` (o `node:http2` con TLS local), valida encab
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/tareas
 curl -s -X POST -H "Content-Type: application/json" -d '{"titulo":"Revisar manifiesto"}' http://127.0.0.1:3000/tareas
 ```
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Servidor HTTP nativo con 3 rutas y manejo de errores, sin frameworks* en `~/labs/node/m3`. En el [Módulo 4: Express/Fastify](/curso/node/4) tomarás exactamente esta base para construir **Express/Fastify — routing y middleware**.

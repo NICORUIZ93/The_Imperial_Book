@@ -9,6 +9,8 @@ Un sistema real suele tener más polos de los que importan. Este módulo enseña
 - Explicar el efecto de un cero sobre el sobrepico y el tiempo de subida.
 - Reconocer un cero de fase no mínima por su respuesta inversa.
 
+> **De dónde venimos:** En el [Módulo 12: Segundo orden](/curso/control-1/12) cerraste *Tabla de especificaciones de tres sistemas verificada por simulación*. Ahora abres `~/labs/control-1/m13` dentro del proyecto **Control del nivel de un tanque** para dar el siguiente paso lógico: **Polos dominantes, polos adicionales y ceros**.
+
 ## Aprende construyendo
 
 
@@ -207,6 +209,9 @@ Respuesta: porque su constante de tiempo es \(0{,}05\) s. Después de \(1\) s, s
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m13` · Archivo/entorno `polos_dominantes.py` · Estado previo: arrancas limpio en `~/labs/control-1/m13` tras completar la preparación inicial del capítulo · Ejecución: `python3 polos_dominantes.py`.
+
 
 #### Paso 1 · Elegir el modelo reducido
 Para \(G(s)=10/((s+1)(s+10)(s+20))\), conserva el polo \(-1\) y calcula la ganancia de continua: \(K=10/(10\cdot20)=0{,}05\). El modelo reducido es \(0{,}05/(s+1)\).
@@ -469,6 +474,9 @@ Respuesta: porque cambia los residuos de los modos. El cero acerca la respuesta 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m13` · Archivo/entorno `efecto_cero.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/control-1/m13` · Ejecución: `python3 efecto_cero.py`.
+
+
 #### Paso 1 · Leer el numerador
 Escribe el sistema en la forma \(\omega_n^2(s/z+1)/(s^2+2\zeta\omega_n s+\omega_n^2)\). Identifica \(z\) y compáralo con \(\zeta\omega_n\). Si \(z>5\zeta\omega_n\), el cero es lejano; si \(z<\zeta\omega_n\), su efecto es dominante.
 
@@ -726,6 +734,9 @@ Respuesta: porque cancelar un cero en \(s=+z\) exige un polo en \(s=+z\) en el c
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Control del nivel de un tanque** · Carpeta `~/labs/control-1/m13` · Archivo/entorno `cero_fase_no_minima.py` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/control-1/m13` · Ejecución: `python3 cero_fase_no_minima.py`.
+
+
 #### Paso 1 · Detectar el cero inestable
 Escribe el numerador y busca raíces con parte real positiva. Si el coeficiente de \(s\) tiene signo opuesto al término constante, el cero es positivo. Normaliza la ganancia para que \(G(0)=1\) antes de comparar respuestas.
 
@@ -783,3 +794,5 @@ Los ceros de fase no mínima aparecen en procesos con recirculación, en la din�
 Reconocerlos temprano evita prometer especificaciones imposibles. Si el proceso tiene un cero en \(+0{,}5\), ningún controlador estable logrará un ancho de banda de \(10\) rad/s sin un subimpulso enorme. La conversación de diseño debe centrarse en el compromiso, no en la ganancia.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Comparación simulada entre un sistema completo y su aproximación* en `~/labs/control-1/m13`. En el [Módulo 14: Error estacionario](/curso/control-1/14) tomarás exactamente esta base para construir **Error en estado estacionario**.

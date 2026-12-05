@@ -1,6 +1,8 @@
 # Módulo 6: RxJS esencial para Angular
 
 
+> **De dónde venimos:** En el [Módulo 5: Formularios](/curso/angular/5) cerraste *Formulario multi-paso con validación reactiva y mensajes de error claros*. Ahora abres `~/labs/angular/m6` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **RxJS esencial para Angular**.
+
 ## Aprende construyendo
 
 
@@ -45,6 +47,9 @@ Si la operación produce un único valor y no necesitas cancelarla a medias, una
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m6` · Archivo/entorno `src/app/observable-vs-promise.ts` · Estado previo: arrancas limpio en `~/labs/angular/m6` tras completar la preparación inicial del capítulo · Ejecución: `npx -y @angular/cli@22 new demo-rxjs --standalone --skip-git --defaults`.
+
 ```
 ┌─────────────────────────────────────────────┐
 │ Promise: UN valor, NO cancelable,            │
@@ -220,6 +225,9 @@ resultados = toSignal(
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m6` · Archivo/entorno `buscador.pipeline.spec.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m6` · Ejecución: `mkdir -p src/app`.
+
 ```
 ┌───────────┐      ┌────────────────┐
 │ 'ta' llega │ ────▶│ peticion A (en │
@@ -349,6 +357,9 @@ Cuando llamas a `takeUntilDestroyed()` dentro del constructor o como inicializad
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m6` · Archivo/entorno `src/app/eventos.component.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m6` · Ejecución: `mkdir -p src/app`.
+
 ```
 ┌────────────────┐  componente vivo  ┌─────────────────┐
 │ eventos$.next(1) │ ─────────────────▶│ recibidos = [1]  │
@@ -473,6 +484,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m6` · Archivo/entorno `src/app/envio.pipeline.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/angular/m6` · Ejecución: `mkdir -p src/app`.
+
 ```
 ┌───────────┬──────────────────────────────────────────────┐
 │ switchMap  │ cancela el anterior (buscadores)              │
@@ -552,3 +566,5 @@ Intermedio. En el fragmento de relleno anterior (`click$.pipe(____(() => api.env
 **Respuesta esperada:** exhaustMap
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Buscador con debounce y cancelación de peticiones previas usando switchMap* en `~/labs/angular/m6`. En el [Módulo 7: HttpClient](/curso/angular/7) tomarás exactamente esta base para construir **HttpClient e interceptores**.

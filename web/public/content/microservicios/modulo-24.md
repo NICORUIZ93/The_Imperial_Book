@@ -9,6 +9,8 @@ Llevar un microservicio Node.js a producción empieza mucho después de `npm sta
 - Configurar autoescalado **HPA v2** respaldado por `requests` válidos y automatizar testing/build seguro en **GitHub Actions**.
 - Implementar despliegues **Blue-Green / Canary** guiados por SLOs y eliminar cambios manuales mediante **GitOps (ArgoCD)**.
 
+> **De dónde venimos:** En el [Módulo 23: Spring · K8s y entrega](/curso/microservicios/23) cerraste *Entrega segura y reproducible*. Ahora abres `~/labs/microservicios/m24` dentro del proyecto **Tienda Aurora distribuida** para dar el siguiente paso lógico: **Ruta Node · Docker, Kubernetes y CI/CD para Node**.
+
 ## Aprende construyendo
 
 ### Tema 1: Dockerfile multi-stage para Node.js / TypeScript · Intermedio · 120 min
@@ -19,6 +21,9 @@ Llevar un microservicio Node.js a producción empieza mucho después de `npm sta
 
 <details>
 <summary>Capa 1: Versión esencial — Dockerfile multi-stage limpio en Node 24</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m24` · Archivo/entorno `package-lock.json` · Estado previo: arrancas limpio en `~/labs/microservicios/m24` tras completar la preparación inicial del capítulo · Ejecución: `docker build -t lab-app:dev .`.
 
 ```dockerfile
 FROM node:24-alpine AS build
@@ -77,6 +82,9 @@ Porque cuando Kubernetes envía `SIGTERM` para retirar un pod, `npm` puede no re
 
 <details>
 <summary>Capa 1: Versión esencial — Manifiesto K8s completo para API Node</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m24` · Archivo/entorno `service-config.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/microservicios/m24` · Ejecución: `kubectl apply -f service-config.yaml`.
 
 ```yaml
 apiVersion: apps/v1
@@ -143,6 +151,9 @@ Si PostgreSQL sufre una pausa o failover de 15 segundos, todos tus pods Node fal
 <details>
 <summary>Capa 1: Versión esencial — Manifiesto HPA v2</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m24` · Archivo/entorno `service-config.yaml` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/microservicios/m24` · Ejecución: `kubectl apply -f service-config.yaml`.
+
 ```yaml
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
@@ -203,6 +214,9 @@ Porque en Kubernetes `limits.cpu` aplica cuotas CFS muy cortas (p. ej. 100 ms): 
 
 <details>
 <summary>Capa 1: Versión esencial — Workflow mínimo sólido de CI</summary>
+
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m24` · Archivo/entorno `package-lock.json` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/microservicios/m24` · Ejecución: `kubectl apply -f package-lock.json`.
 
 ```yaml
 name: ci
@@ -267,6 +281,9 @@ flowchart LR
 <details>
 <summary>Capa 1: Versión esencial — Lógica de ruteo por peso Canary</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m24` · Archivo/entorno `rollout.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/microservicios/m24` · Ejecución: `node rollout.mjs`.
+
 ```js
 // rollout.mjs
 function routeTraffic(percentCanary, sample = Math.random() * 100) {
@@ -316,6 +333,9 @@ El 90% del tráfico atendido por `v1` empezará a fallar con errores SQL al desa
 <details>
 <summary>Capa 1: Versión esencial — Reconciliación declarativa de estado</summary>
 
+
+> **Origen del ejemplo:** Proyecto **Tienda Aurora distribuida** · Carpeta `~/labs/microservicios/m24` · Archivo/entorno `reconcile.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/microservicios/m24` · Ejecución: `node reconcile.mjs`.
+
 ```js
 // reconcile.mjs
 const desiredFromGit = { app: 'orders-api', image: 'ghcr.io/acme/orders-api:1.0.0', replicas: 2 };
@@ -357,3 +377,5 @@ Porque Base64 es una codificación trivial reversible sin clave (`echo '...' | b
 ## Cierre del módulo
 
 Un ciclo de entrega profesional en Node.js empaqueta contenedores mínimos multi-stage sin `devDependencies` ni `root`, protege su estabilidad en Kubernetes con probes diferenciadas y HPA sobre límites reales, automatiza tests con `npm ci` en GitHub Actions, reduce riesgos con despliegues Blue-Green/Canary compatibles con BD y audita todo cambio vía GitOps.
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pipeline y despliegue operativo para microservicios Node* en `~/labs/microservicios/m24`. En el [Módulo 25: Node · Performance Node](/curso/microservicios/25) tomarás exactamente esta base para construir **Ruta Node · Performance y escalabilidad en Node**.

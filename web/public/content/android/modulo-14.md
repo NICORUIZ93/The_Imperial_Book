@@ -1,71 +1,60 @@
-# Módulo 14: Android como plataforma — Intents, broadcasts, servicios y content providers
+# Módulo 14: Compose Master — pruebas, accesibilidad y animación
+
+Una pantalla Compose que "se ve bien" en el emulador puede seguir rota para quien usa TalkBack, o para un cambio futuro que nadie prueba automáticamente. Este módulo cierra el track cubriendo tres disciplinas que no aparecen en el resultado visual: verificar UI con pruebas reales, exponer la interfaz a servicios de accesibilidad, y animar transiciones con una especificación medible en vez de "una animación que se ve fluida".
+
+
+> **De dónde venimos:** En el [Módulo 13: Android profesional](/curso/android/13) cerraste *RutaFlow con permisos mínimos, datos paginados/offline, push reconciliado, interfaz adaptativa y autenticación resistente a replay*. Ahora abres `~/labs/android/m14` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Compose Master — pruebas, accesibilidad y animación**.
 
 ## Aprende construyendo
 
-> **Dependencias de este módulo** (catálogo del Módulo 0, Tema 3; cada tema crea su proyecto nuevo, así que copia en su `gradle/libs.versions.toml` las líneas que use). Tema 3 y Tema 6: `implementation(libs.play.services.location)`. Tema 5: `implementation(libs.maps.compose)` y el plugin `alias(libs.plugins.secrets)` (raíz con `apply false`). Tema 7: `implementation(libs.androidx.camera.camera2)`, `implementation(libs.androidx.camera.lifecycle)`, `implementation(libs.androidx.camera.view)`, `implementation(libs.androidx.camera.mlkit.vision)` e `implementation(libs.mlkit.barcode.scanning)`. Todas van dentro de `dependencies { }` de `app/build.gradle.kts`.
 
-### Tema 1: Intents implícitos y Activity Result API · Avanzado · 45 min
+### Tema 1: ComposeTestRule ejecuta tu UI sin emulador visible · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Delegar acciones a otras apps (compartir texto, abrir navegación con URI `geo:`) mediante **Intents implícitos** y `Intent.createChooser`.
-- Recibir resultados de otra app en Jetpack Compose usando la **Activity Result API** (`rememberLauncherForActivityResult` y `ActivityResultContracts`).
-- Manejar de forma segura la ausencia de apps compatibles capturando `ActivityNotFoundException` y entendiendo el rol de `<queries>` desde Android 11.
+- montar un composable aislado bajo prueba mediante `createComposeRule()` y `setContent`;
+- sincronizar automáticamente recomposiciones y verificar estado visible usando finders y assertions sobre el árbol semántico;
+- configurar las dependencias `ui-test-junit4` y `ui-test-manifest` necesarias para ejecutar tests instrumentados de Compose.
 
-> **Problema real:** Un repartidor pulsa "Navegar" en un dispositivo de empresa sin Google Maps instalado y la app crashea inmediatamente con `ActivityNotFoundException`; o bien la app intenta llamar por teléfono usando `ACTION_CALL` sin permiso en lugar de `ACTION_DIAL`, provocando un `SecurityException`.
+> **Problema real:** Un cambio menor en un ViewModel o en un `remember` rompe la actualización de un botón o contador en pantalla, pero el equipo solo se da cuenta días después cuando alguien prueba manualmente la app en el emulador porque no existen tests de UI automatizados.
 
-> **Modelo mental:** Un Intent explícito señala una clase exacta dentro de tu propia app; un Intent implícito publica una intención abstracta (`acción + datos/MIME`) al sistema Android para que busque qué app instalada sabe cumplirla. Con `rememberLauncherForActivityResult`, esa delegación devuelve un resultado tipado directamente a tu composable sin depender del obsoleto `onActivityResult`.
-
-#### LA ANALOGÍA
-Un **Intent explícito** nombra la clase destino (`Intent(context, OtraActivity::class.java)`); un **Intent implícito** describe una **acción** (`ACTION_SEND`, `ACTION_VIEW`) y unos datos o tipo MIME, y el sistema busca las apps que la declaran en su `intent-filter`. `createChooser` muestra el selector. Si nadie puede resolverlo, `startActivity` lanza `ActivityNotFoundException`. La **Activity Result API** (`rememberLauncherForActivityResult` con un contrato como `PickContact` o `TakePicture`) reemplaza a `onActivityResult` y entrega el resultado en un callback. Desde Android 11, para *consultar* qué apps existen debes declararlo en `<queries>` del manifiesto.
-
-**Analogía:** el Intent explícito es llamar a una persona por su nombre; el implícito es gritar en la oficina "¿quién sabe traducir del inglés?" y dejar que conteste quien pueda.
-
-**Diagrama:**
-
-```mermaid
-flowchart LR
-    A[App del repartidor] -- ACTION_SEND --> S{Sistema Android}
-    S --> W[WhatsApp]
-    S --> G[Gmail]
-    A -- ACTION_VIEW geo: --> S
-    S --> M[App de mapas]
-```
-
-**¿Por qué es importante?** porque los Intents son el mecanismo con el que Android integra apps, y manejar mal su resolución es una causa común de cierres inesperados.
-**Fuente oficial:** [Android: Intents and intent filters](https://developer.android.com/guide/components/intents-filters), [Android: Get a result from an activity](https://developer.android.com/training/basics/intents/result).
-**Conceptos clave:** Intent explícito e implícito, acción, tipo MIME, `intent-filter`, `createChooser`, `ActivityNotFoundException`, Activity Result API, `<queries>`.
-**Cuándo no usarlo:** para navegar entre pantallas de tu propia app usa Navigation Compose (Módulo 3), no Intents.
-
-**Transferencia al proyecto integrador «Aplicación del repartidor Android»:** agrega en el detalle de cada entrega los botones de compartir seguimiento, navegar y llamar al destinatario.
-Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track y compara el resultado con lo que esperabas.
-**Errores comunes:** lanzar un Intent implícito sin envolver `startActivity` en `try/catch`, asumiendo que siempre habrá una app que lo resuelva —en un emulador AOSP sin Google Play ese error cierra la app igual que en el Paso 4—, y usar `ACTION_CALL` en vez de `ACTION_DIAL` olvidando que el primero exige el permiso `CALL_PHONE` en tiempo de ejecución.
-
-#### CÓMO FUNCIONA
-`compartirGuia` crea un `Intent(ACTION_SEND)` de tipo `text/plain` envuelto en `Intent.createChooser` para que el usuario elija la app destinataria; `navegarA` construye una URI `geo:0,0?q=...` codificada con `Uri.encode` dentro de un bloque `try/catch (ActivityNotFoundException)`; y `AccionesEntrega` registra `ActivityResultContracts.PickContact()` con `rememberLauncherForActivityResult` para recibir la URI del contacto seleccionado en un callback tipado.
+> **Modelo mental:** `ComposeTestRule` levanta un escenario teatral mínimo para un solo composable: inyecta su árbol en memoria, espera a que el reloj de composición y las recomposiciones queden en reposo, y te deja inspeccionar nodos semánticos y simular clics sin depender de capturas ni coordenadas en pantalla.
 
 #### Glosario del tema
 
-- **Intent implícito**
-  - **Definición técnica:** Mensaje del sistema Android que declara una acción (`ACTION_SEND`, `ACTION_VIEW`) junto a una URI o tipo MIME sin nombrar un componente concreto, dejando la resolución a los `intent-filter` instalados.
-  - **En palabras sencillas:** Pedirle a Android "necesito alguien que sepa abrir un mapa o compartir texto" sin acoplarte a una app específica.
-  - **Ejemplo:** `Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(direccion)))`.
-  - **Error típico:** Llamar a `startActivity` sin `try/catch (ActivityNotFoundException)` asumiendo que todo dispositivo tiene Maps o un cliente de correo instalado.
+**`ComposeTestRule` (`createComposeRule()`)**
+- **Definición técnica:** Regla JUnit4 de `androidx.compose.ui.test.junit4` que hospeda un composable bajo prueba, controla su reloj de composición y expone el árbol semántico para consultarlo e interactuar con él.
+- **En palabras sencillas:** El banco de pruebas que renderiza un composable aislado y coordina cuándo esperar recomposiciones y cuándo verificar resultados.
+- **Ejemplo:** `@get:Rule val compose = createComposeRule()` seguido de `compose.setContent { ContadorDePrueba() }`.
+- **Error típico:** Olvidar `@get:Rule` en Kotlin (anotando solo `@Rule` sobre la propiedad en lugar del getter) y recibir un `UninitializedPropertyAccessException` o error de JUnit.
 
-- **Activity Result API (`rememberLauncherForActivityResult`)**
-  - **Definición técnica:** API moderna de AndroidX que asocia un contrato tipado (`ActivityResultContract<I, O>`) a un callback persistente ante cambios de configuración, reemplazando `startActivityForResult`/`onActivityResult`.
-  - **En palabras sencillas:** La forma limpia y tipada de lanzar otra pantalla del sistema y recibir su respuesta dentro de Compose.
-  - **Ejemplo:** `val elegirContacto = rememberLauncherForActivityResult(ActivityResultContracts.PickContact()) { uri -> ... }`.
-  - **Error típico:** Llamar a `elegirContacto.launch(...)` directamente durante la composición en vez de hacerlo dentro de un `onClick` o `LaunchedEffect`.
+**`ui-test-manifest`**
+- **Definición técnica:** Artefacto `debugImplementation` que agrega al manifiesto de prueba una `ComponentActivity` vacía para alojar `setContent` cuando usas `createComposeRule()` sin especificar una `Activity` propia.
+- **En palabras sencillas:** El permiso y la pantalla anfitriona temporal que permiten probar composables sueltos sin levantar la `MainActivity` real de tu app.
+- **Ejemplo:** `debugImplementation("androidx.compose.ui:ui-test-manifest")` junto con `androidTestImplementation("androidx.compose.ui:ui-test-junit4")`.
+- **Error típico:** Incluir `ui-test-manifest` con `implementation` en lugar de `debugImplementation`, filtrando una `Activity` de test al APK/AAB de release.
 
-- **Visibilidad de paquetes (`<queries>`)**
-  - **Definición técnica:** Elemento de `AndroidManifest.xml` introducido en Android 11 (API 30) que declara explícitamente qué intents o paquetes puede consultar tu app mediante `resolveActivity` o `PackageManager`.
-  - **En palabras sencillas:** La lista blanca que le dice a Android qué apps externas necesitas consultar antes de intentar abrirlas.
-  - **Ejemplo:** Declarar un `<intent>` con `ACTION_VIEW` y esquema `geo` dentro de `<queries>` si necesitas consultar `resolveActivity`.
-  - **Error típico:** Comprobar `intent.resolveActivity(packageManager) != null` en Android 11+ sin declarar `<queries>`, obteniendo `null` falsamente aunque la app sí esté instalada.
+**Sincronización automática (Idling)**
+- **Definición técnica:** Mecanismo del framework de testing de Compose que avanza las recomposiciones pendientes y espera al estado estable antes de evaluar un finder o assertion.
+- **En palabras sencillas:** La pausa inteligente que hace el test después de un clic para dejar que Compose redibuje el nuevo estado antes de comprobar el texto.
+- **Ejemplo:** Llamar `onNodeWithText("Incrementar").performClick()` y acto seguido `onNodeWithText("Contador: 1").assertExists()` sin `Thread.sleep()`.
+- **Error típico:** Introducir `Thread.sleep(500)` dentro de tests de Compose en lugar de apoyarse en el reloj de pruebas o `waitUntil`.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  A[composable real] --> B[ComposeTestRule.setContent]
+  B --> C[espera recomposición estable]
+  C --> D[árbol semántico navegable]
+  D --> E[finder + assertion]
+```
+
+1. **Montaje aislado del árbol:** `ComposeTestRule.setContent` inserta tu `@Composable` real en un entorno de prueba en memoria sin depender de abrir manualmente la app ni recorrer pantallas previas en un emulador.
+2. **Sincronización automática (idling):** Tras renderizar o simular un clic, la regla avanza el reloj de composición y espera a que terminen las recomposiciones pendientes antes de continuar, evitando `Thread.sleep` frágiles.
+3. **Inspección sobre el árbol semántico:** Una vez estable el árbol, los *finders* localizan nodos por texto, rol o `testTag` y las *assertions* verifican el resultado observable sobre esa representación semántica.
 
 </details>
 
@@ -74,136 +63,131 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `app/src/androidTest/kotlin/com/academia/android/ContadorTest.kt` · Estado previo: arrancas limpio en `~/labs/android/m14` tras completar la preparación inicial del capítulo · Ejecución: `mkdir -p app/src/androidTest/kotlin/com/academia/android`.
+
+
 ```bash
-mkdir android-plataforma-tema1 && cd android-plataforma-tema1
-# En Android Studio: File ▸ New ▸ New Project ▸ Empty Activity, nombre Repartidor,
-# paquete com.rutaflow.repartidor; en «Save location» elige esta misma carpeta
-# (android-plataforma-tema1), para que settings.gradle.kts quede aquí
+mkdir -p app/src/androidTest/kotlin/com/academia/android
 ```
 
 ```kotlin
-package com.rutaflow.repartidor
+package com.academia.android
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.util.Log
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 
-private const val TAG = "RutaFlow"
-
-// Intent implícito: describe QUÉ quieres hacer; el sistema elige la app que lo resuelve
-fun compartirGuia(context: Context, guia: String) {
-    val enviar = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, "Sigue tu envío $guia en https://rutaflow.co/s/$guia")
-    }
-    context.startActivity(Intent.createChooser(enviar, "Compartir guía"))
-}
-
-fun navegarA(context: Context, direccion: String) {
-    val uri = Uri.parse("geo:0,0?q=" + Uri.encode(direccion))
-    try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-    } catch (e: ActivityNotFoundException) {
-        Log.w(TAG, "No hay app de mapas instalada para $uri")
-    }
-}
-
 @Composable
-fun AccionesEntrega(guia: String, direccion: String, context: Context) {
-    var contacto by remember { mutableStateOf<String?>(null) }
-    // Activity Result API: lanzar otra app y recibir su resultado sin onActivityResult
-    val elegirContacto = rememberLauncherForActivityResult(ActivityResultContracts.PickContact()) { uri ->
-        contacto = uri?.lastPathSegment
-        Log.i(TAG, "Contacto elegido: $uri")
-    }
+fun ContadorDePrueba() {
+    var cantidad by remember { mutableStateOf(0) }
     Column {
-        Button(onClick = { compartirGuia(context, guia) }) { Text("Compartir guía") }
-        Button(onClick = { navegarA(context, direccion) }) { Text("Navegar") }
-        Button(onClick = { elegirContacto.launch(null) }) { Text("Elegir contacto") }
-        contacto?.let { Text("Contacto: $it") }
+        Text("Contador: $cantidad")
+        Button(onClick = { cantidad++ }) { Text("Incrementar") }
     }
+}
+```
+
+```kotlin
+// app/src/androidTest/kotlin/com/academia/android/ContadorTest.kt
+package com.academia.android
+
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertTextEquals
+import org.junit.Rule
+import org.junit.Test
+
+class ContadorTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun alHacerClicIncrementaElContador() {
+        compose.setContent { ContadorDePrueba() }
+        compose.onNodeWithText("Contador: 0").assertExists()
+        compose.onNodeWithText("Incrementar").performClick()
+        compose.onNodeWithText("Contador: 1").assertExists()
+    }
+}
+```
+
+```kotlin
+android { defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" } }
+dependencies {
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 ```
 
 ```bash
-./gradlew installDebug
-adb shell am start -n com.rutaflow.repartidor/.MainActivity
-adb logcat -s RutaFlow
+./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="com.academia.android.ContadorTest"
 ```
 
-```text
-(logcat, al elegir un contacto)
-I RutaFlow: Contacto elegido: content://com.android.contacts/contacts/lookup/.../1
-```
-
-> **Trampa común:** Usar `Intent.ACTION_CALL` en vez de `Intent.ACTION_DIAL` para llamar al destinatario de una entrega exige solicitar el permiso peligroso `CALL_PHONE` en tiempo de ejecución; `ACTION_DIAL` abre el marcador con el número precargado sin requerir ningún permiso y deja al usuario confirmar la llamada.
+> **Trampa común:** Escribir `@Rule val compose = createComposeRule()` sin el prefijo `@get:Rule` hace que Kotlin aplique la anotación al campo privado en vez del getter público que JUnit4 exige, fallando al iniciar el test.
 
 #### Ejercicio verificable 1
-En `navegarA(context, direccion)`, si ejecutas la app en un emulador AOSP mínimo sin ninguna app de mapas instalada y pulsas "Navegar", ¿qué ocurre exactamente en tiempo de ejecución gracias al bloque `try/catch`? ¿Y por qué es necesario `Uri.encode(direccion)` al construir la URI `geo:0,0?q=...`?
+Avanzado. ¿Por qué `ui-test-manifest` debe declararse con `debugImplementation` y no con `implementation` al usar `createComposeRule()`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Al no existir ninguna app con `intent-filter` para el esquema `geo:`, `context.startActivity(...)` lanza `ActivityNotFoundException`, que el bloque `catch` captura registrando la advertencia en Logcat (`Log.w`) sin cerrar la app. `Uri.encode(direccion)` escapa espacios, `#` y caracteres especiales (como `"Calle 26 #10-20"`) para evitar que rompan la sintaxis de la URI.
+`ui-test-manifest` inyecta una `ComponentActivity` de prueba en el `AndroidManifest` para hospedar `compose.setContent { ... }` sin necesitar una `Activity` propia de la app. Declararla como `debugImplementation` evita que esa `Activity` auxiliar quede empaquetada en la build `release` de producción.
 
 </details>
 
-**Respuesta esperada:** La app captura `ActivityNotFoundException` y registra una advertencia en Logcat sin crashear; `Uri.encode` escapa espacios y símbolos como `#` para que la consulta `geo:` sea válida.
+**Respuesta esperada:** Para evitar incluir la `Activity` de pruebas de `ui-test-manifest` en la build de release
 
 </details>
 
-### Tema 2: BroadcastReceiver: reaccionar a eventos del sistema · Avanzado · 45 min
+### Tema 2: Finders, assertions y actions navegan el árbol semántico · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Registrar y desregistrar un `BroadcastReceiver` dinámico atado al ciclo de vida de un composable mediante `DisposableEffect`.
-- Declarar explícitamente la visibilidad del receptor con `ContextCompat.RECEIVER_NOT_EXPORTED` cumpliendo los requisitos obligatorios de Android 14+.
-- Simular eventos del sistema de batería y energía con `adb shell dumpsys battery` para verificar la reacción de la app en tiempo real.
+- seleccionar el finder adecuado (`onNodeWithText`, `onNodeWithTag`, `onAllNodesWithText`) según la unicidad del nodo en el árbol semántico;
+- evitar fallos por ambigüedad cuando múltiples composables comparten texto o placeholder mediante `Modifier.testTag` o filtros semánticos;
+- encadenar `actions` y `assertions` deterministas sobre nodos individuales o colecciones de nodos.
 
-> **Problema real:** Una app de reparto registra un `BroadcastReceiver` para reaccionar a batería baja y reducir la frecuencia de GPS, pero olvida llamar a `unregisterReceiver` al salir de la pantalla o no especifica `RECEIVER_NOT_EXPORTED`. En Android 14+ la app crashea inmediatamente al registrar el receptor con `SecurityException`, y en versiones previas filtra el contexto de la Activity.
+> **Problema real:** Un formulario tiene dos `TextField` cuyo placeholder o etiqueta dice `"Guardar"` o `"Editar"`. El test busca `onNodeWithText("Guardar").performTextInput(...)` y falla con `AssertionError: Expected exactly '1' node but found '2' nodes` cada vez que cambia el diseño o se añade un segundo campo.
 
-> **Modelo mental:** Un `BroadcastReceiver` dinámico es un buzón temporal que abres mientras tu pantalla está viva (`DisposableEffect`) y cierras en `onDispose`. Android 14 obliga a indicar si ese buzón solo escucha al sistema/tu app (`RECEIVER_NOT_EXPORTED`) o también a otras apps (`RECEIVER_EXPORTED`), evitando ataques de inyección de broadcasts.
-
-#### CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-    participant S as Sistema
-    participant R as EnergiaReceiver
-    participant U as EstadoEnergia
-    U->>S: registerReceiver al entrar
-    S->>R: ACTION_POWER_CONNECTED
-    R->>U: estado = cargando
-    U->>S: unregisterReceiver al salir
-```
-
-1. **Registro ligado al ciclo de vida:** Al entrar a la pantalla (por ejemplo dentro de `DisposableEffect`), `EstadoEnergia` registra `EnergiaReceiver` en el sistema con `ContextCompat.registerReceiver` y la bandera `RECEIVER_NOT_EXPORTED` exigida desde Android 14.
-2. **Entrega reactiva del evento del sistema:** Cuando el dispositivo se conecta al cargador, Android despacha `ACTION_POWER_CONNECTED` a `onReceive`, que actualiza el estado en memoria (`cargando`) sin ejecutar operaciones bloqueantes en el hilo principal.
-3. **Desregistro garantizado al salir:** En `onDispose`, la pantalla invoca `unregisterReceiver`; si omites este paso, el sistema retiene referencias al receptor y al contexto provocando fugas de memoria o entregas sobre una UI destruida.
+> **Modelo mental:** Los finders no buscan píxeles ni clases `View`; consultan el árbol semántico mediante predicados. Un finder singular (`onNode*`) exige cardinalidad exacta de 1: si encuentra 0 o 2 nodos aborta el test de inmediato para evitar falsos positivos.
 
 #### Glosario del tema
 
-- **`BroadcastReceiver` dinámico**
-  - **Definición técnica:** Receptor registrado en tiempo de ejecución con `ContextCompat.registerReceiver` y un `IntentFilter` que solo recibe eventos mientras el contexto que lo registró siga activo.
-  - **En palabras sencillas:** Un oyente de avisos del sistema que enciendes al abrir la pantalla y apagas al cerrarla.
-  - **Ejemplo:** `EnergiaReceiver` escuchando `ACTION_POWER_CONNECTED`, `ACTION_POWER_DISCONNECTED` y `ACTION_BATTERY_LOW`.
-  - **Error típico:** Ejecutar trabajo largo (red o base de datos) dentro de `onReceive`, que corre en el hilo principal y provoca ANR si supera unos segundos.
+**Finder (`onNode*` / `onAllNodes*`)**
+- **Definición técnica:** Consulta sobre el `SemanticsTree` que localiza uno (`SemanticsNodeInteraction`) o varios (`SemanticsNodeInteractionCollection`) nodos que cumplen un `SemanticsMatcher`.
+- **En palabras sencillas:** El selector con el que le señalas al test exactamente qué botón o campo de texto quieres tocar o comprobar.
+- **Ejemplo:** `compose.onNodeWithTag("campo_titulo_tarea")` o `compose.onAllNodesWithText("Guardar")`.
+- **Error típico:** Usar `onNodeWithText` sobre textos dinámicos, traducidos o repetidos cuando existen varios nodos coincidentes.
 
-- **`RECEIVER_NOT_EXPORTED` vs `RECEIVER_EXPORTED`**
-  - **Definición técnica:** Bandera obligatoria desde Android 14 (API 34) para receptores dinámicos que controla si otras aplicaciones pueden enviar broadcasts hacia ese receptor (los broadcasts protegidos del sistema siempre se entregan aunque sea `NOT_EXPORTED`).
-  - **En palabras sencillas:** Cerrar la puerta a broadcasts de otras apps desconocidas mientras sigues recibiendo los avisos oficiales de Android.
-  - **Ejemplo:** `ContextCompat.registerReceiver(context, receiver, filtro, ContextCompat.RECEIVER_NOT_EXPORTED)`.
-  - **Error típico:** Usar `RECEIVER_EXPORTED` sin necesidad o llamar a `context.registerReceiver` sin bandera en `targetSdk 34+`, causando `SecurityException`.
+**`Modifier.testTag`**
+- **Definición técnica:** Modificador que asigna una propiedad semántica `TestTag` estable al nodo sin alterar su apariencia visual ni lo que anuncian los lectores de pantalla.
+- **En palabras sencillas:** Una etiqueta invisible pensada para que tus tests identifiquen un componente sin ambigüedades aunque cambie el idioma o haya campos parecidos.
+- **Ejemplo:** `compose.onNodeWithTag("campo_titulo_tarea").performTextInput("Comprar leche")`.
+- **Error típico:** Abusar de `testTag` para todo en vez de consultar primero por texto visible o `contentDescription`, ocultando problemas reales de accesibilidad.
+
+**Assertion y Action**
+- **Definición técnica:** Operaciones encadenables sobre un `SemanticsNodeInteraction`: las actions simulan eventos de usuario (`performClick`, `performTextInput`) y las assertions verifican propiedades semánticas (`assertExists`, `assertTextEquals`, `assertCountEquals`).
+- **En palabras sencillas:** Los verbos de prueba: primero haces una acción sobre el nodo y luego compruebas que su estado o texto cambió como esperabas.
+- **Ejemplo:** `compose.onAllNodesWithText("Guardar").assertCountEquals(2)`.
+- **Error típico:** Llamar a `assertTextEquals` sobre un nodo con texto concatenado de varios hijos fusionados sin revisar cómo quedó el árbol semántico real.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  A[finder] -->|cero nodos| B[falla: no encontrado]
+  A -->|un nodo| C[assertion/action sobre ESE nodo]
+  A -->|varios nodos| D[falla: ambiguo, usa onAllNodes o testTag]
+```
+
+1. **Consulta por predicado sobre el árbol semántico:** Un *finder* singular (`onNodeWithText`, `onNodeWithTag`) recorre los nodos semánticos buscando coincidencias exactas de su predicado, no vistas Android tradicionales.
+2. **Cardinalidad estricta igual a 1:** Solo cuando coincide exactamente un nodo se ejecutan la *assertion* (`assertIsDisplayed`) o la *action* (`performClick`, `performTextInput`) sobre ese elemento concreto.
+3. **Fallo rápido en los extremos:** Si encuentra `0` nodos aborta porque el elemento no existe en pantalla; si encuentra `2` o más falla por ambigüedad para impedir que el test toque el control equivocado, obligándote a desambiguar con `Modifier.testTag` o `onAllNodes`.
 
 </details>
 
@@ -212,309 +196,206 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `app/src/androidTest/kotlin/com/academia/android/FormularioDobleTest.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m14` · Ejecución: `mkdir -p app/src/androidTest/kotlin/com/academia/android`.
+
+
 ```bash
-mkdir android-plataforma-tema2 && cd android-plataforma-tema2
-# En Android Studio: File ▸ New ▸ New Project ▸ Empty Activity, nombre Repartidor,
-# paquete com.rutaflow.repartidor; en «Save location» elige esta misma carpeta
-# (android-plataforma-tema2), para que settings.gradle.kts quede aquí
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+mkdir -p app/src/androidTest/kotlin/com/academia/android
 ```
 
 ```kotlin
-package com.rutaflow.repartidor
+// app/src/androidTest/kotlin/com/academia/android/FormularioDobleTest.kt
+package com.academia.android
 
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.util.Log
-import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertCountEquals
+import org.junit.Rule
+import org.junit.Test
 
-// Recibe eventos del sistema mientras la pantalla está visible
-class EnergiaReceiver(private val alCambiar: (String) -> Unit) : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        val estado = when (intent.action) {
-            Intent.ACTION_POWER_CONNECTED -> "cargando"
-            Intent.ACTION_POWER_DISCONNECTED -> "sin cargador"
-            Intent.ACTION_BATTERY_LOW -> "batería baja: sincroniza y reduce el GPS"
-            else -> return
-        }
-        Log.i("RutaFlow", "Evento de energía: $estado")
-        alCambiar(estado)
+class FormularioDobleTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun `dos campos comparten placeholder, buscar por texto es ambiguo`() {
+        compose.setContent { PantallaFormularioDoble() }
+        // ambos campos muestran el placeholder "Guardar": onAllNodesWithText confirma la ambigüedad
+        compose.onAllNodesWithText("Guardar").assertCountEquals(2)
     }
-}
 
-@Composable
-fun EstadoEnergia() {
-    val context = LocalContext.current
-    var estado by remember { mutableStateOf("sin eventos") }
-    // Registro dinámico atado al ciclo de vida del composable: se quita al salir
-    DisposableEffect(Unit) {
-        val receiver = EnergiaReceiver { estado = it }
-        val filtro = IntentFilter().apply {
-            addAction(Intent.ACTION_POWER_CONNECTED)
-            addAction(Intent.ACTION_POWER_DISCONNECTED)
-            addAction(Intent.ACTION_BATTERY_LOW)
-        }
-        ContextCompat.registerReceiver(context, receiver, filtro, ContextCompat.RECEIVER_NOT_EXPORTED)
-        onDispose { context.unregisterReceiver(receiver) }
+    @Test
+    fun escribeEnElCampoDeTituloDeLaTareaNoEnElDeNota() {
+        compose.setContent { PantallaFormularioDoble() }
+        // dos campos comparten el placeholder "Guardar"; testTag es la única forma no ambigua
+        compose.onNodeWithTag("campo_titulo_tarea").performTextInput("Comprar leche")
+        compose.onNodeWithTag("campo_titulo_tarea").assertTextEquals("Comprar leche")
     }
-    androidx.compose.material3.Text("Energía: $estado")
 }
 ```
 
 ```bash
-./gradlew installDebug
-adb shell am start -n com.rutaflow.repartidor/.MainActivity
-adb shell dumpsys battery set ac 1      # simula conectar el cargador
-adb shell dumpsys battery unplug       # simula desconectarlo
-adb shell dumpsys battery reset
-adb logcat -s RutaFlow
+# Gradle ejecuta el test instrumentado de Compose que usa testTag
+./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class="com.academia.android.FormularioDobleTest"
 ```
 
-```text
-I RutaFlow: Evento de energía: cargando
-I RutaFlow: Evento de energía: sin cargador
-```
-
-> **Trampa común:** Olvidar ejecutar `adb shell dumpsys battery reset` tras terminar las pruebas deja el emulador congelado en el estado simulado de batería desconectada o baja, haciendo que otros tests posteriores (como restricciones de batería en WorkManager) se comporten de forma inesperada.
+> **Trampa común:** Reemplazar todos los `onNodeWithText` y `onNodeWithContentDescription` por `testTag` hace que tus pruebas pasen aunque un botón no tenga texto legible ni descripción para TalkBack; reserva `testTag` para desambiguar nodos similares o contenedores estructurales.
 
 #### Ejercicio verificable 2
-En `EstadoEnergia()`, ¿por qué `ContextCompat.registerReceiver` funciona con `RECEIVER_NOT_EXPORTED` y aun así recibe `ACTION_POWER_CONNECTED` del sistema? ¿Qué pasaría si eliminaras la línea `onDispose { context.unregisterReceiver(receiver) }`?
+Avanzado. En `FormularioDobleTest`, ¿qué ocurre si llamas `compose.onNodeWithText("Guardar").performTextInput("Comprar leche")` cuando `PantallaFormularioDoble` renderiza dos campos con `"Guardar"`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Los broadcasts protegidos del sistema operativo (como `ACTION_POWER_CONNECTED` y `ACTION_BATTERY_LOW`) se entregan incluso a receptores marcados como `RECEIVER_NOT_EXPORTED`; esa bandera solo bloquea broadcasts enviados por otras apps de terceros. Si eliminas `onDispose { context.unregisterReceiver(receiver) }`, cada vez que la pantalla salga de composición el receptor quedará registrado, filtrando la referencia a la Activity y provocando `IntentReceiverLeaked` en Logcat.
+`onNodeWithText(...)` exige que exista exactamente un nodo coincidente en el árbol semántico. Al haber dos nodos con `"Guardar"`, la acción falla con `AssertionError` indicando que encontró 2 nodos cuando esperaba exactamente 1. Por eso se desambigua con `onNodeWithTag("campo_titulo_tarea")` o se verifica la colección con `onAllNodesWithText("Guardar")`.
 
 </details>
 
-**Respuesta esperada:** Los broadcasts del sistema sí se entregan a receptores `RECEIVER_NOT_EXPORTED` (solo se bloquean apps externas); omitir `unregisterReceiver` en `onDispose` causa fuga de memoria (`IntentReceiverLeaked`).
+**Respuesta esperada:** Lanza `AssertionError` porque `onNodeWithText` espera exactamente 1 nodo y encontró 2
 
 </details>
 
-### Tema 3: Foreground Service de ubicación con FusedLocationProvider · Avanzado · 45 min
+### Tema 3: Semantics y clearAndSetSemantics definen qué percibe la accesibilidad · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Implementar un **Foreground Service** de tipo `location` cumpliendo los requisitos obligatorios de Android 14+ (`foregroundServiceType="location"`, permiso `FOREGROUND_SERVICE_LOCATION` y notificación persistente).
-- Solicitar actualizaciones periódicas al `FusedLocationProviderClient` con `LocationRequest` equilibrando precisión y consumo de batería.
-- Simular coordenadas GPS en el emulador con `adb emu geo fix` y detener limpiamente el servicio en `onDestroy`.
+- explicar cómo `mergeDescendants = true` agrupa las propiedades semánticas de varios composables hijos en una sola unidad navegable;
+- decidir cuándo `clearAndSetSemantics` debe reemplazar la fusión automática por un enunciado único y coherente;
+- evaluar tarjetas y filas complejas pensando en la experiencia de lectura lineal en voz alta.
 
-> **Problema real:** Una app de entregas intenta leer el GPS en segundo plano usando un servicio normal o sin declarar `android:foregroundServiceType="location"`. Android mata el servicio en pocos segundos al pasar a segundo plano o lanza `MissingForegroundServiceTypeException` en Android 14+, y Google Play rechaza la publicación por uso injustificado de ubicación en segundo plano.
+> **Problema real:** Una tarjeta de tarea tiene un ícono de prioridad, el título `"Comprar leche"`, un separador `"·"` y la fecha `"hoy"`. Con `mergeDescendants` por defecto, TalkBack anuncia fragmentos inconexos o redundantes (`"ícono alerta, Comprar leche, punto, hoy"`), y un usuario con discapacidad visual tarda el doble en entender cada fila de la lista.
 
-> **Modelo mental:** Un Foreground Service es un contrato transparente con el usuario y el sistema: declaras el tipo exacto (`location`), muestras una notificación persistente visible mientras la ruta está activa y liberas el `LocationCallback` en `onDestroy` en cuanto termina la jornada.
+> **Modelo mental:** El árbol de composición describe cómo se *dibuja* la pantalla; el árbol semántico describe cómo se *lee* y se *opera*. `mergeDescendants` junta piezas sueltas en una sola parada del lector, mientras `clearAndSetSemantics` borra esas piezas y redacta la frase exacta que debe oírse.
+
+#### Glosario del tema
+
+**Árbol semántico (`SemanticsTree`)**
+- **Definición técnica:** Representación paralela al árbol de UI en Compose que expone roles, textos, estados, acciones y etiquetas consumidas por servicios de accesibilidad y el framework de pruebas.
+- **En palabras sencillas:** El mapa invisible de significados que acompaña a tu interfaz para que TalkBack y los tests entiendan qué es cada elemento.
+- **Ejemplo:** Inspeccionar `compose.onRoot(useUnmergedTree = true).printToLog("SEMANTICA")` para comparar nodos fusionados frente a no fusionados.
+- **Error típico:** Asumir que el orden visual en un `Row` o `Box` garantiza automáticamente un anuncio comprensible sin inspeccionar el árbol fusionado.
+
+**`mergeDescendants = true`**
+- **Definición técnica:** Parámetro de `Modifier.semantics(mergeDescendants = true)` que combina las propiedades semánticas de los hijos no-fusionados dentro del nodo padre como una única entidad enfocable.
+- **En palabras sencillas:** Pegar varias etiquetas pequeñas (ícono, título, fecha) en una sola tarjeta para que el usuario no tenga que deslizar el dedo cuatro veces por fila.
+- **Ejemplo:** Componentes interactivos como `Button` o `Card(onClick = ...)` ya aplican fusión de descendientes por defecto.
+- **Error típico:** Activar `mergeDescendants` en un contenedor que incluye un sub-botón independiente (como borrar o editar), ocultando su acción individual dentro de la tarjeta.
+
+**`clearAndSetSemantics`**
+- **Definición técnica:** Modificador que descarta todas las propiedades semánticas aportadas por el nodo y sus descendientes y establece explícitamente un nuevo bloque de propiedades.
+- **En palabras sencillas:** Borrar los anuncios sueltos de los elementos internos de una tarjeta y reemplazarlos por una sola oración clara.
+- **Ejemplo:** `Modifier.clearAndSetSemantics { contentDescription = "Tarea: Comprar leche, vence hoy" }`.
+- **Error típico:** Usar `clearAndSetSemantics` en un contenedor con botones internos clicables y olvidar volver a exponer las acciones o roles necesarios, dejándolos inaccesibles.
 
 #### LA ANALOGÍA
-Un **foreground service** es un servicio que el usuario sabe que está corriendo: debe mostrar una notificación persistente y, desde Android 14, declarar su **tipo** (`location`, `dataSync`, `mediaPlayback`…) en el manifiesto y al llamar `startForeground`, además del permiso específico (`FOREGROUND_SERVICE_LOCATION`). El **FusedLocationProviderClient** combina GPS, Wi-Fi y redes móviles; con `LocationRequest` eliges prioridad e intervalo para equilibrar precisión y batería. Las actualizaciones se detienen en `onDestroy`.
+**Conceptos clave:** nodo semántico, `mergeDescendants`, `clearAndSetSemantics`, enunciado coherente.
 
-**Analogía:** es el taxímetro encendido: el pasajero ve en todo momento que está corriendo y sabe que puede pedir que lo apaguen.
+Cada composable puede aportar propiedades semánticas (texto, rol, estado) a un nodo; un contenedor con `mergeDescendants = true` combina las de sus hijos en un solo nodo navegable, útil para una tarjeta que debe anunciarse como una unidad. `clearAndSetSemantics` descarta la fusión automática y define manualmente la descripción completa, necesario cuando la fusión automática produce un orden o redundancia que no tiene sentido leído en voz alta.
+
+**Analogía:** la fusión automática es como leer en voz alta cada etiqueta de una caja por separado; `clearAndSetSemantics` es escribir una sola frase que resume el contenido de la caja de forma que tenga sentido escuchada de corrido.
 
 **Diagrama:**
 
 ```mermaid
-flowchart TD
-    A[am start-foreground-service] --> S[SeguimientoService]
-    S --> N[Notificación persistente]
-    S --> F[FusedLocationProviderClient]
-    F -- cada 15 s --> C[LocationCallback]
-    C --> L[logcat o envío a la central]
+flowchart LR
+  A[ícono + título + fecha] -->|mergeDescendants automático| B["ícono, Comprar leche, hoy" -- 3 anuncios sueltos]
+  A -->|clearAndSetSemantics manual| C["Tarea: Comprar leche, vence hoy" -- 1 anuncio coherente]
 ```
 
-**¿Por qué es importante?** porque el seguimiento en segundo plano es el corazón de una app de reparto y es de lo más revisado por Google Play: un tipo o permiso mal declarado bloquea la publicación.
-**Fuente oficial:** [Android: Foreground service types](https://developer.android.com/develop/background-work/services/fgs/service-types), [Android: Request location updates](https://developer.android.com/develop/sensors-and-location/location/request-updates).
-**Conceptos clave:** foreground service, tipo de servicio, notificación persistente, `FOREGROUND_SERVICE_LOCATION`, FusedLocationProviderClient, `LocationRequest`, prioridad e intervalo, `adb emu geo fix`.
-**Cuándo no usarlo:** si solo necesitas la ubicación al marcar una entrega, pide una lectura única (`getCurrentLocation`) sin servicio. Si el trabajo puede esperar, usa WorkManager.
-
-**Transferencia al proyecto integrador «Aplicación del repartidor Android»:** activa el seguimiento solo mientras la ruta del día está iniciada y detenlo al cerrar la última entrega.
-Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track y compara el resultado con lo que esperabas.
-**Errores comunes:** olvidar declarar `android:foregroundServiceType="location"` en el manifiesto antes de llamar a `startForeground` en Android 14+, o subir la prioridad a `PRIORITY_HIGH_ACCURACY` con un intervalo corto sin medir antes el consumo real de batería en el emulador.
-
 #### CÓMO FUNCIONA
-Al iniciar `SeguimientoService` con `startForegroundService`, el servicio crea su canal de notificación, invoca `ServiceCompat.startForeground` con `ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION` dentro de los primeros 5 segundos y registra un `LocationCallback` en `FusedLocationProviderClient` cada 15 segundos con `PRIORITY_BALANCED_POWER_ACCURACY`. Al detener el servicio, `onDestroy` invoca `removeLocationUpdates` para apagar el radio GPS.
 
-#### Glosario del tema
-
-- **Foreground Service (`foregroundServiceType="location"`)**
-  - **Definición técnica:** Servicio Android de alta prioridad que realiza una operación perceptible para el usuario mediante una notificación persistente y exige declarar su tipo específico y permiso asociado desde Android 14.
-  - **En palabras sencillas:** Un servicio en segundo plano con luz encendida en la barra de notificaciones para que el usuario sepa que la app está rastreando la ruta.
-  - **Ejemplo:** `ServiceCompat.startForeground(this, NOTIF_ID, notificacion, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)`.
-  - **Error típico:** Tardar más de 5 segundos en llamar a `startForeground(...)` tras `startForegroundService(...)`, provocando `ForegroundServiceDidNotStartInTimeException`.
-
-- **`FusedLocationProviderClient` y `LocationRequest`**
-  - **Definición técnica:** API de Google Play Services que fusiona sensores (GPS, Wi-Fi, torres celulares) para entregar ubicación óptima según la prioridad e intervalo configurados en `LocationRequest.Builder`.
-  - **En palabras sencillas:** El gestor inteligente de ubicación que elige la mejor combinación de antenas para no agotar la batería.
-  - **Ejemplo:** `LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 15_000L).build()`.
-  - **Error típico:** Usar `PRIORITY_HIGH_ACCURACY` con intervalos de 1 segundo sin liberar el `LocationCallback` en `onDestroy`, vaciando la batería del repartidor en pocas horas.
+1. **Fusión automática con `mergeDescendants = true`:** Al activarse sobre un contenedor, Compose reúne las propiedades semánticas de los hijos (ícono, título `"Comprar leche"`, fecha `"hoy"`) en una sola parada enfocable, pero las concatena tal cual y puede producir anuncios fragmentados o redundantes en TalkBack.
+2. **Reemplazo controlado con `clearAndSetSemantics`:** Este modificador descarta por completo la semántica heredada de los hijos y escribe una única descripción coherente (`contentDescription = "Tarea: Comprar leche, vence hoy"`), evitando ruido de íconos decorativos o separadores visuales.
+3. **Precaución con controles interactivos:** Como `clearAndSetSemantics` borra todo lo que había debajo, solo debes aplicarlo cuando la tarjeta sea una unidad única o redeclarar explícitamente `role` y `customActions` si contiene controles internos activables.
 
 </details>
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m14` · Ejecución: `kotlinc app/src/main/java/com/academia/android/MainActivity.kt -include-runtime -d app.jar && java -jar app.jar`.
+
 
 #### Objetivo observable
-Al finalizar podrás mantener un seguimiento de ubicación con la app en segundo plano usando un *foreground service* de tipo `location`, pedir actualizaciones al FusedLocationProvider con un intervalo que cuida la batería y simular posiciones en el emulador. Prerrequisitos: Tema 2 de este módulo y Módulo 8 (trabajo en segundo plano).
+Al finalizar podrás explicar cómo Compose fusiona (`mergeDescendants`) la semántica de un grupo de nodos hijos, y cuándo `clearAndSetSemantics` debe reemplazar esa fusión con una descripción manual coherente.
 
-#### Implementación paso a paso
+**Conocimiento previo:** `contentDescription` (Módulo 10, Tema 3 de este track); Tema 2 de este módulo (árbol semántico).
 
-Declara los permisos y el servicio en `AndroidManifest.xml`:
-
-```xml
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
-
-<service
-    android:name=".SeguimientoService"
-    android:exported="false"
-    android:foregroundServiceType="location" />
-```
-
-Implementa `SeguimientoService.kt` con `FusedLocationProviderClient` y limpieza en `onDestroy`:
-
-```kotlin
-package com.rutaflow.repartidor
-
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.Service
-import android.content.Intent
-import android.content.pm.ServiceInfo
-import android.os.IBinder
-import android.os.Looper
-import android.util.Log
-import androidx.core.app.NotificationCompat
-import androidx.core.app.ServiceCompat
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
-
-class SeguimientoService : Service() {
-    private val cliente by lazy { LocationServices.getFusedLocationProviderClient(this) }
-    private val callback = object : LocationCallback() {
-        override fun onLocationResult(resultado: LocationResult) {
-            val loc = resultado.lastLocation ?: return
-            Log.i("RutaFlow", "Ubicación: ${loc.latitude}, ${loc.longitude}")
-        }
-    }
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val canal = NotificationChannel("ruta", "Seguimiento de ruta", NotificationManager.IMPORTANCE_LOW)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
-        val notif = NotificationCompat.Builder(this, "ruta")
-            .setContentTitle("Ruta activa")
-            .setContentText("Compartiendo ubicación del reparto")
-            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .build()
-        ServiceCompat.startForeground(this, 101, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
-
-        val solicitud = LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 15_000L).build()
-        try {
-            cliente.requestLocationUpdates(solicitud, callback, Looper.getMainLooper())
-        } catch (e: SecurityException) {
-            Log.w("RutaFlow", "Permiso de ubicación ausente", e)
-            stopSelf()
-        }
-        return START_STICKY
-    }
-
-    override fun onDestroy() {
-        cliente.removeLocationUpdates(callback)
-        super.onDestroy()
-    }
-
-    override fun onBind(intent: Intent?): IBinder? = null
-}
-```
-
-```bash
-./gradlew installDebug
-adb shell am start-foreground-service -n com.rutaflow.repartidor/.SeguimientoService
-adb emu geo fix -74.0817 4.6097
-adb logcat -s RutaFlow
-```
-
-> **Trampa común:** Iniciar un `ForegroundService` de tipo `location` desde segundo plano en Android 14+ sin que la app haya estado en primer plano o sin tener concedido `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` lanza `SecurityException` o `ForegroundServiceStartNotAllowedException`. Inicia siempre el servicio cuando el conductor pulsa "Iniciar ruta" en primer plano y verifica permisos antes.
+> **Trampa común:** Aplicar `clearAndSetSemantics` sobre una fila completa que contiene un `Checkbox` o un botón secundario sin preservar su `role` o `customActions` provoca que TalkBack anuncie solo texto plano y el usuario no sepa cómo marcar o activar la acción.
 
 #### Ejercicio verificable 3
-Al ejecutar `adb emu geo fix -74.0817 4.6097`, observa el orden de los argumentos (`longitud` primero, `latitud` después). ¿Qué mensaje aparece en `adb logcat -s RutaFlow` y qué ocurriría en Android 14 si eliminaras `android:foregroundServiceType="location"` del `AndroidManifest.xml`?
+Avanzado. Tienes una tarjeta no interactiva con un ícono decorativo, el texto `"Comprar leche"` y un badge `"Hoy"`. ¿Qué diferencia práctica existe entre usar `Modifier.semantics(mergeDescendants = true) {}` y `Modifier.clearAndSetSemantics { contentDescription = "Tarea: Comprar leche, vence hoy" }`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-Logcat mostrará `I RutaFlow: Ubicación: 4.6097, -74.0817` (con latitud primero y longitud después, ya que `adb emu geo fix` recibe `lng lat`). Si eliminas `android:foregroundServiceType="location"` del manifiesto en Android 14+, el sistema lanza `MissingForegroundServiceTypeException` al invocar `ServiceCompat.startForeground(...)`.
+`mergeDescendants = true` concatena automáticamente las propiedades semánticas existentes de los hijos en un único nodo enfocable (lo cual puede incluir descripciones sueltas o poco naturales). `clearAndSetSemantics` elimina la semántica automática de los hijos y la sustituye por la frase exacta `"Tarea: Comprar leche, vence hoy"` definida manualmente.
 
 </details>
 
-**Respuesta esperada:** Logcat imprime `Ubicación: 4.6097, -74.0817`; quitar `android:foregroundServiceType="location"` en Android 14+ lanza `MissingForegroundServiceTypeException`.
+**Respuesta esperada:** `mergeDescendants` combina automáticamente las propiedades de los hijos; `clearAndSetSemantics` las descarta y define una descripción manual única
 
 </details>
 
-### Tema 4: Compartir archivos con FileProvider y content:// · Avanzado · 45 min
+### Tema 4: AccessibilityService y TalkBack consumen el árbol semántico en producción · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Configurar `FileProvider` en `AndroidManifest.xml` y declarar las carpetas permitidas en `res/xml/rutas_compartidas.xml`.
-- Traducir archivos privados de la caché a URIs `content://` mediante `FileProvider.getUriForFile` concediendo permiso temporal con `FLAG_GRANT_READ_URI_PERMISSION`.
-- Explicar por qué Android 7+ prohíbe compartir URIs `file://` entre apps (`FileUriExposedException`).
+- explicar cómo `AccessibilityService` y TalkBack recorren el árbol semántico sin interpretar píxeles;
+- auditar una pantalla detectando nodos interactivos sin `contentDescription` que quedarían anunciados como "botón sin etiqueta";
+- verificar el orden de navegación de TalkBack y validar la auditoría mediante tests unitarios automáticos.
 
-> **Problema real:** Un repartidor intenta enviar el comprobante de entrega por correo o WhatsApp usando `Uri.fromFile(archivo)`. En cualquier teléfono con Android 7 o superior la app crashea inmediatamente con `FileUriExposedException` porque Android prohíbe exponer rutas internas del sistema de archivos a procesos externos.
+> **Problema real:** Una app publica una barra superior con tres `IconButton` (editar, compartir, más opciones) con `contentDescription = null`. Visualmente se ve limpia, pero un usuario ciego escucha tres veces `"Botón sin etiqueta"` seguido y no puede completar una tarea básica, además de generar alertas en Accessibility Scanner y Google Play pre-launch report.
 
-> **Modelo mental:** `FileProvider` actúa como una aduana segura delante de tus archivos privados: solo los subdirectorios declarados en `rutas_compartidas.xml` pueden recibir una URI opaca `content://`, y `FLAG_GRANT_READ_URI_PERMISSION` otorga un pase de lectura temporal únicamente a la app elegida por el usuario.
+> **Modelo mental:** TalkBack no "ve" tu pantalla: lee un documento estructurado generado desde el `SemanticsTree`. Cada elemento interactivo sin descripción es un enlace en blanco, y el orden de lectura sigue la estructura de composición salvo que ajustes `traversalIndex` o `isTraversalGroup`.
+
+#### Glosario del tema
+
+**`AccessibilityService`**
+- **Definición técnica:** Servicio privilegiado de Android que recibe eventos de accesibilidad del sistema y consulta la jerarquía de nodos semánticos (`AccessibilityNodeInfo`) para asistir al usuario.
+- **En palabras sencillas:** El puente oficial del sistema operativo mediante el cual lectores de pantalla como TalkBack o Switch Access leen e interactúan con cualquier app.
+- **Ejemplo:** TalkBack lee la propiedad `contentDescription` y el `Role` publicados por cada nodo en Compose a través de esta API.
+- **Error típico:** Pensar que poner un `Text` visualmente cerca de un `IconButton` hace que TalkBack los asocie automáticamente sin fusión o descripción en el botón.
+
+**`contentDescription` en nodos interactivos**
+- **Definición técnica:** Propiedad semántica textual que describe el propósito de un elemento gráfico o control sin texto visible (`Icon`, `Image`, `IconButton`).
+- **En palabras sencillas:** La etiqueta de voz que explica qué hace un ícono cuando lo toca o enfoca alguien que no ve la pantalla.
+- **Ejemplo:** `NodoAuditado(id = "boton_volver", esInteractivo = true, contentDescription = "Volver")`.
+- **Error típico:** Asignar `contentDescription = "icono editar"` repitiendo la palabra "botón" o "ícono" (TalkBack ya anuncia el rol), o dejarlo `null` en controles clicables.
+
+**Orden de recorrido (`traversalIndex`)**
+- **Definición técnica:** Secuencia en la que los servicios de accesibilidad mueven el foco elemento por elemento, basada por defecto en el orden del árbol de composición y configurable mediante `isTraversalGroup` y `traversalIndex`.
+- **En palabras sencillas:** El orden exacto en que TalkBack salta de un elemento al siguiente cuando el usuario desliza el dedo hacia la derecha.
+- **Ejemplo:** Usar `isTraversalGroup = true` en dos columnas paralelas para que TalkBack lea toda la columna izquierda antes de pasar a la derecha.
+- **Error típico:** Reposicionar visualmente elementos con `offset` o `ConstraintLayout` sin revisar si el foco de TalkBack salta de arriba hacia abajo de forma errática.
 
 #### LA ANALOGÍA
-Un **ContentProvider** expone datos de una app mediante URI `content://` y controla quién accede. `FileProvider` es un ContentProvider ya hecho para archivos: en `rutas_compartidas.xml` declaras qué carpetas se pueden compartir, `getUriForFile` traduce un `File` a una URI `content://`, y `FLAG_GRANT_READ_URI_PERMISSION` da permiso **temporal** solo a la app que recibe el Intent. Desde Android 7, enviar una URI `file://` a otra app lanza `FileUriExposedException`, porque revelaría rutas internas y dependería de permisos de archivo globales.
+**Conceptos clave:** `AccessibilityService`, TalkBack, orden de navegación, foco de accesibilidad.
 
-**Analogía:** en vez de darle a alguien la llave de tu casa (`file://`), le entregas un pase de un solo uso para recoger un paquete en la portería (`content://`).
+`AccessibilityService` es la API que TalkBack usa para recibir eventos del árbol semántico y anunciarlos mediante voz; no interpreta píxeles, solo la información semántica expuesta. El orden en que TalkBack navega sigue por defecto el orden del árbol de composición, que puede no coincidir con el orden visual si el layout usa superposición o reordenamiento visual sin ajustar la semántica. Un nodo interactivo (botón, ícono clicable) sin `contentDescription` se anuncia como "botón sin etiqueta", inutilizable para quien depende de voz.
+
+**Analogía:** TalkBack es un guía que solo puede describir lo que está etiquetado; un ícono sin descripción es una puerta sin cartel — el guía sabe que existe pero no puede decir para qué sirve.
 
 **Diagrama:**
 
-```mermaid
-sequenceDiagram
-    participant A as App del repartidor
-    participant F as FileProvider
-    participant C as App de correo
-    A->>F: getUriForFile(comprobante)
-    F-->>A: content://.../comprobantes/comprobante-BO-1.txt
-    A->>C: ACTION_SEND + permiso de lectura
-    C->>F: abre la URI
-    F-->>C: contenido del archivo
 ```
-
-**¿Por qué es importante?** porque compartir y recibir archivos entre apps es habitual, y hacerlo con permisos temporales evita fugas de datos de clientes.
-**Fuente oficial:** [Android: Sharing files (FileProvider)](https://developer.android.com/training/secure-file-sharing/setup-sharing), [Android: Content providers](https://developer.android.com/guide/topics/providers/content-providers).
-**Conceptos clave:** ContentProvider, `FileProvider`, URI `content://`, `rutas_compartidas.xml`, `FLAG_GRANT_READ_URI_PERMISSION`, `FileUriExposedException`, `ContentResolver`.
-**Cuándo no usarlo:** para datos estructurados que solo usa tu app, Room (Módulo 6) es suficiente; crea un ContentProvider propio solo si otras apps deben consultar esos datos.
-
-**Transferencia al proyecto integrador «Aplicación del repartidor Android»:** envía el comprobante de cada entrega al cliente con FileProvider y borra de la caché los comprobantes de días anteriores.
-Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track y compara el resultado con lo que esperabas.
-**Errores comunes:** compartir una URI `file://` en vez de `content://` esperando que funcione igual en todos los Android —en Android 7+ ese error termina en `FileUriExposedException`, como en el Paso 4—, u olvidar declarar la carpeta en `rutas_compartidas.xml`, lo que hace que `getUriForFile` lance `IllegalArgumentException`.
-
-#### CÓMO FUNCIONA
-`compartirComprobante` escribe el comprobante dentro de `context.cacheDir/comprobantes/`, obtiene su URI segura `content://${packageName}.archivos/comprobantes/...` mediante `FileProvider.getUriForFile`, la adjunta tanto en `EXTRA_STREAM` como en `clipData` (necesario para propagar el permiso en `createChooser`) y añade `FLAG_GRANT_READ_URI_PERMISSION` antes de lanzar el selector.
-
-#### Glosario del tema
-
-- **`FileProvider`**
-  - **Definición técnica:** Subclase de `ContentProvider` de AndroidX que genera URIs `content://` para archivos privados declarados en un archivo XML de rutas (`FILE_PROVIDER_PATHS`) con permisos temporales por Intent.
-  - **En palabras sencillas:** El mensajero oficial que entrega un archivo privado tuyo a otra app sin revelarle dónde está guardado.
-  - **Ejemplo:** `FileProvider.getUriForFile(context, "${context.packageName}.archivos", archivo)`.
-  - **Error típico:** Declarar `android:exported="true"` en el `<provider>` de `FileProvider`, lo cual lanza una `SecurityException` al arrancar la app.
-
-- **`FLAG_GRANT_READ_URI_PERMISSION` + `clipData`**
-  - **Definición técnica:** Bandera de `Intent` que concede lectura temporal sobre las URIs en `data` o `clipData` a la actividad receptora; incluir `clipData = ClipData.newRawUri(...)` garantiza que `Intent.createChooser` propague el permiso correctamente en todas las versiones de Android.
-  - **En palabras sencillas:** El permiso de un solo uso que viaja pegado al comprobante para que solo la app que elijas pueda leerlo.
-  - **Ejemplo:** `clipData = ClipData.newRawUri("comprobante", uri)` junto a `addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)`.
-  - **Error típico:** Poner la URI solo en `EXTRA_STREAM` sin `clipData` o sin `FLAG_GRANT_READ_URI_PERMISSION`, haciendo que la app receptora falle al abrir el archivo adjunto.
+┌── árbol semántico completo ──┐
+│  nodo 1: "Volver" (botón)      │
+│  nodo 2: sin contentDescription│ ◀── TalkBack anuncia "botón sin etiqueta"
+│  nodo 3: "Comprar leche"        │
+└─────────────────────────────────┘
+```
 
 </details>
 
@@ -523,138 +404,128 @@ Como **siguiente** paso, aplica lo aprendido en el proyecto integrador del track
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `app/src/main/kotlin/com/academia/android/AuditoriaAccesibilidad.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m14` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
+```
+┌── árbol semántico completo ──┐
+│  nodo 1: "Volver" (botón)      │
+│  nodo 2: sin contentDescription│ ◀── TalkBack anuncia "botón sin etiqueta"
+│  nodo 3: "Comprar leche"        │
+└─────────────────────────────────┘
+```
+
 ```bash
-mkdir android-plataforma-tema4 && cd android-plataforma-tema4
-# En Android Studio: File ▸ New ▸ New Project ▸ Empty Activity, nombre Repartidor,
-# paquete com.rutaflow.repartidor; en «Save location» elige esta misma carpeta
-# (android-plataforma-tema4), para que settings.gradle.kts quede aquí
-```
-
-```xml
-<!-- AndroidManifest.xml, dentro de <application> -->
-<provider
-    android:name="androidx.core.content.FileProvider"
-    android:authorities="${applicationId}.archivos"
-    android:exported="false"
-    android:grantUriPermissions="true">
-    <meta-data
-        android:name="android.support.FILE_PROVIDER_PATHS"
-        android:resource="@xml/rutas_compartidas" />
-</provider>
-```
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<!-- app/src/main/res/xml/rutas_compartidas.xml: SOLO estas carpetas se pueden compartir -->
-<paths>
-    <cache-path name="comprobantes" path="comprobantes/" />
-</paths>
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+mkdir -p app/src/main/kotlin/com/academia/android
 ```
 
 ```kotlin
-package com.rutaflow.repartidor
+// app/src/main/kotlin/com/academia/android/AuditoriaAccesibilidad.kt
+package com.academia.android
 
-import android.content.ClipData
-import android.content.Context
-import android.content.Intent
-import android.util.Log
-import androidx.core.content.FileProvider
-import java.io.File
+data class NodoAuditado(val id: String, val esInteractivo: Boolean, val contentDescription: String?)
 
-// Genera un comprobante y lo comparte con otra app sin exponer rutas del sistema de archivos
-fun compartirComprobante(context: Context, guia: String) {
-    val carpeta = File(context.cacheDir, "comprobantes").apply { mkdirs() }
-    val archivo = File(carpeta, "comprobante-$guia.txt")
-    archivo.writeText("RutaFlow\nGuía: $guia\nEstado: entregado\n")
+/** Detecta nodos interactivos sin contentDescription, tal como los anunciaría TalkBack. */
+fun auditarArbol(nodos: List<NodoAuditado>): List<String> =
+    nodos.filter { it.esInteractivo && it.contentDescription.isNullOrEmpty() }.map { it.id }
+```
 
-    // content:// en lugar de file:// — el permiso se concede solo a la app que recibe
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.archivos", archivo)
-    Log.i("RutaFlow", "Compartiendo $uri")
+```bash
+./gradlew :app:compileDebugKotlin
+```
 
-    val enviar = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_STREAM, uri)
-        clipData = ClipData.newRawUri("comprobante", uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+```kotlin
+// app/src/test/kotlin/com/academia/android/AuditoriaAccesibilidadTest.kt
+package com.academia.android
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class AuditoriaAccesibilidadTest {
+
+    private val pantallaResumen = listOf(
+        NodoAuditado(id = "boton_volver", esInteractivo = true, contentDescription = "Volver"),
+        NodoAuditado(id = "icono_editar", esInteractivo = true, contentDescription = null),
+        NodoAuditado(id = "texto_tarea", esInteractivo = false, contentDescription = null),
+        NodoAuditado(id = "icono_mas", esInteractivo = true, contentDescription = null),
+    )
+
+    @Test
+    fun `detecta solo nodos interactivos sin descripcion`() {
+        val problemas = auditarArbol(pantallaResumen)
+
+        assertEquals(listOf("icono_editar", "icono_mas"), problemas)
     }
-    context.startActivity(Intent.createChooser(enviar, "Enviar comprobante"))
 }
 ```
 
 ```bash
-./gradlew installDebug
-adb shell am start -n com.rutaflow.repartidor/.MainActivity
-adb logcat -s RutaFlow
+# Gradle ejecuta el test unitario real sobre la JVM
+./gradlew :app:testDebugUnitTest --tests "com.academia.android.AuditoriaAccesibilidadTest"
 ```
 
-> **Trampa común:** Guardar el archivo en `context.filesDir` mientras `rutas_compartidas.xml` solo declara `<cache-path name="comprobantes" path="comprobantes/" />` hace que `FileProvider.getUriForFile` lance `IllegalArgumentException: Failed to find configured root`. El elemento XML (`cache-path`, `files-path`) debe coincidir exactamente con el directorio donde creaste el `File`.
+> **Trampa común:** Poner `contentDescription = "imagen decorativa"` en ilustraciones puramente estéticas satura al usuario de TalkBack con ruido innecesario; los elementos meramente decorativos no interactivos deben usar `contentDescription = null` (o `invisibleToUser()`), mientras que TODO nodo interactivo debe describir su acción.
 
 #### Ejercicio verificable 4
-En `compartirComprobante`, si reemplazas `<cache-path name="comprobantes" path="comprobantes/" />` por `<files-path name="comprobantes" path="comprobantes/" />` sin cambiar `File(context.cacheDir, "comprobantes")`, ¿qué excepción ocurre al pulsar compartir? ¿Y por qué `android:authorities` usa `${applicationId}.archivos` en vez de un texto fijo?
+Avanzado. En `AuditoriaAccesibilidadTest`, `texto_tarea` tiene `esInteractivo = false` y `contentDescription = null`, pero `auditarArbol(pantallaResumen)` NO lo reporta como problema. ¿Por qué?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-`FileProvider.getUriForFile` lanza `IllegalArgumentException` porque el archivo está en `cacheDir` pero el XML solo autoriza `filesDir`. Usar `${applicationId}.archivos` asegura que si tienes sabores de build (`demo` y `prod`) instalados al mismo tiempo, cada variante tenga una autoridad única y no falle la instalación por conflicto de providers.
+`auditarArbol` filtra con `it.esInteractivo && it.contentDescription.isNullOrEmpty()`. Un nodo no interactivo de texto ya expone su propiedad `text` en el árbol semántico (o si es un ícono decorativo con `contentDescription = null`, TalkBack debe ignorarlo). El defecto crítico ocurre en nodos interactivos (`esInteractivo = true`) sin etiqueta, porque TalkBack los anuncia como botón/control sin etiqueta.
 
 </details>
 
-**Respuesta esperada:** Lanza `IllegalArgumentException` por desajuste entre `cacheDir` y `<files-path>`; `${applicationId}.archivos` evita conflictos de autoridad entre variantes como `demo` y `prod`.
+**Respuesta esperada:** Porque `texto_tarea` no es interactivo (`esInteractivo = false`); los nodos de texto exponen `text` y los decorativos no requieren `contentDescription`
 
 </details>
 
-### Tema 5: Mapas con Maps Compose: marcadores, cámara y ruta · Avanzado · 45 min
+### Tema 5: Animaciones de estado y visibilidad usan una especificación medible · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Integrar `GoogleMap`, `Marker` y `Polyline` de **Maps Compose** de forma declarativa a partir de una lista inmutable de paradas.
-- Encuadrar automáticamente múltiples coordenadas calculando `LatLngBounds` y animando `CameraPositionState` dentro de un `LaunchedEffect`.
-- Proteger la clave de Maps SDK mediante `local.properties` + plugin Secrets Gradle y restricciones de paquete + SHA-1 en Google Cloud.
+- especificar animaciones de estado en Compose con `animateFloatAsState`, duración en milisegundos y curvas `Easing` explícitas;
+- calcular numéricamente el valor interpolado de una propiedad animada en un instante `t` dado;
+- verificar matemáticamente mediante tests unitarios el comportamiento de curvas como `LinearOutSlowInEasing` sin necesidad de emulador.
 
-> **Problema real:** Un desarrollador pega la clave de Google Maps directamente en `AndroidManifest.xml` y la sube a un repositorio público de GitHub; en horas, terceros la reutilizan y generan cargos inesperados en Google Cloud. Además, al cargar una ruta con tres paradas, el mapa abre en el océano Atlántico (`0,0`) porque nadie animó la cámara al `LatLngBounds` de las paradas.
+> **Problema real:** Un equipo ajusta una transición "a ojo" cambiando duraciones hasta que "se siente bien", provocando que elementos que entran en pantalla tarden 600 ms en desacelerar o usen una interpolación lineal robótica que se percibe lenta y desconectada en dispositivos de 60 Hz y 120 Hz.
 
-> **Modelo mental:** `GoogleMap` en Compose combina estado declarativo (la lista de `paradas` produce `Marker` y `Polyline`) con un estado imperativo de cámara (`CameraPositionState`). Los cambios en `paradas` disparan un `LaunchedEffect(paradas)` que calcula la caja envolvente (`LatLngBounds`) y anima la cámara suavemente sin interferir con el arrastre manual del usuario.
-
-#### LA ANALOGÍA
-**Conceptos clave:** `GoogleMap`, `CameraPositionState`, `Marker`, `Polyline`, `LatLngBounds`, clave de API restringida.
-
-`GoogleMap` es un composable. Su cámara se controla con un `CameraPositionState` creado con `rememberCameraPositionState`. Dentro del mapa colocas otros composables: `Marker` para un punto y `Polyline` para una línea entre puntos.
-
-Para mostrar todas las paradas, construyes un `LatLngBounds` con sus coordenadas y mueves la cámara con `CameraUpdateFactory.newLatLngBounds(bounds, padding)`.
-
-La **clave de API** identifica tu app ante Google: restríngela en la consola de Google Cloud al nombre del paquete y a la huella SHA-1 del certificado, para que nadie más pueda usarla.
-
-**Analogía:** el mapa es un tablero y los marcadores son fichas que pones encima según el estado del juego. La analogía falla en que el tablero también tiene su propio estado (la cámara) que el usuario puede mover.
-
-**Límite de uso:** Maps SDK cobra por uso a partir de cierto volumen. En una lista con muchas filas no dibujes un mapa por fila: usa una imagen estática o el modo lite.
-
-```mermaid
-flowchart LR
-    S["paradas: List<LatLng>"] --> M["GoogleMap"]
-    M --> K["Marker por parada"]
-    M --> P["Polyline de la ruta"]
-    S --> B["LatLngBounds"] --> C["CameraPositionState.animate"]
-```
-
-#### CÓMO FUNCIONA
-`MapaRuta` crea un `CameraPositionState` recordado entre recomposiciones y, cada vez que cambia `paradas` con al menos dos puntos, construye un `LatLngBounds` que incluye todas las coordenadas y llama a `camara.animate(CameraUpdateFactory.newLatLngBounds(limites, 120))`. Dentro del contenido de `GoogleMap`, itera `paradas` para dibujar cada `Marker` numerado y traza la `Polyline` que une toda la ruta.
+> **Modelo mental:** Toda animación basada en tiempo en Compose es una función pura $f(t)$: toma el tiempo transcurrido dividido por `durationMillis`, lo pasa por una curva `Easing` (de `[0, 1]` a `[0, 1]`) y mezcla linealmente (`lerp`) el valor inicial hacia el objetivo.
 
 #### Glosario del tema
 
-- **`CameraPositionState`**
-  - **Definición técnica:** Estado observable de Maps Compose creado con `rememberCameraPositionState` que controla posición, zoom, inclinación y animaciones de la cámara del mapa.
-  - **En palabras sencillas:** El control remoto de la cámara que enfoca el mapa y recuerda dónde lo dejó el usuario.
-  - **Ejemplo:** `camara.animate(CameraUpdateFactory.newLatLngBounds(limites, 120))`.
-  - **Error típico:** Llamar a `camara.animate(...)` directamente en el cuerpo del composable en vez de dentro de un `LaunchedEffect`, provocando animaciones infinitas en cada recomposición.
+**`animateFloatAsState`**
+- **Definición técnica:** API declarativa de Compose que crea y anima automáticamente un `State<Float>` cada vez que cambia `targetValue` usando el `AnimationSpec` indicado.
+- **En palabras sencillas:** Un estado flotante que, en lugar de saltar de golpe de `1.0f` a `0.4f`, recorre suavemente los valores intermedios cada vez que cambia su meta.
+- **Ejemplo:** `animateFloatAsState(targetValue = if (completada) 0.4f else 1.0f, animationSpec = tween(300, easing = LinearOutSlowInEasing), label = "opacidadTarea")`.
+- **Error típico:** Omitir el parámetro `label` o usar `remember { Animatable(...) }` con corrutinas manuales cuando un simple cambio de estado declarativo basta.
 
-- **`LatLngBounds`**
-  - **Definición técnica:** Rectángulo geográfico mínimo (esquina suroeste y noreste) construido con `LatLngBounds.builder().include(...)` para encuadrar un conjunto de coordenadas en pantalla con un margen en píxeles.
-  - **En palabras sencillas:** La caja invisible que abraza todas tus paradas para que quepan a la vista al mismo tiempo.
-  - **Ejemplo:** Incluir Bodega, Calle 26 y Cliente antes de animar la cámara con `120` píxeles de padding.
-  - **Error típico:** Llamar a `LatLngBounds.builder().build()` cuando `paradas` está vacía (lanza `IllegalStateException: no included points`) o con 1 solo punto sin controlar el zoom máximo.
+**`Easing` (`LinearOutSlowInEasing`)**
+- **Definición técnica:** Función matemática `transform(fraction: Float): Float` que mapea la fracción lineal de tiempo `[0, 1]` a una fracción no lineal de progreso visual.
+- **En palabras sencillas:** La curva de aceleración y frenado que decide si el movimiento arranca rápido y frena suave (`ease-out`) o va a velocidad constante (`LinearEasing`).
+- **Ejemplo:** `LinearOutSlowInEasing.transform(0.5f)` devuelve un progreso mayor a `0.5f` porque avanza rápido al inicio y desacelera al llegar al destino.
+- **Error típico:** Usar `LinearEasing` para transiciones de interfaz (entradas/salidas de tarjetas), generando sensación mecánica en vez de orgánica.
+
+**`tween(durationMillis, easing)`**
+- **Definición técnica:** `DurationBasedAnimationSpec` que interpola entre el valor inicial y final en exactamente `durationMillis` milisegundos siguiendo la curva `easing` especificada.
+- **En palabras sencillas:** Una animación con reloj fijo: sabes exactamente cuántos milisegundos tarda de principio a fin y con qué ritmo acelera o frena.
+- **Ejemplo:** `tween(durationMillis = 300, easing = LinearOutSlowInEasing)` para atenuar una tarea completada.
+- **Error típico:** Poner duraciones superiores a 400–500 ms en microinteracciones frecuentes, bloqueando visualmente la agilidad de la app.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+  A[valor inicial] --> B[easing: fraccion_tiempo -> fraccion_progreso]
+  B --> C[valor interpolado en instante t]
+  C --> D[valor final al completarse duracion]
+```
+
+1. **Normalización del reloj:** En cada frame, `animateFloatAsState` con `tween(durationMillis, easing)` divide el tiempo transcurrido por `durationMillis` para obtener una fracción lineal entre `0` y `1`.
+2. **Transformación por curva `Easing`:** Esa fracción temporal pasa por la función de easing (por ejemplo `LinearOutSlowInEasing`), que acelera o desacelera el progreso visual para que el movimiento resulte natural y no robótico.
+3. **Interpolación hasta el destino:** Compose usa el progreso transformado para interpolar (`lerp`) entre el valor inicial y el final en el instante `t`, alcanzando exactamente el valor objetivo cuando el progreso llega a `1`.
 
 </details>
 
@@ -663,111 +534,137 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `app/src/main/kotlin/com/academia/android/AnimacionTareaCompletada.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/android/m14` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
+
+
+```bash
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+mkdir -p app/src/main/kotlin/com/academia/android
+```
+
 ```kotlin
-package co.rutaflow.conductor.mapa
+// app/src/main/kotlin/com/academia/android/AnimacionTareaCompletada.kt
+package com.academia.android
 
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Modifier
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.LatLngBounds
-import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.compose.Marker
-import com.google.maps.android.compose.MarkerState
-import com.google.maps.android.compose.Polyline
-import com.google.maps.android.compose.rememberCameraPositionState
-
-data class Parada(val nombre: String, val posicion: LatLng)
 
 @Composable
-fun MapaRuta(paradas: List<Parada>, modifier: Modifier = Modifier) {
-    val camara = rememberCameraPositionState()
+fun opacidadTareaCompletada(completada: Boolean): Float {
+    val opacidad by animateFloatAsState(
+        targetValue = if (completada) 0.4f else 1.0f,
+        animationSpec = tween(durationMillis = 300, easing = LinearOutSlowInEasing),
+        label = "opacidadTarea",
+    )
+    return opacidad
+}
+```
 
-    // Encuadra todas las paradas cuando cambia la lista.
-    LaunchedEffect(paradas) {
-        if (paradas.size >= 2) {
-            val limites = LatLngBounds.builder().apply { paradas.forEach { include(it.posicion) } }.build()
-            camara.animate(CameraUpdateFactory.newLatLngBounds(limites, 120))
-        }
+```bash
+./gradlew :app:compileDebugKotlin
+```
+
+```kotlin
+// app/src/test/kotlin/com/academia/android/AnimacionTareaCompletadaTest.kt
+package com.academia.android
+
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+class AnimacionTareaCompletadaTest {
+
+    private fun valorInterpolado(inicial: Float, final: Float, duracionMs: Int, tiempoTranscurridoMs: Int): Float {
+        val fraccionTiempo = (tiempoTranscurridoMs.toFloat() / duracionMs).coerceAtMost(1f)
+        val fraccionProgreso = LinearOutSlowInEasing.transform(fraccionTiempo)
+        return inicial + (final - inicial) * fraccionProgreso
     }
 
-    GoogleMap(modifier = modifier, cameraPositionState = camara) {
-        paradas.forEachIndexed { i, p ->
-            Marker(state = MarkerState(p.posicion), title = "${i + 1}. ${p.nombre}")
-        }
-        Polyline(points = paradas.map { it.posicion })
+    @Test
+    fun `LinearOutSlowInEasing progresa mas de la mitad antes de la mitad del tiempo`() {
+        val progresoAMitadTiempo = LinearOutSlowInEasing.transform(0.5f)
+
+        assertTrue(progresoAMitadTiempo > 0.5f, "ease-out debe progresar más de la mitad antes de la mitad del tiempo")
+    }
+
+    @Test
+    fun `a mitad de tiempo la opacidad esta mas cerca del final que con interpolacion lineal`() {
+        val valorConEasingReal = valorInterpolado(inicial = 1.0f, final = 0.4f, duracionMs = 300, tiempoTranscurridoMs = 150)
+        val valorLineal = 1.0f + (0.4f - 1.0f) * 0.5f // 0.7, el punto medio lineal sin easing
+
+        assertTrue(valorConEasingReal < valorLineal, "con LinearOutSlowInEasing, a mitad de tiempo ya debería estar más cerca de 0.4 que la interpolación lineal")
     }
 }
 ```
 
 ```bash
-./gradlew installDebug
-# abre la pantalla de ruta con paradas en Bogotá: Bodega (4.6486,-74.1078), Calle 26 (4.6280,-74.0900), Cliente (4.6097,-74.0817)
+# Gradle ejecuta el test unitario real usando la función Easing real de Compose (sin emulador)
+./gradlew :app:testDebugUnitTest --tests "com.academia.android.AnimacionTareaCompletadaTest"
 ```
 
-```text
-El mapa abre centrado en Bogotá con tres marcadores numerados 1, 2 y 3 unidos por una línea.
-Al tocar un marcador aparece su título, por ejemplo «2. Calle 26».
-```
-
-> **Trampa común:** Instanciar `MarkerState(p.posicion)` directamente en cada recomposición dentro de `forEachIndexed` sin `rememberMarkerState(key = p.nombre, position = p.posicion)` recrea el estado interno del marcador si la lista recompone con frecuencia, haciendo que el globo de información (*InfoWindow*) abierto se cierre inesperadamente.
+> **Trampa común:** Usar `animateFloatAsState` para animar una propiedad que solo afecta al dibujo o transformación (como `alpha`, `scale` o `translationY`) leyendo `Modifier.alpha(opacidad)` en fase de composición en lugar de `Modifier.graphicsLayer { alpha = opacidad }` dispara recomposición completa en cada fotograma.
 
 #### Ejercicio verificable 5
-En `MapaRuta`, ¿por qué la condición del `LaunchedEffect(paradas)` comprueba `if (paradas.size >= 2)` antes de construir `LatLngBounds`? ¿Qué deberías hacer en el caso `paradas.size == 1` para que el mapa sí enfoque esa única parada sin quedar en `(0, 0)`?
+Avanzado. En `AnimacionTareaCompletadaTest`, si el valor inicial de opacidad es `1.0f`, el final es `0.4f` y `duracionMs = 300`, ¿el valor interpolado con `LinearOutSlowInEasing` a los `150 ms` será mayor o menor que `0.7f`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-`LatLngBounds.builder().build()` lanza `IllegalStateException` si la lista está vacía, y con un solo punto un `LatLngBounds` de área cero puede acercar el zoom al máximo nivel de forma incómoda. Para `paradas.size == 1`, la solución correcta es animar la cámara con `CameraUpdateFactory.newLatLngZoom(paradas.first().posicion, 15f)` usando un nivel de zoom urbano legible.
+Será **menor** que `0.7f`. Como la opacidad desciende de `1.0f` a `0.4f` (`0.7f` es el punto medio lineal) y `LinearOutSlowInEasing.transform(0.5f) > 0.5f`, a mitad de tiempo la animación ya recorrió más de la mitad del trayecto hacia `0.4f`, ubicándose más cerca de `0.4f` (por ejemplo alrededor de `0.55f`–`0.6f`).
 
 </details>
 
-**Respuesta esperada:** Protege contra `IllegalStateException` en listas vacías y evita zoom extremo de un área cero; para una sola parada se usa `CameraUpdateFactory.newLatLngZoom(paradas.first().posicion, 15f)`.
+**Respuesta esperada:** Menor que `0.7f` (más cercano al valor final `0.4f` porque `LinearOutSlowInEasing` avanza más de la mitad en `t = 0.5`)
 
 </details>
 
-### Tema 6: Sensores con SensorManager: detectar caídas del paquete y orientación · Avanzado · 40 min
+### Tema 6: AnimatedContent y AnimationSpec especifican transiciones completas · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- Suscribirte al acelerómetro (`Sensor.TYPE_ACCELEROMETER`) mediante `SensorManager` dentro de un `DisposableEffect` con liberación garantizada en `onDispose`.
-- Calcular la magnitud del vector de aceleración `sqrt(x² + y² + z²)` teniendo en cuenta la gravedad terrestre (~`9.8 m/s²`) para detectar impactos.
-- Simular sacudidas e inclinaciones en los sensores virtuales del emulador y verificar los eventos en Logcat.
+- combinar animaciones de entrada y salida de contenido distinto mediante `AnimatedContent` y `transitionSpec` (`togetherWith`);
+- elegir entre `tween` (duración fija) y `spring` (dinámica física basada en `stiffness` y `dampingRatio`) según la interacción;
+- modelar numéricamente la convergencia y el sobrepaso (*overshoot*) de un resorte amortiguado con tests unitarios.
 
-> **Problema real:** Un paquete frágil sufre un golpe fuerte durante el transporte y el cliente reclama daños sin evidencia. Si la app lee el acelerómetro con `SENSOR_DELAY_FASTEST` y olvida llamar a `unregisterListener` al cerrar la pantalla, agota la batería rápidamente y genera cientos de eventos por segundo en el hilo principal.
+> **Problema real:** Un contador o tarjeta animada con `tween` se interrumpe a mitad de camino cuando el usuario pulsa dos veces seguidas, generando un corte brusco en la velocidad. Con `spring`, la física conserva la velocidad actual al cambiar de objetivo, pero elegir un `dampingRatio` inadecuado hace que la UI rebote de forma mareante.
 
-> **Modelo mental:** `SensorManager` entrega flujos continuos de hardware (`onSensorChanged`) que consumen energía mientras haya un listener activo. El acelerómetro físico siempre incluye la gravedad (~`9.8 m/s²` en reposo), así que un umbral de impacto (como `25 m/s²`) distingue un golpe real del movimiento normal, y `DisposableEffect` asegura que el sensor se apague al salir.
+> **Modelo mental:** `tween` es un tren con horario fijo: llega exactamente en $N$ milisegundos aunque cambies la estación a mitad del viaje; `spring` es un resorte real gobernado por rigidez (`stiffness`) y amortiguación (`dampingRatio`), cuya duración emerge de la física y absorbe interrupciones con continuidad natural.
+
+#### Glosario del tema
+
+**`AnimatedContent` y `transitionSpec`**
+- **Definición técnica:** Contenedor composable que anima la transición entre el composable del estado anterior y el del estado nuevo usando una `ContentTransform` (`enter togetherWith exit`).
+- **En palabras sencillas:** El escenario que coordina cómo sale el contenido viejo mientras entra el nuevo cuando cambia un estado o pantalla pequeña.
+- **Ejemplo:** `AnimatedContent(targetState = cantidad, transitionSpec = { fadeIn() togetherWith fadeOut() })`.
+- **Error típico:** No pasar `contentKey` cuando el `targetState` es un objeto complejo que cambia algún campo interno sin requerir reemplazo completo del bloque.
+
+**`spring(dampingRatio, stiffness)`**
+- **Definición técnica:** `FloatAnimationSpec` basado en un oscilador armónico amortiguado donde `stiffness` controla la rapidez de respuesta y `dampingRatio` controla la oscilación respecto al objetivo.
+- **En palabras sencillas:** La especificación física de un resorte donde decides qué tan tenso es (`stiffness`) y cuánto rebota (`dampingRatio`) antes de detenerse.
+- **Ejemplo:** `spring(dampingRatio = Spring.DampingRatioMediumBouncy)` para dar un rebote sutil en un cambio de contador.
+- **Error típico:** Combinar `dampingRatio < 1` (rebote) en elementos donde un sobrepaso negativo rompe el layout (por ejemplo, valores de `padding` o `alpha` fuera de `[0, 1]` sin acotar).
+
+**`dampingRatio` (subamortiguado vs sobreamortiguado)**
+- **Definición técnica:** Razón adimensional entre el amortiguamiento real y el amortiguamiento crítico ($2\sqrt{k \cdot m}$): `< 1` oscila sobre el objetivo, `= 1` (`NoBouncy`) converge lo más rápido posible sin rebotar, y `> 1` converge lentamente sin rebote.
+- **En palabras sencillas:** El freno del resorte: menor a 1 rebota; igual a 1 se detiene justo en seco; mayor a 1 llega más lento y sin pasarse.
+- **Ejemplo:** En `SimulacionSpringTest`, `dampingRatio = 0.3` supera `10.0`, mientras que `1.2` converge por debajo sin rebote.
+- **Error típico:** Usar `DampingRatioHighBouncy` en texto o tarjetas informativas serias donde el usuario percibe inestabilidad en vez de respuesta táctil.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    S["Acelerómetro"] -->|"onSensorChanged x,y,z"| M["magnitud = √(x²+y²+z²)"]
-    M --> D{"> 25 m/s²?"}
-    D -->|sí| G["registrar golpe"]
-    D -->|no| N["ignorar"]
+  A[tween: duracion fija] --> B[llega exactamente a los N ms]
+  C[spring: fisica simulada] --> D[converge segun stiffness y damping, sin duracion fija]
 ```
 
-1. **Lectura continua del hardware:** Al suscribir un `SensorEventListener` en `SensorManager` sobre `TYPE_ACCELEROMETER`, cada muestra física invoca `onSensorChanged` con el vector tridimensional `(x, y, z)` en `m/s²`.
-2. **Cálculo de magnitud total:** Calcular la norma euclidiana `√(x² + y² + z²)` vuelve la detección independiente de cómo esté girado el teléfono y recuerda que en reposo el valor base ronda `9.8 m/s²` por la gravedad terrestre.
-3. **Evaluación del umbral de impacto:** Solo cuando la magnitud supera el límite configurado (`> 25 m/s²`) se registra un evento de golpe y se descartan vibraciones normales; además debes llamar a `unregisterListener` al cerrar la pantalla para no drenar la batería.
-
-#### Glosario del tema
-
-- **`SensorManager` y `SensorEventListener`**
-  - **Definición técnica:** Servicio del sistema Android que da acceso a sensores de movimiento, posición y ambiente (`getDefaultSensor`) entregando muestras en `onSensorChanged(event)`.
-  - **En palabras sencillas:** El tablero de sensores físicos del teléfono al que te suscribes para recibir lecturas de movimiento.
-  - **Ejemplo:** `gestor.registerListener(oyente, acelerometro, SensorManager.SENSOR_DELAY_GAME)`.
-  - **Error típico:** Asumir que `getDefaultSensor(...)` nunca devuelve `null` (algunos dispositivos o emuladores carecen de giroscopio o barómetro) o no invocar `unregisterListener` al salir.
-
-- **Magnitud de aceleración y gravedad (`~9.8 m/s²`)**
-  - **Definición técnica:** Norma euclidiana del vector `(x, y, z)` entregado por `TYPE_ACCELEROMETER`, que en reposo marca aproximadamente `9.81 m/s²` por la aceleración gravitatoria terrestre (a diferencia de `TYPE_LINEAR_ACCELERATION`, que la descuenta).
-  - **En palabras sencillas:** La fuerza total que siente el teléfono combinando los tres ejes; quieto sobre la mesa marca casi `9.8`, no `0`.
-  - **Ejemplo:** `val magnitud = sqrt(x * x + y * y + z * z); if (magnitud > 25f) alGolpe(magnitud)`.
-  - **Error típico:** Poner un umbral de golpe de `5f` esperando `0` en reposo y disparar alertas falsas continuamente por la gravedad normal.
+1. **Trayectoria con reloj fijo (`tween`):** `tween` calcula cada frame en función de una duración exacta en milisegundos; si el objetivo cambia a mitad de recorrido, reinicia la curva desde cero sin heredar la inercia previa, lo que genera cortes visuales.
+2. **Trayectoria gobernada por física (`spring`):** `spring(dampingRatio, stiffness)` simula un resorte real dentro de `AnimatedContent` o `animate*AsState`: al interrumpirse conserva la velocidad en curso y redirige suavemente hacia el nuevo estado.
+3. **Convergencia emergente:** En `spring` no fijas una duración en milisegundos; `stiffness` controla qué tan rápido acelera hacia la meta y `dampingRatio` determina si rebota (subamortiguado) o se detiene sin oscilar (críticamente amortiguado).
 
 </details>
 
@@ -776,508 +673,113 @@ flowchart LR
 
 #### Implementación paso a paso
 
-```kotlin
-package co.rutaflow.conductor.sensores
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m14` · Archivo/entorno `SimulacionSpring.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/android/m14` · Ejecución: `mkdir -p app/src/main/kotlin/com/academia/android`.
 
-import android.content.Context
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
+
+```bash
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+mkdir -p app/src/main/kotlin/com/academia/android
+```
+
+```kotlin
+// app/src/main/kotlin/com/academia/android/TransicionListaTareas.kt
+package com.academia.android
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalContext
+
+@Composable
+fun TransicionContadorTareas(cantidad: Int) {
+    AnimatedContent(
+        targetState = cantidad,
+        transitionSpec = {
+            fadeIn() togetherWith fadeOut()
+        },
+        label = "contadorTareas",
+    ) { valorObjetivo ->
+        // el tamaño del texto anima con un spring, no con duracion fija
+        TextoConSpring(valorObjetivo, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+    }
+}
+```
+
+```bash
+./gradlew :app:compileDebugKotlin
+```
+
+```kotlin
+// app/src/main/kotlin/com/academia/android/SimulacionSpring.kt
+package com.academia.android
+
 import kotlin.math.sqrt
 
-@Composable
-fun DetectorGolpes(umbral: Float = 25f, alGolpe: (Float) -> Unit) {
-    val contexto = LocalContext.current
-    DisposableEffect(Unit) {
-        val gestor = contexto.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        val acelerometro = gestor.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-        val oyente = object : SensorEventListener {
-            override fun onSensorChanged(evento: SensorEvent) {
-                val (x, y, z) = evento.values
-                val magnitud = sqrt(x * x + y * y + z * z) // incluye la gravedad (~9.8)
-                if (magnitud > umbral) alGolpe(magnitud)
-            }
-            override fun onAccuracyChanged(sensor: Sensor, precision: Int) = Unit
-        }
-        if (acelerometro != null) gestor.registerListener(oyente, acelerometro, SensorManager.SENSOR_DELAY_GAME)
-        onDispose { gestor.unregisterListener(oyente) } // apaga el sensor al salir
+/** Integra la ecuación de movimiento de un oscilador armónico amortiguado (método de Euler). */
+fun simularSpring(
+    valorInicial: Double,
+    valorFinal: Double,
+    stiffness: Double,
+    dampingRatio: Double,
+    pasos: Int = 20,
+    dt: Double = 0.016,
+): List<Double> {
+    var posicion = valorInicial
+    var velocidad = 0.0
+    val masa = 1.0
+    val dampingCoef = dampingRatio * 2 * sqrt(stiffness * masa)
+    val trayectoria = mutableListOf(posicion)
+    repeat(pasos) {
+        val desplazamiento = posicion - valorFinal
+        val fuerza = -stiffness * desplazamiento - dampingCoef * velocidad
+        val aceleracion = fuerza / masa
+        velocidad += aceleracion * dt
+        posicion += velocidad * dt
+        trayectoria.add(posicion)
+    }
+    return trayectoria
+}
+```
+
+```kotlin
+// app/src/test/kotlin/com/academia/android/SimulacionSpringTest.kt
+package com.academia.android
+
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+class SimulacionSpringTest {
+
+    @Test
+    fun `damping bajo rebota mas alla del objetivo antes de asentarse`() {
+        val trayectoria = simularSpring(valorInicial = 0.0, valorFinal = 10.0, stiffness = 200.0, dampingRatio = 0.3)
+
+        assertTrue(trayectoria.max() > 10.0, "con damping bajo el resorte debe sobrepasar el objetivo (rebote)")
+    }
+
+    @Test
+    fun `damping alto converge sin sobrepasar significativamente el objetivo`() {
+        val trayectoria = simularSpring(valorInicial = 0.0, valorFinal = 10.0, stiffness = 200.0, dampingRatio = 1.2)
+
+        assertTrue(trayectoria.max() <= 10.05, "con damping alto el resorte no debe sobrepasar significativamente el objetivo")
     }
 }
 ```
 
-```bash
-./gradlew installDebug
-# en el emulador: Extended controls > Virtual sensors > Accelerometer, mueve bruscamente el dispositivo
-adb logcat -s Golpes
-```
-
-```text
-En reposo no se registra nada (magnitud cercana a 9.8).
-Al mover bruscamente el sensor virtual, `alGolpe` recibe un valor mayor que 25 y Logcat muestra, por ejemplo: I Golpes: golpe de 31.4 m/s²
-```
-
-> **Trampa común:** Usar `SensorManager.SENSOR_DELAY_FASTEST` (frecuencias superiores a 200 Hz) exige en Android 12+ el permiso adicional `HIGH_SAMPLING_RATE_SENSORS` y drena la batería sin mejorar la detección de golpes. Para la mayoría de casos de uso bastan `SENSOR_DELAY_NORMAL` o `SENSOR_DELAY_GAME`, y recuerda usar `rememberUpdatedState(alGolpe)` si el callback puede cambiar durante la composición.
+> **Trampa común:** Usar un `spring` con rebote (`dampingRatio < 1f`) para animar `alpha` o `Dp` de altura/margen sin restringir el rango produce errores de `IllegalArgumentException` (en `Dp` negativos) o parpadeos visuales cuando la curva sobrepasa `1.0f`.
 
 #### Ejercicio verificable 6
-En `DetectorGolpes(umbral = 25f)`, si el teléfono está completamente quieto sobre una mesa (`x = 0, y = 0, z = 9.81`), ¿qué valor calcula `magnitud` y por qué no dispara `alGolpe`? ¿Qué ocurre si un golpe genera `(x = 20, y = 15, z = 10)`?
+Avanzado. En `SimulacionSpring.kt`, si necesitas que una tarjeta se desplace rápido a su posición final pero **sin rebotar nunca** más allá del objetivo, ¿qué valor de `dampingRatio` de `Spring` debes usar?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-En reposo, `sqrt(0² + 0² + 9.81²) = 9.81 m/s²`, que es menor que `25f`, por lo que se ignora. Ante `(20, 15, 10)`, `sqrt(400 + 225 + 100) = sqrt(725) ≈ 26.93 m/s² > 25f`, por lo que se invoca `alGolpe(26.93f)` registrando el impacto.
+Debes usar amortiguamiento crítico: `Spring.DampingRatioNoBouncy` (`1.0f`). Es el punto exacto donde el resorte alcanza la posición objetivo en el menor tiempo posible sin oscilar ni sobrepasar el valor final.
 
 </details>
 
-**Respuesta esperada:** En reposo calcula `~9.81 m/s²` (`< 25f`, no dispara); con `(20, 15, 10)` calcula `~26.93 m/s²` (`> 25f`, dispara `alGolpe`).
+**Respuesta esperada:** `Spring.DampingRatioNoBouncy` (`1.0f`, amortiguamiento crítico)
 
 </details>
 
-### Tema 7: Geofencing: avisar al entrar en la zona de una parada · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Registrar geocercas circulares con `GeofencingClient`, `GeofencingRequest` y un `PendingIntent` mutable hacia un `BroadcastReceiver`.
-- Procesar eventos `GEOFENCE_TRANSITION_ENTER` en `GeocercaReceiver` validando errores con `GeofencingEvent.fromIntent(intent)`.
-- Solicitar `ACCESS_FINE_LOCATION` y `ACCESS_BACKGROUND_LOCATION` en el orden escalonado exigido por Android 11+ y Google Play.
-
-> **Problema real:** Una app de entregas mantiene el GPS encendido al máximo todo el día para comprobar si el conductor llegó a cada parada, agotando la batería a mediodía. O bien intenta pedir `ACCESS_FINE_LOCATION` y `ACCESS_BACKGROUND_LOCATION` juntos en el mismo diálogo, haciendo que Android 11+ ignore silenciosamente la solicitud.
-
-> **Modelo mental:** Una geocerca delega la vigilancia geográfica a Google Play Services: en vez de que tu app pregunte constantemente dónde está el teléfono, registras un radio (por ejemplo, `200 m`) con expiración y entregas un `PendingIntent` al sistema. Play Services despierta a tu `GeocercaReceiver` solo cuando cruzas la frontera de la zona.
-
-#### CÓMO FUNCIONA
-```mermaid
-sequenceDiagram
-    participant A as App
-    participant G as GeofencingClient
-    participant S as Sistema (Play services)
-    participant R as GeocercaReceiver
-    A->>G: addGeofences(parada ENV-42, 200 m)
-    Note over S: el conductor se mueve
-    S->>R: GEOFENCE_TRANSITION_ENTER
-    R->>R: notifica "llegando a ENV-42"
-```
-
-1. **Registro de perímetro en Play Services:** La app crea una región circular (`setCircularRegion` de `200 m` con expiración y transición `GEOFENCE_TRANSITION_ENTER`) y la entrega a `GeofencingClient.addGeofences` junto con un `PendingIntent` mutable (`FLAG_MUTABLE`).
-2. **Vigilancia delegada de bajo consumo:** En lugar de mantener el GPS abierto todo el día desde tu proceso, Google Play Services combina red, Wi-Fi y ubicación fusionada en segundo plano mientras el conductor se desplaza.
-3. **Disparo diferido al cruzar el radio:** Cuando el sistema detecta la entrada a la zona `ENV-42`, rellena los extras del `PendingIntent` e invoca a `GeocercaReceiver`, que emite la notificación de llegada incluso si la UI estaba cerrada.
-
-#### Glosario del tema
-
-- **Geocerca (*Geofence*)**
-  - **Definición técnica:** Perímetro circular definido por latitud, longitud, radio en metros, tipos de transición (`ENTER`, `EXIT`, `DWELL`) y duración de expiración gestionado por `GeofencingClient`.
-  - **En palabras sencillas:** Un círculo invisible alrededor de la dirección de entrega que avisa a tu app cuando entras en él.
-  - **Ejemplo:** `setCircularRegion(lat, lng, 200f)` con `GEOFENCE_TRANSITION_ENTER` y expiración de 8 horas.
-  - **Error típico:** Configurar radios diminutos (como `10 m`) en entornos urbanos con rebote de GPS o registrar más de 100 geocercas simultáneas (límite por app en Android).
-
-- **`PendingIntent` mutable (`FLAG_MUTABLE`)**
-  - **Definición técnica:** Token diferido que autoriza a Google Play Services a invocar `GeocercaReceiver` añadiendo los extras de `GeofencingEvent` al `Intent` original (por eso requiere `FLAG_MUTABLE` desde Android 12).
-  - **En palabras sencillas:** Un sobre predirigido a tu receptor donde Play Services escribe qué geocerca se activó antes de entregártelo.
-  - **Ejemplo:** `PendingIntent.getBroadcast(contexto, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)`.
-  - **Error típico:** Usar `FLAG_IMMUTABLE` en el `PendingIntent` de geocercas, lo que impide a Play Services rellenar los extras y hace que `GeofencingEvent.fromIntent(intent)` reciba datos vacíos o nulos.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```kotlin
-package co.rutaflow.conductor.geocercas
-
-import android.Manifest
-import android.app.PendingIntent
-import android.content.Context
-import android.content.Intent
-import androidx.annotation.RequiresPermission
-import com.google.android.gms.location.Geofence
-import com.google.android.gms.location.GeofencingRequest
-import com.google.android.gms.location.LocationServices
-
-class Geocercas(private val contexto: Context) {
-    private val cliente = LocationServices.getGeofencingClient(contexto)
-
-    private val pendingIntent: PendingIntent by lazy {
-        val intent = Intent(contexto, GeocercaReceiver::class.java)
-        PendingIntent.getBroadcast(contexto, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
-    }
-
-    @RequiresPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-    fun vigilarParada(codigo: String, lat: Double, lng: Double) {
-        val cerca = Geofence.Builder()
-            .setRequestId(codigo)
-            .setCircularRegion(lat, lng, 200f) // metros
-            .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)
-            .setExpirationDuration(8 * 60 * 60 * 1000L) // la jornada
-            .build()
-        val solicitud = GeofencingRequest.Builder()
-            .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER)
-            .addGeofence(cerca)
-            .build()
-        cliente.addGeofences(solicitud, pendingIntent)
-    }
-}
-```
-
-```kotlin
-package co.rutaflow.conductor.geocercas
-
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.util.Log
-import com.google.android.gms.location.Geofence
-import com.google.android.gms.location.GeofencingEvent
-
-class GeocercaReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        val evento = GeofencingEvent.fromIntent(intent) ?: return
-        if (evento.hasError()) { Log.w("Geocerca", "error ${evento.errorCode}"); return }
-        if (evento.geofenceTransition == Geofence.GEOFENCE_TRANSITION_ENTER) {
-            evento.triggeringGeofences?.forEach { Log.i("Geocerca", "llegando a ${it.requestId}") }
-        }
-    }
-}
-```
-
-```bash
-./gradlew installDebug
-# registra el receptor en AndroidManifest.xml: <receiver android:name=".geocercas.GeocercaReceiver" android:exported="false" />
-# en el emulador: Extended controls > Location, simula una ruta que pase por 4.6097,-74.0817
-adb logcat -s Geocerca
-```
-
-```text
-Al simular la llegada a 4.6097,-74.0817, Logcat muestra:
-I Geocerca: llegando a ENV-42
-```
-
-> **Trampa común:** Asumir que las geocercas sobreviven a un reinicio del teléfono o al borrado de datos de Play Services hace que el conductor deje de recibir alertas al día siguiente. Si necesitas persistir geocercas activas entre reinicios, debes volver a registrarlas al recibir `ACTION_BOOT_COMPLETED` o al abrir la jornada.
-
-#### Ejercicio verificable 7
-En `Geocercas.kt`, el `PendingIntent` usa `PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE` y `Geofence.Builder()` fija un radio de `200f` metros. ¿Qué falla silenciosamente si cambias `FLAG_MUTABLE` por `FLAG_IMMUTABLE` en Android 12+? ¿Y por qué debes pedir `ACCESS_BACKGROUND_LOCATION` en un segundo paso separado después de `ACCESS_FINE_LOCATION`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Con `FLAG_IMMUTABLE`, Google Play Services no puede adjuntar los extras del `GeofencingEvent` (transición y lista `triggeringGeofences`) al `Intent` entregado a `GeocercaReceiver`, por lo que el evento llega vacío o nulo. En Android 11+, pedir `ACCESS_FINE_LOCATION` y `ACCESS_BACKGROUND_LOCATION` en la misma solicitud es ignorado por el sistema operativo; primero debes obtener ubicación en primer plano y luego explicar al usuario por qué necesitas acceso "Permitir todo el tiempo" en los ajustes del sistema.
-
-</details>
-
-**Respuesta esperada:** Con `FLAG_IMMUTABLE` Play Services no puede escribir los extras de `GeofencingEvent` en el `Intent`; `ACCESS_BACKGROUND_LOCATION` debe pedirse en un segundo paso tras `ACCESS_FINE_LOCATION` porque Android 11+ rechaza pedirlos juntos.
-
-</details>
-
-### Tema 8: CameraX y ML Kit: foto de entrega y escaneo de códigos de barras · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Integrar **CameraX** en Jetpack Compose combinando `PreviewView`, `AndroidView` y `LifecycleCameraController` para unir vista previa, captura y análisis.
-- Conectar **ML Kit Barcode Scanning** mediante `MlKitAnalyzer` para leer códigos Code 128 y QR directamente en el dispositivo sin conexión a internet.
-- Validar el formato de los códigos leídos con expresiones regulares y liberar automáticamente la cámara al salir de la pantalla.
-
-> **Problema real:** Un repartidor intenta escanear el código de barras de un paquete en un sótano sin cobertura móvil; si la app depende de un servicio en la nube falla, y si no valida el texto leído ni restringe los formatos de ML Kit, escanea accidentalmente el QR publicitario de la caja y dispara múltiples lecturas por segundo.
-
-> **Modelo mental:** `LifecycleCameraController` coordina la cámara física con el `LifecycleOwner` de la pantalla para abrirla y cerrarla sin fugas, mientras `MlKitAnalyzer` alimenta cada fotograma de `ImageAnalysis` al escáner local de ML Kit. Restringir formatos (`FORMAT_CODE_128`, `FORMAT_QR_CODE`) y validar con `Regex("ENV-\\d+")` convierte el flujo bruto de video en eventos limpios de negocio.
-
-#### LA ANALOGÍA
-**Conceptos clave:** CameraX, caso de uso (`Preview`, `ImageCapture`, `ImageAnalysis`), `LifecycleCameraController`, ML Kit, `BarcodeScanner`, procesamiento en el dispositivo.
-
-**CameraX** simplifica la cámara con **casos de uso** que se combinan:
-
-| Caso de uso | Para |
-|---|---|
-| `Preview` | mostrar lo que ve la cámara |
-| `ImageCapture` | tomar una foto |
-| `ImageAnalysis` | analizar cada fotograma (escaneo) |
-
-`LifecycleCameraController` los maneja juntos y abre o cierra la cámara según el ciclo de vida de la pantalla. `PreviewView` muestra la imagen.
-
-**ML Kit** analiza el fotograma **en el dispositivo**, sin enviar imágenes a internet. `MlKitAnalyzer` conecta ML Kit con `ImageAnalysis` y entrega los códigos detectados.
-
-**Analogía:** CameraX es una cámara con tres botones: mirar, disparar y vigilar. ML Kit es el ayudante que lee las etiquetas mientras miras. La analogía falla en que el ayudante también se equivoca: por eso se valida el formato del código leído.
-
-**Límite de uso:** el análisis de cada fotograma consume batería: actívalo solo en la pantalla de escaneo. No guardes fotos con datos personales en almacenamiento compartido; usa el directorio privado de la app.
-
-```mermaid
-flowchart LR
-    C["Cámara"] --> CX["LifecycleCameraController"]
-    CX --> P["Preview<br/>PreviewView"]
-    CX --> I["ImageCapture<br/>foto de entrega"]
-    CX --> A["ImageAnalysis"]
-    A --> ML["ML Kit BarcodeScanner"]
-    ML --> G["código de guía"]
-```
-
-#### CÓMO FUNCIONA
-`PantallaEscaneo` incrusta `PreviewView` mediante `AndroidView` y enlaza un `LifecycleCameraController` con los casos de uso `IMAGE_CAPTURE` e `IMAGE_ANALYSIS` atados al `LocalLifecycleOwner`. Cada fotograma pasa por `MlKitAnalyzer` configurado únicamente para `Code 128` y `QR`, extrae el primer `rawValue` que coincida con `ENV-\d+` y notifica a `alLeerGuia`.
-
-#### Glosario del tema
-
-- **`LifecycleCameraController`**
-  - **Definición técnica:** Controlador de alto nivel de CameraX que administra `Preview`, `ImageCapture` e `ImageAnalysis`, gestiona zoom/enfoque y vincula apertura/cierre de hardware al `LifecycleOwner`.
-  - **En palabras sencillas:** El piloto automático de la cámara que la enciende al entrar en la pantalla y la apaga sola al salir.
-  - **Ejemplo:** `controlador.bindToLifecycle(ciclo)` tras habilitar `IMAGE_CAPTURE or IMAGE_ANALYSIS`.
-  - **Error típico:** Usar la API legacy `android.hardware.Camera` o manejar `Camera2` a mano sin liberar sesiones en `onPause`, bloqueando la cámara para el resto del teléfono.
-
-- **`MlKitAnalyzer` (análisis *on-device*)**
-  - **Definición técnica:** Implementación de `ImageAnalysis.Analyzer` que transforma coordenadas entre el sensor y `PreviewView` (`COORDINATE_SYSTEM_VIEW_REFERENCED`) y ejecuta detectores locales de ML Kit sin subir imágenes a la red.
-  - **En palabras sencillas:** El puente que le pasa los fotogramas de la cámara a ML Kit para leer códigos de barras sin gastar datos ni salir del teléfono.
-  - **Ejemplo:** `MlKitAnalyzer(listOf(escaner), COORDINATE_SYSTEM_VIEW_REFERENCED, executor) { resultado -> ... }`.
-  - **Error típico:** No cerrar ni desacoplar el análisis tras leer una guía válida, disparando `alLeerGuia("ENV-42")` decenas de veces por segundo mientras el código sigue frente a la lente.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```kotlin
-package co.rutaflow.conductor.camara
-
-import androidx.camera.core.ImageAnalysis.COORDINATE_SYSTEM_VIEW_REFERENCED
-import androidx.camera.mlkit.vision.MlKitAnalyzer
-import androidx.camera.view.CameraController
-import androidx.camera.view.LifecycleCameraController
-import androidx.camera.view.PreviewView
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.barcode.common.Barcode
-
-@Composable
-fun PantallaEscaneo(alLeerGuia: (String) -> Unit) {
-    val contexto = LocalContext.current
-    val ciclo = LocalLifecycleOwner.current
-    AndroidView(factory = {
-        val vista = PreviewView(it)
-        val escaner = BarcodeScanning.getClient(
-            BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_CODE_128, Barcode.FORMAT_QR_CODE).build())
-        val controlador = LifecycleCameraController(it).apply {
-            setEnabledUseCases(CameraController.IMAGE_CAPTURE or CameraController.IMAGE_ANALYSIS)
-            setImageAnalysisAnalyzer(
-                ContextCompat.getMainExecutor(it),
-                MlKitAnalyzer(listOf(escaner), COORDINATE_SYSTEM_VIEW_REFERENCED, ContextCompat.getMainExecutor(it)) { resultado ->
-                    resultado.getValue(escaner)?.firstOrNull()?.rawValue
-                        ?.takeIf { guia -> guia.matches(Regex("ENV-\\d+")) } // valida el formato
-                        ?.let(alLeerGuia)
-                })
-            bindToLifecycle(ciclo) // abre y cierra la cámara con la pantalla
-        }
-        vista.controller = controlador
-        vista
-    })
-}
-```
-
-```bash
-./gradlew installDebug
-# abre la pantalla de escaneo y apunta a un código Code 128 con el texto ENV-42
-adb logcat -s Escaneo
-```
-
-```text
-La pantalla muestra la imagen de la cámara.
-Al apuntar a un código con el texto ENV-42, se llama `alLeerGuia("ENV-42")` y la app pasa a la confirmación de entrega.
-Un código QR con otro texto (por ejemplo, una URL) se ignora.
-```
-
-> **Trampa común:** En `PantallaEscaneo`, mientras el código `ENV-42` permanezca frente a la cámara, `MlKitAnalyzer` analizará múltiples fotogramas por segundo e invocará `alLeerGuia("ENV-42")` repetidamente. Añade un *guard* de estado (por ejemplo, `var yaLeido` o `clearImageAnalysisAnalyzer()`) para navegar o confirmar exactamente una vez, y recuerda pedir el permiso `CAMERA` antes de componer `PantallaEscaneo`.
-
-#### Ejercicio verificable 8
-En `PantallaEscaneo`, apuntas la cámara sucesivamente a tres códigos: (1) un Code 128 con texto `"ENV-42"`, (2) un QR con texto `"https://rutaflow.co"` y (3) un Code 128 con texto `"ENV-ABC"`. ¿Para cuál de los tres se invoca `alLeerGuia` y por qué restringir `setBarcodeFormats(Barcode.FORMAT_CODE_128, Barcode.FORMAT_QR_CODE)` mejora el rendimiento?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Solo se invoca `alLeerGuia` para `"ENV-42"`, porque es el único que cumple `Regex("ENV-\\d+")` (prefijo `ENV-` seguido de uno o más dígitos). `"https://rutaflow.co"` y `"ENV-ABC"` quedan descartados por `takeIf`. Restringir `setBarcodeFormats` a solo dos formatos evita que ML Kit intente decodificar PDF417, Aztec, EAN y DataMatrix en cada fotograma, reduciendo uso de CPU y latencia de lectura.
-
-</details>
-
-**Respuesta esperada:** Solo dispara `alLeerGuia` con `"ENV-42"`; limitar los formatos en `BarcodeScannerOptions` evita probar decodificadores innecesarios en cada fotograma, acelerando el escaneo y ahorrando batería.
-
-</details>
-
-### Tema 9: Bluetooth LE: buscar y leer una báscula del vehículo · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- Configurar los permisos BLE de Android 12+ (`BLUETOOTH_SCAN` con `neverForLocation` y `BLUETOOTH_CONNECT`) sin exigir permisos de ubicación innecesarios.
-- Implementar el flujo completo BLE: escaneo filtrado por UUID de servicio -> `connectGatt` -> `discoverServices` -> `readCharacteristic` -> `close()`.
-- Decodificar una característica GATT binaria en formato *little-endian* (Weight Measurement `0x2A9D`) y liberar la conexión sin fugas.
-
-> **Problema real:** Un repartidor pesa paquetes con una báscula Bluetooth del camión, pero la app escanea sin filtro durante minutos, lanza dos `readCharacteristic` seguidas sin esperar callback (haciendo que la segunda falle silenciosamente) y nunca llama a `gatt.close()`, agotando las conexiones GATT simultáneas del chip Bluetooth hasta bloquear el teléfono.
-
-> **Modelo mental:** Bluetooth Low Energy funciona como una máquina de estados estrictamente secuencial y orientada a callbacks: primero filtras anuncios por UUID de servicio (`0x181D`), detienes el escaneo al hallar la báscula, conectas por GATT, descubres servicios, ejecutas una sola operación GATT a la vez y cierras el cliente (`gatt.close()`) en cuanto lees el peso o pierdes conexión.
-
-#### LA ANALOGÍA
-**Conceptos clave:** Bluetooth Low Energy, periférico, escaneo, filtro por UUID de servicio, GATT, servicio, característica, `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`.
-
-En BLE, el **periférico** (la báscula) anuncia los **servicios** que ofrece. La app **escanea**, se conecta y habla con él por **GATT**: cada servicio tiene **características**, que son valores que se leen, escriben o notifican. Todos se identifican con UUID.
-
-Pasos:
-
-1. Escanear con un **filtro por UUID de servicio**: menos resultados y menos batería.
-2. `device.connectGatt(...)` y esperar `STATE_CONNECTED`.
-3. `discoverServices()` y buscar la característica.
-4. `readCharacteristic(...)` y recibir el valor en `onCharacteristicRead`.
-5. `close()` al terminar.
-
-Desde Android 12, escanear pide `BLUETOOTH_SCAN` y conectar pide `BLUETOOTH_CONNECT`. Si no usas el escaneo para ubicación, declara `neverForLocation` y no necesitas el permiso de ubicación.
-
-**Analogía:** el periférico es un local con un cartel que dice qué vende (servicio); dentro hay estantes con productos etiquetados (características). Primero buscas el cartel, luego entras, luego lees la etiqueta. La analogía falla en que solo puedes atender un pedido a la vez: las operaciones GATT van en fila.
-
-**Límite de uso:** las operaciones GATT no se pueden encadenar sin esperar cada callback: si lanzas dos lecturas seguidas, la segunda falla. Para producción, considera una librería que maneje la cola (por ejemplo, Nordic BLE Library).
-
-```mermaid
-sequenceDiagram
-    participant A as App
-    participant B as Báscula BLE
-    A->>B: escaneo filtrado por UUID de servicio
-    B-->>A: anuncio
-    A->>B: connectGatt
-    A->>B: discoverServices
-    A->>B: readCharacteristic(peso)
-    B-->>A: onCharacteristicRead: 12.5 kg
-    A->>B: close()
-```
-
-#### CÓMO FUNCIONA
-`Bascula.leerPeso()` inicia un escaneo BLE filtrado exclusivamente por `SERVICIO_PESO` (`0x181D`). Al recibir el primer `ScanResult`, detiene el escaneo de inmediato y llama a `connectGatt`. Cuando `onConnectionStateChange` reporta `STATE_CONNECTED`, dispara `discoverServices()`, luego lee `CARACTERISTICA_PESO` (`0x2A9D`), interpreta los bytes `1` y `2` como entero sin signo *little-endian* multiplicado por `0.005 kg` y finalmente llama a `gatt.close()`.
-
-#### Glosario del tema
-
-- **GATT (Generic Attribute Profile)**
-  - **Definición técnica:** Protocolo cliente-servidor sobre BLE que organiza los datos de un periférico en una jerarquía de **servicios** y **características** identificadas por UUID de 16 o 128 bits.
-  - **En palabras sencillas:** El catálogo estructurado de datos (como el peso) que expone un dispositivo Bluetooth de bajo consumo.
-  - **Ejemplo:** Servicio Weight Scale (`0000181d-...`) con característica Weight Measurement (`00002a9d-...`).
-  - **Error típico:** Encadenar varias llamadas GATT (`readCharacteristic`, `writeCharacteristic`, `setCharacteristicNotification`) sin esperar al callback de la operación anterior, lo que provoca fallos silenciosos en Android.
-
-- **`BLUETOOTH_SCAN` con `neverForLocation`**
-  - **Definición técnica:** Permiso de Android 12+ (API 31) que autoriza escanear periféricos BLE; al incluir `android:usesPermissionFlags="neverForLocation"`, el sistema permite escanear sin solicitar `ACCESS_FINE_LOCATION` (filtrando beacons de localización).
-  - **En palabras sencillas:** Decirle a Android "solo quiero encontrar la báscula, no rastrear la ubicación del usuario", evitando pedir permiso de GPS.
-  - **Ejemplo:** `<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />`.
-  - **Error típico:** Olvidar `stopScan(...)` o no poner un timeout al escaneo BLE, dejando la radio en `SCAN_MODE_LOW_LATENCY` drenando batería indefinidamente si la báscula está apagada.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```xml
-<uses-permission android:name="android.permission.BLUETOOTH_SCAN"
-    android:usesPermissionFlags="neverForLocation" />
-<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-<uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
-```
-
-```kotlin
-package co.rutaflow.conductor.bascula
-
-import android.Manifest
-import android.bluetooth.*
-import android.bluetooth.le.*
-import android.content.Context
-import android.os.ParcelUuid
-import android.util.Log
-import androidx.annotation.RequiresPermission
-import java.util.UUID
-
-private val SERVICIO_PESO = UUID.fromString("0000181d-0000-1000-8000-00805f9b34fb") // Weight Scale
-private val CARACTERISTICA_PESO = UUID.fromString("00002a9d-0000-1000-8000-00805f9b34fb") // Weight Measurement
-
-class Bascula(private val contexto: Context) {
-    private val adaptador = (contexto.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
-
-    @RequiresPermission(allOf = [Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT])
-    fun leerPeso() {
-        val filtro = ScanFilter.Builder().setServiceUuid(ParcelUuid(SERVICIO_PESO)).build()
-        val ajustes = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
-        adaptador.bluetoothLeScanner.startScan(listOf(filtro), ajustes, object : ScanCallback() {
-            @RequiresPermission(allOf = [Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT])
-            override fun onScanResult(tipo: Int, resultado: ScanResult) {
-                adaptador.bluetoothLeScanner.stopScan(this) // basta con el primero
-                resultado.device.connectGatt(contexto, false, gattCallback)
-            }
-        })
-    }
-
-    private val gattCallback = object : BluetoothGattCallback() {
-        @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-        override fun onConnectionStateChange(gatt: BluetoothGatt, estado: Int, nuevo: Int) {
-            if (nuevo == BluetoothProfile.STATE_CONNECTED) gatt.discoverServices() else gatt.close()
-        }
-        @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-        override fun onServicesDiscovered(gatt: BluetoothGatt, estado: Int) {
-            val c = gatt.getService(SERVICIO_PESO)?.getCharacteristic(CARACTERISTICA_PESO) ?: return gatt.close()
-            gatt.readCharacteristic(c)
-        }
-        @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-        override fun onCharacteristicRead(gatt: BluetoothGatt, c: BluetoothGattCharacteristic, valor: ByteArray, estado: Int) {
-            // Weight Measurement: byte 0 = banderas, bytes 1-2 = peso en unidades de 0.005 kg (little-endian).
-            val crudo = (valor[1].toInt() and 0xFF) or ((valor[2].toInt() and 0xFF) shl 8)
-            Log.i("Bascula", "peso ${crudo * 0.005} kg")
-            gatt.close() // libera la conexión
-        }
-    }
-}
-```
-
-```bash
-./gradlew installDebug
-# en otro teléfono, nRF Connect > Advertiser: anuncia el servicio 0x181D (Weight Scale)
-adb logcat -s Bascula
-```
-
-```text
-Con un periférico que anuncia el servicio de báscula y una medida de 2500 unidades, Logcat muestra:
-I Bascula: peso 12.5 kg
-```
-
-> **Trampa común:** La sobrecarga `onCharacteristicRead(gatt, characteristic, valor: ByteArray, estado)` fue introducida en Android 13 (API 33). Si tu `minSdk` es menor que 33 y solo implementas esa firma sin la versión anterior (o sin usar una librería como Nordic BLE Library), en dispositivos con Android 12 o inferior nunca se invocará el callback de lectura. Además, añade siempre un *timeout* para llamar a `stopScan` si la báscula no responde.
-
-#### Ejercicio verificable 9
-En `Bascula.onCharacteristicRead`, llegan los bytes `[0x00, 0xC4, 0x09]` (recuerda que `0x09C4` en decimal es `2500`). Verifica paso a paso cómo `val crudo = (valor[1].toInt() and 0xFF) or ((valor[2].toInt() and 0xFF) shl 8)` obtiene `12.5 kg`, y explica qué ocurriría si olvidaras aplicar `and 0xFF` sobre `valor[1]` (`0xC4`, que en `Byte` con signo de Kotlin es `-60`).
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Con `and 0xFF`, `valor[1]` (`0xC4`) se convierte en `196` sin signo y `valor[2]` (`0x09`) desplazado 8 bits a la izquierda (`shl 8`) vale `9 * 256 = 2304`. Al combinarlos con `or`, `196 | 2304 = 2500`, y `2500 * 0.005 = 12.5 kg`. Si omitieras `and 0xFF`, `valor[1].toInt()` haría extensión de signo convirtiendo `0xC4` en `-60` (`0xFFFFFFC4`), contaminando todos los bits superiores al hacer `or` y produciendo un peso negativo erróneo.
-
-</details>
-
-**Respuesta esperada:** `0xC4 and 0xFF = 196`, `0x09 shl 8 = 2304`, `196 | 2304 = 2500`, `2500 * 0.005 = 12.5 kg`; sin `and 0xFF`, la extensión de signo de Kotlin convierte `0xC4` en `-60` y corrompe el resultado con un peso negativo.
-
-</details>
-
-#### Integración final de la app del repartidor
-
-Conecta las piezas del módulo en un flujo end-to-end verificable en emulador o dispositivo físico:
-
-1. Al entrar en la geocerca de la parada (`GeofencingEvent`), inicia el `ForegroundService` de entrega y habilita la captura con CameraX + lectura de código de barras ML Kit.
-2. Comparte el comprobante generado a través de `FileProvider` (`content://`) sin exponer rutas `file://`, y lee el peso desde el periférico BLE simulado.
-3. Valida compilación y pruebas instrumentadas de permisos y servicios:
-
-```bash
-./gradlew :app:lintDebug :app:testDebugUnitTest
-```
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Feature Compose probada con árbol semántico y animaciones accesibles* en `~/labs/android/m14`. En el [Módulo 15: Producción Android](/curso/android/15) tomarás exactamente esta base para construir **Android en producción — seguridad, sincronización y calidad**.

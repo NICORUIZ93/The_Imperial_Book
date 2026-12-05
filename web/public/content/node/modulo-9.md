@@ -1,5 +1,7 @@
 # Módulo 9: Observabilidad y manejo de errores en producción
 
+> **De dónde venimos:** En el [Módulo 8: Async avanzado](/curso/node/8) cerraste *Cola de procesamiento en background (envío de emails) con reintentos y backoff*. Ahora abres `~/labs/node/m9` dentro del proyecto **API operativa de entregas** para dar el siguiente paso lógico: **Observabilidad y manejo de errores en producción**.
+
 ## Aprende construyendo
 
 ### Tema 1: Logging estructurado · Intermedio · 45 min
@@ -51,6 +53,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno `src/logger.js` · Estado previo: arrancas limpio en `~/labs/node/m9` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-logging`.
+
 ```bash
 mkdir ejemplo-logging
 cd ejemplo-logging
@@ -182,6 +187,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno terminal en `~/labs/node/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/node/m9` · Ejecución: `mkdir ejemplo-correlation-id`.
+
 ```bash
 mkdir ejemplo-correlation-id
 cd ejemplo-correlation-id
@@ -311,6 +319,9 @@ flowchart TB
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno terminal en `~/labs/node/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/node/m9` · Ejecución: `mkdir ejemplo-contratos-api`.
+
 ```bash
 mkdir ejemplo-contratos-api
 cd ejemplo-contratos-api
@@ -429,6 +440,9 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno terminal en `~/labs/node/m9` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/node/m9` · Ejecución: `mkdir ejemplo-shutdown`.
+
 ```bash
 mkdir ejemplo-shutdown
 cd ejemplo-shutdown
@@ -592,6 +606,9 @@ sequenceDiagram
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno `contexto.mjs` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/node/m9` · Ejecución: `cd academia-labs/node/contexto`.
+
+
 ```js
 import { AsyncLocalStorage } from 'node:async_hooks';
 import diagnostics_channel from 'node:diagnostics_channel';
@@ -714,6 +731,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **API operativa de entregas** · Carpeta `~/labs/node/m9` · Archivo/entorno `telemetry.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/node/m9` · Ejecución: `mkdir ejemplo-observabilidad`.
+
 ```bash
 mkdir ejemplo-observabilidad
 cd ejemplo-observabilidad
@@ -855,3 +875,5 @@ Usar `req.route?.path` agrupa ambas peticiones bajo la misma etiqueta `route="/p
 **Respuesta esperada:** `req.route?.path` mantiene la cardinalidad acotada agrupando todas las llamadas bajo `route="/paquetes/:id"`, por lo que `/metrics` incrementa el mismo contador a `2` en vez de crear series distintas por cada ID.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *API con logging estructurado, correlation ID y apagado controlado (graceful shutdown)* en `~/labs/node/m9`. En el [Módulo 10: Seguridad](/curso/node/10) tomarás exactamente esta base para construir **Seguridad en Node**.

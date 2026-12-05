@@ -1,43 +1,72 @@
-# Módulo 12: Android en producción — seguridad, sincronización y calidad
+# Módulo 12: Build profesional — variantes, módulos, optimización y CI
 
-Una app móvil se ejecuta en un dispositivo que puede perderse, restaurarse, quedarse días sin red o recibir intents de otras aplicaciones. El APK puede inspeccionarse y la versión instalada puede permanecer meses. Este módulo endurece el proyecto final considerando esas condiciones en lugar de asumir un dispositivo confiable y siempre conectado.
+> **De dónde venimos:** En el [Módulo 11: Performance y UX](/curso/android/11) cerraste *Auditoría de performance de una pantalla con el Layout Inspector y al menos una mejora aplicada*. Ahora abres `~/labs/android/m12` dentro del proyecto **Aplicación del repartidor Android** para dar el siguiente paso lógico: **Build profesional — variantes, módulos, optimización y CI**.
 
 ## Aprende construyendo
 
-### Tema 1: El sistema operativo conecta tu app con entradas externas · Avanzado · 45 min
+Aquí el proyecto deja de ser una sola configuración local y se convierte en un producto
+reproducible. Cada decisión se prueba con Gradle; no se considera profesional una build
+que depende de archivos secretos o pasos manuales en el portátil del autor.
+
+
+### Tema 1: Gradle, version catalogs y resolución de dependencias · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- validar estructuralmente un deep link entrante (scheme, host, path y segmentos) antes de navegar o leer datos;
-- exigir comprobación explícita de autenticación y autorización de sesión sobre el recurso solicitado;
-- explicar por qué cualquier `Intent` o URI recibido desde otra app es entrada externa no confiable.
+- Centralizar versiones, librerías y *bundles* en `gradle/libs.versions.toml` para todo un proyecto multi-módulo.
+- Leer el grafo de dependencias por variante y diagnosticar conflictos de versiones con `:app:dependencies` y `:app:dependencyInsight`.
+- Distinguir cuándo usar `implementation`, `api`, BOMs y *constraints* para controlar el acoplamiento y la reproducibilidad del build.
 
-> **Problema real:** Una app exporta una `Activity` con un `intent-filter` para `https://tasks.example.com/tasks/{id}`, asume que solo su propia web la invocará y ejecuta un borrado o muestra datos privados sin verificar el `host` ni si el usuario autenticado tiene permiso sobre ese `id`. Cualquier app instalada puede disparar ese `Intent` con un ID manipulado.
+> **Problema real:** Dos módulos del proyecto declaran versiones distintas de `kotlinx-coroutines-core` en sus archivos `build.gradle.kts` y una librería transitiva eleva silenciosamente OkHttp a una versión incompatible. La app compila, pero en producción lanza `NoSuchMethodError` en una pantalla poco visitada.
 
-> **Modelo mental:** Todo componente exportado (`Activity`, `Receiver`, `Service`, `Provider`) es un puerto público en la frontera de tu app: el sistema operativo solo entrega el sobre (`Intent`), pero tu código es la aduana que verifica origen, formato y permisos de sesión antes de abrir la puerta.
+> **Modelo mental:** Gradle resuelve un grafo dirigido de dependencias por cada configuración (`debugRuntimeClasspath`, `releaseCompileClasspath`) aplicando por defecto la versión más alta solicitada. El *Version Catalog* (`libs.versions.toml`) es la única fuente de verdad de coordenadas; `dependencyInsight` es el microscopio que te muestra exactamente quién pidió cada versión y por qué ganó.
+
+#### LA ANALOGÍA
+Gradle construye un grafo de tareas y otro de dependencias por variante. Una dependencia
+`implementation` no expone su API a consumidores; `api` sí y aumenta acoplamiento. BOM
+alinea una familia compatible. Constraints expresan límites; dependency locking fija lo
+resuelto. Plugins modifican el modelo antes de ejecutar tareas. Si dos módulos piden
+versiones distintas, Gradle elige la mayor por defecto; `failOnVersionConflict()`
+convierte esa divergencia en error, y una constraint puede fijar un límite explícito.
+El catálogo no valida compatibilidad binaria: eso se comprueba con las notas de
+versión y con las pruebas. **Analogía:** el catálogo
+es la lista de compras, el grafo muestra proveedores indirectos y el lockfile conserva
+exactamente el lote aprobado.
+
+```mermaid
+flowchart LR
+    A[:app] --> L[kotlinx-coroutines-core]
+    B[:feature:entregas] --> L
+    L --> V{Versión resuelta}
+    V -->|mayor solicitada| S[1.10.2]
+    V -->|constraint| C[Límite explícito]
+```
+
+#### CÓMO FUNCIONA
+Al definir `[versions]`, `[libraries]` y `[bundles]` en `gradle/libs.versions.toml`, Gradle genera accesores tipados (`libs.kotlinx.coroutines.core`) compartidos por todos los subproyectos. Cuando ejecutas `dependencyInsight`, Gradle recorre el grafo resuelto para `debugRuntimeClasspath` e imprime qué dependencias directas o transitivas solicitaron el artefacto y si hubo resolución por conflicto o *constraint*.
 
 #### Glosario del tema
 
-**Deep link**
-- **Definición técnica:** URI (`https://...` o esquema personalizado) declarada en un `intent-filter` que permite al sistema enrutar un `Intent` hacia una pantalla concreta de la app.
-- **En palabras sencillas:** Un enlace que abre directamente una vista interna de tu app en lugar de la pantalla principal.
-- **Ejemplo:** `https://tasks.example.com/tasks/42` procesado por `parseTaskLink(uri, sesionPuedeLeer)`.
-- **Error típico:** Confiar solo en `uri.lastPathSegment` sin validar `scheme`, `host` ni la estructura exacta de `pathSegments`.
+- **Version Catalog (`gradle/libs.versions.toml`)**
+  - **Definición técnica:** Archivo TOML estándar de Gradle que centraliza versiones, librerías, *bundles* y plugins con accesores tipados compartidos en todo el build.
+  - **En palabras sencillas:** El catálogo central de librerías para no repetir números de versión repartidos en diez archivos distintos.
+  - **Ejemplo:** `kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }`.
+  - **Error típico:** Mantener cadenas literales (`"org.jetbrains.kotlinx:...:1.8.0"`) en un submódulo mientras el resto usa `libs.*`, provocando divergencias ocultas.
 
-**Componente exportado (`android:exported`)**
-- **Definición técnica:** Atributo del `AndroidManifest.xml` que indica si otras aplicaciones o el sistema pueden iniciar o interactuar con ese componente.
-- **En palabras sencillas:** El interruptor que decide si una pantalla o servicio queda accesible desde fuera de tu propia aplicación.
-- **Ejemplo:** Una `Activity` con `<intent-filter>` de navegador debe definir `android:exported="true"`, por lo que exige validación defensiva de su `Intent`.
-- **Error típico:** Dejar componentes internos exportados o asumir que `exported="true"` solo acepta tráfico de App Links verificados sin comprobarlo en código.
+- **`implementation` vs `api`**
+  - **Definición técnica:** Configuraciones de dependencia de Gradle: `implementation` oculta la librería del classpath de compilación de los módulos consumidores, mientras `api` la expone transitivamente.
+  - **En palabras sencillas:** `implementation` es un detalle interno de tu módulo; `api` forma parte de su contrato público.
+  - **Ejemplo:** Usar `implementation(libs.kotlinx.coroutines.core)` en `:feature:entregas` para que cambios internos no fuercen a recompilar `:app`.
+  - **Error típico:** Usar `api` por defecto en todas las dependencias, destruyendo la compilación incremental y filtrando detalles internos a todo el proyecto.
 
-**Entrada no confiable**
-- **Definición técnica:** Cualquier dato proveniente de extras de `Intent`, URIs externos, portapapeles o parámetros web que un atacante local puede forjar antes de entregarlo a tu proceso.
-- **En palabras sencillas:** Datos que llegan de afuera de tu app y que pueden venir alterados aunque parezcan normales.
-- **Ejemplo:** Un extra `isAdmin = true` o un `taskId` perteneciente a otra cuenta inyectado mediante `adb shell am start` o una app maliciosa.
-- **Error típico:** Ejecutar acciones destructivas o cambios de estado inmediatamente al recibir el `Intent` sin confirmación del usuario ni autorización en servidor/sesión.
+- **BOM (*Bill of Materials*)**
+  - **Definición técnica:** Artefacto POM importado con `platform(...)` que define un conjunto coherente de versiones probadas entre sí para una familia de librerías (como Compose o Firebase).
+  - **En palabras sencillas:** Una lista oficial de versiones compatibles para no tener que adivinar qué versión de cada librería encaja con otra.
+  - **Ejemplo:** `implementation(platform(libs.androidx.compose.bom))` seguido de artefactos sin versión explícita.
+  - **Error típico:** Fijar manualmente una versión suelta de una librería del grupo sobrescribiendo el BOM y rompiendo la compatibilidad binaria.
 
 </details>
 
@@ -45,99 +74,104 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```
-┌── otra app/web ──▶ intent/deep link ──▶ componente exportado ──┐
-└──────────┬───────────────────────────────────────┘
-           │
-           ▼
-     validar FORMA (scheme, host, path)
-           │
-           ▼
-     autenticar/autorizar (¿esta sesión puede leer ESTE recurso?)
-           │
-           ▼
-     confirmar efecto (nunca acción destructiva directa)
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m12` · Archivo/entorno `gradle/libs.versions.toml` · Estado previo: arrancas limpio en `~/labs/android/m12` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :app:dependencies --configuration debugRuntimeClasspath`.
+
+
+```toml
+[versions]
+coroutines = "1.10.2"
+
+[libraries]
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+
+[bundles]
+coroutines = ["kotlinx-coroutines-core"]
 ```
 
 ```bash
-# compila con Gradle el archivo Kotlin generado a continuación
 test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app/src/main/kotlin/com/academia/android
+./gradlew :app:dependencies --configuration debugRuntimeClasspath
+./gradlew :app:dependencyInsight --dependency kotlinx-coroutines-core --configuration debugRuntimeClasspath
+./gradlew :app:test
 ```
 
-Crea el archivo `app/src/main/kotlin/com/academia/android/ValidacionDeepLink.kt`:
-
-```kotlin
-package com.academia.android
-
-import android.net.Uri
-
-class SesionInvalidaException(mensaje: String) : Exception(mensaje)
-
-fun parseTaskLink(uri: Uri, sesionPuedeLeer: (String) -> Boolean): String {
-    require(uri.scheme == "https") { "scheme inválido: ${uri.scheme}" }
-    require(uri.host == "tasks.example.com") { "host inválido: ${uri.host}" }
-    require(uri.pathSegments.size == 2 && uri.pathSegments.first() == "tasks") { "path inválido" }
-    val id = uri.pathSegments.last()
-    if (!sesionPuedeLeer(id)) throw SesionInvalidaException("sesión no autorizada para leer $id")
-    return id
-}
-```
-
-```bash
-./gradlew :app:compileDebugKotlin
-```
-
-> **Trampa común:** Validar únicamente `uri.path?.startsWith("/tasks")` permite que rutas como `/tasks/42/delete` o esquemas `http://` sin cifrar pasen el filtro, o que `intent.getStringExtra(...)` sobreescriba parámetros si no se valida la sesión antes de actuar.
+> **Trampa común:** Usar versiones dinámicas (`1.10.+`) en `libs.versions.toml` rompe la reproducibilidad del build: el mismo commit puede compilar hoy y fallar mañana en CI cuando se publique una versión menor nueva. Declara siempre versiones fijas exactas y combina con *dependency locking* cuando necesites auditoría estricta.
 
 #### Ejercicio verificable 1
-Avanzado. Si `parseTaskLink` recibe `Uri.parse("http://tasks.example.com/tasks/42")` con una sesión autorizada, ¿qué comprobación detiene el flujo y qué excepción lanza?
+Si `:app` solicita `kotlinx-coroutines-core:1.9.0` y `:feature:entregas` solicita `kotlinx-coroutines-core:1.10.2`, ¿qué versión resuelve Gradle por defecto en `debugRuntimeClasspath` y qué comando exacto te permite ver ambos orígenes del conflicto? ¿Cómo haces que Gradle falle explícitamente en lugar de elegir en silencio?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-La primera línea de validación `require(uri.scheme == "https")` falla porque el esquema recibido es `"http"` y no `"https"`. En Kotlin, `require(...)` lanza `IllegalArgumentException` con el mensaje `"scheme inválido: http"` antes de consultar la sesión.
+Por defecto Gradle aplica resolución de conflictos hacia la versión más reciente, seleccionando `1.10.2`. El comando `./gradlew :app:dependencyInsight --dependency kotlinx-coroutines-core --configuration debugRuntimeClasspath` muestra la razón exacta y qué módulos pidieron `1.9.0` vs `1.10.2`. Para convertir cualquier conflicto en error de build se configura `resolutionStrategy.failOnVersionConflict()`.
 
 </details>
 
-**Respuesta esperada:** La comprobación de `uri.scheme == "https"`, lanzando `IllegalArgumentException`
+**Respuesta esperada:** Resuelve `1.10.2` por defecto; se inspecciona con `./gradlew :app:dependencyInsight --dependency kotlinx-coroutines-core --configuration debugRuntimeClasspath` y se fuerza error con `failOnVersionConflict()`.
 
 </details>
 
-### Tema 2: Proteger datos exige conocer copias y ciclo de vida · Avanzado · 45 min
+### Tema 2: Build types, product flavors y configuración segura · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- generar y usar claves no exportables dentro de `AndroidKeyStore` con cifrado autenticado AES-GCM (AEAD);
-- distinguir qué superficies del dispositivo conservan copias adicionales de un dato sensible fuera de la base de datos cifrada;
-- aplicar controles complementarios sobre backups, logs, notificaciones y portapapeles.
+- Combinar `buildTypes` (`debug`/`release`) y `productFlavors` (`demo`/`prod`) para generar variantes instalables en paralelo con `applicationIdSuffix` y `BuildConfig`.
+- Explicar las reglas de prioridad al fusionar manifiestos, recursos y código entre `main`, flavor y build type.
+- Separar valores de configuración no sensibles (`API_URL`) de secretos reales de firma que deben inyectarse desde variables de entorno en CI.
 
-> **Problema real:** Un equipo cifra los tokens en Room o SharedPreferences, pero deja `android:allowBackup="true"`, imprime el objeto completo en `Log.d` durante un crash o muestra el código de verificación completo en una notificación visible en la pantalla bloqueada. El dato queda expuesto aunque el archivo local esté cifrado.
+> **Problema real:** Un desarrollador cambia a mano la URL del backend de staging a producción antes de compilar un release, olvida revertirla y termina enviando pruebas de QA contra la base de datos de clientes reales; además, sobrescribe la app de producción en su teléfono porque la versión `demo` comparte el mismo `applicationId`.
 
-> **Modelo mental:** Cifrar el almacenamiento es cerrar la caja fuerte; controlar backups, logs, capturas recientes, notificaciones y portapapeles es asegurarte de no dejar fotocopias de la clave encima de la mesa.
+> **Modelo mental:** Una variante de build es el producto cartesiano `flavor × buildType` (por ejemplo, `demoDebug`, `prodRelease`). Cada capa superpone recursos y configuración sobre `main` (con precedencia del build type sobre el flavor). Todo lo que entra en `BuildConfig` o recursos termina en texto legible dentro del APK/AAB, por lo que jamás debe contener secretos privados.
+
+#### LA ANALOGÍA
+Build type expresa depuración/optimización; flavor expresa dimensión de producto o
+entorno. La variante fusiona manifest, recursos y código con prioridades; el source set
+de la variante se superpone a `main` y el build type tiene prioridad sobre el flavor.
+`BuildConfig`
+sirve para valores no secretos; todo incluido en el artefacto puede extraerse.
+`manifestPlaceholders` sustituye valores por variante sin duplicar el manifest, y
+`signingConfigs` lee rutas y claves desde variables de entorno;
+`./gradlew :app:signingReport` confirma qué configuración se aplicó sin imprimir
+secretos. Credenciales
+de firma viven fuera del repositorio y CI las inyecta. **Analogía:** una misma fábrica
+combina mercado y acabado, pero nunca imprime la llave de la bodega sobre el producto.
+
+```mermaid
+flowchart TD
+    M[main] --> D1[demo]
+    M --> P1[prod]
+    D1 --> DD[demoDebug]
+    D1 --> DR[demoRelease]
+    P1 --> PD[prodDebug]
+    P1 --> PR[prodRelease]
+```
+
+#### CÓMO FUNCIONA
+Al declarar `flavorDimensions += "entorno"` con `demo` y `prod`, Android Gradle Plugin genera automáticamente cuatro variantes (`demoDebug`, `demoRelease`, `prodDebug`, `prodRelease`), sus tareas `assemble*` y un campo `BuildConfig.API_URL` específico para cada entorno. Añadir `applicationIdSuffix = ".demo"` permite instalar la app `demo` junto a `prod` en el mismo dispositivo sin colisión de paquetes.
 
 #### Glosario del tema
 
-**AndroidKeyStore**
-- **Definición técnica:** Contenedor criptográfico del sistema respaldado por hardware (TEE/StrongBox cuando está disponible) que almacena material de claves sin permitir su exportación al espacio de memoria de la app.
-- **En palabras sencillas:** Una bóveda del sistema donde la clave se crea y se usa dentro del chip de seguridad sin que tu código pueda leer sus bytes.
-- **Ejemplo:** `KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")` con alias `"local_sensitive_v1"`.
-- **Error típico:** Guardar una clave AES generada en disco junto al dato cifrado o codificarla como constante en Kotlin.
+- **Variante de build (*Build Variant*)**
+  - **Definición técnica:** Combinación resultante de cruzar cada `productFlavor` de cada dimensión con cada `buildType`, generando tareas Gradle y árboles de *source sets* propios.
+  - **En palabras sencillas:** Cada versión final concreta que Gradle puede construir, como `demoDebug` o `prodRelease`.
+  - **Ejemplo:** `./gradlew :app:assembleDemoDebug :app:assembleProdRelease`.
+  - **Error típico:** Crear demasiadas dimensiones de flavors innecesarias, multiplicando exponencialmente el tiempo de configuración y las variantes que CI debe probar.
 
-**Cifrado autenticado (AEAD / AES-GCM)**
-- **Definición técnica:** Modo de cifrado que proporciona simultáneamente confidencialidad e integridad mediante una etiqueta de autenticación (tag) y un vector de inicialización (IV) único por operación.
-- **En palabras sencillas:** Cifrado que no solo oculta el contenido, sino que detecta si alguien manipuló un solo bit del texto cifrado.
-- **Ejemplo:** Configurar `BLOCK_MODE_GCM` y `ENCRYPTION_PADDING_NONE` en `KeyGenParameterSpec.Builder`.
-- **Error típico:** Reutilizar el mismo IV/nonce con la misma clave AES-GCM o usar AES-ECB, que filtra patrones del texto original.
+- **`applicationIdSuffix`**
+  - **Definición técnica:** Sufijo anexado al `applicationId` base en un `productFlavor` o `buildType` para producir un identificador de paquete distinto ante Android y Google Play.
+  - **En palabras sencillas:** Un apellido en el ID de la app para poder tener instaladas la versión demo y la real al mismo tiempo en el teléfono.
+  - **Ejemplo:** `applicationIdSuffix = ".demo"` genera `com.rutaflow.repartidor.demo`.
+  - **Error típico:** Olvidar usar `${applicationId}` en las `android:authorities` de un `FileProvider` o `ContentProvider`, causando `INSTALL_FAILED_CONFLICTING_PROVIDER` al intentar instalar ambas variantes juntas.
 
-**Superficie de copias residuales**
-- **Definición técnica:** Conjunto de canales del SO donde persisten copias en claro de datos procesados por la UI o capa de red (Auto Backup, Logcat, crashlytics, notificaciones, `FLAG_SECURE`, clipboard).
-- **En palabras sencillas:** Todos los lugares secundarios donde Android guarda o muestra un dato aunque tu base de datos esté cifrada.
-- **Ejemplo:** Desactivar backup de archivos sensibles en `data_extraction_rules.xml` y omitir tokens en excepciones enviadas a crash reporting.
-- **Error típico:** Asumir que usar Keystore protege automáticamente textos mostrados en notificaciones o registrados en `Log`.
+- **`BuildConfig` vs secretos**
+  - **Definición técnica:** Clase Kotlin/Java generada por AGP con constantes en tiempo de compilación definidas mediante `buildConfigField`; su contenido queda embebido en el bytecode DEX del artefacto.
+  - **En palabras sencillas:** Constantes de configuración por entorno que cualquiera puede leer si descompila la app.
+  - **Ejemplo:** `buildConfigField("String", "API_URL", "\"https://demo.invalid\"")`.
+  - **Error típico:** Guardar llaves privadas de APIs pagas, contraseñas de base de datos o claves de firma dentro de `buildConfigField` creyendo que R8 las oculta.
 
 </details>
 
@@ -145,328 +179,92 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
-```
-┌── dato sensible ──▶ ¿necesario guardarlo? ──▶ storage privado ──▶ cifrado (Keystore) ┐
-└──────────────────────────────────────────────────────────────┘
-                         copias adicionales que el cifrado de Room NO alcanza:
-                         backup | logs | crash reports | notificación | clipboard
-```
 
-```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app/src/main/kotlin/com/academia/android
-```
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m12` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/android/m12` · Ejecución: `./gradlew :app:assembleDemoDebug :app:assembleProdRelease`.
 
-Crea el archivo `app/src/main/kotlin/com/academia/android/CifradoSensible.kt`:
 
 ```kotlin
-package com.academia.android
-
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
-import javax.crypto.KeyGenerator
-
-fun generarClaveEnKeystore() {
-    val generador = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-    generador.init(
-        KeyGenParameterSpec.Builder(
-            "local_sensitive_v1",
-            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-        )
-            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-            .build(),
-    )
-    generador.generateKey() // material de clave NO exportable, vive dentro del Keystore
+android {
+    flavorDimensions += "entorno"
+    productFlavors {
+        create("demo") { dimension = "entorno"; applicationIdSuffix = ".demo"; buildConfigField("String", "API_URL", "\"https://demo.invalid\"") }
+        create("prod") { dimension = "entorno"; buildConfigField("String", "API_URL", "\"https://api.invalid\"") }
+    }
+    buildFeatures { buildConfig = true }
 }
 ```
 
 ```bash
-./gradlew :app:compileDebugKotlin
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+./gradlew :app:assembleDemoDebug :app:assembleProdRelease
+./gradlew :app:processDemoDebugMainManifest
+./gradlew :app:test
 ```
 
-> **Trampa común:** Reutilizar la clave de `AndroidKeyStore` en modo `BLOCK_MODE_GCM` especificando un IV fijo (`setRandomizedEncryptionRequired(false)` con IV constante) rompe por completo la confidencialidad y autenticidad de AES-GCM en cuanto cifras dos mensajes distintos.
+> **Trampa común:** Olvidar habilitar `buildFeatures { buildConfig = true }` en versiones recientes de Android Gradle Plugin (AGP 8+) hace que `buildConfigField(...)` falle la sincronización de Gradle, ya que la generación de `BuildConfig` viene desactivada por defecto para acelerar compilaciones.
 
 #### Ejercicio verificable 2
-Avanzado. En `generarClaveEnKeystore()`, ¿qué propiedad garantiza que el material de la clave AES-GCM nunca pueda extraerse del dispositivo ni leerse como `ByteArray` desde tu código Kotlin?
+Con la configuración de `demo` y `prod` anterior, ¿cuántas variantes totales se generan al combinarse con `debug` y `release`? Si necesitas instalar `demoDebug` y `prodRelease` simultáneamente en el mismo dispositivo y tu app tiene un `FileProvider`, ¿por qué es crítico usar `android:authorities="${applicationId}.archivos"` en el manifiesto?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-El proveedor `"AndroidKeyStore"` pasado a `KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")` crea y resguarda la clave dentro del almacén seguro del sistema (y en hardware TEE/StrongBox cuando el dispositivo lo soporta), exponiendo solo un manejador (`SecretKey`) cuyo `encoded` es `null`.
+Se generan **4 variantes**: `demoDebug`, `demoRelease`, `prodDebug` y `prodRelease`. Android exige que las `authorities` de todos los `ContentProvider` instalados en un dispositivo sean globalmente únicas. Al usar `${applicationId}.archivos`, `demoDebug` recibe `<paquete>.demo.archivos` y `prodRelease` recibe `<paquete>.archivos`, evitando el error de instalación `INSTALL_FAILED_CONFLICTING_PROVIDER`.
 
 </details>
 
-**Respuesta esperada:** El uso del proveedor `"AndroidKeyStore"` al generar la clave
+**Respuesta esperada:** Se generan 4 variantes (`demoDebug`, `demoRelease`, `prodDebug`, `prodRelease`); `${applicationId}.archivos` evita colisión de `authorities` del `FileProvider` al instalar ambas apps en el mismo dispositivo.
 
 </details>
 
-### Tema 3: Offline-first necesita un protocolo de cambios · Avanzado · 45 min
+### Tema 3: Modularización, convenciones y fronteras de arquitectura · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al finalizar este tema podrás:
-- diseñar un patrón outbox atómico en Room donde el estado local y la mutación pendiente se escriben en la misma transacción;
-- asignar un `operationId` único por intención de usuario para garantizar idempotencia en reintentos de red;
-- definir políticas explícitas ante conflictos `409` apoyadas en `baseVersion` en lugar de sobrescribir ciegamente con "last-write-wins".
+- Separar un proyecto Android en módulos `:app`, `:feature:*`, `:core:model`, `:core:ui` y `:core:data` respetando fronteras unidireccionales sin ciclos.
+- Reutilizar configuración de Gradle entre módulos mediante *convention plugins* (como `rutaflow.android.feature`) en `build-logic`.
+- Verificar la estructura modular y el paralelismo del build con `./gradlew projects` y Gradle Build Scans (`--scan`).
 
-> **Problema real:** Un repartidor renombra o cierra una tarea en un sótano sin cobertura. Si la app solo envía la petición HTTP al recuperar red sin `operationId` ni `baseVersion`, un reintento de WorkManager puede duplicar efectos o pisar silenciosamente una actualización hecha por otro operador desde el panel web.
+> **Problema real:** Un proyecto monolítico en `:app` con 150 pantallas tarda varios minutos en compilar tras cambiar una sola línea en una pantalla de detalle, y cualquier feature importa clases internas de otras features creando un enredo circular imposible de asignar a equipos paralelos.
 
-> **Modelo mental:** En offline-first la UI nunca habla directamente con la red: escribe su intención en un libro mayor local (`Room` + tabla `outbox` en una única `@Transaction`), y un mensajero en segundo plano (`WorkManager`) drena la cola con recibos idempotentes hasta que el servidor confirma o reporta conflicto.
-
-#### Glosario del tema
-
-**Patrón Outbox**
-- **Definición técnica:** Estrategia de persistencia en la que la actualización del modelo local y el registro de la operación pendiente de sincronizar se ejecutan dentro de una misma transacción ACID.
-- **En palabras sencillas:** Anotar el cambio en tu libreta y dejar la carta en la bandeja de salida en un solo paso indivisible para no perder ni duplicar trabajo si la app se cierra.
-- **Ejemplo:** Guardar el nuevo título de la tarea y la fila `PendingMutation` bajo `@Transaction` en Room antes de encolar `WorkManager`.
-- **Error típico:** Guardar en Room primero y escribir la cola outbox después (o solo en memoria), perdiendo la sincronización si el proceso muere entre ambos pasos.
-
-**Idempotencia por `operationId`**
-- **Definición técnica:** Propiedad de un endpoint que recibe un identificador único generado por el cliente (`UUID`) y garantiza que repetir exactamente la misma petición produce el mismo efecto una sola vez.
-- **En palabras sencillas:** Poner un número de folio único a cada envío para que, si el servidor lo recibe dos veces por mala señal, no ejecute la acción por duplicado.
-- **Ejemplo:** `PendingMutation(operationId = UUID.randomUUID().toString(), ...)` enviado en el cuerpo o cabecera de reintento.
-- **Error típico:** Generar un nuevo `UUID` en cada reintento del worker en vez de persistirlo junto a la mutación original.
-
-**Resolución explícita de conflictos (`baseVersion`)**
-- **Definición técnica:** Control de concurrencia optimista que compara la versión sobre la que el cliente editó (`baseVersion`) contra la versión actual en servidor, devolviendo `409 Conflict` si divergieron.
-- **En palabras sencillas:** Avisar al servidor "yo edité sobre la versión 3"; si alguien ya publicó la versión 4, el servidor frena el choque en vez de borrar el trabajo ajeno.
-- **Ejemplo:** Responder a un HTTP `409` marcando el registro local en estado de conflicto visible para que el usuario elija conservar o descartar.
-- **Error típico:** Aplicar "last-write-wins" por marca de tiempo del teléfono, cuyo reloj puede estar desfasado respecto al servidor.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```
-┌── UI ──▶ Room (fuente local) + outbox op-42 (UNA transacción) ─┐
-└──────────┬───────────────────────────────────────┘
-           │ WorkManager drena al volver la red
-           ▼
-┌── API (idempotente por operation ID) ──────────────────────┐
-│  accepted + version   O   409 conflict + version actual        │
-└──────────┬───────────────────────────────────────┘
-           ▼
-     Room TX: aplicar y limpiar outbox   O   marcar conflicto visible a la UI
-```
-
-```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app/src/main/kotlin/com/academia/android
-```
-
-Crea el archivo `app/src/main/kotlin/com/academia/android/OutboxOffline.kt`:
-
-```kotlin
-package com.academia.android
-
-import java.util.UUID
-
-data class PendingMutation(
-    val operationId: String,
-    val entityId: String,
-    val baseVersion: Long,
-    val kind: String,
-    val payload: String,
-)
-
-class OutboxRepository {
-    // en Room real: @Transaction — ambas escrituras en la MISMA transacción
-    fun renameOffline(taskId: String, title: String, baseVersion: Long): PendingMutation {
-        val mutacion = PendingMutation(
-            operationId = UUID.randomUUID().toString(),
-            entityId = taskId,
-            baseVersion = baseVersion,
-            kind = "rename",
-            payload = title,
-        )
-        return mutacion
-    }
-}
-```
-
-```bash
-./gradlew :app:compileDebugKotlin
-```
-
-> **Trampa común:** Generar `UUID.randomUUID()` dentro del worker de red al momento de reintentar en lugar de persistirlo en la tabla `outbox` al ocurrir la acción del usuario anula por completo la idempotencia: cada reintento parecerá una operación nueva.
-
-#### Ejercicio verificable 3
-Avanzado. ¿Por qué `PendingMutation` incluye tanto `operationId` como `baseVersion` cuando la app trabaja offline?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-`operationId` permite al backend deduplicar reintentos de red de una misma intención del usuario (idempotencia), mientras que `baseVersion` permite detectar mediante concurrencia optimista (por ejemplo HTTP `409`) si otro cliente modificó la entidad en el servidor mientras el dispositivo estuvo sin conexión.
-
-</details>
-
-**Respuesta esperada:** `operationId` garantiza idempotencia en reintentos y `baseVersion` detecta conflictos de concurrencia
-
-</details>
-
-### Tema 4: La calidad se opera por dispositivo y versión · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- detectar operaciones de I/O o cálculo pesado en el hilo principal que provocan ANR y moverlas con `withContext(io)`;
-- inyectar el `CoroutineDispatcher` en repositorios para probar comportamiento determinista en tests unitarios;
-- estructurar un rollout gradual con gates automáticos y monitoreo de Android Vitals por versión y dispositivo.
-
-> **Problema real:** Un repositorio lee archivos de configuración o JSON desde el hilo principal durante el arranque; en equipos de gama baja supera los 5 segundos y dispara un ANR en Android Vitals. Además, al publicar directamente al 100 % de usuarios sin staged rollout, una regresión en un modelo específico afecta a toda la base instalada antes de poder detenerla.
-
-> **Modelo mental:** La calidad en producción es un circuito cerrado: pruebas locales y main-safety previenen el fallo antes de compilar; el despliegue escalonado (`5% -> 20% -> 100%`) limita el radio de explosión mientras Android Vitals confirma que la versión es sana por familia de dispositivos.
-
-#### Glosario del tema
-
-**ANR (Application Not Responding)**
-- **Definición técnica:** Diálogo y evento de telemetría generado por el sistema cuando el hilo principal (`main`) permanece bloqueado sin procesar eventos de entrada durante más de 5 segundos (o un `BroadcastReceiver` tarda demasiado en `onReceive`).
-- **En palabras sencillas:** Cuando la pantalla se congela porque pusiste a trabajar al hilo de interfaz leyendo disco o red de forma síncrona.
-- **Ejemplo:** Invocar `archivo.readText()` directamente en `Main` en vez de envolverlo en `withContext(Dispatchers.IO)`.
-- **Error típico:** Marcar una función con `suspend` creyendo que eso la cambia de hilo automáticamente, sin usar `withContext(...)`.
-
-**Main-safety**
-- **Definición técnica:** Propiedad de una función `suspend` que garantiza que puede llamarse desde `Dispatchers.Main` sin bloquearlo porque ella misma cambia al dispatcher apropiado (`IO` o `Default`).
-- **En palabras sencillas:** Una función asíncrona bien diseñada que se encarga de moverse al hilo secundario correcto sin exigirle al ViewModel que recuerde hacerlo.
-- **Ejemplo:** `suspend fun load(archivo: File) = withContext(io) { archivo.readText() }` con `io` inyectable en el constructor.
-- **Error típico:** Hardcodear `Dispatchers.IO` dentro del método sin permitir inyectarlo en constructor, dificultando los tests con `StandardTestDispatcher`.
-
-**Staged Rollout y Android Vitals**
-- **Definición técnica:** Estrategia de distribución en Google Play que libera una versión a un porcentaje reducido de usuarios mientras se vigilan tasas de crashes, ANRs y fotogramas lentos antes de ampliar el porcentaje.
-- **En palabras sencillas:** Sacar la actualización primero al 5 % de los teléfonos y vigilar las métricas de salud antes de enviarla a todo el mundo.
-- **Ejemplo:** Detener un despliegue al 5 % cuando Android Vitals muestra un pico de ANR en Android 14 y aplicar un hotfix o kill switch.
-- **Error típico:** Liberar directamente al 100 % sin validar R8 (`bundleRelease`) ni observar métricas segmentadas por versión de Android.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-```
-┌── commit ──▶ tests/benchmark ──▶ internal ──▶ staged 5% ──▶ vitals por versión ┐
-└──────────┬───────────────────────────────────────────────┘
-           │
-     ┌─────┴─────┐
-     ▼             ▼
-   sano         regresión
-     │             │
-  ampliar    detener + hotfix/kill switch
-```
-
-```bash
-test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
-mkdir -p app/src/main/kotlin/com/academia/android
-```
-
-Crea el archivo `app/src/main/kotlin/com/academia/android/RepositorioMainSafe.kt`:
-
-```kotlin
-package com.academia.android
-
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.io.File
-
-class FileRepository(
-    private val io: CoroutineDispatcher = Dispatchers.IO
-) {
-    suspend fun load(archivo: File): String = withContext(io) {
-        archivo.readText() // I/O síncrono, pero movido explícitamente FUERA del hilo principal
-    }
-}
-```
-
-```bash
-./gradlew :app:compileDebugKotlin
-```
-
-> **Trampa común:** Asumir que declarar `suspend fun load(...)` evita el ANR por sí solo: una función `suspend` se ejecuta en el hilo del llamador (habitualmente `Dispatchers.Main` desde `viewModelScope`) hasta que explícitamente cambies de contexto con `withContext(io)`.
-
-#### Ejercicio verificable 4
-Avanzado. En `FileRepository`, ¿qué ventaja aporta recibir `private val io: CoroutineDispatcher = Dispatchers.IO` en el constructor en lugar de usar `Dispatchers.IO` directamente dentro de `withContext`?
-
-<details>
-<summary>Ver solución comentada</summary>
-
-Inyectar el `CoroutineDispatcher` por constructor mantiene `Dispatchers.IO` como valor por defecto en producción para garantizar main-safety al ejecutar `archivo.readText()`, pero permite sustituirlo en pruebas unitarias por un `TestDispatcher` (como `StandardTestDispatcher` o `UnconfinedTestDispatcher`) para lograr ejecución determinista sin depender de hilos reales.
-
-</details>
-
-**Respuesta esperada:** Permite inyectar un `TestDispatcher` en pruebas unitarias manteniendo `Dispatchers.IO` por defecto en producción
-
-</details>
-
-#### Privacidad, dispositivos grandes y auditoría de release
-
-1. **Privacidad y pantallas grandes:** adapta la UI con `WindowSizeClass` (Compact/Medium/Expanded), habilita edge-to-edge sin ocultar acciones tras barras del sistema y declara solo los permisos granulares imprescindibles (Photo Picker sin pedir acceso total a galería).
-2. **Verificación antes de subir un `.aab`:** ejecuta las pruebas en emulador compacto y tablet junto con el build con R8 activo:
-
-```bash
-./gradlew testDebugUnitTest connectedDebugAndroidTest bundleRelease
-```
-
-3. **Ampliación recomendada:** agrega un worker de WorkManager con política `ExistingWorkPolicy.KEEP` y backoff exponencial para sincronizar operaciones offline pendientes tras pérdida de conectividad.
-
-### Tema 5: Del dispositivo al diagnóstico: SoC, memoria, límites térmicos y arranque verificado · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al finalizar este tema podrás:
-- capturar evidencias reproducibles de memoria, estado térmico y estado de arranque verificado mediante `adb shell`;
-- documentar contexto de prueba (hora, acción previa y compilación) para comparar dos muestras de diagnóstico;
-- distinguir entre correlación observada en métricas del sistema y causalidad demostrada, así como entre telemetría y garantías de seguridad.
-
-> **Problema real:** Un usuario reporta que la app se vuelve lenta y se cierra tras diez minutos de ruta bajo el sol. Sin capturar memoria (`dumpsys meminfo`), estado térmico (`dumpsys thermalservice`) ni comprobar el estado del dispositivo (`ro.boot.verifiedbootstate`), el equipo intenta optimizar la UI a ciegas sin notar que el SoC entró en estrangulamiento térmico o que hubo fuga de memoria nativa.
-
-> **Modelo mental:** Antes de optimizar o acusar a una pantalla, toma una fotografía clínica del sistema en dos instantes (reposo y carga) registrando memoria, estado térmico y propiedades del arranque; las cifras muestran qué cambió junto a la acción, pero demostrar la causa exige aislar la variable y repetir la prueba.
-
-#### Glosario del tema
-
-**`dumpsys meminfo`**
-- **Definición técnica:** Comando de diagnóstico del servicio de actividad de Android que desglosa el consumo de RAM de un proceso (PSS, Java Heap, Native Heap, gráficos y code).
-- **En palabras sencillas:** La radiografía de cuánta memoria está ocupando exactamente tu app por tipo de recurso en ese instante.
-- **Ejemplo:** `adb shell dumpsys meminfo com.example.restauracion > memoria.txt` antes y después de recorrer un flujo pesado.
-- **Error típico:** Mirar una única cifra aislada de VSS en lugar de comparar el PSS total y las asignaciones retenidas entre dos muestras bajo la misma secuencia de uso.
-
-**`dumpsys thermalservice`**
-- **Definición técnica:** Servicio del sistema que reporta sensores térmicos y el nivel actual de mitigación o estrangulamiento (*throttling*) que el SoC aplica al CPU/GPU.
-- **En palabras sencillas:** El informe que indica si el teléfono está sobrecalentado y reduciendo su propia velocidad para proteger el hardware.
-- **Ejemplo:** Capturar `adb shell dumpsys thermalservice > termico.txt` cuando el rendimiento de scroll cae tras usar cámara y GPS simultáneamente.
-- **Error típico:** Confundir una caída de FPS causada por estrangulamiento térmico del dispositivo con una regresión reciente de código en Compose.
-
-**`ro.boot.verifiedbootstate`**
-- **Definición técnica:** Propiedad de solo lectura del sistema que refleja el resultado de Android Verified Boot al arrancar (por ejemplo `green` en arranque íntegro verificado u `orange` con bootloader desbloqueado).
-- **En palabras sencillas:** La señal del sistema que indica si el arranque del teléfono conserva la firma original de fábrica o fue desbloqueado.
-- **Ejemplo:** `adb shell getprop ro.boot.verifiedbootstate > arranque.txt` para dejar constancia del entorno donde se tomaron las mediciones.
-- **Error típico:** Tratar una propiedad de sistema leída localmente en el dispositivo como prueba infalible de seguridad frente a entornos modificados o rooteados.
+> **Modelo mental:** La modularización impone fronteras físicas en tiempo de compilación: `:app` ensambla el grafo completo, los módulos `:feature:*` son independientes entre sí y solo dependen de contratos estables (`:core:model`, `:core:ui`, interfaces de dominio), nunca directamente entre features ni saltándose capas prohibidas.
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart TD
-    D["Dispositivo de laboratorio"] --> M1["dumpsys meminfo"]
-    D --> M2["dumpsys thermalservice"]
-    D --> M3["getprop ro.boot.verifiedbootstate"]
-    M1 --> F["Tres archivos y README con hora y acción"]
-    M2 --> F
-    M3 --> F
-    F --> C["Comparar dos muestras"]
-    C --> N["Correlación observada, no causalidad demostrada"]
+    APP[:app] --> FEAT[:feature:entregas]
+    FEAT --> MODEL[:core:model]
+    FEAT --> COREUI[:core:ui]
+    DATA[:core:data] --> MODEL
+    FEAT -.->|no permitido| DATA
 ```
 
-1. **Captura en paralelo de tres capas del dispositivo:** Sobre el mismo instante de prueba ejecutas `dumpsys meminfo` (PSS y uso de heap del proceso), `dumpsys thermalservice` (nivel de estrangulamiento térmico del SoC) y `getprop ro.boot.verifiedbootstate` (integridad del arranque) guardando cada salida en un archivo distinto.
-2. **Registro de contexto temporal:** Agrupas los tres volcados junto a un `README` con hora exacta y acción ejecutada (reposo frente a carga) para que las métricas queden ancladas a un escenario reproducible.
-3. **Comparación sin saltar a conclusiones:** Al contrastar dos muestras detectas qué subió junto con la degradación (por ejemplo, temperatura o memoria nativa), pero esa variación refleja correlación observada y exige aislar variables antes de afirmar causalidad.
+1. **Ensamblaje unidireccional desde `:app`:** El módulo `:app` conoce a `:feature:entregas` y a las implementaciones concretas para cablear la navegación e inyección de dependencias, actuando como punto de entrada único.
+2. **Dependencia exclusiva de contratos estables:** `:feature:entregas` solo puede importar `:core:model` y `:core:ui` (nunca otro `:feature:*` ni `:core:data`), lo que evita ciclos y permite recompilar únicamente el módulo modificado cuando cambia una pantalla.
+3. **Frontera verificada por Gradle:** Al prohibir la arista `:feature:entregas -> :core:data`, el compilador impide acoplar la UI a detalles de Room o Retrofit y obliga a comunicarse mediante interfaces estables.
+
+#### Glosario del tema
+
+- **Módulo de funcionalidad (*Feature Module*)**
+  - **Definición técnica:** Subproyecto Gradle autocontenido (`:feature:entregas`) que agrupa pantallas, ViewModels y navegación de un flujo de negocio sin depender de otros módulos `:feature:*`.
+  - **En palabras sencillas:** Una caja independiente para una sección completa de la app que se compila y prueba por separado.
+  - **Ejemplo:** `:feature:entregas` depende únicamente de `:core:model` y `:core:ui`.
+  - **Error típico:** Hacer que `:feature:entregas` dependa de `:feature:perfil` para reutilizar un componente visual en vez de extraer ese componente a `:core:ui`.
+
+- **Convention Plugin (`build-logic`)**
+  - **Definición técnica:** Plugin local de Gradle compilado en un *included build* (`build-logic`) que encapsula configuración repetida de Android, Kotlin, Compose y Hilt bajo un único ID.
+  - **En palabras sencillas:** Una plantilla reutilizable de `build.gradle.kts` para no copiar y pegar 60 líneas idénticas en cada módulo nuevo.
+  - **Ejemplo:** `plugins { id("rutaflow.android.feature") }`.
+  - **Error típico:** Usar `subprojects { ... }` en el `build.gradle.kts` raíz (antipatrón que rompe el *configuration cache* y acopla todos los módulos).
+
+- **Dependencia circular**
+  - **Definición técnica:** Ciclo en el grafo de subproyectos (`A -> B -> A`) que Gradle rechaza al configurar el build porque impide definir un orden topológico de compilación.
+  - **En palabras sencillas:** Dos módulos que se necesitan mutuamente al mismo tiempo, bloqueando la compilación.
+  - **Ejemplo:** `:core:model` intentando importar una clase de `:feature:entregas`.
+  - **Error típico:** Crear un módulo `:core:common` "cajón de sastre" que termina importando clases de red, UI y modelos, obligando a recompilar toda la app ante cualquier cambio mínimo.
 
 </details>
 
@@ -475,31 +273,278 @@ flowchart TD
 
 #### Implementación paso a paso
 
-```bash
-mkdir diagnostico-android
-cd diagnostico-android
-adb devices
-adb shell dumpsys -l
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m12` · Archivo/entorno `build.gradle.kts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/android/m12` · Ejecución: `./gradlew projects`.
+
+
+```kotlin
+// feature/entregas/build.gradle.kts
+plugins { id("rutaflow.android.feature") }
+dependencies {
+    implementation(project(":core:model"))
+    implementation(project(":core:ui"))
+}
 ```
 
 ```bash
-adb shell dumpsys meminfo com.example.restauracion > memoria.txt
-adb shell dumpsys thermalservice > termico.txt
-adb shell getprop ro.boot.verifiedbootstate > arranque.txt
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+./gradlew projects
+./gradlew :feature:entregas:test
+./gradlew :app:assembleDebug --scan
 ```
 
-> **Trampa común:** Comparar `memoria.txt` y `termico.txt` tomados en momentos distintos sin anotar la hora ni las acciones ejecutadas en la app convierte el diagnóstico en ruido; además, asumir que una correlación temporal (sube la temperatura y baja el FPS) prueba un bug único de tu código sin aislar el escenario lleva a diagnósticos erróneos.
+> **Trampa común:** Modularizar de forma prematura en decenas de módulos minúsculos que exponen todo con `api(...)` en vez de `implementation(...)` empeora el tiempo de compilación por sobrecarga de configuración de Gradle sin ganar compilación incremental real. Empieza separando `:core:model` (módulo JVM puro sin plugin Android) y los features principales.
 
-#### Ejercicio verificable 5
-Avanzado. ¿Qué propiedad de sistema consultada con `adb shell getprop` permite conocer el estado reportado de Android Verified Boot en el dispositivo de laboratorio y qué limitación tiene frente a una garantía criptográfica remota?
+#### Ejercicio verificable 3
+Según el diagrama del módulo, `:feature:entregas` depende de `:core:model` y `:core:ui`, mientras `:core:data` depende de `:core:model`, y la flecha directa `:feature:entregas -> :core:data` está marcada como no permitida. ¿Cómo consigue entonces `:feature:entregas` leer datos reales en tiempo de ejecución sin importar directamente `:core:data`?
 
 <details>
 <summary>Ver solución comentada</summary>
 
-La propiedad es `ro.boot.verifiedbootstate`. Aunque informa si el dispositivo arrancó con integridad verificada (`green`) o bootloader desbloqueado (`orange`), es una lectura local del entorno del dispositivo útil para documentar condiciones de diagnóstico, no una atestación criptográfica verificada en servidor como Play Integrity API.
+Mediante inversión de dependencias: la interfaz del repositorio (o caso de uso) se declara en un módulo de contrato compartido (como `:core:model` o `:core:domain`), `:feature:entregas` depende únicamente de esa interfaz y `:core:data` provee la implementación concreta mediante un módulo `@Binds` de Hilt. Finalmente `:app` incluye tanto `:feature:entregas` como `:core:data` para que Hilt enlace la implementación real en tiempo de compilación.
 
 </details>
 
-**Respuesta esperada:** `ro.boot.verifiedbootstate`; es una propiedad local de diagnóstico y no sustituye una atestación verificada en servidor
+**Respuesta esperada:** `:feature:entregas` depende solo de interfaces definidas en `:core:model`/`:core:domain`, `:core:data` las implementa y vincula con Hilt (`@Binds`), y `:app` ensambla ambos módulos al compilar.
 
 </details>
+
+### Tema 4: R8, recursos, Baseline Profiles y pipeline reproducible · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Activar la minimización de código (`isMinifyEnabled`) y eliminación de recursos no usados (`isShrinkResources`) con R8 en el build type `release`.
+- Conservar y archivar `mapping.txt` junto al `.aab` y su checksum SHA-256 para desofuscar stack traces con `retrace`.
+- Integrar Baseline Profiles, pruebas unitarias y `lintProdRelease` en un pipeline reproducible de CI sin pasos manuales locales.
+
+> **Problema real:** Una app publicada en Google Play pesa el doble de lo necesario porque se subió sin R8, o bien activa R8 por primera vez el día del lanzamiento sin probar el artefacto y falla con `ClassNotFoundException` al serializar JSON y entrega stack traces ofuscados (`a.b.c`) imposibles de depurar porque nadie guardó `mapping.txt`.
+
+> **Modelo mental:** R8 ejecuta tres tareas sobre el bytecode de release: *shrinking* (elimina código muerto), optimización (inlining y simplificación) y ofuscación (renombra clases/métodos generando `mapping.txt`). Un pipeline profesional produce de forma determinista el `.aab` optimizado con Baseline Profile, su `mapping.txt` y su huella `sha256sum` para trazabilidad completa.
+
+#### CÓMO FUNCIONA
+```mermaid
+flowchart LR
+    SRC[Código y pruebas] --> R8[R8 y shrinker]
+    R8 --> AAB[AAB firmado]
+    R8 --> MAP[mapping.txt]
+    BP[Baseline Profile] --> AAB
+    AAB --> CHK[Checksum y SBOM]
+    CHK --> PUB[Publicación manual]
+    AAB --> RET[retrace de fallos]
+    MAP --> RET
+```
+
+1. **Optimización y empaquetado con R8:** Tras compilar y validar las pruebas, R8 (`isMinifyEnabled` y `isShrinkResources`) elimina clases y recursos no alcanzables, ofusca nombres y produce dos salidas inseparables: el `AAB` firmado y el archivo `mapping.txt`.
+2. **Integración de rendimiento y trazabilidad:** El *Baseline Profile* se empaqueta dentro del `AAB` para precompilar rutas críticas en la instalación, y a partir del artefacto final se generan su *checksum* y SBOM antes de habilitar la publicación manual.
+3. **Diagnóstico posterior con `retrace`:** Cuando ocurre un fallo en producción, el stack trace ofuscado del `AAB` se combina con el `mapping.txt` exacto de esa build en `retrace` para recuperar los nombres reales de clases y líneas.
+
+#### Glosario del tema
+
+- **R8 (`isMinifyEnabled` / `isShrinkResources`)**
+  - **Definición técnica:** Compilador y optimizador por defecto de Android que analiza el árbol de clases alcanzables, elimina código y recursos sin uso, optimiza bytecode y ofusca símbolos generando `mapping.txt`.
+  - **En palabras sencillas:** El compresor y optimizador que achica tu app de release y protege los nombres internos de tu código.
+  - **Ejemplo:** `isMinifyEnabled = true` e `isShrinkResources = true` dentro de `buildTypes.named("release")`.
+  - **Error típico:** Escribir una regla global `-keep class com.miapp.** { *; }` en `proguard-rules.pro` para silenciar un error, anulando casi toda la optimización de R8.
+
+- **`mapping.txt` y `retrace`**
+  - **Definición técnica:** Tabla de correspondencia generada por R8 en cada build release que traduce nombres ofuscados (`a.b.c`) a sus clases, métodos y números de línea originales mediante la herramienta `retrace` o Play Console.
+  - **En palabras sencillas:** El diccionario secreto que traduce un reporte de fallo críptico de producción a tu código Kotlin real.
+  - **Ejemplo:** Subir `mapping.txt` automáticamente a Play Console (incluido en el `.aab`) o archivarlo como artefacto de CI junto a `sha256sum`.
+  - **Error típico:** Sobrescribir o borrar `mapping.txt` sin archivarlo por `versionCode`, haciendo imposible depurar crashes reportados en esa versión.
+
+- **Baseline Profile**
+  - **Definición técnica:** Lista de clases y métodos críticos empaquetados en el `.aab` que ART precompila (AOT) durante la instalación de la app para eliminar compilación JIT en el arranque y scroll inicial.
+  - **En palabras sencillas:** Un mapa de los caminos más transitados de tu app para que Android los deje precalentados desde el primer inicio.
+  - **Ejemplo:** Perfil generado por el módulo `:benchmark` y empaquetado automáticamente en `prodRelease`.
+  - **Error típico:** Generar un Baseline Profile una sola vez al inicio del proyecto y nunca regenerarlo tras refactorizar la navegación o la pantalla principal.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m12` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/android/m12` · Ejecución: `./gradlew clean`.
+
+
+```kotlin
+buildTypes.named("release") {
+    isMinifyEnabled = true
+    isShrinkResources = true
+    proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+}
+```
+
+```bash
+test -f settings.gradle.kts || cd academia-android   # sitúate en la raíz del proyecto del Módulo 0
+./gradlew clean
+./gradlew :app:test :app:lintProdRelease :app:bundleProdRelease
+./gradlew :benchmark:connectedCheck
+sha256sum app/build/outputs/bundle/prodRelease/*.aab
+```
+
+> **Trampa común:** Usar librerías de serialización basadas en reflexión (como Gson sin anotaciones `@SerializedName` ni reglas `-keep`) junto a `isMinifyEnabled = true` hace que R8 renombre los campos de tus DTOs en release y la app falle solo en producción. Prefiere `kotlinx.serialization` o Moshi con generación de código en compilación (KSP), que no dependen de reflexión.
+
+#### Ejercicio verificable 4
+En tu pipeline de CI ejecutas `./gradlew :app:test :app:lintProdRelease :app:bundleProdRelease` y obtienes `app-prod-release.aab` con `isMinifyEnabled = true`. Si un usuario reporta un crash en producción con un stack trace ofuscado (`a.k.b(SourceFile:14)`), ¿qué archivo exacto necesitas del mismo build para recuperar el nombre original de la clase y línea, y por qué no sirve el `mapping.txt` de un commit posterior?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Necesitas el archivo `mapping.txt` generado exactamente en el mismo build `prodRelease` que produjo ese `.aab` (y la herramienta `retrace` o la desofuscación integrada de Play Console). El `mapping.txt` de un commit posterior no sirve porque cualquier clase o método añadido o eliminado altera la asignación de identificadores cortos (`a`, `b`, `c`) de R8, produciendo traducciones incorrectas.
+
+</details>
+
+**Respuesta esperada:** Necesitas el `mapping.txt` generado por ese mismo build exacto para pasarlo por `retrace`; uno de otro commit produce nombres y líneas erróneas porque R8 reasigna identificadores en cada compilación.
+
+</details>
+
+### Tema 5: Macrobenchmark: medir el arranque y el scroll como lo vive el usuario · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- Configurar un módulo `:macrobenchmark` para medir arranque en frío (`StartupTimingMetric`) y fluidez de scroll (`FrameTimingMetric`) sobre un build optimizado.
+- Comparar el impacto real de un Baseline Profile contrastando `CompilationMode.None()` frente a `CompilationMode.Partial()`.
+- Interpretar resultados estadísticos (mínimo, mediana, máximo) en un mismo dispositivo físico evitando conclusiones falsas de builds `debug`.
+
+> **Problema real:** Un equipo afirma que "la pantalla de envíos ahora arranca más rápido" basándose en una percepción subjetiva en el emulador en modo `debug`. Al llegar a dispositivos de gama media en producción, el arranque en frío supera los 2 segundos y el scroll pierde fotogramas por compilación JIT en caliente.
+
+> **Modelo mental:** Macrobenchmark automatiza al usuario desde un proceso externo (UI Automator) sobre una variante de release no depurable (`benchmark`), ejecutando múltiples iteraciones en condiciones controladas (`StartupMode.COLD`, `CompilationMode`) para comparar medianas reproducibles antes y después de una optimización.
+
+#### LA ANALOGÍA
+**Conceptos clave:** Macrobenchmark, arranque en frío, `StartupTimingMetric`, `FrameTimingMetric`, iteraciones, `CompilationMode`, mediana y percentil.
+
+**Macrobenchmark** corre en un módulo de pruebas aparte que controla la app desde fuera:
+
+- `measureRepeated` instala, arranca y repite la acción varias veces (**iteraciones**).
+- `StartupTimingMetric` mide el tiempo hasta el primer fotograma (`timeToInitialDisplayMs`).
+- `FrameTimingMetric` mide cuánto tarda cada fotograma durante una interacción, como el scroll.
+- `CompilationMode.None()` simula la app sin optimizar; `CompilationMode.Partial()` aplica el Baseline Profile.
+
+El resultado muestra mínimo, mediana y máximo. Compara **medianas** entre variantes, no una sola ejecución.
+
+**Analogía:** es cronometrar una carrera diez veces con el mismo corredor, en la pista real, en lugar de una vez en el pasillo. La analogía falla en que el dispositivo también influye: compara siempre en el mismo teléfono.
+
+**Límite de uso:** no midas en builds de depuración. Las cifras de un emulador no representan un teléfono real de gama baja. Microbenchmark (otra librería) es para funciones sueltas; Macrobenchmark es para flujos completos.
+
+```mermaid
+flowchart LR
+    T["Módulo :macrobenchmark"] -->|"instala build benchmark"| A["App"]
+    T -->|"10 iteraciones"| A
+    A --> S["StartupTimingMetric"]
+    A --> F["FrameTimingMetric"]
+    S & F --> R["mínimo / mediana / máximo"]
+```
+
+#### CÓMO FUNCIONA
+`ArranqueBenchmark` usa `MacrobenchmarkRule.measureRepeated` para lanzar `co.rutaflow.conductor` 10 veces en modo `StartupMode.COLD` primero sin perfil (`CompilationMode.None()`) y luego con Baseline Profile (`CompilationMode.Partial()`), midiendo `timeToInitialDisplayMs`. En `scrollListaEnvios`, localiza la lista mediante `By.res("lista_envios")` (expuesto por `testTag` con `testTagsAsResourceId = true` en Compose) y ejecuta un `fling` registrando los tiempos por fotograma con `FrameTimingMetric`.
+
+#### Glosario del tema
+
+- **`StartupTimingMetric` (`timeToInitialDisplayMs`)**
+  - **Definición técnica:** Métrica de Macrobenchmark que registra los milisegundos transcurridos desde que el sistema lanza el proceso de la app hasta que se dibuja el primer fotograma útil en pantalla (TTID).
+  - **En palabras sencillas:** El tiempo exacto que el usuario espera mirando una pantalla en blanco hasta ver la primera interfaz.
+  - **Ejemplo:** Bajar la mediana de `timeToInitialDisplayMs` de `655 ms` (`CompilationMode.None()`) a `462 ms` (`CompilationMode.Partial()`).
+  - **Error típico:** Comparar una sola ejecución aislada en vez de la mediana de 10 o más iteraciones, dejándose engañar por ruido térmico o procesos del sistema.
+
+- **`FrameTimingMetric`**
+  - **Definición técnica:** Métrica que mide la duración de renderizado de cada fotograma (en CPU y GPU, percentiles P50/P90/P95/P99) durante gestos como scroll o animaciones.
+  - **En palabras sencillas:** El termómetro que detecta si tu lista se mueve suave o da tirones (*jank*).
+  - **Ejemplo:** `scrollListaEnvios()` haciendo `lista.fling(Direction.DOWN)` durante 5 iteraciones.
+  - **Error típico:** Olvidar `lista.setGestureMargin(...)` al hacer `fling`, disparando accidentalmente el gesto de navegación del sistema (botón Atrás) en el borde de la pantalla.
+
+- **`CompilationMode.Partial()` vs `CompilationMode.None()`**
+  - **Definición técnica:** Configuraciones que controlan el estado de compilación ART antes de medir: `None()` borra perfiles y compilación AOT (peor caso en instalación nueva sin perfil), mientras `Partial()` aplica el Baseline Profile tal como lo instala Google Play.
+  - **En palabras sencillas:** Comparar tu app "en frío total sin mapa" contra tu app "precalentada con el Baseline Profile".
+  - **Ejemplo:** Dos `@Test` en `ArranqueBenchmark` comparando ambos modos en la misma corrida.
+  - **Error típico:** Medir contra un build `debuggable = true`, lo cual Macrobenchmark bloquea o distorsiona por completo debido al overhead del depurador.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor Android** · Carpeta `~/labs/android/m12` · Archivo/entorno `app/src/main/java/com/academia/android/MainActivity.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/android/m12` · Ejecución: `./gradlew :macrobenchmark:connectedBenchmarkAndroidTest`.
+
+
+```kotlin
+package co.rutaflow.benchmark
+
+import androidx.benchmark.macro.CompilationMode
+import androidx.benchmark.macro.FrameTimingMetric
+import androidx.benchmark.macro.StartupMode
+import androidx.benchmark.macro.StartupTimingMetric
+import androidx.benchmark.macro.junit4.MacrobenchmarkRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ArranqueBenchmark {
+    @get:Rule val regla = MacrobenchmarkRule()
+
+    @Test fun arranqueSinPerfil() = arranque(CompilationMode.None())
+    @Test fun arranqueConPerfil() = arranque(CompilationMode.Partial())
+
+    private fun arranque(modo: CompilationMode) = regla.measureRepeated(
+        packageName = "co.rutaflow.conductor",
+        metrics = listOf(StartupTimingMetric()),
+        compilationMode = modo,
+        startupMode = StartupMode.COLD,
+        iterations = 10,
+    ) { startActivityAndWait() }
+
+    @Test fun scrollListaEnvios() = regla.measureRepeated(
+        packageName = "co.rutaflow.conductor",
+        metrics = listOf(FrameTimingMetric()),
+        iterations = 5,
+        setupBlock = { startActivityAndWait() },
+    ) {
+        val lista = device.findObject(By.res("lista_envios")) // testTag en Compose
+        lista.setGestureMargin(device.displayWidth / 5)
+        lista.fling(Direction.DOWN)
+    }
+}
+```
+
+```bash
+./gradlew :macrobenchmark:connectedBenchmarkAndroidTest
+# resultados en macrobenchmark/build/outputs/connected_android_test_additional_output/
+```
+
+```text
+ArranqueBenchmark_arranqueSinPerfil
+timeToInitialDisplayMs   min 612,   median 655,   max 720
+ArranqueBenchmark_arranqueConPerfil
+timeToInitialDisplayMs   min 431,   median 462,   max 510
+(las cifras dependen del dispositivo; lo que importa es la diferencia entre medianas)
+```
+
+> **Trampa común:** En Compose, `device.findObject(By.res("lista_envios"))` devuelve `null` y hace fallar `scrollListaEnvios()` si solo pusiste `Modifier.testTag("lista_envios")` pero olvidaste añadir `Modifier.semantics { testTagsAsResourceId = true }` en la raíz de la pantalla para que UI Automator pueda ver los `testTag` como IDs de recurso.
+
+#### Ejercicio verificable 5
+Con los resultados de `ArranqueBenchmark` anteriores (`median 655 ms` sin perfil vs `median 462 ms` con perfil), ¿cuántos milisegundos y qué porcentaje aproximado mejora la mediana del arranque en frío gracias al Baseline Profile? ¿Por qué `scrollListaEnvios` llama a `startActivityAndWait()` dentro de `setupBlock` en lugar de hacerlo dentro del bloque de medición principal?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+La mediana mejora en `655 - 462 = 193 ms`, lo que equivale aproximadamente a una reducción del `29.5%` (`193 / 655 * 100`). `startActivityAndWait()` se coloca en `setupBlock` porque `scrollListaEnvios` mide exclusivamente el rendimiento de los fotogramas durante el gesto `fling` (`FrameTimingMetric`); si se incluyera el arranque de la Activity dentro del bloque medido, los fotogramas de inicialización contaminarían las métricas de scroll.
+
+</details>
+
+**Respuesta esperada:** Mejora en `193 ms` (~`29.5%`); `startActivityAndWait()` va en `setupBlock` para aislar la medición de `FrameTimingMetric` únicamente al gesto de scroll sin mezclar el arranque inicial.
+
+</details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *RutaFlow multi-módulo con variantes seguras, release optimizada y pipeline reproducible* en `~/labs/android/m12`. En el [Módulo 13: Android profesional](/curso/android/13) tomarás exactamente esta base para construir **Android profesional — privacidad, datos, escala e identidad**.

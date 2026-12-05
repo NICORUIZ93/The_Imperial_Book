@@ -1,6 +1,8 @@
 # Módulo 7: CI/CD para KMP
 
 
+> **De dónde venimos:** En el [Módulo 6: Testing](/curso/kotlin-multiplatform/6) cerraste *Suite de tests sobre el módulo common que corre igual en Android e iOS*. Ahora abres `~/labs/kotlin-multiplatform/m7` dentro del proyecto **Núcleo móvil compartido** para dar el siguiente paso lógico: **CI/CD para KMP**.
+
 ## Aprende construyendo
 
 
@@ -46,6 +48,9 @@ flowchart TD
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m7` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: arrancas limpio en `~/labs/kotlin-multiplatform/m7` tras completar la preparación inicial del capítulo · Ejecución: `./gradlew :shared:allTests`.
+
 
 ```yaml
 name: CI
@@ -147,6 +152,9 @@ sequenceDiagram
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m7` · Archivo/entorno `shared/src/commonMain/kotlin/App.kt` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/kotlin-multiplatform/m7` · Ejecución: `./gradlew :shared:allTests`.
+
 ```ruby
 # fastlane/Fastfile
 lane :beta do
@@ -205,6 +213,9 @@ Al finalizar este tema podrás:
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Núcleo móvil compartido** · Carpeta `~/labs/kotlin-multiplatform/m7` · Archivo/entorno `version.properties` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/kotlin-multiplatform/m7` · Ejecución: `./gradlew :shared:allTests`.
+
 ```
 Archivo de versión compartido → leído por el pipeline de build de Android y de iOS
 Evita: "¿qué versión del módulo compartido corre esta versión específica de cada app?"
@@ -234,3 +245,5 @@ Si actualizas `version.properties` de `sharedVersion=2.3.1` a `sharedVersion=2.4
 **Respuesta esperada:** Se refleja automáticamente en `shared/build.gradle.kts` al asignar `version = sharedVersion`, lo que alimenta a los builds de Android e iOS desde una sola fuente y responde con certeza a qué versión exacta del módulo compartido corre cada versión de ambas apps.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Pipeline CI que compila el módulo compartido para Android e iOS en cada push* en `~/labs/kotlin-multiplatform/m7`. En el [Módulo 8: Producción KMP](/curso/kotlin-multiplatform/8) tomarás exactamente esta base para construir **KMP en producción — fronteras, compatibilidad y observabilidad**.

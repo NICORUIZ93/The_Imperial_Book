@@ -49,6 +49,8 @@ declara el esquema de URL `envios` en `app/Info.plist` (Tema 4), fuera de la car
 como recurso. Copia `nucleo/Sources/Nucleo` a `app/App/Nucleo` y `Captura.swift` a `app/Pruebas/`.
 
 
+> **De dónde venimos:** En el [Módulo 2: Estado](/curso/ios/2) cerraste *Formulario con estado compartido entre vistas padre/hijo usando @Binding*. Ahora abres `~/labs/ios/m3` dentro del proyecto **Aplicación del repartidor iOS** para dar el siguiente paso lógico: **Navegación**.
+
 ## Aprende construyendo
 
 
@@ -809,6 +811,9 @@ negocio (EN-4471 es de Chapinero): validar eso es trabajo tuyo.
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m3` · Archivo/entorno `errores/t1-no-hashable.swift` · Estado previo: arrancas limpio en `~/labs/ios/m3` tras completar la preparación inicial del capítulo · Ejecución: `swift run`.
+
+
 #### Paso 1 · Destinos y navegador
 Crea `Destino.swift` y `Navegador.swift` en el núcleo y ejecuta `swift test`.
 
@@ -1203,6 +1208,9 @@ Respuesta: la cierra (`hoja = nil`) antes de cambiar la pila. Es una decisión d
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m3` · Archivo/entorno `errores/t2-alerta-sin-enlace.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/ios/m3` · Ejecución: `swift run`.
+
+
 #### Paso 1 · El formulario
 Crea `Presentaciones.swift` y prueba la hoja en la app con `-escena hoja`. Arrástrala a pantalla completa.
 
@@ -1562,6 +1570,9 @@ Respuesta: la firma de EN-4472: la pila de Ruta (`rutaEnvios`) no cambió al cam
 
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m3` · Archivo/entorno `Raiz.swift` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/ios/m3` · Ejecución: `swift run`.
+
 
 #### Paso 1 · Las pestañas
 Crea `Raiz.swift` y abre la app sin escena: tres pestañas, insignia 3.
@@ -2106,6 +2117,9 @@ Respuesta: la rechaza con «El enlace tiene partes de más: firma/extra.»: desp
 <details>
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
+> **Origen del ejemplo:** Proyecto **Aplicación del repartidor iOS** · Carpeta `~/labs/ios/m3` · Archivo/entorno `mac.sh` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/ios/m3` · Ejecución: `PASOS="${PASOS:-app consola enlaces}"`.
+
+
 #### Paso 1 · El intérprete
 Crea `EnlaceProfundo.swift`, `Enlaces/main.swift` y las pruebas; ejecuta `.build/debug/Enlaces` y `swift test`.
 
@@ -2308,3 +2322,5 @@ capturas de cada estado; la salida de `Enlaces` y de las pruebas; y `navegacion.
 destinos, hojas y alertas), la tabla de enlaces aceptados y rechazados, y qué se guarda para restaurar.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *App con navegación tipo stack, una tab bar y al menos un sheet modal* en `~/labs/ios/m3`. En el [Módulo 4: Concurrencia](/curso/ios/4) tomarás exactamente esta base para construir **Concurrencia moderna: async/await**.

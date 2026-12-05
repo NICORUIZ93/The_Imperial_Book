@@ -1,341 +1,2240 @@
-# Módulo 4: Testing, depuración, Git y CI
+# Módulo 4: Algoritmos clásicos
 
-**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64, Gradle 8.14.3 (ejecutado sobre el JDK 21 y compilando con el JDK 25 por *toolchain*), JUnit 6.0.3, JaCoCo 0.8.15, H2 2.3.232, google-java-format 1.33.0 y Git 2.43.0. Si instalas Gradle hoy, usa la versión 9.9 o posterior: las órdenes y la salida de este módulo son las mismas salvo detalles de formato. Las bibliotecas se resolvieron desde una copia local de Maven Central con las mismas versiones; en tu equipo Gradle las descargará la primera vez. Todas las transcripciones son literales de esa ejecución, en la carpeta de práctica `/home/estudiante/labs` (tu `~/labs`). Los commits se hicieron con autor y fecha fijos para que los hashes sean reproducibles: si repites los pasos, tus hashes y fechas serán distintos. El workflow de GitHub Actions del Tema 4 no se ejecutó en GitHub: se validó su YAML y sus órdenes se ejecutaron en un clon limpio local.
+**Entorno comprobado para esta edición (2026-11-24):** OpenJDK 25.0.5.1 en Linux x86_64, solo con la biblioteca
+estándar de Java (`PriorityQueue`, `ArrayDeque`, `Random`, `System.nanoTime`). Todas las salidas se obtuvieron
+ejecutando el código mostrado. Los **conteos** de comparaciones, distancias y rutas son exactos y deben coincidir
+con los tuyos. Los **tiempos** en milisegundos cambian de una máquina a otra y, en Java, también entre la primera
+medición y las siguientes, porque el compilador JIT optimiza mientras el programa corre (Módulo 6, Tema 4); lo que
+se mantiene son los conteos.
 
+## Apertura del módulo
+
+#### Objetivos del módulo
 Al terminar este módulo podrás:
-- reproducir y corregir un defecto con una prueba de regresión;
-- construir una suite JUnit con Gradle, con pruebas unitarias y de integración sobre H2;
-- resolver un conflicto de merge explicando la intención de ambos cambios;
-- configurar CI para ejecutar formato, análisis y pruebas en cada pull request.
+- trazar a mano quick sort, Kruskal, Prim, Dijkstra, Bellman-Ford y KMP sobre datos pequeños;
+- contar comparaciones de tres ordenamientos y explicar por qué quick sort puede caer en `O(n²)`;
+- refutar una elección codiciosa con un contraejemplo y justificar cuándo sí es correcta;
+- calcular y reconstruir rutas de tiempo mínimo, y detectar un ciclo negativo;
+- explicar qué significa NP-completo y medir la calidad de una heurística contra la solución exacta.
 
-**Qué necesitas saber antes:** casos de prueba, `assert` y excepciones (Módulo 1, Tema 1); métodos (Módulo 1, Tema 4); records y colecciones (Módulo 2). No hace falta saber SQL ni Gradle: el Tema 2 explica lo justo.
+#### Esquema del módulo
+1. Ordenamientos: insertion, merge y quick sort.
+2. Algoritmos codiciosos y árbol de expansión mínima.
+3. Caminos más cortos con Dijkstra.
+4. Búsqueda en cadenas: de la fuerza bruta a KMP.
+5. Problemas intratables: P, NP y heurísticas.
+6. Proyecto 12: planificador de entregas de RutaFlow.
 
+#### Qué necesitas saber antes
+Este módulo construye sobre el Módulo 2 y **no redefine** sus términos; los enlaza:
+- **estructura de datos**, arreglo, `List`, `Map`, `Set` y record (Módulo 2, Tema 1);
+- **pila**, **cola** y `ArrayDeque` (Módulo 2, Tema 2);
+- **búsqueda lineal** y **búsqueda binaria** (Módulo 2, Tema 3);
+- **complejidad temporal y espacial**, **peor caso**, **notación O grande**, **logaritmo**, **ordenamiento**,
+  **recursión** y **caso base**; además, el ordenamiento por inserción y el de mezcla (Módulo 2, Tema 4,
+  Problema resuelto 4.4);
+- **árbol**, **nodo** y **raíz** (Módulo 2, Tema 5);
+- **grafo**, **vértice**, **arista**, **lista de adyacencia**, **BFS**, **DFS** y **camino más corto** (Módulo 2, Tema 7);
+- **memoización**, **programación dinámica** y **algoritmo voraz** (Módulo 2, Tema 8);
+- métodos, lambdas y streams (Módulos 1 y 2).
+
+Todos los programas se guardan en una carpeta `~/labs/algoritmos` y se ejecutan con `java Archivo.java`.
+
+> **De dónde venimos:** En el [Módulo 3: Web y redes](/curso/foundations/3) cerraste *Sitio responsive y accesible servido localmente, con informe de red, auditoría de teclado y evidencia HTTP*. Ahora abres `~/labs/foundations/m4` dentro del proyecto **Kit de diagnóstico y automatización CLI** para dar el siguiente paso lógico: **Algoritmos clásicos**.
 
 ## Aprende construyendo
 
-
-### Tema 1: Depurar con evidencia, no con cambios aleatorios · Intermedio · 50 min
+### Tema 1: Ordenamientos: insertion, merge y quick sort · Intermedio · 60 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
 Al terminar este tema podrás:
-- reproducir un defecto con el caso más pequeño posible y escribir tu hipótesis antes de tocar el código;
-- leer una traza de pila (*stack trace*) de arriba hacia abajo y ubicar la línea que falló y la que la llamó;
-- detener un programa con el depurador `jdb` en un punto de interrupción e inspeccionar sus variables;
-- dejar evidencia con `java.util.logging` y cerrar cada corrección con una prueba de regresión.
+- trazar en una tabla la partición de quick sort y predecir dónde queda el pivote;
+- contar las comparaciones de inserción, mezcla y quick sort con 100, 1000 y 3000 datos;
+- explicar por qué quick sort cae en `O(n²)` con un pivote fijo y cómo lo evita un pivote al azar;
+- elegir un ordenamiento estable cuando el orden de los empates importa.
 
-**Conceptos clave:** defecto, síntoma, reproducción, hipótesis, traza de pila, depurador, punto de interrupción, registro, prueba de regresión
+**Conceptos clave:** divide y vencerás, quick sort, pivote, partición, ordenamiento in situ, ordenamiento estable
 
 #### El problema
-La coordinadora de RutaFlow abre el reporte de la mañana y ve los envíos **entregados** en la lista de pendientes.
-Alguien propone «cambiar cosas hasta que salga bien». Ese camino arregla por casualidad o rompe otra parte. ¿Cómo
-encuentras la causa real con evidencia y cómo te aseguras de que el error no vuelva?
+Cada mañana RutaFlow recibe hasta 3000 paradas y debe ordenarlas por distancia al depósito. En el Módulo 2
+implementaste inserción y mezcla. Un compañero propone quick sort «porque es el más rápido». Lo prueba con el
+histórico del mes, que ya venía ordenado, y el programa se cae. Además, dos paradas a la misma distancia
+cambian de lugar entre ejecuciones. ¿Qué hace quick sort por dentro y cuándo conviene usarlo?
 
-Este tema usa lo que ya conoces: **caso de prueba**, **caso límite**, **excepción** y **assert** tienen su ficha en
-el Módulo 1, Tema 1. Aquí no se redefinen.
+El **ordenamiento por inserción** y el **ordenamiento por mezcla** ya están explicados e implementados en el
+Módulo 2, Tema 4 (Problema resuelto 4.4), junto con la **recursión** y la **notación O grande**. Aquí se reúsan.
 
 #### Glosario del tema
 
-**defecto y síntoma**
-- **Definición técnica:** un defecto (*bug*) es la instrucción incorrecta en el código; el síntoma es el comportamiento observable que produce al ejecutarse.
-- **En palabras sencillas:** el síntoma es la fiebre; el defecto es la infección que la causa.
-- **Dónde se rompe la comparación:** un mismo defecto puede dar síntomas distintos según los datos, y algunos defectos no dan ningún síntoma hasta mucho después.
-- **Ejemplo:** síntoma: el reporte muestra `obtenido: [RF-102]`; defecto: la línea 6 de `Envios.java` compara con `"entregado"`.
-- **Error típico:** «arreglar» el síntoma (filtrar la salida a mano) y dejar el defecto vivo en el código.
+**divide y vencerás**
+- **Definición técnica:** estrategia que parte un problema en subproblemas independientes del mismo tipo, los resuelve con recursión y combina sus resultados.
+- **En palabras sencillas:** repartir una pila grande de guías en montones pequeños, resolver cada montón y juntar.
+- **Dónde se rompe la comparación:** en la vida real repartes entre personas en paralelo; aquí una sola función resuelve un montón después de otro.
+- **Ejemplo:** la mezcla parte la lista por la mitad; quick sort la parte alrededor de un pivote.
+- **Error típico:** partir en pedazos que no se achican, como una mitad vacía y otra de `n - 1`: la recursión se alarga.
 
-**reproducción**
-- **Definición técnica:** conjunto mínimo de pasos y datos que provoca el síntoma de forma repetible.
-- **En palabras sencillas:** la receta para hacer que el error aparezca siempre, a voluntad.
-- **Dónde se rompe la comparación:** algunos errores dependen del tiempo o del orden de ejecución y no salen en cada intento; ahí la receta incluye esas condiciones.
-- **Ejemplo:** `java Reproducir.java` con dos envíos muestra `esperado: [RF-101]` y `obtenido: [RF-102]`.
-- **Error típico:** intentar depurar con la base de datos completa de producción en vez de reducir el caso a dos o tres datos.
+**quick sort**
+- **Definición técnica:** ordenamiento de divide y vencerás que elige un pivote, deja a su izquierda los menores y a su derecha los demás, y ordena cada lado recursivamente.
+- **En palabras sencillas:** escoger una parada de referencia y separar las más cercanas de las más lejanas; repetir en cada grupo.
+- **Dónde se rompe la comparación:** el trabajo duro está **antes** de la recursión (partir); en la mezcla está **después** (combinar).
+- **Ejemplo:** con `[7, 2, 9, 4, 3, 8, 5]` y pivote `5`, la primera partición deja `[2, 4, 3, 5, 9, 8, 7]`.
+- **Error típico:** usar siempre el último elemento como pivote con datos ya ordenados: cae en `O(n²)` y en `StackOverflowError`.
 
-**hipótesis**
-- **Definición técnica:** explicación concreta y comprobable de la causa del síntoma, escrita antes de cambiar el código.
-- **En palabras sencillas:** tu sospecha en una línea, lo bastante precisa para poder demostrar que es falsa.
-- **Dónde se rompe la comparación:** a diferencia de una corazonada, una hipótesis dice qué experimento la confirma o la descarta.
-- **Ejemplo:** «el filtro compara con el estado equivocado; si imprimo los estados, veré `[pendiente]` y aun así no saldrá».
-- **Error típico:** escribir una hipótesis vaga («algo falla en el filtro») que ningún experimento puede descartar.
+**pivote**
+- **Definición técnica:** elemento elegido en cada llamada de quick sort; al terminar la partición queda en su posición final definitiva.
+- **En palabras sencillas:** la parada que sirve de línea divisoria: «más cerca que esta» o «más lejos que esta».
+- **Dónde se rompe la comparación:** una línea divisoria mala no se nota en el resultado, solo en el tiempo.
+- **Ejemplo:** el pivote `5` termina en la posición 3, que es justo su lugar en la lista ordenada.
+- **Error típico:** creer que el pivote debe ser la mediana exacta; basta con que no sea casi siempre el mínimo o el máximo.
 
-**traza de pila**
-- **Definición técnica:** informe que Java imprime cuando una excepción termina el programa (*stack trace*); empieza con el tipo y el mensaje de la excepción y sigue con una línea `at` por cada llamada activa, de la más interna a la más externa.
-- **En palabras sencillas:** el rastro de migas que dice por qué métodos pasó el programa hasta caerse.
-- **Dónde se rompe la comparación:** se lee de arriba hacia abajo: la causa inmediata está en la **primera** línea `at`; las siguientes dicen quién la llamó.
-- **Ejemplo:** la traza de `Bodega.java` empieza con `IllegalArgumentException: Stock insuficiente`, lanzada en la línea 11.
-- **Error típico:** saltar hasta la última línea `at` (el `main`) y buscar el error ahí, cuando la falla nació arriba.
+**partición**
+- **Definición técnica:** recorrido que reordena un tramo de la lista para que los menores que el pivote queden antes de él y los demás después; cuesta `O(n)`.
+- **En palabras sencillas:** pasar una vez por las paradas y mandar cada una a «antes» o «después» del pivote.
+- **Dónde se rompe la comparación:** cada lado queda separado, pero **no** ordenado por dentro.
+- **Ejemplo:** el esquema de Lomuto usa un índice `frontera`: todo lo que está antes de él ya es menor que el pivote.
+- **Error típico:** recorrer hasta `fin` incluido y comparar el pivote consigo mismo; el bucle va hasta `fin - 1`.
 
-**depurador**
-- **Definición técnica:** programa que ejecuta otro paso a paso y permite pausarlo, inspeccionar variables y avanzar; el JDK trae `jdb`, que trabaja sobre clases compiladas con `javac -g`.
-- **En palabras sencillas:** un control remoto con pausa y lupa para mirar el programa por dentro mientras corre.
-- **Dónde se rompe la comparación:** el depurador no adivina la causa; solo te deja mirar. Sin hipótesis, solo das pasos sin rumbo.
-- **Ejemplo:** `jdb -sourcepath . -classpath clases Bodega` abre el depurador y espera órdenes en el prompt `>`.
-- **Error típico:** confundir `next` (ejecuta la línea sin entrar en métodos) con `step` (entra en el método llamado).
+**ordenamiento in situ**
+- **Definición técnica:** ordenamiento que reorganiza los elementos dentro de la misma lista, con memoria extra `O(1)` o `O(log n)` (*in-place*).
+- **En palabras sencillas:** ordenar las cajas en el mismo estante, sin bajar todo a un estante auxiliar.
+- **Dónde se rompe la comparación:** la recursión sí usa memoria en la pila de llamadas, aunque no copie la lista.
+- **Ejemplo:** `particionar` mueve elementos con `intercambiar(datos, a, b)`, dentro del mismo arreglo; la mezcla, en cambio, crea arreglos nuevos.
+- **Error típico:** esperar que la lista original quede intacta después de un ordenamiento in situ.
 
-**punto de interrupción**
-- **Definición técnica:** marca que hace que el depurador pause la ejecución al llegar a una línea o método; en `jdb` se crea con `stop in Clase.metodo` o `stop at Clase:línea`, y en un IDE con un clic junto al número de línea.
-- **En palabras sencillas:** un «alto» pintado en el camino: el programa corre normal hasta ahí y se detiene.
-- **Dónde se rompe la comparación:** si la marca está en un método que se llama varias veces, el programa se detiene en **cada** llamada.
-- **Ejemplo:** `stop in Bodega.retirar` responde `Deferring breakpoint Bodega.retirar.`: queda pendiente hasta que la clase se cargue.
-- **Error típico:** arrancar en producción un servidor con el depurador habilitado (`-agentlib:jdwp`): cualquiera que llegue a ese puerto puede pausarlo y leer sus datos.
-
-**registro**
-- **Definición técnica:** mensajes con nivel (`FINE`, `INFO`, `WARNING`, `SEVERE`) que un programa escribe mientras corre; el JDK trae `java.util.logging`, y en proyectos grandes se usa SLF4J con Logback, con niveles `DEBUG`, `INFO`, `WARN` y `ERROR`.
-- **En palabras sencillas:** la bitácora del programa: deja anotado qué hizo y con qué datos, aunque nadie esté mirando.
-- **Dónde se rompe la comparación:** una bitácora se lee completa; un registro se filtra por nivel, y por defecto `java.util.logging` oculta los niveles por debajo de `INFO`.
-- **Ejemplo:** `logger.warning("stock bajo en A-1")` escribe una línea con nivel `WARNING` y el mensaje.
-- **Error típico:** usar `IO.println` para depurar y olvidarlo en el código; un registro se apaga cambiando el nivel, sin borrar líneas.
-
-**prueba de regresión**
-- **Definición técnica:** caso de prueba que reproduce un defecto ya encontrado; falla mientras el defecto existe y pasa cuando se corrige, y se conserva para siempre.
-- **En palabras sencillas:** una alarma instalada justo donde ya entró el ladrón, por si vuelve.
-- **Dónde se rompe la comparación:** no protege contra defectos nuevos, solo contra el regreso de uno conocido.
-- **Ejemplo:** `PruebaRegresion.java` falla con `AssertionError: se esperaba [RF-101] y llegó [RF-102]` antes de la corrección.
-- **Error típico:** escribir la prueba **después** de corregir; entonces nunca la viste fallar y no sabes si detecta el defecto.
+**ordenamiento estable**
+- **Definición técnica:** ordenamiento que conserva el orden relativo original de los elementos con la misma clave.
+- **En palabras sencillas:** si dos paradas están a la misma distancia, siguen en el orden en que se registraron.
+- **Dónde se rompe la comparación:** la estabilidad solo se ve cuando ordenas por una parte del dato y el resto es distinto.
+- **Ejemplo:** `lista.sort(Comparator.comparingInt(Parada::km))` es estable; la mezcla con `<=` también; quick sort con Lomuto no.
+- **Error típico:** ordenar por distancia con un método inestable y luego culpar a los datos porque las guías «se desordenan».
 
 #### CÓMO FUNCIONA
-Depurar es un experimento, no una búsqueda a ciegas. Partes de un **síntoma**, lo **reproduces** con pocos datos y
-aíslas la parte del código que lo produce. Luego escribes una **hipótesis**, diseñas un **experimento** que la pueda
-descartar y solo entonces conoces la **causa**. Antes de corregir, escribes la **prueba de regresión** y la ves fallar.
+**Paso 1: partir alrededor de un pivote.** Toma las distancias `[7, 2, 9, 4, 3, 8, 5]` y el último valor, `5`,
+como pivote. Recorre con `j` de izquierda a derecha. Cuando `datos[j]` es menor que `5`, lo intercambias con la
+posición `frontera` y avanzas la frontera. Al final pones el pivote en `frontera`.
 
-| Herramienta | Qué es | Qué haces con ella |
-|---|---|---|
-| Traza de pila | Informe de la excepción | La lees de arriba hacia abajo para hallar la línea que falló y quién la llamó |
-| `IO.println` con `[...]` | Salida temporal | Muestras un valor exacto en un punto, con sus límites visibles |
-| `jdb` | Depurador del JDK | Pausas, inspeccionas variables y subes al método que llamó |
-| `java.util.logging` | Registro con niveles | Dejas evidencia permanente con datos, sin depender de mirar la pantalla |
+| `j` | `datos[j]` | ¿menor que 5? | Lista después del paso | `frontera` |
+|---|---|---|---|---|
+| 0 | 7 | no | `[7, 2, 9, 4, 3, 8, 5]` | 0 |
+| 1 | 2 | sí: cambia posiciones 0 y 1 | `[2, 7, 9, 4, 3, 8, 5]` | 1 |
+| 2 | 9 | no | `[2, 7, 9, 4, 3, 8, 5]` | 1 |
+| 3 | 4 | sí: cambia posiciones 1 y 3 | `[2, 4, 9, 7, 3, 8, 5]` | 2 |
+| 4 | 3 | sí: cambia posiciones 2 y 4 | `[2, 4, 3, 7, 9, 8, 5]` | 3 |
+| 5 | 8 | no | `[2, 4, 3, 7, 9, 8, 5]` | 3 |
+| fin | 5 | pivote a la posición 3 | `[2, 4, 3, 5, 9, 8, 7]` | 3 |
+
+**Paso 2: recursión.** El `5` ya está en su sitio. Quedan dos tramos independientes: `[2, 4, 3]` y
+`[9, 8, 7]`. Cada uno se parte igual hasta que tiene 0 o 1 elementos, el **caso base**.
+
+**Paso 3: contar.** Partir un tramo de `m` elementos cuesta `m - 1` comparaciones. En cada nivel de la
+recursión los tramos juntos suman como mucho `n` elementos.
+- **Caso bueno:** si el pivote parte cerca de la mitad, hay unos `log2(n)` niveles. Total: `O(n log n)`.
+- **Peor caso:** si el pivote es siempre el máximo, un lado queda vacío. Las comparaciones son
+  `(n-1) + (n-2) + … + 1 = n(n-1)/2`, es decir `O(n²)`. Con `n = 900` son exactamente 404 550.
+- **Pivote al azar:** ninguna entrada concreta provoca el peor caso de forma sistemática. El costo
+  **esperado** vuelve a ser `O(n log n)`.
+
+**Paso 4: memoria.** Quick sort es in situ, pero cada llamada pendiente ocupa la pila de llamadas: `O(log n)`
+en el caso bueno y `O(n)` en el peor. La mezcla crea listas nuevas: `O(n)` de memoria extra.
+
+| Algoritmo | Mejor caso | Peor caso | Memoria extra | Estable |
+|---|---|---|---|---|
+| inserción (Módulo 2) | `O(n)` | `O(n²)` | `O(1)` | sí |
+| mezcla (Módulo 2) | `O(n log n)` | `O(n log n)` | `O(n)` | sí, con `<=` |
+| quick sort, Lomuto | `O(n log n)` | `O(n²)` | `O(log n)` a `O(n)` | no |
 
 ```mermaid
-flowchart LR
-    S["síntoma"] --> R["reproducir"] --> I["aislar"] --> H["hipótesis"]
-    H --> E["experimento"] --> C["causa"] --> T["prueba de regresión"] --> F["corrección"]
-    E -. "la descarta" .-> H
+flowchart TD
+    A["[7, 2, 9, 4, 3, 8, 5] · pivote 5"] --> P["partición: [2, 4, 3] 5 [9, 8, 7]"]
+    P --> L["[2, 4, 3] · pivote 3"]
+    P --> R["[9, 8, 7] · pivote 7"]
+    L --> L2["[2] 3 [4]"]
+    R --> R2["[] 7 [8, 9]"]
+    R2 --> R3["[8, 9] · pivote 9 → [8, 9]"]
+    L2 --> F["[2, 3, 4, 5, 7, 8, 9]"]
+    R3 --> F
 ```
 
 #### Problema resuelto 1.1
-El reporte de pendientes de RutaFlow muestra envíos entregados. Encuentra la causa con evidencia, escribe una prueba
-de regresión que falle y corrige el defecto.
+Implementa quick sort in situ con la partición de Lomuto y muestra la traza de la tabla anterior.
 
 **Razonamiento:**
-1. Reproducir: armar la ruta más pequeña que muestra el síntoma, un pendiente y un entregado.
-2. Hipótesis en una línea, antes de abrir el editor: «el filtro compara con el estado equivocado».
-3. Experimento: imprimir cada estado entre corchetes para ver el texto exacto, con sus espacios.
-4. Prueba de regresión primero; corrección después; la misma prueba debe pasar.
+1. `particionar` recibe la lista y un tramo `[inicio..fin]`; devuelve la posición final del pivote.
+2. `quickSort` llama a `particionar` y luego se llama a sí mismo con cada lado.
+3. El caso base es un tramo con 0 o 1 elementos: `inicio >= fin`.
+4. Un parámetro `nivel` agrega sangría para ver qué llamada está trabajando.
 
-Este es el código con el defecto. `Envio.java` define el dato y `Envios.java`, el filtro:
+Pseudocódigo:
 
-```java
-// Envio.java — un envío con su guía y su estado
-record Envio(String guia, String estado) {}
+```text
+QUICK_SORT(lista, inicio, fin):
+  SI inicio >= fin: TERMINAR                      ← caso base
+  p = PARTICIONAR(lista, inicio, fin)              ← el pivote queda en p
+  QUICK_SORT(lista, inicio, p - 1)
+  QUICK_SORT(lista, p + 1, fin)
 ```
 
 ```java
-// Envios.java — filtra los envíos pendientes de una ruta (versión con defecto)
-import java.util.List;
-
-class Envios {
-    static List<Envio> listarPendientes(List<Envio> envios) {
-        return envios.stream().filter(envio -> envio.estado().equals("entregado")).toList();
-    }
+// QuickTraza.java — quick sort in situ con partición de Lomuto, paso a paso
+void intercambiar(int[] datos, int a, int b) {
+    int temporal = datos[a];
+    datos[a] = datos[b];
+    datos[b] = temporal;
 }
-```
 
-```java
-// Reproducir.java — reproduce el defecto con el caso más pequeño posible
+int particionar(int[] datos, int inicio, int fin, boolean traza) {
+    int pivote = datos[fin];                 // el último elemento es el pivote
+    int frontera = inicio;                   // datos[inicio..frontera-1] ya son < pivote
+    for (int j = inicio; j < fin; j++) {
+        boolean menor = datos[j] < pivote;
+        if (menor) {
+            intercambiar(datos, frontera, j);
+            frontera++;
+        }
+        if (traza) {
+            IO.println("j=%d  %s  %s  frontera=%d".formatted(j, menor ? "menor" : "mayor", Arrays.toString(datos), frontera));
+        }
+    }
+    intercambiar(datos, frontera, fin);      // pivote a su lugar
+    return frontera;
+}
+
+void quickSort(int[] datos, int inicio, int fin, int nivel) {
+    if (inicio >= fin) return;               // caso base: 0 o 1 elementos
+    int p = particionar(datos, inicio, fin, false);
+    IO.println("%s[%d..%d] pivote=%d -> %s".formatted("  ".repeat(nivel), inicio, fin, datos[p],
+            Arrays.toString(Arrays.copyOfRange(datos, inicio, fin + 1))));
+    quickSort(datos, inicio, p - 1, nivel + 1);
+    quickSort(datos, p + 1, fin, nivel + 1);
+}
+
 void main() {
-    List<Envio> ruta = List.of(
-            new Envio("RF-101", "pendiente"),
-            new Envio("RF-102", "entregado"));
-    for (Envio envio : ruta) {
-        IO.println("revisando " + envio.guia() + " estado: [" + envio.estado() + "]");
-    }
-    List<Envio> resultado = Envios.listarPendientes(ruta);
-    IO.println("esperado: [RF-101]");
-    IO.println("obtenido: " + resultado.stream().map(Envio::guia).toList());
+    int[] km = {7, 2, 9, 4, 3, 8, 5};        // distancias del depósito a 7 paradas
+    IO.println("Partición de " + Arrays.toString(km) + " con pivote " + km[km.length - 1]);
+    int[] copia = km.clone();
+    int posicion = particionar(copia, 0, copia.length - 1, true);
+    IO.println("pivote en la posición " + posicion + " -> " + Arrays.toString(copia));
+    IO.println();
+    IO.println("Llamadas recursivas:");
+    quickSort(km, 0, km.length - 1, 0);
+    IO.println("ordenada: " + Arrays.toString(km));
 }
 ```
 
 ```text
-$ java Reproducir.java
-revisando RF-101 estado: [pendiente]
-revisando RF-102 estado: [entregado]
-esperado: [RF-101]
-obtenido: [RF-102]
-```
+$ java QuickTraza.java
+Partición de [7, 2, 9, 4, 3, 8, 5] con pivote 5
+j=0  mayor  [7, 2, 9, 4, 3, 8, 5]  frontera=0
+j=1  menor  [2, 7, 9, 4, 3, 8, 5]  frontera=1
+j=2  mayor  [2, 7, 9, 4, 3, 8, 5]  frontera=1
+j=3  menor  [2, 4, 9, 7, 3, 8, 5]  frontera=2
+j=4  menor  [2, 4, 3, 7, 9, 8, 5]  frontera=3
+j=5  mayor  [2, 4, 3, 7, 9, 8, 5]  frontera=3
+pivote en la posición 3 -> [2, 4, 3, 5, 9, 8, 7]
 
-El experimento descarta otra sospecha común: los datos están bien escritos (`[pendiente]`, sin mayúsculas ni
-espacios). La hipótesis queda confirmada: el filtro deja pasar justo el estado contrario. Ahora la prueba de regresión:
-
-```java
-// PruebaRegresion.java — falla mientras el defecto exista
-void main() {
-    List<Envio> ruta = List.of(
-            new Envio("RF-101", "pendiente"),
-            new Envio("RF-102", "entregado"));
-    List<String> guias = Envios.listarPendientes(ruta).stream().map(Envio::guia).toList();
-    if (!guias.equals(List.of("RF-101"))) {
-        throw new AssertionError("se esperaba [RF-101] y llegó " + guias);
-    }
-    IO.println("regresión cubierta: solo se listan pendientes");
-}
-```
-
-```text
-$ java PruebaRegresion.java
-Exception in thread "main" java.lang.AssertionError: se esperaba [RF-101] y llegó [RF-102]
-	at PruebaRegresion.main(PruebaRegresion.java:8)
-```
-
-La corrección cambia una sola palabra en la línea 6 de `Envios.java`:
-
-```java
-// Envios.java — filtra los envíos pendientes de una ruta
-import java.util.List;
-
-class Envios {
-    static List<Envio> listarPendientes(List<Envio> envios) {
-        return envios.stream().filter(envio -> envio.estado().equals("pendiente")).toList();
-    }
-}
-```
-
-```text
-$ java PruebaRegresion.java
-regresión cubierta: solo se listan pendientes
+Llamadas recursivas:
+[0..6] pivote=5 -> [2, 4, 3, 5, 9, 8, 7]
+  [0..2] pivote=3 -> [2, 3, 4]
+  [4..6] pivote=7 -> [7, 8, 9]
+    [5..6] pivote=9 -> [8, 9]
+ordenada: [2, 3, 4, 5, 7, 8, 9]
 ```
 
 **Explicación por partes.**
-- `Envio.java`: un record con guía y estado. Los cuatro archivos van en la misma carpeta; Java encuentra `Envio` y `Envios` por su nombre.
-- `Envios.java`, línea 6: `stream().filter(...)` conserva los envíos cuya condición es verdadera y `toList()` los junta; con `"entregado"` conserva los equivocados.
-- `Reproducir.java`, líneas 3–5: dos envíos bastan; con uno de cada estado, el síntoma se ve a simple vista.
-- `Reproducir.java`, línea 7: los corchetes alrededor del estado harían visible un espacio sobrante: `[pendiente ]`.
-- `Reproducir.java`, línea 11: `map(Envio::guia)` convierte cada envío en su guía para imprimir solo eso.
-- `PruebaRegresion.java`, líneas 7–9: si la lista no es la esperada, lanza `AssertionError` con un mensaje que dice qué se esperaba y qué llegó. No depende de `java -ea`: el `if` se ejecuta siempre.
-- La prueba se vio fallar antes de corregir y pasar después: eso demuestra que detecta este defecto.
+- Líneas 2–6: `intercambiar` cambia dos posiciones del arreglo con una variable temporal.
+- Línea 9: el pivote es el último elemento del tramo.
+- Línea 10: `frontera` marca dónde termina la zona de menores; empieza vacía.
+- Líneas 13–16: si el elemento es menor, lo intercambias con la frontera y la avanzas. Es la tabla del Paso 1.
+- Línea 21: el pivote pasa a la frontera, su posición definitiva.
+- Línea 26: caso base; un tramo de 0 o 1 elementos ya está ordenado.
+- Líneas 30–31: las dos llamadas recursivas; el pivote ya no se toca.
+- Salida: el tramo `[0..2]` y el `[4..6]` se ordenan por separado. El `[4..4]` no aparece: es un caso base.
 
-> **Error común.** Cambiar varias cosas a la vez «a ver si funciona». Si después del tercer cambio el síntoma
-> desaparece, no sabes cuál lo arregló ni si otro rompió algo. Cambia una cosa, ejecuta la reproducción y anota el resultado.
+> **Error común.** Usar el último elemento como pivote con una lista ya ordenada. Cada partición deja un lado
+> vacío y la recursión baja un nivel por elemento. Con 3000 paradas Java todavía termina, aunque hace 4,5 millones de
+> comparaciones; con 30 000 el programa se cae con `StackOverflowError`: la pila de llamadas de Java tiene un tamaño
+> fijo (Módulo 6, Tema 2). El programa siguiente lo reproduce; de la salida se muestran las tres primeras líneas.
 
-> **Buena práctica.** Escribe la hipótesis en una línea antes de tocar el código, por ejemplo en el ticket. Si el
-> experimento la descarta, escribe la siguiente; el registro de hipótesis descartadas también ahorra tiempo al equipo.
+```java
+// PivoteFijo.java — quick sort con el último elemento como pivote y una lista ya ordenada
+void ordenar(int[] lista, int inicio, int fin) {
+    if (inicio >= fin) return;
+    int pivote = lista[fin], frontera = inicio;
+    for (int j = inicio; j < fin; j++) {
+        if (lista[j] < pivote) {
+            int temporal = lista[frontera];
+            lista[frontera] = lista[j];
+            lista[j] = temporal;
+            frontera++;
+        }
+    }
+    int temporal = lista[frontera];
+    lista[frontera] = lista[fin];
+    lista[fin] = temporal;
+    ordenar(lista, inicio, frontera - 1);
+    ordenar(lista, frontera + 1, fin);
+}
+
+void main() {
+    int[] paradas = IntStream.range(0, 30_000).toArray();   // ya vienen ordenadas por distancia
+    ordenar(paradas, 0, paradas.length - 1);
+    IO.println("listo");
+}
+```
+
+```text
+$ java PivoteFijo.java
+Exception in thread "main" java.lang.StackOverflowError
+	at PivoteFijo.ordenar(PivoteFijo.java:16)
+	at PivoteFijo.ordenar(PivoteFijo.java:16)
+	... (cientos de líneas iguales omitidas aquí)
+```
+
+> **Prevenir errores.** Prueba todo ordenamiento con cuatro entradas: vacía, de un elemento, ya ordenada y en
+> orden inverso. Las dos últimas son justamente las que derriban a un quick sort con pivote fijo.
 
 #### Problema resuelto 1.2
-La bodega de RutaFlow despacha pedidos y descuenta cajas del stock. Un pedido de 8 cajas detiene el programa. Ubica
-dónde nace el error con la traza de pila, inspecciona los valores con `jdb` y deja registro de cada retirada.
+Cuenta las comparaciones de inserción, mezcla y quick sort con 100, 1000 y 3000 distancias al azar. Después,
+compara el pivote fijo con el pivote al azar sobre una lista ya ordenada.
 
 **Razonamiento:**
-1. La traza de pila se lee de arriba hacia abajo: primero el mensaje, luego la línea que lo lanzó y después quién la llamó.
-2. Un punto de interrupción en `retirar` pausa el programa justo antes de la comparación que falla.
-3. `java.util.logging` deja una línea por retirada con el SKU y la cantidad: así queda evidencia aunque nadie esté mirando.
+1. Los tres métodos devuelven un `Resultado` con el arreglo ordenado y el número de comparaciones entre elementos.
+2. Cada resultado se compara con `Arrays.sort`: si un algoritmo falla, el programa se detiene.
+3. La predicción: inserción crece cerca de 9 veces al triplicar `n` (`O(n²)`); mezcla y quick sort, poco más de 3.
+4. Con 900 datos ya ordenados y pivote fijo deben salir `900 · 899 / 2 = 404 550` comparaciones.
 
 ```java
-// Bodega.java — despacha pedidos descontando cajas del stock
-import java.util.logging.Level;
-import java.util.logging.Logger;
+// Ordenamientos.java — tres ordenamientos con contador de comparaciones
+record Resultado(int[] lista, long comp) {}
 
-record Pedido(String sku, int cantidad) {}
+long comp;                                   // contador compartido; cada algoritmo lo pone en 0
+final Random azar = new Random(12);
 
-Logger logger;
-
-int retirar(int stock, int cantidad) {
-    if (cantidad > stock) {
-        throw new IllegalArgumentException("Stock insuficiente");
+Resultado insercion(int[] valores) {
+    int[] lista = valores.clone();
+    comp = 0;
+    for (int i = 1; i < lista.length; i++) {
+        int actual = lista[i], j = i - 1;
+        while (j >= 0) {
+            comp++;
+            if (lista[j] <= actual) break;
+            lista[j + 1] = lista[j];
+            j--;
+        }
+        lista[j + 1] = actual;
     }
-    return stock - cantidad;
+    return new Resultado(lista, comp);
 }
 
-int despachar(Pedido pedido, int stock) {
-    logger.log(Level.INFO, "retirada_solicitada sku={0} cantidad={1}", new Object[] {pedido.sku(), pedido.cantidad()});
-    return retirar(stock, pedido.cantidad());
+int[] mezclar(int[] valores) {
+    if (valores.length <= 1) return valores.clone();
+    int medio = valores.length / 2;
+    int[] izq = mezclar(Arrays.copyOfRange(valores, 0, medio));
+    int[] der = mezclar(Arrays.copyOfRange(valores, medio, valores.length));
+    int[] res = new int[valores.length];
+    int i = 0, j = 0, k = 0;
+    while (i < izq.length && j < der.length) {
+        comp++;
+        if (izq[i] <= der[j]) res[k++] = izq[i++];   // <= conserva el orden de los iguales
+        else res[k++] = der[j++];
+    }
+    while (i < izq.length) res[k++] = izq[i++];
+    while (j < der.length) res[k++] = der[j++];
+    return res;
+}
+
+Resultado mezcla(int[] valores) {
+    comp = 0;
+    int[] lista = mezclar(valores);
+    return new Resultado(lista, comp);
+}
+
+void ordenarRapido(int[] lista, int inicio, int fin, boolean pivoteAzar) {
+    if (inicio >= fin) return;
+    if (pivoteAzar) {                        // mueve un elemento al azar al final
+        int k = azar.nextInt(inicio, fin + 1);
+        int t = lista[k]; lista[k] = lista[fin]; lista[fin] = t;
+    }
+    int pivote = lista[fin], frontera = inicio;
+    for (int j = inicio; j < fin; j++) {
+        comp++;
+        if (lista[j] < pivote) {
+            int t = lista[frontera]; lista[frontera] = lista[j]; lista[j] = t;
+            frontera++;
+        }
+    }
+    int t = lista[frontera]; lista[frontera] = lista[fin]; lista[fin] = t;
+    ordenarRapido(lista, inicio, frontera - 1, pivoteAzar);
+    ordenarRapido(lista, frontera + 1, fin, pivoteAzar);
+}
+
+Resultado rapido(int[] valores, boolean pivoteAzar) {
+    int[] lista = valores.clone();
+    comp = 0;
+    ordenarRapido(lista, 0, lista.length - 1, pivoteAzar);
+    return new Resultado(lista, comp);
 }
 
 void main() {
-    System.setProperty("java.util.logging.SimpleFormatter.format", "%4$s %5$s%n");
-    logger = Logger.getLogger("bodega");
-    IO.println("quedan: " + despachar(new Pedido("A-1", 3), 5));
-    IO.println("quedan: " + despachar(new Pedido("A-1", 8), 5));
+    IO.println("%5s %10s %7s %7s   tiempos en ms (ins/mez/ráp)".formatted("n", "inserción", "mezcla", "rápido"));
+    List<Function<int[], Resultado>> algoritmos = List.of(this::insercion, this::mezcla, v -> rapido(v, true));
+    for (int n : new int[] {100, 1000, 3000}) {
+        int[] km = new int[n];
+        for (int i = 0; i < n; i++) km[i] = azar.nextInt(1, 30_001);   // metros hasta cada parada
+        int[] esperado = km.clone();
+        Arrays.sort(esperado);
+        long[] fila = new long[3];
+        double[] tiempos = new double[3];
+        for (int a = 0; a < 3; a++) {
+            long inicio = System.nanoTime();
+            Resultado r = algoritmos.get(a).apply(km);
+            tiempos[a] = (System.nanoTime() - inicio) / 1e6;
+            if (!Arrays.equals(r.lista(), esperado)) throw new AssertionError("ordenamiento incorrecto");
+            fila[a] = r.comp();
+        }
+        IO.println(String.format(Locale.ROOT, "%5d %,10d %,7d %,7d   %.1f / %.1f / %.1f",
+                n, fila[0], fila[1], fila[2], tiempos[0], tiempos[1], tiempos[2]));
+    }
+    int[] yaOrdenada = IntStream.range(0, 900).toArray();
+    IO.println(String.format(Locale.ROOT, "rápido, pivote fijo, lista ordenada n=900: %,d", rapido(yaOrdenada, false).comp()));
+    IO.println(String.format(Locale.ROOT, "rápido, pivote al azar, misma lista:       %,d", rapido(yaOrdenada, true).comp()));
 }
 ```
 
 ```text
-$ java Bodega.java
-INFO retirada_solicitada sku=A-1 cantidad=3
-quedan: 2
-INFO retirada_solicitada sku=A-1 cantidad=8
-Exception in thread "main" java.lang.IllegalArgumentException: Stock insuficiente
-	at Bodega.retirar(Bodega.java:11)
-	at Bodega.despachar(Bodega.java:18)
-	at Bodega.main(Bodega.java:25)
+$ java Ordenamientos.java
+    n  inserción  mezcla  rápido   tiempos en ms (ins/mez/ráp)
+  100      2,684     546     673   0.1 / 0.1 / 0.1
+ 1000    254,915   8,696  10,133   2.7 / 0.7 / 0.5
+ 3000  2,215,653  30,911  39,017   4.8 / 0.6 / 0.3
+rápido, pivote fijo, lista ordenada n=900: 404,550
+rápido, pivote al azar, misma lista:       9,800
 ```
-
-Léela de arriba hacia abajo. El mensaje es `Stock insuficiente` y lo lanzó la línea 11, dentro de `retirar`. A
-`retirar` la llamó la línea 18 de `despachar`, y a `despachar`, la línea 25 de `main`. Ahora confirma los valores con
-`jdb`. El depurador trabaja con clases compiladas: `javac -g` compila guardando los nombres de las variables y `-d clases`
-deja los `.class` en esa carpeta.
-
-```text
-$ javac -g -d clases Bodega.java
-$ jdb -sourcepath . -classpath clases Bodega
-Initializing jdb ...
-> stop in Bodega.retirar
-Deferring breakpoint Bodega.retirar.
-It will be set after the class is loaded.
-> run
-run Bodega
-Set uncaught java.lang.Throwable
-Set deferred uncaught java.lang.Throwable
-> 
-VM Started: Set deferred breakpoint Bodega.retirar
-INFO retirada_solicitada sku=A-1 cantidad=3
-
-Breakpoint hit: "thread=main", Bodega.retirar(), line=10 bci=0
-10        if (cantidad > stock) {
-
-main[1] cont
-> quedan: 2
-INFO retirada_solicitada sku=A-1 cantidad=8
-
-Breakpoint hit: "thread=main", Bodega.retirar(), line=10 bci=0
-10        if (cantidad > stock) {
-
-main[1] locals
-Method arguments:
-stock = 5
-cantidad = 8
-Local variables:
-main[1] up
-main[2] print pedido
- pedido = "Pedido[sku=A-1, cantidad=8]"
-main[2] exit
-```
-
-El programa y `jdb` escriben en la misma terminal y a veces sus líneas se mezclan a mitad de palabra; en esta captura
-se dejaron en el orden en que se leen. Al salir con `exit`, el programa termina con la misma excepción de la traza.
 
 **Explicación por partes.**
-- `Bodega.java`, línea 5: un record `Pedido` dentro del archivo compacto agrupa el SKU y la cantidad.
-- Líneas 9–14: `retirar` rechaza con una excepción (Módulo 1, Tema 1) cuando la cantidad supera el stock.
-- Línea 17: cada despacho deja una línea `INFO`. `{0}` y `{1}` se reemplazan por los valores del arreglo, en orden; por eso el registro muestra `cantidad=8` antes de la traza.
-- Línea 22: el formato `%4$s %5$s%n` imprime solo el nivel y el mensaje; sin él, cada registro ocupa dos líneas con fecha y clase.
-- Sesión de `jdb`: `stop in Bodega.retirar` deja el punto de interrupción pendiente; al cargarse la clase se activa en la primera línea del método (la 10).
-- El `run` se detiene en el pedido de 3 cajas; el `cont`, en el de 8. Una pausa por cada llamada.
-- `locals` muestra `stock = 5` y `cantidad = 8`: se piden 8 cajas con 5 en stock. `up` sube a `despachar` (el prompt pasa a `main[2]`) y `print pedido` muestra de dónde salió el 8.
-- Conclusión: el código hace lo correcto; el defecto está en el pedido. La corrección es validar antes de despachar, no tocar `retirar`.
+- Línea 2: un record para devolver dos cosas juntas: el arreglo ordenado y su conteo.
+- Línea 4: `comp` es un campo del programa. Los métodos recursivos (`mezclar`, `ordenarRapido`) lo incrementan sin
+  tener que devolverlo en cada llamada; los métodos `insercion`, `mezcla` y `rapido` lo ponen en 0 al empezar.
+- Línea 5: un único generador con semilla 12: los datos y los pivotes al azar salen iguales en cada ejecución.
+- Líneas 7–43: inserción y mezcla del Módulo 2 con el contador.
+- Líneas 48–51: con `pivoteAzar`, un elemento elegido al azar se cambia al final y hace de pivote.
+- Línea 74: `this::insercion` y la lambda `v -> rapido(v, true)` permiten recorrer los tres algoritmos con un `for`.
+- Línea 86: comprueba que los tres algoritmos ordenan bien antes de comparar su costo. No se usa `assert` porque
+  Java lo ignora salvo que ejecutes con `java -ea`.
+- Salida, tabla: de 1000 a 3000 datos, inserción multiplica sus comparaciones por 8,7; mezcla, por 3,6; quick sort, por 3,9.
+- Salida, dos últimas líneas: el pivote fijo hace exactamente `n(n-1)/2`; el pivote al azar, 41 veces menos.
+- Los tiempos no siguen la misma proporción que los conteos: la primera medición incluye el trabajo del compilador
+  JIT. Para comparar algoritmos, fíate de los conteos; para medir tiempos, calienta antes (Módulo 6, Tema 4).
 
-> **Error común.** Llamar al registro sin los valores cuando el mensaje los nombra. Con
-> `logger.log(Level.INFO, "inicio_turno sku={0} cantidad={1}")` el programa sigue, pero el registro dice literalmente
-> `INFO inicio_turno sku={0} cantidad={1}`: los datos se perdieron sin ningún aviso. Cada llamada debe traer todos los
-> valores que el mensaje nombra.
+> **Rendimiento.** Con 3000 datos, `n · log2(n)` vale cerca de 34 650. Mezcla hizo 30 911 comparaciones y quick
+> sort 39 017: el mismo orden de magnitud. Inserción hizo 2,2 millones, que es del orden de `n²/4`.
 
-> **Prevenir errores.** Antes de abrir el depurador, decide qué variable quieres ver y en qué línea. Un punto de
-> interrupción con pregunta («¿cuánto vale `cantidad` aquí?») se resuelve en un minuto; sin pregunta, en una tarde.
+> **Buena práctica.** En producción usa `Arrays.sort` o `List.sort`. Para objetos usan Timsort: `O(n log n)` en el
+> peor caso, estable y rápido con datos casi ordenados. Para arreglos de `int`, `Arrays.sort` usa un quick sort de
+> doble pivote, que no necesita estabilidad porque dos `int` iguales son indistinguibles. Escribe quick sort para
+> entender y para entrevistas.
+
+#### Problema resuelto 1.3
+Ordena seis paradas por distancia y comprueba qué métodos conservan el orden de registro de los empates.
+
+**Razonamiento:**
+1. Cada parada es un record `Parada(km, guia)`; se ordena **solo** por los kilómetros.
+2. Las guías `RF-01`, `RF-03` y `RF-06` están a 4 km. Un método estable las deja en ese orden.
+3. Se comparan `List.sort` con un `Comparator`, la mezcla con `<=` y quick sort con Lomuto.
+
+```java
+// Estable.java — ¿conserva cada algoritmo el orden de registro de las paradas empatadas?
+record Parada(int km, String guia) {}
+
+final List<Parada> paradas = List.of(new Parada(4, "RF-01"), new Parada(2, "RF-02"), new Parada(4, "RF-03"),
+        new Parada(1, "RF-04"), new Parada(2, "RF-05"), new Parada(4, "RF-06"));
+
+List<Parada> mezclaPorKm(List<Parada> lista) {
+    if (lista.size() <= 1) return new ArrayList<>(lista);
+    int medio = lista.size() / 2;
+    List<Parada> izq = mezclaPorKm(lista.subList(0, medio)), der = mezclaPorKm(lista.subList(medio, lista.size()));
+    List<Parada> res = new ArrayList<>();
+    int i = 0, j = 0;
+    while (i < izq.size() && j < der.size()) {
+        if (izq.get(i).km() <= der.get(j).km()) res.add(izq.get(i++));   // empate: gana la izquierda
+        else res.add(der.get(j++));
+    }
+    res.addAll(izq.subList(i, izq.size()));
+    res.addAll(der.subList(j, der.size()));
+    return res;
+}
+
+void ordenarRapido(List<Parada> lista, int inicio, int fin) {
+    if (inicio >= fin) return;
+    int pivote = lista.get(fin).km(), frontera = inicio;
+    for (int j = inicio; j < fin; j++) {
+        if (lista.get(j).km() < pivote) {                  // compara solo los kilómetros
+            Collections.swap(lista, frontera, j);
+            frontera++;
+        }
+    }
+    Collections.swap(lista, frontera, fin);
+    ordenarRapido(lista, inicio, frontera - 1);
+    ordenarRapido(lista, frontera + 1, fin);
+}
+
+List<Parada> rapidoPorKm(List<Parada> original) {
+    List<Parada> lista = new ArrayList<>(original);
+    ordenarRapido(lista, 0, lista.size() - 1);
+    return lista;
+}
+
+void mostrar(String nombre, List<Parada> lista) {
+    IO.println("%-9s %s".formatted(nombre,
+            lista.stream().map(p -> p.km() + ":" + p.guia()).collect(Collectors.joining(" "))));
+}
+
+void main() {
+    List<Parada> conSort = new ArrayList<>(paradas);
+    conSort.sort(Comparator.comparingInt(Parada::km));
+    mostrar("registro", paradas);
+    mostrar("sort", conSort);
+    mostrar("mezcla", mezclaPorKm(paradas));
+    mostrar("rápido", rapidoPorKm(paradas));
+}
+```
+
+```text
+$ java Estable.java
+registro  4:RF-01 2:RF-02 4:RF-03 1:RF-04 2:RF-05 4:RF-06
+sort      1:RF-04 2:RF-02 2:RF-05 4:RF-01 4:RF-03 4:RF-06
+mezcla    1:RF-04 2:RF-02 2:RF-05 4:RF-01 4:RF-03 4:RF-06
+rápido    1:RF-04 2:RF-05 2:RF-02 4:RF-06 4:RF-01 4:RF-03
+```
+
+**Explicación por partes.**
+- Línea 14: con `<=`, en un empate gana el elemento de la mitad izquierda, que se registró antes. Por eso la mezcla es estable.
+- Línea 26: Lomuto compara solo `km()`, igual que los otros dos métodos. `Collections.swap` intercambia dos posiciones de una lista.
+- Línea 49: `Comparator.comparingInt(Parada::km)` le dice a `sort` que compare solo los kilómetros.
+- Salida: `sort` y `mezcla` dejan `RF-01 RF-03 RF-06`; quick sort deja `RF-06 RF-01 RF-03`. Los intercambios
+  largos de la partición saltan por encima de elementos iguales.
 
 #### Checkpoint 1.1
-En la traza de `Bodega.java`, ¿qué línea lanzó la excepción y qué línea de tu código empezó la cadena de llamadas?
+¿Qué devuelve `particionar` con el arreglo `{3, 1, 2}`, de 0 a 2, y cómo queda el arreglo?
 
-Respuesta: la lanzó la línea 11 (`throw new IllegalArgumentException("Stock insuficiente")`, dentro de `retirar`). La
-cadena empezó en la línea 25, la segunda llamada a `despachar`. La traza las lista de la más interna (11) a la más externa (25).
+Respuesta: devuelve `1` y la lista queda `[1, 2, 3]`. El pivote es `2`; solo el `1` es menor, así que la frontera
+termina en 1 y el `2` se cambia a esa posición.
+
+#### Checkpoint 1.2
+¿Por qué quick sort puede degradarse a `O(n²)` y cómo se evita?
+
+Respuesta: si el pivote es siempre el mínimo o el máximo, cada partición quita un solo elemento y las
+comparaciones suman `n(n-1)/2`. Se evita eligiendo el pivote al azar o con la mediana de tres valores.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m4` · Archivo/entorno `QuickTraza.java` · Estado previo: arrancas limpio en `~/labs/foundations/m4` tras completar la preparación inicial del capítulo · Ejecución: `javac QuickTraza.java && java QuickTraza`.
+
+
+#### Paso 1 · Prepara la carpeta
+Crea `~/labs/algoritmos` y entra con `cd ~/labs/algoritmos`. Todos los archivos del módulo van ahí.
+
+#### Paso 2 · Traza a mano antes de ejecutar
+Copia en papel la tabla del Paso 1 con la lista `[6, 1, 8, 3, 5]`. Después escribe `QuickTraza.java`, cambia `km`
+por ese arreglo y compara tu tabla con la traza.
+
+#### Paso 3 · Mide los tres ordenamientos
+Escribe `Ordenamientos.java` y ejecútalo. Tus conteos deben ser idénticos a los del Problema resuelto 1.2; tus
+tiempos, no.
+
+#### Paso 4 · Derriba el pivote fijo
+Escribe `PivoteFijo.java`, ejecútalo y lee la primera línea del error. Luego cambia `30_000` por `3_000` y comprueba
+que termina: la profundidad, no el arreglo, era el problema.
+
+#### Paso 5 · Comprueba la estabilidad
+Escribe `Estable.java` y agrega una séptima parada `new Parada(2, "RF-07")`. Predice dónde la deja cada método antes de ejecutar.
+
+#### Resumen
+- **Divide y vencerás** parte el problema, resuelve cada parte con recursión y combina.
+- **Quick sort** hace el trabajo al **partir**; la mezcla lo hace al **combinar**.
+- La **partición** de Lomuto deja el **pivote** en su posición final con `n - 1` comparaciones.
+- Quick sort cuesta `O(n log n)` con pivotes equilibrados y `O(n²)` si el pivote es siempre un extremo.
+- Un pivote al azar hace que el peor caso sea improbable para cualquier entrada.
+- Un **ordenamiento in situ** no copia la lista; uno **estable** respeta el orden de los empates.
+- `List.sort` es estable y `O(n log n)`: es la opción por defecto en código real.
+
+#### Ejercicio verificable 1
+Básico. Ejecuta `particionar` con el arreglo `{6, 1, 8, 3, 5}`, de 0 a 4, sin traza, y escribe el arreglo resultante
+y el valor devuelto.
+
+Respuesta esperada: devuelve `2` y la lista queda `[1, 3, 5, 6, 8]`. El `1` y el `3` son menores que `5`; la
+frontera llega a 2 y allí queda el pivote.
+
+#### Ejercicio verificable 2
+Intermedio. Sin ejecutar, predice cuántas comparaciones hace `rapido(IntStream.range(0, 100).toArray(), false)`. Después compruébalo.
+
+Respuesta esperada: `4950`, que es `100 · 99 / 2`. Con pivote fijo y lista ordenada, cada partición compara todo el
+tramo y deja un lado vacío.
+
+#### Ejercicio verificable 3
+Reto. Escribe un quick sort de **tres listas**: `menores`, `iguales` y `mayores` que el pivote
+`lista.get(lista.size() / 2).km()`, construidas con `filter`. Ordena por kilómetros las paradas de `Estable.java`.
+¿Es estable? ¿Es in situ?
+
+Respuesta esperada: el orden `RF-04, RF-02, RF-05, RF-01, RF-03, RF-06`, con kilómetros 1, 2, 2, 4, 4, 4. Es
+estable, porque cada `filter` recorre la lista en orden. No es in situ: crea listas nuevas, memoria `O(n)`.
+
+#### En el trabajo
+Los lenguajes ya traen ordenamientos afinados: Java usa Timsort para objetos y un quick sort de doble pivote para tipos primitivos; C++ usa introsort, un
+quick sort que cambia a otro método si la recursión se hace muy profunda. Tu trabajo es elegir la **clave** y
+saber si necesitas **estabilidad**. Por ejemplo, para ordenar por barrio y, dentro del barrio, por hora: ordenas
+primero por hora y luego, con un método estable, por barrio.
+
+</details>
+
+### Tema 2: Algoritmos codiciosos y árbol de expansión mínima · Intermedio · 60 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- refutar una elección codiciosa con un contraejemplo verificado por programación dinámica;
+- explicar la propiedad que hace correcta una elección codiciosa;
+- construir un árbol de expansión mínima con Kruskal y con Prim, y trazar cada decisión en una tabla;
+- justificar la complejidad de ambos algoritmos.
+
+**Conceptos clave:** grafo ponderado, contraejemplo, propiedad de elección codiciosa, árbol de expansión mínima, algoritmo de Kruskal, conjuntos disjuntos, algoritmo de Prim
+
+#### El problema
+RutaFlow tiene seis bodegas en Bogotá y quiere unirlas con enlaces de radio para compartir el inventario. Cada
+enlace posible tiene un costo de instalación distinto. Basta con que cada bodega se comunique con las demás,
+directo o pasando por otras. ¿Qué enlaces instalar para conectar todo con el menor costo total?
+
+Un **algoritmo voraz** (o codicioso) toma en cada paso la opción que parece mejor y no la reconsidera. Su ficha
+está en el Módulo 2, Tema 8. **Grafo**, **vértice** y **arista** están en el Módulo 2, Tema 7.
+
+#### Glosario del tema
+
+**grafo ponderado**
+- **Definición técnica:** grafo en el que cada arista tiene un número asociado, su peso, que representa un costo, una distancia o un tiempo.
+- **En palabras sencillas:** un mapa de carreteras donde cada carretera tiene escrito su precio o sus minutos.
+- **Dónde se rompe la comparación:** un peso no tiene que ser una distancia física; puede ser dinero, riesgo o incluso negativo.
+- **Ejemplo:** `new Enlace(4, "Usaquen", "Chapinero")`: el enlace entre esas bodegas cuesta 4 millones.
+- **Error típico:** usar BFS del Módulo 2 en un grafo ponderado: BFS minimiza tramos, no la suma de pesos.
+
+**contraejemplo**
+- **Definición técnica:** entrada concreta para la que un algoritmo produce un resultado incorrecto; basta uno para refutar que el algoritmo es correcto en general.
+- **En palabras sencillas:** un solo caso en que la regla falla demuestra que la regla no sirve siempre.
+- **Dónde se rompe la comparación:** mil casos que funcionan no demuestran que la regla sea correcta; uno que falla sí demuestra que no lo es.
+- **Ejemplo:** pagar 6 con fichas de 4, 3 y 1: la regla codiciosa usa `[4, 1, 1]`; lo óptimo es `[3, 3]`.
+- **Error típico:** probar solo con monedas colombianas, donde la regla codiciosa sí acierta, y concluir que siempre acierta.
+
+**propiedad de elección codiciosa**
+- **Definición técnica:** propiedad de un problema según la cual existe una solución óptima que contiene la elección localmente mejor; el resto se resuelve igual sobre lo que queda.
+- **En palabras sencillas:** tomar lo mejor ahora nunca te cierra el camino a la mejor solución final.
+- **Dónde se rompe la comparación:** «parece obvio que conviene» no es una demostración; la propiedad se prueba para cada problema.
+- **Ejemplo:** en un árbol de expansión mínima, la arista más barata que cruza entre dos grupos siempre puede formar parte de la solución.
+- **Error típico:** suponer la propiedad sin buscar un contraejemplo, como en el cambio con fichas de 4, 3 y 1.
+
+**árbol de expansión mínima**
+- **Definición técnica:** subconjunto de aristas de un grafo conexo, no dirigido y ponderado que une todos los vértices, no forma ciclos y tiene la menor suma de pesos posible (*minimum spanning tree*, MST).
+- **En palabras sencillas:** la red más barata de cables que deja a todas las bodegas comunicadas.
+- **Dónde se rompe la comparación:** no da la ruta más corta entre dos bodegas; minimiza el costo **total** de la red.
+- **Ejemplo:** con 6 bodegas el árbol tiene 5 enlaces; en este tema cuesta 17 millones.
+- **Error típico:** confundirlo con los caminos de Dijkstra (Tema 3), que minimizan la distancia desde un origen.
+
+**algoritmo de Kruskal**
+- **Definición técnica:** algoritmo codicioso que ordena las aristas de menor a mayor peso y acepta cada una si no forma un ciclo con las ya aceptadas.
+- **En palabras sencillas:** recorrer la lista de enlaces del más barato al más caro e instalar cada uno solo si une dos grupos aún separados.
+- **Dónde se rompe la comparación:** «formar un ciclo» no se ve mirando un enlace aislado; hay que saber a qué grupo pertenece cada bodega.
+- **Ejemplo:** `Suba-Chapinero (5)` se descarta porque Suba y Chapinero ya estaban unidas a través de Usaquén.
+- **Error típico:** aceptar la arista más barata sin comprobar ciclos: el resultado deja de ser un árbol y cuesta más.
+
+**conjuntos disjuntos**
+- **Definición técnica:** estructura de datos que mantiene grupos sin elementos en común y ofrece dos operaciones: encontrar el representante (raíz) de un elemento y unir dos grupos (*union-find*).
+- **En palabras sencillas:** cada bodega apunta a un «jefe de grupo»; dos bodegas están conectadas si tienen el mismo jefe.
+- **Dónde se rompe la comparación:** el jefe no es especial: es solo la bodega en la que termina la cadena de apuntadores.
+- **Ejemplo:** `for (String n : nodos) padre.put(n, n);`: al inicio cada bodega es su propio jefe.
+- **Error típico:** unir `padre.put(a, b)` en vez de unir las raíces: grupos que ya estaban unidos se separan.
+
+**algoritmo de Prim**
+- **Definición técnica:** algoritmo codicioso que hace crecer un solo árbol desde un vértice inicial; en cada paso agrega la arista más barata que conecta un vértice del árbol con uno de fuera.
+- **En palabras sencillas:** empezar en una bodega y, en cada paso, instalar el enlace más barato que suma una bodega nueva a la red.
+- **Dónde se rompe la comparación:** el orden de los enlaces cambia según la bodega inicial, pero el costo total mínimo es el mismo.
+- **Ejemplo:** desde Chapinero agrega Usaquén (4), Suba (3), Engativá (5), Kennedy (2) y Bosa (3): total 17.
+- **Error típico:** aplicarlo a un grafo no conexo: no hay arista que cruce y `min` no tiene qué devolver.
+
+#### CÓMO FUNCIONA
+**Paso 1: refutar con un contraejemplo.** La regla «usa siempre la moneda más grande» paga 1700 pesos con
+`[1000, 500, 200]`, que es óptimo. Con fichas de 4, 3 y 1, para pagar 6 usa `[4, 1, 1]`, tres fichas, cuando
+`[3, 3]` usa dos. Un solo caso basta para refutar la regla. La programación dinámica del Módulo 2 da el óptimo verdadero.
+
+**Paso 2: por qué en el MST la regla sí funciona.** Parte las bodegas en dos grupos cualesquiera. Entre todos
+los enlaces que **cruzan** de un grupo al otro, el más barato siempre cabe en algún árbol mínimo. Si un árbol no
+lo usara, podrías cambiar el enlace que cruza en ese árbol por el más barato sin desconectar nada, y el costo
+no subiría. Esta es la **propiedad del corte**, la forma que toma aquí la propiedad de elección codiciosa.
+
+**Paso 3: Kruskal.** Ordena los nueve enlaces por costo y decide uno por uno. Los grupos los lleva la estructura
+de conjuntos disjuntos. Se detiene al aceptar `V - 1 = 5` enlaces.
+
+| Orden | Enlace (costo) | ¿Mismo grupo? | Decisión | Grupos después | Total |
+|---|---|---|---|---|---|
+| 1 | Engativá–Kennedy (2) | no | acepta | {Eng, Ken} | 2 |
+| 2 | Kennedy–Bosa (3) | no | acepta | {Eng, Ken, Bos} | 5 |
+| 3 | Usaquén–Suba (3) | no | acepta | {Eng, Ken, Bos} {Usa, Sub} | 8 |
+| 4 | Usaquén–Chapinero (4) | no | acepta | {Eng, Ken, Bos} {Usa, Sub, Cha} | 12 |
+| 5 | Suba–Chapinero (5) | **sí** | descarta: ciclo | sin cambio | 12 |
+| 6 | Suba–Engativá (5) | no | acepta: 5 enlaces, termina | un solo grupo | 17 |
+
+**Paso 4: Prim.** Empieza en Chapinero. En cada paso mira solo los enlaces que cruzan entre «ya conectadas» y
+«por conectar», y toma el más barato.
+
+| Paso | Conectadas antes | Enlace más barato que cruza | Bodega nueva | Total |
+|---|---|---|---|---|
+| 1 | Cha | Usaquén–Chapinero (4) | Usaquén | 4 |
+| 2 | Cha, Usa | Usaquén–Suba (3) | Suba | 7 |
+| 3 | Cha, Usa, Sub | Suba–Engativá (5) | Engativá | 12 |
+| 4 | + Eng | Engativá–Kennedy (2) | Kennedy | 14 |
+| 5 | + Ken | Kennedy–Bosa (3) | Bosa | 17 |
+
+**Paso 5: complejidad.** Sea `V` el número de vértices y `A` el de aristas.
+- **Kruskal:** ordenar cuesta `O(A log A)`. Cada consulta de raíz, con el acortamiento de caminos, cuesta casi
+  `O(1)` en promedio. Total: `O(A log A)`.
+- **Prim de este tema:** `V - 1` pasos y en cada uno revisa las `A` aristas. Total: `O(V · A)`. Con la cola de
+  prioridad del Tema 3 baja a `O(A log V)`.
+
+```mermaid
+graph LR
+    U[Usaquen] -- 3 --- S[Suba]
+    U -- 4 --- C[Chapinero]
+    S -- 5 --- E[Engativa]
+    E -- 2 --- K[Kennedy]
+    K -- 3 --- B[Bosa]
+    S -. 5 ciclo .- C
+    C -. 6 .- E
+    C -. 7 .- K
+    C -. 9 .- B
+```
+
+Las líneas continuas son el árbol de 17 millones; las punteadas, los enlaces que no se instalan.
+
+#### Problema resuelto 2.1
+Refuta la regla «usa siempre la moneda más grande» con un contraejemplo y compárala con el óptimo.
+
+**Razonamiento:**
+1. `cambioCodicioso` ordena las monedas de mayor a menor y resta mientras pueda.
+2. `cambioOptimo` usa la tabulación del Módulo 2, Tema 8: `mejor[v]` es el mínimo de monedas para pagar `v`.
+3. Si ambas cuentas difieren para algún monto, ese monto es el contraejemplo.
+
+```java
+// Codiciosos.java — una elección codiciosa que funciona y otra que falla
+List<Integer> cambioCodicioso(int monto, List<Integer> monedas) {
+    List<Integer> usadas = new ArrayList<>();
+    for (int moneda : monedas.stream().sorted(Comparator.reverseOrder()).toList()) {   // la más grande primero
+        while (monto >= moneda) {
+            monto -= moneda;
+            usadas.add(moneda);
+        }
+    }
+    return usadas;
+}
+
+Integer cambioOptimo(int monto, List<Integer> monedas) {
+    // programación dinámica: mejor[v] = mínimo de monedas para pagar v (null: todavía no se sabe pagar)
+    Integer[] mejor = new Integer[monto + 1];
+    mejor[0] = 0;
+    for (int valor = 1; valor <= monto; valor++) {
+        for (int m : monedas) {
+            if (m <= valor && mejor[valor - m] != null
+                    && (mejor[valor] == null || mejor[valor - m] + 1 < mejor[valor])) {
+                mejor[valor] = mejor[valor - m] + 1;
+            }
+        }
+    }
+    return mejor[monto];
+}
+
+void main() {
+    List<Integer> colombianas = List.of(1000, 500, 200, 100, 50);
+    IO.println("1700 con monedas colombianas: " + cambioCodicioso(1700, colombianas)
+            + " | óptimo: " + cambioOptimo(1700, colombianas) + " monedas");
+    List<Integer> fichas = List.of(4, 3, 1);           // fichas de peaje de un sistema inventado
+    IO.println("6 con fichas [4, 3, 1]: " + cambioCodicioso(6, fichas)
+            + " | óptimo: " + cambioOptimo(6, fichas) + " fichas");
+}
+```
+
+```text
+$ java Codiciosos.java
+1700 con monedas colombianas: [1000, 500, 200] | óptimo: 3 monedas
+6 con fichas [4, 3, 1]: [4, 1, 1] | óptimo: 2 fichas
+```
+
+**Explicación por partes.**
+- Línea 4: `sorted(Comparator.reverseOrder())` recorre de la moneda más grande a la más pequeña.
+- Líneas 5–8: mientras el monto alcance, usa esa moneda. Nunca reconsidera.
+- Línea 15: un arreglo de `Integer` (no `int`) para poder guardar `null`, que marca montos que todavía no se saben pagar.
+- Línea 16: `mejor[0] = 0` es el caso base.
+- Líneas 18–22: para cada valor prueba todas las monedas y se queda con la opción de menos monedas.
+- Salida: con monedas colombianas ambos dan 3; con fichas de 4, 3 y 1, la regla codiciosa usa 3 y el óptimo, 2.
+
+#### Problema resuelto 2.2
+Conecta las seis bodegas con Kruskal y con Prim, y comprueba que ambos llegan al mismo costo mínimo.
+
+**Razonamiento:**
+1. Los enlaces son records `Enlace(costo, a, b)`; un `Comparator` los ordena por costo y, en empate, por nombre.
+2. Kruskal necesita saber si dos bodegas ya están en el mismo grupo: conjuntos disjuntos con un mapa `padre`.
+3. Prim necesita saber qué bodegas ya están conectadas: un conjunto `conectadas`.
+4. Un árbol con 6 vértices tiene 5 aristas: Kruskal puede detenerse al llegar a 5.
+
+```java
+// RedMinima.java — conectar las seis bodegas de RutaFlow al menor costo (Kruskal y Prim)
+record Enlace(int costo, String a, String b) {}
+
+final Comparator<Enlace> MAS_BARATO =
+        Comparator.comparingInt(Enlace::costo).thenComparing(Enlace::a).thenComparing(Enlace::b);
+final List<String> bodegas = List.of("Usaquen", "Suba", "Chapinero", "Engativa", "Kennedy", "Bosa");
+final List<Enlace> enlaces = List.of(   // costo en millones de pesos
+        new Enlace(4, "Usaquen", "Chapinero"), new Enlace(3, "Usaquen", "Suba"), new Enlace(5, "Suba", "Chapinero"),
+        new Enlace(5, "Suba", "Engativa"), new Enlace(6, "Chapinero", "Engativa"), new Enlace(7, "Chapinero", "Kennedy"),
+        new Enlace(2, "Engativa", "Kennedy"), new Enlace(3, "Kennedy", "Bosa"), new Enlace(9, "Chapinero", "Bosa"));
+
+String raiz(Map<String, String> padre, String n) {
+    while (!padre.get(n).equals(n)) {
+        padre.put(n, padre.get(padre.get(n)));      // acorta el camino hacia la raíz
+        n = padre.get(n);
+    }
+    return n;
+}
+
+int kruskal(List<String> nodos, List<Enlace> aristas) {
+    Map<String, String> padre = new HashMap<>();
+    for (String n : nodos) padre.put(n, n);          // cada bodega empieza sola en su grupo
+    List<Enlace> arbol = new ArrayList<>();
+    int total = 0;
+    for (Enlace e : aristas.stream().sorted(MAS_BARATO).toList()) {   // la más barata primero
+        String ra = raiz(padre, e.a()), rb = raiz(padre, e.b());
+        if (ra.equals(rb)) {
+            IO.println("  %s-%s (%d): descartada, cerraría un ciclo".formatted(e.a(), e.b(), e.costo()));
+            continue;
+        }
+        padre.put(ra, rb);                           // une los dos grupos
+        arbol.add(e);
+        total += e.costo();
+        IO.println("  %s-%s (%d): aceptada, total=%d".formatted(e.a(), e.b(), e.costo(), total));
+        if (arbol.size() == nodos.size() - 1) break; // un árbol con V vértices tiene V-1 aristas
+    }
+    return total;
+}
+
+int prim(List<String> nodos, List<Enlace> aristas, String inicio) {
+    Set<String> conectadas = new HashSet<>(Set.of(inicio));
+    int total = 0;
+    while (conectadas.size() < nodos.size()) {
+        Enlace e = aristas.stream()
+                .filter(x -> conectadas.contains(x.a()) != conectadas.contains(x.b()))
+                .min(MAS_BARATO).orElseThrow();      // elección codiciosa: el cruce más barato
+        String nueva = conectadas.contains(e.a()) ? e.b() : e.a();
+        conectadas.add(nueva);
+        total += e.costo();
+        IO.println("  %s-%s (%d): agrega %s, total=%d".formatted(e.a(), e.b(), e.costo(), nueva, total));
+    }
+    return total;
+}
+
+void main() {
+    IO.println("Kruskal:");
+    int totalK = kruskal(bodegas, enlaces);
+    IO.println("Prim desde Chapinero:");
+    int totalP = prim(bodegas, enlaces, "Chapinero");
+    IO.println("costo total Kruskal: " + totalK + " | Prim: " + totalP);
+}
+```
+
+```text
+$ java RedMinima.java
+Kruskal:
+  Engativa-Kennedy (2): aceptada, total=2
+  Kennedy-Bosa (3): aceptada, total=5
+  Usaquen-Suba (3): aceptada, total=8
+  Usaquen-Chapinero (4): aceptada, total=12
+  Suba-Chapinero (5): descartada, cerraría un ciclo
+  Suba-Engativa (5): aceptada, total=17
+Prim desde Chapinero:
+  Usaquen-Chapinero (4): agrega Usaquen, total=4
+  Usaquen-Suba (3): agrega Suba, total=7
+  Suba-Engativa (5): agrega Engativa, total=12
+  Engativa-Kennedy (2): agrega Kennedy, total=14
+  Kennedy-Bosa (3): agrega Bosa, total=17
+costo total Kruskal: 17 | Prim: 17
+```
+
+**Explicación por partes.**
+- Líneas 4–5: `MAS_BARATO` compara primero el costo y, si empatan, los nombres. Así el orden es siempre el mismo.
+- Línea 22: cada bodega empieza como su propia raíz: seis grupos de uno.
+- Líneas 12–18: `raiz` sube por los apuntadores hasta una bodega que se apunta a sí misma. La línea 14 hace que
+  cada bodega apunte a su abuelo; así las cadenas se acortan para las consultas siguientes.
+- Líneas 27–30: si las dos raíces coinciden, el enlace cerraría un ciclo y se descarta.
+- Línea 31: une las **raíces**, no las bodegas, para fusionar los grupos completos.
+- Línea 35: con `V - 1` enlaces el árbol está completo y el bucle termina.
+- Línea 45: `conectadas.contains(a) != conectadas.contains(b)` es verdadero cuando el enlace cruza: un extremo dentro y otro fuera.
+- Línea 46: `min(MAS_BARATO)` elige el cruce más barato; devuelve un `Optional` y `orElseThrow` lo abre.
+- Salida: Kruskal y Prim instalan los mismos cinco enlaces en distinto orden; ambos cuestan 17.
+
+> **Error común.** Aplicar Prim a un grafo que no es conexo. Si agregas `"Soacha"` a `bodegas` sin ningún
+> enlace, después de conectar las otras seis no queda arista que cruce: `min` devuelve un `Optional` vacío y el
+> programa termina con `java.util.NoSuchElementException: No value present`, en `RedMinima.prim(RedMinima.java:46)`.
+> Kruskal no falla, pero devuelve solo 5 enlaces para 7 bodegas.
+
+> **Prevenir errores.** Después de Kruskal, comprueba `arbol.size() == nodos.size() - 1`. Si no se cumple, el grafo
+> no es conexo y alguna bodega quedó aislada.
+
+> **Ingeniería de software.** Tanto Kruskal como Prim dan **un** árbol mínimo. Si hay empates de costo pueden dar
+> árboles distintos con el mismo total. No escribas pruebas que exijan un árbol concreto; prueba el costo y la cantidad de enlaces.
+
+#### Checkpoint 2.1
+Si el enlace Suba–Chapinero bajara de 5 a 2 millones, ¿cuánto costaría la nueva red mínima?
+
+Respuesta: 15. Kruskal acepta Engativá–Kennedy (2), Suba–Chapinero (2), Kennedy–Bosa (3), Usaquén–Suba (3) y
+Suba–Engativá (5). Usaquén–Chapinero (4) se descarta porque ya forma ciclo.
+
+#### Checkpoint 2.2
+¿Cuándo es correcta una elección codiciosa?
+
+Respuesta: cuando el problema tiene la propiedad de elección codiciosa (siempre existe una solución óptima que
+incluye la mejor elección local) y subestructura óptima. Se demuestra para cada problema; un contraejemplo la refuta.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m4` · Archivo/entorno `Codiciosos.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/foundations/m4` · Ejecución: `javac Codiciosos.java && java Codiciosos`.
+
+
+#### Paso 1 · Refuta la regla
+En `~/labs/algoritmos` escribe `Codiciosos.java`, ejecútalo y busca a mano otro monto que falle con fichas de 4, 3 y 1.
+
+#### Paso 2 · Dibuja la red
+Dibuja las seis bodegas y los nueve enlaces. Llena la tabla de Kruskal en papel antes de programar.
+
+#### Paso 3 · Implementa Kruskal y Prim
+Escribe `RedMinima.java` y compara la salida con tus tablas.
+
+#### Paso 4 · Rompe la conexión
+Agrega `"Soacha"` a `bodegas` sin enlaces y lee el error de Prim. Luego agrega `new Enlace(8, "Bosa", "Soacha")` y
+comprueba que ambos algoritmos dan 25.
+
+#### Resumen
+- Un **grafo ponderado** asigna un peso a cada arista.
+- Un **contraejemplo** basta para refutar una regla codiciosa; mil aciertos no la demuestran.
+- La **propiedad de elección codiciosa** se demuestra para cada problema; en el MST la da la propiedad del corte.
+- El **árbol de expansión mínima** une todos los vértices sin ciclos con el menor costo total.
+- **Kruskal** ordena aristas y usa **conjuntos disjuntos** para evitar ciclos: `O(A log A)`.
+- **Prim** hace crecer un árbol desde un vértice: `O(V · A)` en su versión simple.
+
+#### Ejercicio verificable 1
+Básico. ¿Qué devuelven `cambioCodicioso(900, colombianas)` y `cambioOptimo(900, colombianas)`?
+
+Respuesta esperada: `[500, 200, 200]` y `3`. Con monedas colombianas la regla codiciosa coincide con el óptimo.
+
+#### Ejercicio verificable 2
+Intermedio. Ejecuta `prim(bodegas, enlaces, "Bosa")`. Escribe el orden en que se agregan las bodegas y el total.
+
+Respuesta esperada: Kennedy, Engativá, Suba, Usaquén y Chapinero, con total 17. Cambia el orden respecto a
+empezar en Chapinero, pero no el costo.
+
+#### Ejercicio verificable 3
+Reto. Escribe un bucle que encuentre todos los montos entre 1 y 29 en los que la regla codiciosa con fichas
+`List.of(4, 3, 1)` usa más fichas que el óptimo.
+
+Respuesta esperada: `[6, 10, 14, 18, 22, 26]`. Todos dejan resto 2 al dividir entre 4: la regla toma un 4 de
+más y paga el resto con unos, cuando dos fichas de 3 lo cubren mejor.
+
+#### En el trabajo
+Los árboles de expansión mínima diseñan redes de fibra, tuberías y cableado eléctrico. Los protocolos de
+red como *Spanning Tree Protocol* evitan ciclos entre switches con la misma idea. Kruskal también agrupa datos:
+si te detienes antes de unir todo, los grupos que quedan son clústeres de puntos cercanos.
+
+</details>
+
+### Tema 3: Caminos más cortos con Dijkstra · Intermedio · 60 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- usar `PriorityQueue` como cola de prioridad y explicar por qué sacar el mínimo cuesta `O(log n)`;
+- calcular con Dijkstra los minutos mínimos desde el depósito y reconstruir cada ruta;
+- trazar en una tabla cada extracción y cada relajación de Dijkstra;
+- explicar por qué Dijkstra falla con pesos negativos y detectar un ciclo negativo con Bellman-Ford.
+
+**Conceptos clave:** cola de prioridad, montículo binario, relajación, algoritmo de Dijkstra, ciclo negativo, algoritmo de Bellman-Ford
+
+#### El problema
+En el Módulo 2, BFS encontró la ruta con **menos tramos**. Pero un tramo por la Autopista puede tardar 40
+minutos y dos tramos por calles internas, 25. El despachador de RutaFlow necesita los **minutos** mínimos desde el
+depósito a cada barrio y la ruta exacta para el conductor. ¿Cómo se calcula eso en un **grafo ponderado** (Tema 2)?
+
+La **cola** FIFO es del Módulo 2, Tema 2; el **árbol** y la **raíz**, del Módulo 2, Tema 5; **BFS** y **camino más
+corto** en tramos, del Módulo 2, Tema 7.
+
+#### Glosario del tema
+
+**cola de prioridad**
+- **Definición técnica:** tipo abstracto de datos que guarda elementos con una prioridad y siempre entrega primero el de prioridad mínima (o máxima), sin importar el orden de llegada.
+- **En palabras sencillas:** la fila de urgencias: pasa primero el más grave, no el que llegó primero.
+- **Dónde se rompe la comparación:** en urgencias alguien decide la gravedad; aquí la prioridad es un número que tú pones al insertar.
+- **Ejemplo:** la parada con plazo de 5 minutos sale antes que la de 40, aunque haya llegado después.
+- **Error típico:** usar una lista y buscar el mínimo cada vez: sacarlo cuesta `O(n)` en lugar de `O(log n)`.
+
+**montículo binario**
+- **Definición técnica:** árbol binario completo guardado en un arreglo, en el que cada padre es menor o igual que sus hijos; el hijo de la posición `i` está en `2i + 1` y `2i + 2` (*binary heap*).
+- **En palabras sencillas:** una pirámide de números donde cada uno es menor que los dos que tiene debajo; el menor de todos queda arriba.
+- **Dónde se rompe la comparación:** la pirámide no está ordenada por pisos: dos hermanos pueden estar en cualquier orden.
+- **Ejemplo:** `[5, 15, 30, 40, 20]` es un montículo válido aunque el arreglo no esté ordenado.
+- **Error típico:** creer que recorrer la cola con un `for` o imprimirla da los elementos en orden; solo `peek()` (la raíz) tiene garantía.
+
+**relajación**
+- **Definición técnica:** operación que, para una arista `u → v` con peso `p`, actualiza `distancia[v] = distancia[u] + p` si ese valor es menor que el actual.
+- **En palabras sencillas:** «si llegar a Kennedy pasando por Chapinero es más rápido que lo que ya sabía, me quedo con eso».
+- **Dónde se rompe la comparación:** «relajar» no significa aflojar; es un nombre histórico para «mejorar una cota».
+- **Ejemplo:** Kennedy tenía 25; por Chapinero da `15 + 5 = 20`, así que pasa a 20.
+- **Error típico:** actualizar la distancia y olvidar actualizar `anterior`: el tiempo sale bien y la ruta sale mal.
+
+**algoritmo de Dijkstra**
+- **Definición técnica:** algoritmo que calcula los caminos de peso mínimo desde un origen en un grafo con pesos no negativos; extrae de una cola de prioridad el vértice pendiente más cercano, lo da por definitivo y relaja sus aristas.
+- **En palabras sencillas:** un BFS que, en vez de avanzar por niveles, avanza siempre hacia el barrio que está a menos minutos.
+- **Dónde se rompe la comparación:** BFS usa una cola FIFO; Dijkstra necesita una cola de prioridad porque los tramos pesan distinto.
+- **Ejemplo:** desde el depósito, Bosa queda a 30 minutos por `Deposito -> Chapinero -> Kennedy -> Bosa`.
+- **Error típico:** usarlo con pesos negativos: da una respuesta incorrecta sin ningún error.
+
+**ciclo negativo**
+- **Definición técnica:** ciclo de un grafo dirigido cuya suma de pesos es menor que cero; si es alcanzable, no existe camino mínimo, porque cada vuelta baja el costo.
+- **En palabras sencillas:** una vuelta que te paga por darla; podrías dar vueltas para siempre y «ganar».
+- **Dónde se rompe la comparación:** en minutos de viaje no existe; aparece en costos con reembolsos o en tasas de cambio.
+- **Ejemplo:** `Kennedy -> Chapinero` con `-4` y `Chapinero -> Kennedy` con `1` suman `-3` por vuelta.
+- **Error típico:** buscar un camino mínimo sin comprobar antes que no haya ciclos negativos.
+
+**algoritmo de Bellman-Ford**
+- **Definición técnica:** algoritmo de caminos mínimos que relaja todas las aristas `V - 1` veces; admite pesos negativos y detecta ciclos negativos con una ronda extra.
+- **En palabras sencillas:** repasar todos los tramos una y otra vez hasta que nada mejore; si después de tantas rondas algo sigue mejorando, hay un ciclo que paga.
+- **Dónde se rompe la comparación:** no elige el más cercano como Dijkstra; repasa todo, por eso es más lento.
+- **Ejemplo:** con el reembolso de 4, encuentra que Chapinero cuesta 1 por `Deposito -> Kennedy -> Chapinero`.
+- **Error típico:** hacer solo `V - 2` rondas: un camino de `V - 1` tramos queda sin terminar de mejorar.
+
+#### CÓMO FUNCIONA
+**Paso 1: la cola de prioridad.** `PriorityQueue` guarda el montículo en un arreglo interno. `add` agrega al final
+y hace **subir** el valor mientras sea menor que su padre. `poll` saca la raíz, pone el último en su lugar y lo
+hace **bajar**. Un montículo de `n` elementos tiene altura `log2(n)`: cada operación cuesta `O(log n)`.
+
+| Operación | Lista interna | Qué pasó |
+|---|---|---|
+| push 40 | `[40]` | primer elemento: es la raíz |
+| push 15 | `[15, 40]` | 15 < 40: sube y queda de raíz |
+| push 30 | `[15, 40, 30]` | 30 > 15: se queda como hijo derecho |
+| push 5 | `[5, 15, 30, 40]` | sube dos niveles: pasa a 40 y a 15 |
+| push 20 | `[5, 15, 30, 40, 20]` | 20 > 15: se queda |
+| pop | `[15, 20, 30, 40]` | sale 5; 20 va arriba y baja hasta su lugar |
+
+**Paso 2: Dijkstra.** Todas las distancias empiezan en infinito, salvo el origen en 0. Mientras la cola tenga
+algo: saca el pendiente más cercano, márcalo como **finalizado** y relaja cada tramo que sale de él. Si un
+barrio ya finalizado vuelve a salir de la cola, es una entrada vieja y se descarta.
+
+| Saca | Minutos | Relajaciones | Cola después (ordenada) |
+|---|---|---|---|
+| Deposito | 0 | Chapinero=15, Kennedy=25 | (15, Cha), (25, Ken) |
+| Chapinero | 15 | Usaquén=35, Kennedy=20 | (20, Ken), (25, Ken), (35, Usa) |
+| Kennedy | 20 | Bosa=30 | (25, Ken), (30, Bos), (35, Usa) |
+| Kennedy | 25 | ninguna: entrada vieja, se descarta | (30, Bos), (35, Usa) |
+| Bosa | 30 | ninguna | (35, Usa) |
+| Usaquén | 35 | ninguna | vacía |
+
+**Paso 3: por qué es correcto.** Cuando Dijkstra saca un barrio con `d` minutos, todos los demás pendientes
+están a `d` o más. Con pesos **no negativos**, ningún desvío por ellos puede llegar antes. Por eso `d` ya es
+definitivo. Con un peso negativo este argumento se cae: un desvío largo puede terminar en un tramo que resta.
+
+**Paso 4: complejidad.** Cada tramo puede provocar a lo sumo un `add`; hay como mucho `A` entradas en la
+cola. Cada `add` y cada `poll` cuestan `O(log A)`, y `log A <= 2 log V`. Total: `O((V + A) log V)`.
+Bellman-Ford hace `V - 1` rondas sobre las `A` aristas: `O(V · A)`.
+
+```mermaid
+flowchart TD
+    I["distancia: origen 0, resto infinito"] --> Q{"¿cola vacía?"}
+    Q -- sí --> F["fin: distancias mínimas"]
+    Q -- no --> P["poll: el pendiente más cercano"]
+    P --> V{"¿ya finalizado?"}
+    V -- sí --> Q
+    V -- no --> M["marcar finalizado"]
+    M --> R["relajar cada tramo: si mejora, actualizar y add"]
+    R --> Q
+```
+
+#### Problema resuelto 3.1
+Atiende cinco paradas por plazo, la más urgente primero, con `PriorityQueue`, y observa el arreglo interno del montículo.
+
+**Razonamiento:**
+1. La prioridad son los minutos que faltan para el plazo; un `Comparator` dice que se compara por `minutos`.
+2. Imprimir solo los minutos del arreglo interno permite comparar con la tabla del Paso 1.
+3. `poll` debe entregar los plazos en orden creciente aunque el arreglo interno no esté ordenado.
+
+```java
+// ColaPrioridad.java — paradas urgentes primero, con el montículo de PriorityQueue
+record Pendiente(int minutos, String guia) {}
+
+void main() {
+    List<Pendiente> llegadas = List.of(new Pendiente(40, "RF-11"), new Pendiente(15, "RF-12"),
+            new Pendiente(30, "RF-13"), new Pendiente(5, "RF-14"), new Pendiente(20, "RF-15"));
+    // minutos que faltan para el plazo: el comparador decide quién es «menor»
+    PriorityQueue<Pendiente> monticulo = new PriorityQueue<>(Comparator.comparingInt(Pendiente::minutos));
+    for (Pendiente p : llegadas) {
+        monticulo.add(p);
+        IO.println("push (%2d, %s)  lista=%s".formatted(p.minutos(), p.guia(), interna(monticulo)));
+    }
+    IO.println("raíz (el mínimo): " + monticulo.peek());
+    while (!monticulo.isEmpty()) {
+        Pendiente p = monticulo.poll();          // saca siempre el plazo más cercano
+        IO.println("pop  (%2d, %s)  quedan=%s".formatted(p.minutos(), p.guia(), interna(monticulo)));
+    }
+}
+
+/** Los minutos en el orden del arreglo interno del montículo (el iterador lo recorre así). */
+List<Integer> interna(PriorityQueue<Pendiente> monticulo) {
+    return monticulo.stream().map(Pendiente::minutos).toList();
+}
+```
+
+```text
+$ java ColaPrioridad.java
+push (40, RF-11)  lista=[40]
+push (15, RF-12)  lista=[15, 40]
+push (30, RF-13)  lista=[15, 40, 30]
+push ( 5, RF-14)  lista=[5, 15, 30, 40]
+push (20, RF-15)  lista=[5, 15, 30, 40, 20]
+raíz (el mínimo): Pendiente[minutos=5, guia=RF-14]
+pop  ( 5, RF-14)  quedan=[15, 20, 30, 40]
+pop  (15, RF-12)  quedan=[20, 40, 30]
+pop  (20, RF-15)  quedan=[30, 40]
+pop  (30, RF-13)  quedan=[40]
+pop  (40, RF-11)  quedan=[]
+```
+
+**Explicación por partes.**
+- Línea 8: la cola recibe el criterio de orden. «Menor» significa «menos minutos para el plazo».
+- Línea 10: `add` inserta y hace subir; cuesta `O(log n)`.
+- Línea 13: `peek` muestra la raíz, siempre el mínimo; leerla cuesta `O(1)`.
+- Línea 15: `poll` saca el mínimo y reacomoda; cuesta `O(log n)`.
+- Líneas 20–23: el iterador de `PriorityQueue` recorre el arreglo interno tal como está, sin ordenarlo.
+- Salida: el arreglo interno nunca está ordenado, pero los `poll` salen en orden 5, 15, 20, 30, 40.
+
+> **Error común.** Crear la cola sin `Comparator` para un tipo que no sabe compararse: `new PriorityQueue<>()` con
+> records `Pendiente`. Compila, pero el primer `add` que necesita comparar termina con
+> `java.lang.ClassCastException: class ColaPrioridad$Pendiente cannot be cast to class java.lang.Comparable`. La cola
+> no sabe cuál es menor. Pásale un `Comparator`, como en la línea 8, o haz que el record implemente `Comparable`.
+
+#### Problema resuelto 3.2
+Calcula los minutos mínimos desde el depósito a cada barrio y reconstruye la ruta de cada uno.
+
+**Razonamiento:**
+1. El mapa es un `Map` de mapas: `mapa.get("Chapinero").get("Kennedy")` son los minutos de ese tramo. Se usan
+   `LinkedHashMap` para que el orden de recorrido sea el de escritura y la traza salga igual siempre.
+2. `distancia` guarda el mejor tiempo conocido; `anterior` guarda desde dónde se llegó, para reconstruir la ruta.
+3. La traza imprime una fila por extracción para compararla con la tabla del Paso 2.
+4. Para reconstruir, se sigue `anterior` desde el destino hasta el origen y se invierte la lista.
+
+```java
+// Rutas.java — tiempos mínimos desde el depósito con Dijkstra
+record Entrada(int d, String nodo) {
+    @Override
+    public String toString() {
+        return "(" + d + ", " + nodo + ")";
+    }
+}
+
+final Comparator<Entrada> MAS_CERCANA = Comparator.comparingInt(Entrada::d).thenComparing(Entrada::nodo);
+final int INFINITO = Integer.MAX_VALUE;
+
+/** Arma los tramos que salen de un barrio, conservando el orden en que se escriben. */
+Map<String, Integer> tramos(Object... pares) {
+    Map<String, Integer> salida = new LinkedHashMap<>();
+    for (int i = 0; i < pares.length; i += 2) salida.put((String) pares[i], (Integer) pares[i + 1]);
+    return salida;
+}
+
+Map<String, Map<String, Integer>> crearMapa() {   // minutos de viaje por tramo (dirigido y ponderado)
+    Map<String, Map<String, Integer>> mapa = new LinkedHashMap<>();
+    mapa.put("Deposito", tramos("Chapinero", 15, "Kennedy", 25));
+    mapa.put("Chapinero", tramos("Usaquen", 20, "Kennedy", 5));
+    mapa.put("Kennedy", tramos("Bosa", 10, "Usaquen", 40));
+    mapa.put("Usaquen", tramos("Bosa", 30));
+    mapa.put("Bosa", tramos());
+    return mapa;
+}
+
+void dijkstra(Map<String, Map<String, Integer>> grafo, String origen,
+              Map<String, Integer> distancia, Map<String, String> anterior) {
+    for (String nodo : grafo.keySet()) distancia.put(nodo, INFINITO);
+    distancia.put(origen, 0);
+    PriorityQueue<Entrada> pendientes = new PriorityQueue<>(MAS_CERCANA);
+    pendientes.add(new Entrada(0, origen));
+    Set<String> finalizados = new HashSet<>();
+    while (!pendientes.isEmpty()) {
+        Entrada e = pendientes.poll();
+        if (finalizados.contains(e.nodo())) {      // entrada vieja: ya tiene su mínimo
+            IO.println("descarta " + e + ": entrada vieja");
+            continue;
+        }
+        finalizados.add(e.nodo());
+        List<String> cambios = new ArrayList<>();
+        for (var tramo : grafo.get(e.nodo()).entrySet()) {
+            String vecino = tramo.getKey();
+            int nueva = e.d() + tramo.getValue();
+            if (!finalizados.contains(vecino) && nueva < distancia.get(vecino)) {
+                distancia.put(vecino, nueva);      // relajación: encontramos algo mejor
+                anterior.put(vecino, e.nodo());
+                pendientes.add(new Entrada(nueva, vecino));
+                cambios.add(vecino + "=" + nueva);
+            }
+        }
+        String mejora = cambios.isEmpty() ? "-" : String.join(", ", cambios);
+        IO.println("saca %-9s d=%-3d mejora: %-23s cola=%s".formatted(e.nodo(), e.d(), mejora,
+                pendientes.stream().sorted(MAS_CERCANA).toList()));
+    }
+}
+
+List<String> camino(Map<String, String> anterior, String destino) {
+    List<String> ruta = new ArrayList<>(List.of(destino));
+    while (anterior.containsKey(ruta.getLast())) {   // retrocede hasta el origen
+        ruta.add(anterior.get(ruta.getLast()));
+    }
+    return ruta.reversed();
+}
+
+void main() {
+    Map<String, Integer> distancia = new LinkedHashMap<>();
+    Map<String, String> anterior = new HashMap<>();
+    dijkstra(crearMapa(), "Deposito", distancia, anterior);
+    IO.println();
+    for (String destino : List.of("Chapinero", "Kennedy", "Usaquen", "Bosa")) {
+        IO.println("%-9s %3d min  ruta: %s".formatted(destino, distancia.get(destino),
+                String.join(" -> ", camino(anterior, destino))));
+    }
+}
+```
+
+```text
+$ java Rutas.java
+saca Deposito  d=0   mejora: Chapinero=15, Kennedy=25 cola=[(15, Chapinero), (25, Kennedy)]
+saca Chapinero d=15  mejora: Usaquen=35, Kennedy=20  cola=[(20, Kennedy), (25, Kennedy), (35, Usaquen)]
+saca Kennedy   d=20  mejora: Bosa=30                 cola=[(25, Kennedy), (30, Bosa), (35, Usaquen)]
+descarta (25, Kennedy): entrada vieja
+saca Bosa      d=30  mejora: -                       cola=[(35, Usaquen)]
+saca Usaquen   d=35  mejora: -                       cola=[]
+
+Chapinero  15 min  ruta: Deposito -> Chapinero
+Kennedy    20 min  ruta: Deposito -> Chapinero -> Kennedy
+Usaquen    35 min  ruta: Deposito -> Chapinero -> Usaquen
+Bosa       30 min  ruta: Deposito -> Chapinero -> Kennedy -> Bosa
+```
+
+**Explicación por partes.**
+- Líneas 2–7: cada entrada de la cola es un record `(minutos, barrio)`.
+- Línea 9: la cola ordena por minutos y, si empatan, por nombre.
+- Línea 10: `Integer.MAX_VALUE` hace de infinito: cualquier tiempo real es menor que él. Nunca se le suma nada,
+  porque solo se relaja desde barrios ya finalizados, que tienen una distancia real.
+- Líneas 13–17: `tramos` arma un `LinkedHashMap` a partir de pares nombre–minutos.
+- Líneas 38–41: si el barrio ya está finalizado, la entrada es vieja y se descarta. Es la fila «descarta (25, Kennedy)».
+- Línea 42: al sacarlo por primera vez, su distancia es definitiva (Paso 3).
+- Líneas 47–52: la relajación. Si el tiempo por este barrio mejora, se actualizan `distancia` y `anterior`, y se mete a la cola.
+- Línea 56: ordena una copia solo para imprimir; la cola interna sigue siendo un montículo.
+- Líneas 60–66: `camino` sigue `anterior` hacia atrás; el origen no tiene anterior y detiene el bucle. `reversed()` la invierte.
+- Salida: Kennedy queda en 20, no en 25: el tramo directo pierde contra `15 + 5`.
+
+> **Error común.** Olvidar un barrio sin salidas como clave del mapa. Si borras la línea `mapa.put("Bosa", tramos());`,
+> Bosa no recibe distancia inicial y la relajación desde Kennedy termina con
+> `java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of
+> "java.util.Map.get(Object)" is null`. El mensaje dice que `distancia.get(...)` devolvió `null`. Todo vértice debe
+> ser clave, aunque su mapa de vecinos esté vacío.
+
+#### Problema resuelto 3.3
+Un tramo con reembolso tiene peso negativo. Muestra que Dijkstra da una respuesta incorrecta, que Bellman-Ford
+da la correcta y que Bellman-Ford detecta un ciclo negativo.
+
+**Razonamiento:**
+1. Pesos en miles de pesos: `Kennedy -> Chapinero` paga un reembolso de 4, peso `-4`.
+2. Dijkstra finaliza Chapinero con 2 antes de mirar Kennedy. Luego el camino `5 + (-4) = 1` ya no puede corregirlo.
+3. Bellman-Ford no finaliza nada: repasa todas las aristas `V - 1` veces.
+4. Si se agrega `Chapinero -> Kennedy` con peso 1, la vuelta suma `-3`; la ronda extra lo detecta.
+
+Traza de Dijkstra con el reembolso:
+
+| Saca | Costo | Relajaciones | Qué falla |
+|---|---|---|---|
+| Deposito | 0 | Chapinero=2, Kennedy=5 | — |
+| Chapinero | 2 | Bosa=3 | Chapinero queda finalizado con 2 |
+| Bosa | 3 | ninguna | — |
+| Kennedy | 5 | `Kennedy -> Chapinero` daría 1, pero Chapinero ya está finalizado | Chapinero y Bosa quedan mal |
+
+Traza de Bellman-Ford, primera ronda, en el orden de las aristas del mapa:
+
+| Arista | Cálculo | Resultado |
+|---|---|---|
+| Deposito → Chapinero (2) | 0 + 2 < inf | Chapinero = 2 |
+| Deposito → Kennedy (5) | 0 + 5 < inf | Kennedy = 5 |
+| Kennedy → Chapinero (-4) | 5 - 4 = 1 < 2 | Chapinero = 1 |
+| Chapinero → Bosa (1) | 1 + 1 < inf | Bosa = 2 |
+
+Las rondas 2 y 3 no cambian nada: las distancias ya son mínimas.
+
+```java
+// Negativos.java — un reembolso (peso negativo) engaña a Dijkstra; Bellman-Ford no se deja
+record Arista(String a, String b, int peso) {}
+
+final int INFINITO = Integer.MAX_VALUE;
+
+Map<String, Integer> tramos(Object... pares) {
+    Map<String, Integer> salida = new LinkedHashMap<>();
+    for (int i = 0; i < pares.length; i += 2) salida.put((String) pares[i], (Integer) pares[i + 1]);
+    return salida;
+}
+
+Map<String, Integer> dijkstra(Map<String, Map<String, Integer>> grafo, String origen) {
+    Map<String, Integer> distancia = new LinkedHashMap<>();
+    for (String n : grafo.keySet()) distancia.put(n, INFINITO);
+    distancia.put(origen, 0);
+    PriorityQueue<Map.Entry<String, Integer>> pendientes = new PriorityQueue<>(Map.Entry.comparingByValue());
+    pendientes.add(Map.entry(origen, 0));
+    Set<String> finalizados = new HashSet<>();
+    while (!pendientes.isEmpty()) {
+        var e = pendientes.poll();
+        String nodo = e.getKey();
+        int d = e.getValue();
+        if (!finalizados.add(nodo)) continue;    // add devuelve false si ya estaba: entrada vieja
+        // al finalizar, Dijkstra supone que d ya no puede bajar
+        for (var tramo : grafo.get(nodo).entrySet()) {
+            String vecino = tramo.getKey();
+            if (!finalizados.contains(vecino) && d + tramo.getValue() < distancia.get(vecino)) {
+                distancia.put(vecino, d + tramo.getValue());
+                pendientes.add(Map.entry(vecino, d + tramo.getValue()));
+            }
+        }
+    }
+    return distancia;
+}
+
+Map<String, Integer> bellmanFord(Map<String, Map<String, Integer>> grafo, String origen) {
+    Map<String, Integer> distancia = new LinkedHashMap<>();
+    for (String n : grafo.keySet()) distancia.put(n, INFINITO);
+    distancia.put(origen, 0);
+    List<Arista> aristas = new ArrayList<>();
+    grafo.forEach((a, vecinos) -> vecinos.forEach((b, p) -> aristas.add(new Arista(a, b, p))));
+    for (int ronda = 0; ronda < grafo.size() - 1; ronda++) {   // V - 1 rondas bastan sin ciclos negativos
+        for (Arista x : aristas) {
+            if (distancia.get(x.a()) == INFINITO) continue;     // aún no se sabe llegar a x.a()
+            if (distancia.get(x.a()) + x.peso() < distancia.get(x.b())) {
+                distancia.put(x.b(), distancia.get(x.a()) + x.peso());
+            }
+        }
+    }
+    for (Arista x : aristas) {                   // ronda extra: si aún mejora, hay ciclo negativo
+        if (distancia.get(x.a()) != INFINITO && distancia.get(x.a()) + x.peso() < distancia.get(x.b())) {
+            throw new IllegalStateException(
+                    "ciclo negativo alcanzable: el tramo " + x.a() + " -> " + x.b() + " sigue bajando");
+        }
+    }
+    return distancia;
+}
+
+void main() {
+    Map<String, Map<String, Integer>> costos = new LinkedHashMap<>();   // miles de pesos por tramo
+    costos.put("Deposito", tramos("Chapinero", 2, "Kennedy", 5));
+    costos.put("Kennedy", tramos("Chapinero", -4));                     // reembolso de 4
+    costos.put("Chapinero", tramos("Bosa", 1));
+    costos.put("Bosa", tramos());
+
+    IO.println("Dijkstra:     " + dijkstra(costos, "Deposito"));
+    IO.println("Bellman-Ford: " + bellmanFord(costos, "Deposito"));
+
+    costos.get("Chapinero").put("Kennedy", 1);   // Kennedy -> Chapinero -> Kennedy suma -3
+    try {
+        bellmanFord(costos, "Deposito");
+    } catch (IllegalStateException error) {
+        IO.println("Bellman-Ford: " + error.getMessage());
+    }
+}
+```
+
+```text
+$ java Negativos.java
+Dijkstra:     {Deposito=0, Kennedy=5, Chapinero=2, Bosa=3}
+Bellman-Ford: {Deposito=0, Kennedy=5, Chapinero=1, Bosa=2}
+Bellman-Ford: ciclo negativo alcanzable: el tramo Kennedy -> Chapinero sigue bajando
+```
+
+**Explicación por partes.**
+- Línea 16: aquí la cola guarda pares `Map.entry(barrio, costo)` ordenados por su valor: otra forma de no escribir un record.
+- Línea 23: `Set.add` devuelve `false` si el barrio ya estaba: así se descartan las entradas viejas en una línea.
+- Línea 24: el comentario resume la suposición de Dijkstra; con pesos negativos es falsa.
+- Línea 27: `!finalizados.contains(vecino)` impide corregir a Chapinero desde Kennedy.
+- Línea 41: la lista de aristas como records `Arista(origen, destino, peso)`, sacada del mapa.
+- Líneas 42–49: `V - 1` rondas de relajación. Un camino mínimo sin ciclos tiene como mucho `V - 1` tramos. La línea 44
+  salta los barrios a los que aún no se sabe llegar: sumarle a `Integer.MAX_VALUE` se desbordaría y daría un negativo.
+- Líneas 50–55: si en la ronda extra algo todavía mejora, hay un ciclo negativo alcanzable.
+- Línea 69: se agrega el tramo de vuelta y aparece el ciclo `Kennedy -> Chapinero -> Kennedy`.
+- Salida: Dijkstra dice 2 y 3; los valores correctos son 1 y 2. Sin el `try`, la `IllegalStateException` detendría el programa.
+
+> **Buena práctica.** Antes de elegir algoritmo, valida los datos: si algún peso es negativo, usa Bellman-Ford o
+> lanza un error explícito. Dijkstra con pesos negativos no avisa: entrega números equivocados.
+
+#### Checkpoint 3.1
+Si el tramo `Chapinero -> Kennedy` pasara de 5 a 12 minutos, ¿cuánto tardaría llegar a Bosa y por qué ruta?
+
+Respuesta: 35 minutos por `Deposito -> Kennedy -> Bosa`. Por Chapinero, Kennedy costaría `15 + 12 = 27`, peor que el directo de 25.
+
+#### Checkpoint 3.2
+¿Por qué Dijkstra falla con pesos negativos?
+
+Respuesta: porque da por definitiva la distancia del vértice que saca de la cola. Esa decisión supone que
+ningún desvío posterior puede bajarla, y un peso negativo sí la baja.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m4` · Archivo/entorno `ColaPrioridad.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/foundations/m4` · Ejecución: `javac ColaPrioridad.java && java ColaPrioridad`.
+
+
+#### Paso 1 · Observa el montículo
+En `~/labs/algoritmos` escribe `ColaPrioridad.java`. Antes de ejecutar, dibuja la pirámide después de cada `push`.
+
+#### Paso 2 · Traza Dijkstra en papel
+Copia la tabla del Paso 2 con las columnas vacías y llénala tú. Luego escribe `Rutas.java` y compara.
+
+#### Paso 3 · Provoca los dos errores
+Borra la línea `mapa.put("Bosa", tramos());` y lee la `NullPointerException`. Restaura la línea. Después reproduce
+la `ClassCastException` de `ColaPrioridad.java` quitando el `Comparator`.
+
+#### Paso 4 · Rompe Dijkstra con un reembolso
+Escribe `Negativos.java`, ejecútalo y explica la diferencia con las dos trazas del Problema resuelto 3.3.
+
+#### Resumen
+- Una **cola de prioridad** entrega siempre el mínimo; en Java es `PriorityQueue`.
+- Un **montículo binario** guarda un árbol completo en un arreglo; insertar y sacar cuestan `O(log n)`.
+- La **relajación** mejora la distancia de un vértice si un tramo ofrece un camino más corto.
+- **Dijkstra** finaliza el pendiente más cercano y relaja sus tramos: `O((V + A) log V)`.
+- La ruta se reconstruye siguiendo `anterior` desde el destino.
+- Con pesos negativos, Dijkstra falla en silencio; **Bellman-Ford** acierta en `O(V · A)`.
+- Un **ciclo negativo** alcanzable hace que no exista camino mínimo; Bellman-Ford lo detecta con una ronda extra.
+
+#### Ejercicio verificable 1
+Básico. ¿Qué imprime `new PriorityQueue<>(List.of(30, 10, 20, 5))`? ¿En qué orden salen con `poll`?
+
+Respuesta esperada: `[5, 10, 20, 30]` y salen `5, 10, 20, 30`. Al recibir una colección, el constructor arma el
+montículo de una vez, en `O(n)`. Que el arreglo interno quede ordenado aquí es casualidad: con otros datos no pasa.
+
+#### Ejercicio verificable 2
+Intermedio. Agrega al mapa un tramo directo `"Deposito" -> "Usaquen"` de 30 minutos. ¿Qué cambia?
+
+Respuesta esperada: Usaquén pasa de 35 a 30 minutos con ruta `Deposito -> Usaquen`. Los demás barrios no cambian.
+
+#### Ejercicio verificable 3
+Reto. Agrega a `bellmanFord` un mapa `anterior` y un método `camino`, como en `Rutas.java`. Con los costos
+originales de `Negativos.java`, ¿cuál es la ruta más barata a Bosa?
+
+Respuesta esperada: `Deposito -> Kennedy -> Chapinero -> Bosa`, con costo 2. Haz `anterior.put(x.b(), x.a())` justo donde
+mejoras la distancia de `x.b()`.
+
+#### En el trabajo
+Los servicios de mapas y las plataformas de domicilios calculan rutas con variantes de Dijkstra, como A*, que
+agrega una estimación de la distancia restante. Los enrutadores de internet usan Dijkstra en el protocolo OSPF.
+Bellman-Ford aparece en el protocolo RIP y en la detección de arbitraje entre tasas de cambio, que es un ciclo negativo.
+
+</details>
+
+### Tema 4: Búsqueda en cadenas: de la fuerza bruta a KMP · Intermedio · 50 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- implementar la búsqueda ingenua de un patrón y contar sus comparaciones en el peor caso;
+- construir a mano la tabla de fallos de un patrón y comprobarla con código;
+- trazar el recorrido de KMP sobre un texto y explicar por qué nunca retrocede;
+- comparar `O(n · m)` con `O(n + m)` en un caso adversario.
+
+**Conceptos clave:** patrón, búsqueda ingenua, caso adversario, borde, tabla de fallos, algoritmo KMP
+
+#### El problema
+Los escáneres de RutaFlow escriben un registro de texto con millones de caracteres al día. Auditoría necesita
+encontrar todas las apariciones de un código dentro de ese registro. La primera versión compara letra por letra
+desde cada posición y, con ciertos registros, tarda muchísimo. ¿Se puede buscar sin volver a mirar caracteres
+que ya revisaste?
+
+Las cadenas (`String`), `charAt` y `substring` son del Módulo 1. La **búsqueda lineal** y la **notación O
+grande** están en el Módulo 2, Temas 3 y 4.
+
+#### Glosario del tema
+
+**patrón**
+- **Definición técnica:** cadena de longitud `m` cuyas apariciones se buscan dentro de un texto de longitud `n`.
+- **En palabras sencillas:** la palabra que buscas con Ctrl+F.
+- **Dónde se rompe la comparación:** Ctrl+F suele ignorar mayúsculas; el algoritmo compara caracteres exactos.
+- **Ejemplo:** buscar `"RF-1"` en `"RF-10RF-10RF-1"` da las posiciones 0, 5 y 10.
+- **Error típico:** buscar un patrón vacío: no tiene sentido y algunas implementaciones fallan con `StringIndexOutOfBoundsException`.
+
+**búsqueda ingenua**
+- **Definición técnica:** algoritmo que prueba cada posición inicial `i` del texto y compara el patrón carácter por carácter hasta la primera diferencia; cuesta `O(n · m)` en el peor caso (fuerza bruta).
+- **En palabras sencillas:** poner la palabra debajo del texto, comparar, correrla un espacio y volver a empezar.
+- **Dónde se rompe la comparación:** con textos normales suele cortar en el primer carácter y parece rápida; el peor caso se esconde.
+- **Ejemplo:** con 20 001 caracteres y un patrón de 51, hace 1 017 501 comparaciones.
+- **Error típico:** recorrer `i < texto.length()` en vez de `i < texto.length() - patron.length() + 1`: `texto.charAt(i + j)` se sale del texto y puede producir `StringIndexOutOfBoundsException`.
+
+**caso adversario**
+- **Definición técnica:** entrada construida a propósito para provocar el peor caso de un algoritmo.
+- **En palabras sencillas:** el examen diseñado para que el método falle o se demore lo máximo.
+- **Dónde se rompe la comparación:** no hace falta un atacante; registros con muchos caracteres repetidos aparecen solos.
+- **Ejemplo:** texto `"AAA…AB"` y patrón `"AA…AB"`: en cada posición casi todo coincide hasta el último carácter.
+- **Error típico:** medir solo con texto al azar y concluir que la búsqueda ingenua siempre basta.
+
+**borde**
+- **Definición técnica:** cadena que es a la vez prefijo propio y sufijo propio de otra; «propio» significa que no es la cadena completa.
+- **En palabras sencillas:** un pedazo con el que la palabra empieza y también termina.
+- **Dónde se rompe la comparación:** el prefijo y el sufijo pueden solaparse: en `"AAA"` el borde más largo es `"AA"`.
+- **Ejemplo:** en `"ABAB"` el borde más largo es `"AB"`, de largo 2.
+- **Error típico:** contar la cadena completa como borde de sí misma; entonces la tabla nunca avanza.
+
+**tabla de fallos**
+- **Definición técnica:** arreglo `fallo` del mismo largo que el patrón, donde `fallo[i]` es el largo del borde más largo de los primeros `i + 1` caracteres; se construye en `O(m)`.
+- **En palabras sencillas:** una chuleta que dice «si fallas aquí, ya tienes estas letras ganadas; sigue desde ahí».
+- **Dónde se rompe la comparación:** depende solo del patrón, nunca del texto; se calcula una vez y sirve para cualquier texto.
+- **Ejemplo:** para `"ABABC"` es `[0, 0, 1, 2, 0]`.
+- **Error típico:** usar `fallo[k]` en lugar de `fallo[k - 1]` al fallar: se desplaza una posición y salta coincidencias.
+
+**algoritmo KMP**
+- **Definición técnica:** algoritmo de Knuth, Morris y Pratt que recorre el texto una sola vez; ante una diferencia, usa la tabla de fallos para decidir cuánto del patrón ya coincide, sin retroceder en el texto. Cuesta `O(n + m)`.
+- **En palabras sencillas:** buscar sin volver atrás en el texto, recordando cuántas letras del patrón ya llevas.
+- **Dónde se rompe la comparación:** en textos comunes no gana mucho; su ventaja aparece con repeticiones.
+- **Ejemplo:** en el caso adversario hace 39 951 comparaciones contra 1 017 501 de la ingenua.
+- **Error típico:** reiniciar `k = 0` tras encontrar una aparición: se pierden apariciones solapadas.
+
+#### CÓMO FUNCIONA
+**Paso 1: el costo de la fuerza bruta.** Hay `n - m + 1` posiciones de inicio. En el caso adversario cada una
+compara los `m` caracteres. Total: `(n - m + 1) · m`. Con `n = 20 001` y `m = 51` da `19 951 · 51 = 1 017 501`.
+
+**Paso 2: la tabla de fallos de `"ABABC"`.** `k` es el largo del borde actual. Si el carácter sigue el borde,
+`k` crece; si no, `k` baja al borde del borde, `fallo[k - 1]`.
+
+| `i` | `patron[i]` | Compara con `patron[k]` | `k` después | `fallo[i]` |
+|---|---|---|---|---|
+| 0 | A | — (siempre 0) | 0 | 0 |
+| 1 | B | `patron[0]` = A: distinto | 0 | 0 |
+| 2 | A | `patron[0]` = A: igual | 1 | 1 |
+| 3 | B | `patron[1]` = B: igual | 2 | 2 |
+| 4 | C | `patron[2]` = A: distinto → `k = fallo[1] = 0`; `patron[0]` = A: distinto | 0 | 0 |
+
+**Paso 3: KMP sobre el texto `"ABABABC"`.** `k` cuenta cuántos caracteres del patrón coinciden ya. El índice
+`i` del texto avanza siempre de uno en uno.
+
+| `i` | carácter | `k` antes | Qué pasa | `k` después |
+|---|---|---|---|---|
+| 0 | A | 0 | coincide con `patron[0]` | 1 |
+| 1 | B | 1 | coincide con `patron[1]` | 2 |
+| 2 | A | 2 | coincide con `patron[2]` | 3 |
+| 3 | B | 3 | coincide con `patron[3]` | 4 |
+| 4 | A | 4 | `patron[4]` = C: falla → `k = fallo[3] = 2`; `patron[2]` = A: coincide | 3 |
+| 5 | B | 3 | coincide con `patron[3]` | 4 |
+| 6 | C | 4 | coincide con `patron[4]`: aparición en `6 - 5 + 1 = 2` | 5 |
+
+En `i = 4` la búsqueda ingenua volvería al carácter 1 del texto. KMP sabe que `"AB"` ya coincide y sigue.
+
+**Paso 4: por qué es `O(n + m)`.** En la búsqueda, `k` sube como mucho 1 por cada carácter del texto: `n` subidas
+en total. Cada vuelta del `while` baja `k` al menos en 1, y nunca puede bajar más de lo que subió. Entonces el
+`while` da como mucho `n` vueltas en todo el recorrido: hay a lo sumo `2n` comparaciones. Con la tabla, `O(m)`
+más, el total es `O(n + m)`.
+
+```mermaid
+flowchart TD
+    C["lee texto[i]"] --> Q{"¿texto[i] == patron[k]?"}
+    Q -- sí --> K["k = k + 1"]
+    Q -- "no y k > 0" --> T["k = fallo[k - 1]"]
+    T --> Q
+    Q -- "no y k = 0" --> N["siguiente i"]
+    K --> M{"¿k == m?"}
+    M -- sí --> A["aparición en i - m + 1; k = fallo[k - 1]"]
+    M -- no --> N
+    A --> N
+    N --> C
+```
+
+#### Problema resuelto 4.1
+Busca un código en un registro adversario con la búsqueda ingenua y con KMP, cuenta sus comparaciones y
+muestra la traza del Paso 3.
+
+**Razonamiento:**
+1. Los dos métodos devuelven un record `Busqueda` con la lista de posiciones y el número de comparaciones de caracteres.
+2. `tablaFallos` se prueba con `"ABABC"`: debe dar `[0, 0, 1, 2, 0]`, como en la tabla del Paso 2.
+3. El registro adversario tiene 20 000 letras `A` y una `B`; el patrón, 50 `A` y una `B`.
+4. `String.indexOf` sirve para comprobar que la posición es correcta.
+
+```java
+// Cadenas.java — búsqueda ingenua frente a KMP, contando comparaciones
+record Busqueda(List<Integer> posiciones, long comparaciones) {}
+
+Busqueda busquedaIngenua(String texto, String patron) {
+    List<Integer> posiciones = new ArrayList<>();
+    long comparaciones = 0;
+    for (int i = 0; i < texto.length() - patron.length() + 1; i++) {   // cada posible punto de inicio
+        int j = 0;
+        while (j < patron.length()) {
+            comparaciones++;
+            if (texto.charAt(i + j) != patron.charAt(j)) break;
+            j++;
+        }
+        if (j == patron.length()) posiciones.add(i);
+    }
+    return new Busqueda(posiciones, comparaciones);
+}
+
+int[] tablaFallos(String patron) {
+    // fallo[i] = largo del prefijo propio más largo que también es sufijo de patron[0..i]
+    int[] fallo = new int[patron.length()];
+    int k = 0;
+    for (int i = 1; i < patron.length(); i++) {
+        while (k > 0 && patron.charAt(i) != patron.charAt(k)) {
+            k = fallo[k - 1];                        // prueba un borde más corto
+        }
+        if (patron.charAt(i) == patron.charAt(k)) k++;
+        fallo[i] = k;
+    }
+    return fallo;
+}
+
+Busqueda kmp(String texto, String patron, boolean traza) {
+    int[] fallo = tablaFallos(patron);
+    List<Integer> posiciones = new ArrayList<>();
+    int k = 0;
+    long comparaciones = 0;
+    for (int i = 0; i < texto.length(); i++) {      // i nunca retrocede
+        char c = texto.charAt(i);
+        int antes = k;
+        while (k > 0 && c != patron.charAt(k)) {
+            comparaciones++;
+            k = fallo[k - 1];                        // salta usando la tabla
+        }
+        comparaciones++;
+        if (c == patron.charAt(k)) k++;
+        if (traza) IO.println("i=%d c=%c k: %d -> %d".formatted(i, c, antes, k));
+        if (k == patron.length()) {
+            posiciones.add(i - k + 1);
+            k = fallo[k - 1];
+        }
+    }
+    return new Busqueda(posiciones, comparaciones);
+}
+
+void main() {
+    IO.println("tabla de fallos de 'ABABC': " + Arrays.toString(tablaFallos("ABABC")));
+    IO.println(kmp("ABABABC", "ABABC", true));
+
+    String registro = "A".repeat(20_000) + "B";      // caso adversario: casi coincide en cada posición
+    String patron = "A".repeat(50) + "B";
+    IO.println("ingenua: " + busquedaIngenua(registro, patron));
+    IO.println("kmp:     " + kmp(registro, patron, false));
+    IO.println("indexOf: " + registro.indexOf(patron));
+}
+```
+
+```text
+$ java Cadenas.java
+tabla de fallos de 'ABABC': [0, 0, 1, 2, 0]
+i=0 c=A k: 0 -> 1
+i=1 c=B k: 1 -> 2
+i=2 c=A k: 2 -> 3
+i=3 c=B k: 3 -> 4
+i=4 c=A k: 4 -> 3
+i=5 c=B k: 3 -> 4
+i=6 c=C k: 4 -> 5
+Busqueda[posiciones=[2], comparaciones=8]
+ingenua: Busqueda[posiciones=[19950], comparaciones=1017501]
+kmp:     Busqueda[posiciones=[19950], comparaciones=39951]
+indexOf: 19950
+```
+
+**Explicación por partes.**
+- Línea 7: las posiciones válidas de inicio van de 0 a `n - m`; por eso el `+ 1`.
+- Líneas 9–13: compara hasta la primera diferencia; `break` corta el `while`.
+- Líneas 24–26: si el carácter no extiende el borde, prueba el borde del borde, más corto.
+- Líneas 27–28: si coincide, el borde crece en 1 y se anota en la tabla.
+- Línea 38: el índice `i` del texto solo avanza; el `for` nunca retrocede.
+- Líneas 41–44: ante una diferencia, `k` baja con la tabla en vez de mover `i` hacia atrás.
+- Líneas 48–51: al completar el patrón, registra la posición y sigue con `fallo[k - 1]`, lo que permite apariciones solapadas.
+- Salida: la traza coincide con la tabla del Paso 3. En el caso adversario, KMP hace 25 veces menos comparaciones.
+
+> **Error común.** Buscar un patrón vacío con KMP. `kmp("RF-100", "", false)` termina con
+> `java.lang.StringIndexOutOfBoundsException: Index 0 out of bounds for length 0`, porque `patron.charAt(0)` no
+> existe. Valida al inicio: `if (patron.isEmpty()) throw new IllegalArgumentException("el patrón no puede estar vacío");`.
+
+> **Buena práctica.** En código real usa `texto.indexOf(patron)`, `texto.contains(patron)` o `java.util.regex`.
+> Están optimizados para casos comunes. Implementa KMP para entender la idea de no repetir trabajo.
+
+> **Rendimiento.** La búsqueda ingenua es `O(n · m)` solo en casos como este. Con texto al azar suele cortar en el
+> primer carácter y se comporta casi como `O(n)`. Mide con tus datos reales antes de cambiar de algoritmo.
+
+#### Checkpoint 4.1
+¿Cuál es la tabla de fallos de `"AAAA"`?
+
+Respuesta: `[0, 1, 2, 3]`. Cada prefijo de largo `i + 1` tiene como borde más largo el mismo prefijo sin su último carácter.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m4` · Archivo/entorno `Cadenas.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/foundations/m4` · Ejecución: `javac Cadenas.java && java Cadenas`.
+
+
+#### Paso 1 · Construye la tabla a mano
+En papel, llena la tabla del Paso 2 para `"ABAAB"`. Después compárala con `tablaFallos("ABAAB")`.
+
+#### Paso 2 · Implementa las dos búsquedas
+En `~/labs/algoritmos` escribe `Cadenas.java`, ejecútalo y compara la traza con la tabla del Paso 3.
+
+#### Paso 3 · Mide el caso adversario
+Cambia el largo del patrón a 100 `A` y una `B`. Predice con la fórmula `(n - m + 1) · m` las comparaciones de la
+búsqueda ingenua antes de ejecutar.
+
+#### Paso 4 · Provoca el error
+Llama `kmp("RF-100", "", false)`, lee la `StringIndexOutOfBoundsException` y agrega la validación del recuadro.
+
+#### Resumen
+- Un **patrón** de largo `m` se busca en un texto de largo `n`.
+- La **búsqueda ingenua** cuesta `O(n · m)` en un **caso adversario**.
+- Un **borde** es un prefijo propio que también es sufijo.
+- La **tabla de fallos** guarda el borde más largo de cada prefijo del patrón y se construye en `O(m)`.
+- **KMP** no retrocede en el texto: cuesta `O(n + m)`.
+- En producción se usan `indexOf`, `contains` o `java.util.regex`; KMP explica por qué se puede buscar sin repetir trabajo.
+
+#### Ejercicio verificable 1
+Básico. ¿Qué devuelve `tablaFallos("ABAAB")`?
+
+Respuesta esperada: `[0, 0, 1, 1, 2]`. En la posición 3, el `A` no extiende el borde `"A"` hacia `"AB"`; baja a 0 y
+vuelve a coincidir con la primera `A`.
+
+#### Ejercicio verificable 2
+Intermedio. Ejecuta `kmp("RF-10RF-10RF-1", "RF-1", false)` y `busquedaIngenua` con los mismos datos. Compara
+posiciones y comparaciones.
+
+Respuesta esperada: ambas dan `[0, 5, 10]`; KMP hace 14 comparaciones y la ingenua 20. La tabla de `"RF-1"` es
+`[0, 0, 0, 0]`: sin bordes, KMP ahorra poco.
+
+#### Ejercicio verificable 3
+Reto. Demuestra que el conteo de la ingenua en el caso adversario es exactamente `(n - m + 1) · m` y comprueba la
+cifra de la salida.
+
+Respuesta esperada: en cada una de las `n - m + 1` posiciones, las 50 `A` coinciden y la diferencia o el éxito
+llega en el carácter 51: `m` comparaciones. `(20 001 - 51 + 1) · 51 = 19 951 · 51 = 1 017 501`.
+
+#### En el trabajo
+Los editores de texto, `grep` y los motores de bases de datos buscan cadenas todo el tiempo. Las herramientas de
+bioinformática buscan secuencias de ADN, que son textos largos con un alfabeto de solo cuatro letras y muchas
+repeticiones, un caso parecido al adversario. Los sistemas de detección de intrusos buscan miles de patrones a la
+vez con Aho-Corasick, una generalización de la tabla de fallos.
+
+</details>
+
+### Tema 5: Problemas intratables: P, NP y heurísticas · Intermedio · 60 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al terminar este tema podrás:
+- distinguir entre resolver un problema y verificar una solución, y ubicar un problema en P o en NP;
+- explicar qué significa que un problema sea NP-completo, con el problema del viajante como ejemplo;
+- medir el crecimiento factorial de la búsqueda exhaustiva y estimar cuándo deja de ser viable;
+- aplicar vecino más cercano y 2-opt, y medir su calidad contra la ruta exacta.
+
+**Conceptos clave:** problema de decisión, clase P, certificado, clase NP, NP-completo, problema del viajante, heurística, 2-opt
+
+#### El problema
+Un conductor de RutaFlow sale del depósito, visita nueve paradas y vuelve. El equipo prueba todos los órdenes
+posibles y obtiene la ruta perfecta en menos de un segundo. El lunes llegan 19 paradas y el programa no
+termina. Nadie encuentra un error en el código. ¿Qué pasó y qué se hace cuando la respuesta exacta es imposible
+de calcular a tiempo?
+
+El **algoritmo voraz** y la **programación dinámica** son del Módulo 2, Tema 8; la **notación O grande**, del
+Módulo 2, Tema 4. La **matriz de distancias** es una lista de listas: `d[a][b]` son los km de `a` a `b`.
+
+#### Glosario del tema
+
+**problema de decisión**
+- **Definición técnica:** problema cuya respuesta es solo sí o no; las clases P y NP se definen sobre este tipo de problemas.
+- **En palabras sencillas:** una pregunta de sí o no, como «¿hay una ruta de 22 km o menos?».
+- **Dónde se rompe la comparación:** a RutaFlow le interesa la mejor ruta, no un sí o un no; pero si sabes responder la pregunta para cada límite, encuentras el óptimo.
+- **Ejemplo:** «¿existe una ruta que visite las 4 paradas y vuelva con 22 km o menos?» → sí.
+- **Error típico:** comparar la dificultad de un problema de optimización con uno de decisión sin convertirlos al mismo formato.
+
+**clase P**
+- **Definición técnica:** conjunto de problemas de decisión que un algoritmo resuelve en tiempo polinomial, `O(n^k)` para alguna constante `k`.
+- **En palabras sencillas:** problemas que se resuelven rápido incluso con muchos datos.
+- **Dónde se rompe la comparación:** un `O(n^10)` está en P y en la práctica es lentísimo; «polinomial» es una frontera teórica.
+- **Ejemplo:** «¿hay ruta de Deposito a Bosa en 30 minutos o menos?» se responde con Dijkstra en `O((V + A) log V)`.
+- **Error típico:** creer que P significa «problemas pequeños»; significa que el tiempo crece como un polinomio.
+
+**certificado**
+- **Definición técnica:** dato que acompaña a una respuesta «sí» y permite comprobarla en tiempo polinomial.
+- **En palabras sencillas:** la prueba que te muestran: no tienes que encontrarla, solo revisarla.
+- **Dónde se rompe la comparación:** un certificado prueba el «sí», pero no existe uno corto que pruebe en general el «no».
+- **Ejemplo:** la ruta `Deposito -> Kennedy -> Bosa -> Usaquen -> Chapinero -> Deposito` prueba que existe una de 22 km.
+- **Error típico:** confundir verificar con encontrar: revisar la ruta es `O(n)`, encontrarla puede ser exponencial.
+
+**clase NP**
+- **Definición técnica:** conjunto de problemas de decisión cuyas respuestas «sí» tienen un certificado verificable en tiempo polinomial (*nondeterministic polynomial*).
+- **En palabras sencillas:** problemas donde comprobar una solución que te dan es fácil, aunque encontrarla pueda ser difícil.
+- **Dónde se rompe la comparación:** NP **no** significa «no polinomial»; todo problema de P también está en NP.
+- **Ejemplo:** la pregunta del viajante con un límite está en NP: `verificar` revisa la ruta en `O(n)`.
+- **Error típico:** decir «este problema es NP» como sinónimo de «es imposible»; muchos problemas de NP son fáciles.
+
+**NP-completo**
+- **Definición técnica:** problema que está en NP y al que se puede reducir en tiempo polinomial cualquier otro problema de NP; si uno se resolviera en tiempo polinomial, todos los de NP también.
+- **En palabras sencillas:** los más difíciles de NP: resolver rápido uno de ellos sería resolver rápido todos.
+- **Dónde se rompe la comparación:** nadie ha demostrado que sean imposibles de resolver rápido; es la pregunta abierta «¿P = NP?».
+- **Ejemplo:** el viajante en versión de decisión, SAT y la mochila en versión de decisión son NP-completos.
+- **Error típico:** concluir «no hay nada que hacer»: se resuelven casos pequeños exactos y casos grandes con heurísticas.
+
+**problema del viajante**
+- **Definición técnica:** dado un conjunto de ciudades y sus distancias, encontrar el recorrido de menor longitud que visita cada ciudad una vez y vuelve al inicio (*traveling salesman problem*, TSP).
+- **En palabras sencillas:** el orden de entregas que hace recorrer menos kilómetros al conductor.
+- **Dónde se rompe la comparación:** en la calle hay ventanas horarias, capacidad del vehículo y tráfico; el TSP básico no las incluye.
+- **Ejemplo:** con 10 paradas y el depósito fijo hay `9! = 362 880` órdenes posibles.
+- **Error típico:** confundirlo con Dijkstra: Dijkstra va de un punto a otro; el viajante debe pasar por **todos**.
+
+**heurística**
+- **Definición técnica:** método que encuentra una solución buena en tiempo razonable, sin garantizar que sea óptima.
+- **En palabras sencillas:** una regla práctica que casi siempre funciona bien, como «ve siempre a la parada más cercana».
+- **Dónde se rompe la comparación:** «buena» se mide: sin comparar contra el óptimo o contra una cota, no sabes cuánto pierdes.
+- **Ejemplo:** el vecino más cercano da 24 km donde el óptimo es 22 km: 9 % más.
+- **Error típico:** presentar el resultado de una heurística como «la ruta óptima».
+
+**2-opt**
+- **Definición técnica:** heurística de búsqueda local para el viajante que elige dos tramos de la ruta, invierte el segmento entre ellos y acepta el cambio si la longitud baja; repite hasta que ninguna inversión mejore.
+- **En palabras sencillas:** buscar en la ruta dos tramos que se cruzan y «desenredarlos».
+- **Dónde se rompe la comparación:** al terminar, ninguna inversión mejora, pero puede existir una ruta mejor que requiera cambios más grandes: es un óptimo local.
+- **Ejemplo:** invertir las posiciones 3 y 4 cambia `… Chapinero -> Usaquen …` por `… Usaquen -> Chapinero …` y baja de 24 a 22 km.
+- **Error típico:** invertir un segmento que incluye el depósito: la ruta deja de empezar y terminar en él.
+
+#### CÓMO FUNCIONA
+**Paso 1: contar los órdenes.** Con el depósito fijo y `n - 1` paradas, hay `(n - 1)!` órdenes. Cada uno se suma
+en `O(n)`. La búsqueda exhaustiva cuesta `O(n!)`.
+
+| Puntos `n` | Órdenes `(n - 1)!` |
+|---|---|
+| 6 | 120 |
+| 10 | 362 880 |
+| 12 | 39 916 800 |
+| 15 | 87 178 291 200 |
+| 20 | 121 645 100 408 832 000 |
+
+**Paso 2: verificar es fácil.** Dada una ruta y un límite, basta revisar que empieza y termina en el depósito,
+que visita cada parada una vez y que su suma no pasa el límite. Es `O(n)`. Por eso el viajante de decisión está en
+NP. Además es NP-completo: no se conoce ningún algoritmo polinomial para él.
+
+**Paso 3: vecino más cercano.** Desde el punto actual, ve a la parada pendiente más cercana. Son `n` pasos y cada
+uno revisa hasta `n` candidatos: `O(n²)`.
+
+| Paso | Desde | Parada pendiente más cercana | Km | Ruta acumulada |
+|---|---|---|---|---|
+| 1 | Deposito | Kennedy | 2 | Dep → Ken |
+| 2 | Kennedy | Bosa | 3 | Dep → Ken → Bos |
+| 3 | Bosa | Chapinero | 7 | … → Cha |
+| 4 | Chapinero | Usaquén | 3 | … → Usa |
+| 5 | Usaquén | vuelve al depósito | 9 | total 24 km |
+
+**Paso 4: 2-opt.** Prueba cada par de posiciones `i < j` sin tocar el depósito. Invierte `ruta[i..j]` y mide.
+Si baja, acepta y sigue buscando. Cada pasada revisa `O(n²)` pares y mide cada ruta en `O(n)`: `O(n³)` por pasada.
+
+| Ruta antes | Inversión | Ruta después | Km |
+|---|---|---|---|
+| Dep, Ken, Bos, **Cha, Usa**, Dep | posiciones 3..4 | Dep, Ken, Bos, **Usa, Cha**, Dep | 24 → 22 |
+
+Bosa → Chapinero (7) más Usaquén → Depósito (9) suman 16. Bosa → Usaquén (9) más Chapinero → Depósito (5) suman 14.
+Por eso baja 2 km.
+
+```mermaid
+flowchart TD
+    Q["¿cuántas paradas?"] --> S{"n <= 10"}
+    S -- sí --> E["búsqueda exacta: (n-1)! órdenes, óptimo garantizado"]
+    S -- no --> H["vecino más cercano: O(n²)"]
+    H --> O["2-opt: desenreda cruces"]
+    O --> M["medir contra el óptimo en casos pequeños"]
+    E --> M
+```
+
+#### Problema resuelto 5.1
+Construye la ruta de cinco puntos con vecino más cercano, mejórala con 2-opt y verifica el certificado.
+
+**Razonamiento:**
+1. Las distancias salen de coordenadas en km: la línea recta redondeada al km.
+2. `vecinoMasCercano` imprime cada decisión para compararla con la tabla del Paso 3.
+3. `dosOpt` imprime cada inversión aceptada, como en la tabla del Paso 4.
+4. `verificar` es el algoritmo polinomial que comprueba un certificado contra un límite.
+
+```java
+// Heuristica.java — vecino más cercano y mejora 2-opt sobre cinco puntos de RutaFlow
+final List<String> nombres = List.of("Deposito", "Bosa", "Kennedy", "Chapinero", "Usaquen");
+final int[][] coordenadas = {{2, 9}, {1, 4}, {1, 7}, {7, 7}, {10, 6}};   // posición en km sobre un plano
+final int[][] d = distancias(coordenadas);
+
+int[][] distancias(int[][] p) {                      // distancia en línea recta, redondeada al km
+    int[][] m = new int[p.length][p.length];
+    for (int a = 0; a < p.length; a++)
+        for (int b = 0; b < p.length; b++)
+            m[a][b] = (int) Math.round(Math.hypot(p[a][0] - p[b][0], p[a][1] - p[b][1]));
+    return m;
+}
+
+int costo(List<Integer> ruta) {
+    int total = 0;
+    for (int i = 0; i + 1 < ruta.size(); i++) total += d[ruta.get(i)][ruta.get(i + 1)];
+    return total;
+}
+
+List<Integer> vecinoMasCercano() {
+    List<Integer> ruta = new ArrayList<>(List.of(0));
+    TreeSet<Integer> pendientes = new TreeSet<>();
+    for (int i = 1; i < d.length; i++) pendientes.add(i);
+    while (!pendientes.isEmpty()) {
+        int actual = ruta.getLast(), siguiente = -1;
+        for (int c : pendientes) {                   // en orden: en un empate gana el menor índice
+            if (siguiente == -1 || d[actual][c] < d[actual][siguiente]) siguiente = c;
+        }
+        IO.println("  desde %-9s va a %-9s (%d km)".formatted(nombres.get(actual), nombres.get(siguiente), d[actual][siguiente]));
+        ruta.add(siguiente);
+        pendientes.remove(siguiente);
+    }
+    ruta.add(0);                                     // vuelve al depósito
+    return ruta;
+}
+
+List<Integer> invertir(List<Integer> ruta, int i, int j) {
+    List<Integer> nueva = new ArrayList<>(ruta);
+    Collections.reverse(nueva.subList(i, j + 1));    // invierte el tramo i..j
+    return nueva;
+}
+
+List<Integer> dosOpt(List<Integer> ruta) {
+    boolean mejoro = true;
+    while (mejoro) {
+        mejoro = false;
+        for (int i = 1; i < ruta.size() - 2; i++) {
+            for (int j = i + 1; j < ruta.size() - 1; j++) {
+                List<Integer> nueva = invertir(ruta, i, j);
+                if (costo(nueva) < costo(ruta)) {
+                    IO.println("  invierte posiciones %d..%d: %d -> %d km".formatted(i, j, costo(ruta), costo(nueva)));
+                    ruta = nueva;
+                    mejoro = true;
+                }
+            }
+        }
+    }
+    return ruta;
+}
+
+boolean verificar(List<Integer> ruta, int limite) {
+    // comprobar un certificado es rápido: O(n)
+    List<Integer> interior = ruta.subList(1, ruta.size() - 1).stream().sorted().toList();
+    boolean visitaTodo = interior.equals(IntStream.range(1, d.length).boxed().toList());
+    return ruta.getFirst() == 0 && ruta.getLast() == 0 && visitaTodo && costo(ruta) <= limite;
+}
+
+String mostrar(List<Integer> ruta) {
+    return ruta.stream().map(nombres::get).collect(Collectors.joining(" -> ")) + " = " + costo(ruta) + " km";
+}
+
+void main() {
+    IO.println("Vecino más cercano:");
+    List<Integer> inicial = vecinoMasCercano();
+    IO.println("  " + mostrar(inicial));
+    IO.println("2-opt:");
+    List<Integer> mejorada = dosOpt(inicial);
+    IO.println("  " + mostrar(mejorada));
+    IO.println("¿ruta de 22 km o menos? " + verificar(mejorada, 22) + " | ¿de 21 o menos? " + verificar(mejorada, 21));
+}
+```
+
+```text
+$ java Heuristica.java
+Vecino más cercano:
+  desde Deposito  va a Kennedy   (2 km)
+  desde Kennedy   va a Bosa      (3 km)
+  desde Bosa      va a Chapinero (7 km)
+  desde Chapinero va a Usaquen   (3 km)
+  Deposito -> Kennedy -> Bosa -> Chapinero -> Usaquen -> Deposito = 24 km
+2-opt:
+  invierte posiciones 3..4: 24 -> 22 km
+  Deposito -> Kennedy -> Bosa -> Usaquen -> Chapinero -> Deposito = 22 km
+¿ruta de 22 km o menos? true | ¿de 21 o menos? false
+```
+
+**Explicación por partes.**
+- Líneas 4–12: la matriz `d` se calcula una vez; `Math.hypot` da la distancia en línea recta y `Math.round` la redondea al km.
+- Líneas 14–18: el costo suma los tramos: cada punto con el siguiente.
+- Líneas 26–28: el `TreeSet` recorre las paradas pendientes de menor a mayor índice; con `<` estricto, en un empate de km gana la primera.
+- Línea 39: `Collections.reverse` sobre una `subList` invierte el tramo dentro de la copia; los lados quedan igual.
+- Líneas 47–48: `i` empieza en 1 y `j` termina antes del último: el depósito nunca se mueve.
+- Líneas 61–66: verificar es `O(n)`: ordenar unos pocos índices y una suma.
+- Salida: el certificado prueba que hay una ruta de 22 km; responder «no» para 21 km exige otro argumento.
+
+#### Problema resuelto 5.2
+Mide la búsqueda exacta con 6, 8 y 10 puntos al azar, compara la heurística y estima el tiempo para 15 y 20.
+
+**Razonamiento:**
+1. `siguientePermutacion` recorre los `(n - 1)!` órdenes de las paradas sin guardarlos; el depósito es el punto 0.
+2. Se mide el tiempo de la exacta y se divide entre `9!` para obtener el costo de un orden.
+3. Multiplicar ese costo por `(n - 1)!` da una estimación para tamaños que no se pueden ejecutar.
+
+```java
+// NpRutas.java — la ruta exacta crece en factorial; la heurística no
+int[][] puntosDeEntrega(int n, long semilla) {
+    Random azar = new Random(semilla);
+    int[][] p = new int[n][2];
+    for (int[] punto : p) {
+        punto[0] = azar.nextInt(0, 101);
+        punto[1] = azar.nextInt(0, 101);
+    }
+    int[][] d = new int[n][n];
+    for (int a = 0; a < n; a++)
+        for (int b = 0; b < n; b++)
+            d[a][b] = (int) Math.round(Math.hypot(p[a][0] - p[b][0], p[a][1] - p[b][1]));
+    return d;
+}
+
+int costo(int[] ruta, int[][] d) {
+    int total = 0;
+    for (int i = 0; i + 1 < ruta.length; i++) total += d[ruta[i]][ruta[i + 1]];
+    return total;
+}
+
+/** Pasa al siguiente orden en orden lexicográfico; devuelve false después del último. */
+boolean siguientePermutacion(int[] a) {
+    int i = a.length - 2;
+    while (i >= 0 && a[i] >= a[i + 1]) i--;
+    if (i < 0) return false;
+    int j = a.length - 1;
+    while (a[j] <= a[i]) j--;
+    int t = a[i]; a[i] = a[j]; a[j] = t;
+    for (int x = i + 1, y = a.length - 1; x < y; x++, y--) {
+        t = a[x]; a[x] = a[y]; a[y] = t;
+    }
+    return true;
+}
+
+int[] exacta(int[][] d) {
+    int n = d.length;
+    int[] orden = IntStream.range(1, n).toArray();   // empieza en el orden 1, 2, …, n-1
+    int[] mejor = null;
+    int mejorCosto = Integer.MAX_VALUE;
+    do {                                             // (n-1)! órdenes posibles
+        int[] ruta = new int[n + 1];                 // ruta[0] y ruta[n] quedan en 0: el depósito
+        System.arraycopy(orden, 0, ruta, 1, n - 1);
+        int c = costo(ruta, d);
+        if (c < mejorCosto) {
+            mejor = ruta;
+            mejorCosto = c;
+        }
+    } while (siguientePermutacion(orden));
+    return mejor;
+}
+
+int[] vecinoMasCercano(int[][] d) {
+    int n = d.length;
+    int[] ruta = new int[n + 1];
+    boolean[] visitado = new boolean[n];
+    visitado[0] = true;
+    for (int paso = 1; paso < n; paso++) {
+        int actual = ruta[paso - 1], siguiente = -1;
+        for (int c = 1; c < n; c++) {
+            if (!visitado[c] && (siguiente == -1 || d[actual][c] < d[actual][siguiente])) siguiente = c;
+        }
+        ruta[paso] = siguiente;
+        visitado[siguiente] = true;
+    }
+    return ruta;                                     // ruta[n] es 0: vuelve al depósito
+}
+
+int[] dosOpt(int[] ruta, int[][] d) {
+    boolean mejoro = true;
+    while (mejoro) {
+        mejoro = false;
+        for (int i = 1; i < ruta.length - 2; i++) {
+            for (int j = i + 1; j < ruta.length - 1; j++) {
+                int[] nueva = ruta.clone();
+                for (int x = i, y = j; x < y; x++, y--) {
+                    int t = nueva[x]; nueva[x] = nueva[y]; nueva[y] = t;
+                }
+                if (costo(nueva, d) < costo(ruta, d)) {
+                    ruta = nueva;
+                    mejoro = true;
+                }
+            }
+        }
+    }
+    return ruta;
+}
+
+long factorial(int n) {
+    long r = 1;
+    for (int i = 2; i <= n; i++) r *= i;
+    return r;
+}
+
+void main() {
+    IO.println(" n  órdenes    exacta   tiempo     vecino  +2-opt");
+    double ms = 0;
+    for (int n : new int[] {6, 8, 10}) {
+        int[][] d = puntosDeEntrega(n, 1);
+        long inicio = System.nanoTime();
+        int optima = costo(exacta(d), d);
+        ms = (System.nanoTime() - inicio) / 1e6;
+        int[] vecino = vecinoMasCercano(d);
+        int[] mejorada = dosOpt(vecino, d);
+        IO.println(String.format(Locale.ROOT, "%2d %,8d %8d %8.1f ms %6d %7d",
+                n, factorial(n - 1), optima, ms, costo(vecino, d), costo(mejorada, d)));
+    }
+    double porOrden = ms / factorial(9);             // costo medido de un orden con n=10
+    for (int n : new int[] {15, 20}) {
+        double dias = porOrden * factorial(n - 1) / 1000 / 3600 / 24;
+        IO.println(String.format(Locale.ROOT, "estimado exacta n=%d: %,.1f días", n, dias));
+    }
+}
+```
+
+```text
+$ java NpRutas.java
+ n  órdenes    exacta   tiempo     vecino  +2-opt
+ 6      120      250      1.1 ms    271     269
+ 8    5,040      271      1.1 ms    300     288
+10  362,880      275     37.4 ms    345     275
+estimado exacta n=15: 0.1 días
+estimado exacta n=20: 144,934.0 días
+```
+
+**Explicación por partes.**
+- Líneas 23–34: `siguientePermutacion` transforma el arreglo en el siguiente orden lexicográfico, en el mismo
+  arreglo: así se recorren millones de órdenes sin guardarlos todos en memoria. Devuelve `false` tras el último.
+- Línea 40: `Integer.MAX_VALUE` hace de infinito; la primera ruta siempre lo mejora.
+- Líneas 41–49: un `do … while` revisa el orden inicial y después cada siguiente, y guarda el más corto.
+- Línea 108: estima con el tiempo medido para `n = 10`; la línea 110 pasa de milisegundos a días.
+- Salida: de 8 a 10 puntos los órdenes se multiplican por 72. El tiempo creció menos (34 veces) porque, en Java, las
+  primeras mediciones incluyen a la JVM optimizando el código (Módulo 6, Tema 4): la estimación es solo un orden de
+  magnitud, y aun así habla de siglos para 20 puntos.
+- Salida: el vecino más cercano quedó entre 8 % y 25 % por encima del óptimo. 2-opt alcanzó el óptimo con 10
+  puntos, pero no con 6 ni con 8: se quedó en un óptimo local, 8 % y 6 % por encima.
+
+> **Error común.** Generar las paradas con `IntStream.range(1, n + 1)` en la línea 38. La última no existe en la
+> matriz y, ya con `n = 6`, el programa termina con
+> `java.lang.ArrayIndexOutOfBoundsException: Index 6 out of bounds for length 6`, en `costo`. Si `d` tiene `n` filas,
+> los puntos van de `0` a `n - 1`.
+
+> **Rendimiento.** Ninguna máquina más rápida salva la búsqueda exacta. Una 1000 veces más veloz divide la
+> estimación de `n = 20` entre 1000 y sigue tardando años. El crecimiento factorial le gana a cualquier mejora constante.
+
+> **Ingeniería de software.** Cuando uses una heurística, documenta qué garantiza y qué no. Incluye una prueba que la
+> compare con la solución exacta en casos pequeños y reporte el porcentaje de diferencia.
+
+#### Checkpoint 5.1
+¿Cuántos órdenes revisa la búsqueda exacta con 12 puntos y cuántas veces más que con 10?
+
+Respuesta: `11! = 39 916 800`, que son `11 · 10 = 110` veces los 362 880 de `n = 10`.
+
+#### Checkpoint 5.2
+¿Qué significa que un problema sea NP-completo?
+
+Respuesta: que está en NP (un «sí» se verifica en tiempo polinomial) y que todo problema de NP se reduce a él.
+Si alguien lo resolviera en tiempo polinomial, resolvería así todos los de NP.
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Kit de diagnóstico y automatización CLI** · Carpeta `~/labs/foundations/m4` · Archivo/entorno `Heuristica.java` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/foundations/m4` · Ejecución: `javac Heuristica.java && java Heuristica`.
+
+
+#### Paso 1 · Traza la heurística a mano
+Con la matriz de `Heuristica.java`, llena en papel la tabla del Paso 3. Luego escribe el archivo y compara.
+
+#### Paso 2 · Verifica certificados
+Llama `verificar` con la ruta inicial y límites de 24 y 23. Explica por qué una da `true` y la otra `false`.
+
+#### Paso 3 · Mide el crecimiento
+Escribe `NpRutas.java` y ejecútalo. Agrega `11` al arreglo `{6, 8, 10}` y cambia `factorial(9)` por
+`factorial(10)` en la línea 108. Los órdenes se multiplican por 11; el tiempo crece algo menos, porque la JVM sigue
+optimizando el código durante las primeras mediciones. Ejecuta dos veces y anota cuánto cambian los tiempos.
+
+#### Paso 4 · Busca dónde falla 2-opt
+Cambia la semilla de `puntos_de_entrega` y anota en qué casos `+2-opt` no alcanza el valor de `exacta`.
+
+#### Resumen
+- Un **problema de decisión** responde sí o no; P y NP se definen sobre ellos.
+- La **clase P** reúne los problemas que se resuelven en tiempo polinomial.
+- La **clase NP** reúne los que tienen un **certificado** verificable en tiempo polinomial.
+- Un problema **NP-completo** es de los más difíciles de NP; el **problema del viajante** es el ejemplo de RutaFlow.
+- La búsqueda exacta del viajante cuesta `O(n!)`: con 20 puntos ya no termina en una vida.
+- Una **heurística** como vecino más cercano, `O(n²)`, da rutas buenas sin garantía.
+- **2-opt** desenreda cruces hasta un óptimo local, que no siempre es el óptimo; su calidad se mide contra el óptimo en casos pequeños.
+
+#### Ejercicio verificable 1
+Básico. Con `Heuristica.java`, ¿cuánto mide la ruta `List.of(0, 1, 2, 3, 4, 0)` y qué devuelve `verificar` con límite 30?
+
+Respuesta esperada: 26 km y `true`: empieza y termina en el depósito, visita todo y no pasa de 30.
+
+#### Ejercicio verificable 2
+Intermedio. Recorre las 24 permutaciones de `1, 2, 3, 4` en `Heuristica.java` y encuentra la ruta exacta. ¿Llegó 2-opt al óptimo?
+
+Respuesta esperada: la ruta `[0, 2, 1, 4, 3, 0]` con 22 km. Sí: es la misma que dejó 2-opt.
+
+#### Ejercicio verificable 3
+Reto. En `NpRutas.java` usa la semilla `2` con `n = 10`. Compara exacta, vecino más cercano y 2-opt. Después
+explica qué pasó con la semilla `1` y `n = 8` en la tabla del Problema resuelto 5.2.
+
+Respuesta esperada: exacta 334, vecino 336 y 2-opt 334: aquí el vecino queda apenas 0,6 % por encima y 2-opt
+alcanza el óptimo. Con la semilla 1 y `n = 8`, en cambio, 2-opt se detuvo en 288 contra un óptimo de 271: un
+óptimo local del que ninguna inversión de un tramo lo saca. Por eso la calidad se mide en muchos casos, no en uno.
+
+#### En el trabajo
+Las empresas de logística resuelven variantes del viajante con ventanas horarias y capacidad de vehículos. Usan
+bibliotecas de optimización como OR-Tools, que combinan heurísticas iniciales, búsqueda local tipo 2-opt y
+límites de tiempo. En una entrevista, decir «es NP-completo» no cierra la conversación: se espera que
+propongas una heurística y una forma de medir su calidad.
+
+</details>
+
+### Proyecto 12: planificador de entregas de RutaFlow
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Qué vas a construir
+Un planificador que recibe las paradas del día y produce tres cosas: los minutos mínimos entre barrios, la ruta
+del conductor y el orden en que se cargan los paquetes en el camión. No hay técnicas nuevas: cada decisión remite
+al tema donde se explicó.
+
+#### Decisiones de diseño
+| Necesidad | Algoritmo | Justificación |
+|---|---|---|
+| Minutos mínimos entre cada par de barrios | Dijkstra desde cada barrio | pesos no negativos; `O(V · (V + A) log V)` (Tema 3) |
+| Ruta exacta con pocas paradas | búsqueda exhaustiva | 5 barrios dan `5! = 120` órdenes (Tema 5) |
+| Ruta cuando crezcan las paradas | vecino más cercano + 2-opt | rápida y medida contra la exacta (Tema 5) |
+| Orden de carga | `List.sort` con un `Comparator` invertido | estable: los empates conservan el orden de registro (Tema 1) |
+
+El camión se carga por atrás: lo que se entrega de último entra primero. Dos guías del mismo barrio deben quedar
+en el orden en que se registraron, para que el conductor las encuentre como dice la planilla.
 
 </details>
 
@@ -343,1668 +2242,184 @@ cadena empezó en la línea 25, la segunda llamada a `despachar`. La traza las l
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Paso 1 · Prepara la carpeta
-Crea `~/labs/depuracion` y entra con `cd ~/labs/depuracion`. Escribe `Envio.java`, `Envios.java` con el defecto y `Reproducir.java`.
+Crea `~/labs/planificador` y entra con `cd ~/labs/planificador`.
 
-#### Paso 2 · Reproduce y escribe la hipótesis
-Ejecuta `java Reproducir.java` y confirma que la salida dice `obtenido: [RF-102]`. Escribe tu hipótesis en un
-archivo `hipotesis.txt`, en una línea, antes de abrir `Envios.java`.
-
-#### Paso 3 · Mira fallar la prueba de regresión
-Escribe `PruebaRegresion.java` y ejecútalo. Debe terminar con `AssertionError: se esperaba [RF-101] y llegó [RF-102]`.
-Corrige la línea 6 de `Envios.java` y ejecútalo de nuevo: debe mostrar `regresión cubierta: solo se listan pendientes`.
-
-#### Paso 4 · Traza, jdb y registro
-Escribe `Bodega.java`, ejecútalo y señala en la traza las líneas 11, 18 y 25. Luego compila con
-`javac -g -d clases Bodega.java` y repite la sesión de `jdb` del Problema resuelto 1.2, escribiendo tú cada orden después del prompt.
-
-#### Resumen
-- El **síntoma** es lo que ves; el **defecto** es la instrucción que lo causa. Se corrige el defecto, no el síntoma.
-- Una **reproducción** mínima hace que el error aparezca siempre y con pocos datos.
-- La **hipótesis** se escribe antes de cambiar el código y se pone a prueba con un experimento que pueda descartarla.
-- La **traza de pila** se lee de arriba hacia abajo: mensaje, línea que lanzó y cadena de llamadas.
-- El **depurador** `jdb` pausa en un **punto de interrupción** (`stop in`, `stop at`) y deja inspeccionar con `locals`, `print` y `up`.
-- El **registro** con `java.util.logging` deja evidencia con nivel y datos; cada `{0}`, `{1}` del mensaje necesita su valor.
-- Toda corrección se cierra con una **prueba de regresión** que se vio fallar antes de corregir.
-
-#### Ejercicio verificable 1
-Básico. En `Bodega.java`, cambia la línea 25 para pedir 5 cajas en vez de 8. Antes de ejecutar, predice la salida.
-
-Respuesta esperada: no hay traza de pila. La salida es `INFO … cantidad=3`, `quedan: 2`, `INFO … cantidad=5` y `quedan: 0`,
-porque `5 > 5` es falso y `retirar` devuelve `5 - 5`.
-
-#### Ejercicio verificable 2
-Intermedio. Una compañera reporta que `Inventario.contarPendientes(List.of(new Envio("RF-1", "Pendiente")))` devuelve `0`,
-con el método de `Inventario.java` del Tema 2. Escribe la reproducción, la hipótesis y la prueba de regresión.
-
-Respuesta esperada: reproducción: esa misma llamada imprime `0`. Hipótesis: «el estado llega con mayúscula y la
-comparación distingue mayúsculas». Experimento: imprimir `"[" + envio.estado() + "]"` muestra `[Pendiente]`. Prueba:
-`assertEquals(1, Inventario.contarPendientes(List.of(new Envio("RF-1", "Pendiente"))))`, que falla hasta comparar con
-`equalsIgnoreCase` o normalizar con `toLowerCase()`.
-
-#### Ejercicio verificable 3
-Reto. Modifica `despachar` para que registre un `WARNING` llamado `retirada_rechazada`, con SKU y cantidad, cuando
-`retirar` lance `IllegalArgumentException`, y deje pasar la excepción igual.
-
-Respuesta esperada: guardar los valores en `Object[] datos = {pedido.sku(), pedido.cantidad()};`, envolver la llamada
-en `try`, y en `catch (IllegalArgumentException error)` hacer
-`logger.log(Level.WARNING, "retirada_rechazada sku={0} cantidad={1}", datos);` seguido de `throw error;`. Con un pedido
-de 8 cajas la salida empieza con `INFO retirada_solicitada sku=A-1 cantidad=8`, sigue con
-`WARNING retirada_rechazada sku=A-1 cantidad=8` y termina con la traza de `IllegalArgumentException: Stock insuficiente`.
-
-#### En el trabajo
-En una empresa, un reporte de error llega como ticket y casi nunca trae la causa. Lo primero que pide un equipo
-serio es la reproducción; lo último, la prueba de regresión dentro del cambio que corrige. En producción no hay
-depurador: solo quedan los registros. Por eso se escriben con nivel y con los datos del caso (SKU, cantidad, guía),
-nunca con contraseñas ni datos personales.
-
-</details>
-
-### Tema 2: Pruebas con propósito y niveles adecuados · Intermedio · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- escribir y ejecutar pruebas unitarias con JUnit 6 y Gradle, incluida la comprobación de excepciones con `assertThrows`;
-- preparar una base H2 de prueba con `@BeforeEach` y `@AfterEach` y escribir una prueba de integración real;
-- demostrar por qué un doble de prueba puede seguir en verde con la consulta SQL rota;
-- medir la cobertura y explicar por qué un porcentaje alto no garantiza pruebas valiosas.
-
-**Conceptos clave:** prueba unitaria, prueba de integración, prueba de extremo a extremo, pirámide de pruebas, JUnit y Gradle, preparación de cada prueba, doble de prueba, cobertura
-
-#### El problema
-En el Tema 1 escribiste una prueba de regresión en un archivo suelto. RutaFlow ya tiene decenas de reglas: retirar
-cajas, contar pendientes, consultar la base de datos. Ejecutar un archivo por regla no escala, y una excepción que se
-lanza detiene todo en la primera falla. ¿Cómo ejecutas cientos de pruebas con una orden, y qué conviene probar
-con base de datos real y qué sin ella?
-
-Este tema usa **caso de prueba**, **caso límite**, **excepción** y **assert** (Módulo 1, Tema 1), la **prueba de
-regresión** (Tema 1 de este módulo) y tres órdenes de SQL que se leen solas: `CREATE TABLE`, `INSERT` y
-`SELECT COUNT(*)`. La base es H2, una base de datos escrita en Java que vive en memoria o en un archivo, y el código
-habla con ella por JDBC, la interfaz estándar de Java para bases de datos. Ambos se estudian a fondo en el curso de Java.
-
-#### Glosario del tema
-
-**prueba unitaria**
-- **Definición técnica:** prueba automática de una unidad pequeña de código, normalmente una función, aislada de bases de datos, red y archivos.
-- **En palabras sencillas:** revisar una pieza sola en el banco de trabajo, antes de montarla en la máquina.
-- **Dónde se rompe la comparación:** una pieza que funciona sola puede fallar al conectarse con otras; la unitaria no ve esas uniones.
-- **Ejemplo:** `retirarDescuentaStock` comprueba que `Inventario.retirar(5, 2)` devuelve `3` y Gradle la marca `PASSED`.
-- **Error típico:** llamar «unitaria» a una prueba que abre la base de datos real; se vuelve lenta y falla por motivos ajenos a la función.
-
-**prueba de integración**
-- **Definición técnica:** prueba que ejecuta varias piezas juntas a través de una frontera real, como el código más una base H2 verdadera.
-- **En palabras sencillas:** montar dos piezas y comprobar que encajan de verdad, no en el plano.
-- **Dónde se rompe la comparación:** se usa una base pequeña y desechable, no la de producción; encaja con la real solo si el esquema es el mismo.
-- **Ejemplo:** `cuentaPendientesEnH2` ejecuta el `SELECT` real y espera `2`.
-- **Error típico:** compartir la misma base entre pruebas: una deja datos y la siguiente falla o pasa según el orden.
-
-**prueba de extremo a extremo**
-- **Definición técnica:** prueba que ejecuta el programa completo como lo usaría una persona, desde la entrada (comando, archivo) hasta la salida visible; se abrevia E2E.
-- **En palabras sencillas:** probar el carro manejándolo, no revisando el motor por separado.
-- **Dónde se rompe la comparación:** cuando falla, no dice qué pieza se rompió; solo que el recorrido completo no llegó.
-- **Ejemplo:** `reporteMuestraPendientes` arranca otro proceso `java ... Reporte <base>` y espera la salida `pendientes: 1`.
-- **Error típico:** probarlo todo con E2E: la suite se vuelve lenta y cada falla obliga a depurar desde cero.
-
-**pirámide de pruebas**
-- **Definición técnica:** guía de proporciones: muchas pruebas unitarias rápidas en la base, menos de integración en el medio y pocas E2E críticas arriba.
-- **En palabras sencillas:** muchas revisiones baratas, algunas medianas y pocas caras.
-- **Dónde se rompe la comparación:** no es una regla con números fijos; un programa que casi solo consulta SQL necesita más integración.
-- **Ejemplo:** la suite de este tema tiene 5 unitarias, 2 de integración y 1 E2E.
-- **Error típico:** invertir la pirámide: pocas unitarias y muchas E2E lentas y frágiles.
-
-**JUnit y Gradle**
-- **Definición técnica:** JUnit es la biblioteca de pruebas estándar de Java: cada método marcado con `@Test` es una prueba, y `assertEquals`, `assertThrows` y compañía comparan resultados. Gradle es la herramienta de construcción que compila el código, descarga JUnit y ejecuta las pruebas con `gradle test`.
-- **En palabras sencillas:** JUnit es el revisor que sabe comparar; Gradle es quien lo trae, compila todo y lo pone a trabajar con una sola orden.
-- **Dónde se rompe la comparación:** JUnit solo ejecuta lo marcado: un método sin `@Test` no corre y nadie avisa.
-- **Ejemplo:** `gradle test` termina con `BUILD SUCCESSFUL` y una línea `PASSED` por cada prueba.
-- **Error típico:** olvidar `@Test` encima de un método: la prueba no se ejecuta y la suite sigue en verde.
-
-**preparación de cada prueba**
-- **Definición técnica:** métodos marcados con `@BeforeEach` y `@AfterEach` que JUnit ejecuta antes y después de **cada** prueba de la clase, para preparar un recurso y limpiarlo; JUnit también puede entregar recursos como parámetro, por ejemplo una carpeta temporal con `@TempDir`.
-- **En palabras sencillas:** la persona que arma la mesa antes de cada prueba y la recoge al terminar.
-- **Dónde se rompe la comparación:** no se llaman a mano; JUnit los ejecuta solo, otra vez para cada prueba.
-- **Ejemplo:** `crearBase` abre una base H2 en memoria con tres envíos; `@TempDir Path carpeta` da una carpeta temporal nueva.
-- **Error típico:** pedir como parámetro algo que JUnit no sabe crear: `void cuentaPendientes(Connection conexion)` falla con `ParameterResolutionException: No ParameterResolver registered for parameter`.
-
-**doble de prueba**
-- **Definición técnica:** objeto que reemplaza una dependencia real (base, red, reloj) durante una prueba e imita solo la parte que el código usa; un *fake* es un doble con respuestas fijas.
-- **En palabras sencillas:** el doble de riesgo del cine: se parece al actor en la escena, pero no es él.
-- **Dónde se rompe la comparación:** el doble no ejecuta el SQL; si la consulta está rota, el doble sigue respondiendo como si nada.
-- **Ejemplo:** `ConteoFalso` devuelve siempre `2` y `reporteConDoble` pasa.
-- **Error típico:** probar con dobles lo que solo una frontera real puede comprobar, como una consulta SQL.
-
-**cobertura**
-- **Definición técnica:** porcentaje de líneas del código que se ejecutaron durante las pruebas; en Java se mide con JaCoCo, que Gradle trae como complemento (`jacoco`).
-- **En palabras sencillas:** un mapa de qué partes del código visitaron las pruebas.
-- **Dónde se rompe la comparación:** visitar una línea no es comprobarla: una prueba sin `assert` sube la cobertura y no detecta nada.
-- **Ejemplo:** con solo las pruebas unitarias, `ConteoJdbc` queda con `9` líneas sin visitar y `0` visitadas.
-- **Error típico:** perseguir el 100 % con pruebas sin comprobaciones, en vez de probar los casos que importan.
-
-#### CÓMO FUNCIONA
-Un proyecto Gradle separa el código en `src/main/java` y las pruebas en `src/test/java`. `gradle test` compila los
-dos, busca en las pruebas los métodos con `@Test` y ejecuta cada uno en un objeto nuevo de su clase. Antes de cada
-uno corre los `@BeforeEach`, y después, los `@AfterEach`. Una comparación que falla marca **esa** prueba como
-fallida y sigue con las demás.
-
-| Nivel | Qué prueba | Velocidad | En este tema |
-|---|---|---|---|
-| Unitaria | Un método solo, sin base de datos | Milisegundos | `retirar`, `contarPendientes`, `Reporte.texto` con un doble |
-| Integración | Código + H2 real | Algo más lenta | `ConteoJdbc` con la base que prepara `@BeforeEach` |
-| E2E | El programa completo en otro proceso | La más lenta | `Reporte` con una base en `@TempDir` |
-
-```mermaid
-flowchart BT
-    UNIT["muchas unitarias rápidas"] --> INT["integraciones reales con H2"] --> E2E["pocas E2E críticas"]
-```
-
-#### Problema resuelto 2.1
-La bodega de RutaFlow necesita que `retirar` descuente cajas, rechace cantidades no positivas y rechace pedidos sin
-stock. Escribe las pruebas unitarias con JUnit y ejecútalas con Gradle.
-
-**Razonamiento:**
-1. Cada regla es un caso de prueba: un camino feliz y dos excepciones. La lista vacía es el caso límite de `contarPendientes`.
-2. Las excepciones se comprueban con `assertThrows`, que devuelve la excepción para revisar su mensaje; no con `try` a mano.
-3. El proyecto lleva dos archivos de Gradle en la raíz: `settings.gradle.kts` le da nombre y `build.gradle.kts` dice
-   qué complementos usar, qué bibliotecas descargar y cómo ejecutar las pruebas.
-
-Estructura del proyecto `~/labs/pruebas`:
-
-```text
-pruebas/
-├── settings.gradle.kts
-├── build.gradle.kts
-└── src/
-    ├── main/java/        ← código: Envio.java, Inventario.java…
-    └── test/java/        ← pruebas: InventarioTest.java…
-```
-
-```kotlin
-rootProject.name = "pruebas"
-```
-
-```kotlin
-plugins {
-    java
-    jacoco
-}
-
-repositories {
-    mavenCentral()
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-}
-
-dependencies {
-    implementation("com.h2database:h2:2.3.232")
-    testImplementation(platform("org.junit:junit-bom:6.0.3"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-jacoco {
-    toolVersion = "0.8.15"
-}
-
-tasks.test {
-    useJUnitPlatform()
-    testLogging {
-        events("passed", "failed", "skipped")
-        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
-        showStackTraces = false
-    }
-}
-
-tasks.jacocoTestReport {
-    reports {
-        csv.required = true
-    }
-}
-```
+#### Paso 2 · Escribe el programa
 
 ```java
-// Inventario.java — reglas de la bodega y conteo de envíos de RutaFlow
-import java.util.List;
+// Planificador.java — tiempos mínimos, ruta del día y orden de carga de RutaFlow
+record Tramo(String a, String b, int minutos) {}
 
-public class Inventario {
-    public static int retirar(int stock, int cantidad) {
-        if (cantidad <= 0) {
-            throw new IllegalArgumentException("La cantidad debe ser positiva");
-        }
-        if (cantidad > stock) {
-            throw new IllegalArgumentException("Stock insuficiente");
-        }
-        return stock - cantidad;
-    }
+record Parada(String guia, String barrio) {}
 
-    public static long contarPendientes(List<Envio> envios) {
-        return envios.stream().filter(envio -> envio.estado().equals("pendiente")).count();
+final List<Tramo> tramos = List.of(   // cada tramo sirve en ambos sentidos
+        new Tramo("Deposito", "Chapinero", 15), new Tramo("Deposito", "Kennedy", 25), new Tramo("Chapinero", "Kennedy", 5),
+        new Tramo("Chapinero", "Usaquen", 20), new Tramo("Kennedy", "Bosa", 10), new Tramo("Usaquen", "Suba", 12),
+        new Tramo("Suba", "Engativa", 14), new Tramo("Engativa", "Kennedy", 18), new Tramo("Engativa", "Chapinero", 22));
+final List<Parada> paradas = List.of(   // en orden de registro
+        new Parada("RF-501", "Suba"), new Parada("RF-502", "Bosa"), new Parada("RF-503", "Usaquen"),
+        new Parada("RF-504", "Bosa"), new Parada("RF-505", "Engativa"), new Parada("RF-506", "Kennedy"));
+
+Map<String, Map<String, Integer>> construirMapa(List<Tramo> lista) {
+    Map<String, Map<String, Integer>> mapa = new LinkedHashMap<>();
+    for (Tramo x : lista) {
+        mapa.computeIfAbsent(x.a(), k -> new LinkedHashMap<>()).put(x.b(), x.minutos());
+        mapa.computeIfAbsent(x.b(), k -> new LinkedHashMap<>()).put(x.a(), x.minutos());
     }
+    return mapa;
 }
-```
 
-`Envio.java` es el mismo record del Tema 1, ahora con `public` delante de `record` porque las pruebas viven en otra carpeta.
-
-```java
-// InventarioTest.java — pruebas unitarias: sin base de datos ni archivos
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.List;
-import org.junit.jupiter.api.Test;
-
-class InventarioTest {
-    @Test
-    void retirarDescuentaStock() {
-        int resultado = Inventario.retirar(5, 2);
-        assertEquals(3, resultado);
-    }
-
-    @Test
-    void retirarRechazaCantidadNegativa() {
-        var error = assertThrows(IllegalArgumentException.class, () -> Inventario.retirar(5, -2));
-        assertEquals("La cantidad debe ser positiva", error.getMessage());
-    }
-
-    @Test
-    void retirarRechazaSiNoAlcanza() {
-        var error = assertThrows(IllegalArgumentException.class, () -> Inventario.retirar(5, 8));
-        assertEquals("Stock insuficiente", error.getMessage());
-    }
-
-    @Test
-    void contarPendientesRutaVacia() {
-        assertEquals(0, Inventario.contarPendientes(List.of()));
-    }
-}
-```
-
-```text
-$ gradle test --tests InventarioTest
-
-> Task :compileJava
-> Task :processResources NO-SOURCE
-> Task :classes
-> Task :compileTestJava
-> Task :processTestResources NO-SOURCE
-> Task :testClasses
-
-> Task :test
-
-InventarioTest > retirarRechazaCantidadNegativa() PASSED
-
-InventarioTest > retirarRechazaSiNoAlcanza() PASSED
-
-InventarioTest > retirarDescuentaStock() PASSED
-
-InventarioTest > contarPendientesRutaVacia() PASSED
-
-BUILD SUCCESSFUL in 2s
-3 actionable tasks: 3 executed
-```
-
-Para ver cómo reporta una falla, cambia temporalmente la línea 12 de la prueba a `assertEquals(7, resultado);`:
-
-```text
-$ gradle test --tests InventarioTest
-> Task :compileJava UP-TO-DATE
-> Task :processResources NO-SOURCE
-> Task :classes UP-TO-DATE
-> Task :compileTestJava
-> Task :processTestResources NO-SOURCE
-> Task :testClasses
-
-> Task :test
-
-InventarioTest > retirarRechazaCantidadNegativa() PASSED
-
-InventarioTest > retirarRechazaSiNoAlcanza() PASSED
-
-InventarioTest > retirarDescuentaStock() FAILED
-    org.opentest4j.AssertionFailedError: expected: <7> but was: <3>
-
-InventarioTest > contarPendientesRutaVacia() PASSED
-
-4 tests completed, 1 failed
-
-> Task :test FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/labs/pruebas/build/reports/tests/test/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 3s
-3 actionable tasks: 2 executed, 1 up-to-date
-```
-
-**Explicación por partes.**
-- `build.gradle.kts`, líneas 1–4: el complemento `java` sabe compilar y probar; `jacoco` medirá la cobertura más adelante.
-- Líneas 6–8: las bibliotecas se descargan de Maven Central, el repositorio público de Java. La primera ejecución tarda más porque descarga; las siguientes usan la copia local.
-- Líneas 10–14: la *toolchain* fija Java 25 para compilar, aunque tengas otras versiones instaladas.
-- Líneas 16–21: H2 se usa en el código (`implementation`); JUnit, solo en las pruebas (`testImplementation`). La línea `platform(...)` fija la versión 6.0.3 para todas las piezas de JUnit.
-- Líneas 27–33: `useJUnitPlatform()` le dice a Gradle que las pruebas son de JUnit; `testLogging` imprime una línea por prueba y el mensaje de cada falla, sin la traza completa.
-- `Inventario.java`, líneas 6–11: dos cláusulas de guarda (Módulo 1, Tema 3) con mensajes distintos; las pruebas los distinguen.
-- `InventarioTest.java`, líneas 2–3: `import static` trae `assertEquals` y `assertThrows` para escribirlos sin el nombre de la clase.
-- Líneas 10–12: patrón de tres pasos: preparar, ejecutar (`retirar`) y comprobar (`assertEquals(esperado, real)`).
-- Líneas 17–18: `assertThrows` pasa solo si el bloque lanza `IllegalArgumentException`; devuelve la excepción y la línea siguiente revisa su mensaje.
-- `--tests InventarioTest` ejecuta solo esa clase. Gradle no garantiza el orden de las pruebas: cada una debe funcionar sola.
-- En la falla, `expected: <7> but was: <3>` muestra el valor esperado y el real sin que escribas un mensaje. Las otras tres siguieron ejecutándose.
-- `UP-TO-DATE`: Gradle no recompila lo que no cambió.
-
-> **Error común.** Olvidar `@Test` encima de un método de prueba. No hay ningún error: JUnit no lo ejecuta, Gradle no
-> lo nombra y la suite sigue en verde con una prueba menos. Revisa que el conteo `N tests completed` o la lista de
-> `PASSED` incluya la prueba nueva.
-
-> **Error común.** Poner las pruebas en `src/main/java`. Allí JUnit no está disponible: la compilación falla con
-> `error: package org.junit.jupiter.api does not exist`. Las pruebas van en `src/test/java`.
-
-> **Buena práctica.** Nombra cada prueba como una frase: `retirarRechazaSiNoAlcanza`. Cuando falle en CI,
-> el nombre ya cuenta qué regla se rompió, antes de leer el código.
-
-#### Problema resuelto 2.2
-El reporte de pendientes consulta la base. Escribe una prueba con un doble, una de integración con una base
-preparada para cada prueba y una E2E. Luego rompe la consulta y observa qué pruebas lo detectan.
-
-**Razonamiento:**
-1. El reporte depende de una interfaz pequeña, `ConteoEnvios`. Así se puede reemplazar la base por un doble que
-   responde un número fijo; el doble no entiende SQL: sirve para ver si detecta una consulta rota.
-2. `@BeforeEach` crea una base H2 en memoria (`jdbc:h2:mem:`), nueva para cada prueba, y `@AfterEach` la cierra.
-3. La E2E crea un archivo de base en `@TempDir` y ejecuta `Reporte` en otro proceso Java, como en la terminal.
-
-```java
-// ConteoEnvios.java — lo que el reporte necesita saber de la base de datos
-public interface ConteoEnvios {
-    int contarPendientes();
-}
-```
-
-```java
-// ConteoJdbc.java — cuenta los envíos pendientes con SQL real
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-
-public class ConteoJdbc implements ConteoEnvios {
-    private final Connection conexion;
-
-    public ConteoJdbc(Connection conexion) {
-        this.conexion = conexion;
-    }
-
-    @Override
-    public int contarPendientes() {
-        try (Statement sentencia = conexion.createStatement();
-             ResultSet fila = sentencia.executeQuery("SELECT COUNT(*) FROM envios WHERE estado = 'pendiente'")) {
-            fila.next();
-            return fila.getInt(1);
-        } catch (SQLException error) {
-            throw new IllegalStateException("No se pudo contar los pendientes", error);
+Map<String, Integer> dijkstra(Map<String, Map<String, Integer>> grafo, String origen) {
+    Map<String, Integer> distancia = new HashMap<>();
+    for (String n : grafo.keySet()) distancia.put(n, Integer.MAX_VALUE);
+    distancia.put(origen, 0);
+    PriorityQueue<Map.Entry<String, Integer>> pendientes = new PriorityQueue<>(Map.Entry.comparingByValue());
+    pendientes.add(Map.entry(origen, 0));
+    Set<String> finalizados = new HashSet<>();
+    while (!pendientes.isEmpty()) {
+        var e = pendientes.poll();
+        if (!finalizados.add(e.getKey())) continue;
+        for (var tramo : grafo.get(e.getKey()).entrySet()) {
+            int nueva = e.getValue() + tramo.getValue();
+            if (nueva < distancia.get(tramo.getKey())) {
+                distancia.put(tramo.getKey(), nueva);
+                pendientes.add(Map.entry(tramo.getKey(), nueva));
+            }
         }
     }
+    return distancia;
 }
-```
 
-```java
-// Reporte.java — muestra cuántos envíos pendientes hay en una base H2
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+int costo(List<String> ruta, Map<String, Map<String, Integer>> t) {
+    int total = 0;
+    for (int i = 0; i + 1 < ruta.size(); i++) total += t.get(ruta.get(i)).get(ruta.get(i + 1));
+    return total;
+}
 
-public class Reporte {
-    public static String texto(ConteoEnvios conteo) {
-        return "pendientes: " + conteo.contarPendientes();
+List<String> rutaExacta(List<String> barrios, Map<String, Map<String, Integer>> t) {
+    List<String> mejor = null;
+    for (List<String> orden : permutaciones(barrios)) {
+        List<String> ruta = new ArrayList<>(List.of("Deposito"));
+        ruta.addAll(orden);
+        ruta.add("Deposito");
+        if (mejor == null || costo(ruta, t) < costo(mejor, t)) mejor = ruta;
     }
+    return mejor;
+}
 
-    public static void main(String[] args) throws SQLException {
-        try (Connection conexion = DriverManager.getConnection("jdbc:h2:" + args[0])) {
-            System.out.println(texto(new ConteoJdbc(conexion)));
+/** Todos los órdenes de la lista; si la lista viene ordenada, salen en orden lexicográfico. */
+List<List<String>> permutaciones(List<String> xs) {
+    if (xs.isEmpty()) return List.of(List.of());
+    List<List<String>> r = new ArrayList<>();
+    for (String x : xs) {
+        List<String> resto = new ArrayList<>(xs);
+        resto.remove(x);
+        for (List<String> p : permutaciones(resto)) {
+            List<String> fila = new ArrayList<>(List.of(x));
+            fila.addAll(p);
+            r.add(fila);
         }
     }
+    return r;
 }
-```
 
-```java
-// DobleTest.java — prueba unitaria con un doble del conteo
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import org.junit.jupiter.api.Test;
-
-class DobleTest {
-    static class ConteoFalso implements ConteoEnvios {
-        @Override
-        public int contarPendientes() {
-            return 2;
+List<String> rutaHeuristica(List<String> barrios, Map<String, Map<String, Integer>> t) {
+    List<String> ruta = new ArrayList<>(List.of("Deposito"));
+    TreeSet<String> pendientes = new TreeSet<>(barrios);
+    while (!pendientes.isEmpty()) {                       // vecino más cercano
+        String actual = ruta.getLast(), siguiente = null;
+        for (String b : pendientes) {                     // en orden alfabético: en empate gana el primero
+            if (siguiente == null || t.get(actual).get(b) < t.get(actual).get(siguiente)) siguiente = b;
+        }
+        ruta.add(siguiente);
+        pendientes.remove(siguiente);
+    }
+    ruta.add("Deposito");
+    boolean mejoro = true;
+    while (mejoro) {                                      // mejora 2-opt
+        mejoro = false;
+        for (int i = 1; i < ruta.size() - 2; i++) {
+            for (int j = i + 1; j < ruta.size() - 1; j++) {
+                List<String> nueva = new ArrayList<>(ruta);
+                Collections.reverse(nueva.subList(i, j + 1));
+                if (costo(nueva, t) < costo(ruta, t)) {
+                    ruta = nueva;
+                    mejoro = true;
+                }
+            }
         }
     }
-
-    @Test
-    void reporteConDoble() {
-        assertEquals("pendientes: 2", Reporte.texto(new ConteoFalso()));
-    }
+    return ruta;
 }
-```
-
-```java
-// IntegracionTest.java — la consulta SQL real contra H2 en memoria
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.Statement;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-class IntegracionTest {
-    Connection conexion;
-
-    @BeforeEach
-    void crearBase() throws SQLException {
-        conexion = DriverManager.getConnection("jdbc:h2:mem:");
-        try (Statement sql = conexion.createStatement()) {
-            sql.execute("CREATE TABLE envios (guia VARCHAR PRIMARY KEY, estado VARCHAR NOT NULL)");
-            sql.execute("INSERT INTO envios VALUES ('RF-101', 'pendiente'), ('RF-102', 'entregado'), ('RF-103', 'pendiente')");
-        }
-    }
-
-    @AfterEach
-    void cerrarBase() throws SQLException {
-        conexion.close();
-    }
-
-    @Test
-    void cuentaPendientesEnH2() {
-        assertEquals(2, new ConteoJdbc(conexion).contarPendientes());
-    }
-
-    @Test
-    void tablaVaciaDaCero() throws SQLException {
-        try (Statement sql = conexion.createStatement()) {
-            sql.execute("DELETE FROM envios");
-        }
-        assertEquals(0, new ConteoJdbc(conexion).contarPendientes());
-    }
-}
-```
-
-```java
-// E2eTest.java — ejecuta el programa completo como lo haría una persona
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.Statement;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
-class E2eTest {
-    @Test
-    void reporteMuestraPendientes(@TempDir Path carpeta) throws Exception {
-        String rutaBd = carpeta.resolve("envios").toString();
-        try (Connection conexion = DriverManager.getConnection("jdbc:h2:" + rutaBd);
-             Statement sql = conexion.createStatement()) {
-            sql.execute("CREATE TABLE envios (guia VARCHAR PRIMARY KEY, estado VARCHAR NOT NULL)");
-            sql.execute("INSERT INTO envios VALUES ('RF-101', 'pendiente')");
-        }
-
-        String java = ProcessHandle.current().info().command().orElseThrow();
-        Process proceso = new ProcessBuilder(java, "-cp", System.getProperty("java.class.path"), "Reporte", rutaBd).start();
-        String salida = new String(proceso.getInputStream().readAllBytes());
-        assertEquals(0, proceso.waitFor());
-        assertEquals("pendientes: 1", salida.strip());
-    }
-}
-```
-
-```text
-$ gradle test
-
-> Task :compileJava
-> Task :processResources NO-SOURCE
-> Task :classes
-> Task :compileTestJava
-> Task :processTestResources NO-SOURCE
-> Task :testClasses
-
-> Task :test
-
-DobleTest > reporteConDoble() PASSED
-
-E2eTest > reporteMuestraPendientes(Path) PASSED
-
-IntegracionTest > cuentaPendientesEnH2() PASSED
-
-IntegracionTest > tablaVaciaDaCero() PASSED
-
-InventarioTest > retirarRechazaCantidadNegativa() PASSED
-
-InventarioTest > retirarRechazaSiNoAlcanza() PASSED
-
-InventarioTest > retirarDescuentaStock() PASSED
-
-InventarioTest > contarPendientesRutaVacia() PASSED
-
-BUILD SUCCESSFUL in 3s
-3 actionable tasks: 3 executed
-```
-
-Ahora rompe la consulta: en la línea 17 de `ConteoJdbc.java` escribe `'pendientes'` (con «s») en vez de `'pendiente'`.
-
-```text
-$ gradle test
-
-> Task :compileJava
-> Task :processResources NO-SOURCE
-> Task :classes
-> Task :compileTestJava
-> Task :processTestResources NO-SOURCE
-> Task :testClasses
-
-> Task :test
-
-DobleTest > reporteConDoble() PASSED
-
-E2eTest > reporteMuestraPendientes(Path) FAILED
-    org.opentest4j.AssertionFailedError: expected: <pendientes: 1> but was: <pendientes: 0>
-
-IntegracionTest > cuentaPendientesEnH2() FAILED
-    org.opentest4j.AssertionFailedError: expected: <2> but was: <0>
-
-IntegracionTest > tablaVaciaDaCero() PASSED
-
-InventarioTest > retirarRechazaCantidadNegativa() PASSED
-
-InventarioTest > retirarRechazaSiNoAlcanza() PASSED
-
-InventarioTest > retirarDescuentaStock() PASSED
-
-InventarioTest > contarPendientesRutaVacia() PASSED
-
-8 tests completed, 2 failed
-
-> Task :test FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/labs/pruebas/build/reports/tests/test/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 4s
-3 actionable tasks: 3 executed
-```
-
-**Explicación por partes.**
-- `ConteoEnvios.java`: una interfaz con un solo método. `ConteoJdbc` la implementa con SQL real y `ConteoFalso`, con un número fijo.
-- `ConteoJdbc.java`, líneas 16–19: `createStatement` prepara una orden SQL, `executeQuery` la ejecuta y `fila.getInt(1)` lee la primera columna del resultado. El `try (...)` cierra ambos recursos al terminar.
-- Líneas 20–22: si la base falla, la `SQLException` se envuelve en una excepción con un mensaje propio, sin perder la original.
-- `Reporte.java`: `texto` arma el mensaje con cualquier `ConteoEnvios`; `main` abre la base del archivo que recibe como argumento.
-- `DobleTest.java`, líneas 7–12: `ConteoFalso` responde `2` sin mirar ninguna base; por eso sigue verde con la consulta rota.
-- `IntegracionTest.java`, líneas 15–22: `@BeforeEach` crea la tabla y tres envíos antes de **cada** prueba; líneas 24–27: `@AfterEach` cierra la conexión, aunque la prueba falle.
-- Línea 35: `tablaVaciaDaCero` borra todo y sigue pasando: la consulta rota también da 0 con la tabla vacía.
-- `E2eTest.java`, línea 13: `@TempDir` le da a la prueba una carpeta temporal nueva que JUnit borra al final.
-- Líneas 21–25: arranca otro `java` con el mismo classpath de las pruebas, lee lo que imprime y comprueba que termina con código 0. `strip()` quita el salto de línea, que en Windows es distinto.
-- En la falla, cada prueba roja dice qué esperaba y qué obtuvo: la E2E esperaba `pendientes: 1` y la integración `2`.
-
-Por último, mide la cobertura solo con las pruebas unitarias, y después con todas. `jacocoTestReport` escribe el
-informe en `build/reports/jacoco/test/`: una página HTML que pinta en rojo cada línea no visitada, y un CSV del que
-`cut` saca tres columnas: clase, líneas sin visitar y líneas visitadas.
-
-```text
-$ gradle test --tests InventarioTest jacocoTestReport
-…
-BUILD SUCCESSFUL in 3s
-4 actionable tasks: 4 executed
-$ cut -d, -f3,8,9 build/reports/jacoco/test/jacocoTestReport.csv
-CLASS,LINE_MISSED,LINE_COVERED
-Envio,1,0
-ConteoJdbc,9,0
-Reporte,5,0
-Inventario,1,6
-$ gradle clean test jacocoTestReport
-…
-BUILD SUCCESSFUL in 5s
-$ cut -d, -f3,8,9 build/reports/jacoco/test/jacocoTestReport.csv
-CLASS,LINE_MISSED,LINE_COVERED
-Envio,1,0
-ConteoJdbc,2,7
-Reporte,4,1
-Inventario,1,6
-```
-
-Las líneas `…` resumen la misma salida de antes. Léelo por clase:
-- Con solo las unitarias, `ConteoJdbc` y `Reporte` no se visitaron: la consulta SQL nunca corrió.
-- Con todas, `ConteoJdbc` deja 2 líneas sin visitar: el `catch` (líneas 20–21), porque ninguna prueba hace fallar la base.
-- `Reporte` sigue con 4 líneas sin visitar aunque la E2E lo ejecutó: corrió en **otro proceso**, sin el agente de JaCoCo. La cobertura solo ve el proceso de las pruebas.
-- La línea que falta en `Inventario` es el constructor que Java agrega solo a toda clase; ninguna prueba crea un `Inventario`. En `Envio`, ninguna prueba crea un envío.
-
-La cobertura mide visitas, no comprobaciones: úsala para encontrar zonas sin probar, no como nota.
-
-> **Error común.** Confiar en una prueba sin comprobaciones. Si cambias `return stock - cantidad` por
-> `return stock + cantidad` y la única prueba llama `Inventario.retirar(5, 2)` sin ningún `assertEquals`, Gradle
-> responde `retirarSinComprobar() PASSED` y JaCoCo marca 3 líneas visitadas de `Inventario`. El defecto pasa en verde.
-
-> **Prevenir errores.** Por cada doble de prueba, pregúntate qué frontera real está ocultando. Si es SQL, red o
-> archivos, agrega al menos una prueba de integración que cruce esa frontera de verdad.
-
-#### Checkpoint 2.1
-Con la consulta rota (`'pendientes'`), ¿por qué `tablaVaciaDaCero` sigue pasando?
-
-Respuesta: porque con la tabla vacía la consulta correcta y la rota devuelven `0`. Esa prueba no distingue entre las
-dos; solo una prueba con filas pendientes, como `cuentaPendientesEnH2`, detecta el defecto.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Prepara el entorno
-Instala Gradle: en macOS, `brew install gradle`; en Linux, con SDKMAN (`sdk install gradle`); en Windows, con
-`scoop install gradle` o el instalador de gradle.org. Comprueba con `gradle --version`. Crea `~/labs/pruebas` con
-`src/main/java` y `src/test/java`, y escribe `settings.gradle.kts` y `build.gradle.kts`.
-
-#### Paso 2 · Pruebas unitarias
-Escribe `Envio.java`, `Inventario.java` y `InventarioTest.java`. Ejecuta `gradle test --tests InventarioTest` y
-comprueba los cuatro `PASSED`. Cambia el `3` por `7`, mira la falla y deja el `3` de nuevo.
-
-#### Paso 3 · Doble, integración y E2E
-Escribe `ConteoEnvios.java`, `ConteoJdbc.java`, `Reporte.java`, `DobleTest.java`, `IntegracionTest.java` y
-`E2eTest.java`. Ejecuta `gradle test`: deben salir ocho `PASSED`.
-
-#### Paso 4 · Rompe la consulta y mide
-Escribe `'pendientes'` en la consulta y ejecuta `gradle test`: deben fallar exactamente la integración y la E2E.
-Restaura la consulta y mide la cobertura con `gradle clean test jacocoTestReport`. Abre
-`build/reports/jacoco/test/html/index.html` en el navegador y busca las líneas en rojo.
-
-#### Resumen
-- Una **prueba unitaria** revisa un método aislado; una **prueba de integración** cruza una frontera real como H2.
-- La **prueba de extremo a extremo** ejecuta el programa completo; es la más realista y la más lenta.
-- La **pirámide de pruebas** pide muchas unitarias, menos integraciones y pocas E2E.
-- **JUnit** ejecuta los métodos `@Test`, muestra el valor esperado y el real de cada comparación fallida y comprueba excepciones con `assertThrows`; **Gradle** compila y lo ejecuta todo con `gradle test`.
-- `@BeforeEach` y `@AfterEach` preparan y limpian un recurso por prueba; `@TempDir` da una carpeta temporal.
-- Un **doble de prueba** no ejecuta lo que reemplaza: puede seguir en verde con el SQL roto.
-- La **cobertura** de JaCoCo dice qué líneas se visitaron en el proceso de las pruebas, no si se comprobaron.
-
-#### Ejercicio verificable 1
-Básico. Agrega una prueba unitaria para el caso límite de retirar todo el stock: `Inventario.retirar(5, 5)`.
-
-Respuesta esperada: `@Test void retirarTodoElStock() { assertEquals(0, Inventario.retirar(5, 5)); }`. Pasa, porque la
-condición es `cantidad > stock` y `5 > 5` es falso. La suite queda con nueve `PASSED`.
-
-#### Ejercicio verificable 2
-Intermedio. Agrega una prueba de integración que inserte un envío con estado `'Pendiente'` (mayúscula). ¿Cuánto
-devuelve `contarPendientes`? ¿La prueba descubre una regla que falta?
-
-Respuesta esperada: cuenta solo los dos de minúscula, no el nuevo, porque en H2 `=` distingue mayúsculas por defecto. La prueba obliga a decidir:
-normalizar el estado al guardar o comparar con `lower(estado) = 'pendiente'`. Es la versión SQL del Ejercicio 2 del Tema 1.
-
-#### Ejercicio verificable 3
-Reto. Escribe una prueba E2E que ejecute `Reporte` contra una base H2 vacía, sin tabla, y compruebe que el
-programa termina con error y lo explica.
-
-Respuesta esperada: no crear la tabla, leer también `proceso.getErrorStream()`, y comprobar
-`assertNotEquals(0, proceso.waitFor())` y que el error contenga `Table "ENVIOS" not found`. El programa termina con
-`IllegalStateException: No se pudo contar los pendientes`, causada por
-`JdbcSQLSyntaxErrorException: Table "ENVIOS" not found (this database is empty)`.
-
-#### En el trabajo
-En un equipo, las pruebas son la red de seguridad que permite cambiar código ajeno sin miedo. La suite unitaria
-corre en segundos en cada guardado; las de integración usan una base desechable, a menudo en un contenedor; y las
-E2E cubren solo los recorridos que cuestan dinero si fallan, como cobrar un envío. Un informe de cobertura sirve para
-encontrar zonas sin probar, no como meta: los revisores leen los `assert`, no el porcentaje.
-
-</details>
-
-### Tema 3: Git como historial de decisiones y colaboración · Intermedio · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- crear un repositorio, preparar cambios en el área de preparación y registrarlos en commits con mensajes útiles;
-- leer el historial con `git log` y los cambios con `git diff`, de un archivo o entre dos commits;
-- trabajar en una rama, unirla con `merge` y resolver un conflicto explicando la intención de ambos cambios;
-- deshacer un commit publicado con `git revert` y explicar por qué no se usa `reset` en ramas compartidas.
-
-**Conceptos clave:** Git, repositorio, área de preparación, commit, rama, merge, conflicto, git revert
-
-#### El problema
-La tarifa base de RutaFlow cambió dos veces la semana pasada y volvió al valor original. Este es el historial real
-del archivo:
-
-```text
-$ git log --oneline
-bae3c21 fix 2
-bff695e fix
-a3ae0bf cambios
-```
-
-Nadie sabe por qué subió ni por qué bajó. Además, dos personas editan `Estados.java` a la vez y una pisa el trabajo de
-la otra. ¿Cómo guardas cada cambio con su motivo y cómo unes el trabajo de dos personas sin perder ninguno?
-
-#### Glosario del tema
-
-**Git**
-- **Definición técnica:** sistema de control de versiones distribuido: registra instantáneas del proyecto y cada copia guarda el historial completo.
-- **En palabras sencillas:** una máquina del tiempo para tu carpeta, con una nota que explica cada viaje.
-- **Dónde se rompe la comparación:** Git no guarda solo: registra únicamente lo que tú decides preparar y confirmar.
-- **Ejemplo:** `git --version` responde `git version 2.43.0`.
-- **Error típico:** confundir Git (la herramienta, en tu equipo) con GitHub (un servicio web que aloja repositorios Git).
-
-**repositorio**
-- **Definición técnica:** carpeta de proyecto más una subcarpeta oculta `.git` donde Git guarda el historial, las ramas y la configuración.
-- **En palabras sencillas:** la carpeta del proyecto con su archivo de memoria escondido dentro.
-- **Dónde se rompe la comparación:** si borras `.git`, los archivos quedan pero el historial desaparece.
-- **Ejemplo:** `git init -b main` responde `Initialized empty Git repository in /home/estudiante/labs/historial-envios/.git/`.
-- **Error típico:** ejecutar `git init` en la carpeta personal completa y versionar sin querer miles de archivos ajenos.
-
-**área de preparación**
-- **Definición técnica:** zona intermedia (*staging area* o índice) donde `git add` coloca los cambios que entrarán en el siguiente commit.
-- **En palabras sencillas:** la caja donde metes lo que vas a enviar, antes de cerrarla y ponerle la etiqueta.
-- **Dónde se rompe la comparación:** si editas el archivo después de `git add`, la caja conserva la versión vieja hasta que vuelvas a agregarlo.
-- **Ejemplo:** tras `git add Estados.java`, `git status --short` muestra `A  Estados.java` (agregado y preparado).
-- **Error típico:** ejecutar `git commit` sin `git add`: Git responde `no changes added to commit`.
-
-**commit**
-- **Definición técnica:** instantánea confirmada de los archivos preparados, con autor, fecha, mensaje y un identificador único (hash) calculado a partir de su contenido.
-- **En palabras sencillas:** una foto del proyecto pegada en el álbum, con fecha, firma y una nota de por qué la tomaste.
-- **Dónde se rompe la comparación:** una foto se puede retocar; cambiar un commit crea uno nuevo con otro hash.
-- **Ejemplo:** `git commit -m "Definir estados de un envío"` responde `[main (root-commit) 23dd78b] Definir estados de un envío`.
-- **Error típico:** mensajes como `fix` o `cambios`, que dicen que algo cambió pero no qué ni por qué.
-
-**rama**
-- **Definición técnica:** puntero con nombre a un commit, que avanza solo cuando confirmas en ella; permite desarrollar en paralelo sin tocar `main`.
-- **En palabras sencillas:** un borrador aparte, donde pruebas cambios sin tocar la versión buena.
-- **Dónde se rompe la comparación:** crear una rama no copia archivos; es solo una etiqueta, por eso es instantánea.
-- **Ejemplo:** `git switch -c feature/devuelto` responde `Switched to a new branch 'feature/devuelto'`.
-- **Error típico:** olvidar en qué rama estás y confirmar en `main`; revisa siempre la primera línea de `git status`.
-
-**merge**
-- **Definición técnica:** operación que integra en la rama actual los commits de otra; si ambas avanzaron, crea un commit de unión con dos padres.
-- **En palabras sencillas:** juntar el borrador con la versión buena, conservando lo que cada uno aportó.
-- **Dónde se rompe la comparación:** Git une líneas, no ideas: si los dos cambios son incompatibles en lógica pero tocan líneas distintas, el merge sale «limpio» y el programa queda mal.
-- **Ejemplo:** `git merge feature/devuelto` seguido de `git commit --no-edit` crea `[main 01fa288] Merge branch 'feature/devuelto'`.
-- **Error típico:** unir sin ejecutar las pruebas después; un merge sin conflictos no garantiza un programa correcto.
-
-**conflicto**
-- **Definición técnica:** situación en la que dos ramas cambiaron la misma zona de un archivo de forma distinta; Git detiene el merge y marca ambas versiones con `<<<<<<<`, `=======` y `>>>>>>>`.
-- **En palabras sencillas:** dos personas corrigieron la misma frase de dos formas, y Git te pide decidir.
-- **Dónde se rompe la comparación:** la solución casi nunca es elegir una de las dos; suele ser combinar la intención de ambas.
-- **Ejemplo:** `CONFLICT (content): Merge conflict in Estados.java`.
-- **Error típico:** borrar la versión del otro sin preguntar su motivo, o dejar las marcas dentro del archivo.
-
-**git revert**
-- **Definición técnica:** orden que crea un commit nuevo con los cambios inversos de uno anterior, sin borrar historial.
-- **En palabras sencillas:** en vez de arrancar la página del cuaderno, escribes debajo «anulo lo anterior».
-- **Dónde se rompe la comparación:** `git reset` sí mueve la rama hacia atrás y «borra» commits de su historial; en una rama compartida eso rompe las copias de los demás.
-- **Ejemplo:** `git revert --no-edit HEAD` responde `[main aeca9ef] Revert "Admitir el estado en_ruta"`.
-- **Error típico:** usar `git reset --hard` sobre commits que otros ya descargaron.
-
-#### CÓMO FUNCIONA
-Un cambio viaja por tres lugares. Lo editas en la **carpeta de trabajo**; con `git add` lo pasas al **área de
-preparación**; con `git commit` queda en el **historial**. Las ramas son etiquetas que apuntan a commits, y `merge`
-junta dos historias en una.
-
-| Orden | Qué es | Qué haces con ella |
-|---|---|---|
-| `git status` | Estado de la carpeta | Ves la rama actual y qué está modificado, preparado o sin seguir |
-| `git diff` | Diferencia línea a línea | Ves qué cambió antes de prepararlo; `git diff A B` compara dos commits |
-| `git log` | Historial | Lees los commits; `git log --oneline -- archivo` filtra por archivo |
-| `git switch -c` | Crear y cambiar de rama | Abres un borrador para un cambio concreto |
-
-```mermaid
-gitGraph
-    commit id: "23dd78b estados"
-    commit id: "d27d58c en_ruta"
-    branch feature/devuelto
-    commit id: "fac42c1 devuelto"
-    checkout main
-    commit id: "8b53140 retenido"
-    merge feature/devuelto id: "01fa288 merge"
-```
-
-#### Problema resuelto 3.1
-Crea el repositorio de estados de envío de RutaFlow, confirma la primera versión y agrega el estado `en_ruta` con un
-mensaje que explique el motivo.
-
-**Razonamiento:**
-1. `git status` antes y después de cada paso: te dice dónde está cada cambio.
-2. `git diff` antes de preparar: revisas lo que vas a confirmar, línea por línea.
-3. El mensaje tiene un título corto en imperativo (qué hace) y un cuerpo con el porqué.
-
-```java
-// Estados.java — estados que puede tener un envío de RutaFlow
-final String ESTADO_INICIAL = "pendiente";
-final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "entregado");
 
 void main() {
-    IO.println("inicial: " + ESTADO_INICIAL + " | admitidos: " + ESTADOS_ADMITIDOS);
+    Map<String, Map<String, Integer>> mapa = construirMapa(tramos);
+    Map<String, Map<String, Integer>> t = new HashMap<>();   // minutos mínimos entre todo par
+    for (String barrio : mapa.keySet()) t.put(barrio, dijkstra(mapa, barrio));
+    List<String> barrios = paradas.stream().map(Parada::barrio).distinct().sorted().toList();
+    Map<String, Integer> desdeDeposito = new LinkedHashMap<>();
+    for (String b : barrios) desdeDeposito.put(b, t.get("Deposito").get(b));
+    IO.println("minutos desde el depósito: " + desdeDeposito);
+
+    List<String> exacta = rutaExacta(barrios, t);
+    List<String> heuristica = rutaHeuristica(barrios, t);
+    IO.println("ruta exacta:     " + String.join(" -> ", exacta) + " (" + costo(exacta, t) + " min)");
+    IO.println("ruta heurística: " + String.join(" -> ", heuristica) + " (" + costo(heuristica, t) + " min)");
+
+    List<String> enOrden = exacta.subList(1, exacta.size() - 1);
+    List<Parada> carga = new ArrayList<>(paradas);
+    carga.sort(Comparator.comparingInt((Parada p) -> enOrden.indexOf(p.barrio())).reversed());   // estable
+    IO.println("orden de carga (entra primero lo que se entrega de último):");
+    for (Parada p : carga) IO.println("  " + p.guia() + " " + p.barrio());
 }
 ```
 
-```text
-$ git init -b main
-Initialized empty Git repository in /home/estudiante/labs/historial-envios/.git/
-$ git status
-On branch main
-
-No commits yet
-
-Untracked files:
-  (use "git add <file>..." to include in what will be committed)
-	Estados.java
-
-nothing added to commit but untracked files present (use "git add" to track)
-$ git add Estados.java
-$ git status --short
-A  Estados.java
-$ git commit -m "Definir estados de un envío"
-[main (root-commit) 23dd78b] Definir estados de un envío
- 1 file changed, 7 insertions(+)
- create mode 100644 Estados.java
-```
-
-Ahora agrega `"en_ruta"` a la línea 3 de `Estados.java` y revisa el cambio antes de confirmarlo:
+#### Paso 3 · Ejecuta y lee el resultado
 
 ```text
-$ git diff
-diff --git a/Estados.java b/Estados.java
-index 5c795f5..931850f 100644
---- a/Estados.java
-+++ b/Estados.java
-@@ -1,6 +1,6 @@
- // Estados.java — estados que puede tener un envío de RutaFlow
- final String ESTADO_INICIAL = "pendiente";
--final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "entregado");
-+final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado");
- 
- void main() {
-     IO.println("inicial: " + ESTADO_INICIAL + " | admitidos: " + ESTADOS_ADMITIDOS);
-$ git commit -m "Admitir el estado en_ruta"
-On branch main
-Changes not staged for commit:
-  (use "git add <file>..." to update what will be committed)
-  (use "git restore <file>..." to discard changes in working directory)
-	modified:   Estados.java
-
-no changes added to commit (use "git add" and/or "git commit -a")
-$ git add Estados.java
-$ git commit -m "Admitir el estado en_ruta" -m "El conductor marca el envío al salir de bodega; sin este estado el panel lo mostraba pendiente."
-[main d27d58c] Admitir el estado en_ruta
- 1 file changed, 1 insertion(+), 1 deletion(-)
-$ git log
-commit d27d58c2ffc6af822ffefb0b8e46da0cbec631e1
-Author: Estudiante <estudiante@example.com>
-Date:   Tue Nov 24 09:10:00 2026 -0500
-
-    Admitir el estado en_ruta
-    
-    El conductor marca el envío al salir de bodega; sin este estado el panel lo mostraba pendiente.
-
-commit 23dd78bf942f3eb3e668af84f73be4700cdeea17
-Author: Estudiante <estudiante@example.com>
-Date:   Tue Nov 24 09:00:00 2026 -0500
-
-    Definir estados de un envío
-$ git log --oneline -- Estados.java
-d27d58c Admitir el estado en_ruta
-23dd78b Definir estados de un envío
+$ java Planificador.java
+minutos desde el depósito: {Bosa=30, Engativa=37, Kennedy=20, Suba=47, Usaquen=35}
+ruta exacta:     Deposito -> Bosa -> Kennedy -> Engativa -> Suba -> Usaquen -> Deposito (119 min)
+ruta heurística: Deposito -> Kennedy -> Bosa -> Engativa -> Suba -> Usaquen -> Deposito (119 min)
+orden de carga (entra primero lo que se entrega de último):
+  RF-503 Usaquen
+  RF-501 Suba
+  RF-505 Engativa
+  RF-506 Kennedy
+  RF-502 Bosa
+  RF-504 Bosa
 ```
 
 **Explicación por partes.**
-- `Untracked files`: Git ve el archivo pero todavía no lo sigue. `git add` lo pasa al área de preparación.
-- `A  Estados.java`: la `A` en la primera columna significa «agregado y preparado».
-- `git diff`: las líneas con `-` salen y las líneas con `+` entran. Solo cambió la línea 3; las de alrededor se muestran como contexto.
-- El primer `git commit` del cambio falla a propósito: el archivo estaba modificado, pero no preparado.
-- El segundo `-m` agrega el cuerpo del mensaje. `git log` lo muestra completo: dentro de un año seguirá diciendo por qué.
-- `git log --oneline -- Estados.java` muestra solo los commits que tocaron ese archivo, uno por línea.
-
-> **Error común.** Ejecutar `git commit -m "…"` sin `git add`. Git no crea nada y responde
-> `no changes added to commit (use "git add" and/or "git commit -a")`. Lee la línea `modified:`: ahí está lo que
-> falta preparar.
-
-> **Buena práctica.** Título del commit en imperativo, menor de unos 50 caracteres, que complete la frase «este
-> commit va a…»: «Admitir el estado en_ruta». El cuerpo responde «¿por qué?». Compáralo con `fix 2`.
-
-#### Problema resuelto 3.2
-Tú agregas el estado `devuelto` en una rama. Mientras tanto, una compañera agrega `retenido` (por aduana)
-directamente en `main`. Une las dos ramas y resuelve el conflicto sin perder ninguna intención.
-
-**Razonamiento:**
-1. Cada cambio va en su rama con un commit que explique su motivo.
-2. Al unir, Git detecta que ambos cambiaron la línea 3 y se detiene: no sabe cuál conservar.
-3. Las dos intenciones son compatibles: un envío puede quedar retenido **o** ser devuelto. La resolución conserva ambos estados.
-
-```text
-$ git switch -c feature/devuelto
-Switched to a new branch 'feature/devuelto'
-$ git commit -am "Admitir el estado devuelto"
-[feature/devuelto fac42c1] Admitir el estado devuelto
- 1 file changed, 1 insertion(+), 1 deletion(-)
-$ git switch main
-Switched to branch 'main'
-$ git commit -am "Admitir el estado retenido por aduana"
-[main 8b53140] Admitir el estado retenido por aduana
- 1 file changed, 1 insertion(+), 1 deletion(-)
-$ git merge feature/devuelto
-Auto-merging Estados.java
-CONFLICT (content): Merge conflict in Estados.java
-Automatic merge failed; fix conflicts and then commit the result.
-$ git status
-On branch main
-You have unmerged paths.
-  (fix conflicts and run "git commit")
-  (use "git merge --abort" to abort the merge)
-
-Unmerged paths:
-  (use "git add <file>..." to mark resolution)
-	both modified:   Estados.java
-
-no changes added to commit (use "git add" and/or "git commit -a")
-$ cat Estados.java
-// Estados.java — estados que puede tener un envío de RutaFlow
-final String ESTADO_INICIAL = "pendiente";
-<<<<<<< HEAD
-final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado", "retenido");
-=======
-final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado", "devuelto");
->>>>>>> feature/devuelto
-
-void main() {
-    IO.println("inicial: " + ESTADO_INICIAL + " | admitidos: " + ESTADOS_ADMITIDOS);
-}
-```
-
-Antes de cada `git commit -am` se editó la línea 3 en la rama correspondiente. Ahora resuelve: deja una sola línea
-con los dos estados, borra las tres marcas y comprueba que el programa compila y corre.
-
-```java
-// Estados.java — estados que puede tener un envío de RutaFlow
-final String ESTADO_INICIAL = "pendiente";
-final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado", "retenido", "devuelto");
-
-void main() {
-    IO.println("inicial: " + ESTADO_INICIAL + " | admitidos: " + ESTADOS_ADMITIDOS);
-}
-```
-
-```text
-$ java Estados.java
-inicial: pendiente | admitidos: [pendiente, en_ruta, entregado, retenido, devuelto]
-$ git add Estados.java
-$ git commit --no-edit
-[main 01fa288] Merge branch 'feature/devuelto'
-$ git log --oneline --graph
-*   01fa288 Merge branch 'feature/devuelto'
-|\  
-| * fac42c1 Admitir el estado devuelto
-* | 8b53140 Admitir el estado retenido por aduana
-|/  
-* d27d58c Admitir el estado en_ruta
-* 23dd78b Definir estados de un envío
-$ git diff HEAD~1 HEAD
-diff --git a/Estados.java b/Estados.java
-index acb41ad..90296ac 100644
---- a/Estados.java
-+++ b/Estados.java
-@@ -1,6 +1,6 @@
- // Estados.java — estados que puede tener un envío de RutaFlow
- final String ESTADO_INICIAL = "pendiente";
--final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado", "retenido");
-+final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado", "retenido", "devuelto");
- 
- void main() {
-     IO.println("inicial: " + ESTADO_INICIAL + " | admitidos: " + ESTADOS_ADMITIDOS);
-```
-
-**Explicación por partes.**
-- `git commit -am`: la `a` prepara todos los archivos ya seguidos que cambiaron; la `m` da el mensaje. No sirve para archivos nuevos.
-- Entre `<<<<<<< HEAD` y `=======` está tu rama actual (`main`); entre `=======` y `>>>>>>> feature/devuelto`, la que llega.
-- `both modified`: ambas ramas tocaron el archivo. `git add` marca el conflicto como resuelto.
-- `java Estados.java` antes de `git add`: si quedara una marca, el programa no compilaría.
-- `git commit --no-edit` acepta el mensaje que Git propone: `Merge branch 'feature/devuelto'`.
-- En el grafo, cada `*` es un commit; las dos líneas muestran el trabajo paralelo y cómo se unió.
-- `git diff HEAD~1 HEAD` compara el commit anterior de `main` (`HEAD~1`) con el actual: el merge agregó `devuelto`.
-
-> **Error común.** Confirmar el archivo con las marcas todavía dentro. Git lo acepta, pero Java no: al ejecutar
-> `java Estados.java` aparece `Estados.java:3: error: class, interface, annotation type, enum, record, method or field expected`
-> señalando `<<<<<<< HEAD`, y lo mismo en las líneas 5 y 7. Busca `<<<<<<<` antes de `git add`.
-
-> **Buena práctica.** Una rama por cambio, con nombre que diga qué hace: `feature/devuelto`, `fix/cantidad-negativa`.
-> Ramas cortas, de horas o pocos días, tienen menos conflictos que ramas de semanas.
-
-> **Prevenir errores.** Si no entiendes la intención del otro cambio, no resuelvas a ciegas: `git merge --abort`
-> devuelve todo a como estaba antes del merge, y puedes preguntar.
-
-#### Checkpoint 3.1
-Después del merge, alguien descubre que el estado `en_ruta` causa errores en el panel. El commit `d27d58c` ya está en
-`main` y tus compañeros ya lo descargaron. ¿Usas `git reset` o `git revert`?
-
-Respuesta: `git revert d27d58c`. Crea un commit nuevo que deshace ese cambio y conserva el historial que los demás ya
-tienen. `git reset` movería `main` hacia atrás y dejaría sus copias en desacuerdo con la tuya.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Crea el repositorio
-Crea `~/labs/historial-envios` y entra. Ejecuta `git init -b main`, `git config user.name "Estudiante"` y
-`git config user.email "estudiante@example.com"` (usa tus datos). Escribe `Estados.java` y confírmalo.
-
-#### Paso 2 · Un cambio con motivo
-Agrega `en_ruta`, revisa con `git diff`, prepara con `git add` y confirma con título y cuerpo. Comprueba el resultado
-con `git log` y con `git log --oneline -- Estados.java`.
-
-#### Paso 3 · Provoca el conflicto
-Crea `feature/devuelto`, agrega `devuelto` y confirma. Vuelve a `main`, agrega `retenido` en la misma línea y
-confirma. Ejecuta `git merge feature/devuelto` y comprueba que aparece `CONFLICT (content)`.
-
-#### Paso 4 · Resuelve y explica
-Deja ambos estados, borra las marcas, ejecuta `git add Estados.java` y `git commit --no-edit`. Escribe en
-`resolucion.txt` qué pretendía cada cambio y por qué los dos caben. Verifica con `git log --oneline --graph`.
-
-#### Resumen
-- **Git** registra instantáneas del proyecto; el **repositorio** guarda el historial en la carpeta `.git`.
-- Un cambio pasa de la carpeta de trabajo al **área de preparación** (`git add`) y al historial (`git commit`).
-- Un **commit** lleva hash, autor, fecha y un mensaje que debe decir qué hace y por qué.
-- Una **rama** es un puntero a un commit; permite trabajar en paralelo sin tocar `main`.
-- Un **merge** une dos ramas; un **conflicto** aparece cuando ambas cambiaron la misma zona.
-- Resolver un conflicto es combinar intenciones, no elegir un ganador.
-- **git revert** deshace con un commit nuevo; `git reset` reescribe la historia y no se usa en ramas compartidas.
-
-#### Ejercicio verificable 1
-Básico. Con el grafo final del Problema resuelto 3.2, ¿qué commit agregó `retenido` y cuántos padres tiene `01fa288`?
-
-Respuesta esperada: `8b53140` («Admitir el estado retenido por aduana»). `01fa288` tiene dos padres, `8b53140` y
-`fac42c1`, porque es un commit de merge.
-
-#### Ejercicio verificable 2
-Intermedio. ¿Qué orden muestra exactamente lo que cambió entre la primera versión y la que admite `en_ruta`? ¿Qué
-línea sale y cuál entra?
-
-Respuesta esperada: `git diff 23dd78b d27d58c`. Sale `-final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "entregado");`
-y entra `+final List<String> ESTADOS_ADMITIDOS = List.of("pendiente", "en_ruta", "entregado");`, igual que el `git diff` previo al commit.
-
-#### Ejercicio verificable 3
-Reto. Provoca un conflicto en `ESTADO_INICIAL`: en una rama cámbialo a `"registrado"` y en `main` a `"recibido"`.
-Resuélvelo y escribe un mensaje de merge que explique la decisión.
-
-Respuesta esperada: `git merge` muestra `CONFLICT (content): Merge conflict in Estados.java` y `git status` marca
-`both modified`. Aquí las intenciones **no** caben juntas: solo hay un estado inicial. Hay que acordar uno con la otra
-persona y dejar la decisión en el mensaje. Por ejemplo: `git commit -m "Unir estado inicial: usar recibido" -m
-"registrado y recibido significaban lo mismo; se acordó recibido con logística"`.
-
-#### En el trabajo
-En una empresa nadie confirma directo en `main`. Cada tarea vive en una rama, se sube a un servidor como GitHub o
-GitLab y se une mediante una revisión (lo verás en el Tema 4). El historial es la documentación más fiel del
-proyecto. `git blame` muestra, línea por línea, el último commit que la tocó. Cuando algo falla en producción,
-`git log` y `git blame` dicen quién cambió esa línea, cuándo y por qué. Un mensaje como `fix` le quita esa
-respuesta a la persona que te reemplace.
-
-</details>
-
-### Tema 4: Calidad estática, revisión e integración continua · Intermedio · 60 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema podrás:
-- usar el compilador y google-java-format para detectar errores y problemas de formato antes de ejecutar el código;
-- reproducir la trampa de «funciona en mi máquina» con un clon limpio y corregir la prueba que depende de archivos locales;
-- escribir un workflow de GitHub Actions que ejecute formato, análisis y pruebas en cada pull request;
-- explicar qué revisa una persona en una revisión de código y qué deja a la máquina.
-
-**Conceptos clave:** análisis estático, compilador y linter, formateador, entorno limpio, integración continua, pipeline, GitHub Actions, pull request, revisión de código
-
-#### El problema
-En RutaFlow, las pruebas del Tema 2 pasan en el computador de quien las escribió. Al día siguiente, en el de otra
-persona, fallan. Y un error de escritura en una función poco usada llegó a producción porque nadie la ejecutó. ¿Cómo
-detectas errores sin ejecutar el código y cómo garantizas que **cada** cambio se prueba igual, en un equipo limpio,
-antes de unirse a `main`?
-
-Este tema usa **JUnit y Gradle** y `@TempDir` (Tema 2), **commit**, **rama** y **merge** (Tema 3).
-
-#### Glosario del tema
-
-**análisis estático**
-- **Definición técnica:** revisión automática del código fuente sin ejecutarlo, que busca errores, construcciones sospechosas o violaciones de estilo.
-- **En palabras sencillas:** un corrector que lee tu código como un texto y subraya lo sospechoso, sin correrlo.
-- **Dónde se rompe la comparación:** no sabe qué datos llegarán en ejecución; un error que depende de los datos no lo ve.
-- **Ejemplo:** el compilador de Java responde `error: cannot find symbol` en un método que ninguna prueba llamó.
-- **Error típico:** creer que «sin avisos» significa «sin defectos»; el análisis estático complementa las pruebas, no las reemplaza.
-
-**compilador y linter**
-- **Definición técnica:** en Java, el compilador `javac` ya es un análisis estático: rechaza nombres inexistentes y tipos incompatibles en todo el código, se use o no; con `-Xlint:all` además avisa de construcciones sospechosas, y con `-Werror` convierte esos avisos en errores. Un linter (Checkstyle, PMD, Error Prone) agrega reglas propias con nombre.
-- **En palabras sencillas:** un revisor exigente que lee todo el texto antes de dejarlo correr.
-- **Dónde se rompe la comparación:** algunas reglas son de gusto y otras de error real; el equipo decide cuáles activa.
-- **Ejemplo:** `gradle build` se detiene con `Pendientes.java:11: error: cannot find symbol` y señala la variable con `^`.
-- **Error típico:** silenciar avisos con `@SuppressWarnings` sin leerlos, o quitar `-Werror` para que el build pase.
-
-**formateador**
-- **Definición técnica:** herramienta que reescribe el código con un estilo único (espacios, saltos de línea, orden de los `import`) sin cambiar lo que hace; en Java uno muy usado es google-java-format, que con `--aosp` usa sangría de 4 espacios como este curso.
-- **En palabras sencillas:** el corrector de estilo que deja todos los textos con la misma letra y márgenes.
-- **Dónde se rompe la comparación:** solo toca la forma; un programa mal formateado y otro bien formateado hacen exactamente lo mismo.
-- **Ejemplo:** google-java-format cambia `tarifa( int pesoKg ){` por `tarifa(int pesoKg) {` y borra los `import` que no se usan.
-- **Error típico:** discutir estilo en las revisiones; eso lo decide el formateador y la revisión se dedica a la lógica.
-
-**entorno limpio**
-- **Definición técnica:** entorno de ejecución creado desde cero, solo con el código del repositorio y las dependencias declaradas, sin archivos ni configuraciones locales.
-- **En palabras sencillas:** una cocina recién lavada: si la receta necesita algo, tiene que estar en la lista de ingredientes.
-- **Dónde se rompe la comparación:** «limpio» no significa idéntico a producción; versiones de sistema u horario pueden seguir siendo distintas.
-- **Ejemplo:** `git clone` a una carpeta nueva más `gradle build` reproduce lo que verá CI.
-- **Error típico:** «funciona en mi máquina»: la prueba depende de un archivo que solo existe en tu carpeta.
-
-**integración continua**
-- **Definición técnica:** práctica de unir los cambios a la rama principal con frecuencia y verificarlos automáticamente en un servidor, en entorno limpio, en cada envío; se abrevia CI.
-- **En palabras sencillas:** un control de calidad automático en la puerta: ningún cambio entra sin pasar por él.
-- **Dónde se rompe la comparación:** el control solo revisa lo que le pediste; si la suite no prueba algo, CI tampoco lo detecta.
-- **Ejemplo:** en cada pull request, CI revisa el formato con google-java-format y ejecuta `gradle build`, que compila y prueba.
-- **Error típico:** unir con CI en rojo «porque es urgente»; el siguiente cambio ya no sabe si lo rompió él.
-
-**pipeline**
-- **Definición técnica:** secuencia ordenada de etapas automáticas (instalar, analizar, probar, construir) que se detiene en la primera que falla.
-- **En palabras sencillas:** una línea de ensamblaje: si una estación rechaza la pieza, no pasa a la siguiente.
-- **Dónde se rompe la comparación:** algunas etapas pueden correr en paralelo; no siempre es una fila estricta.
-- **Ejemplo:** instalar → formato → compilar → probar; con un `cannot find symbol`, las pruebas ni siquiera corren.
-- **Error típico:** poner las etapas lentas primero; las rápidas (lint, formato) deben fallar antes.
-
-**GitHub Actions**
-- **Definición técnica:** servicio de CI de GitHub que ejecuta *workflows*, archivos YAML en `.github/workflows/`, ante eventos como `push` o `pull_request`; cada *job* corre en una máquina limpia y ejecuta *steps* en orden.
-- **En palabras sencillas:** el robot de GitHub que, cada vez que subes código, sigue la receta escrita en un archivo.
-- **Dónde se rompe la comparación:** la máquina se crea y se destruye en cada ejecución; no recuerda nada de la anterior.
-- **Ejemplo:** `.github/workflows/calidad.yml` con un job `test` que corre en `ubuntu-latest`.
-- **Error típico:** indentar mal el YAML; los espacios definen la estructura, y una sangría de más cambia el significado.
-
-**pull request**
-- **Definición técnica:** solicitud, en GitHub, para unir una rama con otra (por ejemplo `feature/devuelto` → `main`); agrupa el diff, la discusión, los resultados de CI y las aprobaciones.
-- **En palabras sencillas:** «revisen mi borrador antes de pasarlo a la versión buena».
-- **Dónde se rompe la comparación:** no es una orden de Git; es una función del servicio web. En GitLab se llama *merge request*.
-- **Ejemplo:** subes la rama con `git push -u origin feature/devuelto` y en GitHub eliges «Compare & pull request».
-- **Error típico:** pull requests de miles de líneas: nadie los revisa de verdad. Mejor cambios pequeños y frecuentes.
-
-**revisión de código**
-- **Definición técnica:** lectura del cambio por otra persona antes de unirlo, para buscar defectos, riesgos y falta de pruebas, y para compartir conocimiento.
-- **En palabras sencillas:** que otra persona lea tu trabajo antes de entregarlo, como un compañero que revisa un informe.
-- **Dónde se rompe la comparación:** no es un examen al autor; se revisa el cambio, con comentarios concretos y amables.
-- **Ejemplo:** «¿Qué pasa si la ruta llega vacía? No veo prueba para ese caso».
-- **Error típico:** aprobar sin leer porque CI está en verde; CI no sabe si la regla de negocio es la correcta.
-
-#### CÓMO FUNCIONA
-Cada push o pull request dispara el pipeline en una máquina limpia. Primero se instalan las dependencias declaradas;
-luego van las etapas baratas (lint y formato) y después las pruebas. Si todo pasa, una persona revisa el cambio y
-decide si se une. La máquina cuida lo mecánico; la persona, la intención.
-
-| Etapa | Herramienta | Qué detecta |
-|---|---|---|
-| Formato | google-java-format `--dry-run --set-exit-if-changed` | Código que no sigue el estilo acordado, `import` sin usar |
-| Compilación | `gradle build` (`javac -Xlint:all -Werror`) | Nombres inexistentes, tipos incompatibles, avisos del compilador |
-| Pruebas | `gradle build` (tarea `test`) | Reglas que no se cumplen al ejecutar |
-| Revisión | Una persona | Lógica, riesgos, pruebas que faltan |
-
-```mermaid
-flowchart LR
-    PUSH["push / PR"] --> INSTALL["instalar limpio"] --> FMT["formato: google-java-format"]
-    FMT --> LINT["compilar: javac -Xlint"] --> TEST["pruebas: JUnit"] --> REVIEW["revisión humana"] --> MERGE["merge a main"]
-    LINT -. "falla" .-> STOP["CI en rojo"]
-    TEST -. "falla" .-> STOP
-```
-
-#### Problema resuelto 4.1
-`Pendientes.java` tiene un import sobrante y un nombre mal escrito en `resumen`, un método que ninguna prueba llama.
-Encuéntralos sin ejecutar el programa, con el compilador y el formateador.
-
-**Razonamiento:**
-1. En un lenguaje que no compila, el nombre mal escrito solo fallaría cuando alguien llamara a `resumen`. Java compila
-   todo el archivo antes de ejecutar nada: lo rechaza aunque nadie llame al método.
-2. El compilador no se queja de un `import` sin usar; el formateador sí lo detecta, y lo quita.
-3. El proyecto Gradle `~/labs/calidad-envios` es como el del Tema 2, sin H2 ni JaCoCo, y con una línea nueva en
-   `build.gradle.kts` que activa todos los avisos del compilador y los vuelve errores:
-
-```kotlin
-tasks.withType<JavaCompile> {
-    options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
-}
-```
-
-```java
-// Pendientes.java — cuenta los envíos pendientes de una ruta
-import java.io.File;
-import java.util.List;
-
-public class Pendientes {
-    public static long contarPendientes(List<Envio> envios) {
-        return envios.stream().filter(envio -> envio.estado().equals("pendiente")).count();
-    }
-
-    public static String resumen(List<Envio> envios) {
-        return contarPendientes(envio) + " pendientes de " + envios.size();
-    }
-}
-```
-
-```text
-$ gradle build
-> Task :compileJava FAILED
-/home/estudiante/labs/calidad-envios/src/main/java/Pendientes.java:11: error: cannot find symbol
-        return contarPendientes(envio) + " pendientes de " + envios.size();
-                                ^
-  symbol:   variable envio
-  location: class Pendientes
-1 error
-
-[Incubating] Problems report is available at: file:///home/estudiante/labs/calidad-envios/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler output below.
-  /home/estudiante/labs/calidad-envios/src/main/java/Pendientes.java:11: error: cannot find symbol
-          return contarPendientes(envio) + " pendientes de " + envios.size();
-                                  ^
-    symbol:   variable envio
-    location: class Pendientes
-  1 error
-
-* Try:
-> Check your code and dependencies to fix the compilation error(s)
-> Run with --scan to get full insights.
-
-BUILD FAILED in 9s
-1 actionable task: 1 executed
-```
-
-Corrige `envio` por `envios` en la línea 11. El build ya pasa, pero el `import java.io.File;` sigue ahí. Para el
-formato se usa google-java-format: descarga una vez `google-java-format-1.33.0-all-deps.jar` desde la página de
-versiones del proyecto en GitHub y guárdalo en `~/herramientas`.
-
-```text
-$ java -jar ~/herramientas/google-java-format-1.33.0-all-deps.jar --aosp --dry-run --set-exit-if-changed $(find src -name "*.java")
-src/main/java/Pendientes.java
-$ echo $?
-1
-$ java -jar ~/herramientas/google-java-format-1.33.0-all-deps.jar --aosp --replace $(find src -name "*.java")
-```
-
-`--replace` no imprime nada. Si comparas el archivo con una copia previa, la única diferencia es que desapareció la
-línea `import java.io.File;`.
-Repite el `--dry-run`: no imprime nada y termina con código 0.
-
-**Explicación por partes.**
-- `Pendientes.java:11`: archivo y línea. `cannot find symbol` con `symbol: variable envio` dice qué nombre no existe; el `^` marca la columna.
-- El error aparece dos veces: una cuando el compilador lo encuentra y otra en el resumen de Gradle bajo `What went wrong`.
-- `-Xlint:all -Werror` no detectó el `import` sobrante: no es una de sus reglas. Para eso está el formateador.
-- `--dry-run` solo lista los archivos que cambiaría; `--set-exit-if-changed` hace que termine con código 1 si hay alguno. Así sirve en CI.
-- `--replace` reescribe los archivos en su sitio. `--aosp` usa sangría de 4 espacios; sin esa opción usaría 2, el estilo de Google.
-- `$(find src -name "*.java")` pasa al formateador la lista de todos los archivos Java bajo `src`.
-- En un lenguaje sin compilación, este mismo nombre mal escrito habría fallado en ejecución, frente a un cliente.
-
-> **Error común.** Confiar en el formateador para todo. `--replace` borra el `import` sobrante, pero no toca la
-> variable mal escrita: el build sigue fallando con `cannot find symbol`. El formateador cambia la forma; el
-> compilador y las pruebas revisan el significado.
-
-> **Error común.** Pasarle a google-java-format un archivo compacto, como `GenerarRuta.java` del problema siguiente. La
-> versión 1.33.0 todavía no los entiende y responde `error: expected token: 'void'; generated class instead`. Por eso
-> el formato se revisa solo en `src`.
-
-> **Buena práctica.** Ejecuta el formateador con `--replace` y `gradle build` antes de cada commit. Así CI solo confirma
-> lo que ya sabías, y la revisión no se gasta en espacios ni imports.
-
-#### Problema resuelto 4.2
-Una prueba de RutaFlow lee `datos/ruta.csv`, un archivo que generaste a mano y que `.gitignore` excluye. Pasa en tu
-carpeta. Reproduce lo que verá CI con un clon limpio, corrígela y configura el workflow.
-
-**Razonamiento:**
-1. CI parte de un `git clone`: solo existe lo confirmado. Un clon local a otra carpeta reproduce esa condición.
-2. La prueba debe crear sus propios datos en una carpeta `@TempDir` (Tema 2), no depender de archivos sueltos.
-3. El workflow ejecuta las mismas órdenes que ejecutaste a mano, en el mismo orden.
-
-```java
-// Pendientes.java — cuenta los envíos pendientes de una ruta
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-
-public class Pendientes {
-    public static long contarPendientes(List<Envio> envios) {
-        return envios.stream().filter(envio -> envio.estado().equals("pendiente")).count();
-    }
-
-    public static List<Envio> cargarRuta(Path archivo) throws IOException {
-        return Files.readAllLines(archivo).stream()
-                .map(linea -> linea.split(";"))
-                .map(campos -> new Envio(campos[0], campos[1]))
-                .toList();
-    }
-}
-```
-
-```java
-// GenerarRuta.java — crea a mano el archivo de la ruta del día
-void main() throws IOException {
-    Files.createDirectories(Path.of("datos"));
-    Files.write(Path.of("datos/ruta.csv"), List.of("RF-101;pendiente", "RF-102;entregado", "RF-103;pendiente"));
-    IO.println("ruta guardada en datos/ruta.csv");
-}
-```
-
-```java
-// PendientesTest.java — versión que depende de un archivo local
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import org.junit.jupiter.api.Test;
-
-import java.nio.file.Path;
-
-class PendientesTest {
-    @Test
-    void rutaDelDia() throws Exception {
-        var envios = Pendientes.cargarRuta(Path.of("datos/ruta.csv"));
-        assertEquals(2, Pendientes.contarPendientes(envios));
-    }
-}
-```
-
-El archivo `.gitignore` contiene `build/`, `.gradle/` y `datos/`, uno por línea. `GenerarRuta.java` va en la raíz
-del proyecto, fuera de `src`: es una herramienta suelta, no parte del programa. En tu carpeta todo pasa:
-
-```text
-$ java GenerarRuta.java
-ruta guardada en datos/ruta.csv
-$ java -jar ~/herramientas/google-java-format-1.33.0-all-deps.jar --aosp --dry-run --set-exit-if-changed $(find src -name "*.java")
-$ gradle build
-
-> Task :compileJava
-> Task :processResources NO-SOURCE
-> Task :classes
-> Task :jar
-> Task :assemble
-> Task :compileTestJava
-> Task :processTestResources NO-SOURCE
-> Task :testClasses
-
-> Task :test
-
-PendientesTest > rutaDelDia() PASSED
-
-> Task :check
-> Task :build
-
-BUILD SUCCESSFUL in 10s
-4 actionable tasks: 4 executed
-$ git status --short --ignored
-?? .gitignore
-?? GenerarRuta.java
-?? build.gradle.kts
-?? settings.gradle.kts
-?? src/
-!! .gradle/
-!! build/
-!! datos/
-```
-
-Confirma todo con `git add .` y `git commit`. Luego clona el repositorio en una carpeta nueva y ejecuta allí el
-pipeline, como hará CI:
-
-```text
-$ git clone /home/estudiante/labs/calidad-envios clon-limpio
-Cloning into 'clon-limpio'...
-done.
-$ cd clon-limpio
-$ gradle build
-
-> Task :compileJava
-> Task :processResources NO-SOURCE
-> Task :classes
-> Task :jar
-> Task :assemble
-> Task :compileTestJava
-> Task :processTestResources NO-SOURCE
-> Task :testClasses
-
-> Task :test FAILED
-
-PendientesTest > rutaDelDia() FAILED
-    java.nio.file.NoSuchFileException: datos/ruta.csv
-
-1 test completed, 1 failed
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':test'.
-> There were failing tests. See the report at: file:///home/estudiante/labs/clon-limpio/build/reports/tests/test/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 3s
-4 actionable tasks: 4 executed
-```
-
-La corrección: la prueba fabrica sus datos en una carpeta temporal.
-
-```java
-// PendientesTest.java — la prueba crea sus propios datos
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-
-class PendientesTest {
-    @Test
-    void rutaDelDia(@TempDir Path carpeta) throws Exception {
-        Path archivo = carpeta.resolve("ruta.csv");
-        Files.write(archivo, List.of("RF-101;pendiente", "RF-102;entregado", "RF-103;pendiente"));
-        assertEquals(2, Pendientes.contarPendientes(Pendientes.cargarRuta(archivo)));
-    }
-}
-```
-
-```text
-$ git commit -am "Hacer que la prueba de la ruta cree sus propios datos"
-[main 488b173] Hacer que la prueba de la ruta cree sus propios datos
- 1 file changed, 8 insertions(+), 4 deletions(-)
-```
-
-De vuelta en `clon-limpio`, trae el cambio y repite el pipeline:
-
-```text
-$ git pull -q
-$ java -jar ~/herramientas/google-java-format-1.33.0-all-deps.jar --aosp --dry-run --set-exit-if-changed $(find src -name "*.java")
-$ gradle build
-
-> Task :compileJava UP-TO-DATE
-> Task :processResources NO-SOURCE
-> Task :classes UP-TO-DATE
-> Task :jar UP-TO-DATE
-> Task :assemble UP-TO-DATE
-> Task :compileTestJava
-> Task :processTestResources NO-SOURCE
-> Task :testClasses
-
-> Task :test
-
-PendientesTest > rutaDelDia(Path) PASSED
-
-> Task :check
-> Task :build
-
-BUILD SUCCESSFUL in 3s
-4 actionable tasks: 2 executed, 2 up-to-date
-```
-
-Por último, el workflow que ejecutará estos pasos en GitHub en cada pull request y en cada push a `main`. Va en
-`.github/workflows/calidad.yml`:
-
-```yaml
-name: calidad
-on:
-  pull_request:
-  push:
-    branches: [main]
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: '9.9.2'
-      - run: curl -sSLo gjf.jar https://github.com/google/google-java-format/releases/download/v1.33.0/google-java-format-1.33.0-all-deps.jar
-      - run: java -jar gjf.jar --aosp --dry-run --set-exit-if-changed $(git ls-files 'src/*.java')
-      - run: gradle build
-```
-
-Este archivo no se ejecutó en GitHub para esta edición; su YAML se validó y sus órdenes son las del clon limpio. Cuando
-abras el pull request, la pestaña «Checks» mostrará el job `test`. Cada línea `uses` o `run` aparece como un paso,
-en verde o en rojo.
-
-**Explicación por partes.**
-- `Pendientes.java`, líneas 12–17: `cargarRuta` lee el archivo que le indiquen, línea por línea, y parte cada una por `;`; no sabe nada de `datos/`.
-- `git status --short --ignored`: `!!` marca lo ignorado. `datos/` no viajará con el repositorio: ahí estaba la trampa.
-- En el clon, la línea que explica la falla es `java.nio.file.NoSuchFileException: datos/ruta.csv`.
-- Prueba corregida, líneas 13–16: `@TempDir` da una carpeta nueva; la prueba escribe ahí su CSV y no depende de nada externo.
-- En el clon, `UP-TO-DATE`: Gradle reutilizó lo que no cambió y solo recompiló y ejecutó la prueba.
-- YAML, líneas 2–5: se dispara en todo pull request y en cada push a `main`.
-- Línea 9: `runs-on: ubuntu-latest` pide una máquina Linux nueva. Líneas 11–18: descargan el código, instalan el JDK 25 y Gradle 9.9.2.
-- Líneas 19–21: descargan google-java-format, revisan el formato de los archivos Java seguidos por Git en `src` y ejecutan `gradle build`. Si un paso falla, los siguientes no se ejecutan.
-
-> **Error común.** Olvidar en el workflow la versión de Java. Sin el paso `setup-java`, la máquina usa el JDK que
-> traiga instalado, y la *toolchain* de `build.gradle.kts` falla si no encuentra Java 25. Declara siempre la versión
-> que el proyecto pide.
-
-> **Prevenir errores.** Antes de abrir un pull request, ejecuta el pipeline en un clon limpio, como en este problema.
-> Si pasa ahí, pasará en CI salvo diferencias de versión.
-
-> **Ingeniería de software.** Protege `main` en la configuración del repositorio: exige CI en verde y al menos una
-> aprobación antes de unir. Así la regla no depende de la memoria de nadie.
-
-#### Checkpoint 4.1
-¿Por qué la prueba original pasaba en tu carpeta y fallaba en el clon, si el código era idéntico?
-
-Respuesta: porque dependía de `datos/ruta.csv`, que creaste a mano con `GenerarRuta.java` y que `.gitignore` excluye.
-El clon solo tiene lo confirmado. La prueba probaba tu carpeta, no el código.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Paso 1 · Prepara el proyecto
-Crea `~/labs/calidad-envios` como el proyecto del Tema 2, sin H2 ni JaCoCo, y agrega el bloque de `-Xlint:all -Werror`
-a `build.gradle.kts`. Descarga google-java-format 1.33.0 (`all-deps`) en `~/herramientas`. Ejecuta `git init -b main`
-y configura tu nombre y correo como en el Tema 3.
-
-#### Paso 2 · Compilador y formato
-Escribe la versión con defectos de `Pendientes.java` y `Envio.java`, ejecuta `gradle build` y corrige el nombre.
-Luego ejecuta el formateador con `--dry-run`, después con `--replace`, y repite hasta que `--dry-run` no imprima nada.
-
-#### Paso 3 · Reproduce «funciona en mi máquina»
-Escribe la versión de `Pendientes.java` con `cargarRuta`, `GenerarRuta.java`, la prueba que lee `datos/ruta.csv` y el
-`.gitignore`. Ejecuta todo, confirma, clona en `~/labs/clon-limpio` y observa la `NoSuchFileException`.
-
-#### Paso 4 · Corrige y escribe el workflow
-Corrige la prueba con `@TempDir`, confirma y comprueba en el clon con `git pull`. Crea
-`.github/workflows/calidad.yml` y confírmalo. Si tienes cuenta de GitHub, sube el repositorio y abre un pull request
-desde una rama para ver el job `test`.
-
-#### Resumen
-- El **análisis estático** revisa el código sin ejecutarlo; en Java, el **compilador** ya rechaza nombres inexistentes y con `-Xlint:all -Werror` vuelve errores sus avisos; un **linter** agrega reglas propias.
-- El **formateador** (google-java-format) unifica el estilo, ordena y limpia los `import` y saca esas discusiones de la revisión.
-- Un **entorno limpio** solo tiene lo confirmado y lo declarado; reproduce las fallas de «funciona en mi máquina».
-- La **integración continua** verifica cada cambio automáticamente antes de unirlo a `main`.
-- Un **pipeline** ordena las etapas de la más barata a la más cara y se detiene en la primera falla.
-- **GitHub Actions** ejecuta el workflow YAML de `.github/workflows/` en una máquina nueva por cada evento.
-- Un **pull request** reúne diff, CI y discusión; la **revisión de código** cuida la lógica que CI no entiende.
-
-#### Ejercicio verificable 1
-Básico. Escribe `Avisos.java` con `import java.io.File;` sin usar y un método `aviso(String guia)` que devuelva un
-texto. Ejecuta el formateador con `--aosp --replace`. ¿Qué imprime y cómo queda el archivo?
-
-Respuesta esperada: no imprime nada. El `import` desaparece y el archivo conserva el método intacto. Un `--dry-run`
-posterior tampoco imprime nada y termina con código 0.
-
-#### Ejercicio verificable 2
-Intermedio. Escribe a propósito `public static int tarifa( int pesoKg ){ return pesoKg<=1 ? 8000 : 12000; }` dentro de
-una clase `Tarifa` y ejecuta el formateador con `--aosp --dry-run --set-exit-if-changed`. ¿Qué imprime y qué código de
-salida da? ¿Cómo ves el cambio que propone?
-
-Respuesta esperada: imprime la ruta `src/main/java/Tarifa.java` y sale con código 1, así que en CI ese paso fallaría.
-Para ver el cambio, ejecuta el formateador sin opciones de escritura y compara:
-`java -jar … --aosp src/main/java/Tarifa.java | diff src/main/java/Tarifa.java -`. Propone
-`public static int tarifa(int pesoKg) {`, el `return` en su propia línea con `pesoKg <= 1` y la llave de cierre aparte.
-
-#### Ejercicio verificable 3
-Reto. Haz que el build falle si la cobertura baja de un mínimo, usando JaCoCo (Tema 2).
-
-Respuesta esperada: agregar `jacoco` a `plugins`, configurar `tasks.jacocoTestCoverageVerification` con
-`violationRules { rule { limit { minimum = "0.90".toBigDecimal() } } }` y hacer que `tasks.check` dependa de esa tarea.
-Con la prueba del tema la cobertura de instrucciones es 0.93 y el build pasa. Si subes el mínimo a `0.99`, `gradle build`
-falla con `Rule violated for bundle calidad-envios: instructions covered ratio is 0.93, but expected minimum is 0.99`,
-y en CI ese paso termina en rojo.
-
-#### En el trabajo
-En un equipo profesional, ningún cambio llega a `main` sin pasar por un pull request con CI en verde y una
-aprobación. Las empresas agregan más etapas al mismo pipeline: análisis de seguridad, construcción de la imagen y
-despliegue a un entorno de pruebas. El principio no cambia: lo que se puede verificar con una máquina no se deja a la
-memoria de una persona, y la persona revisa lo que una máquina no entiende.
-
-</details>
-
-### Proyecto 5: convertir el inventario en un repositorio confiable
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-El proyecto une los cuatro temas en un solo repositorio. El inventario del Proyecto 2 (Módulo 2) pasa a tener
-regresiones, pruebas aisladas e integradas, un pipeline de CI y una revisión documentada. No hay técnicas nuevas: cada
-paso remite al tema donde se explicó.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+- Líneas 17–18: `computeIfAbsent(a, …)` devuelve el mapa de vecinos de `a` y lo crea vacío si no existe. Cada
+  tramo se anota en los dos sentidos.
+- Línea 109: Dijkstra desde cada barrio arma la tabla `t` con los minutos mínimos entre todo par, aunque no haya
+  tramo directo.
+- Línea 110: `distinct().sorted()` deja cada barrio una vez y en orden alfabético; así las permutaciones salen en
+  orden lexicográfico y, entre rutas empatadas, la exacta elige siempre la misma.
+- Líneas 50–75 y 77–104: la ruta exacta y la heurística usan la misma tabla `t` y el mismo método `costo`.
+- Línea 122: `reversed()` invierte el comparador, pero `List.sort` sigue siendo estable: `RF-502` queda antes que `RF-504`.
+- Salida: las dos rutas son distintas y miden lo mismo, 119 minutos; con empates hay más de una ruta óptima.
+
+> **Prevenir errores.** Si agregas la parada `new Parada("RF-507", "Soacha")` y Soacha no aparece en `tramos`, la
+> primera línea ya muestra `Soacha=null` y luego el programa termina con
+> `java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of
+> "java.util.Map.get(Object)" is null`, en `Planificador.costo`. Valida al inicio que cada barrio de `paradas` sea
+> clave de `mapa` y reporta las guías inválidas.
 
 #### Entregables
-1. **Repositorio.** El inventario en Git, con `.gitignore` para `build/`, `.gradle/` y bases de datos locales, y commits con título y motivo (Tema 3).
-2. **Regresión.** Un defecto real del inventario documentado con reproducción, hipótesis y prueba de regresión que se vio fallar antes de la corrección (Tema 1).
-3. **Suite.** Pruebas unitarias de las reglas, pruebas de integración con una base H2 preparada en `@BeforeEach` y una prueba E2E del programa principal, ejecutables con `gradle test` (Tema 2).
-4. **Conflicto.** Un merge con conflicto resuelto y un mensaje que explique la intención de ambos cambios (Tema 3).
-5. **CI.** `.github/workflows/calidad.yml` con google-java-format en modo `--dry-run --set-exit-if-changed` y `gradle build`, comprobado antes en un clon limpio (Tema 4).
-6. **Revisión.** Un pull request con descripción del cambio y al menos un comentario de revisión respondido (Tema 4).
+1. **Programa.** `Planificador.java` con las tres salidas, ejecutable con `java Planificador.java`.
+2. **Prueba de la heurística.** Una clase de pruebas JUnit (Módulo 4) que compare la ruta heurística con la exacta en al menos
+   cinco juegos de paradas y reporte el porcentaje de diferencia (Tema 5).
+3. **Prueba de estabilidad.** Una prueba con tres guías del mismo barrio que confirme que conservan su orden de registro (Tema 1).
+4. **Validación de pesos.** Un error explícito si algún tramo tiene minutos negativos, con su prueba (Tema 3).
+5. **README.** La complejidad de cada parte, el número máximo de paradas para la ruta exacta en tu máquina y lo que la
+   heurística **no** garantiza.
 
 #### Criterio de terminado
-Un clon limpio del repositorio pasa las órdenes del pipeline (formato y `gradle build`) sin pasos manuales
-adicionales.
+Con las paradas del ejemplo, el programa imprime exactamente la salida del Paso 3. Las pruebas pasan, y el
+README explica con números por qué la ruta exacta deja de usarse a partir de cierto tamaño.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Planificador de entregas con orden de carga estable, tiempos mínimos por Dijkstra, ruta heurística medida contra la exacta y README con complejidad y límites* en `~/labs/foundations/m4`. En el [Módulo 5: Calidad y colaboración](/curso/foundations/5) tomarás exactamente esta base para construir **Testing, depuración, Git y CI**.

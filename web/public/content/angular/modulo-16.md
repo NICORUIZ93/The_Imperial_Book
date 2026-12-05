@@ -1,53 +1,156 @@
-# Módulo 16 (opcional): Angular Native — componentes Angular como vistas nativas reales
+# Módulo 16: Proyecto integrador — aplicación standalone completa
 
+
+> **De dónde venimos:** En el [Módulo 15: Angular Native (opcional)](/curso/angular/15) cerraste *App móvil "RutaFlow Conductor" con lista y detalle de entregas, ubicación inyectada como servicio, y una decisión de adopción documentada con criterios explícitos*. Ahora abres `~/labs/angular/m16` dentro del proyecto **Centro de control logístico** para dar el siguiente paso lógico: **Proyecto integrador — aplicación standalone completa**.
 
 ## Aprende construyendo
 
-**Módulo opcional.** No forma parte de la ruta principal del curso: la ruta termina en el Módulo 15. Hazlo solo si te interesa evaluar esta tecnología; depende de un proyecto alpha que puede cambiar sin aviso.
-
-Este módulo explora un proyecto experimental del ecosistema (no oficial de Google ni del equipo de Angular) que renderiza componentes Angular directamente como vistas nativas de iOS/Android sobre el renderer Fabric de React Native, sin que React participe en el render. Cada tema usa el código y los requisitos reales del proyecto (alpha, versión `0.x`), sin inflar su madurez ni ocultar sus límites: el objetivo es que evalúes la tecnología con el mismo criterio técnico con el que evaluarías cualquier dependencia nueva para un proyecto real.
+Cada tema verifica su garantía con pruebas de integración reales: `RouterTestingHarness` oficial de Angular navegando rutas realmente protegidas, la identidad singleton real de un store inyectado en dos componentes distintos, y `HttpTestingController` real interceptando la petición HTTP genuina de `TareasStore`.
 
 
-### Tema 1: Qué renderiza Angular Native y por qué no es un WebView · Avanzado · 45 min
+### Tema 1: Estructura del proyecto integrador · Avanzado · 45 min
 
 <details open>
 <summary><strong>Capa 1 — Lectura</strong></summary>
 
 #### Objetivos
-
 Al finalizar este tema podrás:
+- estructurar una aplicación Angular standalone por features (`tareas/` y `auth/`) manteniendo `app.routes.ts` y `app.config.ts` como capa de composición;
+- conectar dominios independientes a través de contratos explícitos (`CanActivateFn` e interceptores HTTP) sin crear dependencias ocultas;
+- comprobar mediante `RouterTestingHarness` que el guard de `auth/` controla la navegación real hacia las rutas de `tareas/`.
 
-- Crear un proyecto experimental con el template `@ng-native/template` y construir una pantalla con primitivas nativas (`SafeAreaView`, `Text`, `Pressable`) y signals de Angular.
-- Distinguir la arquitectura de Angular Native (renderer Fabric hacia vistas nativas reales) frente a Capacitor/Ionic (WebView) y NativeScript.
-- Evaluar honestamente las capacidades y límites de una dependencia experimental en versión `0.x`.
+> **Problema real:** En aplicaciones organizadas por tipo de archivo (`components/`, `services/`, `guards/`), los componentes de tareas terminan importando lógica interna de autenticación; al cambiar la forma de guardar la sesión, se rompen decenas de archivos y pruebas unitarias en dominios que no deberían enterarse.
 
-> **Problema real:** Un equipo móvil adopta una solución híbrida basada en WebView esperando animaciones de 60 fps y gestos nativos, pero en dispositivos Android de gama media la interfaz sufre retardo de scroll y consumo alto de memoria; al explorar Angular Native, un desarrollador intenta usar etiquetas HTML (`<div>`, `<button>`) y el build falla porque no existe DOM ni WebView.
-
-> **Modelo mental:** Angular Native reemplaza el `Renderer2` del navegador por un adaptador que traduce la creación y actualización de nodos de Angular directamente a llamadas del renderer nativo Fabric (UIKit en iOS, Android Views en Android). Conservas `@Component`, `signal()` y la sintaxis de plantillas Angular, pero tus primitivas son componentes nativos (`<view>`, `<text>`, `<pressable>`), no nodos HTML.
+> **Modelo mental:** Cada carpeta de feature (`tareas/`, `auth/`) funciona como un departamento autónomo con su propia lógica interna; la raíz de la aplicación (`app.routes.ts`, `app.config.ts`) solo conecta sus puertas públicas (rutas exportadas, guards e interceptores) mediante contratos explícitos.
 
 #### Glosario del tema
 
-- **Fabric renderer:** Arquitectura de renderizado nativo de React Native que sincroniza árboles de vistas reales de iOS/Android en C++ sin pasar por un navegador embebido.
-- **Primitivas nativas (`@ng-native/components`):** Componentes Angular (`SafeAreaView`, `View`, `Text`, `Pressable`) que mapean 1 a 1 con controles nativos del sistema operativo.
-- **WebView:** Motor de navegador incrustado dentro de una app móvil (usado por Capacitor/Ionic) que renderiza HTML/CSS tradicional en lugar de vistas nativas.
+**Arquitectura por feature**
+- **Definición técnica:** Organización del código fuente según dominios funcionales del negocio (`tareas/`, `auth/`) agrupando componentes, rutas y stores propios en un mismo subárbol.
+- **En palabras sencillas:** Guardar juntas todas las piezas de una misma funcionalidad en lugar de repartirlas por carpetas técnicas genéricas.
+- **Ejemplo:** Ubicar `tarea-lista.ts`, `tarea-detalle.ts`, `tareas.store.ts` y `tareas.routes.ts` dentro de `src/app/tareas/`.
+- **Error típico:** Crear carpetas globales `components/` y `services/` donde cada feature importa archivos internos de otra sin fronteras claras.
+
+**Punto de integración explícito**
+- **Definición técnica:** Interfaz pública reducida (como un arreglo `Routes`, un `CanActivateFn` o un `HttpInterceptorFn`) mediante la cual dos features colaboran sin acoplarse a detalles privados.
+- **En palabras sencillas:** La ventanilla única por la que se comunican dos módulos de la app sin entrar a revisar cómo está construido el otro por dentro.
+- **Ejemplo:** Componer `tareasRoutes` dentro de `app.routes.ts` protegidas por `authGuard`, sin que `TareasStore` inyecte `AuthService` manualmente para decidir navegación.
+- **Error típico:** Importar servicios internos de `auth/` dentro de componentes de `tareas/` y crear dependencias circulares difíciles de probar.
+
+**RouterTestingHarness**
+- **Definición técnica:** Utilidad oficial de `@angular/router/testing` que ejecuta navegaciones reales dentro de `TestBed`, evaluando guards, resolvers y lazy loading, y entrega la instancia del componente activado.
+- **En palabras sencillas:** Un simulador real del router para tus tests que comprueba si una ruta protegida deja pasar al usuario o lo redirige de verdad.
+- **Ejemplo:** Llamar `await RouterTestingHarness.create('/tareas')` con sesión cerrada y confirmar que la navegación termina en `/login`.
+- **Error típico:** Probar el guard llamándolo como una función aislada y omitir que el router realice correctamente la redirección (`UrlTree`) en la configuración de rutas.
 
 #### LA IDEA EN UNA FRASE
-**Al finalizar vas a levantar un proyecto nuevo con el template oficial, confirmar en el propio dispositivo/simulador que lo que se ve es una vista nativa (no un WebView embebido), y explicar con precisión en qué se diferencia este enfoque del de Capacitor/Ionic y del de NativeScript.**
+**Al finalizar podrás confirmar, con RouterTestingHarness (la utilidad oficial de test de router de Angular) navegando realmente entre rutas, que la separación tareas/ / auth/ funciona como puntos de integración explícitos: el guard de auth/ bloquea o permite el acceso a las rutas de tareas/ según el estado real de sesión.**
+
+#### LA ANALOGÍA
+**Conceptos clave:** organización por feature, separación entre `tareas/` y `auth/`, `RouterTestingHarness`.
+
+Siguiendo el principio de organización por feature estudiado en el Módulo 8, el proyecto integrador se estructura en dos features principales claramente separadas: `tareas/`, que agrupa todo lo relacionado con la gestión de tareas (`tarea-lista.ts` para listar, `tarea-detalle.ts` para ver/editar una tarea individual, `tareas.store.ts` como store centralizado de estado, y `tareas.routes.ts` con las rutas específicas de esta feature), y `auth/`, que agrupa todo lo relacionado con autenticación (`auth.guard.ts` como guard funcional de protección de rutas, `auth.interceptor.ts` como interceptor de autenticación HTTP, y `auth.service.ts` como servicio de estado de sesión).
+
+`app.routes.ts` y `app.config.ts` permanecen en la raíz de `src/app/`, actuando como el punto de composición donde se ensamblan las rutas y providers de cada feature individual (mediante `loadChildren` o composición directa de arreglos de rutas, Módulo 4), sin que la raíz de la aplicación necesite conocer los detalles internos de implementación de cada feature, solo su punto de integración público (las rutas que expone, los providers globales que requiere).
+
+Esta separación clara entre `tareas/` y `auth/` refleja además una separación de responsabilidades a nivel de dominio: `auth/` se preocupa exclusivamente por quién es el usuario actual y si tiene permiso para acceder a ciertas rutas, mientras que `tareas/` se preocupa exclusivamente por la lógica de negocio de gestión de tareas en sí, comunicándose entre sí solo a través de puntos de integración explícitos (el guard consultando el estado de autenticación, el interceptor agregando el token a las peticiones de tareas), sin que la lógica de tareas necesite conocer los detalles internos de cómo funciona la autenticación.
+
+**Analogía:** la estructura del proyecto integrador es como un edificio con departamentos claramente delimitados (tareas, autenticación), cada uno con su propia responsabilidad interna bien definida, comunicándose entre sí únicamente a través de puertas y protocolos explícitos (el guard, el interceptor), sin que un departamento necesite conocer el funcionamiento interno completo del otro.
+
+**Diagrama:**
+
+```
+┌── src/app/tareas/ ──────────────────┐   ┌── src/app/auth/ ─────────────────┐
+│  tarea-lista.ts                     │   │  auth.guard.ts                   │
+│  tarea-detalle.ts                   │   │  auth.interceptor.ts             │
+│  tareas.store.ts  (signals+computed)│   │  auth.service.ts                 │
+│  tareas.routes.ts                   │   └───────────────────────────────────┘
+└──────────────────────────────────────┘
+┌── src/app/ (raiz) ───────────────────┐
+│  app.routes.ts   (compone ambas)     │
+│  app.config.ts                       │
+└───────────────────────────────────────┘
+```
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m16` · Archivo/entorno `app.routes.ts` · Estado previo: arrancas limpio en `~/labs/angular/m16` tras completar la preparación inicial del capítulo · Ejecución: `npx tsx app.routes.ts`.
+
+
+#### Objetivo observable
+Al finalizar podrás confirmar, con `RouterTestingHarness` (la utilidad oficial de test de router de Angular) navegando realmente entre rutas, que la separación `tareas/` / `auth/` funciona como puntos de integración explícitos: el guard de `auth/` bloquea o permite el acceso a las rutas de `tareas/` según el estado real de sesión.
+
+**Conocimiento previo:** Módulo 4 de este track (routing y guards); Módulo 8 (organización por feature).
+
+> **Trampa común:** Inyectar `AuthService` directamente dentro de `TareasStore` o en cada componente de vista para comprobar sesión a mano rompe el desacoplamiento por feature y deja huecos si alguien entra por una ruta hija nueva sin pasar por ese componente.
+
+#### Ejercicio verificable 1
+Avanzado. ¿Qué utilidad oficial de `@angular/router/testing` permite ejecutar navegaciones reales en `TestBed` para comprobar que el guard de `auth/` protege o redirige el acceso a las rutas de `tareas/`?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+`RouterTestingHarness` levanta el router configurado en `TestBed` (junto con `provideRouter(...)`), dispara una navegación real hacia la URL deseada evaluando `canActivate` y `loadChildren`, y permite verificar tanto el componente renderizado como la ruta final tras una redirección.
+
+</details>
+
+**Respuesta esperada:** RouterTestingHarness
+
+</details>
+
+### Tema 2: Integrando routing, store y formularios · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- centralizar el estado de una feature en un store basado en signals (`TareasStore`) registrado como singleton con `providedIn: 'root'`;
+- exponer señales de solo lectura (`.asReadonly()`) y métodos públicos de mutación para evitar escrituras descontroladas desde plantillas o formularios;
+- demostrar en `TestBed` que dos componentes distintos (`ListaComponent` y `DetalleComponent`) reciben exactamente la misma instancia del store.
+
+> **Problema real:** Un equipo declara `providers: [TareasStore]` dentro del decorador `@Component` de la vista de lista y también en la vista de detalle; al agregar una tarea en una pantalla, la otra no se entera porque Angular creó dos instancias independientes en memoria.
+
+> **Modelo mental:** Un store con `@Injectable({ providedIn: 'root' })` vive en el inyector raíz como una única pizarra compartida: todas las rutas leen de la misma pizarra en modo solo lectura (`asReadonly()`) y cualquier cambio viaja a través de métodos explícitos del store.
+
+#### Glosario del tema
+
+**providedIn: 'root'**
+- **Definición técnica:** Opción de `@Injectable` que registra el servicio en el `EnvironmentInjector` raíz como singleton único y habilita el tree-shaking si ninguna ruta o componente lo inyecta.
+- **En palabras sencillas:** La etiqueta que le indica a Angular que cree una sola instancia compartida del store para toda la aplicación.
+- **Ejemplo:** `@Injectable({ providedIn: 'root' }) export class TareasStore`.
+- **Error típico:** Duplicar `TareasStore` en el arreglo `providers` de un componente standalone y generar una instancia aislada para ese subárbol.
+
+**Signal.asReadonly()**
+- **Definición técnica:** Método de `WritableSignal` que retorna una vista `Signal<T>` sin acceso a `.set()` ni `.update()`.
+- **En palabras sencillas:** Un cristal protector sobre el estado del store para que los componentes puedan leerlo reactivamente pero no alterarlo directamente.
+- **Ejemplo:** `todas = this.tareas.asReadonly();` combinado con el método público `agregar(titulo: string)`.
+- **Error típico:** Exponer el `WritableSignal` público y dejar que formularios o plantillas ejecuten `store.tareas.set(...)` saltándose validaciones del dominio.
+
+**Identidad referencial en TestBed (`toBe`)**
+- **Definición técnica:** Comprobación estricta (`===`) de que dos referencias obtenidas desde componentes distintos apuntan exactamente al mismo objeto en memoria.
+- **En palabras sencillas:** La prueba definitiva de que dos pantallas no tienen copias parecidas, sino exactamente el mismo store singleton.
+- **Ejemplo:** `expect(fixtureLista.componentInstance.store).toBe(fixtureDetalle.componentInstance.store);`.
+- **Error típico:** Usar `toEqual()` en vez de `toBe()`, lo que pasa incluso si ambos componentes recibieron dos instancias separadas con valores iniciales iguales.
+
+#### LA IDEA EN UNA FRASE
+**Al finalizar podrás confirmar, inyectando TareasStore desde dos componentes distintos dentro del mismo TestBed, que Angular entrega la MISMA instancia singleton a ambos (gracias a providedIn: 'root'), garantizando que ambos vean siempre el mismo estado consistente sin sincronización manual.**
 
 #### CÓMO FUNCIONA
 ```mermaid
 flowchart LR
-    subgraph Capacitor/Ionic
-        A1[Angular] --> A2[WebView] --> A3[Puente a plugin nativo] --> A4[Vista nativa]
-    end
-    subgraph "Angular Native"
-        B1[Angular] --> B2[Fabric renderer] --> B3[Vista nativa]
-    end
+  G["auth.guard.ts CanActivateFn"] -->|protege| R["tareas.routes.ts loadComponent lazy"]
+  S["tareas.store.ts"] -->|consumido por| L["tarea-lista.ts"]
+  S -->|consumido por| D["tarea-detalle.ts"]
+  F["formulario reactivo"] -->|store.metodoPublico| S
 ```
 
-1. **Arquitectura híbrida clásica (Capacitor/Ionic):** Angular renderiza HTML y CSS dentro de un `WebView` del navegador embebido y necesita cruzar un puente serializado hacia plugins nativos para acceder a capacidades del sistema, sumando sobrecarga de memoria y layout web.
-2. **Renderizado directo con Angular Native:** En lugar de usar un `WebView`, Angular reemplaza el adaptador de DOM por el renderer `Fabric`, que traduce los componentes `@Component` y signals de Angular directamente a vistas nativas (`UIKit` en iOS y Android Views).
-3. **Consecuencia práctica:** Conservas la sintaxis, DI y reactividad de Angular mientras el sistema operativo dibuja controles nativos reales en pantalla, eliminando la capa intermedia del navegador.
+1. **Protección y carga perezosa en el enrutador:** Al entrar a la sección de tareas, el guard funcional `CanActivateFn` (`auth.guard.ts`) valida el acceso antes de activar `tareas.routes.ts` y descargar el componente mediante `loadComponent`.
+2. **Fuente única compartida (`TareasStore`):** Al declararse con `@Injectable({ providedIn: 'root' })`, tanto `tarea-lista.ts` como `tarea-detalle.ts` reciben exactamente la misma instancia singleton del store y leen sus señales en modo solo lectura (`asReadonly()`).
+3. **Mutaciones encapsuladas desde el formulario:** Cuando el formulario reactivo envía cambios, no altera el estado directamente: invoca un método público del store, actualizando los signals una sola vez para que ambas vistas reflejen el cambio al instante.
 
 </details>
 
@@ -56,361 +159,226 @@ flowchart LR
 
 #### Implementación paso a paso
 
-```bash
-npx create-expo-app@latest rutaflow-conductor --template @ng-native/template
-cd rutaflow-conductor
-npx expo start
-```
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m16` · Archivo/entorno `auth.guard.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/angular/m16` · Ejecución: `mkdir -p src/app/tareas`.
 
-```ts
-// src/app/app.ts
-import { Component, signal } from '@angular/core';
-import { Pressable, SafeAreaProvider, SafeAreaView, Text } from '@ng-native/components';
-
-@Component({
-  selector: 'app-root',
-  imports: [SafeAreaProvider, SafeAreaView, Text, Pressable],
-  template: `
-    <safe-area-provider>
-      <safe-area-view class="screen">
-        <text class="title">RutaFlow Conductor</text>
-        <pressable accessibilityRole="button" class="button" (press)="contador.set(contador() + 1)">
-          <text class="label">Entregas confirmadas: {{ contador() }}</text>
-        </pressable>
-      </safe-area-view>
-    </safe-area-provider>
-  `,
-  styles: `
-    :host { flex: 1; }
-    .screen { align-items: center; justify-content: center; gap: 16px; padding: 24px; }
-    .title { font-size: 20px; font-weight: bold; }
-    .button { padding: 12px 20px; border-radius: 8px; background-color: #dd0031; }
-    .button:active { opacity: 0.7; }
-    .label { color: white; font-weight: 600; }
-  `,
-})
-export class App {
-  protected readonly contador = signal(0);
-}
-```
-
-```ts
-@Component({
-  selector: 'app-root',
-  imports: [____],
-  template: `<pressable (press)="contador.set(contador() + 1)"><text>{{ contador() }}</text></pressable>`,
-})
-```
-
-> **Trampa común:** Escribir etiquetas HTML estándar (`<div>`, `<span>`, `<button>`) o eventos web `(click)` en una plantilla de Angular Native: como no hay DOM ni WebView, debes importar y usar las primitivas nativas (`Pressable`, `Text`, `View`) y sus eventos nativos como `(press)`.
-
-#### Ejercicio verificable 1
-
-En el fragmento final del tema, ¿qué componentes debes colocar dentro de `imports: [____]` para que la plantilla compile correctamente y por qué se usa `(press)` en lugar de `(click)`?
-
-**Respuesta esperada:** Debes colocar `imports: [Pressable, Text]`. Se usa `(press)` porque `Pressable` es una primitiva nativa respaldada por Fabric (no un `<button>` HTML del DOM), cuyo evento táctil nativo es `press`.
-
-</details>
-
-### Tema 2: Signals, estilos nativos compilados y el preset de Tailwind · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Renderizar colecciones nativas con `@for` y estado derivado `computed()` dentro de componentes de Angular Native.
-- Aplicar variantes de plataforma de Tailwind (`ios:py-3`, `android:py-2`) y clases condicionales (`[class.urgente]`) compiladas a objetos de estilo nativos.
-- Explicar por qué los estilos en Angular Native se resuelven en *build time* sin cascada CSS en tiempo de ejecución.
-
-> **Problema real:** Un desarrollador acostumbrado a la web define `color: white` en un `<view>` padre esperando que todos los `<text>` hijos hereden el color por cascada CSS; en el simulador iOS/Android el texto aparece negro porque los motores de layout nativos (Yoga) no tienen herencia CSS automática.
-
-> **Modelo mental:** El compilador de Angular Native traduce tus clases Tailwind y bloques `styles` en diccionarios de propiedades nativas en tiempo de compilación, resolviendo prefijos como `ios:` y `android:` según el target del build. No existe motor de cascada CSS en runtime: cada `<text>` y `<view>` recibe únicamente los estilos aplicados directamente sobre ese nodo.
-
-#### Glosario del tema
-
-- **Variantes de plataforma (`ios:`, `android:`):** Modificadores del preset de Tailwind que aplican estilos distintos según el sistema operativo destino durante el build.
-- **Estilos nativos compilados:** Objetos de propiedades compatibles con el motor de layout nativo (Yoga/Flexbox nativo), sin herencia CSS ni selectores complejos en runtime.
-- **Binding de clase nativo (`[class.urgente]`):** Enlace reactivo de Angular que combina dinámicamente los diccionarios de estilo nativos cuando la expresión booleana cambia.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    A[".screen clases Tailwind + ios:/android:"] --> B[Compilador de Angular Native]
-    B --> C[Build time: resuelve variante de plataforma]
-    C --> D[Estilos nativos embebidos, sin cascada CSS en runtime]
-```
-
-1. **Declaración con clases Tailwind y prefijos de plataforma:** En tu componente escribes clases utilitarias junto a variantes explícitas como `ios:` y `android:` sobre primitivas nativas (`View`, `Text`).
-2. **Resolución en tiempo de compilación:** El compilador de Angular Native evalúa el target del build y descarta las variantes de la otra plataforma antes de empaquetar la aplicación.
-3. **Estilos nativos embebidos sin cascada CSS:** El resultado son diccionarios de estilos nativos aplicados directamente a cada vista, sin motor CSS en runtime ni herencia automática de propiedades como `color` desde un `<view>` padre hacia sus `<text>` hijos.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
 
 ```bash
-ng new ejemplo
-cd ejemplo
+mkdir -p src/app/tareas
 ```
 
 ```ts
-// src/app/lista-entregas.ts
-import { Component, signal, computed } from '@angular/core';
-import { View, Text } from '@ng-native/components';
+// src/app/tareas/tareas.store.ts
+import { Injectable, signal } from '@angular/core';
 
-interface Entrega { guia: string; urgente: boolean; }
+export interface Tarea { id: number; titulo: string; completada: boolean; }
 
-@Component({
-  selector: 'app-lista-entregas',
-  imports: [View, Text],
-  template: `
-    @for (e of entregas(); track e.guia) {
-      <view class="fila ios:py-3 android:py-2" [class.urgente]="e.urgente">
-        <text class="texto">{{ e.guia }}</text>
-      </view>
-    }
-    <text class="resumen">Urgentes: {{ urgentes() }}</text>
-  `,
-  styles: `
-    .fila { padding: 8px 16px; border-bottom-width: 1px; border-bottom-color: #e5e7eb; }
-    .urgente { background-color: #fef2f2; }
-    .texto { font-size: 16px; }
-    .resumen { padding: 12px 16px; font-weight: bold; }
-  `,
-})
-export class ListaEntregas {
-  protected readonly entregas = signal<Entrega[]>([
-    { guia: 'RF-4471', urgente: true },
-    { guia: 'RF-4472', urgente: false },
-  ]);
-  protected readonly urgentes = computed(() => this.entregas().filter(e => e.urgente).length);
-}
-```
+@Injectable({ providedIn: 'root' })
+export class TareasStore {
+  private tareas = signal<Tarea[]>([]);
+  todas = this.tareas.asReadonly();
 
-```bash
-npx expo start --ios
-```
-
-```ts
-protected readonly urgentes = ____(() => this.entregas().filter(e => e.urgente).length);
-```
-
-> **Trampa común:** Asumir que propiedades de texto como `font-size` o `color` definidas en un `<view>` contenedor se heredan a los `<text>` internos: en vistas nativas no hay cascada CSS, por lo que el estilo tipográfico siempre debe aplicarse directamente sobre el elemento `<text>`.
-
-#### Ejercicio verificable 2
-
-En `ListaEntregas`, ¿qué primitiva de Angular completa `protected readonly urgentes = ____(...)` y qué padding vertical recibe `<view class="fila ios:py-3 android:py-2">` cuando ejecutas `npx expo start --ios`?
-
-**Respuesta esperada:** Se completa con `computed`. Al compilar y ejecutar en iOS (`--ios`), se aplica la variante `ios:py-3` y se descarta `android:py-2` en tiempo de compilación.
-
-</details>
-
-### Tema 3: Router nativo y servicios de Expo inyectados como servicios Angular · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-
-Al finalizar este tema podrás:
-
-- Configurar pantallas nativas apilables (stacks) usando las mismas definiciones `Routes` de `@angular/router` que en Angular web.
-- Leer parámetros de ruta (`:guia`) con `inject(ActivatedRoute)` dentro de un componente de pantalla nativa.
-- Consumir APIs de hardware del dispositivo (como `expo-location`) encapsuladas como servicios inyectables estándar de Angular mediante `inject()`.
-
-> **Problema real:** Un equipo importa directamente módulos nativos de Expo dentro de diez pantallas distintas; al intentar escribir tests unitarios en CI sin simulador físico, los imports directos fallan porque intentan invocar código nativo del dispositivo en lugar de delegar en un servicio Angular fácilmente reemplazable con `useValue`.
-
-> **Modelo mental:** La capa de inyección de dependencias (`inject()`) y el modelo de rutas de `@angular/router` son agnósticos del renderer. Envolver un módulo de Expo como `LocationService` mantiene la arquitectura limpia de Angular: las pantallas piden capacidades por token y no por llamada directa al hardware, permitiendo mockear el GPS en tests unitarios con `TestBed`.
-
-#### Glosario del tema
-
-- **Stack nativo:** Pila de navegación móvil donde cada ruta nueva se apila con transiciones y gestos de retroceso nativos del sistema operativo sobre la pantalla anterior.
-- **Envoltorio (*wrapper*) de servicio Expo:** Servicio `@Injectable` de Angular que encapsula un módulo de Expo (como `expo-location`) para exponer una API tipada y mockeable vía DI.
-- **`ActivatedRoute.snapshot`:** Fotografía estática de los parámetros de la ruta en el momento en que se activa la pantalla del stack.
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    A["/entregas (lista, stack raíz)"] -- "push" --> B["/entregas/:guia (detalle)"]
-    B -- "inject LocationService" --> C[Módulo de Expo: ubicación nativa]
-    C --> D[Coordenadas reales del dispositivo]
-```
-
-1. **Navegación nativa en pila (`stack`):** Desde la lista raíz `/entregas`, el router nativo empuja (`push`) la pantalla `/entregas/:guia` sobre la pila de navegación del dispositivo con transiciones propias de la plataforma.
-2. **Inyección de capacidades nativas con `inject()`:** La pantalla de detalle no importa módulos de Expo directamente; pide `LocationService` al inyector de Angular.
-3. **Desacoplamiento entre hardware y tests:** En el dispositivo, `LocationService` invoca al módulo de Expo para obtener las coordenadas reales del GPS, pero en tests unitarios puedes sustituirlo mediante el inyector de Angular sin necesitar un simulador físico.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-ng new ejemplo
-cd ejemplo
-```
-
-```ts
-// src/app/app.routes.ts
-import { Routes } from '@angular/router';
-import { ListaEntregas } from './lista-entregas';
-import { DetalleEntrega } from './detalle-entrega';
-
-export const routes: Routes = [
-  { path: 'entregas', component: ListaEntregas },
-  { path: 'entregas/:guia', component: DetalleEntrega },
-];
-```
-
-```ts
-// src/app/detalle-entrega.ts
-import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { View, Text, Pressable } from '@ng-native/components';
-
-@Component({
-  selector: 'app-detalle-entrega',
-  imports: [View, Text, Pressable],
-  template: `
-    <view class="detalle">
-      <text>Guía: {{ guia }}</text>
-      <pressable (press)="confirmarConUbicacion()">
-        <text>Confirmar entrega con ubicación</text>
-      </pressable>
-      @if (coordenadas()) {
-        <text>Lat: {{ coordenadas()!.lat }}, Lon: {{ coordenadas()!.lon }}</text>
-      }
-    </view>
-  `,
-})
-export class DetalleEntrega {
-  private readonly ruta = inject(ActivatedRoute);
-  protected readonly guia = this.ruta.snapshot.paramMap.get('guia');
-  protected readonly coordenadas = signal<{ lat: number; lon: number } | null>(null);
-
-  async confirmarConUbicacion() {
-    // En el proyecto real, LocationService viene de @ng-native/expo e inyecta
-    // el módulo expo-location correspondiente; aquí se asume inyectado como `location`.
-    const posicion = await this.location.obtenerPosicionActual();
-    this.coordenadas.set({ lat: posicion.lat, lon: posicion.lon });
+  agregar(titulo: string) {
+    this.tareas.update((actuales) => [...actuales, { id: actuales.length + 1, titulo, completada: false }]);
   }
-
-  private readonly location = inject(LocationService);
 }
 ```
 
-```bash
-npx expo start
-```
-
 ```ts
-private readonly ruta = ____(ActivatedRoute);
-protected readonly guia = this.ruta.snapshot.paramMap.get('guia');
-```
+// src/app/tareas/tareas-store-compartido.spec.ts
+import { TestBed } from '@angular/core/testing';
+import { Component, inject } from '@angular/core';
+import { TareasStore } from './tareas.store';
 
-> **Trampa común:** Invocar `inject(LocationService)` dentro del método `async confirmarConUbicacion()` en vez de declararlo como campo de clase (`private readonly location = inject(LocationService)`): al ejecutarse desde el evento `(press)`, ya no existe contexto de inyección y Angular lanza `NG0203`.
+@Component({ selector: 'app-lista', standalone: true, template: `` })
+class ListaComponent {
+  store = inject(TareasStore);
+}
 
-#### Ejercicio verificable 3
+@Component({ selector: 'app-detalle', standalone: true, template: `` })
+class DetalleComponent {
+  store = inject(TareasStore);
+}
 
-En `DetalleEntrega`, ¿qué función completa `private readonly ruta = ____(ActivatedRoute)` y por qué `LocationService` se inyecta como campo de clase en lugar de llamarse dentro de `confirmarConUbicacion()`?
+describe('TareasStore como singleton compartido', () => {
+  it('dos componentes distintos reciben la MISMA instancia del store', () => {
+    TestBed.configureTestingModule({ imports: [ListaComponent, DetalleComponent] });
 
-**Respuesta esperada:** Se completa con `inject`. `LocationService` debe inyectarse como campo de clase (o en el constructor) porque ese es un contexto de inyección válido; invocar `inject()` dentro de un manejador de evento `(press)` o tras un `await` lanza el error `NG0203`.
+    const fixtureLista = TestBed.createComponent(ListaComponent);
+    const fixtureDetalle = TestBed.createComponent(DetalleComponent);
 
-</details>
+    expect(fixtureLista.componentInstance.store).toBe(fixtureDetalle.componentInstance.store);
+  });
 
-### Tema 4: Evaluar la madurez de una tecnología alpha con criterio · Avanzado · 45 min
+  it('una actualizacion desde un componente se refleja en el otro sin sincronizacion manual', () => {
+    TestBed.configureTestingModule({ imports: [ListaComponent, DetalleComponent] });
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+    const fixtureLista = TestBed.createComponent(ListaComponent);
+    const fixtureDetalle = TestBed.createComponent(DetalleComponent);
 
-#### Objetivos
+    fixtureDetalle.componentInstance.store.agregar('Revisar entrega PED-001');
 
-Al finalizar este tema podrás:
-
-- Aplicar una checklist técnica objetiva para evaluar una dependencia en versión `0.x` (limitaciones conocidas, cobertura de módulos nativos, costo de CI y tolerancia a *breaking changes*).
-- Escribir una prueba de componente nativo sin simulador físico usando `render` y `screen` de `@ng-native/testing`.
-- Fundamentar una decisión de adopción (descartar, piloto interno o producción) basada en riesgos medibles y no en entusiasmo por la novedad.
-
-> **Problema real:** Un equipo compromete la app móvil de clientes finales sobre una librería `0.x` sin revisar su página de limitaciones ni comprobar si las pruebas corren en CI sin macOS/simulador; meses después, una actualización menor rompe el renderer y faltan módulos críticos de cámara y notificaciones push, bloqueando el lanzamiento.
-
-> **Modelo mental:** Evaluar tecnología *alpha* es una decisión de gestión de riesgo, no de estética de código. Un proyecto `0.x` no garantiza estabilidad de API ni soporte oficial a largo plazo: antes de adoptarlo debes verificar tres puertas —cobertura real de hardware requerido, capacidad de testear en CI sin simulador (`@ng-native/testing`) y presupuesto del equipo para absorber cambios disruptivos— limitando su uso inicial a pilotos internos acotados.
-
-#### Glosario del tema
-
-- **Versionado `0.x` (alpha/experimental):** Convención SemVer donde cualquier versión menor puede introducir cambios incompatibles (*breaking changes*) sin periodo de deprecación.
-- **Testing sin simulador (`@ng-native/testing`):** Utilidades (`render`, `screen`, `fireEvent`) que permiten verificar lógica y plantillas de componentes nativos en Node/CI sin levantar emuladores de iOS o Android.
-- **Piloto interno acotado:** Despliegue controlado para usuarios internos o flujos no críticos diseñado para medir riesgos reales antes de exponer una tecnología experimental a clientes finales.
-
-#### LA IDEA EN UNA FRASE
-**Al finalizar vas a producir una checklist de evaluación de madurez tecnológica aplicada específicamente a Angular Native (estado 0.x, página de limitaciones conocidas, testing sin simulador), y vas a decidir, con criterio explícito y no con entusiasmo, si lo adoptarías hoy en un proyecto con usuarios reales.**
-
-#### CÓMO FUNCIONA
-```mermaid
-flowchart TD
-    A[Evaluar Angular Native] --> B{Página de limitaciones revisada?}
-    B -->|No| Z[Evaluación incompleta]
-    B -->|Sí| C{Cubre los módulos Expo que necesito?}
-    C -->|No| D[Esperar o construir el módulo faltante]
-    C -->|Sí| E{Puedo testear sin simulador en CI?}
-    E -->|No| F[Costo de CI más alto de lo esperado]
-    E -->|Sí| G{Proyecto en 0.x: equipo tolera breaking changes?}
-    G -->|No| H[No adoptar todavía en producción]
-    G -->|Sí| I[Piloto interno, no cliente final]
-```
-
-1. **Primera puerta — limitaciones y cobertura Expo:** Antes de escribir código de negocio, revisas la página de limitaciones conocidas y confirmas si Angular Native soporta todos los módulos de Expo que tu app necesita; si falta alguno, debes esperar o asumir el costo de construirlo.
-2. **Segunda puerta — viabilidad de pruebas en CI:** Verificas si puedes ejecutar tests unitarios sin simulador en tu pipeline; si cada prueba exige simuladores macOS, el costo y la lentitud de CI suben drásticamente.
-3. **Tercera puerta — tolerancia al riesgo `0.x`:** Al tratarse de una tecnología *alpha* con posibles *breaking changes*, solo tiene sentido aprobar un piloto interno si el equipo tolera rupturas; para una app de clientes finales, la decisión responsable es esperar.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-ng new ejemplo
-cd ejemplo
-```
-
-```bash
-npx expo start --no-dev --minify & sleep 1
-npm test -- --testPathPattern=detalle-entrega
-```
-
-```ts
-// src/app/detalle-entrega.test.ts
-import { render, screen, fireEvent } from '@ng-native/testing';
-import { DetalleEntrega } from './detalle-entrega';
-
-describe('DetalleEntrega', () => {
-  it('muestra la guía recibida por parámetro de ruta', async () => {
-    await render(DetalleEntrega, { routeParams: { guia: 'RF-4471' } });
-    expect(screen.getByText('Guía: RF-4471')).toBeTruthy();
+    expect(fixtureLista.componentInstance.store.todas()).toHaveLength(1);
+    expect(fixtureLista.componentInstance.store.todas()[0].titulo).toBe('Revisar entrega PED-001');
   });
 });
 ```
 
-```ts
-import { ____ , screen } from '@ng-native/testing';
-await ____(DetalleEntrega, { routeParams: { guia: 'RF-4471' } });
+```bash
+npx ng test --watch=false
 ```
 
-> **Trampa común:** Dar por validada una tecnología móvil *alpha* solo porque el «Hola mundo» arrancó en tu máquina local, sin comprobar en la página de limitaciones qué módulos de Expo faltan ni cuánto cuesta mantener pruebas automatizadas y builds de tienda en CI.
+```ts
+@Injectable({ providedIn: '____' })
+export class TareasStore { /* ... */ }
+```
 
-#### Ejercicio verificable 4
+> **Trampa común:** Añadir `providers: [TareasStore]` dentro del `@Component` de `ListaComponent` o `DetalleComponent` crea una instancia local independiente y rompe la sincronización compartida entre rutas.
 
-En `detalle-entrega.test.ts`, ¿qué función completa ambos huecos `____` de `@ng-native/testing` y, según el diagrama de decisión del tema, cuál es la recomendación cuando la tecnología está en `0.x` y el equipo **sí** tolera *breaking changes*?
+#### Ejercicio verificable 2
+Avanzado. En el fragmento `@Injectable({ providedIn: '____' })`, ¿qué valor garantiza que `ListaComponent` y `DetalleComponent` compartan exactamente la misma instancia singleton de `TareasStore`, y qué matcher de test verifica esa identidad?
 
-**Respuesta esperada:** Ambos huecos se completan con `render`. Según el árbol de decisión, incluso si el equipo tolera *breaking changes*, la recomendación es limitar la adopción a un **piloto interno, no a cliente final**.
+<details>
+<summary>Ver solución comentada</summary>
+
+`providedIn: 'root'` registra el servicio en el inyector raíz de la aplicación. En el test, `toBe(...)` compara identidad referencial estricta (`===`), demostrando que ambos componentes recibieron la misma instancia en memoria y no copias equivalentes.
 
 </details>
+
+**Respuesta esperada:** 'root' (verificado con toBe)
+
+</details>
+
+### Tema 3: TareasStore — combinando signals, computed y HttpClient · Avanzado · 45 min
+
+<details open>
+<summary><strong>Capa 1 — Lectura</strong></summary>
+
+#### Objetivos
+Al finalizar este tema podrás:
+- integrar peticiones HTTP de `HttpClient` dentro de un store reactivo actualizando señales de datos y carga (`items`, `cargando`);
+- derivar colecciones filtradas como `pendientes` mediante `computed()` sin mantener listas paralelas sincronizadas a mano;
+- probar `TareasStore.cargar()` sin red real usando `provideHttpClientTesting()` y `HttpTestingController`.
+
+> **Problema real:** Un servicio guarda por separado `tareas` y `pendientes` en dos arrays o dos signals distintos; cuando llegan nuevos datos del backend o falla una petición, una lista queda desincronizada o el indicador `cargando` permanece en `true` para siempre.
+
+> **Modelo mental:** El store guarda únicamente el estado fuente mínimo (`items` y `cargando`), deja que `HttpClient` actualice `items` tras cada respuesta o apague `cargando` en el error, y delega todas las vistas derivadas (`pendientes`) a `computed()`.
+
+#### Glosario del tema
+
+**Estado derivado (`computed()`)**
+- **Definición técnica:** Señal de solo lectura memoizada que calcula su resultado a partir de otras señales y solo se recalcula cuando cambia alguna dependencia leída.
+- **En palabras sencillas:** Una fórmula reactiva automática que mantiene actualizado un subconjunto o resumen cada vez que cambian los datos base.
+- **Ejemplo:** `readonly pendientes = computed(() => this.items().filter((t) => !t.hecha));`.
+- **Error típico:** Declarar `pendientes` como una segunda `signal` e intentar mantenerla al día manualmente en cada `next()` o dentro de un `effect()`.
+
+**provideHttpClientTesting()**
+- **Definición técnica:** Función de `@angular/common/http/testing` que sustituye el transporte real de `HttpClient` por un controlador en memoria dentro de `TestBed`.
+- **En palabras sencillas:** El enchufe de pruebas que permite interceptar peticiones de `HttpClient` y responderlas al instante sin servidor real.
+- **Ejemplo:** `providers: [provideHttpClient(), provideHttpClientTesting()]` en `TestBed.configureTestingModule`.
+- **Error típico:** Registrar `provideHttpClientTesting()` olvidando incluir antes `provideHttpClient()`.
+
+**httpMock.verify()**
+- **Definición técnica:** Método de `HttpTestingController` que comprueba al finalizar el test que no quedaron peticiones HTTP abiertas ni inesperadas sin responder.
+- **En palabras sencillas:** El cierre de auditoría del test para asegurar que el store disparó exactamente las llamadas HTTP esperadas y ninguna de más.
+- **Ejemplo:** Invocar `httpMock.verify()` al término del `it(...)` tras `req.flush([...])`.
+- **Error típico:** Omitir `verify()` y no detectar que `cargar()` se ejecutó dos veces por un error de suscripción.
+
+#### LA IDEA EN UNA FRASE
+**Al finalizar podrás confirmar, con HttpTestingController real (la utilidad oficial de Angular para interceptar peticiones HTTP en tests), que TareasStore.cargar() realiza realmente la petición GET esperada y que pendientes deriva correctamente su valor mediante computed() a partir de los datos recibidos.**
+
+</details>
+
+<details>
+<summary><strong>Capa 2 — Construcción</strong></summary>
+
+#### Objetivo observable
+Al finalizar podrás confirmar, con `HttpTestingController` real (la utilidad oficial de Angular para interceptar peticiones HTTP en tests), que `TareasStore.cargar()` realiza realmente la petición GET esperada y que `pendientes` deriva correctamente su valor mediante `computed()` a partir de los datos recibidos.
+
+**Conocimiento previo:** Módulo 7 de este track (HttpClient); Temas 1-2 de este módulo.
+
+#### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Centro de control logístico** · Carpeta `~/labs/angular/m16` · Archivo/entorno `src/app/tareas/tareas.store.ts` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/angular/m16` · Ejecución: `npx tsx src/app/tareas/tareas.store.ts`.
+
+
+```ts
+// src/app/tareas/tareas.store.ts
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+
+export interface Tarea {
+  id: number;
+  titulo: string;
+  hecha: boolean;
+}
+
+@Injectable({ providedIn: 'root' })
+export class TareasStore {
+  private readonly http = inject(HttpClient);
+  private readonly items = signal<Tarea[]>([]);
+  readonly cargando = signal(false);
+
+  readonly tareas = this.items.asReadonly();
+  readonly pendientes = computed(() => this.items().filter((t) => !t.hecha));
+
+  cargar(): void {
+    this.cargando.set(true);
+    this.http.get<Tarea[]>('/api/tareas').subscribe({
+      next: (data) => {
+        this.items.set(data);
+        this.cargando.set(false);
+      },
+      error: () => this.cargando.set(false),
+    });
+  }
+}
+```
+
+```ts
+// src/app/tareas/tareas.store.spec.ts
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { TareasStore } from './tareas.store';
+
+describe('TareasStore', () => {
+  it('carga tareas por HTTP GET y deriva pendientes con computed()', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const store = TestBed.inject(TareasStore);
+    const httpMock = TestBed.inject(HttpTestingController);
+
+    store.cargar();
+    const req = httpMock.expectOne('/api/tareas');
+    expect(req.request.method).toBe('GET');
+
+    req.flush([
+      { id: 1, titulo: 'Configurar CI', hecha: true },
+      { id: 2, titulo: 'Validar pruebas', hecha: false },
+    ]);
+
+    expect(store.pendientes().length).toBe(1);
+    expect(store.pendientes()[0].id).toBe(2);
+    httpMock.verify();
+  });
+});
+```
+
+> **Trampa común:** Olvidar apagar `this.cargando.set(false)` dentro del manejador `error` de `subscribe()` deja la interfaz bloqueada mostrando un spinner infinito si el endpoint devuelve `500` o falla la red.
+
+#### Ejercicio verificable 3
+Avanzado. En la prueba de `TareasStore`, ¿qué secuencia de llamadas sobre `HttpTestingController` intercepta la petición a `/api/tareas`, inyecta la respuesta simulada y valida que no quedaron peticiones pendientes?
+
+<details>
+<summary>Ver solución comentada</summary>
+
+Primero `httpMock.expectOne('/api/tareas')` captura la única petición esperada y expone el `TestRequest`; luego `req.flush([...])` entrega el arreglo de tareas simulado haciendo que `items` y `computed()` (`pendientes`) se actualicen; por último `httpMock.verify()` confirma que no hubo peticiones adicionales sin atender.
+
+</details>
+
+**Respuesta esperada:** expectOne, flush y verify()
+
+</details>
+
+> **Hacia dónde vamos:** ¡Ruta completada de cero a experto! Con *Aplicación Angular standalone con routing, formularios, consumo de API y tests* cierras el proyecto integral **Centro de control logístico** en `~/labs/angular`, listo para demostrarlo con pruebas reproducibles y portafolio profesional.

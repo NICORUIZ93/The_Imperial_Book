@@ -1,6 +1,8 @@
 # Módulo 1: Operadores, control de flujo y funciones
 
 
+> **De dónde venimos:** En el [Módulo 0: Fundamentos](/curso/javascript/0) cerraste *Script ejecutado en navegador y en Node que produce el mismo resultado*. Ahora abres `~/labs/javascript/m1` dentro del proyecto **Seguimiento público accesible** para dar el siguiente paso lógico: **Operadores, control de flujo y funciones**.
+
 ## Aprende construyendo
 
 
@@ -44,6 +46,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno `src/estados.js` · Estado previo: arrancas limpio en `~/labs/javascript/m1` tras completar la preparación inicial del capítulo · Ejecución: `mkdir ejemplo-estados`.
+
 
 ```bash
 mkdir ejemplo-estados
@@ -129,6 +134,9 @@ flowchart TD
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno `src/funciones.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 1** dentro de `~/labs/javascript/m1` · Ejecución: `mkdir ejemplo-funciones`.
+
+
 ```bash
 mkdir ejemplo-funciones
 cd ejemplo-funciones
@@ -203,6 +211,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno terminal en `~/labs/javascript/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 2** dentro de `~/labs/javascript/m1` · Ejecución: `mkdir ejemplo-parametros`.
+
 
 ```bash
 mkdir ejemplo-parametros
@@ -284,6 +295,9 @@ flowchart LR
 <summary><strong>Capa 2 — Construcción</strong></summary>
 
 #### Implementación paso a paso
+
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno terminal en `~/labs/javascript/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 3** dentro de `~/labs/javascript/m1` · Ejecución: `mkdir desestructuracion && cd desestructuracion`.
+
 
 ```bash
 mkdir desestructuracion && cd desestructuracion
@@ -390,6 +404,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno `src/composicion.js` · Estado previo: continúas sobre el trabajo verificado en el **Tema 4** dentro de `~/labs/javascript/m1` · Ejecución: `mkdir ejemplo-composicion`.
+
+
 ```bash
 mkdir ejemplo-composicion
 cd ejemplo-composicion
@@ -470,6 +487,9 @@ flowchart LR
 
 #### Implementación paso a paso
 
+> **Origen del ejemplo:** Proyecto **Seguimiento público accesible** · Carpeta `~/labs/javascript/m1` · Archivo/entorno terminal en `~/labs/javascript/m1` · Estado previo: continúas sobre el trabajo verificado en el **Tema 5** dentro de `~/labs/javascript/m1` · Ejecución: `mkdir ejemplo-legado`.
+
+
 ```bash
 mkdir ejemplo-legado
 cd ejemplo-legado
@@ -507,3 +527,5 @@ node src/legado.cjs
 **Respuesta esperada:** Se reescribe como `total(...cargos) { consultas += 1; return cargos.reduce((suma, cargo) => suma + cargo, 0); }`; en un módulo ES (`.mjs`) cada archivo tiene su propio ámbito aislado, por lo que `let consultas = 0` ya es privado si no se exporta.
 
 </details>
+
+> **Hacia dónde vamos:** Con este capítulo dejaste listo *Biblioteca de funciones utilitarias (debounce, pipe, curry) sin dependencias externas* en `~/labs/javascript/m1`. En el [Módulo 2: Closures](/curso/javascript/2) tomarás exactamente esta base para construir **Scope, closures y el modelo de ejecución**.
