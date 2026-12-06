@@ -12,7 +12,7 @@
           <lucide-icon [img]="icons.Play" />
           {{ percent() ? 'Continuar ruta' : 'Comenzar desde el módulo 0' }}
         </a>
-        <a class="secondary-action" href="#module-list">Ver módulos <lucide-icon [img]="icons.ArrowRight" /></a>
+        <a class="secondary-action" [routerLink]="[]" fragment="module-list" (click)="scrollToModules($event)">Ver módulos <lucide-icon [img]="icons.ArrowRight" /></a>
       </div>
       <dl class="overview-stats" aria-label="Resumen de la ruta">
         <div><dt>{{ t.modules.length }}</dt><dd>módulos</dd></div>

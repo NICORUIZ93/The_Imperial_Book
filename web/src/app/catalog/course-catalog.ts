@@ -163,6 +163,13 @@ export class CourseCatalogComponent {
   categoryCount(id: string): number { return this.cards().filter(card => id === 'all' || card.category === id).length; }
   updateQuery(event: Event): void { this.query.set((event.target as HTMLInputElement).value); }
   clearFilters(): void { this.query.set(''); this.category.set('all'); this.readinessFilter.set('all'); }
+  scrollToSection(event: Event, id: string): void {
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (!target) return;
+    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
   private normalize(value: string): string { return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim(); }
 
   readonly resumableTracks = computed(() => TRACKS.flatMap(track => {

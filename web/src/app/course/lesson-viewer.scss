@@ -343,10 +343,9 @@
   position: relative;
   display: block;
   margin: 0 0 20px;
-  padding: 0 120px 14px 0;
+  padding: 0 0 14px;
   border-bottom: 1px solid $bd;
 }
-.lesson-markdown ::ng-deep h3.topic-heading .topic-toggle { position: absolute; right: 0; top: 2px; }
 .lesson-markdown ::ng-deep .section-number { display: block; margin-bottom: 5px; color: $p; font: 700 11.5px/1 $mono; }
 
 .lesson-markdown ::ng-deep h4 {
@@ -572,28 +571,11 @@
 .lesson-markdown ::ng-deep .step-body p:last-child { margin-bottom: 0; }
 .lesson-panel ::ng-deep .step-closing { margin-top: 18px; padding: 16px; border: 1px solid $bd; border-radius: $rr; background: $bg2; }
 
-// Tarjetas de tema plegables
-.lesson-markdown ::ng-deep .topic-card { margin: 0 0 18px; scroll-margin-top: 90px; }
-.lesson-markdown ::ng-deep .topic-body { display: none; padding-bottom: 24px; border-bottom: 1px solid $bd; }
-.lesson-markdown ::ng-deep .topic-card.expanded > .topic-body { display: block; animation: section-in 0.2s ease both; }
+// Tarjetas de tema siempre visibles (lectura continua tipo libro sin acordeones)
+.lesson-markdown ::ng-deep .topic-card { margin: 0 0 28px; scroll-margin-top: 90px; }
+.lesson-markdown ::ng-deep .topic-card.topic-unfocused { display: none; }
+.lesson-markdown ::ng-deep .topic-body { display: block; padding-bottom: 24px; border-bottom: 1px solid $bd; }
 .lesson-markdown ::ng-deep .topic-card:last-child > .topic-body { border-bottom: 0; }
-
-.lesson-markdown ::ng-deep .topic-toggle {
-  min-height: 30px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
-  border: 1px solid $bd;
-  border-radius: $rs;
-  color: $i3;
-  background: $bg2;
-  font: 600 11.5px/1 $sans;
-  transition: all $transition;
-}
-.lesson-markdown ::ng-deep .topic-toggle:hover { border-color: $p; color: $p; background: $pl; }
-.lesson-markdown ::ng-deep .topic-toggle span:last-child { font-size: 13px; transition: transform 0.18s ease; }
-.lesson-markdown ::ng-deep .topic-toggle[aria-expanded='true'] span:last-child { transform: rotate(180deg); }
 
 // Flujo lineal de libro por tema (Teoría | Práctica | Verificación siempre abiertos)
 .lesson-markdown ::ng-deep .editorial-flow {

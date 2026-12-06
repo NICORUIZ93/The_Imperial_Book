@@ -48,7 +48,8 @@ const TRACK_OFFICIAL_SOURCES: Record<string, { label: string; url: string }> = {
   observabilidad: { label: 'Documentación de OpenTelemetry', url: 'https://opentelemetry.io/docs/' },
   mensajeria: { label: 'Documentación de Apache Kafka', url: 'https://kafka.apache.org/documentation/' },
   microservicios: { label: 'Spring Cloud y Node.js', url: 'https://spring.io/projects/spring-cloud' },
-  cloud: { label: 'Floci AWS oficial', url: 'https://floci.io/aws/' },
+  cloud: { label: 'Documentación oficial de AWS', url: 'https://docs.aws.amazon.com/' },
+  calculo: { label: 'OpenStax Calculus Volume 1', url: 'https://openstax.org/details/books/calculus-volume-1' },
   'control-1': { label: 'Control Tutorials (Universidad de Michigan)', url: 'https://ctms.engin.umich.edu/CTMS/index.php?aux=Home' },
 };
 
@@ -661,6 +662,7 @@ export class LessonViewerComponent implements OnDestroy {
     // prefijo "Tema N:" suelto — el número se calcula, no se escribe a mano
     // en el Markdown, así que no depende de que cada archivo lo lleve bien.
     const chapterNumber = this.module()?.id ?? 0;
+    const indexedTopics = this.chapterTopics();
     let temaIndex = 0;
     const topicSlugSeen = new Set<string>();
     container.querySelectorAll<HTMLHeadingElement>('h3').forEach(heading => {
@@ -670,15 +672,26 @@ export class LessonViewerComponent implements OnDestroy {
       if (!text.startsWith('Tema ') && !this.isFichaHeading(heading)) return;
       heading.classList.add('topic-heading');
       temaIndex += 1;
-      // El id se calcula sobre el TÍTULO CRUDO (con "Tema N:"), igual que
-      // scripts/build_web_topic_index.py genera el fragment del índice. Así el
-      // ancla del encabezado coincide con el fragment del menú lateral y el
-      // click en un tema sí hace scroll hasta él. Debe asignarse ANTES de quitar
-      // el prefijo "Tema N:", porque después ese texto ya no está disponible.
-      // El sufijo · Nivel · Duración se excluye para conservar el fragmento.
-      if (!heading.id) heading.id = slugify(slugSource(text), topicSlugSeen);
+      // Usa el fragmento canónico del índice cuando existe para garantizar que
+      // cualquier enlace del menú lateral o la tira superior apunte exactamente al
+      // id del DOM (incluso si el título contiene fórmulas o símbolos especiales).
+      const indexedFragment = indexedTopics[temaIndex - 1]?.fragment;
+      if (!heading.id) {
+        heading.id = indexedFragment || slugify(slugSource(text), topicSlugSeen);
+      }
+      topicSlugSeen.add(heading.id);
       const title = text.replace(/^Tema\s+\d+\s*:\s*/i, '');
       heading.innerHTML = `<span class="section-number">§ ${chapterNumber}.${temaIndex}</span>${escapeHtml(title)}`;
+    });
+
+    // Asegura que enlaces externos del Markdown abran en pestaña nueva sin sacar
+    // al estudiante de la lección actual.
+    container.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(link => {
+      const href = link.getAttribute('href')?.trim() ?? '';
+      if (/^https?:\/\//i.test(href)) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
     });
 
     container.querySelectorAll('p').forEach(paragraph => {
@@ -1265,11 +1278,14 @@ export class LessonViewerComponent implements OnDestroy {
 
   private groupLessonSections(container: HTMLElement): void {
     const headings = Array.from(container.querySelectorAll<HTMLHeadingElement>(':scope > h2'));
+    const seen = new Set<string>();
     headings.forEach(heading => {
       if (heading.parentElement?.classList.contains('lesson-section')) return;
       const section = document.createElement('section');
       const title = heading.textContent?.trim() ?? '';
-      section.className = `lesson-section section-${slugify(title, new Set())}`;
+      const slug = slugify(title, seen);
+      if (!heading.id) heading.id = slug;
+      section.className = `lesson-section section-${slug}`;
       heading.parentNode?.insertBefore(section, heading);
       let node: Node | null = heading;
       while (node && (node === heading || !(node instanceof HTMLHeadingElement && node.tagName === 'H2'))) {
@@ -1294,13 +1310,6 @@ export class LessonViewerComponent implements OnDestroy {
         card.appendChild(node);
         node = next;
       }
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'topic-toggle';
-      toggle.dataset['topicToggle'] = String(index);
-      toggle.setAttribute('aria-expanded', 'true');
-      toggle.innerHTML = '<span>Ocultar tema</span><span aria-hidden="true">⌄</span>';
-      heading.appendChild(toggle);
       const body = document.createElement('div');
       body.className = 'topic-body';
       let bodyNode = heading.nextSibling;
@@ -1326,20 +1335,23 @@ export class LessonViewerComponent implements OnDestroy {
     container.appendChild(link);
   }
 
-  /** Deja expandido solo el tema pedido por la URL y lo trae a la vista. */
+  /** Muestra únicamente el tema pedido en /tema/:n y lo trae a la vista. */
   private applyTopicFocus(container: HTMLElement): void {
     const index = this.focusedTopicIndex();
-    if (index === null) return;
     const cards = Array.from(container.querySelectorAll<HTMLElement>('.topic-card'));
+    if (index === null) {
+      cards.forEach(item => {
+        item.classList.add('expanded');
+        item.classList.remove('topic-unfocused');
+      });
+      return;
+    }
     const card = cards[index];
     if (!card) return;
     cards.forEach((item, position) => {
-      const expanded = position === index;
-      item.classList.toggle('expanded', expanded);
-      const toggle = item.querySelector<HTMLButtonElement>('[data-topic-toggle]');
-      toggle?.setAttribute('aria-expanded', String(expanded));
-      const label = toggle?.querySelector('span');
-      if (label) label.textContent = expanded ? 'Ocultar tema' : 'Abrir tema';
+      const focused = position === index;
+      item.classList.toggle('expanded', focused);
+      item.classList.toggle('topic-unfocused', !focused);
     });
     requestAnimationFrame(() => card.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' }));
   }
@@ -1535,12 +1547,8 @@ export class LessonViewerComponent implements OnDestroy {
     });
     const cards = Array.from(container.querySelectorAll<HTMLElement>('.topic-card'));
     cards.forEach((card, index) => {
-      const expanded = !active ? card.classList.contains('expanded') : index === topicIndex;
-      card.classList.toggle('expanded', expanded);
-      const toggle = card.querySelector<HTMLButtonElement>('[data-topic-toggle]');
-      toggle?.setAttribute('aria-expanded', String(expanded));
-      const label = toggle?.querySelector('span');
-      if (label) label.textContent = expanded ? 'Ocultar tema' : 'Abrir tema';
+      card.classList.toggle('expanded', !active || index === topicIndex);
+      card.classList.remove('topic-unfocused');
     });
     if (scroll) window.scrollTo({ top: 0, behavior: 'auto' });
   }
@@ -1553,16 +1561,11 @@ export class LessonViewerComponent implements OnDestroy {
       block.removeAttribute('aria-hidden');
     });
     const cards = Array.from(container.querySelectorAll<HTMLElement>('.topic-card'));
-    // En la ruta de un tema, restaurar no puede reabrir el primero: el foco
-    // del autor manda sobre el orden por defecto del capítulo.
     const focus = this.focusedTopicIndex();
     cards.forEach((card, index) => {
-      const expanded = focus === null ? true : index === focus;
-      card.classList.toggle('expanded', expanded);
-      const toggle = card.querySelector<HTMLButtonElement>('[data-topic-toggle]');
-      toggle?.setAttribute('aria-expanded', String(expanded));
-      const label = toggle?.querySelector('span');
-      if (label) label.textContent = expanded ? 'Ocultar tema' : 'Abrir tema';
+      const visible = focus === null || index === focus;
+      card.classList.toggle('expanded', visible);
+      card.classList.toggle('topic-unfocused', !visible);
     });
   }
 
@@ -1697,18 +1700,19 @@ export class LessonViewerComponent implements OnDestroy {
       // En el último tema la flecha sigue hacia el capítulo siguiente en vez
       // de quedar vacía: la lectura continúa sin volver al pie.
       const followingModule = next ? null : this.nextModule();
+      const baseRoute = `/curso/${encodeURIComponent(trackId)}/${moduleId}`;
       const followingLink = next
-        ? `<a class="topic-next" href="#${escapeHtml(next.id)}" data-topic-destination="${escapeHtml(next.id)}"><span>Siguiente →</span><small>${escapeHtml(this.topicTitle(next))}</small></a>`
+        ? `<a class="topic-next" href="${baseRoute}#${escapeHtml(next.id)}" data-topic-destination="${escapeHtml(next.id)}"><span>Siguiente →</span><small>${escapeHtml(this.topicTitle(next))}</small></a>`
         : followingModule
           ? `<a class="topic-next topic-module-next" href="/curso/${encodeURIComponent(trackId)}/${followingModule.id}" data-next-module="${followingModule.id}"><span>Capítulo siguiente →</span><small>${escapeHtml(followingModule.shortTitle)}</small></a>`
           : '<span class="topic-next-slot"></span>';
       const done = this.progressService.isTopicComplete(trackId, moduleId, heading.id);
       navigation.innerHTML = `
-        ${previous ? `<a class="topic-prev" href="#${escapeHtml(previous.id)}" data-topic-destination="${escapeHtml(previous.id)}"><span>← Anterior</span><small>${escapeHtml(this.topicTitle(previous))}</small></a>` : '<span class="topic-prev-slot"></span>'}
+        ${previous ? `<a class="topic-prev" href="${baseRoute}#${escapeHtml(previous.id)}" data-topic-destination="${escapeHtml(previous.id)}"><span>← Anterior</span><small>${escapeHtml(this.topicTitle(previous))}</small></a>` : '<span class="topic-prev-slot"></span>'}
         <div class="topic-step-center">
           <strong>Tema ${index + 1} de ${headings.length}</strong>
           <button type="button" class="topic-complete${done ? ' done' : ''}" data-topic-complete="${escapeHtml(heading.id)}" aria-pressed="${done}">${done ? 'Tema leído' : 'Marcar tema como leído'}</button>
-          ${hasPractice ? `<a class="topic-practice-link" href="#${LessonViewerComponent.PRACTICE_ANCHOR}" data-practice-link>Práctica del capítulo</a>` : ''}
+          ${hasPractice ? `<a class="topic-practice-link" href="${baseRoute}#${LessonViewerComponent.PRACTICE_ANCHOR}" data-practice-link>Práctica del capítulo</a>` : ''}
         </div>
         ${followingLink}`;
       body.appendChild(navigation);
@@ -1934,10 +1938,7 @@ export class LessonViewerComponent implements OnDestroy {
       const card = destination?.closest<HTMLElement>('.topic-card');
       if (destination && card) {
         card.classList.add('expanded');
-        const toggle = card.querySelector<HTMLButtonElement>('[data-topic-toggle]');
-        toggle?.setAttribute('aria-expanded', 'true');
-        const label = toggle?.querySelector('span');
-        if (label) label.textContent = 'Ocultar tema';
+        card.classList.remove('topic-unfocused');
         const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
         destination.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
         this.router.navigate([], { relativeTo: this.route, fragment: id, replaceUrl: true });
@@ -1984,15 +1985,6 @@ export class LessonViewerComponent implements OnDestroy {
       }
       return;
     }
-    const topicToggle = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-topic-toggle]');
-    if (topicToggle) {
-      const card = topicToggle.closest<HTMLElement>('.topic-card');
-      const expanded = card?.classList.toggle('expanded') ?? false;
-      topicToggle.setAttribute('aria-expanded', String(expanded));
-      const label = topicToggle.querySelector('span');
-      if (label) label.textContent = expanded ? 'Ocultar tema' : 'Abrir tema';
-      return;
-    }
     const wrapButton = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-wrap-code]');
     if (wrapButton) {
       const wrapper = wrapButton.closest<HTMLElement>('.code-example');
@@ -2000,6 +1992,35 @@ export class LessonViewerComponent implements OnDestroy {
       wrapButton.setAttribute('aria-pressed', String(wrapped));
       wrapButton.textContent = wrapped ? 'Sin ajuste' : 'Ajustar';
       return;
+    }
+    const internalLink = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+    if (internalLink) {
+      const mouseEvent = event as MouseEvent;
+      const modified = mouseEvent.metaKey || mouseEvent.ctrlKey || mouseEvent.shiftKey || mouseEvent.altKey || mouseEvent.button === 1;
+      const rawHref = internalLink.getAttribute('href')?.trim() ?? '';
+      if (!modified && !internalLink.hasAttribute('download') && internalLink.target !== '_blank' && rawHref) {
+        if (rawHref.startsWith('#')) {
+          event.preventDefault();
+          const fragment = decodeURIComponent(rawHref.slice(1));
+          const container = this.lessonContent()?.nativeElement;
+          if (fragment && container) {
+            if (this.bookActive() && this.bookReady()) {
+              const page = this.pageForFragment(container, fragment);
+              this.setBookPage(page.kind, page.topicIndex);
+              requestAnimationFrame(() => this.scrollToRequestedFragment(container, fragment));
+              return;
+            }
+            this.scrollToRequestedFragment(container, fragment);
+            void this.router.navigate([], { relativeTo: this.route, fragment, replaceUrl: true });
+          }
+          return;
+        }
+        if (/^\/(?:curso|temario|catalogo)(?:\/|$|\?|#)|^\/$/.test(rawHref)) {
+          event.preventDefault();
+          void this.router.navigateByUrl(rawHref);
+          return;
+        }
+      }
     }
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-code]');
     if (!button) return;
@@ -2025,6 +2046,30 @@ export class LessonViewerComponent implements OnDestroy {
   private scrollToRequestedFragment(container: HTMLElement, fragment: string): void {
     requestAnimationFrame(() => {
       const target = container.querySelector<HTMLElement>(`#${CSS.escape(fragment)}`);
+      if (!target) return;
+      const card = target.closest<HTMLElement>('.topic-card');
+      if (card) {
+        card.classList.add('expanded');
+        card.classList.remove('topic-unfocused');
+      }
+      let details = target.closest<HTMLDetailsElement>('details');
+      while (details) {
+        details.open = true;
+        details = details.parentElement?.closest<HTMLDetailsElement>('details') ?? null;
+      }
+      target.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' });
+    });
+  }
+
+  scrollToSetup(event: Event): void {
+    event.preventDefault();
+    const container = this.lessonContent()?.nativeElement;
+    if (!container) return;
+    if (this.bookActive() && this.bookReady()) {
+      this.setBookPage('front');
+    }
+    requestAnimationFrame(() => {
+      const target = container.querySelector<HTMLElement>('[id^="antes-de-comenzar"], .lesson-section, h2');
       target?.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' });
     });
   }
@@ -2103,10 +2148,7 @@ export class LessonViewerComponent implements OnDestroy {
     const card = destination?.closest<HTMLElement>('.topic-card');
     if (destination && card) {
       card.classList.add('expanded');
-      const toggle = card.querySelector<HTMLButtonElement>('[data-topic-toggle]');
-      toggle?.setAttribute('aria-expanded', 'true');
-      const label = toggle?.querySelector('span');
-      if (label) label.textContent = 'Ocultar tema';
+      card.classList.remove('topic-unfocused');
       destination.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' });
     }
     void this.router.navigate([], { relativeTo: this.route, fragment, replaceUrl: true });

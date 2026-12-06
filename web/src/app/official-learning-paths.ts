@@ -36,6 +36,8 @@ export const OFFICIAL_LEARNING_PATHS: OfficialLearningPath[] = [
   { trackId: 'mensajeria', source: 'Documentación de Apache Kafka', sourceUrl: 'https://kafka.apache.org/documentation/' },
   { trackId: 'microservicios', source: 'Spring Cloud y Node.js', sourceUrl: 'https://spring.io/projects/spring-cloud' },
   { trackId: 'cloud', source: 'AWS, Microsoft Learn y Google Cloud Training', sourceUrl: 'https://aws.amazon.com/training/learn-about/' },
+  { trackId: 'calculo', source: 'OpenStax Calculus Volume 1', sourceUrl: 'https://openstax.org/details/books/calculus-volume-1' },
+  { trackId: 'control-1', source: 'Control Tutorials (Universidad de Michigan)', sourceUrl: 'https://ctms.engin.umich.edu/CTMS/index.php?aux=Home' },
 ];
 
 export const findOfficialLearningPath = (trackId: string): OfficialLearningPath | undefined =>

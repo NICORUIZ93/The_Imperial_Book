@@ -64,7 +64,7 @@
         <nav class="chapter-topic-strip" *ngIf="chapterTopics().length > 1" aria-label="Temas de este capítulo">
           <div class="chapter-topic-strip-heading"><span>Temas de este capítulo</span><small>{{ currentTopicIndex() + 1 }} de {{ chapterTopics().length }} · {{ completedTopicCount() }} leídos</small></div>
           <div class="chapter-topic-strip-list">
-            <a *ngFor="let topic of chapterTopics(); let i = index" [class.current]="i === currentTopicIndex()" [class.done]="isTopicDone(topic)" [href]="'#' + topic.fragment" (click)="jumpToTopic($event, topic.fragment)"><span>{{ (i + 1).toString().padStart(2, '0') }}</span><app-topic-title [title]="topic.title" /><small class="book-toc-page" *ngIf="bookActive()">{{ i + 2 }}</small></a>
+            <a *ngFor="let topic of chapterTopics(); let i = index" [class.current]="i === currentTopicIndex()" [class.done]="isTopicDone(topic)" [routerLink]="['/curso', trackId(), moduleId()]" [fragment]="topic.fragment" (click)="jumpToTopic($event, topic.fragment)"><span>{{ (i + 1).toString().padStart(2, '0') }}</span><app-topic-title [title]="topic.title" /><small class="book-toc-page" *ngIf="bookActive()">{{ i + 2 }}</small></a>
           </div>
         </nav>
         <details class="course-guide" *ngIf="moduleId() === 0 && courseGuide() as guide">
@@ -86,8 +86,8 @@
           <h2 id="floci-overview-title">Una nube local para aprender construyendo</h2>
           <p>Usarás las mismas CLI, SDK y definiciones de infraestructura que en AWS, pero contra un entorno aislado en tu computador. Comprende el modelo, observa, reproduce y después modifica el resultado sin ayuda.</p>
           <div class="floci-overview-actions">
-            <a href="#antes-de-comenzar-instalacion-guiada-por-sistema-operativo">Preparar mi entorno</a>
-            <a class="secondary" [href]="officialSource().url" target="_blank" rel="noopener noreferrer">Floci AWS oficial</a>
+            <a [routerLink]="[]" fragment="antes-de-comenzar" (click)="scrollToSetup($event)">Preparar mi entorno</a>
+            <a class="secondary" *ngIf="officialSource() as source" [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           </div>
         </div>
         <dl class="floci-metrics" aria-label="Datos técnicos publicados por Floci">
@@ -204,6 +204,6 @@
 <ng-template #notFound>
   <div class="lesson-missing">
     <p>No encontramos este capítulo.</p>
-    <a [routerLink]="['/curso', track()?.id]">Volver al índice del libro</a>
+    <a [routerLink]="track() ? ['/curso', track()!.id, 'overview'] : '/'">{{ track() ? 'Volver al índice del libro' : 'Volver al catálogo' }}</a>
   </div>
 </ng-template>

@@ -10,10 +10,10 @@
       </a>
 
       <nav class="top-links" aria-label="Navegación principal">
-        <a href="#routes-title">Rutas</a>
-        <a href="#tracks-title">Cursos</a>
+        <a [routerLink]="[]" fragment="routes-title" (click)="scrollToSection($event, 'routes-title')">Rutas</a>
+        <a [routerLink]="[]" fragment="tracks-title" (click)="scrollToSection($event, 'tracks-title')">Cursos</a>
         <a routerLink="/temario">Temario</a>
-        <a href="#beginner-title">Método</a>
+        <a [routerLink]="[]" fragment="beginner-title" (click)="scrollToSection($event, 'beginner-title')">Método</a>
       </nav>
 
       <div class="top-actions">
@@ -47,7 +47,7 @@
           <div class="hero-actions">
             <a class="btn btn-primary" routerLink="/curso/foundations/0">Empezar desde cero <lucide-icon [img]="icons.ArrowUpRight" /></a>
             <a class="btn btn-secondary" routerLink="/temario">Ver el temario completo</a>
-            <a class="hero-anchor" href="#tracks-title">Explorar cursos ↓</a>
+            <a class="hero-anchor" [routerLink]="[]" fragment="tracks-title" (click)="scrollToSection($event, 'tracks-title')">Explorar cursos ↓</a>
           </div>
 
           <dl class="hero-stats" aria-label="Contenido disponible">

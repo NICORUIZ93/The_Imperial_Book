@@ -130,12 +130,8 @@ Construye y verifica el ejemplo.
       // El orden puede variar según el formato editorial; ambos bloques deben existir.
       expect(firstTopicBody?.contains(firstCode!)).toBe(true);
       expect(firstTopicBody?.contains(detailedExplanation!)).toBe(true);
-      const secondTopicToggle = page.querySelectorAll<HTMLButtonElement>('.topic-toggle')[1];
-      expect(secondTopicToggle?.getAttribute('aria-expanded')).toBe('true');
-      secondTopicToggle?.click();
-      expect(secondTopicToggle?.getAttribute('aria-expanded')).toBe('false');
-      secondTopicToggle?.click();
-      expect(secondTopicToggle?.getAttribute('aria-expanded')).toBe('true');
+      expect(page.querySelectorAll('.topic-toggle')).toHaveLength(0);
+      expect(page.querySelectorAll('.topic-body')).toHaveLength(2);
       expect(text).toContain('Guía oficial');
       expect(page.querySelector('.official-source a')).toBeTruthy();
       expect(page.querySelector('.lesson-toc')).toBeFalsy();
@@ -326,6 +322,59 @@ Contenido dos.
     page.querySelector<HTMLAnchorElement>('[data-practice-link]')!.click();
     await harness.fixture.whenStable();
     expect(router.url).toBe('/curso/foundations/0#practica-del-capitulo');
+  });
+
+  it('navega por SPA en enlaces internos Markdown, abre externos en pestaña nueva y no expulsa en anclas locales', async () => {
+    const cloudMd = `# Módulo 0
+
+## Antes de comenzar (sin requisitos ocultos)
+
+Prepara tu terminal.
+
+## Aprende construyendo
+
+### Tema 1: Prueba de enlaces
+
+Consulta [Docs externas](https://docs.aws.amazon.com/) o continúa al [Módulo 1](/curso/cloud/1).`;
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(input => {
+      const url = String(input);
+      return Promise.resolve(url.includes('topic-index.json')
+        ? new Response(JSON.stringify({ cloud: { '0': [{ title: 'Prueba de enlaces', fragment: 'tema-1-prueba-de-enlaces' }] } }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+        : new Response(cloudMd, { status: 200 }));
+    });
+    try {
+      const harness = await RouterTestingHarness.create();
+      const router = TestBed.inject(Router);
+      await harness.navigateByUrl('/curso/cloud/0');
+      await settle(harness);
+
+      const page = harness.fixture.nativeElement as HTMLElement;
+      const extLink = page.querySelector<HTMLAnchorElement>('.lesson-markdown a[href="https://docs.aws.amazon.com/"]');
+      expect(extLink?.target).toBe('_blank');
+      expect(extLink?.rel).toContain('noopener');
+
+      const setupBtn = page.querySelector<HTMLAnchorElement>('.floci-overview-actions a');
+      expect(setupBtn?.textContent).toContain('Preparar mi entorno');
+      setupBtn!.click();
+      await harness.fixture.whenStable();
+      expect(router.url).toContain('/curso/cloud/0');
+
+      const mdInternal = page.querySelector<HTMLAnchorElement>('.lesson-markdown a[href="/curso/cloud/1"]');
+      expect(mdInternal).toBeTruthy();
+      mdInternal!.click();
+      await harness.fixture.whenStable();
+      expect(router.url).toBe('/curso/cloud/1');
+
+      await harness.navigateByUrl('/curso/cloud/overview');
+      await settle(harness);
+      const viewModules = harness.fixture.nativeElement.querySelector('.overview-actions .secondary-action') as HTMLAnchorElement;
+      viewModules.click();
+      await harness.fixture.whenStable();
+      expect(router.url).toContain('/curso/cloud/overview');
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 
 });

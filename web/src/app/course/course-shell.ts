@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { ArrowLeft, LucideAngularModule, Menu, Moon, Search, Sun, X } from 'lucide-angular';
@@ -69,6 +69,14 @@ export class CourseShellComponent {
     const track = this.track();
     return track ? this.progressService.percentComplete(track.id, track.modules.length) : 0;
   });
+
+  constructor() {
+    effect(() => {
+      // Cierra automáticamente el índice móvil al navegar a otro módulo o tema.
+      this.currentUrl();
+      this.sidebarOpen.set(false);
+    });
+  }
 
   @HostListener('window:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {

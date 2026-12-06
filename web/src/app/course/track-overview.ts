@@ -75,6 +75,14 @@ export class TrackOverviewComponent {
     this.stackFilter.set(filter);
   }
 
+  scrollToModules(event: Event): void {
+    event.preventDefault();
+    const target = document.getElementById('module-list');
+    if (!target) return;
+    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+
   stackLabel(module: CourseModule): 'Spring Boot' | 'Node.js' | null {
     if (module.title.startsWith('Ruta Spring')) return 'Spring Boot';
     if (module.title.startsWith('Ruta Node')) return 'Node.js';
